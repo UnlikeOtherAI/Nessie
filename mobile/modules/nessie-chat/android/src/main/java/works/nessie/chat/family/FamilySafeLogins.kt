@@ -62,14 +62,6 @@ internal data class FamilyLogin(val secret: JSONObject) {
     }
 }
 
-/** The family's words for the reveal control, by the control's own names for them. */
-private fun PageSession.revealWord(key: String): String = when (key) {
-    "show", "hide", "copy", "copied", "hidesItself", "denied", "rateLimited", "failed", "copyFailed" ->
-        fam("safe.reveal.$key")
-    "verificationFailed" -> fam("safe.reveal.verify.failed")
-    else -> fam("safe.reveal.verify.$key")
-}
-
 /**
  * The Safe's logins: each with who signs in and where, its password behind Show and Copy, and for
  * whoever may manage it Edit and Remove.
@@ -78,7 +70,7 @@ private fun PageSession.revealWord(key: String): String = when (key) {
 internal fun FamilySafeLogins(session: PageSession, projectId: String) {
     val actions = rememberActions()
     val scope = rememberCoroutineScope()
-    val read = readPage(projectId, actions.version) {
+    val read = familyUncachedRead(projectId, actions.version) {
         FamilyLogin.all(
             session.projRows("/api/v1/workflows/secrets"), projectId, Collator.getInstance(session.copy.locale))
     }
@@ -106,7 +98,7 @@ internal fun FamilySafeLogins(session: PageSession, projectId: String) {
                         if (login.note.isNotEmpty()) NessieValueRow(session.fam("safe.login.note"), login.note)
                         // The password's own block: clear of the rows above and the actions below.
                         Box(Modifier.padding(vertical = NessieSpace.s8)) {
-                            KeyReveal(session, login.id, session.fam("safe.login.password")) { session.revealWord(it) }
+                            FamilySafeReveal(session, login.id)
                         }
                         if (login.manageable) {
                             FamilyCardBlock {

@@ -45,13 +45,16 @@ fun NessiePill(
     tone: NessieTone = NessieTone.Neutral,
     icon: NessieIconName? = null,
     outlined: Boolean = false,
+    stage: NessieStage? = null,
 ) {
     val palette = LocalNessiePalette.current
-    val tint = palette.toneText(tone)
+    val own = stage?.color?.let(NessieColor::css)
+    val tint = own ?: palette.toneText(stage?.tone ?: tone)
     val surface = if (outlined) {
         Modifier.border(NessieSize.borderWidth, palette.border, pillShape)
     } else {
-        Modifier.background(palette.toneSoft(tone), pillShape)
+        val soft = own?.copy(alpha = NessieOpacity.tint) ?: palette.toneSoft(stage?.tone ?: tone)
+        Modifier.background(soft, pillShape)
     }
     Row(
         modifier.then(surface).padding(horizontal = NessieSpace.s8, vertical = NessieSpace.s2),
@@ -59,6 +62,7 @@ fun NessiePill(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) NessieIcon(icon, size = NessieIconSize.Sm, tint = tint)
+        if (stage != null) NessieStageMark(stage, size = NessieIconSize.Sm)
         NessieText(text, role = NessieTextRole.CaptionStrong, tint = tint)
     }
 }
@@ -92,11 +96,16 @@ fun NessieBadge(
 
 /** A small filled circle: unread, presence, a live state. Give it a label when it is the only sign. */
 @Composable
-fun NessieDot(modifier: Modifier = Modifier, tone: NessieTone = NessieTone.Accent, label: String? = null) {
+fun NessieDot(
+    modifier: Modifier = Modifier,
+    tone: NessieTone = NessieTone.Accent,
+    label: String? = null,
+    person: NessiePersonTone? = null,
+) {
     Box(
         modifier
             .size(NessieSize.dot)
-            .background(LocalNessiePalette.current.toneFill(tone), CircleShape)
+            .background(person?.color ?: LocalNessiePalette.current.toneFill(tone), CircleShape)
             .clearAndSetSemantics { if (label != null) contentDescription = label },
     )
 }
@@ -254,6 +263,7 @@ fun NessieAvatar(
     size: NessieAvatarSize = NessieAvatarSize.Md,
     shape: NessieAvatarShape = NessieAvatarShape.Circle,
     presence: NessiePresence? = null,
+    mark: NessieMarkName? = null,
 ) {
     val palette = LocalNessiePalette.current
     val side = size.dp
@@ -312,6 +322,16 @@ fun NessieAvatar(
                     .background(palette.surface, CircleShape)
                     .padding(NessieSpace.s2)
                     .background(palette.toneFill(presence.tone), CircleShape),
+            )
+        } else if (mark != null) {
+            NessieBrandMark(
+                mark,
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(NessieSpace.s4, NessieSpace.s4)
+                    .background(palette.surface, CircleShape)
+                    .padding(NessieSpace.s2),
+                size = NessieIconSize.Sm,
             )
         }
     }

@@ -9,20 +9,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import works.nessie.family.ui.FamAppearance
 import works.nessie.ui.*
 
 internal val LocalPagePalette = compositionLocalOf<Map<String, String>> { emptyMap() }
 
 /**
  * Keep the three scopes independent. A team can choose light pages and a dark navigation bar.
- * `spec` is a whole theme of the host's own (Nessie Family's), used in place of the palette's.
+ * Nessie Family draws with a whole theme of its own ([FamilyLook]) in place of the palette's.
  */
 @Composable
-internal fun PagesTheme(
-    copy: PageCopy, palette: Map<String, String>, spec: NessieThemeSpec? = null, content: @Composable () -> Unit,
-) {
+internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @Composable () -> Unit) {
     val system = nessieSystemTheme()
-    val theme = spec ?: remember(palette, system) {
+    val width = LocalConfiguration.current.screenWidthDp
+    val family = remember(palette, width) { FamilyLook.of(palette, width) }
+    val theme = family?.theme ?: remember(palette, system) {
         fun scope(background: String, text: String, muted: String?): NessiePalette {
             val dark = palette[background]?.let(NessieColor::isDarkSurface) ?: system.content.isDark
             val base = if (dark) NessieThemes.dark.content else NessieThemes.light.content
@@ -49,10 +50,13 @@ internal fun PagesTheme(
             saving = copy("Saving…"), saved = copy("Saved"), saveFailed = copy("ui.saveFailed"),
             show = copy("ui.show"), hide = copy("ui.hide"), send = copy("Send"),
             decrease = copy("ui.decrease"), increase = copy("ui.increase"),
+            hue = copy("ui.hue"), saturation = copy("ui.saturation"), lightness = copy("ui.lightness"),
+            hexColour = copy("ui.hexColour"), invalidColour = copy("ui.invalidColour"),
+            pictureFailed = copy("ui.pictureFailed"),
             pageOf = copy("Page %1\$lld of %2\$lld").replace("lld", "d"))
     }
     // Material supplies sheet dismissal and accessibility actions from Android resources.
-    // Scope their locale to this page without changing the Activity or the WebView.
+    // Scope their locale to this page without changing the Activity.
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val localized = remember(copy.locale, context, configuration) {
@@ -61,10 +65,17 @@ internal fun PagesTheme(
             applyOverrideConfiguration(Configuration().apply { setLocale(copy.locale) })
         }
     }
+    // The person's own text size, on top of the device's: the web's 14 and 18 points to its 16.
+    val textScale = when (palette["textSize"]) { "small" -> 0.875f; "large" -> 1.125f; else -> 1f }
     CompositionLocalProvider(
         LocalPagePalette provides palette,
         LocalContext provides localized,
         LocalResources provides localized.resources,
         LocalConfiguration provides localized.resources.configuration,
-    ) { NessieTheme(theme, strings, content) }
+    ) {
+        if (family == null) NessieTheme(theme, strings, textScale, content)
+        else NessieTheme(theme, strings, textScale * family.view.scale) {
+            FamAppearance(family.palette, family.view, content)
+        }
+    }
 }

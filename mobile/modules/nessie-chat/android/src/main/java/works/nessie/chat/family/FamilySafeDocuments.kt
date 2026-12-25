@@ -40,7 +40,7 @@ internal fun FamilySafeDocuments(session: PageSession, projectId: String) {
     val actions = rememberActions()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val read = readPage(projectId, actions.version) { session.familySafeFiles(projectId) }
+    val read = familyUncachedRead(projectId, actions.version) { session.familySafeFiles(projectId) }
     val data = read.value
     val opener = remember { FamilyFileOpener() }
     var uploading by remember { mutableStateOf(false) }

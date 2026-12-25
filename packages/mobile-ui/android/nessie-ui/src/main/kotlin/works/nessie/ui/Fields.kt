@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,10 +31,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 
 /** Internal: the frame every field shares: surface, border, and the focus and error states. */
@@ -118,9 +121,31 @@ private fun submitActions(onSubmit: (() -> Unit)?): KeyboardActions =
         )
     }
 
+/** Internal: the text of a field with its caret, and what to do with an edit of either. */
+private class FieldText(val shown: TextFieldValue, val change: (TextFieldValue) -> Unit)
+
+/** Internal: keeps the caret of a field whose host only knows its text. */
+@Composable
+private fun rememberFieldText(value: String, startsAtEnd: Boolean, onValueChange: (String) -> Unit): FieldText {
+    val start = if (startsAtEnd) TextRange(value.length) else TextRange.Zero
+    var typed by remember { mutableStateOf(TextFieldValue(value, start)) }
+    // The keyboard may send a second edit before the host has answered the first one.
+    var told by remember(value) { mutableStateOf(value) }
+    val shown = typed.copy(text = value)
+    // A shorter text from the host pulls the caret back, and it stays there when the text grows again.
+    SideEffect { if (shown.selection != typed.selection || shown.composition != typed.composition) typed = shown }
+    return FieldText(shown) { next ->
+        typed = next
+        val isNew = next.text != told
+        told = next.text
+        if (isNew) onValueChange(next.text)
+    }
+}
+
 /**
  * One line of text. `isSecure` hides what is typed and adds a show/hide button. `keyboardOptions`
- * picks the keyboard, and `onSubmit` runs when its action key is pressed.
+ * picks the keyboard, and `onSubmit` runs when its action key is pressed. A field that takes the
+ * focus by itself, over a value to go on writing, `startsAtEnd` of it.
  */
 @Composable
 fun NessieTextField(
@@ -135,15 +160,19 @@ fun NessieTextField(
     maxLength: Int? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onSubmit: (() -> Unit)? = null,
+    startsAtEnd: Boolean = false,
 ) {
     val palette = LocalNessiePalette.current
     val strings = LocalNessieStrings.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var revealed by remember { mutableStateOf(false) }
+    val text = rememberFieldText(value, startsAtEnd) { typed ->
+        onValueChange(if (maxLength == null) typed else typed.take(maxLength))
+    }
     BasicTextField(
-        value = value,
-        onValueChange = { text -> onValueChange(if (maxLength == null) text else text.take(maxLength)) },
+        value = text.shown,
+        onValueChange = text.change,
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
@@ -184,7 +213,10 @@ fun NessieTextField(
     }
 }
 
-/** Several lines of text that grow with what is written, between a least and a most number of lines. */
+/**
+ * Several lines of text that grow with what is written, between a least and a most number of lines.
+ * `startsAtEnd` is that of `NessieTextField`.
+ */
 @Composable
 fun NessieTextArea(
     value: String,
@@ -196,13 +228,15 @@ fun NessieTextArea(
     hasError: Boolean = false,
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+    startsAtEnd: Boolean = false,
 ) {
     val palette = LocalNessiePalette.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val text = rememberFieldText(value, startsAtEnd, onValueChange)
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = text.shown,
+        onValueChange = text.change,
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),

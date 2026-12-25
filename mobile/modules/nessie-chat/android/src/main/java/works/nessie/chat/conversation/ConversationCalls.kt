@@ -1,7 +1,14 @@
 package works.nessie.chat
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.net.Uri
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -14,14 +21,20 @@ private fun JSONObject.meetingAddress(): String? = text("meetingUri").takeIf {
 }
 
 @Composable
-internal fun conversationCallActions(
+internal fun rememberConversationCall(
     session: PageSession, route: ConversationRoute, channel: JSONObject?, agentCall: Boolean, actions: PageActions,
-): List<NessieMenuItem> {
-    if (agentCall || channel == null || channel.text("systemChannelType") == "personal_assistant") return emptyList()
+    callRevision: Int = 0,
+    /** Owners and admins may change the team's call provider, so its name leads them there. */
+    managesCalls: Boolean = false,
+): ConversationCall {
+    if (agentCall || channel == null || channel.text("systemChannelType") == "personal_assistant") {
+        return ConversationCall(emptyList(), null)
+    }
     val t = session.copy
     val links = LocalUriHandler.current
+    val context = LocalContext.current
     val path = "${route.channelApi}/call"
-    val read = readPage(path, actions.version) {
+    val read = readPage(path, actions.version + callRevision) {
         coroutineScope {
             val members = async { session.page("${route.channelApi}/members").rows("data").size }
             val call = session.page(path).optJSONObject("data")?.takeIf {
@@ -32,18 +45,27 @@ internal fun conversationCallActions(
     }
     val current = read.value?.first
     val link = current?.meetingAddress()
-    var started by remember(path) { mutableStateOf<String?>(null) }
+    // The caller's controls, raised by starting a call and by asking for the one running.
+    var shown by rememberSaveable(path) { mutableStateOf<String?>(null) }
+    var refused by remember(path) { mutableStateOf<String?>(null) }
     fun join(url: String) = actions.submit("join-call", t("Try again")) {
         if (session.active()) links.openUri(url)
     }
-    val invitation = started
-    NessieConfirm(invitation != null, t("Call started"), t("Join call"), t("Cancel"),
-        { invitation?.let(::join) }, { started = null }, message = t("Your call is ready."), destructive = false)
+    refused?.let { code -> ConversationCallRefusal(session, code, link, ::join) { refused = null } }
     val available = !read.loading && !read.failed && actions.busy == null
-    return buildList {
-        if (link != null) add(NessieMenuItem(t("Join call"), NessieIconName.Phone, enabled = available) { join(link) })
-        else {
-            val eligible = current == null && (read.value?.second ?: 0) >= 2
+    current?.takeIf { it.id == shown }?.let { call ->
+        ConversationCallerSheet(
+            session, channel.conversationLabel(), call, link, path, actions, managesCalls, ::join,
+        ) {
+            shown = null
+        }
+    }
+    val banner = link?.let { url -> current?.let { ConversationRunningCall(it.text("startedByDisplayName"), url) } }
+    return ConversationCall(buildList {
+        if (current != null) {
+            add(NessieMenuItem(t("Join call"), NessieIconName.Phone, enabled = available) { shown = current.id })
+        } else {
+            val eligible = (read.value?.second ?: 0) >= 2
             val name = when {
                 actions.busy == "start-call" -> "Starting call…"
                 eligible -> "Start a call"
@@ -51,20 +73,97 @@ internal fun conversationCallActions(
             }
             add(NessieMenuItem(t(name), NessieIconName.Phone, enabled = available && eligible) {
                 actions.submit("start-call", t("Try again")) {
-                    started = session.post(path, JSONObject()).meetingAddress()
+                    try {
+                        shown = session.post(path, JSONObject()).id
+                    } catch (failure: PageFailure) {
+                        refused = failure.detail?.text("code").orEmpty()
+                    }
                     actions.refresh()
                 }
             })
         }
-        if (current != null && current.text("startedById") == session.route.user) {
-            add(NessieMenuItem(t("End call"), destructive = true, enabled = available) {
-                actions.submit("end-call", t("Try again")) {
-                    if (current.text("status") == "ringing") {
-                        session.post("/api/v1/messaging/calls/${segment(current.id)}/cancel", JSONObject())
-                    } else session.exchange(path, "DELETE")
-                    actions.refresh()
-                }
+    }, banner)
+}
+
+internal class ConversationRunningCall(val startedBy: String, val link: String)
+
+/** The header's call entries, and the call now running for the banner. */
+internal class ConversationCall(val items: List<NessieMenuItem>, val running: ConversationRunningCall?)
+
+/** "Ann started a call, Join", above the messages. */
+@Composable
+internal fun ConversationCallBanner(session: PageSession, call: ConversationRunningCall) {
+    val copy = session.copy
+    val links = LocalUriHandler.current
+    NessieNotice(
+        copy("call.startedBy", call.startedBy.ifBlank { copy("common.unknownUser") }),
+        tone = NessieTone.Success,
+    ) {
+        NessieButton(copy("Join call"), { if (session.active()) links.openUri(call.link) },
+            variant = NessieButtonVariant.Primary, size = NessieButtonSize.Compact)
+    }
+}
+
+/** The caller's controls: the link, who accepted, declined or missed the call, and ending it. */
+@Composable
+private fun ConversationCallerSheet(
+    session: PageSession, channel: String, call: JSONObject, link: String?, path: String, actions: PageActions,
+    managesCalls: Boolean, join: (String) -> Unit, close: () -> Unit,
+) {
+    val copy = session.copy
+    val context = LocalContext.current
+    var copied by remember(call.id) { mutableStateOf(false) }
+    val ringing = call.text("status") == "ringing"
+    val provider = when (call.text("provider")) {
+        "google_meet" -> "Google Meet"
+        "microsoft_teams" -> "Microsoft Teams"
+        else -> "Jitsi"
+    }
+    val via = copy("call.inChannelVia", channel, provider)
+    NessieSheet(copy("Call started"), true, { if (actions.busy == null) close() },
+        subtitle = via.takeUnless { managesCalls }) {
+        if (managesCalls) Row(verticalAlignment = Alignment.CenterVertically) {
+            NessieText(via.substringBeforeLast(provider), color = NessieColorRole.InkMuted)
+            NessieLink(provider, onClick = {
+                close()
+                session.open("/admin/teams")
+            })
+            NessieText(via.substringAfterLast(provider, ""), color = NessieColorRole.InkMuted)
+        }
+        NessieText(copy(if (ringing) "call.waitingForResponses" else "call.linkReady"))
+        if (link != null) NessieButtonRow {
+            NessieButton(copy("Join call"), { join(link) }, variant = NessieButtonVariant.Primary)
+            NessieButton(copy("Copy link"), {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText(copy("Call link"), link))
+                copied = true
             })
         }
+        if (copied) NessieText(copy("call.linkCopied"), role = NessieTextRole.Caption)
+        NessieSection(title = copy("call.responses")) {
+            val invites = call.rows("invites")
+            if (invites.isEmpty()) NessieText(copy("call.noResponses"), color = NessieColorRole.InkSubtle)
+            invites.forEach { invite ->
+                val state = invite.text("state").let { if (it == "ringing") "waiting" else it }
+                NessieValueRow(
+                    invite.text("displayName").ifBlank { copy("common.unknownUser") },
+                    copy("call.invite.$state"),
+                )
+            }
+        }
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        NessieButton(
+            copy(if (actions.busy == "end-call") if (ringing) "call.cancelling" else "call.ending"
+                else if (ringing) "call.cancel" else "call.end"),
+            {
+                actions.submit("end-call", copy("call.actionError")) {
+                    if (ringing) session.post("/api/v1/messaging/calls/${segment(call.id)}/cancel", JSONObject())
+                    else session.exchange(path, "DELETE")
+                    actions.refresh()
+                    close()
+                }
+            },
+            destructive = true, enabled = actions.busy == null,
+        )
     }
 }

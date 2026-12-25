@@ -77,6 +77,12 @@ struct ScreensPage: View {
     Specimen("NessieAttachmentPreview", "The full image or active PDF page.", bleeds: true) {
       Frame(height: 230) { AttachmentExample() }
     }
+    Specimen(
+      "NessieEmailCanvas", "An email in its own colours, phone or wide. Tap a block to change it; hold it to drag.",
+      bleeds: true) {
+      EmailCanvasExample()
+    }
+    Specimen("NessieEmailThumbnail", "A small drawing of an email for a list or a chooser.") { EmailThumbnailExample() }
     Specimen("NessieSelectSheet", "Picks from a long list, with search past eight choices.") {
       Frame(height: 280) {
         NessieSelectSheet("Owner", options: people, selection: $owner, emptyTitle: "No one matches", onClose: {})

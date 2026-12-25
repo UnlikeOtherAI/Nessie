@@ -2,7 +2,7 @@ import XCTest
 
 /// The same app for a child of ten, a child of six and a grown-up who is not a parent, and the
 /// whole of it in the dark.
-final class FamilyChildTests: FamilyProbeCase {
+final class FamilyChildTests: FamilyWalkCase {
   /// Ten to twelve: helpers up front, their own jobs, and nothing that is the parents'.
   func testChildHome() throws {
     try server("reset")

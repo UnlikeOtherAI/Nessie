@@ -59,8 +59,8 @@ export function useSignatureAppearance(model: Model, revision: number, refresh: 
       change({ accentColor: design.accentColor === null ? '#285d9a' : null })
       refresh()
     } })
-  if (design.accentColor !== null) field('color', t('design.accent'), design.accentColor, 7,
-    accentColor => change({ accentColor }))
+  if (design.accentColor !== null) items.push({ id: 'color', kind: 'colour', label: t('design.accent'),
+    value: design.accentColor, disabled, run: accentColor => change({ accentColor }) })
   items.push({ id: 'divider', kind: 'switchRow', label: t('design.divider'), checked: design.divider,
     run: disabled ? undefined : () => change({ divider: !design.divider }) })
   picture('logo')

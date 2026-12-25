@@ -239,6 +239,7 @@ private fun FamilySetupEmail(session: PageSession, visibility: String, save: (St
     ) {
         FamilyCardBlock { NessieText(session.fam("setup.email.lede")) }
         FamilyAccounts(session, setup = true) { connected = it }
+        FamilySetupMailbox(session)
     }
     FamilyCalendarSharing(
         session, "setup.sharing", visibility,

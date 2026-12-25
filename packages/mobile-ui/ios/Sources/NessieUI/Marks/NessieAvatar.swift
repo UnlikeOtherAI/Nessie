@@ -46,11 +46,13 @@ public struct NessieAvatar: View {
   private let size: NessieAvatarSize
   private let shape: NessieAvatarShape
   private let presence: NessiePresence?
+  private let mark: NessieMarkName?
 
+  /// `mark` puts the network or service somebody was reached through on the corner, where presence would be.
   /// The host loads the picture; the name is always spoken and decides the fallback.
   public init(
     name: String, image: Image? = nil, icon: NessieIconName? = nil, size: NessieAvatarSize = .md,
-    shape: NessieAvatarShape = .circle, presence: NessiePresence? = nil
+    shape: NessieAvatarShape = .circle, presence: NessiePresence? = nil, mark: NessieMarkName? = nil
   ) {
     self.name = name
     self.image = image
@@ -58,6 +60,7 @@ public struct NessieAvatar: View {
     self.size = size
     self.shape = shape
     self.presence = presence
+    self.mark = mark
   }
 
   private var initials: String {
@@ -115,6 +118,11 @@ public struct NessieAvatar: View {
           .frame(width: dot, height: dot)
           .overlay(Circle().strokeBorder(palette.surface, lineWidth: NessieSpace.s2))
           .offset(x: NessieSpace.s2, y: NessieSpace.s2)
+      } else if let mark {
+        NessieBrandMark(mark, size: .sm)
+          .padding(NessieSpace.s2)
+          .background(palette.surface, in: Circle())
+          .offset(x: NessieSpace.s4, y: NessieSpace.s4)
       }
     }
     .accessibilityElement()

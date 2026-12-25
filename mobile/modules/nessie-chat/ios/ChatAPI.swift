@@ -1,8 +1,15 @@
 import Combine
 import Foundation
 
+/// The app's own session (modules/nessie-session). A bearer it did not issue belongs to a probe app.
+struct ChatSessionSource: Sendable {
+  let issued: @Sendable (String) -> Bool
+  /// A newer bearer for the same person and team, or nil.
+  let renew: @Sendable (String) async -> String?
+  @MainActor static var current: ChatSessionSource?
+}
+
 final class ChatAPI: ObservableObject {
-  @Published private(set) var sections: ChannelPanel?
   @Published var adminScreen: AdminSnapshot?
   let isAdminPage: Bool
   @Published var accounts: [ChatValue] = []
@@ -10,11 +17,7 @@ final class ChatAPI: ObservableObject {
   private(set) var preparedDirectory: ChatDirectory?
   private(set) var preparedTranscript: ChatTranscriptPage?
   var readyForPresentation = false
-  var isActive: Bool {
-    credentialLock.lock()
-    defer { credentialLock.unlock() }
-    return !token.isEmpty
-  }
+  var isActive: Bool { credentialLock.withLock { !token.isEmpty } }
   var preparationProblem: String?
   var cachedHome: ChannelsHomeData?
   @Published private(set) var credentialRevision = 0
@@ -24,7 +27,7 @@ final class ChatAPI: ObservableObject {
   let owner: String
   @Published private(set) var path: String
   private(set) var highlightMessageID: String?
-  let nativeBrowserClientID: String?
+  private(set) var nativeBrowserClientID: String?
   let userID: String
   let teamID: String
   let organizationID: String
@@ -49,8 +52,7 @@ final class ChatAPI: ObservableObject {
       let generation = grant["generation"], !generation.isEmpty,
       let token = grant["token"], !token.isEmpty
     else { return nil }
-    isAdminPage = grant["adminPage"] != nil && path.hasPrefix("/admin/")
-    self.sections = Self.sectionModel(grant)
+    isAdminPage = grant["adminPage"] != nil && ["/admin/", "/settings/"].contains(where: path.hasPrefix)
     teamDirectoryJSON = grant["teams"] ?? "[]"
     self.teams =
       (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
@@ -77,7 +79,8 @@ final class ChatAPI: ObservableObject {
   func messageLink(channelID: String, message: ChatValue) -> URL? {
     let threadID = message["threadId"].text
     let root = message["rootMessageId"].text
-    guard let entry = messageLinkEntry,
+    // The configured web address stands in when no page handed over its own sign-in address.
+    guard let entry = messageLinkEntry ?? adminOrigin?.appendingPathComponent("login"),
       var target = URLComponents(url: entry, resolvingAgainstBaseURL: false),
       target.scheme == "https" || target.scheme == "http",
       target.host != nil, target.user == nil, target.password == nil, target.path.hasSuffix("/login"),
@@ -94,13 +97,6 @@ final class ChatAPI: ObservableObject {
     return target.url
   }
 
-  private static func sectionModel(_ grant: [String: String]) -> ChannelPanel? {
-    guard let value = grant["sections"], !value.isEmpty, let path = grant["path"] else { return nil }
-    let cleanPath = String(path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
-    guard let model = try? JSONDecoder().decode(ChannelPanel.self, from: Data(value.utf8)),
-      model.id == cleanPath else { return nil }
-    return model
-  }
   func renew(_ grant: [String: String], _ origin: String) {
     guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
       grant["organizationId"] == drafts.scope.organization,
@@ -112,8 +108,7 @@ final class ChatAPI: ObservableObject {
     else { return }
     if path != grantPath { path = grantPath }
     highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
-    let next = Self.sectionModel(grant)
-    if next != sections { sections = next }
+    nativeBrowserClientID = grant["nativeBrowserClientId"]
     replaceToken(replacement)
   }
   func updatePath(_ nextPath: String) {
@@ -121,8 +116,8 @@ final class ChatAPI: ObservableObject {
     path = nextPath
     highlightMessageID = nil
   }
-  /// All pages admitted by the home follow the same renewal and retirement.
-  func childPage(_ path: String) -> ChatAPI? {
+  /// All pages admitted by the home follow the same renewal and retirement. One kept does not: its holder ends it.
+  func childPage(_ path: String, kept: Bool = false) -> ChatAPI? {
     credentialLock.lock()
     defer { credentialLock.unlock() }
     guard !token.isEmpty else { return nil }
@@ -134,7 +129,7 @@ final class ChatAPI: ObservableObject {
     grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
     guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
     page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
-    children.add(page)
+    if !kept { children.add(page) }
     return page
   }
 
@@ -174,14 +169,12 @@ final class ChatAPI: ObservableObject {
     for page in children.allObjects { page.retire() }
     children.removeAllObjects()
     cachedHome = nil
-    credentialLock.lock()
-    token = ""
-    credentialLock.unlock()
+    credentialLock.withLock { token = "" }
     // A request made just before this may still be starting its task, and starting one
     // in an invalidated session aborts the app. `deinit` invalidates it.
     session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
   }
-  private func request(_ path: String, _ method: String) throws -> URLRequest {
+  func request(_ path: String, _ method: String) throws -> URLRequest {
     credentialLock.lock()
     defer { credentialLock.unlock() }
     guard !token.isEmpty, path.hasPrefix("/api/"),
@@ -191,28 +184,23 @@ final class ChatAPI: ObservableObject {
     var request = URLRequest(url: url)
     request.httpMethod = method
     applyFinanceHeaders(&request, method: method, url: url)
+    applyBuildHeaders(&request, method: method, url: url)
     if method != "GET" { request.setValue(endpoint.absoluteString, forHTTPHeaderField: "Origin") }
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     return request
   }
+  /// `renewed`: the request already went out with a newer bearer, so a refusal now is final.
   private func check(
     _ response: URLResponse, for request: URLRequest, _ data: Data = Data(),
-    notifyRenewal: Bool = true, allowNotModified: Bool = false, requestBody: [String: Any]? = nil
+    renewed: Bool = false, allowNotModified: Bool = false, requestBody: [String: Any]? = nil
   ) throws {
     guard isActive else { throw CancellationError() }
     guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-    if response.statusCode == 401 && notifyRenewal {
-      DispatchQueue.main.async { [weak self] in
-        guard let self, self.isActive, self.usesCurrentBearer(request) else { return }
-        self.authorizationFailed?()
-      }
-    }
     let ok = (200..<300).contains(response.statusCode) || (allowNotModified && response.statusCode == 304)
     guard ok else {
-      if let url = request.url, let components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
-        let rawPath = components.percentEncodedPath + (components.percentEncodedQuery.map { "?\($0)" } ?? "")
-        evictReadFailure(path: rawPath, method: request.httpMethod ?? "GET", body: requestBody,
-                         status: response.statusCode, renewalAttempted: !notifyRenewal)
+      if let path = request.url.flatMap(Self.apiPath(of:)) {
+        evictReadFailure(path: path, method: request.httpMethod ?? "GET", body: requestBody,
+                         status: response.statusCode, renewalAttempted: renewed)
       }
       let body = try? JSONDecoder().decode(ChatValue.self, from: data)
       let detail = body?["error"]["message"].text
@@ -223,73 +211,74 @@ final class ChatAPI: ObservableObject {
         details: body?["error"]["details"] ?? .null)
     }
   }
-  private func usesCurrentBearer(_ request: URLRequest) -> Bool {
+  /// The same request with the bearer held now, or nil while that is still the refused one.
+  private func reissued(_ request: URLRequest) -> URLRequest? {
     credentialLock.withLock {
-      request.value(forHTTPHeaderField: "Authorization") == "Bearer \(token)"
+      let bearer = "Bearer \(token)"
+      guard !token.isEmpty, request.value(forHTTPHeaderField: "Authorization") != bearer else { return nil }
+      var next = request
+      next.setValue(bearer, forHTTPHeaderField: "Authorization")
+      return next
     }
   }
 
-  @MainActor private func waitForReplacement(of request: URLRequest) async -> Bool {
-    guard isActive, !Task.isCancelled else { return false }
-    if !usesCurrentBearer(request) { return true }
-    guard authorizationFailed != nil else { return false }
+  @MainActor private func renewed(_ request: URLRequest, stream: Bool) async -> URLRequest? {
+    guard isActive else { return nil }
+    let refused = request.value(forHTTPHeaderField: "Authorization").map { String($0.dropFirst("Bearer ".count)) }
+    if let refused, let source = ChatSessionSource.current, source.issued(refused) {
+      // A bearer is refused before the request is acted on, so a write is sent again too.
+      if reissued(request) == nil, let next = await source.renew(refused) { replaceToken(next) }
+      return reissued(request)
+    }
+    if reissued(request) == nil { authorizationFailed?() }
+    // The page renews in its own time: only a read is replayed, and its screen reopens a stream.
+    let method = request.httpMethod ?? "GET"
+    let reads = method == "GET" || request.url.flatMap(Self.apiPath(of:))
+      .map { ChatReadCache.isReadOnlyPost(path: $0, method: method) } == true
+    guard reads, !stream, !Task.isCancelled else { return nil }
+    if let next = reissued(request) { return next }
+    guard authorizationFailed != nil else { return nil }
     let revision = credentialRevision
-    return await withTaskGroup(of: Bool.self) { group in
+    return await withTaskGroup(of: URLRequest?.self) { group in
       group.addTask { @MainActor in
-        for await next in self.$credentialRevision.values where next != revision {
-          return self.isActive && !self.usesCurrentBearer(request)
-        }
-        return false
+        for await next in self.$credentialRevision.values where next != revision { return self.reissued(request) }
+        return nil
       }
       // An imported session or an unavailable refresh may never send a replacement.
       group.addTask {
         try? await Task.sleep(for: .seconds(5))
-        return false
+        return nil
       }
-      let replaced = await group.next() ?? false
+      let next = await group.next() ?? nil
       group.cancelAll()
-      return replaced
+      return next
     }
   }
 
   private func withRenewal<T>(
-    _ request: URLRequest, path: String, read: (URLRequest, Bool) async throws -> T
+    _ request: URLRequest, stream: Bool = false, read: (URLRequest, Bool) async throws -> T
   ) async throws -> T {
     do {
-      return try await read(request, true)
-    } catch let failure as ChatFailure where failure.status == 401
-      && (request.httpMethod == "GET" || ChatReadCache.isReadOnlyPost(path: path, method: request.httpMethod ?? "")) {
-      // Only replay a read after the shell renewed this route's grant.
-      let replaced = await waitForReplacement(of: request)
+      return try await read(request, false)
+    } catch let failure as ChatFailure where failure.status == 401 {
+      let retry = await renewed(request, stream: stream)
       try Task.checkCancellation()
-      guard replaced else {
+      guard let retry else {
         if !isActive { ChatReadCache.shared.retireScope(cacheScope, generation: generation) }
         throw failure
       }
-      var retry = try self.request(path, request.httpMethod ?? "GET")
-      retry.httpBody = request.httpBody
-      for (key, value) in request.allHTTPHeaderFields ?? [:] where key.caseInsensitiveCompare("Authorization") != .orderedSame {
-        retry.setValue(value, forHTTPHeaderField: key)
-      }
-      guard retry.value(forHTTPHeaderField: "Authorization") != request.value(forHTTPHeaderField: "Authorization")
-      else { throw failure }
-      return try await read(retry, false)
+      return try await read(retry, true)
     }
   }
 
-  private func responseData(for request: URLRequest, path: String) async throws -> Data {
-    try await responsePayload(for: request, path: path, allowNotModified: false, requestBody: nil).0
-  }
-
   private func responsePayload(
-    for request: URLRequest, path: String, allowNotModified: Bool, requestBody: [String: Any]?
+    for request: URLRequest, allowNotModified: Bool = false, requestBody: [String: Any]? = nil,
+    send: (URLRequest) async throws -> (Data, URLResponse)
   ) async throws -> (Data, HTTPURLResponse) {
-    try await withRenewal(request, path: path) { req, notify in
-      let (data, response) = try await session.data(for: req)
-      try check(
-        response, for: req, data, notifyRenewal: notify,
-        allowNotModified: allowNotModified, requestBody: requestBody
-      )
+    try await withRenewal(request) { request, renewed in
+      let (data, response) = try await send(request)
+      try check(response, for: request, data, renewed: renewed,
+                allowNotModified: allowNotModified, requestBody: requestBody)
       guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
       return (data, http)
     }
@@ -298,7 +287,7 @@ final class ChatAPI: ObservableObject {
 
 extension ChatAPI {
   func download(_ path: String, to destination: URL) async throws {
-    try await withRenewal(request(path, "GET"), path: path) { req, notify in
+    try await withRenewal(request(path, "GET")) { req, renewed in
       let (temporary, response) = try await session.download(for: req)
       defer { try? FileManager.default.removeItem(at: temporary) }
       var detail = Data()
@@ -307,7 +296,7 @@ extension ChatAPI {
         defer { try? handle.close() }
         detail = (try? handle.read(upToCount: 65_536)) ?? Data()
       }
-      try check(response, for: req, detail, notifyRenewal: notify)
+      try check(response, for: req, detail, renewed: renewed)
       try Task.checkCancellation()
       guard isActive else { throw CancellationError() }
       #if os(iOS)
@@ -319,22 +308,43 @@ extension ChatAPI {
 
   func buildRequest(_ path: String, _ method: String) throws -> URLRequest { try request(path, method) }
   func executeDeltaPayload(
-    for req: URLRequest, path: String, allowNotModified: Bool, requestBody: [String: Any]?
+    for req: URLRequest, allowNotModified: Bool, requestBody: [String: Any]?
   ) async throws -> (Data, HTTPURLResponse) {
-    try await responsePayload(for: req, path: path, allowNotModified: allowNotModified, requestBody: requestBody)
+    try await responsePayload(for: req, allowNotModified: allowNotModified, requestBody: requestBody) {
+      try await session.data(for: $0)
+    }
+  }
+  func directMessagePath(for user: String) async throws -> String {
+    try await conversationPath(with: user) { try await get("/api/v1/messaging/dm/" + user, "POST", [:]) }
+  }
+  func agentConversationPath(for agent: String) async throws -> String {
+    try await conversationPath(with: agent) {
+      try await get("/api/v1/messaging/channels/conversations", "POST", ["agentIds": [agent], "userIds": [String]()])
+    }
+  }
+  private func conversationPath(with id: String, open: () async throws -> ChatValue) async throws -> String {
+    guard UUID(uuidString: id) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
+    let room = try await open()
+    guard isActive, UUID(uuidString: room.id) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
+    return "/channels/" + room.id
   }
   func bytes(_ path: String) async throws -> Data {
-    try await responseData(for: request(path, "GET"), path: path)
+    try await responsePayload(for: request(path, "GET")) { try await session.data(for: $0) }.0
   }
   func previewBytes(_ path: String, body: Data) async throws -> Data {
     var req = try request(path, "POST")
     req.setValue("application/json", forHTTPHeaderField: "Content-Type")
     req.httpBody = body
-    return try await responseData(for: req, path: path)
+    return try await responsePayload(for: req) { try await session.data(for: $0) }.0
   }
 
   func activitySocket() throws -> URLSessionWebSocketTask {
-    var request = try self.request("/api/v1/messaging/activity", "GET")
+    try socket("/api/v1/messaging/activity")
+  }
+
+  /// A socket to the same server, authorised by the bearer header: the token never rides in the address.
+  func socket(_ path: String) throws -> URLSessionWebSocketTask {
+    var request = try self.request(path, "GET")
     guard let source = request.url,
       var components = URLComponents(url: source, resolvingAgainstBaseURL: false)
     else { throw URLError(.badURL) }
@@ -355,17 +365,21 @@ extension ChatAPI {
     req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
     req.setValue("application/json", forHTTPHeaderField: "Content-Type")
     req.httpBody = try JSONSerialization.data(withJSONObject: body)
-    let (bytes, response) = try await session.bytes(for: req)
-    try check(response, for: req)
-    return bytes
+    return try await openStream(req)
+  }
+  func openStream(_ request: URLRequest) async throws -> URLSession.AsyncBytes {
+    try await withRenewal(request, stream: true) { request, renewed in
+      let (bytes, response) = try await session.bytes(for: request)
+      try check(response, for: request, renewed: renewed)
+      return bytes
+    }
   }
   func upload(
     _ bytes: Data, name: String, mime: String, path: String = "/api/v1/knowledge/uploads",
-    method: String = "POST", fields: [String: String] = [:]
+    method: String = "POST", fields: [String: String] = [:], progress: (@Sendable (Double) -> Void)? = nil
   ) async throws -> ChatValue {
     let boundary = UUID().uuidString
-    let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(
-      separator: "_")
+    let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(separator: "_")
     var req = try request(path, method)
     req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
     var head = Data()
@@ -377,7 +391,6 @@ extension ChatAPI {
     head.append(Data("filename=\"\(name)\"\r\nContent-Type: \(mime)\r\n\r\n".utf8))
     let tail = Data("\r\n--\(boundary)--\r\n".utf8)
     let result: Data
-    let response: URLResponse
     if method == "POST", bytes.count > 256 * 1024 {
       let bodyURL = FileManager.default.temporaryDirectory.appendingPathComponent("upload-\(boundary).tmp")
       defer { try? FileManager.default.removeItem(at: bodyURL) }
@@ -393,94 +406,14 @@ extension ChatAPI {
         try handle.write(contentsOf: bytes)
         try handle.write(contentsOf: tail)
       }
-      (result, response) = try await session.upload(for: req, fromFile: bodyURL)
+      result = try await responsePayload(for: req) { try await session.upload(for: $0, fromFile: bodyURL, delegate: progress.map(ChatUploadProgress.init)) }.0
     } else {
       var data = Data(capacity: head.count + bytes.count + tail.count)
       data.append(head)
       data.append(bytes)
       data.append(tail)
-      (result, response) = try await session.upload(for: req, from: data)
+      result = try await responsePayload(for: req) { try await session.upload(for: $0, from: data, delegate: progress.map(ChatUploadProgress.init)) }.0
     }
-    try check(response, for: req, result)
     return try JSONDecoder().decode(ChatValue.self, from: result)["data"]
-  }
-}
-
-extension ChatAPI {
-  func stream(
-    _ thread: String, after: String, connected: (@MainActor () async -> Void)? = nil,
-    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
-  ) async throws {
-    try await eventStream("/api/v1/messaging/threads/\(thread)/stream", after: after,
-                          connected: connected, receive: receive)
-  }
-
-  func channelEvents(
-    after: String, connected: @escaping @MainActor () async -> Void,
-    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
-  ) async throws {
-    try await eventStream("/api/v1/messaging/events/stream", after: after, connected: connected, receive: receive)
-  }
-
-  private func eventStream(
-    _ path: String, after: String, connected: (@MainActor () async -> Void)? = nil,
-    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
-  ) async throws {
-    var request = try request(path, "GET")
-    request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
-    if !after.isEmpty { request.setValue(after, forHTTPHeaderField: "Last-Event-ID") }
-    let (stream, response) = try await session.bytes(for: request)
-    try check(response, for: request)
-    try Task.checkCancellation()
-    // Nothing was listening until now, so a read from a moment ago may already be out of date.
-    ChatReadCache.shared.noteMutation(generation: generation)
-    await connected?()
-    var name = ""
-    var id = ""
-    for try await line in stream.lines {
-      try Task.checkCancellation()
-      if line.hasPrefix("event:") {
-        name = String(line.dropFirst(6)).trimmingCharacters(in: .whitespaces)
-      }
-      if line.hasPrefix("id:") {
-        id = String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces)
-      }
-      // Nessie emits one JSON data line per event.
-      if line.hasPrefix("data:"),
-        let value = try? JSONDecoder().decode(ChatValue.self, from: Data(line.dropFirst(5).utf8)) {
-        // The server says something changed: the read this event asks for must reach the server.
-        ChatReadCache.shared.noteMutation(generation: generation)
-        await receive(name, id, value)
-        name = ""
-        id = ""
-      }
-    }
-  }
-}
-
-extension ChatAPI {
-  /// One subscription per visible home or transcript. A reconnect also refreshes through the
-  /// current entitlement, as a replay cannot recover every change.
-  @MainActor func followChannels(
-    after: String, connected: @escaping @MainActor () -> Void,
-    receive: @escaping @MainActor (String, String, ChatValue) -> Void
-  ) async {
-    var cursor = after
-    var pause: Duration = .milliseconds(1500)
-    while isActive && !Task.isCancelled {
-      let began = Date()
-      do {
-        try await channelEvents(after: cursor, connected: {
-          if self.isActive && !Task.isCancelled { connected() }
-        }, receive: { name, id, envelope in
-          guard self.isActive, !Task.isCancelled else { return }
-          if !id.isEmpty { cursor = id }
-          let event = name.isEmpty ? envelope["type"].text : name
-          receive(event, id, envelope["data"])
-        })
-      } catch where Task.isCancelled { return } catch {}
-      pause = Date().timeIntervalSince(began) > 10 ? .milliseconds(1500) : min(pause * 2, .seconds(15))
-      do { try await Task.sleep(for: pause) } catch { return }
-    }
   }
 }

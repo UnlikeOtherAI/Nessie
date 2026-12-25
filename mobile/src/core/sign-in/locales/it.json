@@ -1,0 +1,168 @@
+{
+  "headline": {
+    "work": "Tra una riunione e l’altra possono succedere cose belle.",
+    "family": "La casa, un po’ più organizzata."
+  },
+  "signIn": {
+    "getIn": "Entra",
+    "signIn": "Accedi",
+    "loadFailed": "Impossibile caricare le opzioni di accesso. Controlla la connessione e riprova.",
+    "retry": "Ricarica le opzioni di accesso",
+    "none": "Nessun provider di accesso configurato.",
+    "finishing": "Accesso in corso…",
+    "addTitle": "Aggiungi un altro account",
+    "addLede": "Accedi con un altro account. Resti connesso come {{email}} e puoi passare da un account all’altro dal menu account.",
+    "accounts": "Connessi su questo dispositivo",
+    "continueAs": "Continua come {{email}}",
+    "continueFailed": "{{email}} non è più connesso su questo dispositivo. Accedi di nuovo.",
+    "ended": "La sessione è terminata. Accedi di nuovo per continuare.",
+    "language": "Lingua",
+    "documentation": "Documentazione",
+    "local": "Sviluppo locale"
+  },
+  "reasons": {
+    "cancelled": "Accesso annullato.",
+    "expired": "La sessione di accesso è scaduta. Riprova.",
+    "unconfirmed": "Impossibile confermare l’accesso. Riprova.",
+    "failed": "Impossibile completare l’accesso. Riprova.",
+    "offline": "Controlla la connessione e riprova.",
+    "limited": "Troppi tentativi. Riprova tra {{minutes}} min.",
+    "unavailable": "Il servizio di accesso non ha risposto. Riprova tra un momento.",
+    "accessDenied": "L’accesso a questo team non è stato concesso. Contatta chi amministra il team.",
+    "accessUnavailable": "Al momento non possiamo verificare l’accesso al team. Riprova ad accedere tra poco.",
+    "accessUnverified": "Sei stato disconnesso perché UnlikeOtherAI, il servizio con cui accedi, non è riuscito a confermare il tuo accesso a questo team. Accedi di nuovo per continuare.",
+    "deactivated": "Il tuo accesso a questa organizzazione è stato disattivato. Chiedi a uno dei suoi proprietari o amministratori di riattivarlo, oppure accedi con un altro account.",
+    "membershipEnded": "Per UnlikeOtherAI, il servizio con cui accedi, non sei più membro di questa organizzazione. Se è un errore, rivolgiti a uno dei suoi proprietari o amministratori, oppure accedi di nuovo per aprire un’altra organizzazione.",
+    "credentials": "Email o password non validi.",
+    "accountLimit": "Esci da un account su questo dispositivo per aggiungerne un altro.",
+    "accountConflict": "Questo accesso non corrisponde all’account Nessie che abbiamo per te. Contatta l’assistenza per risolvere il problema.",
+    "roleUnknown": "Nessie non riconosce il tuo ruolo in questa organizzazione. Chiedi a un proprietario o a un amministratore di cambiarlo.",
+    "providerGone": "L’accesso UnlikeOtherAI non è disponibile in questa installazione.",
+    "otherTeam": "La sessione rinnovata non ha aperto il team richiesto. Riprova a cambiare team."
+  },
+  "entry": {
+    "needsBrowser": "Apri il link di accesso della tua organizzazione in un browser web. Questa app non può ancora completare questo accesso.",
+    "openBrowser": "Continua nel browser",
+    "browserFailed": "Impossibile aprire l’accesso nel browser. Riprova.",
+    "brokenLink": "Questo link di accesso all’organizzazione non è valido. Apri un nuovo link della tua organizzazione.",
+    "unavailable": "Questo team non è disponibile o il tuo accesso è cambiato.",
+    "tryAgain": "Riprova",
+    "opening": "Apertura di {{name}}…",
+    "noTeam": {
+      "work": "Non fai ancora parte di un team",
+      "family": "Non fai ancora parte di una famiglia"
+    },
+    "noTeamDetail": "Accetta un invito, creane uno nuovo o accedi con un altro account.",
+    "otherAccount": "Aggiungi un altro account",
+    "signOut": "Esci"
+  },
+  "invitations": {
+    "title": "Inviti",
+    "invitedBy": "Invito di {{name}}",
+    "accept": "Accetta",
+    "decline": "Rifiuta",
+    "accepting": "Accettazione…",
+    "acceptFailed": "Impossibile accettare questo invito. Riprova.",
+    "declineFailed": "Impossibile rifiutare l’invito. Riprova."
+  },
+  "teams": {
+    "title": "Team",
+    "team": "Team",
+    "add": "Aggiungi un team o una famiglia",
+    "create": "Crea un team",
+    "organisationWide": "Tutta l’organizzazione",
+    "empty": "Nessun risultato",
+    "close": "Chiudi",
+    "switchAccountFailed": "{{email}} non è più connesso su questo dispositivo. Aggiungilo di nuovo dal menu account.",
+    "switch": {
+      "unavailable": "Questo team non è disponibile o il tuo accesso è cambiato.",
+      "unknown": "Impossibile confermare se il passaggio a {{target}} sia stato completato. Controlla la connessione e aggiorna la pagina prima di riprovare.",
+      "reauthenticate": "Impossibile completare il passaggio a {{target}}. Accedi di nuovo quando vuoi continuare.",
+      "currentTeam": "team attuale",
+      "base": "Impossibile passare a {{target}}. Sei ancora nel {{current}}.",
+      "verification": "Questo team richiede un’ulteriore verifica dell’accesso.",
+      "serviceUnavailable": "Il servizio di accesso non ha risposto. Riprova tra un momento.",
+      "conflict": "Un altro aggiornamento della sessione è terminato prima. Riprova.",
+      "signInUoa": "Accedi tramite il tuo provider di accesso per aprire il team.",
+      "unlinked": "Questo team non è collegato al tuo provider di accesso e non può essere aperto. Accedere di nuovo non servirà. Un amministratore deve ricrearlo presso quel provider."
+    }
+  },
+  "create": {
+    "title": {
+      "organisation": "Crea un’organizzazione",
+      "team": "Crea un team",
+      "family": "Crea una famiglia"
+    },
+    "what": "Cosa vuoi creare?",
+    "inOrganisation": "In {{name}}",
+    "inThisOrganisation": "In questa organizzazione",
+    "newOrganisation": "Nuova organizzazione",
+    "name": "Nome",
+    "nameRequired": "Inserisci un nome.",
+    "familyName": "Nome della famiglia",
+    "example": {
+      "organisation": "ad es. Acme S.r.l.",
+      "team": "ad es. Design",
+      "family": "ad es. I Rossi"
+    },
+    "explanation": {
+      "organisation": "Crea l’organizzazione in UnlikeOtherAI, di cui sarai proprietario, e apre il suo primo team.",
+      "team": "Aggiunge un team alla tua organizzazione attuale e lo apre.",
+      "family": "Diventi il primo genitore della famiglia e poi aggiungi tutti gli altri."
+    },
+    "submit": {
+      "organisation": "Crea organizzazione",
+      "team": "Crea team",
+      "family": "Crea famiglia"
+    },
+    "failed": "Impossibile creare. Non è stato modificato nulla — riprova."
+  },
+  "address": {
+    "taken": "Questo indirizzo è già in uso.",
+    "tooShort": "Usa almeno 2 caratteri.",
+    "tooLong": "Usa al massimo 63 caratteri.",
+    "charset": "Usa solo lettere, numeri e trattini. L’indirizzo deve iniziare e finire con una lettera o un numero.",
+    "doubleHyphen": "Non sono consentiti due trattini consecutivi.",
+    "allDigits": "Un indirizzo non può contenere solo numeri.",
+    "reserved": "Questo indirizzo è riservato.",
+    "checking": "Verifica disponibilità…",
+    "available": "Disponibile",
+    "label": "Indirizzo",
+    "explanation": "L’indirizzo web di questo elemento. Potrai modificarlo in seguito.",
+    "example": {
+      "organisation": "ad es. acme",
+      "team": "ad es. design"
+    }
+  },
+  "region": {
+    "title": "Regione di fatturazione",
+    "help": "Prezzi e addebiti saranno in {{currency}}. Non sarà possibile modificarlo in seguito.",
+    "names": {
+      "UK": "Regno Unito",
+      "US": "Stati Uniti",
+      "EUROPE": "Europa"
+    }
+  },
+  "firstRun": {
+    "eyebrow": "Configurazione iniziale",
+    "title": "Crea l’account proprietario per questo team Nessie.",
+    "detail": "Qui nessuno ha ancora un account. Il primo si crea con il token dell’indirizzo di configurazione del server.",
+    "email": "Email",
+    "displayName": "Nome visualizzato",
+    "password": "Password",
+    "token": "Token di configurazione",
+    "create": "Crea account proprietario",
+    "failed": "Configurazione iniziale non riuscita",
+    "passwordShort": "Usa almeno 8 caratteri.",
+    "tokenRefused": "Questo token non è valido. Copialo di nuovo dall’indirizzo di configurazione.",
+    "done": "Il primo account esiste già. Accedi.",
+    "required": "Obbligatorio",
+    "invalidEmail": "Inserisci un indirizzo email valido."
+  },
+  "code": {
+    "title": "Codice di accesso monouso",
+    "detail": "Incolla il codice o il suo JSON per creare una nuova sessione.",
+    "signIn": "Accedi",
+    "refused": "Il codice non è valido, è scaduto o non è disponibile."
+  }
+}

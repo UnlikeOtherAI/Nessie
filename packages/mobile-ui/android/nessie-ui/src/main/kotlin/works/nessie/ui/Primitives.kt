@@ -84,10 +84,12 @@ fun NessieText(
     isHeading: Boolean = false,
     tabularNumbers: Boolean = false,
     selectable: Boolean = false,
+    fontFamily: FontFamily? = null,
 ) {
     val palette = LocalNessiePalette.current
     val style = nessieTextStyle(role).copy(
         color = tint.takeOrElse { palette[color] },
+        fontFamily = fontFamily ?: role.style.fontFamily,
         textAlign = textAlign,
         fontFeatureSettings = if (tabularNumbers) "tnum" else null,
     )
@@ -110,7 +112,7 @@ enum class NessieIconSize(val dp: Dp) {
     Hero(NessieSize.iconHero),
 }
 
-private val iconFont = FontFamily(Font(R.font.nessie_material_icons))
+internal val iconFont = FontFamily(Font(R.font.nessie_material_icons))
 
 /** One icon from the shared vocabulary. Decorative unless given a label. */
 @Composable

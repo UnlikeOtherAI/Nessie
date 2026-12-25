@@ -1,0 +1,41 @@
+{
+  "mode": "aggregate",
+  "groups": [
+    {
+      "city": "york",
+      "venues": 4000,
+      "with_email": 312
+    },
+    {
+      "city": "prague",
+      "venues": 340,
+      "with_email": 300
+    }
+  ],
+  "total": 2,
+  "truncated": false,
+  "anchor": "2026-11-24T10:00:00.000Z",
+  "columns": [
+    {
+      "key": "city",
+      "name": "City",
+      "kind": "enum",
+      "source": "dimension",
+      "columnId": "0f8fad5b-d9cb-469f-a165-70867728950f"
+    },
+    {
+      "key": "venues",
+      "name": "Number of rows",
+      "kind": "integer",
+      "source": "metric",
+      "columnId": null
+    },
+    {
+      "key": "with_email",
+      "name": "Rows with a value in Email",
+      "kind": "integer",
+      "source": "metric",
+      "columnId": null
+    }
+  ]
+}

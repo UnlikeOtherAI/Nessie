@@ -9,6 +9,7 @@ export type DeviceRegistrationResult =
 type RegistrationInput = RegisterDeviceRequest & {
   organizationId: string
   registrationVersion: bigint
+  sessionId?: string
   userId: string
   uoaIdentity?: UoaSessionIdentity
 }
@@ -32,12 +33,41 @@ const isUniqueViolation = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
 
 /**
+ * The person this installation belongs to has signed in again since it last
+ * told us anything. An update that took the keys of the old app along ends in
+ * exactly this state, so they may give the installation a new recovery key.
+ *
+ * A bearer alone is not enough. An UnlikeOtherAI session keeps its id through
+ * renewals and team switches, so one that began after the last registration can
+ * only come from a new sign-in. A local session gets a new id at every switch
+ * and proves nothing. Nobody but the owner on record gets this far, and what
+ * the last registration left behind (`inactiveAt` too) must be older.
+ */
+const ownerSignedInAgain = async (
+  prisma: Pick<PrismaClient, 'authSession'>,
+  current: DeviceToken,
+  input: RegistrationInput,
+): Promise<boolean> => {
+  if (!input.sessionId || !input.uoaIdentity || current.userId !== input.userId) return false
+  if (input.registrationVersion <= current.registrationVersion) return false
+  const session = await prisma.authSession.findUnique({
+    where: { id: input.sessionId },
+    select: { createdAt: true, revokedAt: true, userId: true },
+  })
+  if (!session || session.revokedAt || session.userId !== input.userId) return false
+  return session.createdAt > current.lastSeenAt
+    && (current.inactiveAt === null || session.createdAt > current.inactiveAt)
+}
+
+/**
  * Registers one physical installation. A native push token is routing data,
  * not proof of possession: moving it between people requires the installation
  * proof that was issued when the device first registered or last transferred.
+ * Why the owner may replace a lost key, and nobody else:
+ * docs/plans/2026-12-24-native-without-webview/native-actions.md.
  */
 export const registerDeviceToken = async (
-  prisma: Pick<PrismaClient, 'deviceToken'>,
+  prisma: Pick<PrismaClient, 'authSession' | 'deviceToken'>,
   input: RegistrationInput,
 ): Promise<DeviceRegistrationResult> => {
   const updateData = {
@@ -91,14 +121,20 @@ export const registerDeviceToken = async (
       && !current.deviceRecoveryKeyHash
       && input.registrationVersion > current.registrationVersion
     const proofMatchesCurrent = proofMatches(current.ownershipProofHash, input.ownershipProof)
-    if (requiresProof && !proofMatchesCurrent && !recoveryKeyMatches && !canBootstrapLegacyTombstone) {
+    const replacesLostKey = input.deviceRecoveryKey !== undefined
+      && !proofMatchesCurrent
+      && !recoveryKeyMatches
+      && await ownerSignedInAgain(prisma, current, input)
+    if (requiresProof && !proofMatchesCurrent && !recoveryKeyMatches
+      && !canBootstrapLegacyTombstone && !replacesLostKey) {
       return { device: current, kind: 'ownership_proof_required' }
     }
 
     // Existing rows receive their first proof on an active same-owner refresh.
     // A transfer or tombstone revival rotates it so the former account cannot
-    // rebind this physical installation later.
-    const recoveryKeyHash = !current.deviceRecoveryKeyHash && input.deviceRecoveryKey
+    // rebind this physical installation later. So does a new recovery key: the
+    // proof that went with the lost one ends too.
+    const recoveryKeyHash = input.deviceRecoveryKey && (!current.deviceRecoveryKeyHash || replacesLostKey)
       ? deviceRecoveryKeyHash(input.deviceRecoveryKey)
       : undefined
     const ownershipProof = (!current.ownershipProofHash
@@ -114,7 +150,7 @@ export const registerDeviceToken = async (
           organizationId: input.organizationId,
           userId: input.userId,
         }),
-        ...(recoveryKeyHash ? { deviceRecoveryKeyHash: null } : {}),
+        ...(recoveryKeyHash ? { deviceRecoveryKeyHash: current.deviceRecoveryKeyHash } : {}),
       },
       data: {
         ...updateData,

@@ -26,6 +26,7 @@ private struct CashEditorContent: View {
   let current: () -> Bool
   let refresh: () -> Void
   @State private var draft: CashEntry
+  @State private var start: CashEntry
   @State private var busy = false
   @State private var saved: String?
   @State private var duplicate: String?
@@ -38,7 +39,9 @@ private struct CashEditorContent: View {
     self.current = current
     self.refresh = refresh
     let today = DateFormatter.financeDay.string(from: Date())
-    _draft = State(initialValue: CashEntry(action: session.route.cashAction, page: page, today: today))
+    let entry = CashEntry(action: session.route.cashAction, page: page, today: today)
+    _draft = State(initialValue: entry)
+    _start = State(initialValue: entry)
   }
 
   var body: some View {
@@ -67,6 +70,7 @@ private struct CashEditorContent: View {
     }
     .disabled(busy)
     .nessiePageMargin()
+    .financeUnsaved(saved == nil && uncertain == nil && draft != start)
   }
 
   private func clearError() {
@@ -113,6 +117,9 @@ func cashFailure(_ error: Error) -> String {
     "FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED": "receiptLines.upgradeRequired",
     "FINANCE_CASH_MATCHED_RECEIPT": "matchedReceipt",
     "FINANCE_CASH_RECEIPT_CURRENCY": "receiptCurrency",
+    "STORAGE_QUOTA_EXCEEDED": "storageQuota",
+    "FINANCE_CASH_STORAGE_QUOTA": "storageQuota",
+    "FINANCE_CASH_RECEIPT_CREDITS": "receiptCredits",
     "FINANCE_CASH_CLOSED_PERIOD": "closedPeriod",
     "FINANCE_CASH_ACCOUNT_ARCHIVED": "accountArchived",
     "FINANCE_CASH_ACCOUNT_HAS_SCHEDULES": "accountHasSchedules",

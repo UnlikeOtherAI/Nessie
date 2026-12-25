@@ -6,12 +6,19 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import works.nessie.family.ui.FamButton
 import works.nessie.family.ui.FamDisc
@@ -54,7 +61,7 @@ internal fun FamilyScreen(
     mark: (@Composable () -> Unit)? = null, toast: NessieToast? = null,
     onDismissToast: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) {
-    val isPushed = LocalFamilyPushed.current
+    val isPushed = familyPushed()
     val bar = @Composable {
         NessieTopBar(
             title, leading = familyLeading(session),
@@ -132,6 +139,26 @@ internal fun <Value> FamilyLoad(
         },
         rows, retry, content,
     )
+}
+
+/**
+ * A read that is never kept past its screen: the Safe, a child's own chats and the plan. It goes to
+ * the server each time, and what was shown goes when the person may no longer see it.
+ */
+@Composable
+internal fun <T> familyUncachedRead(key: Any, version: Int, load: suspend () -> T): Read<T> {
+    var state by remember(key) { mutableStateOf(Read<T>()) }
+    LaunchedEffect(key, version, LocalGrantRevision.current) {
+        state = state.copy(loading = true, failed = false)
+        state = try {
+            Read(withContext(PageReadMode(forceNetwork = true)) { load() }, loading = false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Read(if (error.accessLost) null else state.value, loading = false, failed = true)
+        }
+    }
+    return state
 }
 
 /**

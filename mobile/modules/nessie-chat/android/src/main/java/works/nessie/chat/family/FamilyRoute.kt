@@ -3,7 +3,6 @@ package works.nessie.chat
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieEmptyState
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieScreen
@@ -166,7 +165,7 @@ internal fun FamilyPage(session: PageSession) {
             FamilySection.Calendar -> FamilyCalendarPage(session)
             FamilySection.Helpers -> FamilyHelpersPage(session, asked("tab"))
             FamilySection.Notes -> FamilyNotesPage(session)
-            FamilySection.Note -> FamilyNotePage(session, value(2))
+            FamilySection.Note -> FamilyNotesView(session, value(2))
             FamilySection.Safe -> FamilySafePage(session, asked("tab"))
             FamilySection.Parents -> FamilyParentsPage(session)
             FamilySection.People -> FamilyPeoplePage(session)
@@ -178,7 +177,7 @@ internal fun FamilyPage(session: PageSession) {
             FamilySection.Help -> FamilyHelpPage(session)
             FamilySection.Setup -> FamilySetupPage(session, value(2))
             null -> NessieScreen(topBar = {
-                NessieTopBar(session.fam("shell.navigation.logo"), leading = NessieBarLeading.Back { session.emit("back") })
+                NessieTopBar(session.fam("shell.navigation.logo"), leading = familyLeading(session))
             }) { NessieEmptyState(session.copy("Conversation unavailable"), icon = NessieIconName.CircleHelp) }
         }
     }

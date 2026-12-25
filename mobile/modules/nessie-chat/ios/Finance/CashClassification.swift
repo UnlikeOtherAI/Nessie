@@ -119,7 +119,9 @@ private struct CashClassificationEditor: View {
         } else { NessieNotice(cashLabel("classificationConflict"), tone: .warning) }
       }
       NessieButton(financeCopy("cancel"), action: cancel)
-    }.nessiePageMargin().onAppear {
+    }.nessiePageMargin()
+    .financeUnsaved(draft.map { $0 != CashAllocation(data["current"]) } ?? false)
+    .onAppear {
       if draft == nil { draft = CashAllocation(data["current"]) }
     }
   }

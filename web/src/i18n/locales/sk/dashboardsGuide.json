@@ -69,7 +69,8 @@
     "after": [
       "Usporiadanie sa uloží na konci každého ťahania alebo zmeny veľkosti: riadok pod nadpisom hovorí <strong>Ukladá sa…</strong>, potom <strong>Uložené</strong>. <strong>Hotovo</strong> iba ukončí úpravy, takže nie je čo uložiť ani zahodiť. Ak niekto iný dashboard zmenil, kým ho usporadúvate, riadok hovorí <strong>Práve teraz upravil niekto iný</strong> a dashboard sa znova načíta s jeho zmenou.",
       "Dashboard si drží samostatné usporiadanie pre široké, stredné a telefónne obrazovky. Usporiadate ten, ktorý práve vidíte.",
-      "Dashboard otvorený vedľa konverzácie sa usporadúva rovnako, s <strong>Upraviť rozloženie</strong> a <strong>Hotovo</strong>."
+      "Dashboard otvorený vedľa konverzácie sa usporadúva rovnako, s <strong>Upraviť rozloženie</strong> a <strong>Hotovo</strong>.",
+      "Nástenku usporiadate aj v aplikáciách pre telefón a tablet: v ponuke vpravo hore vyberte <strong>Upraviť</strong> a potom widget potiahnite za úchytku alebo použite voľby presunu a veľkosti v jeho ponuke. Telefón zobrazuje jeden stĺpec, v ktorom meníte poradie a výšku widgetov; na širšej obrazovke môžete zmeniť aj ich šírku a umiestniť ich vedľa seba."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Vyberte <strong>Pridať widget</strong>. Widget sa objaví na spodku dashboardu; presuňte ho tam, kam patrí."
     ],
     "after": [
-      "Panel pridá widget v jeho najjednoduchšej podobe a používa zdroje, ktoré už existujú. Ak chcete pripojiť nový zdroj, zmeniť alebo odstrániť widget, alebo pridať porovnanie so skoršim obdobím, čiaru trendu na karte, stĺpce namiesto čiary alebo štítky stavu v tabuľke, opýtajte sa Dizajnéra dashboardov."
+      "Panel pridá widget v jeho najjednoduchšej podobe a používa zdroje, ktoré už existujú. Ak chcete pripojiť nový zdroj, zmeniť alebo odstrániť widget, alebo pridať porovnanie so skoršim obdobím, čiaru trendu na karte, stĺpce namiesto čiary alebo štítky stavu v tabuľke, opýtajte sa Dizajnéra dashboardov. V aplikáciách pre telefón a tablet môžete widget zmeniť alebo odstrániť aj sami: pri úprave nástenky vyberte v ponuke widgetu <strong>Upraviť</strong> alebo <strong>Odstrániť</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Skontrolujte, čo sa na tabuli zmenilo",
     "steps": [
-      "Otvorte tabuľu a vyberte <strong>História</strong>.",
+      "Otvorte tabuľu a vyberte <strong>História</strong>. V aplikáciách pre telefón a tablet vyberte <strong>Verzie</strong> v ponuke vpravo hore.",
       "V časti <strong>Verzie</strong> skontrolujte, kedy sa tabuľa zmenila, čo sa zmenilo a či zmenu vykonal agent."
     ],
     "after": [

@@ -53,7 +53,7 @@ const run = (command, args, cwd) => {
 }
 
 // Metro resolves workspace package exports from their compiled output.
-run('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/schemas', '--concurrency=2'], path.resolve(mobileRoot, '..'))
+run('pnpm', ['run', 'build:packages'], mobileRoot)
 run('pnpm', ['exec', 'expo', 'prebuild', '--clean', '--platform', 'android', '--no-install'], mobileRoot)
 run(
   process.platform === 'win32' ? 'gradlew.bat' : './gradlew',

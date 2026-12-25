@@ -51,7 +51,7 @@ struct CashPlanAddress {
   }
 }
 
-struct CashCadence {
+struct CashCadence: Equatable {
   static let units = ["day", "week", "month", "year"]
   var unit = "month"
   var interval = "1"

@@ -144,13 +144,14 @@ class PagesProbe : ComponentActivity() {
                 }
             }
             val copy = words?.takeIf { it.launch == (path == "/launch") } ?: return@setContent
-            PagesTheme(copy, emptyMap()) {
+            PagesTheme(copy, family?.look.orEmpty()) {
                 Box(Modifier.fillMaxSize().background(LocalNessiePalette.current.surface).safeDrawingPadding()) {
                     key(path) {
                         if (path == "/launch") {
-                            ReturningHome(launch) { event, target ->
-                                if (event == "navigate") history += target
-                                if (event == "wake-web") history += "/channels"
+                            ReturningHome(launch) { event, target -> if (event == "navigate") history += target }
+                            // A row waits for the live list, as it does while the app's session comes back.
+                            LaunchedEffect(ChannelsLaunchCache.queued) {
+                                if (ChannelsLaunchCache.queued) history += "/channels"
                             }
                         } else {
                             var revision by remember { mutableIntStateOf(1) }
@@ -158,12 +159,6 @@ class PagesProbe : ComponentActivity() {
                                 PageSession(PageRoute("test", path, team, family?.user ?: "me", organization, revision,
                                     generation = "test", origin = "https://example.invalid",
                                     adminScreen = if (path.startsWith("/admin/")) admin.screen(path) else null,
-                                    sections = direct?.let {
-                                        JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
-                                            {"id":"messages","label":"Messages","role":"choice"},
-                                            {"id":"triggers","label":"Triggers","role":"choice","disabled":${it == "disabled"}},
-                                            {"id":"files","label":"Files","role":"choice"}]}""")
-                                    },
                                     teams = listOf(JSONObject().put("id", team)
                                         .put("name", if (family != null) "Carter family" else "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
@@ -177,7 +172,7 @@ class PagesProbe : ComponentActivity() {
                                         admin.respond(target)
                                         revision++
                                     } else if (id == "renew") revision++
-                                    else if (id in setOf("back", "close", "confirm", "present-web")) back()
+                                    else if (id in setOf("back", "close", "confirm", "open-or-missing")) back()
                                 }
                             }
                             LaunchedEffect(path) {

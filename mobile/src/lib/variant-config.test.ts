@@ -10,7 +10,7 @@ import { DEFAULT_NATIVE_SHELL_PRESENTATION, nativeShellPresentationFor } from '.
 import enGB from '../i18n/locales/en-GB/native.json'
 import { nativeAppCopy } from './native-app-copy'
 import {
-  adminDocumentUrl, adminOwnsOrigin, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity,
+  adminDocumentUrl, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity,
   resolveAdminUrl,
 } from './variant-identity'
 
@@ -158,14 +158,6 @@ test('each app signs in through its own scheme', () => {
   assert.equal(family.scheme, INTERFACE_NATIVE_APP_SCHEMES.family)
 })
 
-test('only an admin that owns its origin uses the cached release', () => {
-  assert.equal(adminOwnsOrigin('https://app.nessie.works'), true)
-  assert.equal(adminOwnsOrigin('https://app.nessie.works/'), true)
-  assert.equal(adminOwnsOrigin(DEV_ADMIN_ORIGIN), true)
-  assert.equal(adminOwnsOrigin('https://family.nessie.works/app'), false)
-  assert.equal(adminOwnsOrigin(`${DEV_ADMIN_ORIGIN}/app`), false)
-})
-
 test('reload addresses stay inside the entry address\'s folder', () => {
   assert.equal(adminDocumentUrl('https://app.nessie.works', '/').href, 'https://app.nessie.works/')
   assert.equal(adminDocumentUrl('https://app.nessie.works', '/channels?x=1').href, 'https://app.nessie.works/channels?x=1')
@@ -191,6 +183,5 @@ test('the generated display name fills the shared native app titles for both var
     assert.equal(config.name, name)
     const copy = nativeAppCopy(enGB, config.name)
     assert.equal(copy.updates.title, `Update ${name}?`)
-    assert.equal(copy.connection.title, `Can’t reach ${name}`)
   }
 })

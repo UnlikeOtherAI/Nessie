@@ -45,7 +45,7 @@ struct FamilyPage: View {
 
   @ViewBuilder private func page(_ route: FamilyRoute) -> some View {
     switch route.section {
-    case .home: FamilyHomePage(api: api, navigate: navigate, changed: { action("changed", "") })
+    case .home: FamilyHomePage(api: api, navigate: navigate)
     case .more: FamilyMorePage(api: api, navigate: navigate)
     case .chats: FamilyChatsPage(api: api, navigate: navigate)
     case .chat:
@@ -62,13 +62,12 @@ struct FamilyPage: View {
         api: api, newEntryDay: route.newEntryDay, navigate: navigate, openSettings: { navigate(FamilyRoute.myself) })
     case .helpers: FamilyHelpersPage(api: api, asked: route.asked("tab"), navigate: navigate)
     case .notes: FamilyNotesPage(api: api, navigate: navigate)
-    case .note: FamilyNotePage(api: api, pageID: route.value(2), back: back)
+    case .note: FamilyNotePage(api: api, noteID: route.value(2), navigate: navigate, back: back)
     case .safe: FamilySafePage(api: api, asked: route.asked("tab"))
     case .parents, .people, .plan, .child, .childChat, .childMemories: parents(route)
     case .myself:
-      FamilyMePage(
-        api: api, navigate: navigate, signOut: { action("logout", "") },
-        accountChanged: { action("account", "") }, chooseFamily: { action("family", $0) })
+      // The account, its language and its picture belong to the whole app: this screen asks for them.
+      FamilyMePage(api: api, navigate: navigate, app: action)
     case .help: FamilyHelpPage(api: api)
     case .setup: FamilySetupPage(api: api, step: route.value(2), navigate: navigate, replace: replace)
     }
@@ -77,7 +76,7 @@ struct FamilyPage: View {
   @ViewBuilder private func parents(_ route: FamilyRoute) -> some View {
     switch route.section {
     case .people: FamilyPeoplePage(api: api)
-    case .plan: FamilyPlanPage(api: api)
+    case .plan: FamilyPlanPage(api: api, navigate: navigate)
     case .child: FamilyChildPage(api: api, userID: route.value(3), asked: route.asked("tab"), navigate: navigate)
     case .childChat: FamilyChildChatPage(api: api, userID: route.value(3), threadID: route.value(5))
     case .childMemories: FamilyChildMemoriesPage(api: api, userID: route.value(3))

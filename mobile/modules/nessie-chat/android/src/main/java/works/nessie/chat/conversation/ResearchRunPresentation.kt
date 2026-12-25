@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import org.json.JSONObject
 import works.nessie.ui.*
 
-internal data class ResearchSubmission(val id: String, val operation: String, val previous: JSONObject)
+internal data class ResearchSubmission(
+    val id: String, val operation: String, val previous: JSONObject,
+    val pillars: List<String>?, val settings: Map<String, Any>,
+)
 
 internal fun researchActionInFlight(hasAction: Boolean, hasError: Boolean): Boolean = hasAction && !hasError
 
@@ -71,6 +74,40 @@ internal fun ResearchRunOutcome(t: PageCopy, run: JSONObject, legacy: Boolean) {
         }
         "cancelled" -> NessieText(t("This research was cancelled."))
     }
+    ResearchStageRows(t, run)
+    val progress = run.obj("progress")
+    val underway = run.text("status") in setOf("starting", "running")
+    if (underway && !progress.isNull("percent")) {
+        NessieProgressBar(progress.optInt("percent") / 100f, t("In progress"))
+    }
+    if (underway) {
+        progress.text("note").takeIf { it.isNotBlank() }?.let { NessieText(it) }
+        ResearchFacts(t, run)
+    }
+    if (delivery.text("state") == "blocked") {
+        val retry = run.obj("viewer").optBoolean("canRetryDelivery")
+        val unavailable = "The result couldn’t be saved to Documents yet. The person who asked for it can retry."
+        val message = when (delivery.text("blockedReason")) {
+            "knowledge_destination_unavailable" -> if (retry)
+                "Its page in Documents was deleted or changed before the " +
+                    "result could be saved. Retry import puts it back."
+                else unavailable
+            "ledger_unavailable" -> if (retry)
+                "DeepWater couldn’t hand the report over just now. Retry import to try again."
+                else unavailable
+            "requester_identity_changed" ->
+                "The permission for this research is no longer valid. The requester needs to start a new brief."
+            "report_expired" -> "The report is no longer available to import."
+            "report_malformed" -> "The report couldn’t be read."
+            else -> unavailable
+        }
+        NessieErrorState(t(message), layout = NessieStateLayout.Inline)
+    }
+}
+
+/** The stages the server says the research has reached. */
+@Composable
+internal fun ResearchStageRows(t: PageCopy, run: JSONObject) {
     run.rows("stages").forEach { stage ->
         val id = stage.text("id")
         if (id == "final_report" && run.text("outputTier") == "summary") return@forEach
@@ -92,27 +129,20 @@ internal fun ResearchRunOutcome(t: PageCopy, run: JSONObject, legacy: Boolean) {
         }
         NessieListRow(t(label), subtitle = t(state))
     }
+}
+
+/** The sources found so far and how long the research has been running. */
+@Composable
+internal fun ResearchFacts(t: PageCopy, run: JSONObject) {
     val progress = run.obj("progress")
-    if (!progress.isNull("percent")) {
-        NessieProgressBar(progress.optInt("percent") / 100f, t("In progress"))
+    val found = if (progress.isNull("sourcesFound")) null else progress.optInt("sourcesFound").let { count ->
+        val few = t.locale.language == "cs" && count in 2..4
+        val form = if (count == 1) "one" else if (few) "few" else "other"
+        t("deepWater.sourcesFound_$form").replace("%@", count.toString())
     }
-    progress.text("note").takeIf { it.isNotBlank() }?.let { NessieText(it) }
-    if (delivery.text("state") == "blocked") {
-        val retry = run.obj("viewer").optBoolean("canRetryDelivery")
-        val unavailable = "The result couldn’t be saved to Documents yet. The person who asked for it can retry."
-        val message = when (delivery.text("blockedReason")) {
-            "knowledge_destination_unavailable" -> if (retry)
-                "Its page in Documents was deleted or changed before the result could be saved. Retry import puts it back."
-                else unavailable
-            "ledger_unavailable" -> if (retry)
-                "DeepWater couldn’t hand the report over just now. Retry import to try again."
-                else unavailable
-            "requester_identity_changed" ->
-                "The permission for this research is no longer valid. The requester needs to start a new brief."
-            "report_expired" -> "The report is no longer available to import."
-            "report_malformed" -> "The report couldn’t be read."
-            else -> unavailable
-        }
-        NessieErrorState(t(message), layout = NessieStateLayout.Inline)
+    val elapsed = if (run.isNull("startedAt")) null else researchElapsedWords(run.text("startedAt"))
+    val facts = listOfNotNull(found, elapsed?.let { t("Running for %@", it) })
+    if (facts.isNotEmpty()) {
+        NessieText(facts.joinToString(" · "), role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
     }
 }

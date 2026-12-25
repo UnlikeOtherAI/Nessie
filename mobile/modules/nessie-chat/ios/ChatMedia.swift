@@ -1,9 +1,11 @@
+import NessieUI
 import QuickLook
 import SwiftUI
 
 struct AttachmentFile: Identifiable {
   let id = UUID()
-  let url: URL
+  /// Nil for sound and video: the player reads those itself.
+  let url: URL?
 }
 struct FilePreview: UIViewControllerRepresentable {
   let url: URL
@@ -28,6 +30,14 @@ struct ChatFile: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let file: ChatValue
+  var detail: String?
+  var onRemove: (() -> Void)?
+  /// The composer's row: a pill that opens the file, with removing as its own control.
+  var pill = false
+  /// Opens a place in the app; without it a saved file is only said to be saved.
+  var navigate: ((String) -> Void)?
+  @State private var saving = false
+  @State private var saved: MailBridgeResult?
   @State private var thumb: UIImage?
   @State private var preview: AttachmentFile?
   @State private var privateFolder: URL?
@@ -35,33 +45,22 @@ struct ChatFile: View {
   @State private var error: String?
   var body: some View {
     VStack(alignment: .leading) {
-      Button {
-        Task {
-          busy = true
-          defer { busy = false }
-          do {
-            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
-              UUID().uuidString, isDirectory: true)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            privateFolder = folder
-            let name = (file["filename"].text as NSString).lastPathComponent
-            let url = folder.appendingPathComponent(
-              name.isEmpty || name == "." || name == ".." ? file.id : name)
-            try await api.download("/api/attachments/" + file.id, to: url)
-            preview = AttachmentFile(url: url)
-          } catch { clean(); self.error = error.localizedDescription }
-        }
-      } label: {
-        if let thumb {
-          Image(uiImage: thumb).resizable().scaledToFit().frame(maxHeight: 200).clipShape(
-            RoundedRectangle(cornerRadius: 9))
-        } else {
-          Label(file["filename"].text, systemImage: "paperclip")
-            .foregroundStyle(palette.text)
-            .padding(.horizontal, 9).frame(minHeight: 44)
-            .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 8))
-        }
-      }.disabled(busy).accessibilityLabel(file["filename"].text)
+      if pill {
+        NessieAttachmentPill(name: file["filename"].text, detail: detail, action: open, onRemove: onRemove)
+          .disabled(busy)
+      } else {
+        Button(action: open) {
+          if let thumb {
+            Image(uiImage: thumb).resizable().scaledToFit().frame(maxHeight: 200).clipShape(
+              RoundedRectangle(cornerRadius: 9))
+          } else {
+            Label(file["filename"].text, systemImage: "paperclip")
+              .foregroundStyle(palette.text)
+              .padding(.horizontal, 9).frame(minHeight: 44)
+              .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 8))
+          }
+        }.disabled(busy).accessibilityLabel(file["filename"].text)
+      }
       if busy { ProgressView().tint(palette.link) }
       if let error { Text(error).font(.caption).foregroundStyle(palette.danger) }
     }
@@ -73,12 +72,78 @@ struct ChatFile: View {
     }
     .sheet(item: $preview, onDismiss: clean) { file in
       NavigationStack {
-        FilePreview(url: file.url)
-          .toolbar { Button(L("Done")) { preview = nil } }
+        shown(file)
+          .navigationTitle(self.file["filename"].text).navigationBarTitleDisplayMode(.inline)
+          .toolbar {
+            if savable {
+              Button(docsText(saved == nil ? "attach.saveToDocs" : "attach.savedToDocs")) { saving = true }
+                .disabled(saved != nil)
+            }
+            Button(L("Done")) { preview = nil }
+          }
+          .safeAreaInset(edge: .bottom) { if let saved { savedNotice(saved) } }
+          .sheet(isPresented: $saving) {
+            ChatSaveToDocsSheet(api: api, attachmentID: self.file.id) { saved = $0 }.environmentObject(palette)
+          }
       }
       .tint(palette.link)
     }
     .onDisappear(perform: clean)
+  }
+  private var played: NessieMediaKind? { mediaKind(name: file["filename"].text, mime: file["mime"].text) }
+
+  @ViewBuilder private func shown(_ preview: AttachmentFile) -> some View {
+    if let url = preview.url {
+      FilePreview(url: url)
+    } else if let played {
+      MediaFileView(
+        api: api,
+        file: MediaFile(
+          name: file["filename"].text, kind: played, place: .server("/api/attachments/" + file.id),
+          mime: file["mime"].text),
+        eager: true
+      )
+      .nessiePageMargin()
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background(palette.surface)
+      .nessieAppearance(palette)
+    }
+  }
+
+  /// The web offers it on a file of a message that is not already a document's.
+  private var savable: Bool { !pill && !file["messageId"].text.isEmpty && file["knowledgePageId"].text.isEmpty }
+
+  private func savedNotice(_ result: MailBridgeResult) -> some View {
+    NessieNotice(result.sentence, tone: .success) {
+      if let navigate {
+        NessieLink(result.action, icon: .arrowUpRight) {
+          preview = nil
+          navigate(result.path)
+        }
+      }
+    }
+    .nessiePageMargin()
+  }
+
+  private func open() {
+    if played != nil {
+      preview = AttachmentFile(url: nil)
+      return
+    }
+    Task {
+      busy = true
+      defer { busy = false }
+      do {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+          UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        privateFolder = folder
+        let name = (file["filename"].text as NSString).lastPathComponent
+        let url = folder.appendingPathComponent(name.isEmpty || name == "." || name == ".." ? file.id : name)
+        try await api.download("/api/attachments/" + file.id, to: url)
+        preview = AttachmentFile(url: url)
+      } catch { clean(); self.error = error.localizedDescription }
+    }
   }
   private func clean() {
     if let privateFolder {
@@ -91,11 +156,12 @@ struct MessageFiles: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let messageID: String
+  var navigate: ((String) -> Void)?
   @State private var items: [ChatValue] = []
   @State private var error: String?
   var body: some View {
     VStack(alignment: .leading) {
-      ForEach(items, id: \.id) { ChatFile(api: api, file: $0) }
+      ForEach(items, id: \.id) { ChatFile(api: api, file: $0, navigate: navigate) }
       if let error { Text(error).font(.caption).foregroundStyle(palette.danger) }
     }.task(id: messageID) {
       do { items = try await api.get("/api/v1/knowledge/messages/" + messageID + "/attachments").items } catch {
@@ -120,7 +186,8 @@ struct ChatEmojiSheet: View {
   @EnvironmentObject private var palette: ChatPalette
   let select: (String) -> Void
   @State private var query = ""
-  @State private var tone = 0
+  /// The hand the reader last chose, kept on this device as the web keeps it in the browser.
+  @AppStorage("nessie.emoji.skin-tone") private var tone = 0
   @State private var category: String?
   private static let groups: [GlyphGroup] = {
     guard let url = nativeStrings.url(forResource: "Emoji", withExtension: "json"),
@@ -185,6 +252,8 @@ struct ChannelDetails: View {
   let channel: ChatValue
   let section: String
   let navigate: (String) -> Void
+  /// The one agent this conversation is with, when there is one.
+  var agent: ChatValue?
   @State private var rows: [ChatValue] = []
   @State private var query = ""
   @State private var cursor: String?
@@ -232,9 +301,12 @@ struct ChannelDetails: View {
             prompt: Text(L("Search messages")).foregroundColor(palette.textMuted))
             .accessibilityLabel(L("Search messages")).listRowBackground(palette.controlSurface)
         }
+        if section == "files", let agent {
+          ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate).listRowBackground(palette.surface)
+        }
         ForEach(rows, id: \.id) { row in
           if section == "files" {
-            ChatFile(api: api, file: row).listRowBackground(palette.surface)
+            ChatFile(api: api, file: row, navigate: navigate).listRowBackground(palette.surface)
           } else {
             Button {
               Task {
@@ -251,6 +323,10 @@ struct ChannelDetails: View {
             } label: {
               VStack(alignment: .leading) {
                 Text(row["authorName"].text).font(.headline)
+                if let sent = chatDate(row["createdAt"].text) {
+                  Text(sent.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(chatLocale())))
+                    .font(.caption).foregroundStyle(palette.textMuted)
+                }
                 Text(row["snippet"].text).foregroundStyle(palette.textMuted)
               }
             }.listRowBackground(palette.surface)

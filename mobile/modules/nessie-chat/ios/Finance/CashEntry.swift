@@ -1,7 +1,7 @@
 import Foundation
 
 /// The original account remains the edit fence even when its read lease renews.
-struct CashEntry {
+struct CashEntry: Equatable {
   var action: String
   let fixed: ChatValue
   var values: [String: String]

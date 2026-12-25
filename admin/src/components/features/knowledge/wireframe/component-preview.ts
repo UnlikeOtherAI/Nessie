@@ -1,5 +1,5 @@
 import { assertComponentExpansion, parseProject, parseYaml, renderProject } from '@nessie/wireframes'
-import type { RenderedWireframe } from './render'
+import type { RenderedWireframe } from './package-render'
 
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}

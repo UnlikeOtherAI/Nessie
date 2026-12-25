@@ -3,7 +3,7 @@ name: nessie-mobile-ui
 description: >-
   Nessie mobile design system (packages/mobile-ui): the NessieUI Swift package
   for iOS, the works.nessie.ui Jetpack Compose module for native Android and
-  the @nessie/mobile-ui React Native package for React Native Android screens,
+  the @nessie/mobile-ui React Native package for the few React Native screens,
   their shared tokens and icons, the component catalogue, the galleries and
   example screens, and how a new component gets the developer's approval. Use
   before adding or changing any native iOS or Android screen or component.
@@ -19,7 +19,7 @@ Read [mobile design system](../../../docs/standards/mobile-design-system.md) fir
 2. Open the [screenshot catalogue](../../../docs/design-system/mobile-ui/index.html) and find the example closest to the screen in the standard's table (`packages/mobile-ui/ios/Sources/NessieUIGallery/Examples/` for SwiftUI, `*Examples.kt` in `packages/mobile-ui/android/nessie-ui-gallery/src/main/kotlin/works/nessie/ui/gallery/` for Compose, or `packages/mobile-ui/src/gallery/examples/` for React Native). The comment at the top of each example says how it is put together.
 3. Look up every part you need in `packages/mobile-ui/catalogue/components.json`. Each entry gives the name in SwiftUI, Compose and React Native, a line on what it is for, the gallery page that shows it and the examples that use it. Read the specimen on that page for the exact call.
 4. Build the screen from those components only. No colour, font size, spacing or radius is written in a screen; a status is a tone; every visible word is passed in translated.
-5. The same screen on the other platform uses the same components and the same structure. A new native Android screen is Compose; React Native is for the Android screens that have not been converted yet.
+5. The same screen on the other platform uses the same components and the same structure. An Android screen is Compose; React Native is only for the sign-in screens and notices both apps share.
 
 ## Screens of Nessie Family
 
@@ -40,6 +40,7 @@ Stop and ask the developer before writing a new component or a one-off view. Say
 
 ## Checks
 
+- `pnpm lint:swift-loaders`: an iOS view that loads what it shows draws `LoadStandIn()` until it has something. SwiftUI never starts `.task` on a `Group` without content, and the part would stay missing without an error.
 - `pnpm lint:mobile-ui`: generated sources are current; every component exists in SwiftUI, Compose and React Native and is in the catalogue; each is shown where the catalogue says; the three galleries have the same pages; `docs/design-system/mobile-ui/` matches current component sources and screenshots; the icons the app's bars use are in the vocabulary.
 - From the repository root, through Bella: `mobile-ui` (ESLint with the repository's rules, the workspace typecheck and the unit tests of the React Native half).
 - From `packages/mobile-ui`, through Bella: `ios` (SwiftLint, Swift unit tests on a simulator, a picture of every gallery page in both themes; a Mac), `compose` (Kotlin unit tests, the Compose half and its gallery compiled with warnings as errors, the gallery app as the job's artifact; any machine with an Android SDK and a JDK), `rn` (the React Native half with nothing but its own folder: generated sources, catalogue, TypeScript, unit tests) and `android-bundle` (the React Native gallery bundled with Metro). They carry only this folder, so they start fast.
@@ -47,6 +48,6 @@ Stop and ask the developer before writing a new component or a one-off view. Say
 
 ## What the library does not cover
 
-Code editors, drag-and-drop boards, the terminal and spreadsheets keep their existing renderer or stay web pages. Raise a gap with the developer. For formatted messages, documents, email editing, trend charts, calendar lanes and workflow diagrams, see the proposed components and examples in the catalogue.
+Code editors, drag-and-drop boards and the terminal keep their existing renderer or stay web pages. Raise a gap with the developer. For formatted messages, documents, email editing, charts, arranged tiles, calendar lanes, workflow diagrams and spreadsheets, see the proposed components and examples in the catalogue.
 
 Check existing SwiftUI, Compose and React Native screens for shared components before changing their presentation. Keep authentication, routing and file access in the host.

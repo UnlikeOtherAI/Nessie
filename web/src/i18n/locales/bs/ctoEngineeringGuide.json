@@ -89,7 +89,8 @@
     "title": "Postavite zadane opcije kodiranja i pregleda s više modela",
     "text": [
       "Otvorite <dev>Dev → Postavke modela</dev> da odredite koji modeli i nivoi truda vode planiranje, implementaciju, brze ispravke i nezavisne preglede na povezanim računarima.",
-      "Uparivanje jedne porodice modela za pisanje koda s drugom porodicom za kritički pregled otkriva slijepe tačke koje jedan model propusti. Ažurirajte postavke kad god se novi modeli pojave na vašim računarima — ili ih prilagodite direktno iz MCP-a."
+      "Uparivanje jedne porodice modela za pisanje koda s drugom porodicom za kritički pregled otkriva slijepe tačke koje jedan model propusti. Ažurirajte postavke kad god se novi modeli pojave na vašim računarima — ili ih prilagodite direktno iz MCP-a.",
+      "Pregled se zaustavlja nakon tri kruga, osim ako vaš projekat ne odredi drugo ograničenje. Ako ostane ozbiljan problem, agent vam ga iznosi s preporukom umjesto da započne novi krug."
     ]
   },
   "learning": {
@@ -106,7 +107,8 @@
     ],
     "retroTitle": "Pokrećite retrospektive zasnovane na tragovima rada",
     "retroText": [
-      "Zamolite svog CTO agenta da provede inženjerski retro nakon sprinta, epika ili naporne sedmice. Umjesto nagađanja po sjećanju, agent pregleda nedavna završena i neuspjela pokretanja u javnim kanalima projekta da istakne koji su alati najčešće zakazivali, koja su pokretanja zaglavila ponavljajući isti korak i da li su stope grešaka pale nakon posljednjeg sačuvanog pravila."
+      "Zamolite svog CTO agenta da provede inženjerski retro nakon sprinta, epika ili naporne sedmice. Umjesto nagađanja po sjećanju, agent pregleda nedavna završena i neuspjela pokretanja u javnim kanalima projekta da istakne koji su alati najčešće zakazivali, koja su pokretanja zaglavila ponavljajući isti korak i da li su stope grešaka pale nakon posljednjeg sačuvanog pravila.",
+      "Ako agent može koristiti T3 Code na povezanom Nessie Computeru, čita i te sesije programiranja. Kada se ista greška dogodi više puta, predlaže mali ponovljivi test koji pada na isti način, da vidite da li popravka zaista radi."
     ]
   },
   "overview": {

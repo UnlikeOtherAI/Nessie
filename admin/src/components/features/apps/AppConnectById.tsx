@@ -2,7 +2,7 @@ import { useApp } from '../../../facades/apps/hooks'
 import { appText } from '../../../i18n/apps'
 import { Dialog } from '../../shared/Dialog'
 import { AppConnectDialog } from './AppConnectDialog'
-import { appCardAction, appUnavailableExplanation } from './app-card-presentation'
+import { appConnectObstacle } from './app-card-presentation'
 import { Link } from 'react-router-dom'
 
 type AppConnectByIdProps = {
@@ -33,19 +33,14 @@ const ResolveApp = ({ identifier, onClose, onConnected, personalOnly }: AppConne
     </Dialog>
   }
 
-  // Built-ins own their setup pages. A connected remote can still add another personal account.
-  const action = appCardAction(app)
-  const destination = action.kind === 'open' || (app.distribution === 'builtin' && action.kind === 'link')
-    ? action : null
-  const blocked = appUnavailableExplanation(app)
-  if (destination || blocked || action.kind === 'disabled' || !app.availableForNewConnections || app.distribution === 'builtin') {
+  const obstacle = appConnectObstacle(app)
+  if (obstacle) {
     return <Dialog open onClose={onClose} title={app.displayName}>
-      {destination ? (
-        <Link className="admin-button admin-button-primary" onClick={onClose} to={destination.href}>
-          {destination.label}
+      {'href' in obstacle ? (
+        <Link className="admin-button admin-button-primary" onClick={onClose} to={obstacle.href}>
+          {obstacle.label}
         </Link>
-      ) : <p role="alert">{action.kind === 'disabled' ? action.title
-        : blocked?.text ?? appText('catalog.unavailableForNewConnections')}</p>}
+      ) : <p role="alert">{obstacle.reason}</p>}
     </Dialog>
   }
 

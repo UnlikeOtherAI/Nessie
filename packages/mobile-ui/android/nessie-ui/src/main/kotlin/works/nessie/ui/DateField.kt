@@ -141,10 +141,9 @@ fun NessieDateDialog(
     val palette = LocalNessiePalette.current
     var shown by remember { mutableStateOf(value) }
     val allowed = { date: Date -> (min == null || !date.before(min)) && (max == null || !date.after(max)) }
-    val page = LocalDensity.current
     Dialog(onDismissRequest = onClose) {
-        val shape = RoundedCornerShape(look.sheetRadius)
-        PageText(page) {
+        NessieTextScale {
+            val shape = RoundedCornerShape(look.sheetRadius)
             Column(
                 Modifier
                     .nessieElevation(NessieElevation.Modal, shape)

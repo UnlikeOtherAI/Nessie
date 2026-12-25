@@ -181,12 +181,11 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   the CSS `100dvh` default remains. Leaving the shell restores those defaults.
   The shared composer needs only its ordinary/native-chrome gutter, never
   another keyboard spacer. Its editable region carries `enterKeyHint="send"`.
-  Inside the iOS app the
-  native shell owns the keyboard instead: WKWebView never shrinks the layout
+  Inside an iOS app from before the app core the
+  native shell owns the keyboard instead: WebKit never shrinks the layout
   viewport, it pans the whole document up, and that pan plus the inset lifted
   the composer twice and slid the header and history out of view. The shell
-  ends the WebView frame at the keyboard's top edge
-  (`mobile/src/lib/keyboard-overlap.ts`, `useIosKeyboardOverlap`) and zeroes
+  ends the page's frame at the keyboard's top edge and zeroes
   `--nessie-native-phone-tabbar-clearance` while it is up, so WebKit has
   nothing to pan and the web frame uses that same height once. A feed that shrinks under
   the keyboard stays on its newest message: `useStickToBottom` releases its
@@ -266,11 +265,10 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   provider-less isolation tests.) The spinner is pinned and spins (`[data-refreshing]`) until the
   refetch settles. The **full** app refresh stays a deliberate act elsewhere:
   the tablet "Full refresh" nav button (`requestNativeFullRefresh` →
-  `nessie:full-refresh` → native cache-busting WebView remount) and Cmd/Ctrl-R
+  `nessie:full-refresh`, on older phones) and Cmd/Ctrl-R
   in the shells (`installReloadShortcut` → `location.reload()`). Nested
   screens, flows, stages, seeded layers, boards, editors and feeds never offer
-  the pull. The native WebView's own pull-to-refresh is turned off with the
-  mobile step (`navigation/pull-to-refresh.ts`).
+  the pull (`navigation/pull-to-refresh.ts`).
 - Pinned by `admin/test/navigation-interruption.test.ts` and
   `admin/test/pull-to-refresh.test.ts`.
 

@@ -11,132 +11,141 @@ func accountsJSON(_ value: ChatValue) -> Any {
   }
 }
 
-private struct AccountsServiceSelection: Identifiable {
+struct AccountsServiceSelection: Identifiable {
   let id: String
   let service: ChatValue
 }
 
+/// The jobs this channel's agent may do for a customer: one row per service and one form to add or change one.
 struct AccountsServices: View {
   let api: ChatAPI
   let endpoint: ChatValue
-  let reload: () -> Void
+  let navigate: (String) -> Void
   @State private var editing: AccountsServiceSelection?
-  @StateObject private var action = AccountsAction()
-  private var path: String { accountsAPI + "/" + endpoint.id + "/services" }
+  @State private var version = 0
+  private var root: String { accountsAPI + "/" + endpoint.id }
 
   var body: some View {
     Section(accountsText("services.title")) {
-      AccountsLoad(load: { try await api.get(path) }) { result in
-        if result["services"].items.isEmpty { Text(accountsText("services.empty")) }
-        ForEach(result["services"].items, id: \.id) { service in
-          Button(service.label) { editing = .init(id: service.id, service: service) }
-          Toggle(accountsText("services.switchLabel", ["name": service.label]), isOn: Binding(
-            get: { service["pausedAt"] == .null }, set: { enabled in
-              action.run {
-                try await api.get(path + "/" + service.id + "/pause", "PUT", ["paused": !enabled])
-                try Task.checkCancellation()
-                reload()
-              }
-            }))
-          if !service["authorized"].yes { Text(accountsText("services.unauthorized")) }
+      AccountsHint(text: accountsText("services.intro"))
+      if endpoint["provider"].text == "web" { AccountsHint(text: accountsText("services.webNote")) }
+      AccountsLoad(load: load) { data in
+        let services = data["services"].items
+        let canAuto = data["grants"].items.contains { $0["userId"].text == api.userID && $0["role"].text == "manager" }
+        if data["agents"] != .null && data["agents"].items.isEmpty {
+          AccountsWarning(text: accountsText("services.noAgent"))
+        }
+        if services.isEmpty { AccountsHint(text: accountsText("services.empty")) }
+        ForEach(services, id: \.id) { service in
+          AccountsServiceRow(api: api, endpoint: endpoint, service: service, navigate: navigate,
+            edit: { editing = .init(id: service.id, service: service) }, reload: { version += 1 })
         }
         Button(accountsText("services.add")) { editing = .init(id: UUID().uuidString.lowercased(), service: .null) }
-      }
-      if let error = action.error { Text(error) }
-    }.disabled(action.busy)
-      .sheet(item: $editing) { selection in
-        AccountsServiceEditor(api: api, endpoint: endpoint, selection: selection) { editing = nil; reload() }
-      }
+          .disabled(services.count >= 20)
+          .sheet(item: $editing) { selection in
+            AccountsServiceEditor(api: api, endpoint: endpoint, selection: selection, canAuto: canAuto) {
+              editing = nil
+              version += 1
+            }
+          }
+      }.id(version)
+    }
+  }
+
+  private func load() async throws -> ChatValue {
+    async let services = api.get(root + "/services")
+    async let grants = api.get(root + "/grants")
+    async let agents = try? api.get(root + "/agents")
+    let (list, access, bound) = try await (services, grants, agents)
+    return .object(["services": list["services"], "grants": access["grants"], "agents": bound?["agents"] ?? .null])
   }
 }
 
-private struct AccountsServiceEditor: View {
+/// What a service does and with what, today's use and the last failure, and whatever a person still has to do.
+private struct AccountsServiceRow: View {
   let api: ChatAPI
   let endpoint: ChatValue
-  let selection: AccountsServiceSelection
-  let done: () -> Void
-  @Environment(\.dismiss) private var dismiss
+  let service: ChatValue
+  let navigate: (String) -> Void
+  let edit: () -> Void
+  let reload: () -> Void
   @StateObject private var action = AccountsAction()
-  @State private var name: String
-  @State private var procedure: String
-  @State private var capability: AccountsServiceCapability
-  @State private var inputs: [AccountsServiceField]
-  @State private var daily: Int
-  @State private var hourly: Int
-  @State private var effect: String
-  @State private var identity: String
-  @State private var ask: Bool
-  @State private var confirm = false
+  private var path: String { accountsAPI + "/" + endpoint.id + "/services/" + service.id }
+  private var on: Bool { service["pausedAt"] == .null }
 
-  init(api: ChatAPI, endpoint: ChatValue, selection: AccountsServiceSelection, done: @escaping () -> Void) {
-    self.api = api
-    self.endpoint = endpoint
-    self.selection = selection
-    self.done = done
-    let service = selection.service
-    _name = State(initialValue: service.label)
-    _procedure = State(initialValue: service["procedure"].text)
-    _capability = State(initialValue: AccountsServiceCapability(service))
-    _inputs = State(initialValue: service["fields"].items.map(AccountsServiceField.init))
-    _daily = State(initialValue: service == .null ? 5 : service["limits"]["perCustomerPerDay"].count)
-    _hourly = State(initialValue: service == .null ? 20 : service["limits"]["perEndpointPerHour"].count)
-    _effect = State(initialValue: service == .null ? "read" : service["effect"].text)
-    _identity = State(initialValue: service == .null ? (endpoint["provider"].text == "web" ? "none" : "sender") : service["identity"].text)
-    _ask = State(initialValue: service["approval"].text != "automatic")
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack {
+        Text(service.label).font(.headline)
+        if !on { AccountsHint(text: accountsText("services.paused")) }
+      }
+      AccountsHint(text: ["effect", "approval", "identity"].map {
+        accountsText("services." + $0 + "." + service[$0].text)
+      }.joined(separator: " · "))
+      AccountsHint(text: summary)
+      if !activity.isEmpty { Text(activity).font(.footnote) }
+      if service["healthReason"] != .null { AccountsWarning(text: accountsText("services.unhealthy")) }
+      ForEach(service["originsWithoutTeamSignIn"].items, id: \.self) { origin in
+        AccountsWarning(text: accountsText("services.noSignIn", ["origin": host(origin.text)]))
+        Button(accountsText("services.signIn")) { signIn() }.buttonStyle(.borderless)
+      }
+      if !service["authorized"].yes {
+        AccountsWarning(text: accountsText("services.unauthorized"))
+        if let payload = AccountsServiceDraft(record: service).check(provider: endpoint["provider"].text).payload {
+          Button(accountsText("services.reauthorize")) { write("", "PUT", payload) }.buttonStyle(.borderless)
+        }
+      }
+      ClientsOptimisticToggle(title: accountsText("services.switchLabel", ["name": service.label]), value: on,
+        refused: action.error, change: { write("/pause", "PUT", ["paused": !$0]) })
+      Button(accountsText("services.editNamed", ["name": service.label]), action: edit).buttonStyle(.borderless)
+      if let error = action.error { Text(error).font(.footnote).foregroundStyle(.red) }
+    }.disabled(action.busy)
   }
 
-  private var path: String { accountsAPI + "/" + endpoint.id + "/services/" + selection.id }
-  private func save(canAuto: Bool) {
-    action.run {
-      let fields: [String: Any] = [
-        "name": name, "procedure": procedure, "effect": effect, "identity": identity,
-        "approval": canAuto && !ask ? "automatic" : "ask", "fields": inputs.map(\.payload),
-        "capability": capability.payload, "limits": ["perCustomerPerDay": daily, "perEndpointPerHour": hourly]]
-      try await api.get(path, "PUT", fields)
-      try Task.checkCancellation()
-      done()
+  private var summary: String {
+    let capability = service["capability"]
+    switch capability["kind"].text {
+    case "connector": return accountsCount("services.capability.connector", capability["toolNames"].items.count)
+    case "calendar":
+      return accountsText("services.capability.calendar", [
+        "calendar": capability["calendarId"].text,
+        "operations": capability["operations"].items.map { accountsText("services.operations." + $0.text) }
+          .joined(separator: ", ")])
+    default:
+      return accountsText("services.capability.team_browser",
+        ["origins": capability["origins"].items.map { host($0.text) }.joined(separator: ", ")])
     }
   }
-  var body: some View {
-    NavigationStack {
-      Form {
-        TextField(accountsText("services.dialog.name"), text: $name)
-        TextField(accountsText("services.dialog.procedure"), text: $procedure, axis: .vertical)
-        AccountsServiceFields(fields: $inputs)
-        AccountsServiceCapabilityForm(api: api, draft: $capability)
-        Stepper(accountsText("services.dialog.perCustomerPerDay") + " · " + String(daily), value: $daily, in: 1...20)
-        Stepper(accountsText("services.dialog.perEndpointPerHour") + " · " + String(hourly), value: $hourly, in: 1...100)
-        Picker(accountsText("services.dialog.effect"), selection: $effect) {
-          ForEach(["read", "act"], id: \.self) { Text(accountsText("services.effect." + $0)).tag($0) }
-        }
-        if endpoint["provider"].text != "web" {
-          Picker(accountsText("services.dialog.identity"), selection: $identity) {
-            ForEach(["sender", "none"], id: \.self) { Text(accountsText("services.identity." + $0)).tag($0) }
-          }
-        }
-        AccountsLoad(load: { try await api.get(accountsAPI + "/" + endpoint.id + "/grants") }) { response in
-          let canAuto = response["grants"].items.contains { $0["userId"].text == api.userID && $0["role"].text == "manager" }
-          if canAuto { Toggle(accountsText("services.dialog.approval"), isOn: $ask) }
-          else { Text(accountsText("services.dialog.approvalManagerOnly")) }
-          Button(accountsText("common.save")) { save(canAuto: canAuto) }
-            .disabled(name.isEmpty || procedure.isEmpty)
-        }
-        if selection.service != .null {
-          Button(accountsText("services.dialog.remove"), role: .destructive) { confirm = true }
-            .confirmationDialog(accountsText("services.dialog.removeTitle", ["name": name]), isPresented: $confirm, titleVisibility: .visible) {
-              Button(accountsText("services.dialog.remove"), role: .destructive) {
-                action.run {
-                  try await api.get(path, "DELETE", ["remove": true])
-                  try Task.checkCancellation()
-                  done()
-                }
-              }
-            } message: { Text(accountsText("services.dialog.removeBody")) }
-        }
-        if let error = action.error { Text(error) }
-      }.disabled(action.busy)
-        .navigationTitle(accountsText(selection.service == .null ? "services.dialog.addTitle" : "services.dialog.editTitle", ["name": name]))
-        .toolbar { Button(accountsText("common.cancel")) { dismiss() } }
-    }.onDisappear { action.cancel() }
+
+  private var activity: String {
+    let today = service["todayCount"].count
+    let failure = service["lastFailure"]
+    return [
+      today > 0 ? accountsCount("services.today", today) : "",
+      failure == .null ? "" : accountsText("services.lastFailure." + failure["status"].text,
+        ["time": DevTime.relative(failure["at"].text)])
+    ].filter { !$0.isEmpty }.joined(separator: " · ")
+  }
+
+  private func host(_ origin: String) -> String {
+    guard let url = URLComponents(string: origin), let host = url.host else { return origin }
+    return host + (url.port.map { ":" + String($0) } ?? "")
+  }
+
+  private func write(_ suffix: String, _ method: String, _ payload: [String: Any]) {
+    action.run(refusal: accountsServiceRefusal) {
+      try await api.get(path + suffix, method, payload)
+      try Task.checkCancellation()
+      reload()
+    }
+  }
+
+  /// The team browser is signed in from the person's own conversation with Nessie.
+  private func signIn() {
+    action.run(refusal: { _ in accountsText("services.signInError") }) {
+      let room = try await api.get("/api/v1/messaging/dm/" + api.userID, "POST", [:])
+      try Task.checkCancellation()
+      navigate("/channels/" + room.id + "/tools/browser?session=team")
+    }
   }
 }

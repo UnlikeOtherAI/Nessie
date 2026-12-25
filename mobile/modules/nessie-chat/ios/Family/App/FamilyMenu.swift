@@ -1,8 +1,6 @@
-import Combine
 import NessieFamilyUI
 import NessieUI
 import SwiftUI
-import UIKit
 
 /// A place the family's tab bar or side column leads to.
 enum FamilyTab: String, CaseIterable, Hashable {
@@ -63,104 +61,6 @@ struct FamilyMenu: Equatable {
   }
 
   func holds(_ tab: FamilyTab) -> Bool { tabs.contains(tab) || more.contains(tab) }
-}
-
-extension FamilyViewer {
-  /// Whether a screen opens by its address for this person (`familySectionVisible` on the web).
-  /// Nothing of the Safe or of Parents is ever a supervised member's, and Parents is only a
-  /// parent's: such an address lands on Home. A grown-up who was not let into the Safe still
-  /// reaches its page, which says who it is for.
-  func mayOpen(_ section: FamilySection) -> Bool {
-    switch section {
-    case .safe: return !supervised
-    case .parents, .people, .plan, .child, .childChat, .childMemories: return !supervised && parent
-    default: return true
-    }
-  }
-}
-
-/// What the bar and the column draw: the person's menu, where they are and what is waiting.
-@MainActor
-final class FamilyChrome: ObservableObject {
-  @Published var menu: FamilyMenu
-  @Published var selection: FamilyTab = .home
-  @Published var waiting: [FamilyTab: Int] = [:]
-  /// The person themselves, at the foot of a tablet's column.
-  @Published var reader: FamPerson?
-  var select: (FamilyTab) -> Void = { _ in }
-
-  init(menu: FamilyMenu) { self.menu = menu }
-
-  /// The tabs of a phone: the person's own, and More when anything sits behind it.
-  var barItems: [FamTabItem<FamilyTab>] {
-    (menu.tabs + (menu.more.isEmpty ? [] : [.more])).map { item($0, under: "family.tabs.") }
-  }
-
-  /// Every section of a tablet; the person stands at the foot.
-  var columnItems: [FamTabItem<FamilyTab>] {
-    (menu.tabs + menu.more).filter { $0 != .myself }.map { item($0, under: "family.column.") }
-  }
-
-  private func item(_ tab: FamilyTab, under place: String) -> FamTabItem<FamilyTab> {
-    let count = waiting[tab] ?? 0
-    return FamTabItem(
-      tab, tab.title, icon: tab.icon, count: count,
-      spoken: count > 0 ? tab.title + ", " + familyCount("chat.unread", count) : nil,
-      identifier: place + tab.rawValue)
-  }
-
-  var barSelection: FamilyTab { menu.tabs.contains(selection) ? selection : .more }
-}
-
-/// The phone's tab bar.
-struct FamilyTabBar: View {
-  @ObservedObject var chrome: FamilyChrome
-  /// The safe area under the bar, which its ground covers.
-  let floor: CGFloat
-  @EnvironmentObject private var palette: ChatPalette
-
-  var body: some View {
-    FamTabBar(chrome.barItems, chosen: chrome.barSelection, floor: floor) { chrome.select($0) }
-      .familyAppearance(palette)
-      .accessibilityIdentifier("family.tabs")
-  }
-}
-
-/// A tablet's side column: every section at once, and the person at the foot.
-struct FamilySideColumn: View {
-  @ObservedObject var chrome: FamilyChrome
-  let isNarrow: Bool
-  @EnvironmentObject private var palette: ChatPalette
-
-  var body: some View {
-    FamSidebar(
-      familyText("shell.navigation.logo"), mark: FamilyArt.mark, items: chrome.columnItems, chosen: chrome.selection,
-      isNarrow: isNarrow, choose: { chrome.select($0) }, foot: { foot })
-    .familyAppearance(palette)
-    .accessibilityIdentifier("family.column")
-  }
-
-  @ViewBuilder private var foot: some View {
-    if let reader = chrome.reader {
-      Button { chrome.select(.myself) } label: {
-        HStack(spacing: FamSpace.inner) {
-          FamDisc(reader)
-          if !isNarrow {
-            Text(reader.name).famText(.item, \.ink).lineLimit(1)
-              .frame(maxWidth: .infinity, alignment: .leading)
-          }
-        }
-        .padding(.horizontal, isNarrow ? 0 : 10)
-        .frame(maxWidth: .infinity, minHeight: 48)
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(FamPressStyle())
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(reader.name)
-      .accessibilityAddTraits(chrome.selection == .myself ? [.isButton, .isSelected] : .isButton)
-      .accessibilityIdentifier("family.column.me")
-    }
-  }
 }
 
 /// The list behind the phone's last tab: what does not fit on the bar.

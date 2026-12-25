@@ -1,0 +1,10 @@
+{
+  "database": "none",
+  "tables": [],
+  "limits": {
+    "maxTables": 200,
+    "maxColumns": 300,
+    "maxRows": 250000,
+    "maxBytes": 2147483648
+  }
+}

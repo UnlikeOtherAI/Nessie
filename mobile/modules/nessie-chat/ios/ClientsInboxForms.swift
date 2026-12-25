@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 @MainActor struct ClientsInboxNew: View {
@@ -74,7 +75,7 @@ import SwiftUI
         error = ""
       }
       receipt = store
-    } catch { receipt = nil; self.error = error.localizedDescription }
+    } catch { receipt = nil; self.error = inboxReason(error) }
   }
   private func finish(_ state: String, id: String, receipt: InboxSendReceipt) throws {
     if state == "sent" {
@@ -99,7 +100,7 @@ import SwiftUI
       draft.pendingConversation = ""
       draft.key = UUID()
       error = ""
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxReason(error) }
   }
 
   private func open(_ id: String) {
@@ -146,7 +147,7 @@ import SwiftUI
         error = inboxText("reader.deliveryUnknown")
       }
     } catch {
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
       if let problem = error as? ChatFailure {
         creditRefused = problem.code == "BILLING_SMS_INSUFFICIENT_CREDITS" || ["PREPAID_UNAVAILABLE", "UOA_BILLING_UNCONFIGURED"].contains(problem.code)
         unconfirmedCredit = problem.status == 503
@@ -155,7 +156,7 @@ import SwiftUI
           && !["DELIVERY_UNKNOWN", "SEND_KEY_REUSED"].contains(problem.code)
         if !checking, draft.pendingMessage.isEmpty, refused || creditRefused {
           do { try receipt.clear(); draft.pending = nil; draft.key = UUID() }
-          catch { self.error = error.localizedDescription }
+          catch { self.error = inboxReason(error) }
         }
       }
       if draft.pending != nil { self.error = inboxText("reader.deliveryUnknown") }
@@ -174,11 +175,11 @@ struct ClientsInboxFirstDelivery: View {
     Group {
       if !state.isEmpty {
         Button(inboxText(state == "failed" ? "reader.retryFailed" : "reader.checkDelivery")) { showing = true }
+          .sheet(isPresented: $showing, onDismiss: { Task { await refresh() } }) {
+            ClientsInboxNew(api: api, senders: [endpoint], navigate: navigate)
+          }
         Text(inboxText("reader.delivery." + state)).font(.caption)
       }
-    }
-    .sheet(isPresented: $showing, onDismiss: { Task { await refresh() } }) {
-      ClientsInboxNew(api: api, senders: [endpoint], navigate: navigate)
     }
   }
   @MainActor static func reconcile(api: ChatAPI, id: String, endpoint: ChatValue, messages: [ChatValue]) throws -> String {
@@ -241,6 +242,11 @@ struct ClientsInboxTicket: View {
               .replacingOccurrences(of: "{{project}}", with: destination.label)).font(.footnote)
           }
           TextField(inboxText("tickets.instructionLabel"), text: $instruction, axis: .vertical)
+          if drafting != nil { NessieSpinner(inboxText("tickets.drafting")) }
+          if response != .null {
+            Text(inboxText("tickets.writtenIn").replacingOccurrences(of: "{{language}}", with: draftLanguage))
+              .font(.footnote)
+          }
           Button(inboxText(response == .null ? "tickets.draftWithAi" : "tickets.draftAgain")) {
             if title.isEmpty && detail.isEmpty && summary.isEmpty { Task { await draftTicket() } }
             else { replaceDraft = true }
@@ -273,10 +279,11 @@ struct ClientsInboxTicket: View {
         await restoreTicket()
         do {
           projects = try await api.get("/api/v1/tasks/projects").items
+            .filter { $0["viewerCanWrite"] != .flag(false) && $0["archivedAt"].text.isEmpty }
           let previous = UserDefaults.standard.string(forKey: projectPreference)
           project = projects.first { $0.id == previous }?.id ?? projects.first?.id ?? ""
         }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = inboxReason(error) }
       }
       .alert(inboxText("tickets.replaceTitle"), isPresented: $replaceDraft) {
         Button(inboxText("tickets.cancel"), role: .cancel) {}
@@ -292,6 +299,17 @@ struct ClientsInboxTicket: View {
       }
     }
   }
+  private var draftLanguage: String {
+    let tag = response["draft"]["language"].text
+    return tag == "und" ? inboxText("translation.unknownLanguage")
+      : chatLocale().localizedString(forIdentifier: tag) ?? tag
+  }
+  private func draftReason(_ error: Error) -> String {
+    guard let failure = error as? ChatFailure else { return inboxText("tickets.draftFailed") }
+    if failure.code == "TICKET_DRAFT_MODEL_UNAVAILABLE" { return inboxText("tickets.modelUnavailable") }
+    if failure.status == 402 { return inboxText("tickets.noCredits") }
+    return inboxReason(failure, fallback: "tickets.draftFailed")
+  }
   @MainActor private func draftTicket() async {
     guard !busy else { return }
     busy = true
@@ -300,7 +318,8 @@ struct ClientsInboxTicket: View {
     defer { if drafting == generation { busy = false; drafting = nil } }
     var input = ["projectId": project, "boardId": selection.board]
     if !anchor.isEmpty { input["anchorMessageId"] = anchor }
-    if !instruction.isEmpty { input["instruction"] = instruction }
+    // The server takes no more than this of what the draft should focus on.
+    if !instruction.isEmpty { input["instruction"] = String(instruction.prefix(500)) }
     do {
       let result = try await api.get(base + "/ticket-draft", "POST", input)
       guard drafting == generation else { return }
@@ -313,7 +332,7 @@ struct ClientsInboxTicket: View {
       selection.priority = draft["priority"].text
       files = Set(response["files"].items.filter { $0["suggested"].yes }.map { $0["attachmentId"].text })
       error = ""
-    } catch { if drafting == generation { self.error = error.localizedDescription } }
+    } catch { if drafting == generation { self.error = draftReason(error) } }
   }
   @MainActor private func restoreTicket() async {
     do {
@@ -321,7 +340,7 @@ struct ClientsInboxTicket: View {
       frozen = try store.read()?.body
       ticketStore = store
       if let frozen { _ = try await alreadyCreated(frozen, store: store) }
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxReason(error) }
   }
 
   @MainActor private func alreadyCreated(_ body: [String: Any], store: InboxSendReceipt) async throws -> Bool {
@@ -356,7 +375,7 @@ struct ClientsInboxTicket: View {
       }
       try store.clear()
       close()
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxReason(error) }
   }
 
   @MainActor private func create() async {

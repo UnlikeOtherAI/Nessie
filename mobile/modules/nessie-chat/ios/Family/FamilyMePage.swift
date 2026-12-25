@@ -14,8 +14,6 @@ struct FamilyMe {
 
   var userID: String { account["user"].id }
   var name: String { account["user"]["displayName"].text }
-  /// The two languages the family speaks; anything else reads as English.
-  var language: String { account["user"]["preferences"]["language"].text == "cs" ? "cs" : "en-GB" }
   var families: [ChatValue] { account["uoaTeams"].items.filter { $0["interface"].text == "family" } }
 }
 
@@ -25,11 +23,8 @@ struct FamilyMe {
 struct FamilyMePage: View {
   let api: ChatAPI
   let navigate: (String) -> Void
-  let signOut: () -> Void
-  /// Something the whole app draws from changed (the language): the session reads the account again.
-  let accountChanged: () -> Void
-  /// Another of the person's families was picked, by its team.
-  let chooseFamily: (String) -> Void
+  /// What the whole app does for this page: the language, another family, a new picture, signing out.
+  let app: ChatAction
 
   @State private var phase: NessieLoadPhase<FamilyMe> = .loading
   @State private var revision = 0
@@ -45,10 +40,12 @@ struct FamilyMePage: View {
       switch phase {
       case .loaded(let mine):
         if let refusal { FamilyRefusal(refusal).nessiePageMargin() }
-        FamilyMePicture(api: api, userID: mine.userID, name: mine.name, colour: mine.colour)
+        FamilyMePicture(
+          api: api, userID: mine.userID, name: mine.name, colour: mine.colour,
+          changed: { app("picture-replaced", "") })
         colour(mine).padding(.top, FamSpace.inner).nessiePageMargin()
         addressSection
-        language(mine)
+        languageSection
         if !mine.viewer.supervised {
           FamilyMeConnections(
             api: api, visibility: mine.settings["calendar.teamVisibility"]?.text ?? "",
@@ -63,7 +60,7 @@ struct FamilyMePage: View {
     .nessieConfirm(
       familyText("me.account.signOut"), isPresented: $leaving, confirmTitle: familyText("me.account.signOut"),
       cancelTitle: familyText("parents.invite.cancel"), destructive: false
-    ) { signOut() }
+    ) { app("logout", "") }
     .task(id: revision) { await load() }
     // A pause in typing saves what helpers call the person; nothing else is needed.
     .task(id: address) { await saveAddress() }
@@ -101,11 +98,11 @@ struct FamilyMePage: View {
     }
   }
 
-  private func language(_ mine: FamilyMe) -> some View {
+  private var languageSection: some View {
     NessieSection(familyText("me.language.title")) {
       NessieSegmentedControl(
         familyText("me.language.title"),
-        selection: Binding(get: { mine.language }, set: { speak($0) }),
+        selection: Binding(get: { Self.spoken }, set: { speak($0) }),
         options: [NessieOption("en-GB", "English"), NessieOption("cs", "Čeština")]
       )
       .familyCardBlock()
@@ -132,7 +129,7 @@ struct FamilyMePage: View {
           NessieListRow(
             family["label"].text, leading: .icon(.home, tone: here ? .accent : .neutral),
             accessory: here ? .check : .none, isSelected: here
-          ) { if !here { chooseFamily(family["teamId"].text) } }
+          ) { if !here { app("switch-team", family["teamId"].text) } }
         }
       }
       if mine.viewer.presentation != .young {
@@ -146,20 +143,14 @@ struct FamilyMePage: View {
     .accessibilityIdentifier("family.me.account")
   }
 
-  /// The language is the account's: saved there, then the whole app is drawn in it.
+  /// The language is the account's: the app saves it there and draws every screen in it.
   private func speak(_ language: String) {
-    guard case .loaded(let mine) = phase, mine.language != language else { return }
-    Task { @MainActor in
-      refusal = nil
-      let saved = (try? await api.get("/api/auth/me/preferences", "PATCH", ["language": language])) != nil
-      guard api.isActive else { return }
-      if saved {
-        accountChanged()
-        revision += 1
-      } else {
-        refusal = familyText("me.loadFailed")
-      }
-    }
+    if Self.spoken != language { app("language", language) }
+  }
+
+  /// What the app speaks now. Of the family's two languages, anything else reads as English.
+  private static var spoken: String {
+    chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en-GB"
   }
 
   /// One of the person's own settings, saved as it is chosen; a refusal puts the page back.

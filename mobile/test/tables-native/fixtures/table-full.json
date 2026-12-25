@@ -1,0 +1,132 @@
+{
+  "table": {
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "key": "venues",
+    "name": "Venues",
+    "description": "One venue we might sell to",
+    "projectId": null,
+    "rowCount": 250000,
+    "columnCount": 5,
+    "schemaVersion": 1,
+    "createdAt": "2026-11-17T09:00:00Z",
+    "createdBy": "user:a",
+    "updatedAt": "2026-11-17T09:30:00Z",
+    "updatedBy": "user:a",
+    "deletedAt": null,
+    "deletedBy": null,
+    "project": null,
+    "updatedByDisplay": {
+      "actor": "user:a",
+      "kind": "user",
+      "id": "a",
+      "name": "Asha"
+    },
+    "deletedByDisplay": null
+  },
+  "columns": [
+    {
+      "id": "0f8fad5b-d9cb-469f-a165-70867728950f",
+      "key": "name",
+      "name": "Name",
+      "description": "",
+      "required": false,
+      "unique": false,
+      "position": 1,
+      "createdAt": "2026-11-17T09:30:00Z",
+      "createdBy": "system",
+      "removedAt": null,
+      "removedBy": null,
+      "kind": "text",
+      "options": {
+        "format": "plain"
+      }
+    },
+    {
+      "id": "0f8fad5b-d9cb-469f-a165-708677289510",
+      "key": "email",
+      "name": "Email",
+      "description": "",
+      "required": false,
+      "unique": false,
+      "position": 2,
+      "createdAt": "2026-11-17T09:30:00Z",
+      "createdBy": "system",
+      "removedAt": null,
+      "removedBy": null,
+      "kind": "text",
+      "options": {
+        "format": "email"
+      }
+    },
+    {
+      "id": "0f8fad5b-d9cb-469f-a165-708677289511",
+      "key": "spend",
+      "name": "Spend",
+      "description": "",
+      "required": false,
+      "unique": false,
+      "position": 3,
+      "createdAt": "2026-11-17T09:30:00Z",
+      "createdBy": "system",
+      "removedAt": null,
+      "removedBy": null,
+      "kind": "decimal",
+      "options": {
+        "scale": 2,
+        "unit": "£"
+      }
+    },
+    {
+      "id": "0f8fad5b-d9cb-469f-a165-708677289512",
+      "key": "done",
+      "name": "Done",
+      "description": "",
+      "required": false,
+      "unique": false,
+      "position": 4,
+      "createdAt": "2026-11-17T09:30:00Z",
+      "createdBy": "system",
+      "removedAt": null,
+      "removedBy": null,
+      "kind": "boolean",
+      "options": {}
+    },
+    {
+      "id": "0f8fad5b-d9cb-469f-a165-708677289513",
+      "key": "city",
+      "name": "City",
+      "description": "",
+      "required": false,
+      "unique": false,
+      "position": 5,
+      "createdAt": "2026-11-17T09:30:00Z",
+      "createdBy": "system",
+      "removedAt": null,
+      "removedBy": null,
+      "kind": "enum",
+      "options": {
+        "choices": [
+          {
+            "code": "prague",
+            "label": "Prague"
+          },
+          {
+            "code": "york",
+            "label": "York"
+          }
+        ]
+      }
+    }
+  ],
+  "views": [],
+  "access": {
+    "canEdit": true,
+    "canWidenToTeam": false
+  },
+  "limits": {
+    "maxTables": 200,
+    "maxColumns": 300,
+    "maxRows": 250000,
+    "maxBytes": 2147483648
+  }
+}

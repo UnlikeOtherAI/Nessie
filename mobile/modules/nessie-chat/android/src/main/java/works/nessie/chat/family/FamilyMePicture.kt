@@ -1,14 +1,7 @@
 package works.nessie.chat
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.ImageDecoder
-import android.graphics.Paint
-import android.graphics.RectF
-import android.net.Uri
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,47 +26,16 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import works.nessie.family.ui.*
 import works.nessie.ui.*
 
-/** Every profile picture is a square PNG: a photo keeps its middle. */
-private object FamilyPortrait {
-    private const val SIDE = 512
-
-    fun square(source: Bitmap): Bitmap {
-        val scale = SIDE / minOf(source.width, source.height).coerceAtLeast(1).toFloat()
-        val width = source.width * scale
-        val height = source.height * scale
-        val left = (SIDE - width) / 2
-        val top = (SIDE - height) / 2
-        return Bitmap.createBitmap(SIDE, SIDE, Bitmap.Config.ARGB_8888).also {
-            Canvas(it).drawBitmap(
-                source, null, RectF(left, top, left + width, top + height), Paint(Paint.FILTER_BITMAP_FLAG))
-        }
-    }
-
-    /** A photo from the library, turned the way it was taken and no larger than it needs to be. */
-    fun photo(context: Context, uri: Uri): Bitmap? = runCatching {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                val least = minOf(info.size.width, info.size.height)
-                if (least > SIDE * 2) decoder.setTargetSampleSize(least / SIDE)
-            }
-        } else {
-            context.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
-        }
-    }.getOrNull()
-
-    fun file(context: Context, picture: Bitmap): File =
-        File.createTempFile("avatar", ".png", context.cacheDir).also { file ->
-            file.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        }
-}
+private fun PageSession.familyCropWords() = PhotoCropWords(
+    fam("me.picture.cropTitle"), fam("me.picture.cropDescription"), fam("me.picture.usePhoto"),
+    fam("me.crop.zoom"), fam("me.crop.horizontal"), fam("me.crop.vertical"),
+)
 
 /**
  * The person's picture: the one everyone in the family sees, and the family's portraits to pick
@@ -89,36 +51,51 @@ internal fun FamilyMePicture(session: PageSession, userId: String, name: String,
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
+    var cropping by remember { mutableStateOf<Bitmap?>(null) }
     val isGrownUp = LocalFamView.current == FamView.GrownUp
     val picture = chosen ?: familyPicture(session, userId)
 
+    /** Every profile picture is a square PNG. The rest of the app is told, so it draws the new one too. */
     fun save(read: () -> Bitmap?) {
         if (saving) return
         failed = false
         saving = true
         scope.launch {
-            val square = withContext(Dispatchers.IO) { runCatching { read()?.let(FamilyPortrait::square) }.getOrNull() }
+            val square = withContext(Dispatchers.IO) { runCatching(read).getOrNull() }
             val saved = square != null && familyTry {
-                val file = withContext(Dispatchers.IO) { FamilyPortrait.file(context, square) }
-                try {
-                    session.upload(
-                        Uri.fromFile(file).toString(), "avatar.png", "image/png", "/api/auth/me/avatar/uoa",
-                        method = "PUT")
-                } finally {
-                    file.delete()
+                square.asPngUpload(context) { uri ->
+                    session.upload(uri, "avatar.png", "image/png", "/api/auth/me/avatar/uoa", method = "PUT")
                 }
             }
             if (saved) {
                 chosen = BitmapPainter(square.asImageBitmap())
                 choosing = false
+                cropping = null
+                session.emit("picture-replaced")
             }
             failed = !saved
             saving = false
         }
     }
 
+    // The photo to frame before it is saved, as the web's picture card asks.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) save { FamilyPortrait.photo(context, uri) }
+        if (uri != null) scope.launch {
+            failed = false
+            cropping = withContext(Dispatchers.IO) {
+                runCatching {
+                    decodeAdminPhoto(checkNotNull(context.contentResolver.openInputStream(uri)).use { it.readBytes() })
+                }.getOrNull()
+            }
+            failed = cropping == null
+        }
+    }
+    cropping?.let { photo ->
+        PhotoCropSheet(
+            photo, name, session.familyCropWords(), saving = saving,
+            problem = session.fam("me.picture.saveFailed").takeIf { failed }, onClose = { cropping = null },
+            use = { crop -> save { crop.applied(photo) } },
+        )
     }
 
     val muted = LocalFamPalette.current.inkMuted

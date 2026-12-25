@@ -25,8 +25,8 @@ enum VoiceCallFault: String {
 enum AgentCallEndReason {
     /// The conversation ended on its own — the socket closed for good.
     case remoteEnded
-    /// A server-enforced ceiling was reached. Not a failure; say so plainly.
-    case limitReached(String)
+    /// Nessie or this device would not carry the call on, for a reason the app can name.
+    case refused(String, code: String)
     case failed(String, fault: VoiceCallFault?)
 
     var fault: VoiceCallFault? {
@@ -34,10 +34,15 @@ enum AgentCallEndReason {
         return nil
     }
 
+    var refusal: String? {
+        if case .refused(_, let code) = self { return code }
+        return nil
+    }
+
     var message: String? {
         switch self {
         case .remoteEnded: return nil
-        case .limitReached(let text): return text
+        case .refused(let text, _): return text
         case .failed(let text, _): return text
         }
     }

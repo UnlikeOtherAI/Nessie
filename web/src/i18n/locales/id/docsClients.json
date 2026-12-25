@@ -247,9 +247,10 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Di komputer, buka <strong>Clients</strong> untuk melihat <strong>Dashboard</strong>. Di iPhone, ketuk <strong>Clients</strong> di bilah tab atau di dalam <strong>More</strong>, lalu pilih halaman dari menu. Jika balasan di Android belum dikonfirmasi, buka lagi percakapan dan periksa status pengirimannya sebelum mengirim ulang.",
-      "Di Android, Nessie memperbarui sesi masuk Anda secara otomatis. Jika opsi untuk mencoba lagi muncul, ketuk opsi tersebut untuk memuat ulang halaman. Jika Anda belum menerima konfirmasi bahwa rapat berhasil dibuat, periksa kalender sebelum mengirim ulang undangan. Anda dapat mengubah ukuran font atau tampilan di setelan Android tanpa menutup draf.",
-      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Di Android, nama kalender atau akun yang dipilih muncul di atas tombol untuk menampilkan semua kalender. Kalender bersama menampilkan peserta. Tampilkan semua memulihkan filter orang.",
+      "Di komputer, buka <strong>Clients</strong> untuk melihat <strong>Dashboard</strong>. Di aplikasi ponsel, ketuk <strong>Clients</strong> di bilah tab atau di bawah <strong>More</strong>, lalu pilih halaman dari menu.",
+      "Jika Anda belum menerima konfirmasi bahwa rapat berhasil dibuat, periksa kalender sebelum mengirim ulang undangan.",
+      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Kalender bersama menampilkan peserta.",
+      "Di aplikasi ponsel, ketuk tiga titik di samping kotak surat di menu klien untuk membuka pengaturannya. Di bawah kalender, sebuah daftar menjelaskan arti setiap warna.",
       "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>. Saluran pribadi Anda ditandai <strong>Hanya Anda</strong>, dan tombol + di samping <strong>Kotak masuk</strong> membuka <strong>Tambah saluran</strong>.",
       "<strong>Tugas</strong>, di bagian atas menu, mencantumkan tindak lanjut yang harus dikerjakan tim Anda.",
       "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Klien</strong>: <strong>Saluran</strong>, <strong>Balasan tersimpan</strong>, dan <strong>Bahasa & terjemahan</strong>."
@@ -260,7 +261,7 @@
     "text": [
       "Di bagian Siklus hidup pada Kotak keluar, pilih “Belum dikirim” untuk melihat pesan yang menunggu peninjauan, dijadwalkan, atau dikembalikan kepada agen.",
       "Di Klien, buka siklus hidup di Kotak Keluar atau Kotak Masuk. Hanya tahap yang berisi pesan yang muncul. Setelah pengiriman pertama dikonfirmasi, pesan tetap di Kotak Keluar sebagai kontak dingin. Balasan pelanggan memindahkan seluruh percakapan ke Kotak Masuk. Dari sana, siapkan pesan lanjutan untuk ditinjau di Kotak Keluar pada tahap saat ini.",
-      "Buka riwayat revisi di bawah draf atau pesan terkirim untuk membaca versi sebelumnya. Jika agen menulis ulang pesan, riwayat ini juga menampilkan catatan terakhir yang meminta perubahan. Admin tim mengubah tahap dan petunjuk di Admin › Klien › Catatan pelanggan › Siklus penjualan. Jev menggunakan petunjuk tersebut untuk mengelompokkan setiap hubungan pelanggan."
+      "Buka riwayat revisi di bawah draf atau pesan terkirim untuk membaca versi sebelumnya. Jika agen menulis ulang pesan, riwayat ini juga menampilkan catatan terakhir yang meminta perubahan. Admin tim mengubah tahap dan petunjuk di Admin › Klien › Catatan pelanggan › Siklus penjualan. Jev menggunakan petunjuk tersebut untuk mengelompokkan setiap hubungan pelanggan. Untuk memperbaiki tahap sendiri, buka detail pelanggan dari percakapan dan pilih tahap lain di Siklus penjualan."
     ]
   },
   "before": {
@@ -289,8 +290,7 @@
     "after": [
       "Pesan yang tidak memerlukan jawaban, seperti ucapan terima kasih, dapat ditandai <strong>Tidak perlu balasan</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu.",
       "Pesan pertama yang dikirim dari <strong>Kotak Keluar</strong> menunggu di <strong>Kotak Keluar</strong> › <strong>Terkirim</strong>; begitu pelanggan membalas, percakapan muncul di <strong>Kotak masuk</strong>.",
-      "Jika Anda mengelola percakapan dan lampiran gagal dimuat, coba lagi dari menu pesan.",
-      "Di Android, Nessie mengingat urutan pesan masuk dan kotak surat yang Anda perluas di Saluran untuk setiap tim."
+      "Jika Anda mengelola percakapan dan lampiran gagal dimuat, coba lagi dari menu pesan."
     ],
     "figure": {
       "alt": "Percakapan Facebook di kotak masuk Klien setelah Ambil alih, dengan Lanjutkan balasan otomatis di atas pesan dan kotak balasan di bawahnya.",
@@ -348,14 +348,14 @@
     "title": "Menulis email",
     "text": [
       "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Kotak Masuk</strong> dari kotak surat yang terhubung.",
-      "Di email pada Android, buka filter pencarian untuk menemukan pesan berdasarkan pengirim, penerima, subjek, atau tanggal. Anda dapat mengetik seluruh subjek beserta spasinya.",
+      "Di aplikasi ponsel, buka filter pencarian di Email untuk mencari pesan menurut pengirim, penerima, subjek, atau tanggal. Anda dapat mengetik seluruh subjek beserta spasinya.",
       "Geser email di daftar untuk menandainya sebagai sudah atau belum dibaca, mengarsipkannya, atau melihat tindakan lainnya.",
-      "Di Android, pilih percakapan di beberapa halaman, lalu pilih satu tindakan untuk semuanya. Jika Anda kehilangan akses ke kotak surat, buka pengaturannya dari Email. Jika tindakan hanya berhasil sebagian, coba lagi hanya pada percakapan yang masih dipilih. Email memeriksa sumber sebelum membuka kembali draf. Jika pemeriksaan gagal, ketuk Coba lagi.",
-      "Di Android, pilih teks dalam email berformat kaya, lalu ketuk tombol pemformatan. Ketuk lampiran untuk melihat pratinjau PDF, gambar, atau teks dokumen Office. Di tablet berlayar lebar, pesan terbuka di samping daftar.",
+      "Di aplikasi ponsel, Anda dapat memilih beberapa utas dan satu tindakan untuk semuanya. Jika Anda kehilangan akses ke kotak surat, buka pengaturannya dari Email. Jika tindakan hanya berhasil sebagian, coba lagi hanya pada percakapan yang masih dipilih. Email memeriksa sumber sebelum membuka kembali draf. Jika pemeriksaan gagal, ketuk Coba lagi.",
+      "Ketuk lampiran untuk melihat pratinjau PDF, gambar, atau teks dokumen Office. Di tablet berlayar lebar, pesan terbuka di samping daftar.",
       "Di percakapan email, buka Lainnya untuk membagikan tautan di saluran, bertanya kepada agen, atau membuat tiket proyek. Lampiran yang memenuhi syarat juga dapat dikirim ke Keuangan. Periksa siapa yang dapat melihat konten yang Anda salin dari kotak surat pribadi."
     ],
     "steps": [
-      "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan.",
+      "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan. Di aplikasi ponsel, ketuk <strong>Polos</strong> untuk mengirim email tanpa format, persis seperti yang Anda ketik.",
       "Untuk gambar, pilih <strong>Sisipkan</strong> › <strong>Gambar</strong>, lalu <strong>Komputer ini</strong> atau <strong>Dokumen</strong>. Pilih gambar yang disisipkan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>.",
       "Untuk video, pilih <strong>Sisipkan</strong> › <strong>Video</strong>, lalu <strong>Tempel tautan</strong> atau <strong>Dokumen</strong>. Jika Nessie tidak dapat mengambil gambar diam, pilih gambar. Penerima menekan tombol putar pada gambar untuk membuka video.",
       "Untuk dokumen, pilih <strong>Sisipkan</strong> › <strong>Dokumen</strong> dan pilih dari <strong>Dokumen</strong>. Email menampilkan kartu yang dapat dibuka penerima.",

@@ -93,7 +93,6 @@
       "Izaberite <strong>Kreiraj zadatak</strong>. Tiket se pojavljuje u prvoj koloni table."
     ],
     "after": [
-      "Na uređaju iPhone ili iPad zalijepite snimak ekrana u opis ili odaberite fotografiju iz biblioteke.",
       "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put."
     ]
   },
@@ -125,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u polje pri dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao prilog. Vaše vlastite komentare možete urediti ili obrisati iz njihovog menija.",
-      "<strong>Prilozi</strong>: <strong>Otpremi datoteku</strong>, ili prevucite datoteke na spisak. Uklanjanje datoteke označava je kao uklonjenu, s vašim imenom i opcionalnim razlogom; i dalje se može preuzeti.",
+      "<strong>Prilozi</strong>: <strong>Otpremi datoteku</strong>, ili prevucite datoteke na spisak. Uklanjanje datoteke označava je kao uklonjenu, s vašim imenom i opcionalnim razlogom; i dalje se može preuzeti. Izaberite datoteku da je pregledate; zvuk i video reproduciraju se u pregledu.",
       "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite datoteku, ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada tiketu. Izaberite povezani dokument da ga otvorite u Dokumentima, gdje se datoteka može preuzeti. Svaki povezani dokument zatim navodi tiket pod <strong>Povezani tiketi</strong>.",
       "<strong>Oznake</strong>: izaberite postojeće, ili ukucajte novi naziv i kreirajte ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka table.",
       "<strong>Aktivnost</strong>: treća kartica zahtjeva prikazuje šta se promijenilo i ko je to promijenio, od najnovijeg, dok zahtjev postoji. Ako promjena imenuje nešto što više ne možete otvoriti, popis tu staje i to kaže."

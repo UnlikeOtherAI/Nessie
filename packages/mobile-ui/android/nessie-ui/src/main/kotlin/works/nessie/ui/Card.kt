@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -21,6 +22,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+
+/** Set by `NessieArrangeGrid`, where a tile's width is the person's choice. */
+internal val LocalNessieCardFills = staticCompositionLocalOf { false }
 
 /**
  * A framed surface for one self-contained thing: a card in a conversation, a result, a summary.
@@ -30,9 +35,10 @@ import androidx.compose.ui.unit.Constraints
 fun NessieCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val palette = LocalNessiePalette.current
     val shape = RoundedCornerShape(look.cardRadius)
+    val widest = if (LocalNessieCardFills.current) Dp.Unspecified else NessieSize.readableWidth
     Column(
         modifier
-            .widthIn(max = NessieSize.readableWidth)
+            .widthIn(max = widest)
             .fillMaxWidth()
             .background(if (look.isOpen) palette.surface else palette.surfaceRaised, shape)
             .border(NessieSize.borderWidth, palette.border, shape)

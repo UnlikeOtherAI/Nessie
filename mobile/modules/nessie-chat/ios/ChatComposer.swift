@@ -20,6 +20,8 @@ enum ChatComposerSheet: String, Identifiable {
   let navigate: (String) -> Void
   let refresh: (ChatSendAttempt?) async throws -> Void
   let gate: ChatTicketWorkGate?
+  /// What typing here does while an agent works for this person, in place of the usual words.
+  var steeringPlaceholder: String? = nil
 
   var body: some View {
     Group {
@@ -32,10 +34,42 @@ enum ChatComposerSheet: String, Identifiable {
           if let gate, gate.notice != nil { ChatTicketWorkNotice(gate: gate, navigate: navigate) }
           ChatComposerView(
             api: api, channel: channel, thread: thread, root: root, agents: agents, mentions: mentions,
-            navigate: navigate, refresh: refresh)
+            navigate: navigate, refresh: refresh, steeringPlaceholder: steeringPlaceholder)
         }
       }
     }
+  }
+}
+
+/// What a screen that embeds a conversation calls it, in place of the words for a channel.
+struct ChatSurfaceCopy {
+  /// The empty message box of the conversation itself; a reply thread keeps its own words.
+  var placeholder: String?
+  /// What stands where no message has been written yet.
+  var emptyConversation: AnyView?
+  /// Set where a card shows only the end of a reply thread.
+  var excerpt: ChatThreadExcerpt?
+  /// Set where an agent's panel shows only its part of the conversation, live and without a composer.
+  var agentFeed: ChatAgentFeed?
+}
+
+private struct ChatSurfaceCopyKey: EnvironmentKey {
+  static var defaultValue: ChatSurfaceCopy { ChatSurfaceCopy() }
+}
+
+private struct ChatMessageSentKey: EnvironmentKey {
+  static let defaultValue: (String) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+  var chatSurfaceCopy: ChatSurfaceCopy {
+    get { self[ChatSurfaceCopyKey.self] }
+    set { self[ChatSurfaceCopyKey.self] = newValue }
+  }
+  /// Told `<thread>/<message>` of a message written here, so an agent asked to open a page finds this screen.
+  var chatMessageSent: (String) -> Void {
+    get { self[ChatMessageSentKey.self] }
+    set { self[ChatMessageSentKey.self] = newValue }
   }
 }
 
@@ -108,10 +142,12 @@ enum ChatComposerSheet: String, Identifiable {
 @MainActor struct ChatComposerView: View {
   @EnvironmentObject var palette: ChatPalette
   @Environment(\.scenePhase) private var scenePhase
-  @Environment(\.composerPlaceholder) private var ownPlaceholder
+  @Environment(\.chatSurfaceCopy) private var surfaceCopy
+  @Environment(\.chatMessageSent) private var messageSent
   let api: ChatAPI
   let context: ChatComposerContext
   let navigate: (String) -> Void
+  let steeringPlaceholder: String?
   @Bindable var draft: ChatComposerDraft
   @State var model: ChatComposerModel
   @State var dictation: ChatDictation
@@ -127,9 +163,11 @@ enum ChatComposerSheet: String, Identifiable {
     mentions: ChatMentions, navigate: @escaping (String) -> Void,
     refresh: @escaping (ChatSendAttempt?) async throws -> Void,
     openThread: (() async throws -> String)? = nil,
-    openedThread: ((String) -> Void)? = nil
+    openedThread: ((String) -> Void)? = nil,
+    steeringPlaceholder: String? = nil
   ) {
     self.api = api
+    self.steeringPlaceholder = steeringPlaceholder
     self.navigate = navigate
     var context = ChatComposerContext(
       channel: channel, thread: thread, root: root, agents: agents, mentions: mentions)
@@ -140,8 +178,7 @@ enum ChatComposerSheet: String, Identifiable {
       context.policy = ChatComposerPolicy.forSession(directory.me)
     }
     // The room's own assistants, and the agents the surface offers, join the directory-wide list.
-    context.mentions = mentions.scoped(
-      to: channel, viewerID: api.userID, ownAssistant: L("Personal Assistant"), policy: context.policy)
+    context.mentions = mentions.scoped(to: channel, viewerID: api.userID, policy: context.policy)
     context.openThread = openThread
     context.openedThread = openedThread
     self.context = context
@@ -153,8 +190,9 @@ enum ChatComposerSheet: String, Identifiable {
   }
 
   var placeholder: String {
+    if let steeringPlaceholder { return steeringPlaceholder }
     if context.root != nil { return L("Reply to thread") }
-    if let ownPlaceholder { return ownPlaceholder }
+    if let words = surfaceCopy.placeholder { return words }
     if context.thread.isEmpty { return L("Start a conversation") }
     if context.channel["type"].text == "dm" {
       return String(format: L("Message %@"), context.channel.label)
@@ -165,8 +203,16 @@ enum ChatComposerSheet: String, Identifiable {
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       toggles
+      if !context.policy.plain {
+        ChatExecutorLeases(
+          api: api, thread: context.thread, root: context.root, agents: context.agents)
+      }
       agentInvites
       notices
+      if let design = context.design {
+        Text(design.privacy).font(.footnote).foregroundStyle(palette.textMuted)
+          .fixedSize(horizontal: false, vertical: true)
+      }
       suggestionStrip
       fileRows
       inputBar
@@ -179,7 +225,14 @@ enum ChatComposerSheet: String, Identifiable {
           .environment(\.colorScheme, palette.contentScheme)
           .background(NativeChatStatusInkObserver())
       })
+    .task(id: context.thread + "/" + (context.root ?? "")) {
+      // After the screen has settled, which would otherwise take the keyboard back.
+      guard ChatComposerArrival.take(context.root.flatMap { $0.isEmpty ? nil : $0 } ?? context.thread) else { return }
+      try? await Task.sleep(for: .milliseconds(600))
+      if !Task.isCancelled { composing = true }
+    }
     .onChange(of: ObjectIdentifier(api), initial: true) { _, _ in
+      model.sent = messageSent
       guard model.api !== api, model.api.drafts === api.drafts else { return }
       model.api = api
       dictation.api = api
@@ -201,16 +254,26 @@ enum ChatComposerSheet: String, Identifiable {
       }
     }
     .confirmationDialog(
-      L("Send as a file?"), isPresented: oversizeShown, titleVisibility: .visible
+      L(context.design == nil ? "Send as a file?" : "That's too long for chat"), isPresented: oversizeShown,
+      titleVisibility: .visible
     ) {
-      Button(L("Send as a file")) {
+      if context.design == nil {
+        Button(L("Send as a file")) {
+          guard let text = model.oversize else { return }
+          Task { await model.sendAsFile(text, context) }
+        }
+      }
+      Button(String(format: L("composer.insertFirst"), Int64(ChatComposerLimits.characters))) {
         guard let text = model.oversize else { return }
-        Task { await model.sendAsFile(text, context) }
+        model.draft.text = String(text.prefix(ChatComposerLimits.characters))
+        model.oversize = nil
       }
       Button(L("Keep editing"), role: .cancel) { model.oversize = nil }
     } message: {
-      Text(String(format: L("This message is longer than %lld characters. Send it as a text file instead?"),
-        Int64(ChatComposerLimits.characters)))
+      if context.design == nil {
+        Text(String(format: L("This message is longer than %lld characters. Send it as a text file instead?"),
+          Int64(ChatComposerLimits.characters)))
+      }
     }
     .onChange(of: draft.retryRequested) { _, _ in
       // The transcript's own row asked for the same send again.
@@ -294,9 +357,9 @@ enum ChatComposerSheet: String, Identifiable {
     case .research:
       ChatResearchSheet(model: model, context: context, topic: draft.text, navigate: navigate) { sheet = nil }
     case .computer:
-      ChatComputerRunSheet(api: api, context: context, instruction: draft.text) { launched in
+      ChatComputerRunSheet(api: api, context: context, instruction: draft.text) { started in
         sheet = nil
-        guard launched else { return }
+        guard started != nil else { return }
         draft.text = ""
         Task { try? await model.refresh(nil) }
       }
@@ -338,18 +401,5 @@ enum ChatComposerSheet: String, Identifiable {
   func stopVoiceNote() {
     guard let file = voice.finish() else { return }
     Task { await model.attach([file]) }
-  }
-}
-
-/// What the message box says while it is empty, when the surface showing it has its own words for that: a
-/// family's chats say "Message the family". Nil keeps the box's own line.
-private struct ComposerPlaceholderKey: EnvironmentKey {
-  static let defaultValue: String? = nil
-}
-
-extension EnvironmentValues {
-  var composerPlaceholder: String? {
-    get { self[ComposerPlaceholderKey.self] }
-    set { self[ComposerPlaceholderKey.self] = newValue }
   }
 }

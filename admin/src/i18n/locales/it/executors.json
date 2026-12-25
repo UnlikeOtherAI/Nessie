@@ -351,5 +351,135 @@
       "expired": "Questa richiesta o autorizzazione è scaduta. Avvia una nuova richiesta.",
       "revoked": "Autorizzazione revocata. Questa chiave non può più autorizzare nuove verifiche di esecuzione."
     }
+  },
+  "operations": {
+    "file": {
+      "list": "Sfogliare i file",
+      "read": "Leggere i file",
+      "write": "Modificare copie in bozza"
+    },
+    "command": {
+      "run": "Eseguire i programmi consentiti"
+    },
+    "browser": {
+      "open": "Aprire un browser isolato",
+      "observe": "Leggere il browser isolato",
+      "act": "Usare il browser isolato",
+      "connected": {
+        "open": "Collegare una scheda approvata",
+        "observe": "Leggere la scheda collegata",
+        "act": "Usare la scheda collegata"
+      }
+    },
+    "coding": {
+      "launch": "Avviare una sessione di programmazione",
+      "observe": "Controllare l’avanzamento del codice"
+    },
+    "workspace": {
+      "review": "Esaminare le modifiche in bozza",
+      "promote": "Applicare le modifiche approvate al computer"
+    },
+    "sandbox": {
+      "stop": "Interrompere una sessione di lavoro"
+    },
+    "mcp": {
+      "tools": "Rilevare gli strumenti delle app locali",
+      "call": "Usare gli strumenti delle app locali"
+    }
+  },
+  "change": {
+    "pause": {
+      "title": "Sospendi computer",
+      "description": "Interrompe il lavoro in corso e ne impedisce di nuovo finché non riprendi questo computer."
+    },
+    "resume": {
+      "title": "Riprendi computer",
+      "description": "Consente nuovo lavoro su questo computer. Le sessioni interrotte non ripartono."
+    },
+    "revoke": {
+      "title": "Scollega computer",
+      "description": "Interrompe tutto il lavoro e revoca questo abbinamento. Abbina di nuovo il computer per usarlo. La cronologia resta in Nessie."
+    },
+    "remove": {
+      "title": "Elimina computer",
+      "description": "Interrompe tutto il lavoro, revoca questo abbinamento e rimuove il computer dall’elenco Computer. Abbinalo di nuovo per usarlo. La cronologia resta in Nessie."
+    },
+    "drain": {
+      "title": "Non accettare più lavoro",
+      "description": "Interrompe le sessioni in corso e impedisce nuovo lavoro. Da questo stato non si può riprendere."
+    },
+    "descriptor": {
+      "approveTitle": "Approva le modifiche al computer",
+      "disableTitle": "Disattiva i permessi del computer",
+      "approveDescription": "Questi sono i permessi che gli agenti potranno usare.",
+      "disableDescription": "Gli agenti non potranno più usare questi permessi.",
+      "approve": "Approva modifiche",
+      "disable": "Disattiva permessi"
+    },
+    "grant": {
+      "addTitle": "Aggiungi agente",
+      "removeTitle": "Rimuovi l’accesso dell’agente",
+      "allowed": "{{name}} potrà usare i permessi approvati di questo computer.",
+      "removed": "{{name}} non potrà più usare questo computer.",
+      "missing": "Impossibile caricare l’agente selezionato. Chiudi questa modifica e riprova.",
+      "permission": "Autorizzazione: {{operation}}."
+    },
+    "access": {
+      "allow": "Consenti accesso",
+      "remove": "Rimuovi accesso"
+    },
+    "assignment": {
+      "changeTitle": "Modifica l’accesso al computer",
+      "removeTitle": "Rimuovi l’accesso al computer",
+      "lose": "{{name}} perderà l’accesso a questo computer.",
+      "manage": "{{name}} potrà gestire questo computer e chi può usarlo.",
+      "use": "{{name}} potrà usare questo computer.",
+      "missing": "Impossibile caricare la persona o l’agente selezionato. Chiudi questa modifica e riprova."
+    },
+    "standing": {
+      "title": "Consenti l’accesso permanente al computer",
+      "description": "{{name}} lavorerà i ticket di «{{trigger}}» su {{machines}}. Chiunque possa modificare quella bacheca potrà far eseguire a Claude comandi lì a tuo nome, con i tuoi accessi git e dell’agente di programmazione, entro i limiti e le istruzioni che ti sono stati mostrati.",
+      "missing": "Impossibile caricare l’agente. Chiudi questa modifica e riprova.",
+      "allow": "Consenti l’accesso al computer"
+    },
+    "unknown": {
+      "title": "Esamina la modifica al computer",
+      "description": "Questa modifica non può essere esaminata in questa versione di Nessie.",
+      "confirm": "Conferma"
+    }
+  },
+  "launcher": {
+    "listFiles": {
+      "label": "Elenca i file dell’area di lavoro",
+      "description": "L’agente vede i nomi dei file nelle cartelle condivise da questo computer."
+    },
+    "readFile": {
+      "label": "Leggi un file dell’area di lavoro",
+      "description": "L’agente legge un file dalle cartelle condivise da questo computer."
+    },
+    "writeDraft": {
+      "label": "Scrivi in una copia di bozza",
+      "description": "L’agente scrive in una copia separata della cartella; i file originali restano come sono."
+    },
+    "reviewDraft": {
+      "label": "Scrivi e verifica una copia di bozza",
+      "description": "L’agente scrive in una copia separata ed elenca cosa ha cambiato così puoi verificarlo. Nulla arriva ai file originali finché non lo applichi."
+    },
+    "site": {
+      "label": "Agire su un sito approvato",
+      "description": "L’agente apre un sito consentito dal proprietario del computer, lo legge, clicca e scrive al suo interno. Verifica prima il sito con il proprietario: l’elenco dei siti consentiti resta sul computer."
+    },
+    "command": {
+      "label": "Esegui e verifica un comando dell’area di lavoro",
+      "description": "L’agente esegue uno dei programmi consentiti da questo computer, in una copia separata della cartella, ed elenca cosa è cambiato così puoi verificarlo prima che venga applicato qualcosa."
+    },
+    "codex": {
+      "label": "Lavora in una sessione Codex gestita",
+      "description": "L’agente avvia un’attività Codex in una copia separata sul computer. L’accesso resta sul computer; Nessie vede solo come procede l’attività e cosa ha modificato, mai ciò che ha stampato."
+    },
+    "localApps": {
+      "label": "App locali su questo computer",
+      "description": "I programmi che il proprietario di questo computer ha abilitato nella sua configurazione locale, ad esempio un browser locale o un agente di programmazione. L’agente vede gli strumenti di ciascun programma."
+    }
   }
 }

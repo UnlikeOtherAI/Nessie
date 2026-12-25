@@ -241,17 +241,26 @@
     "phone": {
       "title": "Al teu telèfon",
       "text": [
-        "Documents funciona igual en un telèfon. Les carpetes s'obren una a una; <strong>Nou</strong> → <strong>Puja…</strong> afegeix fotos i fitxers del telèfon a la carpeta en què ets, i <strong>Comparteix l'enllaç</strong> envia un document per la fulla de compartició del telèfon."
+        "Les aplicacions per a telèfon tenen pantalles de Documents pròpies. Les carpetes s’obren d’una en una."
+      ],
+      "items": [
+        "Feu servir el botó + per a un document nou. El menú crea carpetes, fulls de càlcul, taules i wireframes, importa un full de càlcul i puja fitxers.",
+        "Toqueu una línia per escriure-hi. Els botons de sobre donen format a les paraules que seleccioneu o al que escriviu a continuació. Podeu publicar documents i posar nom a les versions. Les paraules no desades es queden al telèfon. Un document amb contingut que l’aplicació no pot editar s’obre només per llegir.",
+        "A les aplicacions podeu crear, importar i editar fulls de càlcul. Consulteu <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Els fitxers de text es poden editar. El so i el vídeo es reprodueixen a la pàgina del mateix fitxer. Els PDF i les imatges s’obren al visor del telèfon. Un fitxer HTML té <strong>Preview</strong> i <strong>Code</strong>, i el que canvieu a Code es desa sol. L’aplicació dibuixa ella mateixa la pàgina i no n’executa mai els scripts, de manera que en un navegador es pot veure diferent; premeu <strong>Baixa</strong> per desar el fitxer i obrir-lo allà. Els fitxers SVG també es dibuixen, i els wireframes s’obren amb les pàgines i els enllaços en funcionament. Toqueu un fitxer SVG per ampliar-lo.",
+        "<strong>Edita amb l'agent</strong> en un wireframe o un fitxer HTML obre un xat amb un agent que el pot canviar. El xat és privat per a vosaltres. Tothom qui pot obrir el fitxer veu el que es desa.",
+        "Per afegir una nota, manteniu premut per seleccionar paraules d’un paràgraf i toqueu <strong>Afegeix una nota</strong>. Toqueu un fragment marcat per llegir-ne la nota i respondre. Si la selecció passa d’un salt de línia, la nota agafa les paraules anteriors al salt. No podeu seleccionar paraules d’un bloc de codi per a una nota.",
+        "<strong>Historial de versions</strong> mostra un sol text en lloc de dues columnes. Les paraules eliminades porten un signe menys i apareixen ratllades. Les paraules afegides porten un signe més i apareixen subratllades."
       ]
     },
     "download": {
       "title": "Baixa un fitxer al teu dispositiu",
       "steps": [
         "Obre un fitxer pujat des de <strong>Documents</strong> o els <strong>Documents</strong> d'un projecte i prem <strong>Baixa</strong>. També pots triar <strong>Baixa</strong> al menú de fila del fitxer.",
-        "A l'aplicació d'Android, tria una carpeta de destinació. A l'aplicació d'iPhone o iPad, tria <strong>Desa a Fitxers</strong> al full de compartició. En un navegador, el fitxer passa per les baixades del navegador."
+        "A les aplicacions per a telèfon s’obre el menú de compartir, on trieu on desar o enviar el fitxer. En un navegador, el fitxer passa per les baixades del navegador."
       ],
       "after": [
-        "Si l'aplicació et demana que actualitzis per baixar fitxers, instal·la l'actualització o obre Nessie al navegador. Per als fitxers de més de 64 MiB, fes servir el navegador."
+        "Les aplicacions per a telèfon baixen fins a 60 MiB d’un cop. Per a més, feu servir un navegador."
       ]
     },
     "project": {

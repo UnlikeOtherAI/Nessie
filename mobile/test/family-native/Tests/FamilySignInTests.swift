@@ -1,17 +1,13 @@
 import XCTest
 
-/// Signing in, staying signed in and signing out, with no web view of the app's own: the one
-/// web step is the system's sign-in sheet, which closes by itself.
-final class FamilySignInTests: FamilyProbeCase {
-  private var signIn: XCUIElement { marked("family.sign-in") }
-
+/// Signing in, staying signed in and signing out. The one web step is the system's sign-in sheet.
+final class FamilySignInTests: FamilyWalkCase {
   func testSignInAndOut() throws {
     try server("reset")
     try open(person: nil)
-    shown(signIn)
-    shown(text("Signing in opens a secure page"))
+    shown(getIn)
     picture("00-welcome")
-    signIn.tap()
+    signIn()
     picture("01-sign-in-sheet")
     home("Sarah")
     XCTAssertEqual(try server().signIns, 1)
@@ -23,30 +19,34 @@ final class FamilySignInTests: FamilyProbeCase {
     leave.tap()
     picture("03-sign-out")
     topmost("Sign out").tap()
-    shown(signIn)
+    shown(getIn)
     try eventually("Signing out reached the server.") { try server().signOuts == 1 }
   }
 
-  /// An app opened before holds its sign-in: no sheet, and access renewed by the app itself
-  /// before it runs out.
+  /// An app opened before holds its sign-in: no sheet, and access renewed as it runs out.
   func testStoredSignIn() throws {
-    try server("reset")
-    // Access that lasts two minutes and four seconds is renewed every four.
-    try server("set?tokenLife=124")
     try open()
     home("Sarah")
+    try server("reset")
+    try server("set?tokenLife=5")
+    app.terminate()
+    app.launch()
+    home("Sarah")
     XCTAssertEqual(try server().signIns, 0)
-    try eventually("The app renewed its access by itself.") { try server().renewals >= 3 }
+    Thread.sleep(forTimeInterval: 6)
     visit("chat", title: "Chat")
     shown(text("Family chat"))
+    try eventually("The app renewed its access by itself.") { try server().renewals >= 2 }
   }
 
   /// A sign-in the server no longer takes ends plainly, with the way back in.
   func testSpentSignIn() throws {
     try server("reset")
-    try open(person: nil, credential: String(repeating: "x", count: 43))
-    shown(text("You’ve been signed out. Sign in again."))
-    shown(signIn)
+    try open()
+    home("Sarah")
+    try open(person: nil)
+    shown(text("Your session has ended. Sign in again to carry on."), 60)
+    shown(getIn)
     picture("04-signed-out-again")
   }
 
@@ -56,8 +56,7 @@ final class FamilySignInTests: FamilyProbeCase {
     try server("reset")
     try server("set?landsOutside=1&switchRefused=1")
     try open(person: nil)
-    shown(signIn)
-    signIn.tap()
+    signIn()
     home("Sarah")
     XCTAssertEqual(try server().signIns, 2)
   }
@@ -67,8 +66,7 @@ final class FamilySignInTests: FamilyProbeCase {
     try server("reset")
     try server("who?person=alex")
     try open(person: nil)
-    shown(signIn)
-    signIn.tap()
+    signIn()
     write("Reed family", into: field("e.g. The Carters"))
     picture("05-name-your-family")
     button("Make our family").tap()

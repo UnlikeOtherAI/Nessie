@@ -1,5 +1,5 @@
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
-import { isKnowledgeHtml } from '../../../lib/knowledge-body'
+import { isKnowledgeHtml } from '@nessie/schemas'
 import { isDeepWaterReport } from '../../../lib/research-report'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'

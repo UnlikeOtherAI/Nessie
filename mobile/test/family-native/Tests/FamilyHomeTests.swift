@@ -1,7 +1,7 @@
 import XCTest
 
 /// A parent's Home, the way round the app, chats and helpers.
-final class FamilyHomeTests: FamilyProbeCase {
+final class FamilyHomeTests: FamilyWalkCase {
   func testHome() throws {
     try server("reset")
     try open()

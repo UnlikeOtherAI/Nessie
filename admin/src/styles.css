@@ -1566,7 +1566,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 
 /* Native-shell bottom clearance (home indicator / Android floating dock).
    The installed shells inject the values as custom properties on :root
-   (`--nessie-native-bottom-overlay`; mobile/src/lib/webview-inject.ts), but
+   (`--nessie-native-bottom-overlay`), but
    only the app knows which wrapper holds each surface — the wide shell puts
    its aside inside ResizableSidebar, a detached thread inside
    ResizableThreadPanel — so the selectors are owned here, never injected.
@@ -1603,8 +1603,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 
 /* The pinned list column takes one clearance more than the surfaces above:
    the iPad shell floats its native creation control over this column's own
-   floor (`--nessie-native-list-column-clearance`;
-   mobile/src/lib/native-shell.ts), and a last row under a button that never
+   floor (`--nessie-native-list-column-clearance`), and a last row under a button that never
    moves is a row nobody can reach. The property is published only while that
    control is showing, so every other column and every other shell is
    unchanged. */
@@ -1616,14 +1615,14 @@ html:has([data-phone-navigation-layout="single"]) body {
   );
 }
 
-/* The Android shell's floating dock (mobile/src/lib/android-tablet-dock.ts) is
+/* The floating dock of an installed Android shell is
    a pill over a WebView that runs to the bottom of the window, so nothing above
    it may stop early: `main` keeps its full height and the full-height columns
    inside it — the chat's tool rail among them — reach the screen's own floor.
    Only what the pill actually covers is held clear, and only there.
 
    `--nessie-native-bottom-overlay` is the dock's height, published by the shell
-   (mobile/src/lib/native-shell.ts) and zero on a route that draws no dock. The
+   and zero on a route that draws no dock. The
    clearance below is how much of it lands inside the page: the soft keyboard
    shortens the page's viewport (`dvh`) without moving the dock, which stays at
    the window's floor (`lvh`), so the overlap closes itself as the keyboard

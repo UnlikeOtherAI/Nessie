@@ -18,6 +18,11 @@ internal class FamilyServer(private val origin: String, private val token: Strin
     val user = "a0000000-0000-4000-8000-0000000000" + mapOf("parent" to "11", "jo" to "12", "tom" to "13", "mia" to "14")
         .getOrDefault(token, "11")
 
+    /** What the app core tells every family screen: a section's first screen, and who is looking. */
+    val look = mapOf(
+        "familyRoot" to "true", "view" to (mapOf("tom" to "child", "mia" to "young")[token] ?: "grown-up"),
+    )
+
     suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
         // The example server sends no events: a screen reads again when it is shown.
         if (receive != null) awaitCancellation()

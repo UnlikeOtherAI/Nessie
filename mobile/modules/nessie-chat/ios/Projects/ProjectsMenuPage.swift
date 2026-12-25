@@ -1,4 +1,5 @@
 import NessieUI
+import OSLog
 import SwiftUI
 
 /// Native Projects tab root (`/projects`): loads projects directly via the signed-in grant with
@@ -12,6 +13,11 @@ struct ProjectsMenuPage: View {
   @State private var securityProjects: [ChatValue]
   @State private var securityLocked: Bool
   @State private var starredIDs: Set<String>
+  /// The person's record last read or saved, which holds every star the next change writes back.
+  @State private var me: ChatValue
+  /// How many stars this page has saved. A record read before the newest of them is not adopted.
+  @State private var starSaves = 0
+  @State private var savingStar = false
   @State private var archivedExpanded = false
   @State private var showCreate = false
   @State private var newName = ""
@@ -20,6 +26,10 @@ struct ProjectsMenuPage: View {
   @State private var createError: String?
   @State private var toast: NessieToast?
   @State private var revision = 0
+  @State private var archiving: ChatValue?
+  @State private var guest = true
+  @State private var pictures: [String: Image] = [:]
+  @State private var attention: [String: Int]
 
   init(api: ChatAPI, navigate: @escaping (String) -> Void) {
     self.api = api
@@ -29,12 +39,12 @@ struct ProjectsMenuPage: View {
     } else {
       _projectsPhase = State(initialValue: .loading)
     }
-    if let cachedFavs = api.cachedGet("/api/v1/messaging/favorites") {
-      let ids = Set(cachedFavs.items.filter { $0["targetType"].text == "project" }.map { $0["targetId"].text })
-      _starredIDs = State(initialValue: ids)
-    } else {
-      _starredIDs = State(initialValue: [])
-    }
+    // A project's star is a preference of the person's, as on the web (`ProjectStars`).
+    let cachedMe = api.cachedGet("/api/auth/me") ?? .null
+    _me = State(initialValue: cachedMe)
+    _starredIDs = State(initialValue: ProjectStars.ids(in: cachedMe))
+    let cachedSummary = api.cachedGet("/api/v1/messaging/alerts/summary") ?? .null
+    _attention = State(initialValue: projectsAttention(cachedSummary))
     if let cachedSec = api.cachedGet("/api/v1/integrations/deeptest/projects") {
       let locked = cachedSec["locked"].yes
       _securityLocked = State(initialValue: locked)
@@ -81,14 +91,16 @@ struct ProjectsMenuPage: View {
             leading: .icon(.folder),
             accessory: .chevron
           ) { navigate("/projects/directory") }
-          NessieListRow(
-            projectsText("shell.projects.newProject"),
-            leading: .icon(.plus, tone: .accent)
-          ) {
-            createError = nil
-            newName = ""
-            newVisibility = "public"
-            showCreate = true
+          if !guest {
+            NessieListRow(
+              projectsText("shell.projects.newProject"),
+              leading: .icon(.plus, tone: .accent)
+            ) {
+              createError = nil
+              newName = ""
+              newVisibility = "public"
+              showCreate = true
+            }
           }
         }
 
@@ -133,8 +145,22 @@ struct ProjectsMenuPage: View {
       }
       .nessiePageMargin()
     }
+    .nessieConfirm(
+      projectsText("shell.projects.archiveTitle", ["name": archiving?["name"].text ?? ""]),
+      isPresented: Binding(get: { archiving != nil }, set: { if !$0 { archiving = nil } }),
+      message: projectsText("shell.projects.archiveBody"),
+      confirmTitle: projectsText("shell.projects.archive"), cancelTitle: projectsText("common.cancel")
+    ) {
+      if let project = archiving { Task { await archive(project.id, "archive") } }
+    }
     .nessieToast($toast)
     .task(id: revision) { await reload() }
+    .task(id: loadedProjects) { pictures = await projectsPictures(api: api, projects: loadedProjects) }
+  }
+
+  private var loadedProjects: [ChatValue] {
+    if case .loaded(let projects) = projectsPhase { return projects }
+    return []
   }
 
   private func projectRow(_ project: ChatValue, archived: Bool = false) -> some View {
@@ -143,11 +169,16 @@ struct ProjectsMenuPage: View {
     let members = project["memberCount"].count
     let subtitle = archived ? projectsText("shell.projects.archived")
       : (members > 0 ? projectsDetails(project["description"].text, String(members)) : project["description"].text)
-    return ProjectSharedRow(
+    let waiting = attention[project.id] ?? 0
+    let mark: NessieRowAccessory = waiting > 0 ? .badge(waiting)
+      : project["visibility"].text == "protected" ? .pill(projectsText("directory.protected")) : .chevron
+    let row = ProjectSharedRow(
       title: title,
       subtitle: subtitle.isEmpty ? nil : subtitle,
-      leading: .avatar(NessieAvatar(name: project["name"].text, icon: emoji.isEmpty ? .folder : nil, shape: .tile)),
-      accessory: project["visibility"].text == "protected" ? .pill(projectsText("directory.protected")) : .chevron,
+      leading: .avatar(NessieAvatar(
+        name: project["name"].text, image: pictures[project.id],
+        icon: emoji.isEmpty ? .folder : nil, shape: .tile)),
+      accessory: mark,
       isEmphasized: !archived,
       teams: project["sharedTeams"].items
     ) {
@@ -156,27 +187,99 @@ struct ProjectsMenuPage: View {
         : ProjectsRoute.project(project.id)
       navigate(target)
     }
+    return HStack(spacing: NessieSpace.s0) {
+      row
+      NessieMoreButton(items: actions(project, archived: archived))
+        .accessibilityLabel(projectsText("shell.projects.actionsFor", ["name": project["name"].text]))
+    }
+  }
+
+  /// What the web's row holds: its star and its menu. An archived project can only be restored.
+  private func actions(_ project: ChatValue, archived: Bool) -> [NessieMenuItem] {
+    let id = project.id
+    let named = ["name": project["name"].text]
+    if archived {
+      return [NessieMenuItem(id: "restore", projectsText("shell.projects.restore"), icon: .archive) {
+        Task { await archive(id, "restore") }
+      }]
+    }
+    let starred = starredIDs.contains(id)
+    return [
+      NessieMenuItem(
+        id: "star", projectsText(starred ? "shell.sidebar.unstar" : "shell.sidebar.star", named), icon: .star
+      ) { Task { await setStar(id, !starred) } },
+      NessieMenuItem(id: "settings", projectsText("shell.overhaul.projectSettings"), icon: .settings) {
+        navigate(ProjectsRoute.project(id, tab: "settings"))
+      },
+      NessieMenuItem(id: "archive", projectsText("shell.projects.archive"), icon: .archive) {
+        archiving = project
+      }
+    ]
+  }
+
+  @MainActor private func archive(_ id: String, _ action: String) async {
+    do {
+      _ = try await api.get("/api/v1/tasks/projects/" + ClientsLink.segment(id) + "/" + action, "POST", [:])
+      revision += 1
+    } catch {
+      ProjectWriter.log.notice("A project was not archived: \(error.localizedDescription, privacy: .public)")
+      toast = NessieToast(projectsText("shell.projects.archiveError"))
+    }
   }
 
   @MainActor private func reload() async {
     if case .loaded = projectsPhase {} else { projectsPhase = .loading }
+    let savesBefore = starSaves
     do {
-      async let projectsReq = api.get("/api/v1/tasks/projects")
-      async let favReq = try? api.get("/api/v1/messaging/favorites")
-      async let secReq = try? api.get("/api/v1/integrations/deeptest/projects")
+      async let meRead = try? api.get("/api/auth/me")
+      async let projectsReq = api.get("/api/v1/tasks/projects", forceNetwork: true)
+      async let secReq = try? api.get("/api/v1/integrations/deeptest/projects", forceNetwork: true)
+      async let summaryReq = try? api.get("/api/v1/messaging/alerts/summary", forceNetwork: true)
       let list = try await projectsReq.items
-      let favs = await favReq?.items ?? []
+      let summary = await summaryReq
       let sec = await secReq
+      let current = await meRead
       guard !Task.isCancelled, api.isActive else { return }
-      starredIDs = Set(favs.filter { $0["targetType"].text == "project" }.map { $0["targetId"].text })
+      // The web offers a guest no new project. A session that was not read leaves the stars as they were.
+      if let current, starSaves == savesBefore {
+        me = current
+        guest = current["context"]["standing"].text == "guest"
+        starredIDs = ProjectStars.ids(in: current)
+      }
       if let sec {
         securityLocked = sec["locked"].yes
-        securityProjects = securityLocked ? sec["waiting"].items : sec["projects"].items
+        // The web's menu shows a guest no security project.
+        securityProjects = me["context"]["standing"].text == "guest" ? []
+          : securityLocked ? sec["waiting"].items : sec["projects"].items
       }
+      if let summary { attention = projectsAttention(summary) }
       projectsPhase = .loaded(list)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = projectsPhase, !projectsAccessLost(error) { return }
       projectsPhase = .failed(projectsText("directory.error"))
+    }
+  }
+
+  /// The star lights at once and the write follows; a refused one puts the star back and says why.
+  /// The whole list goes back with every write, so there is one at a time, and none before the list was read.
+  private func setStar(_ id: String, _ on: Bool) async {
+    guard me != .null, !savingStar else { return }
+    savingStar = true
+    defer { savingStar = false }
+    let before = starredIDs
+    if on { starredIDs.insert(id) } else { starredIDs.remove(id) }
+    do {
+      let saved = try await ProjectStars.set(id, on: on, me: me, api: api)
+      guard !Task.isCancelled, api.isActive else { return }
+      starSaves += 1
+      me = saved
+      starredIDs = ProjectStars.ids(in: saved)
+    } catch {
+      guard !Task.isCancelled, api.isActive else { return }
+      ProjectWriter.log.notice("A star was not saved: \(error.localizedDescription, privacy: .public)")
+      starredIDs = before
+      toast = NessieToast(chatFormError(error, projectsText("common.forms.actionFailed")))
     }
   }
 
@@ -196,7 +299,7 @@ struct ProjectsMenuPage: View {
       toast = NessieToast(projectsText("boardSettings.saved"))
       revision += 1
       if !created.id.isEmpty {
-        navigate(ProjectsRoute.project(created.id, tab: "board"))
+        navigate(ProjectsRoute.project(created.id))
       }
     } catch {
       createError = (error as? ChatFailure)?.message ?? projectsText("common.forms.actionFailed")

@@ -112,7 +112,7 @@ test('Clients edit and picker queries stay native and replace their own history 
 test('the page and the iOS build use the same section names', () => {
   const swift = readFileSync(
     join(import.meta.dirname, '../../mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift'), 'utf8')
-  const declared = swift.slice(swift.indexOf('enum ClientsSection'), swift.indexOf('static var nativeSections'))
+  const declared = swift.match(/enum ClientsSection[^]*?\n}/)?.[0] ?? ''
   const cases = [...declared.matchAll(/^\s+case (\w+)$/gm)].map(match => match[1])
   assert.deepEqual(cases, [...NATIVE_CLIENTS_SECTIONS])
 })

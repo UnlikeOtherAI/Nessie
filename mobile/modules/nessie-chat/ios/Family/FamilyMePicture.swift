@@ -28,11 +28,14 @@ struct FamilyMePicture: View {
   let userID: String
   let name: String
   let colour: FamPersonColour
+  /// Told once a new picture is saved, so the rest of the app draws it too.
+  let changed: () -> Void
 
   @State private var picture: UIImage?
   @State private var saving = false
   @State private var failed = false
   @State private var photo: PhotosPickerItem?
+  @State private var cropping: PhotoToCrop?
   @State private var choosing = false
 
   @Environment(\.famPalette) private var palette
@@ -76,7 +79,7 @@ struct FamilyMePicture: View {
       LazyVGrid(columns: columns, alignment: .leading, spacing: FamSpace.inner) {
         ForEach(Array(FamilyArt.avatars.enumerated()), id: \.element) { index, portrait in
           Button {
-            Task { await save(FamilyArt.image(portrait)) }
+            Task { await save(FamilyArt.image(portrait)?.pngData()) }
           } label: {
             tile {
               if let image = FamilyArt.image(portrait) { Image(uiImage: image).resizable().scaledToFill() }
@@ -100,10 +103,13 @@ struct FamilyMePicture: View {
     .onChange(of: photo) { _, picked in
       guard let picked else { return }
       photo = nil
-      Task {
-        let bytes = try? await picked.loadTransferable(type: Data.self)
-        await save(bytes.flatMap(UIImage.init(data:)))
-      }
+      Task { await open(picked) }
+    }
+    .sheet(item: $cropping) { chosen in
+      PhotoCropSheet(
+        photo: chosen.photo, name: name, words: .familyPicture, saving: saving,
+        problem: failed ? familyText("me.picture.saveFailed") : nil, onClose: { cropping = nil },
+        use: { png in Task { if await save(png) { cropping = nil } } })
     }
   }
 
@@ -111,39 +117,49 @@ struct FamilyMePicture: View {
     if let own = await FamilyPictures.image(api, user: userID) { picture = own }
   }
 
-  /// Every profile picture is a square PNG: a photo keeps its middle.
-  @MainActor private func save(_ image: UIImage?) async {
-    guard !saving else { return }
+  /// The photo to frame before it is saved, as the web's picture card asks.
+  @MainActor private func open(_ item: PhotosPickerItem) async {
     failed = false
-    guard let image, let png = Self.square(image).pngData() else {
+    guard let bytes = try? await item.loadTransferable(type: Data.self), let image = AdminCrop.photo(bytes) else {
       failed = true
       return
+    }
+    cropping = PhotoToCrop(photo: image)
+  }
+
+  /// Every profile picture is a square PNG. Says whether it was saved.
+  @discardableResult
+  @MainActor private func save(_ png: Data?) async -> Bool {
+    guard !saving else { return false }
+    failed = false
+    guard let png else {
+      failed = true
+      return false
     }
     saving = true
     defer { saving = false }
     do {
       _ = try await api.upload(
         png, name: "avatar.png", mime: "image/png", path: "/api/auth/me/avatar/uoa", method: "PUT")
-      guard api.isActive else { return }
+      guard api.isActive else { return false }
       picture = UIImage(data: png)
       choosing = false
+      changed()
+      return true
     } catch {
-      guard api.isActive else { return }
+      guard api.isActive else { return false }
       failed = true
+      return false
     }
   }
+}
 
-  private static let side: CGFloat = 512
-
-  private static func square(_ image: UIImage) -> UIImage {
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    let scale = side / max(1, min(image.size.width, image.size.height))
-    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-    return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
-      let corner = CGPoint(x: (side - size.width) / 2, y: (side - size.height) / 2)
-      image.draw(in: CGRect(origin: corner, size: size))
-    }
+extension PhotoCropWords {
+  fileprivate static var familyPicture: PhotoCropWords {
+    PhotoCropWords(
+      title: familyText("me.picture.cropTitle"), description: familyText("me.picture.cropDescription"),
+      use: familyText("me.picture.usePhoto"), zoom: familyText("me.crop.zoom"),
+      horizontal: familyText("me.crop.horizontal"), vertical: familyText("me.crop.vertical"))
   }
 }
 

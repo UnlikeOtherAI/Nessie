@@ -7,7 +7,7 @@
 //   POST /__reset                      start again
 //   GET  /__state                      what the server holds
 //   POST /__who?person=tom             who the sign-in page signs in next (parent, jo, tom, mia, alex)
-//   POST /__credential?person=tom      a stored sign-in for that person, to launch the app with
+//   POST /__keep?person=tom            forget every stored sign-in but that person's (nobody's without one)
 //   POST /__set?tokenLife=125          how long access lasts, in seconds
 //   POST /__set?landsOutside=1         sign-in arrives in a team that is no family
 //   POST /__set?switchRefused=1        the provider wants the person there before a family opens
@@ -23,13 +23,16 @@ const REDIRECT = 'nessie-family://auth/callback'
 const COOKIE = 'nessie_refresh'
 let world
 
+/** The stored sign-ins outlive a reset, as they outlive a restart of the app: they open the new Carters. */
 function reset() {
   for (const stream of world?.streams ?? []) stream.response.end()
   const home = carters()
+  const kept = [...world?.credentials ?? []].filter(([, { key }]) => home.people[key])
   world = {
     // Sarah has a second family, so Me has somewhere to switch to.
     homes: [home, blank('Beach house', home.people.parent)], loose: { alex: ALEX },
-    outside: { org: randomUUID(), team: randomUUID() }, preferences: {}, sessions: new Map(), credentials: new Map(),
+    outside: { org: randomUUID(), team: randomUUID() }, preferences: {}, sessions: new Map(),
+    credentials: new Map(kept.map(([value, { key }]) => [value, { key, home }])),
     codes: new Map(), made: new Map(), streams: new Set(), who: 'parent', tokenLife: 3600, landsOutside: false,
     switchRefused: false, signIns: 0, renewals: 0, signOuts: 0, events: 0,
     emit(thread, name) {
@@ -64,7 +67,10 @@ function grant(key, home) {
 const familiesOf = (key) => world.homes.filter((home) => home.people[key])
 const held = (request) => /(?:^|;\s*)nessie_refresh=([A-Za-z0-9_-]+)/.exec(request.headers.cookie ?? '')?.[1]
 function session(request) {
-  const known = world.sessions.get((request.headers.authorization ?? '').replace(/^Bearer /, ''))
+  const token = (request.headers.authorization ?? '').replace(/^Bearer /, '')
+  // The Android page probe asks as somebody by their name alone.
+  if (world.homes[0].people[token]) return { key: token, home: world.homes[0], exp: Infinity }
+  const known = world.sessions.get(token)
   if (!known) throw new Refusal(401, 'UNAUTHORIZED')
   if (known.exp * 1000 < Date.now()) throw new Refusal(401, 'TOKEN_EXPIRED')
   return known
@@ -191,6 +197,7 @@ function state() {
     languages: Object.fromEntries(Object.entries(world.preferences).map(([key, kept]) => [key, kept.language ?? ''])),
     families: world.homes.map((row) => row.name), keepers: home.safeProject.members.size, devices: home.devices.length,
     signIns: world.signIns, renewals: world.renewals, signOuts: world.signOuts, sessions: world.sessions.size,
+    credentials: world.credentials.size,
   }
 }
 
@@ -204,9 +211,9 @@ function hook(request, url) {
     if (query.has('landsOutside')) world.landsOutside = query.get('landsOutside') === '1'
     if (query.has('switchRefused')) world.switchRefused = query.get('switchRefused') === '1'
   }
-  if (url.pathname === '/__credential') {
-    const key = found(query.get('person'))
-    return { credential: credential(key, familiesOf(key)[0] ?? null) }
+  if (url.pathname === '/__keep') {
+    for (const [value, { key }] of world.credentials) if (key !== query.get('person')) world.credentials.delete(value)
+    world.sessions.clear()
   }
   return state()
 }

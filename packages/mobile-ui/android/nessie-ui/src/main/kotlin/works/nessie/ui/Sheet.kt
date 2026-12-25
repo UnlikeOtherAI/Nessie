@@ -30,7 +30,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 
 /** `Medium`: as tall as its content, up to most of the screen. `Large`: the whole screen, for a form or a long list. */
 enum class NessieSheetSize { Medium, Large }
@@ -146,7 +145,6 @@ fun NessieSheet(
 ) {
     if (!isPresented) return
     val palette = LocalNessiePalette.current
-    val page = LocalDensity.current
     // A sheet that is saving stays until the save ends.
     val busy by rememberUpdatedState(confirm?.isLoading == true)
     val state = rememberModalBottomSheetState(
@@ -170,7 +168,7 @@ fun NessieSheet(
         scrimColor = palette.scrim,
         dragHandle = null,
     ) {
-        PageText(page) {
+        NessieTextScale {
             NessieSheetScaffold(
                 title,
                 onClose,
@@ -278,21 +276,24 @@ fun <Value> NessieSelectSheet(
 @Composable
 fun NessieActions(title: String, isPresented: Boolean, onClose: () -> Unit, items: List<NessieMenuItem>) {
     NessieSheet(title, isPresented, onClose, scrolls = false) {
-        NessieSection(style = NessieSectionStyle.Plain) {
-            for (item in items) {
-                NessieListRow(
-                    item.title,
-                    leading = item.icon?.let { NessieRowLeading.Icon(it) },
-                    destructive = item.destructive,
-                    onClick = if (item.enabled) {
-                        {
-                            onClose()
-                            item.onClick()
-                        }
-                    } else {
-                        null
-                    },
-                )
+        // On a phone held sideways a long list is taller than the screen.
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            NessieSection(style = NessieSectionStyle.Plain) {
+                for (item in items) {
+                    NessieListRow(
+                        item.title,
+                        leading = item.icon?.let { NessieRowLeading.Icon(it) },
+                        destructive = item.destructive,
+                        onClick = if (item.enabled) {
+                            {
+                                onClose()
+                                item.onClick()
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                }
             }
         }
     }
@@ -318,21 +319,20 @@ fun NessieConfirm(
         onDismiss()
         onConfirm()
     }
-    val page = LocalDensity.current
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            PageText(page) {
+            NessieTextScale {
                 NessieButton(confirmTitle, confirm, variant = NessieButtonVariant.Plain, destructive = destructive)
             }
         },
         dismissButton = {
-            PageText(page) { NessieButton(cancelTitle, onDismiss, variant = NessieButtonVariant.Plain) }
+            NessieTextScale { NessieButton(cancelTitle, onDismiss, variant = NessieButtonVariant.Plain) }
         },
-        title = { PageText(page) { NessieText(title, role = NessieTextRole.Heading) } },
+        title = { NessieTextScale { NessieText(title, role = NessieTextRole.Heading) } },
         text = message?.let {
             {
-                PageText(page) { NessieText(it, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) }
+                NessieTextScale { NessieText(it, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) }
             }
         },
         shape = RoundedCornerShape(look.sheetRadius),

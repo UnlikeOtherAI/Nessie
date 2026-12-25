@@ -3,16 +3,16 @@ import SwiftUI
 /// An outcome job an agent started (`metadata.outcomeJobId`). The message holds only the job's id; the
 /// viewer-scoped `GET /api/v1/agents/outcome-jobs/:id` says what this person may see and press, so a job whose access
 /// changed, or that they may not read, shows only that it is unavailable. The setup proposal, waiting access,
-/// delivered work and the Save team, Finish and Stop presses are the web card's, one for one. The specialist
-/// diagram and the setup review itself stay in the original conversation and on the team page.
+/// delivered work, the team and the Save team, Finish and Stop presses are the web card's, one for one. The setup
+/// review itself stays in the original conversation.
 struct NativeOutcomeCard: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
   @State private var job: ChatValue = .null
   @State private var goal: ChatValue = .null
+  @State private var team: ChatValue = .null
   @State private var unavailable = false
   @State private var origin: String?
   @State private var busy: String?
@@ -59,6 +59,7 @@ struct NativeOutcomeCard: View {
       goal = .null
       unavailable = false
       await readOrigin(next)
+      team = (try? await api.get("/api/v1/agents/outcome-jobs/" + jobID + "/graph")) ?? .null
     } catch {
       if Task.isCancelled { return }
       // A job that cannot be read may still have a goal the viewer may stop; read it by itself.
@@ -112,10 +113,15 @@ struct NativeOutcomeCard: View {
       NativeGoalControls(api: api, goal: job["goal"], onChanged: { await load() })
     }
     if plan.hasSetup { setup(job, plan: plan) }
+    if team != .null {
+      NativeCardDiagram.team(team)
+      Text(NativeCardDiagram.legend(temporary: team["edges"].items.contains { $0["temporary"].yes }))
+        .font(.caption).foregroundStyle(palette.textMuted)
+    }
     if !plan.access.isEmpty { access(job, plan: plan) }
     if !job["artifacts"].items.isEmpty { delivered(job) }
     actions(job, plan: plan)
-    if let problem { NativeCardProblem(message: problem, retry: nil, openInWeb: openInWeb) }
+    if let problem { NativeCardProblem(message: problem, retry: nil) }
   }
 
   @ViewBuilder private func setup(_ job: ChatValue, plan: CompanionPlans.OutcomePlan) -> some View {
@@ -253,7 +259,7 @@ struct NativeOutcomeCard: View {
         try await api.get("/api/v1/agents/outcome-jobs/" + jobID + "/" + action, "POST", [:])
         await load()
       } catch {
-        problem = Self.failure(error, fallback)
+        problem = fallback
       }
     }
   }
@@ -268,7 +274,7 @@ struct NativeOutcomeCard: View {
         try await api.get("/api/v1/agents/outcome-jobs/" + jobID + "/access/" + block + "/resume", "POST", [:])
         await load()
       } catch {
-        problem = Self.failure(error, fallback)
+        problem = fallback
       }
     }
   }
@@ -293,12 +299,6 @@ struct NativeOutcomeCard: View {
   private func removeShared() {
     lastFile?.remove()
     lastFile = nil
-  }
-
-  /// The server's own words when it gave them, otherwise the card's sentence.
-  static func failure(_ error: Error, _ fallback: String) -> String {
-    let said = (error as? ChatFailure)?.message ?? ""
-    return said.isEmpty ? fallback : said
   }
 }
 
@@ -373,7 +373,7 @@ struct NativeGoalControls: View {
           ["revision": goal["revision"].count, "action": action])
         await onChanged()
       } catch {
-        problem = NativeOutcomeCard.failure(error, L("Goal action failed"))
+        problem = L("Goal action failed")
       }
     }
   }

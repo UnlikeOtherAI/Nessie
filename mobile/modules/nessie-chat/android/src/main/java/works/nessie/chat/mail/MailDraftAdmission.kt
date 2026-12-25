@@ -50,6 +50,9 @@ internal fun mailProviderDraftId(savedDraftId: String?, routeDraftId: String): S
 internal data class MailComposeSeed(
     val form: JSONObject, val receipt: JSONObject, val source: JSONObject? = null,
     val unsupportedFiles: List<JSONObject>? = null, val proposal: MailProposal? = null,
+    val unsupportedReason: String = "", val people: List<MailContact> = emptyList(),
+    /** Names the provider's draft exactly as it was read. */
+    val fingerprint: String = "",
 )
 
 internal fun verifyMissingGmailAction(source: String, failure: String, reason: String?) =
@@ -97,26 +100,32 @@ internal suspend fun loadMailComposeSeed(
         }
         val action = live.getJSONObject("action")
         check(action.id == draftId && action.text("connectionId") == account.id)
-        if (account.source == "gmail" && action.text("state") == "update_unknown") {
-            return MailComposeSeed(JSONObject(), receipt.put("actionId", draftId).put("status", "update_unknown"))
+        val state = action.text("state")
+        // Sent, held or still being restored: what became of it is shown, not an editor that could send it again.
+        if (state != "draft") {
+            check(state.isNotEmpty())
+            return MailComposeSeed(JSONObject(), receipt.put("actionId", draftId).put("status", state))
         }
-        check(action.text("state") == "draft")
         // Validate the provider's representation even when local edits exist.
         // A missing fingerprint would otherwise turn a retained file into a removal.
         if (account.source == "gmail") {
             val files = live.rows("attachments")
             if (!canEditGmailDraft(live.optBoolean("editable"), files.map { it.text("fingerprint") })) {
-                return MailComposeSeed(JSONObject(), receipt, unsupportedFiles = files)
+                return MailComposeSeed(JSONObject(), receipt, unsupportedFiles = files,
+                    unsupportedReason = live.text("unsupportedReason"))
             }
         }
         live
     } else null
     if (proposal != null) return MailComposeSeed(form ?: draft ?: proposal.fields, receipt, proposal = proposal)
+    var people = emptyList<MailContact>()
     val message = if (thread.isNotEmpty()) {
         val path = segment(thread)
         check(path.isNotEmpty())
         val source = session.get(clientsQuery("${account.endpoint}/threads/$path", mapOf("folder" to folder)))
+        people = source.rows("messages").mailCorrespondents()
         source.mailSourceMessage(thread, reply, form?.optJSONObject("original"))
     } else null
-    return MailComposeSeed(form ?: draft ?: JSONObject(), receipt, message)
+    return MailComposeSeed(form ?: draft ?: JSONObject(), receipt, message, people = people,
+        fingerprint = draft?.obj("action")?.text("contentFingerprint").orEmpty())
 }

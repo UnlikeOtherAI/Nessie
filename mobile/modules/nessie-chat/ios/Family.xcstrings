@@ -1,903 +1,4401 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "app.naming.create": {
+    "billing.addons.actionFailed": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vytvořit naši rodinu"
+            "value": "Změnu předplatného se nepodařilo dokončit. Zkuste to znovu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make our family"
+            "value": "Die Änderung des Abonnements konnte nicht abgeschlossen werden. Bitte erneut versuchen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make our family"
+            "value": "This subscription change could not be completed. Try again."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make our family"
+            "value": "This subscription change could not be completed. Try again."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make our family"
+            "value": "Couldn’t complete this subscription change. Try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make our family"
+            "value": "No se pudo completar el cambio de suscripción. Inténtalo de nuevo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make our family"
+            "value": "La modification de l’abonnement n’a pas abouti. Réessayez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make our family"
+            "value": "Impossibile completare la modifica dell’abbonamento. Riprova."
           }
         }
       }
     },
-    "app.naming.help": {
+    "billing.addons.capabilityUnavailable": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Každý, koho pozvete, ho uvidí."
+            "value": "Služba fakturace není dostupná, proto nelze zobrazit kredity, tarify ani doplňky."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you invite sees it."
+            "value": "Der Abrechnungsdienst ist nicht erreichbar. Guthaben, Tarife und Zusatzangebote können nicht angezeigt werden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you invite sees it."
+            "value": "The billing service could not be reached, so credits, plans and add-ons cannot be shown."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you invite sees it."
+            "value": "The billing service could not be reached, so credits, plans and add-ons cannot be shown."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you invite sees it."
+            "value": "The billing service could not be reached, so credits, plans, and add-ons can’t be shown."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you invite sees it."
+            "value": "No se puede acceder al servicio de facturación, así que no se pueden mostrar los créditos, planes ni complementos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you invite sees it."
+            "value": "Le service de facturation est injoignable. Les crédits, les offres et les options ne peuvent pas être affichés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you invite sees it."
+            "value": "Il servizio di fatturazione non è raggiungibile: non è possibile mostrare crediti, piani e componenti aggiuntivi."
           }
         }
       }
     },
-    "app.naming.label": {
+    "billing.addons.close": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Název vaší rodiny"
+            "value": "Zavřít"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your family’s name"
+            "value": "Schließen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your family’s name"
+            "value": "Close"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your family’s name"
+            "value": "Close"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your family’s name"
+            "value": "Close"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your family’s name"
+            "value": "Cerrar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your family’s name"
+            "value": "Fermer"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your family’s name"
+            "value": "Chiudi"
           }
         }
       }
     },
-    "app.naming.otherAccount": {
+    "billing.addons.confirmCancellation": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Použít jiný účet"
+            "value": "Potvrdit zrušení"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use another account"
+            "value": "Kündigung bestätigen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use another account"
+            "value": "Confirm cancellation"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use another account"
+            "value": "Confirm cancellation"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use another account"
+            "value": "Confirm cancellation"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use another account"
+            "value": "Confirmar cancelación"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use another account"
+            "value": "Confirmer la résiliation"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use another account"
+            "value": "Conferma annullamento"
           }
         }
       }
     },
-    "app.naming.placeholder": {
+    "billing.addons.confirming": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "např. Novákovi"
+            "value": "Potvrzování…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. The Carters"
+            "value": "Wird bestätigt…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. The Carters"
+            "value": "Confirming…"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. The Carters"
+            "value": "Confirming…"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. The Carters"
+            "value": "Confirming…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. The Carters"
+            "value": "Confirmando…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. The Carters"
+            "value": "Confirmation…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. The Carters"
+            "value": "Conferma in corso…"
           }
         }
       }
     },
-    "app.notes.readOnly": {
+    "billing.addons.ends": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tato poznámka obsahuje obrázky, tabulky nebo seznamy úkolů, proto ji zde můžete jen číst. Upravte ji na webu Nessie Family."
+            "value": "Končí"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "This note has pictures, tables or checklists, so here you can only read it. Change it on the Nessie Family website."
+            "value": "Endet"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This note has pictures, tables or checklists, so here you can only read it. Change it on the Nessie Family website."
+            "value": "Ends"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This note has pictures, tables or checklists, so here you can only read it. Change it on the Nessie Family website."
+            "value": "Ends"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This note has pictures, tables or checklists, so here you can only read it. Change it on the Nessie Family website."
+            "value": "Ends"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "This note has pictures, tables or checklists, so here you can only read it. Change it on the Nessie Family website."
+            "value": "Termina"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This note has pictures, tables or checklists, so here you can only read it. Change it on the Nessie Family website."
+            "value": "Prend fin"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "This note has pictures, tables or checklists, so here you can only read it. Change it on the Nessie Family website."
+            "value": "Termina"
           }
         }
       }
     },
-    "app.plan.bill": {
+    "billing.addons.forTeam": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím tento měsíc"
+            "value": "Doplňky pro {{name}}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month so far"
+            "value": "Zusatzangebote für {{name}}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month so far"
+            "value": "Add-ons for {{name}}"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month so far"
+            "value": "Add-ons for {{name}}"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month so far"
+            "value": "Add-ons for {{name}}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month so far"
+            "value": "Complementos para {{name}}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month so far"
+            "value": "Options pour {{name}}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month so far"
+            "value": "Componenti aggiuntivi per {{name}}"
           }
         }
       }
     },
-    "app.plan.credits": {
+    "billing.addons.keep": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kredit pro pomocníky"
+            "value": "Ponechat doplněk"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credit for helpers"
+            "value": "Extra behalten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credit for helpers"
+            "value": "Keep add-on"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credit for helpers"
+            "value": "Keep add-on"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credit for helpers"
+            "value": "Keep add-on"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credit for helpers"
+            "value": "Mantener complemento"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credit for helpers"
+            "value": "Conserver le module"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credit for helpers"
+            "value": "Mantieni il componente"
           }
         }
       }
     },
-    "app.plan.elsewhere": {
+    "billing.addons.loading": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarif a dobíjení nelze v této aplikaci změnit."
+            "value": "Načítání předplatných a doplňků…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan and top-ups can’t be changed in this app."
+            "value": "Abonnements und Extras werden geladen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan and top-ups can’t be changed in this app."
+            "value": "Loading subscriptions and add-ons…"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan and top-ups can’t be changed in this app."
+            "value": "Loading subscriptions and add-ons…"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan and top-ups can’t be changed in this app."
+            "value": "Loading subscriptions and add-ons…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan and top-ups can’t be changed in this app."
+            "value": "Cargando suscripciones y complementos…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan and top-ups can’t be changed in this app."
+            "value": "Chargement des abonnements et modules…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan and top-ups can’t be changed in this app."
+            "value": "Caricamento di abbonamenti e componenti aggiuntivi…"
           }
         }
       }
     },
-    "app.signIn.button": {
+    "billing.addons.offer": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přihlásit se"
+            "value": "Nabídka"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in"
+            "value": "Angebot"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in"
+            "value": "Offer"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in"
+            "value": "Offer"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in"
+            "value": "Offer"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in"
+            "value": "Oferta"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in"
+            "value": "Offre"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in"
+            "value": "Offerta"
           }
         }
       }
     },
-    "app.signIn.note": {
+    "billing.addons.periodBoundary": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přihlášení otevře zabezpečenou stránku a hned vás vrátí sem."
+            "value": "Na konci aktuálního fakturačního období"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in opens a secure page and brings you straight back here."
+            "value": "Am Ende des aktuellen Abrechnungszeitraums"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in opens a secure page and brings you straight back here."
+            "value": "At the current billing period boundary"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in opens a secure page and brings you straight back here."
+            "value": "At the current billing period boundary"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in opens a secure page and brings you straight back here."
+            "value": "At the current billing period boundary"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in opens a secure page and brings you straight back here."
+            "value": "Al finalizar el período de facturación actual"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in opens a secure page and brings you straight back here."
+            "value": "À la fin de la période de facturation en cours"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in opens a secure page and brings you straight back here."
+            "value": "Alla fine del periodo di fatturazione corrente"
           }
         }
       }
     },
-    "app.signIn.problem.busy": {
+    "billing.addons.retry": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Služba Nessie je teď vytížená. Zkuste to za chvilku znovu."
+            "value": "Zkusit znovu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie is busy. Try again in a moment."
+            "value": "Erneut versuchen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie is busy. Try again in a moment."
+            "value": "Retry"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie is busy. Try again in a moment."
+            "value": "Retry"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie is busy. Try again in a moment."
+            "value": "Retry"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie is busy. Try again in a moment."
+            "value": "Reintentar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie is busy. Try again in a moment."
+            "value": "Réessayer"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie is busy. Try again in a moment."
+            "value": "Riprova"
           }
         }
       }
     },
-    "app.signIn.problem.ended": {
+    "billing.addons.status": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Byli jste odhlášeni. Přihlaste se znovu."
+            "value": "Stav"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been signed out. Sign in again."
+            "value": "Status"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been signed out. Sign in again."
+            "value": "Status"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been signed out. Sign in again."
+            "value": "Status"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been signed out. Sign in again."
+            "value": "Status"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been signed out. Sign in again."
+            "value": "Estado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been signed out. Sign in again."
+            "value": "Statut"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "You’ve been signed out. Sign in again."
+            "value": "Stato"
           }
         }
       }
     },
-    "app.signIn.problem.noAccess": {
+    "billing.addons.title": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento účet nemůže používat Nessie Family."
+            "value": "Předplatná a doplňky"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "This account can’t use Nessie Family."
+            "value": "Abonnements und Extras"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This account can’t use Nessie Family."
+            "value": "Subscriptions & add-ons"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This account can’t use Nessie Family."
+            "value": "Subscriptions & add-ons"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This account can’t use Nessie Family."
+            "value": "Subscriptions & add-ons"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "This account can’t use Nessie Family."
+            "value": "Suscripciones y complementos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This account can’t use Nessie Family."
+            "value": "Abonnements et modules"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "This account can’t use Nessie Family."
+            "value": "Abbonamenti e componenti aggiuntivi"
           }
         }
       }
     },
-    "app.signIn.problem.offline": {
+    "billing.addons.unavailable": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Služba Nessie teď není dostupná. Zkontrolujte připojení a zkuste to znovu."
+            "value": "Předplatná a doplňky nejsou dostupné."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie can’t be reached right now. Check your connection and try again."
+            "value": "Abonnements und Extras sind nicht verfügbar."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie can’t be reached right now. Check your connection and try again."
+            "value": "Subscriptions and add-ons are unavailable."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie can’t be reached right now. Check your connection and try again."
+            "value": "Subscriptions and add-ons are unavailable."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie can’t be reached right now. Check your connection and try again."
+            "value": "Subscriptions and add-ons are unavailable."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie can’t be reached right now. Check your connection and try again."
+            "value": "Las suscripciones y los complementos no están disponibles."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie can’t be reached right now. Check your connection and try again."
+            "value": "Les abonnements et modules sont indisponibles."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessie can’t be reached right now. Check your connection and try again."
+            "value": "Abbonamenti e componenti aggiuntivi non sono disponibili."
           }
         }
       }
     },
-    "app.signIn.problem.refused": {
+    "billing.autoTopUp.chargedThisMonth": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přihlášení se nepovedlo. Zkuste to znovu."
+            "value": "Útrata tento měsíc: {{amount}}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "That sign-in didn’t work. Try again."
+            "value": "Diesen Monat berechnet: {{amount}}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That sign-in didn’t work. Try again."
+            "value": "Charged this month: {{amount}}"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "That sign-in didn’t work. Try again."
+            "value": "Charged this month: {{amount}}"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "That sign-in didn’t work. Try again."
+            "value": "Charged this month: {{amount}}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "That sign-in didn’t work. Try again."
+            "value": "Cobrado este mes: {{amount}}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "That sign-in didn’t work. Try again."
+            "value": "Facturé ce mois-ci : {{amount}}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "That sign-in didn’t work. Try again."
+            "value": "Addebitato questo mese: {{amount}}"
           }
         }
       }
     },
-    "app.starting": {
+    "billing.autoTopUp.option": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otevíráme vaši rodinu…"
+            "value": "Když kredity klesnou pod {{threshold}}, dobít za {{price}} ({{credits}}). Nejvýš {{cap}} měsíčně."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening your family…"
+            "value": "Wenn die Credits unter {{threshold}} fallen, {{price}} aufladen ({{credits}}). Höchstens {{cap}} pro Monat."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening your family…"
+            "value": "When credits fall below {{threshold}}, add {{price}} ({{credits}}). At most {{cap}} a month."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening your family…"
+            "value": "When credits fall below {{threshold}}, add {{price}} ({{credits}}). At most {{cap}} a month."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening your family…"
+            "value": "When credits fall below {{threshold}}, add {{price}} ({{credits}}). At most {{cap}} a month."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening your family…"
+            "value": "Cuando los créditos bajen de {{threshold}}, añadir {{price}} ({{credits}}). Como máximo {{cap}} al mes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening your family…"
+            "value": "Quand les crédits passent sous {{threshold}}, ajouter {{price}} ({{credits}}). Au plus {{cap}} par mois."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening your family…"
+            "value": "Quando i crediti scendono sotto {{threshold}}, aggiungi {{price}} ({{credits}}). Al massimo {{cap}} al mese."
+          }
+        }
+      }
+    },
+    "billing.autoTopUp.options": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Možnosti automatického dobíjení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionen für automatische Aufladung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up options"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up options"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up options"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de recarga automática"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options de recharge automatique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzioni di ricarica automatica"
+          }
+        }
+      }
+    },
+    "billing.autoTopUp.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatické dobíjení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatische Aufladung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recarga automática"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recharge automatique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricarica automatica"
+          }
+        }
+      }
+    },
+    "billing.buy.buyAmount": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koupit {{amount}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} kaufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy {{amount}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy {{amount}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy {{amount}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprar {{amount}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acheter {{amount}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquista {{amount}}"
+          }
+        }
+      }
+    },
+    "billing.buy.noAvailableOffers": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádné dostupné nabídky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine verfügbaren Angebote"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No available offers"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No available offers"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No available offers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ofertas disponibles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune offre disponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna offerta disponibile"
+          }
+        }
+      }
+    },
+    "billing.buy.offerTerms": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{price}} — {{credits}}"
+          }
+        }
+      }
+    },
+    "billing.buy.offers": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nabídky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angebote"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offers"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offers"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ofertas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offerte"
+          }
+        }
+      }
+    },
+    "billing.buy.rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dnešní kurz: {{unit}} ≈ {{credits}} kreditů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heutiger Kurs: {{unit}} ≈ {{credits}} Credits"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s rate: {{unit}} ≈ {{credits}} credits"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s rate: {{unit}} ≈ {{credits}} credits"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s rate: {{unit}} ≈ {{credits}} credits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de cambio de hoy: {{unit}} ≈ {{credits}} créditos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taux du jour : {{unit}} ≈ {{credits}} crédits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasso di oggi: {{unit}} ≈ {{credits}} crediti"
+          }
+        }
+      }
+    },
+    "billing.buy.redirecting": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesměrování…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiterleitung…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redirecting…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redirecting…"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redirecting…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redirigiendo…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redirection…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reindirizzamento…"
+          }
+        }
+      }
+    },
+    "billing.buy.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedostupné"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disponibile"
+          }
+        }
+      }
+    },
+    "billing.buy.unavailableReason": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{reason}}"
+          }
+        }
+      }
+    },
+    "billing.cancellation.chooseWhatToCancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte, co zrušit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie aus, was gekündigt werden soll"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what to cancel"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what to cancel"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what to cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige qué cancelar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez ce que vous souhaitez résilier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli cosa annullare"
+          }
+        }
+      }
+    },
+    "billing.cancellation.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavřít"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi"
+          }
+        }
+      }
+    },
+    "billing.cancellation.confirming": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrzování…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird bestätigt…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirming…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirming…"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirming…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmation…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma in corso…"
+          }
+        }
+      }
+    },
+    "billing.cancellation.directSubscriptions": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přímá předplatná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkte Abonnements"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct subscriptions"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct subscriptions"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct subscriptions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscripciones directas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnements directs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbonamenti diretti"
+          }
+        }
+      }
+    },
+    "billing.cancellation.directUsers": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} přímých uživatelů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direkte Nutzer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} usuarios directos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utilisateurs directs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utenti diretti"
+          }
+        }
+      }
+    },
+    "billing.cancellation.directUsers_few": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} přímí uživatelé"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direkte Nutzer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} usuarios directos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utilisateurs directs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utenti diretti"
+          }
+        }
+      }
+    },
+    "billing.cancellation.directUsers_many": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} přímého uživatele"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direkte Nutzer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} usuarios directos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utilisateurs directs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utenti diretti"
+          }
+        }
+      }
+    },
+    "billing.cancellation.directUsers_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} přímý uživatel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direkter Nutzer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct user"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct user"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct user"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} usuario directo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utilisateur direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utente diretto"
+          }
+        }
+      }
+    },
+    "billing.cancellation.directUsers_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} přímých uživatelů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direkte Nutzer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} direct users"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} usuarios directos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utilisateurs directs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} utenti diretti"
+          }
+        }
+      }
+    },
+    "billing.cancellation.effective": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platí od {{date}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wirksam ab {{date}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effective {{date}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effective {{date}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effective {{date}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigente desde el {{date}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prend effet le {{date}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decorrenza {{date}}"
+          }
+        }
+      }
+    },
+    "billing.cancellation.indirectServices": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepřímé služby"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirekte Dienste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirect services"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirect services"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirect services"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicios indirectos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services indirects"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servizi indiretti"
+          }
+        }
+      }
+    },
+    "billing.cancellation.keepSubscription": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponechat předplatné"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnement behalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep subscription"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep subscription"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep subscription"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener suscripción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver l’abonnement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantieni l’abbonamento"
+          }
+        }
+      }
+    },
+    "billing.cancellation.subscription": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Předplatné"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnement"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscription"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscription"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscription"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscripción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbonamento"
+          }
+        }
+      }
+    },
+    "billing.checkout.openFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevření platby se nepodařilo. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie konnte den Checkout nicht öffnen. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t open checkout. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t open checkout. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t open checkout. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie no pudo abrir el pago. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie n’a pas pu ouvrir le paiement. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie non è riuscita ad aprire il pagamento. Riprova."
+          }
+        }
+      }
+    },
+    "billing.credits.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asi {{credits}} kreditů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etwa {{credits}} Credits"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about {{credits}} credits"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about {{credits}} credits"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about {{credits}} credits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unos {{credits}} créditos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "environ {{credits}} crédits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "circa {{credits}} crediti"
+          }
+        }
+      }
+    },
+    "billing.credits.askForCredits": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Požádat o kredity"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credits anfragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for credits"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for credits"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for credits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir créditos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander des crédits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi crediti"
+          }
+        }
+      }
+    },
+    "billing.credits.attention.auto_top_up_paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatické dobíjení se zastavilo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die automatische Aufladung wurde angehalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up has stopped."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up has stopped."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up has stopped."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recarga automática se ha detenido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le rechargement automatique est arrêté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ricarica automatica è stata interrotta."
+          }
+        }
+      }
+    },
+    "billing.credits.attention.card_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnost platební karty organizace skončila."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zahlungskarte der Organisation ist abgelaufen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The organisation’s payment card has expired."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The organisation’s payment card has expired."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The organization’s payment card has expired."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tarjeta de pago de la organización ha caducado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carte de paiement de l’organisation a expiré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carta di pagamento dell’organizzazione è scaduta."
+          }
+        }
+      }
+    },
+    "billing.credits.attention.credits_exhausted": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organizace vyčerpala kredity."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Organisation hat keine Credits mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation credits have run out."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation credits have run out."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organization credits have run out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La organización se ha quedado sin créditos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’organisation n’a plus de crédits."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’organizzazione ha esaurito i crediti."
+          }
+        }
+      }
+    },
+    "billing.credits.attention.low_credits": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organizaci docházejí kredity."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Organisation gehen die Credits aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation credits are running low."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation credits are running low."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organization credits are running low."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la organización le quedan pocos créditos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’organisation manque de crédits."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I crediti dell’organizzazione stanno per esaurirsi."
+          }
+        }
+      }
+    },
+    "billing.credits.attention.payment_action_required": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platba vyžaduje vaši pozornost."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Zahlung erfordert Ihre Aufmerksamkeit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A payment needs your attention."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A payment needs your attention."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A payment needs your attention."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pago requiere tu atención."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un paiement nécessite votre attention."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pagamento richiede la tua attenzione."
+          }
+        }
+      }
+    },
+    "billing.credits.autoTopUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatické dobíjení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatische Aufladung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic top-up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recarga automática"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recharge automatique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricarica automatica"
+          }
+        }
+      }
+    },
+    "billing.credits.balance": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zůstatek kreditů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit-Guthaben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit balance"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit balance"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit balance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldo de créditos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solde de crédits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldo crediti"
+          }
+        }
+      }
+    },
+    "billing.credits.buyCredits": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koupit kredity"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credits kaufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy credits"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy credits"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy credits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprar créditos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acheter des crédits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquista crediti"
+          }
+        }
+      }
+    },
+    "billing.credits.fundingRequestDelivered": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dali jsme vědět správci fakturace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Abrechnungsverantwortlichen wissen jetzt Bescheid."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your billing manager has been told."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your billing manager has been told."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your billing manager has been told."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se lo hemos dicho al responsable de facturación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La personne responsable de la facturation a été prévenue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il responsabile della fatturazione è stato avvisato."
+          }
+        }
+      }
+    },
+    "billing.credits.fundingRequestFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádost se nepodařilo odeslat. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage konnte nicht gesendet werden. Bitte versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not send the request. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not send the request. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not send the request. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo enviar la solicitud. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’envoyer la demande. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile inviare la richiesta. Riprova."
+          }
+        }
+      }
+    },
+    "billing.credits.fundingRequestNotDelivered": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správce fakturace se nepodařilo kontaktovat. Zkuste to znovu nebo jim dejte vědět přímo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Abrechnungsadministratoren konnten nicht erreicht werden. Versuchen Sie es erneut oder benachrichtigen Sie sie direkt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t reach your billing admins. Try again, or tell an admin directly."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t reach your billing admins. Try again, or tell an admin directly."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t reach your billing admins. Try again, or tell an admin directly."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos contactar con los administradores de facturación. Inténtalo de nuevo o avísales directamente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous n’avons pas pu joindre les administrateurs de facturation. Réessayez ou prévenez-les directement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non siamo riusciti a contattare gli amministratori della fatturazione. Riprova o avvisali direttamente."
+          }
+        }
+      }
+    },
+    "billing.credits.fundingRequestSending": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesílání…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gesendet…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invio…"
+          }
+        }
+      }
+    },
+    "billing.credits.reviewUpdatedOptions": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkontrolovat aktuální možnosti"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisierte Optionen prüfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review updated options"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review updated options"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review updated options"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar las opciones actualizadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir les options à jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla le opzioni aggiornate"
+          }
+        }
+      }
+    },
+    "billing.cycles.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkusit znovu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intentar de nuevo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        }
+      }
+    },
+    "billing.cycles.view": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazit fakturační období"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnungszeiträume anzeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View billing cycles"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View billing cycles"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View billing cycles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver ciclos de facturación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir les cycles de facturation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizza i cicli di fatturazione"
+          }
+        }
+      }
+    },
+    "billing.errors.BILLING_CONTEXT_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova."
+          }
+        }
+      }
+    },
+    "billing.errors.BILLING_CONTEXT_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova."
+          }
+        }
+      }
+    },
+    "billing.errors.BILLING_CONTEXT_STALE": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These billing options are no longer valid. Review the updated options and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova."
+          }
+        }
+      }
+    },
+    "billing.errors.BILLING_CREDIT_FX_RATE_UNAVAILABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dnešní směnný kurz teď nelze načíst, proto tuto platbu nelze zahájit. Zkuste to za pár minut znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der heutige Wechselkurs lässt sich gerade nicht abrufen, daher kann diese Aufladung nicht starten. Versuchen Sie es in ein paar Minuten erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s exchange rate can’t be read right now, so this top-up can’t start. Try again in a few minutes."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s exchange rate can’t be read right now, so this top-up can’t start. Try again in a few minutes."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s exchange rate can’t be read right now, so this top-up can’t start. Try again in a few minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no se puede consultar el tipo de cambio de hoy, así que esta recarga no puede empezar. Inténtelo de nuevo en unos minutos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le taux de change du jour est indisponible pour le moment, cette recharge ne peut donc pas démarrer. Réessayez dans quelques minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non è possibile leggere il tasso di cambio di oggi, quindi questa ricarica non può iniziare. Riprova tra qualche minuto."
+          }
+        }
+      }
+    },
+    "billing.errors.BILLING_ORG_MANAGER_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakturační region může vybrat jen vlastník nebo správce organizace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Inhaber oder Administratoren der Organisation können die Abrechnungsregion wählen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only an organisation owner or admin can choose the billing region."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only an organisation owner or admin can choose the billing region."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only an organization owner or admin can choose the billing region."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo un propietario o administrador de la organización puede elegir la región de facturación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul un propriétaire ou un administrateur de l’organisation peut choisir la région de facturation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo un proprietario o un amministratore dell’organizzazione può scegliere la regione di fatturazione."
+          }
+        }
+      }
+    },
+    "billing.errors.BILLING_REGION_IMMUTABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakturační region je už nastavený a nelze ho změnit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Abrechnungsregion ist bereits festgelegt und kann nicht geändert werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The billing region is already set and can’t be changed."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The billing region is already set and can’t be changed."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The billing region is already set and can’t be changed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La región de facturación ya está establecida y no se puede cambiar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La région de facturation est déjà définie et ne peut pas être modifiée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La regione di fatturazione è già impostata e non può essere modificata."
+          }
+        }
+      }
+    },
+    "billing.errors.BILLING_REGION_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejprve vyberte fakturační region této organizace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie zuerst die Abrechnungsregion dieser Organisation."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose this organisation’s billing region first."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose this organisation’s billing region first."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose this organization’s billing region first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elija primero la región de facturación de esta organización."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez d’abord la région de facturation de cette organisation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli prima la regione di fatturazione di questa organizzazione."
+          }
+        }
+      }
+    },
+    "billing.invoices.view": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faktury a platby"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnungen und Zahlungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices and payments"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices and payments"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices and payments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturas y pagos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Factures et paiements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatture e pagamenti"
+          }
+        }
+      }
+    },
+    "billing.overview.asOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav k {{time}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand: {{time}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As of {{time}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As of {{time}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As of {{time}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado a {{time}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situation au {{time}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornato al {{time}}"
+          }
+        }
+      }
+    },
+    "billing.overview.billToday": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosavadní útrata"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisherige Kosten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bill so far"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bill so far"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bill so far"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gasto hasta ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montant à ce jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spesa finora"
+          }
+        }
+      }
+    },
+    "billing.overview.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historie fakturace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrechnungsverlauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing history"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing history"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billing history"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de facturación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique de facturation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronologia della fatturazione"
+          }
+        }
+      }
+    },
+    "billing.overview.live": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živé platby"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Abrechnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live billing"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live billing"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live billing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturación real"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturation en production"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatturazione reale"
+          }
+        }
+      }
+    },
+    "billing.overview.organisation": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všechny týmy této organizace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Teams dieser Organisation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All teams in this organisation"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All teams in this organisation"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All teams in this organization"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los equipos de esta organización"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les équipes de cette organisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i team di questa organizzazione"
+          }
+        }
+      }
+    },
+    "billing.overview.reserved": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} rezervováno pro čekající úlohy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} für ausstehende Aufgaben reserviert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} reserved for pending work"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} reserved for pending work"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} reserved for pending work"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} reservados para tareas pendientes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} réservés pour les tâches en attente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{amount}} riservati per le attività in sospeso"
+          }
+        }
+      }
+    },
+    "billing.overview.sandbox": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · testovací platby"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · Testzahlungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · test payments"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · test payments"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · test payments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · pagos de prueba"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · paiements de test"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandbox · pagamenti di prova"
+          }
+        }
+      }
+    },
+    "billing.overview.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation billing could not be loaded. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation billing could not be loaded. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organization billing could not be loaded. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la facturación de la organización. Vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger la facturation de l’organisation. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare la fatturazione dell’organizzazione. Riprova."
+          }
+        }
+      }
+    },
+    "billing.recovery.contactSupport": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontaktovat podporu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support kontaktieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact support"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact support"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact support"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactar con asistencia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacter l’assistance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contatta l’assistenza"
+          }
+        }
+      }
+    },
+    "billing.statement.actionError": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Něco se pokazilo. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha producido un error. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une erreur s’est produite. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si è verificato un errore. Riprova."
+          }
+        }
+      }
+    },
+    "billing.statement.fixedSeatsError": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte pevný počet míst od 1 do 1 000 000."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie eine feste Sitzanzahl von 1 bis 1.000.000."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a fixed seat quantity from 1 to 1,000,000."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a fixed seat quantity from 1 to 1,000,000."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a fixed seat quantity from 1 to 1,000,000."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona una cantidad fija de asientos entre 1 y 1 000 000."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un nombre fixe de sièges entre 1 et 1 000 000."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleziona un numero fisso di posti da 1 a 1.000.000."
+          }
+        }
+      }
+    },
+    "billing.statement.fixedSeatsLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počet kupovaných míst"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu kaufende Sitze"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seats to purchase"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seats to purchase"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seats to purchase"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asientos que comprar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sièges à acheter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posti da acquistare"
+          }
+        }
+      }
+    },
+    "billing.statement.notSubscribed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez předplatného"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Abonnement"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not subscribed"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not subscribed"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not subscribed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin suscripción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun abonnement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun abbonamento"
+          }
+        }
+      }
+    },
+    "billing.statement.planTerms": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/měs. · kredity a předplatná se účtují zvlášť"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/Monat · Credits und Abonnements werden getrennt berechnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/mo · credits and subscriptions billed separately"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/mo · credits and subscriptions billed separately"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/mo · credits and subscriptions billed separately"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/mes · créditos y suscripciones se facturan por separado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/mois · crédits et abonnements facturés séparément"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}}/mese · crediti e abbonamenti fatturati separatamente"
+          }
+        }
+      }
+    },
+    "billing.statement.planTermsPerSeat": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} za místo/měsíc · kredity se účtují zvlášť"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} pro Sitz/Monat · Credits werden separat abgerechnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} per seat/mo · credits billed separately"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} per seat/mo · credits billed separately"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} per seat/mo · credits billed separately"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} por asiento/mes · los créditos se facturan por separado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} par siège/mois · les crédits sont facturés séparément"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{monthly}} per posto/mese · i crediti vengono fatturati separatamente"
+          }
+        }
+      }
+    },
+    "billing.statement.totalUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedostupné"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disponibile"
+          }
+        }
+      }
+    },
+    "billing.statement.yourPlan": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš tarif"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Tarif"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre formule"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano"
           }
         }
       }
@@ -11816,6 +15314,907 @@
           "stringUnit": {
             "state": "translated",
             "value": "You"
+          }
+        }
+      }
+    },
+    "common.unknownUser": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neznámý uživatel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannter Benutzer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown user"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown user"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown user"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario desconocido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisateur inconnu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utente sconosciuto"
+          }
+        }
+      }
+    },
+    "files.addAttachment": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat přílohu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anhang hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add attachment"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add attachment"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add attachment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir archivo adjunto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une pièce jointe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi allegato"
+          }
+        }
+      }
+    },
+    "files.addFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor se nepodařilo přidat. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei wurde nicht hinzugefügt. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not added. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not added. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not added. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha añadido el archivo. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n’a pas été ajouté. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file non è stato aggiunto. Riprova."
+          }
+        }
+      }
+    },
+    "files.attachmentDeleteBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor „{{filename}}“ bude z této stránky odstraněn."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„{{filename}}“ wird von dieser Seite entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{{filename}}” will be removed from this page."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{{filename}}” will be removed from this page."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{{filename}}” will be removed from this page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se quitará “{{filename}}” de esta página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« {{filename}} » sera supprimé de cette page."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{{filename}}” verrà rimosso da questa pagina."
+          }
+        }
+      }
+    },
+    "files.attachments": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přílohy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anhänge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attachments"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attachments"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attachments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos adjuntos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièces jointes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allegati"
+          }
+        }
+      }
+    },
+    "files.attachmentsLoadError": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přílohy se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anhänge konnten nicht geladen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load attachments."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load attachments."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load attachments."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los archivos adjuntos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les pièces jointes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare gli allegati."
+          }
+        }
+      }
+    },
+    "files.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrušit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        }
+      }
+    },
+    "files.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smazat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        }
+      }
+    },
+    "files.deleteAttachmentQuestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smazat přílohu?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anhang löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete attachment?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete attachment?"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete attachment?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar archivo adjunto?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la pièce jointe ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare l’allegato?"
+          }
+        }
+      }
+    },
+    "files.noAttachments": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím žádné přílohy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Anhänge."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No attachments yet."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No attachments yet."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No attachments yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay archivos adjuntos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune pièce jointe pour le moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun allegato."
+          }
+        }
+      }
+    },
+    "files.openFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor se nepodařilo otevřít. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei konnte nicht geöffnet werden. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file did not open. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file did not open. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file did not open. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido abrir el archivo. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier ne s’est pas ouvert. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file non si è aperto. Riprova."
+          }
+        }
+      }
+    },
+    "files.removeFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor se nepodařilo odstranit. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei wurde nicht entfernt. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not removed. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not removed. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not removed. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha eliminado el archivo. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n’a pas été supprimé. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file non è stato rimosso. Riprova."
+          }
+        }
+      }
+    },
+    "forms.accessUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Zugriff konnte gerade nicht geprüft werden. Versuche es in einem Moment erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your access could not be checked right now. Try again in a moment."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your access could not be checked right now. Try again in a moment."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your access could not be checked right now. Try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido comprobar tu acceso ahora. Vuelve a intentarlo en un momento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre accès n’a pas pu être vérifié pour le moment. Réessayez dans un instant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non è stato possibile verificare il tuo accesso. Riprova tra poco."
+          }
+        }
+      }
+    },
+    "forms.actionFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Něco se nepovedlo. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha producido un error. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une erreur s’est produite. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si è verificato un errore. Riprova."
+          }
+        }
+      }
+    },
+    "forms.forbidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K této akci nemáte oprávnění."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben keine Berechtigung für diese Aktion."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You do not have permission to do that."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You do not have permission to do that."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You do not have permission to do that."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tienes permiso para realizar esta acción."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous n’avez pas l’autorisation d’effectuer cette action."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai il permesso di eseguire questa azione."
+          }
+        }
+      }
+    },
+    "forms.serviceUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einem Moment erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The service is temporarily unavailable. Try again in a moment."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The service is temporarily unavailable. Try again in a moment."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The service is temporarily unavailable. Try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio no está disponible temporalmente. Vuelve a intentarlo en un momento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service est temporairement indisponible. Réessayez dans un instant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il servizio è temporaneamente non disponibile. Riprova tra poco."
+          }
+        }
+      }
+    },
+    "forms.signInAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platnost relace vypršela. Přihlaste se znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session has expired. Sign in again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session has expired. Sign in again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session has expired. Sign in again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión ha caducado. Vuelve a iniciar sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre session a expiré. Reconnectez-vous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è scaduta. Accedi di nuovo."
           }
         }
       }
@@ -29045,6 +33444,165 @@
         }
       }
     },
+    "me.crop.horizontal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vodorovná poloha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontale Position"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal position"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal position"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal position"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición horizontal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position horizontale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posizione orizzontale"
+          }
+        }
+      }
+    },
+    "me.crop.vertical": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svislá poloha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertikale Position"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical position"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical position"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical position"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición vertical"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position verticale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posizione verticale"
+          }
+        }
+      }
+    },
+    "me.crop.zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přiblížení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        }
+      }
+    },
     "me.language.title": {
       "extractionState": "manual",
       "localizations": {
@@ -30313,6 +34871,165 @@
           "stringUnit": {
             "state": "translated",
             "value": "Me"
+          }
+        }
+      }
+    },
+    "native.camera.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie nemůže používat fotoaparát. Povolte ho v nastavení tohoto zařízení a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie kann die Kamera nicht verwenden. Erlauben Sie sie in den Einstellungen dieses Geräts und versuchen Sie es dann erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie can’t use the camera. Allow it in this device’s settings, then try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie can’t use the camera. Allow it in this device’s settings, then try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie can’t use the camera. Allow it in this device’s settings, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie no puede usar la cámara. Permítala en los ajustes de este dispositivo y vuelva a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie ne peut pas utiliser l’appareil photo. Autorisez-le dans les réglages de cet appareil, puis réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie non può usare la fotocamera. Consentila nelle impostazioni di questo dispositivo e riprova."
+          }
+        }
+      }
+    },
+    "native.camera.take": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyfotit fotku"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto aufnehmen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer una foto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une photo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scatta una foto"
+          }
+        }
+      }
+    },
+    "native.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tohle tady otevřít nejde"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das lässt sich hier nicht öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t open this here"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t open this here"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t open this here"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede abrir aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir ceci ici"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non si può aprire qui"
           }
         }
       }

@@ -10,7 +10,7 @@ import {
 import { catchUpExpired, invalidRequest } from './errors.js'
 import { loadHead, lockSpreadsheetPage, modelAtHead } from './head.js'
 import { parseFilters, type SpreadsheetFilters } from './filter-model.js'
-import { findInWorkbook, type FindOptions, type FindResult } from '@nessie/spreadsheet'
+import { findInWorkbook, usedRange, type FindOptions, type FindResult } from '@nessie/spreadsheet'
 import {
   toAppliedBatch,
   toCollabParticipant,
@@ -153,6 +153,11 @@ export type RangeRead = {
   sheetName: string
   a1: string
   rows: { value: string; content?: string }[][]
+  /** Every sheet's name, and what a reader without the engine needs to page this one. */
+  sheets: string[]
+  /** The last row and column holding anything; zero for an empty sheet. */
+  extent: { rows: number; columns: number }
+  frozenRows: number
 }
 
 /**
@@ -199,7 +204,11 @@ export const readSpreadsheetRange = async (
       }
       rows.push(line)
     }
+    const used = usedRange(workbook.model, input.sheet)
     return {
+      sheets: sheets.map((sheet) => sheet.name),
+      extent: { rows: used?.r1 ?? 0, columns: used?.c1 ?? 0 },
+      frozenRows: workbook.model.frozenRowsCount(input.sheet),
       sheet: input.sheet,
       sheetName: sheets[input.sheet]?.name ?? `Sheet${input.sheet + 1}`,
       a1: `${columnIndexToLabel(input.range.c0)}${input.range.r0}:${columnIndexToLabel(input.range.c1)}${input.range.r1}`,

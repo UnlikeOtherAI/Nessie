@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalUriHandler
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -129,6 +128,14 @@ internal fun conversationCardParts(message: JSONObject): List<String> {
     return order.filter(available::contains)
 }
 
+/** A message whose graph names a part this build does not know. */
+private fun conversationCardsUnknown(message: JSONObject): Boolean {
+    if (message.optBoolean("restricted") || !message.isNull("deletedAt") || message.isNull("chatSurface")) return false
+    val root = message.obj("chatSurface").obj("createSurface").rows("components").firstOrNull { it.id == "root" }
+    val known = cardParts.keys + cardKinds.values
+    return root?.cardStrings("children").orEmpty().any { it !in known }
+}
+
 internal fun conversationCardsReplaceText(message: JSONObject): Boolean =
     conversationCardParts(message).any(replacingCards::contains)
 
@@ -151,7 +158,8 @@ internal fun ConversationCards(
     session: PageSession, message: JSONObject, channelId: String, threadId: String, onRefresh: () -> Unit,
 ) {
     val parts = remember(message) { conversationCardParts(message) }
-    if (parts.isEmpty()) return
+    val unknown = remember(message) { conversationCardsUnknown(message) }
+    if (parts.isEmpty() && !unknown) return
     val card = ConversationCard(session, message, channelId, threadId, onRefresh)
     Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
         parts.forEach { part ->
@@ -169,6 +177,7 @@ internal fun ConversationCards(
                 }
             }
         }
+        if (unknown) NessieNotice(card.t("Nessie can’t show part of this message here."))
     }
 }
 
@@ -187,14 +196,11 @@ internal fun cardAppPath(value: String): String? = value.takeIf {
 
 @Composable
 internal fun CardLink(session: PageSession, title: String, target: String) {
-    val browser = LocalUriHandler.current
     val external = cardExternalUrl(target)
     if (title.isBlank()) return
     when {
         target.startsWith("/") && !target.startsWith("//") -> NessieButton(title, onClick = { session.open(target) })
-        external != null -> NessieButton(title, onClick = {
-            if (session.active()) runCatching { browser.openUri(external) }
-        })
+        external != null -> NessieButton(title, onClick = { session.follow(external) })
     }
 }
 
@@ -205,12 +211,13 @@ internal fun CardRead(
     content: @Composable (JSONObject) -> Unit,
 ) {
     val revision = if (requireCurrent) LocalGrantRevision.current else 0
-    val read = readPage(Triple(card.session.route.owner, path, revision), actions.version) {
+    val live = LocalChatCardRevisions.current.revision(path.substringAfterLast('/'))
+    val read = readPage(Triple(card.session.route.owner, path, revision), actions.version + live) {
         card.session.page(path)
     }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     if (read.failed) {
-        if (twin && card.twin.isNotBlank()) NessieText(card.twin)
+        if (twin) CardProse(card.session, card.twin)
         NessieErrorState(card.t("This card is unavailable."), onRetry = actions::refresh,
             layout = NessieStateLayout.Inline)
     } else if (read.value == null) NessieSpinner(label = card.t("Loading…"))

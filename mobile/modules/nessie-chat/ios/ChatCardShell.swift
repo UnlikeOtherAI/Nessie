@@ -116,6 +116,11 @@ struct ChatCardLink: View {
   }
 }
 
+/// The viewer may no longer see what is on screen. Any other failure leaves it there.
+func chatAccessLost(_ error: Error) -> Bool {
+  [403, 404, 410].contains((error as? ChatFailure)?.status ?? 0)
+}
+
 /// Reads one resource the viewer may see and draws it. The resource is never copied into the message,
 /// so a card follows what is true now; a card that cannot be read shows the message's own words.
 struct ChatCardResource<Content: View>: View {
@@ -126,6 +131,8 @@ struct ChatCardResource<Content: View>: View {
   let twin: String
   /// How long to wait before asking again, or nil once the resource has settled.
   let refresh: (ChatValue) -> TimeInterval?
+  /// Moved by an event that says the resource changed; the old value stays up while it is read again.
+  let revision: Int
   let content: (ChatValue) -> Content
   @State private var value: ChatValue = .null
   @State private var failed = false
@@ -133,13 +140,14 @@ struct ChatCardResource<Content: View>: View {
 
   init(
     api: ChatAPI, path: String, twin: String = "",
-    refresh: @escaping (ChatValue) -> TimeInterval? = { _ in nil },
+    refresh: @escaping (ChatValue) -> TimeInterval? = { _ in nil }, revision: Int = 0,
     @ViewBuilder content: @escaping (ChatValue) -> Content
   ) {
     self.api = api
     self.path = path
     self.twin = twin
     self.refresh = refresh
+    self.revision = revision
     self.content = content
   }
 
@@ -157,19 +165,20 @@ struct ChatCardResource<Content: View>: View {
         ChatCardShell { ProgressView().frame(maxWidth: .infinity) }
           .accessibilityLabel(L("Loading"))
       }
-    }.task(id: path + "#" + String(attempt)) { await watch() }
+    }.task(id: [path, String(attempt), String(revision)]) { await watch() }
   }
 
   @MainActor private func watch() async {
     failed = false
     while !Task.isCancelled {
       do {
-        let next = try await api.get(path)
+        let next = try await api.get(path, forceNetwork: attempt > 0 || value != .null)
         guard next != .null else { throw ChatFailure(message: L("Could not load this card.")) }
         value = next
         failed = false
       } catch {
         if Task.isCancelled { return }
+        if chatAccessLost(error) { value = .null }
         if value == .null {
           failed = true
           return

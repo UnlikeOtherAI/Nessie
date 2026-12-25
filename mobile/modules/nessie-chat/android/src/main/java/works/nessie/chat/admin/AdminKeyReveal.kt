@@ -1,8 +1,5 @@
 package works.nessie.chat
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.os.PersistableBundle
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
@@ -10,34 +7,23 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private const val SECRET_ROOT = "/api/v1/workflows/secrets/"
 private enum class RevealAction { Read, Send, Verify }
 
 /** Only the reference and labels cross the screen bridge. The view owns the response, never a saved draft. */
 @Composable
 internal fun AdminKeyReveal(session: PageSession, item: JSONObject) {
-    if (session.uri.path != "/admin/security") return
-    val words = item.obj("words")
-    KeyReveal(session, item.id, item.text("label")) { words.text(it) }
-}
-
-/**
- * Show and Copy for one secret, by its opaque reference (`sec_…`). `word` gives the screen's own
- * translated words for the control, by name (`show`, `copy`, `denied`…). What was read is dropped
- * whenever the screen is covered or the app leaves the foreground.
- */
-@Composable
-internal fun KeyReveal(session: PageSession, reference: String, label: String, word: (String) -> String) {
-    if (!reference.matches(Regex("sec_[a-f0-9]{32}"))) return
+    if (session.uri.path !in listOf("/admin/security", "/settings/security") ||
+        !item.id.matches(Regex("sec_[a-f0-9]{32}"))) return
     val visibility = visibleReadKey() ?: return
     if (!pageCanAcknowledge()) return
-    key(session.route.owner, visibility, reference) {
-        KeyActions(session, reference, label, word)
+    key(session.route.owner, visibility, item.id) {
+        KeyActions(session, item)
     }
 }
 
 @Composable
-private fun KeyActions(session: PageSession, reference: String, label: String, word: (String) -> String) {
+private fun KeyActions(session: PageSession, item: JSONObject) {
+    val words = item.obj("words")
     val context = LocalContext.current
     var action by remember { mutableStateOf<RevealAction?>(null) }
     var copying by remember { mutableStateOf(false) }
@@ -52,6 +38,7 @@ private fun KeyActions(session: PageSession, reference: String, label: String, w
     var problem by remember { mutableStateOf("") }
     val idle = action == null
     val password = method == "password"
+    SecretOnScreen(shown != null || method.isNotEmpty())
     fun clearVerification() {
         proof = ""
         factor = ""
@@ -68,44 +55,40 @@ private fun KeyActions(session: PageSession, reference: String, label: String, w
     }
 
     NessiePageMargin {
-        NessieFormField(label) {
+        NessieFormField(item.text("label")) {
             if (method.isNotEmpty()) {
-                NessieNotice(word(if (method == "unavailable") "unavailable" else "intro"), tone = NessieTone.Info)
+                NessieNotice(words.text(if (method == "unavailable") "unavailable" else "intro"), tone = NessieTone.Info)
                 if (password || method == "sso_code") {
                     if (password || challenge.isNotEmpty()) {
-                        NessieFormField(word(if (password) "password" else "code"), isRequired = true) {
+                        NessieFormField(words.text(if (password) "password" else "code"), isRequired = true) {
                             NessieTextField(proof, { proof = it }, "", isSecure = true, enabled = idle)
                         }
                         if (secondFactor) {
-                            NessieFormField(word("authenticator"), isRequired = true) {
+                            NessieFormField(words.text("authenticator"), isRequired = true) {
                                 NessieTextField(factor, { factor = it }, "", isSecure = true, enabled = idle)
                             }
                         }
                     }
-                    if (!password) NessieButton(word("resend"), { action = RevealAction.Send },
+                    if (!password) NessieButton(words.text("resend"), { action = RevealAction.Send },
                         enabled = idle, variant = NessieButtonVariant.Secondary)
                     val ready = if (password) proof.isNotEmpty() else challenge.isNotEmpty() &&
-                        proof.matches(Regex("[0-9]{6}")) && (!secondFactor || factor.matches(Regex("[0-9]{6}")))
-                    NessieButton(word("confirm"), { action = RevealAction.Verify }, enabled = idle && ready)
+                        isSecretCode(proof) && (!secondFactor || isSecretCode(factor))
+                    NessieButton(words.text("confirm"), { action = RevealAction.Verify }, enabled = idle && ready)
                 }
-                NessieButton(word("cancel"), { action = null; clearVerification() },
+                NessieButton(words.text("cancel"), { action = null; clearVerification() },
                     variant = NessieButtonVariant.Secondary)
             } else {
                 val value = shown
                 if (value != null) {
                     NessieCodeBlock(value)
-                    NessieNotice(word("hidesItself").replace("{{seconds}}", hideAfter.toString()), tone = NessieTone.Info)
-                }
-                NessieButtonRow {
-                    if (value != null) {
-                        NessieButton(word("hide"), { shown = null }, variant = NessieButtonVariant.Secondary)
-                    } else NessieButton(word("show"), { read(false) },
-                        enabled = idle, variant = NessieButtonVariant.Secondary)
-                    NessieButton(word(if (copied) "copied" else "copy"), { read(true) },
-                        enabled = idle, variant = NessieButtonVariant.Secondary)
-                }
+                    NessieNotice(words.text("hidesItself"), tone = NessieTone.Info)
+                    NessieButton(words.text("hide"), { shown = null }, variant = NessieButtonVariant.Secondary)
+                } else NessieButton(words.text("show"), { read(false) },
+                    enabled = idle, variant = NessieButtonVariant.Secondary)
+                NessieButton(words.text(if (copied) "copied" else "copy"), { read(true) },
+                    enabled = idle, variant = NessieButtonVariant.Secondary)
             }
-            if (problem.isNotEmpty()) NessieNotice(word(problem), tone = NessieTone.Danger)
+            if (problem.isNotEmpty()) NessieNotice(words.text(problem), tone = NessieTone.Danger)
         }
     }
     LaunchedEffect(shown != null) {
@@ -129,40 +112,28 @@ private fun KeyActions(session: PageSession, reference: String, label: String, w
                     proof = ""
                     factor = ""
                     challenge = ""
-                    val data = session.post(SECRET_ROOT + "reveal-verification/challenge", JSONObject())
-                    challenge = data.text("challengeId")
-                    secondFactor = data.optBoolean("twoFactorRequired")
+                    val sent = session.sendSecretCode()
+                    challenge = sent.id
+                    secondFactor = sent.secondFactor
                     if (challenge.isEmpty()) problem = "verificationFailed"
                     action = null
                 }
                 RevealAction.Verify -> {
-                    val body = if (password) JSONObject().put("currentPassword", proof)
-                    else JSONObject().put("verification", JSONObject().put("challengeId", challenge)
-                        .put("code", proof).apply { if (secondFactor) put("twoFactorCode", factor) })
+                    val body = secretProof(method, proof, challenge, factor.takeIf { secondFactor })
                     proof = ""
                     factor = ""
-                    session.post(SECRET_ROOT + "reveal-verification", body)
+                    session.verifySecretReveal(body)
                     clearVerification()
                     action = RevealAction.Read
                 }
                 RevealAction.Read -> {
-                    val data = session.post(SECRET_ROOT + reference + "/reveal", JSONObject())
-                    val value = data.opt("value") as? String
-                    hideAfter = data.optInt("hideAfterSeconds").coerceAtMost(30)
-                    if (value == null || hideAfter <= 0) problem = "failed"
+                    val read = session.readSecret(item.id)
+                    val value = read?.value
+                    hideAfter = (read?.hideAfterSeconds ?: 0).coerceAtMost(30)
+                    if (value == null) problem = "failed"
                     else if (!copying) shown = value
-                    else {
-                        val clip = ClipData.newPlainText(label, value)
-                        clip.description.extras = PersistableBundle().apply {
-                            putBoolean("android.content.extra.IS_SENSITIVE", true)
-                        }
-                        val manager = context.getSystemService(ClipboardManager::class.java)
-                        if (manager == null) problem = "copyFailed"
-                        else {
-                            manager.setPrimaryClip(clip)
-                            copied = true
-                        }
-                    }
+                    else if (SecretClipboard.copy(context, value, SecretClipboard.CARRY_SECONDS)) copied = true
+                    else problem = "copyFailed"
                     action = null
                 }
             }
@@ -170,23 +141,21 @@ private fun KeyActions(session: PageSession, reference: String, label: String, w
             throw error
         } catch (error: Exception) {
             action = null
-            val failure = error as? PageFailure
-            when (failure?.detail?.text("code")) {
-                "SECRET_REVEAL_VERIFICATION_REQUIRED" -> {
+            when (secretRefusal(error)) {
+                SecretRefusal.VerificationRequired -> {
                     shown = null
-                    method = failure.details?.text("method")?.takeIf { it == "password" || it == "sso_code" }
-                        ?: "unavailable"
+                    method = secretMethod(error)
                     if (method == "sso_code") action = RevealAction.Send
                 }
-                "SECRET_REVEAL_VERIFICATION_FAILED" -> problem = if (password) "wrongPassword" else "wrongCode"
-                "SECRET_REVEAL_VERIFICATION_UNAVAILABLE" -> problem = "unavailable"
-                "SECRET_REVEAL_RATE_LIMITED" -> problem = "rateLimited"
-                "SECRET_REVEAL_DENIED", "SECRET_REVEAL_PERSON_ONLY", "SUPERVISED_MEMBER",
-                "SECRET_NOT_FOUND", "SECRET_NOT_ACTIVE" -> {
+                SecretRefusal.WrongProof -> problem = if (password) "wrongPassword" else "wrongCode"
+                SecretRefusal.VerificationUnavailable -> problem = "unavailable"
+                SecretRefusal.RateLimited -> problem = "rateLimited"
+                SecretRefusal.Denied -> {
                     shown = null
                     problem = "denied"
                 }
-                else -> problem = if (current == RevealAction.Read) "failed" else "verificationFailed"
+                SecretRefusal.Failed ->
+                    problem = if (current == RevealAction.Read) "failed" else "verificationFailed"
             }
         }
     }
@@ -206,6 +175,7 @@ internal fun AdminWebhookSecret(session: PageSession, item: JSONObject, busy: Mu
         var failed by remember { mutableStateOf(false) }
         var copied by remember { mutableStateOf(false) }
         var value by remember { mutableStateOf<String?>(null) }
+        SecretOnScreen(value != null)
         NessiePageMargin {
             NessieFormField(item.text("label")) {
                 val secret = value
@@ -213,14 +183,7 @@ internal fun AdminWebhookSecret(session: PageSession, item: JSONObject, busy: Mu
                 if (secret != null) {
                     NessieCodeBlock(secret)
                     NessieButton(words.text(if (copied) "copied" else "copy"), {
-                        val clip = ClipData.newPlainText(item.text("label"), secret)
-                        clip.description.extras = PersistableBundle().apply {
-                            putBoolean("android.content.extra.IS_SENSITIVE", true)
-                        }
-                        context.getSystemService(ClipboardManager::class.java)?.let {
-                            it.setPrimaryClip(clip)
-                            copied = true
-                        }
+                        copied = SecretClipboard.copy(context, secret, SecretClipboard.CARRY_SECONDS)
                     }, variant = NessieButtonVariant.Secondary)
                 } else NessieButton(words.text("issue"), {
                     busy.value = true

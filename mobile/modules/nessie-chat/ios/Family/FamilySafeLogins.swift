@@ -46,16 +46,6 @@ struct FamilyLogin: Identifiable, Equatable {
     else { return nil }
     return whole
   }
-
-  /// The family's words for the reveal control, by the control's own names for them.
-  static func revealWord(_ key: String) -> String {
-    switch key {
-    case "show", "hide", "copy", "copied", "hidesItself", "denied", "rateLimited", "failed":
-      return familyText("safe.reveal." + key)
-    case "verificationFailed": return familyText("safe.reveal.verify.failed")
-    default: return familyText("safe.reveal.verify." + key)
-    }
-  }
 }
 
 /// The Safe's logins: each with who signs in and where, its password behind Show and Copy, and
@@ -114,11 +104,8 @@ struct FamilySafeLogins: View {
       if !login.note.isEmpty {
         NessieValueRow(familyText("safe.login.note"), value: login.note)
       }
-      // The password's own block: clear of the rows above and the actions below.
-      KeyReveal(
-        api: api, reference: login.id, label: familyText("safe.login.password"), word: FamilyLogin.revealWord
-      ) { true }
-      .padding(.vertical, NessieSpace.s8)
+      FamilySafeReveal(api: api, reference: login.id, purpose: login.purpose)
+        .padding(.vertical, NessieSpace.s8)
       if login.manageable {
         NessieButtonRow {
           NessieButton(familyText("safe.logins.edit"), icon: .pencil, variant: .plain, size: .compact) {

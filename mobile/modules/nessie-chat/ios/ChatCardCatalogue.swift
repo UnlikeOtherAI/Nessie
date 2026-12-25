@@ -1,7 +1,7 @@
 import Foundation
 
 extension ChatValue {
-  var isUUID: Bool { !text.isEmpty && UUID(uuidString: text) != nil }
+  var isUUID: Bool { text.isUUID }
   var handoffPath: String? {
     guard self["channelId"].isUUID, self["threadId"].isUUID else { return nil }
     return "/channels/" + self["channelId"].text + "/threads/" + self["threadId"].text
@@ -50,9 +50,6 @@ enum ChatCardCatalogue {
     "allowed_by_rule": "RuleReceipt",
   ]
   static let known: Set<String> = Set(messageParts.map(\.component)).union(cardKinds.values)
-  /// Components whose authored acknowledgement stays in chat with a link to its card.
-  static let webHandoff: Set<String> = []
-
   /// Components whose drawing replaces the message's own text, because the text is their twin.
   /// The web renderer replaces the text of exactly these (ChatMessageSurface `replacesText`).
   static let replacing: Set<String> = [
@@ -65,8 +62,6 @@ enum ChatCardCatalogue {
     var components: [String] = []
     var unknown = 0
     var unsupportedIntegration = false
-
-    var hasWebHandoff: Bool { components.contains { ChatCardCatalogue.webHandoff.contains($0) } }
   }
 
   static func plan(for message: ChatValue, integrationCount: Int, unsupportedIntegration: Bool = false) -> Plan {
@@ -228,4 +223,8 @@ struct ChatCardTextRequest: Hashable {
     self.generation = generation
     revision = ["createdAt", "editedAt", "content", "chatSurface", "metadata"].map { message[$0] }
   }
+}
+
+extension String {
+  var isUUID: Bool { UUID(uuidString: self) != nil }
 }

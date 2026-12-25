@@ -1,0 +1,134 @@
+[
+  {
+    "state": "drafted",
+    "query": {
+      "version": "0",
+      "mode": "records",
+      "from": "venues",
+      "take": 200,
+      "where": {
+        "kind": "and",
+        "items": [
+          {
+            "kind": "predicate",
+            "field": "email",
+            "op": "eq",
+            "value": "a@b.cz",
+            "caseInsensitive": true
+          },
+          {
+            "kind": "predicate",
+            "field": "phone",
+            "op": "isNotNull"
+          },
+          {
+            "kind": "predicate",
+            "field": "email",
+            "op": "notInTable",
+            "table": "protected",
+            "column": "email"
+          },
+          {
+            "kind": "predicate",
+            "field": "created_at",
+            "op": "inLast",
+            "amount": 30,
+            "unit": "day"
+          },
+          {
+            "kind": "predicate",
+            "field": "spend",
+            "op": "gte",
+            "value": "12.50"
+          },
+          {
+            "kind": "predicate",
+            "field": "spend",
+            "op": "lte",
+            "value": "20"
+          },
+          {
+            "kind": "or",
+            "items": [
+              {
+                "kind": "predicate",
+                "field": "city",
+                "op": "in",
+                "values": [
+                  "prague",
+                  "york"
+                ]
+              },
+              {
+                "kind": "predicate",
+                "field": "done",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "order": [
+        {
+          "by": "name",
+          "dir": "asc"
+        }
+      ]
+    }
+  },
+  {
+    "state": "drafted",
+    "query": {
+      "version": "0",
+      "mode": "aggregate",
+      "from": "venues",
+      "take": 100,
+      "dimensions": [
+        {
+          "kind": "field",
+          "field": "city"
+        },
+        {
+          "kind": "timeBucket",
+          "field": "created_at",
+          "grain": "month",
+          "id": "month"
+        }
+      ],
+      "metrics": [
+        {
+          "id": "venues",
+          "op": "count"
+        },
+        {
+          "id": "with_email",
+          "op": "count",
+          "where": {
+            "kind": "predicate",
+            "field": "email",
+            "op": "isNotNull"
+          }
+        },
+        {
+          "id": "spend",
+          "op": "sum",
+          "field": "spend"
+        }
+      ],
+      "having": {
+        "kind": "predicate",
+        "metric": "venues",
+        "op": "gt",
+        "value": 1
+      }
+    }
+  },
+  {
+    "state": "cannot",
+    "reason": "There is no city column."
+  },
+  {
+    "state": "unavailable"
+  }
+]

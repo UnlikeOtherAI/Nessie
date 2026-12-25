@@ -30,7 +30,7 @@ private val familyChildTabs = listOf("chats", "rules", "helpers", "settings")
 internal fun FamilyChildPage(session: PageSession, userId: String, tab: String) {
     val actions = rememberActions()
     var chosen by remember { mutableStateOf<String?>(null) }
-    val read = readPage(session.route.owner to userId, actions.version) {
+    val read = familyUncachedRead(session.route.owner to userId, actions.version) {
         listOfNotNull(session.familyPeople().children.firstOrNull { it.userId == userId && userId.isNotEmpty() })
     }
     val found = read.value
@@ -90,7 +90,7 @@ internal fun PageSession.childChatLine(chat: JSONObject): String? {
 @Composable
 private fun FamilyChildChats(session: PageSession, child: FamilyChild) {
     val actions = rememberActions()
-    val read = readPage(child.userId, actions.version) { FamilySupervision.conversations(session, child.userId) }
+    val read = familyUncachedRead(child.userId, actions.version) { FamilySupervision.conversations(session, child.userId) }
     val answer = read.value
     NessiePageMargin {
         NessieNotice(

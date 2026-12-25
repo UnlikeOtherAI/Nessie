@@ -22,8 +22,10 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import java.util.Locale
 import works.nessie.family.ui.*
+import works.nessie.ui.NessieActions
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieLoadPhase
+import works.nessie.ui.NessieMenuItem
 
 /**
  * Home's cards. Each is its own view over what `FamilyHomeState` read for it, so a card that is
@@ -70,7 +72,8 @@ internal fun familyAgo(then: Date, now: Date, locale: Locale): String {
 
 /**
  * Ask Nessie: one field. What is asked is said in the person's own chat with their Nessie, a photo
- * with it when they add one, and that chat opens with the answer arriving.
+ * with it when they add one, and that chat opens with the answer arriving. An empty field offers the
+ * microphone where the send button will be.
  */
 @Composable
 private fun FamilyAskCard(session: PageSession) {
@@ -80,9 +83,28 @@ private fun FamilyAskCard(session: PageSession) {
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var photo by remember { mutableStateOf<Uri?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) photo = uri
+    /** The camera's own file, which is ours to remove. */
+    var taken by remember { mutableStateOf<CameraPhoto?>(null) }
+    var choosing by remember { mutableStateOf(false) }
+    var cameraRefused by remember { mutableStateOf(false) }
+
+    fun attach(uri: Uri?, own: CameraPhoto? = null) {
+        taken?.close()
+        taken = own
+        photo = uri
     }
+    DisposableEffect(Unit) { onDispose { taken?.close() } }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) attach(uri)
+    }
+    val camera = rememberCameraShot { outcome ->
+        cameraRefused = outcome == CameraOutcome.Refused
+        if (outcome is CameraOutcome.Taken) attach(outcome.photo.uri, outcome.photo)
+    }
+    val dictation = rememberDictationControl(session) { words ->
+        text = listOf(text.trim(), words.trim()).filter(String::isNotEmpty).joinToString(" ")
+    }
+    fun pick() = picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
     fun ask() {
         val asked = text.trim()
@@ -104,7 +126,7 @@ private fun FamilyAskCard(session: PageSession) {
                 failed = true
             } else {
                 text = ""
-                photo = null
+                attach(null)
                 session.open(FamilyPaths.conversation(channel))
             }
         }
@@ -118,11 +140,14 @@ private fun FamilyAskCard(session: PageSession) {
         ) {
             FamRoundButton(
                 NessieIconName.Camera, session.fam("home.ask.photo"),
-                { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                { if (camera == null) pick() else choosing = true },
                 enabled = !busy,
             )
-            // The send button comes with something to send: an empty field stays quiet.
-            if (busy || ready) {
+            if (dictation != null && (dictation.active || !(busy || ready))) {
+                listOfNotNull(dictation.cancel, dictation.action).forEach {
+                    FamRoundButton(it.icon, it.label, it.onClick, enabled = it.enabled && !busy)
+                }
+            } else if (busy || ready) {
                 FamRoundButton(
                     NessieIconName.ArrowUp, session.fam("home.ask.button"), ::ask, tone = FamRoundTone.Action,
                     enabled = ready)
@@ -133,11 +158,23 @@ private fun FamilyAskCard(session: PageSession) {
                 FamText(
                     session.fam("home.ask.photoAdded", "name" to session.fam("home.ask.photo")), FamType.Note,
                     colour = LocalFamPalette.current.inkMuted, maxLines = 1)
-                FamLink(session.fam("home.ask.photoRemove"), { photo = null })
+                FamLink(session.fam("home.ask.photoRemove"), { attach(null) })
             }
         }
+        dictation?.let { DictationFeedback(it, session.copy) }
+        if (cameraRefused) FamilyRefusal(session.fam("native.camera.denied"))
         if (failed) FamilyRefusal(session.fam("home.ask.failed"))
     }
+    NessieActions(session.fam("home.ask.photo"), choosing, { choosing = false }, listOf(
+        NessieMenuItem(session.fam("native.camera.take"), NessieIconName.Camera) {
+            choosing = false
+            camera?.invoke()
+        },
+        NessieMenuItem(session.fam("home.ask.photo"), NessieIconName.Image) {
+            choosing = false
+            pick()
+        },
+    ))
 }
 
 /** One tile of a child's Home: a helper, or the child's own Nessie. */

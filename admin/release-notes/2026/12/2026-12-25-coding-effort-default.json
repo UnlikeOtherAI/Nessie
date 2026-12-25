@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Default coding work starts at medium effort",
+  "changes": [
+    "The Standard coding row in Dev model preferences now runs Sol 6.2 at medium effort, up to xhigh, instead of always at xhigh. In a seven-task comparison every effort passed the same checks, and medium took 41% less time and wrote 48% fewer output tokens.",
+    "The row's note tells agents to use the maximum effort after a failed check or a rejected review. The Sol review row stays at xhigh.",
+    "Teams get the change the next time their defaults upgrade. Rows a team edited or deleted stay as they are.",
+    "The evaluation and its results are in docs/testing/effort-evaluation."
+  ]
+}

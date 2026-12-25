@@ -14,13 +14,13 @@ Pod::Spec.new do |s|
   s.static_framework = true
   s.source_files = '**/*.swift'
   # Clients keeps one catalogue per section beside its screens (Clients/**/Clients*.xcstrings).
-  # FamilyArt holds the family's portraits and mark, copied from the web's files (interface/family-art.mjs).
-  s.resource_bundles = { "NessieChatStrings" => ["*.xcstrings", "release-notes.generated.json", "ClientsRenderer.generated.js", "Clients/**/*.xcstrings", "Emoji.json", "Emoji-LICENSE.txt", "FamilyArt/*.webp"] }
+  s.resource_bundles = { "NessieChatStrings" => ["*.xcstrings", "release-notes.generated.json", "ClientsRenderer.generated.js", "Clients/**/*.xcstrings", "FamilyArt/*.webp", "BrowserArt/*.png", "PortraitStyles/*.webp", "Emoji.json", "Emoji-LICENSE.txt"] }
   # A2UI v0.12.0+swift, including its v1.0 Basic catalogue renderer.
   spm_dependency(s, url: a2ui.fetch('url'),
     requirement: { kind: 'revision', revision: a2ui.fetch('plugin').fetch('fingerprint') },
     products: ['A2UISwiftCore', 'A2UISwiftUI', 'BasicCatalogSwiftUI'])
   s.dependency 'ExpoModulesCore'
+  s.dependency 'NessieSession'
   s.dependency 'NessieVoiceCall'
   s.dependency 'NessieUI'
   s.dependency 'NessieFamilyUI'

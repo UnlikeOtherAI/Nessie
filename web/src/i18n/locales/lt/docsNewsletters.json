@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Pasirinkite jo spalvas ir šriftus",
     "text": [
-      "Atidarytas dizainas rodo šriftų poras eilute virš laiško, o spalvų schemos — stulpeliu taškų dešinėje. Paspauskite vieną ir pamatysite, kaip keičiasi laiškas. <strong>Paveikslėliai</strong> keičia sritį, o platesniame ekrane <strong>Kompiuteris</strong> ir <strong>Telefonas</strong> rodo laišką vienu ar kitu plotiu. <strong>Visi dizainai</strong> grąžina į sąrašą."
+      "Atidarytas dizainas rodo šriftų poras eilute virš laiško, o spalvų schemos — stulpeliu taškų dešinėje. Paspauskite vieną ir pamatysite, kaip keičiasi laiškas. <strong>Paveikslėliai</strong> keičia sritį, o platesniame ekrane <strong>Kompiuteris</strong> ir <strong>Telefonas</strong> rodo laišką vienu ar kitu plotiu. <strong>Visi dizainai</strong> grąžina į sąrašą. „iPhone“, „iPad“ ir „Android“ programėlėse rinkitės iš virš laiško esančių sąrašų <strong>Spalvos</strong> ir <strong>Šriftai</strong>."
     ],
     "figure": {
       "alt": "Atidarytas naujienlaiškio dizainas: virš jo keturios šriftų poros, dešiniajame krašte šeši spalvų taškai ir mygtukas Naudoti šį dizainą.",
@@ -94,8 +94,8 @@
     "text": [
       "Redaktoriuje yra 31 blokas šešiose grupėse. Vilkite bloką į laišką arba paspauskite jį, kad jis būtų pridėtas po pažymėto bloko. Pažymėję bloką laiške, galite pakeisti jo žodžius ir nustatymus.",
       "Teksto bloke pažymėkite žodžius ir įrankių juostoje pasirinkite formatavimą arba pridėkite nuorodą.",
-      "Telefone braukite į šoną kompiuteriui skirtoje peržiūroje, kad matytumėte visą laiško plotį.",
-      "Jei „Android“ įrenginyje palietus „Atgal“ nepavyksta automatiškai išsaugoti pakeitimų, galite bandyti dar kartą, atmesti pakeitimus arba tęsti redagavimą.",
+      "Telefono naršyklėje braukite į šoną kompiuteriui skirtoje peržiūroje, kad matytumėte visą laiško plotį. „iPhone“, „iPad“ ir „Android“ programėlėse <strong>Kompiuteris</strong> rodo visą plotį, sumažintą, kad tilptų ekrane.",
+      "„iPhone“, „iPad“ ir „Android“ programėlėse redaguojate tiesiai laiške. Bakstelėkite bloką, kad jį pažymėtumėte, ir rašykite antraštėse, tekste bei mygtukuose ten, kur jie yra. Pliusas virš pažymėto bloko arba po juo toje vietoje prideda naują bloką. Norėdami bloką perkelti, palaikykite jį ir vilkite arba naudokite juostą ekrano apačioje: <strong>Anuliuoti</strong>, <strong>Grąžinti</strong>, <strong>Perkelti aukštyn</strong>, <strong>Perkelti žemyn</strong> ir <strong>Redaguoti</strong> bloko nustatymams. Juostos meniu leidžia bloką dubliuoti, pašalinti arba perkelti į šalia esančią kortelę, stulpelius ar juostą. <strong>Struktūra</strong> pateikia visų blokų sąrašą, o bakstelėjus bloką atsiveria jo nustatymai.",
       "Jei kas nors kitas redagavo juodraštį, įkelkite naujesnę versiją. Patvirtinkite tik jei norite atmesti neišsaugotus pakeitimus.",
       "Jei komanda dar nepasirinko paveikslėlių aplanko, redaktoriuje atverkite naujienlaiškio nustatymus ir pasirinkite aplanką."
     ],
@@ -178,7 +178,7 @@
       "Eikite į <strong>Naujienlaiškis</strong> › <strong>Prenumeratos formos</strong> ir paspauskite <strong>Nauja prenumeratos forma</strong>.",
       "Skiltyje <strong>Žmonės prisijungia</strong> pasirinkite sąrašą, į kurį žmonės prisijungia — arba leiskite formai turėti savo naują sąrašą — ir <strong>Kalbą</strong>. Paspauskite <strong>Sukurti formą</strong>.",
       "Skirtuke <strong>Forma</strong> parašykite, ką forma sako, pridėkite vardo ar pavardės lauką, jei norite, pasirinkite <strong>Išvaizdą</strong> ir pasirinkite pašto dėžutę, iš kurios ateina patvirtinimo laiškas.",
-      "Skiltyje <strong>Pridėti į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite jį į savo svetainę arba bendrinkite <strong>Nuorodą į formą</strong>, kurią talpina „Nessie“. „Android“ įrenginyje paskelbta nuoroda galite dalytis ir šiame ekrane."
+      "Skiltyje <strong>Pridėti į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite jį į savo svetainę arba bendrinkite <strong>Nuorodą į formą</strong>, kurią talpina „Nessie“."
     ],
     "after": [
       "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo.",

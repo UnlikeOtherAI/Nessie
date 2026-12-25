@@ -25,3 +25,20 @@ export const isDark = (c: string): boolean => {
   const [r, g, b] = rgb
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5
 }
+
+/** The same colour, let through by `opacity`. One nobody can read stays as it is. */
+export const withOpacity = (color: string, opacity: number): string => {
+  const hex = color.replace(/^#/, '')
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    const alpha = Math.round(opacity * 255)
+      .toString(16)
+      .padStart(2, '0')
+    return `#${hex}${alpha}`
+  }
+  const rgb = parseRgb(color)
+  if (rgb) {
+    const [red, green, blue] = rgb
+    return `rgba(${red}, ${green}, ${blue}, ${opacity})`
+  }
+  return color
+}

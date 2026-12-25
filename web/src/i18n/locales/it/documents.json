@@ -139,7 +139,7 @@
       "title": "Wireframe",
       "text": [
         "Scegli <strong>Nuovo</strong> → <strong>Wireframe</strong> per tracciare un sito o un'app. Segui i collegamenti nella preview o usa <strong>Files</strong> per saltare a una pagina. Cambiare <strong>Stile wireframe</strong> in <strong>Cards</strong> o <strong>Lines</strong> lo cambia per tutti quelli che aprono il wireframe.",
-        "Premi <strong>Modifica con agente</strong> e indica cosa cambiare. La conversazione è privata per te. Le modifiche salvate appaiono per tutti quelli che possono aprire il wireframe."
+        "Premi <strong>Modifica con l’agente</strong> e indica cosa cambiare. La conversazione è privata per te. Le modifiche salvate appaiono per tutti quelli che possono aprire il wireframe."
       ]
     },
     "wireframeImport": {
@@ -241,17 +241,26 @@
     "phone": {
       "title": "Sul tuo telefono",
       "text": [
-        "Documenti funziona allo stesso modo su un telefono. Le cartelle si aprono una alla volta; <strong>Nuovo</strong> → <strong>Carica…</strong> aggiunge foto e file dal telefono alla cartella in cui sei, e <strong>Condividi link</strong> invia un documento attraverso il foglio di condivisione del telefono."
+        "Le app per telefono hanno schermate Documenti proprie. Le cartelle si aprono una alla volta."
+      ],
+      "items": [
+        "Usa il pulsante + per un nuovo documento. Il menu crea cartelle, fogli di calcolo, tabelle e wireframe, importa un foglio di calcolo e carica file.",
+        "Tocca una riga per scriverci. I pulsanti sopra formattano le parole che selezioni, o quello che digiti subito dopo. Puoi pubblicare documenti e dare un nome alle versioni. Il testo non salvato resta sul telefono. Un documento con contenuti che l’app non può modificare si apre in sola lettura.",
+        "Nelle app puoi creare, importare e modificare i fogli di calcolo. Consulta <spreadsheets>Spreadsheet</spreadsheets>.",
+        "I file di testo si possono modificare. Audio e video si riproducono nella pagina del file. PDF e immagini si aprono nel visualizzatore del telefono. Un file HTML ha <strong>Anteprima</strong> e <strong>Codice</strong>, e ciò che modifichi in Codice si salva da solo. L’app disegna la pagina da sé e non esegue mai i suoi script, quindi in un browser può apparire diversa; premi <strong>Scarica</strong> per salvare il file e aprirlo lì. Anche i file SVG vengono disegnati, e i wireframe si aprono con pagine e link funzionanti. Tocca un file SVG per ingrandirlo.",
+        "<strong>Modifica con l’agente</strong> su un wireframe o un file HTML apre una chat con un agente che può modificarlo. La chat è privata. Chiunque possa aprire il file vede ciò che è salvato.",
+        "Per aggiungere una nota, tieni premuto per selezionare alcune parole in un paragrafo, poi tocca <strong>Aggiungi nota</strong>. Tocca un passaggio evidenziato per leggerne la nota e rispondere. Se la selezione va oltre un’interruzione di riga, la nota prende le parole che la precedono. Non puoi selezionare parole in un blocco di codice per una nota.",
+        "<strong>Cronologia versioni</strong> mostra un solo testo invece di due colonne. Le parole rimosse hanno un segno meno e sono barrate. Le parole aggiunte hanno un segno più e sono sottolineate."
       ]
     },
     "download": {
       "title": "Scarica un file sul tuo dispositivo",
       "steps": [
         "Apri un file caricato da <strong>Docs</strong> o da <strong>Docs</strong> di un progetto, quindi premi <strong>Download</strong>. Puoi anche scegliere <strong>Download</strong> dal menu della riga del file.",
-        "Nell'app Android, scegli una cartella di destinazione. Nell'app iPhone o iPad, scegli <strong>Save to Files</strong> nel foglio di condivisione. In un browser, il file passa attraverso i download del browser."
+        "Nelle app per telefono si apre il menu di condivisione, dove scegli dove salvare o inviare il file. In un browser, il file passa attraverso i download del browser."
       ],
       "after": [
-        "Se l'app ti chiede di aggiornare per i download, installa l'aggiornamento o apri Nessie nel browser. Per file oltre 64 MiB, usa il browser."
+        "Le app per telefono scaricano fino a 60 MiB alla volta. Per di più, usa un browser."
       ]
     },
     "project": {

@@ -16,13 +16,13 @@ struct ChannelControl: Codable, Hashable {
   let id: String
   let role: ChannelControlRole
   let label: String
-  let detail: String?
-  let selected: Bool?
-  let disabled: Bool?
-  let artwork: String?
-  let symbol: String?
-  let trend: [Double]?
-  let trendLabel: String?
+  var detail: String?
+  var selected: Bool?
+  var disabled: Bool?
+  var artwork: String?
+  var symbol: String?
+  var trend: [Double]?
+  var trendLabel: String?
 }
 
 enum ChannelPanelLayout: String, Codable, Hashable {
@@ -34,10 +34,10 @@ struct ChannelPanel: Codable, Hashable {
   let label: String
   let controls: [ChannelControl]
   let layout: ChannelPanelLayout
-  let ink: String?
-  let secondaryInk: String?
-  let fill: String?
-  let accent: String?
+  var ink: String?
+  var secondaryInk: String?
+  var fill: String?
+  var accent: String?
 }
 
 enum SectionListSlot: String, CaseIterable {
@@ -84,26 +84,26 @@ struct FinanceFormField: Codable, Hashable {
   let label: String
   let control: FinanceFormControl
   let value: String
-  let minDate: String?
-  let currency: String?
-  let decimalPlaces: Int?
-  let maximumAmount: String?
+  var minDate: String?
+  var currency: String?
+  var decimalPlaces: Int?
+  var maximumAmount: String?
   let required: Bool
-  let hint: String?
-  let source: String?
+  var hint: String?
+  var source: String?
   let options: [FinanceOption]
-  let disabled: Bool?
-  let error: String?
-  let maxLength: Int?
-  let input: String?
+  var disabled: Bool?
+  var error: String?
+  var maxLength: Int?
+  var input: String?
 }
 
 struct FinanceFormModel: Codable, Hashable {
   let title: String
   let submitLabel: String
   let fields: [FinanceFormField]
-  let context: String?
-  let notice: String?
+  var context: String?
+  var notice: String?
 }
 
 struct FinanceOption: Codable, Hashable {
@@ -117,8 +117,8 @@ struct FinanceSummaryModel: Codable, Hashable {
   let asOf: String
   let scheduleTitle: String
   let scheduleBasis: String
-  let disputeNotice: String?
-  let scheduleNotice: String?
+  var disputeNotice: String?
+  var scheduleNotice: String?
   let groups: [FinanceFactGroup]
 }
 
@@ -138,7 +138,7 @@ struct FinanceTableModel: Codable, Hashable {
 struct FinanceTableRow: Codable, Hashable {
   let id: String
   let cells: [String]
-  let openLabel: String?
+  var openLabel: String?
 }
 
 struct FinanceWorkspaceModel: Codable, Hashable {
@@ -166,7 +166,7 @@ struct MailAttachmentPillModel: Codable, Hashable {
   let mimeType: String
   let sizeBytes: Int
   let inline: Bool
-  let downloadPath: String?
+  var downloadPath: String?
 }
 
 struct MailFolderRowModel: Codable, Hashable {
@@ -185,7 +185,7 @@ struct MailMessageCardModel: Codable, Hashable {
   let toLabels: [String]
   let ccLabels: [String]
   let subject: String
-  let receivedAt: String?
+  var receivedAt: String?
   let body: String
   let bodyFormat: String
   let blockedRemoteContent: Bool
@@ -195,35 +195,35 @@ struct MailMessageCardModel: Codable, Hashable {
 struct MailThreadRowModel: Codable, Hashable {
   let id: String
   let senderName: String
-  let senderEmail: String?
+  var senderEmail: String?
   let subject: String
   let snippet: String
-  let receivedAt: String?
+  var receivedAt: String?
   let messageCount: Int
   let unread: Bool
   let flagged: Bool
   let replied: Bool
   let forwarded: Bool
   let hasAttachments: Bool
-  let accountLabel: String?
-  let accountScope: String?
+  var accountLabel: String?
+  var accountScope: String?
 }
 
 struct MenuAccessory: Codable, Hashable {
   let label: String
-  let text: String?
-  let icon: String?
-  let warning: Bool?
-  let progress: Bool?
+  var text: String?
+  var icon: String?
+  var warning: Bool?
+  var progress: Bool?
 }
 
 struct MenuAction: Codable, Hashable {
   let id: String
   let label: String
-  let icon: String?
-  let danger: Bool?
+  var icon: String?
+  var danger: Bool?
   let disabled: Bool
-  let items: [MenuAction]?
+  var items: [MenuAction]?
 }
 
 struct MenuColumn: Codable, Hashable {
@@ -236,10 +236,10 @@ struct MenuCommand: Codable, Hashable {
   let id: String
   let label: String
   let role: String
-  let icon: String?
-  let danger: Bool?
+  var icon: String?
+  var danger: Bool?
   let disabled: Bool
-  let items: [MenuAction]?
+  var items: [MenuAction]?
 }
 
 struct MenuEntry: Codable, Hashable {
@@ -247,27 +247,31 @@ struct MenuEntry: Codable, Hashable {
   let kind: String
   let depth: Int
   let title: String
-  let hint: String?
-  let count: String?
-  let countLabel: String?
-  let unread: String?
-  let unreadLabel: String?
-  let badge: String?
-  let badgeLabel: String?
-  let icon: String?
-  let avatar: String?
-  let glyph: String?
-  let expanded: Bool?
-  let selected: Bool?
-  let ancestor: Bool?
-  let emphasized: Bool?
-  let starred: Bool?
-  let presence: String?
-  let accessories: [MenuAccessory]?
+  var hint: String?
+  var count: String?
+  var countLabel: String?
+  var unread: String?
+  var unreadLabel: String?
+  var badge: String?
+  var badgeLabel: String?
+  var icon: String?
+  var mark: String?
+  var face: String?
+  var tone: String?
+  var color: String?
+  var avatar: String?
+  var glyph: String?
+  var expanded: Bool?
+  var selected: Bool?
+  var ancestor: Bool?
+  var emphasized: Bool?
+  var starred: Bool?
+  var presence: String?
+  var accessories: [MenuAccessory]?
   let commands: [MenuCommand]
-  let context: [MenuAction]?
-  let reorder: MenuReorder?
-  let reorderGroup: String?
+  var context: [MenuAction]?
+  var reorder: MenuReorder?
+  var reorderGroup: String?
 }
 
 enum MenuGroupSlot: String, CaseIterable {
@@ -299,9 +303,9 @@ struct SectionDestination: Codable, Hashable {
 struct TeamPickerRow: Codable, Hashable {
   let id: String
   let title: String
-  let detail: String?
-  let image: String?
-  let organizationMarker: String?
+  var detail: String?
+  var image: String?
+  var organizationMarker: String?
   let selected: Bool
   let busy: Bool
 }
@@ -315,10 +319,10 @@ struct TeamPicker: Codable, Hashable {
   let invitationsTitle: String
   let invitations: [TeamPickerRow]
   let acceptLabel: String
-  let declineLabel: String?
+  var declineLabel: String?
   let acceptingLabel: String
-  let addLabel: String?
-  let error: String?
+  var addLabel: String?
+  var error: String?
   let busy: Bool
 }
 

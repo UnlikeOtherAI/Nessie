@@ -12,6 +12,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 
 /** Where a view is drawn. Each scope has its own palette, so a dark menu can sit beside a light page. */
 enum class NessieScopeKind { Content, Navigation, Bar }
@@ -76,6 +79,9 @@ val LocalNessiePalette = staticCompositionLocalOf { NessieThemes.light.content }
 val LocalNessieScope = staticCompositionLocalOf { NessieScopeKind.Content }
 val LocalNessieStrings = staticCompositionLocalOf { NessieStrings() }
 
+/** The reader's own text size, on top of the device's. 1 follows the device alone. */
+val LocalNessieTextScale = staticCompositionLocalOf { 1f }
+
 /** The surface of the screen a view sits on, so a section knows what it has to stand out from. */
 internal val LocalNessieScreenSurface = staticCompositionLocalOf { NessieScreenSurface.Plain }
 
@@ -102,11 +108,15 @@ object NessieTheme {
 @ReadOnlyComposable
 fun nessieSystemTheme(): NessieThemeSpec = if (isSystemInDarkTheme()) NessieThemes.dark else NessieThemes.light
 
-/** Gives everything inside it a theme and the host's words, starting in the work-surface scope. */
+/**
+ * Gives everything inside it a theme, the host's words and the reader's own text size, starting in the
+ * work-surface scope. [textScale] is on top of the device's size; 1 follows the device alone.
+ */
 @Composable
 fun NessieTheme(
     theme: NessieThemeSpec = nessieSystemTheme(),
     strings: NessieStrings = NessieStrings(),
+    textScale: Float = LocalNessieTextScale.current,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
@@ -114,8 +124,26 @@ fun NessieTheme(
         LocalNessieStrings provides strings,
         LocalNessieScreenSurface provides NessieScreenSurface.Plain,
     ) {
-        NessieScope(NessieScopeKind.Content, content)
+        NessieTextScale(textScale) { NessieScope(NessieScopeKind.Content, content) }
     }
+}
+
+/**
+ * Draws the text inside it at the reader's own size.
+ *
+ * A sheet, a dialog and a menu are windows of their own and start again from the device's size, so each puts
+ * this around its content. The size is counted from the device's, never from the text around it, so one inside
+ * another changes nothing.
+ */
+@Composable
+internal fun NessieTextScale(scale: Float = LocalNessieTextScale.current, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val device = LocalConfiguration.current.fontScale
+    CompositionLocalProvider(
+        LocalNessieTextScale provides scale,
+        LocalDensity provides if (scale == 1f) density else Density(density.density, device * scale),
+        content = content,
+    )
 }
 
 /** Draws everything inside it with another scope's palette. */

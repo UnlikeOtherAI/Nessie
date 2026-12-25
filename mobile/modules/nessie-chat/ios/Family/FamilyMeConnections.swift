@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The person's own email and calendar accounts: which are connected, and the provider's own
 /// consent to connect one, sign in again, or allow the calendar again. Consent is asked in the
-/// system's sign-in sheet and never inside the app (`CommsConsent`).
+/// system's sign-in sheet and never inside the app (`FamilyConsent`).
 struct FamilyAccounts: View {
   /// Mail and the calendar together, in one consent: what the family needs from an account.
   static let wholeAsk = [
@@ -21,6 +21,8 @@ struct FamilyAccounts: View {
   @Environment(\.webAuthenticationSession) private var browser
   @State private var accounts: [ChatValue]?
   @State private var offered: [String] = []
+  /// Mail and the calendar together, without what this installation has not had approved.
+  @State private var wholeAsk: [String: [String]] = [:]
   @State private var loadFailed = false
   @State private var working = false
   @State private var failure: String?
@@ -47,7 +49,7 @@ struct FamilyAccounts: View {
                 ]),
                 icon: .mail, variant: index == 0 && accounts.isEmpty ? .primary : .secondary, fullWidth: true,
                 isLoading: working
-              ) { ask(provider, capabilities: setup ? Self.wholeAsk[provider] : nil) }
+              ) { ask(provider, capabilities: setup ? wholeAsk[provider] : nil) }
             }
             if setup, offered.isEmpty { Text(familyText("setup.email.notHere")).nessieText(.body, .inkMuted) }
           }
@@ -99,11 +101,12 @@ struct FamilyAccounts: View {
     Task { @MainActor in
       defer { working = false }
       do {
-        try await CommsConsent.ask(
+        guard try await FamilyConsent.connect(
           api, browser: browser, provider: provider, connectionID: id, capabilities: capabilities)
+        else { return }
         await load()
       } catch {
-        guard api.isActive, !CommsConsent.cancelled(error) else { return }
+        guard api.isActive else { return }
         failure = familyText(setup ? "setup.email.notConnected" : "me.connections.startFailed")
       }
     }
@@ -120,12 +123,15 @@ struct FamilyAccounts: View {
     }
     loadFailed = false
     let mine = read["connections"].items.filter {
-      ["google", "microsoft"].contains($0["provider"].text) && $0["status"].text != "disconnected"
+      FamilyConsent.providers.contains($0["provider"].text) && $0["status"].text != "disconnected"
     }
     accounts = mine
-    offered = ["google", "microsoft"].filter { provider in
+    offered = FamilyConsent.providers.filter { provider in
       known?["providers"].items.contains { $0["provider"].text == provider && $0["available"].yes } == true
     }
+    wholeAsk = Dictionary(uniqueKeysWithValues: Self.wholeAsk.map { provider, wanted in
+      (provider, wanted.filter { ClientsConnections.approved(known ?? .null, provider, $0) })
+    })
     connected(!mine.isEmpty)
   }
 }

@@ -22,10 +22,6 @@ private data class FamilyMe(
     val userId: String get() = account.obj("user").id
     val name: String get() = account.obj("user").text("displayName")
     val chosen: FamPersonColour? get() = FamPersonColour.named(text("person.colour"))
-
-    /** The two languages the family speaks; anything else reads as English. */
-    val language: String
-        get() = if (account.obj("user").obj("preferences").text("language") == "cs") "cs" else "en-GB"
     val families: List<JSONObject> get() = account.rows("uoaTeams").filter { it.text("interface") == "family" }
 
     fun text(key: String): String = settings[key] as? String ?: ""
@@ -115,22 +111,8 @@ internal fun FamilyMePage(session: PageSession) {
         addressState = if (saved) NessieSaveState.Saved else NessieSaveState.Failed
     }
 
-    /** The language is the account's: saved there, then the whole app is drawn in it. */
-    fun speak(language: String) {
-        if (mine == null || mine.language == language) return
-        refusal = null
-        scope.launch {
-            val saved = familyTry {
-                session.exchange("/api/auth/me/preferences", "PATCH", JSONObject().put("language", language))
-            }
-            if (saved) {
-                session.emit("account")
-                revision++
-            } else {
-                refusal = session.fam("me.loadFailed")
-            }
-        }
-    }
+    // What the app speaks now. Of the family's two languages, anything else reads as English.
+    val spoken = if (session.copy.locale.language == "cs") "cs" else "en-GB"
 
     FamilyScreen(
         session, session.fam("me.title"), Modifier.testTag("family.me"), note = session.fam("me.subtitle"),
@@ -171,7 +153,8 @@ internal fun FamilyMePage(session: PageSession) {
             NessieSection(title = session.fam("me.language.title")) {
                 FamilyCardBlock {
                     NessieSegmentedControl(
-                        session.fam("me.language.title"), me.language, ::speak,
+                        // The language is the account's: the app saves it there and draws every screen in it.
+                        session.fam("me.language.title"), spoken, { if (it != spoken) session.emit("language", it) },
                         listOf(NessieOption("en-GB", "English"), NessieOption("cs", "Čeština")),
                     )
                 }
@@ -230,7 +213,7 @@ private fun FamilyMeAccount(session: PageSession, me: FamilyMe, leave: () -> Uni
                     family.text("label"),
                     leading = NessieRowLeading.Icon(NessieIconName.Home, if (here) NessieTone.Accent else NessieTone.Neutral),
                     accessory = if (here) NessieRowAccessory.Check else null, isSelected = here,
-                    onClick = { if (!here) session.emit("family", team) },
+                    onClick = { if (!here) session.emit("switch-team", team) },
                 )
             }
         }

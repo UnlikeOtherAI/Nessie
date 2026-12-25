@@ -241,17 +241,26 @@
     "phone": {
       "title": "Jūsų telefone",
       "text": [
-        "Dokumentai telefone veikia taip pat. Aplankai atsidaro po vieną; <strong>Naujas</strong> → <strong>Įkelti…</strong> prideda nuotraukas ir failus iš telefono į aplanką, kuriame esate, o <strong>Bendrinti nuorodą</strong> siunčia dokumentą per telefono bendrinimo langą."
+        "Telefono programėlės turi savus Dokumentų ekranus. Aplankai atveriami po vieną."
+      ],
+      "items": [
+        "Naują dokumentą sukurkite mygtuku +. Meniu kuria aplankus, skaičiuokles, lenteles ir karkasinius eskizus, importuoja skaičiuoklę ir įkelia failus.",
+        "Palieskite eilutę, kad joje rašytumėte. Virš jos esantys mygtukai formatuoja pažymėtus žodžius arba tai, ką rašysite toliau. Galite publikuoti dokumentus ir pavadinti versijas. Neišsaugoti žodžiai lieka telefone. Dokumentas, kurio turinio programėlė negali redaguoti, atveriamas tik peržiūrėti.",
+        "Programėlėse skaičiuokles galima kurti, importuoti ir redaguoti. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Tekstinius failus galima redaguoti. Garsas ir vaizdo įrašai leidžiami paties failo puslapyje. PDF ir paveikslai atveriami telefono peržiūros programoje. HTML failas turi <strong>Preview</strong> ir <strong>Code</strong>, o tai, ką pakeičiate Code rodinyje, išsaugoma savaime. Programėlė puslapį nupiešia pati ir niekada nevykdo jo scenarijų, todėl naršyklėje jis gali atrodyti kitaip; kad atvertumėte jį ten, paspauskite <strong>Atsisiųsti</strong> ir išsaugokite failą. SVG failai taip pat nupiešiami, o karkasiniai eskizai atsidaro su veikiančiais puslapiais ir nuorodomis. Palieskite SVG failą, kad priartintumėte.",
+        "<strong>Redaguoti su agentu</strong> prie karkasinio eskizo ar HTML failo atveria pokalbį su agentu, galinčiu jį pakeisti. Pokalbis privatus jums. Visi, galintys atverti failą, mato tai, kas išsaugota.",
+        "Norėdami pridėti pastabą, palieskite ir palaikykite, kad pažymėtumėte žodžius pastraipoje, tada palieskite <strong>Pridėti pastabą</strong>. Palieskite pažymėtą ištrauką, kad perskaitytumėte jos pastabą ir atsakytumėte. Jei pažymėta sritis peržengia eilutės lūžį, pastaba priskiriama prieš jį esantiems žodžiams. Kodo bloke žodžių pastabai pažymėti negalima.",
+        "<strong>Versijų istorija</strong> rodo vieną tekstą, o ne du stulpelius. Pašalinti žodžiai pažymėti minuso ženklu ir perbraukti. Pridėti žodžiai pažymėti pliuso ženklu ir pabraukti."
       ]
     },
     "download": {
       "title": "Atsisiųskite failą į savo įrenginį",
       "steps": [
         "Atidarykite įkeltą failą iš <strong>Docs</strong> arba projekto <strong>Docs</strong>, tada paspauskite <strong>Atsisiųsti</strong>. Taip pat galite pasirinkti <strong>Atsisiųsti</strong> failo eilutės meniu.",
-        "Android programoje pasirinkite paskirties aplanką. iPhone arba iPad programoje bendrinimo lape pasirinkite <strong>Išsaugoti į Failus</strong>. Naršyklėje failas siunčiamas per naršyklės atsisiuntimus."
+        "Telefono programėlėse atsidaro bendrinimo meniu, kuriame pasirenkate, kur failą išsaugoti ar nusiųsti. Naršyklėje failas siunčiamas per naršyklės atsisiuntimus."
       ],
       "after": [
-        "Jei programa prašo atnaujinti, kad galėtumėte atsisiųsti, įdiekite atnaujinimą arba atidarykite Nessie naršyklėje. Didesniems nei 64 MiB failams naudokite naršyklę."
+        "Telefono programėlės vienu kartu atsisiunčia iki 60 MiB. Daugiau atsisiųskite naršyklėje."
       ]
     },
     "project": {

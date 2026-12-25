@@ -17,7 +17,7 @@ struct Payables: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { page, valid, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         let open: (String) -> Void = { if valid() { session.open($0) } }
         let bill = page["selectedBill"]
         if let draft {

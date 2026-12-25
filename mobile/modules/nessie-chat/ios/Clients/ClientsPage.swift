@@ -85,7 +85,10 @@ struct ClientsPage: View {
     case .newsletter, .newsletterContent: ClientsNewsletterPage(api: api, route: path, navigate: navigate)
     case .accounts, .connect: ClientsAccountsPage(api: api, route: path, navigate: navigate)
     case .settings: ClientsSettingsPage(api: api, route: path, navigate: navigate)
-    case .mail: ClientsMailPage(api: api, route: path, navigate: navigate)
+    // Mailboxes have one set of screens, whichever menu they are opened from.
+    case .mail:
+      if ChatPath.inboxRoute(path) != nil { NativeChatPage(api: api, path: path, action: action) }
+      else { ContentUnavailableView(mailText("mail.accountMissing"), systemImage: "envelope") }
     case .calendar: ClientsCalendarPage(api: api, route: path, navigate: navigate)
     case .forms:
       if route.part(1) == "newsletter" { ClientsNewsletterPage(api: api, route: path, navigate: navigate) }

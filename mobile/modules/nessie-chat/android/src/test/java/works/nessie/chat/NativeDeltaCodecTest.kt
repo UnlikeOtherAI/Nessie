@@ -94,6 +94,7 @@ class NativeDeltaCodecTest {
             "GET" to "/api/v1/integrations/deeptest/runs",
             "GET" to "/api/v1/executors/00000000-0000-4000-8000-000000000001/coding-sessions",
             "GET" to "/api/v1/dev/builds",
+            "GET" to "/api/v1/executors/dev/work/00000000-0000-4000-8000-000000000001",
             "GET" to "/api/v1/knowledge/pages/00000000-0000-4000-8000-000000000001/public-link",
             "GET" to "/api/auth/refresh",
             "GET" to "/api/v1/messaging/events/stream",

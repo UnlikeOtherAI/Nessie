@@ -16,7 +16,7 @@ struct PaymentOrder {
   }
   var sequence: String { data["coverage"]["point"]["throughSequence"].text }
   var currency: String { data["capacity"]["available"]["currency"].text }
-  var slot: String {
+  var slot: FinanceSlot {
     FinanceDeviceStore.slot(api: book.session.api, sessionID: book.session.sessionID, key: key)
   }
 
@@ -91,6 +91,17 @@ struct PaymentOrder {
       .settingField("disputedAmount", disputed)
   }
 
+  /// An approver reads which invoice a reversal reopens by its number.
+  private func reversedInvoice() async throws -> String {
+    let id = allocation["invoiceId"].text
+    guard UUID(uuidString: id) != nil else { throw DraftStateError("source") }
+    let path = financePath("/api/v1/finance/native/invoices/" + id + "/balance",
+                           book.scope.snapshot(data["coverage"]["point"]))
+    let document = try await book.scope.read(path, nil)["document"]["value"]
+    guard document.id == id, !document["number"].text.isEmpty else { throw DraftStateError("source") }
+    return document["number"].text
+  }
+
   func review(_ input: ChatValue) async throws -> PaymentIntent {
     guard book.allows(action.rawValue), LedgerAddress.day(input["date"].text)
     else { throw DraftStateError("invalid") }
@@ -105,6 +116,10 @@ struct PaymentOrder {
       words = words.settingField("source", label).settingField("debtor.reference", record["economicDebtor"])
         .settingField("invoice", invoice["number"]).settingField("invoiceId", allocation["invoiceId"])
         .settingField("allocated", allocation["money"])
+      if action == .reverse {
+        words = words.settingField("invoice", .string(try await reversedInvoice()))
+          .settingField("allocationDate", allocation["effectiveDate"])
+      }
     } else { throw DraftStateError("source") }
     return PaymentIntent(action: action, command: command, review: words)
   }

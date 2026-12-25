@@ -7,13 +7,12 @@
   "where": {
     "title": "So finden Sie es",
     "items": [
-      "Auf dem iPhone (Vorschau, iOS 17 oder neuer) beginnen Sie auf dem Tab <strong>Kanäle</strong> und öffnen die Unterhaltung. Genehmigungs- und Berechtigungskarten erscheinen in der Unterhaltung, Sie beantworten sie also dort. Sie müssen die Unterhaltung nicht im Browser öffnen.",
-      "Auf dem iPhone sind die Bereiche einer Unterhaltung, etwa <strong>Dateien</strong>, in der Unterhaltung selbst zu sehen. Wählen Sie einen aus, um ihn zu öffnen. Zurück gelangen Sie mit der Zurück-Taste oder mit einer Wischgeste vom linken Bildschirmrand.",
-      "Auf dem iPhone nutzen Sie die Werkzeuge des Nachrichtenfelds, zum Beispiel um Dateien anzuhängen, ein Ziel zu setzen oder eine Tiefenrecherche zu starten. Welche Werkzeuge erscheinen, hängt vom Agenten, Ihrem Team und Ihren Berechtigungen ab.",
+      "Beginne in den Telefon-Apps im Tab <strong>Kanäle</strong> und öffne die Unterhaltung. Genehmigungs- und Berechtigungskarten erscheinen dort, du beantwortest sie also ohne Browser.",
+      "Die Werkzeuge am Nachrichtenfeld hängen Dateien an, setzen ein Ziel oder starten eine Tiefenrecherche. Welche erscheinen, hängt vom Agenten, deinem Team und deinen Berechtigungen ab.",
       "Im Menü einer Nachricht können Sie ihren Link kopieren, um sie im richtigen Team und Gespräch zu öffnen, oder sie für sich als ungelesen markieren.",
       "Öffnen Sie den <strong>Posteingang</strong> oben in <strong>Kanäle</strong>, um Ungelesenes nach Projekt, <strong>Direkt</strong> und <strong>Geteilt</strong> zu sehen. Tippen Sie auf eine Nachricht, um sie in der Unterhaltung zu öffnen. Nur Kanäle, denen Sie angehören, zählen als ungelesen. Bei jedem Beitritt beginnt der Zähler eines Kanals bei null.",
       "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
-      "Öffnen Sie auf dem iPhone <strong>Kanäle</strong> und tippen Sie auf die schwebende <strong>+</strong>-Schaltfläche über der unteren Tab-Leiste. Wählen Sie <strong>Nachricht</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> oder <strong>Agent</strong>. <strong>Ticket</strong> erscheint, wenn Sie in einem Projekt Tickets erstellen können.",
+      "Öffne in den Telefon-Apps <strong>Kanäle</strong> und tippe auf das schwebende <strong>+</strong> über den unteren Tabs. Wählen Sie <strong>Nachricht</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> oder <strong>Agent</strong>. <strong>Ticket</strong> erscheint, wenn Sie in einem Projekt Tickets erstellen können.",
       "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",
       "<strong>Persönlicher Assistent</strong> im linken Menü ist die Unterhaltung mit Ihrem eigenen Assistenten. Bitten Sie Ihren Assistenten, jemanden in der aktuellen Mitgliederliste des Teams zu suchen.",
       "Jeder Agent, mit dem Sie sprechen, hat seine Unterhaltungen unter seinem Namen im Menü. <strong>Neue Unterhaltung</strong> startet eine weitere.",
@@ -45,7 +44,7 @@
       "Wenn ein Kanal leer aussieht, öffne dort <strong>Ungelesene Nachrichten</strong>, um die Unterhaltungen mit ungelesenen Nachrichten zu finden.",
       "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agents</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
       "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihm eine Frage zu stellen. In einem Kanal mit anderen Personen antwortet er im Antwortfaden unter Ihrer Nachricht, damit der Hauptverlauf lesbar bleibt; in einer Unterhaltung nur mit Ihnen antwortet er im Hauptverlauf.",
-      "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion. Öffnen Sie unter Android die Reaktionen einer Nachricht, um Emojis zu durchsuchen oder gezielt zu finden. Um ein Emoji in den Entwurf einzufügen, tippen Sie auf + und dann auf Emoji. In beiden Fällen können Sie Kategorie und Hautton wählen.",
+      "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion. Öffne die Reaktionen einer Nachricht, um Emojis zu durchsuchen. Um ein Emoji in den Entwurf einzufügen, tippen Sie auf + und dann auf Emoji. In beiden Fällen können Sie Kategorie und Hautton wählen.",
       "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Antworten der Agents</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
@@ -144,9 +143,9 @@
       "Unter der Karte meldet der Agent, wenn er am Ticket eine Frage gestellt hat, wenn die Arbeit feststeckt, bis ein Mensch sie ansieht, und wenn die Arbeit fertig ist oder stoppt. Seine Schritte bleiben im Arbeits-Thread des Tickets.",
       "Um zu antworten, schreiben Sie eine Nachricht unter die Karte. Ist sie für die Arbeit am Ticket gedacht, gibt der Agent sie wörtlich in den Arbeits-Thread des Tickets weiter, wo die Personen sie lesen, die diesen Thread öffnen können. Anhänge werden nicht übernommen: Fügen Sie Dateien am Ticket hinzu.",
       "Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Haben Sie mehrere Nachrichten geschickt, bittet der Agent Sie unter Umständen, die Antwort in einer einzigen Nachricht zu wiederholen oder sie ans Ticket zu schreiben. Ist die Arbeit beendet oder kann der Agent Ihre Antwort nicht weitergeben, schreiben Sie sie ans Ticket.",
-      "Um die Neuigkeiten eines Tickets in Ihrer Unterhaltung abzustellen, löschen Sie seine Karte in der Web-App. Die Arbeit selbst geht weiter.",
+      "Um die Neuigkeiten zu einem Ticket in deiner Unterhaltung zu beenden, lösche seine Karte. Die Arbeit selbst geht weiter.",
       "Wandert ein Ticket in ein Projekt, das Sie nicht öffnen können, wird sein Titel nicht mehr gezeigt. Gepostet wird nur noch das Ende der Arbeit, als Ticket, das in ein anderes Projekt verschoben wurde.",
-      "Eine Projektunterhaltung hat den Tab <strong>Tickets</strong> mit der Arbeit des Agenten an diesem Projekt. Er ist in der Web-App; die Smartphone-Apps haben ihn noch nicht.",
+      "Eine Projektunterhaltung hat den Tab <strong>Tickets</strong> mit der Arbeit des Agenten an diesem Projekt.",
       "Nachdem Sie die Updates eines Projekts verschoben haben, bekommt laufende Arbeit mit ihrer nächsten Neuigkeit eine neue Karte in der neuen Unterhaltung."
     ]
   },
@@ -210,7 +209,7 @@
       "Sind Sie die Person, die genehmigen muss, kann aber diese Unterhaltung nicht sehen, erscheint die Karte zusätzlich in Ihrer Unterhaltung mit dem Persönlichen Assistenten.",
       "Bei E-Mails aus Ihrem eigenen Gmail speichert <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es deaktiviere</strong>) eine Regel. Sie nehmen sie unter <strong>Verbundene Konten</strong> wieder zurück. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
       "Eine gesonderte Liste der Freigaben gibt es nicht. Sie befinden sich immer in der Unterhaltung, aus der sie stammen.",
-      "Beantworten Sie eine Genehmigungs- oder Berechtigungskarte mit den Bedienelementen auf der Karte selbst, auf dem iPhone wie im Web. Verlangt eine Karte die Anmeldung bei einem Anbieter, melden Sie sich über die Karte an.",
+      "Beantworte eine Genehmigungs- oder Berechtigungskarte mit den Bedienelementen auf der Karte selbst. Verlangt eine Karte die Anmeldung bei einem Anbieter, melden Sie sich über die Karte an.",
       "Auch nach der Entscheidung kannst du die Seite oder Aufgabenliste über die Freigabekarte öffnen."
     ],
     "figureAlt": "Eine Karte des Agent Designers, die einen Vertriebsagenten vorschlägt, mit Annehmen, Bearbeiten und Ablehnen",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Dateien im Chat senden und öffnen",
     "steps": [
-      "Wählen Sie im Nachrichtenfeld <strong>Dateien anhängen</strong> oder ziehen Sie Dateien in die Unterhaltung. Schreiben Sie dazu, was der Agent damit tun soll, und senden Sie die Nachricht. Mit <strong>Entfernen</strong> neben einer Datei nehmen Sie sie vor dem Senden wieder heraus.",
+      "Wählen Sie im Nachrichtenfeld <strong>Dateien anhängen</strong> oder ziehen Sie Dateien in die Unterhaltung. Schreiben Sie dazu, was der Agent damit tun soll, und senden Sie die Nachricht. Mit <strong>Entfernen</strong> neben einer Datei nehmen Sie sie vor dem Senden wieder heraus. In den Telefon-Apps hängt <strong>Sprachnachricht aufnehmen</strong> im Nachrichtenfeld eine Aufnahme an, die andere in der Unterhaltung abspielen können.",
       "Um eine gesendete Datei zu öffnen, wählen Sie ihren Namen in der Nachricht aus. Mit <strong>Herunterladen</strong> speichern Sie eine Kopie. Mit <strong>In Dokumente speichern</strong> wählen Sie einen Ordner, in den Sie schreiben dürfen. Schließen Sie die Vorschau, um zur Nachricht zurückzukehren.",
       "Wenn Nessie die Zustellung nicht bestätigen konnte, wählen Sie beim ursprünglichen Versuch <strong>Diese Nachricht erneut senden</strong>. Dadurch wird derselbe Sendevorgang geprüft und die Anhänge bleiben zusammen."
     ]
@@ -324,7 +323,7 @@
     "title": "Sprachanrufe mit einem Agenten",
     "intro": "Starten Sie ein Live-Sprachgespräch mit einem Agenten direkt über die Kopfzeile der Unterhaltung. Audio fließt direkt zwischen Ihrem Gerät und Fish Audio, OpenAI oder Google, während das Texttranskript in den Chat gestreamt wird.",
     "steps": [
-      "Öffnen Sie eine Unterhaltung mit dem gewünschten Agenten und drücken Sie auf die Anrufschaltfläche in der Kopfzeile. Erlauben Sie der Android-App für den Anruf den Zugriff auf das Mikrofon.",
+      "Öffnen Sie eine Unterhaltung mit dem gewünschten Agenten und drücken Sie auf die Anrufschaltfläche in der Kopfzeile. Erlaube in den Telefon-Apps den Mikrofonzugriff, wenn du gefragt wirst.",
       "Über → Modell → Weitere Optionen → Stimme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Verwenden Sie während des Anrufs Zurück zum Chat, um Genehmigungen, Karten oder Antworten im Hauptchat zu prüfen, ohne die Leitung zu trennen."
     ],
@@ -332,7 +331,8 @@
       "Unbearbeitetes Mikrofon- und Lautsprecher-Audio geht direkt an Fish Audio, OpenAI oder Google und wird von Nessie niemals als Audiodatei gespeichert oder weitergeleitet.",
       "Transkript-Fragmente werden in nummerierten Paketen in der Unterhaltung abgelegt und unterliegen deren Berechtigungen und Aufbewahrungsregeln.",
       "Bricht die Verbindung vor Bestätigung des letzten Pakets ab, speichert Nessie den empfangenen Text und kennzeichnet den Anrufdatensatz samt Download-Datei als Teiltranskript.",
-      "Ein Anruf dauert so lange, wie Guthaben für ihn vorhanden ist. Geht es während des Anrufs aus, hören Sie etwa eine Minute vor dem Ende drei kurze Pieptöne, der Agent verabschiedet sich, und der Anrufdatensatz vermerkt, dass das Guthaben aufgebraucht war."
+      "Ein Anruf dauert so lange, wie Guthaben für ihn vorhanden ist. Geht es während des Anrufs aus, hören Sie etwa eine Minute vor dem Ende drei kurze Pieptöne, der Agent verabschiedet sich, und der Anrufdatensatz vermerkt, dass das Guthaben aufgebraucht war.",
+      "Die Apps für iPhone, iPad und Android telefonieren mit derselben Stimme wie im Web: Fish Audio, OpenAI oder Google, je nach Einstellung des Agenten."
     ]
   }
 }

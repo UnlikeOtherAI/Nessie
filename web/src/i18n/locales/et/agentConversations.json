@@ -7,13 +7,12 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "iPhone’is (eelvaade, iOS 17 või uuem) alusta vahelehelt <strong>Kanalid</strong> ja ava vestlus. Kinnitus- ja loakaardid ilmuvad vestlusse, nii et vastad neile seal. Vestlust pole vaja brauseris avada.",
-      "iPhone’is on vestluse jaotised, näiteks <strong>Failid</strong>, nähtavad vestluses endas. Ava jaotis, valides selle. Tagasi pääsed tagasinupuga või pühkides ekraani vasakust servast.",
-      "iPhone’is kasuta sõnumiaknas olevaid tööriistu näiteks failide lisamiseks, eesmärgi seadmiseks või põhjaliku uuringu alustamiseks. Millised tööriistad kuvatakse, sõltub agendist, sinu tiimist ja sinu õigustest.",
+      "Alustage telefonirakendustes vahekaardilt <strong>Kanalid</strong> ja avage vestlus. Kinnitus- ja loakaardid ilmuvad seal, nii et saate vastata ilma brauserita.",
+      "Sõnumivälja tööriistadega lisatakse faile, seatakse eesmärk või alustatakse süvauuringut. Kuvatavad tööriistad sõltuvad agendist, teie meeskonnast ja õigustest.",
       "Sõnumi menüüst saad kopeerida lingi, mis avab sõnumi õiges meeskonnas ja vestluses, või märkida sõnumi enda jaoks lugemata sõnumiks.",
       "Ava <strong>Postkast</strong> <strong>Kanalite</strong> ülaosas, et näha lugemata sõnumeid projektide, <strong>Otse-</strong> ja <strong>Jagatud</strong> kaupa. Puuduta sõnumit, et avada see vestluses. Arvesse lähevad ainult kanalid, mille liige oled. Iga kord kanaliga liitudes algab loendur nullist.",
       "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
-      "Avage iPhone’is <strong>Kanalid</strong> ja puudutage alumiste vahelehtede kohal olevat hõljuvat nuppu <strong>+</strong>. Valige <strong>Sõnum</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> või <strong>Agent</strong>. Valik <strong>Ülesanne</strong> ilmub, kui teil on projekt, kus saate ülesandeid luua.",
+      "Avage telefonirakendustes <strong>Kanalid</strong> ja puudutage alumiste vahekaartide kohal hõljuvat <strong>+</strong>. Valige <strong>Sõnum</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> või <strong>Agent</strong>. Valik <strong>Ülesanne</strong> ilmub, kui teil on projekt, kus saate ülesandeid luua.",
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
       "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus. Palu assistendil otsida inimest meeskonna praeguste liikmete nimekirjast.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
@@ -45,7 +44,7 @@
       "Kui kanal näib tühi, ava kanalis <strong>Lugemata sõnumid</strong>, et leida lugemata sõnumitega vestlused.",
       "Lisa jagatud agent kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> alt. Isiklikud agendid töötavad ainult oma omaniku isiklikus vestluses.",
       "Mainige agenti <strong>@</strong>-märgiga, et talle midagi küsida. Kanalis koos teiste inimestega vastab ta sinu sõnumi all olevas vastuselõimes, et peavestlus jääks loetavaks; vestluses ainult sinuga vastab ta peavestluses.",
-      "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀. Androidis avage sõnumi reaktsioonid, et emotikone sirvida või otsida. Mustandisse emotikoni lisamiseks puudutage + ja valige Emoji. Mõlemas kohas saate valida kategooria ja nahatooni.",
+      "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀. Avage sõnumi reaktsioonid, et emotikone sirvida või otsida. Mustandisse emotikoni lisamiseks puudutage + ja valige Emoji. Mõlemas kohas saate valida kategooria ja nahatooni.",
       "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö.",
       "Kui agent mainib sind <strong>@</strong>-märgiga või postitab kaardi, mis nimetab sind vastajaks, saad kirje oma kellukesse ja sama teatise oma seadmetesse nagu siis, kui sind mainib inimene. <strong>Seaded › Teatised › Mainimised</strong> lülitab seadmete teatise sisse või välja. Selle peatab ka kanali vaigistamine; kirje kellukeses jääb alles."
     ]
@@ -144,9 +143,9 @@
       "Kaardi all annab agent teada, kui ta on piletil küsimuse esitanud, kui töö on kinni, kuni inimene seda vaatab, ja kui töö lõpeb või peatub. Sammud jäävad pileti töölõime.",
       "Vastamiseks kirjuta kaardi alla üks sõnum. Kui see on mõeldud pileti tööle, edastab agent selle sõna-sõnalt pileti töölõimele, kus seda lugevad inimesed, kes selle lõime avada saavad. Manuseid ei kanta üle: lisa failid piletile.",
       "Sul on vaja õigust pileti tahvlit muuta. Kui saatsid mitu sõnumit, võib agent paluda sul vastus ühe sõnumina uuesti saata või selle piletile kirjutada. Kui töö on lõppenud või agent ei saa sinu vastust edastada, kirjuta see piletile.",
-      "Et pileti uudised su vestlusesse enam ei tuleks, kustuta selle kaart veebirakenduses. Töö ise jätkub.",
+      "Kui te ei soovi oma vestluses enam pileti uudiseid, kustutage selle kaart. Töö ise jätkub.",
       "Kui pilet liigub projekti, mida sa avada ei saa, selle pealkirja enam ei näidata. Postitatakse ainult töö lõpp, kui teise projekti liikunud pilet.",
-      "Projekti vestlusel on vahekaart <strong>Piletid</strong> agendi tööga selles projektis. See on veebirakenduses; telefonirakendustes seda veel pole.",
+      "Projekti vestlusel on vahekaart <strong>Piletid</strong> agendi tööga selles projektis.",
       "Pärast projekti uuenduste teisaldamist saab juba käimasolev töö oma järgmise uudisega uue kaardi uues vestluses."
     ]
   },
@@ -210,7 +209,7 @@
       "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
       "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
       "Eraldi kinnituste loendit ei ole. Need on alati vestluses, kust nad pärinevad.",
-      "Vasta kinnitus- või loakaardile kaardil endal olevate juhtnuppudega, iPhone’is nii nagu veebis. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt.",
+      "Kinnitus- või loakaardile vastake kaardil endal olevate nuppudega. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt.",
       "Lehe või ülesannete loendi saad avaldamiskaardilt avada ka pärast otsuse tegemist."
     ],
     "figureAlt": "Agendi kujundajalt kaart, mis pakub müügiagenti, valikutega Nõustu, Muuda ja Keeldu",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Saada ja avada faile vestluses",
     "steps": [
-      "Sõnumikast valige <strong>Lisa faile</strong> või tõmmake faile vestlusse. Kirjutage, mida agent peaks nendega tegema, siis saada sõnum. Kasutage <strong>Eemalda</strong> faili kõrval, et see enne saatmist välja võtta.",
+      "Sõnumikast valige <strong>Lisa faile</strong> või tõmmake faile vestlusse. Kirjutage, mida agent peaks nendega tegema, siis saada sõnum. Kasutage <strong>Eemalda</strong> faili kõrval, et see enne saatmist välja võtta. Telefonirakendustes lisab sõnumikastis olev <strong>Salvesta häälsõnum</strong> salvestise, mida teised saavad vestluses kuulata.",
       "Et avada fail, mille keegi saatis, valige selle nimi sõnumis. Kasutage <strong>Laadi alla</strong>, et säilitada koopia või <strong>Save to Docs</strong>, et valida kaust, kuhu saab kirjutada. Sulge eelvaade, et tagasi tulla sõnumile.",
       "Kui Nessie ei suutnud tarnimist kinnitada, valige <strong>Proovi saatmist uuesti</strong> algsel katsel. See kontrollib sama saatmist ja hoiab selle lisandid koos."
     ]
@@ -324,7 +323,7 @@
     "title": "Häälkõned agendiga",
     "intro": "Alusta agendiga reaalajas häälvestlust otse vestluse päisest. Heli liigub otse sinu seadme ja Fish Audio, OpenAI või Google’i vahel, samal ajal kui tekstitranskriptsioon salvestub vestlusse.",
     "steps": [
-      "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu. Androidis lubage rakendusel kõne jaoks mikrofoni kasutada.",
+      "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu. Lubage telefonirakendustes küsimise korral juurdepääs mikrofonile.",
       "Teave → Mudel → Rohkem valikuid → Hääl — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Kasuta kõne ajal nuppu Tagasi vestlusesse, et näha kinnitusi, kaarte või vastuseid ilma kõnet katkestamata."
     ],
@@ -332,7 +331,8 @@
       "Töötlemata mikrofoni- ja kõlariheli liigub otse Fish Audio, OpenAI-le või Google’ile ning Nessie ei salvesta ega edasta seda helina kunagi.",
       "Transkriptsiooni osad saadetakse nummerdatud partiidena ning neile kehtivad vestluse allalaadimisõigused ja säilitusreeglid.",
       "Kui ühendus katkeb enne viimase partii kinnitamist, jätab Nessie saadud teksti alles ning märgib kõnekirje ja faili osaliseks.",
-      "Kõne kestab seni, kuni selle eest maksmiseks on krediiti. Kui see kõne ajal lõpeb, kuulete umbes minut enne lõppu kolme lühikest piiksu, agent jätab hüvasti ja kõne kirjes on märgitud, et krediit sai otsa."
+      "Kõne kestab seni, kuni selle eest maksmiseks on krediiti. Kui see kõne ajal lõpeb, kuulete umbes minut enne lõppu kolme lühikest piiksu, agent jätab hüvasti ja kõne kirjes on märgitud, et krediit sai otsa.",
+      "iPhone’i, iPadi ja Androidi rakendused helistavad sama häälega nagu veebis: Fish Audio, OpenAI või Google, olenevalt agendi seadistusest."
     ]
   }
 }

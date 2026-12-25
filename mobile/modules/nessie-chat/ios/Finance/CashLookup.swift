@@ -10,7 +10,7 @@ struct CashLookup: View {
 
   var body: some View {
     FinanceRead(session: session, load: access) { available, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if available {
           VStack(alignment: .leading, spacing: NessieSpace.s16) {
             NessieFormField(cashCopy("operationKey"), isRequired: true) {

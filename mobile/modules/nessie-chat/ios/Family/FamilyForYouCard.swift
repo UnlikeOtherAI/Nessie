@@ -11,7 +11,6 @@ struct FamilyForYouCard: View {
   let viewer: FamilyViewer
   let limit: Int
   let navigate: (String) -> Void
-  let changed: () -> Void
 
   @State private var all = false
   @State private var refusal: String?
@@ -104,7 +103,6 @@ struct FamilyForYouCard: View {
         try await api.get("/api/v1/messaging/alerts/read", "POST", ["ids": [alert.id]])
         guard api.isActive else { return }
         if case .loaded(let alerts) = model.alerts { model.alerts = .loaded(alerts.filter { $0.id != alert.id }) }
-        changed()
       } catch {
         guard api.isActive else { return }
         refusal = familyText("home.forYou.readFailed")

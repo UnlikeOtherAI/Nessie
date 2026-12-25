@@ -208,6 +208,21 @@ test('checks Swift string catalogue coverage, placeholder types and literal sour
   assert.ok(errors.some((error) => error.includes('Sample.swift uses missing key Missing button')));
 });
 
+test('a named key of a Swift catalogue takes its placeholders from its English entry', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-apple-i18n-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = join(root, 'NativeChat.xcstrings');
+  const localizations = Object.fromEntries(['en', ...LOCALES].map((locale) => [locale, {
+    stringUnit: { state: 'translated', value: 'in #%1$@ via %2$@' },
+  }]));
+  const save = () => writeFile(file, JSON.stringify({ sourceLanguage: 'en', strings: { 'call.inChannelVia': { localizations } } }));
+  await save();
+  assert.deepEqual(await checkAppleStringCatalog(file, 'mobile'), []);
+  localizations.es.stringUnit.value = 'en #%1$@';
+  await save();
+  assert.deepEqual(await checkAppleStringCatalog(file, 'mobile'), ['mobile/es: call.inChannelVia format placeholders differ']);
+});
+
 test('checks each native Clients catalogue and the table every LC key names', async (t) => {
   const ios = await mkdtemp(join(tmpdir(), 'nessie-clients-i18n-'));
   t.after(() => rm(ios, { recursive: true, force: true }));

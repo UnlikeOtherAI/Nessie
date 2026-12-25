@@ -3,28 +3,34 @@ package works.nessie.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 
 /** The bones of every row: something leading, the content, something trailing. Use it for a row no other row fits. */
@@ -59,9 +65,15 @@ sealed interface NessieRowLeading {
         val icon: NessieIconName? = null,
         val shape: NessieAvatarShape = NessieAvatarShape.Circle,
         val presence: NessiePresence? = null,
+        val mark: NessieMarkName? = null,
     ) : NessieRowLeading
 
     data class Dot(val tone: NessieTone = NessieTone.Accent) : NessieRowLeading
+
+    /** A service's or network's own mark. */
+    data class Mark(val name: NessieMarkName) : NessieRowLeading
+
+    data class Stage(val stage: NessieStage) : NessieRowLeading
 }
 
 /**
@@ -106,8 +118,11 @@ private fun RowLeading(leading: NessieRowLeading, destructive: Boolean) {
             icon = leading.icon,
             shape = leading.shape,
             presence = leading.presence,
+            mark = leading.mark,
         )
         is NessieRowLeading.Dot -> NessieDot(tone = leading.tone)
+        is NessieRowLeading.Mark -> NessieBrandMark(leading.name, size = NessieIconSize.Lg)
+        is NessieRowLeading.Stage -> NessieStageMark(leading.stage, size = NessieIconSize.Lg)
     }
 }
 
@@ -139,6 +154,9 @@ private fun RowChevron() {
     NessieIcon(NessieIconName.ChevronRight, size = NessieIconSize.Sm, color = NessieColorRole.InkSubtle)
 }
 
+/** A lifecycle stage named under a row's text: the stage's mark and name, in its colour. */
+public data class NessieStageTag(val name: String, val stage: NessieStage)
+
 /**
  * The row of every list: a title, an optional second line, an optional time or amount beside the
  * title, a leading mark and a trailing accessory. With `onClick` the whole row is the button.
@@ -158,6 +176,7 @@ fun NessieListRow(
     titleLines: Int = 2,
     subtitleLines: Int = 2,
     accessibilityLabel: String? = null,
+    stageTag: NessieStageTag? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val palette = LocalNessiePalette.current
@@ -218,6 +237,7 @@ fun NessieListRow(
                     maxLines = subtitleLines,
                 )
             }
+            stageTag?.let { NessiePill(it.name, stage = it.stage) }
         }
     }
     if (onClick == null) {
@@ -276,6 +296,7 @@ fun NessieSwitchRow(
     icon: NessieIconName? = null,
     isBusy: Boolean = false,
     lockedReason: String? = null,
+    mark: NessieMarkName? = null,
 ) {
     val palette = LocalNessiePalette.current
     val line = lockedReason ?: detail
@@ -289,7 +310,8 @@ fun NessieSwitchRow(
             role = Role.Switch,
             onValueChange = onChange,
         ),
-        leading = icon?.let { { NessieIcon(it, size = NessieIconSize.Lg, color = NessieColorRole.InkSubtle) } },
+        leading = mark?.let { { NessieBrandMark(it, size = NessieIconSize.Lg) } }
+            ?: icon?.let { { NessieIcon(it, size = NessieIconSize.Lg, color = NessieColorRole.InkSubtle) } },
         trailing = {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
@@ -348,7 +370,11 @@ fun NessieSelectionMark(
     )
 }
 
-/** One choice of a list of choices, with room for a line that explains it. */
+/**
+ * One choice of a list of choices, with room for a line that explains it. A [lockedReason] says why a choice
+ * cannot be taken and keeps it in the list, dimmed; [enabled] dims one that is only busy. [titleFontFamily]
+ * draws the title as a sample of what it names, a font's own family.
+ */
 @Composable
 fun NessieChoiceRow(
     title: String,
@@ -357,10 +383,15 @@ fun NessieChoiceRow(
     modifier: Modifier = Modifier,
     detail: String? = null,
     kind: NessieChoiceKind = NessieChoiceKind.Single,
+    enabled: Boolean = true,
+    lockedReason: String? = null,
+    titleFontFamily: FontFamily? = null,
 ) {
+    val open = enabled && lockedReason == null
     NessieRowLayout(
-        modifier.selectable(
+        modifier.alpha(if (open) 1f else NessieOpacity.disabled).selectable(
             selected = isSelected,
+            enabled = open,
             interactionSource = remember { MutableInteractionSource() },
             indication = pressIndication(NessieFeedback.Highlight),
             role = if (kind == NessieChoiceKind.Single) Role.RadioButton else Role.Checkbox,
@@ -368,13 +399,30 @@ fun NessieChoiceRow(
         ),
         leading = { NessieSelectionMark(kind, isSelected) },
     ) {
-        NessieText(title)
-        if (detail != null) NessieText(detail, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+        NessieText(title, fontFamily = titleFontFamily)
+        for (line in listOfNotNull(detail, lockedReason).filter(String::isNotEmpty)) {
+            NessieText(line, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+        }
     }
 }
 
 /** One more fact of a data row: a label and its value. */
-data class NessieDataCell(val label: String, val value: String)
+data class NessieDataCell(
+    val label: String,
+    val value: String,
+    /** The value's share of the largest in its column, drawn as a bar under it. */
+    val share: Float? = null,
+)
+
+/** The length of a value beside the others of its column. The words above it say the value. */
+@Composable
+private fun CellBar(share: Float) {
+    val palette = LocalNessiePalette.current
+    val shape = RoundedCornerShape(NessieRadius.full)
+    Box(Modifier.fillMaxWidth().height(NessieSpace.s4).background(palette.surfaceSunken, shape)) {
+        Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).fillMaxHeight().background(palette.accent, shape))
+    }
+}
 
 /**
  * A record on a phone: what a table row becomes. The title and the amount lead; the status is a
@@ -432,6 +480,7 @@ fun NessieDataRow(
                                 tabularNumbers = true,
                             )
                         }
+                        cell.share?.let { CellBar(it) }
                     }
                 }
             }

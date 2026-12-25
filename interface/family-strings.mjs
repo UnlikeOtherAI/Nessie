@@ -1,16 +1,14 @@
 // Builds mobile/modules/nessie-chat/ios/Family.xcstrings from the family web section's own
-// wording, so the native family screens say exactly what the web pages say. Android reads the
-// same catalogue (android/page-copy.gradle). Run it after changing a family string the apps
-// show. `--check` fails when the catalogue is behind the web wording.
-//
-// The few words only the apps say (the sign-in screen, naming a new family, what the app leaves
-// to the website) live in mobile/modules/nessie-chat/family-app.strings.json, under `app.`.
+// wording, so the native family screens say exactly what the web pages say, plus the few lines only
+// the apps say (family-native-strings.mjs). Android reads the same catalogue (android/page-copy.gradle).
+// Run it after changing a family string the apps show. `--check` fails when the catalogue is behind.
 //
 // Nessie Family is written in British English and Czech (docs/standards/family-shell.md).
 // Every other language the apps ship takes the British wording, as the web section does.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { NATIVE_ONLY } from './family-native-strings.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const WRITTEN = ['en-GB', 'cs']
@@ -26,7 +24,6 @@ export const FAMILY_NAMESPACES = {
   'family-me': 'me', 'family-help': 'help', 'family-setup': 'setup', 'family-shell': 'shell',
   'family-sign-in': 'signIn',
 }
-const APP_WORDING = 'mobile/modules/nessie-chat/family-app.strings.json'
 
 const copies = new Map()
 for (const locale of WRITTEN) {
@@ -37,11 +34,49 @@ for (const locale of WRITTEN) {
     }
   }
 }
-const own = JSON.parse(readFileSync(join(root, APP_WORDING), 'utf8'))
-for (const locale of WRITTEN) {
-  for (const [key, value] of flat(own[locale] ?? {})) {
-    if (!copies.has('app.' + key)) copies.set('app.' + key, {})
-    copies.get('app.' + key)[locale] = value
+
+// Words the family screens share with the rest of the web app, by the name the screens use for them.
+// The billing page, the document's own attachments, a refused form and the photo crop are written in
+// every language; `billing` takes whole groups where a name ends in a dot.
+const SHARED = {
+  common: {
+    'crop.zoom': 'me.crop.zoom',
+    ...Object.fromEntries(['actionFailed', 'signInAgain', 'forbidden', 'accessUnavailable', 'serviceUnavailable']
+      .map(key => ['forms.' + key, 'forms.' + key])),
+  },
+  settings: { 'avatar.horizontal': 'me.crop.horizontal', 'avatar.vertical': 'me.crop.vertical' },
+  knowledgeContent: Object.fromEntries([
+    'addAttachment', 'noAttachments', 'attachmentsLoadError', 'attachments', 'deleteAttachmentQuestion',
+    'attachmentDeleteBody', 'delete', 'cancel',
+  ].map(key => [key, 'files.' + key])),
+}
+const BILLING = [
+  'overview.billToday', 'overview.organisation', 'overview.live', 'overview.sandbox', 'overview.asOf',
+  'overview.reserved', 'overview.unavailable', 'credits.balance', 'credits.buyCredits', 'credits.autoTopUp',
+  'credits.about', 'credits.askForCredits', 'credits.fundingRequestSending', 'credits.fundingRequestDelivered',
+  'credits.fundingRequestNotDelivered', 'credits.fundingRequestFailed', 'credits.reviewUpdatedOptions',
+  'credits.attention.', 'statement.yourPlan', 'statement.planTerms', 'statement.planTermsPerSeat',
+  'statement.fixedSeatsLabel', 'statement.fixedSeatsError', 'statement.actionError',
+  'statement.totalUnavailable', 'statement.notSubscribed', 'cancellation.', 'addons.', 'buy.', 'autoTopUp.',
+  'errors.', 'recovery.contactSupport', 'checkout.openFailed', 'cycles.retry', 'overview.history', 'cycles.view',
+  'invoices.view',
+]
+const sharedWords = new Map()
+const share = (locale, key, value) => {
+  if (!value?.trim()) throw new Error(`${key} has no ${locale}`)
+  if (!sharedWords.has(key)) sharedWords.set(key, {})
+  sharedWords.get(key)[locale] = value
+}
+for (const locale of LOCALES) {
+  const web = locale === 'en' ? 'en-GB' : locale
+  for (const [ns, picks] of Object.entries(SHARED)) {
+    const words = new Map(flat(read(web, ns)))
+    for (const [from, key] of Object.entries(picks)) share(locale, key, words.get(from))
+  }
+  for (const [key, value] of flat(read(web, 'billing'))) {
+    if (BILLING.some(wanted => wanted.endsWith('.') ? key.startsWith(wanted) : key === wanted)) {
+      share(locale, 'billing.' + key, value)
+    }
   }
 }
 
@@ -54,19 +89,30 @@ for (const [key, values] of [...copies]) {
   }
 }
 
+const unit = value => ({ stringUnit: { state: 'translated', value } })
+const entry = localizations => ({ extractionState: 'manual', localizations })
 const strings = {}
 for (const key of [...copies.keys()].sort()) {
   const values = copies.get(key)
   const missing = WRITTEN.filter(locale => !values[locale]?.trim())
   if (missing.length) throw new Error(`${key} has no ${missing.join(', ')}`)
-  const unit = value => ({ stringUnit: { state: 'translated', value } })
-  strings[key] = {
-    extractionState: 'manual',
-    localizations: Object.fromEntries(LOCALES.map(locale => [locale, unit(values[locale] ?? values['en-GB'])])),
-  }
+  strings[key] = entry(Object.fromEntries(LOCALES.map(locale => [locale, unit(values[locale] ?? values['en-GB'])])))
+}
+for (const [key, values] of sharedWords) {
+  if (strings[key]) throw new Error(`${key} is both a family string and a shared one`)
+  // Czech and English count differently: a form one of them lacks takes that language's `other`.
+  const other = sharedWords.get(key.replace(/_(one|few|many)$/, '_other')) ?? values
+  strings[key] = entry(Object.fromEntries(LOCALES.map(locale => [locale, unit(values[locale] ?? other[locale])])))
+}
+for (const [key, values] of Object.entries(NATIVE_ONLY)) {
+  const missing = LOCALES.filter(locale => locale !== 'en-GB' && locale !== 'en-US' && !values[locale]?.trim())
+  if (missing.length) throw new Error(`${key} has no ${missing.join(', ')}`)
+  if (strings[key]) throw new Error(`${key} is both a web string and a native one`)
+  strings[key] = entry(Object.fromEntries(LOCALES.map(locale => [locale, unit(values[locale] ?? values.en)])))
 }
 const out = join(root, 'mobile/modules/nessie-chat/ios/Family.xcstrings')
-const source = JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 2) + '\n'
+const sorted = Object.fromEntries(Object.keys(strings).sort().map(key => [key, strings[key]]))
+const source = JSON.stringify({ sourceLanguage: 'en', strings: sorted, version: '1.0' }, null, 2) + '\n'
 if (process.argv.includes('--check')) {
   let current = ''
   try { current = readFileSync(out, 'utf8').replace(/\r\n/g, '\n') } catch {}

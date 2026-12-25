@@ -1,0 +1,317 @@
+{
+  "tabs": {
+    "channels": "Kanály",
+    "comms": "Klienti",
+    "projects": "Projekty",
+    "finance": "Finance",
+    "dev": "Vývoj",
+    "knowledge": "Dok.",
+    "admin": "Správa",
+    "search": "Hledat"
+  },
+  "family": {
+    "home": "Domů",
+    "chat": "Chat",
+    "lists": "Seznamy",
+    "calendar": "Kalendář",
+    "notes": "Poznámky",
+    "helpers": "Pomocníci",
+    "safe": "Trezor",
+    "parents": "Rodiče",
+    "me": "Já",
+    "help": "Nápověda",
+    "more": "Více"
+  },
+  "clients": {
+    "title": "Klienti",
+    "finance": "Finance",
+    "dashboard": "Přehled",
+    "tasks": "Úkoly",
+    "calendars": "Kalendáře",
+    "calendarOverview": "Přehled",
+    "calendarOwn": "Váš kalendář",
+    "outbox": "K odeslání",
+    "unsent": "Ještě neodesláno",
+    "lifecycle": "Životní cyklus",
+    "inbox": "Doručené",
+    "addChannel": "Přidat kanál",
+    "viewAll": "Vše",
+    "viewMine": "Moje",
+    "viewUnassigned": "Nepřiřazené",
+    "teams": "Týmy",
+    "accounts": "Účty",
+    "onlyYou": "Jen vy",
+    "attentionCount": "Nové konverzace vyžadující pozornost: {{count}}",
+    "mailboxReconnect": "Odhlášeno",
+    "mailboxOff": "Vypnuto",
+    "mailboxNoAccess": "Bez oprávnění ke čtení",
+    "mailboxSettings": "Otevřít nastavení schránky",
+    "newsletter": "Newsletter",
+    "campaigns": "Kampaně",
+    "performance": "Výkon",
+    "signupForms": "Přihlašovací formuláře",
+    "settings": "Nastavení",
+    "outreach": "Oslovení",
+    "batches": "Rozesílky",
+    "templates": "Šablony",
+    "contacts": "Kontakty",
+    "contactsMenu": "Přidat do Kontaktů",
+    "addContacts": "Přidat kontakty",
+    "newList": "Nový seznam",
+    "people": "Lidé",
+    "expandPeople": "Zobrazit fáze životního cyklu",
+    "collapsePeople": "Skrýt fáze životního cyklu",
+    "reorderMailbox": "Přesunout {{label}}",
+    "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "unlinked": "Zatím nejsou v CRM",
+    "contactForms": "Kontaktní formuláře",
+    "lists": "Seznamy",
+    "listMenu": "Další možnosti pro {{name}}",
+    "deleteList": "Smazat seznam",
+    "mergeSuggestions": "Návrhy sloučení",
+    "businesses": "Firmy",
+    "businessesAll": "Všechny",
+    "locations": "Místa",
+    "mailboxes": "Poštovní schránky",
+    "mailboxesAll": "Všechny",
+    "expand": "Rozbalit {{name}}",
+    "collapse": "Sbalit {{name}}",
+    "outboxViews": {
+      "to_review": "Ke kontrole",
+      "scheduled": "Naplánováno",
+      "with_agent": "U agenta",
+      "sent": "Odesláno",
+      "skipped": "Nebudou odeslány"
+    },
+    "stages": {
+      "uncontacted": "Neoslovený kontakt",
+      "cold": "Oslovený bez zájmu",
+      "prospect": "Zájemce",
+      "client": "Klient",
+      "rejected": "Odmítnuto",
+      "cancelled": "Zrušeno",
+      "other": "Ostatní"
+    },
+    "counts": {
+      "openCount": {
+        "one": "{{count}} otevřená konverzace",
+        "few": "{{count}} otevřené konverzace",
+        "other": "{{count}} otevřených konverzací"
+      },
+      "unlinkedCount": {
+        "one": "{{count}} kontakt zatím není v CRM",
+        "few": "{{count}} kontakty zatím nejsou v CRM",
+        "other": "{{count}} kontaktů zatím není v CRM"
+      },
+      "stageCount": {
+        "one": "{{count}} zákazník v této fázi",
+        "few": "{{count}} zákazníci v této fázi",
+        "other": "{{count}} zákazníků v této fázi"
+      },
+      "listCount": {
+        "one": "{{count}} kontakt v tomto seznamu",
+        "few": "{{count}} kontakty v tomto seznamu",
+        "other": "{{count}} kontaktů v tomto seznamu"
+      },
+      "suggestionCount": {
+        "one": "{{count}} otevřený návrh sloučení",
+        "few": "{{count}} otevřené návrhy sloučení",
+        "other": "{{count}} otevřených návrhů sloučení"
+      },
+      "outboxCount": {
+        "one": "{{count}} zpráva",
+        "few": "{{count}} zprávy",
+        "other": "{{count}} zpráv"
+      }
+    }
+  },
+  "dev": {
+    "title": "Vývoj",
+    "work": "Práce",
+    "machines": "Stroje",
+    "builderella": "Builderella",
+    "ci": "Neúspěšné kontroly CI",
+    "deepTest": "DeepTest",
+    "modelPreferences": "Předvolby modelů",
+    "needsYou": "Čeká na vás",
+    "tickets": "Tikety v práci",
+    "stages": {
+      "waiting": "Čeká na spuštění",
+      "working": "Probíhá",
+      "needs_you": "Čeká na vás",
+      "review": "V kontrole",
+      "merge_checks": "Kontroly před sloučením",
+      "paused": "Pozastaveno",
+      "blocked": "Blokováno",
+      "done": "Dokončeno"
+    },
+    "reasons": {
+      "offline": "Jeho stroj je offline",
+      "turned_off": "Jeho stroj je vypnutý",
+      "owner_paused": "Jeho stroj je pozastavený na počítači",
+      "work_paused": "Všechna práce na jeho stroji je pozastavena",
+      "sessions_off": "Programovací relace jsou na jeho stroji vypnuté",
+      "outside_hours": "Mimo hodiny jeho stroje",
+      "slots_full": "Na jeho stroji není volný slot",
+      "not_lent": "Jeho stroj není zapůjčen týmu",
+      "platform_mismatch": "Žádný stroj s vhodnou platformou",
+      "no_access": "Agent nemůže použít žádný stroj",
+      "no_machine": "Žádný stroj ho nemůže přijmout",
+      "hold": "Sloučení je odloženo",
+      "session_failed": "Relace selhala",
+      "cancelled": "Zrušeno",
+      "pending_request": "Čeká na něčí odpověď",
+      "work_failed": "Práce selhala",
+      "checks_failed": "Kontroly selhaly",
+      "awaiting_delivery": "Sloučeno; čeká na označení za hotové",
+      "waiting_machine": "Čeká na stroj",
+      "queued": "Ve frontě",
+      "pinned_elsewhere": "Je pro něj vybrán jiný stroj"
+    },
+    "t3Sessions": "Relace T3",
+    "untitled": "Relace bez názvu",
+    "t3": {
+      "working": "Probíhá",
+      "settled": "Uzavřeno",
+      "snoozed": "Odložené",
+      "off": "Relace T3 jsou vypnuté. Zapněte je u počítače, abyste je zde viděli.",
+      "waiting": "Čeká se na T3 Code. Aktualizujte a spusťte T3 Code i Nessie Computer. Povolte T3 v programech a místních aplikacích.",
+      "paused": "Zkontrolujte připojení počítače, pozastavení a povolené hodiny relací.",
+      "serviceOnly": "Relace ve Windows zobrazíte pomocí připojení z oznamovací oblasti aplikace Nessie Computer.",
+      "empty": "Žádné aktivní relace T3.",
+      "pinned": "Připnuto",
+      "until": "Do {{when}}",
+      "needsYou": {
+        "one": "{{count}} potřebuje vaši pozornost",
+        "few": "{{count}} potřebují vaši pozornost",
+        "other": "{{count}} potřebuje vaši pozornost"
+      },
+      "status": {
+        "approval": "Schválení",
+        "input": "Vstup",
+        "action": "Potřebuje vás",
+        "request": "Požadavek",
+        "preparing": "Příprava",
+        "working": "Pracuje",
+        "waiting": "Čeká",
+        "failed": "Selhalo",
+        "limited": "Omezeno",
+        "done": "Hotovo",
+        "woke": "Probuzeno"
+      },
+      "organize": {
+        "pin": "Připnout",
+        "unpin": "Odepnout",
+        "wake": "Probudit teď",
+        "settle": "Uzavřít",
+        "unsettle": "Vrátit mezi aktivní",
+        "restore": "Obnovit",
+        "archive": "Archivovat",
+        "snooze": "Odložit",
+        "changeTime": "Změnit čas",
+        "snoozeIn3Hours": "Za 3 hodiny",
+        "snoozeTomorrow": "Zítra v {{time}}",
+        "snoozeMonday": "Příští pondělí v {{time}}",
+        "group": "Skupina",
+        "noGroup": "Bez skupiny",
+        "blockedTicket": "Úkol {{ticket}} relaci stále používá",
+        "blockedWorking": "Práce stále běží",
+        "blockedVersion": "Aktualizujte T3 Code na počítači {{computer}}"
+      },
+      "errors": {
+        "title": "Relace „{{title}}“ se nezměnila",
+        "groupsUnsupported": "Verze T3 Code na počítači {{computer}} nemá skupiny. Aktualizujte ji a zkuste to znovu.",
+        "groupsDisabled": "Skupiny vláken jsou na počítači {{computer}} vypnuté. V T3 Code otevřete Nastavení → Labs a zapněte Skupiny vláken.",
+        "organizeUnsupported": "Verze Nessie Computer nebo T3 Code na počítači {{computer}} je příliš stará. Aktualizujte obě aplikace a zkuste to znovu.",
+        "accessTooLow": "Oprávnění udělené Nessie pro tuto relaci nestačí.",
+        "busy": "Počítač {{computer}} ukládá jinou změnu relace. Zkuste to za chvíli.",
+        "offline": "Počítač {{computer}} je offline. Zkuste to znovu, až bude online.",
+        "denied": "Tuto relaci už nemůžete změnit.",
+        "gone": "Tato relace už na počítači {{computer}} není.",
+        "other": "T3 Code na počítači {{computer}} změnu odmítl.",
+        "ticketHold": "Jde o hlavní relaci úkolu {{ticket}}, který je stále rozpracovaný nebo v kontrole. Nejprve dokončete úkol.",
+        "approval": "Relace čeká na schválení.",
+        "alreadyArchived": "Nejprve obnovte archivovanou relaci.",
+        "groupChanged": "Skupina se změnila. Zkontrolujte relaci a zkuste to znovu.",
+        "notSent": "Změna nebyla odeslána do počítače.",
+        "openTicket": "Otevřít úkol"
+      },
+      "unknownTitle": "Počítač {{computer}} neodpověděl",
+      "unknownBody": "Změna se mohla přesto provést. Seznam ukazuje poslední známý stav."
+    },
+    "sources": {
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminál"
+    }
+  },
+  "list": {
+    "failed": "Seznam se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "settings": "Vaše nastavení"
+  },
+  "missing": {
+    "title": "Tohle tady nejde otevřít",
+    "message": "Odkaz vede na obrazovku, kterou tato aplikace nemá. Vraťte se zpět a pokračujte."
+  },
+  "bar": {
+    "account": "Otevřít účet",
+    "search": "Hledat",
+    "team": "Tým"
+  },
+  "session": {
+    "reauthorise": "Přihlášení je potřeba obnovit",
+    "refused": "Tento účet tu nelze použít",
+    "teamRefused": "Tým není dostupný nebo se změnil váš přístup.",
+    "teamConflict": "Jiná aktualizace relace se dokončila dříve. Zkuste to znovu.",
+    "unavailable": "{{app}} není dostupná",
+    "unavailableDetail": "Zkontrolujte připojení. Aplikace to zkouší dál.",
+    "retry": "Zkusit znovu"
+  },
+  "settings": {
+    "failed": "Tuto volbu se nepodařilo uložit. Zkuste to znovu.",
+    "languageFailed": "UnlikeOtherAI nemohlo uložit vaši jazykovou předvolbu."
+  },
+  "browser": {
+    "openFailed": "Prohlížeč se nepodařilo otevřít. Zkuste to znovu.",
+    "signOutFailed": "Odhlášení se nezdařilo. Zkuste to znovu v nabídce účtu. Přístup k prohlížeči byl zastaven."
+  },
+  "sections": {
+    "denied": "K této sekci v tomto týmu nemáte přístup. Obraťte se na správce týmu."
+  },
+  "announcement": {
+    "title": "Oznámení",
+    "open": "Otevřít"
+  },
+  "controls": {
+    "retry": "Zkusit znovu",
+    "loadMore": "Načíst další",
+    "loading": "Načítání",
+    "cancel": "Zrušit",
+    "done": "Hotovo",
+    "close": "Zavřít",
+    "back": "Zpět",
+    "clear": "Vymazat",
+    "search": "Hledat",
+    "more": "Další akce",
+    "send": "Odeslat zprávu"
+  },
+  "news": {
+    "title": "Novinky v Nessie",
+    "fallback": "Novinky otevřete z nabídky účtu.",
+    "open": "Otevřít"
+  },
+  "history": {"back": "Zpět", "forward": "Vpřed", "recent": "Nedávné kanály", "noRecent": "Žádné nedávné kanály", "help": "Nápověda a zpětná vazba"},
+  "sessionNotice": {
+    "approval": "{{program}} čeká na vaše schválení",
+    "question": "{{program}} má pro vás otázku",
+    "secret": "{{program}} od vás potřebuje tajný údaj",
+    "finished": "{{program}} skončil",
+    "failed": "{{program}} skončil s chybou",
+    "body": "{{title}} · {{computer}}",
+    "open": "Otevřít relaci",
+    "turnEnded": "{{program}} čeká na vaši další zprávu"
+  }
+}

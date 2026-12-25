@@ -50,12 +50,12 @@
       "Taħt <strong>Qabel jiktbu</strong>, iddeċiedi jekk titolbx isem u email, u jekk il-viżitaturi għandhomx jaqblu mat-termini tiegħek.",
       "Taħt <strong>Min iwieġeb</strong>, żid in-nies li jwieġbu, agħżel l-aġent li jwieġeb lill-viżitaturi, u taħt <strong>Iwieġeb minn dawn il-folders</strong>, il-folders tad-Dokumenti li jista’ jwieġeb minnhom. L-istruzzjonijiet tal-aġent għal dan il-chat jiġu ssettjati hemm ukoll. Mingħajr folder, kull chat imur għat-tim tiegħek.",
       "Taħt <strong>Żommha sigura</strong>, żid is-sit tiegħek taħt <strong>Websajts permessi</strong> u ssettja f’kemm tweġibiet awtomatiċi kuljum jiġu avżati l-maniġers taċ-chat. L-aġent ikompli jwieġeb.",
-      "Taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipejst il-linja fis-sit tiegħek, ftit qabel it-tag tal-għeluq tal-body. Fuq Android, aqsam il-kodiċi tal-installazzjoni mal-iżviluppatur tas-sit."
+      "Taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipejst il-linja fis-sit tiegħek, ftit qabel it-tag tal-għeluq tal-body."
     ],
     "after": [
       "Il-paġna turi <strong>Live fuq …</strong> ladarba l-bużżula titgħabba fuq is-sit tiegħek. Il-messaġġi jaslu fl-inbox tal-Clients.",
       "Taħt <strong>Show on</strong>, agħżel mowbajl, tablet u/jew kompjuter. Fil-bidu jkunu magħżula t-tlieta; neħħi l-għażliet kollha biex taħbi ċ-chat kullimkien. L-għażla tiddependi mill-wisa’ tal-browser: mowbajl taħt 768 px, tablet 768–1023 px, kompjuter minn 1024 px. Il-previżjoni tad-disinn tibqa’ tidher.",
-      "Fuq iPhone, agħfas <strong>Save</strong> wara li teditja t-test. Fl-app tal-web, il-bidliet jiġu salvati awtomatikament. Biex tbiddel iċ-chat aktar tard, iftaħ minn <strong>Kanali</strong>, jew agħfas <strong>Impostazzjonijiet tal-kanal</strong> fil-inbox meta juri biss dak iċ-chat.",
+      "Biex tbiddel iċ-chat aktar tard, iftaħ minn <strong>Kanali</strong>, jew agħfas <strong>Impostazzjonijiet tal-kanal</strong> fil-inbox meta juri biss dak iċ-chat.",
       "Biex tneħħi l-bużżula mill-websajt tiegħek, itfi <strong>Uri fuq il-websajt tiegħek</strong> taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>. Tisparixxi f'ftit minuti, u l-konversazzjonijiet tagħha jibqgħu fl-inbox.",
       "Sakemm l-ebda aġent ma jwieġeb lill-viżitaturi, l-istatus tal-paġna jgħid <strong>L-ebda aġent għadu ma jwieġeb lill-viżitaturi</strong>, u t-tim tiegħek iwieġeb kull chat fl-Inbox."
     ],
@@ -132,7 +132,7 @@
       "Jekk Nessie tgħid <strong>Qed tlesti l-konfigurazzjoni</strong>, agħfas <strong>Erġa’ pprova</strong>. It-tweġibiet jibqgħu mitfija sakemm Meta tikkonferma n-numru.",
       "Id-dħul bil-Meta jdum 15-il minuta. Wara dan, idħol mill-ġdid bil-Meta.",
       "Tista’ twieġeb fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent, b’test ta’ sa 4,096 karattru. Wara dan, l-abbozz tiegħek jibqa’ fil-kaxxa tat-tweġiba, iżda <strong>Ibgħat</strong> jkun mitfi sakemm il-klijent jerġa’ jikteb.",
-      "Ritratti, messaġġi bil-vuċi, vidjows u fajls li jibagħtu l-klijenti jinżammu mal-messaġġ tagħhom. It-tweġibiet huma test biss.",
+      "Ritratti, messaġġi bil-vuċi, vidjows u fajls li jibagħtu l-klijenti jinżammu mal-messaġġ tagħhom. Il-messaġġi bil-vuċi u l-vidjows jindaqqu hemmhekk, u fl-apps tal-mowbajl tista’ tbiddel il-veloċità. It-tweġibiet huma test biss.",
       "Nessie qatt ma tibgħat tweġiba darbtejn. Jekk WhatsApp ma tikkonfermax li t-tweġiba waslet, il-messaġġ juri <strong>Kunsinna mhux ikkonfermata</strong>.",
       "L-aġenti jaħdmu biss fuq numru tal-WhatsApp konness bħala <strong>Tat-tim</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Iftaħ il-paġna tal-kanal u sib l-aġent taħt <strong>Aġenti</strong>. Fuq chat tas-sit, jinsab fil-pass <strong>Min iwieġeb</strong>.",
       "Agħtih <strong>Abbozzi għall-approvazzjoni</strong> jew <strong>Iwieġeb awtomatikament</strong>, jew <strong>Abbozz</strong> fuq l-email. Il-kaxxa tidher taħt ir-rwol.",
-      "Fuq iPhone, agħfas <strong>Save</strong> wara li teditja t-test. Fl-app tal-web, il-bidliet jiġu salvati awtomatikament."
+      "Fl-apps tal-mowbajl, agħfas <strong>Save</strong> wara li teditja t-test. Fl-app tal-web, il-bidliet jiġu salvati awtomatikament."
     ],
     "after": [
       "L-aġent jirċevihom kull darba li jasal messaġġ ta’ klijent fuq dan il-kanal, separati minn dak li kiteb il-klijent. Ma jaslulux imkien ieħor.",

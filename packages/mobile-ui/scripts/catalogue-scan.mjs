@@ -12,7 +12,7 @@ export const FAMILIES = [
   { id: 'actions', label: 'Actions', summary: 'Buttons, button rows, links, icon buttons, FAB, menus' },
   { id: 'marks', label: 'Marks', summary: 'Status pills, badges, dots, chips, avatars, dividers' },
   { id: 'inputs', label: 'Inputs', summary: 'Form fields, text/rich editors, search, selects, tabs, dates' },
-  { id: 'lists', label: 'Lists', summary: 'Sections, rows, choices, switches, data rows, calendar, trend chart' },
+  { id: 'lists', label: 'Lists', summary: 'Sections, rows, choices, switches, data rows, calendar, charts, arrange grid' },
   { id: 'containers', label: 'Containers', summary: 'Cards, notices, disclosures, stats, progress, steps, timelines' },
   { id: 'states', label: 'States & paging', summary: 'Empty, error, spinner, skeleton, load more, pager, toast' },
   { id: 'screens', label: 'Screens & bars', summary: 'Screen frame, headers, top/tab/bottom bars, sheets, dialogs' },
@@ -111,10 +111,10 @@ export const COMPLEX_FLOW_DOCS = {
   },
   'example-detail': {
     category: 'Entity detail',
-    headline: 'Entity detail with HTML preview, facts, timeline and bottom actions',
+    headline: 'Entity detail with facts, timeline and bottom actions',
     usage:
       'Reference layout for Invoice, Ticket, Client and Computer detail screens: page header with status pills, ' +
-      'actionable warning notice, bounded NessieHTMLPreview, grouped key-value facts, history timeline and ' +
+      'actionable warning notice, grouped key-value facts, history timeline and ' +
       'pinned NessieBottomBar finishing actions.',
     interactions: [
       'Primary action sits first in NessieBottomBar; destructive Void lives in top-bar overflow behind confirm.',
@@ -177,10 +177,10 @@ export const COMPLEX_FLOW_DOCS = {
   },
   'example-dashboard': {
     category: 'Overview & analytics',
-    headline: 'Section home with stat grid, progress card, calendar grid and trend chart',
+    headline: 'Section home with stat grid, progress card, calendar grid and series chart',
     usage:
       'Overview surface showing actionable counts in NessieStatGrid, in-flight job progress, shared ' +
-      'NessieCalendarGrid availability lanes, NessieTrendChart with readable value rows and urgent links out.',
+      'NessieCalendarGrid availability lanes, NessieSeriesChart with readable value rows and urgent links out.',
     interactions: [
       'Pull to refresh reloads metrics; calendar events are selectable; section header links to full lists.',
     ],
@@ -253,7 +253,7 @@ function scanProductionFileRefs(repoRoot, components) {
   const roots = [
     { platform: 'swift', dir: 'mobile/modules/nessie-chat/ios', ext: /\.swift$/ },
     { platform: 'compose', dir: 'mobile/modules/nessie-chat/android/src/main', ext: /\.kt$/ },
-    { platform: 'reactNative', dir: 'mobile/modules/nessie-chat/android-ui', ext: /\.tsx?$/ },
+    { platform: 'reactNative', dir: 'mobile/src', ext: /\.tsx?$/ },
   ];
   const corpora = roots.map(({ platform, dir, ext }) => {
     const files = walkFiles(repoRoot, dir)
@@ -345,7 +345,7 @@ export function scanCatalogue(
   const rnGallery = rnAll.filter((f) => f.pkgRel.startsWith('src/gallery/'));
 
   // Conservative renderer-wide visual fingerprints cover every component, helper (e.g. rich-markdown,
-  // Color.kt, calendarTracks, trendScale), token, icon and gallery screen for that platform.
+  // Color.kt, calendarTracks, chartLayout), token, icon and gallery screen for that platform.
   const rendererVisualHashes = {
     ios: hashTree(tokensHash, [...swiftLib, ...swiftGallery]),
     compose: hashTree(tokensHash, [...composeLib, ...composeGallery]),

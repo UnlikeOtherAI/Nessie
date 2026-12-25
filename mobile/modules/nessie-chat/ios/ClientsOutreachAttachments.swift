@@ -90,7 +90,7 @@ enum ReachMarkup {
     guard !busy else { return nil }
     busy = true; problem = ""
     defer { busy = false }
-    do { return try await body() } catch { problem = error.localizedDescription; return nil }
+    do { return try await body() } catch { problem = reachOutboxRefusal(error); return nil }
   }
 
   func picture(_ photo: PhotosPickerItem, api: ChatAPI) async -> String? {

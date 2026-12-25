@@ -1,7 +1,7 @@
 import XCTest
 
 /// What only parents have (children's chats and rules, people, the plan), and each person's Me.
-final class FamilyParentsTests: FamilyProbeCase {
+final class FamilyParentsTests: FamilyWalkCase {
   private static let tom = "/family/parents/children/a0000000-0000-4000-8000-000000000013"
 
   func testParents() throws {

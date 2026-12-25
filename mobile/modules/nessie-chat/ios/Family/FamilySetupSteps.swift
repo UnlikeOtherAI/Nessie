@@ -15,6 +15,7 @@ struct FamilySetupEmail: View {
     NessieSection(familyText("setup.email.title"), footer: familyText("setup.email.private")) {
       Text(familyText("setup.email.lede")).nessieText(.body, .ink).familyCardBlock()
       FamilyAccounts(api: api, setup: true, connected: { connected = $0 })
+      FamilySetupMailbox(api: api)
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.setup.email")

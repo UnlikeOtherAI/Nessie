@@ -5,6 +5,7 @@ import SwiftUI
 public struct NessieCard<Content: View>: View {
   @Environment(\.nessiePalette) private var palette
   @Environment(\.nessieLook) private var look
+  @Environment(\.nessieCardFills) private var fills
   private let content: Content
 
   public init(@ViewBuilder content: () -> Content) { self.content = content() }
@@ -13,7 +14,7 @@ public struct NessieCard<Content: View>: View {
     let shape = RoundedRectangle.nessie(look.cardRadius)
     VStack(alignment: .leading, spacing: NessieSpace.s8) { content }
       .padding(look.isOpen ? NessieSpace.s16 : NessieSpace.s12)
-      .frame(maxWidth: NessieSize.readableWidth, alignment: .leading)
+      .frame(maxWidth: fills ? .infinity : NessieSize.readableWidth, alignment: .leading)
       .background(look.isOpen ? Color.clear : palette.surfaceRaised, in: shape)
       .background(palette.surface, in: shape)
       .overlay { shape.strokeBorder(palette.border, lineWidth: NessieSize.borderWidth) }
@@ -207,6 +208,18 @@ public struct NessieStatGrid<Content: View>: View {
   public var body: some View {
     NessieStatGridLayout(spacing: NessieSpace.s8) { content }
       .environment(\.nessieStatFillsRow, true)
+  }
+}
+
+private struct NessieCardFillsKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Set by `NessieArrangeGrid`, where a tile's width is the person's choice.
+  var nessieCardFills: Bool {
+    get { self[NessieCardFillsKey.self] }
+    set { self[NessieCardFillsKey.self] = newValue }
   }
 }
 

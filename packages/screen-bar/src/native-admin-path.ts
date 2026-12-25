@@ -46,7 +46,8 @@ export function automationParams(params: URLSearchParams) {
     if (key === 'tab') continue
     if (key === 'search' && tab !== 'batch-jobs' && value.length <= 512) continue
     if (tab === 'triggers') {
-      if (['agent', 'project', 'trigger'].includes(key) && NATIVE_UUID_RE.test(value)) continue
+      if (['agent', 'project', 'trigger', 'documentSpace', 'documentPage'].includes(key)
+        && NATIVE_UUID_RE.test(value)) continue
       if (key === 'status' && ['all', 'active', 'paused', 'error', 'done'].includes(value)) continue
       if (key === 'type' && ['all', 'manual', 'scheduled', 'interval', 'webhook', 'event',
         'ticket_changed', 'document_changed'].includes(value)) continue

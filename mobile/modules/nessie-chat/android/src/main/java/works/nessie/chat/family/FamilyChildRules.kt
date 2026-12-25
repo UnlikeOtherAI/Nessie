@@ -44,7 +44,7 @@ internal fun FamilyRuleList(
     var draft by remember { mutableStateOf<FamilyRuleDraft?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    val read = readPage(path, actions.version) { session.projObj(path) }
+    val read = familyUncachedRead(path, actions.version) { session.projObj(path) }
     val answer = read.value
 
     /** "Every helper", the helper's name, or that the helper has gone. */

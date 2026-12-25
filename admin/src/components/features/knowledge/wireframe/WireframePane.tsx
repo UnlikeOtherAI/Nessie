@@ -29,7 +29,8 @@ import { useCollaborationPresence } from '../../../shared/presence/useCollaborat
 import { usePanePresent } from '../../../shared/presence/usePanePresent'
 import { KnowledgePane } from '../KnowledgePane'
 import { DesignConversation } from '../DesignConversation'
-import { renderWireframePackage, wireframePreviewHtml } from './render'
+import { renderWireframePackage } from './package-render'
+import { wireframePreviewHtml } from './render'
 import { useSiteAgentCapabilities } from '../../../../hooks/useSiteAgentCapabilities'
 import { createWireframeSiteAgentCapabilities } from './wireframe-site-agent'
 

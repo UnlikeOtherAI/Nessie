@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { URL } from 'node:url'
-import { chatText } from '../../modules/nessie-chat/android-ui/strings'
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as T
 const catalogue = read<{
@@ -31,7 +30,7 @@ function conversationCopy(language: string): Record<string, string> {
   }
 }
 
-test('both mobile catalogues use the Admin conversation, ticket, move and trigger copy', () => {
+test('the catalogue of both phones uses the Admin conversation, ticket, move and trigger copy', () => {
   const source = conversationCopy('en-GB')
   for (const language of languages) {
     const translated = conversationCopy(language)
@@ -41,13 +40,11 @@ test('both mobile catalogues use the Admin conversation, ticket, move and trigge
       assert.equal(unit?.state, 'translated', language + ' ' + key)
       const expected = translated[name]!
       assert.equal(unit?.value, expected.replace('{{value}}', '%lld'), language + ' ' + key)
-      assert.equal(chatText({ language }, key, 21), expected.replace('{{value}}', '21'), language + ' ' + key)
     }
     for (const key of ['Running', 'Failed', '%lld unread', 'Set up email triggers',
       'We couldn’t confirm whether the updates moved.', 'The updates were not moved.']) {
       const unit = catalogue.strings[key]?.localizations[language]?.stringUnit
       assert.equal(unit?.state, 'translated', language + ' ' + key)
-      assert.equal(chatText({ language }, key), unit?.value)
     }
   }
 })

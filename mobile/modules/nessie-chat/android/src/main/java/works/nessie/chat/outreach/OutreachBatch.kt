@@ -23,94 +23,69 @@ internal fun OutreachBatch(
         (status != "proposed" || sender.optBoolean("canManage")) &&
         (sender.isNull("whatsAppTemplateSender") || sender.optBoolean("whatsAppTemplateSender"))
     val draft = status in listOf("draft", "proposed")
+    val going = status == "sending" || status == "paused"
     var editing by remember(path) { mutableStateOf(false) }
-    var review by remember(path, batch.optInt("revision")) { mutableStateOf<JSONObject?>(null) }
-    var reviewedRevision by remember(path) { mutableIntStateOf(-1) }
-    var confirmation by remember(path) { mutableStateOf("") }
-    NessiePageHeader(batch.clientMarketingLabel(), subtitle = label("r.status.$status"))
-    NessieSection(title = label("r.setup.title")) {
-        sender?.let { NessieValueRow(label("r.setup.channel"), it.clientMarketingLabel()) }
-        NessieValueRow(label("r.purpose.label"), label("r.purpose." + batch.text("purpose")))
-        val scheduled = session.copy.date(batch.text("scheduledFor"))
-        NessieValueRow(label("r.setup.when"), scheduled.ifEmpty { label("r.setup.whenNow") })
+    var reviewing by remember(path) { mutableStateOf(false) }
+    var cancelling by remember(path) { mutableStateOf(false) }
+    val resume = {
+        actions.submitRecovering("resume", { error ->
+            outreachRefusal(session, error, label("r.delivery.resumeFailed"))
+        }) {
+            session.post("$path/resume", JSONObject())
+            actions.refresh()
+        }
     }
-    if (batch.text("subject").isNotEmpty()) PageNote(batch.text("subject"))
-    if (batch.text("body").isNotEmpty()) PageNote(batch.text("body"))
+    NessiePageHeader(batch.clientMarketingLabel(), subtitle = outreachStatusLine(session, batch))
+    if (draft || status == "approved") {
+        if (status == "proposed") NessiePageMargin { NessieNotice(label("r.setup.proposedNotice")) }
+        if (status == "approved") NessiePageMargin {
+            NessieNotice(outreachCount(session, "r.setup.scheduledNotice", batch.obj("counts").optInt("recipients"),
+                "when" to session.copy.date(batch.text("scheduledFor"))))
+        }
+        NessieSection(title = label("r.setup.title")) {
+            NessieValueRow(label("r.setup.channel"), sender?.clientMarketingLabel()
+                ?: batch.optJSONObject("endpoint")?.text("label")
+                ?: outreachCopy(session, "r.table.channelGone",
+                    "channel" to label("r.channels." + batch.text("channel"))))
+            NessieValueRow(label("r.purpose.label"), label("r.purpose." + batch.text("purpose")))
+            val scheduled = session.copy.date(batch.text("scheduledFor"))
+            NessieValueRow(label("r.setup.when"), scheduled.ifEmpty { label("r.setup.whenNow") })
+        }
+        if (batch.text("subject").isNotEmpty()) PageNote(batch.text("subject"))
+        OutreachWords(session, batch.text("channel"), batch.text("body"))
+    }
     if (batch.text("templateId").isNotEmpty()) PageButton(label("r.message.template")) {
         session.open("$outreachHome/templates/${segment(batch.text("templateId"))}")
     }
     if ((writer || canReply) && draft) {
-        if (writer) PageButton(label("t.grid.edit"), actions.busy == null) { editing = !editing; review = null }
+        if (writer) PageButton(label("t.grid.edit"), actions.busy == null) {
+            editing = !editing
+            reviewing = false
+        }
         if (editing && writer) OutreachBatchEditor(session, path, batch, rights, actions) {
             editing = false
             actions.refresh()
         }
-        if (!editing) PageButton(label("r.setup.review"), actions.busy == null) {
-            review = null
-            actions.submit("review", label("r.batch.notFound")) {
-                require(session.get(path).text("status") in listOf("draft", "proposed"))
-                var result = session.post("$path/review", clientMarketingBody("restart" to true))
-                var attempts = 0
-                while (result.isNull("preview") && attempts++ < 120) {
-                    require(result.obj("batch").text("status") in listOf("draft", "proposed"))
-                    delay(250)
-                    result = session.post("$path/review", JSONObject())
-                }
-                val preview = result.getJSONObject("preview")
-                val latest = result.getJSONObject("batch")
-                require(preview.text("batchId") == batch.id && latest.id == batch.id)
-                reviewedRevision = latest.getInt("revision")
-                review = preview
+        if (!editing && !reviewing) PageButton(label("r.setup.review"), actions.busy == null) { reviewing = true }
+        if (reviewing) {
+            val blocked = if (sendable) "" else label(if (sender?.text("status") == "active") {
+                "r.errors.OUTREACH_NOT_AUTHORIZED"
+            } else "r.errors.OUTREACH_SENDER_UNAVAILABLE")
+            OutreachReview(session, path, batch.id, blocked, actions, close = { reviewing = false }) {
+                reviewing = false
+                actions.refresh()
             }
         }
     }
-    review?.let { preview ->
-        val count = preview.optInt("recipients")
-        NessieSection(title = label("r.review.title")) {
-            NessieValueRow(label("r.recipients.title"), count.toString())
-            val skipped = preview.obj("skipped")
-            for (reason in skipped.keys()) if (skipped.optInt(reason) > 0) {
-                NessieValueRow(label("c.skipped.$reason"), skipped.optInt(reason).toString())
-            }
-            for (language in preview.rows("languages")) {
-                PageNote(outreachCopy(session, "c.languageRow", "language" to language.text("language"),
-                    "count" to language.optInt("recipients")))
-                val sample = language.obj("sample")
-                PageNote(sample.text("subject"))
-                PageNote(sample.text("body").ifEmpty { label("c.noSample") })
-            }
-            val estimate = preview.obj("estimate")
-            if (estimate.has("credits")) NessieValueRow(label("c.cost"),
-                "${estimate.optString("credits")} ${estimate.text("currency")}".trim())
-        }
-        val sendLabel = outreachCopy(session, if (preview.text("scheduledFor").isEmpty()) "r.review.confirm"
-            else "r.review.confirmScheduled", "count" to count)
-        PageButton(sendLabel, sendable && count > 0 && actions.busy == null) { confirmation = "send" }
+    if (!draft && status != "approved") {
+        OutreachDelivery(session, path, batch, sender?.id.orEmpty(), sendable, actions, resume)
     }
-    if (batch.optBoolean("cancelRequested")) PageNote(label("r.delivery.stopping"))
-    else if ((writer || canReply) && status in listOf("draft", "proposed", "approved", "paused", "sending")) {
-        PageButton(label("r.actions.cancelBatch"), actions.busy == null) { confirmation = "cancel" }
-    }
-    if (status == "paused") {
-        val paused = batch.obj("paused")
-        val reason = paused.text("reason")
-        if (reason.isNotEmpty()) PageNote(outreachCopy(session, "r.delivery.paused.$reason",
-            "when" to session.copy.date(paused.text("until"))))
-        if (reason == "senderUnavailable" && sender != null) PageButton(label("r.delivery.openChannel")) {
-            session.open("/comms/accounts/${segment(sender.id)}")
+    if (batch.optBoolean("cancelRequested")) {
+        if (!going) PageNote(label("r.delivery.stopping"))
+    } else if ((writer || canReply) && status in listOf("draft", "proposed", "approved", "paused", "sending")) {
+        PageButton(label(if (going) "r.cancel.stop" else "r.actions.cancelBatch"), actions.busy == null) {
+            cancelling = true
         }
-        if (sendable && reason in listOf("credits", "authorization")) {
-            PageButton(label("r.delivery.resume"), actions.busy == null) { confirmation = "resume" }
-        }
-    }
-    if (!draft) {
-        val counts = batch.obj("counts")
-        for (state in listOf("sent", "skipped", "unknown", "failed", "replied")) {
-            val count = counts.optInt(state)
-            if (count > 0) PageNote(outreachCopy(session, "r.delivery.tally.$state", "count" to count))
-        }
-        if (counts.optInt("unknown") > 0) PageNote(label("r.delivery.unknownExplained"))
-        OutreachBatchRecipients(session, path, actions)
     }
     LaunchedEffect(path, status) {
         while (status in listOf("approved", "sending")) {
@@ -118,28 +93,24 @@ internal fun OutreachBatch(
             if (actions.busy == null) actions.refresh()
         }
     }
-    if (confirmation.isNotEmpty()) {
-        val action = confirmation
-        val button = when (action) {
-            "send" -> outreachCopy(session, "r.review.confirm", "count" to review?.optInt("recipients"))
-            "cancel" -> label("r.actions.cancelBatch")
-            else -> label("r.delivery.resume")
-        }
-        NessieConfirm(
-            isPresented = true, title = button, confirmTitle = button, cancelTitle = label("r.actions.cancel"),
-            message = label(if (action == "send") "r.review.irreversible" else "r.cancel.body"),
-            onDismiss = { confirmation = "" },
-            onConfirm = {
-                val revision = reviewedRevision
-                review = null
-                actions.submit(action, label("r.batch.notFound")) {
-                    session.post("$path/$action", if (action == "send")
-                        clientMarketingBody("expectedRevision" to revision) else JSONObject())
-                    actions.refresh()
-                }
-            },
-        )
-    }
+    val button = label(if (going) "r.cancel.stop" else "r.actions.cancelBatch")
+    NessieConfirm(
+        isPresented = cancelling,
+        title = outreachCopy(session, if (going) "r.cancelStopTitle" else "r.cancel.title",
+            "name" to batch.clientMarketingLabel()),
+        confirmTitle = button, cancelTitle = label("r.cancel.keep"),
+        message = if (going) outreachCount(session, "r.cancel.goingBody", batch.obj("counts").optInt("pending"))
+        else label("r.cancel.body"),
+        onDismiss = { cancelling = false },
+        onConfirm = {
+            actions.submitRecovering("cancel", { error ->
+                outreachRefusal(session, error, label("r.cancel.failed"))
+            }) {
+                session.post("$path/cancel", JSONObject())
+                actions.refresh()
+            }
+        },
+    )
 }
 
 @Composable
@@ -174,24 +145,40 @@ internal fun OutreachBatchEditor(
         session.get("$clientMarketingApi/contact-lists").rows("lists") to
             session.get("$outreachApi/templates").rows("templates")
     }
-    if (options.failed) NessieErrorState(label("r.batch.notFound"), onRetry = actions::refresh)
+    if (options.failed) NessieErrorState(label("r.batch.loadFailed"), onRetry = actions::refresh)
     val (lists, templates) = options.value ?: return
     val channel = rights.endpoints.firstOrNull { it.id == endpoint }?.text("provider").orEmpty()
     ClientMarketingField(label("r.new.name"), name, { name = it.take(120) })
-    if (new) ClientMarketingChoice(label("r.new.channel"), endpoint, rights.writers.clientMarketingOptions()) {
-        endpoint = it
-        template = ""
+    if (new) PageNote(label("r.new.nameHelp"))
+    if (new && rights.writers.isEmpty()) {
+        PageNote(label("r.new.noChannel"))
+        PageButton(label("r.new.noChannelLink")) { session.open("/comms/accounts") }
+    } else if (new) {
+        ClientMarketingChoice(label("r.new.channel"), endpoint, rights.writers.clientMarketingOptions()) {
+            endpoint = it
+            template = ""
+        }
+        PageNote(label("r.new.channelHelp"))
     }
     if (new || batch.obj("audience").text("kind") == "list") {
-        ClientMarketingChoice(label("r.new.list"), list, lists.clientMarketingOptions()) { list = it }
+        ClientMarketingChoice(label("r.new.list"), list, lists.filter { it.id.isNotEmpty() }.map {
+            it.id to outreachCopy(session, "r.new.listOption", "name" to it.clientMarketingLabel(),
+                "people" to it.optInt("count"))
+        }) { list = it }
+        val chosen = lists.firstOrNull { it.id == list }
+        if (chosen != null) PageNote(outreachCount(session, "r.setup.listCount", chosen.optInt("count")))
+        else if (new) PageNote(label("r.new.listHelp"))
     }
     ClientMarketingChoice(label("r.purpose.label"), purpose, listOf("marketing", "service").map {
         it to label("r.purpose.$it")
-    }) { purpose = it; template = "" }
+    }) { purpose = it }
+    PageNote(label("r.purpose.help.$purpose"))
     ClientMarketingChoice(label("r.setup.sourceLanguage"), language, outreachLanguages()) { language = it }
-    val usable = templates.filter { it.text("purpose") == purpose && it.rows("variants").any { variant ->
-        variant.text("channel") == channel && (channel != "whatsapp" || variant.text("approvalState") == "approved")
-    } }
+    val usable = templates.filter { (it.text("archivedAt").isEmpty() || it.id == template) &&
+        it.rows("variants").any { variant ->
+            variant.text("channel") == channel &&
+                (channel != "whatsapp" || variant.text("approvalState") == "approved")
+        } }
     ClientMarketingChoice(label("r.message.template"), template,
         (if (channel == "whatsapp") emptyList() else listOf("" to label("r.message.ownWords"))) +
             usable.clientMarketingOptions()) { template = it }
@@ -201,24 +188,30 @@ internal fun OutreachBatchEditor(
         if (channel == "email") OutreachEmailMedia(session, actions) {
             body = listOf(body.trimEnd(), it).filter(String::isNotEmpty).joinToString("\n\n")
         }
+        OutreachMessageNote(session, body, if (channel == "email") subject else "", channel)
     }
     if (channel == "email") rights.endpoints.find { it.id == endpoint }?.let { OutreachSignature(session, it) }
     val selected = usable.firstOrNull { it.id == template }
     val placeholders = if (selected != null) {
         selected.rows("mergeFields").filter { it.text("source") == "custom" }.map { it.text("key") }
-    } else Regex("""\{\{\s*([a-z][a-z0-9_]{0,39})\s*\}\}""").findAll("$subject\n$body")
+    } else Regex("""\{\{\s*([a-z][a-z0-9_]{0,39})\s*\}\}""").findAll(normalizeOutreachTokens("$subject\n$body"))
         .map { it.groupValues[1] }.filter { it !in listOf("name", "first_name") }.distinct().toList()
     placeholders.forEach { field ->
         ClientMarketingField(field, fields[field].orEmpty(), { fields = fields + (field to it) })
     }
-    if (channel != "whatsapp") NessieSwitchRow(label("r.setup.translate"), translate, { translate = it })
+    if (channel != "whatsapp") {
+        NessieSwitchRow(label("r.setup.translate"), translate, { translate = it })
+        PageNote(label("r.setup.translateHelp"))
+        PageButton(label("r.setup.translateLink")) { session.open("/comms/translation-settings") }
+    }
     NessieSwitchRow(label("r.setup.whenLater"), schedule, { schedule = it })
     if (schedule) NessiePageMargin {
         LocalDateTimeRow(session.copy, label("r.setup.whenAt"), date, { date = it }, mode = NessieDateMode.DateTime,
             min = Date())
     }
     val hasWording = selected != null || channel != "whatsapp" && body.isNotBlank() &&
-        (channel != "email" || subject.isNotBlank())
+        (channel != "email" || subject.isNotBlank()) &&
+        outreachMessageFits(body, if (channel == "email") subject else "", channel)
     val valid = name.isNotBlank() && endpoint.isNotEmpty() && (!new || list.isNotEmpty()) &&
         hasWording && (!schedule || date.after(Date()))
     PageButton(label(if (new) "r.new.create" else "t.variant.save"), valid && actions.busy == null) {
@@ -231,42 +224,15 @@ internal fun OutreachBatchEditor(
         if (template.isNotEmpty()) input.put("templateId", template)
         else {
             if (!new) input.put("templateId", JSONObject.NULL)
-            input.put("body", body)
-            if (channel == "email") input.put("subject", subject)
+            input.put("body", normalizeOutreachTokens(body))
+            if (channel == "email") input.put("subject", normalizeOutreachTokens(subject))
         }
-        actions.submit("save", label("r.batch.notFound")) {
+        actions.submitRecovering("save", { error ->
+            outreachRefusal(session, error, label(if (new) "r.new.failed" else "r.errors.notSaved"))
+        }) {
             val result = session.exchange(path, if (new) "POST" else "PATCH", input).getJSONObject("data")
             require(result.id.isNotEmpty())
             saved(result)
         }
-    }
-}
-
-@Composable
-private fun OutreachBatchRecipients(session: PageSession, path: String, actions: PageActions) {
-    fun label(key: String) = outreachCopy(session, key)
-    var filter by remember(path) { mutableStateOf("all") }
-    var search by remember(path) { mutableStateOf("") }
-    var query by remember(path) { mutableStateOf("") }
-    var cursor by remember(path, filter, query, actions.version) { mutableStateOf("") }
-    var earlier by remember(path, filter, query, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-    val read = readPage(listOf(path, filter, cursor, query), actions.version) {
-        session.get(clientMarketingQuery("$path/recipients", "state" to filter.takeUnless { it == "all" }.orEmpty(),
-            "cursor" to cursor, "q" to query))
-    }
-    ClientMarketingChoice(label("r.recipients.filterLabel"), filter,
-        listOf("all", "pending", "sent", "failed", "skipped", "unknown").map {
-            it to label("r.recipients.filters.$it")
-        }) { filter = it }
-    ClientMarketingField(label("r.recipients.search"), search, { search = it.take(200) })
-    PageButton(label("r.recipients.search")) { query = search.trim() }
-    if (read.failed) NessieErrorState(label("r.batch.notFound"), onRetry = actions::refresh)
-    val rows = (earlier + read.value?.rows("rows").orEmpty()).distinctBy { it.id }
-    if (read.value != null && rows.isEmpty()) NessieEmptyState(label("r.recipients.empty"))
-    for (row in rows) NessieValueRow(row.clientMarketingLabel(), label("r.recipientStates." + row.text("state")))
-    val next = read.value?.obj("meta")?.text("nextCursor").orEmpty()
-    if (next.isNotEmpty() && next != cursor) PageButton(label("r.recipients.more")) {
-        earlier = rows
-        cursor = next
     }
 }

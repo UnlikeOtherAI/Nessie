@@ -118,6 +118,13 @@ test('current-page evidence is required, complete and ephemeral, including priva
   blank.page.evidence.text = '   '
   assert.deepEqual(await reviewSiteAgentProcedure(absent.deps, blank),
     { status: 'refused', reason: 'invalid_input' })
+  const screen = input('Open People from the Admin list.')
+  screen.page.evidence.text = ''
+  screen.page.evidence.tools = [{ name: 'page_tool_execute', description: 'Look up the guide.' },
+    { name: 'page_back', description: 'Go back.' }]
+  const app = fixture([answer('private')], { text: '{}', finishReason: 'stop' })
+  assert.equal((await reviewSiteAgentProcedure(app.deps, screen)).status, 'refused')
+  assert.equal(app.decisions.length, 1, 'an app screen has no text to give, and its procedure is still reviewed')
 
   const original = input('Use the customer-specific task button Moonlit Otter.')
   original.page.evidence.title = 'Private project Moonlit Otter'

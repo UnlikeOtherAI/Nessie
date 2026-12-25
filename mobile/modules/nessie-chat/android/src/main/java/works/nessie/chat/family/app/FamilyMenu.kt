@@ -1,19 +1,12 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import works.nessie.family.ui.FamChevron
-import works.nessie.family.ui.FamDiscSize
-import works.nessie.family.ui.FamPersonColour
 import works.nessie.family.ui.FamRow
 import works.nessie.family.ui.FamRowIcon
 import works.nessie.family.ui.FamRows
-import works.nessie.family.ui.FamSidebar
-import works.nessie.family.ui.FamSidebarFoot
-import works.nessie.family.ui.FamTabBar
-import works.nessie.family.ui.FamTabItem
 import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieIconName
 
@@ -35,19 +28,10 @@ internal enum class FamilyTab(val key: String, val icon: NessieIconName) {
 
     fun title(copy: PageCopy): String =
         copy.text("Family", if (this == More) "shell.navigation.more" else "shell.sections.$key")
-}
 
-/**
- * Whether a screen opens by its address for this person (`familySectionVisible` on the web).
- * Nothing of the Safe or of Parents is ever a supervised member's, and Parents is only a parent's:
- * such an address lands on Home. A grown-up who was not let into the Safe still reaches its page,
- * which says who it is for.
- */
-internal fun FamilyViewer.mayOpen(section: FamilySection): Boolean = when (section) {
-    FamilySection.Safe -> !supervised
-    FamilySection.Parents, FamilySection.People, FamilySection.Plan, FamilySection.Child,
-    FamilySection.ChildChat, FamilySection.ChildMemories -> !supervised && parent
-    else -> true
+    companion object {
+        fun named(key: String): FamilyTab? = entries.firstOrNull { it.key == key }
+    }
 }
 
 /**
@@ -82,56 +66,14 @@ internal data class FamilyMenu(val tabs: List<FamilyTab>, val more: List<FamilyT
     }
 }
 
-/** Whether the screen was pushed over another one: it then draws the way back. */
-internal val LocalFamilyPushed = compositionLocalOf { false }
+/** Whether the screen was opened from another one: it then draws the way back. A section's first screen has none. */
+@Composable
+internal fun familyPushed(): Boolean = LocalPagePalette.current["familyRoot"] != "true"
 
-/** The way back, on a screen that has one. A section's first screen has none. */
+/** The way back, on a screen that has one. */
 @Composable
 internal fun familyLeading(session: PageSession): NessieBarLeading? =
-    if (LocalFamilyPushed.current) NessieBarLeading.Back { session.emit("back") } else null
-
-/** What stands at a place in the bar or the column, with what waits there. */
-private fun FamilyTab.item(copy: PageCopy, waiting: Map<FamilyTab, Int>, place: String): FamTabItem<FamilyTab> {
-    val count = waiting[this] ?: 0
-    val title = title(copy)
-    return FamTabItem(
-        this, title, icon, count,
-        spoken = if (count > 0) title + ", " + copy.familyCount("chat.unread", count) else null, tag = place + key,
-    )
-}
-
-/** The phone's tab bar: the person's own tabs, and More when anything sits behind it. */
-@Composable
-internal fun FamilyTabBar(
-    copy: PageCopy, menu: FamilyMenu, selection: FamilyTab, waiting: Map<FamilyTab, Int>, select: (FamilyTab) -> Unit,
-) {
-    val shown = menu.tabs + listOfNotNull(FamilyTab.More.takeIf { menu.more.isNotEmpty() })
-    FamTabBar(
-        shown.map { it.item(copy, waiting, "family.tabs.") },
-        chosen = if (selection in menu.tabs) selection else FamilyTab.More, onChoose = select,
-        modifier = Modifier.testTag("family.tabs"),
-    )
-}
-
-/** A tablet's side column: every section at once, and the person at the foot. */
-@Composable
-internal fun FamilySideColumn(
-    session: PageSession, menu: FamilyMenu, selection: FamilyTab, waiting: Map<FamilyTab, Int>, name: String,
-    colour: FamPersonColour?, isNarrow: Boolean, modifier: Modifier = Modifier, select: (FamilyTab) -> Unit,
-) {
-    val copy = session.copy
-    FamSidebar(
-        session.fam("shell.navigation.logo"), familyArt("mark"),
-        (menu.tabs + menu.more).filter { it != FamilyTab.Myself }.map { it.item(copy, waiting, "family.column.") },
-        chosen = selection, isNarrow = isNarrow, onChoose = select, modifier = modifier.testTag("family.column"),
-    ) {
-        FamSidebarFoot(
-            name.ifEmpty { FamilyTab.Myself.title(copy) }, isChosen = selection == FamilyTab.Myself,
-            isNarrow = isNarrow,
-            onClick = { select(FamilyTab.Myself) }, modifier = Modifier.testTag("family.column.me"),
-        ) { FamilyDisc(session, session.route.user, name, colour, FamDiscSize.Regular) }
-    }
-}
+    if (familyPushed()) NessieBarLeading.Back { session.emit("back") } else null
 
 /** `/family/more` — the list behind the phone's last tab: what does not fit on the bar. */
 @Composable

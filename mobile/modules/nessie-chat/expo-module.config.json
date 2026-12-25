@@ -1,14 +1,10 @@
 {
   "platforms": ["apple", "android"],
-  "apple": { "modules": ["NessieChatModule", "NessieFamilyModule"] },
+  "apple": { "modules": ["NessieChatModule"] },
   "android": {
     "modules": [
       "works.nessie.chat.NessieChatModule",
-      "works.nessie.chat.AndroidPagesModule",
-      "works.nessie.chat.NessieChatMediaModule",
-      "works.nessie.chat.NessieMailAttachmentModule",
-      "works.nessie.chat.HostedVoiceCallModule",
-      "works.nessie.chat.NessieFamilyModule"
+      "works.nessie.chat.AndroidPagesModule"
     ]
   }
 }

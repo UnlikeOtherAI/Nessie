@@ -72,9 +72,7 @@ file is the rule**.
   and selected team, and agent access still requires its separate grant.
   Google OAuth returns through the existing callback and
   lands here with its consumed success/error notice.
-  Native grant and reauthorization controls use the existing connector-authorization
-  bridge to open consent in the system browser. They never navigate the persistent
-  WebView to Google. On return, the account and permission reads refresh from the
+  Native grant and reauthorization controls open consent in the system browser. On return, the account and permission reads refresh from the
   server; returning or cancelling does not mark a requested permission as granted.
   Each account opens `/settings/google/comms:<id>`, reusing the account detail
   surface for Permissions, local blocks, Acting on your behalf, agent access,

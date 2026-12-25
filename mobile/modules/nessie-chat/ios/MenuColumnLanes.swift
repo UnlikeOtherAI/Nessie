@@ -66,7 +66,7 @@ func menuHasLeading(_ entry: MenuEntry) -> Bool {
   if entry.glyph != nil { return true }
   if let avatar = entry.avatar, !avatar.isEmpty { return true }
   if let icon = entry.icon, menuSymbols[icon] != nil { return true }
-  return false
+  return entry.mark != nil || entry.tone != nil
 }
 
 /// Reserve the icon lane for sibling rows in a group that contains at least one leading icon/avatar.

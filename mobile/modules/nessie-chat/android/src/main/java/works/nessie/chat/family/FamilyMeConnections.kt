@@ -1,6 +1,5 @@
 package works.nessie.chat
 
-import android.net.Uri
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -8,51 +7,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import org.json.JSONArray
 import org.json.JSONObject
-import java.util.UUID
 import works.nessie.ui.*
-
-/**
- * A person's consent for one of their own Google or Microsoft accounts, asked in the phone's
- * browser and never inside the app. The server starts it and names the page; the browser comes
- * back to the app's own address, and only a return that carries this attempt's state and names
- * the provider counts.
- */
-internal object FamilyConsent {
-    val providers = listOf("google", "microsoft")
-
-    /** Mail and the calendar together, in one consent: what the family needs from an account. */
-    val wholeAsk = mapOf(
-        "google" to listOf("gmail.read", "meet.create", "calendar.read", "calendar.write"),
-        "microsoft" to listOf("mail.read", "calendar.read", "calendar.write"),
-    )
-
-    /**
-     * True once the account is connected; false when the person closed the page, which is no
-     * failure. `capabilities` narrows what is asked for; without it the server asks for its usual set.
-     */
-    suspend fun ask(
-        session: PageSession, host: ClientsAccountAuthorization, provider: String, connectionId: String? = null,
-        capabilities: List<String>? = null,
-    ): Boolean {
-        require(provider in providers)
-        val state = UUID.randomUUID().toString()
-        val body = JSONObject().put(
-            "nativeReturn", JSONObject().put("app", host.app).put("transport", "session").put("state", state))
-        capabilities?.let { body.put("capabilities", JSONArray(it)) }
-        connectionId?.let { body.put("connectionId", it) }
-        val url = session.post("/api/v1/comms/connections/$provider/start", body).text("authorizeUrl")
-        check(Uri.parse(url).let { it.scheme == "https" && !it.host.isNullOrBlank() })
-        val callback = Uri.parse(host.authenticate(url, state) ?: return false)
-        check(
-            callback.scheme == host.scheme && callback.host == "consent" && callback.path == "/callback" &&
-                callback.userInfo == null && callback.port == -1 && callback.fragment == null &&
-                callback.getQueryParameters("state") == listOf(state) &&
-                callback.getQueryParameters("connected") == listOf(provider))
-        return true
-    }
-}
 
 /**
  * The person's own email and calendar accounts: which are connected, and the provider's own
@@ -64,7 +20,7 @@ internal fun FamilyAccounts(session: PageSession, setup: Boolean = false, connec
     val host = LocalClientsAccountAuthorization.current
     val scope = rememberCoroutineScope()
     var accounts by remember { mutableStateOf<List<JSONObject>?>(null) }
-    var offered by remember { mutableStateOf(emptyList<String>()) }
+    var offered by remember { mutableStateOf(emptyList<JSONObject>()) }
     var loadFailed by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
@@ -80,11 +36,11 @@ internal fun FamilyAccounts(session: PageSession, setup: Boolean = false, connec
         }
         loadFailed = false
         val mine = read.rows("connections").filter {
-            it.text("provider") in FamilyConsent.providers && it.text("status") != "disconnected"
+            it.text("provider") in FAMILY_PROVIDERS && it.text("status") != "disconnected"
         }
         accounts = mine
-        offered = FamilyConsent.providers.filter { provider ->
-            known?.rows("providers")?.any { it.text("provider") == provider && it.optBoolean("available") } == true
+        offered = FAMILY_PROVIDERS.mapNotNull { provider ->
+            known?.rows("providers")?.firstOrNull { it.text("provider") == provider && it.optBoolean("available") }
         }
         told(mine.isNotEmpty())
     }
@@ -97,7 +53,7 @@ internal fun FamilyAccounts(session: PageSession, setup: Boolean = false, connec
         failure = null
         scope.launch {
             try {
-                if (FamilyConsent.ask(session, host, provider, id, capabilities)) load()
+                if (session.familyConsent(host, provider, id, capabilities)) load()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -125,13 +81,14 @@ internal fun FamilyAccounts(session: PageSession, setup: Boolean = false, connec
                             color = NessieColorRole.InkMuted,
                         )
                     }
-                    offered.forEachIndexed { index, provider ->
+                    offered.forEachIndexed { index, entry ->
+                        val provider = entry.text("provider")
                         NessieButton(
                             session.fam(
                                 if (setup) "setup.email.connectNamed" else "me.connections.connect.$provider",
                                 "name" to session.fam("setup.email.$provider.name")),
                             onClick = {
-                                ask(provider, capabilities = if (setup) FamilyConsent.wholeAsk[provider] else null)
+                                ask(provider, capabilities = if (setup) familyWholeAsk(entry) else null)
                             },
                             icon = NessieIconName.Mail,
                             variant = if (index == 0 && known.isEmpty()) NessieButtonVariant.Primary

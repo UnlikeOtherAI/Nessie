@@ -100,7 +100,7 @@
   "files": {
     "title": "Filer og eksterne bilder",
     "items": [
-      "Åpne et vedlegg for å forhåndsvise det. På iPhone og iPad åpnes det i Hurtigvisning, på Android i systemets visning.",
+      "Åpne et vedlegg for å forhåndsvise det. I mobilappene spilles lyd og video av i Nessie. Andre filer åpnes i Hurtigvisning på iPhone og iPad; på Android åpnes en fil Nessie ikke kan vise, i en annen app.",
       "Last ned filen, eller velg <strong>Lagre i Dokumenter</strong> for å legge en kopi i en mappe i <documents>Dokumenter</documents>.",
       "Eksterne bilder i e-poster fra andre blokkeres, slik at avsenderen ikke ser at du åpnet meldingen; velg <strong>Last inn bilder</strong> hvis du stoler på den. Dine egne sendte e-poster viser alltid bildene sine."
     ]
@@ -141,7 +141,7 @@
     "title": "På telefon og datamaskin",
     "items": [
       "iPhone og iPad: egne e-postskjermer med sveipehandlinger og Hurtigvisning. iPad viser meny, liste og melding side om side.",
-      "Android: egne skjermer med sveip og angre, liste og melding side om side på brede skjermer, og systemets filvisning og lagring.",
+      "Android: egne skjermer med sveip og angre, liste og melding side om side på brede skjermer, og systemets egen skjerm for å lagre filer.",
       "Datamaskinappen: en meny <strong>Mail</strong> med snarveier for ny e-post, svar, svar alle, arkiver og synkronisering av alle postbokser."
     ]
   },

@@ -23,6 +23,7 @@ import { NessieText } from '../../theme/primitives'
 import { space } from '../../theme/tokens.generated'
 import { Flow, Frame, FramePlaceholder, NoInsets, Specimen, noop } from '../furniture'
 import { AttachmentExample } from '../examples/AttachmentExample'
+import { EmailCanvasExample, EmailThumbnailExample } from '../examples/EmailCanvasExample'
 
 const people = [
   { value: 'ana', title: 'Ana Novak', detail: 'Finance' },
@@ -132,6 +133,12 @@ export function ScreensPage() {
         <Frame height={230}>
           <AttachmentExample />
         </Frame>
+      </Specimen>
+      <Specimen name="NessieEmailCanvas" note="An email in its own colours, phone or wide. Tap a block to change it; hold it to drag." bleeds>
+        <EmailCanvasExample />
+      </Specimen>
+      <Specimen name="NessieEmailThumbnail" note="A small drawing of an email for a list or a chooser.">
+        <EmailThumbnailExample />
       </Specimen>
       <Specimen name="NessieSelectSheet" note="Picks from a long list, with search past eight choices." bleeds>
         <Frame height={280}>

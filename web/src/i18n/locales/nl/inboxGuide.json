@@ -100,7 +100,7 @@
   "files": {
     "title": "Bestanden en externe afbeeldingen",
     "items": [
-      "Open een bijlage voor een voorbeeld. Op iPhone en iPad opent die in Quick Look, op Android in de systeemviewer.",
+      "Open een bijlage voor een voorbeeld. In de telefoonapps spelen geluid en video binnen Nessie af. Andere bestanden openen in Quick Look op iPhone en iPad; op Android opent een bestand dat Nessie niet kan tonen in een andere app.",
       "Download het bestand of kies <strong>Opslaan in Documenten</strong> om een kopie in een map in <documents>Documenten</documents> te zetten.",
       "Externe afbeeldingen in e-mails van anderen worden geblokkeerd, zodat de afzender niet weet dat je het bericht opende; kies <strong>Afbeeldingen laden</strong> als je hem vertrouwt. Je eigen verzonden e-mails tonen hun afbeeldingen altijd."
     ]
@@ -141,7 +141,7 @@
     "title": "Op telefoon en desktop",
     "items": [
       "iPhone en iPad: eigen mailschermen met veegacties en Quick Look. De iPad toont menu, lijst en bericht naast elkaar.",
-      "Android: eigen schermen met vegen en ongedaan maken, lijst en bericht naast elkaar op brede schermen, en de bestandsviewer en opslag van het systeem.",
+      "Android: eigen schermen met vegen en ongedaan maken, lijst en bericht naast elkaar op brede schermen, en het eigen scherm van het systeem om bestanden op te slaan.",
       "Desktop-app: een menu <strong>Mail</strong> met sneltoetsen voor nieuwe e-mail, beantwoorden, allen beantwoorden, archiveren en alle mailboxen synchroniseren."
     ]
   },

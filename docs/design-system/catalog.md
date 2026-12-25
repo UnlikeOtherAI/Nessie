@@ -17,8 +17,9 @@ stronger evidence for extracting a component.
 
 The public website owns `web/src/styles.css`, `web/src/pages/registry.ts` and
 `PageShell`. Its marketing composition is a legitimate separate surface.
-`mobile/src/config.ts` identifies mobile as a WebView shell: product content is
-admin content, while `NativeShellFrame` owns safe edges and native chrome.
+The iOS and Android apps draw every screen natively with `packages/mobile-ui`;
+`mobile/src/core` decides what is open and `NativeShellFrame` owns the safe edges
+and the tabs.
 `packages/screen-bar/src` owns the shared descriptor and parser; native and web
 renderers must retain their platform behavior. Desktop's Tauri shell and the
 Swift app under `macos/` are not interchangeable React components. Do not turn

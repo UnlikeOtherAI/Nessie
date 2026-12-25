@@ -1,22 +1,17 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
-
-import { useAgents } from '../../../../facades/agents/queries'
-import { useChannels } from '../../../../facades/channels/hooks'
 import {
   findDocumentReview,
   useDocumentTriggerAccess,
 } from '../../../../facades/knowledge/document-trigger-hooks'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../../../facades/knowledge/hooks'
 import { spaceNarrowerThanChannel } from '../../triggers/document-trigger-form'
-import { isTicketTargetChannel } from '../../triggers/ticket-trigger-form'
-import type { DefaultTarget } from '../../triggers/trigger-config'
 import { TriggerEditorDialog } from '../../triggers/TriggerEditorDialog'
 import { reviewThreadPath } from './DocumentReviewBadge'
 import type { FinderMenuHandlers } from './finder-menu'
+import { useDocumentTriggerDefaults, type DocumentTarget } from './useDocumentTriggerDefaults'
 
 /**
  * "Tell an agent when this changes…" from a folder or page's menu in the
@@ -32,8 +27,6 @@ import type { FinderMenuHandlers } from './finder-menu'
  * unsent create is never replaced.
  */
 
-type DocumentTarget = Pick<KnowledgePageRecord, 'id' | 'kind' | 'spaceId' | 'title'>
-
 type FinderDocumentTriggerDialogProps = {
   onClose: () => void
   page: DocumentTarget
@@ -41,46 +34,13 @@ type FinderDocumentTriggerDialogProps = {
 }
 
 export const FinderDocumentTriggerDialog = ({ onClose, page, projectId }: FinderDocumentTriggerDialogProps) => {
-  const { t } = useTranslation('knowledgeFinder')
-  const agentsQuery = useAgents()
-  const channelsQuery = useChannels()
-  const agents = useMemo(() => agentsQuery.data ?? [], [agentsQuery.data])
-  const channels = useMemo(() => channelsQuery.data ?? [], [channelsQuery.data])
-  const projectChannels = useMemo(
-    () => channels.filter((channel) => channel.projectId === projectId),
-    [channels, projectId],
-  )
-  const reviewRooms = useMemo(() => projectChannels.filter(isTicketTargetChannel), [projectChannels])
-  const ready = useMemo(
-    () => agents.filter((agent) => agent.channelIds.some((id) => reviewRooms.some((room) => room.id === id))),
-    [agents, reviewRooms],
-  )
-  const offered = ready.length > 0 ? ready : agents
-  const first = offered[0]
-  const folder = page.kind === 'folder'
-  const defaultTarget = useMemo<DefaultTarget | undefined>(() => first
-    ? {
-        agentId: first.id,
-        targetChannelId: reviewRooms.find((room) => first.channelIds.includes(room.id))?.id,
-        targetKind: 'agent',
-        prefill: {
-          document: folder
-            ? { folderPageId: page.id, spaceId: page.spaceId }
-            : { pageIds: [page.id], spaceId: page.spaceId },
-          name: folder ? t('reviewChangesInFolder', { title: page.title }) : t('reviewChangesToDocument', { title: page.title }),
-          triggerType: 'document_changed',
-        },
-      }
-    : undefined, [first, folder, page.id, page.spaceId, page.title, reviewRooms, t])
-
-  // The editor seeds its draft once, from what it is given when it opens, so it
-  // opens only once the agents and channels it prefills from have loaded.
-  if (!agentsQuery.isSuccess || !channelsQuery.isSuccess) return null
+  const { agents, channels, defaultTarget, loaded } = useDocumentTriggerDefaults(page, projectId)
+  if (!loaded) return null
 
   return (
     <TriggerEditorDialog
-      agents={offered}
-      channels={projectChannels}
+      agents={agents}
+      channels={channels}
       defaultTarget={defaultTarget}
       draftId={`document:${page.id}`}
       onClose={onClose}

@@ -53,7 +53,8 @@ public struct NessieScreen<Content: View>: View {
       }
       .scrollDismissesKeyboard(.interactively)
     } else {
-      content
+      // One view, so a bar or a toolbar put on the screen is not put on each of its parts.
+      VStack(spacing: spacing) { content }
         .frame(maxWidth: width.points)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -104,6 +105,14 @@ extension View {
   /// indicator: the step of a flow, the reply of a ticket. A screen that saves by itself has none.
   public func nessieBottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
     modifier(NessieBottomBarModifier(bar: bar()))
+  }
+
+  /// Floats a `NessieFAB` over the end of a screen. The page shows through around it and can always be
+  /// scrolled clear of it, so it never covers the last row for good.
+  public func nessieFloating<Floating: View>(@ViewBuilder _ floating: () -> Floating) -> some View {
+    safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+      floating().padding(NessieSpace.s16)
+    }
   }
 }
 

@@ -7,6 +7,7 @@ import android.content.ServiceConnection
 import android.os.*
 import androidx.webkit.WebViewFeature
 import expo.modules.kotlin.Promise
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.*
@@ -63,6 +64,10 @@ class NessieKelpieModule : Module() {
             }
         }
         AsyncFunction("retire") { promise: Promise -> run(promise) { lifecycle.withLock { retire() }; null } }
+        AsyncFunction("removePageFolders") Coroutine { ->
+            val context = appContext.reactContext?.applicationContext ?: error("No native context")
+            withContext(Dispatchers.IO) { EarlierPage.remove(context) }
+        }
         OnDestroy { scope.launch { lifecycle.withLock { retire() }; scope.cancel() } }
     }
 

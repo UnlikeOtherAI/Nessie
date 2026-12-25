@@ -1,6 +1,11 @@
 package works.nessie.chat
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -17,6 +22,26 @@ private suspend fun PageSession.familySafe(): FamilySafeData = coroutineScope {
     FamilySafeData(familyViewer(), project.await()?.id?.ifEmpty { null })
 }
 
+private fun Context.familySafeActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.familySafeActivity()
+    else -> null
+}
+
+/** While the Safe is on screen it is left out of screenshots and the app switcher's picture. */
+@Composable
+private fun FamilySafeWindow() {
+    val context = LocalContext.current
+    val presented = LocalPagePresented.current
+    DisposableEffect(context, presented) {
+        val window = context.familySafeActivity()?.window
+        val flag = WindowManager.LayoutParams.FLAG_SECURE
+        val added = presented && window != null && window.attributes.flags and flag == 0
+        if (added) window?.addFlags(flag)
+        onDispose { if (added) window?.clearFlags(flag) }
+    }
+}
+
 /**
  * `/family/safe` — logins and important papers, kept in the parents' own project. Parents always
  * open it; any other grown-up opens it once a parent lets them in; a child never does. `asked` is
@@ -24,8 +49,10 @@ private suspend fun PageSession.familySafe(): FamilySafeData = coroutineScope {
  */
 @Composable
 internal fun FamilySafePage(session: PageSession, asked: String) {
+    FamilySafeWindow()
+    SecretOnScreen()
     val actions = rememberActions()
-    val read = readPage(session.route.owner, actions.version) { session.familySafe() }
+    val read = familyUncachedRead(session.route.owner, actions.version) { session.familySafe() }
     val data = read.value
     var chosen by remember { mutableStateOf<String?>(null) }
     val project = data?.projectId
@@ -72,7 +99,7 @@ private fun FamilySafeKeepers(session: PageSession, projectId: String) {
     val actions = rememberActions()
     val scope = rememberCoroutineScope()
     val path = "/api/v1/tasks/projects/${segment(projectId)}/members"
-    val read = readPage(projectId, actions.version) {
+    val read = familyUncachedRead(projectId, actions.version) {
         coroutineScope {
             val people = async { session.familyPeople() }
             val inside = session.projRows(path).map { it.text("userId") }.toSet()

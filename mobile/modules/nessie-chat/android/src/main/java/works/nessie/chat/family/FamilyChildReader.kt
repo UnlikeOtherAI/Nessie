@@ -262,7 +262,7 @@ private fun FamilyChildMessage(
 @Composable
 internal fun FamilyChildMemoriesPage(session: PageSession, userId: String) {
     val actions = rememberActions()
-    val read = readPage(session.route.owner to userId, actions.version) {
+    val read = familyUncachedRead(session.route.owner to userId, actions.version) {
         coroutineScope {
             val name = async { session.childName(userId) }
             session.projObj("/api/v1/identity/people/${segment(userId)}/supervision/memories") to name.await()

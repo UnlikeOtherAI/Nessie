@@ -11,7 +11,6 @@ struct FamilyHomeCards {
   let model: FamilyHomeModel
   let base: FamilyHomeModel.Base
   let navigate: (String) -> Void
-  let changed: () -> Void
 
   private var limit: Int { FamilyHome.rowLimit(base.viewer.presentation) }
 
@@ -22,7 +21,7 @@ struct FamilyHomeCards {
     case .ask: FamilyAskCard(api: api, navigate: navigate)
     case .forYou:
       FamilyForYouCard(
-        api: api, model: model, viewer: base.viewer, limit: limit, navigate: navigate, changed: changed)
+        api: api, model: model, viewer: base.viewer, limit: limit, navigate: navigate)
     case .childHelpers: FamilyChildHelpersCard(api: api, model: model, navigate: navigate)
     case .jobs:
       if let list = list(.toDo) {
@@ -47,8 +46,8 @@ struct FamilyHomeCards {
 }
 
 /// Ask Nessie: one field. What is asked is said in the person's own chat with their Nessie, a
-/// photo with it when they add one, and that chat opens with the answer arriving. The keyboard's
-/// own microphone dictates into it.
+/// photo with it when they add one, and that chat opens with the answer arriving. An empty field
+/// offers the microphone where the send button will be.
 struct FamilyAskCard: View {
   let api: ChatAPI
   let navigate: (String) -> Void
@@ -59,6 +58,17 @@ struct FamilyAskCard: View {
   @State private var picking = false
   @State private var picked: PhotosPickerItem?
   @State private var photo: FamilyPhotoFile?
+  @State private var choosing = false
+  @State private var shooting = false
+  @State private var cameraRefused = false
+  @State private var dictation: ChatDictation
+  @Environment(\.scenePhase) private var scenePhase
+
+  init(api: ChatAPI, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.navigate = navigate
+    _dictation = State(initialValue: ChatDictation(api: api))
+  }
 
   private var line: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -68,9 +78,13 @@ struct FamilyAskCard: View {
         familyText("home.ask.placeholder"), text: $text, label: familyText("home.ask.label"), icon: .sparkles,
         submit: .send, onSubmit: ask
       ) {
-        FamRoundButton(.camera, label: familyText("home.ask.photo")) { picking = true }.disabled(busy)
-        // The send button comes with something to send: an empty field stays quiet.
-        if !line.isEmpty || photo != nil {
+        FamRoundButton(.camera, label: familyText("home.ask.photo")) {
+          if PhotoCamera.available { choosing = true } else { picking = true }
+        }
+        .disabled(busy)
+        if dictation.active || (line.isEmpty && photo == nil) {
+          ChatDictationButton(dictation: dictation) { text = chatDictatedText(text, $0) }.disabled(busy)
+        } else {
           FamRoundButton(.arrowUp, label: familyText("home.ask.button"), tone: .action, action: ask).disabled(busy)
         }
       }
@@ -81,7 +95,18 @@ struct FamilyAskCard: View {
         }
         .padding(.horizontal, FamSpace.pad)
       }
+      ChatDictationNotice(dictation: dictation)
+      if cameraRefused { FamilyRefusal(familyText("native.camera.denied")) }
       if failed { FamilyRefusal(familyText("home.ask.failed")) }
+    }
+    .chatDictationLifetime(dictation, phase: scenePhase)
+    .confirmationDialog(familyText("home.ask.photo"), isPresented: $choosing) {
+      Button(familyText("native.camera.take")) { shooting = true }
+      Button(familyText("home.ask.photo")) { picking = true }
+    }
+    .photoCamera(isPresented: $shooting) { outcome in
+      cameraRefused = outcome == .refused
+      if let data = outcome.data { photo = FamilyPhotoFile.taken(data) }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.home.ask")

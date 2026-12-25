@@ -12,6 +12,8 @@ const variant = createRequire(import.meta.url)('../../variants').resolveAppVaria
 const fixture = variant ? 'http://127.0.0.1:6533' : 'http://127.0.0.1:6517'
 
 const win = process.platform === 'win32'
+// The emulator's own architecture: x86_64, or arm64-v8a on an Apple computer.
+const abi = process.argv.find(arg => arg.startsWith('--abi='))?.slice('--abi='.length) ?? 'x86_64'
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT ||
   join(homedir(), win ? 'AppData/Local/Android/Sdk' : process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk')
 Object.assign(process.env, { CI: 'true', ANDROID_HOME: sdk, NODE_ENV: 'development' })
@@ -27,8 +29,9 @@ if (existsSync('mobile/android') || existsSync('mobile/google-services.json') ||
   throw new Error('Use a clean source archive without generated files or signing material')
 }
 const run = command => execSync(command, { stdio: 'inherit' })
-run('pnpm --filter @nessie/mobile... --filter . install --frozen-lockfile --ignore-scripts')
-run('pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2')
+// The app bundles Admin's controllers, so it needs their packages too.
+run('pnpm --filter @nessie/mobile... --filter @nessie/admin... --filter . install --frozen-lockfile --ignore-scripts')
+run('pnpm --filter @nessie/mobile run build:packages')
 Object.assign(process.env, {
   NODE_ENV: 'production', SENTRY_DISABLE_AUTO_UPLOAD: 'true',
   EXPO_PUBLIC_ADMIN_URL: fixture, EXPO_PUBLIC_CHAT_API_ORIGIN: fixture,
@@ -56,12 +59,9 @@ android.buildTypes {
     }
 }
 `)
-// Expo's 512 MiB metaspace cap can exhaust the daemon during release lint
-// after the native modules compile. Keep lint enabled on the full app.
-const daemon = '"-Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"'
 // Keep the release graph out of a failed page compile. Gradle otherwise waits for
 // the browser and native dependencies to finish even after Kotlin reports errors.
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
-  ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64'
+  ` --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=${abi}`
 run(gradle + ' :nessie-chat:testDebugUnitTest')
-if (!process.argv.includes('--unit-tests-only')) run(gradle + ' ' + daemon + ' :app:assembleEmulator')
+if (!process.argv.includes('--unit-tests-only')) run(gradle + ' :app:assembleEmulator')

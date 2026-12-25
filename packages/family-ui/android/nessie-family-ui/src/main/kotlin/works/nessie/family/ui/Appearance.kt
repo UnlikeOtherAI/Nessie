@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -102,17 +101,14 @@ fun FamPalette.theme(people: Map<String, Color> = emptyMap(), isWide: Boolean = 
 }
 
 /**
- * Gives everything inside it the family's own parts. A child reads the same screens a step larger, a
- * young child two: every measure that follows the text follows with it. The shared components take
- * `FamPalette.theme` from the host's own `NessieTheme`.
+ * Gives everything inside it the family's own parts. The host puts it inside its own `NessieTheme`, with
+ * `FamPalette.theme` for the shared components and `FamView.scale` in its text size: a child reads the same
+ * screens a step larger, a young child two, in every sheet and menu too, and every measure that follows the
+ * text follows with it.
  */
 @Composable
 fun FamAppearance(palette: FamPalette, view: FamView = FamView.GrownUp, content: @Composable () -> Unit) {
-    val density = LocalDensity.current
-    val larger = remember(density, view) { Density(density.density, density.fontScale * view.scale) }
-    CompositionLocalProvider(
-        LocalFamPalette provides palette, LocalFamView provides view, LocalDensity provides larger, content = content,
-    )
+    CompositionLocalProvider(LocalFamPalette provides palette, LocalFamView provides view, content = content)
 }
 
 /** How much larger than usual the reader's text is, for a measure that follows it. */

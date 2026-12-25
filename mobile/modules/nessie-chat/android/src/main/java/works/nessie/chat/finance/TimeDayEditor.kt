@@ -55,6 +55,9 @@ internal fun TimeDayEditor(
         mutableStateOf(hours?.rows("extraHours").orEmpty().associate { it.text("kind") to it.text("hours") })
     }
     var leave by remember { mutableStateOf(TimeLeave(existing?.obj("leave") ?: JSONObject())) }
+    val start = remember { Triple(normal, extra, leave) }
+    FinanceUnsaved(normal != start.first || leave != start.third ||
+        extra.any { (kind, value) -> value != start.second[kind].orEmpty() })
     val rate = session.timeText("rate", "currency" to currency)
     if (rates != null) {
         NessieSection {
@@ -108,6 +111,7 @@ private fun TimeRateEditor(
     var expanded by remember { mutableStateOf(false) }
     var normal by remember { mutableStateOf("") }
     val extras = remember { mutableStateListOf<ExtraRate>() }
+    FinanceUnsaved(normal.isNotEmpty() || extras.isNotEmpty())
     NessieButton(session.timeText("setRates"), { expanded = !expanded }, enabled = ready, fullWidth = true)
     if (!expanded) return
     TimeField(label, normal, ready) { normal = it }

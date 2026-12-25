@@ -1,209 +1,279 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
-/// `/family/notes/:id` — one note: its title on top and its text below, saved as it is typed
-/// and sealed as a version when the person leaves, exactly as a document saves elsewhere. Each
-/// save names the revision it was read at; a save another change beat reloads the note. Move
-/// puts it on the other shelf, and Remove asks first.
+/// One note. It is written in the document editor, which saves as a person types; a note this app
+/// cannot write back without loss is read only and says so.
 struct FamilyNotePage: View {
-  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
-  let pageID: String
+  let noteID: String
+  let navigate: (String) -> Void
   let back: () -> Void
 
-  private struct Loaded {
-    let spaces: FamilyNotes.Spaces
-    let shelf: FamilyNotes.Shelf?
-    /// The note is stored as rich text blocks, and is written back as them.
-    let rich: Bool
-    /// The app's editor can hold everything in it.
-    let editable: Bool
-  }
-
-  private struct Draft: Equatable {
-    var title: String
-    var text: String
-  }
-
-  @State private var phase: NessieLoadPhase<Loaded> = .loading
-  @State private var missing = false
+  @State private var page: DocsPage?
+  @State private var content: DocsContent?
+  @State private var spaces: FamilyNotesSpaces?
+  @State private var shelf: FamilyNotesShelf?
+  @State private var writable = false
+  @State private var editor: DocsEditorSession?
+  @State private var held: DocsDraft?
+  @State private var failure: String?
+  @State private var problem: String?
   @State private var revision = 0
-  @State private var draft = Draft(title: "", text: "")
-  @State private var saved = Draft(title: "", text: "")
-  @State private var readAt: Double?
-  @State private var status = NessieSaveState.idle
-  @State private var saving = false
-  @State private var confirmMove = false
-  @State private var confirmRemove = false
-  @State private var refusal: String?
-
-  private var loaded: Loaded? {
-    if case .loaded(let value) = phase { return value }
-    return nil
-  }
-
-  private var path: String { "/api/v1/knowledge/pages/" + ClientsLink.segment(pageID) }
-  private var name: String { draft.title.isEmpty ? familyText("notes.untitled") : draft.title }
-  private var other: FamilyNotes.Shelf { loaded?.shelf == .family ? .mine : .family }
+  @State private var files = false
+  @State private var moving = false
+  @State private var removing = false
+  @State private var busy = false
+  @StateObject private var presence = DocsPresence()
+  @Environment(\.scenePhase) private var phase
 
   var body: some View {
-    NessieScreen(content: {
-      if missing {
-        NessieEmptyState(familyText("notes.missing"), icon: .note) {
-          NessieButton(familyText("notes.backToNotes")) { back() }
+    Group {
+      if let editor, let shelf {
+        VStack(spacing: NessieSpace.s8) {
+          header(shelf)
+          DocsPresenceSection(peers: presence.peers)
+          FamilyNotesWriter(session: editor, actions: actions) { finished(editor) }.id(ObjectIdentifier(editor))
         }
       } else {
-        NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { loaded in note(loaded) })
-      }
-    })
-    .navigationTitle(familyText("notes.title"))
-    .toolbar {
-      if let loaded, let shelf = loaded.shelf {
-        ToolbarItem(placement: .topBarTrailing) {
-          NessieMoreButton(items: manageItems(loaded, shelf)).accessibilityLabel(familyText("notes.note.manage"))
-        }
+        reading
       }
     }
+    .navigationTitle(shelf?.word("one") ?? familyText("notes.title"))
+    .task(id: revision) { await reload(force: revision > 0) }
+    .task(id: phase == .active) {
+      guard phase == .active else { return }
+      await presence.run(api: api, pageID: noteID) { revision += 1 }
+    }
+    .onChange(of: editor == nil) { _, reading in presence.became(editing: !reading) }
+    .modifier(ClientsInboxLive(
+      api: api, key: "family-note:" + noteID, interval: 60, events: ["directory.updated"]
+    ) { await reload(force: true) })
+    .nessieSheet(familyText("notes.note.files"), isPresented: $files, size: .large) {
+      FamilyNotesFiles(api: api, pageID: noteID, writable: writable)
+    }
     .nessieConfirm(
-      familyText("notes.move.title." + other.rawValue), isPresented: $confirmMove,
-      message: familyText("notes.move.body." + other.rawValue, ["note": name]),
-      confirmTitle: familyText("notes.move.confirm." + other.rawValue),
+      familyText("notes.move.title." + other), isPresented: $moving,
+      message: familyText("notes.move.body." + other, ["note": title]),
+      confirmTitle: familyText("notes.move.confirm." + other),
       cancelTitle: familyText("notes.move.cancel"), destructive: false
     ) { Task { await move() } }
     .nessieConfirm(
-      familyText("notes.remove.title", ["note": name]), isPresented: $confirmRemove,
-      message: familyText("notes.remove.body." + (loaded?.shelf ?? .mine).rawValue),
-      confirmTitle: familyText("notes.remove.confirm"), cancelTitle: familyText("notes.remove.cancel")
+      familyText("notes.remove.title", ["note": title]), isPresented: $removing,
+      message: familyText("notes.remove.body." + (shelf?.rawValue ?? "mine")),
+      confirmTitle: familyText("notes.remove.confirm"),
+      cancelTitle: familyText("notes.remove.cancel")
     ) { Task { await remove() } }
-    .task(id: revision) { await load() }
-    // Saved once typing rests: sooner for the title, which is one short line.
-    .task(id: draft) {
-      guard loaded?.editable == true, draft != saved else { return }
-      try? await Task.sleep(for: .milliseconds(draft.title != saved.title ? 800 : 2000))
-      guard !Task.isCancelled else { return }
-      await save(sealing: false)
-    }
-    .onDisappear { Task { await save(sealing: true) } }
   }
 
-  @ViewBuilder private func note(_ loaded: Loaded) -> some View {
-    if let shelf = loaded.shelf {
-      Text(familyText("notes.shelf." + shelf.rawValue + ".whoOne")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+  private var other: String { (shelf?.other ?? .family).rawValue }
+  private var title: String { editor?.title ?? page?.title ?? "" }
+
+  /// Who can see the note.
+  private func header(_ shelf: FamilyNotesShelf) -> some View {
+    VStack(alignment: .leading, spacing: NessieSpace.s8) {
+      Text(shelf.word("whoOne")).famText(.note, \.inkMuted).fixedSize(horizontal: false, vertical: true)
+      if let problem { FamilyRefusal(problem) }
     }
-    if let refusal { FamilyRefusalLine(text: refusal) }
-    if loaded.editable {
-      NessieTextField(familyText("notes.untitled"), text: $draft.title)
-        .accessibilityLabel(familyText("notes.title"))
-        .nessiePageMargin()
-      NessieRichTextEditor(familyText("notes.title"), text: $draft.text, labels: .reach, style: .page)
-        .nessiePageMargin()
-      NessieSaveStatus(status) { Task { await save(sealing: false) } }.nessiePageMargin()
-    } else {
-      Text(name).nessieText(.title, .ink).nessiePageMargin()
-      NessieNotice(familyText("app.notes.readOnly"), tone: .info).nessiePageMargin()
-      Text(AttributedString(NessieRichMarkdown(draft.text, ink: UIColor(palette.text)).rendered))
-        .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .nessiePageMargin()
-    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.top, NessieSpace.s8)
+    .nessiePageMargin()
   }
 
-  private func manageItems(_ loaded: Loaded, _ shelf: FamilyNotes.Shelf) -> [NessieMenuItem] {
-    var items: [NessieMenuItem] = []
-    if loaded.spaces.id(other) != nil {
-      items.append(NessieMenuItem(familyText("notes.move.to." + other.rawValue), icon: .folder) {
-        confirmMove = true
-      })
+  /// What can be done with the note as a whole, behind the bar's More.
+  private var actions: [NessieMenuItem] {
+    guard let shelf, !busy else { return [] }
+    var items = [NessieMenuItem(familyText("notes.note.files"), icon: .paperclip) { files = true }]
+    guard writable else { return items }
+    if spaces?.space(shelf.other) != nil {
+      items.append(NessieMenuItem(
+        familyText("notes.move.to." + shelf.other.rawValue), icon: shelf.other == .family ? .users : .lock
+      ) { moving = true })
     }
-    items.append(NessieMenuItem(familyText("notes.note.remove"), icon: .trash, destructive: true) {
-      confirmRemove = true
-    })
+    items.append(NessieMenuItem(familyText("notes.note.remove"), icon: .trash, destructive: true) { removing = true })
     return items
   }
 
-  /// The whole note with the revision last read. A note nobody has named keeps the name it was
-  /// made with, so what is written under it is saved all the same.
-  @MainActor private func save(sealing: Bool) async {
-    guard let loaded, loaded.editable, !saving else { return }
-    let sent = draft
-    let typed = sent.title.trimmingCharacters(in: .whitespacesAndNewlines)
-    let title = typed.isEmpty ? familyText("notes.untitled") : typed
-    guard sent != saved || (sealing && status == .saved) else { return }
-    saving = true
-    status = .saving
-    defer { saving = false }
-    var fields: [String: Any] = [
-      "title": title, "body": loaded.rich ? FamilyNoteText.html(fromMarkdown: sent.text) : sent.text,
-      "version": sealing
-    ]
-    fields["summary"] = FamilyNoteText.line(sent.text) ?? NSNull()
-    do {
-      let answer = try await api.page(
-        path, "PATCH", fields, headers: readAt.map { ["If-Match": String(Int($0))] } ?? [:])["data"]
-      readAt = answer["revision"].familyNumber ?? readAt
-      saved = sent
-      status = .saved
-    } catch {
-      guard api.isActive else { return }
-      if (error as? ChatFailure)?.code == "KNOWLEDGE_PAGE_REVISION_CONFLICT" {
-        // Somebody else's change got there first: what the server holds replaces what was typed.
-        revision += 1
+  private var reading: some View {
+    NessieScreen(onRefresh: { await reload(force: true) }, content: {
+      if let page, let content {
+        if let shelf { header(shelf) }
+        DocsPresenceSection(peers: presence.peers)
+        if let held {
+          DocsDraftOffer(
+            api: api, draft: held, page: page, restorable: writable,
+            restore: { edit(page, content, restoring: held) }, discard: discard)
+        }
+        NessieCardHeader(page.title).nessiePageMargin()
+        if !content.editable, writable, held == nil { DocsLossyNotice { edit(page, content) } }
+        DocsBlocksView(blocks: content.blocks, api: api, open: follow).nessiePageMargin()
+      } else if let failure {
+        NessieErrorState(failure, retry: { revision += 1 })
+        NessieLink(familyText("notes.backToNotes")) { navigate(FamilyRoute.notes) }
+          .nessiePageMargin()
       } else {
-        status = .failed
+        NessieSkeleton(.detail)
+      }
+    })
+    .toolbar {
+      if !actions.isEmpty { NessieBarItems { NessieMoreButton(items: actions) } }
+    }
+  }
+
+  private func follow(_ destination: DocsDestination) {
+    if case .address(let address) = destination { navigate(address) }
+  }
+
+  private func edit(_ page: DocsPage, _ content: DocsContent, restoring draft: DocsDraft? = nil) {
+    held = nil
+    editor = DocsEditorSession(api: api, page: page, content: content, restoring: draft)
+  }
+
+  /// Done leaves the note. A save somebody else beat closes the editor and offers the held words.
+  private func finished(_ session: DocsEditorSession) {
+    guard session.beaten else {
+      back()
+      return
+    }
+    editor = nil
+    revision += 1
+  }
+
+  private func discard() {
+    do {
+      try DocsDraftStore(api: api, pageID: noteID).clear()
+      held = nil
+      if let page, let content, writable, content.editable { edit(page, content) }
+    } catch {
+      problem = docsText("error.actionFailed")
+    }
+  }
+
+  /// Words this device still holds are offered back before anything is written over them.
+  @MainActor private func offered(_ page: DocsPage, _ content: DocsContent) -> DocsDraft? {
+    let store = DocsDraftStore(api: api, pageID: noteID)
+    do {
+      let draft = try store.read()
+      if let draft, draft.isStored(in: page, content: content) {
+        try store.clear()
+        return nil
+      }
+      return draft
+    } catch {
+      problem = docsText("held.notRead")
+      return nil
+    }
+  }
+
+  @MainActor private func reload(force: Bool) async {
+    // Nothing is read over words being typed: the next save is fenced on the revision.
+    if let editor, editor.unsaved { return }
+    // The kept copy is painted first, read only until the server says who may write it.
+    if page == nil, let cached = DocsAPI.cachedPage(api, id: noteID), cached.kind == "document" {
+      let parsed = await DocsAPI.content(of: cached)
+      guard !Task.isCancelled, api.isActive else { return }
+      page = cached
+      content = parsed
+    }
+    do {
+      let known: FamilyNotesSpaces
+      if let spaces {
+        known = spaces
+      } else {
+        known = try await FamilyNotesSpaces.load(api)
+      }
+      if force { api.noteMutation() }
+      let loaded = try await DocsAPI.page(api, id: noteID)
+      guard let found = known.shelf(of: loaded.spaceID), loaded.kind == "document",
+        loaded.status != "archived"
+      else {
+        gone(familyText("notes.missing"))
+        return
+      }
+      let parsed = await DocsAPI.content(of: loaded)
+      let allowed = try await DocsAPI.canEdit(api, page: loaded)
+      guard !Task.isCancelled, api.isActive else { return }
+      if let editor, editor.unsaved || editor.page.revision == loaded.revision {
+        writable = allowed
+        return
+      }
+      spaces = known
+      shelf = found
+      page = loaded
+      content = parsed
+      writable = allowed
+      failure = nil
+      editor = nil
+      held = offered(loaded, parsed)
+      if held == nil, allowed, parsed.editable { edit(loaded, parsed) }
+    } catch {
+      guard !Task.isCancelled, api.isActive else { return }
+      if DocsAPI.withdrawn(error) {
+        gone(familyText("notes.missing"))
+      } else if shelf == nil {
+        page = nil
+        content = nil
+        failure = familyText("notes.error")
       }
     }
   }
 
+  private func gone(_ reason: String) {
+    editor = nil
+    page = nil
+    content = nil
+    held = nil
+    writable = false
+    failure = reason
+  }
+
+  /// Leave nothing typed behind on the shelf the note is leaving.
   @MainActor private func move() async {
-    guard let target = loaded?.spaces.id(other) else { return }
-    await save(sealing: false)
-    refusal = nil
-    let moved = try? await api.page("/api/v1/knowledge/transfers", "POST", [
-      "acknowledged": true, "operation": "move", "pageIds": [pageID],
-      "target": ["parentPageId": NSNull(), "spaceId": target] as [String: Any]
-    ])
-    guard api.isActive else { return }
-    if moved == nil { refusal = familyText("notes.move.failed") } else { revision += 1 }
+    guard let shelf, let target = spaces?.space(shelf.other), !busy else { return }
+    busy = true
+    problem = nil
+    defer { busy = false }
+    do {
+      if let editor, !(await editor.save(seal: true)) {
+        problem = familyText("notes.move.failed")
+        return
+      }
+      _ = try await DocsAPI.transfer(api, operation: "move", pageIDs: [noteID], spaceID: target, parentID: nil)
+      guard api.isActive else { return }
+      back()
+    } catch {
+      guard api.isActive else { return }
+      problem = familyText("notes.move.failed")
+    }
   }
 
   @MainActor private func remove() async {
-    refusal = nil
-    let removed = try? await api.page(path, "DELETE")
-    guard api.isActive else { return }
-    if removed == nil { refusal = familyText("notes.remove.failed") } else { back() }
-  }
-
-  @MainActor private func load() async {
+    guard !busy else { return }
+    busy = true
+    problem = nil
+    defer { busy = false }
     do {
-      async let shelves = FamilyNotes.spaces(api)
-      let page = try await api.get(path)
-      let spaces = try await shelves
-      guard !Task.isCancelled, api.isActive else { return }
-      if page.id.isEmpty || page["status"].text == "archived" || !page["deletedAt"].text.isEmpty {
-        missing = true
-        return
-      }
-      let latest = page["latestVersion"]["body"].text
-      let stored = latest.isEmpty ? page["publishedVersion"]["body"].text : latest
-      let rich = stored.isEmpty || FamilyNoteText.isHTML(stored)
-      let text = rich ? FamilyNoteText.markdown(fromHTML: stored) : stored
-      // A note made a moment ago is called "New note": its name is asked for, not typed over.
-      let given = page["title"].text
-      let read = Draft(title: given == familyText("notes.untitled") ? "" : given, text: text)
-      draft = read
-      saved = read
-      readAt = page["revision"].familyNumber
-      status = .idle
-      phase = .loaded(Loaded(
-        spaces: spaces, shelf: spaces.shelf(of: page["spaceId"].text), rich: rich,
-        editable: !page["publishedReadOnly"].yes && (!rich || FamilyNoteText.editable(stored))))
+      if let editor { await editor.save() }
+      try await DocsAPI.delete(api, pageID: noteID)
+      guard api.isActive else { return }
+      back()
     } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      if (error as? ChatFailure)?.status == 404 {
-        missing = true
-      } else if case .loading = phase {
-        phase = .failed(familyText("notes.error"))
-      }
+      guard api.isActive else { return }
+      problem = familyText("notes.remove.failed")
     }
+  }
+}
+
+/// The document editor, keeping the page's `summary` as the note's first line for the shelves.
+private struct FamilyNotesWriter: View {
+  @ObservedObject var session: DocsEditorSession
+  let actions: [NessieMenuItem]
+  let done: () -> Void
+
+  var body: some View {
+    DocsEditorView(session: session, more: actions, done: done)
+      .onChange(of: session.blocks) { _, blocks in
+        session.summarise(FamilyNotes.line(DocsHTMLWriter.document(blocks)))
+      }
   }
 }

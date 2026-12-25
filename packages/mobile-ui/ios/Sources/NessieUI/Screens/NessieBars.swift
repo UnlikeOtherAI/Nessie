@@ -198,6 +198,25 @@ extension View {
   }
 }
 
+/// What a page adds to a bar whose title it sets itself: plain icons in the bar's own ink, as `nessieTopBar`
+/// draws them. In a bare `ToolbarItem` the same buttons take the screen's ink, which is lost on a dark bar.
+public struct NessieBarItems<Items: View>: ToolbarContent {
+  private let placement: ToolbarItemPlacement
+  private let items: Items
+
+  public init(placement: ToolbarItemPlacement = .topBarTrailing, @ViewBuilder items: () -> Items) {
+    self.placement = placement
+    self.items = items()
+  }
+
+  public var body: some ToolbarContent {
+    ToolbarItem(placement: placement) {
+      HStack(spacing: 0) { items }.tint(Color(uiColor: .label)).nessieScope(.bar)
+    }
+    .nessiePlainBarItem()
+  }
+}
+
 /// One destination of a `NessieTabBar`.
 public struct NessieTabItem<Value: Hashable>: Identifiable {
   public let value: Value

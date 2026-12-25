@@ -125,15 +125,6 @@ export const decollideKeptCustomRows = (
   })
 }
 
-const droppedRowReasonCodeFromZodPath = (
-  path: readonly (string | number)[],
-): DevModelDroppedRow['reasonCode'] => {
-  const field = path[0]
-  if (field === 'modelSlug') return 'missing_model'
-  if (field === 'workTypeKey' || field === 'workTypeCustom') return 'missing_work_type'
-  return 'invalid_row'
-}
-
 const droppedRowReasonCodeFromEffortError = (
   effortError: string,
 ): DevModelDroppedRow['reasonCode'] => {
@@ -141,6 +132,17 @@ const droppedRowReasonCodeFromEffortError = (
   if (effortError.includes('strictly higher')) return 'invalid_effort_range'
   if (effortError.includes('is not offered')) return 'effort_not_offered'
   return 'invalid_row'
+}
+
+const droppedRowReasonCodeFromIssue = (
+  path: readonly (string | number)[],
+  reason: string,
+): DevModelDroppedRow['reasonCode'] => {
+  const field = path[0]
+  if (field === 'modelSlug') return 'missing_model'
+  if (field === 'workTypeKey' || field === 'workTypeCustom') return 'missing_work_type'
+  // The row schema already compares the two efforts, so its message names the same faults as the catalogue check.
+  return droppedRowReasonCodeFromEffortError(reason)
 }
 
 export const sanitizeRetainedCustomRows = (
@@ -164,7 +166,7 @@ export const sanitizeRetainedCustomRows = (
       const reason = firstIssue?.message ?? 'Invalid custom row.'
       dropped.push({
         id: rawRow.id,
-        reasonCode: droppedRowReasonCodeFromZodPath(firstIssue?.path ?? []),
+        reasonCode: droppedRowReasonCodeFromIssue(firstIssue?.path ?? [], reason),
         reason: reason.slice(0, 200),
         ...rowSummary,
       })

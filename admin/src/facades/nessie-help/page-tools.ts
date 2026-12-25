@@ -1,5 +1,15 @@
-import { isAppPagePath, NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, type NessieHelpResult } from '@nessie/schemas'
-import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
+import { isAppPagePath } from '@nessie/schemas/app-pages'
+import { NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, type NessieHelpResult } from '@nessie/schemas/nessie-help'
+
+/** One function an assistant may call. The browser's capability registry takes the same shape. */
+export type HelpPageTool = {
+  name: string
+  description: string
+  inputSchema: Record<string, unknown>
+  annotations: { readOnlyHint: boolean; untrustedContentHint: boolean; consequentialHint: boolean }
+  pageIndependent?: boolean
+  execute: (input: Record<string, unknown>) => unknown
+}
 
 export type HelpPageToolPorts = {
   read: (query: Record<string, string>) => Promise<NessieHelpResult>
@@ -14,10 +24,10 @@ const text = (value: unknown): string | undefined => typeof value === 'string' &
 
 /**
  * The help and the way to each page, for the page assistant and any browser
- * agent (WebMCP), on every page of the app: the same two verbs every Nessie agent
- * has in chat (docs/standards/help-and-navigation.md).
+ * agent (WebMCP), on every page of the app, and for the assistant of the iOS and
+ * Android apps: the same two verbs every Nessie agent has in chat (docs/standards/help-and-navigation.md).
  */
-export const createHelpPageTools = (ports: HelpPageToolPorts): SiteAgentCapabilityDefinition[] => [{
+export const createHelpPageTools = (ports: HelpPageToolPorts): HelpPageTool[] => [{
   name: NESSIE_HELP_TOOL,
   description: 'Look up how to do something in Nessie and which page it is on: steps from the guide and pages to open. '
     + 'Call it before answering any how-to or where-is question about Nessie. query is a few English words for the '

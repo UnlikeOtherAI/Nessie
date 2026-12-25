@@ -11,7 +11,8 @@ import { publishNativeLanguage } from '../lib/native-shell'
 import { useAuthSession } from './AuthSessionProvider'
 
 type LocalizationValue = { language: Language; setLanguage: (language: Language) => void }
-const LocalizationContext = createContext<LocalizationValue | null>(null)
+/** Exported for the native app, which supplies these values itself (native-admin/host). */
+export const LocalizationContext = createContext<LocalizationValue | null>(null)
 
 const storeLanguage = (language: Language): void => {
   try {

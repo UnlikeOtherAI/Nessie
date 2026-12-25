@@ -37,11 +37,25 @@ struct NewsletterRichText: View {
       TextField(newsletterText("builder.richText.linkPlaceholder"), text: $address).textInputAutocapitalization(.never)
       Button(newsletterText("actions.cancel"), role:.cancel) {}
       Button(newsletterText("builder.richText.linkApply")) {
-        command = NewsletterFormatCommand(name:"createLink", argument:address)
+        command = NewsletterFormatCommand(name:"createLink", argument:newsletterLinkAddress(address) ?? "")
         address = ""
-      }.disabled(!["https","http","mailto","tel"].contains(URL(string:address)?.scheme?.lowercased() ?? ""))
+      }.disabled(newsletterLinkAddress(address) == nil)
     }
   }
+}
+
+/// What a person types is rarely the whole address: "acme.com" is a web address they did not finish
+/// and "hello@acme.com" a mail one. Any other scheme is refused, not completed. The web's rule.
+func newsletterLinkAddress(_ typed: String) -> String? {
+  let value = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+  func matches(_ pattern: String) -> Bool {
+    value.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+  }
+  guard !value.isEmpty, !matches(#"\s"#) else { return nil }
+  if matches(#"^(https?://|mailto:|tel:)\S+$"#) { return value }
+  if matches("^[a-z][a-z0-9+.-]*:") { return nil }
+  if matches(#"^[^@/]+@[^@/]+\.[^@/]+$"#) { return "mailto:" + value }
+  return matches(#"^[^/]+\.[^/]+"#) ? "https://" + value : nil
 }
 
 private struct NewsletterFormatCommand {
@@ -64,6 +78,8 @@ private struct NewsletterEditableParagraph: UIViewRepresentable {
     var parent: NewsletterEditableParagraph
     var value: String?
     var last: UUID?
+    var size = DynamicTypeSize.large
+    private var plain: ClientsNativeHTML.Attributes { ClientsNativeHTML.bodyAttributes(size) }
 
     init(_ parent: NewsletterEditableParagraph) { self.parent = parent }
 
@@ -107,7 +123,7 @@ private struct NewsletterEditableParagraph: UIViewRepresentable {
           let prefix = command.name == "formatBlock" ? "❯ " :
             command.name == "insertUnorderedList" ? "• " : "\(index + 1). "
           if existing != prefix {
-            replacement.append(NSAttributedString(string: prefix, attributes: ClientsNativeHTML.bodyAttributes))
+            replacement.append(NSAttributedString(string: prefix, attributes: plain))
           }
           let start = line.location + existing.utf16.count
           replacement.append(original.attributedSubstring(from: NSRange(location: start, length: NSMaxRange(line) - start)))
@@ -122,7 +138,7 @@ private struct NewsletterEditableParagraph: UIViewRepresentable {
       case "createLink", "unlink":
         if command.name == "createLink", let url = ClientsNativeHTML.link(command.argument) {
           if selection.length == 0 {
-            var attributes = ClientsNativeHTML.bodyAttributes
+            var attributes = plain
             attributes[.link] = url
             let text = NSAttributedString(string: command.argument, attributes: attributes)
             storage.insert(text, at: selection.location)
@@ -179,7 +195,7 @@ private struct NewsletterEditableParagraph: UIViewRepresentable {
     let view = PlainPasteTextView()
     view.backgroundColor = .clear
     view.adjustsFontForContentSizeCategory = true
-    view.typingAttributes = ClientsNativeHTML.bodyAttributes
+    view.typingAttributes = ClientsNativeHTML.bodyAttributes(context.environment.dynamicTypeSize)
     view.delegate = context.coordinator
     view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     return view
@@ -188,10 +204,13 @@ private struct NewsletterEditableParagraph: UIViewRepresentable {
   func updateUIView(_ view: UITextView, context: Context) {
     let coordinator = context.coordinator
     coordinator.parent = self
-    if coordinator.value != html, view.markedTextRange == nil {
+    let size = context.environment.dynamicTypeSize
+    view.followTextSize(size)
+    if coordinator.value != html || coordinator.size != size, view.markedTextRange == nil {
       coordinator.value = html
-      view.attributedText = ClientsNativeHTML.render(html, editing: true).text
-      if view.textStorage.length == 0 { view.typingAttributes = ClientsNativeHTML.bodyAttributes }
+      coordinator.size = size
+      view.attributedText = ClientsNativeHTML.render(html, size: size, editing: true).text
+      if view.textStorage.length == 0 { view.typingAttributes = ClientsNativeHTML.bodyAttributes(size) }
     }
     if coordinator.last != command.id, !command.name.isEmpty {
       coordinator.last = command.id

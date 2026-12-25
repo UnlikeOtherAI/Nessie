@@ -56,7 +56,6 @@ internal fun FamilyForYouCard(session: PageSession, state: FamilyHomeState, view
                 (state.alerts as? NessieLoadPhase.Loaded)?.let { loaded ->
                     state.alerts = NessieLoadPhase.Loaded(loaded.value.filter { it.id != alert.id })
                 }
-                session.emit("changed")
             } else {
                 refusal = session.fam("home.forYou.readFailed")
             }

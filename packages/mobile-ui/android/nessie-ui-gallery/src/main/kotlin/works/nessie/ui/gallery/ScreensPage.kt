@@ -180,6 +180,11 @@ internal fun ScreensPage() {
     Specimen("NessieAttachmentPreview", "The full image or active PDF page.", bleeds = true) {
         Frame(230.dp) { AttachmentExample(Modifier.weight(1f)) }
     }
+    Specimen(
+        "NessieEmailCanvas", "An email in its own colours, phone or wide. Tap a block to change it; hold it to drag.",
+        bleeds = true,
+    ) { EmailCanvasExample() }
+    Specimen("NessieEmailThumbnail", "A small drawing of an email for a list or a chooser.") { EmailThumbnailExample() }
     Specimen("NessieSelectSheet", "Picks from a long list, with search past eight choices.", bleeds = true) {
         Frame(280.dp) {
             NessieSheetScaffold("Owner", noop, scrolls = false) {

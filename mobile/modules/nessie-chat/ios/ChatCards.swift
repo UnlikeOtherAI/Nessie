@@ -2,7 +2,22 @@ import SwiftUI
 
 /// The words a message shows: its content, or a server failure notice in the viewer's language.
 func chatMessageText(_ message: ChatValue) -> String {
-  ChatAgentFailureNotice.text(message, localize: L) ?? message["content"].text
+  // The server writes a missed call in English and marks it; the marker is what says to translate it.
+  if message["role"].text == "assistant" && message["metadata"]["kind"].text == "call_missed" {
+    return L("incomingCall.missed")
+  }
+  return ChatAgentFailureNotice.text(message, localize: L) ?? ChatRunNotice.text(message) ?? message["content"].text
+}
+
+/// The last message of a conversation as a list row says it: a server notice in the reader's language.
+func chatLastMessageLine(_ row: ChatValue) -> String {
+  let notice = row["lastMessageNotice"]
+  guard notice != .null else { return row["lastMessagePreview"].text }
+  let key = notice["version"] == .null ? "agentFailureNotice" : "agentPresentationNotice"
+  return chatMessageText(.object([
+    "role": .string("assistant"), "content": .string(row["lastMessagePreview"].text),
+    "metadata": .object([key: notice]),
+  ]))
 }
 
 func chatMessageReference(channelID: String, message: ChatValue) -> String? {
@@ -12,12 +27,12 @@ func chatMessageReference(channelID: String, message: ChatValue) -> String? {
   return ids.joined(separator: "/")
 }
 
-/// The cards of one message. The message names which parts of the Nessie catalogue to draw and in
-/// which order; each part reads its own data. Display parts are drawn here (`NativeDisplayCard`),
-/// parts that change something belong to `NativeInteractiveChatCard`. An unsupported card keeps a
-/// doorway to its message in the web conversation.
+/// What stands under a message's words. The message names which parts of the Nessie catalogue to draw
+/// and in which order; each part reads its own data. Display parts are drawn here (`NativeDisplayCard`),
+/// parts that change something belong to `NativeInteractiveChatCard`. After the parts come the notes a
+/// message itself can carry: a reply that used restricted sources, and confirmation of a post that
+/// requires it.
 struct ChatCards: View {
-  @Environment(\.openMessagePresenter) private var openMessage
   let channel: ChatValue
   let api: ChatAPI
   let message: ChatValue
@@ -38,41 +53,43 @@ struct ChatCards: View {
   }
 
   /// Whether the cards say what the message's own text says, so the text is not drawn twice. Only
-  /// components this build really draws count: a hand-off to the web keeps the text.
+  /// components this build really draws count.
   static func replacesText(_ plan: ChatCardCatalogue.Plan) -> Bool {
     plan.components.contains { draws($0) && ChatCardCatalogue.replacing.contains($0) }
   }
 
   static func needsTextVersion(_ plan: ChatCardCatalogue.Plan) -> Bool {
-    plan.unknown > 0 || plan.components.contains {
-      !ChatCardCatalogue.webHandoff.contains($0) && !Self.draws($0)
-    } || plan.unsupportedIntegration
+    plan.unknown > 0 || plan.components.contains { !Self.draws($0) } || plan.unsupportedIntegration
+  }
+
+  /// A reply the reader can see, built from sources not everyone in the channel can reach.
+  static func hasRestrictedSources(_ message: ChatValue) -> Bool {
+    message["restrictedSources"].yes && message["restricted"] != .flag(true) && message["deletedAt"] == .null
   }
 
   var body: some View {
-    let openInWeb = chatMessageReference(channelID: channel.id, message: message).map { target in
-      { openMessage(target) }
-    }
-    let notice = message["metadata"]["orchestrationNotice"]
-    let needsWeb = message["requiresConfirmation"].yes || message["restrictedSources"].yes
-      || plan.hasWebHandoff || Self.needsTextVersion(plan)
-      || (message["role"].text == "assistant" && notice["kind"].text == "credits_exhausted")
     let card = ChatCardContext(
-      api: api, channel: channel, message: message, navigate: navigate, openInWeb: openInWeb)
+      api: api, channel: channel, message: message, navigate: navigate)
     VStack(alignment: .leading, spacing: 8) {
       ForEach(plan.components, id: \.self) { component in
         if component == "IntegrationResults" {
-          IntegrationResultsCards(channel: channel, message: message, navigate: navigate, openInWeb: openInWeb)
+          IntegrationResultsCards(channel: channel, message: message, navigate: navigate)
         } else if NativeDisplayCard.handles.contains(component) {
           NativeDisplayCard(card: card, component: component)
         } else if NativeInteractiveChatCard.handles.contains(component)
           && !(activityOnly && (component == "ContinueRun" || component == "RestartRun")) {
           NativeInteractiveChatCard(
             api: api, channel: channel, message: message, component: component, navigate: navigate,
-            openInWeb: openInWeb, runChanged: runChanged)
+            runChanged: runChanged)
         }
       }
-      if let openInWeb, needsWeb { ChatCardLink(title: L("Open conversation"), action: openInWeb) }
+      if Self.hasRestrictedSources(message) {
+        ChatRestrictedMessageCard(card: card, mode: .shareable, changed: runChanged)
+      }
+      if message["requiresConfirmation"].yes, message["deletedAt"] == .null {
+        ChatConfirmationControl(api: api, message: message, channel: channel)
+      }
+      if Self.needsTextVersion(plan) { NativeCardUnsupported() }
     }
   }
 }
@@ -101,6 +118,7 @@ struct ChatMessageProse: View {
     let request = ChatCardTextRequest(message, locale: palette.values["language"] ?? "en-GB",
       unsupported: unsupported, generation: api.generation)
     let active = api.isActive && store.fresh ? request : nil
+    // May draw nothing: a card that speaks for itself has no words to ask for.
     Group {
       if let active, let result, result.request == active {
         Text(verbatim: result.text)

@@ -69,7 +69,8 @@
     "after": [
       "La disposition s’enregistre à la fin de chaque glissement ou redimensionnement : la ligne sous le titre indique <strong>Enregistrement…</strong>, puis <strong>Enregistré</strong>. <strong>Terminé</strong> se contente de quitter la modification : il n’y a donc rien à enregistrer ni à annuler. Si quelqu’un d’autre a modifié le tableau de bord pendant que vous l’agenciez, la ligne indique <strong>Mis à jour par une autre personne à l’instant</strong> et le tableau de bord se recharge avec sa modification.",
       "Un tableau de bord conserve une disposition distincte pour les écrans larges, moyens et de la largeur d’un téléphone. Vous agencez celle que vous regardez.",
-      "Un tableau de bord ouvert à côté d’une conversation s’agence de la même façon, avec <strong>Modifier la disposition</strong> et <strong>Terminé</strong>."
+      "Un tableau de bord ouvert à côté d’une conversation s’agence de la même façon, avec <strong>Modifier la disposition</strong> et <strong>Terminé</strong>.",
+      "Les applications pour téléphone et tablette permettent aussi d’organiser un tableau de bord : choisissez <strong>Modifier</strong> dans le menu en haut à droite, puis faites glisser un widget par sa poignée ou utilisez les options de déplacement et de taille de son menu. Le téléphone affiche une seule colonne, où vous changez l’ordre et la hauteur des widgets ; un écran plus large permet aussi de changer leur largeur et de les placer côte à côte."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Choisissez <strong>Ajouter le widget</strong>. Le widget apparaît en bas du tableau de bord ; faites-le glisser à l’endroit où il doit se trouver."
     ],
     "after": [
-      "Le panneau ajoute un widget dans sa forme la plus simple, en utilisant des sources qui existent déjà. Pour connecter une nouvelle source, modifier ou retirer un widget, ou ajouter une comparaison avec une période antérieure, une courbe de tendance sur une carte, des colonnes à la place d’une courbe, ou des pastilles de statut dans un tableau, demandez à Dashboard Designer."
+      "Le panneau ajoute un widget dans sa forme la plus simple, en utilisant des sources qui existent déjà. Pour connecter une nouvelle source, modifier ou retirer un widget, ou ajouter une comparaison avec une période antérieure, une courbe de tendance sur une carte, des colonnes à la place d’une courbe, ou des pastilles de statut dans un tableau, demandez à Dashboard Designer. Dans les applications pour téléphone et tablette, vous pouvez aussi modifier ou retirer un widget vous-même : pendant la modification du tableau de bord, choisissez <strong>Modifier</strong> ou <strong>Supprimer</strong> dans le menu du widget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Vérifiez ce qui a changé sur un tableau de bord",
     "steps": [
-      "Ouvrez le tableau de bord et choisissez <strong>Historique</strong>.",
+      "Ouvrez le tableau de bord et choisissez <strong>Historique</strong>. Dans les applications pour téléphone et tablette, choisissez <strong>Versions</strong> dans le menu en haut à droite.",
       "Dans <strong>Versions</strong>, vérifiez quand le tableau de bord a changé, ce qui a changé et si un agent a effectué le changement."
     ],
     "after": [

@@ -4,49 +4,49 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import org.json.JSONObject
 import works.nessie.family.ui.FamPalette
+import works.nessie.family.ui.FamPersonColour
 import works.nessie.family.ui.FamView
-import java.util.Locale
+import works.nessie.family.ui.theme
+import works.nessie.ui.NessieColor
+import works.nessie.ui.NessieThemeSpec
 import java.util.concurrent.ConcurrentHashMap
 
+/** From this width the page keeps a wider margin. */
+private const val WIDE_MARGIN_FROM = 700
+
 /**
- * The family's own design (`packages/family-ui`): its colours by day and by night, and its shape.
- * Screens never name a colour; they read the design system.
+ * The family's own design (`packages/family-ui`), as the app core asks for it: by day or by night,
+ * for who is looking (`view`), and with everybody in their own colour (`people`). Screens never
+ * name a colour; they read the design system.
  */
-internal object FamilyAppearance {
-    private fun css(colour: Color): String = String.format(Locale.ROOT, "#%06x", colour.toArgb() and 0xFFFFFF)
+internal class FamilyLook private constructor(
+    val palette: FamPalette, val view: FamView, people: Map<String, FamPersonColour>, isWide: Boolean,
+) {
+    val theme: NessieThemeSpec = palette.theme(people.mapValues { it.value.ink(palette) }, isWide)
 
-    fun palette(dark: Boolean): FamPalette = if (dark) FamPalette.night else FamPalette.day
-
-    /** The same colours by the names the app's conversation reads. */
-    fun values(palette: FamPalette, language: String): Map<String, String> {
-        val page = css(palette.page)
-        val ink = css(palette.ink)
-        val muted = css(palette.inkMuted)
-        return mapOf(
-            "surface" to page, "rail" to page, "list" to page, "card" to page, "text" to ink, "ink" to ink,
-            "railInk" to ink, "textMuted" to muted, "muted" to muted, "divider" to css(palette.line),
-            "controlSurface" to css(palette.surface), "accent" to css(palette.action),
-            "onAccent" to css(palette.onAction), "link" to css(palette.link), "selection" to css(palette.actionSoft),
-            "success" to css(palette.good), "warning" to css(palette.alert), "danger" to css(palette.danger),
-            "clearance" to "0", "language" to language,
-        )
+    companion object {
+        /** Null everywhere but in the family app, which alone names who is looking. */
+        fun of(values: Map<String, String>, width: Int): FamilyLook? {
+            val view = values["view"] ?: return null
+            val isDark = values["surface"]?.let(NessieColor::isDarkSurface) == true
+            val people = runCatching { JSONObject(values["people"].orEmpty()) }.getOrNull() ?: JSONObject()
+            return FamilyLook(
+                if (isDark) FamPalette.night else FamPalette.day,
+                when (view) { "child" -> FamView.Child; "young" -> FamView.Young; else -> FamView.GrownUp },
+                people.keys().asSequence().associateWith {
+                    FamPersonColour.named(people.text(it)) ?: FamPersonColour.Family
+                },
+                isWide = width >= WIDE_MARGIN_FROM,
+            )
+        }
     }
 }
-
-/** Who is looking, as the design system draws for them. */
-internal val FamilyPresentation.view: FamView
-    get() = when (this) {
-        FamilyPresentation.GrownUp -> FamView.GrownUp
-        FamilyPresentation.Child -> FamView.Child
-        FamilyPresentation.Young -> FamView.Young
-    }
 
 /**
  * The family's pictures, shipped in the app: helper portraits, the picture choices on Me and

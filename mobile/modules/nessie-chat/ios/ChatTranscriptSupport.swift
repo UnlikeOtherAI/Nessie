@@ -10,6 +10,21 @@ extension ChatValue {
     return name
   }
 
+  /// The number or address a passive text message came from.
+  var smsSender: String? {
+    guard self["userId"].text.isEmpty, self["agentId"].text.isEmpty,
+      self["metadata"]["personalSmsPassive"].yes else { return nil }
+    let address = self["metadata"]["personalSmsSenderAddress"].text
+    return address.isEmpty ? nil : address
+  }
+
+  /// How often a recurring watch has looked, on the one message it keeps rewriting.
+  var watchNote: String? {
+    let watch = self["metadata"]["watchStatus"]
+    guard watch["runCount"] != .null, let at = chatDate(watch["lastRunAt"].text) else { return nil }
+    return String(format: L("message.checkedLast"), String(watch["runCount"].count), ChatTranscript.clock(at))
+  }
+
   /// A copy of a reply into the channel names the thread it came from.
   var broadcastRoot: String? {
     let root = self["metadata"]["replyBroadcast"]["rootMessageId"].text
@@ -100,6 +115,20 @@ enum ChatTranscript {
     return items
   }
 
+  /// A folded day keeps its divider and hides what was said under it.
+  static func folding(_ items: [ChatTranscriptItem], days: Set<String>) -> [ChatTranscriptItem] {
+    var folded = false
+    return items.filter { item in
+      switch item {
+      case .day(let id, _):
+        folded = days.contains(id)
+        return true
+      case .stream: return true
+      default: return !folded
+      }
+    }
+  }
+
   /// The first message the viewer has not seen. The room reports how many are unread; the oldest
   /// of the most recent `count` messages by someone else is where reading resumes.
   static func unreadAnchor(
@@ -128,6 +157,8 @@ final class ChatAvatarStore {
   private var missing: [String: Date] = [:]
   private var inflight: [String: Task<UIImage?, Never>] = [:]
   private var cacheGeneration = 0
+  /// How often the person replaced their own picture in this run, as the pictures here know it.
+  private var revision = 0
   private var memoryObserver: NSObjectProtocol?
 
   private init() {
@@ -142,11 +173,17 @@ final class ChatAvatarStore {
     cacheGeneration += 1
     cache.removeAllObjects()
     missing.removeAll()
+    inflight.removeAll()
   }
 
   /// The first path that answers with a picture. A 404 from the profile relay means "none held",
-  /// so the next source is tried; the answer is remembered for a few minutes.
-  func image(_ api: ChatAPI, paths: [String]) async -> UIImage? {
+  /// so the next source is tried; the answer is remembered for a few minutes. A higher `revision`
+  /// than before says that the person has another picture now, at the same path.
+  func image(_ api: ChatAPI, paths: [String], revision: Int = 0) async -> UIImage? {
+    if revision > self.revision {
+      self.revision = revision
+      clear()
+    }
     for path in paths {
       if let image = await load(api, path) { return image }
       if Task.isCancelled { return nil }
@@ -167,12 +204,12 @@ final class ChatAvatarStore {
         guard let data = try? await api.bytes(path), !data.isEmpty, data.count <= 5 * 1024 * 1024 else { return nil }
         let svg = data.prefix(2048).range(of: Data("<svg".utf8)) != nil
         let type = svg ? "image/svg+xml" : "image/png"
-        return await ChatAvatarImages.decode(data, type)
+        return ChatAvatarImages.decode(data, type)
       }
       inflight[key] = task
     }
     let image = await task.value
-    inflight.removeValue(forKey: key)
+    if generation == cacheGeneration { inflight.removeValue(forKey: key) }
     guard api.isActive else { return nil }
     guard generation == cacheGeneration else { return image }
     if let image {

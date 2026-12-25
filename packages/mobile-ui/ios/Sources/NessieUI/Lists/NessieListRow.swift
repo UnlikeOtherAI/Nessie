@@ -36,6 +36,20 @@ public enum NessieRowLeading {
   case avatar(NessieAvatar)
   /// An unread or live mark.
   case dot(NessieTone)
+  /// A service's or network's own mark.
+  case mark(NessieMarkName)
+  case stage(NessieStage)
+}
+
+/// A lifecycle stage named under a row's text: the stage's mark and name, in its colour.
+public struct NessieStageTag {
+  public let name: String
+  public let stage: NessieStage
+
+  public init(_ name: String, stage: NessieStage) {
+    self.name = name
+    self.stage = stage
+  }
 }
 
 /// What a row shows after its text.
@@ -66,6 +80,7 @@ public struct NessieListRow: View {
   private let destructive: Bool
   private let titleLines: Int
   private let subtitleLines: Int
+  private let stageTag: NessieStageTag?
   private let action: (() -> Void)?
 
   /// `isEmphasized` is for unread or new. `meta` is a short time, date or amount.
@@ -73,7 +88,8 @@ public struct NessieListRow: View {
   public init(
     _ title: String, subtitle: String? = nil, meta: String? = nil, leading: NessieRowLeading = .none,
     accessory: NessieRowAccessory = .none, isEmphasized: Bool = false, isSelected: Bool = false,
-    destructive: Bool = false, titleLines: Int = 2, subtitleLines: Int = 2, action: (() -> Void)? = nil
+    destructive: Bool = false, titleLines: Int = 2, subtitleLines: Int = 2,
+    stageTag: NessieStageTag? = nil, action: (() -> Void)? = nil
   ) {
     self.title = title
     self.subtitle = subtitle
@@ -85,6 +101,7 @@ public struct NessieListRow: View {
     self.destructive = destructive
     self.titleLines = titleLines
     self.subtitleLines = subtitleLines
+    self.stageTag = stageTag
     self.action = action
   }
 
@@ -96,6 +113,8 @@ public struct NessieListRow: View {
         .foregroundStyle(destructive ? palette.dangerText : (tone == .neutral ? palette.inkSubtle : tone.fill(palette)))
     case .avatar(let avatar): avatar
     case .dot(let tone): NessieDot(tone)
+    case .mark(let name): NessieBrandMark(name, size: .lg)
+    case .stage(let stage): NessieStageMark(stage, size: .lg)
     }
   }
 
@@ -153,6 +172,7 @@ public struct NessieListRow: View {
         } else {
           subtitleView
         }
+        if let stageTag { NessiePill(stageTag.name, stage: stageTag.stage) }
       }
     } trailing: {
       if !stacksAccessory { accessoryView }
@@ -227,15 +247,18 @@ public struct NessieSwitchRow: View {
   private let icon: NessieIconName?
   private let isBusy: Bool
   private let lockedReason: String?
+  private let mark: NessieMarkName?
 
+  /// `mark` is a service's own mark, in place of `icon`.
   /// `lockedReason` says who decided the value when the person cannot change it; the switch stays visible.
   public init(
     _ title: String, detail: String? = nil, icon: NessieIconName? = nil, isOn: Binding<Bool>,
-    isBusy: Bool = false, lockedReason: String? = nil
+    isBusy: Bool = false, lockedReason: String? = nil, mark: NessieMarkName? = nil
   ) {
     self.title = title
     self.detail = detail
     self.icon = icon
+    self.mark = mark
     self._isOn = isOn
     self.isBusy = isBusy
     self.lockedReason = lockedReason
@@ -244,7 +267,11 @@ public struct NessieSwitchRow: View {
   public var body: some View {
     Toggle(isOn: $isOn) {
       HStack(spacing: NessieSpace.s12) {
-        if let icon { NessieIcon(icon, size: .lg, role: .inkSubtle) }
+        if let mark {
+          NessieBrandMark(mark, size: .lg)
+        } else if let icon {
+          NessieIcon(icon, size: .lg, role: .inkSubtle)
+        }
         VStack(alignment: .leading, spacing: NessieSpace.s2) {
           Text(title).nessieText(.body, .ink)
           if let line = lockedReason ?? detail, !line.isEmpty {
@@ -299,21 +326,36 @@ public struct NessieSelectionMark: View {
 
 /// One choice of a list of choices, with room for a line that explains it.
 public struct NessieChoiceRow: View {
+  @Environment(\.isEnabled) private var isEnabled
   private let title: String
   private let detail: String?
   private let kind: NessieChoiceKind
   private let isSelected: Bool
+  private let lockedReason: String?
+  private let titleFont: Font?
   private let action: () -> Void
 
+  /// `lockedReason` says why this choice cannot be taken; it stays in the list, dimmed. `.disabled()` dims a
+  /// choice that is only busy. `titleFont` draws the title as a sample of what it names, a font's own family.
   public init(
     _ title: String, detail: String? = nil, kind: NessieChoiceKind = .single, isSelected: Bool,
-    action: @escaping () -> Void
+    lockedReason: String? = nil, titleFont: Font? = nil, action: @escaping () -> Void
   ) {
     self.title = title
     self.detail = detail
     self.kind = kind
     self.isSelected = isSelected
+    self.lockedReason = lockedReason
+    self.titleFont = titleFont
     self.action = action
+  }
+
+  @ViewBuilder private var titleText: some View {
+    if let titleFont {
+      Text(title).nessieText(.body, .ink).font(titleFont)
+    } else {
+      Text(title).nessieText(.body, .ink)
+    }
   }
 
   public var body: some View {
@@ -322,9 +364,9 @@ public struct NessieChoiceRow: View {
         NessieSelectionMark(kind, isOn: isSelected)
       } content: {
         VStack(alignment: .leading, spacing: NessieSpace.s2) {
-          Text(title).nessieText(.body, .ink).multilineTextAlignment(.leading)
-          if let detail, !detail.isEmpty {
-            Text(detail).nessieText(.footnote, .inkMuted).multilineTextAlignment(.leading)
+          titleText.multilineTextAlignment(.leading)
+          ForEach([detail, lockedReason].compactMap { $0 }.filter { !$0.isEmpty }, id: \.self) { line in
+            Text(line).nessieText(.footnote, .inkMuted).multilineTextAlignment(.leading)
           }
         }
       } trailing: {
@@ -332,6 +374,8 @@ public struct NessieChoiceRow: View {
       }
     }
     .buttonStyle(.nessiePressable)
+    .disabled(lockedReason != nil)
+    .opacity(isEnabled && lockedReason == nil ? 1 : NessieOpacity.disabled)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 }

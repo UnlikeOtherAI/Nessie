@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import kotlin.math.abs
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -19,11 +20,48 @@ private val ticketTypeIcons = mapOf(
     "release" to NessieIconName.Rocket,
 )
 
-/** What a ticket's row starts with: its type's icon, or a plain grey ticket when it has none. */
+/** The drawing of a type's mark, for a picker's option; null when the type wears none of the known marks. */
+internal fun projTypeIcon(type: JSONObject): NessieIconName? = ticketTypeIcons[type.text("icon")]
+
+/**
+ * The design system's tone nearest to a ticket type's own colour, which the web's mark wears (`TaskTypeMark`):
+ * nearest by hue among the five coloured tones, and neutral for a colour that is hardly coloured, nearly black or
+ * nearly white. Anything that is not `#rrggbb` is neutral too. The same rule is on iOS, in `ProjectTicketMarks.swift`.
+ */
+internal fun ticketTypeTone(hex: String): NessieTone {
+    val digits = hex.drop(1)
+    val plain = digits.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' }
+    val value = if (hex.startsWith("#") && digits.length == 6 && plain) digits.toLongOrNull(16) else null
+    if (value == null) return NessieTone.Neutral
+    val red = ((value shr 16) and 0xff).toDouble() / 255
+    val green = ((value shr 8) and 0xff).toDouble() / 255
+    val blue = (value and 0xff).toDouble() / 255
+    val high = maxOf(red, green, blue)
+    val low = minOf(red, green, blue)
+    val lightness = (high + low) / 2
+    val spread = high - low
+    val coloured = spread > 0 && spread / (1 - abs(2 * lightness - 1)) >= 0.25 && lightness in 0.14..<0.9
+    if (!coloured) return NessieTone.Neutral
+    val hue = when (high) {
+        red -> 60 * ((green - blue) / spread).mod(6.0)
+        green -> 60 * ((blue - red) / spread + 2)
+        else -> 60 * ((red - green) / spread + 4)
+    }
+    return when {
+        hue < 16 -> NessieTone.Danger
+        hue < 86 -> NessieTone.Warning
+        hue < 169 -> NessieTone.Success
+        hue < 209 -> NessieTone.Info
+        hue < 290 -> NessieTone.Accent
+        else -> NessieTone.Danger
+    }
+}
+
+/** What a ticket's row starts with: its type's icon in the tone nearest its colour, or a plain ticket with no type. */
 internal fun projTicketMark(ticket: JSONObject): NessieRowLeading {
-    val icon = ticketTypeIcons[ticket.obj("type").text("icon")]
-        ?: return NessieRowLeading.Icon(NessieIconName.SquareCheck)
-    return NessieRowLeading.Icon(icon, NessieTone.Accent)
+    val type = ticket.obj("type")
+    val icon = ticketTypeIcons[type.text("icon")] ?: return NessieRowLeading.Icon(NessieIconName.SquareCheck)
+    return NessieRowLeading.Icon(icon, ticketTypeTone(type.text("color")))
 }
 
 /** A seeded type is translated; any other name is a person's own word. */

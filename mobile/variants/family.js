@@ -3,8 +3,9 @@
 // capability stays shared with Nessie. See
 // docs/plans/2026-11-17-family-teams/native-apps.md for the full table and
 // what still has to be registered with Apple, Google, Firebase and UOA.
-const PAPER = '#fff7ec'
-const INK = '#0b172a'
+// The colours of `packages/family-ui/tokens/tokens.json` by day.
+const PAPER = '#ffffff'
+const INK = '#0f1217'
 
 module.exports = {
   id: 'family',
@@ -26,9 +27,9 @@ module.exports = {
   chrome: {
     paper: PAPER,
     ink: INK,
-    muted: '#566074',
-    accent: '#0266fa',
-    accentStrong: '#0149b8',
+    muted: '#5b636f',
+    accent: '#0a5ef0',
+    accentStrong: '#0a5ef0',
   },
   icon: './assets/family/icon.png',
   adaptiveIcon: './assets/family/adaptive-icon.png',

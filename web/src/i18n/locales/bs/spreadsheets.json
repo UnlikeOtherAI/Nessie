@@ -6,7 +6,8 @@
       "items": [
         "Otvorite <strong>Dokumenti</strong> u lijevoj traci, idite u fasciklu i otvorite spreadsheet. Spreadsheets imaju ikonu mreže.",
         "U projektu, otvorite <strong>Dokumenti</strong> u meniju projekta.",
-        "Traka pri dnu otvorenog spreadsheeta sadrži njegove radnje: sortiraj, filtriraj, pronađi, <strong>Sačuvaj verziju</strong>, <strong>Historija</strong>, <strong>Izvezi</strong> i <strong>Preko cijelog ekrana</strong>."
+        "Traka pri dnu otvorenog spreadsheeta sadrži njegove radnje: sortiraj, filtriraj, pronađi, <strong>Sačuvaj verziju</strong>, <strong>Historija</strong>, <strong>Izvezi</strong> i <strong>Preko cijelog ekrana</strong>.",
+        "U aplikacijama za iPhone, iPad i Android traka ispod mreže sadrži <strong>Poništi</strong>, <strong>Ponovi</strong>, <strong>Format</strong>, <strong>Ćelije, redovi i kolone</strong>, <strong>Filter</strong>, <strong>Pronađi</strong> i <strong>Listovi</strong>. <strong>Sortiraj…</strong>, <strong>Izvezi tabelu</strong>, <strong>Sačuvaj verziju</strong> i <strong>Detalji i historija</strong> nalaze se u meniju gore desno."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sortiranje.</strong> Izaberite opseg i pritisnite <strong>Sortiraj…</strong>. Sortirajte po jednoj ili više kolona, i označite <strong>Podaci imaju red zaglavlja</strong> da zaglavlja ostanu na vrhu.",
         "<strong>Filter.</strong> <strong>Filter</strong> dodaje filter svakoj koloni. Filtrirajte po vrijednostima koje označite, ili po uslovu kao što su <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad mreže navodi filtere u upotrebi; <strong>Obriši sve</strong> ih uklanja.",
         "<strong>Pronađi &amp; zamijeni.</strong> Pretražite ovaj list, sve listove ili opseg, uz opcije da poklapate veličinu slova, cijele ćelije, pretražujete unutar formula ili koristite regularne izraze.",
-        "<strong>Preko cijelog ekrana.</strong> Ispunjava prozor mrežom."
+        "<strong>Preko cijelog ekrana.</strong> Ispunjava prozor mrežom.",
+        "<strong>Na telefonu ili tabletu.</strong> U aplikacijama dodirnite ćeliju da je izaberete, a zatim je ponovo dodirnite da je uredite. Prevucite okrugle ručice da izaberete raspon ili dodirnite zaglavlje za cijeli red ili kolonu. Dok pišete formulu, dodir na ćeliju unosi njenu adresu. Da promijenite širinu kolone, izaberite je i prevucite ručicu na njenom zaglavlju."
       ]
     },
     "together": {
       "title": "Radite zajedno",
       "text": [
         "Svi koji imaju otvorenu tabelu vide izmjene drugih čim se dese i vide ko je u njoj pri vrhu. Ako veza padne, možete nastaviti kucati. Nessie šalje izmjene iz reda kada ponovo budete na mreži.",
-        "Ako neko premjesti ili izbriše redove dok izmjena čeka, Nessie pokušava da je primijeni na pravom mjestu. Ako prijavi da izmjena nije mogla biti ponovo primijenjena, provjerite pogođene redove prije nego što je ponovo unesete."
+        "Ako neko premjesti ili izbriše redove dok izmjena čeka, Nessie pokušava da je primijeni na pravom mjestu. Ako prijavi da izmjena nije mogla biti ponovo primijenjena, provjerite pogođene redove prije nego što je ponovo unesete.",
+        "U aplikacijama držite Nessie otvorenim dok se izmjene na čekanju ne pošalju: ako ga zatvorite dok ste bez veze, izmjene se gube. Za dodavanje, brisanje ili pomjeranje redova, kolona i listova, preimenovanje ili dupliranje lista, sortiranje, filtriranje, pretraživanje i kopiranje ćelija potrebna je veza."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "U Excelovoj radnoj svesci redovi sakriveni filterom ostaju sakriveni. Radna sveska ne zadržava pravila filtera.",
-        "U instaliranoj aplikaciji za telefon pratite <downloads>iste korake za čuvanje kao za druga preuzimanja iz Dokumenta</downloads>."
+        "U aplikacijama za iPhone, iPad i Android <strong>Izvezi tabelu</strong> nalazi se u meniju gore desno na otvorenoj tabeli."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Dobro je znati",
       "items": [
+        "U aplikacijama <strong>Poništi</strong> vraća samo vaše izmjene napravljene u aplikaciji. Izmjene koje ste napravili u pregledniku poništavate tamo ili kroz <strong>Historija</strong>.",
         "Spojene ćelije iz uvezene datoteke čuvaju se u datoteci, ali se ne prikazuju kao spojene. Validacija podataka, komentari ćelija, grafikoni, slike i pivot tabele još nisu podržani.",
         "Spreadsheet slijedi pristup fascikle u kojoj se nalazi, kao i svaki drugi dokument. Pogledajte <documents>Ko šta može vidjeti</documents>.",
         "Izmjena spreadsheeta ne budi agenta koji prati fasciklu zbog promjena."

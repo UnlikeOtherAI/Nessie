@@ -327,7 +327,6 @@ struct FamilyHomePage: View {
   let api: ChatAPI
   let navigate: (String) -> Void
   /// Something that changes what is waiting was done here (an alert read).
-  let changed: () -> Void
 
   @Environment(\.nessieLook) private var look
   @StateObject private var model = FamilyHomeModel()
@@ -385,7 +384,7 @@ struct FamilyHomePage: View {
   private func cards(_ cards: [FamilyHomeCard], _ base: FamilyHomeModel.Base) -> some View {
     VStack(alignment: .leading, spacing: FamSpace.section) {
       ForEach(cards, id: \.self) { card in
-        FamilyHomeCards(api: api, model: model, base: base, navigate: navigate, changed: changed).card(card)
+        FamilyHomeCards(api: api, model: model, base: base, navigate: navigate).card(card)
       }
     }
     .frame(maxWidth: .infinity, alignment: .topLeading)

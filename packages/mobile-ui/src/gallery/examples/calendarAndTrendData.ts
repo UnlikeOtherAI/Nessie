@@ -1,5 +1,5 @@
 import type { NessieCalendarLane, NessieCalendarTick } from '../../lists/NessieCalendarGrid'
-import type { NessieTrendPoint, NessieTrendSeries } from '../../lists/NessieTrendChart'
+import type { NessieChartSeries } from '../../charts/chartParts'
 
 export const calendarTicks: NessieCalendarTick[] = [
   { position: 0, label: '08:00' }, { position: 0.5, label: '12:00' }, { position: 1, label: '16:00' },
@@ -22,7 +22,8 @@ export function calendarLanes(select: (title: string) => void): NessieCalendarLa
   ]
 }
 
-export const trendSeries: NessieTrendSeries[] = [{ label: 'Closed tickets', tone: 'success' }]
-export const trendPoints: NessieTrendPoint[] = [
-  { label: 'Mon', values: [4] }, { label: 'Tue', values: [7] }, { label: 'Wed', values: [6] },
+export const trendCategories = ['Mon', 'Tue', 'Wed']
+export const trendValues = [4, 7, 6]
+export const trendSeries: NessieChartSeries[] = [
+  { label: 'Closed tickets', tone: { status: 'success' }, values: trendValues },
 ]

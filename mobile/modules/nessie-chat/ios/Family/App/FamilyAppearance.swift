@@ -3,71 +3,21 @@ import NessieUI
 import SwiftUI
 import UIKit
 
-/// The family's own design (`packages/family-ui`): its colours by day and by night, and its shape.
-/// Screens never name a colour; they read the design system.
-enum FamilyAppearance {
-  private static func css(_ colour: Color) -> String {
-    var red: CGFloat = 0
-    var green: CGFloat = 0
-    var blue: CGFloat = 0
-    UIColor(colour).getRed(&red, green: &green, blue: &blue, alpha: nil)
-    return String(format: "#%02x%02x%02x", Int((red * 255).rounded()), Int((green * 255).rounded()),
-      Int((blue * 255).rounded()))
-  }
-
-  /// The same colours by the names the app's conversation reads.
-  static func values(dark: Bool, view: FamView, language: String) -> [String: String] {
-    let palette = dark ? FamPalette.night : .day
-    let page = css(palette.page)
-    let ink = css(palette.ink)
-    let muted = css(palette.inkMuted)
-    let action = css(palette.action)
-    let onAction = css(palette.onAction)
-    return [
-      "surface": page, "rail": page, "list": page, "text": ink, "ink": ink, "railInk": ink, "textMuted": muted,
-      "muted": muted, "divider": css(palette.line), "controlSurface": css(palette.surface),
-      "controlPressed": css(palette.pressed), "accent": action, "onAccent": onAction, "contentAccent": action,
-      "contentOnAccent": onAction, "link": css(palette.link), "contentSelection": css(palette.actionSoft),
-      "selection": css(palette.actionSoft), "success": css(palette.good), "warning": css(palette.alert),
-      "danger": css(palette.danger), "clearance": "0", "language": language, "view": view.rawValue
-    ]
-  }
-
-  /// One navigation bar for every screen: the page's own ground, with no line under it.
-  static func dress(_ bar: UINavigationBar, palette: ChatPalette) {
-    let appearance = UINavigationBarAppearance()
-    appearance.configureWithOpaqueBackground()
-    appearance.backgroundColor = UIColor(palette.rail)
-    appearance.shadowColor = .clear
-    appearance.titleTextAttributes = [.foregroundColor: UIColor(palette.railInk)]
-    bar.standardAppearance = appearance
-    bar.scrollEdgeAppearance = appearance
-    bar.compactAppearance = appearance
-    bar.tintColor = UIColor(palette.link)
-    bar.overrideUserInterfaceStyle = palette.railScheme == .dark ? .dark : .light
-  }
-}
-
+/// The family's own design (`packages/family-ui`), as the app's screens receive it. Screens never
+/// name a colour; they read the design system.
 extension ChatPalette {
   var famPalette: FamPalette { contentScheme == .dark ? .night : .day }
   /// Who is looking.
   var famView: FamView { FamView(rawValue: values["view"] ?? "") ?? .grownUp }
 
-  /// Draws the family's design everywhere this palette goes, each person in their own colour.
-  func dressFamily(_ people: [String: FamPersonColour]) {
+  /// Draws the family's design everywhere this palette goes, each person in their own colour. The
+  /// app names who is looking (`view`) and everybody's colour (`people`) in the family app alone.
+  func dressFamily() {
+    guard values["view"] != nil else { return }
+    let named = try? JSONDecoder().decode([String: String].self, from: Data((values["people"] ?? "{}").utf8))
     let palette = famPalette
-    let theme = palette.theme(people: people.mapValues { $0.ink(palette) })
+    let theme = palette.theme(people: (named ?? [:]).mapValues { (FamPersonColour(rawValue: $0) ?? .family).ink(palette) })
     if theme != self.theme { self.theme = theme }
-  }
-}
-
-extension FamilyViewer.Presentation {
-  var view: FamView {
-    switch self {
-    case .grownUp: return .grownUp
-    case .child: return .child
-    case .young: return .young
-    }
   }
 }
 

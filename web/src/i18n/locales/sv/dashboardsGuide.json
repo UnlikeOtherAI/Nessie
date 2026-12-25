@@ -69,7 +69,8 @@
     "after": [
       "Ordningen sparas i slutet av varje dra eller storleksändring: raden under titeln säger <strong>Sparar…</strong>, och sedan <strong>Sparad</strong>. <strong>Klar</strong> lämnar bara redigeringen, så det finns inget att spara eller kassera. Om någon annan ändrat instrumentpanelen medan du ordnade den, säger raden <strong>Uppdaterad av någon annan just nu</strong> och instrumentpanelen laddas om med deras ändring.",
       "En instrumentpanel har en separat ordning för breda, medelstora och telefonbredda skärmar. Du ordnar den du tittar på.",
-      "En instrumentpanel som öppnas bredvid en konversation ordnas på samma sätt, med <strong>Redigera layout</strong> och <strong>Klar</strong>."
+      "En instrumentpanel som öppnas bredvid en konversation ordnas på samma sätt, med <strong>Redigera layout</strong> och <strong>Klar</strong>.",
+      "Du kan också ordna en instrumentpanel i telefon- och surfplatteapparna: välj <strong>Redigera</strong> i menyn längst upp till höger och dra en widget i dess handtag, eller använd valen för flytt och storlek i dess meny. En telefon visar en kolumn, där du ändrar widgetarnas ordning och höjd; på en bredare skärm kan du också ändra bredden och lägga dem sida vid sida."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Välj <strong>Lägg till widget</strong>. Widgeten visas längst ner på instrumentpanelen; dra den dit den hör hemma."
     ],
     "after": [
-      "Panelen lägger till en widget i sin enklaste form och använder källor som redan finns. För att ansluta en ny källa, ändra eller ta bort en widget, eller lägga till en jämförelse med en tidigare period, en trendlinje på ett kort, kolumner i stället för en linje, eller statusbrickor i en tabell, be Dashboard Designer."
+      "Panelen lägger till en widget i sin enklaste form och använder källor som redan finns. För att ansluta en ny källa, ändra eller ta bort en widget, eller lägga till en jämförelse med en tidigare period, en trendlinje på ett kort, kolumner i stället för en linje, eller statusbrickor i en tabell, be Dashboard Designer. I telefon- och surfplatteapparna kan du också ändra eller ta bort en widget själv: medan du redigerar instrumentpanelen väljer du <strong>Redigera</strong> eller <strong>Ta bort</strong> i widgetens meny."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Kontrollera vad som ändrats på en instrumentpanel",
     "steps": [
-      "Öppna instrumentpanelen och välj <strong>Historik</strong>.",
+      "Öppna instrumentpanelen och välj <strong>Historik</strong>. I telefon- och surfplatteapparna väljer du <strong>Versioner</strong> i menyn längst upp till höger.",
       "Under <strong>Versioner</strong> kontrollerar du när instrumentpanelen ändrades, vad som ändrades och om en agent gjorde ändringen."
     ],
     "after": [

@@ -1,7 +1,7 @@
 import XCTest
 
 /// What the family keeps: lists, the calendar, notes and the Safe.
-final class FamilyThingsTests: FamilyProbeCase {
+final class FamilyThingsTests: FamilyWalkCase {
   func testLists() throws {
     try server("reset")
     try open("/family/lists")

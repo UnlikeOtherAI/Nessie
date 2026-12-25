@@ -47,6 +47,7 @@ struct BankImport: View {
         if let error { NessieNotice(financeCopy(error), tone: .warning) }
         NessieButton(bankCopy("review"), variant: .primary, fullWidth: true, action: check).disabled(input == nil)
       }.disabled(reviewing)
+        .financeUnsaved(!text.isEmpty || !end.isEmpty || !closing.isEmpty || account != nil || files.selection != nil)
     }
   }
 
@@ -96,7 +97,7 @@ struct BankImport: View {
         NessieNotice(bankCopy("noNewRows"))
       }
       NessieButton(financeCopy("cancel")) { result = .null; source = [:] }
-    }
+    }.financeUnsaved(true)
     if !rows.isEmpty { BankRows(value: result) }
     if issues.isEmpty && existing.isEmpty && (rows.isEmpty || rows.contains(where: { !$0["duplicate"].yes })) {
       NessieSection {

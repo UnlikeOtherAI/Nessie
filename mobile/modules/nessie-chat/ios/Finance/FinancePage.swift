@@ -48,6 +48,7 @@ struct FinancePage: View {
       } else { NessieSpinner(financeCopy("cash.loading")) }
     }
     .modifier(FinanceFileHost())
+    .modifier(FinanceLeaveGuard { action("back", "") })
     .id(ObjectIdentifier(api))
     .id(api.path)
     .navigationTitle(route.title)
@@ -63,6 +64,7 @@ struct FinancePage: View {
 
 /// A new route, team grant or visit to the foreground starts without an admitted page.
 private struct FinanceAdmission: View {
+  @Environment(\.nativeListColumn) private var listColumn
   let api: ChatAPI
   let route: FinanceRoute
   let action: ChatAction
@@ -111,12 +113,12 @@ private struct FinanceAdmission: View {
             case .cashLookup: CashLookup(session: session)
             case .cashEdit: CashEditor(session: session)
             case .cash: FinanceCashList(session: session)
-            case .menu where UIDevice.current.userInterfaceIdiom != .pad:
+            case .menu where listColumn || UIDevice.current.userInterfaceIdiom != .pad:
               FinanceMenu(session: session, superAdmin: superAdmin)
             case .home, .menu: FinanceHome(session: session)
             case .time: FinanceTime(session: session)
             }
-          }.modifier(FinanceGuide(route: route))
+          }
         } else {
           FinanceTerms(api: api, document: status["document"], path: route.path,
                        decline: { action("navigate", "/channels") }, refresh: { retry += 1 })
@@ -157,6 +159,8 @@ struct FinanceRead<Value, Content: View>: View {
   let session: FinanceSession
   var retireOnRenewal = false
   var failureKey: ((Error) -> String)?
+  /// A refusal offers the way to Team access, where the web offers it.
+  var accessDoorway = false
   let load: () async throws -> Value
   @ViewBuilder let content: (Value, @escaping () -> Bool, @escaping () -> Void) -> Content
   @State private var value: Value?
@@ -167,7 +171,14 @@ struct FinanceRead<Value, Content: View>: View {
   var body: some View {
     Group {
       if let errorKey {
-        NessieErrorState(financeCopy(errorKey), retry: refresh)
+        VStack(spacing: NessieSpace.s8) {
+          NessieErrorState(financeCopy(errorKey), retry: refresh)
+          if accessDoorway && errorKey == "financeNativeSummary.state.denied" {
+            NessieButton(financeCopy("access.title")) {
+              if session.active { session.open(session.settingsAddress("access")) }
+            }
+          }
+        }
       } else if let value, current() {
         content(value, current, refresh)
       } else { NessieSpinner(financeCopy("cash.loading")) }
@@ -204,7 +215,9 @@ struct FinanceRead<Value, Content: View>: View {
         guard !Task.isCancelled else { return }
         value = nil
         let denied = (error as? ChatFailure)?.status == 403
-        let fallback = "financeNativeSummary.state." + (denied ? "denied" : "unavailable")
+        // Too many invoices to total is its own answer: trying again cannot help.
+        let limit = (error as? ClientsFinanceProblem) == .tooMany
+        let fallback = "financeNativeSummary.state." + (limit ? "tooMany" : denied ? "denied" : "unavailable")
         errorKey = failureKey?(error) ?? fallback
         return
       }
