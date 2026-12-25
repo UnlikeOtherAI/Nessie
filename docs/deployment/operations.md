@@ -26,13 +26,13 @@ recovery on its own and goes healthy.
 
 With a token, Nessie can link a coding session's pull request to its ticket, or open it, and then follow its state, conflicts, checks and comments. Without one, sessions still work and publishing answers "A project publisher is required."
 
-1. On GitHub, signed in as the account that connected the repository's webhook, create a fine-grained token. Resource owner: the repository's owner. Repository access: that one repository. Permissions: Contents, Metadata, Checks, Commit statuses and Actions read-only, Pull requests read and write.
+1. On GitHub, signed in as the account that connected the repository's webhook, create a fine-grained token. Resource owner: the repository's owner. Repository access: that one repository. Permissions: Contents, Metadata, Commit statuses and Actions read-only, Pull requests read and write. GitHub offers no Checks permission for these tokens, so check runs outside Actions stay unverified.
 2. Save it on the host as `/srv/nessie-secrets/ticket-publishers/<name>`, mode 600.
 3. Add a row to `publishers.json` in the same folder:
 
    ```json
    [{ "organizationId": "…", "teamId": "…", "projectId": "…", "host": "github.com", "repositoryId": "…",
-      "publisherTokenFile": "/run/secrets/ticket-publishers/<name>", "ticketOrigin": "https://nessie.works" }]
+      "publisherTokenFile": "/run/secrets/ticket-publishers/<name>", "ticketOrigin": "https://api.nessie.works" }]
    ```
 
 `nessie-worker` reads both files on every use, so a change needs no restart. Rotate the token by replacing its file before it expires. Fields and rules: [ticket writers](../standards/ticket-writers.md#operator-setup).
