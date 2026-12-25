@@ -141,7 +141,7 @@ struct FamilyCalendarEntrySheet: View {
     NessieSection {
       NessieDateField(familyText("calendar.entry.day"), selection: $draft.day, mode: .date)
         .padding(.horizontal, NessieSpace.s16)
-      NessieSwitchRow(familyText("calendar.allDay"), icon: .clock, isOn: Binding(
+      NessieSwitchRow(familyText("calendar.allDay"), isOn: Binding(
         get: { !draft.timed }, set: { draft.timed = !$0 }))
       if draft.timed {
         NessieDateField(familyText("calendar.entry.from"), selection: $draft.start, mode: .time)

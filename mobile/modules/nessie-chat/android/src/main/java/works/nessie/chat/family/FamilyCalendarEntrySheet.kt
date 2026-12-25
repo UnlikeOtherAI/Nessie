@@ -194,7 +194,6 @@ private fun FamilyEntryWhen(form: FamilyEntryForm) {
         }
         NessieSwitchRow(
             session.fam("calendar.allDay"), !draft.timed, { form.change(draft.copy(timed = !it)) },
-            icon = NessieIconName.Clock,
         )
         if (draft.timed) {
             NessiePageMargin {

@@ -221,9 +221,6 @@ public struct FamHours: View {
     return GeometryReader { room in
       ZStack(alignment: .topLeading) {
         Button(action: day.add) { lines(shown) }.buttonStyle(.plain).accessibilityLabel(day.addLabel)
-        if day.isToday, let now, now >= shown.lowerBound * 60, now <= shown.upperBound * 60 {
-          nowLine.offset(x: -4, y: top(now) - 4)
-        }
         ForEach(places, id: \.key) { place in
           if let entry = entries[place.key] {
             let width = room.size.width / CGFloat(place.lanes)
@@ -233,6 +230,9 @@ public struct FamHours: View {
               .frame(width: max(width - 1, 0), height: max(CGFloat(place.end - place.start) / 60 * hour - 1, 0))
               .offset(x: CGFloat(place.lane) * width, y: top(place.start))
           }
+        }
+        if day.isToday, let now, now >= shown.lowerBound * 60, now <= shown.upperBound * 60 {
+          nowLine.offset(x: -4, y: top(now) - 4)
         }
       }
     }

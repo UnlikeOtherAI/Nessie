@@ -138,7 +138,7 @@ fun FamSwitchRow(
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = palette.onAction, checkedTrackColor = palette.action,
                     checkedBorderColor = Color.Transparent, uncheckedThumbColor = palette.onAction,
-                    uncheckedTrackColor = palette.mark, uncheckedBorderColor = Color.Transparent,
+                    uncheckedTrackColor = palette.pressed, uncheckedBorderColor = Color.Transparent,
                 ),
             )
         }

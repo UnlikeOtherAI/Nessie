@@ -109,7 +109,7 @@ internal fun ConversationMessage(
         } else emptyList()
     val side = transcriptSide(channel, mine && role == "user")
     NessieMessageRow(
-        if (status.isEmpty() || webhook.isNotEmpty()) name else "$name $status", t.date(message.transcriptTime()),
+        if (status.isEmpty() || webhook.isNotEmpty()) name else "$name $status", t.clock(message.transcriptTime()),
         {
             if (readable) NessiePressable({ showAuthor = true }) {
                 TranscriptAvatar(session, name, if (role == "assistant") agent else author, role == "assistant", message.text("userId"))

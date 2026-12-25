@@ -197,7 +197,7 @@ private fun Axis(shown: IntRange, hour: Dp, hourLabel: (Int) -> String) {
 private const val EMPTY = "empty"
 private const val NOW = "now"
 
-/** The empty day to press, the line of now, and the blocks over them at their hours and lanes. */
+/** The empty day to press, the blocks at their hours and lanes, and the line of now over them. */
 @Composable
 private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?, isTight: (Int) -> Boolean) {
     val palette = LocalFamPalette.current
@@ -219,13 +219,13 @@ private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?, is
                         }
                     },
             )
-            if (line != null) NowLine(Modifier.layoutId(NOW))
             for (place in places) {
                 entries[place.key]?.let { entry ->
                     val shape = if (place.end - place.start < ONE_LINE) BlockShape.Line else BlockShape.Full
                     Block(entry, shape, isTight(place.lanes), Modifier.layoutId(place))
                 }
             }
+            if (line != null) NowLine(Modifier.layoutId(NOW))
         },
         modifier = Modifier.fillMaxSize().testTag("fam.hours." + day.id),
     ) { measurables, constraints ->

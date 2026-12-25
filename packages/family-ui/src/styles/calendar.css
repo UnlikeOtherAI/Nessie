@@ -55,7 +55,7 @@ button.fam-entry:hover { background: var(--fam-surface); box-shadow: 0 0 0 8px v
 .fam-hours-axis time { position: absolute; transform: translateY(-50%); color: var(--fam-ink-muted); font: var(--fam-text-small); font-variant-numeric: tabular-nums; }
 .fam-hours-day { background: repeating-linear-gradient(to bottom, var(--fam-line) 0 1px, transparent 1px calc(var(--fam-size-hour) * var(--fam-scale))); }
 .fam-hours-add { position: absolute; inset: 0; border: 0; background: none; cursor: copy; }
-.fam-now { position: absolute; z-index: 0; right: 0; left: -4px; border-top: 1.5px solid var(--fam-link); pointer-events: none; }
+.fam-now { position: absolute; z-index: 2; right: 0; left: -4px; border-top: 1.5px solid var(--fam-link); pointer-events: none; }
 .fam-now::before { position: absolute; top: -5px; left: 0; width: 8px; height: 8px; border-radius: var(--fam-radius-full); background: var(--fam-link); content: ''; }
 
 .fam-block { position: absolute; z-index: 1; display: flex; min-width: 0; box-sizing: border-box; flex-direction: column; align-items: flex-start; justify-content: flex-start; overflow: hidden; padding: 5px 6px 4px 11px; border: 0; border-radius: var(--fam-radius-block); background: var(--fam-wash); box-shadow: 0 0 0 1px var(--fam-page); color: var(--fam-ink); font: var(--fam-text-strong); letter-spacing: var(--fam-track-strong); text-align: start; }

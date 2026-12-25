@@ -156,7 +156,7 @@ object FamRadius {
 /** Fixed measurements. */
 object FamSize {
     val time: Dp = 50.dp
-    val timeLong: Dp = 68.dp
+    val timeLong: Dp = 76.dp
     val stripe: Dp = 3.dp
     val disc: Dp = 28.dp
     val discSmall: Dp = 22.dp
