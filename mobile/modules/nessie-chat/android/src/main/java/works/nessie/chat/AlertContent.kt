@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import java.util.Locale
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -20,7 +21,7 @@ internal fun alertDestination(alert: JSONObject): String? {
             val user = nested("supervisorConcern", "memberUserId")
             val conversation = nested("supervisorConcern", "threadId")
             if (user.isEmpty() || conversation.isEmpty()) "/admin/people"
-            else "/admin/people/$user/conversations/$conversation"
+            else "/admin/people/$user/conversations?conversation=$conversation"
         }
         "safeguarding_case" -> "/admin/advanced/safeguarding" +
             nested("safeguardingCase", "caseId").suffix("/")
@@ -39,7 +40,8 @@ internal fun alertDestination(alert: JSONObject): String? {
         "board_source_health" -> id("boardSourceId").takeIf { it.isNotEmpty() && project.isNotEmpty() }
             ?.let { "/projects/$project/settings?section=sources&source=$it" }
         "clients_attention" -> {
-            val account = alert.obj("clientsAttention").text("reason") in setOf("channel_needs_reconnecting", "service_paused")
+            val account = alert.obj("clientsAttention").text("reason") in
+                setOf("channel_needs_reconnecting", "service_paused", "website_chat_busy")
             "/comms" + if (account) id("commsEndpointId").suffix("/accounts/")
                 else id("commsConversationId").suffix("/conversations/")
         }
@@ -86,7 +88,9 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
         }
         "safeguarding_case" -> t("A safeguarding case is waiting for review")
         "sms_application_decision" -> a.obj("smsApplicationDecision").let {
-            val country = it.text("country")
+            val code = it.text("country")
+            val country = if (code.isEmpty()) "" else
+                Locale.Builder().setRegion(code).build().getDisplayCountry(t.locale).ifEmpty { code }
             when (it.text("status")) {
                 "approved" -> t("Your %@ SMS number application was approved — choose a number", country)
                 "rejected" -> t("Your %@ SMS number application was rejected — see why", country)
@@ -127,7 +131,15 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
                 else -> t("%@ invited you to %@", sender, target)
             }
         }
-        "trigger_health" -> t("A scheduled task stopped running")
+        "trigger_health" -> scheduleStopped(a.text("scheduledTriggerFailure"), t)
+        "deep_crm_tools_changed" -> a.text("deepCrmTeamName").let {
+            if (it.isEmpty()) t("DeepCRM added or changed tools that need a grant")
+            else t("DeepCRM added or changed tools for %@ that need a grant", it)
+        }
+        "deep_crm_sync_health" -> a.text("deepCrmTeamName").let {
+            if (it.isEmpty()) t("DeepCRM sync needs you to sign in again")
+            else t("DeepCRM sync for %@ needs you to sign in again", it)
+        }
         "trigger_machine_access" -> t("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer",
             a.text("triggerName").ifEmpty { t("A ticket trigger") })
         "automatic_membership_health" -> a.text("automaticMembershipRuleTeamName").let {
@@ -206,6 +218,22 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
     }
 }
 
+private fun scheduleStopped(failure: String, t: PageCopy): String {
+    val cause = when (failure) {
+        "agent_run_failed" -> "The scheduled agent run failed."
+        "workflow_run_failed" -> "The scheduled workflow run failed."
+        "delivery_failed" -> "The schedule could not start after its final delivery attempt."
+        else -> return t("A scheduled task stopped running")
+    }
+    return t(cause) + " " + t("Fix the error, then select Resume.")
+}
+
+private fun provider(code: String, t: PageCopy): String = when (code) {
+    "whatsapp" -> "WhatsApp"
+    "email" -> t("Email")
+    else -> code.replaceFirstChar { it.uppercase() }
+}
+
 private fun clientsAttention(value: JSONObject?, t: PageCopy): String {
     if (value == null) return t("A Clients channel needs attention")
     val channel = value.text("channelLabel")
@@ -213,7 +241,10 @@ private fun clientsAttention(value: JSONObject?, t: PageCopy): String {
     val name = value.text("customerLabel")
     val customer = name.ifEmpty { t("a customer") }
     return when (value.text("reason")) {
-        "channel_needs_reconnecting" -> t("%@ on %@ needs reconnecting", channel, value.text("provider").replaceFirstChar { it.uppercase() })
+        "channel_needs_reconnecting" -> t("%@ on %@ needs reconnecting", channel, provider(value.text("provider"), t))
+        "website_chat_busy" ->
+            t("%@: today’s automatic replies reached your alert number. The agent keeps answering", channel)
+        "nessie_support_report" -> t("%@ reported a problem to Nessie Support", customer)
         "service_paused" -> t("A service on %@ stopped: whoever saved it no longer manages the channel. A manager saves it again to resume it", channel)
         "agent_needs_help" -> if (name.isEmpty()) t("%@ needs help with a customer", agent) else t("%@ needs help with %@", agent, name)
         "customer_hot_lead" -> t("%@ marked %@ as a hot lead", agent, customer)

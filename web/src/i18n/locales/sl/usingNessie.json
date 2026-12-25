@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Spoznajte okolje",
       "text": [
-        "Ko odprete naslov svoje ekipe Nessie, začnete v <strong>Kanali</strong>. Z navigacijo na levi v računalniku ali zavihki na dnu v telefonu se premikate med območji. V brskalniku telefona preverite <strong>Več</strong>, če zavihka ni na zaslonu. Ko znova odprete aplikacijo za Android, lahko izberete, kam želite iti, medtem ko Nessie preverja, ali ste prijavljeni. Dotaknite se nedavno uporabljenega kanala. Odprl se bo, ko Nessie potrdi, da imate še vedno dostop.",
-        "V Androidu se v začetnem meniju pomaknite navzdol, da vidite več kanalov v velikih skupinah.",
+        "Ko odprete naslov svoje ekipe Nessie, začnete v <strong>Kanali</strong>. Z navigacijo na levi v računalniku ali zavihki na dnu v telefonu se premikate med območji. V brskalniku telefona preverite <strong>Več</strong>, če zavihka ni na zaslonu.",
         "Vrnite se v <strong>Kanali</strong>, da <conversations>nadaljujete pogovor</conversations>, odprite <strong>Projekte</strong>, da <projects>poiščete projekt</projects>, ali odprite <strong>Dokumente</strong>, da <documents>poiščete datoteko</documents>.",
         "Uporabite <strong>Nedavni kanali</strong>, da se vrnete v pogovor, ki ste ga obiskali. V računalniku uporabite <strong>Nazaj</strong> in <strong>Naprej</strong> v zgornji vrstici, da sledite prejšnjim mestom."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "V <docs>dokumentih Nessie</docs> poiščite korake za opravilo. Če želite prijaviti težavo ali predlagati izboljšavo, odprite meni računa in izberite <strong>Pošlji povratne informacije</strong>. V telefonu meni računa poiščite na vrhu <strong>Kanalov</strong>.",
         "Vprašate lahko tudi katerega koli agenta s svojimi besedami, na primer »Kako dodam sodelavca?«. Korake poišče v tej dokumentaciji in doda povezavo do strani. Recite »Pelji me tja« in stran vam odpre."
+      ]
+    },
+    "phoneApps": {
+      "title": "Aplikacije za telefon",
+      "items": [
+        "Po posodobitvi na nove aplikacije za telefon se vsi enkrat znova prijavijo. Tudi izbris in ponovna namestitev aplikacije vas odjavi.",
+        "En telefon sprejme do šest računov; dodate in preklapljate jih v meniju računa. Z odjavo se iz telefona odstranijo shranjeni podatki in obvestila tega računa.",
+        "Aplikacije hranijo kopijo klepetov, projektov, zahtevkov, dokumentov, tabel, nadzornih plošč, seznamov strank in Družine, zato se zasloni odprejo takoj in se nato posodobijo.",
+        "Ne hranijo kopij skrbniških strani, Financ, povezane pošte, opozoril, gesel, varnostnih zaslonov Družine ali rezultatov iskanja.",
+        "Dev hrani seje, ki ste jih odprli. Sejo T3 Code je mogoče brati, tudi ko je njen računalnik ugasnjen.",
+        "Skrbništvo in Vaše nastavitve imajo enake strani kot spletna aplikacija; kaj vidite, je odvisno od vaše vloge. Povezave do strani v Nessie v odgovoru agenta ali na kartici se odprejo v aplikaciji. Deljene povezave in javni obrazci se odprejo v brskalniku.",
+        "Če želite prijaviti težavo, stresite telefon ali tablico. Odprejo se povratne informacije s priloženo sliko zaslona, ki jo lahko pred pošiljanjem odstranite. Dokler je na zaslonu geslo ali ključ, se ne zgodi nič."
       ]
     }
   }

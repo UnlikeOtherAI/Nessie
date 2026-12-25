@@ -247,9 +247,10 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "Ar ríomhaire, oscail <strong>Clients</strong> chun <strong>Dashboard</strong> a fheiceáil. Ar iPhone, tapáil <strong>Clients</strong> ar bharra na gcluaisíní nó faoi <strong>More</strong>, ansin roghnaigh leathanach ón roghchlár. Mura bhfuil freagra deimhnithe ar Android, oscail an comhrá arís agus seiceáil an seachadadh sula seolann tú arís é.",
-      "Ar Android, déanann Nessie do sheisiún a athnuachan go huathoibríoch. Má fheiceann tú an rogha triail eile a bhaint as, tapáil í chun an leathanach a athlódáil. Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís. Is féidir leat an clómhéid nó an méid taispeána a athrú i socruithe Android gan do dhréacht a dhúnadh.",
-      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Ar Android, feictear ainm an fhéilire nó an chuntais roghnaithe os cionn an chnaipe a thaispeánann gach féilire. Taispeánann an féilire comhroinnte na rannpháirtithe. Cuireann Taispeáin uile an scagaire daoine ar ais.",
+      "Ar ríomhaire, oscail <strong>Clients</strong> chun <strong>Dashboard</strong> a fheiceáil. Sna haipeanna fóin, tapáil <strong>Clients</strong> sa bharra cluaisíní nó faoi <strong>More</strong>, ansin roghnaigh leathanach ón roghchlár.",
+      "Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís.",
+      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Taispeánann an féilire comhroinnte na rannpháirtithe.",
+      "Sna haipeanna gutháin, tapáil na trí phonc in aice le bosca poist i roghchlár na gcliant chun a shocruithe a oscailt. Faoin bhféilire, míníonn liosta cad is brí le gach dath.",
       "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>. Tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>, agus oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong>.",
       "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
       "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."
@@ -260,7 +261,7 @@
     "text": [
       "Faoi Saolré sa Bhosca Amach, roghnaigh „Gan seoladh fós“ chun teachtaireachtaí atá le hathbhreithniú, sceidealaithe nó curtha ar ais chuig an ngníomhaire a fheiceáil.",
       "Faoi Chliaint, oscail an saolré sa bhosca amach nó sa bhosca isteach. Ní thaispeántar ach céimeanna a bhfuil teachtaireachtaí iontu. Tar éis an chéad seoladh deimhnithe fanann an teachtaireacht sa bhosca amach mar theagmhálaí fuar. Bogann freagra an chliaint an comhrá ar fad go dtí an bosca isteach. Is féidir teachtaireacht leantach a ullmhú ansin agus í a sheiceáil sa bhosca amach ag an gcéim reatha.",
-      "Tá na leaganacha roimhe seo sa stair faoin dréacht nó faoin teachtaireacht seolta. Má d’athscríobh an gníomhaire an teachtaireacht, feicfidh tú anseo freisin an nóta is déanaí faoi na hathruithe a iarradh. Cuireann riarthóirí foirne na céimeanna agus na treoracha in eagar faoi Riarachán › Cliaint › Taifid cliant › Saolré díolacháin. Úsáideann Jev na treoracha chun gach caidreamh a rangú."
+      "Tá na leaganacha roimhe seo sa stair faoin dréacht nó faoin teachtaireacht seolta. Má d’athscríobh an gníomhaire an teachtaireacht, feicfidh tú anseo freisin an nóta is déanaí faoi na hathruithe a iarradh. Cuireann riarthóirí foirne na céimeanna agus na treoracha in eagar faoi Riarachán › Cliaint › Taifid cliant › Saolré díolacháin. Úsáideann Jev na treoracha chun gach caidreamh a rangú. Chun céim a cheartú tú féin, oscail sonraí an chustaiméara ón gcomhrá agus roghnaigh ceann eile faoi Saolré díolacháin."
     ]
   },
   "before": {
@@ -289,8 +290,7 @@
     "after": [
       "Is féidir teachtaireacht nach dteastaíonn freagra uaithi, mar shampla buíochas, a mharcáil <strong>Níl freagra de dhíth</strong> óna roghchlár, ionas nach gcomhairítear an comhrá mar fhanacht a thuilleadh.",
       "An chéad teachtaireacht a sheoltar le <strong>Bosca Amach</strong>, fanann sí ag <strong>Bosca Amach</strong> › <strong>Seolta</strong> go dtí go bhfreagraíonn an cliant; ansin bogann an comhrá go dtí an <strong>Bosca isteach</strong>.",
-      "Má tá an comhrá á bhainistiú agat agus má theipeann ar iatán lódáil, bain triail eile as ó roghchlár na teachtaireachta.",
-      "Ar Android, cuimhníonn Nessie ar ord sórtála do bhosca isteach agus ar na boscaí poist a leathnaigh tú in Cainéil do gach foireann."
+      "Má tá an comhrá á bhainistiú agat agus má theipeann ar iatán lódáil, bain triail eile as ó roghchlár na teachtaireachta."
     ],
     "figure": {
       "alt": "Comhrá Facebook sa bhosca isteach Clients tar éis Tóg seilbh, le Atosaigh freagraí uathoibríocha os cionn na dteachtaireachtaí agus an bosca freagartha faoi.",
@@ -348,14 +348,14 @@
     "title": "Scríobh ríomhphost",
     "text": [
       "Úsáid <strong>Cuir isteach</strong> in <strong>Clients</strong> › <strong>Ríomhphost nua</strong>, dréacht ríomhphoist sa <strong>Bosca Amach</strong>, ríomhphost a osclaítear le <strong>Dréachtaigh le AI</strong>, nó nuair a chumann tú i <strong>Bosca isteach</strong> ó bhosca poist nasctha.",
-      "Sa phost ar Android, oscail na scagairí cuardaigh chun teachtaireachtaí a aimsiú de réir seoltóra, faighteora, ábhair nó dáta. Is féidir leat an t-ábhar iomlán a chur isteach, na spásanna san áireamh.",
+      "Sna haipeanna fóin, oscail na scagairí cuardaigh sa Phost chun teachtaireachtaí a aimsiú de réir seoltóra, faighteora, ábhair nó dáta. Is féidir leat an t-ábhar iomlán a chur isteach, na spásanna san áireamh.",
       "Svaidhpeáil ríomhphost sa liosta chun é a mharcáil mar léite nó neamhléite, é a chur sa chartlann nó tuilleadh gníomhartha a fheiceáil.",
-      "Ar Android, roghnaigh snáitheanna ar roinnt leathanach agus cuir gníomh amháin i bhfeidhm orthu go léir. Mura bhfuil teacht agat ar bhosca poist, oscail a shocruithe sa Phost. Mura n-éiríonn leis an ngníomh ach go páirteach, bain triail eile as ar na snáitheanna atá fós roghnaithe. Seiceálann an ríomhphost an fhoinse sula n-osclaítear dréacht arís. Má theipeann ar an seiceáil, bain triail eile as.",
-      "Ar Android, roghnaigh téacs i ríomhphost formáidithe agus tapáil cnaipe formáidithe. Tapáil ceangaltán chun réamhamharc a fháil ar PDF, ar íomhá nó ar théacs doiciméid Office. Ar tháibléad le scáileán leathan, osclaítear an teachtaireacht taobh leis an liosta.",
+      "Sna haipeanna fóin is féidir roinnt snáitheanna a roghnú agus gníomh amháin a roghnú dóibh uile. Mura bhfuil teacht agat ar bhosca poist, oscail a shocruithe sa Phost. Mura n-éiríonn leis an ngníomh ach go páirteach, bain triail eile as ar na snáitheanna atá fós roghnaithe. Seiceálann an ríomhphost an fhoinse sula n-osclaítear dréacht arís. Má theipeann ar an seiceáil, bain triail eile as.",
+      "Tapáil ceangaltán chun réamhamharc a fháil ar PDF, ar íomhá nó ar théacs doiciméid Office. Ar tháibléad le scáileán leathan, osclaítear an teachtaireacht taobh leis an liosta.",
       "I snáithe ríomhphoist, oscail Tuilleadh chun nasc a roinnt i gcainéal, ceist a chur ar ghníomhaire nó ticéad tionscadail a chruthú. Is féidir leat ceangaltán oiriúnach a sheoladh chuig Airgeadas freisin. Seiceáil cé a fheicfidh an méid a chóipeálann tú ó do bhosca poist príobháideach."
     ],
     "steps": [
-      "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis.",
+      "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis. Sna haipeanna fóin, tapáil <strong>Gnáth-théacs</strong> chun an ríomhphost a sheoladh gan formáidiú, díreach mar a scríobh tú é.",
       "Le haghaidh pictiúir, roghnaigh <strong>Cuir isteach</strong> › <strong>Pictiúr</strong>, ansin <strong>An ríomhaire seo</strong> nó <strong>Doiciméid</strong>. Roghnaigh an pictiúr cuimsithe chun <strong>Cuir nasc leis</strong> nó <strong>Déan cur síos ar an bpictiúr</strong> a úsáid.",
       "Le haghaidh físe, roghnaigh <strong>Cuir isteach</strong> › <strong>Físeán</strong>, ansin <strong>Greamaigh nasc</strong> nó <strong>Doiciméid</strong>. Mura féidir le Nessie íomhá stad a fháil, roghnaigh pictiúr. Brúnn an faighteoir cnaipe an seinnte ar an bpictiúr chun an físeán a oscailt.",
       "Le haghaidh doiciméid, roghnaigh <strong>Cuir isteach</strong> › <strong>Doiciméad</strong> agus roghnaigh é ó <strong>Doiciméid</strong>. Taispeánann an ríomhphost cárta is féidir leis an bhfaighteoir a oscailt.",

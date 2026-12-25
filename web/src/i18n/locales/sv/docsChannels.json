@@ -50,12 +50,12 @@
       "Under <strong>Innan de skriver</strong> bestämmer du om du vill fråga efter namn och e-post, och om besökare måste godkänna dina villkor.",
       "Under <strong>Vem svarar</strong> lägger du till de personer som svarar, väljer den agent som svarar besökare och, under <strong>Svarar från dessa mappar</strong>, de Dokument-mappar den får svara från. Agentens instruktioner för den här chatten ställs också in där. Utan en mapp går varje chatt till ditt team.",
       "Under <strong>Håll den säker</strong> lägger du till din webbplats under <strong>Tillåtna webbplatser</strong> och anger vid hur många automatiska svar per dygn chattens administratörer får besked. Agenten fortsätter svara.",
-      "Under <strong>Sätt den på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in raden på din webbplats, precis före den avslutande body-taggen. På Android kan du dela installationskoden med din webbutvecklare."
+      "Under <strong>Sätt den på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in raden på din webbplats, precis före den avslutande body-taggen."
     ],
     "after": [
       "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen.",
       "Välj mobil, surfplatta och/eller dator under <strong>Show on</strong>. Alla tre är valda från början; avmarkera alla för att dölja chatten överallt. Valet följer webbläsarens bredd: mobil under 768 px, surfplatta 768–1023 px, dator från 1024 px. Förhandsvisningen av utseendet förblir synlig.",
-      "Tryck på <strong>Save</strong> på iPhone när du har redigerat texten. I webbappen sparas ändringarna automatiskt. Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten.",
+      "Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten.",
       "Om du vill ta bort bubblan från din webbplats stänger du av <strong>Visa på din webbplats</strong> under <strong>Sätt den på din webbplats</strong>. Den försvinner inom några minuter, och dess konversationer finns kvar i inkorgen.",
       "Så länge ingen agent svarar besökare står det i sidans status <strong>Ingen agent svarar besökare ännu</strong>, och ditt team besvarar varje chatt i inkorgen."
     ],
@@ -132,7 +132,7 @@
       "Om Nessie säger <strong>Slutför installationen</strong> trycker du på <strong>Försök igen</strong>. Svar är avstängda tills Meta bekräftar numret.",
       "Metainloggningen gäller i 15 minuter. Därefter loggar du in med Meta igen.",
       "Du kan svara inom 24 timmar från kundens senaste meddelande, med text på högst 4 096 tecken. Därefter ligger ditt utkast kvar i svarsrutan, men <strong>Skicka</strong> är avstängd tills kunden skriver igen.",
-      "Foton, röstmeddelanden, videor och filer som kunder skickar sparas tillsammans med meddelandet. Svar är bara text.",
+      "Foton, röstmeddelanden, videor och filer som kunder skickar sparas tillsammans med meddelandet. Röstmeddelanden och videor spelas upp där, och i mobilapparna kan du ändra hastigheten. Svar är bara text.",
       "Nessie skickar aldrig ett svar två gånger. Om WhatsApp inte bekräftar att ett svar kom fram visar meddelandet <strong>Leverans obekräftad</strong>.",
       "Agenter arbetar bara på ett WhatsApp-nummer som är anslutet som <strong>Team</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Öppna kanalens sida och hitta agenten under <strong>Agenter</strong>. På en webbplatschatt finns den i steget <strong>Vem svarar</strong>.",
       "Ge den <strong>Utkast för godkännande</strong> eller <strong>Svarar automatiskt</strong>, eller <strong>Utkast</strong> på e-post. Rutan visas under rollen.",
-      "Tryck på <strong>Save</strong> på iPhone när du har redigerat texten. I webbappen sparas ändringarna automatiskt."
+      "I mobilapparna trycker du på <strong>Save</strong> efter att du har ändrat texten. I webbappen sparas ändringarna automatiskt."
     ],
     "after": [
       "Agenten får dem varje gång en kunds meddelande kommer in på den här kanalen, hållna isär från det kunden skrev. Någon annanstans når de den inte.",

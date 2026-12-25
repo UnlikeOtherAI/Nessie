@@ -90,7 +90,8 @@
     "text": [
       "Opnaðu <dev>Dev → Líkanastillingar</dev> til að ákveða hvaða líkön og áreynslustig sjá um skipulagningu, útfærslu, snöggar lagfæringar og óháðar yfirferðir á tengdum tölvum þínum.",
       "Að para eina líkanafjölskyldu til að skrifa kóða við aðra fjölskyldu til gagnrýnnar yfirferðar grípur blinda bletti sem eitt líkan missir af. Uppfærðu stillingarnar þegar ný líkön birtast á tölvunum þínum — eða stilltu þær beint úr MCP.",
-      "Sjálfgefið biður CTO-umboðsmaður um einn óháðan yfirferðaraðila fyrir litla breytingu sem auðvelt er að afturkalla. Hann biður um tvo, úr ólíkum líkanafjölskyldum, þegar breyting snertir innskráningu, heimildir, reikningagerð, leyndarmál eða vistuð gögn, eða þegar áhættan er óljós. Þínar eigin yfirferðarreglur ganga alltaf fyrir."
+      "Sjálfgefið biður CTO-umboðsmaður um einn óháðan yfirferðaraðila fyrir litla breytingu sem auðvelt er að afturkalla. Hann biður um tvo, úr ólíkum líkanafjölskyldum, þegar breyting snertir innskráningu, heimildir, reikningagerð, leyndarmál eða vistuð gögn, eða þegar áhættan er óljós. Þínar eigin yfirferðarreglur ganga alltaf fyrir.",
+      "Yfirferð stöðvast eftir þrjár umferðir nema verkefnið þitt setji önnur mörk. Ef alvarlegt vandamál er eftir ber umboðsmaðurinn það undir þig með tillögu í stað þess að hefja aðra umferð."
     ]
   },
   "learning": {
@@ -107,7 +108,8 @@
     ],
     "retroTitle": "Keyrðu endurlit byggð á keyrsluferlum",
     "retroText": [
-      "Biddu CTO-umboðsmanninn þinn að keyra verkfræðiendurlit eftir sprett, stórt verkefni eða erfiða viku. Í stað þess að giska úr minni skoðar umboðsmaðurinn nýlegar loknar og misheppnaðar keyrslur í opinberum rásum verkefnisins til að varpa ljósi á hvaða tól klikkuðu oftast, hvaða keyrslur festust í að endurtaka sama bilaða skrefið og hvort villutíðni lækkaði eftir nýjustu vistuðu regluna þína."
+      "Biddu CTO-umboðsmanninn þinn að keyra verkfræðiendurlit eftir sprett, stórt verkefni eða erfiða viku. Í stað þess að giska úr minni skoðar umboðsmaðurinn nýlegar loknar og misheppnaðar keyrslur í opinberum rásum verkefnisins til að varpa ljósi á hvaða tól klikkuðu oftast, hvaða keyrslur festust í að endurtaka sama bilaða skrefið og hvort villutíðni lækkaði eftir nýjustu vistuðu regluna þína.",
+      "Ef umboðsmaðurinn getur notað T3 Code á tengdri Nessie Computer les hann þær forritunarlotur líka. Þegar sama bilun verður oftar en einu sinni leggur hann til lítið endurtakanlegt próf sem bregst á sama hátt, svo þú sjáir hvort lagfæring virkar í raun."
     ]
   },
   "overview": {

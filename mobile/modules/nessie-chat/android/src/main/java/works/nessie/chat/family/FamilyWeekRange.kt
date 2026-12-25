@@ -45,11 +45,21 @@ internal fun FamilyWhoseWeek(
     session: PageSession, people: List<FamilyFace>, chosen: String?, choose: (String?) -> Unit,
 ) {
     NessieChipStrip {
-        NessieChip(session.fam("calendar.whose.everyone"), isSelected = chosen == null, onClick = { choose(null) })
+        FamilyWhoseChoice(session.fam("calendar.whose.everyone"), null, chosen == null) { choose(null) }
         people.forEach { person ->
             key(person.id) {
-                NessieChip(person.said, isSelected = chosen == person.id, onClick = { choose(person.id) })
+                FamilyWhoseChoice(person.said, person.colour, chosen == person.id) { choose(person.id) }
             }
         }
+    }
+}
+
+@Composable
+private fun FamilyWhoseChoice(said: String, colour: String?, selected: Boolean, choose: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FamilyColourDots(listOf(colour))
+        NessieChip(said, isSelected = selected, onClick = choose)
     }
 }

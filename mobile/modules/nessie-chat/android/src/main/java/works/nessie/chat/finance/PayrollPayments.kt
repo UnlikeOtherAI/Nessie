@@ -44,6 +44,7 @@ internal fun PayrollPayments(scope: PayrollScope) {
     var expanded by remember { mutableStateOf("") }
     val choosing = canMark && version == payments.optInt("version")
     fun close() { version = null; selected = emptySet() }
+    FinanceUnsaved(choosing && selected.isNotEmpty() && selected != positive.ifEmpty { eligible }.map { it.id }.toSet())
     NessieSection(title = scope.label("payments")) {
         NessieNotice(scope.label("paymentsHelp"))
         NessieNotice(scope.session.paySummary(run))
@@ -94,6 +95,7 @@ private fun PaidForm(scope: PayrollScope, rows: List<JSONObject>, close: () -> U
     var date by remember { mutableStateOf(today) }
     var account by remember { mutableStateOf("") }
     var reference by remember { mutableStateOf("") }
+    FinanceUnsaved(account.isNotEmpty() || reference.isNotEmpty() || date != today)
     val ready = scope.ready && rows.isNotEmpty() && date.isNotEmpty() && date <= today &&
         validSetupText(account) && validSetupText(reference, required = false)
     NessieNotice(session.payroll("paymentConfirmCount", "count" to rows.size))
@@ -142,6 +144,7 @@ internal fun PayrollPaymentHistory(scope: PayrollScope, allowUndo: Boolean) {
     var batch by remember { mutableStateOf("") }
     var version by remember { mutableIntStateOf(0) }
     var reason by remember { mutableStateOf("") }
+    FinanceUnsaved(reason.isNotEmpty())
     val session = scope.session
     for (row in data.rows("batches")) key(row.id) {
         NessieSection(title = scope.label("paymentHistory")) {

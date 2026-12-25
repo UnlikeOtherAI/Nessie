@@ -17,6 +17,8 @@ struct ClientsCalendarEventEditor: View {
   let people: [ChatValue]
   let saved: (Int?) -> Void
   let accounts: () -> Void
+  /// The most a meeting takes (`MEETING_MAX_GUESTS`).
+  private static let mostGuests = 100
   @Environment(\.dismiss) private var dismiss
   @State private var calendarID: String
   @State private var title: String
@@ -100,6 +102,7 @@ struct ClientsCalendarEventEditor: View {
             else if !missing.isEmpty && guestText == nil {
               Text(calendarText("schedule.noAddress", ["names": missing.joined(separator: ", ")]))
             }
+            Text(calendarText("schedule.howItWorks"))
           }
         } else {
           if !personal {
@@ -177,9 +180,13 @@ struct ClientsCalendarEventEditor: View {
 
   private func submit(removing: Bool = false) {
     guard !busy else { return }
-    busy = true
     problem = nil
     refusal = nil
+    if draft.meeting, guests.count > Self.mostGuests || !guests.allSatisfy(MailAddressParser.isValidEmail) {
+      problem = calendarText("schedule.guestsInvalid", ["max": String(Self.mostGuests)])
+      return
+    }
+    busy = true
     Task { @MainActor in
       defer { busy = false }
       do {
@@ -210,7 +217,7 @@ struct ClientsCalendarEventEditor: View {
           ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"].contains(failure.details["reason"].text) {
           refusal = failure.details["reason"].text
         } else {
-          problem = draft.meeting ? calendarText("schedule.failed") : error.localizedDescription
+          problem = draft.meeting ? calendarText("schedule.failed") : calendarReason(error)
         }
       }
     }

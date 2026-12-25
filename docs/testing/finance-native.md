@@ -31,9 +31,9 @@ the employer settings page.
 To save the hosted phone screenshots outside the checkout, set
 `FINANCE_LIST_SHOTS_DIR` to a temporary directory.
 
-For the installed Admin entry point, use the loopback tablet server with
-`ADMIN_NATIVE_FIXTURE=1`. Return from Agents to Admin and open Finance. Check
-that the app advertises `banks` and `labels` in `nativeFinance`. With the sample
+For the installed app, start the fixture server with `ADMIN_NATIVE_FIXTURE=1` and
+sign in ([Journeys on the installed app](../../mobile/test/tablet-native/README.md)).
+Open Finance from Admin. With the sample
 terms open, check three switches. Accept must remain disabled. Check the fourth
 and submit the sample form. Open Categories and tags from Bank connections,
 then go back to Admin. The `finance` record at `/__tablet-state` should report

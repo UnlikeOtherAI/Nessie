@@ -2,17 +2,50 @@ import { useTranslation } from 'react-i18next'
 import type { AdminItem, AdminPublisher, AdminScreen, AdminSheet } from '../../../lib/native-admin-presentation'
 import { useArchiveConfirmation } from '../../../components/features/settings/useArchiveConfirmation'
 import { useTeamDanger } from '../../../components/features/settings/useTeamDanger'
+import {
+  readArchiveReceipt, requestTeamArchive, teamArchiveSettled, type PendingTeamArchive,
+} from '../../../lib/team-archive'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useToasts } from '../../../providers/ToastProvider'
 import { useConfirmationDelay } from '../../../components/shared/useConfirmationDelay'
 import { AdminContent } from './AdminContent'
+import { appDrawsPictures } from './drawings'
 
 type Frame = AdminScreen & AdminPublisher
 
 export function ArchiveTeam(frame: Frame) {
   const { t } = useTranslation('settings')
-  const action = useTeamDanger()
+  const here = useArchiveHere()
+  // An installed app that opens this in its web page still goes on to the page of the receipt.
+  const action = useTeamDanger(appDrawsPictures() ? here : undefined)
   if (!action) return <AdminContent {...frame} items={[...frame.items,
     { id: 'unavailable', kind: 'notice', tone: 'danger', label: t('danger.unavailable') }]} />
   return <ArchiveFlow {...frame} key={action.teamId} action={action} />
+}
+
+/**
+ * Archiving ends the session that drew this screen, so the app itself says what
+ * became of it, over the sign-in screen by then.
+ */
+function useArchiveHere() {
+  const { t } = useTranslation('settings')
+  const { pushToast } = useToasts()
+  const { readCurrentToken, refreshSession } = useAuthSession()
+  return async (pending: PendingTeamArchive): Promise<void> => {
+    const token = readCurrentToken()
+    if (!token) throw new Error('ORIGINAL_SESSION_REQUIRED')
+    const { ticket, teamName: team } = pending
+    const { status } = await readArchiveReceipt(ticket) ?? await requestTeamArchive(pending, token)
+    const done = () => pushToast({ title: t('danger.doneTitle', { team }),
+      body: `${t('danger.billingStopped')} ${t('danger.deletionHeld')}` })
+    if (status === 'ARCHIVED') done()
+    else {
+      pushToast({ title: t('danger.pendingTitle', { team }), body: t('danger.pendingBody') })
+      void teamArchiveSettled(ticket).then(settled => { if (settled) done() })
+    }
+    // Nobody can use the team now. If this read gets no answer, the app's next one ends the session.
+    await refreshSession().catch(() => undefined)
+  }
 }
 
 function ArchiveFlow({ action, ...frame }: Frame & { action: NonNullable<ReturnType<typeof useTeamDanger>> }) {

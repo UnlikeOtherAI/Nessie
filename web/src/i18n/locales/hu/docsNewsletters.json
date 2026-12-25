@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Válassza ki a színeit és betűtípusait",
     "text": [
-      "A megnyitott kialakítás felül egy sorban mutatja a betűtípus-párokat, jobb oldalt pedig a színsémákat egy pöttyökből álló oszlopban. Nyomjon egyre, és látni fogja, ahogy az e-mail változik. A <strong>Képek</strong> a szakmát változtatja, széles képernyőn pedig az <strong>Asztali</strong> és a <strong>Telefon</strong> mindkét szélességben mutatja az e-mailt. Az <strong>Összes kialakítás</strong> visszavisz a listához."
+      "A megnyitott kialakítás felül egy sorban mutatja a betűtípus-párokat, jobb oldalt pedig a színsémákat egy pöttyökből álló oszlopban. Nyomjon egyre, és látni fogja, ahogy az e-mail változik. A <strong>Képek</strong> a szakmát változtatja, széles képernyőn pedig az <strong>Asztali</strong> és a <strong>Telefon</strong> mindkét szélességben mutatja az e-mailt. Az <strong>Összes kialakítás</strong> visszavisz a listához. Az iPhone-, iPad- és Android-alkalmazásokban ehelyett az e-mail fölötti <strong>Színek</strong> és <strong>Betűtípusok</strong> listából választhat."
     ],
     "figure": {
       "alt": "Egy hírlevél-kialakítás nagyban megnyitva, fölötte négy betűtípus-pár, jobb szélén hat színpötty, és egy Ezt a kialakítást használja gomb.",
@@ -94,8 +94,8 @@
     "text": [
       "A szerkesztőben hat csoportban 31 blokk van. Húzzon egyet az e-mailbe, vagy nyomja meg, hogy a kijelölt blokk után kerüljön be. Jelöljön ki egy blokkot az e-mailben a szövegének és beállításainak módosításához.",
       "Jelölje ki a szavakat egy szövegblokkban, majd az eszköztáron formázza őket vagy adjon hozzá hivatkozást.",
-      "Telefonon húzd oldalra az asztali előnézetet, hogy a levél teljes szélességét lásd.",
-      "Ha Androidon a Vissza gomb megérintése után sikertelen az automatikus mentés, újrapróbálkozhatsz, elvetheted a módosításokat vagy folytathatod a szerkesztést.",
+      "A telefon böngészőjében húzza oldalra az asztali előnézetet, hogy az e-mail teljes szélességét lássa. Az iPhone-, iPad- és Android-alkalmazásokban az <strong>Asztali</strong> a teljes szélességet mutatja, a képernyőhöz kicsinyítve.",
+      "Az iPhone-, iPad- és Android-alkalmazásokban közvetlenül az e-mailben szerkeszt. Koppintson egy blokkra a kijelöléséhez, és írjon a címsorokba, a szövegbe és a gombokba ott, ahol vannak. A kijelölt blokk fölötti vagy alatti pluszjel oda ad hozzá újat. Áthelyezéshez tartsa lenyomva és húzza a blokkot, vagy használja a képernyő alján lévő sávot: <strong>Visszavonás</strong>, <strong>Újra</strong>, <strong>Mozgatás felfelé</strong>, <strong>Mozgatás lefelé</strong>, valamint <strong>Szerkesztés</strong> a blokk beállításaihoz. A sáv menüje megkettőzi vagy eltávolítja a blokkot, illetve áthelyezi a mellette lévő kártyába, oszlopokba vagy sávba. A <strong>Vázlat</strong> az összes blokkot felsorolja, és ha valamelyikre koppint, megnyílnak a beállításai.",
       "Ha valaki más szerkesztette a piszkozatot, töltse be az újabb verziót. Csak akkor erősítse meg, ha el szeretné vetni a nem mentett módosításait.",
       "Ha a csapatod még nem választott képmappát, nyisd meg a hírlevél beállításait a szerkesztőből, és válassz egyet."
     ],
@@ -178,7 +178,7 @@
       "Lépjen a <strong>Hírlevél</strong> › <strong>Feliratkozási űrlapok</strong> menübe, és nyomja meg az <strong>Új feliratkozási űrlap</strong> gombot.",
       "A <strong>Az emberek ide csatlakoznak</strong> alatt válassza ki a listát, amelybe az emberek csatlakoznak — vagy hagyja, hogy az űrlap saját új listát kapjon —, és a <strong>Nyelvet</strong>. Nyomja meg az <strong>Űrlap létrehozása</strong> gombot.",
       "Az <strong>Űrlap</strong> lapon írja meg, mit mond az űrlap, adjon hozzá keresztnév- vagy vezetéknév-mezőt, ha szeretne, válasszon <strong>Megjelenést</strong>, és válassza ki azt a postafiókot, ahonnan a megerősítő e-mail érkezik.",
-      "A <strong>Hozzáadás a weboldalához</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a weboldalába, vagy ossza meg a Nessie által üzemeltetett <strong>Hivatkozás az űrlapra</strong> címet. Androidon erről a képernyőről is megoszthatja a közzétett hivatkozást."
+      "A <strong>Hozzáadás a weboldalához</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a weboldalába, vagy ossza meg a Nessie által üzemeltetett <strong>Hivatkozás az űrlapra</strong> címet."
     ],
     "after": [
       "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést.",

@@ -1,6 +1,9 @@
 import Foundation
 
-struct LedgerLine: Identifiable {
+struct LedgerLine: Identifiable, Equatable {
+  static func == (left: Self, right: Self) -> Bool {
+    (left.account, left.side, left.amount) == (right.account, right.side, right.amount)
+  }
   let id = UUID()
   var account = ""
   var side = "debit"
@@ -12,7 +15,7 @@ func ledgerText(_ value: String) -> String? {
   return (1...240).contains(text.utf16.count) ? text : nil
 }
 
-struct LedgerPosting {
+struct LedgerPosting: Equatable {
   var kind = "manual"
   var date: String
   var memo: String

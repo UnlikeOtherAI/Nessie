@@ -25,7 +25,7 @@ struct FinanceJournal {
     ledgerField.map { state[$0].text } ?? ledger
   }
 
-  private var slot: String {
+  private var slot: FinanceSlot {
     FinanceDeviceStore.slot(api: session.api, sessionID: session.sessionID,
                             key: "operation/" + (ledgerField == nil ? ledger : "setup") + "/" + action + "/" + target)
   }

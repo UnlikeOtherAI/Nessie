@@ -1,4 +1,5 @@
-import { isAdminRole, type MeResponse, type SupervisionAgeBand } from '@nessie/schemas'
+import type { MeResponse, SupervisionAgeBand } from '@nessie/schemas'
+import { isAdminRole } from '@nessie/schemas/membership-roles'
 import familySectionIds from './family-sections.json'
 
 // The family shell's sections (docs/plans/2026-11-17-family-teams/build.md):

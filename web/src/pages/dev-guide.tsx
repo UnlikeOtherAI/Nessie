@@ -113,7 +113,6 @@ export const DevGuidePage = () => {
       <Para text={apps.intro} />
       <Items items={apps.items} />
       <Para text={apps.pages} />
-      <p>{apps.android}</p>
 
       <h2 id="words">{words.title}</h2>
       <table>

@@ -137,6 +137,9 @@ export function clearRange(model: SpreadsheetEngineModel, input: ClearRangeInput
 
 // -------------------------------------------------------------------- format
 
+const WHOLE_ROW = { c0: 1, c1: 16_384 }
+const WHOLE_COLUMN = { r0: 1, r1: 1_048_576 }
+
 export interface StyleEdit {
   /** `"font.b"`, `"font.color"`, `"fill.fg_color"`, `"alignment.horizontal"`, `"num_fmt"`. */
   path: string
@@ -150,12 +153,22 @@ export interface FormatRangeInput {
   styles: readonly StyleEdit[]
 }
 
+/**
+ * What styling a range costs. Whole columns and whole rows are one style each
+ * in the engine, not a million cells, so they count as the lines they are.
+ */
+export function styledCellCount(range: SpreadsheetSelection): number {
+  if (range.r0 === 1 && range.r1 === WHOLE_COLUMN.r1) return range.c1 - range.c0 + 1
+  if (range.c0 === 1 && range.c1 === WHOLE_ROW.c1) return range.r1 - range.r0 + 1
+  return selectionCellCount(range)
+}
+
 export function formatRange(model: SpreadsheetEngineModel, input: FormatRangeInput): SpreadsheetBatchSummary {
   if (input.styles.length === 0) throw rejected('formatRange needs at least one style edit')
   for (const style of input.styles) {
     if (style.path === 'num_fmt') assertSupportedNumberFormatLiterals(style.value)
   }
-  const count = selectionCellCount(input.range)
+  const count = styledCellCount(input.range)
   if (count > SPREADSHEET_LIMITS.maxCellsPerWrite) {
     throw tooLarge(`${formatA1Range(input.range)} is ${count} cells, over the write limit`)
   }
@@ -174,9 +187,6 @@ export type RestructureAction =
   | { kind: 'setRowsHidden' | 'setColumnsHidden'; sheet: number; start: number; end: number; hidden: boolean }
   | { kind: 'setRowsHeight' | 'setColumnsWidth'; sheet: number; start: number; end: number; size: number }
   | { kind: 'setFrozenRowsCount' | 'setFrozenColumnsCount'; sheet: number; count: number }
-
-const WHOLE_ROW = { c0: 1, c1: 16_384 }
-const WHOLE_COLUMN = { r0: 1, r1: 1_048_576 }
 
 /**
  * Row/column structure. `setRowsHidden`, the sizes and the frozen counts are
@@ -272,6 +282,8 @@ export type TabAction =
   | { kind: 'renameSheet'; sheet: number; name: string }
   | { kind: 'moveSheet'; sheet: number; toIndex: number }
   | { kind: 'hideSheet' | 'unhideSheet'; sheet: number }
+  | { kind: 'duplicateSheet'; sheet: number }
+  | { kind: 'setSheetColor'; sheet: number; color: string | null }
 
 /**
  * Sheet-level structure. `newSheet()` always appends, so the new sheet's index
@@ -319,6 +331,19 @@ export function manageTabs(model: SpreadsheetEngineModel, action: TabAction): Sp
       runPaused(model, () =>
         action.kind === 'hideSheet' ? model.hideSheet(action.sheet) : model.unhideSheet(action.sheet),
       )
+      return summaryOf(null, [action.sheet], 0, [])
+    }
+    case 'duplicateSheet': {
+      requireSheet(before.length, action.sheet)
+      if (before.length >= SPREADSHEET_LIMITS.maxSheets) {
+        throw tooLarge(`the workbook already has ${before.length} sheets, the limit is ${SPREADSHEET_LIMITS.maxSheets}`)
+      }
+      runPaused(model, () => model.duplicateSheet(action.sheet))
+      return summaryOf('addSheet', [action.sheet + 1], 0, [])
+    }
+    case 'setSheetColor': {
+      requireSheet(before.length, action.sheet)
+      runPaused(model, () => model.setSheetColor(action.sheet, action.color))
       return summaryOf(null, [action.sheet], 0, [])
     }
   }

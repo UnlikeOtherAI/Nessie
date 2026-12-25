@@ -1,8 +1,22 @@
 import NessieUI
 import SwiftUI
 
-/// The native Nessie Family host on iOS. Routes each family address this build draws to its
-/// SwiftUI screen, built from `NessieUI` components and tied to the active family's grant.
+/// What every family screen is given: the admitted session, its address and the way out of it.
+struct FamilyScreen {
+  let api: ChatAPI
+  let route: FamilyRoute
+  let action: ChatAction
+
+  func navigate(_ destination: String) {
+    guard api.isActive, destination.hasPrefix("/"), !destination.hasPrefix("//") else { return }
+    action("navigate", destination)
+  }
+
+  func back() { action("back", "") }
+}
+
+/// The native Nessie Family host on iOS. Routes each family address to its SwiftUI screen, built
+/// from `NessieUI` components and tied to the active family's grant.
 struct FamilyPage: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
@@ -12,7 +26,7 @@ struct FamilyPage: View {
   var body: some View {
     Group {
       if let route = FamilyRoute(path: path) {
-        page(route).navigationBarTitleDisplayMode(.inline)
+        page(FamilyScreen(api: api, route: route, action: action)).navigationBarTitleDisplayMode(.inline)
       } else {
         ClientsUnavailableView()
       }
@@ -25,22 +39,42 @@ struct FamilyPage: View {
     .accessibilityIdentifier("nessie.native.family")
   }
 
-  private func navigate(_ destination: String) {
-    guard api.isActive, destination.hasPrefix("/"), !destination.hasPrefix("//") else { return }
-    action("navigate", destination)
-  }
-
-  @ViewBuilder private func page(_ route: FamilyRoute) -> some View {
-    switch route.section {
+  @ViewBuilder private func page(_ screen: FamilyScreen) -> some View {
+    switch screen.route.section {
+    case .home:
+      FamilyHomePage(screen: screen)
     case .chats:
-      FamilyChatsPage(api: api, navigate: navigate)
+      FamilyChatsPage(api: api, navigate: screen.navigate)
+    case .newChat:
+      FamilyNewChatPage(screen: screen)
+    case .chat:
+      FamilyConversationPage(screen: screen)
     case .lists:
-      FamilyListsPage(api: api, navigate: navigate)
+      FamilyListsPage(api: api, navigate: screen.navigate)
     case .list:
-      FamilyListPage(api: api, boardID: route.value(2), navigate: navigate, back: { action("back", "") })
+      FamilyListPage(api: api, boardID: screen.route.value(2), navigate: screen.navigate, back: screen.back)
     case .calendar:
-      FamilyCalendarPage(
-        api: api, newEntryDay: route.newEntryDay, navigate: navigate, presentWeb: { action("present-web", "") })
+      FamilyCalendarPage(api: api, newEntryDay: screen.route.newEntryDay, navigate: screen.navigate)
+    case .notes:
+      FamilyNotesPage(screen: screen)
+    case .helpers:
+      FamilyHelpersPage(screen: screen)
+    case .safe:
+      FamilySafePage(screen: screen)
+    case .parents:
+      FamilyParentsPage(screen: screen)
+    case .people:
+      FamilyPeoplePage(screen: screen)
+    case .child:
+      FamilyChildPage(screen: screen)
+    case .plan:
+      FamilyPlanPage(screen: screen)
+    case .me:
+      FamilyMePage(screen: screen)
+    case .help:
+      FamilyHelpPage(screen: screen)
+    case .setup:
+      FamilySetupPage(screen: screen)
     }
   }
 }

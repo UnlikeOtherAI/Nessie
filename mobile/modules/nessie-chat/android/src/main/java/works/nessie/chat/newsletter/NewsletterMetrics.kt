@@ -82,19 +82,24 @@ internal fun NewsletterPerformance(session: PageSession, campaigns: List<JSONObj
         }
     }
     NessieSectionHeader(label("trend"))
-    for ((campaign, totals) in sent) {
-        val name = campaign.clientMarketingLabel()
-        val date = session.copy.date(campaign.text("sentAt"))
-        NessieSection(title = listOf(name, date).filter(String::isNotEmpty).joinToString(" · ")) {
-            for (field in metrics) {
-                val title = newsletterCopy(session, "table.$field")
-                val rate = totals.rate(field)
-                val value = percent.format(rate)
-                NessieValueRow(title, value)
-                NessieProgressBar(rate.toFloat(), "$name $date $title $value",
-                    tone = if (field == "opened") NessieTone.Info else NessieTone.Success)
-            }
-        }
+    // The web's trend: the share that opened and that clicked, campaign by campaign.
+    val day = java.time.format.DateTimeFormatter.ofPattern(
+        android.text.format.DateFormat.getBestDateTimePattern(session.copy.locale, "d MMM"), session.copy.locale,
+    ).withZone(java.time.ZoneId.systemDefault())
+    val days = sent.keys.map { campaign ->
+        parseTime(campaign.text("sentAt"))?.let { day.format(it.toInstant()) }.orEmpty()
+    }
+    NessiePageMargin {
+        NessieSeriesChart(
+            label("trend"), days,
+            listOf("opened" to NessieTone.Accent, "clicked" to NessieTone.Success).map { (field, tone) ->
+                NessieChartSeries(label(field), NessieChartTone.Status(tone), sent.values.map { it.rate(field) })
+            },
+            shape = NessieSeriesShape.Line, curve = NessieSeriesCurve.Smooth, format = { percent.format(it) },
+            placeNames = sent.keys.mapIndexed { place, campaign ->
+                listOf(campaign.clientMarketingLabel(), days[place]).filter(String::isNotEmpty).joinToString(", ")
+            },
+        )
     }
     NessieSection(title = label("ranked")) {
         for ((campaign, totals) in sent.entries.sortedByDescending { it.value.rate("opened") }) {

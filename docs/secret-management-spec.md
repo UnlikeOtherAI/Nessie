@@ -424,8 +424,19 @@ left, and when the row goes. `SecretValueReveal` draws it as text only, inside
 screenshots and element references skip; the sign-in-again fields are private
 DOM too. Copy fetches the value and writes it to the clipboard without drawing
 it; its "Copied" hint clears after 1.8 seconds, as the page's other copy
-buttons' do. Nothing clears the clipboard itself: no copy control in the
-product does, and a page cannot tell whether what is there is still ours.
+buttons' do. On the web nothing clears the clipboard itself: a page cannot tell
+whether what is there is still ours. The phone apps do. Every secret copy goes
+through `SecretPasteboard.swift` or `SecretClipboard.kt`: a Safe password lasts
+as long as a shown one, any other secret 30 minutes. iOS expires the item
+itself. Android marks it sensitive and clears it with a timer, or on the next
+return to the app when the process ended first.
+
+Shaking a phone opens Feedback with a picture of the screen attached. No picture
+is taken, and nothing opens, while a secret is shown or typed: such a control
+says so with `secretOnScreen` (iOS) or `SecretOnScreen` (Android), and a new one
+must too. The picture stays in memory until Feedback takes it, and the person
+can remove it before sending. Android writes it to a cache file only for the
+upload itself.
 
 One control serves both doorways (`SecretValueReveal` with
 `SecretRevealVerificationDialog`): Security › Access keys in every admin

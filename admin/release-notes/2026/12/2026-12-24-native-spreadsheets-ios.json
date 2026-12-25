@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Edit spreadsheets in the iPhone and iPad apps",
+  "changes": [
+    "Open a spreadsheet in Documents and tap a cell twice to edit it. Formulas are calculated as you save each cell, and you see other people’s changes and where they are.",
+    "Format cells, sort, filter, find and replace, and add, move, hide or delete rows, columns and sheets.",
+    "Undo and redo your own changes. If you lose your connection, edits to cells wait and are sent when you are back online, as long as the app stays open."
+  ]
+}

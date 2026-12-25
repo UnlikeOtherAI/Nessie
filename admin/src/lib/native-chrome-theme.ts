@@ -1,4 +1,5 @@
-import type { NativeShellInfo } from './native-shell'
+/** What this file needs of `NativeShellInfo`. The apps read it too, and have no page to describe. */
+type ShellForm = { platform?: string | undefined; formFactor?: string | undefined }
 
 /**
  * The palette the native shell draws its own chrome with, read off the page
@@ -135,10 +136,10 @@ export const readNativeListPalette = (
         listTextMuted: token(list, '--tx2'),
       }
 
-export const isIosPhoneShell = (info: NativeShellInfo | null): boolean =>
+export const isIosPhoneShell = (info: ShellForm | null): boolean =>
   info?.platform === 'ios' && (info.formFactor === 'phone' || info.formFactor === 'large-phone-landscape')
 
-export const isIpadShell = (info: NativeShellInfo | null): boolean =>
+export const isIpadShell = (info: ShellForm | null): boolean =>
   info?.platform === 'ios' && info.formFactor === 'ipad'
 
 /**

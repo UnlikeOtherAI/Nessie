@@ -131,6 +131,7 @@ private fun RoleEditor(
     changed: () -> Unit, save: (RoleAssignment) -> Unit,
 ) {
     var draft by remember { mutableStateOf(member.original) }
+    FinanceUnsaved(draft != member.original)
     fun update(value: RoleAssignment) {
         changed()
         draft = value

@@ -79,5 +79,5 @@ export function isComposePage(address: string, besideList = false): boolean {
   if (isNativeInboxPath(path) || NATIVE_INFO_RE.test(path) || NATIVE_ROOM_RE.test(path)) return true
   const [, root, id] = path.split('/')
   return root === 'channels' && NATIVE_UUID_RE.test(id ?? '')
-    && /^\/channels\/[^/]+\/(?:files|search|tools\/conversations)\/?$/.test(path)
+    && /^\/channels\/[^/]+\/(?:files|search|tools\/(?:browser|conversations))\/?$/.test(path)
 }

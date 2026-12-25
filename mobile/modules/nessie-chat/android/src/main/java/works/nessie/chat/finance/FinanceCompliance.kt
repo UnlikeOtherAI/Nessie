@@ -19,6 +19,7 @@ internal fun FinanceCompliance(session: PageSession) {
     val page = rememberActions()
     val actions = remember(page) { ComplianceActions(page) }
     val tab = session.uri.getQueryParameter("tab") ?: "deadlines"
+    val leave = financeLeave()
     val tabs = listOf("deadlines", "registers", "catalogue")
     FinanceScreen(session, session.compliance("title"), page) {
         if (tab !in tabs || session.uri.queryParameterNames.any { it != "tab" && it != "entityId" }) {
@@ -31,7 +32,7 @@ internal fun FinanceCompliance(session: PageSession) {
                 if (!current() || !desk.enabled) return
                 val query = mutableMapOf("tab" to next)
                 if (entity.isNotEmpty()) query["entityId"] = entity
-                session.open(clientsQuery("/finance/live/compliance", query))
+                leave { session.open(clientsQuery("/finance/live/compliance", query)) }
             }
             if (tab != "catalogue") ComplianceControls(desk) { open(tab, it) }
             if (actions.busy) NessieSpinner(label = session.finance("cash.loading"))
@@ -60,6 +61,7 @@ internal fun FinanceCompliance(session: PageSession) {
 
 @Composable
 private fun ComplianceControls(desk: ComplianceScope, select: (String) -> Unit) {
+    val leave = financeLeave()
     val session = desk.session
     val entity = desk.read.entity
     var year by remember { mutableStateOf("2026") }
@@ -77,7 +79,7 @@ private fun ComplianceControls(desk: ComplianceScope, select: (String) -> Unit) 
             }
             NessieListRow(session.finance("entities.actions.manage"), accessory = NessieRowAccessory.Chevron, onClick = {
                 val path = "/admin/finance?section=entities" + if (entity.isEmpty()) "" else "&entityId=$entity"
-                if (desk.current() && desk.enabled) session.open(path)
+                leave { if (desk.current() && desk.enabled) session.open(path) }
             })
             val label = session.compliance("fields.taxYear")
             NessieFormField(label) {

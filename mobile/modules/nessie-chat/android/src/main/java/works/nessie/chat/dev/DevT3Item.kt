@@ -2,50 +2,12 @@ package works.nessie.chat
 
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
-import java.time.Instant
-
-@Composable
-internal fun DevT3Tools(session: PageSession, path: String, row: JSONObject, actions: PageActions) {
-    var expanded by remember { mutableStateOf(false) }
-    var group by remember { mutableStateOf("") }
-    fun submit(operation: String) {
-        val body = cardJson("action" to operation)
-        if (operation == "snooze") body.put("snoozedUntil", Instant.now().plusSeconds(10_800).toString())
-        if (operation == "create_group") body.put("name", group.trim())
-        actions.submit(operation, session.dev("t3Organize.unknown.body")) {
-            if (!session.post("$path/organize", body).optBoolean("ok")) throw PageFailure("ORGANIZE_FAILED")
-            group = ""
-            expanded = false
-            actions.refresh()
-        }
-    }
-    NessieDisclosure(session.dev("t3Organize.menu", "title" to row.text("title")), expanded, { expanded = it }) {
-        val archived = row.optBoolean("archived")
-        val operations = buildList {
-            if (archived) add("unarchive" to "restore")
-            else {
-                add(if (row.optBoolean("pinned")) "unpin" to "unpin" else "pin" to "pin")
-                add(if (row.optBoolean("snoozed")) "unsnooze" to "wake" else "snooze" to "snoozeIn3Hours")
-                if (!row.optBoolean("running")) {
-                    add(if (row.optBoolean("settled")) "unsettle" to "unsettle" else "settle" to "settle")
-                    if (row.optBoolean("supportsArchive")) add("archive" to "archive")
-                }
-                if (!row.isNull("group")) add("ungroup" to "clearGroup")
-            }
-        }
-        operations.forEach { (operation, key) ->
-            NessieButton(session.devWord("t3Organize", key), enabled = actions.busy == null, onClick = { submit(operation) })
-        }
-        if (!archived && row.optBoolean("supportsGroups")) {
-            NessieTextField(group, { group = it }, session.dev("t3Organize.groupDialog.name"))
-            NessieButton(session.dev("t3Organize.groupDialog.confirm"), enabled = group.isNotBlank() && actions.busy == null,
-                onClick = { submit("create_group") })
-        }
-    }
-}
 
 @Composable
 internal fun DevInspect(session: PageSession, path: String, diff: Boolean, actions: PageActions) {
@@ -65,6 +27,7 @@ internal fun DevInspect(session: PageSession, path: String, diff: Boolean, actio
     if (content.isNotBlank()) SelectionContainer { NessieText(content, role = NessieTextRole.Mono) }
 }
 
+/** One thing a T3 thread did, with the facts the web's row shows for it. */
 @Composable
 internal fun DevT3Item(
     session: PageSession, path: String, row: JSONObject, pending: Set<String>, actions: PageActions,
@@ -77,33 +40,141 @@ internal fun DevT3Item(
         .any { item.optBoolean(it) }
     val initial = row.obj("item").obj("deferredWork").text("cursor")
     val cursor = if (initial.isNotEmpty() && initial == extra.text("initial")) extra.text("next") else initial
+    val at = listOf("completedAt", "updatedAt", "startedAt").map { item.text(it) }
+        .firstOrNull { it.isNotEmpty() }.orEmpty()
+    val title = item.text("title")
+    var expanded by remember(id) { mutableStateOf(false) }
+    val load: @Composable () -> Unit = {
+        if (omitted) NessieButton(session.dev("detail.loadItem"), enabled = actions.busy == null,
+            onClick = { expand("") })
+    }
+    val fold: @Composable (String, String, @Composable () -> Unit) -> Unit = { label, detail, content ->
+        NessieDisclosure(label, expanded, { expanded = it }, detail = detail.ifEmpty { null }) {
+            content()
+            load()
+        }
+    }
     if (cursor.isNotEmpty()) NessieButton(session.dev("detail.loadWork"), enabled = actions.busy == null,
         onClick = { expand(cursor) })
-    when {
-        omitted -> NessieButton(session.dev("detail.loadItem"), enabled = actions.busy == null, onClick = { expand("") })
-        kind in setOf("approval_request", "user_input_request", "secret_request") -> {
+    when (kind) {
+        "user_message", "assistant_message" -> {
+            DevT3Message(session, item.text("text"), at, kind == "user_message",
+                if (row.text("visibility") == "inherited") session.dev("detail.inherited") else "")
+            load()
+        }
+        "proposed_plan" -> {
+            DevT3Message(session, item.text("markdown"), at, false, "", session.dev("t3Session.items.plan"))
+            load()
+        }
+        "reasoning" -> if (item.text("text").isNotEmpty() || omitted) {
+            fold(title.ifEmpty { session.dev("t3Session.items.thinking") }, "") {
+                CardProse(session, item.text("text"))
+            }
+        }
+        "command_execution" -> {
+            val input = item.text("input")
+            val label = "$ " + title.ifEmpty { input.lineSequence().firstOrNull().orEmpty().take(90) }
+                .ifEmpty { session.dev("t3Session.items.command") }
+            val exit = if (item.opt("exitCode") is Number) {
+                session.dev("t3Session.items.exitCode", "code" to item.optInt("exitCode"))
+            } else ""
+            fold(label, exit) {
+                DevCode(input)
+                DevCode(item.text("output"))
+            }
+        }
+        "file_change" -> {
+            val counts = listOfNotNull(
+                if (item.opt("additions") is Number) "+" + item.optInt("additions") else null,
+                if (item.opt("deletions") is Number) "-" + item.optInt("deletions") else null,
+            ).joinToString(" ")
+            fold(item.text("fileName").ifEmpty { session.dev("t3Session.items.fileChange") }, counts) {
+                DevCode(item.text("diffStr"))
+            }
+        }
+        "dynamic_tool" -> fold(
+            title.ifEmpty { item.text("toolName").ifEmpty { session.dev("t3Session.items.tool") } }, "",
+        ) {
+            DevCode(item.text("input"))
+            DevCode(item.text("output"))
+        }
+        "todo_list" -> {
+            NessieText(session.dev("t3Session.items.steps"), role = NessieTextRole.Caption)
+            item.rows("steps").forEach { step ->
+                val mark = when (step.text("status")) {
+                    "completed" -> "✓"
+                    "in_progress", "running" -> "●"
+                    else -> "○"
+                }
+                SelectionContainer { NessieText("$mark ${step.text("text")}") }
+            }
+        }
+        "subagent" -> fold(title.ifEmpty { session.dev("t3Session.items.subagent") }, "") {
+            if (item.text("prompt").isNotEmpty()) CardProse(session, item.text("prompt"))
+            if (item.text("result").isNotEmpty()) CardProse(session, item.text("result"))
+        }
+        "approval_request", "user_input_request", "secret_request" -> {
             val request = item.text("requestId").ifBlank { id }
             if (kind == "secret_request") NessieNotice(devDetails(item.text("label"), item.text("reason")))
             else if (request in pending) DevT3Prompt(session, item, request, actions.busy == null) { body ->
                 actions.submit(request, session.dev("t3Session.requests.failed")) {
-                    if (!session.post("$path/respond", body).optBoolean("responded")) throw PageFailure("RESPONSE_REFUSED")
+                    if (!session.post("$path/respond", body).optBoolean("responded")) {
+                        throw PageFailure("RESPONSE_REFUSED")
+                    }
                     actions.refresh()
                 }
             }
             else CardText(item.text("prompt"))
         }
-        kind == "user_message" || kind == "assistant_message" ->
-            DevT3Message(session, item.text("text"), item.text("at"), kind == "user_message", "")
-        else -> {
-            val text = (listOf("markdown", "input", "text", "output", "diffStr", "message", "summary").map { item.text(it) } +
-                item.rows("steps").map { it.text("text") }).filter(String::isNotBlank).joinToString("\n")
-            val title = listOf("title", "fileName", "toolName").map { item.text(it) }.firstOrNull { it.isNotBlank() }
-            var expanded by remember { mutableStateOf(false) }
-            if (text.isNotBlank()) NessieDisclosure(title ?: session.dev("detail.activity"), expanded, { expanded = it }) {
-                SelectionContainer { NessieText(text, role = NessieTextRole.Mono) }
-            }
+        "error" -> NessieNotice(
+            item.obj("failure").text("message").ifEmpty { session.dev("t3Session.items.errorFallback") },
+            tone = NessieTone.Danger)
+        "system_notice", "run_interrupt_request", "run_interrupt_result" ->
+            if (item.text("message").isNotEmpty()) NessieText(item.text("message"), role = NessieTextRole.Caption)
+        "compaction", "handoff" -> if (item.text("summary").isNotEmpty()) {
+            fold(session.dev("t3Session.items.compaction"), "") { CardProse(session, item.text("summary")) }
+        }
+        "checkpoint" -> {
+            val files = item.optJSONArray("files")?.length() ?: 0
+            NessieText(
+                if (files > 0) session.dev("t3Session.items.checkpointFiles", "count" to files)
+                else session.dev("t3Session.items.checkpoint"),
+                role = NessieTextRole.Caption)
         }
     }
+}
+
+@Composable
+private fun DevCode(text: String) {
+    if (text.isNotEmpty()) SelectionContainer { NessieText(text, role = NessieTextRole.Mono) }
+}
+
+/** A message of a T3 thread: a person's words as typed, the agent's drawn as Markdown, each copyable. */
+@Composable
+internal fun DevT3Message(
+    session: PageSession, text: String, at: String, user: Boolean, meta: String, heading: String = "",
+) {
+    val author = session.dev(if (user) "chat.role.user" else "chat.role.assistant")
+    val clipboard = LocalClipboardManager.current
+    var copied by remember(text) { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1_500L)
+            copied = false
+        }
+    }
+    NessieMessageRow(author, session.copy.date(at), avatar = { NessieAvatar(author) },
+        note = meta.ifBlank { null }, content = {
+            if (heading.isNotEmpty()) NessieText(heading, role = NessieTextRole.Caption)
+            if (user) SelectionContainer { NessieText(text) } else CardProse(session, text)
+            if (text.isNotEmpty()) NessieButton(
+                session.dev(if (copied) "t3Session.copied" else "t3Session.copy"),
+                variant = NessieButtonVariant.Plain, size = NessieButtonSize.Compact,
+                onClick = {
+                    clipboard.setText(AnnotatedString(text))
+                    copied = true
+                })
+        })
 }
 
 @Composable

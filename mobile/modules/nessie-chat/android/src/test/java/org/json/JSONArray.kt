@@ -10,7 +10,7 @@ class JSONArray() {
     }
 
     constructor(collection: Collection<*>) : this() {
-        for (item in collection) list.add(item ?: JSONObject.NULL)
+        for (item in collection) list.add(wrapped(item))
     }
 
     fun length(): Int = list.size
@@ -27,7 +27,7 @@ class JSONArray() {
     fun getJSONArray(index: Int): JSONArray = get(index) as? JSONArray ?: throw JSONException("Not JSONArray at $index")
     fun optJSONArray(index: Int): JSONArray? = opt(index) as? JSONArray
     fun getString(index: Int): String = get(index).toString()
-    fun optString(index: Int, fallback: String = ""): String {
+    @JvmOverloads fun optString(index: Int, fallback: String = ""): String {
         val v = opt(index)
         return if (v == null || v === JSONObject.NULL) fallback else v.toString()
     }

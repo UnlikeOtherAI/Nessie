@@ -35,6 +35,12 @@ enum DevTime {
     return format.localizedString(for: min(date, Date()), relativeTo: Date())
   }
 
+  /// The time of day alone, as a conversation's own lines say it.
+  static func clock(_ raw: String) -> String {
+    guard let date = date(raw) else { return "" }
+    return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: chatLocale()))
+  }
+
   static func dateTime(_ raw: String) -> String {
     guard let date = date(raw) else { return "" }
     return date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: chatLocale()))
@@ -175,15 +181,6 @@ enum DevWords {
     }
     return parts.isEmpty ? devText("machines.noReading") : parts.joined(separator: " · ")
   }
-
-  static func osSymbol(_ platform: String) -> String {
-    switch platform {
-    case "macos": return "apple.logo"
-    case "windows": return "pc"
-    case "linux": return "server.rack"
-    default: return "desktopcomputer"
-    }
-  }
 }
 
 private struct DevReadTask: Equatable {
@@ -272,6 +269,8 @@ private struct DevLoadDemandKey: Equatable {
 struct DevLoadDemand: View {
   let api: ChatAPI
   let machines: [String]
+  /// Whether each computer answered as online; nil when its reading could not be had.
+  var answered: (String, Bool?) -> Void = { _, _ in }
   @Environment(\.nativeClientsPageVisible) private var visible
 
   var body: some View {
@@ -279,10 +278,14 @@ struct DevLoadDemand: View {
       .task(id: DevLoadDemandKey(grant: ClientsGrant(api), machines: machines, visible: visible)) {
         guard visible, !machines.isEmpty else { return }
         while !Task.isCancelled, api.isActive {
-          await withTaskGroup(of: Void.self) { group in
+          await withTaskGroup(of: (String, Bool?).self) { group in
             for machine in machines {
-              group.addTask { _ = try? await api.get("/api/v1/executors/" + ClientsLink.segment(machine) + "/monitor") }
+              group.addTask {
+                let read = try? await api.get("/api/v1/executors/" + ClientsLink.segment(machine) + "/monitor")
+                return (machine, read.map { $0["online"].yes })
+              }
             }
+            for await (machine, online) in group where !Task.isCancelled { answered(machine, online) }
           }
           try? await Task.sleep(for: .seconds(DevLoadDemand.interval))
         }
@@ -340,6 +343,9 @@ struct DevDoorway: View {
           devText("shell.navigation.admin"), devText("shell.adminNav.adminNavigation.groups.computers")
         ].joined(separator: " › ")])) { navigate("/admin/computers") }
           .buttonStyle(.borderedProminent)
+        if let guide = URL(string: "https://nessie.works/docs/executors") {
+          Link(devText("doorway.guide"), destination: guide)
+        }
       }
       .padding(.vertical, 8)
     }

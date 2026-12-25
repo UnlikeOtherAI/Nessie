@@ -54,7 +54,8 @@ type ToastApi = {
   pushToast: (toast: ToastInput) => void
 }
 
-const ToastContext = createContext<ToastApi | null>(null)
+/** Exported for the native app, which shows these messages itself (native-admin/host). */
+export const ToastContext = createContext<ToastApi | null>(null)
 
 /**
  * The admin shell's single toast surface. It owns the stack and the auto-dismiss

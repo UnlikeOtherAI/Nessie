@@ -34,7 +34,7 @@ export default function Account({ publish }: AdminPublisher) {
   const { state } = useAdminList()
   const home: Home = pathname.startsWith('/admin/email-addresses/') ? 'email'
     : pathname.startsWith('/admin/connections/') ? 'company'
-      : pathname.startsWith('/admin/personal/google/') ? 'google' : 'personal'
+      : /^\/(?:admin\/personal|settings)\/google\//.test(pathname) ? 'google' : 'personal'
   const id = pathname.split('/').at(-1)?.replace(/%3a/i, ':') ?? ''
   const query = useAccount(parseListedAccountId(id) ? id : null)
   const detail = query.data

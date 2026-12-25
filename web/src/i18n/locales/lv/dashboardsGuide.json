@@ -69,7 +69,8 @@
     "after": [
       "Izkārtojums saglabājas katras velkšanas vai izmēra maiņas beigās: rinda zem nosaukuma rāda <strong>Saglabā…</strong>, pēc tam <strong>Saglabāts</strong>. <strong>Gatavs</strong> tikai atstāj rediģēšanu, tāpēc nav nekas, ko saglabāt vai atmest. Ja kāds cits mainīja informācijas paneli, kamēr jūs to izkārtojāt, rinda rāda <strong>Nupat atjaunoja kāds cits</strong>, un informācijas panelis ielādējas no jauna ar viņa izmaiņu.",
       "Informācijas panelis glabā atsevišķu izkārtojumu platiem, vidējiem un tālruņa platuma ekrāniem. Jūs izkārtojat to, ko skatāties.",
-      "Informācijas panelis, kas atvērts līdzās sarunai, tiek izkārtots tāpat, ar <strong>Rediģēt izkārtojumu</strong> un <strong>Gatavs</strong>."
+      "Informācijas panelis, kas atvērts līdzās sarunai, tiek izkārtots tāpat, ar <strong>Rediģēt izkārtojumu</strong> un <strong>Gatavs</strong>.",
+      "Paneli var izkārtot arī tālruņa un planšetdatora lietotnēs: izvēlnē augšā pa labi izvēlieties <strong>Rediģēt</strong>, pēc tam velciet logrīku aiz tā roktura vai izmantojiet pārvietošanas un izmēra iespējas tā izvēlnē. Tālrunī redzama viena kolonna, kurā maināt logrīku secību un augstumu; platākā ekrānā varat mainīt arī to platumu un novietot tos blakus."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Izvēlieties <strong>Pievienot logrīku</strong>. Logrīks parādās informācijas paneļa apakšā; velciet to tur, kur tam jābūt."
     ],
     "after": [
-      "Panelis pievieno logrīku vienkāršākajā formā un izmanto jau esošos avotus. Lai savienotu jaunu avotu, mainītu vai noņemtu logrīku vai pievienotu salīdzinājumu ar iepriekšēju periodu, tendences līniju kartītei, kolonnas līnijas vietā vai statusa čipus tabulā, pajautājiet Informācijas paneļu dizaineram."
+      "Panelis pievieno logrīku vienkāršākajā formā un izmanto jau esošos avotus. Lai savienotu jaunu avotu, mainītu vai noņemtu logrīku vai pievienotu salīdzinājumu ar iepriekšēju periodu, tendences līniju kartītei, kolonnas līnijas vietā vai statusa čipus tabulā, pajautājiet Informācijas paneļu dizaineram. Tālruņa un planšetdatora lietotnēs logrīku varat mainīt vai noņemt arī paši: rediģējot paneli, logrīka izvēlnē izvēlieties <strong>Rediģēt</strong> vai <strong>Noņemt</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Pārbaudiet, kas mainījies informācijas panelī",
     "steps": [
-      "Atveriet informācijas paneli un izvēlieties <strong>History</strong>.",
+      "Atveriet informācijas paneli un izvēlieties <strong>History</strong>. Tālruņa un planšetdatora lietotnēs izvēlnē augšā pa labi izvēlieties <strong>Versijas</strong>.",
       "Sadaļā <strong>Versions</strong> pārbaudiet, kad informācijas panelis mainīts, kas mainīts un vai izmaiņas veica aģents."
     ],
     "after": [

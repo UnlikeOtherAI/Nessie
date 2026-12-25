@@ -1,20 +1,21 @@
 package works.nessie.chat
 
 import android.content.SharedPreferences
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
-import java.security.MessageDigest
 import java.util.UUID
 import works.nessie.ui.*
 
@@ -28,6 +29,10 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
     var confirmation by mutableStateOf(saved.optBoolean("confirmation"))
     var goal by mutableStateOf(saved.optBoolean("goal"))
     var sending by mutableStateOf(false)
+    /** Words chosen elsewhere in the conversation, for the composer to send. */
+    var requested by mutableStateOf(false)
+    /** Agents a sent message named that are not in the room, asked about under the composer. Not saved. */
+    var invites by mutableStateOf(emptyList<JSONObject>())
 
     // A held value lives in memory only. Do not include it in the recoverable draft.
     private fun snapshot() = JSONObject().put("content", if (ChatSecretScan.capture(text) == null) text else "")
@@ -36,6 +41,7 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
             .put("confirmation", confirmation).put("goal", goal).putOpt("attempt", attempt)
 
     fun save() {
+        if (!PersonStore.isHere(key.substringBefore('/'))) return
         store.edit().putString(key, snapshot().toString()).apply()
     }
 
@@ -63,10 +69,8 @@ internal fun rememberConversationDraft(session: PageSession, route: Conversation
     return remember(scope.origin, scope.organization, scope.team, scope.user, route.channel, route.thread, route.root) {
         val destination = listOf(scope.origin, scope.organization, scope.team, scope.user,
             route.channel, route.thread, route.root).joinToString("\u0000")
-        val key = MessageDigest.getInstance("SHA-256").digest(destination.toByteArray()).joinToString("") {
-            "%02x".format(it)
-        }
-        ConversationDraft(context.getSharedPreferences("nessie-conversation-drafts", 0), key)
+        ConversationDraft(PersonStore.preferences(context, PersonPreferences.Messages),
+            PersonStore.key(scope, PersonFiles.digest(destination)))
     }
 }
 
@@ -95,11 +99,16 @@ internal fun ConversationComposer(
     workTools: Boolean = false,
     recipients: List<JSONObject>? = null,
     resolveNew: (suspend () -> Pair<String, String>)? = null,
+    /** The empty message box of a screen that calls the conversation something of its own. */
+    placeholder: String? = null,
 ) {
     val copy = session.copy
     val context = LocalContext.current
+    // Set when this conversation is about a wireframe or an HTML file. The designer is sent no files.
+    val design = remember(route.thread, route.root) { DocsDesignChats.context(route) }
     val actions = rememberActions()
     var held by remember(draft) { mutableStateOf<HeldCredential?>(null) }
+    val pictures = rememberPictures(session)
     var oversized by remember(draft) { mutableStateOf(false) }
     var tools by remember { mutableStateOf(false) }
     var computer by remember { mutableStateOf(false) }
@@ -115,31 +124,9 @@ internal fun ConversationComposer(
     val members = readPage(route.channelApi to recipients, actions.version) {
         recipients ?: session.page("${route.channelApi}/members").rows("data")
     }
+    val uploads = rememberConversationUploads(draft)
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isEmpty() || draft.attempt != null) return@rememberLauncherForActivityResult
-        actions.submitRecovering("files", { error ->
-            if ((error as? PageFailure)?.code == "TOO_MANY_FILES") copy("You can attach up to %lld files per message.", 10)
-            else copy("Could not read the selected file.")
-        }) {
-            if (uris.size + draft.files.size > 10) throw PageFailure("TOO_MANY_FILES")
-            for (uri in uris) {
-                val resolver = context.contentResolver
-                val local = withContext(Dispatchers.IO) {
-                    val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use {
-                        if (!it.moveToFirst()) return@use null
-                        val size = it.getColumnIndex(OpenableColumns.SIZE)
-                        if (size >= 0 && !it.isNull(size)) require(it.getLong(size) <= 25L * 1024 * 1024)
-                        it.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { column -> column >= 0 }?.let(it::getString)
-                    } ?: copy("Files")
-                    name to (resolver.getType(uri) ?: "application/octet-stream")
-                }
-                val uploaded = session.upload(uri.toString(), local.first, local.second, maxBytes = 25L * 1024 * 1024)
-                if (uploaded.id.isEmpty()) throw PageFailure("ATTACHMENT_UNAVAILABLE")
-                if (uploaded.text("filename").isEmpty()) uploaded.put("filename", local.first)
-                draft.files = draft.files + uploaded
-                draft.save()
-            }
-        }
+        uploads.add(session, context.contentResolver, draft, uris)
     }
     var audience by remember(route) { mutableStateOf<ConversationAudience?>(null) }
     fun trigger(prefix: String) {
@@ -167,7 +154,7 @@ internal fun ConversationComposer(
     val guests = (members.value.orEmpty().map { it.optJSONObject("user") ?: it } + directory.value.orEmpty())
         .filter { it.optBoolean("guest") }.map { it.id }.toSet()
     val candidates = mentionTargets(members.value.orEmpty(), directory.value.orEmpty(), roomAgents,
-        channel, session.route.user, copy("Personal Assistant"))
+        channel, session.route.user, assistantName(copy, family))
     fun insertMention(target: MentionTarget) {
         draft.text = draft.text.substring(0, mentionStart) + "@${target.insertion} "
         draft.mentions = (draft.mentions + target.pick())
@@ -175,7 +162,7 @@ internal fun ConversationComposer(
         draft.save()
     }
     fun beginSend(asFile: Boolean = false) {
-        if (held != null || actions.busy != null || audience != null) return
+        if (held != null || actions.busy != null || audience != null || uploads.uploading) return
         val content = draft.attempt?.text("content") ?: draft.text.trim()
         val credential = ChatSecretScan.capture(content)
         if (credential != null) {
@@ -206,9 +193,10 @@ internal fun ConversationComposer(
                     }
                     val available = if (!asFile && needsDirectory && directory.value == null) {
                         val users = session.page("/api/v1/identity/users").rows("data")
-                        mentionTargets(members.value.orEmpty(), users, roomAgents, channel, session.route.user, copy("Personal Assistant"))
+                        mentionTargets(members.value.orEmpty(), users, roomAgents, channel, session.route.user,
+                            assistantName(copy, family))
                     } else candidates
-                    val request = conversationAttempt(draft, route, channel, session.route.user, available)
+                    val request = conversationAttempt(draft, route, channel, session.route.user, available, design)
                     session.route.nativeBrowserClientId?.let { request.put("nativeBrowserClientId", it) }
                     if (top) device?.let { request.put("kelpieDeviceId", it.id) }
                     if (resolveNew != null) {
@@ -227,6 +215,21 @@ internal fun ConversationComposer(
         }
     }
     val send: () -> Unit = { beginSend() }
+    val arrival = remember { FocusRequester() }
+    val destination = route.root.ifEmpty { route.thread }
+    LaunchedEffect(destination) {
+        if (ConversationArrival.take(destination)) {
+            // After the screen has settled, which would otherwise take the keyboard back.
+            delay(600)
+            arrival.requestFocus()
+        }
+    }
+    LaunchedEffect(draft.requested) {
+        if (draft.requested) {
+            draft.requested = false
+            beginSend()
+        }
+    }
     held?.let { credential ->
         ConversationCredential(session, channel, credential, discard = {
             held = null
@@ -240,10 +243,12 @@ internal fun ConversationComposer(
             beginSend()
         })
     }
-    NessieConfirm(oversized, copy("Send as a file?"), copy("Send as a file"), copy("Keep editing"),
-        onConfirm = { oversized = false; beginSend(asFile = true) }, onDismiss = { oversized = false },
-        message = copy("This message is longer than %lld characters. Send it as a text file instead?", 4000),
-        destructive = false)
+    ConversationOversize(
+        copy, oversized, { oversized = false }, asFile = if (design == null) ({ beginSend(asFile = true) }) else null,
+    ) {
+        draft.text = draft.text.trim().take(4000)
+        draft.save()
+    }
     val dictation = if (held == null && activeCall == null && draft.attempt == null && actions.busy == null && audience == null) {
         rememberDictationControl(session) { words ->
             draft.text = listOf(draft.text, words).filter(String::isNotBlank).joinToString(" ")
@@ -252,7 +257,13 @@ internal fun ConversationComposer(
     } else null
     val posted = draft.attempt
     val waitingForCopies = posted?.optBoolean("sourcePosted") == true && posted.rows("copies").isNotEmpty()
+    ConversationAgentInvites(session, route, channel, draft)
+    if (!plain && !agentHome) ConversationLeases(session, route.thread, route.root, agents, state.leases)
+    if (design != null) NessiePageMargin {
+        NessieText(design.privacy(copy), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+    }
     Row(verticalAlignment = Alignment.Bottom) {
+        dictation?.cancel?.let { NessieIconButton(it.icon, it.label, it.onClick) }
         dictation?.action?.let { NessieIconButton(it.icon, it.label, it.onClick, enabled = it.enabled) }
         NessieComposer(
             draft.text, {
@@ -261,10 +272,15 @@ internal fun ConversationComposer(
                     draft.save()
                 }
             },
-            copy("Message"), send,
-            modifier = Modifier.weight(1f),
+            (if (agentHome) null else
+                steeringReach(state.runs.values, route.root, state.soleAgent, session.route.user)).let { reach ->
+                placeholder?.takeIf { reach == null && route.root.isEmpty() }
+                    ?: steeringPlaceholder(session, route, agents, reach)
+            }, send,
+            modifier = Modifier.weight(1f).focusRequester(arrival),
             isBusy = held != null || actions.busy != null || dictation?.active == true,
-            canSend = draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty(),
+            canSend = draft.attempt != null ||
+                !uploads.uploading && (draft.text.isNotBlank() || draft.files.isNotEmpty()),
             leading = NessieBarAction(NessieIconName.PlusCircle, copy("conversation.tools"), enabled = draft.attempt == null) {
                 tools = true
             },
@@ -294,21 +310,18 @@ internal fun ConversationComposer(
                 if (wantsMention && !roomMention) candidates.filter {
                     it.label.startsWith(mentionQuery, ignoreCase = true) || it.insertion.startsWith(mentionQuery, ignoreCase = true)
                 }.take(5).forEach { target ->
-                    NessieListRow(target.label, meta = when {
-                        target.kind == "user" && target.id in guests -> copy("guest")
-                        target.principal.isNotEmpty() -> "@${target.insertion}"
-                        else -> null
-                    }, onClick = { insertMention(target) })
+                    key(target.key) {
+                        val record = if (target.kind == "agent") agents.firstOrNull { it.id == target.id }
+                        else (directory.value.orEmpty() + members.value.orEmpty()).firstOrNull {
+                            it.text("userId").ifBlank { (it.optJSONObject("user") ?: it).id } == target.id
+                        }?.let { it.optJSONObject("user") ?: it }
+                        ConversationMentionRow(
+                            session, pictures, target, record,
+                            guest = target.kind == "user" && target.id in guests,
+                        ) { insertMention(target) }
+                    }
                 }
-                draft.files.forEach { file ->
-                    NessieListRow(file.text("filename"), accessory = NessieRowAccessory.Chevron, onClick = {
-                        if (draft.attempt == null) actions.submit(file.id, copy("Try again")) {
-                            session.exchange("/api/attachments/${segment(file.id)}", "DELETE")
-                            draft.files = draft.files.filterNot { it.id == file.id }
-                            draft.save()
-                        }
-                    })
-                }
+                ConversationDraftFiles(session, draft, uploads)
                 if (draft.attempt != null && !draft.sending) {
                     NessieButton(copy("Try again"), send, enabled = actions.busy == null)
                     if (waitingForCopies) {
@@ -320,10 +333,17 @@ internal fun ConversationComposer(
                     }
                 }
             },
+            // A file pasted or sent by the keyboard goes the way a picked one goes, with the same limits.
+            onReceiveContent = { files ->
+                if (draft.attempt == null && actions.busy == null && audience == null && design == null) {
+                    uploads.add(session, context.contentResolver, draft, files)
+                }
+            },
         )
     }
     if (computer && top && bound.isNotEmpty()) {
-        ConversationComputer(session, route.thread, channel.text("projectId"), bound, safeChatDraft(draft.text)) { launched ->
+        ConversationComputer(session, route.thread, channel.text("projectId"), bound, safeChatDraft(draft.text),
+            state.leases) { launched ->
             computer = false
             if (launched) {
                 draft.text = ""
@@ -346,10 +366,14 @@ internal fun ConversationComposer(
     }
     NessieSheet(copy("conversation.tools"), tools, { tools = false }) {
         Column {
-            NessieListRow(copy("conversation.attachFiles"), onClick = { tools = false; pickFiles.launch(arrayOf("*/*")) })
+            if (design == null) NessieListRow(copy("conversation.attachFiles"), onClick = {
+                tools = false
+                pickFiles.launch(arrayOf("*/*"))
+            })
             NessieListRow(copy("Emoji"), leading = NessieRowLeading.Icon(NessieIconName.Smile),
                 onClick = { tools = false; emoji = true })
-            if (recipients == null && activeCall == null && draft.files.size < 10) NessieListRow(copy("Record voice message"),
+            val room = design == null && draft.files.size + uploads.rows.size < 10
+            if (recipients == null && activeCall == null && room) NessieListRow(copy("Record voice message"),
                 leading = NessieRowLeading.Icon(NessieIconName.Microphone), onClick = { tools = false; recording = true })
             NessieListRow(copy("Mention person or agent"), onClick = { trigger("@") })
             if (!plain) NessieListRow(copy("Mention channel"), onClick = { trigger("#") })
@@ -377,31 +401,24 @@ internal fun ConversationComposer(
         }
     }
     audience?.let { pending ->
-        val displayNames = candidates.filter { it.kind == "user" && it.id in pending.outside }.map { it.label }
-        NessieSheet(copy("Message audience"), true, {
-            if (actions.busy == null) audience = null
-        }, subtitle = displayNames.joinToString().ifEmpty { null }) {
-            actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-            if (pending.request.optBoolean("requiresConfirmation") ||
-                channel.optBoolean("mandatoryAnnouncements") && channel.optBoolean("viewerCanConfigureAnnouncements")
-            ) {
-                NessieText(copy("This post also notifies the team as a channel announcement."))
-            }
-            val choices = buildList {
-                if (pending.canInvite) add("invite" to "Add to channel and post")
-                add("channel" to "Post in channel only")
-                add("direct" to "Post and send a direct message")
-            }
-            choices.forEach { (choice, label) ->
-                NessieButton(copy(label), {
-                    actions.submit("audience", copy("conversation.couldNotSendMessage")) {
-                        val resolved = conversationChooseAudience(session, route, pending, choice)
-                        draft.attempt = resolved
-                        draft.checkpoint()
-                        audience = null
-                        conversationDeliver(session, route, agent, agentHome, draft, state, resolved)
-                    }
-                }, enabled = actions.busy == null)
+        ConversationAudienceSheet(
+            session, channel, pending, actions,
+            names = candidates.filter { it.kind == "user" && it.id in pending.outside }.map { it.label },
+            close = { audience = null },
+        ) { choice ->
+            actions.submitRecovering("audience", { error ->
+                if (error is MentionAddFailure) {
+                    audience = error.remaining
+                    copy("The message has not been posted. Still to add: %@. Choose Add to channel and post to retry.",
+                        android.icu.text.ListFormatter.getInstance(copy.locale).format(
+                            candidates.filter { it.kind == "user" && it.id in error.remaining.outside }.map { it.label }))
+                } else copy("conversation.couldNotSendMessage")
+            }) {
+                val resolved = conversationChooseAudience(session, route, pending, choice)
+                draft.attempt = resolved
+                draft.checkpoint()
+                audience = null
+                conversationDeliver(session, route, agent, agentHome, draft, state, resolved)
             }
         }
     }
@@ -410,13 +427,14 @@ internal fun ConversationComposer(
 
 private fun conversationAttempt(
     draft: ConversationDraft, route: ConversationRoute, channel: JSONObject, user: String,
-    candidates: List<MentionTarget>,
+    candidates: List<MentionTarget>, design: DocsDesignContext?,
 ): JSONObject {
     val body = JSONObject().put("content", draft.text.trim()).put("clientMessageId", UUID.randomUUID().toString())
     if (draft.files.isNotEmpty()) body.put("attachmentIds", JSONArray(draft.files.map { it.id }))
     addressMentions(body, draft.text, draft.mentions, candidates, user)
     if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("alsoSendToChannel", draft.alsoSend)
     if (draft.goal) body.put("explicitGoalIntent", true)
+    if (design != null) body.put("wireframeContext", design.body())
     if (draft.confirmation && channel.optBoolean("adminOnlyPosting") && channel.text("visibility") == "public") {
         body.put("requiresConfirmation", true)
     }

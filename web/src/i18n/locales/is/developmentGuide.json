@@ -62,7 +62,7 @@
     "grouping": "Í valmynd Dev telur <strong>Needs you</strong> (Þarfnast þín) upp verkmiða sem bíða eftir svari þínu. Þar á eftir koma forritunarlotur á tölvunum þínum; <strong>Working</strong> sýnir lotur sem eru í gangi eða bíða eftir svari. Opnaðu <strong>Settled</strong> til að fara aftur í eldri lotu.",
     "sections": "Notaðu <strong>All</strong> til að sjá tilkynntar lotur eftir uppruna eða veldu <strong>Codex</strong> eða <strong>Claude</strong> til að þrengja listann. Notaðu <strong>Load more sessions</strong> ef það birtist. Eldri samtöl gætu vantað ef tölvan hefur ekki enn tilkynnt þau.",
     "rollout": "Ef <strong>T3</strong> segir að ferill sé ekki tiltækur hefur Nessie enga heimilaða T3-ferla til að sýna þér þar. Skiptu yfir í <strong>All</strong> til að sjá aðrar tilkynntar lotur.",
-    "transcript": "Opnaðu Nessie Computer-lotu í <strong>Dev</strong> á vefnum eða á iPhone. Uppfærðar tölvur sýna skilaboð, notkun verkfæra og skráabreytingar jafnóðum. Nessie geymir tilkynnta atburði í 30 daga. Sá sem tengdi tölvuna getur sent framhaldsskilaboð eða stöðvað yfirstandandi vinnulotu. Þau sem hafa deildan aðgang geta fylgst með. T3 Code-lota er aðeins til lestrar í Dev; svaraðu henni í T3 Code."
+    "transcript": "Opnaðu Nessie Computer-lotu í <strong>Dev</strong>. Uppfærðar tölvur sýna skilaboð, notkun verkfæra og skráabreytingar jafnóðum. Nessie geymir tilkynnta atburði í 30 daga. Sá sem tengdi tölvuna getur sent framhaldsskilaboð eða stöðvað yfirstandandi vinnulotu. Þau sem hafa deildan aðgang geta fylgst með. Þú getur svarað T3 Code-lotu í Dev þegar tengingin leyfir."
   },
   "start": {
     "title": "Byrjaðu Codex-setu handvirkt",

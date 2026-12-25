@@ -1,6 +1,8 @@
 package works.nessie.chat
 
+import android.util.Log
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -10,33 +12,61 @@ private data class ProjectOverviewData(
     val dashboards: List<JSONObject>,
     val tasks: List<JSONObject>,
     val readiness: JSONObject,
+    /** The sections whose own read failed: each says so and offers the read again. */
+    val failed: Set<OverviewPart>,
 )
 
+private enum class OverviewPart { Boards, Dashboards, Tasks, Readiness }
+
+/**
+ * `/projects/:projectId` — the project's overview. `?task=` opens that ticket's sheet over it, and closing
+ * the sheet leaves the overview.
+ */
 @Composable
 internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
     val actions = rememberActions()
     val seg = segment(projectId)
-    val read = readPage(projectId, actions.version) {
+    val signals = rememberActions()
+    val writer = remember(projectId) { ProjectWriter(session, projectId, signals) }
+    val read = readPage(projectId, actions.version + signals.version) {
         val entry = session.projObj("/api/v1/tasks/projects/$seg")
         val project = entry.obj("project").takeIf { it.id.isNotEmpty() } ?: entry
-        val boards = runCatching { session.projRows("/api/v1/tasks/projects/$seg/boards") }.getOrDefault(emptyList())
-        val dashes = runCatching { session.projRows("/api/v1/integrations/dashboards?projectId=$seg") }
-            .getOrDefault(emptyList())
-        val tasks = runCatching { session.projRows("/api/v1/tasks?project=$seg") }.getOrDefault(emptyList())
-        val readiness = runCatching { session.projObj("/api/v1/tasks/projects/$seg/quality-readiness") }
-            .getOrDefault(JSONObject())
-        ProjectOverviewData(project, boards, dashes, tasks, readiness)
+        // One section's failure is that section's to say, not the whole page's.
+        val failed = mutableSetOf<OverviewPart>()
+        suspend fun <T> section(part: OverviewPart, empty: T, load: suspend () -> T): T = try {
+            load()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.i("NessieProjects", "A project section was not read", error)
+            failed += part
+            empty
+        }
+        val boards = section(OverviewPart.Boards, emptyList()) {
+            session.projRows("/api/v1/tasks/projects/$seg/boards")
+        }
+        val dashes = section(OverviewPart.Dashboards, emptyList()) {
+            session.projRows("/api/v1/integrations/dashboards?projectId=$seg")
+        }
+        val tasks = section(OverviewPart.Tasks, emptyList()) { session.projRows("/api/v1/tasks?project=$seg") }
+        val readiness = section(OverviewPart.Readiness, JSONObject()) {
+            session.projObj("/api/v1/tasks/projects/$seg/quality-readiness")
+        }
+        ProjectOverviewData(project, boards, dashes, tasks, readiness, failed)
     }
 
     val title = read.value?.project?.text("name").orEmpty()
         .ifEmpty { session.proj("shell.projectSections.overview") }
+    val tables = rememberTablesEnabled(session)
 
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         topBar = {
-            NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
+            PageTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
         },
         onRefresh = { actions.refresh() },
+        toast = writer.toast,
+        onDismissToast = { writer.toast = null },
     ) {
         ProjectSectionTabs(session, projectId, ProjectTab.Overview)
         when {
@@ -52,6 +82,12 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                     it.text("status") != "done" && it.text("archivedAt").isEmpty()
                 }
                 val doneCount = data.tasks.count { it.text("status") == "done" }
+                fun count(value: Int, part: OverviewPart) = if (part in data.failed) "—" else value.toString()
+                val unread: @Composable (String) -> Unit = { key ->
+                    NessieErrorState(
+                        session.proj(key), layout = NessieStateLayout.Inline, onRetry = actions::refresh,
+                    )
+                }
 
                 NessiePageHeader(
                     title,
@@ -66,29 +102,38 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                 }
                 NessiePageMargin {
                     NessieStatGrid {
-                        NessieStatTile(session.proj("navigation.tileLabels.board"), data.boards.size.toString())
                         NessieStatTile(
-                            session.proj("navigation.tileLabels.backlog"),
-                            openCount.toString(),
+                            session.proj("navigation.tileLabels.board"), count(data.boards.size, OverviewPart.Boards),
+                        )
+                        NessieStatTile(
+                            session.proj("projectWork.openWork"),
+                            count(openCount, OverviewPart.Tasks),
                             tone = NessieTone.Info,
                         )
                         NessieStatTile(
                             session.projStatusLabel("done"),
-                            doneCount.toString(),
+                            count(doneCount, OverviewPart.Tasks),
                             tone = NessieTone.Success,
                         )
                         NessieStatTile(
                             session.proj("navigation.tileLabels.dashboards"),
-                            data.dashboards.size.toString(),
+                            count(data.dashboards.size, OverviewPart.Dashboards),
                         )
                     }
                 }
+                if (OverviewPart.Tasks in data.failed) unread("projectWork.tasksError")
+                if (OverviewPart.Readiness in data.failed) unread("projectOverview.readinessError")
                 if (data.readiness.obj("kickoff").text("agentId").isNotEmpty()) {
                     NessiePageMargin { ProjectKickoffCard(session, projectId, data.readiness, actions) }
                 }
+                ProjectQualitySection(writer, data.readiness)
                 ProjectNeedsActionSection(session, data.readiness.rows("needsAction"))
+                ProjectSignalsSections(writer, data.readiness)
+                if (OverviewPart.Tasks !in data.failed) ProjectWorkSection(session, projectId, data.tasks)
                 NessieSection(title = session.proj("navigation.tileLabels.board")) {
-                    if (data.boards.isEmpty()) {
+                    if (OverviewPart.Boards in data.failed) {
+                        unread("boardDirectory.error")
+                    } else if (data.boards.isEmpty()) {
                         NessieEmptyState(session.proj("board.noColumns"), icon = NessieIconName.Columns)
                     } else {
                         data.boards.forEach { board ->
@@ -104,7 +149,11 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                         }
                     }
                 }
-                if (data.dashboards.isNotEmpty()) {
+                if (OverviewPart.Dashboards in data.failed) {
+                    NessieSection(title = session.proj("navigation.tileLabels.dashboards")) {
+                        unread("dashboardList.loadError")
+                    }
+                } else if (data.dashboards.isNotEmpty()) {
                     NessieSection(title = session.proj("navigation.tileLabels.dashboards")) {
                         data.dashboards.forEach { dash ->
                             NessieListRow(
@@ -113,9 +162,16 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                                 accessory = NessieRowAccessory.Chevron,
                                 onClick = { session.open("${projPath(projectId, "dashboards")}/${segment(dash.id)}") },
                             )
+                            key(dash.id) {
+                                DashboardPreview(
+                                    session, dash.id, live = false,
+                                    failure = session.dashboards("projects.dashboardDetail.loadError"),
+                                ) { session.open("${projPath(projectId, "dashboards")}/${segment(dash.id)}") }
+                            }
                         }
                     }
                 }
+                DocsRecentSection(session, projectId)
                 NessieSection(title = session.proj("projectSettings.sections")) {
                     NessieListRow(
                         session.proj("navigation.tileLabels.docs"),
@@ -123,7 +179,7 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                         accessory = NessieRowAccessory.Chevron,
                         onClick = { session.open(projPath(projectId, "docs")) },
                     )
-                    NessieListRow(
+                    if (tables) NessieListRow(
                         session.proj("tables.list.label"),
                         leading = NessieRowLeading.Icon(NessieIconName.Database),
                         accessory = NessieRowAccessory.Chevron,
@@ -135,6 +191,7 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                         accessory = NessieRowAccessory.Chevron,
                         onClick = { session.open(projPath(projectId, "insights")) },
                     )
+                    ProjectDoorwayRows(session, projectId, actions.version)
                     NessieListRow(
                         session.proj("navigation.tileLabels.settings"),
                         leading = NessieRowLeading.Icon(NessieIconName.Settings),
@@ -145,224 +202,70 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
             }
         }
     }
+    ProjectOverviewTicket(session, projectId, read.value, actions::refresh)
 }
 
-private data class ProjectBoardData(
-    val project: JSONObject,
-    val boards: List<JSONObject>,
-    val activeBoard: JSONObject?,
-    val tasks: List<JSONObject>,
-    val canWrite: Boolean,
-)
-
+/** The ticket the address asks for, over the overview, and a new ticket of its epic. */
 @Composable
-internal fun ProjectBoardPage(session: PageSession, projectId: String) {
-    val actions = rememberActions()
-    val seg = segment(projectId)
-    val initialBoard = session.uri.getQueryParameter("board").orEmpty()
-    val initialTicket = session.uri.getQueryParameter("task")
-        ?: session.uri.getQueryParameter("ticket").orEmpty()
-    var selectedBoardId by remember(projectId) { mutableStateOf(initialBoard) }
-    var selectedColumnId by remember(projectId) { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
-    var activeTaskId by remember(projectId) { mutableStateOf<String?>(initialTicket.ifEmpty { null }) }
-    var showCreateTask by remember { mutableStateOf(false) }
-    var toast by remember { mutableStateOf<NessieToast?>(null) }
+private fun ProjectOverviewTicket(
+    session: PageSession, projectId: String, data: ProjectOverviewData?, refresh: () -> Unit,
+) {
+    val requested = session.uri.getQueryParameter("task").orEmpty()
+    var activeTaskId by remember(projectId) { mutableStateOf<String?>(requested.ifEmpty { null }) }
+    var creatingInEpic by remember(projectId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(requested) { if (requested.isNotEmpty()) activeTaskId = requested }
 
-    val read = readPage(projectId to selectedBoardId, actions.version) {
-        val entry = session.projObj("/api/v1/tasks/projects/$seg")
-        if (entry.text("access") == "limited") {
-            NativeReadCache.shared.evictSubtree(session.cacheScope, "/api/v1/tasks/projects/$seg")
-        }
-        val project = entry.obj("project").takeIf { it.id.isNotEmpty() } ?: entry
-        val boards = session.projRows("/api/v1/tasks/projects/$seg/boards")
-        val chosen = boards.firstOrNull { it.id == selectedBoardId }
-            ?: boards.firstOrNull { it.optBoolean("isDefault") }
-            ?: boards.firstOrNull()
-        val tasks = if (chosen != null) {
-            session.projRows("/api/v1/tasks/projects/$seg/boards/${segment(chosen.id)}/tasks")
-        } else {
-            emptyList()
-        }
-        val archived = project.text("archivedAt").isNotEmpty()
-        val canWrite = !archived && (project.optBoolean("viewerCanWrite") || entry.text("access") == "full")
-        ProjectBoardData(project, boards, chosen, tasks, canWrite)
-    }
-    if (!read.accessLost) InboxLive(session, "board:$projectId:$selectedBoardId", 60_000L, read.loading) { actions.refresh() }
-
-    val activeBoard = read.value?.activeBoard
-    val title = activeBoard?.let { session.projBoardName(it) }
-        ?.ifEmpty { session.proj("navigation.tileLabels.board") }
-        ?: session.proj("navigation.tileLabels.board")
-
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        topBar = {
-            val barActions = if (activeBoard != null) {
-                listOf(
-                    NessieBarAction(NessieIconName.Settings, session.proj("boardSettings.title")) {
-                        session.open(projBoardSettingsPath(projectId, activeBoard.id))
-                    },
-                )
-            } else {
-                emptyList()
-            }
-            NessieTopBar(
-                title,
-                leading = NessieBarLeading.Back { session.emit("back") },
-                actions = barActions,
-            )
-        },
-        floating = if (read.value?.canWrite == true && activeBoard != null) {
-            {
-                NessieFAB(NessieIconName.Plus, session.proj("boardView.newTask"), onClick = {
-                    showCreateTask = true
-                })
-            }
-        } else {
-            null
-        },
-        onRefresh = { actions.refresh() },
-        toast = toast,
-        onDismissToast = { toast = null },
-    ) {
-        ProjectSectionTabs(session, projectId, ProjectTab.Board)
-        NessiePageMargin {
-            NessieSearchField(query, { query = it }, placeholder = session.proj("search.title"))
-        }
-        when {
-            read.loading && read.value == null -> NessieSkeleton(variant = NessieSkeletonVariant.List)
-            read.failed && read.value == null -> NessieErrorState(
-                session.proj("boardView.refreshFailed"),
-                onRetry = actions::refresh,
-            )
-            else -> {
-                val data = read.value ?: return@NessieScreen
-                if (data.boards.size > 1) {
-                    NessieTabStrip(
-                        value = data.activeBoard?.id.orEmpty(),
-                        onChange = { next ->
-                            selectedBoardId = next
-                            selectedColumnId = ""
-                        },
-                        tabs = data.boards.map { NessieTab(it.id, session.projBoardName(it)) },
-                    )
-                }
-                val columns = data.activeBoard?.rows("columns").orEmpty()
-                if (columns.isNotEmpty()) {
-                    NessieChipStrip {
-                        NessieChip(
-                            session.proj("linearBoards.all"),
-                            isSelected = selectedColumnId.isEmpty(),
-                            count = data.tasks.size,
-                            onClick = { selectedColumnId = "" },
-                        )
-                        columns.forEach { col ->
-                            val count = data.tasks.count { it.text("columnId") == col.id }
-                            NessieChip(
-                                session.projColumnName(col),
-                                isSelected = selectedColumnId == col.id,
-                                count = count,
-                                onClick = { selectedColumnId = col.id },
-                            )
-                        }
-                    }
-                }
-                val needle = query.trim().lowercase()
-                val visible = data.tasks.filter { task ->
-                    val colOk = selectedColumnId.isEmpty() || task.text("columnId") == selectedColumnId
-                    val searchOk = needle.isEmpty()
-                        || task.text("title").lowercase().contains(needle)
-                        || task.text("key").lowercase().contains(needle)
-                    colOk && searchOk
-                }
-                if (visible.isEmpty()) {
-                    NessieEmptyState(session.proj("common.pagination.empty"), icon = NessieIconName.Checklist)
-                } else if (selectedColumnId.isEmpty() && columns.isNotEmpty()) {
-                    columns.forEach { col ->
-                        val colTasks = visible.filter { it.text("columnId") == col.id }
-                        if (colTasks.isNotEmpty()) {
-                            NessieSection(title = "${session.projColumnName(col)} (${colTasks.size})") {
-                                colTasks.forEach { task ->
-                                    ProjectBoardTaskRow(session, task) { activeTaskId = task.id }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    NessieSection {
-                        visible.forEach { task ->
-                            ProjectBoardTaskRow(session, task) { activeTaskId = task.id }
-                        }
-                    }
-                }
-            }
-        }
+    /** The address follows the sheet, so a link to the same ticket opens it again. */
+    fun show(id: String?) {
+        if (id == activeTaskId) return
+        activeTaskId = id
+        session.open(projPath(projectId) + id?.let { "?task=${segment(it)}" }.orEmpty())
+        if (id == null) refresh()
     }
 
-    val columns = activeBoard?.rows("columns").orEmpty()
-    val canWrite = read.value?.canWrite == true
-    if (showCreateTask && activeBoard != null) {
+    activeTaskId?.let { taskId ->
+        // The server says who may change the ticket.
         ProjectTicketSheet(
-            session = session,
-            projectId = projectId,
-            boardId = activeBoard.id,
-            columns = columns,
-            taskId = null,
-            canWrite = true,
-            onClose = { showCreateTask = false },
-            onSaved = {
-                showCreateTask = false
-                toast = NessieToast(session.proj("boardSettings.saved"))
-                actions.refresh()
-            },
-        )
-    }
-    activeTaskId?.let { tid ->
-        ProjectTicketSheet(
-            session = session,
-            projectId = projectId,
-            boardId = activeBoard?.id.orEmpty(),
-            columns = columns,
-            taskId = tid,
-            canWrite = canWrite,
-            onClose = { activeTaskId = null },
+            session = session, projectId = projectId, boardId = "", columns = emptyList(),
+            taskId = taskId, canWrite = true,
+            onClose = { show(null) },
             onOpenTicket = { id, project ->
                 if (project.isEmpty() || project == projectId) {
-                    activeTaskId = id
+                    show(id)
                 } else {
-                    activeTaskId = null
+                    show(null)
                     session.open("${projPath(project, "board")}?task=${segment(id)}")
                 }
             },
-            onDependenciesChanged = actions::refresh,
+            onOpenRoute = session::open,
+            onCreateInEpic = { epic ->
+                // A ticket made inside an epic opens its own sheet once the epic's has closed.
+                show(null)
+                creatingInEpic = epic
+            },
+            onDependenciesChanged = refresh,
+            onSaved = { show(null) },
+        )
+    }
+    creatingInEpic?.let { epic ->
+        val board = data?.boardOf(epic)
+        ProjectTicketSheet(
+            session = session, projectId = projectId, boardId = board?.id.orEmpty(),
+            columns = board?.rows("columns").orEmpty(), taskId = null, canWrite = true,
+            onClose = { creatingInEpic = null },
+            inEpic = epic,
             onSaved = {
-                toast = NessieToast(session.proj("boardSettings.saved"))
-                actions.refresh()
+                creatingInEpic = null
+                refresh()
             },
         )
     }
 }
 
-@Composable
-private fun ProjectBoardTaskRow(session: PageSession, task: JSONObject, onClick: () -> Unit) {
-    val priority = task.text("priority")
-    val detail = projDetails(
-        task.text("key"),
-        task.obj("assignee").text("displayName").ifEmpty { task.text("assigneeName") },
-        task.optInt("storyPoints").takeIf { it > 0 }?.let { "$it pts" }.orEmpty(),
-        session.projTypeName(task.obj("type")),
-        session.projWaitingFor(task),
-    )
-    NessieListRow(
-        session.projTicketTitle(task),
-        subtitle = detail.ifEmpty { null },
-        leading = projTicketMark(task),
-        accessory = if (priority.isEmpty()) {
-            NessieRowAccessory.Chevron
-        } else {
-            NessieRowAccessory.Pill(session.projPriorityLabel(priority), projStatusTone(priority))
-        },
-        onClick = onClick,
-    )
+/** The board a new ticket of this epic belongs on: the epic's own, else the project's default board. */
+private fun ProjectOverviewData.boardOf(epic: String): JSONObject? {
+    val task = tasks.firstOrNull { it.id == epic }
+    val placed = task?.obj("boardPlacement")?.text("boardId").orEmpty().ifEmpty { task?.text("boardId").orEmpty() }
+    return boards.firstOrNull { it.id == placed } ?: boards.firstOrNull { it.optBoolean("isDefault") }
+        ?: boards.firstOrNull()
 }

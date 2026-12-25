@@ -146,7 +146,8 @@
     "text": [
       "Hapni <dev>Zhvillimi → Preferencat e modeleve</dev> për të vendosur cilat modele dhe nivele përpjekjeje merren me planifikimin, zbatimin, rregullimet e shpejta dhe rishikimet e pavarura në kompjuterët tuaj të lidhur.",
       "Kombinimi i një familjeje modelesh për shkrimin e kodit me një familje tjetër për rishikim kundërshtar kap pikat e verbëra që një model i vetëm i humbet. Përditësoni preferencat sa herë shfaqen modele të reja në kompjuterët tuaj — ose rregullojini direkt nga MCP.",
-      "Si parazgjedhje, një agjent CTO kërkon një rishikues të pavarur për një ndryshim të vogël që zhbëhet lehtë. Kërkon dy, nga familje të ndryshme modelesh, kur ndryshimi prek hyrjen, lejet, faturimin, sekretet ose të dhënat e ruajtura, ose kur rreziku nuk është i qartë. Rregullat tuaja të rishikimit kanë gjithmonë përparësi."
+      "Si parazgjedhje, një agjent CTO kërkon një rishikues të pavarur për një ndryshim të vogël që zhbëhet lehtë. Kërkon dy, nga familje të ndryshme modelesh, kur ndryshimi prek hyrjen, lejet, faturimin, sekretet ose të dhënat e ruajtura, ose kur rreziku nuk është i qartë. Rregullat tuaja të rishikimit kanë gjithmonë përparësi.",
+      "Një rishikim ndalet pas tri raundeve, përveç kur projekti juaj cakton një kufi tjetër. Nëse mbetet një problem serioz, agjenti jua paraqet me një rekomandim në vend që të nisë një raund tjetër."
     ]
   },
   "learning": {
@@ -163,7 +164,8 @@
     ],
     "retroTitle": "Kryeni retrospektiva të mbështetura në gjurmë ekzekutimesh",
     "retroText": [
-      "Kërkojini agjentit tuaj CTO të kryejë një retrospektivë inxhinierike pas një sprinti, epiku ose jave të vështirë. Në vend që të hamendësojë nga kujtesa, agjenti shqyrton ekzekutimet e fundit të përfunduara dhe të dështuara në kanalet publike të projektit për të nxjerrë në pah cilat mjete dështuan më shpesh, cilat ekzekutime mbetën duke përsëritur të njëjtin hap të prishur dhe nëse gabimet ranë pas rregullit tuaj të fundit."
+      "Kërkojini agjentit tuaj CTO të kryejë një retrospektivë inxhinierike pas një sprinti, epiku ose jave të vështirë. Në vend që të hamendësojë nga kujtesa, agjenti shqyrton ekzekutimet e fundit të përfunduara dhe të dështuara në kanalet publike të projektit për të nxjerrë në pah cilat mjete dështuan më shpesh, cilat ekzekutime mbetën duke përsëritur të njëjtin hap të prishur dhe nëse gabimet ranë pas rregullit tuaj të fundit.",
+      "Nëse agjenti mund të përdorë T3 Code në një Nessie Computer të lidhur, ai lexon edhe ato sesione kodimi. Kur i njëjti dështim ndodh më shumë se një herë, ai sugjeron një test të vogël të përsëritshëm që dështon në të njëjtën mënyrë, që të shihni nëse një rregullim funksionon vërtet."
     ]
   },
   "overview": {

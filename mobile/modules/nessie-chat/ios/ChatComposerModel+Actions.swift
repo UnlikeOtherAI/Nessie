@@ -1,13 +1,5 @@
 import Foundation
-import PhotosUI
 import SwiftUI
-import UniformTypeIdentifiers
-
-/// One file the person chose, read only when its turn to upload comes.
-struct ChatIncomingFile {
-  let name: String
-  let load: @Sendable () async throws -> (data: Data, mime: String)
-}
 
 extension ChatComposerModel {
   // MARK: Who a mention reaches
@@ -210,63 +202,6 @@ extension ChatComposerModel {
   }
 
   // MARK: Files
-
-  /// Uploads each file in turn; the draft stays unsendable until every one has finished or failed.
-  func attach(_ incoming: [ChatIncomingFile]) async {
-    guard !draft.locked, !draft.sending else { return }
-    let room = ChatComposerLimits.files - draft.attachments.count - draft.busyFiles
-    let accepted = Array(incoming.prefix(max(0, room)))
-    if accepted.count < incoming.count {
-      error = String(format: L("You can attach up to %lld files per message."), Int64(ChatComposerLimits.files))
-    }
-    draft.busyFiles += accepted.count
-    var failed: [String] = []
-    for item in accepted {
-      defer { draft.busyFiles -= 1 }
-      do {
-        let loaded = try await item.load()
-        guard loaded.data.count <= ChatComposerLimits.fileBytes else {
-          failed.append(item.name)
-          continue
-        }
-        let saved = try await api.upload(loaded.data, name: item.name, mime: loaded.mime)
-        guard !saved.id.isEmpty else { throw ChatFailure(message: L("Could not read the selected file.")) }
-        draft.attachments.append(
-          ChatDraftFile(id: saved.id, filename: saved["filename"].text.isEmpty ? item.name : saved["filename"].text))
-      } catch {
-        guard api.isActive, !(error is CancellationError) else { return }
-        failed.append(item.name)
-      }
-    }
-    if !failed.isEmpty {
-      error = String(format: L("These files could not be attached: %@"), failed.formatted(.list(type: .and)))
-    }
-  }
-
-  func attach(urls: [URL]) async {
-    await attach(
-      urls.map { url in
-        ChatIncomingFile(name: url.lastPathComponent) {
-          let access = url.startAccessingSecurityScopedResource()
-          defer { if access { url.stopAccessingSecurityScopedResource() } }
-          let mime = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
-          return (try Data(contentsOf: url), mime)
-        }
-      })
-  }
-
-  func attach(photos: [PhotosPickerItem]) async {
-    await attach(
-      photos.enumerated().map { index, item in
-        let type = item.supportedContentTypes.first ?? .data
-        return ChatIncomingFile(name: "attachment-\(index + 1)." + (type.preferredFilenameExtension ?? "bin")) {
-          guard let data = try await item.loadTransferable(type: Data.self) else {
-            throw ChatFailure(message: L("Could not read the selected file."))
-          }
-          return (data, type.preferredMIMEType ?? "application/octet-stream")
-        }
-      })
-  }
 
   /// Removes an uploaded file from the draft and from the server, which frees it.
   func remove(_ file: ChatDraftFile) async {

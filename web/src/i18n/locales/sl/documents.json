@@ -241,17 +241,26 @@
     "phone": {
       "title": "Na vašem telefonu",
       "text": [
-        "Dokumenti na telefonu delujejo enako. Mape se odpirajo ena naenkrat; <strong>Novo</strong> → <strong>Naloži…</strong> doda fotografije in datoteke s telefona v mapo, v kateri ste, <strong>Deli povezavo</strong> pa pošlje dokument prek lastnega okna za deljenje telefona."
+        "Aplikacije za telefon imajo svoje zaslone Dokumentov. Mape se odpirajo ena za drugo."
+      ],
+      "items": [
+        "Z gumbom + ustvarite nov dokument. Meni ustvarja mape, preglednice, tabele in žične modele, uvozi preglednico in nalaga datoteke.",
+        "Tapnite vrstico, da vanjo pišete. Gumbi nad njo oblikujejo izbrane besede ali to, kar vnesete v nadaljevanju. Dokumente lahko objavite in poimenujete različice. Neshranjene besede ostanejo v telefonu. Dokument z vsebino, ki je aplikacija ne more urejati, se odpre samo za ogled.",
+        "V aplikacijah je mogoče preglednice ustvarjati, uvažati in urejati. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
+        "Besedilne datoteke je mogoče urejati. Zvok in video se predvajata na strani same datoteke. PDF-ji in slike se odprejo v pregledovalniku telefona. Datoteka HTML ima pogleda <strong>Preview</strong> in <strong>Code</strong>, kar spremenite v pogledu Code, pa se shrani samo. Aplikacija stran izriše sama in nikoli ne zažene njenih skriptov, zato je lahko v brskalniku videti drugače; če jo želite odpreti tam, pritisnite <strong>Prenesi</strong> in shranite datoteko. Izrišejo se tudi datoteke SVG, žični modeli pa se odprejo z delujočimi stranmi in povezavami. Tapnite datoteko SVG, da jo povečate.",
+        "<strong>Uredi z agentom</strong> pri žičnem modelu ali datoteki HTML odpre klepet z agentom, ki ga lahko spremeni. Klepet je zaseben za vas. Vsi, ki lahko odprejo datoteko, vidijo shranjeno.",
+        "Če želite dodati opombo, se dotaknite in zadržite, da izberete besede v odstavku, nato tapnite <strong>Dodaj opombo</strong>. Tapnite označen odlomek, da preberete opombo in odgovorite. Če izbor sega prek preloma vrstice, opomba zajame besede pred njim. Besed v bloku kode za opombo ni mogoče izbrati.",
+        "<strong>Zgodovina različic</strong> prikaže eno besedilo namesto dveh stolpcev. Odstranjene besede imajo znak minus in so prečrtane. Dodane besede imajo znak plus in so podčrtane."
       ]
     },
     "download": {
       "title": "Prenesite datoteko v svojo napravo",
       "steps": [
         "Odprite naloženo datoteko v <strong>Dokumentih</strong> ali <strong>Dokumentih</strong> projekta, nato pritisnite <strong>Prenesi</strong>. <strong>Prenesi</strong> lahko izberete tudi v meniju vrstice datoteke.",
-        "V aplikaciji Android izberite ciljno mapo. V aplikaciji iPhone ali iPad na listu za skupno rabo izberite <strong>Shrani v Datoteke</strong>. V brskalniku gre datoteka skozi prenose brskalnika."
+        "V aplikacijah za telefon se odpre meni za deljenje, kjer izberete, kam shraniti ali poslati datoteko. V brskalniku gre datoteka skozi prenose brskalnika."
       ],
       "after": [
-        "Če vas aplikacija za prenose pozove k posodobitvi, jo namestite ali odprite Nessie v brskalniku. Pri datotekah, večjih od 64 MiB, uporabite brskalnik."
+        "Aplikacije za telefon naenkrat prenesejo največ 60 MiB. Za več uporabite brskalnik."
       ]
     },
     "project": {

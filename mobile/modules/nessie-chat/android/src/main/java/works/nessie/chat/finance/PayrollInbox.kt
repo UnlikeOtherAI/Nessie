@@ -75,6 +75,7 @@ internal fun PayrollInbox(scope: PayrollScope, person: String?) {
 private fun Decision(scope: PayrollScope, row: JSONObject, valid: () -> Boolean, reload: () -> Unit) {
     var declining by remember { mutableStateOf(false) }
     var reason by remember { mutableStateOf("") }
+    FinanceUnsaved(declining && reason.isNotEmpty())
     val actions = rememberActions()
     val ready = actions.busy == null && scope.ready
     val person = row.text("employeeId")
@@ -100,7 +101,10 @@ private fun Decision(scope: PayrollScope, row: JSONObject, valid: () -> Boolean,
         }, enabled = ready)
         NessieButton(scope.label("details.resolve"), { decide(false) }, enabled = ready)
         if (declining) {
-            scope.PayField("details.reason", reason) { reason = it }
+            val label = scope.label("details.reason")
+            NessieFormField(label, isRequired = true) {
+                NessieTextArea(reason, { reason = it }, label, enabled = scope.ready)
+            }
             NessieButton(scope.label("details.decline"), { decide(true) }, variant = NessieButtonVariant.Primary,
                 enabled = ready && validSetupText(reason, 500))
             NessieButton(scope.label("cancel"), { declining = false }, enabled = ready)

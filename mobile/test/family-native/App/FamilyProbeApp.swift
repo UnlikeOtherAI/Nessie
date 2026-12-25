@@ -4,8 +4,8 @@ import UIKit
 
 /// The real Nessie Family screens in the real host controller, under the bar the shell gives them.
 /// The grant comes from the run (`FAMILY_*`), and the server is the example one (server.mjs) or a
-/// running Nessie. An address the app does not draw is the page's own screen in the shell; here it
-/// is a screen that names the address, so a walkthrough can see where a row leads.
+/// running Nessie. An address outside the family is a screen that names it, so a walkthrough can
+/// see where a row leads.
 @main
 final class FamilyProbeApp: UIResponder, UIApplicationDelegate {}
 
@@ -65,7 +65,7 @@ final class FamilyProbeScene: UIResponder, UIWindowSceneDelegate {
     stack.pushViewController(screen, animated: animated)
   }
 
-  /// What the page does with a native screen's action, as far as a walkthrough needs it.
+  /// What the shell does with a native screen's action, as far as a walkthrough needs it.
   private func perform(_ action: String, _ target: String) {
     let shown = stack.topViewController as? ChatScreenController
     switch action {
@@ -78,24 +78,22 @@ final class FamilyProbeScene: UIResponder, UIWindowSceneDelegate {
       }
     case "back":
       stack.popViewController(animated: true)
-    case "present-web":
-      stack.pushViewController(PageScreen(path: target.isEmpty ? shown?.path ?? "" : target), animated: true)
     default:
       break
     }
   }
 }
 
-/// Stands for a screen the page draws itself.
+/// Stands for a screen outside the family.
 private final class PageScreen: UIHostingController<AnyView> {
   init(path: String) {
     super.init(rootView: AnyView(
       VStack(spacing: 12) {
-        Text("The page's own screen")
+        Text("Another screen")
         Text(path).font(.footnote.monospaced()).accessibilityIdentifier("page-screen-path")
       }
       .padding()))
-    navigationItem.title = "Page"
+    navigationItem.title = "Screen"
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }

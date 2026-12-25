@@ -139,9 +139,7 @@ struct ListExample: View {
         .refreshable { await reload() }
       }
     }
-    .overlay(alignment: .bottomTrailing) {
-      NessieFAB(.plus, label: "New ticket") {}.padding(NessieSpace.s16)
-    }
+    .nessieFloating { NessieFAB(.plus, label: "New ticket") {} }
     .nessieToast($toast)
     .nessieTopBar("Tickets", actions: [NessieBarAction(.filter, label: "Filter") {}])
   }

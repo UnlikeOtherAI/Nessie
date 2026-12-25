@@ -66,6 +66,9 @@ struct FinanceBalances: View {
         NessieNotice(financeSummaryCopy("asOf", ["date": stamp.format(date)]))
       }
     }
+    if !team && value.schedule == nil {
+      NessieNotice(financeSummaryCopy("disputesMissing"), tone: .warning).nessiePageMargin()
+    }
     if let schedule = value.schedule {
       if schedule.isEmpty { NessieNotice(financeSummaryCopy("scheduleEmpty")).nessiePageMargin() }
       ForEach(schedule.indices, id: \.self) { index in scheduleGroup(schedule[index]) }
@@ -80,7 +83,9 @@ struct FinanceBalances: View {
       }
       ForEach(row.buckets.indices, id: \.self) { index in
         let bucket = row.buckets[index]
-        let label = financeSummaryCopy("bucket", ["start": utcDate(bucket.start), "end": utcDate(bucket.end)])
+        // A bucket ends where the next one starts, so its last day is the one before, as on the web.
+        let last = bucket.end.addingTimeInterval(-86_400)
+        let label = financeSummaryCopy("bucket", ["start": utcDate(bucket.start), "end": utcDate(last)])
         NessieValueRow(label, value: money(bucket.amount, row.currency))
       }
     }

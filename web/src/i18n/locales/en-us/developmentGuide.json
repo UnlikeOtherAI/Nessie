@@ -62,7 +62,7 @@
     "grouping": "In Dev's menu, <strong>Needs you</strong> lists tickets waiting for your answer. The coding sessions on your computers follow; <strong>Working</strong> lists sessions that are running or waiting for input. Expand <strong>Settled</strong> to reopen an earlier session.",
     "sections": "Use <strong>All</strong> to see reported sessions by source, or select <strong>Codex</strong> or <strong>Claude</strong> to narrow the list. Use <strong>Load more sessions</strong> if it appears. Older conversations may be missing if the computer has yet to report them.",
     "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorized T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions.",
-    "transcript": "Open a Nessie Computer session in <strong>Dev</strong> on the web or iPhone. Updated computers show messages, tool activity and file changes as they happen. Nessie keeps 30 days of reported events. The person who connected the computer can send a follow-up or interrupt the turn. Shared viewers can read along. A T3 Code session is read-only in Dev; answer it in T3 Code."
+    "transcript": "Open a Nessie Computer session in <strong>Dev</strong>. Updated computers show messages, tool activity and file changes as they happen. Nessie keeps 30 days of reported events. The person who connected the computer can send a follow-up or interrupt the turn. Shared viewers can read along. You can reply to a T3 Code session in Dev when its connection allows it."
   },
   "start": {
     "title": "Start a coding session yourself",

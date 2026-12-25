@@ -1,0 +1,59 @@
+import Foundation
+
+// The ticket's calendar arithmetic, run without an app: a deadline is a whole UTC day on the wire.
+var failures = 0
+func expect(_ name: String, _ got: String, _ want: String) {
+  if got == want { return }
+  failures += 1
+  print("FAIL \(name): got \(got.debugDescription), wanted \(want.debugDescription)")
+}
+
+// The day is read in UTC whatever the device's zone: 23:30 UTC is that day, 01:00 the next one the next.
+expect("key keeps the UTC day", TicketDay.key("2026-12-24T23:30:00.000Z"), "2026-12-24")
+expect("key without fractions", TicketDay.key("2026-12-24T23:30:00Z"), "2026-12-24")
+expect("key of the next day", TicketDay.key("2026-12-25T01:00:00.000Z"), "2026-12-25")
+expect("key of nothing", TicketDay.key(""), "")
+expect("key of what is no date", TicketDay.key("soon"), "")
+expect("instant of a day", TicketDay.instant(of: "2026-12-24") ?? "", "2026-12-24T00:00:00.000Z")
+expect("instant of nothing", TicketDay.instant(of: "") ?? "made one", "made one")
+
+// A day written and read again is the same day.
+if let written = TicketDay.instant(of: "2026-12-24") {
+  expect("round trip", TicketDay.key(written), "2026-12-24")
+}
+
+// A picker hands a local time: it is that day where it was picked, and the same day goes up in UTC.
+// `run.mjs` runs this in Auckland, which is ahead of UTC: at 08:00 there it is still the day before in UTC.
+guard let morning = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 8)) else {
+  print("The instant the check needs could not be made")
+  exit(1)
+}
+expect("picked day in its own zone", TicketDay.localKey(morning), "2026-12-24")
+expect("picked day read in UTC", TicketDay.key(ISO8601DateFormatter().string(from: morning)), "2026-12-23")
+if let written = TicketDay.instant(of: TicketDay.localKey(morning)) {
+  expect("the day sent is the day picked", TicketDay.key(written), "2026-12-24")
+}
+
+// Whole days compare as text: a deadline before today is past, today and tomorrow are not.
+let format = ISO8601DateFormatter()
+let now = format.string(from: Date())
+expect("nothing is not past", TicketDay.isPast("") ? "past" : "open", "open")
+expect("today is not past", TicketDay.isPast(now) ? "past" : "open", "open")
+if let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) {
+  expect("yesterday is past", TicketDay.isPast(format.string(from: yesterday)) ? "past" : "open", "past")
+}
+if let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()),
+  let ahead = TicketDay.instant(of: TicketDay.localKey(tomorrow)) {
+  expect("tomorrow is not past", TicketDay.isPast(ahead) ? "past" : "open", "open")
+}
+
+// A number keeps its fraction and its sign; anything else is no number.
+expect("fraction", ticketsNumber(.number(3.5)).map { String($0) } ?? "none", "3.5")
+expect("negative", ticketsNumber(.number(-2)).map { String($0) } ?? "none", "-2.0")
+expect("a string is no number", ticketsNumber(.string("3")) == nil ? "none" : "number", "none")
+
+if failures > 0 {
+  print("ticket day checks failed: \(failures)")
+  exit(1)
+}
+print("ticket day checks pass")

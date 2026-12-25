@@ -56,10 +56,11 @@ struct ComplianceRegisters: View {
   @ViewBuilder private func event(_ row: ChatValue) -> some View {
     let reviewed = row["acknowledgedAt"] != .null
     let state = complianceCopy(reviewed ? "registers.acknowledged" : "registers.needsReview")
-    NessieValueRow(row["entityName"].text, value: state)
+    NessieValueRow(row["entityName"].text + " · " + row["registerCode"].text, value: state)
     if let date = workDate(row["detectedAt"].text) {
       NessieValueRow(row["summary"].text, value: date.formatted(date: .abbreviated, time: .shortened))
     } else { NessieNotice(row["summary"].text) }
+    if !row["publishedDate"].text.isEmpty { NessieNotice(financeDate(row["publishedDate"].text)) }
     let rows = row["diffs"].items
     ForEach(rows.indices, id: \.self) { index in
       let diff = rows[index]
@@ -117,7 +118,8 @@ private struct MonitorForm: View {
         scope.send("registers/monitors", body, "monitorSaved")
       }
       NessieButton(financeCopy("cancel"), action: cancel)
-    }.onAppear { if entity.isEmpty { entity = scope.initial } }
+    }.financeUnsaved(!(fields["externalCompanyId"] ?? "").isEmpty || !mode.isEmpty)
+    .onAppear { if entity.isEmpty { entity = scope.initial } }
   }
 }
 
@@ -127,6 +129,7 @@ private struct RegisterObservation: View {
   let cancel: () -> Void
   @State private var fields = [String: String]()
   @State private var problem = ""
+  @State private var start: [String: String]?
   private let names = ["legalName", "companyStatus", "vatStatus"]
   private let dates = ["accountsNextDue", "confirmationNextDue", "publishedDate"]
 
@@ -140,10 +143,14 @@ private struct RegisterObservation: View {
       if !problem.isEmpty { NessieNotice(complianceCopy(problem), tone: .warning) }
       NessieButton(complianceCopy("actions.saveCheck"), variant: .primary, action: save)
       NessieButton(financeCopy("cancel"), action: cancel)
-    }.onAppear {
+    }.financeUnsaved(start.map { $0 != fields } ?? false)
+    .onAppear {
       guard fields.isEmpty else { return }
-      for key in names + dates { fields[key] = row["lastSnapshot"][key].text }
-      fields["publishedDate"] = scope.read.dashboard["asOfDate"].text
+      var saved = [String: String]()
+      for key in names + dates { saved[key] = row["lastSnapshot"][key].text }
+      saved["publishedDate"] = scope.read.dashboard["asOfDate"].text
+      fields = saved
+      start = saved
     }
   }
 

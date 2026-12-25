@@ -90,7 +90,8 @@
     "text": [
       "Buka <dev>Dev → Preferensi model</dev> untuk menentukan model dan tingkat upaya mana yang menangani perencanaan, implementasi, perbaikan cepat, dan tinjauan independen di seluruh komputer yang terhubung.",
       "Memasangkan satu keluarga model untuk menulis kode dengan keluarga model lain untuk tinjauan adversarial membantu menangkap titik buta yang terlewat oleh satu model saja. Perbarui preferensi kapan pun model baru muncul di komputer Anda — atau sesuaikan langsung melalui MCP.",
-      "Secara default, agen CTO meminta satu peninjau independen untuk perubahan kecil yang mudah dibatalkan. Agen meminta dua, dari keluarga model yang berbeda, saat perubahan menyentuh proses masuk, izin, penagihan, rahasia, atau data tersimpan, atau saat risikonya tidak jelas. Aturan tinjauan Anda sendiri selalu didahulukan."
+      "Secara default, agen CTO meminta satu peninjau independen untuk perubahan kecil yang mudah dibatalkan. Agen meminta dua, dari keluarga model yang berbeda, saat perubahan menyentuh proses masuk, izin, penagihan, rahasia, atau data tersimpan, atau saat risikonya tidak jelas. Aturan tinjauan Anda sendiri selalu didahulukan.",
+      "Tinjauan berhenti setelah tiga putaran, kecuali proyek Anda menetapkan batas lain. Jika masih ada masalah serius, agen membawanya kepada Anda beserta rekomendasi, bukan memulai putaran baru."
     ]
   },
   "learning": {
@@ -107,7 +108,8 @@
     ],
     "retroTitle": "Jalankan retrospektif berbasis jejak",
     "retroText": [
-      "Minta agen CTO Anda menjalankan retrospektif rekayasa setelah sprint, epic, atau minggu yang berat. Alih-alih menebak dari ingatan, agen memeriksa proses selesai dan gagal terbaru di saluran publik proyek untuk menyoroti alat mana yang paling sering gagal, proses mana yang terjebak mencoba ulang langkah rusak yang sama, dan apakah tingkat kesalahan menurun setelah aturan tersimpan terbaru Anda."
+      "Minta agen CTO Anda menjalankan retrospektif rekayasa setelah sprint, epic, atau minggu yang berat. Alih-alih menebak dari ingatan, agen memeriksa proses selesai dan gagal terbaru di saluran publik proyek untuk menyoroti alat mana yang paling sering gagal, proses mana yang terjebak mencoba ulang langkah rusak yang sama, dan apakah tingkat kesalahan menurun setelah aturan tersimpan terbaru Anda.",
+      "Jika agen dapat memakai T3 Code di Nessie Computer yang terhubung, agen juga membaca sesi pengodean itu. Saat kegagalan yang sama terjadi lebih dari sekali, agen menyarankan tes kecil yang bisa diulang dan gagal dengan cara yang sama, sehingga Anda bisa melihat apakah perbaikan benar-benar berhasil."
     ]
   },
   "overview": {

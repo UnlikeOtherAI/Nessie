@@ -4,11 +4,11 @@ The document's shared header owns Share link; opening a file from Documents or
 project Docs is its doorway. The active folder owns New → Upload on phones,
 including populated nested folders. Both reuse the existing shared surfaces.
 
-Run `test:document-link-share` through Turbo for `@nessie/admin` and
-`@nessie/mobile`, with `DATABASE_URL` exported. These unit cases perform no
-SQL writes. They cover selected-team links, native capability gating, request
-correlation, cancellation/failure, source and URL validation, concurrent sheets
-and stale-document acknowledgements. Run mobile typecheck for the native caller.
+Run `test:document-link-share` through Turbo for `@nessie/admin`, with
+`DATABASE_URL` exported. These unit cases perform no SQL writes. They cover
+selected-team links, the capability of phones from before the app core, request
+correlation and cancellation. The current apps share from their own document
+screens (`DocsShareSheet.swift`); check those on a device.
 
 Run local headless `@nessie/admin test:e2e:document-folder-upload` with
 `DOCUMENT_UPLOAD_EVIDENCE_DIR` outside the checkout. It checks the real folder

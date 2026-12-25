@@ -1,6 +1,13 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -27,6 +34,12 @@ internal fun newsletterMissingSteps(listReady: Boolean, senderReady: Boolean, su
         if (!hasContent) add("content")
     }
 
+/** The campaign's mailbox may be one the reader cannot send from; it is still what is chosen. */
+private fun newsletterOffered(chosen: JSONObject, senders: List<JSONObject>): List<JSONObject> {
+    val id = chosen.text("connectionId")
+    return if (id.isEmpty() || senders.any { it.text("connectionId") == id }) senders else listOf(chosen) + senders
+}
+
 @Composable
 internal fun NewsletterSetup(
     session: PageSession,
@@ -38,7 +51,6 @@ internal fun NewsletterSetup(
     confirm: (String) -> Unit,
 ) {
     fun label(key: String) = newsletterCopy(session, key)
-    val failure = label("errors.notSaved")
     val draft = data.text("status") == "draft"
     val resend = !data.isNull("resend")
     val sender = data.obj("sender")
@@ -48,7 +60,7 @@ internal fun NewsletterSetup(
     val hasContent = data.optBoolean("hasContent")
     var notice by remember(path) { mutableStateOf("") }
     fun patch(field: String, value: Any?) {
-        actions.submit(field, failure) {
+        actions.newsletter(session, field) {
             session.exchange(path, "PATCH", clientMarketingBody(field to value))
             actions.refresh()
         }
@@ -65,17 +77,27 @@ internal fun NewsletterSetup(
         if (data.text("previewText").isNotBlank()) NessieValueRow(label("setup.previewText"), data.text("previewText"))
         NessieValueRow(label("setup.sender"), sender.text("address").ifEmpty { label("setup.chooseSender") })
     }
-    if (resend) PageNote(label("setup.isResend"))
+    if (resend) {
+        PageNote(label("setup.isResend"))
+        val again = data.obj("resend")
+        val who = when {
+            again.optBoolean("newPeople") && again.optBoolean("unopened") -> "both"
+            again.optBoolean("newPeople") -> "newPeople"
+            else -> "unopened"
+        }
+        PageNote(newsletterCopy(session, "setup.resendTo.$who", "list" to listName))
+    }
     if (options != null) {
         if (!resend) {
             if (draft) ClientMarketingChoice(label("setup.recipients"), listId,
                 listOf("" to label("setup.chooseList")) + options.rows("lists").clientMarketingOptions()) {
                 patch("listId", it.ifEmpty { null })
             } else NessieValueRow(label("setup.recipients"), listName)
+            if (draft && list != null) PageNote(newsletterCount(session, "setup.listCount", list.optInt("count")))
         }
         if (draft) ClientMarketingChoice(label("setup.sender"), sender.text("connectionId"),
-            listOf("" to label("setup.chooseSender")) + options.rows("senders").map {
-                it.text("connectionId") to it.text("address")
+            listOf("" to label("setup.chooseSender")) + newsletterOffered(sender, options.rows("senders")).map {
+                it.text("connectionId") to clientsSenderLabel(it)
             }) { patch("senderConnectionId", it.ifEmpty { null }) }
         if (options.rows("senders").isEmpty()) NewsletterSenderLink(session)
         val agents = options.rows("agents").clientMarketingOptions()
@@ -95,13 +117,24 @@ internal fun NewsletterSetup(
             PageButton(label("setup.noPostalAddressLink")) { session.open("$newsletterHome?tab=settings") }
         }
     }
+    val content = data.optJSONObject("content")
+    if (hasContent && content != null) {
+        val name = remember(content) { data.id + "|" + content.toString().hashCode() }
+        Box(
+            Modifier.padding(horizontal = NessieSpace.s16)
+                .clickable(onClickLabel = label("actions.preview"), role = Role.Button) {
+                    session.open("$route/content?preview=1")
+                }
+                .semantics { contentDescription = label("actions.preview") },
+        ) { NewsletterThumbnail(session, name) { NewsletterEmail(content, data.optJSONObject("sendContext")) } }
+    }
     if (draft) PageButton(label(if (hasContent) "setup.editEmail" else "setup.writeEmail")) {
         session.open("$route/content")
     }
     val missing = newsletterMissingSteps(list != null || resend,
         sender.text("connectionId").isNotEmpty() && data.text("fromName").isNotBlank(), data.text("subject"), hasContent)
     PageButton(label("setup.sendTest"), missing.all { it == "recipients" } && actions.busy == null) {
-        actions.submit("test", failure) {
+        actions.newsletter(session, "test", label("setup.testFailed")) {
             val result = session.post("$path/test", clientMarketingBody("language" to label("native.languageCode")))
             notice = newsletterCopy(session, "setup.testSent", "email" to result.text("sentTo"))
         }

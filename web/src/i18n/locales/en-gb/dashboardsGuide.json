@@ -69,7 +69,8 @@
     "after": [
       "The arrangement saves at the end of every drag or resize: the line under the title says <strong>Saving…</strong>, then <strong>Saved</strong>. <strong>Done</strong> only leaves editing, so there is nothing to save or discard. If someone else changed the dashboard while you were arranging it, the line says <strong>Updated by someone else just now</strong> and the dashboard reloads with their change.",
       "A dashboard keeps a separate arrangement for wide, medium and phone-width screens. You arrange the one you are looking at.",
-      "A dashboard opened beside a conversation is arranged the same way, with <strong>Edit layout</strong> and <strong>Done</strong>."
+      "A dashboard opened beside a conversation is arranged the same way, with <strong>Edit layout</strong> and <strong>Done</strong>.",
+      "The phone and tablet apps arrange a dashboard too: choose <strong>Edit</strong> in the menu at the top right, then drag a widget by its handle or use the move and size choices in its menu. A phone shows one column, where you change the order and height of widgets; a wider screen also lets you change their width and place them side by side."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Choose <strong>Add a widget</strong>. The widget appears at the bottom of the dashboard; drag it to where it belongs."
     ],
     "after": [
-      "The panel adds a widget in its plainest form and uses sources that already exist. To connect a new source, to change or remove a widget, or to add a comparison with an earlier period, a trend line on a card, columns in place of a line, or status chips in a table, ask Dashboard Designer."
+      "The panel adds a widget in its plainest form and uses sources that already exist. To connect a new source, to change or remove a widget, or to add a comparison with an earlier period, a trend line on a card, columns in place of a line, or status chips in a table, ask Dashboard Designer. In the phone and tablet apps you can also change or remove a widget yourself: while you edit the dashboard, choose <strong>Edit</strong> or <strong>Remove</strong> in the widget's menu."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Check what changed on a dashboard",
     "steps": [
-      "Open the dashboard and choose <strong>History</strong>.",
+      "Open the dashboard and choose <strong>History</strong>. In the phone and tablet apps, choose <strong>Versions</strong> in the menu at the top right.",
       "In <strong>Versions</strong>, check when the dashboard changed, what changed and whether an agent made the change."
     ],
     "after": [

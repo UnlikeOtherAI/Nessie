@@ -11,10 +11,14 @@ import works.nessie.ui.NessieRichTextCommand as Tool
 
 data class NessieParagraph(val runs: List<NessieRichRun>, val alignment: TextAlign? = null)
 
-/** The product owns the wire format. Formatted clipboard data never enters the document. */
+/**
+ * The product owns the wire format. Formatted clipboard data never enters the document. `completeLink` makes a whole
+ * address of what a person typed ("acme.com"), and gives null for what cannot be one.
+ */
 class NessieParagraphFormat(
     private val decode: (String) -> List<NessieParagraph>,
     internal val encode: (List<NessieParagraph>) -> String,
+    internal val completeLink: (String) -> String? = { it },
 ) {
     internal fun read(source: String): RichDocument {
         val text = StringBuilder()
@@ -110,7 +114,10 @@ private class ParagraphDocument(
         }
     }
 
-    override fun validLink(value: String) = !value.startsWith("/") && isRichTextLink(value)
+    override fun validLink(value: String) = address(value) != null
+    private fun address(typed: String): String? =
+        format.completeLink(typed)?.takeIf { !it.startsWith("/") && isRichTextLink(it) }
+
     override fun linkDestination(selection: TextRange): String {
         val href = marks[selection.min].run.target ?: return ""
         return if ((selection.min until selection.max).all { marks[it].run.target == href }) href else ""
@@ -148,8 +155,7 @@ private class ParagraphDocument(
             return change(next, selection)
         }
         if (command == Tool.Link || command == Tool.LinkRemove) {
-            if (href.isNotEmpty() && !validLink(href)) return null
-            val target = href.takeIf { it.isNotEmpty() }
+            val target = if (href.isEmpty()) null else address(href) ?: return null
             if (selection.collapsed) {
                 val existing = marks[lo].run.target
                 if (existing == null) {

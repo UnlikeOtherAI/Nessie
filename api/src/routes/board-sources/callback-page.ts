@@ -1,16 +1,29 @@
+import type { NativeCommsReturn } from '@nessie/schemas'
+import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
+
+/** The installed app's own return address, carrying the state value it started the flow with. */
+export const appReturnUrl = (target: NativeCommsReturn): string =>
+  `${nativeConsentCallbackUrl(target.app)}?${new URLSearchParams({ state: target.state })}`
+
 /**
  * Return to the approved admin address and application path captured at start.
  * An older popup can still confirm a pending grant with its original opener.
  */
 export const callbackPage = (ok: boolean, detail: string, adminOrigin: string | null = null,
-  trello = false, returnPath = '/settings/accounts?tab=tickets', redirectFlow = false): string => `<!doctype html>
+  trello = false, returnPath = '/settings/accounts?tab=tickets', redirectFlow = false,
+  appReturn: string | null = null): string => `<!doctype html>
 <html><head><meta charset="utf-8"><title>Connection</title></head>
 <body style="font:14px system-ui;padding:2rem">
 <p id="m">${ok ? 'Connected. You can close this window.' : escapeHtml(detail)}</p>
 <script>
   var adminOrigin = ${JSON.stringify(adminOrigin).replace(/</g, '\\u003c')}
   var opener = ${redirectFlow ? 'null' : 'window.opener'}
+  var appReturn = ${JSON.stringify(appReturn).replace(/</g, '\\u003c')}
   var done = function (ok) {
+    if (appReturn) {
+      window.location.replace(appReturn + (ok ? '&connected=trello' : '&error=connect_failed&provider=trello'))
+      return
+    }
     if (!adminOrigin) return
     try {
       opener && opener.postMessage(

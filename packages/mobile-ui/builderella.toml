@@ -87,7 +87,7 @@ description = "Unit tests of NessieUI for Jetpack Compose; compiles it and its g
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 4
-memory = "6GiB"
+memory = "8GiB"
 timeout = "30m"
 artifacts = ["android/gallery-app/build/outputs/apk/debug/*.apk"]
 run = ["node", "android/scripts/verify.mjs"]

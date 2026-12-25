@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Wybierz jego kolory i czcionki",
     "text": [
-      "Otwarty projekt pokazuje pary czcionek w rzędzie nad e-mailem, a schematy kolorów jako kolumnę kropek po prawej. Naciśnij jeden, aby zobaczyć zmianę e-maila. <strong>Obrazy</strong> zmieniają branżę, a na szerokim ekranie <strong>Komputer</strong> i <strong>Telefon</strong> pokazują e-mail w jednej z dwóch szerokości. <strong>Wszystkie projekty</strong> wraca do listy."
+      "Otwarty projekt pokazuje pary czcionek w rzędzie nad e-mailem, a schematy kolorów jako kolumnę kropek po prawej. Naciśnij jeden, aby zobaczyć zmianę e-maila. <strong>Obrazy</strong> zmieniają branżę, a na szerokim ekranie <strong>Komputer</strong> i <strong>Telefon</strong> pokazują e-mail w jednej z dwóch szerokości. <strong>Wszystkie projekty</strong> wraca do listy. W aplikacjach na iPhone’a, iPada i Androida wybieraj zamiast tego z list <strong>Kolory</strong> i <strong>Czcionki</strong> nad e-mailem."
     ],
     "figure": {
       "alt": "Newsletter otwarty w dużym widoku, z czterema parami czcionek nad nim, sześcioma kropkami kolorów po prawej i przyciskiem Użyj tego projektu.",
@@ -94,8 +94,8 @@
     "text": [
       "Kreator ma 31 bloków w sześciu grupach. Przeciągnij jeden do e-maila albo naciśnij go, aby dodać po wybranym bloku. Zaznacz blok w e-mailu, aby zmienić jego słowa i ustawienia.",
       "Zaznacz słowa w bloku tekstu i użyj paska narzędzi, aby je sformatować lub dodać link.",
-      "Na telefonie przesuń podgląd wersji komputerowej w bok, aby zobaczyć całą szerokość wiadomości.",
-      "Jeśli na Androidzie po dotknięciu przycisku Wstecz automatyczny zapis się nie powiedzie, możesz spróbować ponownie, odrzucić zmiany lub kontynuować edycję.",
+      "W przeglądarce telefonu przesuń podgląd wersji komputerowej w bok, aby zobaczyć całą szerokość e-maila. W aplikacjach na iPhone’a, iPada i Androida <strong>Komputer</strong> pokazuje całą szerokość, pomniejszoną tak, by mieściła się na ekranie.",
+      "W aplikacjach na iPhone’a, iPada i Androida edytujesz bezpośrednio e-mail. Dotknij bloku, aby go zaznaczyć, i pisz w nagłówkach, tekście i przyciskach tam, gdzie się znajdują. Plus nad zaznaczonym blokiem lub pod nim dodaje w tym miejscu nowy blok. Aby przenieść blok, przytrzymaj go i przeciągnij albo użyj paska u dołu ekranu: <strong>Cofnij</strong>, <strong>Ponów</strong>, <strong>Przesuń w górę</strong>, <strong>Przesuń w dół</strong> i <strong>Edytuj</strong> do ustawień bloku. Menu na pasku powiela lub usuwa blok i przenosi go do sąsiedniej karty, kolumn lub pasa. <strong>Konspekt</strong> wymienia wszystkie bloki, a dotknięcie bloku otwiera jego ustawienia.",
       "Jeśli ktoś inny edytował wersję roboczą, wczytaj nowszą wersję. Potwierdź tylko wtedy, gdy chcesz odrzucić niezapisane zmiany.",
       "Jeśli zespół nie wybrał jeszcze folderu z obrazami, otwórz w edytorze ustawienia newslettera i wybierz folder."
     ],
@@ -178,7 +178,7 @@
       "Przejdź do <strong>Newsletter</strong> › <strong>Formularze zapisu</strong> i naciśnij <strong>Nowy formularz zapisu</strong>.",
       "Wybierz listę, do której ludzie dołączają w sekcji <strong>Osoby dołączają</strong> — albo pozwól formularzowi mieć własną nową listę — oraz <strong>Język</strong>. Naciśnij <strong>Utwórz formularz</strong>.",
       "Na karcie <strong>Formularz</strong> napisz, co mówi formularz, dodaj pole imienia lub nazwiska, jeśli chcesz, wybierz <strong>Wygląd</strong> i wskaż skrzynkę, z której przychodzi e-mail potwierdzający.",
-      "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie. Na Androidzie możesz też udostępnić opublikowany link z tego ekranu."
+      "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie."
     ],
     "after": [
       "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie.",

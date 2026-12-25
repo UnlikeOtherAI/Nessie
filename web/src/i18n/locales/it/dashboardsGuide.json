@@ -69,7 +69,8 @@
     "after": [
       "La disposizione viene salvata alla fine di ogni trascinamento o ridimensionamento: la riga sotto il titolo dice <strong>Salvataggio in corso…</strong>, poi <strong>Salvato</strong>. <strong>Fine</strong> esce soltanto dalla modifica, quindi non c’è nulla da salvare o scartare. Se qualcun altro ha modificato la dashboard mentre la disponevi, la riga dice <strong>Aggiornato poco fa da un’altra persona</strong> e la dashboard si ricarica con la sua modifica.",
       "Una dashboard conserva una disposizione separata per schermi larghi, medi e della larghezza di un telefono. Disponi quella che stai guardando.",
-      "Una dashboard aperta accanto a una conversazione si dispone allo stesso modo, con <strong>Modifica layout</strong> e <strong>Fine</strong>."
+      "Una dashboard aperta accanto a una conversazione si dispone allo stesso modo, con <strong>Modifica layout</strong> e <strong>Fine</strong>.",
+      "Anche le app per telefono e tablet permettono di disporre una dashboard: scegli <strong>Modifica</strong> nel menu in alto a destra, poi trascina un widget dalla maniglia oppure usa le opzioni di spostamento e dimensione nel suo menu. Il telefono mostra una sola colonna, in cui cambi l’ordine e l’altezza dei widget; su uno schermo più largo puoi anche cambiarne la larghezza e affiancarli."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Scegli <strong>Aggiungi widget</strong>. Il widget compare in fondo alla dashboard; trascinalo dove deve stare."
     ],
     "after": [
-      "Il pannello aggiunge un widget nella sua forma più semplice e usa fonti già esistenti. Per collegare una nuova fonte, modificare o rimuovere un widget, oppure aggiungere un confronto con un periodo precedente, una linea di tendenza su una scheda, colonne al posto di una linea, o etichette di stato in una tabella, chiedilo a Dashboard Designer."
+      "Il pannello aggiunge un widget nella sua forma più semplice e usa fonti già esistenti. Per collegare una nuova fonte, modificare o rimuovere un widget, oppure aggiungere un confronto con un periodo precedente, una linea di tendenza su una scheda, colonne al posto di una linea, o etichette di stato in una tabella, chiedilo a Dashboard Designer. Nelle app per telefono e tablet puoi anche modificare o rimuovere un widget da te: mentre modifichi la dashboard, scegli <strong>Modifica</strong> o <strong>Rimuovi</strong> nel menu del widget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Controlla cosa è cambiato in un dashboard",
     "steps": [
-      "Apri il dashboard e scegli <strong>History</strong>.",
+      "Apri il dashboard e scegli <strong>History</strong>. Nelle app per telefono e tablet, scegli <strong>Versioni</strong> nel menu in alto a destra.",
       "In <strong>Versions</strong>, controlla quando il dashboard è cambiato, cosa è cambiato e se un agente ha compiuto la modifica."
     ],
     "after": [

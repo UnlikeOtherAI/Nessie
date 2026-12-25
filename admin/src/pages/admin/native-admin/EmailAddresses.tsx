@@ -63,8 +63,6 @@ function Addresses({ teamId, ...frame }: AccountFrame & { teamId?: string | null
   else if (!accounts.length) items.push({ id: 'empty', kind: 'empty',
     label: accountsT(teamId ? 'emailAddresses.empty' : 'page.emailEmpty') })
   else items.push(...rows(accounts, emailAddressPath))
-  items.push({ id: 'help', kind: 'row', label: accountsT('emailAddresses.helpTitle'),
-    detail: accountsT(teamId ? 'emailAddresses.help' : 'emailAddresses.personalHelp') })
   if (connecting) return <PersonalMailbox {...frame} items={items} close={() => show(false)} />
   return <AdminContent {...frame} items={items} />
 }

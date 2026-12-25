@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import works.nessie.ui.NessieColorPicker
+import works.nessie.ui.NessieContrastCheck
 import works.nessie.ui.NessieDateField
 import works.nessie.ui.NessieDateMode
 import works.nessie.ui.NessieFormField
@@ -23,6 +25,7 @@ import works.nessie.ui.NessieSearchField
 import works.nessie.ui.NessieSegmentedControl
 import works.nessie.ui.NessieSelect
 import works.nessie.ui.NessieStepper
+import works.nessie.ui.NessieSwatch
 import works.nessie.ui.NessieTab
 import works.nessie.ui.NessieTabStrip
 import works.nessie.ui.NessieText
@@ -83,6 +86,20 @@ internal fun InputsPage() {
     var tab by remember { mutableStateOf("open") }
     var seats by remember { mutableIntStateOf(3) }
     var due by remember { mutableStateOf(Date(EXAMPLE_DATE_MILLIS)) }
+    var colour by remember { mutableStateOf("#2563eb") }
+    Specimen("NessieColorPicker", "Swatches, any colour by channel or hex, and contrast.") {
+        NessieColorPicker(
+            "Accent",
+            colour,
+            { colour = it },
+            swatches = listOf(
+                NessieSwatch("#2563eb", "Blue"),
+                NessieSwatch("#54b87a", "Green"),
+                NessieSwatch("#d57578", "Red"),
+            ),
+            checks = listOf(NessieContrastCheck("White text on it", "#ffffff")),
+        )
+    }
     Specimen("NessieFormField", "Label above, help or error below. Wraps any input.") {
         NessieFormField("Title", isRequired = true, help = "Shown in the list and in notifications.") {
             NessieTextField(name, { name = it }, "Add a title")
@@ -99,6 +116,15 @@ internal fun InputsPage() {
     }
     Specimen("NessieTextArea", "Grows from its minimum to its maximum, then scrolls.") {
         NessieTextArea(notes, { notes = it }, "Add a note")
+    }
+    Specimen("NessieStyledTextArea", "Words in their own styles, with a NessieFormatBar for the ones selected.") {
+        FormattingSpecimen()
+    }
+    Specimen("NessieTextDiff", "Removed and added words carry a sign and a line, not only a colour.") {
+        TextDiffSpecimen()
+    }
+    Specimen("NessieAnnotatedText", "A tap opens a marked passage. Selected words offer an action.") {
+        AnnotatedTextSpecimen()
     }
     Specimen("NessieInlineField", "A line of a letter's heading, edited in place, with no box.", bleeds = true) {
         Column {

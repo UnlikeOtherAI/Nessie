@@ -218,6 +218,8 @@ export class ProductUsage {
 // Installed explicitly by the browser lifecycle owner; no import-time network or storage.
 let current: ProductUsage | null = null
 export const attachProductUsage = (value: ProductUsage | null) => { current = value }
+/** The counter of the shell these screens run in: the phone apps make theirs without a page. */
+export const attachedProductUsage = (): ProductUsage | null => current
 export const observeProductOperation = async <T>(operation: UsageOperation, run: () => Promise<T>): Promise<T> => {
   const finish = current?.begin(operation)
   try {

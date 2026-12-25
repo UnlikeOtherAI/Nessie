@@ -112,7 +112,7 @@ struct ProjectTicketDependencies: View {
 
   private func load() async {
     do {
-      let value = try await api.get(path)
+      let value = try await api.get(path, forceNetwork: true)
       guard !Task.isCancelled, api.isActive else { return }
       show(value)
     } catch {
@@ -234,7 +234,7 @@ private struct ProjectTicketPicker: View {
     do {
       // The search asks the server; a keystroke waits a moment for the next one.
       if !text.isEmpty { try await Task.sleep(for: .milliseconds(250)) }
-      let found = try await api.get(path).items
+      let found = try await api.get(path, forceNetwork: true).items
       guard !Task.isCancelled, api.isActive else { return }
       phase = .loaded(found)
     } catch {

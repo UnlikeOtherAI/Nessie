@@ -62,7 +62,7 @@
     "grouping": "U meniju odeljka Dev, <strong>Potrebni ste</strong> navodi zadatke koji čekaju vaš odgovor. Slede sesije kodiranja na vašim računarima; <strong>Working</strong> navodi sesije koje su u toku ili čekaju unos. Proširite <strong>Settled</strong> da biste ponovo otvorili raniju sesiju.",
     "sections": "Koristite <strong>Sve</strong> za prikaz prijavljenih sesija prema izvoru ili izaberite <strong>Codex</strong> ili <strong>Claude</strong> da biste suzili spisak. Koristite <strong>Učitaj još sesija</strong> ako se pojavi. Stariji razgovori mogu nedostajati ako ih računar još nije prijavilo.",
     "rollout": "Ako <strong>T3</strong> kaže da istorija nije dostupna, Nessie nema ovlaštenu T3 istorija koju bi vam ondje prikazala. Pređite na <strong>Sve</strong> da biste videli druge prijavljene sesije.",
-    "transcript": "Otvorite Nessie Computer sesiju u odeljku <strong>Dev</strong> na vebu ili iPhone-u. Ažurirani računari prikazuju poruke, aktivnost alata i promene datoteka čim nastanu. Nessie čuva prijavljene događaje 30 dana. Osoba koja je povezala računar može da pošalje dodatnu poruku ili prekine trenutni korak. Osobe s kojima je sesija podeljena mogu da je prate. T3 Code sesija je u odeljku Dev samo za čitanje; odgovorite joj u T3 Code-u."
+    "transcript": "Отворите сесију Nessie Computer-а у <strong>Dev</strong>. Ažurirani računari prikazuju poruke, aktivnost alata i promene datoteka čim nastanu. Nessie čuva prijavljene događaje 30 dana. Osoba koja je povezala računar može da pošalje dodatnu poruku ili prekine trenutni korak. Osobe s kojima je sesija podeljena mogu da je prate. На T3 Code сесију можете одговорити у Dev-у када веза то дозвољава."
   },
   "start": {
     "title": "Sami pokrenite Codex sesiju",

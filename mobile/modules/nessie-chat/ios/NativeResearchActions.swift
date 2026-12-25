@@ -9,7 +9,6 @@ struct NativeResearchActions: View {
   /// True for `ResearchNotice`: actions only.
   let notice: Bool
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
   @State private var run: ChatValue = .null
   @State private var loadFailed = false
   @State private var attempt = 0
@@ -20,6 +19,15 @@ struct NativeResearchActions: View {
   /// The folder of the last file shared, removed when the share sheet closes.
   @State private var lastFile: CompanionFile?
   @State private var copied = false
+  @State private var admin = false
+  @State private var replacement: Replacement?
+  @Environment(\.researchSignOut) private var signOut
+
+  private struct Replacement: Identifiable {
+    let id = UUID()
+    var topic = ""
+    var freshFor = ""
+  }
 
   private var runID: String? { CompanionPlans.researchRunID(message["metadata"], notice: notice) }
   private var path: String { CompanionPlans.researchRuns + (runID ?? "") }
@@ -35,13 +43,30 @@ struct NativeResearchActions: View {
       } else if loadFailed {
         ChatCardShell {
           if !notice, !message["content"].text.isEmpty { ChatMarkdown(text: message["content"].text) }
-          NativeCardProblem(message: L("Could not load this card."), retry: { attempt += 1 }, openInWeb: openInWeb)
+          NativeCardProblem(message: L("Could not load this card."), retry: { attempt += 1 })
         }
       } else if !notice {
         ChatCardShell { ProgressView().accessibilityLabel(L("Loading")) }
+      } else {
+        LoadStandIn()
       }
     }
     .task(id: (runID ?? "") + "/" + String(attempt)) { await watch() }
+    .task {
+      let person = try? await api.get("/api/auth/me")
+      admin = person?["user"]["roleIds"].items.contains { ["owner", "admin"].contains($0.text) } ?? false
+    }
+    .sheet(item: $replacement, onDismiss: { attempt += 1 }, content: { asked in
+      ChatResearchNewSheet(
+        api: api, origin: ResearchOrigin(run["origin"]), topic: asked.topic, freshFor: asked.freshFor,
+        navigate: { target in
+          replacement = nil
+          navigate(target)
+        },
+        close: { replacement = nil }, signOut: signOut
+      )
+      .environmentObject(palette)
+    })
     .sheet(item: $shared, onDismiss: removeShared, content: { file in CompanionShareSheet(url: file.url) })
   }
 
@@ -133,7 +158,7 @@ struct NativeResearchActions: View {
           retryDelivery(plan)
         }
       } else if block.action == .newResearch {
-        NativeCardButton(title: L("New research")) { navigate(plan.newResearchPath) }
+        NativeCardButton(title: L("New research")) { replacement = Replacement(freshFor: run.id) }
       }
     }
     if let summary = plan.summary {
@@ -145,12 +170,16 @@ struct NativeResearchActions: View {
       ) { navigate(report.path) }
     }
     if plan.hasArtifacts { artifacts(plan) }
+    if run["status"].text == "failed" && run["requestedByUserId"].text == api.userID
+      && run["origin"]["kind"].text == "person" && plan.block?.action != .newResearch {
+      NativeCardButton(title: L("Start again")) { replacement = Replacement(topic: run["topic"].text) }
+    }
     if !notice {
       NativeCardButton(title: plan.continuesBrief ? L("Continue the brief") : L("View brief")) {
         navigate(plan.briefPath)
       }
     }
-    if let problem { NativeCardProblem(message: problem, retry: nil, openInWeb: openInWeb) }
+    if let problem { NativeCardProblem(message: problem, retry: nil) }
   }
 
   @ViewBuilder private func artifacts(_ plan: CompanionPlans.ResearchPlan) -> some View {
@@ -189,7 +218,7 @@ struct NativeResearchActions: View {
         await read()
       } catch {
         actionID.settle(failure: error)
-        problem = error.localizedDescription
+        problem = ResearchWords.refusal(error, .deliver, admin: admin).message
       }
     }
   }
@@ -254,17 +283,11 @@ private struct ResearchRunSummary: View {
   var body: some View {
     let status = label(run["status"].text)
     let name = [run["title"].text, run["topic"].text].first { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-    let progress = run["progress"]
     let sources = run["sourceCount"]
     return VStack(alignment: .leading, spacing: 8) {
       ChatCardHeader(
         eyebrow: L("Research"), title: name ?? L("Research"), pill: status.text, tone: status.tone)
-      if case .object = progress, ["starting", "running"].contains(run["status"].text) {
-        if progress["percent"] != .null {
-          ProgressView(value: Double(progress["percent"].count), total: 100)
-        }
-        Text(progress["note"].text).font(.caption).foregroundStyle(palette.textMuted)
-      }
+      ResearchProgressRows(run: run)
       if run["status"].text == "failed", !run["failure"]["message"].text.isEmpty {
         Text(run["failure"]["message"].text).font(.caption).foregroundStyle(palette.danger)
       }

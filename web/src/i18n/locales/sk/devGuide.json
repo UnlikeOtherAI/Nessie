@@ -10,7 +10,7 @@
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
       "Ponuka sekcie Dev má tri stránky, <strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom <strong>Potrebujú vás</strong> a <strong>Rozpracované tikety</strong> s jedným riadkom na tiket. Za nimi sú <strong>T3 Sessions</strong> – vaše relácie v T3 Code; stlačením ich otvoríte alebo zatvoríte.",
       "Na telefóne sa Dev otvorí na svojej ponuke. Vyberte v nej <strong>Prácu</strong> alebo tiket.",
-      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>."
+      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu."
     ]
   },
   "before": {
@@ -153,17 +153,17 @@
     "agentPicks": "Viac agent nepotrebuje. Vidí, na ktorých počítačoch váš T3 Code beží a aké projekty obsahuje, a projekt pre každý tiket si vyberie sám; projekt ani adresu mu nezadávate."
   },
   "apps": {
-    "title": "Dev v aplikáciách pre iPhone a iPad",
-    "intro": "V aplikáciách pre iPhone a iPad otvorte kartu <strong>Viac</strong> a vyberte <strong>Dev</strong>. Otvorí sa na svojej ponuke (<strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom tikety, ktoré vás potrebujú, a rozpracované tikety) a ťahom nadol na ktorejkoľvek obrazovke ju načítate znova.",
+    "title": "Dev v aplikáciách pre telefóny",
+    "intro": "V aplikáciách pre telefóny otvorte <strong>Viac</strong> a zvoľte <strong>Dev</strong>. Otvorí sa na svojej ponuke (<strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom tikety, ktoré vás potrebujú, a rozpracované tikety) a ťahom nadol na ktorejkoľvek obrazovke ju načítate znova.",
     "items": [
       "<strong>Práca</strong>: prepínajte medzi <strong>Prebieha</strong> a <strong>Hotové</strong> a otvorte tiket.",
       "Tiket: prečítajte si jeho štádium, jeho programátorské relácie a <strong>Čo sa stalo</strong> a v časti <strong>Kde beží</strong> vyberte platformu alebo stroj. Keď na vás čaká relácia, stlačte <strong>Odpovedať v T3 Code</strong>.",
       "Záznam relácie: prečítajte si, čo relácia T3 Code urobila. Ak na ňu chcete odpovedať, stlačte <strong>Otvoriť v T3 Code</strong>.",
       "<strong>Stroje</strong>: prečítajte si <strong>Kapacita</strong> pre tímové stroje, vaše počítače a počítače zdieľané s vami a pozrite si pripojenia T3 Code.",
-      "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami."
+      "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami.",
+      "Programátorská relácia: pošlite správu alebo ju zastavte, ak to pripojenie umožňuje. Obrazovku terminálu možno čítať, ale nedá sa do nej písať."
     ],
-    "pages": "Na webe, v systéme iOS aj v Androide sa počas obnovovania pripojenia v časti Vývoj zobrazia relácie a správy uložené v tomto zariadení. Po overení prístupu môžete znova posielať správy. V systémoch iOS a Android otvorte Builderella na zobrazenie denníkov zostavenia alebo DeepTest na sledovanie existujúcich tiketov.",
-    "android": "V Androide otvorte Viac a vyberte Dev. Môžete si pozrieť tikety, prečítať záznamy relácií a zmeniť dostupnosť počítača. V ponuke Dev otvorte úlohu alebo programovaciu reláciu. Najprv sa zobrazia úlohy, ktoré čakajú na vašu odpoveď."
+    "pages": "Na webe, v systéme iOS aj v Androide sa počas obnovovania pripojenia v časti Vývoj zobrazia relácie a správy uložené v tomto zariadení. Po overení prístupu môžete znova posielať správy. V systémoch iOS a Android otvorte Builderella na zobrazenie denníkov zostavenia alebo DeepTest na sledovanie existujúcich tiketov."
   },
   "words": {
     "title": "Čo znamenajú slová",

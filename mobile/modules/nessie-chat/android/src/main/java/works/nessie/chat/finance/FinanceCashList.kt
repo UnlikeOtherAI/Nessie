@@ -45,7 +45,7 @@ internal fun FinanceCashList(session: PageSession) {
     val actions = rememberActions()
     val title = if (route.account == null) session.finance("menu." + route.area) else session.cashText("ledger")
     FinanceScreen(session, title, actions) {
-        FinanceRead(session, actions, { route.read(session) }) { data, current ->
+        FinanceRead(session, actions, { route.read(session) }, accessDoorway = true) { data, current ->
             val open: (String) -> Unit = { if (current()) session.open(it) }
             if (route.account != null) CashAccount(session, route, data, open)
             CashListActions(session, route, data, open)

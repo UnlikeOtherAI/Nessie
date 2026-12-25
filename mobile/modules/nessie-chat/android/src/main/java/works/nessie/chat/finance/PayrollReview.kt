@@ -98,6 +98,7 @@ private fun WorkingPapers(scope: PayrollScope) {
 @Composable
 private fun Correction(scope: PayrollScope) {
     var reason by remember { mutableStateOf("") }
+    FinanceUnsaved(reason.isNotEmpty())
     NessieSection(title = scope.label("correctRun")) {
         scope.Link("period", scope.runPath)
         if (scope.correctable) {

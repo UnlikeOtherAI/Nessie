@@ -90,7 +90,8 @@
     "text": [
       "Apri <dev>Dev → Preferenze modello</dev> per decidere quali modelli e livelli di impegno gestiscono pianificazione, implementazione, correzioni rapide e revisioni indipendenti sui computer collegati.",
       "Abbinare una famiglia di modelli per scrivere codice con una famiglia diversa per la revisione avversariale individua punti ciechi che un singolo modello non vede. Aggiorna le preferenze ogni volta che compaiono nuovi modelli sui tuoi computer — o modificale direttamente da MCP.",
-      "Per impostazione predefinita, un agente CTO chiede un revisore indipendente per una modifica piccola e facile da annullare. Ne chiede due, di famiglie di modelli diverse, quando una modifica riguarda l’accesso, le autorizzazioni, la fatturazione, i segreti o i dati salvati, o quando il rischio non è chiaro. Le tue regole di revisione hanno sempre la precedenza."
+      "Per impostazione predefinita, un agente CTO chiede un revisore indipendente per una modifica piccola e facile da annullare. Ne chiede due, di famiglie di modelli diverse, quando una modifica riguarda l’accesso, le autorizzazioni, la fatturazione, i segreti o i dati salvati, o quando il rischio non è chiaro. Le tue regole di revisione hanno sempre la precedenza.",
+      "Una revisione si ferma dopo tre giri, a meno che il tuo progetto non fissi un altro limite. Se resta un problema grave, l'agente te lo presenta con una raccomandazione invece di iniziare un altro giro."
     ]
   },
   "learning": {
@@ -107,7 +108,8 @@
     ],
     "retroTitle": "Esegui retrospettive basate sulle tracce",
     "retroText": [
-      "Chiedi al tuo agente CTO di eseguire una retrospettiva di ingegneria dopo uno sprint, un’epic o una settimana difficile. Invece di indovinare a memoria, l’agente esamina le esecuzioni recenti completate e fallite nei canali pubblici del progetto per evidenziare quali strumenti hanno fallito più spesso, quali esecuzioni sono rimaste bloccate a ritentare lo stesso passaggio guasto e se il tasso di errore è calato dopo l’ultima regola salvata."
+      "Chiedi al tuo agente CTO di eseguire una retrospettiva di ingegneria dopo uno sprint, un’epic o una settimana difficile. Invece di indovinare a memoria, l’agente esamina le esecuzioni recenti completate e fallite nei canali pubblici del progetto per evidenziare quali strumenti hanno fallito più spesso, quali esecuzioni sono rimaste bloccate a ritentare lo stesso passaggio guasto e se il tasso di errore è calato dopo l’ultima regola salvata.",
+      "Se l'agente può usare T3 Code su un Nessie Computer collegato, legge anche quelle sessioni di programmazione. Quando lo stesso errore si ripete, propone un piccolo test ripetibile che fallisce allo stesso modo, così puoi vedere se una correzione funziona davvero."
     ]
   },
   "overview": {

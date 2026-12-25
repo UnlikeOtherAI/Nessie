@@ -350,5 +350,135 @@
       "expired": "This request or permission has expired. Start a new request.",
       "revoked": "Permission revoked. This key can no longer authorize new execution checks."
     }
+  },
+  "operations": {
+    "file": {
+      "list": "Browse files",
+      "read": "Read files",
+      "write": "Edit draft copies"
+    },
+    "command": {
+      "run": "Run permitted programs"
+    },
+    "browser": {
+      "open": "Open an isolated browser",
+      "observe": "Read the isolated browser",
+      "act": "Use the isolated browser",
+      "connected": {
+        "open": "Connect an approved browser tab",
+        "observe": "Read the connected tab",
+        "act": "Use the connected tab"
+      }
+    },
+    "coding": {
+      "launch": "Start a coding session",
+      "observe": "Check coding progress"
+    },
+    "workspace": {
+      "review": "Review draft changes",
+      "promote": "Apply approved changes to the computer"
+    },
+    "sandbox": {
+      "stop": "Stop a work session"
+    },
+    "mcp": {
+      "tools": "Discover local app tools",
+      "call": "Use local app tools"
+    }
+  },
+  "change": {
+    "pause": {
+      "title": "Pause computer",
+      "description": "Stops current work and prevents new work until you resume this computer."
+    },
+    "resume": {
+      "title": "Resume computer",
+      "description": "Allows new work on this computer. Stopped sessions will not restart."
+    },
+    "revoke": {
+      "title": "Disconnect computer",
+      "description": "Stops all work and revokes this pairing. Pair the computer again to use it. Its history stays in Nessie."
+    },
+    "remove": {
+      "title": "Delete computer",
+      "description": "Stops all work, revokes this pairing and removes it from the Computers list. Pair it again to use it. Its history stays in Nessie."
+    },
+    "drain": {
+      "title": "Stop accepting work",
+      "description": "Stops current sessions and prevents new work. This state cannot be resumed."
+    },
+    "descriptor": {
+      "approveTitle": "Approve computer changes",
+      "disableTitle": "Disable computer permissions",
+      "approveDescription": "These are the permissions agents will be allowed to use.",
+      "disableDescription": "Agents will no longer be able to use these permissions.",
+      "approve": "Approve changes",
+      "disable": "Disable permissions"
+    },
+    "grant": {
+      "addTitle": "Add agent",
+      "removeTitle": "Remove agent access",
+      "allowed": "{{name}} will be able to use this computer’s approved permissions.",
+      "removed": "{{name}} will no longer be allowed to use this computer.",
+      "missing": "The selected agent could not be loaded. Close this change and try again.",
+      "permission": "Permission: {{operation}}."
+    },
+    "access": {
+      "allow": "Allow access",
+      "remove": "Remove access"
+    },
+    "assignment": {
+      "changeTitle": "Change computer access",
+      "removeTitle": "Remove computer access",
+      "lose": "{{name}} will lose access to this computer.",
+      "manage": "{{name}} will be able to manage this computer and who can use it.",
+      "use": "{{name}} will be able to use this computer.",
+      "missing": "The selected person or agent could not be loaded. Close this change and try again."
+    },
+    "standing": {
+      "title": "Allow standing machine access",
+      "description": "{{name}} will work tickets from “{{trigger}}” on {{machines}}. Anyone who can edit that board can then make Claude run commands there as you, with your git and coding-agent login, within the limits and instructions you were shown.",
+      "missing": "The agent could not be loaded. Close this change and try again.",
+      "allow": "Allow machine access"
+    },
+    "unknown": {
+      "title": "Review computer change",
+      "description": "This change cannot be reviewed in this version of Nessie.",
+      "confirm": "Confirm"
+    }
+  },
+  "launcher": {
+    "listFiles": {
+      "label": "List workspace files",
+      "description": "The agent sees the names of the files in the folders this computer shares."
+    },
+    "readFile": {
+      "label": "Read a workspace file",
+      "description": "The agent reads one file from the folders this computer shares."
+    },
+    "writeDraft": {
+      "label": "Write a draft copy",
+      "description": "The agent writes in a separate copy of the folder; the original files stay as they are."
+    },
+    "reviewDraft": {
+      "label": "Write and review a draft copy",
+      "description": "The agent writes in a separate copy and lists what it changed for you to review. Nothing reaches the original files until you apply it."
+    },
+    "site": {
+      "label": "Act in an approved site",
+      "description": "The agent opens one site the computer’s owner allowed, reads it, and clicks and types in it. Check the site with the owner first: the list of allowed sites stays on the computer."
+    },
+    "command": {
+      "label": "Run and review a workspace command",
+      "description": "The agent runs one of the programs this computer allows, in a separate copy of the folder, and lists what changed for you to review before anything is applied."
+    },
+    "codex": {
+      "label": "Work in a managed Codex session",
+      "description": "The agent starts one Codex task in a separate copy on the computer. Its sign-in stays on the computer; Nessie sees only how the task is going and what it changed, never what it printed."
+    },
+    "localApps": {
+      "label": "Local apps on this computer",
+      "description": "Programs this computer’s owner enabled in its local configuration — for example a local browser or a coding agent. The agent sees each program’s own tools."
+    }
   }
 }

@@ -6,15 +6,16 @@ import { getDuoLayout, observeDuoWindow, setNativeFullScreen } from '../../modul
 import { APP_VARIANT } from '../app-variant'
 import { useIosKeyboardOverlap } from './ios-keyboard-overlap'
 import { useAndroidKeyboardOpen } from './android-keyboard'
-import type { NativeShellInfo } from './native-shell'
-import { isLandscape, isLargeLandscapeWindow, supportsLargeDisplayRotation } from './phone-orientation'
+import { isLargeLandscapeWindow, supportsLargeDisplayRotation } from './phone-orientation'
 
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
 const USE_EXPO_ORIENTATION = IS_ANDROID
   || (Platform.OS === 'ios' && !IS_IPAD && Number.parseInt(Platform.Version, 10) < 27)
 
-/** Native display changes never remount the persistent WebView. */
+type FormFactor = 'ipad' | 'tablet' | 'large-phone-landscape' | 'phone'
+
+/** The window, the safe area and the keyboard, as the frame lays itself out by them. */
 export const useNativeShellDisplay = () => {
   const insets = useSafeAreaInsets()
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
@@ -33,23 +34,15 @@ export const useNativeShellDisplay = () => {
     width: screenDimensions.width,
   })
   // On iPhone Duo, React Native's screen can still describe the outer display.
-  // Use the window's actual space to choose the split chrome.
+  // The window's own space says whether there is room for two columns.
   const largePhoneLandscape = Platform.OS === 'ios' && !IS_IPAD && isLargeLandscapeWindow({
     height: windowHeight,
     width: windowWidth,
   })
   const tablet = IS_IPAD || (IS_ANDROID && displayCanRotate)
-  const nativeFormFactor: NativeShellInfo['formFactor'] = IS_IPAD ? 'ipad'
+  const nativeFormFactor: FormFactor = IS_IPAD ? 'ipad'
     : tablet ? 'tablet'
     : largePhoneLandscape ? 'large-phone-landscape' : 'phone'
-  // Android's own orientation question, asked of the window rather than the
-  // screen so a split-screen or freeform host is answered honestly. It is a
-  // separate flag from `largePhoneLandscape`, which gates the iOS two-column
-  // lane only: here the window shape decides how much height the dock spends.
-  const androidLandscape = IS_ANDROID && isLandscape({
-    height: windowHeight,
-    width: windowWidth,
-  })
   useEffect(() => {
     if (!USE_EXPO_ORIENTATION) return
     // iOS 27+ uses the UIKit scene delegate. Android reapplies the lock when
@@ -80,9 +73,9 @@ export const useNativeShellDisplay = () => {
   const androidKeyboardOpen = useAndroidKeyboardOpen()
 
   return {
-    androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
+    androidKeyboardOpen, insets, keyboardOpen, keyboardOverlap,
     duoLayout: APP_VARIANT.id === 'nessie' ? duoLayout : null,
-    largePhoneLandscape, nativeFormFactor, screenDimensions, tablet, windowHeight, windowWidth,
+    nativeFormFactor, tablet, windowHeight, windowWidth,
   }
 }
 

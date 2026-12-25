@@ -1,4 +1,4 @@
-import type { NativeTabNavigationState } from './native-shell-layout'
+import type { NativeTabNavigationState } from './compact-native-tab-navigation'
 import { CustomThemeLogoDataUriSchema } from '@nessie/schemas/custom-theme'
 
 const projectIcon = (value: unknown): value is string => {

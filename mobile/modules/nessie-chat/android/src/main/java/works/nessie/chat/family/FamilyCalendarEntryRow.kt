@@ -8,13 +8,23 @@ import works.nessie.ui.*
  * A person of the family as the calendar says them. `name` is the whole name, which decides the
  * avatar; `said` is "You" for the reader and the first name for anybody else.
  */
-internal data class FamilyFace(val id: String, val name: String, val said: String, val isSelf: Boolean)
+internal data class FamilyFace(
+    val id: String, val name: String, val said: String, val isSelf: Boolean,
+    /** Their colour, the same on every device. */
+    val colour: String,
+)
 
 /** Everybody in the family, in the roster's order. */
-internal fun PageSession.familyFaces(week: JSONObject): List<FamilyFace> = FamilyWeek.roster(week).map { person ->
-    val name = person.text("displayName")
-    val own = person.optBoolean("self")
-    FamilyFace(person.text("userId"), name, if (own) fam("calendar.people.you") else FamilyWeek.firstName(name), own)
+internal fun PageSession.familyFaces(week: JSONObject): List<FamilyFace> {
+    val roster = FamilyWeek.roster(week)
+    val colours = FamilyColour.byId(roster)
+    return roster.map { person ->
+        val id = person.text("userId")
+        val name = person.text("displayName")
+        val own = person.optBoolean("self")
+        val said = if (own) fam("calendar.people.you") else FamilyWeek.firstName(name)
+        FamilyFace(id, name, said, own, colours[id].orEmpty())
+    }
 }
 
 /**
@@ -44,26 +54,28 @@ internal fun FamilyCalendarEntryRow(
         if (it.isSelf) session.fam("calendar.source.yours")
         else session.fam("calendar.source.theirs", "name" to it.said)
     }
-    NessieListRow(
-        title,
-        // The source line already names the owner of somebody's own calendar.
-        subtitle = familyDetails(time, entry.location, source ?: owner),
-        leading = when {
-            entry.kind == FamilyEntryKind.Item -> NessieRowLeading.Icon(
-                if (entry.done) NessieIconName.CheckCircle else NessieIconName.Checklist,
-                if (entry.done) NessieTone.Success else NessieTone.Neutral,
-            )
-            people.size == 1 -> NessieRowLeading.Avatar(people[0].name)
-            else -> NessieRowLeading.Avatar(owner, icon = NessieIconName.Users)
-        },
-        accessory = when {
-            marked -> NessieRowAccessory.Pill(session.fam("calendar.entry.justAdded"), NessieTone.Success)
-            entry.clash -> NessieRowAccessory.Pill(session.fam("calendar.clash"), NessieTone.Warning)
-            open == null -> null
-            else -> NessieRowAccessory.Chevron
-        },
-        onClick = open,
-    )
+    FamilyColourMarked(if (entry.named.isEmpty()) listOf(null) else people.map { it.colour }) {
+        NessieListRow(
+            title,
+            // The source line already names the owner of somebody's own calendar.
+            subtitle = familyDetails(time, entry.location, source ?: owner),
+            leading = when {
+                entry.kind == FamilyEntryKind.Item -> NessieRowLeading.Icon(
+                    if (entry.done) NessieIconName.CheckCircle else NessieIconName.Checklist,
+                    if (entry.done) NessieTone.Success else NessieTone.Neutral,
+                )
+                people.size == 1 -> NessieRowLeading.Avatar(people[0].name)
+                else -> NessieRowLeading.Avatar(owner, icon = NessieIconName.Users)
+            },
+            accessory = when {
+                marked -> NessieRowAccessory.Pill(session.fam("calendar.entry.justAdded"), NessieTone.Success)
+                entry.clash -> NessieRowAccessory.Pill(session.fam("calendar.clash"), NessieTone.Warning)
+                open == null -> null
+                else -> NessieRowAccessory.Chevron
+            },
+            onClick = open,
+        )
+    }
 }
 
 /**

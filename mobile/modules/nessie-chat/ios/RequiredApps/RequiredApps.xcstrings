@@ -1,0 +1,2126 @@
+{
+ "sourceLanguage": "en",
+ "version": "1.0",
+ "strings": {
+  "mandatory.intro": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your team asks everyone to connect these apps. Each one uses your own account."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your team asks everyone to connect these apps. Each one uses your own account."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tým žádá všechny, aby si připojili tyto aplikace. Každá používá váš vlastní účet."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihr Team bittet alle, diese Apps zu verbinden. Jede nutzt Ihr eigenes Konto."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu equipo pide a todos que conecten estas aplicaciones. Cada una usa tu propia cuenta."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre équipe demande à chacun de connecter ces applications. Chacune utilise votre propre compte."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il tuo team chiede a tutti di collegare queste app. Ognuna usa il tuo account personale."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your team asks everyone to connect these apps. Each one uses your own account."
+     }
+    }
+   }
+  },
+  "mandatory.title": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Required actions"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Required actions"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Povinné úkoly"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erforderliche Aktionen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acciones obligatorias"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Actions requises"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Azioni richieste"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Required actions"
+     }
+    }
+   }
+  },
+  "mandatory.sort": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sort by"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sort by"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Řadit podle"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sortieren nach"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ordenar por"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trier par"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ordina per"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sort by"
+     }
+    }
+   }
+  },
+  "mandatory.order": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priority"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priority"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priorita"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priorität"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prioridad"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priorité"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priorità"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priority"
+     }
+    }
+   }
+  },
+  "mandatory.name": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Název"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nom"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name"
+     }
+    }
+   }
+  },
+  "mandatory.connect": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Připojit"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verbinden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conectar"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connecter"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Collega"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect"
+     }
+    }
+   }
+  },
+  "access.trialTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your free trial ends on {{deadline}}"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your free trial ends on {{deadline}}"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zkušební období zdarma končí {{deadline}}"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihr kostenloser Testzeitraum endet am {{deadline}}"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu prueba gratuita termina el {{deadline}}"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre essai gratuit se termine le {{deadline}}"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua prova gratuita termina il {{deadline}}"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your free trial ends on {{deadline}}"
+     }
+    }
+   }
+  },
+  "access.trialBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add a payment method before then to keep using Nessie."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add a payment method before then to keep using Nessie."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Do té doby přidejte platební metodu, abyste mohli Nessie používat dál."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hinterlegen Sie bis dahin eine Zahlungsmethode, um Nessie weiter zu nutzen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añade un método de pago antes de esa fecha para seguir usando Nessie."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajoutez un moyen de paiement d’ici là pour continuer à utiliser Nessie."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungi un metodo di pagamento prima di allora per continuare a usare Nessie."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add a payment method before then to keep using Nessie."
+     }
+    }
+   }
+  },
+  "access.trialEndedTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your free trial has ended"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your free trial has ended"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zkušební období zdarma skončilo"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihr kostenloser Testzeitraum ist beendet"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu prueba gratuita ha terminado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre essai gratuit est terminé"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua prova gratuita è terminata"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your free trial has ended"
+     }
+    }
+   }
+  },
+  "access.trialEndedBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add a payment method to start using Nessie again. Your team’s work is saved."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add a payment method to start using Nessie again. Your team’s work is saved."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Přidejte platební metodu a začněte Nessie znovu používat. Práce vašeho týmu zůstává uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hinterlegen Sie eine Zahlungsmethode, um Nessie wieder zu nutzen. Die Arbeit Ihres Teams bleibt gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añade un método de pago para volver a usar Nessie. El trabajo de tu equipo está guardado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajoutez un moyen de paiement pour utiliser de nouveau Nessie. Le travail de votre équipe est enregistré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungi un metodo di pagamento per tornare a usare Nessie. Il lavoro del tuo team è salvato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add a payment method to start using Nessie again. Your team’s work is saved."
+     }
+    }
+   }
+  },
+  "access.setupTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Set up billing to use Nessie"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Set up billing to use Nessie"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nastavte fakturaci a začněte používat Nessie"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Richten Sie die Abrechnung ein, um Nessie zu nutzen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Configura la facturación para usar Nessie"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Configurez la facturation pour utiliser Nessie"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Configura la fatturazione per usare Nessie"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Set up billing to use Nessie"
+     }
+    }
+   }
+  },
+  "access.setupBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose your billing region and add a payment method. Your team’s work is saved."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose your billing region and add a payment method. Your team’s work is saved."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vyberte fakturační region a přidejte platební metodu. Práce vašeho týmu zůstává uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wählen Sie Ihre Abrechnungsregion und hinterlegen Sie eine Zahlungsmethode. Die Arbeit Ihres Teams bleibt gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige tu región de facturación y añade un método de pago. El trabajo de tu equipo está guardado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez votre région de facturation et ajoutez un moyen de paiement. Le travail de votre équipe est enregistré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli la regione di fatturazione e aggiungi un metodo di pagamento. Il lavoro del tuo team è salvato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose your billing region and add a payment method. Your team’s work is saved."
+     }
+    }
+   }
+  },
+  "access.renewalTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your subscription payment failed"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your subscription payment failed"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Platba za předplatné neprošla"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Zahlung für Ihr Abonnement ist fehlgeschlagen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El pago de tu suscripción ha fallado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le paiement de votre abonnement a échoué"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il pagamento dell’abbonamento non è andato a buon fine"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your subscription payment failed"
+     }
+    }
+   }
+  },
+  "access.renewalBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pay by {{deadline}} to keep Nessie running for your team."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pay by {{deadline}} to keep Nessie running for your team."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zaplaťte do {{deadline}}, aby Nessie vašemu týmu fungovala dál."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zahlen Sie bis {{deadline}}, damit Nessie für Ihr Team weiterläuft."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paga antes del {{deadline}} para que Nessie siga funcionando para tu equipo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Payez avant le {{deadline}} pour que Nessie continue de fonctionner pour votre équipe."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paga entro il {{deadline}} per mantenere Nessie attivo per il tuo team."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pay by {{deadline}} to keep Nessie running for your team."
+     }
+    }
+   }
+  },
+  "access.cardExpiredTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your card has expired"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your card has expired"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Platnost vaší karty vypršela"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Karte ist abgelaufen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu tarjeta ha caducado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre carte a expiré"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua carta è scaduta"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your card has expired"
+     }
+    }
+   }
+  },
+  "access.cardExpiredBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update it by {{deadline}} to keep Nessie running for your team."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update it by {{deadline}} to keep Nessie running for your team."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktualizujte ji do {{deadline}}, aby Nessie vašemu týmu fungovala dál."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktualisieren Sie sie bis {{deadline}}, damit Nessie für Ihr Team weiterläuft."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Actualízala antes del {{deadline}} para que Nessie siga funcionando para tu equipo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mettez-la à jour avant le {{deadline}} pour que Nessie continue de fonctionner pour votre équipe."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiornala entro il {{deadline}} per mantenere Nessie attivo per il tuo team."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update it by {{deadline}} to keep Nessie running for your team."
+     }
+    }
+   }
+  },
+  "access.cardExpiredPausedBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update your card to bring Nessie back for your team. Your team’s work is saved."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update your card to bring Nessie back for your team. Your team’s work is saved."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktualizujte kartu a Nessie se vašemu týmu vrátí. Práce vašeho týmu zůstává uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktualisieren Sie Ihre Karte, damit Nessie für Ihr Team wieder läuft. Die Arbeit Ihres Teams bleibt gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Actualiza tu tarjeta para que tu equipo recupere Nessie. El trabajo de tu equipo está guardado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mettez votre carte à jour pour rétablir Nessie pour votre équipe. Le travail de votre équipe est enregistré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiorna la carta per ripristinare Nessie per il tuo team. Il lavoro del tuo team è salvato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update your card to bring Nessie back for your team. Your team’s work is saved."
+     }
+    }
+   }
+  },
+  "access.confirmTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your bank needs you to approve a payment"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your bank needs you to approve a payment"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaše banka potřebuje, abyste schválili platbu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Bank benötigt Ihre Freigabe für eine Zahlung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu banco necesita que apruebes un pago"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre banque a besoin que vous approuviez un paiement"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua banca ha bisogno che tu approvi un pagamento"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your bank needs you to approve a payment"
+     }
+    }
+   }
+  },
+  "access.confirmBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve it by {{deadline}} to keep Nessie running for your team."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve it by {{deadline}} to keep Nessie running for your team."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Schvalte ji do {{deadline}}, aby Nessie vašemu týmu fungovala dál."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geben Sie sie bis {{deadline}} frei, damit Nessie für Ihr Team weiterläuft."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apruébalo antes del {{deadline}} para que Nessie siga funcionando para tu equipo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approuvez-le avant le {{deadline}} pour que Nessie continue de fonctionner pour votre équipe."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approvalo entro il {{deadline}} per mantenere Nessie attivo per il tuo team."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve it by {{deadline}} to keep Nessie running for your team."
+     }
+    }
+   }
+  },
+  "access.confirmPausedBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve it with your bank to bring Nessie back for your team. Your team’s work is saved."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve it with your bank to bring Nessie back for your team. Your team’s work is saved."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Schvalte ji ve své bance a Nessie se vašemu týmu vrátí. Práce vašeho týmu zůstává uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geben Sie sie bei Ihrer Bank frei, damit Nessie für Ihr Team wieder läuft. Die Arbeit Ihres Teams bleibt gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apruébalo con tu banco para que tu equipo recupere Nessie. El trabajo de tu equipo está guardado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approuvez-le auprès de votre banque pour rétablir Nessie pour votre équipe. Le travail de votre équipe est enregistré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approvalo con la tua banca per ripristinare Nessie per il tuo team. Il lavoro del tuo team è salvato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve it with your bank to bring Nessie back for your team. Your team’s work is saved."
+     }
+    }
+   }
+  },
+  "access.pausedTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie is paused"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie is paused"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie je pozastavená"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie ist pausiert"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie está en pausa"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie est en pause"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie è in pausa"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie is paused"
+     }
+    }
+   }
+  },
+  "access.pausedBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your subscription is unpaid. Pay to bring Nessie back for your team. Your team’s work is saved."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your subscription is unpaid. Pay to bring Nessie back for your team. Your team’s work is saved."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaše předplatné není zaplacené. Zaplaťte a Nessie se vašemu týmu vrátí. Práce vašeho týmu zůstává uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihr Abonnement ist nicht bezahlt. Bezahlen Sie, damit Nessie für Ihr Team wieder läuft. Die Arbeit Ihres Teams bleibt gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu suscripción está sin pagar. Paga para que tu equipo recupere Nessie. El trabajo de tu equipo está guardado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre abonnement est impayé. Payez pour rétablir Nessie pour votre équipe. Le travail de votre équipe est enregistré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il tuo abbonamento non è pagato. Paga per ripristinare Nessie per il tuo team. Il lavoro del tuo team è salvato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your subscription is unpaid. Pay to bring Nessie back for your team. Your team’s work is saved."
+     }
+    }
+   }
+  },
+  "access.memberPausedBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ask an organisation owner or admin to restore access. Your work is saved."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ask an organization owner or admin to restore access. Your work is saved."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Požádejte vlastníka nebo správce organizace o obnovení přístupu. Vaše práce zůstává uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bitten Sie die Inhaber oder die Administration Ihrer Organisation, den Zugriff wiederherzustellen. Ihre Arbeit bleibt gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pide a un propietario o administrador de la organización que restablezca el acceso. Tu trabajo está guardado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demandez à un propriétaire ou à un administrateur de l’organisation de rétablir l’accès. Votre travail est enregistré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chiedi a un proprietario o a un amministratore dell’organizzazione di ripristinare l’accesso. Il tuo lavoro è salvato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ask an organisation owner or admin to restore access. Your work is saved."
+     }
+    }
+   }
+  },
+  "access.memberDeadlineTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie could stop working for your team on {{deadline}}"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie could stop working for your team on {{deadline}}"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie může vašemu týmu přestat fungovat {{deadline}}"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie könnte für Ihr Team am {{deadline}} nicht mehr funktionieren"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie podría dejar de funcionar para tu equipo el {{deadline}}"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie pourrait cesser de fonctionner pour votre équipe le {{deadline}}"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie potrebbe smettere di funzionare per il tuo team il {{deadline}}"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie could stop working for your team on {{deadline}}"
+     }
+    }
+   }
+  },
+  "access.memberDeadlineBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ask an organisation owner or admin to keep it running. Your work is safe either way."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ask an organization owner or admin to keep it running. Your work is safe either way."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Požádejte vlastníka nebo správce organizace, aby ji udržel v provozu. Vaše práce zůstane v každém případě uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bitten Sie die Inhaber oder die Administration Ihrer Organisation, Nessie am Laufen zu halten. Ihre Arbeit bleibt in jedem Fall erhalten."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pide a un propietario o administrador de la organización que lo mantenga en funcionamiento. Tu trabajo está a salvo en cualquier caso."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demandez à un propriétaire ou à un administrateur de l’organisation de le maintenir en service. Votre travail est conservé dans tous les cas."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chiedi a un proprietario o a un amministratore dell’organizzazione di mantenerlo attivo. Il tuo lavoro è al sicuro in ogni caso."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ask an organisation owner or admin to keep it running. Your work is safe either way."
+     }
+    }
+   }
+  },
+  "access.creditsTitle": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your organisation is out of credits"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your organization is out of credits"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaší organizaci došly kredity"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Credits Ihrer Organisation sind aufgebraucht"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu organización se ha quedado sin créditos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre organisation n’a plus de crédits"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua organizzazione ha esaurito i crediti"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your organisation is out of credits"
+     }
+    }
+   }
+  },
+  "access.creditsBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers are off until you add credits. Everything else still works."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers are off until you add credits. Everything else still works."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agenti a cloudové prohlížeče jsou vypnuté, dokud nedoplníte kredity. Vše ostatní funguje dál."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "KI-Agenten und Cloud-Browser sind aus, bis Sie Credits hinzufügen. Alles andere funktioniert weiter."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los agentes de IA y los navegadores en la nube están desactivados hasta que añadas créditos. Todo lo demás sigue funcionando."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les agents IA et les navigateurs cloud sont désactivés jusqu’à ce que vous ajoutiez des crédits. Tout le reste fonctionne."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gli agenti IA e i browser cloud sono disattivati finché non aggiungi crediti. Tutto il resto continua a funzionare."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers are off until you add credits. Everything else still works."
+     }
+    }
+   }
+  },
+  "access.creditsAlso": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers also need credits, which you add on the same page."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers also need credits, which you add on the same page."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agenti a cloudové prohlížeče potřebují také kredity, které doplníte na stejné stránce."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "KI-Agenten und Cloud-Browser benötigen außerdem Credits, die Sie auf derselben Seite hinzufügen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los agentes de IA y los navegadores en la nube también necesitan créditos, que se añaden en la misma página."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les agents IA et les navigateurs cloud ont aussi besoin de crédits, que vous ajoutez sur la même page."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anche gli agenti IA e i browser cloud richiedono crediti, che aggiungi nella stessa pagina."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers also need credits, which you add on the same page."
+     }
+    }
+   }
+  },
+  "access.memberCreditsBody": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers are off. Everything else still works. Ask an organisation owner or admin to add credits."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers are off. Everything else still works. Ask an organization owner or admin to add credits."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agenti a cloudové prohlížeče jsou vypnuté. Vše ostatní funguje dál. Požádejte vlastníka nebo správce organizace o doplnění kreditů."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "KI-Agenten und Cloud-Browser sind aus. Alles andere funktioniert weiter. Bitten Sie die Inhaber oder die Administration Ihrer Organisation, Credits hinzuzufügen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los agentes de IA y los navegadores en la nube están desactivados. Todo lo demás sigue funcionando. Pide a un propietario o administrador de la organización que añada créditos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les agents IA et les navigateurs cloud sont désactivés. Tout le reste fonctionne. Demandez à un propriétaire ou à un administrateur de l’organisation d’ajouter des crédits."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gli agenti IA e i browser cloud sono disattivati. Tutto il resto continua a funzionare. Chiedi a un proprietario o a un amministratore dell’organizzazione di aggiungere crediti."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI agents and cloud browsers are off. Everything else still works. Ask an organisation owner or admin to add credits."
+     }
+    }
+   }
+  },
+  "access.setUpBilling": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Set up billing"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Set up billing"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nastavit fakturaci"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrechnung einrichten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Configurar facturación"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Configurer la facturation"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Configura la fatturazione"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Set up billing"
+     }
+    }
+   }
+  },
+  "access.updatePayment": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update payment method"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update payment method"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktualizovat platební metodu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zahlungsmethode aktualisieren"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Actualizar método de pago"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mettre à jour le moyen de paiement"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiorna il metodo di pagamento"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Update payment method"
+     }
+    }
+   }
+  },
+  "access.approvePayment": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve payment"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve payment"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Schválit platbu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zahlung freigeben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aprobar el pago"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approuver le paiement"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approva il pagamento"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approve payment"
+     }
+    }
+   }
+  },
+  "access.goToBilling": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Go to billing"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Go to billing"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Přejít na fakturaci"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zur Abrechnung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ir a facturación"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aller à la facturation"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vai alla fatturazione"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Go to billing"
+     }
+    }
+   }
+  },
+  "access.addCredits": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add credits"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add credits"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Doplnit kredity"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Credits hinzufügen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añadir créditos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajouter des crédits"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungi crediti"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add credits"
+     }
+    }
+   }
+  },
+  "access.retry": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Check again"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Check again"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ověřit znovu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erneut prüfen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comprobar de nuevo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vérifier à nouveau"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verifica di nuovo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Check again"
+     }
+    }
+   }
+  },
+  "access.signOut": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sign out"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sign out"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Odhlásit se"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abmelden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrar sesión"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se déconnecter"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esci"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sign out"
+     }
+    }
+   }
+  },
+  "access.appStore": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You can’t pay in this app. To keep using Nessie, open it in a web browser and pay there."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You can’t pay in this app. To keep using Nessie, open it in a web browser and pay there."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "V této aplikaci nelze platit. Chcete-li Nessie používat dál, otevřete ji ve webovém prohlížeči a zaplaťte tam."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In dieser App können Sie nicht bezahlen. Um Nessie weiter zu nutzen, öffnen Sie es in einem Webbrowser und bezahlen Sie dort."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No puedes pagar en esta aplicación. Para seguir usando Nessie, ábrelo en un navegador web y paga allí."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vous ne pouvez pas payer dans cette application. Pour continuer à utiliser Nessie, ouvrez-le dans un navigateur web et payez-y."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non puoi pagare in questa app. Per continuare a usare Nessie, aprilo in un browser web e paga lì."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You can’t pay in this app. To keep using Nessie, open it in a web browser and pay there."
+     }
+    }
+   }
+  },
+  "access.workSaved": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your team’s work is saved."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your team’s work is saved."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Práce vašeho týmu zůstává uložená."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Arbeit Ihres Teams bleibt gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El trabajo de tu equipo está guardado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le travail de votre équipe est enregistré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il lavoro del tuo team è salvato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your team’s work is saved."
+     }
+    }
+   }
+  },
+  "access.viewBilling": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "View billing"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "View billing"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobrazit fakturaci"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrechnung ansehen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver facturación"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voir la facturation"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vedi la fatturazione"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "View billing"
+     }
+    }
+   }
+  },
+  "access.dismiss": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dismiss"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dismiss"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zavřít"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Schließen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrar"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fermer"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chiudi"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dismiss"
+     }
+    }
+   }
+  }
+ }
+}

@@ -9,8 +9,9 @@ import { publishScreenTitle, retireScreenTitle } from '../src/navigation/screen'
 import { isPrivateFinanceSiteAgentRoute, siteAgentOffersRoute, siteAgentPageAddress, siteAgentPageTitle,
   siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
 import { siteAgentPageEvidence, siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
-import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
-  splitSiteAgentScreenshotResult } from '../src/lib/site-agent-turn'
+import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation }
+  from '../src/lib/site-agent-conversation'
+import { splitSiteAgentScreenshotResult } from '../src/lib/site-agent-turn'
 
 /**
  * Declared routes deliberately outside the page assistant's reach, each with its

@@ -19,8 +19,12 @@ export const nativeChatPalette = (theme: NativeShellPresentation, bottom: number
     accent: theme.accent, onAccent: nativeReadableForeground(theme.accent, theme.phoneOnAccent, ink),
     teamContextId: theme.teamContextId ?? '', photoUserId: theme.nativeAccount.userId ?? '',
     teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
+    userPhotoRevision: String(theme.accountPictureRevision),
     teamName: theme.teamName ?? '', userName: theme.nativeAccount.name ?? '',
-    presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
-    clearance: String(bottom), language: locale,
+    presence: theme.nativeAccount.presence, statusEmoji: theme.nativeAccount.statusEmoji ?? '',
+    unreadNews: String(theme.unreadNews), unreadAlerts: String(theme.unreadAlerts),
+    billingReminder: theme.billingReminder, billingHold: theme.billingHold,
+    focus: String(theme.nativeAccount.focusModeEnabled),
+    clearance: String(bottom), language: locale, textSize: theme.textSize ?? 'medium',
   }
 }

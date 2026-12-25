@@ -65,6 +65,7 @@ private struct PayrollImportFlow: View {
         review(input)
       } else { choose }
     }.disabled(busy)
+      .financeUnsaved(!paste.isEmpty || files.selection != nil || input != nil)
   }
 
   @ViewBuilder private var choose: some View {

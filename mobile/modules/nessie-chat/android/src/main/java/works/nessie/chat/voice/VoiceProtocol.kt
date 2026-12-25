@@ -60,9 +60,23 @@ internal fun toolResponse(id: String, name: String, result: Any): String {
     return JSONObject().put("toolResponse", JSONObject().put("functionResponses", JSONArray().put(response))).toString()
 }
 
+internal data class CallLine(val mine: Boolean, val text: String)
+
 internal class CallTranscript {
     val lines = JSONArray()
     private var last = ""
+    /** Rows the turn being spoken has filled so far; a very long one runs over into the next. */
+    private var filled = 0
+
+    /** Whose turn is being spoken, or empty between turns. */
+    val speaking: String get() = last
+
+    /** The whole text of a turn, in place of the pieces it came in. */
+    fun replace(role: String, value: String, elapsed: Long) {
+        if (last != role) append(role, value, elapsed)
+        else if (filled == 1) lines.getJSONObject(lines.length() - 1).put("text", value.trim().take(4000))
+    }
+
     fun append(role: String, value: String, elapsed: Long): String {
         if (value.isEmpty()) return ""
         var index = lines.length() - 1
@@ -71,6 +85,7 @@ internal class CallTranscript {
             if (lines.length() >= 2000) return value
             lines.put(JSONObject().put("speaker", role).put("text", "").put("atMs", elapsed))
             index++
+            filled = if (last == role) filled + 1 else 1
             last = role
         }
         val row = lines.getJSONObject(index)
@@ -79,4 +94,10 @@ internal class CallTranscript {
         return updated
     }
     fun turnComplete() { last = "" }
+
+    /** The last lines said, the ones still being spoken included. */
+    fun recent(limit: Int): List<CallLine> = (maxOf(0, lines.length() - limit) until lines.length()).map {
+        val line = lines.getJSONObject(it)
+        CallLine(line.text("speaker") == "user", line.text("text"))
+    }
 }

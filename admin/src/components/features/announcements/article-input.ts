@@ -11,3 +11,11 @@ export const inputOf = (article: NewsArticle): ArticleInput => ({
   youtubeUrl: article.youtubeUrl,
   published: article.publishedAt !== null,
 })
+
+/**
+ * An uploaded picture is an API address that only the person's own sign-in may read, so it is fetched
+ * rather than handed to an `<img>`. Null for a picture hosted elsewhere, and for none.
+ */
+export const newsImagePath = (article: Pick<NewsArticle, 'imageUrl' | 'updatedAt'>): string | null =>
+  article.imageUrl?.startsWith('/api/')
+    ? `${article.imageUrl}?v=${encodeURIComponent(article.updatedAt)}` : null

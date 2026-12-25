@@ -1,15 +1,13 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.platform.LocalContext
 import java.util.UUID
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import org.json.JSONArray
 
 @Composable
 internal fun DevComputerSession(session: PageSession, machine: String, id: String) {
@@ -29,174 +27,111 @@ internal fun DevComputerSession(session: PageSession, machine: String, id: Strin
     val data = read.value ?: JSONObject()
     val chat = data.obj("conversation")
     val allowed = data.optBoolean("canInteract") && data.optBoolean("online") && !read.failed
-    val requests = chat.rows("requests").filter { it.text("status") == "pending" && it.optBoolean("answerable") }
-    val mode = chat.text("sendMode")
+    val requests = chat.rows("requests")
     val computer = data.text("executorLabel")
-    var receipt by remember { mutableStateOf("") }
-    var draft by remember { mutableStateOf("") }
-    var pending by remember { mutableStateOf("") }
-    val busy = actions.busy != null || pending.isNotBlank()
-    fun receive(value: JSONObject) {
-        receipt = value.text("state")
-        pending = if (receipt == "pending") value.id else ""
-        if (receipt != "pending") actions.refresh()
+    val scope = rememberCoroutineScope()
+    val drafts = rememberClientDraftStore(session, "coding-session:${JSONArray(listOf(machine, id))}")
+    val model = remember(session.route.owner, base) {
+        DevSessionModel(session, base, scope, drafts, actions::refresh)
     }
-    fun submit(kind: String, answer: JSONObject? = null) {
-        if (busy || !allowed) return
-        val action = UUID.randomUUID().toString()
-        val body = cardJson("id" to action, "kind" to kind)
-        if (answer != null) body.put("answer", answer)
-        else if (kind != "interrupt") body.put("message", draft.trim())
-        actions.submitRecovering(action, {
-            pending = action
-            session.dev("chat.delivery.outcome_unknown", "computer" to computer)
-        }) {
-            val response = session.post("$base/actions", body)
-            if (body.has("message") && response.text("state") in setOf("pending", "accepted")) draft = ""
-            receive(response)
-        }
-    }
-    LaunchedEffect(pending, session.route.owner, LocalGrantRevision.current) {
-        val action = pending
-        while (action.isNotBlank() && pending == action && session.active()) {
-            delay(2_000L)
-            try {
-                val response = session.get("$base/actions/$action")
-                if (response.id == action) receive(response)
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) {
-                receipt = "outcome_unknown"
-                if (error is PageFailure && error.code in setOf("HTTP_403", "HTTP_404", "HTTP_410")) pending = ""
-            }
-        }
+    LaunchedEffect(model) { model.restore() }
+    val context = DevSessionContext(
+        session, base, computer, DevSessionNotice.program(data.obj("session").text("agent")),
+        canInteract = data.optBoolean("canInteract") && !data.optBoolean("restored") && !read.failed,
+        online = data.optBoolean("online") && !read.failed, model = model, refresh = actions::refresh,
+    )
+    LaunchedEffect(model.composer.settledId) {
+        if (model.composer.settledId.isEmpty()) return@LaunchedEffect
+        model.settled()
+        actions.refresh()
     }
     DevScreen(session, data.obj("session").text("title").ifBlank { session.dev("chat.title") }, actions, bottomBar = {
-        if (allowed) NessieCard {
-            if (chat.optBoolean("canInterrupt")) NessieButton(session.dev("chat.interrupt"),
-                enabled = !busy, onClick = { submit("interrupt") })
-            if (mode.isNotEmpty() && requests.none { it.text("kind") == "secret" }) {
-                NessieComposer(draft, { if (!busy) draft = it }, session.devWord("chat.send", mode),
-                    isBusy = busy, canSend = !busy && draft.isNotBlank() && draft.length <= 32_000,
-                    onSend = { submit(mode) })
-            }
-        }
+        if (context.canTakeInput(chat)) NessieCard { DevSessionComposer(context, chat) }
     }) {
         DevReadResult(session, read, actions, "chat.error") {
-            CardText(computer)
+            DevSessionHeader(session, data)
             if (!data.optBoolean("restored") && !read.failed) {
                 DevSessionAccess(session, machine, id, base, data.optBoolean("canShare"), actions)
             }
+            if (chat.optBoolean("truncated")) NessieNotice(session.dev("chat.recent", "computer" to computer))
             if (data.optInt("transcriptVersion") == 2) {
-                DevTranscript(session, actions, "$base/transcript", data.optBoolean("restored"))
+                DevTranscript(session, actions, "$base/transcript", data.optBoolean("restored"), model,
+                    empty = requests.isEmpty())
             } else if (!data.isNull("conversation")) {
                 chat.rows("messages").forEach { row ->
-                    DevChatMessage(session, row.text("role"), "", row.rows("parts").joinToString("\n") { it.text("text") })
+                    row.rows("parts").forEach { part ->
+                        DevTranscriptEntry(
+                            session, part.text("kind"), row.text("role"), part.text("name"), part.text("text"),
+                            row.text("at"))
+                    }
                 }
-            } else SelectionContainer { NessieText(data.obj("screen").text("ansi"), role = NessieTextRole.Mono) }
-            if (receipt.isNotBlank()) NessieNotice(session.dev("chat.delivery.$receipt", "computer" to computer))
-            if (allowed) requests.forEach { request -> key(request.id) {
-                DevAnswer(session, request, !busy) { answer -> submit("answer", answer) }
-            } }
-            else NessieNotice(session.dev(if (data.optBoolean("online")) "chat.readOnly" else "monitor.offline", "computer" to computer))
+                if (chat.rows("messages").isEmpty() && requests.isEmpty()) CardText(session.dev("chat.empty"))
+            } else DevTerminalView(data.obj("screen").text("ansi"))
+            DevSessionRequests(context, requests)
+            DevSessionReceipt(context)
+            if (!context.canTakeInput(chat) && read.value != null) {
+                val word = when {
+                    context.canInteract -> "chat.unavailable"
+                    context.online -> "chat.readOnly"
+                    else -> "monitor.offline"
+                }
+                NessieNotice(session.dev(word, "computer" to computer))
+            }
         }
     }
 }
 
 @Composable
-private fun DevChatMessage(session: PageSession, role: String, kind: String, text: String) {
-    val author = if (role.isEmpty()) session.devWord("chat.part", kind) else session.devWord("chat.role", role)
-    NessieCard {
-        NessieCardHeader(author)
-        SelectionContainer { CardText(text) }
-    }
-}
-
-@Composable
-private fun DevTranscript(session: PageSession, actions: PageActions, path: String, restored: Boolean) {
+private fun DevTranscript(
+    session: PageSession, actions: PageActions, path: String, restored: Boolean, model: DevSessionModel,
+    empty: Boolean,
+) {
     val context = LocalContext.current
     var continuation by remember { mutableIntStateOf(0) }
     val read = devSnapshotRead(session, path, actions.version + continuation, cacheOnly = restored) {
         val cursor = DevSnapshots.read(context, session, path)?.optLong("cursor") ?: 0L
         session.get("$path?after=$cursor")
     }
-    DevReadResult(session, read, actions, "chat.error") { page ->
+    if (read.failed) NessieErrorState(session.dev("chat.transcript.error"), onRetry = actions::refresh,
+        layout = NessieStateLayout.Inline)
+    if (read.loading && read.value == null) NessieSpinner(label = session.dev("chat.transcript.loading"))
+    read.value?.let { page ->
+        LaunchedEffect(page) {
+            model.delivered += page.rows("events").map { it.obj("entry").text("inputId") }.filter { it.isNotEmpty() }
+        }
+        if (page.optLong("oldest") > 0) {
+            CardText(session.dev("chat.transcript.expired"), color = NessieColorRole.InkMuted)
+        }
+        if (empty && page.rows("events").isEmpty()) CardText(session.dev("chat.empty"))
         LaunchedEffect(read.loading, page) {
             if (!restored && !read.loading && !read.failed && page.optBoolean("more")) {
                 delay(100)
                 continuation++
             }
         }
-        val entries = remember(page) {
-            val rows = linkedMapOf<String, JSONObject>()
-            page.rows("events").forEach { event ->
-                val entry = event.obj("entry")
-                if (entry.id.isNotBlank()) {
-                    val prefix = if (entry.text("mode") == "append") rows[entry.id]?.text("text").orEmpty() else ""
-                    rows[entry.id] = JSONObject(entry.toString()).put("text", prefix + entry.text("text"))
-                }
+        val entries = remember(page) { devTranscriptRows(page) }
+        entries.forEach { row ->
+            key(row.key) {
+                val entry = row.entry
+                DevTranscriptEntry(
+                    session, entry.text("kind"), entry.text("role"), entry.text("name"), entry.text("text"), row.at,
+                    entry.optInt("turn"))
             }
-            rows.values.toList()
         }
-        entries.forEach { DevChatMessage(session, it.text("role"), it.text("kind"), it.text("text")) }
     }
 }
 
-@Composable
-private fun DevAnswer(session: PageSession, request: JSONObject, enabled: Boolean, send: (JSONObject) -> Unit) {
-    val kind = request.text("kind")
-    val selected = remember { mutableStateMapOf<String, List<String>>() }
-    val custom = remember { mutableStateMapOf<String, String>() }
-    var secret by remember { mutableStateOf("") }
-    fun values(question: JSONObject): List<String> {
-        val options = selected[question.id].orEmpty()
-        val value = custom[question.id].orEmpty()
-        if (value.isBlank()) return options
-        return if (question.optBoolean("multiSelect")) options + value else listOf(value)
+private class DevTranscriptRow(val key: String, val entry: JSONObject, val at: String)
+
+/** A streamed transcript's events as the rows the web draws: one per entry, a turn's edges included. */
+private fun devTranscriptRows(page: JSONObject): List<DevTranscriptRow> {
+    val rows = linkedMapOf<String, DevTranscriptRow>()
+    page.rows("events").forEach { event ->
+        val entry = event.obj("entry")
+        val key = entry.id.ifEmpty { "seq:${event.optLong("seq")}" }
+        val prefix = if (entry.text("mode") == "append") rows[key]?.entry?.text("text").orEmpty() else ""
+        rows[key] = DevTranscriptRow(
+            key, JSONObject(entry.toString()).put("text", prefix + entry.text("text")), event.text("at"))
     }
-    NessieCard {
-        NessieCardHeader(request.text("title"))
-        listOf("justification", "command", "cwd", "tool", "input", "diff").forEach { name ->
-            if (request.text(name).isNotEmpty()) SelectionContainer { CardText(request.text(name)) }
-        }
-        request.rows("files").forEach { CardText(it.text("path")) }
-        request.cardStrings("decisions").forEach { decision ->
-            val prefix = if (kind == "permission") "allow." else "approve."
-            val suffix = if (decision.startsWith("accept")) prefix + decision else decision
-            NessieButton(session.dev("request.decision.$suffix"), enabled = enabled, onClick = {
-                send(cardJson("requestId" to request.id, "decision" to decision))
-            })
-        }
-        if (kind == "secret") {
-            NessieTextField(secret, { secret = it }, session.dev("t3Session.requests.secretTitle"), isSecure = true)
-            NessieButton(session.dev("t3Session.requests.submit"), enabled = enabled && secret.isNotEmpty(), onClick = {
-                send(cardJson("requestId" to request.id, "secret" to secret))
-                secret = ""
-            })
-        }
-        val questions = request.rows("questions")
-        questions.forEach { question ->
-            CardText(question.text("question"))
-            val id = question.id
-            question.rows("options").forEach { option ->
-                val label = option.text("label")
-                NessieChoiceRow(label, isSelected = label in values(question), onClick = {
-                    val old = selected[id].orEmpty()
-                    if (!question.optBoolean("multiSelect")) {
-                        custom.remove(id)
-                        selected[id] = listOf(label)
-                    } else selected[id] = if (label in old) old - label else old + label
-                })
-            }
-            if (question.optBoolean("allowCustomAnswer")) {
-                NessieTextField(custom[id].orEmpty(), { custom[id] = it }, session.dev("t3Session.requests.answerPlaceholder"),
-                    isSecure = question.optBoolean("secret"))
-            }
-        }
-        if (questions.isNotEmpty()) NessieButton(session.dev("t3Session.requests.submit"),
-            enabled = enabled && questions.all { values(it).isNotEmpty() }, onClick = {
-                val answers = JSONArray(questions.map { cardJson("questionId" to it.id, "values" to JSONArray(values(it))) })
-                send(cardJson("requestId" to request.id, "answers" to answers))
-                custom.clear()
-            })
-    }
+    return rows.values.toList()
 }

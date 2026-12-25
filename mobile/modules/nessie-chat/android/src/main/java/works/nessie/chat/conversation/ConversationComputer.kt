@@ -53,12 +53,20 @@ internal fun eligibleComputer(required: List<String>, handle: String, allowed: L
 @Composable
 internal fun ConversationComputer(
     session: PageSession, thread: String, project: String, agents: List<JSONObject>,
-    text: String, close: (Boolean) -> Unit,
+    text: String, leases: Int,
+    /** Set by a trigger's link: the agent and what it may do are then fixed. */
+    repositoryAgent: String? = null,
+    /** The message the run was started with. */
+    launched: (String) -> Unit = {},
+    close: (Boolean) -> Unit,
 ) {
     val copy = session.copy
     val actions = rememberActions()
-    var agentId by remember { mutableStateOf(agents.first().id) }
-    var operation by remember { mutableStateOf(computerOperations.first()) }
+    var agentId by remember { mutableStateOf(repositoryAgent ?: agents.first().id) }
+    var operation by remember {
+        mutableStateOf(if (repositoryAgent == null) computerOperations.first()
+            else computerOperations.first { "mcp.tools" in it.keys })
+    }
     var instruction by remember { mutableStateOf(text) }
     val busy = actions.busy != null
     val allowed = agents.any { it.id == agentId }
@@ -72,16 +80,20 @@ internal fun ConversationComputer(
     }
     var choice by remember(availability.value) { mutableStateOf(candidates.singleOrNull()?.text("handle")) }
     NessieSheet(copy("Run on a computer"), true, { if (!busy) close(false) }) {
+        if (repositoryAgent != null) NessieText(copy("repository.connect"))
+        ConversationLeases(session, thread, "", agents, leases, everything = true)
         NessieText(copy("Choose an agent from this conversation and what it may do on a computer. You see only what kind of computer it is; its name and who else can use it stay private."))
         val agent = copy("Agent")
         NessieFormField(agent) {
             NessieSelect(agent, agentId, { agentId = it },
-                agents.map { NessieOption(it.id, it.conversationLabel()) }, enabled = !busy)
+                agents.map { NessieOption(it.id, it.conversationLabel()) },
+                enabled = !busy && repositoryAgent == null)
         }
         val label = copy("What it may do")
         NessieFormField(label, help = copy(operation.detail)) {
             NessieSelect(label, operation, { operation = it },
-                computerOperations.map { NessieOption(it, copy(it.title)) }, enabled = !busy)
+                computerOperations.map { NessieOption(it, copy(it.title)) },
+                enabled = !busy && repositoryAgent == null)
         }
         when {
             availability.loading -> NessieSpinner(label = copy("Loading…"))
@@ -115,9 +127,10 @@ internal fun ConversationComputer(
         val selected = choice?.takeIf { value -> candidates.any { it.text("handle") == value } }
         NessieButton(copy("Start computer run"), {
             actions.submit("run", copy("The run could not be started. Try again.")) {
-                session.post("/api/v1/executors/threads/${segment(thread)}/executor-runs",
+                val started = session.post("/api/v1/executors/threads/${segment(thread)}/executor-runs",
                     JSONObject().put("agentId", agentId).put("candidateHandle", requireNotNull(selected))
                         .put("content", words).put("operationKeys", JSONArray(operation.keys)))
+                launched(started.text("messageId"))
                 close(true)
             }
         }, enabled = !busy && !availability.loading && !availability.failed && allowed &&

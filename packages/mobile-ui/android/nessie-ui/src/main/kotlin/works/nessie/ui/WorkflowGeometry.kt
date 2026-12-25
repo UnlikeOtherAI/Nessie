@@ -1,6 +1,8 @@
 package works.nessie.ui
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 
 /** Positions are in workflow units, independent of screen density or zoom. */
 data class NessieWorkflowNode(
@@ -53,8 +55,8 @@ internal data class WorkflowViewport(val zoom: Float = 1f, val offset: Offset = 
     fun screen(point: Offset) = point * zoom + offset
     fun world(point: Offset) = (point - offset) / zoom
 
-    fun scaled(value: Float, pivot: Offset): WorkflowViewport {
-        val factor = value.coerceIn(0.2f, 2f)
+    fun scaled(value: Float, pivot: Offset, floor: Float = 0.2f, ceiling: Float = 2f): WorkflowViewport {
+        val factor = value.coerceIn(floor, ceiling)
         return WorkflowViewport(factor, pivot - world(pivot) * factor)
     }
 
@@ -65,10 +67,22 @@ internal data class WorkflowViewport(val zoom: Float = 1f, val offset: Offset = 
             val top = nodes.minOf { it.position.y }
             val right = nodes.maxOf { it.position.x } + NessieSize.workflowWidth.value
             val bottom = nodes.maxOf { it.position.y + it.height }
-            val margin = 2 * NessieSize.workflowPadding.value
-            val zoom = minOf((size.x - margin) / (right - left), (size.y - margin) / (bottom - top))
-                .coerceIn(0.2f, 1f)
-            return WorkflowViewport(zoom, (size - Offset(left + right, top + bottom) * zoom) / 2f)
+            return fit(Rect(left, top, right, bottom), size, NessieSize.workflowPadding.value)
+        }
+
+        /** The whole of [rect] in view and centred, never larger than life. */
+        fun fit(rect: Rect, size: Offset, padding: Float, floor: Float = 0.2f): WorkflowViewport {
+            if (size.x <= 0 || size.y <= 0) return WorkflowViewport()
+            val zoom = minOf((size.x - 2 * padding) / maxOf(1f, rect.width),
+                (size.y - 2 * padding) / maxOf(1f, rect.height)).coerceIn(floor, 1f)
+            return WorkflowViewport(zoom, size / 2f - rect.center * zoom)
+        }
+
+        /** The top of a page as wide as the room, never larger than life. */
+        fun top(page: Size, room: Offset): WorkflowViewport {
+            if (page.width <= 0 || room.x <= 0) return WorkflowViewport()
+            val zoom = minOf(1f, room.x / page.width)
+            return WorkflowViewport(zoom, Offset((room.x - page.width * zoom) / 2, 0f))
         }
     }
 }

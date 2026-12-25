@@ -8,6 +8,5 @@ struct BasicChatSurface {
 
 struct BasicChatCard: View {
   let surface: BasicChatSurface
-  let openInWeb: (() -> Void)?
   var body: some View { EmptyView() }
 }

@@ -90,7 +90,8 @@
     "text": [
       "Abre <dev>Dev → Preferencias de modelo</dev> para decidir qué modelos y niveles de esfuerzo se encargan de la planificación, implementación, correcciones rápidas y revisiones independientes en tus ordenadores conectados.",
       "Combinar una familia de modelos para escribir código con una familia distinta para la revisión adversarial detecta puntos ciegos que un solo modelo pasa por alto. Actualiza las preferencias cuando aparezcan nuevos modelos en tus ordenadores —o ajústalas directamente desde MCP.",
-      "De forma predeterminada, un agente CTO pide un revisor independiente para un cambio pequeño y fácil de deshacer. Pide dos, de familias de modelos distintas, cuando el cambio afecta al inicio de sesión, los permisos, la facturación, los secretos o los datos guardados, o cuando el riesgo no está claro. Tus propias reglas de revisión siempre tienen prioridad."
+      "De forma predeterminada, un agente CTO pide un revisor independiente para un cambio pequeño y fácil de deshacer. Pide dos, de familias de modelos distintas, cuando el cambio afecta al inicio de sesión, los permisos, la facturación, los secretos o los datos guardados, o cuando el riesgo no está claro. Tus propias reglas de revisión siempre tienen prioridad.",
+      "Una revisión se detiene tras tres rondas, salvo que tu proyecto fije otro límite. Si queda un problema grave, el agente te lo presenta con una recomendación en lugar de empezar otra ronda."
     ]
   },
   "learning": {
@@ -107,7 +108,8 @@
     ],
     "retroTitle": "Ejecuta retrospectivas basadas en rastros",
     "retroText": [
-      "Pide a tu agente CTO que ejecute una retrospectiva de ingeniería tras un sprint, una épica o una semana difícil. En lugar de adivinar de memoria, el agente inspecciona las ejecuciones recientes completadas y fallidas en los canales públicos del proyecto para destacar qué herramientas fallaron con más frecuencia, qué ejecuciones se quedaron atascadas reintentando el mismo paso roto y si las tasas de error bajaron tras tu última regla guardada."
+      "Pide a tu agente CTO que ejecute una retrospectiva de ingeniería tras un sprint, una épica o una semana difícil. En lugar de adivinar de memoria, el agente inspecciona las ejecuciones recientes completadas y fallidas en los canales públicos del proyecto para destacar qué herramientas fallaron con más frecuencia, qué ejecuciones se quedaron atascadas reintentando el mismo paso roto y si las tasas de error bajaron tras tu última regla guardada.",
+      "Si el agente puede usar T3 Code en un Nessie Computer conectado, también lee esas sesiones de programación. Cuando el mismo fallo ocurre más de una vez, propone una prueba pequeña y repetible que falla de la misma manera, para que veas si una corrección funciona de verdad."
     ]
   },
   "overview": {

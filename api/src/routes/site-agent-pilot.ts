@@ -21,7 +21,7 @@ export const registerSiteAgentPilotRoutes = (
     } : { pilot: null, requestOrigin: null, external: false }
   }
   registerSiteAgentConversationRoutes(app, deps, { prefix: '/api/site-agent', authorize: overrides.authorize,
-    resolve: (request) => resolve(request.headers.origin) })
+    admitsNativeApps: true, resolve: (request) => resolve(request.headers.origin) })
   app.get('/api/site-agent/pilot', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

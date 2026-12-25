@@ -4,8 +4,8 @@ import { TextInput, View } from 'react-native'
 import type { TextInputProps, ViewStyle } from 'react-native'
 import type { IconName } from '../theme/icons.generated'
 import { NessieDivider, NessieIcon, NessiePressable, NessieText } from '../theme/primitives'
-import { useNessiePalette, useNessieStrings } from '../theme/theme'
-import { opacity, radius, size, space, typeScale } from '../theme/tokens.generated'
+import { useNessiePalette, useNessieStrings, useNessieType } from '../theme/theme'
+import { opacity, radius, size, space } from '../theme/tokens.generated'
 import type { Palette } from '../theme/tokens.generated'
 
 /** Internal: the frame every field shares — surface, border, and the focus and error states. */
@@ -88,6 +88,7 @@ export function NessieTextField(
 ) {
   const { placeholder, value, onChangeText, icon, isSecure = false, hasError = false, disabled, ...input } = props
   const palette = useNessiePalette()
+  const type = useNessieType()
   const strings = useNessieStrings()
   const [focused, setFocused] = useState(false)
   const [revealed, setRevealed] = useState(false)
@@ -107,7 +108,7 @@ export function NessieTextField(
         accessibilityLabel={placeholder}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        style={[typeScale.body, { flex: 1, paddingVertical: 0, color: palette.ink }]}
+        style={[type.body, { flex: 1, paddingVertical: 0, color: palette.ink }]}
       />
       {isSecure ? (
         <NessiePressable
@@ -144,8 +145,9 @@ export function NessieTextArea(props: Pick<TextInputProps, 'autoCapitalize' | 'a
 }) {
   const { minLines = 3, maxLines = 8, hasError = false } = props
   const palette = useNessiePalette()
+  const type = useNessieType()
   const [focused, setFocused] = useState(false)
-  const line = typeScale.body.lineHeight
+  const line = type.body.lineHeight
   return (
     <View style={[fieldChrome(palette, { focused, hasError, disabled: props.disabled }), { alignItems: 'flex-start' }]}>
       <TextInput
@@ -164,7 +166,7 @@ export function NessieTextArea(props: Pick<TextInputProps, 'autoCapitalize' | 'a
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={[
-          typeScale.body,
+          type.body,
           {
             flex: 1,
             minHeight: line * minLines + space.s24,
@@ -192,6 +194,7 @@ export function NessieInlineField(
   } & ({ value: string; onChangeText: (value: string) => void } | { children: ReactNode }),
 ) {
   const palette = useNessiePalette()
+  const type = useNessieType()
   return (
     <View style={{ paddingHorizontal: space.s16 }}>
       <View style={{ minHeight: size.controlRegular, flexDirection: 'row', gap: space.s8 }}>
@@ -217,7 +220,7 @@ export function NessieInlineField(
             onFocus={() => props.onFocusChange?.(true)}
             onBlur={() => props.onFocusChange?.(false)}
             // The space above and below the words is the field's own, so a tap there starts it too.
-            style={[typeScale.body, { flex: 1, padding: 0, paddingVertical: space.s12, color: palette.ink }]}
+            style={[type.body, { flex: 1, padding: 0, paddingVertical: space.s12, color: palette.ink }]}
           />
         ) : (
           <View style={{ flex: 1, paddingVertical: space.s12 }}>{props.children}</View>
@@ -237,6 +240,7 @@ export function NessieSearchField(props: {
   onSubmit?: () => void
 }) {
   const palette = useNessiePalette()
+  const type = useNessieType()
   const strings = useNessieStrings()
   const placeholder = props.placeholder ?? strings.search
   return (
@@ -264,7 +268,7 @@ export function NessieSearchField(props: {
         autoCapitalize="none"
         returnKeyType="search"
         onSubmitEditing={props.onSubmit}
-        style={[typeScale.body, { flex: 1, paddingVertical: space.s6, color: palette.ink }]}
+        style={[type.body, { flex: 1, paddingVertical: space.s6, color: palette.ink }]}
       />
       {props.value.length > 0 ? (
         <NessiePressable

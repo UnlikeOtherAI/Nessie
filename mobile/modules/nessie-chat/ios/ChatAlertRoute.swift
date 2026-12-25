@@ -9,7 +9,8 @@ enum ChatAlertRoute {
       let concern = alert["supervisorConcern"]
       let uid = concern["memberUserId"].text
       let tid = concern["threadId"].text
-      return !uid.isEmpty && !tid.isEmpty ? "/admin/people/" + uid + "/conversations/" + tid : "/admin/people"
+      return !uid.isEmpty && !tid.isEmpty
+        ? "/admin/people/" + uid + "/conversations?conversation=" + tid : "/admin/people"
     case "safeguarding_case":
       let cid = alert["safeguardingCase"]["caseId"].text
       return cid.isEmpty ? "/admin/advanced/safeguarding" : "/admin/advanced/safeguarding/" + cid
@@ -46,12 +47,13 @@ enum ChatAlertRoute {
     switch kind {
     case "clients_attention":
       let reason = alert["clientsAttention"]["reason"].text
+      let aboutChannel = ["channel_needs_reconnecting", "service_paused", "website_chat_busy"].contains(reason)
       let endpointID = alert["commsEndpointId"].text
       let convoID = alert["commsConversationId"].text
-      if ["channel_needs_reconnecting", "service_paused"].contains(reason), !endpointID.isEmpty {
+      if aboutChannel, !endpointID.isEmpty {
         return "/comms/accounts/" + endpointID
       }
-      if !convoID.isEmpty, reason != "channel_needs_reconnecting", reason != "service_paused" {
+      if !convoID.isEmpty, !aboutChannel {
         return "/comms/conversations/" + convoID
       }
       return "/comms"

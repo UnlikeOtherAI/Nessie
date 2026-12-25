@@ -97,10 +97,11 @@ private fun ReceiptDetail(
         }
         if (financeId(move.id)) {
             val root = CASH_ROOT + "transactions/"
-            NessieListRow(move.text("account"), subtitle = move.text("date"), accessory = NessieRowAccessory.Chevron,
-                onClick = { open(root + move.id) })
+            NessieListRow(move.text("account"), subtitle = financeDay(move.text("date"), session.copy.locale),
+                accessory = NessieRowAccessory.Chevron, onClick = { open(root + move.id) })
             move.optJSONObject("reversal")?.let { reversal ->
-                NessieListRow(session.cashText("kind.reversal"), subtitle = reversal.text("date"),
+                NessieListRow(session.cashText("kind.reversal"),
+                    subtitle = financeDay(reversal.text("date"), session.copy.locale),
                     accessory = NessieRowAccessory.Chevron, onClick = { open(root + reversal.id) })
             }
             if (move.optBoolean("existing")) {
@@ -108,10 +109,11 @@ private fun ReceiptDetail(
             }
         }
     }
-    FinanceDownload(session, session.cashText("openOriginal"), row.text("filename"), "cash/receipts/" + row.id + "/original", valid)
+    ReceiptOriginal(session, row, valid)
     if (!access.balanced) NessiePageMargin { NessieNotice(session.cashText("receiptLineTotal"), tone = NessieTone.Warning) }
     if (move.optBoolean("matched") && !move.optBoolean("existing") && row.optBoolean("void")) {
         NessiePageMargin { NessieNotice(session.cashText("matchedReceipt")) }
+        NessieSection { FinanceLink(session.cashText("reconciliation"), CASH_ROOT + "reconciliation", ::open) }
     }
     ReceiptProposals(session, access, valid, refresh)
     val proposal = session.uri.getQueryParameter("proposal")
@@ -126,20 +128,39 @@ private fun ReceiptDetail(
     ReceiptHistory(session, row, page, ::open)
 }
 
+/** A readable original opens in the app; every original can be saved out of it. */
+@Composable
+private fun ReceiptOriginal(session: PageSession, row: JSONObject, valid: () -> Boolean) {
+    val path = "cash/receipts/" + row.id + "/original"
+    val name = row.text("filename")
+    val mime = row.text("originalMime")
+    val kind = if (mime.isEmpty()) null else attachmentPreviewKind(mime, name)
+    var showing by remember(path) { mutableStateOf(false) }
+    if (kind != null) {
+        NessieSection {
+            NessieListRow(session.cashText("openOriginal"), subtitle = name, accessory = NessieRowAccessory.Chevron,
+                onClick = { if (valid()) showing = true })
+        }
+        if (showing) ScopedAttachmentPreview(session, name, "$FINANCE_API/$path", kind, { showing = false })
+    }
+    FinanceDownload(session, session.cashText("download"), name, path, valid)
+}
+
 @Composable
 private fun ReceiptHistory(session: PageSession, row: JSONObject, page: Int, open: (String) -> Unit) {
     for (event in row.rows("history")) {
         val kind = event.text("kind")
         NessieSection(title = session.cashText("receiptHistory.$kind")) {
-            NessieValueRow(session.cashText("receiptHistory.recordedAt"), event.text("recordedAt"))
-            val actor = event.text("actorName").ifEmpty { event.text("actorId") }
-            if (actor.isNotEmpty()) NessieValueRow(session.ledger("actor"), actor)
+            NessieValueRow(session.cashText("receiptHistory.recordedAt"), session.copy.date(event.text("recordedAt")))
+            if (!event.isNull("actorId") || !event.isNull("actorName")) NessieValueRow(session.ledger("actor"),
+                event.text("actorName").ifEmpty { session.finance("cashLabels.actorUnavailable") })
             if (!event.isNull("reason")) NessieValueRow(session.cashText("reason"), event.text("reason"))
             if (kind == "edited") ReceiptFacts(session, event.obj("previous"))
             if (kind == "categorised") NessieValueRow(session.cashText("category"),
                 event.obj("category").text("name").ifEmpty { session.finance("cashLabels.uncategorized") })
             event.optJSONObject("movement")?.let { move ->
-                NessieListRow(move.text("title"), subtitle = move.text("date") + " · " + move.text("account"),
+                val day = financeDay(move.text("date"), session.copy.locale)
+                NessieListRow(move.text("title"), subtitle = day + " · " + move.text("account"),
                     accessory = NessieRowAccessory.Chevron, onClick = { open(CASH_ROOT + "transactions/" + move.id) })
             }
         }
@@ -154,7 +175,7 @@ private fun ReceiptHistory(session: PageSession, row: JSONObject, page: Int, ope
 @Composable
 private fun ReceiptFacts(session: PageSession, row: JSONObject) {
     NessieValueRow(session.cashText("description"), row.text("label"))
-    NessieValueRow(session.cashText("date"), row.text("date"))
+    NessieValueRow(session.cashText("date"), financeDay(row.text("date"), session.copy.locale))
     NessieValueRow(session.cashText("amount"), financeAmount(row.obj("money"), session.copy.locale))
     for (field in listOf("merchant", "vatAmount", "supplier", "receiptNumber")) {
         val value = row.text(field)

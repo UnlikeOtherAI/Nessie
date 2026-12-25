@@ -90,7 +90,8 @@
     "text": [
       "Otvorite <dev>Dev → Postavke modela</dev> kako biste odlučili koji modeli i razine truda obrađuju planiranje, implementaciju, brze popravke i neovisne preglede na vašim povezanim računalima.",
       "Kombiniranjem jedne obitelji modela za pisanje koda i druge za kritički pregled otkrivaju se slijepe točke koje jedan model propusti. Ažurirajte postavke kad god se na vašim računalima pojave novi modeli — ili ih prilagodite izravno putem MCP-a.",
-      "CTO agent prema zadanim postavkama traži jednog neovisnog recenzenta za malu izmjenu koju je lako poništiti. Traži dva, iz različitih obitelji modela, kada izmjena zahvaća prijavu, dopuštenja, naplatu, tajne ili pohranjene podatke, ili kada rizik nije jasan. Vaša vlastita pravila pregleda uvijek imaju prednost."
+      "CTO agent prema zadanim postavkama traži jednog neovisnog recenzenta za malu izmjenu koju je lako poništiti. Traži dva, iz različitih obitelji modela, kada izmjena zahvaća prijavu, dopuštenja, naplatu, tajne ili pohranjene podatke, ili kada rizik nije jasan. Vaša vlastita pravila pregleda uvijek imaju prednost.",
+      "Pregled se zaustavlja nakon tri kruga, osim ako vaš projekt ne odredi drugo ograničenje. Ako ostane ozbiljan problem, agent vam ga iznosi s preporukom umjesto da započne novi krug."
     ]
   },
   "learning": {
@@ -107,7 +108,8 @@
     ],
     "retroTitle": "Pokrećite retrospektive temeljene na tragovima",
     "retroText": [
-      "Zamolite svog CTO agenta da pokrene inženjersku retrospektivu nakon sprinta, epika ili napornog tjedna. Umjesto nagađanja po sjećanju, agent pregledava nedavna dovršena i neuspjela izvođenja u javnim kanalima projekta kako bi istaknuo koji su alati najčešće zakazali, koja su izvođenja zapela ponavljajući isti neispravni korak i jesu li stope grešaka pale nakon vašeg najnovijeg spremljenog pravila."
+      "Zamolite svog CTO agenta da pokrene inženjersku retrospektivu nakon sprinta, epika ili napornog tjedna. Umjesto nagađanja po sjećanju, agent pregledava nedavna dovršena i neuspjela izvođenja u javnim kanalima projekta kako bi istaknuo koji su alati najčešće zakazali, koja su izvođenja zapela ponavljajući isti neispravni korak i jesu li stope grešaka pale nakon vašeg najnovijeg spremljenog pravila.",
+      "Ako agent može koristiti T3 Code na povezanom Nessie Computeru, čita i te sesije programiranja. Kad se ista pogreška dogodi više puta, predlaže mali ponovljivi test koji pada na isti način, da vidite radi li ispravak doista."
     ]
   },
   "overview": {

@@ -92,7 +92,10 @@ had they pressed its link, with their own access.
   it sent and where it was (`sent-from-window.ts`); `PageOpenBridge` follows the
   event only for one of those, while the window is visible and still at that
   conversation. Another device, another tab, or somebody who has moved on is
-  left alone.
+  left alone. The iOS and Android apps do the same in their core
+  (`mobile/src/core/services/page-follow.ts`): the message box reports what it
+  sent as `message-sent`, and the socket is open only while the conversation is
+  on screen. Nessie Family has no such tool and does not listen.
 - **Nothing reports back** whether it opened, so the tool asks the agent to link
   the page in its reply as well.
 - **An address, never an action.** `isAppPagePath` allows only one query, `/admin/people?invite=1`, for the empty
@@ -109,12 +112,62 @@ there. `nessie_help` is `pageIndependent`: it returns written text and reads
 nothing from the page. On live Finance pages the page assistant is limited to
 Finance's own tools, so it keeps `finance_page_help` there.
 
+## Help and the assistant in the iOS and Android apps
+
+The apps draw both natively, without a web view. The app core owns them
+(`mobile/src/core/services/assistant.ts`, `page-help.ts`) and sends one state to
+both platforms (`assistant-state.ts`). The screens draw it and report what the
+person did: iOS in `ios/Assistant/`, Android in `chat/assistant/`.
+
+- **One set of words.** `admin/src/facades/page-help/` holds each page's help as
+  data: `content.ts` the passages by topic, `pages.ts` which address has which
+  topic. The web's rails and the core both read it. A native screen never keeps
+  help words. A screen whose address does not say enough names a topic itself:
+  a shared admin controller through `AdminScreen.helpTopic`, a native screen
+  through `pageHelp(_:owner:)` or `NamedPageHelp`.
+- **One doorway.** Every page bar shows one button: Help where the page has
+  written help, the assistant's where it has only that, none where it has
+  neither. Android draws it through `PageTopBar`, which every page uses in place
+  of `NessieTopBar`. A bar with two actions of its own keeps it under More. iOS
+  adds it to the navigation bar from `PhoneStackScreens.swift`. A list beside
+  the page it opened has no doorway; the page does.
+- **One sheet.** It opens on what the person looked at last and has the Help and
+  Assistant switch only where a page has both. Without
+  `GET /api/site-agent/pilot` saying yes there is no trace of the assistant.
+- **The conversation belongs to the session**, not to a screen. It, its draft
+  and a running answer outlive the sheet and the page, and end with the team or
+  the account. Nothing of it is stored on the device.
+
+An app screen has no DOM, so the core does not imitate one. It publishes the
+route template and the page map's title, empty text, and three tools:
+`help_show`, `page_back` and `page_tool_execute` for `nessie_help` and
+`nessie_open_page`. The server recognises exactly that set
+(`isScreenlessSiteAgentPage`) and gives the model rules of its own (`appRules` in
+`site-agent-model-contract.ts`): it cannot see or press anything and must say
+so. Opening a page goes through the core's navigation, only to an address the
+app's registry knows, and counts as done only when the screen changed. A
+procedure saved from the app applies to the app's fingerprint, not to the web.
+
+**Admission.** `/api/site-agent` compares `Origin` with the configured site. An
+app has none, so the conversation routes also admit a request that sends neither
+`Origin` nor `Sec-Fetch-Site` and carries a bearer. A browser sends an origin on
+every POST, and these routes never accept a cookie, so a web page cannot use
+this. A request with any `Origin` keeps the comparison, and the embedded website
+assistants never set `admitsNativeApps`.
+
 ## Tests
 
 - `packages/runtime/test/nessie-help.test.ts`: search, languages, outages, links.
 - `worker/test/nessie-help-tools.test.ts`: who holds the tools, what they return.
 - `worker/test/db/nessie-open-page.test.ts` (Postgres): whose screen is asked.
 - `admin/test/nessie-help-navigation.test.ts`: which window follows; page tools.
+- `mobile/src/core/page-follow.test.ts`: which phone follows, and when it listens.
+- `mobile/src/core/assistant.test.ts`, `page-help.test.ts`: the apps' rounds,
+  what ends a conversation, and which screen has which help.
+- `admin/test/page-help.test.ts`: the shared help against the web's words.
+- `api/test/site-agent-pilot-db.test.ts` (Postgres),
+  `site-agent-model-contract.test.ts`: admission without an origin, app rules.
+- `AssistantStateTest.kt`: the state Android reads, its draft and its marks.
 - `admin/test/app-pages.test.ts`, `web/test/app-page-guides.test.ts`: the map.
 - `api/test/nessie-help-route.test.ts`: the route.
 - `admin/e2e/nessie-help/run.mjs`: the journey in a browser with a scripted

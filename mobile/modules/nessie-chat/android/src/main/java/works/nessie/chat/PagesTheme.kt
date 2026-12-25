@@ -44,10 +44,13 @@ internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @
             saving = copy("Saving…"), saved = copy("Saved"), saveFailed = copy("ui.saveFailed"),
             show = copy("ui.show"), hide = copy("ui.hide"), send = copy("Send"),
             decrease = copy("ui.decrease"), increase = copy("ui.increase"),
+            hue = copy("ui.hue"), saturation = copy("ui.saturation"), lightness = copy("ui.lightness"),
+            hexColour = copy("ui.hexColour"), invalidColour = copy("ui.invalidColour"),
+            pictureFailed = copy("ui.pictureFailed"),
             pageOf = copy("Page %1\$lld of %2\$lld").replace("lld", "d"))
     }
     // Material supplies sheet dismissal and accessibility actions from Android resources.
-    // Scope their locale to this page without changing the Activity or the WebView.
+    // Scope their locale to this page without changing the Activity.
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val localized = remember(copy.locale, context, configuration) {
@@ -56,10 +59,12 @@ internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @
             applyOverrideConfiguration(Configuration().apply { setLocale(copy.locale) })
         }
     }
+    // The person's own text size, on top of the device's: the web's 14 and 18 points to its 16.
+    val textScale = when (palette["textSize"]) { "small" -> 0.875f; "large" -> 1.125f; else -> 1f }
     CompositionLocalProvider(
         LocalPagePalette provides palette,
         LocalContext provides localized,
         LocalResources provides localized.resources,
         LocalConfiguration provides localized.resources.configuration,
-    ) { NessieTheme(theme, strings, content) }
+    ) { NessieTheme(theme, strings, textScale, content) }
 }
