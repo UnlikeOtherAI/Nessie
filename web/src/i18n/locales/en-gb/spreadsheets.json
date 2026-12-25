@@ -30,15 +30,44 @@
         "To use the spreadsheet as a list with typed columns, choose <strong>Make a table from this</strong>. <tables>Import it into Tables</tables> to work with a separate copy of its last saved version."
       ]
     },
+    "openFile": {
+      "title": "Open a file that is already in Documents",
+      "text": [
+        "An .xlsx, .csv or .tsv can be in Documents as a file rather than a spreadsheet, for example one saved from a conversation. You can read it there, and turn it into a spreadsheet to change it."
+      ],
+      "steps": [
+        "Open the file’s menu, or open the file.",
+        "Choose <strong>Open as spreadsheet</strong>. Nessie reads the file and opens a new spreadsheet in the same folder."
+      ],
+      "after": [
+        "The original file stays where it is, unchanged. This is different from bringing in a file from your computer: that makes a spreadsheet straight away. To choose a file for one folder, right-click an empty part of the folder and choose <strong>From an .xlsx, .csv or .tsv</strong>.",
+        "You need to be able to edit the folder. An old .xls file has the option greyed out: save it as .xlsx and upload that."
+      ]
+    },
     "edit": {
       "title": "Work in the grid",
       "items": [
         "<strong>Formulas and formatting.</strong> Formulas, number formats, fonts, colours, borders, frozen rows and columns, and several sheets in one spreadsheet all work. <strong>Format</strong> shows or hides the formatting toolbar.",
         "<strong>Sort.</strong> Select a range and press <strong>Sort…</strong>. Sort by one or more columns, and tick <strong>Data has header row</strong> to keep the headings at the top.",
-        "<strong>Filter.</strong> <strong>Filter</strong> adds a filter to each column. Filter by the values you tick, or by a condition such as <strong>Greater than</strong> or <strong>Text contains</strong>. The strip above the grid lists the filters in use; <strong>Clear all</strong> removes them.",
+        "<strong>Filter.</strong> <strong>Filter</strong> adds a filter to each column. Filter by the values you tick, or by a condition such as <strong>Greater than</strong> or <strong>Text contains</strong>. The strip above the grid lists the filters in use; <strong>Clear all</strong> removes them. After values change, <strong>Re-apply</strong> checks the rows against the filters again.",
         "<strong>Find &amp; replace.</strong> Search this sheet, all sheets or a range, with options to match case, match whole cells, search inside formulas or use regular expressions.",
         "<strong>Fullscreen.</strong> Fills the window with the grid.",
         "<strong>On a phone or tablet.</strong> In the apps, tap a cell to select it and tap it again to edit it. Drag the round handles to select a range, or tap a heading for a whole row or column. While you write a formula, tapping a cell puts its address in. To change a column’s width, select the column and drag the grip on its heading."
+      ]
+    },
+    "formulas": {
+      "title": "Use formulas and several sheets",
+      "text": [
+        "Type a formula into a cell or the formula bar above the grid, starting with =. It can refer to cells on other sheets."
+      ],
+      "items": [
+        "<strong>In a browser.</strong> The tabs at the bottom are the sheets. Use the plus button to add one, and double-click a tab to rename it.",
+        "Right-click a tab, or press its arrow, to move the sheet left or right, rename it, change its colour, duplicate it, hide it or delete it. The last visible sheet cannot be hidden or deleted.",
+        "The sheet list button beside the plus lists every sheet. Choose a hidden sheet there to show it again.",
+        "<strong>In the apps.</strong> <strong>Sheets</strong> under the grid holds <strong>Add sheet</strong>, <strong>Rename…</strong>, <strong>Duplicate</strong>, <strong>Tab colour</strong>, <strong>Move left</strong>, <strong>Move right</strong>, <strong>Hide</strong>, <strong>Show</strong> and <strong>Delete</strong>."
+      ],
+      "after": [
+        "The apps do not work out formulas themselves. A formula you type there shows as you typed it until Nessie sends back the result, so while you are offline it stays that way."
       ]
     },
     "together": {
