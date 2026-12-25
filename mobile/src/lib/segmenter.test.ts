@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import { HostSegmenter } from './segmenter'
 
@@ -22,6 +23,6 @@ test('words are refused, not cut wrongly', () => {
 })
 
 test('the app adds it before anything else loads', () => {
-  const entry = readFileSync(new URL('../../index.ts', import.meta.url), 'utf8')
+  const entry = readFileSync(fileURLToPath(new URL('../../index.ts', import.meta.url).toString()), 'utf8')
   assert.match(entry, /^import '\.\/src\/lib\/segmenter'\n/)
 })

@@ -16,7 +16,7 @@ const graphemes = function* (input: string): Generator<Part> {
   let halfFlag = false
   let picture = false
   for (const point of input) {
-    const joins = segment !== '' && (
+    const joins: boolean = segment !== '' && (
       follows.test(point)
       || (last === joiner && picture && pictograph.test(point))
       || (halfFlag && region.test(point))
