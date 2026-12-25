@@ -125,6 +125,8 @@ public enum NessieGallerySnapshots {
   private static func picture(of window: UIWindow, size: CGSize) async -> UIImage? {
     let format = UIGraphicsImageRendererFormat()
     format.scale = 2
+    // sRGB, like the Android pictures: a wide-gamut file loses its colours when it is made smaller.
+    format.preferredRange = .standard
     var parts: [(top: CGFloat, image: UIImage)] = []
     if size.height > tallestPart, let host = window.rootViewController {
       window.rootViewController = nil

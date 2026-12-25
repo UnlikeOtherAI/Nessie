@@ -4,6 +4,6 @@
   "title": "The mobile design system catalogue shows the current components",
   "changes": [
     "All pictures in docs/design-system/mobile-ui were taken again from the iOS and Android galleries, on phone and tablet, in light and dark. They dated from before the fully native apps, and the Charts page had none.",
-    "The iOS exporter draws long pages in parts. It used to lose switch knobs, slider handles and the chosen segment on a page taller than UIKit can draw at once. It now stops with an error when it cannot draw a page."
+    "The iOS exporter draws long pages in parts. It used to lose switch knobs, slider handles and the chosen segment on a page taller than UIKit can draw at once. It now stops with an error when it cannot draw a page, and it saves sRGB, so the colours match the tokens."
   ]
 }
