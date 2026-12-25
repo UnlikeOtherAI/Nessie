@@ -82,6 +82,8 @@ try {
       if (path === '/api/v1/billing-platform/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
       if (path === '/api/v1/billing-platform/billing/cycles') return route.fulfill({ json: { data:
         url.searchParams.has('cursor') ? olderList : servedList } })
+      if (path === '/api/v1/billing-platform/billing/invoices') return route.fulfill({ json: { data: {
+        invoices: [], next_cursor: null } } })
       if (path === '/api/v1/billing-platform/billing/cycles/detail') return route.fulfill({ json: { data: servedDetail } })
       if (path === '/api/v1/billing-platform/billing/cycles/download') {
         const body = route.request().postDataJSON()
