@@ -70,8 +70,12 @@ test('a screen at another address of its own takes a new session and gives the o
   const mine = { ...INBOX, path: '/comms/inbox?view=mine' }
   grants.admit(sessionOf(), [mine])
   assert.notEqual(grants.owner('visit-2'), before)
+  // What the screen asked for in the same moment still counts, until its old session is given back.
+  assert.equal(grants.visit(before ?? ''), 'visit-2')
   grants.release([mine])
   assert.deepEqual(retired, [before])
+  assert.equal(grants.visit(before ?? ''), null)
+  assert.equal(grants.visit(grants.owner('visit-2') ?? ''), 'visit-2')
 })
 
 test('another team ends every session of the one before it', () => {

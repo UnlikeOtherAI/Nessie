@@ -3,6 +3,7 @@
   "audience": "android",
   "title": "Project photo and checklist heading in the Android apps",
   "changes": [
+    "Links in an open ticket, such as Open in Dev, open their page again instead of only closing the ticket.",
     "Project settings show the project's photo.",
     "The checklist of a ticket has its own heading instead of repeating the title field's name.",
     "In Appearance, billing and model lists, the option you chose has a tick, and the others no longer have an arrow.",

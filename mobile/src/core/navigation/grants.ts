@@ -50,8 +50,8 @@ const ownerId = (): string => {
  */
 export class ScreenGrants {
   private readonly open = new Map<string, Admitted>()
-  /** Owners whose screen has a newer session under the same visit. */
-  private readonly replaced: string[] = []
+  /** Owners whose screen has a newer session under the same visit, by owner. */
+  private readonly replaced = new Map<string, string>()
   private generation = ''
   /** What `keepReads` was last told. Empty until it was asked once, so a cold start always asks. */
   private kept = ''
@@ -78,7 +78,7 @@ export class ScreenGrants {
       // The same screen at another address of its own takes a new session, and the old one goes after it.
       const owner = current?.path === path ? current.owner : ownerId()
       if (!this.hand(session, owner, path, teams, browser)) continue
-      if (current && current.owner !== owner) this.replaced.push(current.owner)
+      if (current && current.owner !== owner) this.replaced.set(current.owner, key)
       this.open.set(key, { key, path, owner, token: session.token, teams, browser })
     }
   }
@@ -86,7 +86,8 @@ export class ScreenGrants {
   /** Takes the session of every screen that is not one of these. */
   release(wanted: readonly Admittance[]): void {
     const keep = new Set(wanted.map(({ key }) => key))
-    for (const owner of this.replaced.splice(0)) this.config.module.retire(owner)
+    for (const owner of this.replaced.keys()) this.config.module.retire(owner)
+    this.replaced.clear()
     for (const [key, { owner }] of this.open) {
       if (keep.has(key)) continue
       this.open.delete(key)
@@ -96,10 +97,14 @@ export class ScreenGrants {
 
   owner(key: string): string | null { return this.open.get(key)?.owner ?? null }
 
-  /** The visit an event from a screen belongs to, or null for one that has closed. */
+  /**
+   * The visit an event from a screen belongs to, or null for one that has closed. A screen that changed its own
+   * address and asks for something in the same moment still speaks as the session it had: a ticket that closes
+   * and opens its Dev page does both at once.
+   */
   visit(owner: string): string | null {
     for (const [key, entry] of this.open) if (entry.owner === owner) return key
-    return null
+    return this.replaced.get(owner) ?? null
   }
 
   /** The person signed out, or changed team: drafts and everything read end with the generation. */
@@ -121,7 +126,7 @@ export class ScreenGrants {
 
   private retireScope(generation: string): void {
     this.open.clear()
-    this.replaced.length = 0
+    this.replaced.clear()
     this.config.module.retireScope(generation)
   }
 
