@@ -382,7 +382,7 @@ description = "Builds the whole iOS app for the simulator, pods and JavaScript i
 artifacts = [".artifacts/ios-app/Nessie.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
-cpu = 4
+cpu = 2
 # Two targets compile at a time: four together went over 16 GiB.
 memory = "17GiB"
 timeout = "90m"
