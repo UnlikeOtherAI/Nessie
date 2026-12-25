@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Vytvoříte agenta, který píše popisy na tabuli pro malou kavárnu, dáte ho do kanálu a dostanete jeho první odpověď. Na konci máte sdíleného agenta, na kterého se tým může zeptat znovu zítra."
+    ],
+    "items": [
+      "Být přihlášen do svého týmu. Viz <signIn>přihlášení do týmu</signIn>.",
+      "Být vlastníkem nebo správcem organizace, protože jen oni mohou přidat agenta do kanálu. Viz <roles>úrovně přístupu</roles>.",
+      "Mít kredity nebo vlastní model, na kterém agenti poběží. Vytvoření agenta v Návrháři agentů spotřebuje kredity. Viz <billing>fakturace</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Vytvořte agenta",
+    "steps": [
+      "Stiskněte <strong>Vytvořit</strong> a zvolte <strong>Agent</strong>. Stránka nového agenta se otevře na kartě <strong>Vytvořit</strong>, vedle prázdného <strong>Návrhu</strong> je chat Návrháře agentů.",
+      "Do chatu napište následující text a stiskněte <strong>Odeslat</strong>: „Pojmenuj ho Autor jídelníčku. Píše popisy jídel naší kavárny na tabuli. Nejvýše dvě přátelské věty a nikdy nevymýšlí suroviny. Sdílej ho s týmem.“ Návrhář agentů vyplní <strong>Návrh</strong>. Pokud se vás na něco zeptá, odpovězte.",
+      "Přečtěte si <strong>Návrh</strong>. Měl by ukazovat jméno Autor jídelníčku a <strong>Sdíleno s týmem</strong>. Pokud ukazuje <strong>Jen vy</strong>, požádejte Návrháře agentů, aby agenta sdílel s týmem.",
+      "Stiskněte <strong>Vytvořit agenta</strong>. Otevře se váš vlastní rozhovor s Autorem jídelníčku."
+    ]
+  },
+  "add": {
+    "title": "2. Dejte ho do kanálu",
+    "steps": [
+      "Stiskněte <strong>Vytvořit</strong> a zvolte <strong>Kanál</strong>. Do pole <strong>Název</strong> napište <code>kitchen</code>, nechte <strong>Viditelnost</strong> na <strong>Veřejné</strong> a stiskněte <strong>Vytvořit kanál</strong>. Nový kanál se otevře.",
+      "Stiskněte <strong>Podrobnosti</strong> v hlavičce kanálu a zvolte <strong>Agenti</strong>. Pod <strong>Přidat do tohoto kanálu</strong> stiskněte u Autora jídelníčku tlačítko <strong>Přidat</strong>. To vyžaduje vlastníka nebo správce organizace. Autor jídelníčku se nyní objeví mezi agenty v kanálu."
+    ]
+  },
+  "ask": {
+    "title": "3. Požádejte ho o něco",
+    "steps": [
+      "Vraťte se do konverzace #kitchen. Do pole zprávy napište @, z nabídky vyberte Autor jídelníčku a doplňte: „Dnešní polévka je pečená rajčata s bazalkou. Napište prosím řádek na tabuli.“ Stiskněte <strong>Odeslat zprávu</strong>. Vaše zpráva se zobrazí se jménem Autora jídelníčku.",
+      "Počkejte na odpověď. Objeví se pod vaší zprávou, buď v kanálu, nebo jako vlákno. Pokud jde o vlákno, otevřete odpovědi pod svou zprávou. Měli byste vidět jednu nebo dvě věty o polévce."
+    ],
+    "after": [
+      "Chcete-li text změnit, odpovězte pod odpověď a znovu zmiňte Autora jídelníčku, například: „@Autor jídelníčku kratší, prosím.“"
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Hotovo jste ve chvíli, kdy Autor jídelníčku odpověděl v #kitchen. Pokud nic nedorazí, zkontrolujte tyto dvě věci."
+    ],
+    "items": [
+      "Autor jídelníčku není v kanálu. Otevřete <strong>Podrobnosti</strong>, potom <strong>Agenti</strong> a přidejte ho. Pokud nelze stisknout tlačítko <strong>Přidat</strong>, požádejte vlastníka nebo správce organizace. Viz <settings>nastavení kanálu</settings>.",
+      "Jméno jste napsali ručně a nevybrali ho ze seznamu, proto je to obyčejný text. Znovu napište @, vyberte Autora jídelníčku a zprávu odešlete znovu. Viz <respond>jak agenti odpovídají</respond>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<scheduled>Nechat agenta něco dělat podle plánu</scheduled>.",
+      "<instructions>Změnit, co má dělat</instructions>.",
+      "<access>Zvolit, co smí používat</access>, například webové hledání nebo vaše dokumenty.",
+      "<conversations>Pracovat s agenty v rozhovorech a kanálech</conversations>."
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Everyone has a Personal Assistant. It is an agent that works for you alone, with your permissions, so you can ask it to find, write, schedule or follow up on things without setting up an agent first.",
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Personal Assistant</strong> in the left menu opens your conversation with it.",
+      "The call button in that conversation starts a voice call with it.",
+      "<strong>Admin</strong> → <strong>Agents</strong> → <strong>Mine</strong> opens its page. Nessie maintains it, so its setup cannot be changed there. You can choose the model it uses in your own conversations."
+    ]
+  },
+  "holds": {
+    "title": "What it can do",
+    "items": [
+      "It always has every built-in tool, including tools added later, so there is nothing to switch on. It reads and writes documents, works with tickets and projects, looks up people, and creates channels.",
+      "It can schedule work for later, create a meeting link and start a call.",
+      "It works with your permissions. It can read what you can read, and nothing more.",
+      "It does not design or delete agents. Ask for one and it hands you over to the Agent Designer, with a <strong>Continue there</strong> link.",
+      "To use one of your computers, add it on that computer’s <strong>Agents</strong> tab."
+    ],
+    "after": [
+      "Actions that need a person, such as sending an email, still wait for you to approve them on a card. See <conversations>working with an agent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Your private conversation",
+    "items": [
+      "Only you can read it. There the assistant can use anything you can read, and what it writes stays yours until you share it.",
+      "Things that keep coming, such as a repeating schedule, get their own conversation under <strong>Ongoing</strong>.",
+      "If you are the person who must approve something but cannot see that conversation, the card also comes here.",
+      "To change its portrait, ask it. Only you see its portrait."
+    ]
+  },
+  "later": {
+    "title": "Schedules, triggers and watches",
+    "items": [
+      "Ask it to do something later or on repeat. Ask what you have scheduled, or ask it to change or stop a schedule. See <schedules>schedule from a conversation</schedules>.",
+      "Its triggers are always private. Open a conversation with it other than its main one and choose <strong>Triggers</strong> to see what posts there.",
+      "Ask it to tell you when something arrives, such as an email or Slack reply you are waiting for. It watches, and speaks up only when a matching message arrives. See <watches>get told when something arrives</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Add your assistant to a channel",
+    "steps": [
+      "Open a channel you belong to and choose <strong>Details</strong> → <strong>Agents</strong>.",
+      "Press <strong>Add my assistant</strong>. People in the channel can now hand it a task.",
+      "To take it out, press <strong>Remove from channel</strong> beside it."
+    ],
+    "after": [
+      "Others can ask it about the shared conversation. Your private documents stay private, and it can do less there than in your own conversation with it. If it needs a new authorization, remove it and add it again."
+    ]
+  },
+  "accounts": {
+    "title": "Connected accounts and sign-ins",
+    "text": [
+      "Open your account menu → <strong>Your settings</strong> → <strong>Connected accounts</strong> to connect your mail, calendar, Slack, and AI plans. A mailbox you connect is available to your assistant unless you switch that off under <strong>Agents with access</strong>."
+    ],
+    "items": [
+      "<strong>Saved browser sign-ins.</strong> Sites you sign in to in your <strong>Personal</strong> browser stay signed in for your assistant and your own agents in your private conversations. See <signIns>sign-ins and passwords</signIns>.",
+      "<strong>Secure entry.</strong> When a page needs a password or a code, it posts a card. What you type goes into the page; the assistant never sees it and it is not kept in the conversation.",
+      "Ask it which browser accounts and AI plans you have connected. It can tell you which exist, never their keys."
+    ]
+  },
+  "people": {
+    "title": "Find someone",
+    "text": [
+      "Ask your assistant to find someone in your team’s current member list, for example who a name belongs to before you message them. It looks only at the team you are working in."
+    ]
+  },
+  "supervised": {
+    "title": "If you are a supervised member",
+    "items": [
+      "Your own assistant is always available to you, and your team’s admins cannot read your conversations with it.",
+      "It follows the guidance and hours your admins set.",
+      "It cannot use email, calls, social media, Clients, newsletters, a browser, or connected apps, and cannot design agents. It can still read your own calendar and the team’s week."
+    ],
+    "after": [
+      "See <supervision>supervised members</supervision>. A team admin can also ask their own assistant to add a line of guidance for a member."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "An assistant belongs to you in the team you are working in. Another team has its own conversation with it.",
+      "To make an agent that other people use, see <agents>agents</agents>."
+    ]
+  }
+}

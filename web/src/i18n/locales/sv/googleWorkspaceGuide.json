@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Anslut ditt Google-konto, så kan agenterna du pratar med arbeta med Gmail, Google Calendar, Meet, Kontakter, Drive, Docs, Sheets och Slides som du: hitta ett e-postmeddelande och skriva ett utkast till svar, kontrollera när du är ledig, läsa en fil i Drive eller lägga till rader i ett kalkylblad. Du väljer varje behörighet. Att skicka ett e-postmeddelande och att ändra ett dokument eller kalkylblad väntar på ditt godkännande."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Dina inställningar</strong> → <strong>Google</strong>: anslut ett konto, välj vad agenter får göra och öppna varje konto.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> eller <strong>Google Slides</strong> → <strong>Anslut</strong>, sedan <strong>Hantera Google-tjänster</strong>. Det öppnar samma sida.",
+      "I en konversation: när en agent behöver ett konto eller en behörighet du inte har gett, tar ett kort med rubriken <strong>Google-konto krävs</strong> eller <strong>Behörighet krävs</strong> dig dit med <strong>Anslut Google</strong> eller <strong>Hantera Google-tjänster</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Inloggning med Google måste vara inställd på din Nessie. Om sidan säger att Google inte är tillgängligt, fråga den som driver den.",
+      "Använd ditt eget Google-konto. I en Google Workspace-organisation kan din administratör begränsa vilka behörigheter du får ge.",
+      "En behörighet märkt <strong>Inte tillgänglig än</strong> har inte aktiverats på din Nessie. Den som driver den måste aktivera den innan någon kan ge den. Drive, Docs, Sheets och Slides är inte aktiverade som standard.",
+      "Din personliga assistent kan använda Google så snart du har gett en behörighet. Alla andra agenter behöver också att sina Google-verktyg är påslagna, under <strong>Åtkomst</strong> på deras sida."
+    ]
+  },
+  "connect": {
+    "title": "Anslut ditt konto",
+    "steps": [
+      "Öppna <strong>Dina inställningar</strong> → <strong>Google</strong>. Om du redan har ett konto listat och vill ha ett till, välj <strong>Anslut Google</strong>.",
+      "Varje behörighet börjar påslagen. Stäng av de du inte vill ha.",
+      "Välj <strong>Ge valda behörigheter</strong>, eller <strong>Ge alla behörigheter</strong> för alla som är tillgängliga.",
+      "Godkänn på Googles godkännandesida. Du kommer tillbaka till Nessie, och ditt konto visas i listan."
+    ],
+    "after": [
+      "För att ändra åtkomsten senare, öppna kontot. Under <strong>Behörigheter</strong> väljer du <strong>Ge</strong> för att be Google om en behörighet, eller <strong>Blockera</strong> för att stänga av en i Nessie utan att koppla från."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Välj vilka agenter som får använda din Gmail",
+    "text": [
+      "Gmail har en egen lista över agenter, utöver dina behörigheter. Din personliga assistent tillåts när du ansluter."
+    ],
+    "steps": [
+      "Öppna <strong>Dina inställningar</strong> → <strong>Google</strong>, öppna sedan ditt konto.",
+      "Under <strong>Agenter med åtkomst</strong> slår du på varje agent som får använda den här postlådan. Agenten behöver också att sina Gmail-verktyg är påslagna."
+    ],
+    "after": [
+      "Calendar, Meet, Kontakter, Drive, Docs, Sheets och Slides har ingen lista: en agent med sina Google-verktyg påslagna kan använda dem i dina konversationer."
+    ]
+  },
+  "products": {
+    "title": "Vad agenter kan göra i varje produkt",
+    "items": [
+      "<strong>Gmail</strong>: söka i din e-post, läsa meddelanden, trådar och bilagor, spara en bilaga i Nessie, skriva och ändra utkast, skicka dem när du har godkänt, samt sätta etiketter på, arkivera, markera som läst eller flytta en tråd till papperskorgen.",
+      "<strong>Google Calendar</strong>: lista dina kalendrar, läsa händelser, se när du är upptagen, skapa, ändra och avboka händelser och svara på inbjudningar.",
+      "<strong>Google Meet</strong>: skapa en Meet-länk, för ett samtal eller för en kalenderhändelse. Se <calls>Samtal</calls>.",
+      "<strong>Kontakter</strong>: slå upp ett namn du nämner, i dina kontakter och din organisations katalog, för att få e-postadressen.",
+      "<strong>Google Drive</strong>: söka i dina filer, se deras uppgifter, läsa deras text och spara en kopia av en fil i Nessie. Inget i Drive ändras, flyttas, delas eller raderas.",
+      "<strong>Google Docs</strong>: läsa ett dokument, skapa ett och lägga till text i det.",
+      "<strong>Google Sheets</strong>: läsa celler och flikar, lägga till rader och ersätta värdena i ett område.",
+      "<strong>Google Slides</strong>: läsa texten och talaranteckningarna i en presentation."
+    ],
+    "after": [
+      "Med behörigheten <strong>Läs din e-post</strong> given kan du också läsa din Gmail själv i Nessie: välj <strong>Öppna e-post</strong> på kontots sida."
+    ]
+  },
+  "approvals": {
+    "title": "Vad som väntar på ditt godkännande",
+    "items": [
+      "Att skicka ett e-postmeddelande väntar alltid på dig. Ingen inställning stänger av detta.",
+      "Att skapa ett dokument, lägga till text i ett, lägga till rader och ersätta celler väntar var och en på dig. Kortet visar exakt text eller exakta celler, och när du godkänner skrivs exakt det.",
+      "Att skapa en kalenderhändelse med gäster, ändra gästlistan för en händelse och avboka en händelse väntar på dig.",
+      "En händelse utan gäster, en ändring av en händelse som inte rör gästlistan, och ditt svar på en inbjudan väntar inte. Google kan ändå berätta för gästerna om ändringen.",
+      "Att skriva utkast och ordna e-post, skapa en Meet-länk och spara en fil i Nessie väntar inte."
+    ],
+    "after": [
+      "För att låta en agent göra kalenderändringar åt dig utan att fråga, öppna ditt konto och använd <strong>Kalenderhjälp</strong> → <strong>Låt en agent hantera kalenderåtgärder…</strong>. Välj <strong>Agera när jag ber, utan bekräftelse</strong>, eller <strong>Besluta inom en anteckning jag skriver</strong> och beskriv vad den får besluta. Detta gäller förfrågningar du gör, aldrig scheman eller automatiseringar, och aldrig att skicka e-post."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Beviljad",
+        "meaning": "Google tillåter det, och agenter kan använda det."
+      },
+      {
+        "term": "Blockerad här",
+        "meaning": "Google tillåter det, men du stängde av det i Nessie. Google kan inte ta tillbaka en enskild behörighet, så koppla från kontot för att ta bort den hos Google."
+      },
+      {
+        "term": "Nekad hos Google",
+        "meaning": "Nessie bad om den och du tillät den inte på Googles skärm. Välj <strong>Fråga igen</strong>."
+      },
+      {
+        "term": "Inte tillgänglig än",
+        "meaning": "Den som driver din Nessie har inte aktiverat den, så den kan inte ges."
+      },
+      {
+        "term": "Needs reauthorization",
+        "meaning": "Google godkänner inte längre den sparade inloggningen. Logga in igen."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Återställ åtkomst eller byt Google-konton",
+    "items": [
+      "Om ditt konto säger <strong>Needs reauthorization</strong>, öppna det och välj <strong>Logga in på Google igen</strong> under <strong>Status och data</strong>.",
+      "En behörighet märkt <strong>Blockerad här</strong> förblir blockerad efter en ny inloggning hos Google. Välj <strong>Avblockera</strong> för att låta agenter använda den igen.",
+      "För att lägga till ett annat konto, öppna <strong>Dina inställningar</strong> → <strong>Google</strong> och välj <strong>Anslut Google</strong>. Med fler än ett, säg till agenten vilken adress den ska använda om den frågar.",
+      "För att sluta låta Nessie använda ett konto, öppna det och välj <strong>Koppla från</strong> under <strong>Status och data</strong>. <strong>Radera importerade data</strong> är en separat åtgärd som tar bort det som importerats."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Agenter ser bara det ditt Google-konto kan öppna. De använder det när du ber dem om det, eller enligt ett schema som du ställer in själv, och det de läser visas bara för dig.",
+      "Anslutningen tillhör dig i det team du gjorde den i. I ett annat team, anslut på nytt.",
+      "En agent läser filer upp till 20 MB som text. En större fil, eller en bild, ger bara dess uppgifter. En kopia som sparas i Nessie kan vara upp till 25 MB, och det gäller även en sparad e-postbilaga.",
+      "En ändring i ett kalkylblad är begränsad till 500 rader, 2 000 celler och 20 000 tecken. Ett tillägg i ett dokument är begränsat till 20 000 tecken.",
+      "Agenter som arbetar på ett ärende kan inte använda din Drive, Docs, Sheets eller Slides."
+    ]
+  }
+}

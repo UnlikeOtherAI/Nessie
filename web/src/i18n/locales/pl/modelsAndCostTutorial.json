@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Zdecydujesz, ile kosztuje AI w Juniper Studio, wymyślonym studiu projektowym. Na końcu dwa najdroższe poziomy modeli będą dostępne tylko dla administratorów, jeden agent będzie działał na poziomie, który wybrałeś, będziesz wiedział, co ogranicza wydatki, i wiesz, gdzie sprawdzić, co zostało zużyte.",
+      "Nessie nie ma budżetu, który zatrzymuje pracę przy kwocie, którą ustawisz. Kredyty są opłacane z góry, a praca, która ich potrzebuje, wstrzymuje się, gdy się skończą."
+    ],
+    "items": [
+      "Jesteś właścicielem organizacji albo jednym z jej administratorów i zarządzasz jej rozliczeniami. Zobacz <whoBills>Kto może widzieć rozliczenia</whoBills>.",
+      "Rozliczenia są skonfigurowane dla organizacji. Zobacz <setUp>Konfiguracja rozliczeń</setUp>.",
+      "Jeden agent, na którym wypróbujesz poziom. Zobacz <firstAgent>Utwórz swojego pierwszego agenta i daj mu zadanie</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Porównaj koszty poziomów",
+    "steps": [
+      "W lewym pasku wybierz <strong>Administracja</strong>, a potem <strong>Modele AI</strong>. Znajdź <strong>Poziomy do wyboru dla ludzi</strong>, która wymienia poziomy od <strong>Niski</strong> do <strong>Ultra</strong>.",
+      "Przeczytaj wiersz w każdym rzędzie, który pokazuje, ile odpowiedzi albo dłuższych zadań kupuje określona liczba kredytów. Wyższy poziom kupuje ich mniej."
+    ],
+    "after": [
+      "Liczby są szacunkami na podstawie bieżących cen modeli, a nie wyceną. Poziom, który pokazuje <strong>Tu niedostępne.</strong>, nie może zostać wybrany i możesz go zignorować poniżej."
+    ]
+  },
+  "limit": {
+    "title": "2. Zostaw drogie poziomy dla administratorów",
+    "steps": [
+      "Na końcu wiersza <strong>Max</strong>, w kolumnie <strong>Organizacja</strong>, wybierz <strong>Tylko administratorzy</strong>.",
+      "Zrób to samo w wierszu <strong>Ultra</strong>. Każda zmiana zapisuje się w chwili wyboru."
+    ],
+    "after": [
+      "Teraz tylko administratorzy mogą wybrać dla agenta <strong>Max</strong> albo <strong>Ultra</strong>. Każdy, kto wcześniej mógł rozmawiać z agentem, nadal może."
+    ]
+  },
+  "agent": {
+    "title": "3. Wybierz poziom dla jednego agenta",
+    "steps": [
+      "Wybierz <strong>Administracja</strong>, potem <strong>Agenci</strong> i naciśnij swojego agenta. Otworzy się na karcie <strong>O agencie</strong>.",
+      "W sekcji <strong>Model</strong> wybierz <strong>Średni</strong>, który pasuje do większości pracy. Wybór się zapisuje, a agent używa go od następnego przebiegu."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Ustaw, co ogranicza wydatki",
+    "steps": [
+      "Wybierz <strong>Administracja</strong>, potem <strong>Zużycie + Rozliczenia</strong>. Otworzy się <strong>Kredyty i rozliczenia</strong>. Przeczytaj <strong>Saldo kredytów</strong>: to, czego praca może użyć, zanim się wstrzyma.",
+      "Przeczytaj wiersz pod <strong>Buy credits</strong> i <strong>Automatyczne uzupełnienie</strong>, który mówi, czy automatyczne uzupełnienie jest włączone. Zostaw je wyłączone, aby nic nie dodawało kredytów bez ciebie."
+    ],
+    "after": [
+      "Jeśli później włączysz automatyczne uzupełnienie, każda opcja, którą możesz wybrać, podaje, ile najwięcej doda w miesiącu."
+    ]
+  },
+  "usage": {
+    "title": "5. Znajdź, co zostało zużyte",
+    "steps": [
+      "Na <strong>Kredyty i rozliczenia</strong> przeczytaj <strong>Dotychczasowe naliczenie</strong>, czyli opłaty za ten okres.",
+      "Naciśnij <strong>Zobacz cykle rozliczeń</strong>, a potem <strong>Zobacz cykl</strong> przy miesiącu. <strong>Opłaty za zużycie</strong> wymieniają to, co zużyło kredyty."
+    ],
+    "after": [
+      "Nowa organizacja może jeszcze nie mieć żadnego cyklu. Strona wtedy pokazuje <strong>No billing cycles are available yet.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Na <strong>Modele AI</strong> wiersze <strong>Max</strong> i <strong>Ultra</strong> pokazują <strong>Tylko administratorzy</strong>, a pole <strong>Model</strong> twojego agenta pokazuje <strong>Średni</strong>."
+    ],
+    "items": [
+      "Nie możesz zmienić, kto może wybierać poziom: tylko właściciele i administratorzy organizacji mogą ustawić kolumnę <strong>Organizacja</strong>. Zobacz <access>Kto może wybrać poziom</access>.",
+      "<strong>Buy credits</strong> i <strong>Automatyczne uzupełnienie</strong> nie da się nacisnąć albo strona nie jest ci pokazana: zapytaj osobę, która zarządza rozliczeniami. Zobacz <whoBills>Kto może widzieć rozliczenia</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<budgets>Budżety kredytów</budgets> wyjaśnia, co pokazuje starszy budżet i dlaczego nie zatrzymuje pracy.",
+      "<topUp>Kup kredyty albo ustaw automatyczne uzupełnienie</topUp>.",
+      "<levels>Poziomy modeli</levels> i <thinking>Myślenie</thinking> wyjaśniają, co zmienia każdy wybór.",
+      "<ownModel>Uruchom agenta na modelu na własnym komputerze</ownModel>, który nie korzysta z kredytów twojej organizacji."
+    ]
+  }
+}

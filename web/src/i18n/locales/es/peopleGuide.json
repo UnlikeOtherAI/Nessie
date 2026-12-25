@@ -48,7 +48,7 @@
       "title": "Dónde encontrarlo",
       "items": [
         "<strong>Admin</strong> en la barra izquierda → <strong>Personas</strong>.",
-        "<strong>Admin</strong> → <strong>Resumen</strong>: cuando hay invitaciones pendientes, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
+        "<strong>Admin</strong> → <strong>Personas</strong> → <strong>Resumen</strong>, en <strong>Personas y organización</strong>: cuando hay invitaciones esperando, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
       ],
       "after": [
         "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Propietario</strong> y <strong>Administrador</strong> son roles de gestión. Los propietarios y administradores de la organización pueden administrar la organización y, en la facturación alojada, gestionar sus pagos. Un rol de gestión de equipo se aplica a ese equipo.",
         "<strong>Miembro</strong> es el rol habitual de una persona que trabaja en el equipo. <strong>Lector</strong>, cuando se ofrece, concede un acceso más limitado.",
+        "Los propietarios y administradores de la organización tienen los mismos permisos de gestión. Solo el propietario puede <handOver>transferir la propiedad</handOver>. El propietario no se puede eliminar, desactivar ni cambiar a otra función de la forma habitual.",
+        "Un <strong>Invitado</strong> es alguien de fuera del equipo que trabaja solo en los proyectos elegidos. Consulta <guests>Invitar a un invitado</guests>.",
         "Los equipos <strong>De toda la organización</strong> incluyen a todas las personas de la organización, incluidos los miembros futuros. Sus propietarios y administradores proceden de la organización, por lo que Personas no tiene una lista de miembros independiente para ese equipo."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Usar tu propia dirección de equipo",
+      "text": [
+        "Los propietarios y administradores de la organización pueden apuntar un dominio que posean a un solo equipo, en un Nessie que inicia sesión a las personas con UnlikeOtherAI. Consulta <ownAddress>Usa tu propia dirección de equipo</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemas al iniciar sesión",
+      "text": [
+        "Cuando Nessie te cierra la sesión o no te deja entrar, el mensaje indica el motivo."
+      ],
+      "terms": [
+        {
+          "term": "Este dispositivo ha cerrado la sesión",
+          "meaning": "Alguien ha terminado esta sesión, quizá tú desde otro dispositivo. Inicia sesión de nuevo. Consulta <sessions>Cerrar la sesión de un dispositivo</sessions>."
+        },
+        {
+          "term": "No se pudo confirmar tu acceso a este equipo",
+          "meaning": "El servicio de inicio de sesión no pudo confirmar tu acceso. Inicia sesión de nuevo."
+        },
+        {
+          "term": "Tu acceso a esta organización se ha desactivado",
+          "meaning": "Pide a uno de sus propietarios o administradores que lo vuelva a activar, o inicia sesión con otra cuenta."
+        },
+        {
+          "term": "Ya no eres miembro de esta organización",
+          "meaning": "Tu servicio de inicio de sesión ya no te incluye como miembro. Pregunta a un propietario o administrador de la organización."
+        },
+        {
+          "term": "Se canceló el inicio de sesión, o el inicio de sesión caducó",
+          "meaning": "Empieza el inicio de sesión de nuevo."
+        },
+        {
+          "term": "No se ha concedido acceso a este equipo",
+          "meaning": "Pregunta al administrador del equipo."
+        },
+        {
+          "term": "No podemos comprobar ahora el acceso al equipo, o el servicio de inicio de sesión no respondió",
+          "meaning": "Espera un momento y vuelve a intentarlo."
+        },
+        {
+          "term": "Este equipo requiere otra verificación de inicio de sesión",
+          "meaning": "Inicia sesión de nuevo para ese equipo."
+        },
+        {
+          "term": "Ya no has iniciado sesión en este dispositivo",
+          "meaning": "Vuelve a añadir la cuenta con <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Si el mensaje dice que la aplicación no puede completar el inicio de sesión de tu organización, abre el enlace de inicio de sesión de tu organización en un navegador web."
+      ]
+    },
+    "approval": {
+      "title": "Invitaciones esperando aprobación",
+      "text": [
+        "Algunas organizaciones exigen que un administrador apruebe una invitación. Entonces aparece <strong>Esperando la aprobación de un administrador de la organización.</strong> y no se puede reenviar ni cancelar desde Nessie.",
+        "La aprobación se da en tu proveedor de inicio de sesión, no en Nessie. La página <strong>Resumen</strong> muestra cuántas invitaciones esperan esa aprobación."
+      ]
+    },
+    "handOver": {
+      "title": "Transferir la propiedad",
+      "text": [
+        "Solo el propietario puede hacerlo, y solo a una persona activa."
+      ],
       "steps": [
-        "En Administración → Empresa, guarda tu dominio, añade los registros DNS indicados y pulsa Probar DNS. La dirección original del equipo sigue funcionando."
+        "Abre <strong>Admin</strong> → <strong>Personas</strong> → <strong>Todos en la organización</strong>.",
+        "Abre la persona que será la nueva propietaria y pulsa <strong>Transferir la propiedad</strong>.",
+        "Lee la pregunta y pulsa <strong>Transferir la propiedad</strong> otra vez."
+      ],
+      "after": [
+        "La persona pasa a ser la propietaria de la organización. Tú te conviertes en <strong>Admin</strong> y conservas el mismo acceso de gestión."
+      ]
+    },
+    "notConnected": {
+      "title": "Un equipo que no está conectado",
+      "text": [
+        "Si un equipo ya no está vinculado a tu proveedor de inicio de sesión, sus miembros no se pueden listar y no se puede abrir. Volver a iniciar sesión no ayuda.",
+        "Nessie no tiene ningún botón para volver a conectarlo. Un administrador tiene que volver a crear el equipo en tu proveedor de inicio de sesión."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Gestionar el acceso automático",
+      "items": [
+        "Desactiva <strong>Añadir personas automáticamente</strong> para pausar todos los dominios a la vez. Confírmalo con <strong>Pausar incorporaciones</strong>.",
+        "Un dominio muestra <strong>Esperando DNS</strong>, <strong>Verificado — aún no activo</strong>, <strong>Activados</strong>, <strong>En pausa</strong> o <strong>Liberado</strong>. No se pueden usar proveedores de correo personal, y cada subdominio se verifica por separado.",
+        "Si un registro DNS deja de funcionar, pulsa <strong>Emitir un registro nuevo</strong>.",
+        "Pulsa <strong>Añadir personas que ya pertenecen</strong> para añadir a las personas coincidentes que se unieron antes. La ejecución muestra cuántas se revisaron, coincidieron, se añadieron, ya tenían acceso o fallaron. <strong>Detener las adiciones</strong> la termina y <strong>Volver a ejecutar</strong> la repite.",
+        "Si tu proveedor de inicio de sesión ya no acepta al administrador que configuró un dominio, pulsa <strong>Volver a autorizar</strong> seguido del nombre del equipo.",
+        "<strong>Eliminar dominio</strong> detiene la regla. Las personas conservan su acceso, y puedes volver a añadir el dominio.",
+        "Un administrador de un equipo puede activar <strong>Añadir personas de este dominio al equipo</strong>."
       ]
     }
   }

@@ -16,6 +16,7 @@
   "start": {
     "title": "Pierwsze kroki",
     "text": "W Nessie Admin otwórz Agentów witryn dla wybranego zespołu, zarejestruj dokładny bezpieczny origin witryny i skopiuj jej skrypt instalacyjny. Dodaj ten jeden skrypt do witryny, by pokazać czat. Nessie używa tej samej integracji w swoim panelu Pomocy, gdzie można przełączać się między pomocą na stronie a czatem.",
-    "setUp": "Skonfiguruj agenta witryny"
+    "setUp": "Skonfiguruj agenta witryny",
+    "guide": "Przeczytaj <guide>jak skonfigurować i uruchomić agenta strony</guide>."
   }
 }

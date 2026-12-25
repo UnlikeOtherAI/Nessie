@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du opretter en agent, der skriver tavlebeskrivelserne for en lille café, lægger den i en kanal og får dens første svar. Til sidst har du en delt agent, som dit team kan spørge igen i morgen."
+    ],
+    "items": [
+      "Vær logget ind i dit team. Se <signIn>log ind i dit team</signIn>.",
+      "Vær organisationsejer eller administrator, for kun de kan tilføje en agent til en kanal. Se <roles>adgangsniveauer</roles>.",
+      "Have kreditter eller en egen model, som agenter kan køre på. Oprettelse af agenten med Agent Designer bruger kreditter. Se <billing>fakturering</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Opret agenten",
+    "steps": [
+      "Tryk på <strong>Opret</strong>, og vælg <strong>Agent</strong>. Siden for den nye agent åbnes på fanen <strong>Opret</strong> med Agent Designers chat ved siden af en tom <strong>Kladde</strong>.",
+      "Skriv følgende i chatten, og tryk på <strong>Send</strong>: »Kald den Menuskriver. Den skriver tavlebeskrivelser til maden i vores café. Højst to venlige sætninger, og den opfinder aldrig ingredienser. Del den med teamet.« Agent Designer udfylder <strong>Kladden</strong>. Hvis den stiller et spørgsmål, skal du svare på det.",
+      "Læs <strong>Kladden</strong>. Den skal vise navnet Menuskriver og <strong>Delt med teamet</strong>. Hvis den viser <strong>Kun dig</strong>, skal du bede Agent Designer om at dele agenten med teamet.",
+      "Tryk på <strong>Opret agent</strong>. Din egen samtale med Menuskriver åbnes."
+    ]
+  },
+  "add": {
+    "title": "2. Læg den i en kanal",
+    "steps": [
+      "Tryk på <strong>Opret</strong>, og vælg <strong>Kanal</strong>. Skriv <code>kitchen</code> i <strong>Navn</strong>, lad <strong>Synlighed</strong> stå på <strong>Offentlig</strong>, og tryk på <strong>Opret kanal</strong>. Den nye kanal åbnes.",
+      "Tryk på <strong>Detaljer</strong> i kanalens header, og vælg <strong>Agenter</strong>. Under <strong>Tilføj til denne kanal</strong> trykkes på <strong>Tilføj</strong> ved siden af Menuskriver. Det kræver en organisationsejer eller administrator. Menuskriver vises nu blandt agenterne i kanalen."
+    ]
+  },
+  "ask": {
+    "title": "3. Bed den om noget",
+    "steps": [
+      "Gå tilbage til samtalen i #kitchen. Skriv @ i beskedfeltet, vælg Menuskriver på listen, og tilføj: »Dagens suppe er ristede tomater med basilikum. Skriv tavlelinjen, tak.« Tryk på <strong>Send besked</strong>. Din besked vises med Menuskrivers navn i sig.",
+      "Vent på svaret. Det vises under din besked, enten i kanalen eller som en tråd. Hvis det er en tråd, åbnes svarene under din besked. Du bør se en eller to sætninger om suppen."
+    ],
+    "after": [
+      "For at ændre formuleringen svarer du under svaret og nævner Menuskriver igen, fx: »@Menuskriver kortere, tak.«"
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Du er færdig, når Menuskriver har svaret i #kitchen. Hvis intet kommer, skal du kontrollere disse to ting."
+    ],
+    "items": [
+      "Menuskriver er ikke i kanalen. Åbn <strong>Detaljer</strong>, derefter <strong>Agenter</strong>, og tilføj den. Hvis knappen <strong>Tilføj</strong> ikke kan trykkes, skal du bede en organisationsejer eller administrator om det. Se <settings>en kanals indstillinger</settings>.",
+      "Navnet blev skrevet manuelt og ikke valgt fra listen, så det er almindelig tekst. Skriv @ igen, vælg Menuskriver, og send beskeden igen. Se <respond>hvordan agenter svarer</respond>."
+    ]
+  },
+  "next": {
+    "title": "Det næste",
+    "items": [
+      "<scheduled>Lad en agent gøre noget efter en plan</scheduled>.",
+      "<instructions>Ændr det, den får besked om at gøre</instructions>.",
+      "<access>Vælg, hvad den må bruge</access>, fx websøgning eller dine dokumenter.",
+      "<conversations>Arbejd med agenter i samtaler og kanaler</conversations>."
+    ]
+  }
+}

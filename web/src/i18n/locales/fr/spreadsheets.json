@@ -30,15 +30,44 @@
         "Pour utiliser la feuille de calcul comme une liste avec des colonnes typées, choisissez <strong>Créer une table à partir de ceci</strong>. <tables>Importez-la dans Tables</tables> pour travailler avec une copie séparée de sa dernière version enregistrée."
       ]
     },
+    "openFile": {
+      "title": "Ouvrir un fichier déjà présent dans Documents",
+      "text": [
+        "Un fichier .xlsx, .csv ou .tsv peut se trouver dans Documents sous forme de fichier et non de spreadsheet, par exemple un fichier enregistré depuis une conversation. Vous pouvez le lire à cet endroit, et le transformer en spreadsheet pour le modifier."
+      ],
+      "steps": [
+        "Ouvrez le menu du fichier, ou ouvrez le fichier.",
+        "Choisissez <strong>Ouvrir comme spreadsheet</strong>. Nessie lit le fichier et ouvre une nouvelle spreadsheet dans le même dossier."
+      ],
+      "after": [
+        "Le fichier d’origine reste à sa place, inchangé. Ce n’est pas la même chose qu’importer un fichier depuis votre ordinateur : cela crée tout de suite une spreadsheet. Pour choisir un fichier pour un dossier, faites un clic droit sur une zone vide du dossier et choisissez <strong>Depuis un fichier .xlsx, .csv ou .tsv</strong>.",
+        "Vous devez pouvoir modifier le dossier. Un ancien fichier .xls a cette option grisée : enregistrez-le en .xlsx et importez celui-ci."
+      ]
+    },
     "edit": {
       "title": "Travailler dans la grille",
       "items": [
         "<strong>Formules et mise en forme.</strong> Les formules, les formats de nombres, les polices, les couleurs, les bordures, les lignes et colonnes figées, ainsi que plusieurs feuilles dans un même spreadsheet, fonctionnent toutes. <strong>Format</strong> affiche ou masque la barre d’outils de mise en forme.",
         "<strong>Trier.</strong> Sélectionnez une plage et appuyez sur <strong>Trier…</strong>. Triez selon une ou plusieurs colonnes, et cochez <strong>Les données ont une ligne d’en-tête</strong> pour conserver les intitulés en haut.",
-        "<strong>Filtrer.</strong> <strong>Filtrer</strong> ajoute un filtre à chaque colonne. Filtrez par les valeurs que vous cochez, ou selon une condition comme <strong>Supérieur à</strong> ou <strong>Le texte contient</strong>. La bande au-dessus de la grille liste les filtres utilisés ; <strong>Tout effacer</strong> les supprime.",
+        "<strong>Filtrer.</strong> <strong>Filtrer</strong> ajoute un filtre à chaque colonne. Filtrez par les valeurs que vous cochez, ou par une condition telle que <strong>Supérieur à</strong> ou <strong>Le texte contient</strong>. La bande au-dessus de la grille liste les filtres utilisés ; <strong>Tout effacer</strong> les supprime. Après avoir modifié des valeurs, <strong>Réappliquer</strong> vérifie de nouveau les lignes par rapport aux filtres.",
         "<strong>Rechercher &amp; remplacer.</strong> Recherchez dans cette feuille, dans toutes les feuilles ou dans une plage, avec des options pour respecter la casse, faire correspondre des cellules entières, rechercher dans les formules ou utiliser des expressions régulières.",
         "<strong>Plein écran.</strong> Remplit la fenêtre avec la grille.",
         "<strong>Sur téléphone ou tablette.</strong> Dans les applications, touchez une cellule pour la sélectionner et touchez-la de nouveau pour la modifier. Faites glisser les poignées rondes pour sélectionner une plage, ou touchez un en-tête pour sélectionner toute la ligne ou la colonne. Pendant que vous écrivez une formule, toucher une cellule y insère son adresse. Pour changer la largeur d’une colonne, sélectionnez-la et faites glisser la poignée de son en-tête."
+      ]
+    },
+    "formulas": {
+      "title": "Utiliser des formules et plusieurs feuilles",
+      "text": [
+        "Saisissez une formule dans une cellule ou dans la barre de formule au-dessus de la grille, en commençant par =. Elle peut faire référence à des cellules d’autres feuilles."
+      ],
+      "items": [
+        "<strong>Dans un navigateur.</strong> Les onglets en bas sont les feuilles. Utilisez le bouton plus pour en ajouter une, et double-cliquez sur un onglet pour le renommer.",
+        "Faites un clic droit sur un onglet, ou appuyez sur sa flèche, pour déplacer la feuille à gauche ou à droite, la renommer, changer sa couleur, la dupliquer, la masquer ou la supprimer. La dernière feuille visible ne peut être ni masquée ni supprimée.",
+        "Le bouton de la liste des feuilles, à côté du plus, affiche toutes les feuilles. Choisissez-y une feuille masquée pour la réafficher.",
+        "<strong>Dans les applications.</strong> <strong>Feuilles</strong>, sous la grille, contient <strong>Ajouter une feuille</strong>, <strong>Renommer…</strong>, <strong>Dupliquer</strong>, <strong>Couleur de l’onglet</strong>, <strong>Déplacer à gauche</strong>, <strong>Déplacer à droite</strong>, <strong>Masquer</strong>, <strong>Afficher</strong> et <strong>Supprimer</strong>."
+      ],
+      "after": [
+        "Les applications ne calculent pas les formules elles-mêmes. Une formule que vous saisissez s’affiche telle que vous l’avez tapée jusqu’à ce que Nessie renvoie le résultat ; donc, hors connexion, elle reste ainsi."
       ]
     },
     "together": {

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "K čemu to slouží",
     "text": [
-      "Kanál je adresa, na kterou vám píšou zákazníci: bublina chatu na vašem webu, vaše Facebook Page nebo účet Instagram, e-mailová adresa, mobilní číslo nebo číslo WhatsApp Business. Připojíte ho jednou, pro sebe nebo pro svůj tým, a jeho zprávy dorazí do Doručených v Klientech, kde na ně odpovídáte vy, váš tým a agenti, které na kanál zařadíte."
+      "Kanál je adresa, na kterou vám píší zákazníci: chatovací okno na vašem webu, vaše stránka na Facebooku nebo účet na Instagramu, e-mailová adresa, mobilní číslo, číslo WhatsApp Business nebo, na serveru nastaveném pro to, Apple Messages for Business. Připojíte ho jednou a jeho zprávy přicházejí do Doručených v Klientech, kde na ně odpovídáte vy, váš tým i agenti, které na kanál zařadíte."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> vypisuje každý kanál a nahoře je <strong>Přidat kanál</strong>.",
       "V menu Klientů má každý kanál vlastní řádek pod <strong>Doručené</strong> › <strong>Účty</strong> a vaše osobní kanály jsou označené <strong>Jen vy</strong>. Znaménko + vedle <strong>Doručené</strong> otevře také <strong>Přidat kanál</strong>.",
-      "Mobilní čísla jsou pod <strong>Admin</strong> › <strong>Telefonní čísla</strong> a sdílené e-mailové adresy pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. V seznamu e-mailových adres otevřete svou adresu a upravte její nastavení. Týmové e-mailové adresy a telefonní čísla mohou spravovat pouze vlastníci a správci organizace."
+      "Mobilní čísla jsou v <strong>Správa</strong> › <strong>Telefonní čísla</strong> a sdílené e-mailové adresy v <strong>Správa</strong> › <strong>E-mailové adresy</strong>. Svou vlastní adresu spravujete tak, že ji v E-mailových adresách otevřete. Spravovat e-mailové adresy a telefonní čísla týmu mohou jen vlastníci a správci organizace. Viz <phoneNumbers>Telefonní čísla</phoneNumbers> a <emailAddresses>E-mailové adresy a podpisy</emailAddresses>."
     ]
   },
   "before": {
     "title": "Než začnete",
     "items": [
-      "Kdokoli v týmu může přidat chat na webu, e-mailovou adresu, mobilní číslo nebo číslo WhatsApp. Facebook a Instagram vyžadují vlastníka nebo správce organizace.",
+      "Kdokoli v týmu může přidat chat na webu, e-mailovou adresu nebo číslo WhatsApp. Facebook, Instagram a Apple Messages for Business vyžadují vlastníka nebo správce organizace.",
       "Pro Facebook a Instagram: Facebook Page, kterou spravujete s úkolem Zprávy, a u Instagramu profesionální účet propojený s touto Page.",
       "Pro e-mail: adresa, do které se umíte přihlásit. Vlastníci a správci organizace mohou navíc přidat týmovou schránku připojenou v <strong>Správa</strong> › <strong>E-mailové adresy</strong>.",
-      "Pro mobilní číslo: číslo, které vlastník nebo správce organizace přidal v <strong>Správa</strong> › <strong>Telefonní čísla</strong>, pro vás nebo pro váš tým.",
-      "Pro WhatsApp: číslo WhatsApp Business, které můžete ověřit při přihlášení přes Meta."
+      "U mobilního čísla nejdřív vlastník nebo správce organizace přidá číslo v <strong>Správa</strong> › <strong>Telefonní čísla</strong>. Můžete přidat své osobní číslo. Číslo týmu může přidat ten, kdo spravuje tým nebo kanál daného čísla.",
+      "Pro WhatsApp: číslo WhatsApp Business, které můžete ověřit při přihlášení přes Meta.",
+      "U Apple Messages for Business: značka schválená společností Apple, kterou pro váš tým nastavil ten, kdo provozuje váš server Nessie."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Přidání telefonního čísla",
     "text": [
-      "Vlastník nebo správce organizace přidá číslo v <strong>Admin</strong> › <strong>Telefonní čísla</strong> › <strong>Přidat číslo</strong>. Vyberte zemi, ve které chcete číslo, a firmu, která o něj žádá.",
-      "Zemi vyhledejte podle názvu. U každé uvidíte vlajku, nabízené typy čísel a ikony s popisky pro volání nebo SMS. Ve výchozím seznamu jsou země, kde alespoň jeden typ čísla přijímá současnou adresu firmy. Přepínačem <strong>Zobrazit všechny země</strong> nad seznamem zahrnete i země, které vyžadují místní adresu nebo jejichž pravidla zatím nejsou potvrzená.",
-      "Pokud je k dispozici číslo pro volání i SMS, je tato možnost předvolená. Podle nabídky můžete zvolit také jen volání nebo jen SMS. Pak vyberte typ čísla z nabídky mobilních, místních, celostátních a bezplatných čísel.",
-      "Zjistěte, jakou firemní adresu a doklady daná země vyžaduje pro zvolený typ čísla. Uveďte fyzickou adresu firmy. Pokud je vyžadován také doklad o adrese, přiložte ho jako samostatný soubor. Již nahraný doklad o registraci téže firmy můžete použít znovu, pokud ho cílová země přijímá.",
-      "Před schválením uvidíte v části <strong>Ukázka čísel</strong> až tři příklady. Náhled žádné číslo nerezervuje. Po případném schválení vyberte při nákupu ze všech dostupných čísel odpovídajících vašemu výběru a před potvrzením zkontrolujte měsíční cenu.",
-      "Volání je zpočátku vypnuté. Pro hovory zvlášť vyberte, kdo je bude přijímat, a povolte jejich účtování. Pokud číslo přijímá SMS, vyberte tým a v části <strong>Kam mají příchozí SMS směřovat?</strong> zvolte <strong>Schránku Klientů</strong> nebo agenta."
+      "Vlastník nebo správce organizace přidá čísla v <strong>Správa</strong> › <strong>Telefonní čísla</strong> › <strong>Přidat číslo</strong>. <phoneNumbers>Telefonní čísla</phoneNumbers> vysvětlují žádost, ověření totožnosti, kdo přijímá hovory a kolik hovory stojí. Chcete-li v Klientech číst a odpovídat na SMS zprávy čísla, přidejte ho jako kanál:"
     ],
     "steps": [
       "V <strong>Přidat kanál</strong> stiskněte u <strong>SMS</strong> tlačítko <strong>Připojit</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agent je dostane pokaždé, když na tento kanál přijde zpráva zákazníka, odděleně od toho, co zákazník napsal. Nikde jinde je nedostane.",
       "Mohou mít až 4 000 znaků. Vyprázdněním pole je odeberete.",
-      "<strong>Přístup</strong> agenta v části <strong>Kanály v Klientech</strong> vypisuje všechny kanály, na kterých je, a zda tam má pokyny."
+      "V <strong>Pokročilé</strong> → <strong>Přístup</strong> agenta v části <strong>Kanály v Klientech</strong> je seznam všech kanálů, na kterých agent je, a zda má na nich pokyny."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Dobré vědět",
     "items": [
-      "Číslo WhatsApp, které zde připojíte, slouží ke konverzacím. Nenabízí se pro šablony Outreach v části <strong>Odeslat ke schválení</strong>.",
+      "Číslo WhatsApp, které zde připojíte, slouží ke konverzacím. Nelze jím odeslat text oslovení ke schválení ani posílat dávky zpráv přes WhatsApp.",
       "Odpovědi WhatsAppu jsou dostupné 24 hodin po poslední zprávě zákazníka. Na Facebooku a Instagramu zkontrolujte na stránce kanálu <strong>Odpovědi</strong>. Uvidíte, kdy mohou lidé z vašeho týmu odpovídat, a to až sedm dní.",
       "Agent chatu na webu čte jen složky, které jste zvolili, ať by mohl vidět cokoli jiného.",
       "Agent odešle nejvýše 8 automatických odpovědí za hodinu a 30 za den jedné konverzaci.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Pokud bylo nastavení přerušeno, otevřete číslo a zvolte <strong>Dokončit nastavení</strong>. Pokud existující kanál uvádí <strong>Vyžaduje opětovné připojení</strong>, zvolte <strong>Znovu připojit</strong> a v Meta vyberte stejné číslo, aby zůstala zachována historie kanálu.",
       "<strong>SMS.</strong> V části <strong>Administrace</strong> › <strong>Telefonní čísla</strong> otevřete číslo a zkontrolujte jeho <strong>Podrobnosti</strong>. Pokud bylo nastavení zpráv přerušeno, použijte, pokud je k dispozici, <strong>Pokračovat v nastavení</strong>. Pokud poskytovatel nepotvrdil výsledek, před dalším pokusem použijte <strong>Zkontrolovat stav</strong>. Pokud týmová zpráva selže kvůli nedostatku předplaceného kreditu, před dalším pokusem kredit přidejte přiřazenému týmu.",
       "<strong>Webový chat.</strong> Otevřete stránku návrhu chatu a v části <strong>Umístit ho na web</strong> zkontrolujte <strong>Zobrazit na vašem webu</strong>. Pokud je možnost zapnutá a návštěvníci chat stále nevidí, pomocí <strong>Kopírovat kód</strong> ověřte, že web obsahuje vložení tohoto chatu. Otevřete zveřejněnou stránku a odešlete testovací zprávu. Zkontrolujte, že se zobrazuje v <strong>Klienti</strong> › <strong>Doručená pošta</strong> pod účtem daného chatu."
+    ]
+  },
+  "apple": {
+    "title": "Připojení Apple Messages for Business",
+    "text": [
+      "Odpovídejte zákazníkům, kteří píší vaší značce v aplikaci Zprávy od Applu. Karta pro to se zobrazí v <strong>Přidat kanál</strong> vlastníkům a správcům organizace, a jen tehdy, když byl váš server Nessie pro vaši značku nastaven."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> a stiskněte <strong>Přidat kanál</strong>.",
+      "U <strong>Apple Messages for Business</strong> stiskněte <strong>Připojit</strong>."
+    ],
+    "after": [
+      "Zákazník musí napsat jako první, z vašeho webu, aplikace nebo záznamu v Apple Mapách. Odpovědi jsou text. Pokud zákazník konverzaci uzavře, nemůžete odpovědět, dokud znovu nenapíše. Než o tom řeknete zákazníkům, pošlete zkušební zprávu z mobilního zařízení Apple."
+    ]
+  },
+  "manage": {
+    "title": "Změna pořadí, přejmenování a odpojení kanálů",
+    "items": [
+      "<strong>Změna pořadí.</strong> V nabídce Klientů v části <strong>Doručené</strong> › <strong>Účty</strong> přetáhněte připojenou schránku na nové místo. Klávesnicí stiskněte mezerník pro zvednutí, pohybujte ji šipkami a mezerníkem položku pusťte, nebo stiskněte Escape pro zrušení. Tato možnost se objeví, pokud máte více kanálů.",
+      "<strong>Přejmenování.</strong> Otevřete e-mailový kanál a stiskněte <strong>Upravit</strong>. Název vidí váš tým v Klientech. Adresa se nemění.",
+      "<strong>Odpojení.</strong> Otevřete kanál, stiskněte <strong>Odpojit kanál</strong> a potvrďte. Nessie pro něj přestane přijímat a odesílat zprávy. Konverzace, které jsou už v Doručených, zůstanou. Tlačítko se nabízí lidem, kteří kanál smějí odpojit.",
+      "Chcete-li přestat zobrazovat chat na webu, vypněte <strong>Zobrazit na webu</strong> na jeho stránce návrhu."
     ]
   }
 }

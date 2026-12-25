@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "エージェントにツールを与える",
-      "projection": "サーバーを接続しても、そのツールが誰かに渡されるわけではありません。インスタンスがインストールされると、Nessieはそれを検査し、公開しているツールごとにツールレジストリに登録します。その一覧は、管理画面の<code>/admin/advanced/tools</code>に表示されます。組み込みツール、MCPツール、バンドルツール、コンピューターのツールが1つの一覧にあり、それぞれにソースと状態が表示されます。",
+      "projection": "サーバーを接続しても、そのツールが誰かに渡されるわけではありません。インスタンスがインストールされると、Nessie はそれを確認し、公開している各ツールをツールレジストリに登録します。所有者と管理者は、<strong>管理</strong>、<strong>詳細設定</strong>、<strong>ツールレジストリ</strong>の順に進むとこれを確認できます。組み込みツール、MCP ツール、バンドルのツール、コンピュータのツールが、それぞれの取得元と状態とともに一つの一覧に表示されます。",
       "status": "登録されたツールの状態は、3つのいずれかです。<code>active</code>、<code>pending_review</code>、<code>disabled</code>です。共有スコープのインストールからのツールは<code>pending_review</code>として届き、エージェントが見る前に、そのページで承認する必要があります。ご自身の<code>user</code>スコープのインストールからのツールは、露出する人がご自身だけのため、直ちに有効になります。審査は一度きりの儀式ではなく、継続的に行われます。後の検査で、ツールの説明やスキーマが変わったことがわかると、そのツールは<code>pending_review</code>に戻り、誰かが変更を確認するまで提供されなくなります。",
       "whoMayCall": "有効なツールをどのエージェントが呼び出せるかは、次の2つのいずれかで決まります。",
       "callItems": [
@@ -71,7 +71,7 @@
         "それ以外の場合、そのツールは、スコープの範囲内にあるエージェントに対して既定で有効です。個々のエージェントは、ツールの詳細パネルでオフにできます。"
       ],
       "grants": "許可は、ロールまたはエージェントのいずれか1つの主体だけを指定します。両方を指定することはできません。拒否は許可より優先されます。<code>user</code>スコープの接続では、この問題は生じません。その人が話しかけるエージェントは、いずれも利用できます。明示的なオフ設定だけが、それを止めることができます。",
-      "wrongPlace": "探す場所を間違えやすい点があります。管理画面の<code>/settings/accounts</code>は<em>接続済みのアカウント</em>です。Slack、メールボックス、モデルのサブスクリプション、そして外部のボードを支えるLinear、Jira、GitHub、TrelloへのOAuthリンクが含まれます。MCPコネクターは<code>/admin/apps</code>にあり、それらが生成するツールは<code>/admin/advanced/tools</code>にあります。"
+      "wrongPlace": "コネクタは、探す場所を間違えやすいものです。設定の<strong>接続済みアカウント</strong>には、Slack、メールボックス、モデルのサブスクリプション、外部ボードを支える Linear、Jira、GitHub、Trello へのサインインが入っています。MCP コネクタは<strong>Apps</strong>の下にあり、それらが生成するツールは<strong>ツールレジストリ</strong>にあります。"
     },
     "approvals": {
       "heading": "ツール呼び出しの承認ゲート",
@@ -79,9 +79,8 @@
       "intro": "2種類の異なるゲートがあり、設定方法も異なります。",
       "items": [
         "<strong>構造的なゲート</strong>は、特定の組み込みツールの性質であり、設定することはできません。エージェント自身のメールボックスまたは接続されたメールボックスからのメール送信、Gmailの下書きの送信、メールアカウントの切断、カレンダーの予定の作成・変更・キャンセル、ブラウザがサインインしていないサイトに書き込むブラウザの操作は、すべてこの方法でゲートされます。通常の30分ではなく、回答のための24時間の猶予が与えられます。",
-        "<strong>ポリシーのゲート</strong>は、<code>tool</code>/<code>invoke</code>の組に対するポリシールールから生じます。呼び出しを許可するルールには<code>requiresApproval</code>を付けられます。検証済みの承認がない場合、評価は実行せずに<code>APPROVAL_REQUIRED</code>を返します。ルールは拒否を優先して評価され、スコープ順に並べられます。"
-      ],
-      "gap": "ツールに対する<code>requiresApproval</code>のポリシールールを、どの管理画面で作成するかは、未確認です。データモデルと強制の仕組みは、どちらも存在しますが、そのルールを書き込む画面を確認できていません。"
+        "<strong>ポリシーのゲート</strong>は、<code>tool</code>/<code>invoke</code> の組に対するポリシールールから作られます。invocation を許可するルールには <code>requiresApproval</code> を付けられます。有効な承認がなければ、評価は実行せず <code>APPROVAL_REQUIRED</code> を返します。ルールは拒否を先に評価し、スコープの順に並びます。Nessie の画面でこの設定を書き込む画面はありません。このようなルールは、プラットフォームの運用者が API から追加します。"
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。",
       "audience": "アプリを接続するときに、アカウントを使えるユーザーを選びます。カスタムを選ぶと、個人、プロジェクト、またはすべてのプロジェクトを追加できます。後からアプリのアカウントタブで変更できます。",
       "accounts": "どのアプリでも、同じ対象範囲内であっても必要な数だけアカウントを接続できます。接続時に任意のアカウントラベル（サンドボックス、本番など）を入力するか、後から対象範囲の編集で変更してください。Odoo、Google Analytics、Stripe、Fermentea では、各アカウントの <strong>Accounts</strong> に <strong>Basic tools</strong> と <strong>Full toolset</strong> の切り替えもあります。Basic はエージェントに日常的なツールを提供し、Full はサービスが公開しているすべての操作を追加します。",
-      "required": "各メンバーが必須アプリごとに自分のアカウントを接続します。チーム管理者はチーム全体に、組織管理者は組織全体やプロジェクトにもアプリの接続を必須にできます。サインイン時やページの再読み込み後に、必須アプリごとの「接続」を選んでください。優先順位の番号が小さいものから表示されます。"
+      "required": "各メンバーは、必要な各アプリについて個人アカウントを接続します。チームの管理者は、チームに対してアプリを必須にできます。組織の管理者は、組織またはプロジェクトに対しても必須にできます。サインイン時や更新時に、必要な各アプリの横にある接続を選びます。優先番号が小さいものほど先に表示されます。各メンバーが何を接続し、どこで行うかについては、<connections>接続</connections>を参照してください。"
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail、Calendar、Drive、Docs、Sheets、Slides",
       "purpose": "Google アカウントを接続すると、あなたが話しかけるエージェントが Gmail、Google Calendar、Meet、連絡先、Drive、Docs、Sheets、Slides を使って作業できます。権限はひとつずつあなたが選び、エージェントがあなたのアカウントを使うのはあなた自身の会話の中だけです。",
       "where": "設定で <strong>Google</strong> を選びます。<strong>Apps</strong> の Gmail、Google Drive、Google Docs、Google Sheets、Google Slides からも同じ場所に進めます。<strong>Connect</strong> を選び、続けて <strong>Manage Google services</strong> を選びます。",
-      "before": "ご自身の Google アカウントを使ってください。Google Workspace の組織では、付与できる権限を管理者が決めます。",
-      "steps": [
-        "<strong>Permissions</strong> で、エージェントに許可する操作をオンにします。たとえば <strong>Find and read your Google Drive files</strong>、<strong>Create and add to your Google Docs</strong>、<strong>Add and change rows in your Google Sheets</strong> です。",
-        "<strong>Grant selected permissions</strong> を選びます。一覧のすべてなら <strong>Grant all permissions</strong> を選びます。",
-        "Google の同意画面で権限を承認します。Nessie に戻ると、アカウントが一覧に表示されます。",
-        "あとから権限を追加するには、アカウントを開いて横の <strong>Grant</strong> を選びます。接続を解除せずに一部を止めるには <strong>Block</strong> を選びます。"
-      ],
-      "goodToKnow": "エージェントはあなたとして作業し、あなたの Google アカウントで開けるものだけを見ます。エージェントが Google ドキュメントを作成する、文章を追加する、Google スプレッドシートを変更する前に、Nessie は正確な文章またはすべてのセルを表示し、あなたの承認を待ちます。エージェントが Drive のファイルを変更、移動、共有、削除することはありません。あなたが許可していない権限が必要なときは、パーソナルアシスタントとの会話に Google 設定へのボタンを置きます。 <strong>Not available yet</strong> と表示された権限は、お使いの Nessie ではまだ有効になっていません。運用している人が有効にできます。"
+      "more": "各権限はご自身で許可します。エージェントが Google ドキュメントやスプレッドシートに書き込む前には、Nessie が必ず確認します。エージェントはドライブ内のファイルを変更、移動、共有、削除しません。手順、必要な権限、権限が不足しているときの対処については、<google>Google Workspace</google>を読んでください。"
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "接続する2つの方法",
-      "browser": "ブラウザを開けるアプリ（ChatGPT、Claude、Claude Code、Codex）は、MCPの認可プロファイルを使います。PKCE（S256）付きのOAuth 2.1、<code>POST /mcp/oauth/register</code>での動的クライアント登録、リフレッシュトークン、リソースインジケーターです。アプリは本人を<code>/settings/security</code>に案内します。本人は、アプリが実行できる内容と、接続先のチームを選びます。その後、ブラウザがコードを持ってアプリに戻ります。アクセストークンの有効期間は1時間で、各リフレッシュトークンは1回だけ使えます。接続は、取り消されるか90日間使用されなくなるまで有効です。",
+      "browser": "ブラウザを開けるアプリ（ChatGPT、Claude、Claude Code、Codex）は、MCP の認可プロファイルを使います。OAuth 2.1 と PKCE（S256）、<code>POST /mcp/oauth/register</code> での動的クライアント登録、リフレッシュトークン、リソース指定を使います。アプリは利用者を<strong>セキュリティ</strong>設定へ案内します。利用者はアプリにできることと、アプリが利用できるチームを選びます。その後ブラウザがコードを持ってアプリへ戻ります。アクセストークンは 1 時間有効です。リフレッシュトークンは 1 回だけ使えます。接続は、取り消されるか、90 日間使われないまで続きます。",
       "device": "コマンドラインのエージェントは、ブラウザを操作せず、コールバックURLもホストできません。そのため、代わりにデバイス認可グラント（RFC 8628）でペアリングします。",
       "steps": [
         "エージェントは、<code>clientName</code>と必要な<code>scopes</code>を付けて<code>POST /mcp/auth/device</code>を呼び出します。<code>device_code</code>、短い<code>user_code</code>、<code>verification_uri</code>、クエリにコードが既に含まれた<code>verification_uri_complete</code>、さらにポーリングの<code>interval</code>と<code>expires_in</code>が返されます。エージェントはそのURIを表示します。",
-        "本人がサインインした状態で、<code>/settings/security</code>でそのURIを開きます。どのエージェントが要求しているか、どのアカウントとして動作するか、いつまで有効か、正確に何ができるかが表示されます。そして<strong>許可</strong>または<strong>許可しない</strong>を選びます。",
+        "利用者はサインインした状態で、そのURIを<strong>セキュリティ</strong>設定で開きます。どのエージェントが求めているか、誰のアカウントとして動くか、いつまで有効か、何ができるようになるかを確認し、<strong>許可</strong>か<strong>許可しない</strong>を選びます。",
         "エージェントは、<code>deviceCode</code>を付けて<code>POST /mcp/auth/token</code>をポーリングします。<code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code>、<code>access_denied</code>に従います。成功すると、<code>{ access_token, token_type, scope, expires_at }</code>を受け取ります。<code>\"refresh\": true</code>を指定して開始したエージェントは、<code>refresh_token</code>と<code>expires_in</code>も受け取り、同じルートで更新します。使用されている間は接続が維持されます。"
       ],
-      "humanStep": "最初は要求された権限がすべて選択されています。チェックを外すと権限を個別に選べます。すべて選択してから不要なものだけ外すこともできます。個別選択に切り替えた直後は、どの権限も選択されていません。いずれの場合も、人の操作が必要です。認証情報は本人の権限を引き継ぐため、本人が貸すことを選ばなければなりません。ここでは、何もないところから権限が生まれることはありません。接続は、組織全体では<code>/admin/security?tab=programs</code>で無効にすることもできます。その設定は、エージェントが開始するときではなく、誰かが接続を許可するときに確認されます。"
+      "humanStep": "アプリが承認に関わらない権限だけを求める場合は、<strong>要求されたすべての権限</strong>にチェックが入っています。チェックを外すと、空の一覧から一つずつ権限を選べます。アプリが承認に関する権限も求める場合、このチェック欄は表示されません。各権限が一覧に出て、承認に関するものはチェックなし、それ以外はチェックありになります。<strong>すべてチェック</strong>と<strong>すべてクリア</strong>は、承認に関するもの以外のすべての権限を切り替えます。どちらの場合も、利用者の操作が必要です。資格情報は利用者の権限を引き継ぐため、権限を貸すかどうかは利用者が選ぶ必要があります。ここでは、何もないところからアクセスを生み出すことはありません。組織全体では、<strong>管理 › セキュリティ › Nessie MCP</strong>で接続をオフにできます。その設定は、誰かが接続を許可するときに確認されます。エージェントが接続を始めるときには確認されません。"
     },
     "discovery": {
       "heading": "検出",
@@ -406,7 +398,9 @@
         "mailWrite": "それらのメールの整理、下書き作成、メールに対する操作",
         "mailSend": "毎回確認せずにそのメールボックスから送信。各メールは15秒間取り消せます",
         "channelsRead": "未読のまとめ、スレッド、チャンネル、ダイレクトメッセージ",
-        "channelsWrite": "会話を既読にし、あなたとしてメッセージを投稿"
+        "channelsWrite": "会話を既読にし、あなたとしてメッセージを投稿",
+        "approvalsRead": "チーム内で利用者の判断を待っているリクエスト",
+        "approvalsWrite": "利用者に代わって、それらのリクエストを承認または却下すること"
       },
       "missingScope": "必要なスコープのない呼び出しは、トランスポートのエラーではなく、求めるべきスコープを示すツールの結果として返されます。そのため、モデルは壁に当たって再試行するのではなく、有用な報告をすることができます。",
       "trackers": "外部のトラッカー用の、独立したツールのファミリーはありません。タスクがNessie由来か、Linear、Jira、GitHub、Trelloからミラーされたものかにかかわらず、ボードはボードです。そのため、1つのツールセットで両方を扱え、各タスクがどちらに属するかを示します。異なるのは書き込みです。読み取り専用のソースからミラーされたボードは、書き込みを言葉で拒否します。チケットは別のシステムが所有していること、再試行しても無駄であることをエージェントに伝えます。"
@@ -436,6 +430,186 @@
         "ニュースレターのレポートは読み取り専用です。配信前に新しい配信対象者を確認してください。",
         "Nessie でのドキュメント公開の承認。金額の計上、明細の承認、請求書の発行や送信などの Finance 操作には引き続き担当者が必要です。"
       ]
+    },
+    "sections": {
+      "heading": "ツールのドメインとセクション",
+      "intro": "Nessie は MCP ツールをドメインに分け、各ドメインをセクションに分けます。そのためアプリは必要なものだけを読み込みます。アプリはセクションを一覧表示し、一つを読み、そこからツールを実行します。ツールを実行するには、下記の権限、名前が挙がっている場合はそのチームの該当する Nessie の部分、そしてそのレコードに対するご自身のアクセス権が必要です。",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> は、ドメイン、セクション、長い作業のためのガイド、まだ許可されていない権限を一覧にします。検索もできます。",
+        "<code>nessie_tool_section_get</code> は、一つのセクションのガイドとツール名を読みます。指定したツールの入力形式も読みます。",
+        "<code>nessie_skill_get</code> は、セクションのガイドまたは長い作業のガイドを、そこで名前が挙がっているツールの形式とともに読みます。",
+        "<code>nessie_tool_run_read</code>、<code>nessie_tool_run_write</code>、<code>nessie_tool_run_delete</code> はツールを実行します。読むのか、変更するのか、削除するのかによって使い分けます。",
+        "<code>nessie_team_list</code> は接続済みのチームを一覧にし、<code>nessie_team_target</code> はそのうちの一つのアドレスを返します。"
+      ],
+      "columns": {
+        "section": "セクション",
+        "covers": "対象範囲",
+        "read": "読む",
+        "change": "変更する",
+        "needs": "必要なチームの権限"
+      },
+      "none": "なし",
+      "areas": {
+        "projects": "プロジェクト",
+        "clients": "お客様",
+        "admin": "管理",
+        "computers": "コンピューター",
+        "finance": "経理"
+      },
+      "rows": {
+        "projects": {
+          "title": "プロジェクトとチケット",
+          "covers": "プロジェクト、ボード、チケット、チェックリスト、評価、ラベル、種類、依存関係、品質の準備状況、エンジニアリングの修正。"
+        },
+        "documents": {
+          "title": "ドキュメント",
+          "covers": "ナレッジスペース、ドキュメント、ファイル、ワイヤーフレーム、公開リンクの共有、公開リクエスト。"
+        },
+        "spreadsheets": {
+          "title": "Spreadsheet",
+          "covers": "シート、範囲、数式、セルの検索、行、列、書式。"
+        },
+        "tables": {
+          "title": "テーブル",
+          "covers": "チームのテーブル：行、列、保存したビュー、CSV または Excel の読み込みと書き出し。チームデータベースが有効な場合のみ表示されます。"
+        },
+        "mail": {
+          "title": "メール",
+          "covers": "接続済みのメールボックス：検索、読む、整理、下書き、取り消し付きの送信、メールの Nessie への保存。"
+        },
+        "channelsInbox": {
+          "title": "チャンネルの受信箱",
+          "covers": "未読、ルーム、ダイレクトメッセージ、スレッド、検索。既読にする、返信する。"
+        },
+        "calendar": {
+          "title": "カレンダー",
+          "covers": "誰が忙しいか、不在か、空いているか、勤務時間と休暇、会議、Nessie のカレンダー。"
+        },
+        "clientsInbox": {
+          "title": "顧客: 受信箱",
+          "covers": "メール、テキスト、Facebook、Instagram、チャットでの顧客との会話：返信、翻訳、販売段階の設定。"
+        },
+        "clientsOutbox": {
+          "title": "顧客: 送信箱",
+          "covers": "準備されたメールとテキストの確認、編集、予約、送信。まだ共有されていないドキュメントを含むメール、または非公開のメールボックスからのメールは、人が送信します。"
+        },
+        "clientsSignatures": {
+          "title": "顧客: メール署名",
+          "covers": "会社の署名、その項目、メンバーの値、メールボックスの既定値。"
+        },
+        "clientsContacts": {
+          "title": "顧客: 連絡先",
+          "covers": "顧客、連絡先リスト、ID のリンク、重複の統合。"
+        },
+        "clientsCrm": {
+          "title": "顧客: CRM",
+          "covers": "CRM のレコード、項目、関係、記録、プロフィール、判断、提案。"
+        },
+        "clientsImports": {
+          "title": "顧客: 読み込み",
+          "covers": "読み込み元、および連絡先の読み込みの準備、対応付け、実行。"
+        },
+        "clientsFollowups": {
+          "title": "顧客: フォローアップ",
+          "covers": "顧客へのフォローアップのタスク。"
+        },
+        "clientsOutreach": {
+          "title": "顧客: アウトリーチ",
+          "covers": "アウトリーチのまとまりと、再利用できるメッセージのテンプレート。送信と取り消しを含みます。"
+        },
+        "clientsNewsletters": {
+          "title": "顧客: ニュースレター",
+          "covers": "ニュースレターのデザイン、送信、予約、および配信先、素材、設定。"
+        },
+        "clientsForms": {
+          "title": "顧客: フォーム",
+          "covers": "ニュースレターの登録フォーム、ウェブサイトの問い合わせフォーム、登録と送信内容。"
+        },
+        "clientsChannels": {
+          "title": "顧客: チャンネル",
+          "covers": "顧客のメールアカウント、Facebook と Instagram、ウェブサイトのチャット、アクセス権、エージェント、サービス。"
+        },
+        "clientsPhone": {
+          "title": "顧客: 電話",
+          "covers": "番号の申し込みと購入、誰が応答するか、通話の発信と転送。"
+        },
+        "financeCash": {
+          "title": "財務: 現金と領収書",
+          "covers": "現金の動き、領収書、銀行明細、分類。"
+        },
+        "financeBilling": {
+          "title": "財務: 請求と請求書発行",
+          "covers": "財務の顧客、請求書、クレジット、PDF、精算、紛争。一部の詳細には、ボード、顧客、またはメールの読み取り権限も必要です。"
+        },
+        "financePayables": {
+          "title": "財務: 仕入先の請求書",
+          "covers": "仕入先の請求書と、それらに対する変更の提案。"
+        },
+        "financeLedger": {
+          "title": "財務: 総勘定元帳と帳簿",
+          "covers": "元帳のイベントと明細、および仕訳と締めの提案。"
+        },
+        "financeReports": {
+          "title": "財務: レポートと為替",
+          "covers": "現金レポート、書き出し、売掛金の予定表、レポート設定、為替レート。"
+        },
+        "approvals": {
+          "title": "承認",
+          "covers": "判断を待っているリクエスト（ドキュメントの公開とエージェントへの指示の下書きを含む）。エージェントの下書きには <code>agents_write</code> も必要です。"
+        },
+        "agents": {
+          "title": "エージェント",
+          "covers": "エージェントとその設定、アクセス、コンピュータ、スキル、メモリ、ルーム、トリガー、サブエージェント、テンプレート。"
+        },
+        "builds": {
+          "title": "開発: ビルド",
+          "covers": "ビルドワーカーの容量、キューの遅延、ビルドの進行状況。"
+        },
+        "codingSessions": {
+          "title": "コーディングセッション",
+          "covers": "接続済みコンピュータ上のコーディングセッション、その起動と整理、モデルの設定、振り返りのトレース。"
+        },
+        "website": {
+          "title": "ウェブサイト",
+          "covers": "チームの登録済みウェブサイト上のホストされたブラウザ。"
+        },
+        "team": {
+          "title": "チーム",
+          "covers": "チームのアバターの差し替え。スコープは不要で、承認画面の<strong>チームのアバターを差し替える</strong>にチェックを入れるだけです。"
+        }
+      },
+      "filing": "一部の変更は別の領域に及ぶため、その権限も必要です。メールをボードやドキュメントスペース、財務へ保存する場合や、顧客との会話からチケットを作る場合などです。",
+      "teamAddress": "一つのチームだけで動くプログラムは、そのチーム専用のアドレスを使えます。同じホスト上で <code>/mcp/teams/</code> に続けてチームの ID を付けたものです。<code>nessie_team_target</code> がそれを返します。別のチームの ID はそこで拒否されます。そのチームは、この接続に許可されたチームでなければなりません。",
+      "chatgpt": "<code>/mcp/chatgpt</code> は、Nessie ChatGPT アプリ向けの短いカタログを提供します。これらのアドレスはすべて <code>POST</code> のみを受け付けます。"
     }
+  },
+  "agentRequest": {
+    "title": "エージェントが求めるアプリを接続する",
+    "text": [
+      "会話しているエージェントがアプリを必要とすると、会話内に<strong>アプリを接続</strong>のカードを表示できます。"
+    ],
+    "steps": [
+      "どのエージェントが求めているか、カードがそれを何に使うと書いているかを確認します。次に、<strong>接続</strong>とアプリ名が書かれたボタンを選びます。",
+      "プロバイダーのサインインを完了します。ブラウザがウィンドウをブロックした場合は、<strong>サインインを開く ↗</strong>を選びます。アプリがキーを必要とする場合は、キーを入力して<strong>キーを保存して確認</strong>を選びます。",
+      "カードに<strong>接続する内容を選ぶ</strong>と書かれている場合は、エージェントがどの組織で作業するかを選びます。"
+    ],
+    "after": [
+      "この接続はご自身の利用のためのものです。カードを使えるのは、依頼した本人だけです。リクエストは 30 分で期限切れになります。新しいカードを得るには、エージェントにもう一度依頼してください。<strong>接続できませんでした</strong>と書かれたカードには、<strong>もう一度試す</strong>があります。"
+    ]
+  },
+  "customApp": {
+    "title": "ストアにないアプリを追加する",
+    "text": [
+      "プロバイダーからリモート MCP サーバーのアドレスを受け取った場合は、ご自身で追加できます。"
+    ],
+    "steps": [
+      "<strong>Apps</strong>を開き、<strong>カスタムアプリを追加</strong>を選びます。",
+      "安全なアドレスを<strong>アプリのアドレス</strong>に貼り付けます。必要なら<strong>名前</strong>を付け、<strong>アプリを追加</strong>を選びます。",
+      "Nessie はアプリの接続方法を確認し、アカウントを作成する前にサインインの詳細を表示します。",
+      "<strong>Connect for you</strong>を選ぶか、共有の利用者向けに設定する場合は<strong>Connect for a project or channel</strong>を選び、サインインを完了します。"
+    ],
+    "after": [
+      "信頼できるプロバイダーのアドレスだけを追加してください。アプリに渡したエージェントは、アプリに情報を送ることがあります。共有の接続では、組織の所有者または管理者がアプリの<strong>管理</strong>タブにある<strong>新しい機能を確認</strong>で確認するまで、新しい機能は使えません。"
+    ]
   }
 }

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Çfarë do të bësh",
+    "text": [
+      "Do ta lidhësh Claude me Nessie, do të zgjedhësh çfarë mund të bëjë, do ta pyesësh cilat projekte ka ekipi yt, dhe do ta bësh të krijojë një bilet. Do të gjesh gjithashtu ku ta shkëputësh."
+    ],
+    "items": [
+      "Një llogari Nessie në një ekip që ka të paktën një projekt, tabelën e të cilit mund ta ndryshosh. Nëse nuk ke asnjë, bëj <project>projektin tënd të parë</project> më parë.",
+      "Një llogari Claude që të lejon të shtosh një lidhës. Në një plan Team ose Enterprise, një Owner e shton për të gjithë; shih <claude>lidhjen me Claude</claude>.",
+      "Një organizatë që lejon programe të lidhura. Administratorët e saj mund <organisation>ta fikin këtë</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Shto Nessie te Claude",
+    "steps": [
+      "Në Claude në web ose në Claude Desktop, hap Customize › Connectors, zgjidh Add dhe zgjidh opsionin e lidhësit web të personalizuar. Claude shfaq një formular për lidhësin e ri.",
+      "Emërtoje Nessie, fut adresën që shfaqet nën këta hapa si URL dhe zgjidh Continue. Claude shfaq cilësimet që gjeti.",
+      "Zgjidh Sign in now dhe Register automatically për klientin OAuth, pastaj përfundo shtimin e lidhësit. Shfletuesi yt hap Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Lejo lidhjen në Nessie",
+    "steps": [
+      "Nëse Nessie pyet ku të shqyrtohet lidhja, zgjidh <strong>Vazhdo në shfletues</strong>, dhe identifikohu nëse të kërkohet.",
+      "Nëse sheh <strong>Me cilin ekip dëshiron të lidhesh?</strong>, zgjidh ekipin që ka projektin tënd. Hapet dritarja <strong>Lidh një program</strong>.",
+      "Kontrollo llogarinë, ekipin dhe adresën ku do të kthehesh, dhe që lejet të përfshijnë <strong>Lexo tabelat</strong> dhe <strong>Ndrysho tabelat</strong>. Lëri zgjedhjet e tjera ashtu si janë.",
+      "Zgjidh <strong>Lejo</strong>. Kthehesh te Claude, që tani e ka Nessie si lidhës."
+    ],
+    "after": [
+      "Lejo një lidhje vetëm kur e ke nisur vetë. Claude mund atëherë të bëjë në këtë ekip atë që mund të bëjë llogaria jote, brenda lejeve në atë ekran."
+    ]
+  },
+  "ask": {
+    "title": "3. Pyet për punën e ekipit tënd",
+    "steps": [
+      "Nis një bisedë të re në Claude dhe dërgo “Listomi projektet e mia në Nessie”. Nëse Claude pyet para se të përdorë një vegël, lejoje. Përgjigja emëron projektet që mund t'i shohësh në atë ekip."
+    ]
+  },
+  "change": {
+    "title": "4. Bëje Claude të krijojë një bilet",
+    "steps": [
+      "Në të njëjtën bisedë, dërgo “Krijo një bilet të quajtur Rezervo pastruesin e dritareve në projektin Rinovimi i dyqanit”, duke përdorur emrin e një prej projekteve të tua. Claude thotë cilin bilet krijoi.",
+      "Në Nessie, hap tabelën e atij projekti. Biletin e ri e gjen aty, dhe ekipi yt e sheh si çdo tjetër."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Gjej ku ta shkëputësh",
+    "steps": [
+      "Në Nessie, hap menynë e llogarisë, zgjidh <strong>Cilësimet tuaja</strong> › <strong>Siguria</strong> dhe zgjidh <strong>Nessie MCP</strong>. Lista titullohet <strong>Programet e hyra me emrin tënd</strong>.",
+      "Gjej Claude në listë. <strong>Revoko</strong> te rreshti i tij e ndërpret qasjen e tij menjëherë, pa pyetur sërish, prandaj shtyp vetëm kur do ta shkëpusësh."
+    ]
+  },
+  "check": {
+    "title": "Kontrollo që funksionoi",
+    "text": [
+      "Biletu është në tabelën e projektit, dhe Claude shfaqet te <strong>Programet e hyra me emrin tënd</strong> si <strong>Aktiv</strong>.",
+      "Nëse Nessie thotë <strong>Kjo kërkesë lidhjeje ka skaduar ose është përgjigjur tashmë.</strong>, ekrani i miratimit ka pritur më shumë se dhjetë minuta ose është përdorur tashmë. Nis përsëri nga Claude. Nëse Claude thotë se mungon një leje, revoko lidhjen, lidhu përsëri dhe shëno atë leje. Shih <trouble>nëse diçka shkon keq</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vjen më pas",
+    "items": [
+      "Shih <can>çfarë mund të bëjë një aplikacion i lidhur</can>.",
+      "Lidh <chatgpt>ChatGPT</chatgpt> në vend të kësaj, ose edhe atë.",
+      "<teams>Shto një ekip tjetër</teams> te lidhja."
+    ]
+  }
+}

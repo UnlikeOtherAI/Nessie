@@ -75,7 +75,7 @@
       "Jelaskan tugasnya di bawah <strong>Apa yang harus dilakukan Codex?</strong> dan tekan <strong>Mulai</strong>.",
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
     ],
-    "assistant": "Pilih model Asisten Pribadi di <strong>Pengaturan → Model</strong> miliknya. Jika model tersebut berjalan di host lokal, pastikan host online. Dialog mulai menggunakan Codex di komputer yang dipilih. Jika mulai memerlukan persetujuan atau Nessie tidak dapat memastikan Codex dimulai, pilih <strong>Buka percakapan</strong> dan periksa balasan asisten sebelum memulai lagi.",
+    "assistant": "Pilih model Asisten Pribadi di bawah <strong>Tentang → Model</strong>. Jika model itu berjalan di host lokal, periksa bahwa host sedang daring. Jika sesi pengodean memerlukan persetujuan atau Nessie tidak dapat memastikan apakah sesi sudah dimulai, pilih <strong>Buka percakapan</strong> dan periksa balasan asisten sebelum memulai lagi.",
     "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika permintaan mulai gagal mencapai Nessie dan dialog menawarkan <strong>Coba lagi</strong>, gunakan itu untuk mencoba kembali permintaan yang sama. Jika komputer tidak dapat membuka folder, perbaiki subfolder atau pilih folder lain, lalu mulai sesi lagi."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Tab Orang pada sebuah komputer di Nessie: sakelar untuk semua orang di tim, pemilik dan seseorang dengan Boleh menggunakan, serta sebuah proyek.",
       "caption": "Orang menentukan siapa yang boleh menggunakan komputer; Agen menentukan agen mana."
     }
+  },
+  "unattended": {
+    "title": "Biarkan agen mengerjakan tiket saat Anda pergi",
+    "text": [
+      "Menyalakan agen untuk sebuah komputer adalah izin untuk mengerjakan tiket di sana. Tidak ada izin terpisah yang perlu diberikan dan tidak ada yang perlu diperpanjang."
+    ],
+    "steps": [
+      "Buka komputer di <strong>Admin</strong> › <strong>Komputer</strong> dan pilih <strong>Agen</strong>.",
+      "Nyalakan agen yang mengerjakan tiket Anda.",
+      "Atur alur kerja tiket di papan proyek dengan <strong>Siapkan dengan Manajer Proyek</strong>.",
+      "Untuk menghentikan agen bekerja di komputer itu, matikan lagi. Agen tidak lagi mengirim perintah ke sana dan menutup sesi tiketnya di komputer."
+    ],
+    "after": [
+      "Pekerjaan tiket berjalan di bawah akun komputer, dengan masuk Git dan pengodean milik akun itu. Pertanyaan teknik dan persetujuan tetap datang kepada Anda, kecuali pemilik komputer membiarkan agen tiket menjawab pertanyaannya sendiri. Mematikan agen adalah cara Anda menghentikannya: tidak ada yang mengakhiri pekerjaan tiket setelah sejumlah jam atau jumlah pengeluaran tertentu.",
+      "Daftar <strong>Akses tetap</strong> di tab <strong>Aktivitas</strong> komputer hanya menyimpan catatan lama. Anda tidak perlu mengatur apa pun di sana."
+    ]
   }
 }

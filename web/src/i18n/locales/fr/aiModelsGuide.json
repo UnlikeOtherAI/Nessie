@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Les agents rédigent leurs réponses avec des modèles d’IA. Vous ne choisissez jamais l’un des modèles de votre organisation par son nom : vous choisissez un niveau, et le niveau détermine le modèle et l’effort de réflexion. Cette page explique sur quoi repose chaque niveau, où les demandes sont traitées, qui peut choisir chaque niveau et ce que vous pouvez utiliser d’autre."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Admin</strong> → <strong>Modèles d’IA</strong>. Tout le monde peut l’ouvrir. Les propriétaires et administrateurs de l’organisation modifient les réglages, les propriétaires et administrateurs d’une équipe modifient la partie de l’équipe, et les autres lisent ce qui s’applique et savent à qui s’adresser.",
+      "La page compte deux onglets : <strong>Modèles</strong> pour les niveaux et les lieux, et <strong>Voix et audio</strong> pour la dictée sur l’appareil que vous utilisez.",
+      "Pour choisir un niveau pour un agent, ouvrez l’agent et allez à <strong>Modèle</strong>. Voir <agentModel>Choisir son modèle</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Niveaux de modèle",
+    "text": [
+      "Sous <strong>Niveaux proposés</strong>, chaque ligne correspond à un niveau. Elle indique à quoi sert le niveau, combien de réponses ou de tâches plus longues un nombre de crédits permet d’obtenir avec lui, et le modèle qu’il utilise pour l’équipe dans laquelle vous travaillez."
+    ],
+    "terms": [
+      {
+        "term": "Faible",
+        "meaning": "Travail rapide et courant, au coût le plus bas."
+      },
+      {
+        "term": "Moyenne",
+        "meaning": "Un bon équilibre entre coût et qualité pour la plupart des travaux."
+      },
+      {
+        "term": "Élevée",
+        "meaning": "Un raisonnement plus solide pour les questions difficiles, à un coût plus élevé."
+      },
+      {
+        "term": "Très élevé",
+        "meaning": "Travail complexe qui demande une réflexion attentive sur de nombreuses étapes."
+      },
+      {
+        "term": "Max",
+        "meaning": "Les problèmes les plus difficiles. Plus lent et plus cher."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Le modèle le plus capable, à son effort le plus élevé. Le plus lent et le plus cher."
+      }
+    ],
+    "after": [
+      "Les personnes qui gèrent Nessie choisissent le modèle derrière chaque niveau et son effort de réflexion. Quand elles le changent, les agents utilisent le nouveau modèle à partir de leur prochaine exécution.",
+      "Un agent peut être réglé pour réfléchir plus ou moins que ne le prévoit son niveau. Voir <thinking>Réflexion</thinking>.",
+      "Un niveau qui affiche <strong>Non proposé ici.</strong> ne peut pas être choisi : aucun modèle n’est configuré pour lui là où tournent les modèles de votre équipe, ou un administrateur l’a désactivé."
+    ]
+  },
+  "prices": {
+    "title": "Ce que coûte un niveau",
+    "text": [
+      "Le travail sur les modèles de votre organisation se paie en crédits. Un niveau plus élevé coûte plus cher pour le même travail.",
+      "Comparez les niveaux grâce à l’estimation de chaque ligne : combien de réponses ou de tâches plus longues un nombre fixe de crédits permet d’obtenir. Elle est calculée à partir des prix actuels des modèles ; c’est donc une indication et non un devis. Un niveau sans prix publié n’affiche aucune estimation.",
+      "La page ne liste pas les prix de chaque modèle. Pour acheter des crédits, consulter le solde ou voir ce qui a été facturé, ouvrez <strong>Admin</strong> → <strong>Crédits et facturation</strong> ; voir <billing>Crédits et facturation</billing>."
+    ],
+    "after": [
+      "Une exécution dans une seule région augmente le prix, comme l’explique la section suivante. Un abonnement IA personnel, ou un modèle sur votre propre ordinateur, n’utilise pas les crédits de votre organisation."
+    ]
+  },
+  "residency": {
+    "title": "Où fonctionnent les modèles",
+    "text": [
+      "Les propriétaires et administrateurs de l’organisation choisissent où les demandes adressées aux modèles d’IA sont traitées. Cela ne change pas l’endroit où Nessie stocke vos documents ou vos conversations."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Modèles d’IA</strong>.",
+      "Sous <strong>Où fonctionnent les modèles</strong>, choisissez <strong>Partout</strong>, <strong>États-Unis uniquement</strong> ou <strong>Union européenne uniquement</strong>. Chaque carte affiche son prix et les modèles qu’elle fait tourner.",
+      "Lisez la boîte de dialogue, qui liste ce qui change, puis confirmez avec le bouton qui nomme le lieu."
+    ],
+    "items": [
+      "<strong>Partout</strong> : chaque fournisseur traite une demande dans celle de ses régions qu’il choisit, au <strong>Prix standard</strong>. Cela s’applique jusqu’à ce que quelqu’un choisisse autrement. Cela n’inclut pas la Chine : Nessie ne propose aucun modèle de fournisseurs chinois.",
+      "<strong>États-Unis uniquement</strong> ou <strong>Union européenne uniquement</strong> : chaque demande y est traitée. Une équipe qui fonctionne dans une seule région coûte 10 % de plus que Partout. Les fournisseurs de modèles facturent cette majoration et elle leur revient, pas à Nessie.",
+      "<strong>Non disponible</strong> : aucun modèle n’est configuré pour ce lieu sur votre Nessie, il ne peut donc pas être choisi. Demandez aux personnes qui le gèrent."
+    ],
+    "after": [
+      "Chaque agent change à sa prochaine exécution. Les exécutions déjà en cours se terminent là où elles ont commencé. Un niveau peut tourner sur un modèle différent selon le lieu, car un modèle n’est proposé que là où son fournisseur peut le traiter."
+    ]
+  },
+  "require": {
+    "title": "L’imposer à toutes les équipes",
+    "text": [
+      "Le lieu de l’organisation n’est qu’une valeur par défaut, sauf si vous l’imposez."
+    ],
+    "steps": [
+      "Activez <strong>Imposer ces réglages à chaque équipe</strong>. La boîte de dialogue indique combien d’équipes seront modifiées.",
+      "Confirmez. Chaque équipe fonctionne désormais dans le lieu de l’organisation, avec les réglages de niveau de l’organisation, et aucune équipe ne peut les modifier."
+    ],
+    "after": [
+      "Lorsque le bouton est désactivé, une équipe peut fonctionner ailleurs et peut rendre les niveaux plus stricts. Pour choisir pour une seule équipe, passez à cette équipe puis, sous <strong>Où fonctionnent les modèles pour</strong> et le nom de l’équipe, choisissez <strong>Suivre l’organisation</strong> ou l’un des trois lieux. Les propriétaires et administrateurs de l’organisation, ainsi que les propriétaires et administrateurs de l’équipe, peuvent le faire. Désactiver à nouveau le bouton rend à chaque équipe ce qu’elle avait choisi auparavant."
+    ]
+  },
+  "access": {
+    "title": "Qui peut choisir un niveau",
+    "text": [
+      "Chaque niveau est ouvert à <strong>Tout le monde</strong>, à <strong>Administrateurs uniquement</strong> ou à <strong>Personne</strong>. Cela détermine qui peut choisir le niveau d’un agent, et non qui peut parler à l’agent."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Modèles d’IA</strong> et rendez-vous dans <strong>Niveaux proposés aux personnes</strong>.",
+      "À la fin de la ligne d’un niveau, choisissez qui peut l’utiliser. La colonne <strong>Organisation</strong> couvre toutes les équipes. La colonne au nom de votre équipe ne couvre que cette équipe.",
+      "Si des agents utilisent déjà un niveau que vous avez réglé sur <strong>Personne</strong>, lisez la boîte de dialogue, qui indique combien d’agents et sur quel niveau ils fonctionneront, puis confirmez."
+    ],
+    "after": [
+      "Une équipe peut rendre un niveau plus strict que l’organisation, jamais plus souple. Au moins un niveau doit rester disponible. Les administrateurs sont ici les propriétaires et administrateurs de l’organisation, ainsi que les propriétaires et administrateurs de l’équipe.",
+      "Un agent sur un niveau qui passe à <strong>Administrateurs uniquement</strong> le conserve. Un agent sur un niveau qui passe à <strong>Personne</strong> fonctionne sur le niveau inférieur le plus proche encore proposé, ou sur le plus bas au-dessus, et revient à son niveau enregistré s’il est de nouveau proposé."
+    ]
+  },
+  "ownComputers": {
+    "title": "L’IA sur les ordinateurs des personnes",
+    "text": [
+      "Les personnes peuvent faire tourner des agents sur un modèle hébergé sur leur propre ordinateur, ou sur Codex ou Claude Code installé là-bas. Les propriétaires et administrateurs de l’organisation décident si c’est autorisé, dans <strong>Admin</strong> → <strong>Modèles d’IA</strong>, sous <strong>IA sur les ordinateurs personnels</strong>.",
+      "L’autoriser ne choisit ni ordinateur ni modèle pour qui que ce soit. Voir <localModels>Modèles d’IA sur vos ordinateurs</localModels> pour savoir comment l’activer, l’imposer à chaque équipe et connecter un ordinateur."
+    ]
+  },
+  "personalPlan": {
+    "title": "Utiliser votre propre abonnement IA",
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong> → <strong>Comptes connectés</strong> → <strong>Fournisseur d'inférence d'IA</strong>.",
+      "Sous <strong>Abonnements personnels aux modèles</strong>, appuyez sur le bouton <strong>Lien</strong> de votre fournisseur, collez la clé dans <strong>Clé d’abonnement</strong> et appuyez sur <strong>Associer l’abonnement</strong>.",
+      "Ouvrez l’agent, allez à <strong>Modèle</strong> et, sous <strong>Plus d’options</strong>, faites-le tourner sur votre propre modèle."
+    ],
+    "after": [
+      "Votre connexion reste privée. D’autres personnes peuvent utiliser un agent que vous lui avez attribué, ou remplacer le modèle de cet agent, mais elles ne peuvent ni gérer ni réutiliser votre connexion. Si vous déconnectez un abonnement, les agents réglés pour tourner dessus s’arrêtent jusqu’à ce que vous le reconnectiez ou choisissiez un autre modèle.",
+      "Un abonnement ChatGPT se connecte plutôt par Nessie Computer ; voir <chatgpt>Connecter un abonnement ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dicter avec un modèle sur votre appareil",
+    "text": [
+      "Dans l’onglet <strong>Voix et audio</strong>, <strong>Dictée locale en anglais</strong> transforme la parole en texte sur votre appareil, sans frais d’utilisation. Ces réglages appartiennent à cet appareil et ne modifient pas les modèles de votre équipe."
+    ],
+    "steps": [
+      "Ouvrez l’application Nessie sur l’appareil, puis <strong>Admin</strong> → <strong>Modèles d’IA</strong> → <strong>Voix et audio</strong>.",
+      "Appuyez sur <strong>Télécharger le modèle gratuit</strong>. Le téléchargement fait 663 Mo et demande au moins 2 Go d’espace libre.",
+      "Lorsque la page indique que la dictée en anglais est prête, appuyez sur le microphone dans une conversation, parlez et vérifiez le texte avant de l’envoyer."
+    ],
+    "after": [
+      "La dictée locale demande un appareil 64 bits avec au moins 8 Go de mémoire. Un navigateur ne peut pas télécharger le modèle. Plus d’informations sur les applications de bureau et de téléphone dans <dictation>Dictée locale en anglais</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Niveau",
+        "meaning": "Ce que vous choisissez pour un agent à la place d’un modèle. Il y en a jusqu’à six, de Faible à Ultra."
+      },
+      {
+        "term": "Tourne sur",
+        "meaning": "Le modèle qui répond pour un niveau dans votre équipe."
+      },
+      {
+        "term": "Suivre l’organisation",
+        "meaning": "L’équipe utilise le lieu de l’organisation et change lorsque celui-ci change."
+      },
+      {
+        "term": "Imposé par l’organisation",
+        "meaning": "Un propriétaire ou administrateur de l’organisation a fixé le lieu pour chaque équipe."
+      },
+      {
+        "term": "Le modèle propre à une personne",
+        "meaning": "Un modèle sur l’ordinateur de quelqu’un, ou un abonnement IA qu’il paie. L’organisation ne le choisit ni ne le paie."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Où fonctionnent les modèles concerne les modèles que votre organisation paie. Cela n’arrête pas un modèle installé sur l’ordinateur d’une personne.",
+      "Pour modifier les réglages d’une autre équipe, passez d’abord à cette équipe."
+    ]
+  }
+}

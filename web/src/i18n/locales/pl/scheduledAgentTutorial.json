@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Sprawisz, że agent będzie co dzień roboczy rano publikował krótkie podsumowanie na kanale #kuchnia w kawiarni. Na końcu będziesz mieć harmonogram, który przetestowałeś raz, i będziesz wiedzieć, gdzie są wypisane jego uruchomienia."
+    ],
+    "items": [
+      "Agent, który już jest na kanale. Ten samouczek używa agenta Autor menu na #kuchnia z <firstAgent>Utwórz pierwszego agenta</firstAgent>.",
+      "Bądź właścicielem lub administratorem organizacji. Potrzebujesz tego, by uruchomić harmonogram ręcznie ze strony agenta. Zobacz <roles>poziomy dostępu</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Poproś o harmonogram",
+    "steps": [
+      "Otwórz kanał #kuchnia i wyślij zwykłą wiadomość, na przykład: „Kończy nam się bazylia. Kto może zamówić więcej?” Podsumowanie ma teraz o czym pisać.",
+      "Wpisz @, wybierz z listy Autor menu i dopisz: „Każdego dnia roboczego o 8:00 opublikuj tutaj krótkie podsumowanie tego, co napisano na tym kanale od ostatniego dnia roboczego, i wypisz pytania, na które nikt nie odpowiedział. Nazwij harmonogram Podsumowanie kuchni.” Naciśnij <strong>Wyślij wiadomość</strong>.",
+      "Przeczytaj odpowiedź. Autor menu napisze, że harmonogram został zapisany i kiedy uruchomi się następnym razem. Jeśli o coś zapyta, na przykład o twoją strefę czasową, odpowiedz."
+    ],
+    "after": [
+      "Ponieważ o to poprosiłeś, harmonogram jest prywatny: działa z twoim dostępem, a widzisz go i możesz go zmieniać tylko ty."
+    ]
+  },
+  "review": {
+    "title": "2. Sprawdź, co zostało zapisane",
+    "steps": [
+      "Otwórz <strong>Admin</strong>, potem <strong>Agenci</strong>, wybierz <strong>Wspólne</strong> i zaznacz Autora menu. Otworzy się jego strona.",
+      "Wybierz <strong>Wyzwalacze</strong>. Na liście jest wyzwalacz o nazwie Podsumowanie kuchni.",
+      "Naciśnij jego nazwę. Strona wyzwalacza pokazuje, kiedy się uruchamia, oraz <strong>Następne uruchomienie</strong>, które powinno wypaść o 8:00 w najbliższy dzień roboczy."
+    ]
+  },
+  "test": {
+    "title": "3. Uruchom raz",
+    "steps": [
+      "Na stronie wyzwalacza naciśnij <strong>Uruchom teraz</strong>. Wiersz pod <strong>Ostatnie dostarczenia</strong> pokazuje próbę, a <strong>Dostarczono</strong> oznacza, że Autor menu zaczął pracę.",
+      "Wróć na #kuchnia i poczekaj na wpis. Powinien wspomnieć o pytaniu o bazylię jako bez odpowiedzi."
+    ],
+    "after": [
+      "Każde kolejne uruchomienie jest dopisywane do <strong>Ostatnie dostarczenia</strong> na tej samej stronie."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy działa",
+    "text": [
+      "Harmonogram działa, gdy <strong>Ostatnie dostarczenia</strong> pokazuje twoje testowe uruchomienie, a podsumowanie jest na #kuchnia. Jeśli nie jest, sprawdź te rzeczy."
+    ],
+    "items": [
+      "Dostarczenie ma status <strong>Niepowodzenie</strong> albo <strong>Pominięto</strong>. Przeczytaj powód obok. Zobacz <history>dlaczego wyzwalacz uruchomił się lub nie</history>.",
+      "Nie ma wyzwalacza Podsumowanie kuchni. Autor menu nie zapisał harmonogramu. Wyślij prośbę ponownie, z dniem, godziną i treścią wpisu. Zobacz <conversation>harmonogram z rozmowy</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<manage>Wstrzymaj, zmień albo usuń wyzwalacz</manage>. Jeśli utworzyłeś go tylko po to, by spróbować, wstrzymaj go teraz.",
+      "<types>Zobacz, co jeszcze może obudzić agenta</types>.",
+      "<approvals>Spraw, by agent pytał, zanim coś zrobi</approvals>."
+    ]
+  }
+}

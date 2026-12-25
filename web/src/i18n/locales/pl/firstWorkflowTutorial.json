@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Zbudujesz dwuetapowy przepływ pracy dla kawiarni: Nessie odczyta publiczną stronę internetową dostawcy, a potem agent opublikuje na kanale krótkie streszczenie. Przetestujesz go, uruchomisz raz i przeczytasz wynik."
+    ],
+    "items": [
+      "Musisz być właścicielem lub administratorem organizacji, bo tylko oni tworzą i uruchamiają przepływy pracy. Zobacz <roles>Poziomy dostępu</roles>.",
+      "Agenta wspólnego, a nie prywatnego, który został dodany do kanału. Zobacz <firstAgent>Utwórz swojego pierwszego agenta</firstAgent> oraz <sharing>Kto może go używać i kto może go zmieniać</sharing>.",
+      "Kanał na streszczenie. Zobacz <firstChannel>Załóż kanał i rozmawiaj ze swoim zespołem</firstChannel>.",
+      "Adres publicznej strony internetowej do obserwowania, na przykład strony z wiadomościami dostawcy."
+    ]
+  },
+  "draw": {
+    "title": "1. Narysuj przepływ pracy",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Przepływy pracy</strong> i wybierz <strong>Nowy przepływ pracy</strong>. Edytor otworzy się z pustym płótnem.",
+      "W polu nazwy u góry wpisz <strong>Wiadomości dostawcy</strong>.",
+      "Po lewej stronie płótna wybierz <strong>Tools</strong>, a potem <strong>Pobieranie stron</strong>. Zaznacz nowy krok i w <strong>Ustawieniach kroku</strong> wpisz w polu <strong>URL</strong> adres swojej strony, zaczynając od https://.",
+      "Wybierz <strong>+</strong> przy wyjściu kroku Pobieranie stron, a potem <strong>Agenci</strong> i swojego agenta. Krok agenta pojawi się za nim, już połączony.",
+      "Zaznacz krok agenta. W polu <strong>Kanał</strong> wybierz swój kanał. W <strong>Instrukcji</strong> napisz <em>Streść tę stronę w trzech krótkich zdaniach dla zespołu kawiarni:</em>, a potem skopiuj znacznik pokazany pod <strong>Użyj wyniku wcześniejszego kroku</strong> dla Pobierania stron i wklej go na końcu.",
+      "Wybierz <strong>Utwórz przepływ pracy</strong>. Przycisk zniknie, a od tej chwili przepływ zapisuje się sam."
+    ],
+    "after": [
+      "Znacznik przekazuje tekst strony agentowi. Zobacz <draw>Rysowanie przepływu pracy</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Przetestuj go",
+    "text": [
+      "Test to prawdziwe uruchomienie: twój agent pracuje i publikuje wpis na kanale."
+    ],
+    "steps": [
+      "Wybierz <strong>Test</strong>. Nessie zapisze przepływ pracy, zainstaluje go i uruchomi przebieg.",
+      "Gdy przebieg się skończy, zaznaczaj każdy krok i patrz w sekcji <strong>Ostatni testowy przebieg</strong>. Oba pokażą <strong>Ukończona</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Uruchom go i przeczytaj wynik",
+    "text": [
+      "Przebieg testowy już zainstalował przepływ pracy, więc nie ma nic do instalowania ręcznie. Instalacja to kopia, która działa."
+    ],
+    "steps": [
+      "Wróć do <strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Przepływy pracy</strong>, otwórz <strong>Wiadomości dostawcy</strong>, a potem jego instalację. Wybierz <strong>Rozpocznij przebieg</strong>.",
+      "W sekcji <strong>Uruchomienia</strong> otwórz najnowszy przebieg. Zobaczysz jego <strong>Wynik przebiegu</strong> i to, co zrobił każdy krok."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Przebieg ma status <strong>Ukończona</strong>, a trzy zdania agenta o stronie pojawiają się na twoim kanale. Jeśli przebieg się nie powiódł:"
+    ],
+    "items": [
+      "Jeśli krok agenta pokazuje <strong>Agent task target is unavailable for this workflow run.</strong>, agenta nie ma na tym kanale. Dodaj go z <strong>Szczegóły</strong> → <strong>Agenci</strong> w kanale, a potem uruchom ponownie.",
+      "Jeśli krok Pobierania stron się nie powiódł, sprawdź, czy adres w polu <strong>URL</strong> otwiera się bez logowania. Błąd jest przy kroku; zobacz <failed>Napraw nieudany lub zablokowany przebieg</failed>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<triggers>Uruchamiaj go automatycznie</triggers>: dodaj harmonogram, aby działał każdego ranka.",
+      "<install>Zainstaluj i uruchamiaj go</install>: wstrzymaj lub wyłącz instalację.",
+      "<batch>Zadania wsadowe</batch>, aby przerabiać listę po jednej pozycji.",
+      "<scheduled>Zleć agentowi wykonanie czegoś według harmonogramu</scheduled>."
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Start et videoopkald fra en samtale, og Nessie ringer til de personer, der er i den. Selve opkaldet kører i det mødetjeneste, dit team bruger: Google Meet, Jitsi eller Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "text": [
+      "Åbn en kanal eller en direkte besked, og tryk på <strong>Start et opkald</strong> i headeren. Mens et opkald kører, står den samme knap på <strong>Deltag i opkald</strong>. Du kan også bede din personlige assistent om at starte et opkald."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Du skal være medlem af samtalen, og den skal have mindst én anden person. En note til dig selv har ingen opkaldsknap.",
+      "I en samtale med en agent hedder knappen <strong>Ring til din assistent</strong>, som er et stemmeopkald med agenten. Se <voice>stemmeopkald</voice>.",
+      "Dit team skal have en opkaldstjeneste, og nogle tjenester kræver, at din konto er forbundet. Se afsnittene nedenfor."
+    ]
+  },
+  "start": {
+    "title": "Start et opkald",
+    "steps": [
+      "Åbn samtalen, og tryk på <strong>Start et opkald</strong>.",
+      "Vinduet <strong>Opkald startet</strong> viser den tjeneste, der bruges, og <strong>Venter på svar</strong>, mens de andre bliver ringet op.",
+      "Tryk på <strong>Deltag i opkald</strong> for at åbne mødet. <strong>Kopiér link</strong> kopierer dets adresse."
+    ],
+    "items": [
+      "<strong>Svar</strong> viser hver person som <strong>Venter på svar</strong>, <strong>Accepteret</strong>, <strong>Afvist</strong>, <strong>Ubesvaret</strong> eller <strong>Annulleret</strong>.",
+      "<strong>Annullér opkald</strong> stopper ringningen, før nogen har deltaget. <strong>Afslut opkald</strong> afslutter et opkald, der er i gang.",
+      "En kanal har kun ét opkald ad gangen. Hvis et allerede kører, tilbyder <strong>Opkald er allerede i gang</strong> at <strong>Deltag i det eksisterende opkald</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Besvar eller afvis et opkald",
+    "text": [
+      "Alle andre i samtalen bliver ringet op. Vinduet <strong>Indgående opkald</strong> vises på alle Nessie-skærme, de har åbne, med en ringetone, og deres telefon eller browser kan vise en besked."
+    ],
+    "steps": [
+      "Læs, hvem der startede opkaldet, og i hvilken kanal.",
+      "Tryk på <strong>Accepter</strong> for at åbne mødet, eller på <strong>Afvis</strong> for at sige, at du ikke deltager."
+    ],
+    "after": [
+      "Ringetonen er stille under fokustilstand og stille timer. Er opkaldet allerede åbent, siger vinduet det, og du kan stadig deltage via linket."
+    ]
+  },
+  "missed": {
+    "title": "Find et ubesvaret opkald",
+    "text": [
+      "Et opkald ringer i 45 sekunder, medmindre din installation er sat anderledes op. Hvis ingen accepterer i den tid, markeres opkaldet som ubesvaret: en besked <strong>Ubesvaret opkald</strong> vises i kanalen, og de, der ikke svarede, får en besked. Linket er stadig tilgængeligt, så længe mødet kører."
+    ]
+  },
+  "provider": {
+    "title": "Vælg opkaldstjenesten",
+    "text": [
+      "En organisationsejer eller -administrator vælger tjenesten for hvert team. Et nyt team starter med Google Meet, så indtil nogen ændrer det, skal den, der starter et opkald, have en forbundet Google-konto."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong>, derefter <strong>Teams</strong>, og vælg teamet.",
+      "Find <strong>Opkald</strong> under <strong>Generelt</strong>.",
+      "Vælg tjenesten. Nye opkald i det team bruger den."
+    ],
+    "after": [
+      "Jitsi kræver ingen konto. Google Meet og Microsoft Teams tilbydes kun, når din Nessie-installation er sat op til dem."
+    ]
+  },
+  "connect": {
+    "title": "Forbind Google eller Microsoft",
+    "text": [
+      "Når dit team bruger Google Meet eller Microsoft Teams, skal den, der starter opkaldet, have sin egen konto forbundet, fordi mødet oprettes i den konto. Personer, der kun er inviteret, behøver kun linket."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Hvis Nessie spørger, trykker du på <strong>Forbind Google</strong> og tillader det at oprette Google Meet-links. Se <accounts>forbundne konti</accounts>.",
+      "<strong>Microsoft Teams.</strong> Tryk på <strong>Forbind Microsoft</strong>. Teams-møder kræver en arbejds- eller skolekonto. Hvert møde bookes i én time og kan deltages i efter det.",
+      "Har du forbundet mere end én Microsoft-konto, skal du afbryde den, du ikke vil have brugt."
+    ]
+  },
+  "meetings": {
+    "title": "Læs et mødekort",
+    "text": [
+      "Et møde, som en agent sender i en samtale, vises som et kort markeret <strong>Online</strong> eller <strong>Fysisk</strong>. Det tæller svarene som <strong>Accepteret</strong>, <strong>Afvist</strong>, <strong>Måske</strong> og <strong>Ikke besvaret</strong>. For selv at planlægge et møde bruger du <calendar>teamkalenderen</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Opkald",
+        "meaning": "Et videomøde, der startes fra en samtale."
+      },
+      {
+        "term": "Opkaldstjeneste",
+        "meaning": "Google Meet, Jitsi eller Microsoft Teams, hvor mødet foregår."
+      },
+      {
+        "term": "Ringning",
+        "meaning": "Den korte tid, hvor de andre personer bliver bedt om at acceptere eller afvise."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Nessie laver linket og står for ringningen. Mødet åbner i opkaldstjenesten, så Nessie hverken videresender eller optager dets lyd eller billede. Optagelse, hvis den findes, er en funktion i den tjeneste.",
+      "Nessie noterer, hvem der blev inviteret til et opkald, og hvordan de svarede.",
+      "For at tale med en agent med stemme, se <voice>stemmeopkald</voice>."
+    ]
+  }
+}

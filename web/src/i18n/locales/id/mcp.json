@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Memberi agen sebuah alat",
-      "projection": "Menghubungkan server tidak menyerahkan alatnya kepada siapa pun. Ketika sebuah instans dipasang, Nessie memeriksanya dan memproyeksikan setiap alat yang diiklankannya ke registri alat, yang ditampilkan admin di <code>/admin/advanced/tools</code> — alat bawaan, alat MCP, alat paket, dan alat komputer dalam satu daftar, masing-masing dengan sumber dan statusnya.",
+      "projection": "Menghubungkan server tidak memberikan alatnya kepada siapa pun. Saat sebuah instans dipasang, Nessie memeriksanya dan memasukkan setiap alat yang diiklankannya ke registri alat. Pemilik dan admin melihatnya di <strong>Admin</strong>, <strong>Lanjutan</strong>, <strong>Registri alat</strong>: alat bawaan, alat MCP, alat paket dan alat komputer dalam satu daftar, masing-masing dengan sumber dan statusnya.",
       "status": "Sebuah alat yang diproyeksikan memiliki salah satu dari tiga status: <code>active</code>, <code>pending_review</code>, atau <code>disabled</code>. Alat dari instalasi cakupan bersama masuk sebagai <code>pending_review</code> dan harus disetujui di halaman itu sebelum agen melihatnya; alat dari instalasi cakupan <code>user</code> milik Anda langsung aktif, karena satu-satunya orang yang terdampak adalah Anda. Tinjauan bersifat berulang, bukan seremoni sekali saja: jika pemeriksaan berikutnya menemukan bahwa deskripsi atau skema alat berubah, alat itu kembali ke <code>pending_review</code> dan tidak lagi ditawarkan sampai seseorang memeriksa perubahannya.",
       "whoMayCall": "Agen mana yang kemudian boleh memanggil alat yang aktif ditentukan dengan dua cara:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Selain itu, alat aktif secara default bagi agen yang berada dalam jangkauan cakupannya, dan agen tertentu dinonaktifkan pada panel detail alat."
       ],
       "grants": "Sebuah hibah menyebutkan tepat satu prinsipal — sebuah peran atau sebuah agen, tidak pernah keduanya — dan penolakan mengalahkan izin. Untuk koneksi dengan cakupan <code>user</code>, pertanyaannya tidak muncul: agen apa pun yang diajak bicara orang itu dapat menggunakannya, dan sakelar mematikan yang eksplisit adalah satu-satunya hal yang menahannya.",
-      "wrongPlace": "Satu hal yang mudah dicari di tempat yang salah: <code>/settings/accounts</code> di admin berisi <em>akun terhubung</em> — Slack, kotak surat, langganan model, dan tautan OAuth ke Linear, Jira, GitHub, dan Trello yang mendukung papan eksternal. Konektor MCP berada di <code>/admin/apps</code>, dan alat yang dihasilkannya berada di <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Konektor mudah dicari di tempat yang salah. <strong>Akun terhubung</strong> di pengaturan Anda berisi Slack, kotak surat, langganan model dan login ke Linear, Jira, GitHub dan Trello yang menopang papan eksternal. Konektor MCP ada di <strong>Apps</strong>, dan alat yang dihasilkannya ada di <strong>Registri alat</strong>."
     },
     "approvals": {
       "heading": "Gerbang persetujuan pada pemanggilan alat",
@@ -79,9 +79,8 @@
       "intro": "Ada dua gerbang yang berbeda, dan keduanya dikonfigurasi dengan cara yang berbeda.",
       "items": [
         "<strong>Gerbang struktural</strong> adalah properti dari alat bawaan tertentu dan tidak dapat dikonfigurasi. Mengirim surat dari kotak surat agen atau dari kotak surat yang terhubung, mengirim draf Gmail, memutus akun surat, membuat, mengubah, atau membatalkan acara kalender, serta tindakan peramban yang akan menulis ke situs tempat peramban tidak masuk — semuanya dijaga dengan cara ini. Gerbang ini memiliki jendela 24 jam untuk dijawab, bukan 30 menit yang biasa.",
-        "<strong>Gerbang kebijakan</strong> berasal dari aturan kebijakan pada pasangan <code>tool</code>/<code>invoke</code>. Aturan yang mengizinkan sebuah pemanggilan dapat membawa <code>requiresApproval</code>, dan tanpa persetujuan yang terverifikasi, evaluasi mengembalikan <code>APPROVAL_REQUIRED</code> alih-alih menjalankan. Aturan dievaluasi dengan penolakan lebih dulu dan diurutkan berdasarkan cakupan."
-      ],
-      "gap": "Layar admin mana yang menulis aturan kebijakan <code>requiresApproval</code> untuk sebuah alat — model datanya dan penegakannya sama-sama sudah ada, tetapi kami belum dapat memastikan layar yang menulis aturan seperti itu."
+        "<strong>Gerbang kebijakan</strong> berasal dari aturan kebijakan pada pasangan <code>tool</code>/<code>invoke</code>. Aturan yang mengizinkan sebuah pemanggilan dapat memuat <code>requiresApproval</code>, dan tanpa persetujuan yang terverifikasi, evaluasi mengembalikan <code>APPROVAL_REQUIRED</code> alih-alih menjalankannya. Aturan dievaluasi dengan menolak lebih dulu dan diurutkan menurut cakupan. Tidak ada layar di Nessie yang menulis pengaturan ini: operator platform menambahkan aturan seperti itu melalui API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan.",
       "audience": "Saat menghubungkan aplikasi, pilih siapa yang dapat menggunakan akun. Pilihan khusus memungkinkan Anda menambahkan orang, proyek, atau semua proyek. Akses dapat diubah nanti di tab akun aplikasi.",
       "accounts": "Aplikasi apa pun dapat menampung sebanyak mungkin akun terhubung yang Anda butuhkan, bahkan dalam audiens yang sama. Masukkan label akun opsional saat menghubungkan — seperti Sandbox atau Live — atau ubah nanti melalui Edit audiens. Untuk Odoo, Google Analytics, Stripe, dan Fermentea, setiap akun juga memiliki sakelar <strong>Basic tools</strong> dan <strong>Full toolset</strong> di bawah <strong>Accounts</strong>: Basic memberi agen alat sehari-hari, dan Full menambahkan setiap operasi yang didokumentasikan layanan.",
-      "required": "Setiap anggota menghubungkan akun pribadi ke setiap aplikasi wajib. Admin tim dapat mewajibkan aplikasi untuk tim. Admin organisasi juga dapat mewajibkannya untuk organisasi atau proyek. Setelah masuk atau memuat ulang halaman, pilih Hubungkan di samping setiap aplikasi wajib. Nomor prioritas yang lebih kecil ditampilkan lebih dahulu."
+      "required": "Setiap anggota menghubungkan akun pribadi untuk setiap aplikasi yang diwajibkan. Admin tim dapat mewajibkan sebuah aplikasi untuk tim. Admin organisasi juga dapat mewajibkannya untuk organisasi atau proyek. Saat masuk atau setelah penyegaran, pilih Hubungkan di sebelah setiap aplikasi yang diwajibkan. Nomor prioritas yang lebih kecil tampil lebih dulu. Lihat <connections>Koneksi</connections> untuk mengetahui apa yang dihubungkan setiap orang dan di mana."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, dan Slides",
       "purpose": "Hubungkan akun Google Anda agar agen yang Anda ajak bicara dapat bekerja dengan Gmail, Google Calendar, Meet, kontak, Drive, Docs, Sheets, dan Slides Anda. Anda memilih setiap izin, dan agen hanya memakai akun Anda dalam percakapan Anda sendiri.",
       "where": "Di pengaturan, pilih <strong>Google</strong>. Di <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets, dan Google Slides juga mengarah ke sana: pilih <strong>Connect</strong>, lalu <strong>Manage Google services</strong>.",
-      "before": "Gunakan akun Google Anda sendiri. Di organisasi Google Workspace, administrator menentukan izin yang boleh diberikan.",
-      "steps": [
-        "Di bagian <strong>Permissions</strong>, aktifkan apa yang boleh dilakukan agen, misalnya <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, atau <strong>Add and change rows in your Google Sheets</strong>.",
-        "Pilih <strong>Grant selected permissions</strong>, atau <strong>Grant all permissions</strong> untuk seluruh daftar.",
-        "Setujui izin di layar persetujuan Google. Anda kembali ke Nessie, tempat akun Anda tercantum.",
-        "Untuk menambahkan izin nanti, buka akun dan pilih <strong>Grant</strong> di sebelahnya. Untuk menghentikan satu izin tanpa memutus koneksi, pilih <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agen bekerja atas nama Anda dan hanya melihat apa yang bisa dibuka akun Google Anda. Sebelum agen membuat Google Doc, menambahkan teks ke dalamnya, atau mengubah Google Sheet, Nessie menampilkan teks persisnya atau setiap sel dan menunggu persetujuan Anda. Agen tidak mengubah, memindahkan, membagikan, atau menghapus file di Drive. Jika agen memerlukan izin yang belum Anda berikan, agen menaruh tombol ke pengaturan Google Anda di percakapan Anda dengan Asisten Pribadi. Izin bertanda <strong>Not available yet</strong> belum diaktifkan di instalasi Nessie Anda; pengelolanya dapat mengaktifkannya."
+      "more": "Anda sendiri memberikan setiap izin, dan Nessie meminta persetujuan sebelum agen menulis ke Dokumen atau Spreadsheet Google. Agen tidak mengubah, memindahkan, membagikan atau menghapus berkas di Drive. Untuk langkah-langkahnya, izin-izinnya dan apa yang dilakukan jika sebuah izin hilang, baca <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Dua cara untuk terhubung",
-      "browser": "Aplikasi yang dapat membuka peramban — ChatGPT, Claude, Claude Code, Codex — menggunakan profil otorisasi MCP: OAuth 2.1 dengan PKCE (S256), pendaftaran klien dinamis di <code>POST /mcp/oauth/register</code>, token pembaruan, dan indikator sumber daya. Aplikasi mengirim orang itu ke <code>/settings/security</code>, mereka memilih apa yang boleh dilakukannya dan tim mana dari mereka yang dijangkaunya, dan peramban kembali ke aplikasi dengan sebuah kode. Token aksesnya berlaku satu jam, dan setiap token pembaruan hanya dapat digunakan sekali; koneksinya berlaku sampai dicabut atau tidak digunakan selama 90 hari.",
+      "browser": "Aplikasi yang dapat membuka peramban (ChatGPT, Claude, Claude Code, Codex) menggunakan profil otorisasi MCP: OAuth 2.1 dengan PKCE (S256), pendaftaran klien dinamis di <code>POST /mcp/oauth/register</code>, token penyegar dan indikator sumber daya. Aplikasi mengirim orang tersebut ke pengaturan <strong>Keamanan</strong>-nya, mereka memilih apa yang boleh dilakukan aplikasi dan tim mana yang boleh dijangkaunya, lalu peramban kembali ke aplikasi dengan sebuah kode. Token aksesnya berlaku selama satu jam, dan setiap token penyegar hanya bisa dipakai sekali; koneksi berlaku sampai dicabut atau tidak dipakai selama 90 hari.",
       "device": "Agen baris perintah tidak mengendalikan peramban dan tidak dapat menyediakan URL callback, sehingga ia memasangkan diri dengan device authorization grant (RFC 8628) sebagai gantinya.",
       "steps": [
         "Agen memanggil <code>POST /mcp/auth/device</code> dengan <code>clientName</code> dan <code>scopes</code> yang diinginkannya. Ia menerima <code>device_code</code>, <code>user_code</code> yang pendek, <code>verification_uri</code>, dan <code>verification_uri_complete</code> dengan kode sudah ada dalam kueri, serta <code>interval</code> polling dan <code>expires_in</code>. Ia mencetak URI-nya.",
-        "Seseorang membuka URI itu saat sudah masuk, di <code>/settings/security</code>. Mereka melihat agen mana yang meminta, sebagai akun siapa ia akan bekerja, sampai kapan, dan persis apa yang dapat dilakukannya — lalu mereka memilih <strong>Izinkan</strong> atau <strong>Jangan izinkan</strong>.",
+        "Seseorang membuka URI itu saat sudah masuk, di pengaturan <strong>Keamanan</strong>-nya. Mereka melihat agen mana yang meminta, atas nama akun siapa agen itu akan bekerja, sampai kapan, dan persis apa yang bisa dilakukannya, lalu memilih <strong>Izinkan</strong> atau <strong>Jangan izinkan</strong>.",
         "Agen melakukan polling ke <code>POST /mcp/auth/token</code> dengan <code>deviceCode</code>, menghormati <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code>, dan <code>access_denied</code>. Saat berhasil, ia menerima <code>{ access_token, token_type, scope, expires_at }</code>. Agen yang dimulai dengan <code>\"refresh\": true</code> juga menerima <code>refresh_token</code> dan <code>expires_in</code>, memperbarui di rute yang sama, dan mempertahankan koneksinya selama masih digunakan."
       ],
-      "humanStep": "Semua izin yang diminta sudah dipilih. Hapus centang untuk memilih satu per satu, atau pilih semua lalu hapus izin yang tidak ingin Anda berikan. Dalam mode pilihan satu per satu, tidak ada izin yang dicentang pada awalnya. Dalam kedua cara, ada langkah manusia, karena kredensial mewarisi hak seseorang, sehingga seseorang harus memilih untuk meminjamkannya. Tidak ada yang di sini menciptakan akses dari ketiadaan. Penghubungan juga dapat dimatikan untuk seluruh organisasi di <code>/admin/security?tab=programs</code>, dan jawaban itu diperiksa ketika seseorang mengizinkan sebuah koneksi, bukan ketika agen memulainya."
+      "humanStep": "Jika aplikasi tidak meminta izin persetujuan, <strong>Semua izin yang diminta</strong> dicentang. Hapus centangnya untuk memilih izin satu per satu, mulai dari daftar kosong. Jika aplikasi juga meminta izin persetujuan, kotak itu tidak ditampilkan: setiap izin dicantumkan, dengan izin persetujuan tidak dicentang dan yang lain dicentang. <strong>Centang semua</strong> dan <strong>Hapus semua</strong> mengubah setiap izin kecuali izin persetujuan. Dalam kedua kasus ada langkah yang harus dilakukan manusia, karena kredensial mewarisi hak seseorang, jadi seseorang harus memilih untuk meminjamkannya. Tidak ada yang membuat akses dari ketiadaan di sini. Koneksi juga bisa dimatikan untuk seluruh organisasi di <strong>Admin › Keamanan › Nessie MCP</strong>, dan jawaban itu diperiksa saat seseorang mengizinkan koneksi, bukan saat agen memulainya."
     },
     "discovery": {
       "heading": "Penemuan",
@@ -406,7 +398,9 @@
         "mailWrite": "Merapikan surat di kotak itu, menyiapkan draf, dan bertindak atas email",
         "mailSend": "Mengirim dari kotak itu tanpa bertanya setiap kali. Tiap email bisa diurungkan selama 15 detik",
         "channelsRead": "Ringkasan belum dibaca, utas, kanal, dan pesan langsung",
-        "channelsWrite": "Menandai percakapan dibaca dan memposting pesan atas nama Anda"
+        "channelsWrite": "Menandai percakapan dibaca dan memposting pesan atas nama Anda",
+        "approvalsRead": "Permintaan yang menunggu keputusan Anda di tim",
+        "approvalsWrite": "Menyetujui atau menolak permintaan tersebut atas nama Anda"
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
       "trackers": "Tidak ada keluarga alat tersendiri untuk pelacak eksternal. Sebuah papan tetaplah papan, baik tugasnya berasal dari Nessie atau dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyebutkan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain memiliki tiketnya dan mencoba lagi tidak akan membantu."
@@ -436,6 +430,186 @@
         "Laporan buletin hanya dapat dibaca. Tentukan penerima baru sebelum mengirim.",
         "Approuver la publication de documents dans Nessie. Les actions financières telles que l'enregistrement de montants, la validation de relevés et l'émission ou l'envoi de factures nécessitent toujours une personne."
       ]
+    },
+    "sections": {
+      "heading": "Domain alat dan bagian",
+      "intro": "Nessie mengelompokkan alat MCP-nya ke dalam domain, dan setiap domain ke dalam bagian, sehingga aplikasi hanya memuat yang dibutuhkannya. Aplikasi mendaftar bagiannya, membaca satu, lalu menjalankan alat dari situ. Menjalankan alat memerlukan izin di bawah ini, bagian Nessie yang sesuai di tim itu jika disebutkan, dan akses Anda sendiri ke catatan tersebut.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> mendaftar domain, bagian, panduan untuk pekerjaan yang lebih panjang dan izin yang belum diberikan. Alat ini juga bisa mencari.",
+        "<code>nessie_tool_section_get</code> membaca panduan satu bagian dan nama alatnya, atau format masukan dari alat yang disebutkan namanya.",
+        "<code>nessie_skill_get</code> membaca panduan bagian atau panduan untuk pekerjaan yang lebih panjang, beserta format alat yang disebutkannya.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> dan <code>nessie_tool_run_delete</code> menjalankan alat, sesuai dengan apakah alat itu membaca, mengubah atau menghapus.",
+        "<code>nessie_team_list</code> mendaftar tim yang terhubung, dan <code>nessie_team_target</code> memberikan alamat untuk salah satunya."
+      ],
+      "columns": {
+        "section": "Bagian",
+        "covers": "Yang dicakupnya",
+        "read": "Untuk membaca",
+        "change": "Untuk mengubah",
+        "needs": "Bagian tim yang diperlukan"
+      },
+      "none": "Tidak ada",
+      "areas": {
+        "projects": "Proyek",
+        "clients": "Klien",
+        "admin": "Admin",
+        "computers": "Komputer",
+        "finance": "Keuangan"
+      },
+      "rows": {
+        "projects": {
+          "title": "Proyek dan tiket",
+          "covers": "Proyek, papan, tiket, daftar periksa, evaluasi, label, jenis, ketergantungan, kesiapan kualitas dan koreksi teknik."
+        },
+        "documents": {
+          "title": "Dokumen",
+          "covers": "Ruang pengetahuan, dokumen, berkas, wireframe, pembagian tautan publik dan permintaan publikasi."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheet",
+          "covers": "Lembar, rentang, rumus, pencarian sel, baris, kolom dan pemformatan."
+        },
+        "tables": {
+          "title": "Tabel",
+          "covers": "Tabel tim: baris, kolom, tampilan tersimpan, serta impor dan ekspor CSV atau Excel. Hanya tersedia jika basis data tim diaktifkan."
+        },
+        "mail": {
+          "title": "Email",
+          "covers": "Kotak surat yang terhubung: mencari, membaca, mengatur, membuat draf, mengirim dengan batal kirim, dan menyimpan surat ke Nessie."
+        },
+        "channelsInbox": {
+          "title": "Kotak masuk Saluran",
+          "covers": "Belum dibaca, ruang, pesan langsung, utas dan pencarian; tandai sudah dibaca dan balas."
+        },
+        "calendar": {
+          "title": "Kalender",
+          "covers": "Siapa yang sibuk, pergi atau luang, jam kerja dan cuti Anda, rapat dan kalender Nessie."
+        },
+        "clientsInbox": {
+          "title": "Klien: Kotak masuk",
+          "covers": "Percakapan pelanggan lewat email, SMS, Facebook, Instagram dan obrolan: balas, terjemahkan dan atur tahap penjualan."
+        },
+        "clientsOutbox": {
+          "title": "Klien: Kotak keluar",
+          "covers": "Tinjau, sunting, jadwalkan dan kirim email dan SMS yang sudah disiapkan. Email dengan dokumen yang belum dibagikan, atau dari kotak surat pribadi, dikirim oleh seseorang."
+        },
+        "clientsSignatures": {
+          "title": "Klien: Tanda tangan email",
+          "covers": "Tanda tangan perusahaan, kolomnya, nilai anggota dan pengaturan default kotak surat."
+        },
+        "clientsContacts": {
+          "title": "Klien: Kontak",
+          "covers": "Pelanggan, daftar kontak, tautan identitas dan penggabungan duplikat."
+        },
+        "clientsCrm": {
+          "title": "Klien: CRM",
+          "covers": "Catatan CRM, kolom, relasi, jurnal, profil, keputusan dan saran."
+        },
+        "clientsImports": {
+          "title": "Klien: Impor",
+          "covers": "Sumber impor, serta penahapan, pemetaan dan menjalankan impor kontak."
+        },
+        "clientsFollowups": {
+          "title": "Klien: Tindak lanjut",
+          "covers": "Tugas tindak lanjut untuk pelanggan."
+        },
+        "clientsOutreach": {
+          "title": "Klien: Jangkauan",
+          "covers": "Kumpulan jangkauan dan templat pesan yang dapat dipakai ulang, termasuk mengirim dan membatalkan."
+        },
+        "clientsNewsletters": {
+          "title": "Klien: Buletin",
+          "covers": "Mendesain, mengirim dan menjadwalkan buletin, serta audiens, aset dan pengaturannya."
+        },
+        "clientsForms": {
+          "title": "Klien: Formulir",
+          "covers": "Formulir pendaftaran buletin, formulir kontak situs web, pendaftaran dan pengiriman."
+        },
+        "clientsChannels": {
+          "title": "Klien: Saluran",
+          "covers": "Akun email pelanggan, Facebook dan Instagram, obrolan situs web, akses, agen dan layanan."
+        },
+        "clientsPhone": {
+          "title": "Klien: Telepon",
+          "covers": "Mengajukan dan membeli nomor, siapa yang menjawabnya, serta melakukan dan mengalihkan panggilan."
+        },
+        "financeCash": {
+          "title": "Keuangan: Kas dan kuitansi",
+          "covers": "Pergerakan kas, kuitansi, laporan bank dan kategori."
+        },
+        "financeBilling": {
+          "title": "Keuangan: Penagihan dan faktur",
+          "covers": "Klien keuangan, faktur, kredit, PDF, penyelesaian dan sengketa. Sebagian rincian juga memerlukan izin baca papan, Klien, atau surat."
+        },
+        "financePayables": {
+          "title": "Keuangan: Tagihan pemasok",
+          "covers": "Tagihan pemasok dan usulan perubahan atasnya."
+        },
+        "financeLedger": {
+          "title": "Keuangan: Buku besar umum dan pembukuan",
+          "covers": "Peristiwa dan laporan buku besar, serta usulan jurnal dan penutupan."
+        },
+        "financeReports": {
+          "title": "Keuangan: Laporan dan kurs valuta asing",
+          "covers": "Laporan kas, ekspor, jadwal piutang, pengaturan pelaporan dan kurs valuta asing."
+        },
+        "approvals": {
+          "title": "Persetujuan",
+          "covers": "Permintaan yang menunggu keputusan, termasuk publikasi dokumen dan draf instruksi agen. Draf agen juga memerlukan <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agen",
+          "covers": "Agen dan pengaturannya, akses, komputer, keterampilan, memori, ruang, pemicu, sub-agen dan templat."
+        },
+        "builds": {
+          "title": "Dev: Build",
+          "covers": "Kapasitas pekerja build, keterlambatan antrean dan kemajuan build."
+        },
+        "codingSessions": {
+          "title": "Sesi pemrograman",
+          "covers": "Sesi pemrograman di komputer yang terhubung, meluncurkan dan mengatur sesinya, preferensi model dan jejak retro."
+        },
+        "website": {
+          "title": "Situs web",
+          "covers": "Peramban yang di-hosting di situs web tim Anda yang terdaftar."
+        },
+        "team": {
+          "title": "Tim",
+          "covers": "Mengganti avatar tim. Tidak memerlukan cakupan, hanya centang <strong>Ganti avatar tim</strong> di layar persetujuan."
+        }
+      },
+      "filing": "Sebagian perubahan menjangkau area lain dan memerlukan izin itu juga: menyimpan surat ke papan, ruang dokumen atau Keuangan, dan membuat tiket dari percakapan pelanggan.",
+      "teamAddress": "Program yang seharusnya hanya bekerja di satu tim bisa memakai alamat tim itu sendiri: <code>/mcp/teams/</code> diikuti id tim, di host yang sama. <code>nessie_team_target</code> mengembalikannya, dan id tim lain ditolak di sana. Tim itu harus salah satu yang diberikan kepada koneksi.",
+      "chatgpt": "<code>/mcp/chatgpt</code> menyajikan katalog yang lebih pendek untuk aplikasi ChatGPT Nessie. Semua alamat ini hanya menerima <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Hubungkan aplikasi yang diminta agen",
+    "text": [
+      "Ketika agen yang sedang Anda ajak bicara memerlukan aplikasi, agen dapat menaruh kartu <strong>Hubungkan aplikasi</strong> di percakapan."
+    ],
+    "steps": [
+      "Periksa agen mana yang meminta dan apa yang akan dipakai menurut kartu itu. Lalu pilih tombol <strong>Hubungkan</strong> dan nama aplikasinya.",
+      "Selesaikan login penyedia. Jika peramban memblokir jendela, pilih <strong>Buka login ↗</strong>. Jika aplikasi memerlukan kunci, masukkan kunci itu dan pilih <strong>Simpan dan verifikasi kunci</strong>.",
+      "Jika kartu itu berbunyi <strong>Pilih apa yang akan dihubungkan</strong>, pilih organisasi tempat agen harus bekerja."
+    ],
+    "after": [
+      "Koneksi ini untuk penggunaan Anda sendiri, dan hanya orang yang memintanya yang dapat memakai kartu tersebut. Permintaan kedaluwarsa setelah 30 menit. Minta agen lagi untuk mendapatkan kartu baru. Kartu yang bertuliskan <strong>Tidak dapat terhubung</strong> menawarkan <strong>Coba lagi</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Tambahkan aplikasi yang tidak ada di toko",
+    "text": [
+      "Jika penyedia memberi Anda alamat server MCP jarak jauh, Anda dapat menambahkannya sendiri."
+    ],
+    "steps": [
+      "Buka <strong>Apps</strong> lalu pilih <strong>Tambahkan aplikasi kustom</strong>.",
+      "Tempel alamat aman ke dalam <strong>Alamat aplikasi</strong>, beri <strong>Nama</strong> jika Anda mau, lalu pilih <strong>Tambahkan aplikasi</strong>.",
+      "Nessie memeriksa bagaimana aplikasi terhubung dan menampilkan rincian login sebelum membuat akun.",
+      "Pilih <strong>Connect for you</strong>, atau <strong>Connect for a project or channel</strong> untuk menyiapkannya bagi khalayak bersama, lalu selesaikan login."
+    ],
+    "after": [
+      "Tambahkan hanya alamat dari penyedia yang Anda percaya: agen yang Anda berikan aplikasi ini dapat mengirim informasi kepadanya. Pada koneksi bersama, kemampuan baru tidak dapat dipakai sampai pemilik atau admin organisasi meninjaunya dengan <strong>Tinjau kemampuan baru</strong> di tab <strong>Manage</strong> aplikasi."
+    ]
   }
 }

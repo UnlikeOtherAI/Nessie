@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Administratorët vendosin çfarë ka lidhur kompania për agjentët e saj, cilat aplikacione mund ose duhet t'i lidhin personat, dhe cilat vegla të lidhura mund t'i përdorin agjentët. Kjo faqe mbulon ato detyra. Për të lidhur një shërbim për vete, shih <connectApp>Lidh një shërbim te Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Admin</strong> → <strong>Lidhjet e kompanisë</strong>: kutitë postare të përbashkëta, faqja kryesore e shfletuesit dhe aplikacionet e kyçura. Vetëm pronarët dhe administratorët e organizatës.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: kyç një aplikacion ose kërkoje të detyrueshëm.",
+      "<strong>Admin</strong> → <strong>Të avancuara</strong> → <strong>Regjistri i veglave</strong>: miro ose çaktivizo vegla. Vetëm pronarët dhe administratorët e organizatës."
+    ]
+  },
+  "company": {
+    "title": "Shiko çfarë ka lidhur kompania",
+    "text": [
+      "Nën <strong>Llogaritë</strong>, <strong>Lidhjet e kompanisë</strong> liston llogaritë e ekipit ku punon dhe ato të gjithë organizatës. Çdo rresht thotë kujt i përket."
+    ],
+    "steps": [
+      "Hap <strong>Admin</strong> → <strong>Lidhjet e kompanisë</strong>.",
+      "Zgjidh një llogari për të hapur faqen e saj.",
+      "Përdor <strong>Agjentët me qasje</strong> për të zgjedhur cilët agjentë mund të punojnë me të, <strong>Kontrollo qasjen</strong> për të testuar një agjent hap pas hapi, dhe <strong>Përdoret në</strong> për të parë çfarë do të ndalonte së punuari nëse llogaria do të hiqej."
+    ],
+    "after": [
+      "Për të parë lidhjet e një ekipi tjetër, kalo te ai ekip. Nëse një lidhje ndalon së punuari, shih <repair>Riparo ose shkëput një shërbim</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Lidh një kuti postare të përbashkët",
+    "text": [
+      "Një kuti postare e përbashkët është si support@ ose hello@, që ekipi e përdor tashmë. Agjentët e lexojnë dhe i përgjigjen drejtpërdrejt prej saj; asgjë nuk kopjohet në Nessie."
+    ],
+    "steps": [
+      "Hap <strong>Admin</strong> → <strong>Lidhjet e kompanisë</strong> dhe gjej <strong>Kutitë postare të përbashkëta për</strong> ekipin tënd.",
+      "Fut adresën e kutisë postare dhe vazhdo. Nessie kërkon cilësimet e serverit të postës. Identifikohu te ofruesi, ose fut fjalëkalimin ose fjalëkalimin specifik të aplikacionit që kërkon.",
+      "Hap kutinë e re në listë dhe ndiz agjentët që mund ta përdorin."
+    ],
+    "after": [
+      "Një agjent ka nevojë edhe që vegla e kutive postare të jetë e ndezur në listën e veglave të tij. Qasja te një kuti postare tregon cilën kuti mund të përdorë; çelësi i veglës tregon nëse mund të përdorë kutitë postare fare.",
+      "Një adresë emaili e kompanisë që ofron Nessie konfigurohet diku tjetër; shih <emailAddresses>adresat e emailit të kompanisë</emailAddresses>. Për llogaritë Gmail dhe Drive, shih <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Cakto faqen kryesore të shfletuesit në cloud",
+    "text": [
+      "Nessie ofron shfletuesin në cloud; nuk ka llogari për të lidhur. Seksioni <strong>Shfletuesi</strong> i <strong>Lidhjet e kompanisë</strong> tregon nëse shfletuesit në cloud janë të lidhur dhe, aty ku është caktuar një çmim, sa kushton një minutë."
+    ],
+    "steps": [
+      "Te seksioni <strong>Shfletuesi</strong>, gjej <strong>Faqja kryesore për gjithë organizatën</strong> ose faqen kryesore të ekipit tënd.",
+      "Fut një adresë publike interneti. Një shfletues hapet atje para se një agjent të shkojë kudo tjetër. Lëre fushën bosh për të ndjekur nivelin mbi të."
+    ],
+    "after": [
+      "Koha e shfletuesit paguhet me kredite të paradhënë; shih <billing>Kredite dhe faturimi</billing>. Për përdorimin e një shfletuesi me një agjent, shih <browsers>Shfletuesit</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Kyç një aplikacion",
+    "text": [
+      "Anëtarët nuk mund ta lidhin vetë një aplikacion të kyçur. Llogaritë që janë lidhur tashmë vazhdojnë të punojnë deri në heqjen e tyre nga dikush."
+    ],
+    "steps": [
+      "Hap <strong>Apps</strong>, hape aplikacionin dhe shko te <strong>Menaxho</strong>.",
+      "Shtyp <strong>Kyç për organizatën tënde</strong> dhe konfirmo."
+    ],
+    "after": [
+      "Aplikacionet që ke kyçur listohen nën <strong>Aplikacionet e kyçura</strong> te <strong>Lidhjet e kompanisë</strong>, ku mund t'i çkyçësh. Personat që administrojnë një Nessie mund të kyçin gjithashtu një aplikacion për çdo organizatë mbi të, dhe vetëm ata mund ta heqin atë kyçje.",
+      "Një aplikacion që thotë se është i bllokuar për organizatën tënde nuk mund të lidhet fare."
+    ]
+  },
+  "required": {
+    "title": "Kërko një aplikacion",
+    "text": [
+      "Çdo person kërkohet të lidhë një aplikacion të detyrueshëm me llogarinë e vet. Pronarët dhe administratorët e një ekipi mund të kërkojnë një aplikacion për ekipin e tyre. Pronarët dhe administratorët e organizatës mund ta kërkojnë edhe për gjithë organizatën ose për një projekt."
+    ],
+    "steps": [
+      "Hap <strong>Apps</strong> dhe hape aplikacionin.",
+      "Nëse aplikacioni ka tashmë një llogari, hap <strong>Llogaritë</strong>. Përndryshe shtyp <strong>Lidh për ty</strong> dhe lëre <strong>Kush mund ta përdorë</strong> te <strong>Vetëm ti</strong>.",
+      "Ndiz <strong>E detyrueshme për gjithë ekipin</strong>, <strong>E detyrueshme për gjithë organizatën</strong> ose <strong>E detyrueshme për një projekt</strong>. Për një projekt, zgjidhe më parë.",
+      "Nëse dëshiron, ndrysho <strong>Prioritetin</strong>. Numrat më të vegjël listohen të parët."
+    ],
+    "after": [
+      "Çelësi ruhet menjëherë, pavarësisht nëse vazhdon të lidhësh vetë aplikacionin. Aplikacionet e integruara në Nessie nuk mund të kërkohen.",
+      "Një person që nuk ka lidhur një aplikacion të detyrueshëm sheh <strong>Veprimet e kërkuara</strong> kur identifikohet ose rifreskon faqen, me <strong>Lidh</strong> pranë çdo aplikacioni. Mund ta mbyllë, dhe do ta shohë përsëri. Një kërkesë e projektit arrin te anëtarët e atij projekti. Mysafirët nuk pyeten."
+    ]
+  },
+  "registry": {
+    "title": "Shfleto regjistrin e veglave",
+    "text": [
+      "Regjistri liston çdo vegël që mund t'i jepet një agjenti: ato që ofron Nessie, ato që vijnë nga aplikacionet e lidhura, dhe ato nga një seancë e çiftuar."
+    ],
+    "steps": [
+      "Hap <strong>Admin</strong> → <strong>Të avancuara</strong> → <strong>Regjistri i veglave</strong>.",
+      "Ngushto listën me skedat <strong>Të gjitha</strong>, <strong>Të integruara</strong>, <strong>Të personalizuara</strong>, <strong>Apps</strong> dhe <strong>Seanca</strong>, filtrin e statusit ose <strong>Kërko veglat</strong>.",
+      "Zgjidh një vegël për të lexuar çfarë bën dhe cilët agjentë mund ta përdorin."
+    ]
+  },
+  "approve": {
+    "title": "Miro ose çaktivizo një vegël të lidhur",
+    "text": [
+      "Një vegël nga një aplikacion i lidhur për një ekip, projekt ose organizatë pret shqyrtimin përpara se çdo agjent ta thërrasë. Nëse aplikacioni ndryshon më vonë atë që bën një vegël, ajo pret sërish. Veglat e integruara nuk shqyrtohen këtu."
+    ],
+    "steps": [
+      "Te regjistri, zgjidh <strong>Në pritje të shqyrtimit</strong> te filtri i statusit.",
+      "Hap një vegël, lexo çfarë bën dhe shtyp <strong>Miro</strong> ose <strong>Çaktivizo</strong>.",
+      "Për të vendosur për disa njëherësh, shëno ato në listë, shtyp <strong>Shqyrto veglat e zgjedhura</strong>, pastaj <strong>Miro të zgjedhurat</strong> ose <strong>Çaktivizo të zgjedhurat</strong>."
+    ],
+    "after": [
+      "Kontrollo çfarë bën secila vegël përpara se ta miratosh. Disa mund të ndryshojnë ose fshijnë të dhëna. Asnjë agjent nuk mund të thërrasë një vegël të çaktivizuar. Skeda <strong>Menaxho</strong> e një aplikacioni ofron gjithashtu shqyrtimin e aftësive të reja."
+    ]
+  },
+  "agents": {
+    "title": "Zgjidh cilët agjentë marrin një vegël",
+    "text": [
+      "Miratimi i një vegle nuk e jep gjithmonë atë te një agjent. Çfarë bën më pas varet nga ajo që thotë faqja e veglës nën <strong>Qasja e agjentit</strong>."
+    ],
+    "items": [
+      "Nëse vegla është e fikur si parazgjedhje, ndiz rreshtin e secilit agjent që duhet ta ketë. Fikja e një rreshti heq vetëm atë leje.",
+      "Përndryshe, zgjidh veglën te faqja e secilit agjent, së bashku me veglat e tjera. Shih <agentAccess>Jep qasje një agjenti</agentAccess>."
+    ],
+    "after": [
+      "Faqja e një aplikacioni tregon kush mund ta përdorë nën <strong>Agjentët me qasje</strong>. Asistenti Personal i ka gjithmonë të gjitha veglat e integruara për të cilat është i përshtatshëm."
+    ]
+  },
+  "overrides": {
+    "title": "Shiko çfarë cakton një ekip për vete",
+    "text": [
+      "Hap <strong>Admin</strong> → <strong>Ekipet</strong>, hap ekipin dhe zgjidh <strong>Përjashtimet</strong>. Ai tregon vlerat në fuqi për ekipin, përfshirë <strong>Kutitë e lidhura postare</strong>, <strong>Qasja te shfletuesi</strong> dhe <strong>Faqja kryesore</strong>. Çdo rresht hap faqen ku ndryshohet cilësimi. Skeda plotësohet vetëm për ekipin ku punon. Shih <teams>Ekipet dhe organizata jote</teams>."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Në pritje të shqyrtimit",
+        "meaning": "Vegla pret një administrator. Asnjë agjent nuk mund ta thërrasë ende."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Vegla është miratuar ose vjen me Nessie. Një agjent që e merr mund ta thërrasë."
+      },
+      {
+        "term": "Çaktivizuar",
+        "meaning": "Asnjë agjent nuk mund ta thërrasë veglën."
+      },
+      {
+        "term": "I kyçur",
+        "meaning": "Anëtarët nuk mund ta lidhin vetë aplikacionin. Llogaritë ekzistuese vazhdojnë të punojnë."
+      },
+      {
+        "term": "E detyrueshme",
+        "meaning": "Çdo person që arrin kërkesa është i pyetur të lidhë llogarinë e vet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Lidhjet e kompanisë janë ato në të cilat është identifikuar kompania. Aplikacionet janë katalogu i shërbimeve që mund të lidhen.",
+      "Lidhjet e një ekipi tjetër nuk shfaqen derisa të kalosh te ai.",
+      "Kërkimi i një aplikacioni nuk e lidh atë për askënd: çdo person identifikohet me llogarinë e vet."
+    ]
+  }
+}

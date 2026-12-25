@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Napiszesz zgłoszenie dotyczące małej zmiany na stronie internetowej kawiarni, poprosisz agenta, aby rozpoczął dla niego sesję programistyczną na twoim komputerze, i sprawdzisz pull request, który wróci. Sesję rozpoczynasz sam z kanału projektu, więc widzisz każdy etap, zanim pozwolisz agentowi pracować nad zgłoszeniami bez nadzoru."
+    ],
+    "items": [
+      "Własny komputer podłączony do zespołu, z repozytorium strony kawiarni. Zob. <computer>Podłącz Nessie Computer i pozwól agentowi go użyć</computer>.",
+      "<t3>T3 Code</t3> uruchomiony na tym komputerze, zalogowany do Claude Code albo Codex, z repozytorium dodanym jako projekt. Komputer musi też móc wypchnąć gałąź i otworzyć pull request na GitHub albo Forgejo.",
+      "Projekt z tablicą, w którym jesteś członkiem i możesz edytować. Zob. <project>Planuj pracę na tablicy</project>.",
+      "Agent udostępniony zespołowi, dodany do <channels>kanału</channels> projektu i dozwolony na twoim komputerze w karcie <computers>Agenci</computers>. W tym poradniku nazywa się <strong>CTO</strong>. Zob. <agent>Utwórz swojego pierwszego agenta</agent>.",
+      "Zweryfikowany webhook repozytorium w projekcie. Nessie nie rozpocznie sesji T3 Code bez niego. Jego ustawienie wymaga właściciela albo administratora organizacji i istniejącego pull requestu powiązanego ze zgłoszeniem: postępuj według <repository>Odsyłaj recenzje z GitHub lub Forgejo do sesji programistycznej</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Napisz zgłoszenie",
+    "steps": [
+      "Otwórz tablicę projektu i naciśnij <strong>Nowe zadanie</strong>. Otworzy się okno nowego zgłoszenia.",
+      "W polu <strong>Tytuł</strong> wpisz <strong>Dodaj godziny otwarcia w niedzielę</strong>.",
+      "W polu <strong>Opis</strong> wpisz: „Pokaż godziny 10:00–16:00 w niedzielę na stronie godzin otwarcia. Godziny w dni robocze zostaw bez zmian.”",
+      "Naciśnij <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się na tablicy z numerem złożonym ze skrótu nazwy projektu i licznika, na przykład <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Rozpocznij pracę",
+    "steps": [
+      "Otwórz kanał projektu i naciśnij przycisk <strong>Uruchom na komputerze</strong> w polu wiadomości. Otworzy się okno o tej samej nazwie.",
+      "W sekcji <strong>Agent</strong> wybierz <strong>CTO</strong>. W sekcji <strong>Co może robić</strong> wybierz <strong>Lokalne aplikacje na tym komputerze</strong>, a w sekcji <strong>Komputer</strong> wybierz <strong>Prywatny komputer</strong>.",
+      "W polu <strong>Instrukcja</strong> wpisz: „Przeczytaj zgłoszenie CAF-1. Rozpocznij sesję T3 Code w repozytorium strony kawiarni, wprowadź zmianę, uruchom testy i otwórz pull request, który w nazwie zawiera CAF-1. Podaj mi adres tego pull requestu.” Użyj własnego numeru zgłoszenia.",
+      "Naciśnij <strong>Uruchom sesję na komputerze</strong>. Twoja instrukcja pojawi się w kanale, a agent odpowie, gdy rozpocznie sesję."
+    ]
+  },
+  "follow": {
+    "title": "3. Śledź sesję programistyczną",
+    "steps": [
+      "Otwórz <strong>Dev</strong> w pasku bocznym i naciśnij <strong>T3 Sessions</strong> w jego menu. Nowa sesja jest na liście i nosi nazwę od projektu i zadania.",
+      "Otwórz sesję. Widzisz instrukcje, które otrzymała, to, co napisał agent programujący, i każde narzędzie, którego użył. Poczekaj, aż zgłosi pull request."
+    ],
+    "after": [
+      "Jeśli sesja poprosi o zatwierdzenie albo sekret, otwórz ją w T3 Code i odpowiedz tam. Aby dać jej kolejne polecenia, wpisz w polu wiadomości i naciśnij <strong>Wyślij</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Sprawdź pull request",
+    "steps": [
+      "Otwórz pull request pod adresem, który podał agent albo sesja, na GitHub lub Forgejo. Przeczytaj zmienione pliki i wyniki jego sprawdzeń.",
+      "Jeśli coś trzeba zmienić, wyślij sesji wiadomość z opisem, co, a potem poczekaj, aż wypchnie zmiany ponownie. Gdy będziesz zadowolony, zatwierdź i scal pull request.",
+      "Otwórz zgłoszenie na tablicy, wklej adres pull requestu do pola komentarza i naciśnij <strong>Opublikuj</strong>. Potem przeciągnij zgłoszenie do <strong>Gotowe</strong>."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Udało się, jeśli scalony pull request pokazuje niedzielne godziny i wymienia twoje zgłoszenie, a zgłoszenie jest w <strong>Gotowe</strong>."
+    ],
+    "items": [
+      "Agent mówi, żeby zweryfikować i włączyć webhook repozytorium. Webhook z listy na górze brakuje albo jest wstrzymany: postępuj według <repository>kroków dla webhooka</repository> i wybierz <strong>Wznów</strong> przy wyzwalaczu.",
+      "Agent mówi, że T3 Code nie działa albo nie może znaleźć kopii roboczej. Otwórz T3 Code na komputerze, upewnij się, że repozytorium jest jednym z jego projektów, i naciśnij <strong>Uruchom na komputerze</strong> ponownie."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<devTickets>Śledź pracę nad zgłoszeniami w Dev</devTickets>.",
+      "<unattended>Pozwól agentowi pracować nad zgłoszeniami, gdy cię nie ma</unattended>.",
+      "<factory>Ustaw przepływ pracy z niezależnym przeglądem</factory>."
+    ]
+  }
+}

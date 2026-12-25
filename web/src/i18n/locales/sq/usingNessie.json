@@ -59,6 +59,96 @@
         "Administrimi dhe Cilësimet tuaja kanë të njëjtat faqe si aplikacioni në ueb; çfarë shihni varet nga roli juaj. Lidhjet drejt faqeve të Nessie në përgjigjen e një agjenti ose në një kartë hapen në aplikacion. Lidhjet e ndara dhe formularët publikë hapen në shfletues.",
         "Për të raportuar një problem, tundni telefonin ose tabletin. Hapen përshtypjet me një pamje të ekranit të bashkëngjitur, të cilën mund ta hiqni para dërgimit. Nuk ndodh asgjë kur në ekran ka një fjalëkalim ose çelës."
       ]
+    },
+    "searchCovers": {
+      "title": "Çfarë mbulon kërkimi",
+      "text": [
+        "Faqja e plotë e kërkimit shikon këto grupe, dhe shfaq vetëm atë që ju lejohet të hapni: Agjentët, Aplikacionet, Bordet, Kanalet, Kompjuterat, Llogaritë e lidhura, Bisedat, Regjistrimet e klientëve, Panelet, Dokumentet, Postat e agjentëve, Postat e lidhura, Kujtesa, Mesazhet, Personat, Projektet, Hapësirat e dokumenteve, Punët në grup, Sesionet e kompjuterit, Biletat dhe Shkaktarët.",
+        "<strong>Tekst i plotë</strong> gjen fjalët që shkruat. <strong>Semantik</strong> i mban ato përputhje dhe shton përputhje sipas kuptimit mes mesazheve, biletave, dokumenteve dhe kujtesave."
+      ],
+      "after": [
+        "Një rresht mbi rezultatet ju thotë kur një grup dha vetëm një pjesë të rezultateve, zgjati shumë, nuk mundi të arrihej, nuk është lidhur ende, ose nuk kërkohet sepse seksioni i tij është fikur për ju."
+      ]
+    },
+    "alertKinds": {
+      "title": "Çfarë arrin te Alarmet",
+      "text": [
+        "Cilat prej këtyre i shihni varet nga roli juaj dhe nga ç’merrni pjesë."
+      ],
+      "terms": [
+        {
+          "term": "Bisedat",
+          "meaning": "Dikush ju përmend, shpall një njoftim, ose ju telefonon dhe ju e humbni. Shihni <calls>Telefonatat</calls>."
+        },
+        {
+          "term": "Ftesat",
+          "meaning": "Ju ftohen në një ekip. Shtypni <strong>Prano</strong> te rreshti."
+        },
+        {
+          "term": "Miratimet",
+          "meaning": "Një person ose një agjent ka nevojë për miratimin tuaj."
+        },
+        {
+          "term": "Puna",
+          "meaning": "Puna ju caktohet, një kujtesë detyre është për t’u bërë, ose një biletë që ndiqni ndryshon."
+        },
+        {
+          "term": "Dokumentet",
+          "meaning": "Njohuria publikohet për ju, një dokument ndahet me ju, ose një skedar i sinkronizuar ka nevojë për vendimin tuaj."
+        },
+        {
+          "term": "Automatizimet",
+          "meaning": "Një detyrë e planifikuar ndalon, një ekzekutim i rrjedhës së punës dështon, një punë në grup kërkon vëmendje, një burim tabele ndalon sinkronizimin, ose një shkaktar biletash ka nevojë për qasje të makinës."
+        },
+        {
+          "term": "Kompjuterat dhe kodimi",
+          "meaning": "Një sesion kodimi ka nevojë për ju ose ka përfunduar, ose sinkronizimi i dokumenteve ose një model lokal në kompjuterin tuaj kërkon vëmendje."
+        },
+        {
+          "term": "Lidhjet",
+          "meaning": "Një llogari emaili ose kalendari e juaja pushon së punuari, ose një kanal Clients kërkon vëmendje."
+        },
+        {
+          "term": "Administrimi",
+          "meaning": "Buxhetet, faturimi i ekipit, qasja automatike e ekipit, kërkesat për numra telefoni dhe shqetësimet për dikë që mbikëqyrni, për personat përgjegjës për to."
+        }
+      ],
+      "after": [
+        "Heshtja e një biseda ndal njoftimet e saj push, jo alarmet e saj. Për të zgjedhur çfarë arrin te pajisjet tuaja, shihni <kinds>çfarë mund të njoftoheni</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Dërgoni reagim",
+      "steps": [
+        "Hapni menynë e llogarisë suaj dhe zgjidhni <strong>Dërgo reagim</strong>. Hapet faqja <strong>Reagimet</strong>.",
+        "Shtypni <strong>Dërgo reagim</strong>.",
+        "Plotësoni <strong>Titull</strong> dhe <strong>Detajet</strong>. Thoni çfarë ndodhi dhe çfarë prisnit.",
+        "Për të shtuar një pamje ekrani ose një skedar tjetër, shtypni <strong>Bashkëngjit skedarin</strong>.",
+        "Shtypni <strong>Dërgo reagim</strong>."
+      ],
+      "text": [
+        "Reagimi regjistrohet si një çështje GitHub që mban emrin dhe adresën tuaj të emailit. Si parazgjedhje shkon te depoja publike e Nessie, kështu që mos shkruani asgjë private në të. Vetë skedari bashkëngjitur nuk kopjohet atje, vetëm emri i tij."
+      ],
+      "after": [
+        "<strong>Reagimet tuaja</strong> liston çfarë keni dërguar. <strong>Dërguar në GitHub</strong> ka një lidhje <strong>Shiko çështjen</strong>. <strong>Regjistruar</strong> do të thotë se Nessie e ruajti pa hapur një çështje, dhe <strong>Dërgimi dështoi</strong> do të thotë se hapja dështoi, megjithëse Nessie e ruajti tekstin tuaj."
+      ]
+    },
+    "strip": {
+      "title": "Mesazhi mbi aplikacion",
+      "text": [
+        "Personat që e drejtojnë Nessie mund të shfaqin një mesazh të shkurtër në një shirit mbi aplikacionin. Nëse ka një lidhje, zgjidhni shiritin për ta hapur. Shtypni × për ta mbyllur në atë pajisje. Një version i ri i mesazhit shfaqet sërish."
+      ]
+    },
+    "accounts": {
+      "title": "Përdorni disa llogari",
+      "steps": [
+        "Hapni menynë e llogarisë suaj.",
+        "Shtypni <strong>+</strong> pranë emrit tuaj (<strong>Shto një llogari tjetër</strong>) dhe hyni.",
+        "Për të ndërruar llogarinë, hapni menynë përsëri dhe zgjidhni tjetrën."
+      ],
+      "after": [
+        "Një pajisje mban deri në gjashtë llogari. Për të shtuar një tjetër pas kësaj, dilni nga një prej tyre. Kur ka më shumë se një të hyrë, hyrja për dalje e emëron llogarinë nga e cila del."
+      ]
     }
   }
 }

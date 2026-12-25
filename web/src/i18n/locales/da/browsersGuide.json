@@ -11,21 +11,54 @@
       "Hvis du vil skifte computer, skal du åbne vælgeren igen og vælge en anden. <strong>Ryd browservalg</strong> fjerner valget for fremtidige beskeder. Brug <strong>Aktivitet i denne samtale</strong> for at kontrollere et browserjob, eller tryk på <strong>Stop</strong>, mens det arbejder."
     ]
   },
+  "manage": {
+    "title": "Administrer dine forbundne browsere",
+    "text": [
+      "Hver Mac eller Windows-pc, hvor du er logget ind i Nessie, og hver Kelpie-browser, der er logget ind med din konto, står på din liste. Kun du kan se listen."
+    ],
+    "steps": [
+      "Åbn <strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong> › <strong>Browsere</strong>. Under <strong>Vælg en browser</strong> kan du også trykke på <strong>Administrer dine browsere</strong>.",
+      "Under <strong>Dine browsere</strong> trykker du på <strong>Afbryd</strong> ved en browser, du ikke længere vil have Nessie til at bruge, og bekræfter. Den holder op med at modtage opgaver fra Nessie, og arbejde, der allerede kører der, bliver stoppet.",
+      "For at lade den arbejde igen trykker du på <strong>Tillad forbindelse</strong>. Den vises som offline, indtil computeren forbinder igen.",
+      "Under <strong>Din browseraktivitet</strong> kan du se, hvad dine browsere har gjort i det team, du er i, og trykke på <strong>Stop</strong> ved arbejde, der stadig kører."
+    ],
+    "terms": [
+      {
+        "term": "Klar",
+        "meaning": "Browseren er forbundet og kan tage imod opgaver."
+      },
+      {
+        "term": "Kan åbnes",
+        "meaning": "Computeren er logget ind, og Nessie kan åbne dens browservindue, når det er nødvendigt."
+      },
+      {
+        "term": "Sat på pause, Logget ud, Offline",
+        "meaning": "Browseren kan ikke tage imod opgaver nu. Genoptag den, log ind, eller åbn appen på den computer."
+      },
+      {
+        "term": "Afbrudt",
+        "meaning": "Du har afbrudt den. Tryk på <strong>Tillad forbindelse</strong> for at bruge den igen."
+      }
+    ],
+    "after": [
+      "At stoppe arbejdet fortryder ikke det, der allerede er sket på en webside."
+    ]
+  },
   "where": {
     "title": "Sådan finder du den",
     "items": [
       "<strong>I samtalen.</strong> Mens agenten bruger sin browser, sidder et levende billede af den nederst til højre i samtalen, over beskedfeltet.",
       "<strong>Kolonnen Browser.</strong> Tryk på <strong>Browser</strong> i listen til højre i en samtale med agenten. På en telefon er <strong>Browser</strong> i samtalens sidehoved.",
       "<strong>Din egen browser.</strong> Åbn din samtale med dig selv, og tryk på <strong>Browser</strong>. Det er her, du logger ind på de konti, dine agenter bruger.",
-      "<strong>Hvem der må bruge en browser.</strong> Åbn agenten, derefter <strong>Adgang</strong>, og find kontakten <strong>Browser</strong> under <strong>Cloudbrowser</strong>."
+      "<strong>Hvem der må bruge en browser.</strong> Åbn agenten, og gå til <strong>Avanceret</strong> → <strong>Adgang</strong>, og find kontakten <strong>Browser</strong> under <strong>Cloudbrowser</strong>."
     ]
   },
   "before": {
     "title": "Før du bruger cloudbrowseren",
     "steps": [
-      "En superbruger for hele Nessie-instansen opretter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Du behøver ingen API-nøgle. Se din forudbetalte saldo under <strong>Fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedsabonnement.",
+      "En superbruger på Nessie-installationen opsætter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Nessie leverer den konto, så du forbinder ikke en selv, og du har ikke brug for en API-nøgle. Tjek din forudbetalte saldo under <strong>Kreditter og fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedlige abonnement.",
       "Hvis browseren meddeler, at faktureringen kræver opmærksomhed, skal du vælge <strong>Åbn fakturering</strong> eller kontakte din organisations administrator.",
-      "Slå <strong>Browser</strong> til på agentens fane <strong>Adgang</strong>. En agent uden den åbner aldrig en browser.",
+      "Slå <strong>Browser</strong> til under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> for at tillade betalt cloudbrowsing.",
       "Log ind én gang på de konti, agenten skal bruge, som beskrevet under <signIn>Logins og adgangskoder</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Hvis kontrollen udløb, skal du trykke på <strong>Overtag kontrollen</strong> igen. Hvis et andet af dine vinduer har kontrollen, skal du trykke på <strong>Overtag kontrollen her</strong> for at flytte den."
     ]
   },
+  "controls": {
+    "title": "Brug browserens knapper",
+    "text": [
+      "Kolonnen Browser viser de faner, browseren blev efterladt med, og hvornår de sidst blev set. Tryk på <strong>Åbn browser</strong> for at hente dem frem igen. For at styre siden trykker du på <strong>Fuld skærm</strong> og overtager styringen. Linjen der har:"
+    ],
+    "items": [
+      "<strong>Tilbage</strong>, <strong>Frem</strong> og <strong>Genindlæs</strong>.",
+      "En liste over faner, når mere end én er åben.",
+      "Adressefeltet. Det accepterer kun <code>https</code>-adresser; tryk på Enter for at gå derhen.",
+      "<strong>Vinduesstørrelse</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Bred</strong>, <strong>Tablet</strong> eller <strong>Telefon</strong>. Hvis nogen andre bruger browseren, kan størrelsen ændre sig, når du er den eneste i den.",
+      "<strong>Startside</strong>, som fører til forsiden."
+    ],
+    "after": [
+      "En ny browser åbner på startsiden. For at vælge din egen åbner du <strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong> › <strong>Browsere</strong> og udfylder <strong>Startside</strong>. Organisationsejere og -administratorer angiver organisationens og teamets startsider under <strong>Virksomhedsforbindelser</strong> og kan låse dem. Lad feltet være tomt for at bruge niveauet over."
+    ]
+  },
   "handoff": {
     "title": "Log ind, når agenten giver dig browseren",
     "steps": [
@@ -85,12 +134,52 @@
       "Vælg knappen <strong>Giv tilbage til</strong> med din agents navn. Det besvarer kortet, så agenten kan fortsætte."
     ]
   },
+  "reset": {
+    "title": "Log ud og nulstil en browser",
+    "text": [
+      "En nulstilling fjerner alle logins i browseren og starter den igen uden gemte faner. Du kan ikke fjerne ét enkelt websted alene."
+    ],
+    "steps": [
+      "Til din personlige browser eller teambrowseren åbner du din samtale med dig selv, trykker på <strong>Browser</strong> og vælger <strong>Personlig</strong> eller <strong>Team</strong>. Til en agents browser kan du også åbne agenten og gå til <strong>Avanceret</strong> → <strong>Adgang</strong>.",
+      "Luk browseren, hvis den er åben.",
+      "Tryk på <strong>Log ud og nulstil</strong> og bekræft."
+    ],
+    "items": [
+      "Kun du kan nulstille din personlige browser.",
+      "Teambrowseren kan nulstilles af enhver, der har logget ind på et websted i den, eller af en organisationsejer eller -administrator. Nulstillingen rammer alle agenter i teamet.",
+      "En nulstilling logger dig ikke ud af selve tjenesterne. Det gør du på hver tjenestes egen sikkerhedsside.",
+      "<strong>Dine browserlogins</strong>, under <strong>Forbundne konti</strong> › <strong>Browsere</strong>, viser de tjenester, du har logget ind i, og hvilken browser der har hvert login."
+    ]
+  },
   "signIn": {
     "title": "Logins og adgangskoder",
     "items": [
       "<strong>Log ind én gang.</strong> Åbn din samtale med dig selv, tryk på <strong>Browser</strong>, vælg <strong>Team</strong>, og log ind på kontoen, som du plejer. Nessie beder dig bekræfte, at login deles med hele teamet. Fra da af arbejder agenter med browseradgang i den konto.",
       "<strong>Personligt forbliver personligt.</strong> Vælg <strong>Personlig</strong> for dine egne konti. De bruges kun i dine private samtaler med dine egne agenter.",
       "<strong>Adgangskoder bliver hos personerne.</strong> Når en side kræver en adgangskode eller en kode, beder agenten dig om den med et kort i samtalen. Det du skriver, går direkte ind i feltet på den side; agenten ser det aldrig, og det gemmes ikke i samtalen."
+    ]
+  },
+  "which": {
+    "title": "Vælg din personlige browser, teambrowseren eller et privat vindue",
+    "text": [
+      "I din samtale med dig selv trykker du på <strong>Browser</strong> og vælger én, før du trykker på <strong>Åbn browser</strong>. <strong>Personlig</strong> er valgt fra start."
+    ],
+    "terms": [
+      {
+        "term": "Personlig",
+        "meaning": "Din egen browser i dette team. Websteder, du logger ind på, forbliver logget ind for din personlige assistent og dine personlige agenter i dine private samtaler, og for ingen andre."
+      },
+      {
+        "term": "Team",
+        "meaning": "Teambrowseren. Alle agenter i dette team kan bruge de websteder, du logger ind på. Før du overtager styringen, spørger Nessie: <strong>Del dine logins med hele teamet?</strong> Tryk på <strong>Del med teamet</strong> for at fortsætte."
+      },
+      {
+        "term": "Privat",
+        "meaning": "Et vindue til et websted, du ikke stoler på. Intet gemmes: ingen logins og ingen faner."
+      }
+    ],
+    "after": [
+      "Når du er færdig i en browser, du selv har åbnet, trykker du på <strong>Færdig</strong>."
     ]
   },
   "words": {

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Forbind din Google-konto, så kan de agenter, du taler med, arbejde med Gmail, Google Kalender, Meet, Kontakter, Drive, Docs, Sheets og Slides på dine vegne: finde en mail og udarbejde et svar, tjekke hvornår du er ledig, læse en fil i Drive eller tilføje rækker i et spreadsheet. Du vælger hver tilladelse. At sende en mail og at ændre et dokument eller et spreadsheet venter på din godkendelse."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Dine indstillinger</strong> → <strong>Google</strong>: forbind en konto, vælg hvad agenter må gøre, og åbn hver konto.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Kalender</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> eller <strong>Google Slides</strong> → <strong>Forbind</strong>, og derefter <strong>Administrér Google-tjenester</strong>. Den åbner den samme side.",
+      "I en samtale: når en agent har brug for en konto eller en tilladelse, du ikke har givet, fører et kort med overskriften <strong>Google-konto nødvendig</strong> eller <strong>Tilladelse nødvendig</strong> dig dertil, med <strong>Forbind Google</strong> eller <strong>Administrér Google-tjenester</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Google-login skal være sat op på dit Nessie. Hvis siden siger, at Google ikke er tilgængelig, så spørg den, der driver det.",
+      "Brug din egen Google-konto. I en Google Workspace-organisation kan din administrator begrænse, hvilke tilladelser du kan give.",
+      "En tilladelse markeret <strong>Ikke tilgængelig endnu</strong> er ikke slået til på dit Nessie. Den, der driver det, skal slå den til, før nogen kan give den. Drive, Docs, Sheets og Slides er ikke slået til som standard.",
+      "Din personlige assistent kan bruge Google, så snart du har givet en tilladelse. Enhver anden agent skal også have sine Google-værktøjer slået til under <strong>Adgang</strong> på sin side."
+    ]
+  },
+  "connect": {
+    "title": "Forbind din konto",
+    "steps": [
+      "Åbn <strong>Dine indstillinger</strong> → <strong>Google</strong>. Hvis du allerede har en konto på listen og vil have en anden, så vælg <strong>Forbind Google</strong>.",
+      "Hver tilladelse er slået til fra start. Slå de fra, du ikke vil have.",
+      "Vælg <strong>Giv tilladelse til de valgte</strong>, eller <strong>Giv tilladelse til alle</strong> for alle de tilgængelige.",
+      "Accepter på Googles samtykkeside. Du kommer tilbage til Nessie, og din konto vises på listen."
+    ],
+    "after": [
+      "Vil du ændre adgangen senere, så åbn kontoen. Under <strong>Tilladelser</strong> vælger du <strong>Giv</strong> for at bede Google om en tilladelse, eller <strong>Bloker</strong> for at slå en fra i Nessie uden at afbryde forbindelsen."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Vælg hvilke agenter der må bruge din Gmail",
+    "text": [
+      "Gmail har sin egen liste over agenter oven i dine tilladelser. Din personlige assistent er tilladt, når du forbinder."
+    ],
+    "steps": [
+      "Åbn <strong>Dine indstillinger</strong> → <strong>Google</strong>, og åbn derefter din konto.",
+      "Under <strong>Agenter med adgang</strong> slår du hver agent til, der må bruge denne postkasse. Agenten skal også have sine Gmail-værktøjer slået til."
+    ],
+    "after": [
+      "Kalender, Meet, Kontakter, Drive, Docs, Sheets og Slides har ingen liste: en agent med sine Google-værktøjer slået til kan bruge dem i dine samtaler."
+    ]
+  },
+  "products": {
+    "title": "Hvad agenter kan gøre i hvert produkt",
+    "items": [
+      "<strong>Gmail</strong>: søge i din mail, læse beskeder, tråde og vedhæftede filer, gemme en vedhæftet fil i Nessie, skrive og rette kladder, sende dem, når du har godkendt, og mærke, arkivere, markere som læst eller flytte en tråd til papirkurven.",
+      "<strong>Google Kalender</strong>: se dine kalendere, læse begivenheder, se hvornår du er optaget, oprette, ændre og aflyse begivenheder og besvare invitationer.",
+      "<strong>Google Meet</strong>: lave et Meet-link, til et opkald eller en kalenderbegivenhed. Se <calls>Opkald</calls>.",
+      "<strong>Kontakter</strong>: slå et navn op, du nævner, i dine kontakter og din organisations adressebog, for at finde mailadressen.",
+      "<strong>Google Drive</strong>: søge i dine filer, se deres oplysninger, læse deres tekst og gemme en kopi af en fil i Nessie. Intet i Drive bliver ændret, flyttet, delt eller slettet.",
+      "<strong>Google Docs</strong>: læse et dokument, oprette et og tilføje tekst til det.",
+      "<strong>Google Sheets</strong>: læse celler og faner, tilføje rækker og erstatte værdierne i et område.",
+      "<strong>Google Slides</strong>: læse teksten og talenoterne i en præsentation."
+    ],
+    "after": [
+      "Når <strong>Læs din mail</strong> er givet, kan du også læse din Gmail selv i Nessie: vælg <strong>Åbn mail</strong> på kontoens side."
+    ]
+  },
+  "approvals": {
+    "title": "Hvad der venter på din godkendelse",
+    "items": [
+      "At sende en mail venter altid på dig. Ingen indstilling slår det fra.",
+      "Oprettelse af et dokument, tilføjelse af tekst til et, tilføjelse af rækker og udskiftning af celler venter hver især på dig. Kortet viser den præcise tekst eller de præcise celler, og godkendelse skriver netop det.",
+      "Oprettelse af en kalenderbegivenhed med gæster, ændring af en begivenheds gæsteliste og aflysning af en begivenhed venter på dig.",
+      "En begivenhed uden gæster, en ændring af en begivenhed, der ikke rører dens gæsteliste, og dit svar på en invitation venter ikke. Google kan stadig give gæsterne besked om ændringen.",
+      "Udarbejdelse og ordning af mail, oprettelse af et Meet-link og gemning af en fil i Nessie venter ikke."
+    ],
+    "after": [
+      "Vil du lade en agent ændre din kalender uden at spørge, så åbn din konto og brug <strong>Kalenderhjælp</strong> → <strong>Lad en agent håndtere kalenderhandlinger…</strong>. Vælg <strong>Handl, når jeg beder om det, uden bekræftelse</strong>, eller <strong>Afgør inden for en note, jeg skriver</strong>, og beskriv, hvad den må afgøre. Dette gælder kun anmodninger, du selv laver, aldrig planlagte opgaver eller automatiseringer, og aldrig afsendelse af mail."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Givet adgang",
+        "meaning": "Google tillader det, og agenter kan bruge det."
+      },
+      {
+        "term": "Blokeret her",
+        "meaning": "Google tillader det, men du har slået det fra i Nessie. Google kan ikke tage en enkelt tilladelse tilbage, så afbryd kontoen for at fjerne den hos Google."
+      },
+      {
+        "term": "Afvist hos Google",
+        "meaning": "Nessie bad om den, og du tillod den ikke på Googles skærm. Vælg <strong>Spørg igen</strong>."
+      },
+      {
+        "term": "Ikke tilgængelig endnu",
+        "meaning": "Den, der driver dit Nessie, har ikke slået den til, så den kan ikke gives."
+      },
+      {
+        "term": "Skal godkendes igen",
+        "meaning": "Google accepterer ikke længere det gemte login. Log ind igen."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Gendan adgang eller skift Google-konto",
+    "items": [
+      "Hvis din konto siger <strong>Skal godkendes igen</strong>, så åbn den og vælg <strong>Log ind på Google igen</strong> under <strong>Status og data</strong>.",
+      "En tilladelse markeret <strong>Blokeret her</strong> forbliver blokeret efter et nyt Google-login. Vælg <strong>Fjern blokering</strong> for at lade agenter bruge den igen.",
+      "For at tilføje en anden konto åbner du <strong>Dine indstillinger</strong> → <strong>Google</strong> og vælger <strong>Forbind Google</strong>. Har du mere end én, så fortæl agenten, hvilken adresse den skal bruge, hvis den spørger.",
+      "For at stoppe Nessie i at bruge en konto åbner du den og vælger <strong>Afbryd</strong> under <strong>Status og data</strong>. <strong>Slet importerede data (Delete imported data)</strong> er en separat handling, der fjerner det, der blev importeret."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Agenter ser kun det, din Google-konto kan åbne. De bruger den, når du beder dem om det, eller efter en plan, du selv har sat op, og det de læser, vises kun for dig.",
+      "Forbindelsen tilhører dig i det team, du lavede den i. I et andet team skal du forbinde igen.",
+      "En agent læser filer op til 20 MB som tekst. En større fil eller et billede giver kun deres oplysninger. En kopi gemt i Nessie kan være op til 25 MB, og det samme gælder en gemt mailvedhæftning.",
+      "Én ændring i et spreadsheet er begrænset til 500 rækker, 2,000 celler og 20,000 tegn. Én tilføjelse til et dokument er begrænset til 20,000 tegn.",
+      "Agenter, der arbejder på en ticket, kan ikke bruge din Drive, Docs, Sheets eller Slides."
+    ]
+  }
+}

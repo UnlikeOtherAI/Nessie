@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater 会调研公开网络上的某个问题，并撰写附有来源的报告。当问题需要的阅读量超过对话中的快速回答时，请使用它。在调研开始之前，你需要确认它应该研究什么，报告会保存在“文档”中。",
+  "sections": {
+    "find": {
+      "title": "在哪里找到它",
+      "items": [
+        "在对话或讨论串回复中，点按消息框旁边的<strong>使用 DeepWater 开展研究</strong>按钮。你输入的任何内容都会成为问题，结果会返回到该对话中。",
+        "打开<strong>文档</strong>并选择<strong>调研</strong>，即可按最新排序查看你有权看到的所有调研。那里的<strong>新建研究</strong>会将结果发送到你的<assistant>个人助理</assistant>对话中。当 DeepWater 在你的团队中开启时，会出现<strong>调研</strong>条目。",
+        "在手机应用中，打开可添加到消息中的项目菜单，选择<strong>使用 DeepWater 开展研究</strong>，或打开<strong>文档</strong>并选择<strong>调研</strong>。"
+      ],
+      "after": [
+        "团队的访客没有调研按钮。"
+      ]
+    },
+    "before": {
+      "title": "开始之前",
+      "text": [
+        "在团队的所有者或管理员为该团队开启 DeepWater 之前，它一直处于关闭状态。如果它处于关闭状态或需要更新，调研按钮仍会打开，并说明情况。"
+      ],
+      "steps": [
+        "打开<strong>应用</strong>并选择<strong>DeepWater 研究</strong>。",
+        "点按<strong>开启 DeepWater</strong>。如果团队已有旧版本，请点按<strong>更新 DeepWater</strong>。"
+      ],
+      "after": [
+        "如果页面显示此 Nessie 服务器尚未设置 DeepWater，则需要运行服务器的人先完成设置。如果 Nessie 提示你的登录未关联，请点按<strong>重新登录</strong>，并使用你的组织账户。",
+        "<strong>关闭 DeepWater</strong>会阻止团队中的任何人开始调研，并移除智能体的调研工具。已完成的报告会保留在“文档”中。调研仍在进行时，无法关闭或更新 DeepWater：请等待其完成或取消它。"
+      ]
+    },
+    "brief": {
+      "title": "确认简报",
+      "steps": [
+        "点按调研按钮，或点按<strong>新建研究</strong>。",
+        "在<strong>要调研什么？</strong>下，写下你的问题。在<strong>背景</strong>下，你可以添加报告的读者、你已经了解的内容，以及需要排除的内容。",
+        "点按<strong>与 DeepWater 一起规划</strong>。调研规划器会用问题和初步计划回复。",
+        "在回复框中作答，然后点按<strong>发送</strong>，或按 Ctrl+Enter（Mac 上为 ⌘+Enter）。<strong>建议其他方法</strong>会请规划器提供另一份计划。",
+        "检查各项支柱和设置，然后开始调研。"
+      ],
+      "after": [
+        "在你开始之前，不会进行任何调研。未开始的简报只有你自己可以看到。问题长度为 3 至 20,000 个字符，背景最多 50,000 个字符。如果你的文本看起来包含密码或密钥，Nessie 会要求你将其删除。"
+      ]
+    },
+    "pillars": {
+      "title": "编辑支柱",
+      "text": [
+        "支柱是调研所涵盖的问题的各个部分。每个支柱都会成为报告中的一章。"
+      ],
+      "items": [
+        "点击某个支柱即可重写。",
+        "使用箭头可将支柱上移或下移，使用叉号可将其删除。",
+        "点按<strong>添加支柱</strong>以撰写你自己的支柱。一份简报最多可包含 60 个支柱，每个不超过 500 个字符。",
+        "你的更改会随下一次回复发送，或在你开始调研时发送。在此之前，它们会标记为<strong>尚未发送</strong>，并且<strong>撤销</strong>可以将其撤回。"
+      ],
+      "after": [
+        "<strong>比较研究计划</strong>会在<strong>单一章节研究</strong>和<strong>替代日期范围</strong>旁边设置<strong>工作计划</strong>。选择其中一个即可编辑。"
+      ]
+    },
+    "settings": {
+      "title": "选择深度、长度和语言",
+      "text": [
+        "规划器会为每项设置提出建议。你更改过的设置会标记为<strong>你的选择</strong>；点按<strong>让 DeepWater 选择</strong>可将其交还给系统。规划器仍可能更改你的选择，并会说明原因。"
+      ],
+      "terms": [
+        {
+          "term": "详尽程度",
+          "meaning": "进行多少调研：<strong>浅层</strong>（快速了解概况）、<strong>标准</strong>（适合大多数问题的均衡覆盖）、<strong>深入</strong>（阅读范围更广，检查更多）或<strong>大量</strong>（范围最广的调研）。"
+        },
+        {
+          "term": "报告细节",
+          "meaning": "每一章的详细程度：<strong>简要</strong>、<strong>标准</strong>、<strong>详细</strong>、<strong>穷尽</strong>或<strong>论文</strong>。论文会增加篇幅更长的写作和证据审查，因此可能需要更长时间。它没有固定长度。"
+        },
+        {
+          "term": "报告语言",
+          "meaning": "报告所用的书写语言。"
+        },
+        {
+          "term": "来源语言",
+          "meaning": "位于<strong>高级设置</strong>下。英文来源始终会被搜索；添加其他语言即可同时搜索这些语言的来源。这不会更改报告语言。"
+        },
+        {
+          "term": "来源搜索",
+          "meaning": "位于<strong>高级设置</strong>下。<strong>标准</strong>，或<strong>高级</strong>，即每次搜索读取更多结果。"
+        },
+        {
+          "term": "来源时间",
+          "meaning": "位于<strong>高级设置</strong>下。来源必须有多新：<strong>任何时间</strong>，或过去一天、一周、一个月或一年。"
+        },
+        {
+          "term": "写作风格",
+          "meaning": "位于<strong>高级设置</strong>下。<strong>标准</strong>、<strong>科学</strong>、<strong>文学</strong>、<strong>新闻周刊</strong>、<strong>纯文本</strong>、<strong>叙事</strong>、<strong>解释性</strong>或<strong>行政</strong>。"
+        }
+      ]
+    },
+    "start": {
+      "title": "开始调研",
+      "steps": [
+        "在<strong>报告格式</strong>下，选择<strong>完整报告</strong>或<strong>仅摘要</strong>。仅摘要不会撰写最终报告。",
+        "除非任何拥有链接的人都应能阅读完成的报告，否则请保持<strong>发布到 research.deepwater.live</strong>关闭。",
+        "点按<strong>开始完整报告</strong>或<strong>开始摘要</strong>。"
+      ],
+      "after": [
+        "当规划器正在回复或简报中没有支柱时，“开始”保持不可用；按钮下方的一行文字会说明原因。Nessie 不会显示调研的价格。如果你的组织没有足够的积分，消息会予以说明。"
+      ]
+    },
+    "follow": {
+      "title": "查看进度",
+      "text": [
+        "调研卡片会出现在对话中，并随工作推进而更新，因此你可以离开此页面。卡片会显示各个阶段、目前已找到的来源，以及调研已运行的时长。点按<strong>查看简报</strong>即可查看已确认的内容。",
+        "如果在完整报告之前摘要已准备好，请在其余部分继续进行时点按<strong>打开摘要</strong>。调研完成后，Nessie 会在卡片下方回复并向你发出提醒。"
+      ]
+    },
+    "read": {
+      "title": "阅读报告并核对来源",
+      "steps": [
+        "点按<strong>在文档中打开完整报告</strong>。如果是仅摘要的调研，请打开摘要。",
+        "在电脑上，将指针悬停在某个段落上，即可在报告旁边看到其来源；点击即可让来源保持显示。在手机或较窄的窗口中，请点按段落或引用编号。",
+        "打开来源的地址以核对其内容。报告上方的<strong>来源</strong>会显示数量，并列出所有来源。"
+      ],
+      "after": [
+        "在项目频道中开始的报告，会保存在该项目的<documents>文档</documents>中。在私信中、与你的个人助理一起，或从<strong>文档</strong> → <strong>调研</strong>开始的报告，会保存在<strong>我的文档</strong>中。"
+      ]
+    },
+    "download": {
+      "title": "下载或复制报告",
+      "text": [
+        "调研卡片、<strong>调研</strong>下的对应行，以及宣布结果的回复，都提供相同的按钮。"
+      ],
+      "items": [
+        "<strong>下载报告（.md）</strong>或<strong>下载摘要（.md）</strong>会保存 DeepWater 撰写的原文。",
+        "<strong>下载来源（.csv）</strong>会将来源列表保存为电子表格文件。",
+        "<strong>复制 Markdown</strong>会复制报告。如果你的浏览器不允许，文本会以选中状态显示，供你复制。",
+        "如果你已发布报告，则会出现<strong>在 research.deepwater.live 上打开</strong>。"
+      ]
+    },
+    "retry": {
+      "title": "结果未保存或调研未完成时",
+      "items": [
+        "如果报告已完成但无法保存到“文档”，卡片会说明原因。点按<strong>重试导入</strong>。它会保存已有结果，而不会重复调研。只有请求调研的人才能执行此操作。",
+        "如果研究的权限已失效，请按<strong>新建研究</strong>，并确定新的简报。",
+        "如果某项研究显示<strong>未完成</strong>，请按<strong>重新开始</strong>，以相同问题打开新简报。"
+      ]
+    },
+    "cancel": {
+      "title": "取消研究",
+      "steps": [
+        "使用<strong>查看简报</strong>或<strong>继续简报</strong>打开该研究。",
+        "在研究开始前按<strong>放弃简报</strong>，研究运行后则按<strong>取消研究</strong>。",
+        "按<strong>放弃</strong>或<strong>停止研究</strong>确认。"
+      ],
+      "after": [
+        "停止需要一点时间，完成后卡片会显示<strong>Cancelled</strong>。已停止的研究无法恢复。当某项打开的研究妨碍了那里的更改时，团队所有者或管理员也可以在 DeepWater 页面的<strong>Apps</strong>下取消它。"
+      ]
+    },
+    "words": {
+      "title": "各词语的含义",
+      "terms": [
+        {
+          "term": "确定简报",
+          "meaning": "你或某个智能体与规划器仍在确定要研究的内容。"
+        },
+        {
+          "term": "开始与研究中",
+          "meaning": "研究已开始并正在运行。运行期间，标签可能显示当前阶段，例如<strong>Searching</strong>。"
+        },
+        {
+          "term": "Setup、Search、Research、Compile summary、Compile final report",
+          "meaning": "运行中研究的各个阶段。每个阶段可能是待处理、进行中、已完成、失败、已停止或已跳过。"
+        },
+        {
+          "term": "已结束",
+          "meaning": "结果已准备好。"
+        },
+        {
+          "term": "未完成",
+          "meaning": "研究在未完成的情况下结束。"
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "有人将其停止。"
+        }
+      ]
+    },
+    "good": {
+      "title": "值得了解的事项",
+      "items": [
+        "获得 DeepWater 的智能体可以为你确定简报并开始研究。其研究仅对能看到该对话的人保持私密，且不能发布。你可以阅读其简报并取消研究。",
+        "研究开始后，对话中的其他人只有在被允许查看研究所依据内容时，才能跟进该研究。没有此权限的人会看到该研究已被隐藏。",
+        "每个团队都有自己的研究。切换团队会显示该团队的研究。",
+        "报告根据 DeepWater 的发现撰写。据此采取行动前，请先核对来源。"
+      ]
+    }
+  }
+}

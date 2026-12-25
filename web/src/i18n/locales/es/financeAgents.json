@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Lo que los agentes y los programas conectados pueden hacer con Finanzas",
+    "text": [
+      "Los agentes de Nessie pueden preparar trabajo financiero a partir de tu correo, tus archivos y tu sistema de contabilidad. Un programa que conectes, como Claude o ChatGPT, puede leer tus registros de Finanzas y preparar cambios. Todo lo que registra dinero espera a una persona, salvo que hayas dado permiso a un programa para decidir las aprobaciones por ti."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "Las solicitudes de aprobación están en la página de Finanzas del registro que cambiarían: consulta <approvals>Revisa y aprueba una solicitud</approvals>.",
+      "El agente <strong>CFO</strong> está en <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Integrados</strong>.",
+      "Xero está en <strong>Aplicaciones</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Acepta las condiciones de Finanzas y comprueba tu acceso a Finanzas: consulta <finance>Finanzas: empieza aquí</finance>. Un agente o un programa nunca tiene más acceso que la persona en cuyo nombre actúa."
+    ]
+  },
+  "approvals": {
+    "title": "Revisa y aprueba una solicitud",
+    "text": [
+      "Cuando un programa conectado prepara un asiento de dinero, una firma o un documento emitido, no cambia nada hasta que una persona lo aprueba. El programa normalmente te da un enlace a la solicitud."
+    ],
+    "items": [
+      "<strong>Aprobaciones del libro de caja</strong>: en <cash>Cuentas, Movimientos, el movimiento, el recibo o el asiento programado</cash>, y en la <bank>conciliación bancaria</bank> para las solicitudes de extractos y coincidencias.",
+      "<strong>Aprobaciones de cuentas por pagar</strong>: en el <suppliers>proveedor o la factura</suppliers>.",
+      "<strong>Aprobaciones del libro mayor</strong>: en el <ledger>libro mayor general</ledger>.",
+      "Facturas, notas de crédito, justificantes, el envío por correo de un PDF, cobros recibidos, asignaciones, reembolsos, disputas, el emisor y las series de numeración: en la <invoicing>página de ese borrador, documento, cobro o configuración del emisor</invoicing>.",
+      "Titularidad de los libros de Xero: en <strong>Solicitudes de titularidad contable</strong>, en <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong>."
+    ],
+    "after": [
+      "Abre la solicitud y revisa los importes, las cuentas, las fechas, el proveedor o cliente y los archivos que muestra. Elige <strong>Aprobar</strong> para ejecutarla, o <strong>Rechazar</strong>. La solicitud pasa entonces a <strong>Aprobada</strong> o <strong>Rechazada</strong>; una que se retiró o se dejó demasiado tiempo pasa a <strong>Cancelado</strong> o <strong>Caducada</strong>.",
+      "Aprobar necesita el mismo permiso de Finanzas que hacer la acción tú mismo. Aprobar una transferencia actualiza solo el libro de caja y no envía dinero."
+    ]
+  },
+  "connectXero": {
+    "title": "Conecta Xero",
+    "text": [
+      "Xero es opcional: Finanzas en Nessie funciona sin él. Conéctalo cuando quieras que un agente trabaje en tus libros de Xero."
+    ],
+    "steps": [
+      "Abre <strong>Aplicaciones</strong> › <strong>Xero</strong> y elige <strong>Conectar</strong>.",
+      "Inicia sesión en Xero tú mismo y elige la organización.",
+      "Abre el agente que debe usar Xero y, en su pestaña <strong>Herramientas</strong>, permite las herramientas de Xero que necesita."
+    ],
+    "after": [
+      "Las herramientas de Xero leen la organización, el plan de cuentas, los tipos de impuesto, los contactos y las facturas de proveedor. Pueden crear contactos, crear y editar facturas de proveedor en borrador, y adjuntar a una factura un archivo de hasta 10 MB. Estas herramientas no aprueban ni pagan facturas. En una conexión compartida, cada persona inicia sesión con su propia cuenta de Xero."
+    ]
+  },
+  "books": {
+    "title": "Indica qué equipo es titular de los libros de Xero",
+    "text": [
+      "Una declaración de titularidad reserva los registros de ventas de una organización de Xero para un equipo de Nessie. No permite a nadie leer ni cambiar esos registros, y los agentes no la necesitan para usar las herramientas de Xero. Necesitas el permiso de Finanzas para los libros, de ver y de administrar, en el equipo; si no lo tienes, la página ofrece <strong>Reglas de acceso</strong>."
+    ],
+    "steps": [
+      "Abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong> y, en <strong>Titularidad de la contabilidad</strong>, elige la <strong>Conexión</strong>.",
+      "Elige <strong>Revisar titularidad</strong> y comprueba el equipo, los libros de Xero y la conexión.",
+      "Marca <strong>Confirmo que todos los registros de ventas pertinentes de esta contabilidad de Xero pertenecen a este equipo de Nessie.</strong> Elige <strong>Guardar declaración</strong> y después <strong>Confirmar titularidad</strong>."
+    ],
+    "after": [
+      "Solo un equipo de Nessie de cada instalación puede tener los mismos libros de Xero. <strong>Retirar declaración</strong> la termina; el historial se conserva."
+    ]
+  },
+  "cfo": {
+    "title": "Pon a trabajar al agente CFO",
+    "text": [
+      "<strong>CFO</strong> es un agente integrado para la contabilidad. Reconstruye y mantiene los libros de una empresa a partir de registros reales, como el correo, los historiales de pedidos de tiendas y el sistema de contabilidad que conectes. No es un contable ni un asesor fiscal."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Integrados</strong>, elige <strong>CFO</strong> y <strong>Abrir conversación</strong>.",
+      "Di qué empresa, periodo, sistema de contabilidad y países abarca el trabajo.",
+      "Indica si quieres solo borradores, que prepara los registros para que los revises, o preparación completa de los registros, que además ejecuta los pasos contables que aceptes.",
+      "Responde a sus preguntas según vayan llegando. Anota tus decisiones en un libro de reglas para no preguntar dos veces, y lleva un registro de cada compra."
+    ],
+    "after": [
+      "CFO consulta las normas vigentes de tu país antes de empezar y anota sus fuentes. Hace que otro agente recalcule sus cifras antes de usarlas. Antes de cualquier pago te muestra el beneficiario, el importe, la moneda, la cuenta y el motivo, y espera tu respuesta. Es una instrucción que sigue, no un bloqueo en el software, así que revisa a qué tiene acceso. No inicia sesión como tú y no presenta declaraciones de impuestos: eso lo haces tú o tu contable.",
+      "Para darle normas permanentes, publica un documento llamado <strong>finance.md</strong> en un espacio de Documentos que tu equipo pueda ver. Un <strong>finance.md</strong> dentro de un proyecto tiene prioridad sobre el del equipo. Hazlo corto: solo se carga el inicio de uno largo."
+    ]
+  },
+  "files": {
+    "title": "Pregunta a un agente por tus cifras de Finanzas",
+    "text": [
+      "Los agentes de Nessie, también CFO, no pueden leer ni cambiar los registros de las páginas de Finanzas. Dales un archivo."
+    ],
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Informes</strong>, elige el periodo y pulsa <strong>Aplicar periodo</strong>.",
+      "En <strong>Exportación para contabilidad</strong>, elige <strong>Guardar copia fija</strong> y después descarga el <strong>CSV</strong>.",
+      "Adjunta el archivo en una conversación privada con el agente y haz tu pregunta, por ejemplo qué facturas están vencidas o un resumen por proveedor."
+    ],
+    "after": [
+      "La exportación cubre el periodo que elegiste y enumera las secciones que haya dejado fuera, así que di a qué periodo te refieres. Cualquiera que pueda leer la conversación puede abrir el archivo."
+    ]
+  },
+  "programs": {
+    "title": "Usa Finanzas desde un programa conectado",
+    "text": [
+      "Conecta Claude, ChatGPT u otro programa como se describe en <connect>Conecta una aplicación a Nessie</connect>. Funciona en un equipo a la vez, como tú."
+    ],
+    "terms": [
+      {
+        "term": "Leer Finanzas",
+        "meaning": "El programa puede leer el libro de caja, los recibos, los extractos bancarios, los informes, los borradores de factura, las facturas, las notas de crédito y los pagos que permitan tus permisos. Los datos de clientes también necesitan <strong>Leer Clientes</strong>."
+      },
+      {
+        "term": "Preparar registros de Finanzas",
+        "meaning": "Puede guardar recibos, proveedores, categorías, asientos programados, conciliaciones, ajustes de informes, exportaciones y borradores de factura, y preparar solicitudes para que las apruebes."
+      },
+      {
+        "term": "Decidir aprobaciones por ti",
+        "meaning": "Puede aprobar o rechazar solicitudes en tu nombre, también las de Finanzas. Desactívalo si quieres que cada registro de dinero lo apruebes tú."
+      }
+    ],
+    "after": [
+      "Con solo Leer Finanzas y Preparar registros de Finanzas, estas tareas siguen en manos de una persona: registrar dinero, contabilizar o anular un recibo, dar por bueno un extracto, facturas de proveedor y sus pagos, asientos del libro mayor y cierre del periodo, y emitir y enviar por correo facturas. El programa abre una solicitud para ellas.",
+      "Un asistente del navegador en una página de Finanzas solo ve el título de la página y la navegación de Finanzas, no tus registros."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Pendiente",
+        "meaning": "Esperando la decisión de una persona."
+      },
+      {
+        "term": "Aprobado",
+        "meaning": "Una persona aceptó y el cambio se hizo."
+      },
+      {
+        "term": "Rechazada",
+        "meaning": "Se rechazó la solicitud; no cambió nada."
+      },
+      {
+        "term": "Caducada",
+        "meaning": "Nadie decidió a tiempo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Los registros de Finanzas pertenecen al equipo seleccionado, y ninguna solicitud pasa a otro equipo.",
+      "Nessie no mueve dinero. Registrar un pago o aprobar una transferencia solo cambia los libros.",
+      "Revisa las cifras que produzca un agente antes de fiarte de ellas o enviarlas."
+    ]
+  }
+}

@@ -127,5 +127,29 @@
     "after": [
       "Pemindahan ini memerlukan <strong>Baca & tulis</strong>. Saat seseorang menutup isu di GitHub, isu muncul di <strong>Tertutup</strong> terlepas dari cara penutupannya atau apakah masih memiliki label progres."
     ]
+  },
+  "providers": {
+    "title": "Yang dibutuhkan setiap penyedia",
+    "text": [
+      "Tombol mana yang Anda lihat di bawah <strong>Akun</strong> bergantung pada cara Nessie Anda disiapkan. Jira dan Trello hanya muncul jika masuk untuk keduanya sudah disiapkan."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Masuk, atau tempel token akses pribadi dengan cakupan yang tercantum di bawah <before>Sebelum Anda mulai</before>. Di bawah <strong>Apa yang akan dibawa</strong>, pilih repositori atau proyek."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Masuk ke Jira. Di bawah <strong>Apa yang akan dibawa</strong>, pilih proyek; daftarnya menampilkan situs dan kunci proyek di samping setiap nama."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Masuk ke Trello. Di bawah <strong>Apa yang akan dibawa</strong>, pilih salah satu papan Anda yang terbuka."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Tempel <strong>Kunci API pribadi</strong>, atau masuk di tempat yang ditawarkan. Buat kuncinya di Linear di bawah Pengaturan → Keamanan & akses. Beri hak Baca untuk menyalin tim ke papan, atau Baca & tulis jika memindahkan kartu di sini harus memindahkan isu. Di bawah <strong>Apa yang akan dibawa</strong>, pilih tim."
+      }
+    ]
   }
 }

@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Dërgoni një email për një listë të shkurtër kontaktesh, kontrolloni kush do ta marrë para se të dalë, dhe shihni çfarë u dërgua. Shembulli është një kafe e quajtur Juniper Café që u thotë tre klientëve të rregullt se është mbyllur të hënën."
+    ],
+    "items": [
+      "Një kanal email në ekipin tuaj të zgjedhur që mund të dërgojë. Për ta krijuar një, <share>ndani një adresë email me ekipin tuaj</share> ose <email>lidhni një të tillë</email>.",
+      "Për të krijuar dhe dërguar një grup, duhet ta menaxhoni atë kanal, ose të jeni pronar ose administrator i organizatës.",
+      "Regjistrime klientësh të konfiguruara për ekipin tuaj, gjë që ndodh automatikisht. Shihni <crm>Kontaktet dhe CRM</crm> nëse një faqe thotë ndryshe.",
+      "Tre adresa email që mund t’i hapni, që të shihni mesazhin duke arritur."
+    ]
+  },
+  "contacts": {
+    "title": "1. Shtoni kontaktet në një listë",
+    "steps": [
+      "Hapni <strong>Klientët</strong>, shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> dhe zgjidhni <strong>Shtoni kontakte</strong>. Te <strong>Si</strong>, zgjidhni <strong>Ngjit tekstin</strong>.",
+      "Te <strong>Tekst me persona brenda</strong>, shkruani tre rreshta, secili me një emër dhe një nga adresat tuaja: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> dhe <strong>Tom Reed</strong>. Shtypni <strong>Gjej kontaktet</strong>. Nessie tregon personat që lexoi, me një shenjë pranë secilit.",
+      "Te <strong>Shto në listë</strong>, zgjidhni <strong>Listë e re…</strong> dhe shkruani <strong>Klientët e rregullt të kafesë</strong> te <strong>Emri i listës</strong>. Shtypni <strong>Shto 3 te Klientët e rregullt të kafesë</strong>, më pas <strong>U bë</strong>."
+    ],
+    "after": [
+      "Lista shfaqet te <strong>Kontaktet</strong>. Shtimi i personave nuk i dërgon mesazh askujt."
+    ]
+  },
+  "write": {
+    "title": "2. Shkruani mesazhin",
+    "text": [
+      "Një mbyllje është diçka që njerëzit duhet ta dinë, prandaj ky grup përdor qëllimin <strong>Shërbim</strong>. Përdorni <strong>Marketing</strong> për oferta dhe lajme; ai arrin vetëm te personat e pëlqimi për marketing i të cilëve është konfirmuar."
+    ],
+    "steps": [
+      "Hapni <strong>Klientët</strong> › <strong>Përhapja</strong> › <strong>Grupet</strong> dhe shtypni <strong>Grup i ri</strong>.",
+      "Shkruani <strong>Mbyllja e të hënës</strong> te <strong>Emër</strong>, zgjidhni kanalin tuaj të email-it te <strong>Dërgo nga</strong>, zgjidhni <strong>Klientët e rregullt të kafesë</strong> te <strong>Për</strong> dhe vendosni <strong>Qëllimi</strong> si <strong>Shërbim</strong>.",
+      "Lëreni <strong>Shabllonin</strong> te <strong>Shkruaj mesazhin tim</strong>. Shkruani <strong>Mbyllur të hënën</strong> si <strong>Subjekti</strong> dhe, te mesazhi, shkruani <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Shtypni <strong>Krijo draftin</strong>. Faqja e grupit hapet dhe ruan ndryshimet ndërsa i bëni."
+    ]
+  },
+  "send": {
+    "title": "3. Shqyrtoni dhe dërgojeni",
+    "steps": [
+      "Shtypni <strong>Shqyrto…</strong>. Nessie lexon listën, pastaj tregon kush e merr mesazhin, kush nuk e merr dhe pse, një shembull me një emër të vërtetë në të, dhe koston e vlerësuar.",
+      "Lexoni shembullin, pastaj shtypni <strong>Dërgo te 3 persona</strong>. Një mesazh i dërguar nuk mund të tërhiqet mbrapsht."
+    ],
+    "after": [
+      "Mesazhet dalin nga disa në minutë, dhe mund ta lini faqen."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Faqja e grupit numëron çfarë u dërgua, dhe <strong>Marrësit</strong> liston çdo person me atë që ndodhi. Kur të tre thonë <strong>Dërguar</strong>, shikoni në tre kutitë tuaja hyrëse. Dërguar do të thotë se mesazhi iu dorëzua ofruesit tuaj të email-it; email-i nuk konfirmon arritjen."
+    ],
+    "items": [
+      "<strong>Kanali juaj nuk është i listuar te Dërgo nga.</strong> Ai nuk mund të dërgojë ende, ose ju nuk mund t’i përgjigjeni atij. <channel>Lidhni një adresë email</channel> shpjegon si fillon të dërgojë një adresë e ekipit.",
+      "<strong>Dikush thotë Nuk u dërgua.</strong> Arsyeja është pranë emrit të tij, si mungesa e një numri ose adrese, ose se mori një grup tjetër në 24 orët e fundit. <follow>Ndiqni një grup ndërsa dërgohet</follow> ka më shumë."
+    ]
+  },
+  "next": {
+    "title": "Çfarë më pas",
+    "items": [
+      "<templates>Mbani fjalët në shabllona</templates>",
+      "<outbox>Kontrolloni mesazhet që përgatiti një agjent, një nga një</outbox>",
+      "<inbox>Përgjigjuni përgjigjeve në kutinë hyrëse të Klientëve</inbox>",
+      "<newsletter>Dërgoni buletinin tuaj të parë</newsletter>"
+    ]
+  }
+}

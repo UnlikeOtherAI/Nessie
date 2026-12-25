@@ -127,5 +127,29 @@
     "after": [
       "これらの移動には<strong>読み取りと書き込み</strong>が必要です。GitHubで誰かが課題をクローズすると、クローズ方法や進行状況ラベルの有無にかかわらず<strong>クローズ</strong>に表示されます。"
     ]
+  },
+  "providers": {
+    "title": "各プロバイダーに必要なもの",
+    "text": [
+      "<strong>アカウント</strong>の下に表示されるボタンは、お使いのNessieの設定によって異なります。JiraとTrelloは、そのサインインが設定されている場合にだけ表示されます。"
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "サインインするか、<before>始める前に</before>に記載のスコープを付けた個人用アクセストークンを貼り付けます。<strong>取り込む内容</strong>で、リポジトリまたはプロジェクトを選びます。"
+      },
+      {
+        "term": "Jira",
+        "meaning": "Jiraにサインインします。<strong>取り込む内容</strong>で、プロジェクトを選びます。一覧には、各名前の横にサイトとプロジェクトのキーが表示されます。"
+      },
+      {
+        "term": "Trello",
+        "meaning": "Trelloにサインインします。<strong>取り込む内容</strong>で、開いているボードの1つを選びます。"
+      },
+      {
+        "term": "Linear",
+        "meaning": "<strong>個人用APIキー</strong>を貼り付けるか、その方法が提供されている場合はサインインします。キーはLinearの「Settings → Security & access」で作成します。チームをボードにコピーするには読み取りを、ここでカードを移動するとissueも移動するようにするには読み取りと書き込みを付けます。<strong>取り込む内容</strong>で、チームを選びます。"
+      }
+    ]
   }
 }

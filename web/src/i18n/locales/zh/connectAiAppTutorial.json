@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "你将要做的事",
+    "text": [
+      "你将把 Claude 连接到 Nessie，选择它可以做什么，询问它你的团队有哪些项目，并让它创建一个工单。你还会找到断开连接的位置。"
+    ],
+    "items": [
+      "一个 Nessie 账户，且所在团队至少有一个你可以更改其看板的项目。如果没有，请先完成<project>你的第一个项目</project>。",
+      "一个允许你添加连接器的 Claude 账户。在团队版或企业版计划中，所有者会为所有人添加；请参见<claude>连接 Claude</claude>。",
+      "一个允许连接程序的组织。其管理员可以<organisation>将此功能关闭</organisation>。"
+    ]
+  },
+  "add": {
+    "title": "1. 将 Nessie 添加到 Claude",
+    "steps": [
+      "在网页版 Claude 或 Claude Desktop 中，打开“自定义 › 连接器”，选择“添加”，然后选择自定义网页连接器选项。Claude 会显示新连接器的表单。",
+      "将其命名为 Nessie，在 URL 中输入下方步骤中显示的地址，然后选择“继续”。Claude 会显示它找到的设置。",
+      "为 OAuth 客户端选择“立即登录”和“自动注册”，然后完成添加连接器。你的浏览器会打开 Nessie。"
+    ]
+  },
+  "allow": {
+    "title": "2. 在 Nessie 中允许连接",
+    "steps": [
+      "如果 Nessie 询问在哪里查看连接，请选择<strong>在浏览器中继续</strong>，并在被要求时登录。",
+      "如果你看到<strong>要连接哪个团队？</strong>，请选择有你项目的团队。随即会打开<strong>连接程序</strong>窗口。",
+      "检查账户、团队以及你将返回的地址，并确认权限包括<strong>读取看板</strong>和<strong>更改看板</strong>。其他选项保持原样。",
+      "选择<strong>允许</strong>。你将返回 Claude，此时 Nessie 已作为连接器出现在其中。"
+    ],
+    "after": [
+      "只有在你自己刚刚发起连接时才允许。此后，Claude 在该团队中可以做的，就是你自己的账户在该屏幕所列权限范围内能做的事。"
+    ]
+  },
+  "ask": {
+    "title": "3. 询问你团队的工作",
+    "steps": [
+      "在 Claude 中开始新的聊天，并发送“列出我的 Nessie 项目”。如果 Claude 在使用工具前询问，请允许。回答会列出你在该团队中可以看到的项目名称。"
+    ]
+  },
+  "change": {
+    "title": "4. 让 Claude 创建工单",
+    "steps": [
+      "在同一个聊天中，发送“在装修店铺项目中创建一个名为预订窗户清洁工的工单”，并使用你自己某个项目的名称。Claude 会说明它创建了哪个工单。",
+      "在 Nessie 中，打开该项目的看板。新工单就在那里，你的团队会像看待其他工单一样看到它。"
+    ]
+  },
+  "disconnect": {
+    "title": "5. 找到断开连接的位置",
+    "steps": [
+      "在 Nessie 中，打开账户菜单，选择<strong>你的设置</strong> › <strong>安全</strong>，然后选择<strong>Nessie MCP</strong>。列表标题为<strong>以你身份登录的程序</strong>。",
+      "在列表中找到 Claude。其所在行的<strong>撤销</strong>会立即结束它的访问，不会再次询问，因此只有在你想断开连接时才点按。"
+    ]
+  },
+  "check": {
+    "title": "确认已生效",
+    "text": [
+      "工单会出现在项目的看板上，并且 Claude 会在<strong>以你身份登录的程序</strong>下显示为<strong>生效中</strong>。",
+      "如果 Nessie 显示<strong>此连接请求已过期或已被处理。</strong>，说明审批屏幕等待了十多分钟，或已被使用。请从 Claude 重新开始。如果 Claude 提示缺少某项权限，请撤销连接，重新连接，并勾选该权限。请参见<trouble>出现问题时</trouble>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "请参见<can>已连接的应用可以做什么</can>。",
+      "改为连接 <chatgpt>ChatGPT</chatgpt>，或同时连接。",
+      "<teams>向连接中添加另一个团队</teams>。"
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Skonfiguruj adresy e-mail, z których pisze firma, na przykład adres sprzedaży albo wsparcia, wybierz, którzy agenci mogą ich używać, i nadaj wychodzącym e-mailom podpis firmowy."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Administracja</strong> › <strong>Adresy e-mail</strong> wymienia twoje połączone konta i, dla właścicieli i administratorów organizacji, wspólne adresy wybranego zespołu. Naciśnij adres, aby otworzyć jego stronę.",
+      "Zakładka <strong>Podpisy e-mail</strong> na tej samej stronie przechowuje podpisy. Pojawia się dla właścicieli i administratorów organizacji oraz dla osób, które zarządzają podpisami zespołu.",
+      "Twoje dane podpisu i wybór są w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>.",
+      "Aby odpowiadać klientom z adresu, dodaj go do Clients. Zobacz <channels>Kanały klientów</channels>. Aby czytać własną pocztę, zobacz <inbox>Skrzynkę e-mail</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Połącz swój własny adres",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Adresy e-mail</strong> i naciśnij <strong>Połącz prywatny e-mail</strong>.",
+      "Wpisz swój adres e-mail i naciśnij <strong>Kontynuuj</strong>. Nessie wyszukuje ustawienia serwera i pyta o to, czego potrzebuje do zalogowania."
+    ],
+    "after": [
+      "Prywatny adres pozostaje prywatny, dopóki nie udostępnisz go zespołowi."
+    ]
+  },
+  "team": {
+    "title": "Dodaj adres zespołu",
+    "text": [
+      "Musisz być właścicielem albo administratorem organizacji, z wybranym zespołem."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Adresy e-mail</strong> i naciśnij <strong>Dodaj adres</strong>.",
+      "Wpisz adres, naciśnij <strong>Kontynuuj</strong> i zaloguj się tak, jak zostaniesz poproszony.",
+      "Pod <strong>Którzy agenci mogą go używać?</strong> włącz agentów, którzy mogą w nim pracować, a potem naciśnij <strong>Kontynuuj</strong>. Każdy e-mail, który agent wyśle z tego adresu, czeka na twoje zatwierdzenie.",
+      "Pod <strong>Odpowiadać klientom z tego adresu?</strong> naciśnij <strong>Dodaj do Clients</strong>, aby umieścić go we wspólnej skrzynce zespołu, albo <strong>Nie teraz</strong>."
+    ],
+    "after": [
+      "Gdy adres jest połączony, zamknięcie okna go zachowuje. Na dwa pytania możesz odpowiedzieć później, na stronie adresu i w Clients.",
+      "Odpowiadanie ze skrzynki Clients zaczyna się wyłączone. Włącz je przyciskiem <strong>Aktywuj wysyłanie</strong> na stronie kanału."
+    ]
+  },
+  "share": {
+    "title": "Udostępnij adres swojemu zespołowi",
+    "text": [
+      "Aby adres, który sam połączyłeś, stał się adresem zespołu, otwórz jego stronę, naciśnij <strong>Udostępnij dla</strong> i nazwę swojego zespołu. Udostępnianie działa w jedną stronę. <share>Udostępnij kanał swojemu zespołowi</share> wyjaśnia, co zespół dostaje, a co pozostaje prywatne."
+    ]
+  },
+  "page": {
+    "title": "Zarządzaj adresem",
+    "text": [
+      "Strona adresu pokazuje jego status i, zależnie od konta, te części:"
+    ],
+    "items": [
+      "<strong>Działania dla przychodzącej poczty</strong>: którzy agenci czytają nową pocztę, w sekcji <strong>Czytelnicy skrzynki odbiorczej</strong>.",
+      "Ustawienia podpisu dla tego adresu.",
+      "Agenci, którzy mają do niego dostęp.",
+      "Miejsca, w których adres jest używany.",
+      "Przyciski do edycji lub rozłączenia skrzynki, dla osób, które mogą z nich korzystać."
+    ]
+  },
+  "signature": {
+    "title": "Napisz podpis firmowy",
+    "text": [
+      "Organizacja ma jeden domyślny podpis firmowy. Piszą go właściciele i administratorzy organizacji. Zmiana dociera do każdego adresu, który go używa, od następnego wysłanego e-maila."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpisy e-mail</strong>.",
+      "Pod <strong>Zacznij od projektu</strong> wybierz <strong>Prosty</strong>, <strong>Logo po lewej</strong>, <strong>Z banerem</strong> albo <strong>Kompaktowy</strong>. <strong>Zmień projekt</strong> pokazuje je ponownie.",
+      "Napisz zakończenie. Użyj <strong>Wstaw pole</strong> dla danych, które różnią się między osobami.",
+      "Dodaj logo, baner, linki, kolor akcentu, separator albo drobny druk. Obraz może mieć do 500 KB.",
+      "Sprawdź podgląd, włącz albo wyłącz <strong>Użyj na każdym adresie e-mail</strong> i naciśnij <strong>Zapisz podpis</strong>."
+    ],
+    "after": [
+      "Pod przełącznikiem Nessie mówi, na ilu adresach jest podpis."
+    ]
+  },
+  "fields": {
+    "title": "Zdecyduj, jakie dane wypełniają osoby",
+    "text": [
+      "Pod <strong>Pola podpisu</strong> na tej samej zakładce dodaj pole, na przykład numer komórkowy, przyciskiem <strong>Dodaj pole</strong>. <strong>Stanowisko</strong> i <strong>Telefon</strong> są na początek. Nazwij pole tak, jak pytanie, na które osoby odpowiedzą.",
+      "Nessie wstawia w miejsce <code>{EMAIL}</code> adres, z którego wysyłany jest e-mail. Każda osoba wpisuje pozostałe pola w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>. Wiersz, którego wszystkie pola są puste, zostaje pominięty.",
+      "Obecnie <code>{FULL_NAME}</code> zostaje puste, gdy osoba podpisuje własny e-mail w organizacji, która loguje się przez single sign-on, więc dodaj własne pole na nazwę."
+    ],
+    "after": [
+      "Usunięcie pola kasuje też odpowiedzi wszystkich na nie. Nie da się tego cofnąć."
+    ]
+  },
+  "library": {
+    "title": "Miej więcej niż jeden podpis",
+    "text": [
+      "Lista <strong>Podpisy e-mail</strong> na górze zakładki przechowuje <strong>Domyślny podpis firmy</strong>, <strong>Podpisy organizacji</strong> i <strong>Podpisy zespołu</strong>. Wybierz <strong>Dodaj podpis</strong> pod grupą, którą chcesz, nadaj mu nazwę i zapisz. Usunięcie go przywraca osoby, które go używały, do domyślnego podpisu firmy."
+    ]
+  },
+  "mine": {
+    "title": "Wybierz swój podpis",
+    "steps": [
+      "Otwórz <strong>Twoje ustawienia</strong> › <strong>Profil</strong> i znajdź sekcję podpisu.",
+      "Pod <strong>Mój podpis dla tego zespołu</strong> wybierz podpis. Pojawia się, gdy są podpisy inne niż domyślny podpis firmy.",
+      "Wypełnij <strong>Twoje dane</strong> i naciśnij <strong>Zapisz dane</strong>."
+    ],
+    "after": [
+      "Gdy piszesz e-mail, przełącznik <strong>Podpis firmowy</strong> decyduje, czy ten jeden e-mail ma podpis."
+    ]
+  },
+  "address": {
+    "title": "Ustaw podpis jednego adresu",
+    "text": [
+      "Na stronie adresu włącz lub wyłącz <strong>Użyj podpisu firmowego</strong>. <strong>Zastosuj ustawienie firmy</strong> wraca do wyboru firmy.",
+      "Pod <strong>Gdy agent odpowiada samodzielnie</strong> wybierz <strong>Podpisz jako osoba</strong> i wskaż <strong>Czyje dane kontaktowe</strong>, albo <strong>Podpisz jako agent</strong> i napisz <strong>Linia pod nazwą agenta</strong>."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Tylko właściciele i administratorzy organizacji mogą dodawać adresy zespołu.",
+      "Adres zespołu należy do zespołu, który był wybrany przy jego dodawaniu. Nie pojawia się w innych zespołach.",
+      "Późniejsza zmiana podpisu nie zmienia poczty, która już została wysłana."
+    ]
+  }
+}

@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Tulisan masuk ke salinan, dan hanya seseorang yang dapat menerapkannya",
       "draft": "Agen tidak pernah menulis ke berkas Anda. <code>file.write</code> membuat pohon copy-on-write yang terbatas di bawah direktori status Nessie Computer sendiri, dikunci ke eksekusi, dan pembacaan serta daftar berikutnya untuk eksekusi itu melihat draf. Pekerjaan tamu, termasuk sesi pengodean, menggunakan scratch copy-on-write yang sama.",
-      "promote": "Menerapkan draf ke ruang kerja sebenarnya adalah satu operasi — <code>workspace.promote</code> — dan itulah satu-satunya tulisan host dalam sistem. Operasi ini sama sekali tidak memiliki skema yang dilihat model: tidak ada agen, tidak ada asisten, dan tidak ada jalur yang disediakan pemanggil yang dapat mengubah draf menjadi tulisan host. Sebagai gantinya, seseorang membuka <strong>Draf yang sudah ditinjau</strong>, menekan <strong>Tinjau promosi</strong>, dan mengonfirmasi dengan kata sandi mereka saat ini. Server kemudian memeriksa ulang digest tinjauan yang diakui, digest manifes, eksekusi asal, pengguna dan agen, revisi otorisasi, hibah operasi, dan kebijakan lokal yang aktif sebelum membuat perintah. Di mesin, Nessie Computer membangun ulang manifesnya sendiri dan menolak digest yang sudah berubah — sehingga suntingan yang dibuat setelah tinjauan tidak dapat ikut masuk dengan persetujuan tinjauan.",
+      "promote": "Menerapkan draf ke ruang kerja yang sebenarnya adalah satu operasi, <code>workspace.promote</code>, dan ini satu-satunya penulisan ke host dalam sistem. Operasi ini sama sekali tidak memiliki skema yang terlihat oleh model: tidak ada agen, asisten, atau jalur yang diberikan pemanggil yang dapat mengubah draf menjadi penulisan ke host. Sebagai gantinya, seseorang membuka <strong>Draf yang sudah Anda tinjau</strong>, menekan <strong>Tinjau dan terapkan</strong>, lalu mengonfirmasi dengan kata sandi Anda saat ini. Server kemudian memeriksa ulang digest tinjauan yang disetujui, digest manifes, proses asal, pengguna dan agen, revisi otorisasi, izin operasi, dan kebijakan lokal yang aktif sebelum membuat perintah. Di mesin, Nessie Computer membangun ulang manifes sendiri dan menolak digest yang sudah berubah, sehingga suntingan yang dibuat setelah tinjauan tidak bisa ikut dalam persetujuan tinjauan.",
       "apply": "Penerapannya sendiri berbasis deskriptor dan dijurnal. Helper native menerima akar ruang kerja dan draf sebagai deskriptor direktori yang sudah terbuka, bukan sebagai jalur; ia memvalidasi setiap komponen dengan operasi tanpa-ikuti, menolak tautan simbolik, tautan keras, berkas khusus, dan lintas mount, serta menyimpan jurnal semua-atau-pulih sehingga kerusakan di tengah jalan baik menyelesaikan manifes yang sudah divalidasi maupun mengembalikan yang asli sebelum apa pun berjalan."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Apa yang diberikan operator, dan bagaimana mereka mencabutnya",
       "exact": "Izin menggunakan sebuah komputer bukan satu sakelar. Agen hanya dapat memanggil operasi ketika ia memegang hibah untuk komputer <em>yang tepat</em> dan operasi <em>yang tepat</em>, <em>dan</em> kebijakan alat logis biasa mengizinkannya, <em>dan</em> lingkup eksekusi cocok, <em>dan</em> kebijakan lokal mesin itu sendiri mengizinkannya. Memberi satu komputer sebuah operasi karenanya tidak memberi wewenang apa pun pada komputer lain, dan tidak ada yang menjangkau lebih jauh daripada yang diizinkan pemilik mesin.",
       "immediate": "Akses agen dan pembagian sama-sama berlaku seketika di halaman itu sendiri, tanpa kelanjutan persetujuan, tanpa perintah kata sandi, atau langkah autentikasi ulang. Di tab <strong>Agen</strong> komputer, pengelola mengaktifkan atau menonaktifkan akses sebuah agen ke mesin secara langsung; di <strong>Orang</strong> mereka memberi seseorang Boleh menggunakan atau Admin, atau memperluas penggunaan ke sebuah proyek atau kepada semua orang di tim saat ini, dengan cara yang sama. Di percakapan asisten pribadi Anda sendiri — hanya di sana, tidak pernah di saluran bersama, pekerjaan terjadwal, atau eksekusi agen lain — asisten dapat menyiapkan perubahan akses agen atau penugasan sebagai gantinya, yang memposting kartu konfirmasi di percakapan itu; tidak ada yang berubah sampai Anda menekan Izinkan akses di sana, dan teks obrolan tidak pernah menjadi konfirmasi.",
-      "password": "Dua perubahan masih memerlukan Anda memasukkan ulang kata sandi saat ini pada saat konfirmasi: penugasan yang disiapkan asisten yang memberi seseorang, bukan agen, akses ke mesin; dan kebijakan tetap yang memungkinkan rekan kerja memulai perintah di sana sebagai pemiliknya, yaitu kebijakan pekerjaan tiket tanpa pengawasan. Memutus atau menghapus mesin sengaja tidak meminta keduanya, karena sakelar darurat tidak boleh lebih sulit dijangkau daripada apa yang dihentikannya. Promosi draf yang sudah ditinjau selalu memintanya. Jejak audit mencatat orang yang bertindak dan keterlibatan asisten secara terpisah.",
+      "password": "Dua perubahan masih mengharuskan Anda memasukkan ulang kata sandi saat ini pada saat konfirmasi: penugasan yang disiapkan asisten yang memberikan mesin kepada orang, bukan kepada agen; dan penerapan draf yang sudah ditinjau. Memutuskan atau menghapus mesin sengaja tidak memintanya, karena sakelar darurat tidak boleh lebih sulit dijangkau daripada hal yang dihentikannya. Jejak audit mencatat orang yang bertindak dan keterlibatan asisten secara terpisah.",
       "states": "Sebuah komputer bergerak melalui kumpulan status yang kecil dan eksplisit:",
       "lifecycle": "Buka <strong>Matikan atau hapus</strong> pada halaman komputer. Gunakan <strong>Matikan untuk sekarang</strong> untuk menghentikan pekerjaan baru dan <strong>Nyalakan</strong> untuk melanjutkan. <strong>Putuskan</strong> mengakhiri pemasangan. <strong>Hapus dari Nessie</strong> juga menghapus komputer dari daftar. Jika Anda menjedanya di komputer, lanjutkan di sana."
     }
@@ -258,6 +258,46 @@
       "Buka baris untuk melihat <strong>Ikhtisar</strong>, status koneksi komputer, dan hal yang dapat dilakukannya. Gunakan <strong>Sesi</strong> di tajuk untuk menemukan sesi di seluruh komputer Anda.",
       "Untuk komputer sebuah proyek, buka <strong>Pengaturan</strong> › <strong>Komputer</strong> proyek tersebut. Jika perubahan folder lokal memerlukan persetujuan Anda, gunakan <strong>Tinjau editan</strong> di atas daftar.",
       "<strong>Online</strong> berarti mesin terhubung. Periksa <strong>Orang</strong> dan <strong>Agen</strong> di halaman komputer untuk akses. Jika mesin <strong>Offline</strong> atau <strong>Dimatikan</strong>, ikuti <recovery>Bangunkan komputer kembali online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Periksa dan ganti nama komputer",
+    "text": [
+      "Setiap komputer memiliki halaman sendiri dengan tab <strong>Ikhtisar</strong>, <strong>Agen</strong>, <strong>Orang</strong>, <strong>Sesi</strong>, dan <strong>Aktivitas</strong>, serta <strong>Sinkronkan</strong> jika Anda dapat melihat sinkronisasi dokumen. Bagian atas halaman menampilkan apakah komputer daring, sistem operasinya, kapan terakhir terlihat, dan cara Anda dapat memakainya."
+    ],
+    "steps": [
+      "Buka komputer dari <strong>Komputer</strong>.",
+      "Untuk mengganti namanya, tekan nama di bagian atas halaman, ketik nama baru, lalu konfirmasi. Hanya admin komputer yang dapat mengganti namanya.",
+      "Baca <strong>Saat ini</strong> di tab <strong>Ikhtisar</strong>: status komputer dan berapa banyak sesi yang berjalan. <strong>Lihat sesi</strong> membuka sesi-sesi itu.",
+      "Baca <strong>Diatur di Nessie</strong> untuk melihat nama, <strong>Agen yang boleh memakainya</strong>, dan <strong>Siapa yang dapat memakainya</strong>. Admin dapat mengubahnya dengan <strong>Pilih agen</strong> dan <strong>Ubah</strong>.",
+      "Baca bagian dengan judul <strong>Diatur di</strong> diikuti nama komputer untuk melihat apa yang diizinkan di mesin itu sendiri: <strong>Folder yang boleh dibaca agen</strong>, <strong>Program yang boleh dijalankan agen (alat baris perintah)</strong>, <strong>Aplikasi yang boleh dipakai agen</strong>, dan <strong>AI yang berjalan di komputer ini</strong>. Anda mengubah ini di Nessie Computer pada mesin tersebut, bukan di Nessie, dan hanya admin komputer yang melihat daftarnya."
+    ],
+    "after": [
+      "Di Nessie Desktop, komputer yang sedang Anda pakai juga menawarkan <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Lihat apa yang sudah dikerjakan komputer",
+    "steps": [
+      "Buka komputer lalu pilih <strong>Aktivitas</strong>.",
+      "Di bawah <strong>Menunggu persetujuan Anda</strong>, pilih <strong>Tinjau perubahan</strong> untuk melihat perubahan yang dibuat agen pada salinan salah satu folder Anda. Berkas asli Anda tetap sama sampai Anda menyetujuinya.",
+      "Di bawah <strong>Terbaru</strong>, yang dilihat admin komputer, baca apa yang sudah berjalan: <strong>Browser di Chrome Anda</strong>, <strong>Sesi coding</strong>, atau <strong>Pekerjaan di salinan folder</strong>, serta apakah sedang dimulai, berjalan, selesai, gagal, kehilangan koneksi, atau perlu diperiksa.",
+      "Pilih <strong>Buka percakapan</strong> untuk melihat di mana pekerjaan itu diminta."
+    ]
+  },
+  "localApps": {
+    "title": "Gunakan aplikasi lokal di komputer",
+    "text": [
+      "Aplikasi lokal adalah program lain di komputer yang menawarkan alat untuk agen, seperti Kelpie, T3 Code, dan server alat yang sudah disiapkan untuk Claude Code atau Codex yang berjalan di mesin itu sendiri. Di tim yang baru terhubung, setiap aplikasi lokal yang terpasang aktif sampai seseorang mematikannya. Tim yang terhubung lebih awal hanya menyimpan apa yang disebutkan pemiliknya. Sebuah komputer menawarkan paling banyak delapan."
+    ],
+    "steps": [
+      "Di Nessie Computer pada mesin, buka <strong>Akses</strong> › <strong>Aplikasi lokal</strong> lalu matikan apa pun yang tidak boleh dipakai agen.",
+      "Di Nessie, admin melihat di <strong>Ikhtisar</strong> komputer aplikasi lokal mana yang tersedia dan mana yang tidak terpasang atau gagal dimulai.",
+      "Dalam percakapan, pilih <strong>Jalankan di komputer</strong>. Pilih <strong>Agen</strong>, atur <strong>Apa yang boleh dilakukannya</strong> ke <strong>Aplikasi lokal di komputer ini</strong>, pilih <strong>Komputer</strong>, tulis <strong>Instruksi</strong>, lalu pilih <strong>Mulai eksekusi komputer</strong>.",
+      "Selama agen memegang aplikasi lokal, kotak pesan menampilkan nama komputer dan waktu aplikasi itu berakhir. Pilih <strong>Akhiri</strong> untuk menghentikannya lebih cepat."
+    ],
+    "after": [
+      "Agen tetap memegang aplikasi lokal untuk pesan Anda berikutnya dalam percakapan itu. Itu berhenti ketika Anda memilih <strong>Akhiri</strong>, setelah dua jam tanpa pemakaian atau dua belas jam seluruhnya, atau ketika komputer dimatikan atau diputus, atau akses Anda dicabut. Hanya orang yang memulainya yang melihat <strong>Akhiri</strong>. Pengaturan program tetap ada di komputer, dan Nessie hanya menerima nama aplikasinya."
     ]
   }
 }

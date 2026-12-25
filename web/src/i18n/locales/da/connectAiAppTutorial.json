@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du forbinder Claude til Nessie, vælger, hvad den må, spørger den, hvilke projekter dit team har, og får den til at oprette én ticket. Du finder også, hvor du afbryder forbindelsen."
+    ],
+    "items": [
+      "En Nessie-konto i et team, der har mindst ét projekt, hvis tavle du må ændre. Har du ingen, skal du først gøre <project>dit første projekt</project>.",
+      "En Claude-konto, der lader dig tilføje en connector. På en Team- eller Enterprise-plan tilføjer en ejer den for alle; se <claude>forbinde Claude</claude>.",
+      "En organisation, der tillader forbundne programmer. Dens administratorer kan <organisation>slå det fra</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Tilføj Nessie til Claude",
+    "steps": [
+      "I Claude på nettet eller i Claude Desktop åbner du Tilpas › Connectors, vælger Tilføj og vælger valgmuligheden for brugerdefineret webconnector. Claude viser en formular til den nye connector.",
+      "Giv den navnet Nessie, indtast adressen, der vises under disse trin, som dens URL, og vælg Fortsæt. Claude viser de indstillinger, den fandt.",
+      "Vælg Log ind nu og Registrér automatisk for OAuth-klienten, og gennemfør tilføjelsen af connectoren. Din browser åbner Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Tillad forbindelsen i Nessie",
+    "steps": [
+      "Hvis Nessie spørger, hvor forbindelsen skal gennemgås, vælger du <strong>Fortsæt i browser</strong> og logger ind, hvis du bliver bedt om det.",
+      "Ser du <strong>Hvilket team vil du forbinde?</strong>, vælger du det team, der har dit projekt. Vinduet <strong>Forbind et program</strong> åbner.",
+      "Kontrollér kontoen, teamet og adressen, du vender tilbage til, og at tilladelserne omfatter <strong>Læs tavler</strong> og <strong>Ændr tavler</strong>. Lad de andre valg stå, som de er.",
+      "Vælg <strong>Tillad</strong>. Du vender tilbage til Claude, som nu har Nessie som connector."
+    ],
+    "after": [
+      "Tillad kun en forbindelse, når du selv lige har startet den. Claude kan så gøre i dette team det, din egen konto kan, inden for de tilladelser på skærmen."
+    ]
+  },
+  "ask": {
+    "title": "3. Spørg om dit teams arbejde",
+    "steps": [
+      "Start en ny chat i Claude, og send „Vis mine Nessie-projekter”. Hvis Claude spørger, før den bruger et værktøj, så tillad det. Svaret nævner de projekter, du kan se i teamet."
+    ]
+  },
+  "change": {
+    "title": "4. Få Claude til at oprette en ticket",
+    "steps": [
+      "I samme chat sender du „Opret en ticket med navnet Book vinduespudseren i projektet Butiksrenovering”, med navnet på et af dine egne projekter. Claude siger, hvilken ticket den oprettede.",
+      "I Nessie åbner du det projekts tavle. Den nye ticket er der, og dit team ser den ligesom enhver anden."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Find, hvor du afbryder forbindelsen",
+    "steps": [
+      "I Nessie åbner du kontomenuen, vælger <strong>Dine indstillinger</strong> › <strong>Sikkerhed</strong> og vælger <strong>Nessie MCP</strong>. Listen har overskriften <strong>Programmer logget ind som dig</strong>.",
+      "Find Claude på listen. <strong>Tilbagekald</strong> på dens række afslutter dens adgang med det samme uden at spørge igen, så tryk kun på det, når du vil afbryde forbindelsen."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Ticketen står på projektets tavle, og Claude vises under <strong>Programmer logget ind som dig</strong> som <strong>Aktiv</strong>.",
+      "Hvis Nessie siger <strong>Denne forbindelsesanmodning er udløbet eller er allerede besvaret.</strong>, ventede godkendelsesskærmen mere end ti minutter, eller den blev allerede brugt. Start forfra fra Claude. Hvis Claude siger, at en tilladelse mangler, så tilbagekald forbindelsen, forbind igen og sæt flueben ved den tilladelse. Se <trouble>hvis noget går galt</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Hvad du gør nu",
+    "items": [
+      "Se <can>hvad en forbundet app kan gøre</can>.",
+      "Forbind <chatgpt>ChatGPT</chatgpt> i stedet for, eller også.",
+      "<teams>Tilføj et andet team</teams> til forbindelsen."
+    ]
+  }
+}

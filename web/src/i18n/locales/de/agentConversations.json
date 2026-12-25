@@ -12,7 +12,7 @@
       "Im Menü einer Nachricht können Sie ihren Link kopieren, um sie im richtigen Team und Gespräch zu öffnen, oder sie für sich als ungelesen markieren.",
       "Öffnen Sie den <strong>Posteingang</strong> oben in <strong>Kanäle</strong>, um Ungelesenes nach Projekt, <strong>Direkt</strong> und <strong>Geteilt</strong> zu sehen. Tippen Sie auf eine Nachricht, um sie in der Unterhaltung zu öffnen. Nur Kanäle, denen Sie angehören, zählen als ungelesen. Bei jedem Beitritt beginnt der Zähler eines Kanals bei null.",
       "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
-      "Öffne in den Telefon-Apps <strong>Kanäle</strong> und tippe auf das schwebende <strong>+</strong> über den unteren Tabs. Wählen Sie <strong>Nachricht</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> oder <strong>Agent</strong>. <strong>Ticket</strong> erscheint, wenn Sie in einem Projekt Tickets erstellen können.",
+      "In den Telefon-Apps öffnen Sie <strong>Kanäle</strong> und tippen auf das schwebende <strong>+</strong> über den unteren Reitern. Wählen Sie <strong>Nachricht</strong> oder <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> und <strong>Ticket</strong> erscheinen, wenn Sie sie anlegen dürfen.",
       "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",
       "<strong>Persönlicher Assistent</strong> im linken Menü ist die Unterhaltung mit Ihrem eigenen Assistenten. Bitten Sie Ihren Assistenten, jemanden in der aktuellen Mitgliederliste des Teams zu suchen.",
       "Jeder Agent, mit dem Sie sprechen, hat seine Unterhaltungen unter seinem Namen im Menü. <strong>Neue Unterhaltung</strong> startet eine weitere.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Mehrstufige Arbeit verfolgen",
     "items": [
-      "Wenn der Agent eine Aufgabe über mehrere Ausführungen hinweg weiterverfolgen soll, wählen Sie im Nachrichtenfeld <strong>Ziel setzen</strong>. Beschreiben Sie, woran man erkennt, dass die Aufgabe erledigt ist, und senden Sie die Nachricht. Die Zielkarte zeigt den Status und bietet je nach Verfügbarkeit <strong>Pausieren</strong>, <strong>Fortsetzen</strong> oder <strong>Stoppen</strong>. Wenn sich die Anforderungen ändern, senden Sie eine Nachricht in derselben Unterhaltung.",
+      "Ein Ziel ist Arbeit, die der Agent über mehrere Läufe hinweg verfolgen soll, bis sie fertig ist.",
       "Wenn der Agent eine Aufgabenkarte veröffentlicht, prüfen Sie die Zahl der erledigten Schritte und klappen Sie die übrigen Schritte aus, um zu sehen, was noch ansteht. Die Karte wird aktualisiert, während der Agent die Aufgabe bearbeitet."
+    ],
+    "steps": [
+      "Schreiben Sie in einer Unterhaltung mit einem Agenten, was Sie wollen und was als fertig gilt.",
+      "Drücken Sie im Nachrichtenfeld <strong>Ziel setzen</strong> statt Senden. Ihre Nachricht wird so als Ziel gesendet.",
+      "Beobachten Sie die Zielkarte. Sie zeigt den Status, ein mögliches Hindernis und was zutreffen muss, damit das Ziel als erreicht gilt.",
+      "Drücken Sie <strong>Pausieren</strong>, um es anzuhalten, <strong>Fortsetzen</strong>, um weiterzumachen, oder <strong>Stoppen</strong>, um es zu beenden. Die Karte bietet nur an, was zutrifft.",
+      "Um das Ziel zu ändern, fragen Sie in derselben Unterhaltung."
+    ],
+    "ticket": "Für Arbeit an einem Ticket öffnen Sie das Ticket und drücken bei der Arbeit des Agenten auf <strong>Als Ziel starten</strong>. Sie brauchen das Recht, das Board des Tickets zu bearbeiten.",
+    "states": [
+      "<strong>Aktiv</strong>: Der Agent arbeitet darauf hin.",
+      "<strong>Wartet</strong>: Er wartet auf etwas, etwa eine Antwort oder eine Freigabe.",
+      "<strong>Pausiert</strong>: Jemand hat es angehalten. Drücken Sie <strong>Fortsetzen</strong>.",
+      "<strong>Blockiert</strong>: Es kann nicht weitergehen. Die Karte sagt, warum.",
+      "<strong>Abgeschlossen</strong> oder <strong>Abgebrochen</strong>: Es ist beendet."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Vor einer Aktion, die eine Person erfordert, hält der Agent an und veröffentlicht eine Karte in der Unterhaltung, in der er gerade arbeitet. Die Karte nennt, was er tun möchte, und warum.",
     "steps": [
       "Lesen Sie die Karte. Wählen Sie <strong>Details anzeigen</strong>, sofern diese Option angeboten wird, um zu prüfen, was der Agent vorhat. Wenn er vorschlägt, einen Ticketkommentar mit Screenshots zu veröffentlichen, prüfen Sie den Kommentar und die Bilder, bevor Sie zustimmen.",
-      "Drücken Sie <strong>Genehmigen</strong> bzw. bei einer E-Mail <strong>Senden</strong>, damit er fortfahren darf. Der Agent setzt dort fort, wo er angehalten hat.",
+      "Drücken Sie <strong>Genehmigen</strong>, damit es weitergehen darf. Bei einer E-Mail heißt die Schaltfläche <strong>Senden</strong> oder <strong>E-Mail senden</strong>, wenn der Agent sie von seiner eigenen Adresse geschrieben hat. Der Agent macht dort weiter, wo er angehalten hat.",
       "Wählen Sie <strong>Abbrechen</strong>, um die vorgeschlagene Aktion abzulehnen. Wenn Sie eine andere Änderung möchten, erklären Sie es in der Unterhaltung, damit der Agent einen neuen Vorschlag vorbereiten kann."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Manche Karten bieten mehr als eine Antwort. Der Vorschlag des Agent Designers etwa hat <strong>Annehmen</strong>, <strong>Bearbeiten</strong> und <strong>Ablehnen</strong>.",
       "Sind Sie die Person, die genehmigen muss, kann aber diese Unterhaltung nicht sehen, erscheint die Karte zusätzlich in Ihrer Unterhaltung mit dem Persönlichen Assistenten.",
       "Bei E-Mails aus Ihrem eigenen Gmail speichert <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es deaktiviere</strong>) eine Regel. Sie nehmen sie unter <strong>Verbundene Konten</strong> wieder zurück. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
-      "Eine gesonderte Liste der Freigaben gibt es nicht. Sie befinden sich immer in der Unterhaltung, aus der sie stammen.",
+      "In Nessie gibt es keine eigene Liste der Freigaben. Sie stehen in der Unterhaltung, aus der sie stammen. Die Karte für eine E-Mail von der eigenen Adresse des Agenten schließt sich, sobald Sie geantwortet haben, und das Auditprotokoll hält die Entscheidung fest. Ein verbundenes Programm kann die auf Sie wartenden Freigaben auflisten und entscheiden, wenn Sie es erlaubt haben; siehe <connect>Eine App verbinden</connect>.",
       "Beantworte eine Genehmigungs- oder Berechtigungskarte mit den Bedienelementen auf der Karte selbst. Verlangt eine Karte die Anmeldung bei einem Anbieter, melden Sie sich über die Karte an.",
       "Auch nach der Entscheidung kannst du die Seite oder Aufgabenliste über die Freigabekarte öffnen."
     ],
@@ -276,7 +291,7 @@
     "title": "Wenn etwas schiefgeht",
     "items": [
       "Schlägt ein Lauf fehl, nennt der Agent den Grund in der Unterhaltung in Worten: ein Modell, das ausgelastet ist, ein Zugang, der aktualisiert werden muss, oder eine Unterhaltung, die für ihr Modell zu lang ist.",
-      "Die Seite des Agenten listet sie unter <strong>Aktivität</strong> → <strong>Fehlgeschlagene Läufe</strong> auf.",
+      "Die Seite des Agenten listet sie unter <strong>Aktivität</strong> → <strong>Fehlgeschlagene Aufgaben</strong> auf.",
       "Bei den meisten Fehlern steht dabei, wer sie beheben kann. Fragen Sie erneut, sobald der Fehler behoben ist."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Sprachanrufe mit einem Agenten",
     "intro": "Starten Sie ein Live-Sprachgespräch mit einem Agenten direkt über die Kopfzeile der Unterhaltung. Audio fließt direkt zwischen Ihrem Gerät und Fish Audio, OpenAI oder Google, während das Texttranskript in den Chat gestreamt wird.",
     "steps": [
-      "Öffnen Sie eine Unterhaltung mit dem gewünschten Agenten und drücken Sie auf die Anrufschaltfläche in der Kopfzeile. Erlaube in den Telefon-Apps den Mikrofonzugriff, wenn du gefragt wirst.",
-      "Über → Modell → Weitere Optionen → Stimme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Verwenden Sie während des Anrufs Zurück zum Chat, um Genehmigungen, Karten oder Antworten im Hauptchat zu prüfen, ohne die Leitung zu trennen."
+      "Öffnen Sie Ihre Unterhaltung mit dem Agenten und drücken Sie im Kopfbereich auf die Anruftaste. In den Telefon-Apps erlauben Sie den Mikrofonzugriff, wenn Sie danach gefragt werden.",
+      "Sprechen Sie. Was Sie und der Agent sagen, erscheint während des Gesprächs als Text in der Unterhaltung.",
+      "Drücken Sie <strong>Zurück zum Chat</strong>, um Freigaben, Karten oder Antworten zu sehen, ohne den Anruf zu beenden. Drücken Sie <strong>Anruf beenden</strong>, um aufzulegen."
     ],
     "notes": [
       "Unbearbeitetes Mikrofon- und Lautsprecher-Audio geht direkt an Fish Audio, OpenAI oder Google und wird von Nessie niemals als Audiodatei gespeichert oder weitergeleitet.",
@@ -333,6 +348,13 @@
       "Bricht die Verbindung vor Bestätigung des letzten Pakets ab, speichert Nessie den empfangenen Text und kennzeichnet den Anrufdatensatz samt Download-Datei als Teiltranskript.",
       "Ein Anruf dauert so lange, wie Guthaben für ihn vorhanden ist. Geht es während des Anrufs aus, hören Sie etwa eine Minute vor dem Ende drei kurze Pieptöne, der Agent verabschiedet sich, und der Anrufdatensatz vermerkt, dass das Guthaben aufgebraucht war.",
       "Die Apps für iPhone, iPad und Android telefonieren mit derselben Stimme wie im Web: Fish Audio, OpenAI oder Google, je nach Einstellung des Agenten."
+    ],
+    "voice": "Um die Stimme zu wählen, öffnen Sie die Seite des Agenten, <strong>Info</strong> → <strong>Modell</strong> → <strong>Weitere Optionen</strong> → <strong>Stimme</strong>. Die Liste ist gruppiert als <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI-Stimme (gpt-live-1.1)</strong> und <strong>Google-Stimme (gemini-4-live)</strong>; <strong>Bereitstellungsvorgabe</strong> überlässt die Wahl Ihrem Nessie. Anrufe über eine Telefonnummer nutzen eine eigene Einstellung, <agentPhone>Telefonstimme</agentPhone>."
+  },
+  "respond": {
+    "title": "Wann Agents antworten",
+    "text": [
+      "Jeder Kanal legt fest, wann seine Agents ohne Erwähnung antworten, unter <strong>Details</strong> → <strong>Antworten der Agents</strong>. Wie Sie das einrichten, steht unter <channels>Kanäle und Direktnachrichten</channels>."
     ]
   }
 }

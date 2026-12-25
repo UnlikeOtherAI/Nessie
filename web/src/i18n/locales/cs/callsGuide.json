@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Zahajte videohovor z konverzace a Nessie zazvoní lidem v ní. Samotný hovor běží ve službě pro schůzky, kterou váš tým používá: Google Meet, Jitsi nebo Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "text": [
+      "Otevřete kanál nebo přímou zprávu a v záhlaví stiskněte <strong>Zahájit hovor</strong>. Dokud hovor běží, stejné tlačítko se jmenuje <strong>Připojit se k hovoru</strong>. Můžete také požádat svého osobního asistenta, aby hovor zahájil."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Musíte být členem konverzace a musí v ní být alespoň jeden další člověk. Poznámka pro sebe sama nemá tlačítko pro hovor.",
+      "V konverzaci s agentem se tlačítko jmenuje <strong>Zavolat asistentovi</strong> a jde o hlasový hovor s agentem. Viz <voice>hlasové hovory</voice>.",
+      "Váš tým potřebuje službu pro hovory a některé služby vyžadují připojený účet. Viz části níže."
+    ]
+  },
+  "start": {
+    "title": "Zahájení hovoru",
+    "steps": [
+      "Otevřete konverzaci a stiskněte <strong>Zahájit hovor</strong>.",
+      "Okno <strong>Hovor byl zahájen</strong> ukazuje používanou službu a <strong>Čeká na odpovědi</strong>, dokud ostatním zvoní.",
+      "Stiskněte <strong>Připojit se k hovoru</strong> a otevřete schůzku. <strong>Kopírovat odkaz</strong> zkopíruje její adresu."
+    ],
+    "items": [
+      "<strong>Odpovědi</strong> ukazují u každého člověka <strong>Čeká na odpověď</strong>, <strong>Přijato</strong>, <strong>Zamítnuto</strong>, <strong>Zmeškáno</strong> nebo <strong>Zrušeno</strong>.",
+      "<strong>Zrušit hovor</strong> zastaví zvonění, dokud se nikdo nepřipojil. <strong>Ukončit hovor</strong> ukončí hovor, který právě probíhá.",
+      "Kanál má najednou jeden hovor. Pokud už jeden běží, <strong>Hovor už probíhá</strong> nabídne <strong>Připojit se k existujícímu hovoru</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Přijetí nebo odmítnutí hovoru",
+    "text": [
+      "Zvoní všem ostatním v konverzaci. Okno <strong>Příchozí hovor</strong> se objeví na každé obrazovce Nessie, kterou mají otevřenou, se zvoněním, a jejich telefon nebo prohlížeč může zobrazit upozornění."
+    ],
+    "steps": [
+      "Přečtěte si, kdo hovor zahájil a v jakém kanálu.",
+      "Stiskněte <strong>Přijmout</strong> a otevřete schůzku, nebo <strong>Odmítnout</strong>, pokud se nechcete připojit."
+    ],
+    "after": [
+      "Během režimu Soustředění a tichých hodin zvonění mlčí. Pokud je hovor už otevřený, okno to řekne a k připojení stále můžete použít odkaz."
+    ]
+  },
+  "missed": {
+    "title": "Najděte zmeškaný hovor",
+    "text": [
+      "Hovor zvoní 45 sekund, pokud vaše instalace není nastavena jinak. Pokud ho v té době nikdo nepřijme, označí se jako zmeškaný: v kanálu se objeví zpráva <strong>Zmeškaný hovor</strong> a lidé, kteří neodpověděli, dostanou upozornění. Odkaz zůstane dostupný, dokud schůzka běží."
+    ]
+  },
+  "provider": {
+    "title": "Vyberte službu pro hovory",
+    "text": [
+      "Vlastník nebo správce organizace vybírá službu pro každý tým. Nový tým začíná s Google Meet, takže dokud to někdo nezmění, musí mít člověk, který hovor zahájí, připojený účet Google."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong>, poté <strong>Týmy</strong> a vyberte tým.",
+      "Na záložce <strong>Obecné</strong> najděte <strong>Hovory</strong>.",
+      "Vyberte službu. Nové hovory v tom týmu ji použijí."
+    ],
+    "after": [
+      "Jitsi účet nevyžaduje. Google Meet a Microsoft Teams se nabízejí jen tehdy, když je vaše instalace Nessie pro ně nastavena."
+    ]
+  },
+  "connect": {
+    "title": "Připojte Google nebo Microsoft",
+    "text": [
+      "Když váš tým používá Google Meet nebo Microsoft Teams, člověk, který hovor zahájí, musí mít připojený vlastní účet, protože schůzka se vytváří v tomto účtu. Pozvaní lidé potřebují jen odkaz."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Pokud o to Nessie požádá, stiskněte <strong>Připojit Google</strong> a povolte vytváření odkazů Google Meet. Viz <accounts>připojené účty</accounts>.",
+      "<strong>Microsoft Teams.</strong> Stiskněte <strong>Připojit Microsoft</strong>. Schůzky Teams vyžadují pracovní nebo školní účet. Každá schůzka je rezervována na jednu hodinu a po jejím uplynutí se k ní lze připojit.",
+      "Pokud jste připojili více účtů Microsoft, odpojte ten, který nechcete používat."
+    ]
+  },
+  "meetings": {
+    "title": "Přečtěte si kartu schůzky",
+    "text": [
+      "Schůzka, kterou agent zveřejní v konverzaci, se objeví jako karta označená <strong>Online</strong> nebo <strong>Osobně</strong>. Počítá odpovědi jako <strong>Přijato</strong>, <strong>Zamítnuto</strong>, <strong>Možná</strong> a <strong>Bez odpovědi</strong>. Chcete-li schůzku domluvit sami, použijte <calendar>týmový kalendář</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Hovor",
+        "meaning": "Živá videoschůzka zahájená z konverzace."
+      },
+      {
+        "term": "Služba pro hovory",
+        "meaning": "Google Meet, Jitsi nebo Microsoft Teams, kde schůzka probíhá."
+      },
+      {
+        "term": "Zvonění",
+        "meaning": "Krátký čas, během kterého se ostatní lidé ptají, zda přijmou, nebo odmítnou."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Nessie vytvoří odkaz a zajistí zvonění. Schůzka se otevře ve službě pro hovory, takže Nessie nepřenáší ani nenahrává její zvuk nebo obraz. Případné nahrávání je funkcí dané služby.",
+      "Nessie si eviduje, kdo byl na hovor pozván a jak odpověděl.",
+      "Hlasový hovor s agentem najdete v části <voice>hlasové hovory</voice>."
+    ]
+  }
+}

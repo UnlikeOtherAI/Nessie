@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Periksa buku Anda terhadap bank",
+    "text": [
+      "Rekonsiliasi menunjukkan bahwa buku kas dan bank Anda sama. Anda mengimpor rekening koran, mencocokkan setiap baris dengan entri yang tercatat, lalu menutup periode. Anda juga dapat menghubungkan bank untuk melihat saldo dan transaksi terbaru."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong>, dengan tab <strong>Baris yang belum dicocokkan</strong>, <strong>Baris yang dicocokkan</strong>, dan <strong>Rekening koran</strong>.",
+      "Dari akun di bawah <strong>Keuangan</strong> › <strong>Akun</strong>, pilih <strong>Rekonsiliasi bank</strong>.",
+      "<strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Koneksi bank</strong>, atau tombol <strong>Koneksi bank</strong> di <strong>Akun</strong> dan <strong>Rekonsiliasi bank</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Tambahkan akun di <financeCash>buku kas</financeCash>. Pencocokan, impor, dan menghubungkan bank memerlukan peran <strong>Bookkeeper</strong>; pembaca hanya dapat melihat. Jika tim Anda memiliki lebih dari satu usaha, halaman ini menampilkan usaha utama."
+    ]
+  },
+  "connect": {
+    "title": "Hubungkan bank untuk melihat saldonya",
+    "text": [
+      "Koneksi bersifat hanya baca. Koneksi ini tidak menambahkan entri ke buku kas atau baris ke rekening koran, jadi Anda tetap merekonsiliasi dengan berkas yang diimpor."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Koneksi bank</strong>.",
+      "Pilih <strong>Tambahkan koneksi bank pertama Anda</strong> atau <strong>Tambahkan koneksi bank</strong>.",
+      "Gunakan <strong>Cari negara atau bank</strong>, atau pilih negara atau <strong>Semua bank</strong>, lalu pilih bank Anda.",
+      "Setujui akses hanya baca di finAPI. Saat Anda kembali, tabel menampilkan <strong>Bank</strong>, <strong>Akun terhubung</strong>, dan <strong>Status</strong>.",
+      "Buka koneksi untuk melihat transaksi terbaru, hingga 100 dari 30 hari terakhir. Pilih <strong>Segarkan data bank</strong> untuk memperbaruinya."
+    ],
+    "after": [
+      "Statusnya adalah <strong>Menunggu persetujuan bank</strong>, <strong>Tautan persetujuan kedaluwarsa</strong>, <strong>Memeriksa persetujuan bank</strong>, <strong>Terhubung</strong>, dan <strong>Memutuskan</strong>. Orang yang memulai koneksi dapat memakai <strong>Lanjutkan di bank</strong> atau <strong>Periksa koneksi</strong> untuk menyelesaikannya.",
+      "<strong>Putuskan</strong> menghentikan akses dan menghapus saldo serta transaksi yang tersimpan dari tim Anda. Tindakan ini memerlukan izin terpisah yang tidak termasuk dalam peran Bookkeeper.",
+      "Jika koneksi bank belum disiapkan di instalasi Anda, Keuangan memberi tahu bahwa penyedia tidak tersedia."
+    ]
+  },
+  "import": {
+    "title": "Impor rekening koran",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> lalu pilih <strong>Impor rekening koran</strong>.",
+      "Pilih <strong>Akun</strong> dan isi <strong>Tanggal akhir rekening koran</strong> serta <strong>Saldo penutupan bank</strong>.",
+      "Tambahkan <strong>Berkas CSV rekening koran</strong>, atau pilih <strong>Tempel CSV sebagai gantinya</strong>. Berkas dapat berisi hingga 512 KB dan 1.000 baris, disimpan dalam UTF-8.",
+      "Pilih <strong>Tinjau impor</strong>. Setiap baris ditandai <strong>Baris baru</strong> atau <strong>Sudah disimpan</strong>, dan kesalahan dicantumkan. Perbaiki berkas dan tinjau ulang jika perlu.",
+      "Pilih <strong>Impor rekening koran</strong>. Baris baru muncul di bawah <strong>Baris yang belum dicocokkan</strong>."
+    ],
+    "after": [
+      "Kolomnya adalah <code>reference,date,description,amount</code>, dengan tanggal dalam format <code>YYYY-MM-DD</code> dan titik desimal pada jumlah. Uang masuk bernilai positif dan uang keluar bernilai negatif.",
+      "Untuk periode tanpa aktivitas, unggah berkas yang hanya berisi judul kolom. Gunakan tanggal akhir di periode terbuka yang belum memiliki rekening koran untuk akun itu, dan saldo penutupan rekening koran sebelumnya, atau saldo awal akun untuk rekening koran pertamanya.",
+      "Jika berkas yang sama sudah tersimpan, pilih <strong>Lihat rekening koran</strong>."
+    ]
+  },
+  "match": {
+    "title": "Cocokkan baris rekening koran",
+    "steps": [
+      "Di bawah <strong>Baris yang belum dicocokkan</strong>, buka sebuah baris. <strong>Transaksi yang memenuhi syarat</strong> adalah entri di akun yang sama dengan jumlah bertanda yang sama.",
+      "Pilih entri lalu pilih <strong>Cocokkan transaksi</strong> di jendela yang terbuka.",
+      "Jika satu baris mencakup beberapa entri, seperti transfer dan biayanya, pilih <strong>Gabungkan transaksi</strong>. Pilih dua entri atau lebih yang belum dicocokkan dan jumlahnya tepat sama dengan baris itu.",
+      "Pilih <strong>Cocokkan transaksi yang dipilih</strong> lalu konfirmasi. Baris berpindah ke <strong>Baris yang dicocokkan</strong>."
+    ],
+    "after": [
+      "Jika tidak ada yang cocok, pilih <strong>Buka Transaksi</strong> dan catat entrinya terlebih dahulu. Untuk membatalkan pencocokan, buka baris lalu pilih <strong>Hapus pencocokan</strong>. Pada rekening koran yang sudah ditutup, Anda harus membukanya kembali terlebih dahulu."
+    ]
+  },
+  "close": {
+    "title": "Tutup rekening koran",
+    "steps": [
+      "Buka tab <strong>Rekening koran</strong> lalu pilih rekening koran. Tampilannya menunjukkan <strong>Saldo buku</strong>, <strong>Selisih</strong>, dan apa yang masih belum dicocokkan.",
+      "Gunakan <strong>Tinjau baris yang belum dicocokkan</strong> untuk menangani sisanya.",
+      "Ketika setiap baris dan setiap transaksi sampai tanggal akhir sudah dicocokkan dan selisihnya nol, pilih <strong>Tutup rekening koran</strong>. Statusnya berubah dari <strong>Terbuka</strong> menjadi <strong>Tertutup</strong>."
+    ],
+    "after": [
+      "Jika tanggal akhir atau saldo penutupan salah, pilih <strong>Perbaiki detail rekening koran</strong> dan isi <strong>Alasan</strong>. <strong>Unduh CSV asli</strong> memberi Anda berkas yang Anda impor."
+    ]
+  },
+  "reopen": {
+    "title": "Buka kembali rekening koran yang sudah ditutup",
+    "steps": [
+      "Buka rekening koran terbaru yang sudah ditutup untuk akun itu. Buka kembali yang lebih baru terlebih dahulu.",
+      "Pilih <strong>Buka kembali rekening koran</strong>, isi <strong>Alasan</strong>, lalu konfirmasi. Sekarang Anda dapat mengubah pencocokan dan entri pada periode itu.",
+      "Tutup rekening koran lagi jika sudah sesuai."
+    ],
+    "after": [
+      "<strong>Riwayat rekening koran</strong> menyimpan apa yang berubah."
+    ]
+  },
+  "history": {
+    "title": "Lihat siapa yang mengubah pencocokan",
+    "steps": [
+      "Buka baris rekening koran.",
+      "Buka <strong>Riwayat pencocokan</strong>. Tampilannya menunjukkan <strong>Sebelum</strong> dan <strong>Sesudah</strong> untuk setiap perubahan, ID pengguna, dan waktunya.",
+      "Pilih <strong>Lihat transaksi</strong> untuk membuka entri."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Baris rekening koran",
+        "meaning": "Satu baris dari berkas bank."
+      },
+      {
+        "term": "Dicocokkan",
+        "meaning": "Baris itu terkait dengan satu atau lebih entri buku kas."
+      },
+      {
+        "term": "Saldo buku",
+        "meaning": "Saldo yang ditampilkan buku kas Anda pada tanggal akhir rekening koran."
+      },
+      {
+        "term": "Selisih",
+        "meaning": "Selisih antara saldo penutupan bank dan saldo buku."
+      },
+      {
+        "term": "Tertutup",
+        "meaning": "Periode sudah selesai. Pencocokannya terkunci sampai rekening koran dibuka kembali."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Ketika program atau agen meminta mengubah pencocokan atau rekening koran, seseorang menyetujuinya: lihat <financeAgents>Xero, agen, dan persetujuan</financeAgents>."
+    ]
+  }
+}

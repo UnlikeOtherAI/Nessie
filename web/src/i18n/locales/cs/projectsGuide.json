@@ -9,9 +9,9 @@
     "title": "Kde je najdete",
     "items": [
       "<strong>Projekty</strong> v hlavní navigaci vypisují projekty vašeho týmu. Rozbalte jeden a dostanete se k jeho <strong>Přehledu</strong>, <strong>Nástěnkám</strong>, <strong>Dokumentům</strong>, <strong>Dashboardům</strong> a <strong>Nastavení</strong>.",
-      "<strong>Procházet všechny projekty</strong> pod seznamem zobrazí projekty v aktuálním týmu včetně veřejných projektů, ke kterým jste se nepřipojili.",
+      "<strong>Procházet všechny projekty</strong> pod seznamem otevře stránku <strong>Všechny projekty</strong>. Ukazuje veřejné projekty vašeho aktuálního týmu, včetně těch, do kterých jste se nepřipojili, a projekty, ve kterých jste. Chráněné projekty, ve kterých nejste, se nevypisují, pokud nejste vlastník nebo správce organizace.",
       "<strong>Nový projekt</strong> pod seznamem a <strong>Vytvořit nové</strong> → <strong>Projekt</strong> založí nový.",
-      "Na telefonu použijte rozbalený projekt v části <strong>Projekty</strong> a vyberte jeho sekci."
+      "V telefonu použijte rozbalený projekt v <strong>Projekty</strong> a zvolte jeho sekci; viz <phone>Nástěnky a projekty v telefonu</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projekty sdílené s jiným týmem",
     "text": [
-      "Když je nástěnka projektu sdílená s jiným týmem, malý obrázek toho týmu se zobrazí vedle názvu projektu v seznamech i nahoře v projektu. Přijatá nástěnka ukazuje obrázek týmu, od kterého pochází."
+      "Když je nástěnka v projektu sdílena s jiným týmem, malý obrázek toho týmu se objeví vedle názvu projektu v seznamech a nahoře v projektu. Nástěnka, kterou jste dostali, ukazuje obrázek týmu, ze kterého přišla. Sdílení je věc, kterou člověk dělá záměrně; viz <share>Sdílejte nástěnku s jiným týmem</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Název, popis a obrázek",
     "text": [
-      "V části <strong>Nastavení</strong> → <strong>Obecné</strong> změňte <strong>Název</strong>, <strong>Popis</strong> nebo <strong>Obrázek projektu</strong>. Vyberte emoji nebo nahrajte obrázek. Změny se ukládají průběžně."
+      "Změňte <strong>Název</strong>, <strong>Popis</strong> nebo <strong>Obrázek projektu</strong> pod <strong>Nastavení</strong> → <strong>Obecné</strong>. Nabídka na řádku projektu v <strong>Projekty</strong> otevře stejnou stránku pod názvem <strong>Nastavení projektu</strong>. Změny se ukládají hned, jak je uděláte."
+    ],
+    "steps": [
+      "Otevřete <strong>Nastavení</strong> → <strong>Obecné</strong> projektu.",
+      "Chcete-li ho přejmenovat, napište nový <strong>Název</strong>.",
+      "Pro obrázek v podobě emoji zvolte <strong>Vybrat emoji</strong>, nebo <strong>Změnit emoji</strong>, pokud už nějaké má, a vyberte jedno.",
+      "Pro fotografii zvolte <strong>Nahrát fotografii</strong>, nebo <strong>Nahradit fotografii</strong>. Obrázek přetáhněte do správné polohy, přiblížte posuvníkem a zvolte <strong>Použít fotografii</strong>."
+    ],
+    "after": [
+      "Projekt má buď emoji, nebo fotografii, ne obojí: výběr jedné nahradí druhou. Fotografie mohou být soubory PNG nebo JPG a nejlépe fungují čtvercové obrázky."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Ověření v nasazeném prostředí",
-    "text": "V nastavení projektu vyberte nasazený web HTTPS a případně testovací nástěnku v týmu. Úkol zůstane otevřený, dokud kontroly neprojdou."
+    "text": [
+      "Ověření v nasazeném prostředí drží úkol mimo Hotovo, dokud neprojde kontrola proti nasazenému webu. Sloučená změna se tedy počítá jako hotová až ve chvíli, kdy funguje tam, kde ji lidé používají."
+    ],
+    "steps": [
+      "Otevřete <strong>Nastavení</strong> projektu → <strong>Ověření v nasazeném prostředí</strong>.",
+      "Pod položkou <strong>Nasazený web</strong> zadejte HTTPS adresu nasazeného API. Musí hlásit, kterou revizi běží.",
+      "Pokud kontroly budou vytvářet úkoly, zvolte <strong>Testovací projekt (nepovinné)</strong> a <strong>Testovací nástěnku</strong>.",
+      "Vyplňte <strong>Repozitář Forgejo</strong>, jen pokud chcete ručně zaznamenávat sloučení na Forgejo.",
+      "Zvolte <strong>Uložit</strong>."
+    ],
+    "after": [
+      "Abyste tato nastavení uložili, musíte být vlastník nebo správce týmu, který může projekt také měnit. Jakmile se uloží první web, projekt vyžaduje ověření v nasazeném prostředí. <strong>Odebrat cíl</strong> web odstraní a úkoly, které kontrolu vyžadují, čekají, dokud ho znovu nenastavíte."
+    ]
   },
   "qualityReadiness": {
     "title": "Chybějící sledování softwaru a inženýrské signály",
     "text": [
       "U softwarových projektů zobrazuje <strong>Přehled</strong> čtyři klidné provozní karty, když něco vyžaduje pozornost — <strong>Vyžaduje vaši akci</strong>, <strong>Živý inženýrský puls</strong>, <strong>Tlak od zákazníků a produkce</strong> a <strong>Opakované chyby agentů</strong> (s akcemi na jedno kliknutí <strong>Označit jako dodržené</strong> a <strong>Vyřadit</strong>) — plus chybějící kontroly sledovatelnosti pro sledování chyb, hlášení pádů (např. Sentry), monitoring serverů, produktovou analytiku nebo zpětnou vazbu zákazníků, cíl živého ověření a <code>development.md</code>. Každý řádek vede přímo na nastavení.",
       "U položky, která se netýká projektu, zvolte <strong>Není potřeba</strong>, nebo kontroly u nesoftwarových projektů skryjte. Skryté položky obnovíte nebo kontroly pro nový projekt zapnete v <strong>Nastavení</strong> → <strong>Obecné</strong>. Podrobný průvodce příručkami, retrem a MCP najdete v <cto>CTO a vývoj</cto>."
+    ]
+  },
+  "star": {
+    "title": "Označte projekt hvězdičkou",
+    "text": [
+      "Hvězdička udrží projekty, které používáte nejvíc, nahoře v <strong>Projekty</strong>. Hvězdičky jsou vaše; nemění, co vidí ostatní."
+    ],
+    "steps": [
+      "V <strong>Projekty</strong> zvolte hvězdičku na řádku projektu. V aplikacích pro telefon a tablet otevřete nabídku na řádku a přidejte ho tam do <strong>Označené hvězdičkou</strong>.",
+      "Projekt se přesune do <strong>Označené hvězdičkou</strong>, nad ostatní projekty.",
+      "Chcete-li hvězdičku odebrat, otevřete nabídku na řádku projektu v <strong>Označené hvězdičkou</strong> a zvolte odebrání z <strong>Označené hvězdičkou</strong>."
+    ],
+    "after": [
+      "Archivovaný projekt hvězdičku nemá."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Pozvěte hosta do projektu",
+    "text": [
+      "Host je někdo zvenku týmu, kdo pracuje jen ve vašich vybraných projektech. Vlastníci a správci týmu mohou pozvat hosta z projektu; <guests>Pozvěte hosta do vybraných projektů</guests> říká, co host vidí."
+    ],
+    "steps": [
+      "Otevřete <strong>Nastavení</strong> → <strong>Lidé</strong> v projektu a zvolte <strong>Pozvat hosta</strong>.",
+      "Zadejte jeho e-mailovou adresu, zkontrolujte, že jsou zaškrtnuté správné projekty, a zvolte <strong>Odeslat pozvání</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Sdílejte počítač s projektem",
+    "text": [
+      "Počítač připojený přes Nessie Computer lze sdílet s projektem, aby ho jeho členové mohli používat pro práci na tomto projektu. <computers>Nessie Computer</computers> vysvětluje, jak nějaký připojit."
+    ],
+    "steps": [
+      "Otevřete <strong>Nastavení</strong> → <strong>Počítače</strong> v projektu a zvolte <strong>Sdílet počítač</strong>.",
+      "Zvolte jeden z počítačů, které jste připojili. Otevře se na kartě <strong>Lidé</strong>. U počítače, který vám jako správce sdílel někdo jiný, zvolte <strong>Všechny počítače</strong> a otevřete ho odtud.",
+      "Pod položkou <strong>Projekty</strong> zvolte projekt v <strong>Vybrat projekt</strong> a potom <strong>Přidat projekt</strong>."
+    ],
+    "after": [
+      "Sdílení počítače s projektem umožní také správcům týmu ho spravovat. Chcete-li sdílení zastavit, zvolte na stejné kartě vedle projektu <strong>Odebrat</strong>."
+    ]
+  },
+  "liveEvals": {
+    "title": "Přidejte k úkolu kontrolu v nasazeném prostředí",
+    "steps": [
+      "Otevřete úkol a najděte <strong>Ověření</strong>.",
+      "Napište kontrolu do pole <strong>Nové ověření</strong>.",
+      "Zvolte <strong>Způsob kontroly</strong>.",
+      "Zvolte <strong>Přidat ověření</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kontrolní seznam",
+        "meaning": "Běžné ověření, které člověk nebo agent odškrtne. Nejde o kontrolu v nasazeném prostředí."
+      },
+      {
+        "term": "Odpověď HTTPS",
+        "meaning": "Nessie požádá nasazený web o <strong>Cestu požadavku</strong> a v úspěšné odpovědi hledá <strong>Očekávaný text odpovědi</strong>."
+      },
+      {
+        "term": "Vytvořit a archivovat zkušební úkol",
+        "meaning": "Nessie vytvoří koncept úkolu na testovací nástěnce přes nasazený web, přečte ho a archivuje. Funguje to jen tehdy, když je nasazený web stejná Nessie, ve které pracujete."
+      },
+      {
+        "term": "Pozorovaný postup",
+        "meaning": "Změnu vyzkouší někdo jiný než její autor a zaznamená, co se stalo. Pod položkou <strong>Možná překážka</strong> můžete uvést, že může <strong>Vyžadovat kliknutí člověka</strong>, <strong>Vyžadovat zařízení</strong> nebo <strong>Vyžadovat externí účet nebo klíč</strong>."
+      }
+    ],
+    "after": [
+      "Kontrolu v nasazeném prostředí může přidat každý, kdo může projekt měnit. Měnit nebo odebírat ji mohou jen vlastníci a správci týmu. Úkol, který je už v Hotovo, je třeba nejdřív znovu otevřít. Kontrola v nasazeném prostředí způsobí, že úkol vyžaduje ověření, i dřív než projekt získá nasazený web."
+    ]
+  },
+  "liveResults": {
+    "title": "Spusťte kontrolu a přečtěte výsledek",
+    "text": [
+      "Pole <strong>Ověření v nasazeném prostředí</strong> na úkolu ukazuje stav, nasazený web, sloučené a nasazené commity a výsledek každé kontroly."
+    ],
+    "steps": [
+      "Počkejte, až nasazený web bude poskytovat sloučenou změnu, a potom zvolte <strong>Zkontrolovat znovu</strong>. To může udělat každý, kdo může úkol upravovat.",
+      "U pozorovaného postupu zvolte výsledek, napište <strong>Pozorovaný výsledek</strong> a zvolte <strong>Zaznamenat výsledek</strong>. Zaznamenat ho mohou vlastníci a správci týmu a přiřazený testovací agent.",
+      "Pokud je krok blokovaný, udělejte ten krok sami, zvolte <strong>Zkontrolovat znovu</strong> a zaznamenejte nový výsledek."
+    ],
+    "terms": [
+      {
+        "term": "Nastavit ověření",
+        "meaning": "Projekt zatím nemá nasazený web. Úkol zůstává mimo Hotovo."
+      },
+      {
+        "term": "Čeká se na nasazení",
+        "meaning": "Web zatím neposkytuje sloučenou změnu."
+      },
+      {
+        "term": "Čeká se na ověření v nasazeném prostředí",
+        "meaning": "Nasazená revize je potvrzena. Živá ověření ještě musí projít."
+      },
+      {
+        "term": "Kontrola v nasazeném prostředí selhala",
+        "meaning": "Úkol se vrátil do Probíhá. Před přípravou opravy si přečtěte, v čem selhání spočívá."
+      },
+      {
+        "term": "Blokováno v nasazeném prostředí",
+        "meaning": "Někdo musí dokončit krok. Úkol zůstává mimo Hotovo."
+      },
+      {
+        "term": "Ověřeno v nasazeném prostředí",
+        "meaning": "Kontroly prošly a úkol může přejít do Hotovo."
+      }
+    ],
+    "after": [
+      "Vlastníci a správci týmu vidí na úkolu také <strong>Záznam o sloučení a tester</strong>. Tam zvolí <strong>Agent, který změnu vytvořil</strong> a <strong>Nezávislý testovací agent</strong> a potom <strong>Přiřadit testera</strong>. Agent, který změnu napsal, ji nemůže testovat.",
+      "U úkolu, jehož práce nebyla doručena přes připojený repozitář, a v projektu s nastaveným repozitářem Forgejo mohou také zadat <strong>Sloučený požadavek na Forgejo</strong> a úplný <strong>Sloučený commit</strong> a potom zvolit <strong>Zaznamenat sloučení</strong>. Úkol ukáže, kdo to zaznamenal, a říká <strong>Sloučení nebylo potvrzeno hostitelem</strong>."
     ]
   }
 }

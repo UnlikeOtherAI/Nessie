@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je richt een loodgietersbedrijf in, Kettle Lane Plumbing, stuurt Marigold Café een factuur van £120 voor het vervangen van een kraan, e-mailt de pdf en legt de betaling vast. Aan het eind heb je een uitgegeven factuur met het geld eraan gekoppeld.",
+      "Het voorbeeld gaat over een Britse eenmanszaak die niet btw-plichtig is, met een klant in het Verenigd Koninkrijk. Als je bedrijf btw-plichtig is of je klant in het buitenland zit, lees dan eerst <countryRules>wat de landenregels omvatten</countryRules> voordat je begint. Britse btw tegen het standaardtarief vraagt om een btw-beleid voor het belastingmoment, en dat kan Financiën nog niet vastleggen. Financiën controleert wat je invoert; het geeft geen belastingadvies, dus antwoord met wat voor jouw bedrijf waar is."
+    ],
+    "items": [
+      "Een team dat Financiën heeft, zonder bedrijfsentiteit. Financiën wordt uitgeprobeerd door een beperkt aantal teams.",
+      "Toestemming van een platformbeheerder, gegeven in Toegangsregels, om bedrijfsentiteiten, uitgevers, conceptfacturen, facturen en ontvangen betalingen te beheren. Een teameigenaar of beheerder heeft die rechten standaard niet. Zie <access>wie de boeken kan gebruiken</access>.",
+      "Een <businesses>bedrijfsrecord</businesses> voor Marigold Café en een <contacts>persoonsrecord</contacts> voor je contactpersoon daar, met een e-mailadres, in <strong>Clients</strong>.",
+      "Een <mailboxes>mailbox die met het team wordt gedeeld</mailboxes> in <strong>Mail</strong>.",
+      "Een klant die ermee heeft ingestemd facturen per e-mail te ontvangen. Financiën vraagt dit, en geeft anders geen factuur uit.",
+      "Verstuur de factuur op de dag waarop je hem dateert. Financiën telt die dag in UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Stel je bedrijf in",
+    "steps": [
+      "Open <strong>Financiën</strong>. Lees de <terms>Financiënvoorwaarden</terms> tot onderaan, vink alle vier de verklaringen aan en kies <strong>Accepteren en doorgaan</strong>. Als je ze eerder hebt geaccepteerd, opent Financiën meteen.",
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Bedrijfsentiteiten</strong> en kies <strong>Bedrijfsentiteit toevoegen</strong>. Vul bij <strong>Naam van de entiteit</strong> <strong>Kettle Lane Plumbing</strong> in, kies bij <strong>Land</strong> <strong>Verenigd Koninkrijk</strong> en bij <strong>Type entiteit</strong> <strong>Eenmanszaak</strong>, en kies dan <strong>Entiteit opslaan</strong>. Het bedrijf verschijnt in de lijst.",
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Uitgever en nummering</strong> en kies <strong>Invullen vanuit bedrijfsentiteit</strong>. Voeg onder <strong>Bedrijfsgegevens</strong> <strong>Adresregel 1</strong>, <strong>Plaats</strong>, <strong>Postcode</strong> en <strong>Contactgegevens uitgever</strong> toe. Controleer onder <strong>Belasting en regels</strong> of <strong>VAT registration</strong> op <strong>Niet btw-plichtig</strong> staat, vul bij <strong>VAT status valid from</strong> de datum in vanaf wanneer dat waar is, en kies <strong>Geen einddatum</strong>. Vul onder <strong>Uiterlijk en logo</strong> bij <strong>Bank- en betaalgegevens</strong> je rekening in, dan bij <strong>Standaard betaaltermijn in dagen</strong> <strong>14</strong> en bij <strong>Standaard betalingsvoorwaarden</strong> <strong>Betaling binnen 14 dagen</strong>. Kies <strong>Uitgeversgegevens opslaan</strong>. Nessie toont <strong>Vastgelegd door Financiën.</strong>",
+      "Kies op het tabblad <strong>Nummering</strong> bij <strong>Documenttype</strong> <strong>Factuur</strong>, vul bij <strong>Nummervoorvoegsel</strong> <strong>INV-</strong> in en bij <strong>Eerste nummer</strong> <strong>1</strong>, en kies dan <strong>Nummerreeks aanmaken</strong>. De reeks verschijnt in de lijst."
+    ]
+  },
+  "draft": {
+    "title": "2. Stel de factuur op",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Facturen</strong> en kies <strong>Nieuwe factuur</strong>. Kies op het tabblad <strong>Partijen</strong> <strong>Kies wie gefactureerd wordt</strong>, kies Marigold Café en kies <strong>Huidige naam naar dit concept kopiëren</strong>. Vul de <strong>Adresregel 1</strong>, <strong>Plaats</strong>, <strong>Postcode</strong> en <strong>Landcode</strong> (<strong>GB</strong>) in. Kies daarna <strong>Kies contactpersoon voor levering</strong>, kies je contactpersoon en kies de knop <strong>Gebruiken</strong> die hun e-mailadres toont.",
+      "Controleer op het tabblad <strong>Document</strong> of de valuta <strong>GBP</strong> is, of de beoogde uitgiftedatum vandaag is, of de vervaldatum 14 dagen later is en of de betalingsvoorwaarden zijn ingevuld. Kies op het tabblad <strong>Lines</strong> <strong>Regel toevoegen</strong> en vul <strong>Keukenkraan vervangen</strong> in, hoeveelheid <strong>1</strong>, stukprijs <strong>120.00</strong> en korting <strong>0</strong>. Kies <strong>Geen btw-berekening</strong>."
+    ],
+    "after": [
+      "Er is geen opslaanknop. Het concept wordt vanzelf opgeslagen zodra de verplichte velden geldig zijn, en de melding erboven zegt dan <strong>Opgeslagen in Financiën.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Uitgeven en versturen",
+    "text": [
+      "Uitgeven heeft eigen controles. Het nummer wordt eerst gereserveerd, en de factuur geldt als uitgegeven zodra Financiën een registratie heeft dat je hem op de uitgiftedatum hebt verstuurd."
+    ],
+    "steps": [
+      "Kies <strong>Opgeslagen factuur controleren</strong>. Kies je <strong>Nummerreeks</strong> en beantwoord de vragen; laat de optionele vragen leeg. Beide landen: <strong>Verenigd Koninkrijk (GB)</strong>, ontvangerstype <strong>Bedrijf</strong>, type levering <strong>Diensten</strong>, leveringsstatus <strong>Voltooid</strong>, kortingsbehandeling <strong>Geen</strong>, eerdere betaling <strong>Nee</strong> en vandaag als <strong>Leveringsdatum</strong>. Kies <strong>Volgende</strong>: btw-behandeling <strong>Binnenlands, niet btw-plichtig</strong>, status belastingnummer <strong>Niet toegekend</strong> (het café in dit voorbeeld heeft er geen), grondslag voor de vervaldatum <strong>Overeengekomen datum</strong>, overeenkomst over elektronisch document <strong>Ja</strong> en vandaag als <strong>Geplande beschikbaarheidsdatum klant</strong>. Kies <strong>Volgende</strong>, vul de <strong>Einde boekperiode</strong> van je huidige periode in en kies <strong>Nee</strong> bij een wettelijke blokkade, en kies dan <strong>Controleer deze feiten</strong>.",
+      "Kies <strong>Genummerd document voorbereiden</strong>, dan <strong>Genummerde voorbereiding openen</strong>. Kies <strong>Vaste pdf downloaden</strong> en controleer hem. De pagina zegt dat het nummer is gereserveerd en dat uitgifte in behandeling is.",
+      "Kies <strong>De pdf e-mailen</strong>, kies je teamgedeelde mailbox, kies <strong>E-mail controleren</strong> en dan <strong>E-mail verzenden</strong>. Nessie meldt dat de mailserver de e-mail heeft aanvaard en dat Financiën de verzending heeft opgeslagen. Als het in plaats daarvan <strong>Verzending vastleggen</strong> aanbiedt, kies dat dan.",
+      "Kies <strong>Uitgifte afronden</strong>, dan <strong>Uitgifte bevestigen</strong>. Kies <strong>Uitgegeven document openen</strong>. De factuur staat nu onder <strong>Alle uitgegeven</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Leg de betaling vast",
+    "text": [
+      "Doe dit wanneer de £120 op je bankrekening staat. Vastleggen verplaatst geen geld."
+    ],
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Ontvangen betalingen</strong> en kies <strong>Ontvangen geld vastleggen</strong>. Kies Marigold Café met <strong>Kies debiteur</strong>, vul bij <strong>Wie heeft er werkelijk betaald</strong> <strong>Marigold Café</strong> in, dan <strong>120.00</strong>, <strong>GBP</strong> en de datum waarop het geld binnenkwam. Kies <strong>Bewijs kiezen</strong>, typ de referentie van je bankafschrift, kies <strong>Deze referentie gebruiken</strong>, dan <strong>Vastlegging controleren</strong> en <strong>Vastlegging bevestigen</strong>.",
+      "Kies <strong>Betaling openen</strong>, dan <strong>Toewijzen aan een factuur</strong>. Kies je factuur, vul <strong>120.00</strong> en de datum in, laat het betwiste deel leeg, en kies dan <strong>Vastlegging controleren</strong> en <strong>Vastlegging bevestigen</strong>."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "De betaling toont niets meer onder <strong>Beschikbaar om toe te wijzen of terug te betalen</strong>, en je factuur staat onder <strong>Financiën</strong> › <strong>Facturen</strong> › <strong>Alle uitgegeven</strong>."
+    ],
+    "items": [
+      "Als de feiten worden geweigerd of uitgeven niet beschikbaar is, controleer dan of de uitgiftedatum, de leveringsdatum en de geplande beschikbaarheidsdatum vandaag zijn, of beide adressen volledig zijn en of de btw-statusdata zijn ingevuld. Controleer daarna je <access>rechten</access>. Meer informatie vind je onder <issue>voorbereiden en uitgeven</issue>.",
+      "Als <strong>De pdf e-mailen</strong> ontbreekt of geblokkeerd is, download dan eerst de vaste pdf, controleer of het concept een leverings-contactpersoon met e-mailadres had en of het team een gedeelde mailbox heeft, en verstuur op de uitgiftedatum. Zie <email>de pdf e-mailen</email>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<credits>Een factuur crediteren of annuleren</credits> als er iets op fout stond.",
+      "<overdue>Bekijk wat er openstaat en te laat is</overdue>.",
+      "<booksTutorial>Houd een kasboek bij en controleer het tegen de bank</booksTutorial>."
+    ]
+  }
+}

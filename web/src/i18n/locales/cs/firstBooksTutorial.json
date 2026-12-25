@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Povedete malou pokladní knihu pro kavárnu Juniper Corner Café: jeden bankovní účet, příjem 240,00 £, výdaj 86,40 £ s dokladem a bankovní výpis spárovaný a uzavřený. Na konci se zůstatek v knize a zůstatek v bance shodují na 653,60 £.",
+      "Jde o skutečné záznamy v účetnictví vašeho týmu. Pro procvičování použijte tým určený na zkoušení."
+    ],
+    "items": [
+      "Tým, který má Finance. Finance se zkouší s omezeným počtem týmů.",
+      "Roli <strong>Účetní</strong>. Viz <access>kdo může s účetnictvím pracovat</access>.",
+      "Soubor s dokladem k nákupu za 86,40 £: PDF, JPEG nebo PNG, až 10 MiB. Pro procvičování postačí jakýkoli čitelný obrázek.",
+      "Pokud tým už pokladní knihu má, použijte jen nový účet a ostatní nechte být."
+    ]
+  },
+  "record": {
+    "title": "1. Přidejte účet a zapište dvě transakce",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Účty</strong>. Pokud se objeví podmínky Finance, přečtěte si je, zaškrtněte čtyři prohlášení a zvolte <strong>Přijímám podmínky a pokračuji</strong>. Zvolte <strong>Přidat účet</strong>, do pole <strong>Název</strong> zadejte <strong>Běžný účet</strong>, jako <strong>Měnu</strong> zvolte <strong>GBP</strong>, nechte dnešní <strong>Datum</strong>, jako <strong>Počáteční zůstatek</strong> zadejte <strong>500.00</strong> a zvolte <strong>Přidat účet</strong>. Účet se objeví se svým zůstatkem.",
+      "Otevřete <strong>Finance</strong> › <strong>Transakce</strong> a zvolte <strong>Zapsat transakci</strong>. Pod <strong>Účet</strong> zvolte <strong>Běžný účet</strong>, nechte dnešní <strong>Datum</strong>, do pole <strong>Popis</strong> zadejte <strong>Cateringová objednávka</strong> a jako <strong>Částku</strong> <strong>240.00</strong>, potom zvolte <strong>Zapsat transakci</strong>. Nessie potvrdí, že je uloženo do pokladní knihy týmu.",
+      "Druhou transakci zapište stejně: <strong>Kávová zrna</strong>, částka <strong>-86.40</strong>. Znaménko minus znamená výdaj."
+    ],
+    "after": [
+      "Účet nyní obsahuje 653,60 £."
+    ]
+  },
+  "receipt": {
+    "title": "2. Připojte doklad",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong> a zvolte <strong>Přidat doklad</strong>. Pod <strong>Původní soubor</strong> zvolte <strong>Vybrat soubor</strong> a vyberte svůj doklad. Jako <strong>Popis</strong> zadejte <strong>Kávová zrna</strong>, jako <strong>Datum</strong> dnešek, <strong>GBP</strong> a <strong>86.40</strong>, potom zvolte <strong>Přidat doklad</strong>. Doklad se uloží jako <strong>Čeká na zaúčtování</strong>.",
+      "Otevřete doklad, zvolte <strong>Najít zaúčtovaný výdaj</strong>, vyberte položku <strong>Kávová zrna</strong> a zvolte <strong>Připojit účtenku</strong>. Doklad přejde do stavu <strong>Zaúčtováno</strong>. Žádný zůstatek se nemění."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importujte bankovní výpis",
+    "text": [
+      "Tento soubor obvykle stáhnete z banky. Pro tutoriál použijte dva řádky níže a místo <code>YYYY-MM-DD</code> dosaďte dnešní datum."
+    ],
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> a zvolte <strong>Importovat výpis</strong>. Zvolte <strong>Běžný účet</strong>, jako <strong>Datum konce výpisu</strong> zadejte dnešek a jako <strong>Konečný zůstatek banky</strong> <strong>653.60</strong>. Zvolte <strong>Vložit text CSV</strong>, řádky vložte do pole <strong>Text CSV</strong> a zvolte <strong>Zkontrolovat import</strong>. Oba řádky jsou označeny jako <strong>Nový řádek</strong>. Zvolte <strong>Importovat výpis</strong>. Výpis se otevře."
+    ]
+  },
+  "close": {
+    "title": "4. Spárujte řádky a uzavřete výpis",
+    "steps": [
+      "Na výpisu zvolte <strong>Zkontrolovat nespárované řádky</strong>. Otevřete řádek <strong>Cateringová objednávka</strong>, pod <strong>Vhodné transakce</strong> vyberte záznam a zvolte <strong>Spárovat transakci</strong>. Řádek je nyní spárovaný.",
+      "Vraťte se zpět a stejně postupujte u <strong>Kávová zrna</strong>. <strong>Nespárované řádky</strong> jsou prázdné.",
+      "Otevřete kartu <strong>Výpisy</strong> a vyberte výpis. <strong>Rozdíl</strong> je nula. Zvolte <strong>Uzavřít výpis</strong> a potvrďte. Výpis přejde ze stavu <strong>Otevřené</strong> do stavu <strong>Uzavřené</strong>."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Výpis ukazuje <strong>Uzavřené</strong>, jeho <strong>Účetní zůstatek</strong> je 653,60 £ a <strong>Rozdíl</strong> je nula."
+    ],
+    "items": [
+      "Pokud <strong>Zkontrolovat import</strong> ohlásí řádek, ověřte, že každé datum je dnešní, zapsané jako rok, měsíc, den s pomlčkami, a že částky používají desetinnou tečku. Viz <statements>import výpisu</statements>.",
+      "Pokud chybí <strong>Uzavřít výpis</strong>, něco až do data konce je stále nespárované nebo rozdíl není nula. Každá transakce zapsaná na tento účet až do tohoto data potřebuje také svůj řádek výpisu. Viz <closing>uzavření výpisu</closing>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<categories>Zařaďte transakce do kategorií a označte je štítky</categories>.",
+      "<receipts>Založte doklad a zaúčtujte výdaj z něj</receipts>, pokud peníze ještě nebyly zapsány.",
+      "<schedules>Naplánujte opakovaný zápis</schedules>, nebo <reopen>znovu otevřete výpis</reopen> a opravte ho.",
+      "<invoiceTutorial>Odešlete první fakturu a zapište její platbu</invoiceTutorial>."
+    ]
+  }
+}

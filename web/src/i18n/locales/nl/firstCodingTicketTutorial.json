@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je schrijft een ticket voor een kleine wijziging aan de website van een café, laat een agent er een codeersessie voor starten op je computer, en bekijkt de pull request die terugkomt. Je start de sessie zelf vanuit het kanaal van het project, zodat je elk onderdeel ziet voordat je een agent tickets zonder toezicht laat werken."
+    ],
+    "items": [
+      "Een eigen computer, verbonden met het team, met de repository van de website van het café erop. Zie <computer>Verbind een Nessie Computer en laat een agent die gebruiken</computer>.",
+      "<t3>T3 Code</t3> dat op die computer draait, aangemeld bij Claude Code of Codex, met de repository toegevoegd als project. De computer moet ook een branch kunnen pushen en een pull request kunnen openen op GitHub of Forgejo.",
+      "Een project met een bord, waarvan jij lid bent en dat je kunt bewerken. Zie <project>Werk plannen op een bord</project>.",
+      "Een agent die met het team wordt gedeeld, toegevoegd aan het <channels>kanaal</channels> van het project en op je computer toegestaan via het tabblad <computers>Agents</computers>. In deze tutorial heet hij <strong>CTO</strong>. Zie <agent>Maak je eerste agent</agent>.",
+      "Een geverifieerde repository-webhook in het project. Nessie start geen T3 Code-sessie zonder die webhook. Het instellen ervan vraagt om een eigenaar of beheerder van de organisatie en een bestaande pull request die aan een ticket is gekoppeld: volg <repository>Reviews van GitHub of Forgejo terugsturen naar een codeersessie</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Schrijf het ticket",
+    "steps": [
+      "Open het bord van het project en druk op <strong>Nieuwe taak</strong>. Het venster voor het nieuwe ticket opent.",
+      "Typ bij <strong>Titel</strong> <strong>Voeg de openingstijden op zondag toe</strong>.",
+      "Typ bij <strong>Beschrijving</strong>: „Toon 10:00 tot 16:00 voor zondag op de pagina met openingstijden. Laat de openingstijden op weekdagen zoals ze zijn.”",
+      "Druk op <strong>Taak aanmaken</strong>. Het ticket verschijnt op het bord met een nummer dat bestaat uit de afkorting van je project en een teller, zoals <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Begin met het werk",
+    "steps": [
+      "Open het kanaal van het project en druk op de knop <strong>Uitvoeren op een computer</strong> in het berichtveld. Een venster met dezelfde naam opent.",
+      "Kies onder <strong>Agent</strong> <strong>CTO</strong>. Kies onder <strong>Wat het mag doen</strong> <strong>Lokale apps op deze computer</strong>, en selecteer onder <strong>Computer</strong> <strong>Privécomputer</strong>.",
+      "Typ bij <strong>Instructie</strong>: „Lees ticket CAF-1. Start een T3 Code-sessie in de repository van de café-website om de wijziging te maken, voer de tests uit en open een pull request die CAF-1 noemt. Vertel me het adres van de pull request.” Gebruik je eigen ticketnummer.",
+      "Druk op <strong>Computerrun starten</strong>. Je instructie verschijnt in het kanaal, en de agent antwoordt zodra de sessie is gestart."
+    ]
+  },
+  "follow": {
+    "title": "3. Volg de codeersessie",
+    "steps": [
+      "Open <strong>Dev</strong> in de zijbalk en druk in het menu op <strong>T3 Sessions</strong>. De nieuwe sessie staat in de lijst, genoemd naar het project en het werk.",
+      "Open de sessie. Je ziet de instructies die ze heeft ontvangen, wat de codeeragent heeft geschreven en elke tool die is gebruikt. Wacht tot ze de pull request meldt."
+    ],
+    "after": [
+      "Vraagt de sessie om goedkeuring of een geheim, open haar dan in T3 Code en antwoord daar. Wil je er meer instructies aan geven, typ dan in het berichtveld en druk op <strong>Verzenden</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Bekijk de pull request",
+    "steps": [
+      "Open de pull request op het adres dat de agent of de sessie je heeft gegeven, op GitHub of Forgejo. Lees de gewijzigde bestanden en de resultaten van de controles.",
+      "Moet er iets veranderen, stuur de sessie dan een bericht met wat er moet veranderen, en wacht tot ze opnieuw pusht. Ben je tevreden, keur de pull request dan goed en voeg hem samen.",
+      "Open het ticket op het bord, plak het adres van de pull request in het opmerkingenveld en druk op <strong>Plaatsen</strong>. Sleep het ticket daarna naar <strong>Klaar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Het is gelukt als de samengevoegde pull request de openingstijden van zondag toont en je ticket noemt, en het ticket in <strong>Klaar</strong> staat."
+    ],
+    "items": [
+      "De agent zegt dat je een repository-webhook moet verifiëren en inschakelen. De webhook uit de lijst bovenaan ontbreekt of is gepauzeerd: volg <repository>de stappen voor de webhook</repository> en kies <strong>Hervatten</strong> bij de trigger.",
+      "De agent zegt dat T3 Code niet draait of geen checkout kan vinden. Open T3 Code op de computer, controleer dat de repository een van zijn projecten is, en druk opnieuw op <strong>Uitvoeren op een computer</strong>."
+    ]
+  },
+  "next": {
+    "title": "Wat hierna",
+    "items": [
+      "<devTickets>Volg het werk aan tickets in Dev</devTickets>.",
+      "<unattended>Laat een agent tickets werken terwijl je weg bent</unattended>.",
+      "<factory>Stel een workflow in met een onafhankelijke review</factory>."
+    ]
+  }
+}

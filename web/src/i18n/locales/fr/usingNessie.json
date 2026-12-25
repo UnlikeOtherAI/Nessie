@@ -59,6 +59,96 @@
         "Administration et Vos réglages ont les mêmes pages que l’application web ; ce que vous voyez dépend de votre rôle. Les liens vers des pages Nessie dans la réponse d’un agent ou sur une carte s’ouvrent dans l’application. Les liens partagés et les formulaires publics s’ouvrent dans un navigateur.",
         "Pour signaler un problème, secouez le téléphone ou la tablette. La page de commentaires s’ouvre avec une image de l’écran en pièce jointe, que vous pouvez retirer avant l’envoi. Rien ne se passe tant qu’un mot de passe ou une clé est à l’écran."
       ]
+    },
+    "searchCovers": {
+      "title": "Ce que couvre la recherche",
+      "text": [
+        "La page de recherche complète parcourt ces groupes et n’affiche que ce que vous êtes autorisé à ouvrir : Agents, Applications, Tableaux, Canaux, Ordinateurs, Comptes connectés, Conversations, Fiches clients, Tableaux de bord, Documents, Courrier des agents, Courrier connecté, Mémoire, Messages, Personnes, Projets, Espaces de documents, Tâches par lots, Sessions d’ordinateur, Tickets et Déclencheurs.",
+        "<strong>Texte intégral</strong> trouve les mots que vous avez saisis. <strong>Sémantique</strong> garde ces résultats et ajoute les correspondances de sens parmi les messages, tickets, documents et souvenirs."
+      ],
+      "after": [
+        "Une ligne au-dessus des résultats indique quand un groupe n’a donné qu’une partie de ses résultats, a mis trop de temps, n’a pas pu être joint, n’est pas encore connecté, ou n’est pas recherché parce que sa section est désactivée pour vous."
+      ]
+    },
+    "alertKinds": {
+      "title": "Ce qui arrive dans Alertes",
+      "text": [
+        "Ce que vous voyez dépend de votre rôle et de ce à quoi vous participez."
+      ],
+      "terms": [
+        {
+          "term": "Conversations",
+          "meaning": "Quelqu’un vous mentionne, publie une annonce, ou vous appelle et vous manquez l’appel. Voir <calls>Appels</calls>."
+        },
+        {
+          "term": "Invitations",
+          "meaning": "Vous êtes invité dans une équipe. Appuyez sur <strong>Accepter</strong> sur la ligne."
+        },
+        {
+          "term": "Approbations",
+          "meaning": "Une personne ou un agent a besoin de votre approbation."
+        },
+        {
+          "term": "Travail",
+          "meaning": "Un travail vous est attribué, un rappel de tâche arrive à échéance, ou un ticket que vous suivez change."
+        },
+        {
+          "term": "Documents",
+          "meaning": "Un savoir est publié pour vous, un document est partagé avec vous, ou un fichier synchronisé demande votre décision."
+        },
+        {
+          "term": "Automatisations",
+          "meaning": "Une tâche planifiée s’arrête, une exécution de workflow échoue, une tâche par lots demande de l’attention, une source de tableau cesse de se synchroniser, ou un déclencheur de ticket a besoin d’un accès machine."
+        },
+        {
+          "term": "Ordinateurs et programmation",
+          "meaning": "Une session de programmation a besoin de vous ou s’est terminée, ou la synchronisation de documents ou un modèle local sur votre ordinateur demande de l’attention."
+        },
+        {
+          "term": "Connexions",
+          "meaning": "Un compte de messagerie ou d’agenda à vous cesse de fonctionner, ou un canal Clients demande de l’attention."
+        },
+        {
+          "term": "Administration",
+          "meaning": "Budgets, facturation d’équipe, accès automatique aux équipes, demandes de numéros de téléphone et préoccupations concernant une personne que vous supervisez, pour les personnes qui en sont responsables."
+        }
+      ],
+      "after": [
+        "Mettre une conversation en sourdine arrête ses notifications push, pas ses alertes. Pour choisir ce qui atteint vos appareils, voir <kinds>ce dont vous pouvez être averti</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Envoyer un avis",
+      "steps": [
+        "Ouvrez le menu de votre compte et choisissez <strong>Envoyer un avis</strong>. La page <strong>Commentaires</strong> s’ouvre.",
+        "Appuyez sur <strong>Envoyer un avis</strong>.",
+        "Remplissez <strong>Titre</strong> et <strong>Détails</strong>. Dites ce qui s’est passé et ce que vous attendiez.",
+        "Pour ajouter une capture d’écran ou un autre fichier, appuyez sur <strong>Joindre un fichier</strong>.",
+        "Appuyez sur <strong>Envoyer un avis</strong>."
+      ],
+      "text": [
+        "L’avis est déposé sous forme de ticket GitHub qui porte votre nom et votre adresse e-mail. Par défaut, il est envoyé au dépôt public de Nessie : n’y écrivez donc rien de privé. Le fichier joint lui-même n’y est pas copié, seulement son nom."
+      ],
+      "after": [
+        "<strong>Vos commentaires</strong> liste ce que vous avez envoyé. <strong>Envoyé à GitHub</strong> affiche un lien <strong>Voir le ticket</strong>. <strong>Enregistré</strong> signifie que Nessie l’a conservé sans créer de ticket, et <strong>Échec de l’envoi</strong> signifie que la création a échoué, même si Nessie a gardé votre texte."
+      ]
+    },
+    "strip": {
+      "title": "Le message au-dessus de l’application",
+      "text": [
+        "Les personnes qui gèrent Nessie peuvent afficher un court message dans une bande au-dessus de l’application. S’il contient un lien, sélectionnez la bande pour l’ouvrir. Appuyez sur × pour le masquer sur cet appareil. Une nouvelle version du message réapparaît."
+      ]
+    },
+    "accounts": {
+      "title": "Utiliser plusieurs comptes",
+      "steps": [
+        "Ouvrez le menu de votre compte.",
+        "Appuyez sur le <strong>+</strong> à côté de votre nom (<strong>Ajouter un autre compte</strong>) et connectez-vous.",
+        "Pour changer de compte, ouvrez de nouveau le menu et sélectionnez l’autre."
+      ],
+      "after": [
+        "Un appareil peut contenir jusqu’à six comptes. Pour en ajouter un autre ensuite, déconnectez-vous de l’un d’eux. Lorsque plusieurs comptes sont connectés, l’entrée de déconnexion indique le compte qu’elle déconnecte."
+      ]
     }
   }
 }

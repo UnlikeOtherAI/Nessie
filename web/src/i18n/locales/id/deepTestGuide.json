@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Untuk apa DeepTest",
+    "text": [
+      "DeepTest meninjau kode dalam sebuah repositori untuk mencari kelemahan keamanan dan menampilkan kode di balik masing-masing kelemahan. Anda menghubungkan repositori, model AI DeepTest membacanya, dan seorang peninjau AI kedua yang independen menantang temuan serius sebelum Anda melihatnya. DeepTest tidak pernah mengubah kode Anda."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Pilih <strong>Dev</strong>, lalu <strong>DeepTest</strong>.",
+      "Proyek keamanan juga tercantum di menu <strong>Proyek</strong>, ditandai dengan segitiga peringatan. Gambar gembok berarti identitas Anda belum diverifikasi.",
+      "Di iPhone dan Android, DeepTest berada di <strong>Lainnya</strong>, lalu <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Daftar titik lemah dalam perangkat lunak Anda berbahaya di tangan yang salah. Karena itu DeepTest memeriksa siapa yang memakainya, dan organisasi Anda menyetujui untuk apa ia boleh dipakai. Anda harus masuk dengan UnlikeOtherAI Authenticator, dan DeepTest harus sudah diatur di server Nessie Anda.",
+      "Sampai Anda memiliki akses, halaman menawarkan <strong>Buka contoh laporan</strong>: sebuah tinjauan selesai atas layanan pembayaran fiktif dengan tujuh temuan, agar Anda dapat melihat seperti apa sebuah tinjauan."
+    ],
+    "steps": [
+      "Pilih <strong>Verifikasi dengan Stripe</strong> dan berikan kepada Stripe foto paspor, SIM, atau kartu identitas Anda serta swafoto. Anda melakukannya sekali. Halaman menyatakan bahwa Stripe sedang memeriksa dokumen Anda dan memperbarui sendiri ketika pemeriksaan selesai.",
+      "Jika pemeriksaan gagal, halaman menyatakan alasannya (foto tidak dapat dibaca, swafoto tidak cocok, dokumen sudah kedaluwarsa, atau pemeriksaan ditutup sebelum selesai). Pilih <strong>Coba lagi dengan Stripe</strong>.",
+      "Pilih <strong>Baca dan tanda tangani</strong> untuk membuka perjanjian. Satu orang yang berwenang menandatangani untuk seluruh organisasi, sekali saja. Perjanjian itu menyatakan bahwa organisasi hanya akan menggunakan DeepTest pada perangkat lunak yang dimilikinya atau yang sudah mendapat izin tertulis untuk diuji.",
+      "Ketik <strong>Peran Anda di</strong> organisasi Anda, centang kedua kotak, dan tekan tombol <strong>Tanda tangani untuk</strong>, yang diakhiri dengan nama organisasi Anda.",
+      "Jika orang lain harus menandatangani, pilih <strong>Minta orang lain menandatangani</strong>, pilih orangnya, lalu pilih <strong>Kirim permintaan</strong>. Nessie mengirimkan pesan kepada mereka dengan tautan. Mereka memverifikasi identitasnya, lalu membaca dan menandatangani."
+    ],
+    "after": [
+      "<strong>Baca perjanjian</strong> membukanya kapan saja. Setelah identitas Anda diverifikasi dan perjanjian ditandatangani, Anda dapat memulai proyek keamanan."
+    ]
+  },
+  "create": {
+    "title": "Membuat proyek keamanan",
+    "text": [
+      "Setiap proyek keamanan meninjau satu repositori. Membuat proyek memiliki empat langkah: repositori, izin, orang, dan siap."
+    ],
+    "steps": [
+      "Pilih <strong>Proyek baru</strong>. Jendela proyek baru terbuka di <strong>Di mana kodenya?</strong>",
+      "Biarkan <strong>Server Git lain</strong> terpilih. Pilihan ini bekerja dengan repositori apa pun yang dapat Anda jangkau dengan alamat dan token, termasuk repositori di GitHub dan GitLab. Pilihan GitHub dan GitLab menyatakan bahwa tidak ada akun yang terhubung.",
+      "Masukkan <strong>Alamat repositori</strong> (alamat yang akan Anda clone), <strong>Token akses hanya-baca</strong> yang dapat membaca repositori itu saja, dan <strong>Cabang</strong>. Pilih <strong>Lanjutkan</strong>.",
+      "Centang pernyataan bahwa organisasi Anda memiliki repositori itu, atau memiliki izin tertulis dari pemiliknya untuk mengujinya. Nama Anda yang sudah diverifikasi dan tanggalnya dicatat bersamanya. Pilih <strong>Lanjutkan</strong>.",
+      "Beri proyek <strong>Nama proyek</strong>, tambahkan <strong>Orang yang dapat membukanya</strong>, dan pilih <strong>Buat proyek</strong>.",
+      "Pilih <strong>Buka proyek</strong>."
+    ],
+    "after": [
+      "Membuat proyek juga mencoba memulai tinjauan pertamanya. Jika proyek masih menyatakan <strong>Belum ditinjau</strong>, pilih <strong>Mulai tinjauan</strong>."
+    ]
+  },
+  "review": {
+    "title": "Mengikuti sebuah tinjauan",
+    "steps": [
+      "Buka proyek. Status di bagian atas menunjukkan di mana tinjauan berada.",
+      "Selagi tinjauan berjalan, perhatikan <strong>Pemeriksaan selesai</strong> untuk melihat sejauh mana tinjauan telah berjalan. Temuan muncul di bawah saat DeepTest mengonfirmasinya.",
+      "Tinggalkan halaman jika Anda mau. Tinjauan tetap berjalan, dan tinjauan repositori besar dapat memakan waktu berjam-jam.",
+      "Ketika tinjauan selesai, pilih <strong>Tinjau lagi</strong> untuk menjalankan tinjauan lain. Pilih <strong>Ulasan</strong> untuk melihat setiap tinjauan repositori, kapan dimulai, hasilnya, dan berapa banyak temuannya."
+    ],
+    "after": [
+      "Halaman beranda DeepTest memiliki tab <strong>Proyek</strong> yang mencantumkan setiap proyek keamanan beserta tinjauan terbarunya, berapa banyak repositori yang diperiksa, dan temuan yang masih terbuka."
+    ]
+  },
+  "findings": {
+    "title": "Membaca temuan",
+    "steps": [
+      "Buka proyek dan pilih <strong>Temuan</strong>. Setiap baris memiliki tingkat keparahan, temuannya, seberapa yakin DeepTest, dan tiketnya.",
+      "Pilih sebuah temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Ditemukan</strong>, dan <strong>Aturan yang dilanggar</strong>.",
+      "Baca <strong>Yang ditemukan DeepTest</strong> dan <strong>Bukti</strong>, yaitu kode tempat temuan itu bersandar. Di sana disebutkan apakah kode cocok dengan commit yang ditinjau atau tidak dapat dibandingkan dengannya.",
+      "Baca <strong>Mengapa ini penting</strong> dan <strong>Cara memperbaikinya</strong>.",
+      "Periksa <strong>Pendapat kedua</strong>. Temuan di bawah Tinggi tidak dikirim ke peninjau kedua."
+    ],
+    "terms": [
+      {
+        "term": "Kritis",
+        "meaning": "Siapa pun dapat memakainya sekarang untuk menjangkau data atau uang."
+      },
+      {
+        "term": "Tinggi",
+        "meaning": "Kelemahan serius yang memerlukan akses atau keahlian tertentu untuk dipakai."
+      },
+      {
+        "term": "Sedang",
+        "meaning": "Kerusakan terbatas, atau sulit dijangkau."
+      },
+      {
+        "term": "Rendah",
+        "meaning": "Melemahkan sebuah perlindungan tanpa membuka jalan masuk."
+      },
+      {
+        "term": "Dikonfirmasi",
+        "meaning": "Kode membuktikannya. Untuk temuan Kritis dan Tinggi, seorang peninjau kedua juga setuju."
+      },
+      {
+        "term": "Kemungkinan besar",
+        "meaning": "Kode mengarah ke sana, tetapi satu langkah tidak dapat dibuktikan dari kode saja."
+      },
+      {
+        "term": "Perlu tinjauan Anda",
+        "meaning": "DeepTest tidak dapat memutuskan. Seseorang yang memahami sistemnya sebaiknya memeriksanya."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Mengubah temuan menjadi tiket",
+    "text": [
+      "Sebuah temuan tidak menjadi tiket sampai seseorang memintanya."
+    ],
+    "steps": [
+      "Buka temuannya.",
+      "Pilih <strong>Tiket</strong> di header. Nessie membuat tiket di papan proyek keamanan dan membuka papan pada tiket itu.",
+      "Nanti, pilih <strong>Buka tiket</strong> pada temuan yang sama untuk kembali ke sana."
+    ],
+    "after": [
+      "Kolom tiket menampilkan <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Diperbaiki, belum diperiksa ulang</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Melihat apa yang diperiksa",
+    "steps": [
+      "Buka proyek dan pilih <strong>Apa yang diperiksa</strong>.",
+      "Baca <strong>Berkas</strong>. <strong>Diperiksa</strong> adalah berkas sumber yang diterapkan setiap aturan, <strong>Dibaca untuk konteks</strong> mencakup konfigurasi, dokumentasi, dan pengujian, dan <strong>Dikecualikan</strong> mencakup dependensi, kode yang dihasilkan, gambar, dan berkas lain yang tidak perlu ditinjau.",
+      "Baca <strong>Aturan</strong>. Untuk setiap aturan, ditampilkan jumlah tempat yang diperiksa, lulus, gagal, dan belum diputuskan.",
+      "Baca <strong>Apa yang tidak bisa disampaikan tinjauan ini</strong> sebelum Anda menganggap hasil yang bersih sebagai bukti."
+    ]
+  },
+  "people": {
+    "title": "Memilih siapa yang dapat membuka proyek",
+    "steps": [
+      "Buka proyek dan tekan tombol <strong>Anggota</strong>, yang menunjukkan berapa jumlahnya.",
+      "Untuk menambahkan seseorang, temukan mereka di bawah <strong>Orang yang dapat membukanya</strong> dan pilih <strong>Tambahkan ke proyek</strong>.",
+      "Untuk menghapus seseorang, pilih <strong>Hapus dari proyek</strong> di samping namanya. Sebuah proyek harus memiliki sedikitnya satu orang."
+    ],
+    "after": [
+      "Setiap orang yang ditambahkan memverifikasi identitasnya sebelum proyek terbuka untuknya. Orang yang ditambahkan ke proyek tetapi belum diverifikasi hanya melihat halaman yang meminta mereka memverifikasi identitasnya.",
+      "Tab <strong>Akses</strong> di beranda DeepTest menampilkan perjanjian yang sudah ditandatangani, identitas Anda sendiri, dan setiap orang dalam proyek keamanan, beserta statusnya apakah sudah terverifikasi."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Belum ditinjau",
+        "meaning": "Belum ada tinjauan atas repositori proyek ini yang dijalankan."
+      },
+      {
+        "term": "Menyiapkan",
+        "meaning": "DeepTest sedang mengambil repositori dan menentukan apa yang akan diperiksa."
+      },
+      {
+        "term": "Meninjau",
+        "meaning": "Sebuah tinjauan sedang berjalan."
+      },
+      {
+        "term": "Selesai",
+        "meaning": "Tinjauan terbaru sudah selesai."
+      },
+      {
+        "term": "Membutuhkan Anda",
+        "meaning": "Tinjauan berhenti dan memerlukan sesuatu dari Anda, misalnya akses baru ke repositori."
+      },
+      {
+        "term": "Dihentikan",
+        "meaning": "Tinjauan dihentikan."
+      },
+      {
+        "term": "Gagal",
+        "meaning": "Tinjauan tidak selesai."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "DeepTest hanya membaca repositori. Ia tidak pernah mendorong perubahan, membuka pull request, atau mengubah pengaturan. Kode yang dibacanya dikirim ke penyedia AI yang disebutkan dalam perjanjian, dan tidak ada yang dikirim ke server Anda kecuali organisasi Anda menandatangani otorisasi pengujian terpisah.",
+      "Nessie menyimpan token akses dalam bentuk terenkripsi dan hanya menggunakannya untuk mengambil kode bagi tinjauan.",
+      "Hanya anggota proyek keamanan yang melihat temuannya, dan setiap anggota harus terverifikasi. Admin tim dan organisasi di luar proyek tidak dapat melihatnya. Temuan tidak pernah muncul dalam pencarian, di <strong>Kanal</strong>, atau di proyek lain.",
+      "Stripe menyimpan foto dari pemeriksaan identitas. Nessie hanya diberi tahu hasilnya: nama Anda yang terverifikasi dan tanggalnya.",
+      "Proyek keamanan milik tim yang dipilih. Identitas Anda yang terverifikasi dan perjanjian yang ditandatangani berlaku untuk seluruh organisasi."
+    ]
+  }
+}

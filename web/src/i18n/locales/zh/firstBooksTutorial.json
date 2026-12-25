@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "你将要做的事",
+    "text": [
+      "你将为 Juniper Corner Café 记一本小型现金簿：一个银行账户，收入 £240.00，支出 £86.40 并附有收据，然后核对并关闭一份银行对账单。完成后，账面余额与银行余额都为 £653.60，两者一致。",
+      "这些是你团队账目中的真实记录。要练习，请使用一个专门用于试验的团队。"
+    ],
+    "items": [
+      "一个已开通财务功能的团队。财务功能正向有限数量的团队试用。",
+      "<strong>记账员</strong>角色。参见 <access>谁可以使用账簿</access>。",
+      "£86.40 采购的一个收据文件：PDF、JPEG 或 PNG，最大 10 MiB。任何清晰的图片都可用于练习。",
+      "如果团队已有现金簿，只使用新账户，其他账户请保持不变。"
+    ]
+  },
+  "record": {
+    "title": "1. 添加账户并记录两笔交易",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>账户</strong>。如果出现财务条款，请阅读，勾选四项声明，然后点击<strong>接受并继续</strong>。点击<strong>添加账户</strong>，在<strong>名称</strong>中输入<strong>活期账户</strong>，在<strong>货币</strong>中选择 <strong>GBP</strong>，保持今天的<strong>日期</strong>，在<strong>期初余额</strong>中输入 <strong>500.00</strong>，然后点击<strong>添加账户</strong>。该账户会以其余额显示。",
+      "打开<strong>财务</strong> › <strong>交易</strong>，然后点击<strong>记录交易</strong>。在<strong>账户</strong>下选择<strong>活期账户</strong>，保持今天的<strong>日期</strong>，在<strong>描述</strong>中输入<strong>餐饮订单</strong>，在<strong>金额</strong>中输入 <strong>240.00</strong>，然后点击<strong>记录交易</strong>。Nessie 会提示已保存到团队现金簿。",
+      "以同样的方式记录第二笔交易：<strong>咖啡豆</strong>，金额 <strong>-86.40</strong>。负号表示这是支出。"
+    ],
+    "after": [
+      "该账户现在有 £653.60。"
+    ]
+  },
+  "receipt": {
+    "title": "2. 附加收据",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>收据</strong>，然后点击<strong>添加收据</strong>。在<strong>原始文件</strong>下点击<strong>选择文件</strong>，并选中你的收据。在<strong>描述</strong>中输入<strong>咖啡豆</strong>，在<strong>日期</strong>中输入今天的日期，输入 <strong>GBP</strong> 和 <strong>86.40</strong>，然后点击<strong>添加收据</strong>。该收据会归档为<strong>待录入</strong>。",
+      "打开该收据，选择<strong>查找现有支出</strong>，选中<strong>咖啡豆</strong>的条目，然后点击<strong>关联收据</strong>。收据会移至<strong>已记录</strong>。余额不会变化。"
+    ]
+  },
+  "importStatement": {
+    "title": "3. 导入银行对账单",
+    "text": [
+      "通常你会从银行下载此文件。在本教程中，请使用下面的两行，并将 <code>YYYY-MM-DD</code> 替换为今天的日期。"
+    ],
+    "steps": [
+      "打开<strong>财务</strong> › <strong>银行对账</strong>，然后点击<strong>导入对账单</strong>。选择<strong>活期账户</strong>，在<strong>对账单截止日期</strong>中输入今天的日期，在<strong>银行期末余额</strong>中输入 <strong>653.60</strong>。点击<strong>改为粘贴 CSV</strong>，将各行粘贴到 <strong>CSV 文本</strong>中，然后点击<strong>检查导入</strong>。两行都标记为<strong>新行</strong>。点击<strong>导入对账单</strong>。对账单随即打开。"
+    ]
+  },
+  "close": {
+    "title": "4. 匹配各行并关闭对账单",
+    "steps": [
+      "在对账单上，点击<strong>审阅未匹配行</strong>。打开<strong>餐饮订单</strong>一行，在<strong>可匹配的交易</strong>下选中该条目，然后点击<strong>匹配交易</strong>。该行现已匹配。",
+      "返回并对<strong>咖啡豆</strong>执行同样的操作。<strong>未匹配行</strong>现已为空。",
+      "打开<strong>对账单</strong>标签并选中该对账单。<strong>差额</strong>为零。点击<strong>关闭对账单</strong>并确认。对账单会从<strong>Open</strong>变为<strong>Closed</strong>。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "对账单显示<strong>Closed</strong>，其<strong>账面余额</strong>为 £653.60，<strong>差额</strong>为零。"
+    ],
+    "items": [
+      "如果<strong>检查导入</strong>报告某一行有问题，请检查每个日期是否为今天，是否按年、月、日并用连字符书写，以及金额是否使用小数点。参见 <statements>导入对账单</statements>。",
+      "如果缺少<strong>关闭对账单</strong>，则说明截至结束日期仍有未匹配的内容，或差额不为零。该日期之前在此账户中记录的每笔交易，也都需要有对应的对账单行。参见 <closing>关闭对账单</closing>。"
+    ]
+  },
+  "next": {
+    "title": "下一步",
+    "items": [
+      "<categories>为交易分类和加标签</categories>。",
+      "当款项尚未录入时，<receipts>归档收据并据此记录支出</receipts>。",
+      "<schedules>安排重复条目</schedules>，或<reopen>重新打开对账单</reopen>以进行更正。",
+      "<invoiceTutorial>发送你的第一张发票并记录其付款</invoiceTutorial>。"
+    ]
+  }
+}

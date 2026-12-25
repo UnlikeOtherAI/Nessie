@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "T’i japësh një agjenti një mjet",
-      "projection": "Lidhja e një serveri nuk i jep mjetet e tij askujt. Kur instalohet një instancë, Nessie e provon dhe projekton çdo mjet që reklamon në regjistrin e mjeteve, që admini e shfaq te <code>/admin/advanced/tools</code> — mjetet e integruara, mjetet MCP, mjetet e paketave dhe mjetet e kompjuterit në një listë të vetme, secili me burimin dhe gjendjen e vet.",
+      "projection": "Lidhja e një serveri nuk ua jep veglat askujt. Kur instalohet një instancë, Nessie e provon dhe shton çdo vegël që shpall te regjistri i veglave. Pronarët dhe administratorët e shohin te <strong>Admin</strong>, <strong>Të avancuara</strong>, <strong>Regjistri i veglave</strong>: veglat e integruara, veglat MCP, veglat e paketave dhe veglat e kompjuterit, të gjitha në një listë, secila me burimin dhe gjendjen e vet.",
       "status": "Një mjet i projektuar ka një nga tre gjendjet: <code>active</code>, <code>pending_review</code> ose <code>disabled</code>. Mjetet nga një instalim me fushëveprim të përbashkët vijnë si <code>pending_review</code> dhe duhet miratuar në atë faqe përpara se ta shohë një agjent; mjetet nga instalimi juaj me fushëveprim <code>user</code> janë aktive menjëherë, sepse i vetmi person i ekspozuar jeni ju. Shqyrtimi përsëritet, nuk është një ceremoni një herë: nëse një provë e mëvonshme gjen që përshkrimi ose skema e një mjeti ka ndryshuar, ai kthehet në <code>pending_review</code> dhe pushon së ofruari deri sa dikush ta shqyrtojë ndryshimin.",
       "whoMayCall": "Cilët agjentë mund të thërrasin më pas një mjet aktiv vendoset në një nga dy mënyrat:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Përndryshe mjeti është i aktivizuar si parazgjedhje për agjentët brenda fushëveprimit të tij, dhe agjentët individualë çaktivizohen te paneli i detajeve të mjetit."
       ],
       "grants": "Një leje emëron saktësisht një subjekt — një rol ose një agjent, kurrë të dyja — dhe një refuzim mposht një lejim. Për një lidhje me fushëveprim <code>user</code> pyetja nuk lind fare: çdo agjent me të cilin flet ai person mund ta përdorë, dhe vetëm një çaktivizim i qartë e mban larg.",
-      "wrongPlace": "Një gjë që lehtë kërkohet në vendin e gabuar: <code>/settings/accounts</code> në admin janë <em>llogaritë e lidhura</em> — Slack, kutitë postare, abonimet e modeleve dhe lidhjet OAuth me Linear, Jira, GitHub dhe Trello që mbajnë tabelat e jashtme. Lidhësit MCP janë te <code>/admin/apps</code>, dhe mjetet që prodhojnë janë te <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Lidhësit shpesh kërkohen në vendin e gabuar. <strong>Llogaritë e lidhura</strong> në cilësimet e tua përmbajnë Slack, postat, abonimet e modeleve dhe hyrjet te Linear, Jira, GitHub dhe Trello që mbajnë tabelat e jashtme. Lidhësit MCP janë te <strong>Apps</strong>, ndërsa veglat që prodhojnë ata gjenden te <strong>Regjistri i veglave</strong>."
     },
     "approvals": {
       "heading": "Pengesat e miratimit te thirrjet e mjeteve",
@@ -79,9 +79,8 @@
       "intro": "Ekzistojnë dy pengesa të ndryshme, dhe konfigurohen ndryshe.",
       "items": [
         "<strong>Pengesat strukturore</strong> janë veti e disa mjeteve të integruara dhe nuk konfigurohen. Dërgimi i postës nga kutia postare e një agjenti ose nga një kuti e lidhur, dërgimi i një drafti Gmail, shkëputja e një llogarie emaili, krijimi, ndryshimi ose anulimi i një ngjarjeje kalendarike, dhe një veprim shfletuesi që do të shkruante në një faqe ku shfletuesi nuk është i kyçur, të gjitha kontrollohen në këtë mënyrë. Ato kanë një dritare 24-orëshe për t’u përgjigjur, jo 30 minutat e zakonshme.",
-        "<strong>Pengesat e politikës</strong> vijnë nga rregullat e politikës mbi çiftin <code>tool</code>/<code>invoke</code>. Një rregull që lejon një thirrje mund të mbajë <code>requiresApproval</code>, dhe pa një miratim të verifikuar vlerësimi kthen <code>APPROVAL_REQUIRED</code> në vend që të ekzekutojë. Rregullat vlerësohen fillimisht me refuzim dhe renditen sipas fushëveprimit."
-      ],
-      "gap": "Cili ekran admin shkruan një rregull politike <code>requiresApproval</code> për një mjet — modeli i të dhënave dhe zbatimi janë të dyja në vend, por nuk mund të konfirmojmë ekranin që shkruan një rregull të tillë."
+        "<strong>Pengesat e politikës</strong> vijnë nga rregullat e politikës për çiftin <code>tool</code>/<code>invoke</code>. Një rregull që lejon një thirrje mund të ketë <code>requiresApproval</code>, dhe pa një miratim të verifikuar vlerësimi kthen <code>APPROVAL_REQUIRED</code> dhe nuk ekzekutohet. Rregullat vlerësohen fillimisht me mohim dhe renditen sipas fushës. Asnjë ekran në Nessie nuk e shkruan këtë cilësim; një operator i platformës shton një rregull të tillë përmes API-t."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë.",
       "audience": "Kur lidhni një aplikacion, zgjidhni kush mund ta përdorë llogarinë. Me përzgjedhjen e personalizuar mund të shtoni persona, projekte ose të gjitha projektet. Qasjen mund ta ndryshoni më vonë te skeda e llogarive të aplikacionit.",
       "accounts": "Çdo aplikacion mund të mbajë aq llogari të lidhura sa ju duhen, edhe brenda së njëjtës audiencë. Kur lidhni, shkruani një etiketë opsionale për llogarinë — si Test ose Live — ose përpunojeni më vonë te Ndrysho audiencën. Për Odoo, Google Analytics, Stripe dhe Fermentea, çdo llogari ka gjithashtu një ndërprerës <strong>Basic tools</strong> dhe <strong>Full toolset</strong> te <strong>Accounts</strong>: Basic u jep agjentëve mjetet e përditshme, ndërsa Full shton çdo veprim që dokumenton shërbimi.",
-      "required": "Çdo anëtar lidh një llogari personale me secilin aplikacion të detyrueshëm. Administratorët e ekipit mund ta bëjnë aplikacionin të detyrueshëm për ekipin, ndërsa administratorët e organizatës edhe për organizatën ose një projekt. Pas hyrjes ose rifreskimit të faqes, zgjidhni Lidh pranë çdo aplikacioni të detyrueshëm. Numrat më të vegjël të përparësisë shfaqen të parët."
+      "required": "Çdo anëtar lidh një llogari personale për çdo aplikacion të kërkuar. Administratorët e ekipit mund të kërkojnë një aplikacion për ekipin. Administratorët e organizatës mund ta kërkojnë edhe për organizatën ose për një projekt. Kur hyn ose pas një rifreskimi, zgjidh Lidh pranë çdo aplikacioni të kërkuar. Numrat me prioritet më të ulët shfaqen të parët. Shiko <connections>Lidhjet</connections> për atë që lidh secili person dhe ku."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets dhe Slides",
       "purpose": "Lidhni llogarinë tuaj Google që agjentët me të cilët flisni të mund të punojnë me Gmail, Google Calendar, Meet, kontaktet, Drive, Docs, Sheets dhe Slides tuaj. Ju zgjidhni çdo leje, dhe agjentët e përdorin llogarinë tuaj vetëm në bisedat tuaja.",
       "where": "Te cilësimet, zgjidhni <strong>Google</strong>. Te <strong>Apps</strong>, atje çojnë edhe Gmail, Google Drive, Google Docs, Google Sheets dhe Google Slides: zgjidhni <strong>Connect</strong>, pastaj <strong>Manage Google services</strong>.",
-      "before": "Përdorni llogarinë tuaj Google. Në një organizatë Google Workspace, administratori vendos cilat leje mund të jepen.",
-      "steps": [
-        "Te <strong>Permissions</strong>, aktivizoni çfarë mund të bëjnë agjentët, për shembull <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ose <strong>Add and change rows in your Google Sheets</strong>.",
-        "Zgjidhni <strong>Grant selected permissions</strong>, ose <strong>Grant all permissions</strong> për gjithë listën.",
-        "Miratoni lejet në ekranin e pëlqimit të Google. Ktheheni në Nessie, ku llogaria juaj shfaqet në listë.",
-        "Për të shtuar një leje më vonë, hapni llogarinë dhe zgjidhni <strong>Grant</strong> pranë saj. Për të ndalur një pa e shkëputur llogarinë, zgjidhni <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agjentët punojnë në emrin tuaj dhe shohin vetëm atë që mund të hapë llogaria juaj Google. Para se një agjent të krijojë një dokument Google, t’i shtojë tekst ose të ndryshojë një fletë Google, Nessie ju tregon tekstin e saktë ose çdo qelizë dhe pret miratimin tuaj. Agjentët nuk ndryshojnë, nuk zhvendosin, nuk ndajnë dhe nuk fshijnë skedarë në Drive. Nëse një agjent ka nevojë për një leje që nuk e keni dhënë, vendos një buton për te cilësimet tuaja Google në bisedën tuaj me Asistentin personal. Një leje e shënuar <strong>Not available yet</strong> nuk është aktivizuar ende në instalimin tuaj të Nessie; ai që e drejton mund ta aktivizojë."
+      "more": "Ti jep vetë çdo leje, dhe Nessie pyet përpara se një agjent të shkruajë në një Google Doc ose Sheet. Agjentët nuk ndryshojnë, nuk zhvendosin, nuk ndajnë dhe nuk fshijnë skedarë në Drive. Për hapat, lejet dhe çfarë të bësh kur mungon një leje, lexo <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Dy rrugë për t’u lidhur",
-      "browser": "Një aplikacion që mund të hapë një shfletues — ChatGPT, Claude, Claude Code, Codex — përdor profilin e autorizimit MCP: OAuth 2.1 me PKCE (S256), regjistrim dinamik klienti te <code>POST /mcp/oauth/register</code>, tokenë rinovimi dhe tregues burimi. Aplikacioni e dërgon personin te <code>/settings/security</code>, ai zgjedh çfarë mund të bëjë dhe cilët nga ekipet e tij arrin, dhe shfletuesi kthehet te aplikacioni me një kod. Tokeni i tij i qasjes zgjat një orë, ndërsa çdo token rinovimi funksionon vetëm një herë; lidhja zgjat derisa të shfuqizohet ose derisa të mos përdoret për 90 ditë.",
+      "browser": "Një aplikacion që mund të hapë një shfletues (ChatGPT, Claude, Claude Code, Codex) përdor profilin e autorizimit MCP: OAuth 2.1 me PKCE (S256), regjistrim dinamik klienti te <code>POST /mcp/oauth/register</code>, tokena rifreskimi dhe tregues burimi. Aplikacioni të dërgon te cilësimet e tua <strong>Siguria</strong>, ti zgjedh çfarë mund të bëjë dhe cilat nga ekipet e tua i arrin, dhe shfletuesi kthehet te aplikacioni me një kod. Tokeni i aksesit vlen një orë, dhe çdo token rifreskimi punon vetëm një herë; lidhja zgjat deri sa të revokohet ose deri sa të mos përdoret për 90 ditë.",
       "device": "Një agjent me rresht komandash nuk kontrollon asnjë shfletues dhe nuk mund të strehojë asnjë URL thirrjeje, prandaj çiftohet me grantin e autorizimit të pajisjes (RFC 8628) në vend të kësaj.",
       "steps": [
         "Agjenti thërret <code>POST /mcp/auth/device</code> me një <code>clientName</code> dhe <code>scopes</code> që dëshiron. Merr një <code>device_code</code>, një <code>user_code</code> të shkurtër, një <code>verification_uri</code> dhe një <code>verification_uri_complete</code> me kodin tashmë në query, plus <code>interval</code> për sondazhin dhe një <code>expires_in</code>. Shfaq URI-n.",
-        "Një person e hap atë URI ndërsa është i kyçur, te <code>/settings/security</code>. Ai sheh cili agjent pyet, me llogarinë e cilit do të punonte, deri kur, dhe saktësisht çfarë do të mund të bënte — dhe zgjedh <strong>Lejo</strong> ose <strong>Mos lejo</strong>.",
+        "Personi hap atë URI ndërsa është i identifikuar, te cilësimet e tij <strong>Siguria</strong>. Ai sheh cili agjent kërkon, në emër të cilës llogarie do të punojë, deri kur, dhe saktësisht çfarë do të mund të bëjë, dhe zgjedh <strong>Lejo</strong> ose <strong>Mos lejo</strong>.",
         "Agjenti sondon <code>POST /mcp/auth/token</code> me <code>deviceCode</code>, duke respektuar <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> dhe <code>access_denied</code>. Me sukses merr <code>{ access_token, token_type, scope, expires_at }</code>. Agjenti që filloi me <code>\"refresh\": true</code> merr gjithashtu <code>refresh_token</code> dhe <code>expires_in</code>, rinovohet në të njëjtën rrugë dhe e ruan lidhjen ndërsa përdoret."
       ],
-      "humanStep": "Në fillim janë zgjedhur të gjitha lejet e kërkuara. Hiqni shenjën për t’i zgjedhur një nga një, ose zgjidhini të gjitha dhe hiqni ato që nuk doni të jepni. Kur i zgjidhni lejet një nga një, në fillim nuk është shënuar asnjë leje. Në të dyja rastet ekziston një hap njerëzor, sepse kredenciali trashëgon të drejtat e personit, kështu që një person duhet të zgjedhë ta huazojë. Asgjë këtu nuk krijon qasje nga e asgjëja. Lidhja mund të çaktivizohet edhe për një organizatë të tërë te <code>/admin/security?tab=programs</code>, dhe kjo përgjigje kontrollohet kur dikush lejon një lidhje, jo kur një agjent e nis një të tillë."
+      "humanStep": "Nëse aplikacioni nuk kërkon leje miratimi, <strong>Të gjitha lejet e kërkuara</strong> është e shënuar. Hiqe shenjën për të zgjedhur lejet një nga një, duke filluar nga një listë bosh. Nëse aplikacioni kërkon edhe leje miratimi, ai kutizë nuk shfaqet: çdo leje listohet, ato të miratimit me shenjë hequr dhe të tjerat të shënuara. <strong>Shëno të gjitha</strong> dhe <strong>Pastro të gjitha</strong> ndryshojnë çdo leje përveç atyre të miratimit. Në të dyja rastet ka një hap njerëzor, sepse kredenciali trashëgon të drejtat e personit, kështu që një person duhet të zgjedhë t'i japë ato. Këtu nuk krijohet asnjë qasje nga asgjëja. Lidhja mund të çaktivizohet edhe për një organizatë të tërë te <strong>Admin › Siguria › Nessie MCP</strong>, dhe kjo përgjigje kontrollohet kur dikush lejon një lidhje, jo kur një agjent e nis atë."
     },
     "discovery": {
       "heading": "Zbulimi",
@@ -406,7 +398,9 @@
         "mailWrite": "Rregullimi i postës në ato kuti, drafte dhe veprime mbi një email",
         "mailSend": "Dërgimi nga ato kuti pa pyetur çdo herë. Çdo email mund të zhbëhet për 15 sekonda",
         "channelsRead": "Përmbledhja e të palexuarave, fijet, kanalet dhe mesazhet direkte",
-        "channelsWrite": "Shënimi i bisedave si të lexuara dhe postimi i mesazheve në emrin tuaj"
+        "channelsWrite": "Shënimi i bisedave si të lexuara dhe postimi i mesazheve në emrin tuaj",
+        "approvalsRead": "Kërkesat që presin vendimin tënd në ekip",
+        "approvalsWrite": "Miratimi ose refuzimi i atyre kërkesave në emrin tënd"
       },
       "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
       "trackers": "Nuk ka një familje të veçantë mjetesh për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i takon. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron biletën dhe se riprovimi nuk ndihmon."
@@ -436,6 +430,186 @@
         "Raportet e buletinit elektronik janë vetëm për lexim. Zgjidhni audiencën e re përpara dërgimit.",
         "Miratoi publikimin e dokumenteve në Nessie. Veprimet Finance si regjistrimi i parave, miratimi i raporteve dhe lëshimi ose dërgimi i faturave ende kërkojnë një person."
       ]
+    },
+    "sections": {
+      "heading": "Fushat dhe seksionet e veglave",
+      "intro": "Nessie i grupon veglat MCP në fusha, dhe çdo fushë në seksione, që një aplikacion të ngarkojë vetëm atë që i duhet. Aplikacioni liston seksionet, lexon një prej tyre dhe pastaj ekzekuton një vegël prej tij. Ekzekutimi i një vegle kërkon lejen e mëposhtme, pjesën përkatëse të Nessie në atë ekip aty ku përmendet, dhe aksesin tënd vetë te regjistrimi.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> liston fushat, seksionet, udhëzuesit për punë më të gjata dhe lejet që nuk janë dhënë ende. Mund edhe të kërkojë.",
+        "<code>nessie_tool_section_get</code> lexon udhëzuesin e një seksioni dhe emrat e veglave të tij, ose formatet e hyrjes së veglave të emërtuara.",
+        "<code>nessie_skill_get</code> lexon një udhëzues seksioni ose një udhëzues për një punë më të gjatë, me formatet e veglave që përmend.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> dhe <code>nessie_tool_run_delete</code> ekzekutojnë një vegël, sipas asaj nëse lexon, ndryshon apo fshin.",
+        "<code>nessie_team_list</code> liston ekipet e lidhura, dhe <code>nessie_team_target</code> jep adresën për një prej tyre."
+      ],
+      "columns": {
+        "section": "Seksioni",
+        "covers": "Çfarë mbulon",
+        "read": "Për të lexuar",
+        "change": "Për të ndryshuar",
+        "needs": "Pjesa e ekipit e nevojshme"
+      },
+      "none": "Asnjë",
+      "areas": {
+        "projects": "Projektet",
+        "clients": "Klientë",
+        "admin": "Admin",
+        "computers": "Kompjuterët",
+        "finance": "Financa"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projektet dhe biletat",
+          "covers": "Projekte, tabela, bileta, lista kontrolli, vlerësime, etiketa, tipe, varësi, gatishmëri cilësie dhe korrigjime inxhinierike."
+        },
+        "documents": {
+          "title": "Dokumentet",
+          "covers": "Hapësira njohurish, dokumente, skedarë, wireframe-e, ndarje publike me lidhje dhe kërkesa për publikim."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheet-et",
+          "covers": "Fletë, intervale, formula, kërkim qelish, rreshta, kolona dhe formatim."
+        },
+        "tables": {
+          "title": "Tabelat",
+          "covers": "Tabela të ekipit: rreshta, kolona, pamje të ruajtura, dhe importim e eksportim CSV ose Excel. Shfaqet vetëm aty ku tabelat e ekipit janë aktivizuar."
+        },
+        "mail": {
+          "title": "Posta",
+          "covers": "Postat e lidhura: kërkim, lexim, organizim, draftim, dërgim me anulim, dhe arkivim i postës në Nessie."
+        },
+        "channelsInbox": {
+          "title": "Kutia e kanaleve",
+          "covers": "Të palexuara, dhoma, mesazhe të drejtpërdrejta, fije dhe kërkim; shëno si të lexuara dhe përgjigju."
+        },
+        "calendar": {
+          "title": "Kalendari",
+          "covers": "Kush është i zënë, larg ose i lirë, orari yt dhe pushimet, takimet dhe kalendarët e Nessie."
+        },
+        "clientsInbox": {
+          "title": "Klientët: Kutia",
+          "covers": "Bisedat me klientët në email, SMS, Facebook, Instagram dhe chat: përgjigju, përkthe dhe cakto fazat e shitjes."
+        },
+        "clientsOutbox": {
+          "title": "Klientët: Dalëse",
+          "covers": "Shqyrto, ndrysho, planifiko dhe dërgo email-e dhe SMS-e të përgatitura. Një email me dokument që nuk është ndarë ende, ose nga një postë private, e dërgon një person."
+        },
+        "clientsSignatures": {
+          "title": "Klientët: Firmat e email-it",
+          "covers": "Firma e kompanisë, fushat e saj, vlerat e anëtarëve dhe parazgjedhjet e postave."
+        },
+        "clientsContacts": {
+          "title": "Klientët: Kontaktet",
+          "covers": "Klientët, listat e kontakteve, lidhjet e identitetit dhe bashkimet e dyfishtave."
+        },
+        "clientsCrm": {
+          "title": "Klientët: CRM",
+          "covers": "Regjistrimet CRM, fushat, lidhjet, ditarët, profilet, vendimet dhe sugjerimet."
+        },
+        "clientsImports": {
+          "title": "Klientët: Importet",
+          "covers": "Burimet e importit, dhe përgatitja, hartëzimi dhe kryerja e importeve të kontakteve."
+        },
+        "clientsFollowups": {
+          "title": "Klientët: Ndjekjet",
+          "covers": "Detyrat e ndjekjes për klientët."
+        },
+        "clientsOutreach": {
+          "title": "Klientët: Kontaktimi",
+          "covers": "Grupet e kontaktimit dhe shabllonet e ripërdorshme të mesazheve, duke përfshirë dërgimin dhe anulimin."
+        },
+        "clientsNewsletters": {
+          "title": "Klientët: Buletinet",
+          "covers": "Hartimi, dërgimi dhe planifikimi i buletineve, dhe audiencat, asetet dhe cilësimet e tyre."
+        },
+        "clientsForms": {
+          "title": "Klientët: Formularët",
+          "covers": "Formularët e regjistrimit në buletin, formularët e kontaktit në faqe, regjistrimet dhe dërgesat."
+        },
+        "clientsChannels": {
+          "title": "Klientët: Kanalet",
+          "covers": "Llogaritë email të klientëve, Facebook dhe Instagram, bisedat e faqes, aksesi, agjentët dhe shërbimet."
+        },
+        "clientsPhone": {
+          "title": "Klientët: Telefoni",
+          "covers": "Aplikimi dhe blerja e numrave, kush u përgjigjet atyre, bërja dhe transferimi i telefonatave."
+        },
+        "financeCash": {
+          "title": "Financa: Para në dorë dhe arkëtime",
+          "covers": "Lëvizjet e parave, arkëtimet, deklaratat bankare dhe kategoritë."
+        },
+        "financeBilling": {
+          "title": "Financa: Faturimi dhe faturat",
+          "covers": "Klientët e financave, faturat, kreditë, PDF-të, shlyerjet dhe kontestet. Disa detaje kërkojnë edhe leje leximi për tabelën, Klientët ose postën."
+        },
+        "financePayables": {
+          "title": "Financa: Faturat e furnitorëve",
+          "covers": "Faturat e furnitorëve dhe ndryshimet e propozuara për to."
+        },
+        "financeLedger": {
+          "title": "Financa: Libri i madh dhe librat",
+          "covers": "Ngjarjet e librit të madh dhe deklaratat, si dhe ditarët dhe mbylljet e propozuara."
+        },
+        "financeReports": {
+          "title": "Financa: Raportet dhe kursi i këmbimit",
+          "covers": "Raportet e parasë, eksportet, orarët e arkëtueshmeve, cilësimet e raportimit dhe kursët e këmbimit."
+        },
+        "approvals": {
+          "title": "Miratimet",
+          "covers": "Kërkesa që presin vendim, duke përfshirë publikimin e dokumenteve dhe draftet e udhëzimeve të agjentëve. Draftet e agjentëve kërkojnë edhe <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agjentët",
+          "covers": "Agjentët dhe cilësimet e tyre, qasja, kompjuterët, aftësitë, kujtesa, dhomat, trigerat, nën-agjentët dhe shabllonet."
+        },
+        "builds": {
+          "title": "Dev: Ndërtimet",
+          "covers": "Kapaciteti i punëtorëve të ndërtimit, vonesat e radhës dhe progresi i ndërtimeve."
+        },
+        "codingSessions": {
+          "title": "Seancat e kodimit",
+          "covers": "Seancat e kodimit në kompjuterët e lidhur, nisja dhe organizimi i tyre, preferencat e modeleve dhe gjurmët e retro-s."
+        },
+        "website": {
+          "title": "Faqja e internetit",
+          "covers": "Një shfletues i strehuar në faqen e regjistruar të ekipit tënd."
+        },
+        "team": {
+          "title": "Ekipi",
+          "covers": "Zëvendësimi i avatarit të ekipit. Nuk kërkon fushë, vetëm shenjën <strong>Zëvendëso avatarin e ekipit</strong> në ekranin e miratimit."
+        }
+      },
+      "filing": "Disa ndryshime shkojnë në një zonë tjetër dhe kërkojnë edhe atë leje: arkivimi i postës në një tabelë, një hapësirë dokumentesh ose Financa, dhe krijimi i një bilete nga një bisedë me klient.",
+      "teamAddress": "Një program që duhet të punojë vetëm në një ekip mund të përdorë adresën e atij ekipi: <code>/mcp/teams/</code> e ndjekur nga id-ja e ekipit, në të njëjtin host. <code>nessie_team_target</code> e kthen atë, dhe një id e një ekipi tjetër refuzohet aty. Ekipi duhet të jetë një që iu dha lidhja.",
+      "chatgpt": "<code>/mcp/chatgpt</code> shërben një katalog më të shkurtër për aplikacionin Nessie ChatGPT. Të gjitha këto adresa pranojnë vetëm <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Lidh një aplikacion që kërkon një agjent",
+    "text": [
+      "Kur një agjent me të cilin po bisedon ka nevojë për një aplikacion, ai mund të vendosë një kartelë <strong>Lidh një aplikacion</strong> në bisedë."
+    ],
+    "steps": [
+      "Kontrollo cili agjent kërkon dhe çfarë thotë kartela se do të përdorë. Pastaj zgjidh butonin <strong>Lidh</strong> dhe emrin e aplikacionit.",
+      "Përfundo hyrjen te ofruesi. Nëse shfletuesi bllokoi dritaren, zgjidh <strong>Hap hyrjen ↗</strong>. Nëse aplikacioni kërkon një çelës, shkruaje dhe zgjidh <strong>Ruaj dhe verifiko çelësin</strong>.",
+      "Nëse kartela thotë <strong>Zgjidh çfarë të lidhësh</strong>, zgjidh në cilën organizatë duhet të punojë agjenti."
+    ],
+    "after": [
+      "Lidhja është për përdorimin tënd, dhe vetëm personi që kërkoi mund ta përdorë kartelën. Një kërkesë skadon pas 30 minutash. Kërko përsëri nga agjenti për të marrë një kartelë të re. Një kartelë që thotë <strong>Nuk u lidh</strong> ofron <strong>Provo përsëri</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Shto një aplikacion që nuk është në dyqan",
+    "text": [
+      "Nëse një ofrues të jep adresën e një serveri MCP në distancë, mund ta shtosh vetë."
+    ],
+    "steps": [
+      "Hap <strong>Apps</strong> dhe zgjidh <strong>Shto një aplikacion të personalizuar</strong>.",
+      "Ngjit adresën e sigurt te <strong>Adresa e aplikacionit</strong>, jepi një <strong>Emër</strong> nëse dëshiron, dhe zgjidh <strong>Shto aplikacionin</strong>.",
+      "Nessie kontrollon si lidhet aplikacioni dhe të tregon detajet e hyrjes përpara se të krijojë një llogari.",
+      "Zgjidh <strong>Connect for you</strong>, ose <strong>Connect for a project or channel</strong> për ta përgatitur për një audiencë të përbashkët, dhe përfundo hyrjen."
+    ],
+    "after": [
+      "Shto vetëm adresa nga një ofrues që i beson: agjentët të cilëve u jep aplikacionin mund t'i dërgojnë atij informacion. Te një lidhje e përbashkët, aftësitë e reja nuk mund të përdoren deri sa një pronar ose administrator i organizatës t'i shqyrtojë me <strong>Shqyrto aftësitë e reja</strong> në skedën <strong>Menaxho</strong> të aplikacionit."
+    ]
   }
 }

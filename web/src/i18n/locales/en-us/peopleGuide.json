@@ -48,7 +48,7 @@
       "title": "Where to find it",
       "items": [
         "<strong>Admin</strong> in the left rail → <strong>People</strong>.",
-        "<strong>Admin</strong> → <strong>Overview</strong>: when invitations are waiting, their row opens People on <strong>Pending invitations</strong>."
+        "<strong>Admin</strong> → <strong>People</strong> → <strong>Overview</strong> under <strong>People and organization</strong>: when invitations are waiting, their row opens People on <strong>Pending invitations</strong>."
       ],
       "after": [
         "The page always shows the team you are working in. To see another team’s people, switch to that team with the team switcher and open People again."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Owner</strong> and <strong>Admin</strong> are management roles. Organization owners and admins can administer the organization and, for hosted billing, manage its payments. A team management role applies to that team.",
         "<strong>Member</strong> is the ordinary role for someone working in the team. <strong>Viewer</strong>, where offered, grants more limited access.",
+        "Organization owners and admins have the same management permissions. Only the owner can <handOver>hand over ownership</handOver>. The owner cannot be removed, deactivated or given another role in the ordinary way.",
+        "A <strong>Guest</strong> is someone from outside the team who works in chosen projects only. See <guests>Invite a guest</guests>.",
         "<strong>Organisation-wide</strong> teams include everyone in the organization, including future members. Their owners and admins come from the organization, so People has no separate membership list for that team."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Use your own team address",
+      "text": [
+        "Organization owners and admins can point a domain they own at one team, on a Nessie that signs people in with UnlikeOtherAI. See <ownAddress>Use your own team address</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Sign-in problems",
+      "text": [
+        "When Nessie signs you out or will not let you in, the message says why."
+      ],
+      "terms": [
+        {
+          "term": "This device was signed out",
+          "meaning": "Someone ended this session, perhaps you from another device. Sign in again. See <sessions>Sign out a device</sessions>."
+        },
+        {
+          "term": "Couldn’t confirm your access to this team",
+          "meaning": "The sign-in service could not confirm your access. Sign in again."
+        },
+        {
+          "term": "Your access to this organization has been turned off",
+          "meaning": "Ask one of its owners or admins to turn it back on, or sign in with a different account."
+        },
+        {
+          "term": "No longer a member of this organization",
+          "meaning": "Your sign-in service no longer lists you as a member. Ask an owner or admin of the organization."
+        },
+        {
+          "term": "Sign-in was canceled, or Sign-in expired",
+          "meaning": "Start signing in again."
+        },
+        {
+          "term": "Access to this team was not granted",
+          "meaning": "Ask the team administrator."
+        },
+        {
+          "term": "We cannot check team access right now, or the sign-in service didn’t answer",
+          "meaning": "Wait a moment and try again."
+        },
+        {
+          "term": "This team requires another sign-in verification",
+          "meaning": "Sign in again for that team."
+        },
+        {
+          "term": "No longer signed in on this device",
+          "meaning": "Add the account again with <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "If the message says the app cannot complete your organization’s sign-in, open your organization’s sign-in link in a web browser."
+      ]
+    },
+    "approval": {
+      "title": "Invitations waiting for approval",
+      "text": [
+        "Some organizations require an admin to approve an invitation. It then shows <strong>Waiting for an organization admin to approve it.</strong> and cannot be resent or canceled from Nessie.",
+        "Approval is given in your sign-in provider, not in Nessie. The <strong>Overview</strong> page shows how many invitations are awaiting it."
+      ]
+    },
+    "handOver": {
+      "title": "Hand over ownership",
+      "text": [
+        "Only the owner can do this, and only to an active person."
+      ],
       "steps": [
-        "In Admin → Enterprise, save your domain, add the DNS records shown and select Test DNS. Your original team address still works."
+        "Open <strong>Admin</strong> → <strong>People</strong> → <strong>Everyone in the organization</strong>.",
+        "Open the person who will become the owner and press <strong>Hand over ownership</strong>.",
+        "Read the question and press <strong>Hand over ownership</strong> again."
+      ],
+      "after": [
+        "The person becomes the owner of the organization. You become an <strong>Admin</strong> and keep the same management access."
+      ]
+    },
+    "notConnected": {
+      "title": "A team that is not connected",
+      "text": [
+        "If a team is no longer linked to your sign-in provider, its members cannot be listed and it cannot be opened. Signing in again does not help.",
+        "There is no button in Nessie to reconnect it. An administrator has to recreate the team in your sign-in provider."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Manage automatic access",
+      "items": [
+        "Turn <strong>Add people automatically</strong> off to pause every domain at once. Confirm with <strong>Pause adding people</strong>.",
+        "A domain shows <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong>, or <strong>Released</strong>. Personal email providers cannot be used, and each subdomain is verified separately.",
+        "If a DNS record no longer works, press <strong>Issue a new record</strong>.",
+        "Press <strong>Add people who are already here</strong> to add matching people who joined earlier. The run shows how many were checked, matched, added, already had access, or failed. <strong>Stop adding</strong> ends it and <strong>Run again</strong> repeats it.",
+        "If your sign-in provider no longer accepts the administrator who set up a domain, press <strong>Re-authorize</strong> followed by the team name.",
+        "<strong>Remove domain</strong> stops the rule. People keep their access, and you can add the domain again.",
+        "An admin of one team can turn on <strong>Add people from this domain to this team</strong>."
       ]
     }
   }

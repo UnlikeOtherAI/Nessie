@@ -43,20 +43,76 @@
       "useWhen": "Použijte, když chcete, aby agent"
     },
     "rows": [
-      ["<strong>Zaškolení CTO</strong><br/><code>cto-onboarding</code>", "Nastavení", "Prozkoumal repozitáře, nástěnky a dokumenty projektu, položil jen chybějící otázky a navrhl nebo aktualizoval týmovou i projektovou příručku <code>development.md</code>."],
-      ["<strong>Vyzpovídej mě</strong><br/><code>grill-me</code>", "Plánování", "Vyzpovídá vás na kartách s otázkami o celém novém projektu a pak sepíše zadání projektu, záznam rozhodnutí a architekturu do jeho Dokumentů."],
-      ["<strong>Vyptávání s dokumenty</strong><br/><code>grill-with-docs</code>", "Plánování", "Důkladně vás vyzpovídal, aby odstranil nejasnosti v návrhu ještě před psaním kódu na základě existujících dokumentů a kódu."],
-      ["<strong>Do specifikace</strong><br/><code>to-spec</code>", "Plánování", "Převedl sladěnou diskusi do stručné, testovatelné produktové specifikace s jasnými hranicemi a příklady."],
-      ["<strong>Do tiketů</strong><br/><code>to-tickets</code>", "Plánování", "Rozdělil schválenou specifikaci na malé, nezávisle ověřitelné vertikální tikety na nástěnce projektu."],
-      ["<strong>Návrh kódu</strong><br/><code>codebase-design</code>", "Architektura", "Navrhl čisté hranice modulů a před psaním nového kódu znovu využil existující obrazovky a pomocníky."],
-      ["<strong>Implementace</strong><br/><code>implement</code>", "Vývoj", "Dokončil dohodnutý tiket od začátku do konce pomocí TDD, reálného ověření a čistého pull requestu na Nessie Computeru nebo v T3 Code."],
-      ["<strong>Diagnostika chyb</strong><br/><code>diagnosing-bugs</code>", "Ladění", "Reprodukoval pád nebo regresi nejdříve padajícím testem, určil kořenovou příčinu a trvale ji opravil."],
-      ["<strong>Revize kódu</strong><br/><code>code-review</code>", "Revize", "Provedl důkladnou kritickou revizi s využitím nastavených recenzentů, modelů z různých rodin a uložených pravidel před sloučením."],
-      ["<strong>Inženýrské retro</strong><br/><code>retro</code>", "Učení", "Prozkoumal stopy nedávných běhů, připomínky k PR a uložená pravidla, aby odstranil tření, ověřil lekce a vyřadil zastaralá pravidla."],
-      ["<strong>Připojit Sentry</strong><br/><code>connect-sentry</code>", "Observabilita", "Provedl vás napojením Sentry webhooků pro pády a dotazů na problémy pouze ke čtení přímo do projektu."],
-      ["<strong>Propojit Clients s produktem</strong><br/><code>connect-clients-to-product</code>", "Zpětná vazba", "Propojil zákaznické konverzace z Nessie Clients do inženýrského backlogu při zachování hranic soukromí zákazníků."],
-      ["<strong>Připojit signály</strong><br/><code>connect-signals</code>", "Observabilita", "Propojil sledování chyb, hlášení pádů, monitoring serverů, produktovou analytiku a živé ověření, aby zaplnil mezery v Přehledu."],
-      ["<strong>Strážce slibů</strong><br/><code>promise-keeper</code>", "Kvalita", "Definoval měřitelné sliby spolehlivosti, rychlosti nebo nákladů s objektivními kontrolami a nastavil pravidelné kontroly jejich plnění."]
+      [
+        "<strong>Zaškolení CTO</strong><br/><code>cto-onboarding</code>",
+        "Nastavení",
+        "Prozkoumal repozitáře, nástěnky a dokumenty projektu, položil jen chybějící otázky a navrhl nebo aktualizoval týmovou i projektovou příručku <code>development.md</code>."
+      ],
+      [
+        "<strong>Vyzpovídej mě</strong><br/><code>grill-me</code>",
+        "Plánování",
+        "Vyzpovídá vás na kartách s otázkami o celém novém projektu a pak sepíše zadání projektu, záznam rozhodnutí a architekturu do jeho Dokumentů."
+      ],
+      [
+        "<strong>Vyptávání s dokumenty</strong><br/><code>grill-with-docs</code>",
+        "Plánování",
+        "Důkladně vás vyzpovídal, aby odstranil nejasnosti v návrhu ještě před psaním kódu na základě existujících dokumentů a kódu."
+      ],
+      [
+        "<strong>Do specifikace</strong><br/><code>to-spec</code>",
+        "Plánování",
+        "Převedl sladěnou diskusi do stručné, testovatelné produktové specifikace s jasnými hranicemi a příklady."
+      ],
+      [
+        "<strong>Do tiketů</strong><br/><code>to-tickets</code>",
+        "Plánování",
+        "Rozdělil schválenou specifikaci na malé, nezávisle ověřitelné vertikální tikety na nástěnce projektu."
+      ],
+      [
+        "<strong>Návrh kódu</strong><br/><code>codebase-design</code>",
+        "Architektura",
+        "Navrhl čisté hranice modulů a před psaním nového kódu znovu využil existující obrazovky a pomocníky."
+      ],
+      [
+        "<strong>Implementace</strong><br/><code>implement</code>",
+        "Vývoj",
+        "Dokončil dohodnutý tiket od začátku do konce pomocí TDD, reálného ověření a čistého pull requestu na Nessie Computeru nebo v T3 Code."
+      ],
+      [
+        "<strong>Diagnostika chyb</strong><br/><code>diagnosing-bugs</code>",
+        "Ladění",
+        "Reprodukoval pád nebo regresi nejdříve padajícím testem, určil kořenovou příčinu a trvale ji opravil."
+      ],
+      [
+        "<strong>Revize kódu</strong><br/><code>code-review</code>",
+        "Revize",
+        "Provedl důkladnou kritickou revizi s využitím nastavených recenzentů, modelů z různých rodin a uložených pravidel před sloučením."
+      ],
+      [
+        "<strong>Inženýrské retro</strong><br/><code>retro</code>",
+        "Učení",
+        "Prozkoumal stopy nedávných běhů, připomínky k PR a uložená pravidla, aby odstranil tření, ověřil lekce a vyřadil zastaralá pravidla."
+      ],
+      [
+        "<strong>Připojit Sentry</strong><br/><code>connect-sentry</code>",
+        "Observabilita",
+        "Provedl vás napojením Sentry webhooků pro pády a dotazů na problémy pouze ke čtení přímo do projektu."
+      ],
+      [
+        "<strong>Propojit Clients s produktem</strong><br/><code>connect-clients-to-product</code>",
+        "Zpětná vazba",
+        "Propojil zákaznické konverzace z Nessie Clients do inženýrského backlogu při zachování hranic soukromí zákazníků."
+      ],
+      [
+        "<strong>Připojit signály</strong><br/><code>connect-signals</code>",
+        "Observabilita",
+        "Propojil sledování chyb, hlášení pádů, monitoring serverů, produktovou analytiku a živé ověření, aby zaplnil mezery v Přehledu."
+      ],
+      [
+        "<strong>Strážce slibů</strong><br/><code>promise-keeper</code>",
+        "Kvalita",
+        "Definoval měřitelné sliby spolehlivosti, rychlosti nebo nákladů s objektivními kontrolami a nastavil pravidelné kontroly jejich plnění."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "Účinek a rozsah"
     },
     "rows": [
-      ["<strong>Dovednosti agenta</strong><br/>Procházejte katalog a nastavujte K dispozici, Vždy nebo Vyloučeno pro každou dovednost", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Čtení / Zápis<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Inženýrské příručky</strong><br/>Čtěte, připravujte návrhy a žádejte publikaci týmového nebo projektového <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Čtení / Zápis<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Předvolby modelů pro Vývoj</strong><br/>Čtěte zjištěné modely a aktualizujte výchozí modely pro kódování a revize", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Čtení / Zápis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Zdraví a kontroly Přehledu projektu</strong><br/>Čtěte všechny 4 karty signálů a mezery sledovatelnosti, skrývejte/obnovujte kontroly a řešte porušená pravidla", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Čtení / Zápis<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Zapamatovaná inženýrská pravidla</strong><br/>Vypisujte, zaznamenávejte, ověřujte (dodržené nebo opakované) a vyřazujte projektová či týmová pravidla", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Čtení / Zápis / Mazání<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Diagnostika retra podle stop běhů</strong><br/>Prozkoumejte nejčastější chyby nástrojů, smyčky opakování a dopad pravidel před/po", "<code>nessie_retro_run_traces</code>", "Čtení<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Dovednosti agenta</strong><br/>Procházejte katalog a nastavujte K dispozici, Vždy nebo Vyloučeno pro každou dovednost",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Čtení / Zápis<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Inženýrské příručky</strong><br/>Čtěte, připravujte návrhy a žádejte publikaci týmového nebo projektového <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Čtení / Zápis<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Předvolby modelů pro Vývoj</strong><br/>Čtěte zjištěné modely a aktualizujte výchozí modely pro kódování a revize",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Čtení / Zápis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Zdraví a kontroly Přehledu projektu</strong><br/>Čtěte všechny 4 karty signálů a mezery sledovatelnosti, skrývejte/obnovujte kontroly a řešte porušená pravidla",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Čtení / Zápis<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Zapamatovaná inženýrská pravidla</strong><br/>Vypisujte, zaznamenávejte, ověřujte (dodržené nebo opakované) a vyřazujte projektová či týmová pravidla",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Čtení / Zápis / Mazání<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnostika retra podle stop běhů</strong><br/>Prozkoumejte nejčastější chyby nástrojů, smyčky opakování a dopad pravidel před/po",
+        "<code>nessie_retro_run_traces</code>",
+        "Čtení<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Relace programování</strong><br/>Čtěte relace T3, spouštějte a organizujte vlákna a požádejte o import dřívější historie T3. Schvalování, registraci zařízení a potvrzení na počítači zůstávají na vás",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Čtení / Zápis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Buildy</strong><br/>Vypište buildy týmu a přečtěte si jeden. Zastavit build na jeho stránce v Nessie může jen ten, kdo nad ním má kontrolu",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Čtení<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Příklad: audit a doladění projektu z Claude Code nebo Codexu",
     "recipeSteps": [

@@ -1,0 +1,179 @@
+{
+  "title": "Përdorni Nessie Desktop në Mac ose kompjuter Windows",
+  "summary": "Instaloni aplikacionin desktop të Nessie, shihni çfarë shton krahasuar me shfletuesin, dhe përditësoni, vendosni ose hiqeni.",
+  "navLabel": "Aplikacioni desktop",
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Nessie Desktop është Nessie në një dritare të vetën në kompjuterin tuaj. Hyni në të njëjtin ekip dhe shihni të njëjtat biseda, agjentë, dokumente dhe tabela si në shfletues.",
+      "Shton disa gjëra që një skedë shfletuesi nuk i bën dot, dhe mund t’i lejojë agjentët tuaj të punojnë në kompjuterin ku është instaluar."
+    ]
+  },
+  "adds": {
+    "title": "Çfarë shton krahasuar me shfletuesin",
+    "items": [
+      "<nessie>Nessie Computer vjen bashkë me të</nessie>, pra nuk keni nevojë të shkarkoni asgjë tjetër për ta lidhur këtë kompjuter.",
+      "<strong>Hap shfletuesin në këtë pajisje</strong> në menynë e llogarisë hap një <browser>shfletues në kompjuterin tuaj që agjentët mund ta përdorin</browser>.",
+      "<dictation>Nessie Dictation</dictation> e kthen fjalimin në anglisht në tekst në kompjuterin tuaj.",
+      "Dokumentet <documents>hapen në dritare të veta</documents>.",
+      "Në Mac, ka <menus>komandat e shiritit të menysë</menus> dhe <alerts>njoftimet</alerts> të veta."
+    ]
+  },
+  "where": {
+    "title": "Para se të filloni",
+    "text": [
+      "Merreni aplikacionin nga <download>faqja e shkarkimit</download>. Është bërë për:"
+    ],
+    "items": [
+      "Mac me çip Apple silicon, me macOS 15 ose më të ri.",
+      "Kompjuterë Windows 64-bit."
+    ],
+    "after": [
+      "Nuk ka aplikacion desktop për Mac Intel ose Linux. Nessie funksionon atje në shfletues."
+    ]
+  },
+  "mac": {
+    "title": "Instalojeni në Mac",
+    "steps": [
+      "Në <download>faqen e shkarkimit</download>, shkarkoni Nessie për Mac.",
+      "Hapni skedarin që shkarkuat dhe tërhiqeni Nessie në dosjen Applications.",
+      "Hapeni Nessie nga Applications dhe hyni. Hyrja hapet në shfletuesin tuaj të zakonshëm dhe ju kthen te aplikacioni."
+    ],
+    "after": [
+      "Nëse e mbyllët shfletuesin ose ndryshoni mendje, zgjidhni <strong>Anulo hyrjen</strong> në aplikacion dhe nisni përsëri."
+    ]
+  },
+  "windows": {
+    "title": "Instalojeni në Windows",
+    "steps": [
+      "Në <download>faqen e shkarkimit</download>, shkarkoni Nessie për Windows.",
+      "Ekzekutoni skedarin që shkarkuat. Instalon Nessie për llogarinë tuaj të Windows dhe nuk kërkon administrator.",
+      "Hapeni Nessie dhe hyni. Hyrja hapet në shfletuesin tuaj të zakonshëm dhe ju kthen te aplikacioni."
+    ]
+  },
+  "menus": {
+    "title": "Komandat e shiritit të menysë në Mac",
+    "text": [
+      "Menutë në krye të ekranit përfshijnë këto komanda:"
+    ],
+    "items": [
+      "<strong>Veglat</strong>, brenda menysë <strong>Nessie</strong>: <strong>Dictation</strong> dhe <strong>Hap shfletuesin</strong>.",
+      "<strong>Dritarja</strong>: <strong>Hap shfletuesin</strong>.",
+      "<strong>Mail</strong>: <strong>Email i ri</strong>, <strong>Përgjigju</strong>, <strong>Përgjigju të gjithëve</strong>, <strong>Përcille</strong>, <strong>Arkivo</strong>, <strong>Shëno si të palexuar</strong> dhe <strong>Vendos flamur</strong>, secila me një shkurtore tastiere të shfaqur pranë. Funksionojnë kur dritarja kryesore e Nessie është para."
+    ],
+    "after": [
+      "Nessie Desktop nuk ka ikonë të vetën pranë orës së Windows ose mes ikonave në anën e djathtë të shiritit të menysë në Mac. Një ikonë me shenjën plus atje i përket <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Lidheni këtë kompjuter për agjentët tuaj",
+    "text": [
+      "Agjentët nuk kanë kompjuter të vetin. Nessie Desktop përfshin atë që nevojitet për t’i lejuar ata të përdorin tuajin. Ju vendosni cilët ekipe dhe cilët persona mund ta përdorin. Hapat ndryshojnë midis Mac dhe Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Në Mac",
+    "steps": [
+      "Në Nessie Desktop, hapni <strong>Kompjuterët</strong> dhe zgjidhni <strong>Shto një kompjuter</strong>.",
+      "Zgjidhni <strong>Po, është i instaluar</strong>, pastaj <strong>Po shtohet kjo makinë? Hap Nessie Computer</strong>.",
+      "Në Nessie Computer, zgjidhni <strong>Shto një ekip tjetër</strong>. Shfaqet një kod tetë shifrash.",
+      "Shtypni <strong>Kopjo</strong>, ngjiteni kodin në Nessie dhe ndiqni hapat, pastaj shtypni <strong>Lidh</strong>."
+    ],
+    "after": [
+      "Nessie Computer është vendi ku zgjidhni dosjet, programet dhe faqet e internetit që agjentët mund t’i përdorin. Shihni <setup>lidhjen e një ekipi</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Në Windows",
+    "steps": [
+      "Në Nessie Desktop, hapni <strong>Kompjuterët</strong> dhe zgjidhni <strong>Shto një kompjuter</strong>.",
+      "Zgjidhni <strong>Lidh këtë kompjuter</strong>.",
+      "Zgjidhni dosjen që agjentët mund ta lexojnë.",
+      "Kur Nessie thotë <strong>Kompjuteri u lidh</strong>, zgjidhni <strong>Vazhdo</strong> dhe vendosni kush tjetër mund ta përdorë."
+    ],
+    "after": [
+      "Një kompjuter i lidhur kështu punon vetëm ndërsa Nessie Desktop është i hapur. Pasi e mbyllni dhe e rihapni aplikacionin, hapeni kompjuterin te <strong>Kompjuterët</strong>, zgjidhni <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>, pastaj <strong>Nis kompjuterin</strong>.",
+      "Për një kompjuter që duhet të mbetet i disponueshëm, ose për të lejuar programe dhe më shumë dosje, instaloni <setup>Nessie Computer</setup> dhe lidheni atë."
+    ]
+  },
+  "browser": {
+    "title": "Hapni një shfletues që agjentët tuaj mund ta përdorin",
+    "steps": [
+      "Zgjidhni fotografinë tuaj për të hapur menynë e llogarisë.",
+      "Zgjidhni <strong>Hap shfletuesin në këtë pajisje</strong>."
+    ],
+    "after": [
+      "<browser>Shfletuesit</browser> shpjegon si të zgjidhni një shfletues për një agjent dhe çfarë mund të bëjë atje."
+    ]
+  },
+  "dictation": {
+    "title": "Diktoni në këtë kompjuter",
+    "text": [
+      "Hapni menynë e llogarisë dhe zgjidhni <strong>Nessie Dictation</strong>. Në Mac mund të zgjidhni edhe <strong>Dictation</strong> nga <strong>Veglat</strong> në menynë <strong>Nessie</strong>. Konfigurimi, shkurtoret dhe privatësia janë te <dictation>diktimi në kompjuterin tuaj</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumentet në dritaret e tyre",
+    "text": [
+      "Kur hapni një dokument nga shfletuesi i dokumenteve, ai hapet në një dritare të veçantë, që ta mbani pranë një bisede ose një tabele. Dosjet hapen ende në dritaren kryesore. Në një shfletues interneti, dokumenti hapet pranë listës."
+    ]
+  },
+  "alerts": {
+    "title": "Njoftimet në Mac",
+    "steps": [
+      "Në Nessie Desktop, hapni <strong>Cilësimet tuaja</strong>, pastaj <strong>Njoftimet</strong>.",
+      "Ndizni <strong>Push i aktivizuar</strong> dhe lejoni kërkesën nga macOS.",
+      "Nëse nuk vjen asgjë, kontrolloni që Nessie është e lejuar te <strong>Cilësimet e sistemit</strong> → <strong>Njoftimet</strong> në Mac-un tuaj."
+    ],
+    "after": [
+      "Numri te ikona e Nessie në Dock numëron mesazhet e palexuara, punën e caktuar dhe njohuritë e publikuara. Njoftimet dhe numri pushojnë së përditësuari kur e mbyllni aplikacionin."
+    ]
+  },
+  "updates": {
+    "title": "Mbajeni të përditësuar",
+    "text": [
+      "Ndryshimet te vetë Nessie arrijnë te aplikacioni në të njëjtën mënyrë si te shfletuesi: kur ringarkohet aplikacioni.",
+      "Aplikacioni ka edhe versionet e veta. Kur gjen një version më të ri, pyet <strong>Të përditësohet Nessie?</strong> Zgjidhni <strong>Përditëso tani</strong>, <strong>Më kujto nesër</strong> ose <strong>Kalo këtë version</strong>. Përditësimi e rinis aplikacionin.",
+      "Mund ta shkarkoni versionin më të fundit nga <download>faqja e shkarkimit</download> dhe ta instaloni mbi atë që keni. Një aplikacion i instaluar nga skedari MSI nuk përditësohet vetë."
+    ]
+  },
+  "deploy": {
+    "title": "Instalimi në një kompani",
+    "text": [
+      "Për Windows, <download>faqja e shkarkimit</download> ofron një skedar MSI për mjetet e shpërndarjes së softuerit, që një administrator të instalojë Nessie në shumë kompjuterë.",
+      "Mjeti juaj i shpërndarjes duhet të sjellë edhe versionet e mëvonshme, sepse instalimi MSI nuk përditësohet vetë."
+    ]
+  },
+  "remove": {
+    "title": "Hiqeni",
+    "steps": [
+      "Nëse e keni lidhur këtë kompjuter, hapeni te <strong>Kompjuterët</strong> dhe zgjidhni <strong>Hiq nga Nessie</strong> së pari. Çinstalimi i vetëm i aplikacionit nuk e heq kompjuterin nga Nessie.",
+      "Mbylleni Nessie.",
+      "Në Mac, tërhiqni Nessie nga Applications në Koshin. Në Windows, çinstaloni Nessie nga lista e aplikacioneve të instaluara te Cilësimet e Windows."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Aplikacioni ku punoni, i instaluar në një Mac ose kompjuter Windows."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Pjesa që i lejon agjentët të përdorin një kompjuter. Vjen bashkë me Nessie Desktop dhe është gjithashtu një aplikacion i veçantë për kompjuterë ku nuk keni nevojë për vetë Nessie."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Lloj instaluesi i Windows që mjetet e shpërndarjes së kompanisë mund ta instalojnë për ju."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Të dhënat e ekipit tuaj funksionojnë njësoj si në shfletues. Ekipi që keni zgjedhur vendos çfarë shihni.",
+      "Shkarkimet për Mac dhe Windows nënshkruhen nga UnlikeOtherAI s.r.o., dhe aplikacioni për Mac kontrollohet nga Apple."
+    ]
+  }
+}

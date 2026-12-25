@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "你将做什么",
+    "text": [
+      "你将在一家虚构的设计工作室 Juniper Studio 中决定 AI 的成本。完成后,两个最昂贵的模型级别只对管理员开放,一个代理使用你选择的级别运行,你知道什么限制开支,也知道在哪里查看已用量。",
+      "Nessie 没有会按你设定的金额停止工作的预算。积分需预先支付,需要积分的工作在积分用完时会暂停。"
+    ],
+    "items": [
+      "你是组织的所有者或其管理员之一,并负责管理其账单。见 <whoBills>谁可以查看账单</whoBills>。",
+      "组织已设置账单。见 <setUp>设置账单</setUp>。",
+      "一个用来试用某个级别的代理。见 <firstAgent>创建你的第一个代理并为它分配工作</firstAgent>。"
+    ]
+  },
+  "prices": {
+    "title": "1. 比较各级别的费用",
+    "steps": [
+      "在左侧导航中选择 <strong>管理后台</strong>,然后选择 <strong>AI 模型</strong>。找到 <strong>人员可选择的级别</strong>,其中列出了从 <strong>低</strong> 到 <strong>Ultra</strong> 的各个级别。",
+      "阅读每一行上显示该级别的积分能购买多少次回复或较长任务的那一行。级别越高,能购买的次数越少。"
+    ],
+    "after": [
+      "这些数字是根据当前模型价格估算的,不是报价。显示 <strong>此处不提供。</strong> 的级别无法选择,你可以忽略它。"
+    ]
+  },
+  "limit": {
+    "title": "2. 让昂贵级别只对管理员开放",
+    "steps": [
+      "在 <strong>Max</strong> 行的末尾,在 <strong>组织</strong> 下,选择 <strong>仅管理员</strong>。",
+      "在 <strong>Ultra</strong> 行上做同样的操作。每次更改在你选择后即时保存。"
+    ],
+    "after": [
+      "现在只有管理员可以为代理选择 <strong>Max</strong> 或 <strong>Ultra</strong>。之前能与代理交谈的人仍然可以。"
+    ]
+  },
+  "agent": {
+    "title": "3. 为一个代理选择级别",
+    "steps": [
+      "选择 <strong>管理后台</strong>,然后选择 <strong>智能体</strong>,点击你的代理。它会打开 <strong>About</strong> 标签页。",
+      "在 <strong>模型</strong> 下选择 <strong>中</strong>,这适合大多数工作。选择会保存,代理从下一次运行起使用它。"
+    ]
+  },
+  "ceiling": {
+    "title": "4. 设置限制开支的方式",
+    "steps": [
+      "选择 <strong>管理后台</strong>,然后选择 <strong>用量与账单</strong>。<strong>Credits and billing</strong> 会打开。阅读 <strong>Credit balance</strong>:这是工作在暂停前可以使用的额度。",
+      "阅读 <strong>Buy credits</strong> 和 <strong>Automatic top-up</strong> 下的那一行,它会说明自动充值是否开启。保持关闭,这样就不会在你不知情时增加积分。"
+    ],
+    "after": [
+      "如果之后开启自动充值,每个可选项都会标明每月最多会增加多少。"
+    ]
+  },
+  "usage": {
+    "title": "5. 查找已用量",
+    "steps": [
+      "在 <strong>Credits and billing</strong> 上,阅读 <strong>截至目前的账单</strong>,查看本期的费用。",
+      "按 <strong>View billing cycles</strong>,然后在某个月份上按 <strong>查看周期</strong>。<strong>用量费用</strong> 列出了消耗积分的项目。"
+    ],
+    "after": [
+      "新组织可能还没有账单周期。届时页面会显示 <strong>No billing cycles are available yet.</strong>"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "在 <strong>AI 模型</strong> 上,<strong>Max</strong> 和 <strong>Ultra</strong> 行显示 <strong>仅管理员</strong>,你的代理的 <strong>模型</strong> 显示为 <strong>中</strong>。"
+    ],
+    "items": [
+      "你无法更改谁可以选择级别:只有组织所有者和管理员可以设置 <strong>组织</strong> 列。见 <access>谁可以选择级别</access>。",
+      "你无法点击 <strong>Buy credits</strong> 和 <strong>Automatic top-up</strong>,或者页面对你不可见:请询问管理账单的人。见 <whoBills>谁可以查看账单</whoBills>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "<budgets>积分预算</budgets>说明旧预算显示什么,以及它为什么不会停止工作。",
+      "<topUp>购买积分或设置自动充值</topUp>。",
+      "<levels>模型级别</levels>和<thinking>思考</thinking>说明每项选择会改变什么。",
+      "<ownModel>在你自己电脑上的模型中运行代理</ownModel>,这不会使用你组织的积分。"
+    ]
+  }
+}

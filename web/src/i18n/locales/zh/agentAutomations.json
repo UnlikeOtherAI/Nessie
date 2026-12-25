@@ -6,12 +6,11 @@
       "<strong>在对话中提出。</strong>告诉智能体要做什么、何时做——“每周一早上 8:00，总结上周的工单”——它会自行保存计划。",
       "智能体的页面 → <strong>触发器</strong>：会唤醒该智能体的内容。组织所有者或管理员能看到它的团队触发器以及自己的私人触发器；其他人只能看到自己在与该智能体的对话中设置的触发器。已运行过的一次性计划会列在<strong>已完成</strong>下。<strong>请……安排新计划</strong>会打开你与该智能体的对话，由它自行设置计划。组织所有者或管理员还会看到<strong>自行添加触发器</strong>，它会打开适用于任何类型触发器的表单。",
       "<strong>管理后台</strong> → <strong>自动化</strong> → <strong>计划与触发器</strong>。可按智能体、项目、类型和状态筛选有权访问的触发器。",
-      "在手机或平板电脑上打开“工作流”，轻点“导入”。选择一个 .workflow.json 文件，核对文件名后再次轻点“导入”。工作流会以草稿形式打开。",
-      "在手机或平板电脑上，用设计器打开工作流。拖动步骤即可移动它。要连接两个步骤，请点按第一个步骤的输出端，然后从列表中选择下一步。",
+      "<workflows>工作流</workflows>和<batchJobs>批量作业</batchJobs>在<strong>自动化</strong>中与触发器并列，各有自己的标签页。",
       "与你的<strong>个人助理</strong>的非主对话 → <strong>触发器</strong>：你设置的、在该对话中发布的触发器。只有你能看到它们。",
       "当只有你和智能体时，打开任意非主对话并选择<strong>触发器</strong>，即可查看在其中发布的触发器。其他在此发布的内容列在<strong>也在此发布</strong>下。",
       "在频道中，打开 <strong>Details</strong> → <strong>Automations</strong>，即可查看为该频道设置的内容。",
-      "项目看板的列设置、文档文件夹和邮箱的电子邮件设置，会提供属于其中的触发器：工单变更、文档变更和收到邮件。"
+      "文档文件夹和邮箱的邮件设置会提供与之相关的触发器：文档变更和收到邮件。项目看板会提供<strong>借助项目经理设置</strong>，用于<tickets>工单工作</tickets>。"
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>计划</strong>——在设定时间运行一次，或按重复计划运行，例如<strong>工作日 9:00</strong>，时区由你选择。",
       "<strong>间隔</strong>——每隔若干分钟运行一次，从你选择的首次运行时间开始，可选择在<strong>停止于</strong>时间之后结束。",
       "<strong>事件</strong>——Nessie 中发生某事时触发，例如任务状态变更、工作流完成、团队的 Facebook 主页或 Instagram 账户出现新评论，或收件人打开新闻简报。",
-      "<strong>Webhook</strong>——另一项服务使用该触发器专属密钥调用 Nessie 时触发。 选择不受信任的输入即可在不启动智能体的情况下分类。可疑输入会保留供审核。你也可以将类别和参考编号保存到 DeepCRM，这可能会触发你设置的自动化流程。",
+      "<strong>Webhook</strong>：当其他服务使用此触发器自己的密钥调用 Nessie 时。对于来自你不信任的人或服务的数据，参见<untrusted>处理不可信的输入</untrusted>。",
       "<strong>工单变更</strong>——有人把工单分配给智能体，或将其移入开始工作的列时触发。每张工单都有自己的工作线程。它的<strong>开始工作</strong>卡片和消息会进入该项目的一个对话：私有智能体发到所有者的对话，共享智能体发到启动工作的人的对话。",
       "<strong>文档变更</strong>——有人保存智能体所监视的项目文档之后触发。智能体在线程中审阅该变更。",
       "<strong>收到邮件</strong>——邮箱收到邮件时触发：<strong>审阅邮件</strong>、<strong>准备回复</strong>或<strong>自动回复</strong>。",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "通过电子邮件获取代理更新",
     "steps": [
-      "在共享代理的页面上，打开 <strong>Access</strong>，然后开启 <strong>Email me what it sends</strong>。只有允许向订阅者发送电子邮件的代理才会提供此开关。",
+      "在共享智能体的页面上，打开<strong>高级</strong> → <strong>权限</strong>，并开启<strong>将其发送的内容通过邮件发给我</strong>。该开关仅对允许向订阅者发送邮件的智能体可用。",
       "代理向订阅者发送更新时，邮件会来自代理自己的电子邮件地址。如果更新包含并非所有订阅者都能阅读的材料，代理会先在对话中请求审核，然后再发送。",
-      "返回 <strong>Access</strong> 并关闭开关，即可停止接收更新。每位队友都管理自己的订阅。"
+      "返回<strong>高级</strong> → <strong>权限</strong>，关闭该开关即可停止接收更新。每位团队成员各自管理自己的订阅。"
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "你个人助理上的触发器只属于你。它们会发布到你与它的个人对话中，除非你请它为你所在的频道安排工作或消息。",
       "触发器页面会在<strong>发布目标</strong>下链接到它发布的对话，除非那是智能体的主对话或你无法打开的对话。如果该对话列在<strong>进行中</strong>，请在它的菜单中使用<strong>将更新移到新对话</strong>；要移动单个例行任务或一次性提醒，请告诉智能体。请参阅<conversations>与智能体协作</conversations>。",
       "除你的个人助理外，内置智能体无法通过表单添加触发器。你仍然可以在对话中请内置智能体安排定时工作：例如，请 Dashboard Designer 按计划更新某个仪表盘。如需 Webhook、事件或其他类型的触发器，请使用你的个人助理或你自己的某个智能体。",
-      "工作流和批量任务与触发器一起位于<strong>管理后台</strong> → <strong>自动化</strong>中。 在设计器中运行工作流，即可刷新所选团队的步骤输出示例。 请在创建批处理作业的团队中打开它。工作流目录统计的是你在所选团队中可以查看的安装数量。",
+      "在你创建批量作业的团队中打开它。工作流列表只统计你在所选团队中可以看到的安装。",
       "工作流遇到已阻止的步骤时会等待。管理员可以打开运行详情，解除该步骤的阻止状态或跳过该步骤。取消运行后，待执行的步骤不会启动。",
       "如果事件启动的工作流遇到必须由人启动的智能体步骤，运行就会失败。打开运行详情可查看原因。要使用自己的权限，请手动开始一次新的运行。",
       "关于对话、审批和停止运行，请参阅<conversations>与智能体协作</conversations>。"
     ]
   },
-  "repository": "请先选择项目频道。如果设置超时，请等待 90 秒，然后让 CTO 重新连接仓库，再修复发送端或轮换密钥。 在触发器中选择 GitHub 或 Forgejo，然后在自己的 Nessie Computer 上启动本地应用。CTO 回复后，请亲自回复启动消息，提供仓库、拉取请求和工单。请使用以下命令在本地保存 Forgejo 应用令牌 fj auth add-token。请使用已安装仓库应用并具备 Webhook 管理权限的 Nessie Computer。签名测试后，打开触发器并恢复运行。测试不会启动工作。如需修复连接或轮换密钥，请联系 CTO。启用后，Nessie 会核实仓库状态，并把评审和检查的更新发送到原来的 T3 Code 会话。定期检查可找回遗漏的更新。请在触发器的交付历史中查看结果。 触发器接收仓库中所有拉取请求的事件。选定的拉取请求仅用于验证。删除触发器后，请在仓库中另行删除指定的 Webhook。",
   "sentry": {
     "title": "将 Sentry 问题转为缺陷工单",
     "steps": [
@@ -164,7 +162,7 @@
       "选择 <strong>Nessie 项目</strong>、<strong>看板</strong>以及缺陷的<strong>工单类型</strong>。在<strong>将 Sentry 项目路由到史诗</strong>下，输入每个 Sentry 项目的 slug，并为其选择史诗。",
       "保留<strong>新出现和复发的问题</strong>选项以限制流量。<strong>每个错误事件</strong>需要 Sentry Business 或 Enterprise 套餐，以及错误 webhook 订阅。",
       "在 Sentry 中创建一个内部集成。将其客户端密钥粘贴到 <strong>Sentry 客户端密钥</strong>中，然后按下<strong>创建触发器</strong>。将生成的 <strong>Webhook URL</strong> 复制到 Sentry，并订阅问题 webhook。",
-      "在 Nessie 的<strong>应用</strong>中，连接一个项目共享的只读 Sentry 集成令牌，并授予智能体其已审核的只读工具。在智能体的<strong>权限</strong>选项卡中，开启<strong>读取工单</strong>和<strong>更新工单</strong>。使用目标项目的某个频道，并告诉智能体在追加调查结果时保留原有描述。"
+      "在 Nessie 的<strong>Apps</strong>中，连接项目共享的只读 Sentry 集成令牌，并授予智能体其经过审核的读取工具。在智能体的<strong>高级</strong> → <strong>权限</strong>下，开启<strong>读取工单</strong>和<strong>更新工单</strong>。使用目标项目的一个频道，并告诉智能体在添加结论时保留现有描述。"
     ],
     "limits": "每个 Sentry 问题只生成一张工单和一次初步分析。重复事件只更新其记录，不会再次调用模型运行；复发的问题每个问题每个 UTC 日允许一次后续跟进。人工对工单的修改会保留。大量不同的问题仍可能引发大量分析，因此请按需使用智能体和团队的支出控制。",
     "recovery": "如果工单没有出现，请检查该触发器的交付记录。恢复访问权限或修复其目标位置后，已保存的交付即可重试。请从 Sentry 测试；“立即运行”不可用。如需轮换密钥，请粘贴新密钥并按下“保存客户端密钥”。已保存的密钥不会再次显示。"
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "失败后暂停",
     "text": "定时触发器连续失败三次后会暂停。在触发器页面查看错误，修复后选择恢复。"
+  },
+  "events": {
+    "title": "选择事件",
+    "text": [
+      "事件触发器会在某件事发生时唤醒智能体。在你自己的或共享智能体的表单中，在<strong>发生什么</strong>下选择它。你的个人助理和<workflows>工作流</workflows>的表单更短。"
+    ],
+    "terms": [
+      {
+        "term": "收到电子邮件",
+        "meaning": "邮件到达某个邮箱。只有当你可以使用某个邮箱时，此项才会列出。"
+      },
+      {
+        "term": "有人评论帖子",
+        "meaning": "一个 Facebook 主页或 Instagram 账号上的每条新公开评论，都会出现在该帖子自己的话题中。在<strong>客户</strong> → <strong>渠道</strong>下连接该账号，在<strong>频道</strong>下选择它，然后选择<strong>建议回复以供批准</strong>或<strong>自动回复</strong>。"
+      },
+      {
+        "term": "收件人打开、点击或取消订阅新闻简报",
+        "meaning": "自智能体上次被告知以来，收件人所做的操作，每个营销活动各有一个话题。它关注的新闻简报在<strong>客户</strong> → <strong>新闻简报</strong>中选择。"
+      },
+      {
+        "term": "新的 GitHub 议题",
+        "meaning": "选择<strong>项目</strong>和<strong>GitHub 来源</strong>，并填写<strong>指令</strong>。仓库必须在看板设置的<strong>已连接的来源</strong>下，以<strong>读写</strong>权限连接，并且智能体必须已在该项目的公开频道中。已有的议题会被跳过。标签、评论和关闭操作会回写到 GitHub；优先级只保存在 Nessie 中。"
+      },
+      {
+        "term": "支持部门的技术分诊",
+        "meaning": "当支持部门将议题链接到工单时，智能体负责评估该议题，支持部门则回复客户。选择<strong>频道</strong>、<strong>项目</strong>和<strong>看板</strong>。"
+      },
+      {
+        "term": "其他事件（高级）",
+        "meaning": "填写<strong>指令</strong>，然后打开<strong>高级</strong>，每行列出一个<strong>事件名称</strong>。<strong>事件筛选 JSON</strong>为可选项。"
+      }
+    ],
+    "after": [
+      "这些事件始终面向整个团队，且没有<strong>立即运行</strong>。"
+    ]
+  },
+  "documentChange": {
+    "title": "文档变更时唤醒智能体",
+    "steps": [
+      "在<documents>文档</documents>中，打开文件夹、文档或文件的菜单，选择<strong>此内容变更时通知智能体…</strong>。你也可以打开智能体的页面 → <strong>触发器</strong> → <strong>自行添加触发器</strong> → <strong>文档变更</strong>。",
+      "选择公开的项目频道和<strong>空间</strong>。用<strong>文件夹</strong>、<strong>页面</strong>（最多 50 个）或<strong>标签</strong>缩小范围。",
+      "在<strong>在以下情况唤醒智能体</strong>下，选择<strong>文档</strong>、<strong>文件</strong>或两者。",
+      "在<strong>唤醒时机</strong>下，选择<strong>每次保存</strong>或<strong>一次发布</strong>。如果也想在其他智能体保存时唤醒，请开启<strong>其他智能体保存时也唤醒</strong>。",
+      "设置<strong>静默时间窗口（秒）</strong>。除非你更改，否则为 180，可设置范围为 10 到 3600。该时间窗口内的所有保存只会唤醒智能体一次。",
+      "填写<strong>指令</strong>并创建触发器。"
+    ],
+    "items": [
+      "对于有权创建触发器的人，该菜单项会出现在频道中所有人都能阅读的空间内。",
+      "电子表格从不会唤醒它，智能体自己的保存也不会。",
+      "智能体会在自己的话题中审阅每份文档。文档会显示它已被送去审阅，之后又显示已审阅。",
+      "如果智能体失去访问权限，或空间的范围比频道更窄，触发器就会停止。请修复权限，然后选择<strong>恢复</strong>。它没有<strong>立即运行</strong>。"
+    ]
+  },
+  "ticketWork": {
+    "title": "从工单开始工作",
+    "steps": [
+      "在看板上，选择<strong>配置</strong> → <strong>看板设置…</strong> → <strong>常规</strong> → <strong>借助项目经理设置</strong>。若想自己填写表单，请打开智能体的页面 → <strong>触发器</strong> → <strong>自行添加触发器</strong> → <strong>工单变更</strong>。",
+      "选择<strong>看板</strong>，如果需要，也可选择<strong>工单类型</strong>。",
+      "开启<strong>工单分配给此智能体时开始</strong>，在<strong>工单进入时开始工作</strong>下勾选列，或两者都做。",
+      "在<strong>工单进入时结束工作</strong>下，选择用于结束工作的列。",
+      "填写<strong>工作流指令</strong>并创建触发器。"
+    ],
+    "items": [
+      "只有能够编辑看板的人，通过移动工单才能开始工作。智能体、API 令牌或已连接看板的移动操作不会开始工作。",
+      "<strong>工作开始时将工单分配给智能体</strong>会认领一张尚无人负责的工单。",
+      "如果只想手动开始，请选择<strong>仅在我确认时才立即运行</strong>。然后打开工单，点击规则旁边的<strong>立即运行</strong>，并用<strong>开始此工单</strong>确认。",
+      "对于私有智能体，你需要选择<strong>工作项目</strong>，只有当有人将该智能体分配到某张工单时，工作才会开始。",
+      "规则所使用的列会显示<strong>智能体工作流</strong>标记。参见<boards>借助项目经理设置工作流</boards>。",
+      "智能体需要工单工具才能处理工单，而这些工具在被授权之前是关闭的。打开其<strong>高级</strong> → <strong>访问权限</strong>，并确认<strong>读取工单</strong>、<strong>评论工单</strong>和<strong>移动工单</strong>均已开启。"
+    ]
+  },
+  "ticketMachine": {
+    "title": "为工单工作配置一台计算机",
+    "text": [
+      "需要代码或终端的工单工作，会在<computers>Nessie Computer</computers>上运行。智能体必须被添加到一台私有计算机中。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> → <strong>计算机</strong>，然后打开该计算机。",
+      "在其<strong>智能体</strong>标签页中，添加该智能体。"
+    ],
+    "after": [
+      "移除智能体会停止其后续命令，并关闭它在该计算机上的工单会话。如果计算机处于离线状态，这些会话会在其重新连接时关闭。没有任何时长或费用上限会停止工作。"
+    ]
+  },
+  "workflowStart": {
+    "title": "从触发器开始工作流",
+    "steps": [
+      "打开<workflows>工作流</workflows>，然后打开它的安装项。",
+      "在<strong>触发器</strong>下，选择<strong>添加触发器</strong>。你也可以在别处创建新的触发器，并将<strong>目标类型</strong>设为<strong>工作流</strong>。",
+      "选择<strong>计划</strong>、<strong>间隔</strong>、<strong>Webhook</strong>、<strong>事件</strong>或<strong>手动</strong>，并填写相关内容。"
+    ],
+    "after": [
+      "工作流触发器面向整个团队。自动启动的运行无法执行需要人工参与的智能体步骤：请由你自己启动该工作流。"
+    ]
+  },
+  "untrusted": {
+    "title": "处理不可信的输入",
+    "text": [
+      "用于接收陌生人文本的 Webhook，例如公开表单。Jev 会检查并分类每次投递，而不会启动智能体、打开链接或读取你的文件。"
+    ],
+    "steps": [
+      "打开智能体的页面 → <strong>触发器</strong> → <strong>自行添加触发器</strong>，然后选择<strong>Webhook</strong>。",
+      "在<strong>Webhook 来源</strong>下，选择<strong>不受信任的输入</strong>。",
+      "输入 2 到 8 个类别，用逗号分隔。",
+      "若要保留清晰输入的记录，请勾选<strong>为清晰的输入创建 DeepCRM 记录</strong>，并填写<strong>对象标识符</strong>、<strong>标题字段标识符</strong>和<strong>类别字段标识符</strong>。之后即可运行你的 CRM 自动化。",
+      "创建触发器，并把它的地址提供给发送方。在触发器的投递历史中查看收到的内容。"
+    ],
+    "terms": [
+      {
+        "term": "已分类",
+        "meaning": "输入清晰，并已归入某个类别。"
+      },
+      {
+        "term": "可能存在操纵，以及需要审阅",
+        "meaning": "它会保留在投递历史中，供你查看。"
+      },
+      {
+        "term": "查看原始输入 · 保存 7 天",
+        "meaning": "打开已发送的内容。之后原始内容将不再可用。"
+      }
+    ],
+    "after": [
+      "该触发器始终是私有的，且从不启动运行。创建之后，类别和 CRM 字段即固定不变。",
+      "它接受最大 16 KiB 的 JSON，且每分钟最多 30 次新投递。相同的投递只计算一次。"
+    ]
+  },
+  "repositoryGuide": {
+    "title": "将 GitHub 或 Forgejo 的审阅结果发回编码会话",
+    "text": [
+      "此触发器会把拉取请求上的审阅和 CI 更新，发回正在处理该请求的 T3 Code 会话。"
+    ],
+    "steps": [
+      "确认你拥有该 Nessie Computer，可以访问该项目，并且是组织所有者或管理员。智能体需要项目操作员授权和计算机访问权限，并且必须在该频道中。",
+      "在该计算机上，使用可以管理仓库 Webhook 的账号，从命令行登录 GitHub 或 Forgejo。对于 Forgejo，请保存一个应用令牌。",
+      "打开智能体的页面 → <strong>触发器</strong> → <strong>自行添加触发器</strong>，选择<strong>Webhook</strong>，然后在<strong>Webhook 来源</strong>下选择<strong>GitHub / Forgejo</strong>。",
+      "选择一个项目频道，并在你的 Nessie Computer 上启动<strong>本地应用</strong>。",
+      "当 CTO 回复时，请你自己回复启动消息，并附上仓库、拉取请求和工单。",
+      "等待已签名的测试通过验证，然后打开触发器并选择<strong>恢复</strong>。该测试不会启动任何工作。"
+    ],
+    "items": [
+      "如果设置超时，请等待 90 秒，并请 CTO 重新连接，然后再修复发送方或轮换其密钥。",
+      "该触发器会接收仓库中每个拉取请求的事件。你指定的那个请求仅用于验证连接。",
+      "Nessie 还会定期检查仓库，以补回它遗漏的更新。",
+      "触发器的投递历史会显示收到了什么，以及计算机是否能够验证它。",
+      "删除触发器后，请自行从仓库中移除它所指定的 Webhook。"
+    ]
+  },
+  "takeOver": {
+    "title": "重新授权或接管触发器",
+    "steps": [
+      "打开标记为<strong>需要重新授权</strong>的触发器，并阅读它停止的原因。",
+      "修复原因，然后选择<strong>重新授权</strong>。",
+      "如果是其他人为全团队的触发器授权的，Nessie 会予以说明。选择<strong>接管并重新授权</strong>，即可用智能体的权限重新启动它。对于 Sentry Webhook，接管会使用你对目标项目的访问权限。"
+    ],
+    "after": [
+      "只有组织所有者或管理员，且在设置该触发器的团队中，才能执行此操作。"
+    ]
   }
 }

@@ -1,0 +1,87 @@
+{
+  "intro": "Każdy ma własnego Asystenta osobistego. To agent, który pracuje wyłącznie dla ciebie, w ramach twoich uprawnień, więc możesz poprosić go o znalezienie, napisanie, zaplanowanie lub śledzenie spraw bez wcześniejszego konfigurowania agenta.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Osobistym asystentem</strong> w lewym menu otwiera twoją rozmowę z nim.",
+      "Przycisk połączenia w tej rozmowie rozpoczyna z nim rozmowę głosową.",
+      "<strong>Admin</strong> → <strong>Agenci</strong> → <strong>Moje</strong> otwiera jego stronę. Nessie go utrzymuje, więc jego konfiguracji nie można tam zmienić. Model, którego używa w twoich rozmowach, możesz wybrać."
+    ]
+  },
+  "holds": {
+    "title": "Co może zrobić",
+    "items": [
+      "Zawsze ma wszystkie wbudowane narzędzia, także dodane później, więc nie trzeba ich włączać. Czyta i zapisuje dokumenty, pracuje ze zgłoszeniami i projektami, wyszukuje osoby i tworzy kanały.",
+      "Może zaplanować pracę na później, utworzyć link do spotkania i rozpocząć połączenie.",
+      "Działa w ramach twoich uprawnień. Może czytać to, co ty możesz czytać, i nic więcej.",
+      "Nie projektuje ani nie usuwa agentów. Gdy o to poprosisz, przekieruje cię do Projektanta agentów, z linkiem <strong>Kontynuuj tam</strong>.",
+      "Aby używać jednego z twoich komputerów, dodaj go na karcie <strong>Agenci</strong> tego komputera."
+    ],
+    "after": [
+      "Działania, które wymagają człowieka, na przykład wysłanie e-maila, nadal czekają, aż je zatwierdzisz na karcie. Zobacz <conversations>Praca z agentem</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Twoja prywatna rozmowa",
+    "items": [
+      "Tylko ty możesz ją czytać. Asystent może tam używać wszystkiego, co ty możesz czytać, a to, co napisze, należy do ciebie, dopóki tego nie udostępnisz.",
+      "Sprawy, które wracają, na przykład powtarzający się harmonogram, mają własną rozmowę w sekcji <strong>Bieżące</strong>.",
+      "Jeśli to ty musisz coś zatwierdzić, ale nie widzisz tej rozmowy, karta trafi też tutaj.",
+      "Aby zmienić jego portret, poproś go o to. Tylko ty widzisz jego portret."
+    ]
+  },
+  "later": {
+    "title": "Harmonogramy, wyzwalacze i obserwacje",
+    "items": [
+      "Poproś go, by zrobił coś później albo cyklicznie. Zapytaj, co zaplanowałeś, albo poproś o zmianę lub zatrzymanie harmonogramu. Zobacz <schedules>Harmonogram z rozmowy</schedules>.",
+      "Jego wyzwalacze są zawsze prywatne. Otwórz rozmowę z nim inną niż główna i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć, co tam trafia.",
+      "Poproś go, by dał znać, gdy coś nadejdzie, na przykład e-mail albo odpowiedź na Slacku, na którą czekasz. Obserwuje, a odzywa się tylko wtedy, gdy nadejdzie pasująca wiadomość. Zobacz <watches>Otrzymuj powiadomienie, gdy coś nadejdzie</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Dodaj swojego asystenta do kanału",
+    "steps": [
+      "Otwórz kanał, do którego należysz, i wybierz <strong>Szczegóły</strong> → <strong>Agenci</strong>.",
+      "Naciśnij <strong>Dodaj mojego asystenta</strong>. Osoby z kanału mogą teraz przekazać mu zadanie.",
+      "Aby go usunąć, naciśnij obok niego <strong>Usuń z kanału</strong>."
+    ],
+    "after": [
+      "Inni mogą pytać go o wspólną rozmowę. Twoje prywatne dokumenty pozostają prywatne, a tam może zrobić mniej niż w twojej rozmowie z nim. Jeśli potrzebuje nowego upoważnienia, usuń go i dodaj ponownie."
+    ]
+  },
+  "accounts": {
+    "title": "Połączone konta i logowania",
+    "text": [
+      "Otwórz menu konta → <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong>, aby połączyć pocztę, kalendarz, Slacka i plany AI. Skrzynka, którą połączysz, jest dostępna dla twojego asystenta, chyba że wyłączysz to w sekcji <strong>Agenci z dostępem</strong>."
+    ],
+    "items": [
+      "<strong>Zapisane logowania w przeglądarce.</strong> Strony, na które logujesz się w swojej przeglądarce <strong>Osobistej</strong>, zostają zalogowane dla twojego asystenta i twoich agentów w prywatnych rozmowach. Zobacz <signIns>Logowania i hasła</signIns>.",
+      "<strong>Bezpieczne wprowadzanie.</strong> Gdy strona wymaga hasła lub kodu, pojawia się karta. To, co wpiszesz, trafia na stronę; asystent tego nie widzi i nie jest to zapisywane w rozmowie.",
+      "Zapytaj go, jakie konta przeglądarki i plany AI są połączone. Powie, które istnieją, nigdy jednak nie poda ich kluczy."
+    ]
+  },
+  "people": {
+    "title": "Znajdź osobę",
+    "text": [
+      "Poproś asystenta, by znalazł osobę na aktualnej liście członków zespołu, na przykład kto stoi za nazwiskiem, zanim do tej osoby napiszesz. Patrzy tylko na zespół, w którym pracujesz."
+    ]
+  },
+  "supervised": {
+    "title": "Jeśli jesteś członkiem objętym nadzorem",
+    "items": [
+      "Twój własny asystent jest dla ciebie zawsze dostępny, a administratorzy zespołu nie mogą czytać twoich rozmów z nim.",
+      "Stosuje się do wskazówek i godzin ustawionych przez administratorów.",
+      "Nie może używać poczty, połączeń, mediów społecznościowych, Clients, newsletterów, przeglądarki ani połączonych aplikacji i nie może projektować agentów. Nadal może czytać twój kalendarz i tygodniowy plan zespołu."
+    ],
+    "after": [
+      "Zobacz <supervision>Członkowie objęci nadzorem</supervision>. Administrator zespołu może też poprosić własnego asystenta o dodanie jednej wskazówki dla członka."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Asystent należy do ciebie w zespole, w którym pracujesz. Inny zespół ma z nim własną rozmowę.",
+      "Aby stworzyć agenta, z którego korzystają inni, zobacz <agents>agenci</agents>."
+    ]
+  }
+}

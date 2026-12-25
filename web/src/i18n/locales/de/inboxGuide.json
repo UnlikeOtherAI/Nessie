@@ -8,17 +8,23 @@
   "where": {
     "title": "Wo Sie ihn finden",
     "items": [
-      "Öffnen Sie <strong>Kanäle</strong>. <strong>Posteingang</strong> ist der erste Abschnitt im Menü, über <strong>Markiert</strong>, <strong>Projekte</strong>, <strong>Kanäle</strong> und <strong>Direktnachrichten</strong>.",
+      "Öffnen Sie <strong>Kanäle</strong>. <strong>Posteingang</strong> ist der erste Bereich des Menüs, über <strong>Mit Stern markiert</strong>, <strong>Projekte</strong>, <strong>Gemeinsame Kanäle</strong> und <strong>Direktnachrichten</strong>.",
       "<strong>Threads</strong> und ungelesene Nachrichten liegen jetzt im <strong>Posteingang</strong> statt in eigenen Zeilen oben im Menü. Alte Links zu E-Mail, Threads und Ungelesenem öffnen sich dort.",
-      "Wählen Sie unter <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong> oder <strong>Verwaltung</strong> → <strong>E-Mail-Adressen</strong> die Option <strong>E-Mail öffnen</strong>."
+      "Wählen Sie unter <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong> oder <strong>Verwaltung</strong> → <strong>E-Mail-Adressen</strong> die Option <strong>E-Mail öffnen</strong>.",
+      "Sobald ein Postfach verbunden ist, steht dieselbe Post auch unter <clients>Clients</clients> › <strong>Postfächer</strong> › <strong>Alle</strong>."
     ]
   },
   "connect": {
     "title": "E-Mail-Konto verbinden",
+    "text": [
+      "Sie können bei <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong> → <strong>E-Mail</strong> → <strong>Postfach verbinden</strong> beginnen oder bei <strong>Clients</strong> › <strong>Postfächer</strong> mit <strong>Postfach verbinden</strong>. Solange kein Postfach verbunden ist, erscheint <strong>E-Mail verbinden</strong> auch unter <strong>Posteingang</strong> in <strong>Kanäle</strong>."
+    ],
     "steps": [
-      "Drücken Sie neben <strong>Posteingang</strong> auf <strong>+</strong> und wählen Sie <strong>Postfach verbinden</strong>.",
-      "Wählen Sie Gmail, Microsoft 365 oder eine andere Adresse. Bei Gmail und Microsoft 365 melden Sie sich beim Anbieter an. Andere Adressen nutzen ihre IMAP- und SMTP-Server und ein Passwort.",
-      "Das Postfach erscheint unter <strong>Posteingang</strong>. Im Menü <strong>⋯</strong> finden Sie <strong>Postfach-Einstellungen</strong> und <strong>Jetzt synchronisieren</strong>."
+      "Wenn Sie nach <strong>Wo liegen deine E-Mails?</strong> gefragt werden, wählen Sie <strong>Gmail</strong>, <strong>iCloud Mail</strong> oder <strong>Andere E-Mail-Adresse</strong>. Andernfalls geben Sie Ihre E-Mail-Adresse ein und drücken Sie <strong>Fortsetzen</strong>. Nessie sucht die Einstellungen heraus.",
+      "Bei Google oder Microsoft melden Sie sich sicher beim Anbieter an. Bei anderen Adressen geben Sie Ihr Passwort ein. Manche Anbieter, auch iCloud, brauchen ein app-spezifisches Passwort, das Sie in Ihrem Konto bei diesem Anbieter erstellen.",
+      "Geben Sie der Verbindung bei Bedarf einen Namen und drücken Sie dann <strong>Verbinden</strong>.",
+      "Wenn die Einstellungen nicht gefunden werden, geben Sie den <strong>Mailserver</strong> ein, oder wählen Sie <strong>Alle Einstellungen eingeben</strong> und füllen Sie <strong>E-Mail</strong>, <strong>Benutzername</strong>, <strong>Passwort</strong> sowie den eingehenden und ausgehenden <strong>Mailserver</strong>, <strong>Port</strong> und <strong>Sicherheit</strong> aus. Lassen Sie Ports und Sicherheit auf <strong>Automatisch</strong>, damit die üblichen Werte ausprobiert werden. Es werden nur verschlüsselte Verbindungen unterstützt.",
+      "Das Postfach erscheint unter <strong>Posteingang</strong>. Um festzulegen, welche Agenten es nutzen dürfen, öffnen Sie seine Kontoseite über <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong> und gehen Sie zu <strong>Agenten mit Zugriff</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Ein Agent liest ein Postfach erst, nachdem er Zugriff darauf erhalten hat.",
       "Was ein Agent aus einem <strong>Nur Sie</strong>-Postfach liest, sehen Ihre Kollegen nicht.",
       "Das Löschen lässt sich aus dem <strong>Papierkorb</strong> rückgängig machen."
+    ]
+  },
+  "manage": {
+    "title": "Postfach bearbeiten, testen oder trennen",
+    "items": [
+      "Öffnen Sie die Kontoseite des Postfachs über <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong>. Diese Steuerelemente gelten für Mailserver, die Sie mit einem Passwort eingegeben haben.",
+      "<strong>Bearbeiten</strong> ändert den Namen, das Passwort oder die Server und prüft die neue Anmeldung, bevor gespeichert wird. Lassen Sie das Passwort leer, um es beizubehalten.",
+      "<strong>Testen</strong> prüft die Verbindung und zeigt <strong>Die Postfachverbindung funktioniert.</strong> oder warum nicht.",
+      "<strong>Trennen</strong> entzieht den Agenten den Zugriff sofort. Am Postfach selbst wird nichts verändert.",
+      "Wer ein persönliches Postfach verbunden hat, verwaltet es. Bei einem geteilten Postfach tut das ein Inhaber oder Administrator."
+    ]
+  },
+  "problems": {
+    "title": "Wenn ein Postfach Aufmerksamkeit braucht",
+    "text": [
+      "Im Menü erscheint am Postfach ein Warnzeichen mit <strong>Braucht Aufmerksamkeit</strong>. Unter <strong>Postfächer</strong> kann das Postfach <strong>Abgemeldet</strong> mit <strong>Erneut verbinden</strong> zeigen oder <strong>Postfacheinstellungen prüfen</strong>, wenn der Mailzugriff ausgeschaltet ist oder Lesen nicht erlaubt ist."
+    ],
+    "items": [
+      "<strong>Melde dich erneut an, um weiter zu synchronisieren.</strong>: Verbinden Sie das Postfach neu.",
+      "<strong>Die Postfach-Synchronisierung ist ausgeschaltet.</strong> oder <strong>Dieses Postfach erlaubt keinen Lesezugriff.</strong>: Prüfen Sie die Postfacheinstellungen.",
+      "Eine Begrenzung der Anfragen oder eine Zeitüberschreitung beim Anbieter: Warten Sie kurz und laden Sie neu.",
+      "Wenn es heißt, dass sich die Ordneransicht geändert hat, laden Sie neu. Unterstützt der Anbieter einen Suchfilter nicht, entfernen Sie ihn.",
+      "Ein abgelehntes Passwort oder eine abgelehnte sichere Verbindung erscheint beim Verbinden oder Testen. Prüfen Sie das Passwort oder verwenden Sie ein app-spezifisches.",
+      "Wenn Ihre Organisation dieser App den Zugriff auf E-Mails nicht erlaubt, fragen Sie Ihren E-Mail-Administrator."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail-Entwürfe, die Gmail brauchen",
+    "items": [
+      "Ein Gmail-Entwurf mit Anhängen oder mit Inhalt, den Nessie nicht sicher bearbeiten kann, muss aus Gmail gesendet werden. Verwenden Sie <strong>Gmail öffnen und Entwurf senden</strong>.",
+      "Wenn eine frühere Version bereits ein Gmail-Entwurf sein kann, versuchen Sie den ursprünglichen Text erneut, um ihn wiederherzustellen, oder wählen Sie <strong>Neuen Gmail-Entwurf erstellen</strong>, bevor Sie Ihre Änderungen senden.",
+      "Wenn ein Entwurfsupdate oder ein Versand nicht bestätigt werden kann, sehen Sie in Ihren Gmail-Entwürfen oder im gesendeten Postfach nach. Nessie sendet ihn nicht erneut. Beginnen Sie dann eine neue E-Mail."
     ]
   }
 }

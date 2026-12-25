@@ -6,12 +6,11 @@
       "<strong>Pídeselo en la conversación.</strong> Dile a un agente qué hacer y cuándo —«cada lunes a las 8:00, resume los tickets de la semana pasada»— y él mismo guarda la programación.",
       "En la página de un agente → <strong>Activadores</strong>: lo que despierta a este agente. El propietario o un administrador de la organización ve los activadores de equipo de este agente y sus propios activadores privados; cualquier otra persona ve los activadores que configuró en sus propias conversaciones con él. Las programaciones de una sola vez que ya se han ejecutado aparecen en <strong>Finalizadas</strong>. <strong>Pedir a … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo. El propietario o un administrador de la organización también tiene <strong>Añadir un activador manualmente</strong>, que abre el formulario para cualquier tipo de activador.",
       "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y activadores</strong> — los activadores a los que tienes acceso, con filtros por agente, proyecto, tipo y estado.",
-      "En el teléfono o la tableta, abre Workflows y toca Importar. Elige un archivo .workflow.json, comprueba su nombre y vuelve a tocar Importar. El workflow se abre como borrador.",
-      "En el teléfono o la tableta, abre un flujo de trabajo en el diseñador. Arrastra un paso para moverlo. Para conectar dos pasos, toca la salida del primero y elige el siguiente en la lista.",
+      "<workflows>Flujos de trabajo</workflows> y <batchJobs>trabajos por lotes</batchJobs> tienen sus propias pestañas junto a los activadores, en <strong>Automatizaciones</strong>.",
       "Una conversación con tu <strong>Asistente personal</strong> que no sea la principal → <strong>Activadores</strong>: los activadores que configuraste que publican ahí. Solo tú los ves.",
       "Cuando solo hablas tú con un agente, abre cualquier conversación que no sea su conversación principal y elige <strong>Activadores</strong> para ver los activadores que publican ahí. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>.",
       "En un canal, abre <strong>Detalles</strong> → <strong>Automatizaciones</strong> para ver qué está configurado para ese canal.",
-      "La configuración de columnas del tablero de un proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los activadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
+      "Una carpeta de documentos y los ajustes de correo de un buzón ofrecen los activadores que les corresponden: cambio de documento y correo recibido. Un tablero de proyecto ofrece <strong>Configurar con el gestor de proyectos</strong> para el <tickets>trabajo con tickets</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Programación</strong> — una sola vez a una hora fijada, o con una periodicidad como <strong>Días laborables a las 9:00</strong>, en la zona horaria que elijas.",
       "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después</strong>.",
       "<strong>Evento</strong> — cuando ocurre algo en Nessie, como un cambio de estado de una tarea, la finalización de un flujo de trabajo, un nuevo comentario en la página de Facebook o en la cuenta de Instagram del equipo, o cuando los destinatarios abren un boletín.",
-      "<strong>Webhook</strong> — cuando otro servicio llama a Nessie con la clave propia de este activador. Elige Entrada no fiable y escribe de 2 a 8 categorías. Jev clasifica sin iniciar el agente. Las entradas sospechosas o dudosas quedan en el historial para su revisión. El original está disponible 7 días. Guardar la categoría y la referencia en DeepCRM puede activar tus automatizaciones.",
+      "<strong>Webhook</strong>: cuando otro servicio llama a Nessie con la clave propia de este activador. Para datos de personas o servicios en los que no confías, consulta <untrusted>Clasificar entradas no fiables</untrusted>.",
       "<strong>Cambio de ticket</strong>: cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo. Su tarjeta <strong>Trabajo iniciado</strong> y sus novedades van a una conversación del proyecto: la del propietario, si el agente es privado, o la de la persona que inició el trabajo, si es compartido.",
       "<strong>Cambio de documento</strong> — después de que una persona guarde un documento del proyecto que el agente vigila. El agente revisa el cambio en un hilo.",
       "<strong>Correo recibido</strong> — cuando llega correo a un buzón: <strong>Revisar correo</strong>, <strong>Preparar respuesta</strong> o <strong>Responder automáticamente</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Recibe por correo las actualizaciones de un agente",
     "steps": [
-      "En la página de un agente compartido, abre <strong>Acceso</strong> y activa <strong>Enviarme sus correos</strong>. El interruptor está disponible para los agentes autorizados a enviar correos a sus suscriptores.",
+      "En la página de un agente compartido, abre <strong>Avanzado</strong> → <strong>Acceso</strong> y activa <strong>Enviarme sus correos</strong>. El interruptor está disponible para los agentes que pueden enviar correo a los suscriptores.",
       "Cuando el agente envía una actualización a los suscriptores, procede de su propia dirección de correo. Si la actualización incluye material que no todas las personas suscritas pueden leer, el agente pide una revisión en la conversación antes de enviarla.",
-      "Vuelve a <strong>Acceso</strong> y desactiva el interruptor para dejar de recibir tus actualizaciones. Cada miembro del equipo gestiona su propia suscripción."
+      "Vuelve a <strong>Avanzado</strong> → <strong>Acceso</strong> y desactiva el interruptor para dejar de recibir actualizaciones. Cada compañero gestiona su propia suscripción."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Los activadores de tu Asistente personal son solo tuyos. Publican en tu conversación con él, salvo que le pidas programar un trabajo o un mensaje para un canal del que eres miembro.",
       "La página de un activador enlaza en <strong>Destino</strong> la conversación en la que publica, salvo que sea la conversación principal del agente o una que no puedas abrir. Si esa conversación aparece en <strong>En curso</strong>, usa <strong>Mover las actualizaciones a una conversación nueva</strong> en su menú; para mover una sola rutina, o un recordatorio único, díselo al agente. Consulta <conversations>trabajar con un agente</conversations>.",
       "Aparte de tu Asistente personal, los agentes integrados no aceptan activadores desde el formulario. Aun así, puedes pedirle a un agente integrado en la conversación que programe trabajo: por ejemplo, pídele al Diseñador de paneles que actualice un panel según una programación. Para un webhook, un evento u otro tipo de activador, usa tu Asistente personal o uno de tus propios agentes.",
-      "Los flujos de trabajo y los trabajos por lotes conviven con los activadores en <strong>Admin</strong> → <strong>Automatizaciones</strong>. Ejecuta el flujo de trabajo en el editor para actualizar los ejemplos de resultados de los pasos del equipo seleccionado. Abre el trabajo por lotes en el equipo donde lo creaste. El catálogo de flujos de trabajo cuenta las instalaciones que puedes ver en el equipo seleccionado.",
+      "Abre un trabajo por lotes en el equipo donde lo creaste. La lista de flujos de trabajo solo cuenta las instalaciones que puedes ver en el equipo seleccionado.",
       "El flujo de trabajo espera cuando llega a un paso bloqueado. Un administrador puede abrir la ejecución y desbloquear u omitir ese paso. Si se cancela la ejecución, los pasos pendientes ya no se inician.",
       "Si un evento inicia un flujo de trabajo con un paso de agente que debe iniciar una persona, la ejecución falla. Abre la ejecución para ver el motivo. Inicia una ejecución nueva manualmente con tus propios permisos.",
       "Para conversaciones, aprobaciones y detener una ejecución, consulta <conversations>trabajar con un agente</conversations>."
     ]
   },
-  "repository": "Elige primero un canal del proyecto. Si se agota el tiempo de configuración, espera 90 segundos y pide al CTO que vuelva a conectar el repositorio antes de reparar el envío o cambiar la clave secreta. En Activadores, elige GitHub o Forgejo e inicia las aplicaciones locales en tu Nessie Computer. Cuando responda el CTO, contesta personalmente al mensaje inicial con el repositorio, la pull request y el ticket. Para Forgejo, guarda un token de aplicación localmente con fj auth add-token. Usa un Nessie Computer con la aplicación de repositorios y permisos para gestionar webhooks. Abre el activador y reanúdalo tras la prueba firmada. La prueba no inicia ningún trabajo. Pide al CTO que repare la conexión o cambie la clave secreta. Cuando lo activas, Nessie consulta el repositorio y envía las novedades de revisión y comprobación a la sesión original de T3 Code. Las consultas periódicas recuperan las novedades perdidas. Consulta los resultados en el historial del activador. El activador recibe eventos de todas las solicitudes de incorporación del repositorio. La solicitud elegida solo sirve para verificar la conexión. Tras eliminar el activador, borra por separado el webhook indicado en el repositorio.",
   "sentry": {
     "title": "Convertir incidencias de Sentry en tickets de error",
     "steps": [
@@ -164,7 +162,7 @@
       "Elige el <strong>Proyecto de Nessie</strong>, el <strong>Tablero</strong> y el <strong>Tipo de ticket</strong> Error. En <strong>Asignar proyectos de Sentry a épicas</strong>, escribe el slug de cada proyecto de Sentry y elige su épica.",
       "Deja <strong>Errores nuevos y recurrentes</strong> para limitar el tráfico. <strong>Cada evento de error</strong> requiere Sentry Business o Enterprise y una suscripción a webhooks de errores.",
       "En Sentry, crea una integración interna. Pega su secreto de cliente en <strong>Secreto de cliente de Sentry</strong> y pulsa <strong>Crear activador</strong>. Copia la <strong>URL del webhook</strong> resultante en Sentry y suscríbete a los webhooks de incidencias.",
-      "En <strong>Aplicaciones</strong> de Nessie, conecta un token de integración de Sentry de solo lectura compartido en el proyecto y concede al agente las herramientas de lectura revisadas. En la pestaña <strong>Acceso</strong> del agente, activa <strong>Leer ticket</strong> y <strong>Actualizar ticket</strong>. Usa un canal del proyecto de destino y pide al agente que conserve la descripción existente al añadir los hallazgos."
+      "En <strong>Aplicaciones</strong> de Nessie, conecta un token de integración de Sentry de solo lectura compartido con el proyecto y concede al agente las herramientas de lectura revisadas. En <strong>Avanzado</strong> → <strong>Acceso</strong> del agente, activa <strong>Read Ticket</strong> y <strong>Update Ticket</strong>. Usa un canal del proyecto de destino y pide al agente que conserve la descripción existente al añadir los hallazgos."
     ],
     "limits": "Cada incidencia de Sentry obtiene un ticket y un análisis inicial. Los eventos repetidos actualizan su recibo sin una nueva ejecución del modelo; las reapariciones permiten un seguimiento por incidencia y día UTC. Los cambios humanos en el ticket se mantienen. Muchas incidencias distintas pueden generar muchos análisis, así que usa, si hace falta, los controles de gasto de tu agente y de tu equipo.",
     "recovery": "Si un ticket no aparece, revisa el historial de entregas del activador. Restaura el acceso o repara su destino y la entrega guardada podrá reintentarse. Prueba desde Sentry; Ejecutar ahora no está disponible. Para rotar el secreto, pega el nuevo y pulsa Guardar secreto de cliente. El secreto guardado no vuelve a mostrarse nunca."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Pausa tras varios fallos",
     "text": "Un activador programado se pausa tras tres fallos consecutivos. Ábrelo desde su alerta, lee el error y elige Reanudar cuando lo hayas corregido. Una ejecución correcta o Reanudar ponen el contador a cero."
+  },
+  "events": {
+    "title": "Elige el evento",
+    "text": [
+      "Un activador de evento despierta a un agente cuando ocurre algo. En el formulario de tu agente o de un agente compartido, elígelo en <strong>Qué ocurre</strong>. Tu asistente personal y los <workflows>flujos de trabajo</workflows> tienen formularios más cortos."
+    ],
+    "terms": [
+      {
+        "term": "Correo recibido",
+        "meaning": "Llega correo a un buzón. Aparece cuando hay un buzón que puedes usar."
+      },
+      {
+        "term": "Alguien comenta una publicación",
+        "meaning": "Cada comentario público nuevo en una página de Facebook o una cuenta de Instagram, en el hilo de esa publicación. Conecta la cuenta en <strong>Clientes</strong> → <strong>Canales</strong>, elígela en <strong>Canal</strong> y luego elige <strong>Proponer respuestas para aprobar</strong> o <strong>Responder automáticamente</strong>."
+      },
+      {
+        "term": "Los destinatarios abren, hacen clic o se dan de baja de un boletín",
+        "meaning": "Lo que hicieron los destinatarios desde la última vez que se avisó al agente, con un hilo para cada campaña. Los boletines que sigue se eligen en <strong>Clientes</strong> → <strong>Boletín</strong>."
+      },
+      {
+        "term": "Nueva incidencia de GitHub",
+        "meaning": "Elige el <strong>Proyecto</strong> y la <strong>Fuente de GitHub</strong> y escribe las <strong>Instrucciones</strong>. El repositorio debe estar conectado en <strong>Fuentes conectadas</strong>, en los ajustes del tablero, con <strong>Lectura y escritura</strong>, y el agente debe estar ya en un canal público de ese proyecto. Las incidencias existentes se omiten. Las etiquetas, los comentarios y el cierre se escriben de vuelta en GitHub; la prioridad se queda en Nessie."
+      },
+      {
+        "term": "Triaje técnico para Atención al cliente",
+        "meaning": "El agente evalúa las incidencias que Atención al cliente vincula a un ticket, mientras Atención al cliente responde al cliente. Elige el <strong>Canal</strong>, el <strong>Proyecto</strong> y el <strong>Tablero</strong>."
+      },
+      {
+        "term": "Otro evento (avanzado)",
+        "meaning": "Escribe las <strong>Instrucciones</strong>, luego abre <strong>Avanzado</strong> y enumera los <strong>Nombres de eventos</strong>, uno por línea. El <strong>Filtro de eventos JSON</strong> es opcional."
+      }
+    ],
+    "after": [
+      "Estos eventos siempre son para todo el equipo y no tienen <strong>Ejecutar ahora</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Despertar a un agente cuando cambia un documento",
+    "steps": [
+      "En <documents>Documentos</documents>, abre el menú de una carpeta, un documento o un archivo y elige <strong>Avisar a un agente cuando cambie…</strong>. También puedes abrir la página del agente → <strong>Activadores</strong> → <strong>Añadir un activador manualmente</strong> → <strong>Cambio de documento</strong>.",
+      "Elige el canal público del proyecto y el <strong>Espacio</strong>. Acótalo con <strong>Carpeta</strong>, <strong>Páginas</strong> (hasta 50) o <strong>Etiquetas</strong>.",
+      "En <strong>Activar al agente cuando</strong>, elige <strong>Documentos</strong>, <strong>Archivos</strong> o ambos.",
+      "En <strong>Activar al agente con</strong>, elige <strong>Cada guardado</strong> o <strong>Una publicación</strong>. Activa <strong>Activar también con los guardados de otro agente</strong> si quieres que también cuenten esos.",
+      "Ajusta la <strong>Ventana de calma (segundos)</strong>. Es 180 salvo que lo cambies, y puede ir de 10 a 3600. Todos los guardados dentro de esa ventana despiertan al agente una sola vez.",
+      "Escribe las <strong>Instrucciones</strong> y crea el activador."
+    ],
+    "items": [
+      "La entrada del menú aparece en un espacio que todos los del canal pueden leer, para las personas que pueden crear activadores.",
+      "Las hojas de cálculo nunca lo despiertan, y tampoco los guardados del propio agente.",
+      "El agente revisa cada documento en un hilo propio. El documento muestra que se envió a revisión y, después, que se revisó.",
+      "Si el agente pierde el acceso, o si el espacio queda más restringido que el canal, el activador se detiene. Corrige el acceso y elige <strong>Reanudar</strong>. No tiene <strong>Ejecutar ahora</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Empezar el trabajo desde un ticket",
+    "steps": [
+      "En el tablero, elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong> → <strong>General</strong> → <strong>Configurar con el gestor de proyectos</strong>. Para rellenar el formulario tú mismo, abre la página del agente → <strong>Activadores</strong> → <strong>Añadir un activador manualmente</strong> → <strong>Cambio de ticket</strong>.",
+      "Elige el <strong>Tablero</strong> y, si quieres, los <strong>Tipos de ticket</strong>.",
+      "Activa <strong>Iniciar cuando se asigne una tarea a este agente</strong>, marca columnas en <strong>Iniciar el trabajo cuando un ticket entre en</strong>, o ambas cosas.",
+      "En <strong>Finalizar el trabajo cuando un ticket entre en</strong>, elige las columnas que terminan el trabajo.",
+      "Escribe las <strong>Instrucciones de trabajo</strong> y crea el activador."
+    ],
+    "items": [
+      "Solo una persona que puede editar el tablero inicia el trabajo moviendo un ticket. Un movimiento hecho por un agente, por un token de API o por un tablero conectado no lo inicia.",
+      "<strong>Asignar el ticket al agente cuando empiece el trabajo</strong> reclama un ticket que nadie tiene.",
+      "Para iniciarlo solo a mano, elige <strong>Solo cuando confirme «Ejecutar ahora»</strong>. Luego abre el ticket, pulsa <strong>Ejecutar ahora</strong> junto a la regla y confirma con <strong>Iniciar este ticket</strong>.",
+      "Para un agente privado eliges un <strong>Proyecto de trabajo</strong>, y el trabajo empieza solo cuando una persona asigna el agente a un ticket.",
+      "Una columna que usa una regla muestra la insignia <strong>Flujo de trabajo del agente</strong>. Consulta <boards>cómo configurar un flujo de trabajo con el gestor de proyectos</boards>.",
+      "El agente necesita herramientas de ticket para trabajar en él, y están desactivadas hasta que se concedan. Abre su <strong>Avanzado</strong> → <strong>Acceso</strong> y comprueba que <strong>Read Ticket</strong>, <strong>Comentar en el ticket</strong> y <strong>Mover ticket</strong> estén activadas."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Dar un ordenador al trabajo con tickets",
+    "text": [
+      "El trabajo con tickets que necesita código o una terminal se ejecuta en un <computers>Nessie Computer</computers>. El agente debe añadirse a un ordenador privado."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Ordenadores</strong> y abre el ordenador.",
+      "En su pestaña <strong>Agentes</strong>, añade el agente."
+    ],
+    "after": [
+      "Al quitar el agente se detienen los comandos siguientes y se cierran sus sesiones de tickets en ese ordenador. Si el ordenador está desconectado, se cierran cuando vuelve a conectarse. No hay ningún límite de horas ni de gasto que detenga el trabajo."
+    ]
+  },
+  "workflowStart": {
+    "title": "Iniciar un flujo de trabajo desde un activador",
+    "steps": [
+      "Abre el <workflows>flujo de trabajo</workflows> y después su instalación.",
+      "En <strong>Activadores</strong>, elige <strong>Añadir activador</strong>. También puedes crear un activador nuevo en otro lugar y poner <strong>Tipo de destino</strong> en <strong>Flujo de trabajo</strong>.",
+      "Elige <strong>Programación</strong>, <strong>Intervalo</strong>, <strong>Webhook</strong>, <strong>Evento</strong> o <strong>Manual</strong> y rellénalo."
+    ],
+    "after": [
+      "Un activador de flujo de trabajo es para todo el equipo. Una ejecución iniciada automáticamente no puede ejecutar un paso del agente que necesite a una persona: inicia ese flujo de trabajo tú mismo."
+    ]
+  },
+  "untrusted": {
+    "title": "Clasificar entradas no fiables",
+    "text": [
+      "Úsalo para un webhook que recibe texto de desconocidos, como un formulario público. Jev revisa y clasifica cada envío sin iniciar al agente, abrir enlaces ni leer tus archivos."
+    ],
+    "steps": [
+      "Abre la página del agente → <strong>Activadores</strong> → <strong>Añadir un activador manualmente</strong> y elige <strong>Webhook</strong>.",
+      "En <strong>Origen del webhook</strong>, elige <strong>Entrada no fiable</strong>.",
+      "Escribe de 2 a 8 categorías, separadas por comas.",
+      "Para guardar un registro de las entradas sin indicios de riesgo, marca <strong>Crear un registro en DeepCRM para las entradas sin indicios de riesgo</strong> y rellena <strong>Identificador del objeto</strong>, <strong>Identificador del campo de título</strong> e <strong>Identificador del campo de categoría</strong>. Después pueden ejecutarse tus automatizaciones de CRM.",
+      "Crea el activador y da su dirección al remitente. Lee lo que llega en el historial de envíos del activador."
+    ],
+    "terms": [
+      {
+        "term": "Clasificada",
+        "meaning": "La entrada era clara y tiene una categoría."
+      },
+      {
+        "term": "Posible manipulación y Requiere revisión",
+        "meaning": "Se queda en el historial de envíos para que lo mires."
+      },
+      {
+        "term": "Ver entrada original · se guarda 7 días",
+        "meaning": "Abre lo que se envió. Después, el original ya no está disponible."
+      }
+    ],
+    "after": [
+      "El activador siempre es privado y nunca inicia una ejecución. Las categorías y los campos del CRM quedan fijados una vez creado el activador.",
+      "Acepta JSON de hasta 16 KiB y 30 envíos nuevos por minuto. Los envíos idénticos se cuentan una sola vez."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Devolver las revisiones de GitHub o Forgejo a una sesión de código",
+    "text": [
+      "Este activador envía a la sesión de T3 Code que trabaja en una solicitud de cambios las novedades de revisión e integración continua de esa solicitud."
+    ],
+    "steps": [
+      "Comprueba que eres propietario del Nessie Computer, que tienes acceso al proyecto y que eres propietario o administrador de la organización. El agente necesita la concesión de Operador del proyecto y acceso al ordenador, y debe estar en el canal.",
+      "En ese ordenador, inicia sesión en GitHub o Forgejo desde la línea de comandos, con una cuenta que pueda gestionar los webhooks del repositorio. En Forgejo, guarda un token de aplicación.",
+      "Abre la página del agente → <strong>Activadores</strong> → <strong>Añadir un activador manualmente</strong>, elige <strong>Webhook</strong> y luego <strong>GitHub / Forgejo</strong> en <strong>Origen del webhook</strong>.",
+      "Elige un canal del proyecto e inicia <strong>Aplicaciones locales</strong> en tu Nessie Computer.",
+      "Cuando el CTO responda, responde tú mismo al mensaje de inicio con el repositorio, la solicitud de cambios y el ticket.",
+      "Espera a que se verifique la prueba firmada, luego abre el activador y elige <strong>Reanudar</strong>. La prueba no inicia ningún trabajo."
+    ],
+    "items": [
+      "Si la configuración agota el tiempo, espera 90 segundos y pide al CTO que vuelva a conectarse antes de reparar el remitente o cambiar su secreto.",
+      "El activador recibe eventos de todas las solicitudes de cambios del repositorio. La que nombras se usa para comprobar la conexión.",
+      "Nessie también revisa el repositorio con regularidad, para recuperar las novedades que se le hayan pasado.",
+      "El historial de envíos del activador muestra lo que llegó y si el ordenador pudo verificarlo.",
+      "Después de borrar el activador, quita tú mismo del repositorio el webhook que este nombra."
+    ]
+  },
+  "takeOver": {
+    "title": "Volver a autorizar o tomar un activador",
+    "steps": [
+      "Abre un activador marcado como <strong>Requiere nueva autorización</strong> y lee por qué se detuvo.",
+      "Corrige la causa y luego elige <strong>Volver a autorizar</strong>.",
+      "Si otra persona autorizó un activador para todo el equipo, Nessie lo indica. Elige <strong>Tomar el control y reautorizar</strong> para reiniciarlo con el acceso del agente. En un webhook de Sentry, tomar el control usa tu acceso al proyecto de destino."
+    ],
+    "after": [
+      "Solo un propietario o administrador de la organización puede hacer esto, en el equipo donde se configuró el activador."
+    ]
   }
 }

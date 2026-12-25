@@ -1,0 +1,179 @@
+{
+  "title": "在 Mac 或 Windows PC 上使用 Nessie Desktop",
+  "summary": "安装 Nessie 桌面应用，了解它相比浏览器多出的功能，并进行更新、部署或删除。",
+  "navLabel": "桌面应用",
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "Nessie Desktop 是在你电脑上独立窗口中运行的 Nessie。你登录同一个团队，看到的对话、智能体、文档和看板与浏览器中相同。",
+      "它增加了浏览器标签页无法做到的几项功能，还可以让智能体在安装它的这台电脑上工作。"
+    ]
+  },
+  "adds": {
+    "title": "相比浏览器的新增功能",
+    "items": [
+      "<nessie>Nessie Computer 已随附</nessie>，因此连接这台电脑无需另外下载任何内容。",
+      "账户菜单中的<strong>在此设备上打开浏览器</strong>会打开一个<browser>智能体可以使用的电脑浏览器</browser>。",
+      "<dictation>Nessie Dictation</dictation>可在你的电脑上把英语语音转换为文字。",
+      "文档<documents>在各自的窗口中打开</documents>。",
+      "在 Mac 上，它有自己的<menus>菜单栏命令</menus>和<alerts>通知</alerts>。"
+    ]
+  },
+  "where": {
+    "title": "开始之前",
+    "text": [
+      "请从<download>下载页面</download>获取应用。它适用于："
+    ],
+    "items": [
+      "搭载 Apple 芯片、运行 macOS 15 或更高版本的 Mac。",
+      "64 位 Windows PC。"
+    ],
+    "after": [
+      "英特尔 Mac 和 Linux 没有桌面应用。在这些设备上，Nessie 在浏览器中运行。"
+    ]
+  },
+  "mac": {
+    "title": "在 Mac 上安装",
+    "steps": [
+      "在<download>下载页面</download>上，下载适用于 Mac 的 Nessie。",
+      "打开你下载的文件，将 Nessie 拖入“应用程序”文件夹。",
+      "从“应用程序”打开 Nessie 并登录。登录会在你常用的网页浏览器中打开，并带你返回应用。"
+    ],
+    "after": [
+      "如果你关闭了浏览器或改变了主意，请在应用中选择<strong>取消登录</strong>，然后重新开始。"
+    ]
+  },
+  "windows": {
+    "title": "在 Windows 上安装",
+    "steps": [
+      "在<download>下载页面</download>上，下载适用于 Windows 的 Nessie。",
+      "运行你下载的文件。它会为你的 Windows 账户安装 Nessie，无需管理员权限。",
+      "打开 Nessie 并登录。登录会在你常用的网页浏览器中打开，并带你返回应用。"
+    ]
+  },
+  "menus": {
+    "title": "Mac 上的菜单栏命令",
+    "text": [
+      "屏幕顶部的菜单包含以下命令："
+    ],
+    "items": [
+      "<strong>Nessie</strong>菜单中的<strong>Tools</strong>：<strong>Dictation</strong>和<strong>打开浏览器</strong>。",
+      "<strong>Window</strong>：<strong>打开浏览器</strong>。",
+      "<strong>Mail</strong>：<strong>New Email</strong>、<strong>回复</strong>、<strong>Reply All</strong>、<strong>Forward</strong>、<strong>Archive</strong>、<strong>Mark Unread</strong>和<strong>Flag</strong>，每项旁边都显示键盘快捷键。主 Nessie 窗口位于最前时这些命令有效。"
+    ],
+    "after": [
+      "Nessie Desktop 在 Windows 时钟附近或 Mac 菜单栏右侧的图标中没有自己的图标。那里带加号的图标属于<setup>Nessie Computer</setup>。"
+    ]
+  },
+  "companion": {
+    "title": "为智能体连接这台电脑",
+    "text": [
+      "智能体没有自己的电脑。Nessie Desktop 包含让它们使用你电脑所需的组件。你决定哪些团队和人员可以使用它。Mac 与 Windows 的步骤有所不同。"
+    ]
+  },
+  "companionMac": {
+    "title": "在 Mac 上",
+    "steps": [
+      "在 Nessie Desktop 中打开<strong>Computers</strong>，选择<strong>Add a computer</strong>。",
+      "选择<strong>Yes, it is installed</strong>，然后选择<strong>Adding this machine? Open Nessie Computer</strong>。",
+      "在 Nessie Computer 中，选择<strong>Add another team</strong>。它会显示一个八位数代码。",
+      "按<strong>Copy</strong>，将代码粘贴到 Nessie 中，然后按步骤<strong>Connect</strong>。"
+    ],
+    "after": [
+      "Nessie Computer 用于选择智能体可以使用的文件夹、程序和网站。参见<setup>连接团队</setup>。"
+    ]
+  },
+  "companionWindows": {
+    "title": "在 Windows 上",
+    "steps": [
+      "在 Nessie Desktop 中打开<strong>Computers</strong>，选择<strong>Add a computer</strong>。",
+      "选择<strong>Connect this computer</strong>。",
+      "选择智能体可以读取的文件夹。",
+      "当 Nessie 显示<strong>Computer connected</strong>时，选择<strong>继续</strong>，并决定还有谁可以使用它。"
+    ],
+    "after": [
+      "以此方式连接的电脑仅在 Nessie Desktop 运行时可用。关闭并重新打开应用后，请在<strong>Computers</strong>中打开该电脑，选择<strong>在此设备上启动或停止 Nessie Computer</strong>，然后选择<strong>Start computer</strong>。",
+      "如果电脑需要保持可用，或要允许更多程序和文件夹，请安装<setup>Nessie Computer</setup>，然后改为连接该电脑。"
+    ]
+  },
+  "browser": {
+    "title": "打开智能体可以使用的浏览器",
+    "steps": [
+      "选择你的头像，打开账户菜单。",
+      "选择<strong>在此设备上打开浏览器</strong>。"
+    ],
+    "after": [
+      "<browser>浏览器</browser>说明如何为智能体选择浏览器，以及它在那里可以做什么。"
+    ]
+  },
+  "dictation": {
+    "title": "在此电脑上听写",
+    "text": [
+      "打开账户菜单，选择<strong>Nessie Dictation</strong>。在 Mac 上，你也可以在<strong>Nessie</strong>菜单的<strong>Tools</strong>中选择<strong>Dictation</strong>。设置、快捷键和隐私说明见<dictation>电脑上的听写</dictation>。"
+    ]
+  },
+  "documents": {
+    "title": "文档在各自的窗口中",
+    "text": [
+      "从文档浏览器打开文档时，它会在单独的窗口中打开，因此你可以将其放在对话或看板旁边。文件夹仍在主窗口中打开。在网页浏览器中，文档会改为在列表旁边打开。"
+    ]
+  },
+  "alerts": {
+    "title": "Mac 上的通知",
+    "steps": [
+      "在 Nessie Desktop 中打开<strong>你的设置</strong>，然后打开<strong>Notifications</strong>。",
+      "打开<strong>Push enabled</strong>，并允许 macOS 的请求。",
+      "如果没有收到任何通知，请在你的 Mac 上检查<strong>系统设置</strong>→<strong>Notifications</strong>中是否允许 Nessie。"
+    ],
+    "after": [
+      "Nessie 图标上的数字统计未读消息、分配给你的工作和已发布的知识。退出应用后，通知和数字将停止更新。"
+    ]
+  },
+  "updates": {
+    "title": "保持最新",
+    "text": [
+      "Nessie 本身的更改与浏览器中的方式相同：在应用重新加载时送达。",
+      "应用也有自己的版本。发现较新版本时，它会询问<strong>Update Nessie?</strong>选择<strong>Update now</strong>、<strong>Remind me tomorrow</strong>或<strong>Skip this version</strong>。更新会重新启动应用。",
+      "你也可以从<download>下载页面</download>下载最新版本，并覆盖安装到现有版本上。通过 MSI 文件安装的应用不会自动更新。"
+    ]
+  },
+  "deploy": {
+    "title": "在整个公司中安装",
+    "text": [
+      "对于 Windows，<download>下载页面</download>提供供软件部署工具使用的 MSI 文件，因此管理员可以在许多 PC 上安装 Nessie。",
+      "你的部署工具还必须提供后续版本，因为 MSI 安装不会自动更新。"
+    ]
+  },
+  "remove": {
+    "title": "删除它",
+    "steps": [
+      "如果你连接过这台电脑，请先在<strong>Computers</strong>中打开它，然后选择<strong>Remove from Nessie</strong>。仅卸载应用并不会将电脑从 Nessie 中移除。",
+      "退出 Nessie。",
+      "在 Mac 上，将 Nessie 从“应用程序”拖入废纸篓。在 Windows 上，在 Windows 设置的已安装应用列表中卸载 Nessie。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "你工作所用的应用，安装在 Mac 或 Windows PC 上。"
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "让智能体使用电脑的部分。它随 Nessie Desktop 一起提供，也是一个独立应用，适用于无需 Nessie 本身的电脑。"
+      },
+      {
+        "term": "MSI",
+        "meaning": "一种 Windows 安装程序，公司部署工具可以代为安装。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "团队数据的工作方式与浏览器中相同。你所选的团队决定你看到的内容。",
+      "Mac 和 Windows 下载文件由 UnlikeOtherAI s.r.o. 签名，Mac 应用由 Apple 检查。"
+    ]
+  }
+}

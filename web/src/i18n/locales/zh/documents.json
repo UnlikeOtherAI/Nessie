@@ -36,10 +36,25 @@
       "steps": [
         "打开顶部栏中的 <strong>Search</strong>，输入至少两个字符。",
         "选择 <strong>Full text</strong> 查找输入的词，或选择 <strong>Semantic</strong>，在可用时按含义包含匹配结果。",
-        "从 <strong>Knowledge</strong> 结果中打开文档。搜索使用所选团队和你的访问权限。"
+        "从<strong>文档</strong>结果中打开文档。搜索使用所选团队和你的访问权限。"
       ],
       "after": [
-        "如果上传的文件不在结果中，请右键单击其行并打开 <strong>Get Info</strong>。<strong>Searchable</strong> 会显示 Nessie 是否已将其编入索引，或说明无法索引的原因。"
+        "如果已上传的文件未出现在结果中，请打开<getInfo>Get Info</getInfo>，查看 Nessie 是否已为其建立索引，或说明无法建立索引的原因。"
+      ]
+    },
+    "getInfo": {
+      "title": "查看谁可以看到文件，以及搜索能否找到它",
+      "steps": [
+        "右键单击文档、文件、文件夹或空间，然后选择<strong>Get Info</strong>；或选中它并按 Ctrl+I（Mac 上为 Cmd+I）。",
+        "阅读详细信息。按<strong>位置</strong>旁边的路径可前往该文件夹，或按<strong>共享</strong>更改谁可以访问。"
+      ],
+      "items": [
+        "<strong>种类</strong>、<strong>大小</strong>、<strong>创建时间</strong>和<strong>修改时间</strong>描述该项目。文件夹还会显示其<strong>包含</strong>的内容。",
+        "当某项占用的存储空间超过其大小时（例如因为保留了早期版本），会显示<strong>On disk</strong>。",
+        "<strong>共享</strong>用通俗的语言说明谁可以看到它。",
+        "<strong>Search</strong>会显示<strong>可搜索</strong>、<strong>正在建立索引…</strong>或<strong>正在准备搜索…</strong>。对于文件夹，它会统计可搜索、仍在建立索引以及未建立索引的内容数量。",
+        "<strong>索引失败</strong>表示 Nessie 无法读取它。按<strong>重试</strong>，或者如果你有编辑权限，从该项目的菜单中选择<strong>重试索引</strong>。",
+        "<strong>未建立索引</strong>会给出原因：文档仍是草稿、该文件类型无法搜索、超过 128 MiB、其中未找到任何文字，或电子表格还没有已保存的版本。"
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "撰写并发布文档",
       "steps": [
         "打开该文档，然后按下<strong>编辑</strong>。",
-        "开始撰写。标题、列表、表格、链接和图片均可使用，你的更改会在输入时自动保存。",
+        "编写。对于已存在的文档，你的更改会在你输入时自动保存。",
         "当文档准备好供他人查阅时，按下<strong>发布</strong>；也可以将其保留为草稿。按下<strong>完成</strong>即可停止编辑。"
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>草稿。</strong>标有<strong>草稿</strong>的文档尚未发布。只有发布之后，搜索才能找到它。发布之前，修改会保存在同一份草稿中。",
         "<strong>标签。</strong>在正文下方输入标签；逗号或空格会将每个词转为一个标签，之后即可通过它查找文档。",
         "<strong>文档之间的链接。</strong>输入 <strong>[[</strong> 并开始输入标题，即可链接到另一份文档。如果该文档尚不存在，Nessie 会提议创建它。文档会在<strong>链接自</strong>下列出链接到它的文档。",
-        "<strong>附件。</strong>文档底部的<strong>添加附件</strong>会将文件添加到该文档中，但不会将其放入文件夹。",
-        "<strong>助手。</strong>右上角的<strong>助手</strong>按钮会在文档旁边打开一个智能体。它会读取你所在的文档，并可以通过你使用的同一套编辑和保存方式替你进行编辑。"
+        "<strong>页面助手。</strong>右上角的<strong>页面助手</strong>按钮会在文档旁边打开一个智能体。它会读取你正在查看的文档，并可以通过你使用的同一套编辑和保存功能替你修改。"
+      ]
+    },
+    "format": {
+      "title": "设置文本格式",
+      "text": [
+        "文本上方的工具栏包含<strong>Bold</strong>、<strong>Italic</strong>、<strong>Heading 1</strong>、<strong>Heading 2</strong>、<strong>Bullet list</strong>、<strong>Numbered list</strong>、<strong>Quote</strong>、<strong>Inline code</strong>、<strong>Code block</strong>、<strong>Link</strong>和<strong>Link document</strong>。"
+      ],
+      "items": [
+        "若要添加网页链接，请选中文字，按<strong>Link</strong>，输入地址后按回车。地址留空则会移除链接。",
+        "工具栏没有表格或图片按钮。文档中已有的表格和图片会在此显示。",
+        "新文档在你按<strong>Publish</strong>或<strong>Save as draft</strong>之前不会保存。你可以添加更改说明，以说明这是什么修改。",
+        "在已保存的文档中，<strong>更多文档操作</strong> → <strong>为此版本命名…</strong>会为当前文本命名。"
+      ]
+    },
+    "attachments": {
+      "title": "为文档附加文件",
+      "steps": [
+        "打开文档。",
+        "按<strong>添加附件</strong>，选择一个文件。",
+        "该文件会列在正文下方的<strong>附件</strong>中，并显示附加文件的数量。"
+      ],
+      "items": [
+        "在<strong>列表视图</strong>和<strong>网格视图</strong>之间切换。可以从列表中打开预览、下载文件或删除文件。删除前会先询问。",
+        "文档有了附件后，你还可以将另一个文件拖到列表上。",
+        "附件属于该文档，不会出现在文件夹中。添加和删除需要编辑权限。"
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>预览。</strong>PDF、图片、视频、音频和文本文件可在“文档”中打开。其他 Office 文件、书籍和较长的文件会以可搜索的文本预览形式打开；下载文件可查看原始版式。",
         "<strong>Word 文档。</strong>上传 .docx 文件后，其文本和基本结构会导入为可编辑的 Nessie 文档。格式可能有所不同。即使编辑了文档，仍可下载原始文件。",
         "<strong>Spreadsheet 文件。</strong>上传的 .xlsx、.csv 或 .tsv 文件会变成可在此编辑的 spreadsheet。参阅<spreadsheets>Spreadsheets</spreadsheets>。",
-        "<strong>文本文件。</strong>Markdown、HTML 和纯文本文件可以通过<strong>编辑 Markdown</strong>、<strong>编辑 HTML</strong>或<strong>编辑文本文件</strong>就地编辑。",
+        "<strong>文本文件。</strong>打开 Markdown 文件并按<strong>编辑</strong>即可修改。HTML 文件会以其代码和页面的形式打开，详见<websiteCode>页面代码</websiteCode>。",
         "<strong>文件的新版本。</strong> 如果你在其他应用中编辑文件，请从文件菜单选择 <strong>Upload new version…</strong> 并选择修改后的文件。其链接和版本历史会保留。",
         "<strong>压缩包。</strong>.zip 或其他压缩包可通过<strong>View archive contents</strong>显示其内容。<strong>Unarchive</strong>会将其内容放入旁边的一个新文件夹中。可以保留 ZIP 文件供日后下载。解压后，原始压缩包仍留在原处。"
+      ]
+    },
+    "longFile": {
+      "title": "在长文件中搜索",
+      "text": [
+        "书籍、长文件以及未导入的 Office 文件会以<strong>Readable preview</strong>的形式打开：即文件的文本，分成若干部分。"
+      ],
+      "steps": [
+        "在<strong>Search this file</strong>中输入内容，然后按<strong>Search</strong>。",
+        "在匹配结果旁按<strong>Read part</strong>打开该部分，或在<strong>Part</strong>中输入数字并按<strong>前往</strong>。"
+      ],
+      "after": [
+        "如果 Nessie 无法完成预览的准备，请按<strong>重试准备</strong>。超过 128 MiB 的文件没有预览：请改为下载。"
+      ]
+    },
+    "workbooks": {
+      "title": "逐行跟踪 Excel 文件中的研究",
+      "text": [
+        "使用<strong>上传…</strong>上传 .xlsx 文件会将其变为电子表格。仍为文件的 Excel 文件（例如从对话中保存的）会以<strong>工作簿预览</strong>打开。选择一个<strong>工作表</strong>，或在<strong>前往行</strong>中输入数字并按<strong>前往</strong>。原始文件保持不变。"
+      ],
+      "steps": [
+        "按<strong>处理行</strong>设置一个批处理任务，逐步处理该文件。参见<taskSets>批处理任务</taskSets>。",
+        "按<strong>关联进度电子表格</strong>，并选择你的智能体记录研究的电子表格。其第一个工作表需要<strong>来源行</strong>和<strong>研究状态</strong>列，并且需要有已保存的版本。你需要有编辑该文件的权限。",
+        "按<strong>刷新进度</strong>读取最新的已保存版本。预览会在每一行旁边显示状态。"
+      ],
+      "items": [
+        "<strong>来源行</strong>是原始 Excel 文件中的行号，标题行计为第 1 行。",
+        "<strong>研究状态</strong>接受以下值：Not started、Researching、Completed、Duplicate、Retry、Blocked 或 Skipped。",
+        "<strong>下载带注释的副本</strong>会保存工作表的值并添加进度。格式、公式和其他工作表保留在原始下载文件中。",
+        "CSV、TSV、SQLite、JSON 或 JSONL 文件在<strong>更多文件操作</strong>下有<strong>用批处理任务处理</strong>。"
+      ]
+    },
+    "storage": {
+      "title": "存储空间已满时怎么办",
+      "text": [
+        "文档底部的状态条显示你的组织已使用多少存储空间；如果设置了上限，还会显示该上限。"
+      ],
+      "items": [
+        "存储空间接近全满时，上传会提示<strong>可能超出你的存储空间</strong>，并说明剩余空间。",
+        "放不下的文件会显示<strong>未上传——存储空间已满</strong>，排在它后面等待的文件可能显示<strong>已跳过——存储空间已满</strong>。副本会显示<strong>未复制——存储空间已满</strong>。",
+        "要腾出空间，请删除不再需要的已上传文件。它们的版本也会一并从存储中删除。归档文档会保留其占用的存储。",
+        "组织所有者或管理员可以在<strong>管理后台</strong> → <strong>Operations usage</strong>下的<strong>存储配额</strong>中提高上限。留空表示不限量。"
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "线框图",
       "text": [
         "线框图是网站或应用的简单草图：在选定颜色之前，先画出每个页面上有什么、页面之间如何相连。选择<strong>新建</strong> → <strong>线框图</strong>，像设计网站那样描述它。页面会边画边一个接一个地出现。",
-        "在预览中点击链接，或从旁边的列表里选一个页面。<strong>Point & ask</strong>、<strong>Undo</strong> 和 <strong>Redo</strong> 的用法与网站相同。<strong>Cards</strong> 和 <strong>Lines</strong> 会改变线框图的绘制方式，对所有打开它的人生效；<strong>Fullscreen</strong> 单独显示一个页面。",
+        "点击预览中的链接，或从旁边的列表中选择一个页面。<strong>Point & ask</strong>、<strong>Undo</strong>和<strong>Redo</strong>的用法与网站相同。<strong>Cards</strong>和<strong>Lines</strong>会改变线框图对所有打开它的人的绘制方式，<strong>Fullscreen</strong>会单独显示一个页面。在窄屏幕上，请按<strong>文件</strong>打开页面列表。",
         "对话仅你可见。保存的更改会显示给所有能打开该线框图的人。"
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "谁可以看到什么",
       "text": [
-        "文档所在的位置决定了谁可以看到它。打开<strong>获取信息</strong>，或其菜单中的<strong>共享…</strong>，即可用通俗的语言查看任何文档的答案。"
+        "文档的存放位置决定谁可以看到它。打开<strong>Get Info</strong>，或打开其菜单中的<strong>共享</strong>，即可用通俗的语言查看任何文档的答案。"
       ],
       "items": [
         "<strong>我的文档</strong>——只有你，以及你与其共享文档的人。",
@@ -208,7 +289,7 @@
     "share": {
       "title": "从“我的文档”中共享文档",
       "steps": [
-        "右键单击该文档、文件或文件夹，然后选择<strong>共享…</strong>。",
+        "右键单击文档、文件或文件夹，然后选择<strong>共享</strong>。",
         "在<strong>添加人员…</strong>中选择一个人。",
         "选择<strong>可以查看</strong>，让其阅读和下载；或选择<strong>可以编辑</strong>，让其也能更改内容。",
         "按下<strong>完成</strong>。对方会立即在<strong>与我共享</strong>下看到它；无需任何人批准。"
@@ -216,6 +297,31 @@
       "after": [
         "能够编辑你文档的人仍然无法共享、移动、发布或删除它。他们的更改会以其名义保存为版本，由你来发布。共享文件夹也会涵盖之后添加的内容。请在文档所属团队中管理共享。接收者只能看到自己有权访问的文档和文件夹名称。共享的文档不会出现在对方的搜索结果中。",
         "将文档直接分享给某人后，在分享有效期间，代表此人运行的目标可以读取文档正文。只要共享仍然有效，且接收者仍有权访问回答所用的其他来源，就可以在目标对话中阅读保存的回答。"
+      ]
+    },
+    "removeShared": {
+      "title": "从“与我共享”中移除某项",
+      "steps": [
+        "打开<strong>与我共享</strong>，然后右键单击该项目。",
+        "选择<strong>从“与我共享”中移除</strong>。"
+      ],
+      "after": [
+        "这会立即为你结束共享，不会再次询问。若要重新获得该项目，请让共享它的人再次与你共享。"
+      ]
+    },
+    "projectRead": {
+      "title": "让项目读取已发布的版本",
+      "text": [
+        "项目中已发布的文档可以限制为只让有权阅读其来源内容的人查看，例如智能体使用过的私人对话。仅仅发布并不会让项目中的所有人都能看到它。"
+      ],
+      "steps": [
+        "打开已发布的文档。",
+        "在标题下方，按<strong>让 … 阅读此内容</strong>，其中包含项目的名称。",
+        "阅读所显示的文本，它正是项目将看到的内容，然后按<strong>共享</strong>。"
+      ],
+      "after": [
+        "之后，项目中的每个人都能阅读该已发布的文本，你允许的电子邮件回复也可以引用它。草稿以及它所来自的文件保持私密。新的已发布版本需要重新审核。",
+        "在同一对话框中按<strong>停止共享</strong>即可收回。你需要有权管理该文档，并能阅读它所依据的所有内容。"
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "与没有 Nessie 账户的人分享文档或文件。如果你的团队允许通过链接分享，你可以分享自己可以打开和编辑的团队或项目文档，也可以分享你在<strong>我的文档</strong>中拥有的文档。敏感文档以及仅供智能体私用的文档不能以这种方式分享。"
       ],
       "steps": [
-        "在“文档”或智能体的文件列表中右键单击文件，选择“共享”。",
+        "在文档或智能体的文件中，右键单击该文件，然后选择<strong>共享</strong>。",
         "可以限制下载次数（默认为三次）、设置截止时间、允许任何持有链接的人下载，或指定一位邮件收件人。指定收件人时，对方必须输入邮箱收到的验证码，链接会在首次下载一小时后失效。",
-        "创建链接，然后复制或通过电子邮件发送。收件人打开页面后点击“下载”。你可以在同一对话框中停止共享。"
+        "创建链接，然后在对话框中复制或通过电子邮件发送。收件人打开页面并选择<strong>下载</strong>。你可以在同一对话框中停止共享。"
       ],
       "after": [
         "链接可以显示文档的后续版本。文档归档、删除或标记为敏感后，链接将无法打开。将文档移动到另一个团队会撤销链接。",
-        "组织所有者或管理员可以在所选团队中打开 <strong>Security</strong> → <strong>Document sharing</strong>。在设置关闭期间关闭链接共享会阻止现有链接。要永久停用某个 URL，请对该链接选择 <strong>Stop sharing</strong>。再次共享文档会创建新 URL。"
+        "组织所有者或管理员可以在所选团队中打开 <strong>Security</strong> → <strong>Document sharing</strong>。在设置关闭期间关闭链接共享会阻止现有链接。要永久停用某个 URL，请对该链接选择 <strong>Stop sharing</strong>。再次共享文档会创建新 URL。",
+        "在<strong>文档共享</strong>中，<strong>所有团队相同</strong>会阻止各团队选择与组织不同的设置。所选团队中通过链接共享的文档列表也在这里，每项都有<strong>停止共享</strong>。"
+      ],
+      "items": [
+        "书面文档还有开关<strong>任何拥有链接的人均可查看</strong>，只要拥有该地址的人无需登录即可看到。对于网页，开关位于最前，下载选项位于<strong>发送文件以改为下载</strong>下。",
+        "电子表格、文件夹和线框图暂时无法通过链接共享。对话框会说明这一点，并说明你的组织何时关闭了链接共享。",
+        "带有链接的项目在其文件夹和<strong>Get Info</strong>中标记为<strong>通过链接共享</strong>。",
+        "如果链接仍然存在但无法再打开，开关会显示<strong>保留此链接</strong>。关闭它即可撤销该地址。",
+        "收件人无需账户。对于仅限一个地址的链接，他们按<strong>通过电子邮件发送验证码</strong>，从收件箱输入<strong>下载验证码</strong>，然后按<strong>下载</strong>。带有图片的书面文档会下载为 ZIP 文件。"
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>重命名</strong>（F2）会就地更改其名称。",
         "<strong>移动到…</strong>会打开文件夹选择器。你也可以将项目拖到文件夹上。如果移动会改变其可见范围，Nessie 会告诉你移动之后谁将能看到它，并先行询问。",
         "<strong>删除</strong>会对单个文档或小型文件夹询问一次。删除包含较多内容的文件夹，或同时删除多项内容时，会再次询问，因为这会为所有人删除其中的全部内容。删除无法撤销。"
+      ]
+    },
+    "copyItems": {
+      "title": "将文档复制到另一个文件夹",
+      "text": [
+        "你可以在顶层文件夹之间复制：我的文档、项目文件夹、空间和智能体的文档。在同一个顶层文件夹内，你可以移动项目，但不能复制。"
+      ],
+      "steps": [
+        "右键单击某个项目，选择<strong>移动到…</strong>，或先选中多个项目。",
+        "打开另一个顶层文件夹，选择这些项目应放置的位置。",
+        "阅读在那里将看到它们的人员，然后按<strong>复制到此处</strong>。<strong>移动到此处</strong>则会改为移动它们。"
+      ],
+      "items": [
+        "你也可以将项目拖到另一个文件夹上，此时会询问<strong>移动到此处</strong>还是<strong>复制到此处</strong>。拖放时按住 Alt 键（Mac 上为 Option 键），即可立即复制。如果你只能阅读原件，则拖动是复制它们的方式。",
+        "副本是一个新文档，包含当前文本、其标签和附件。它没有版本历史、评论、备注或共享设置。若从已发布的文档复制，则复制的是已发布的文本。",
+        "如果转移会向更多人显示受限内容，Nessie 会拒绝该转移；空间不足时，它会显示<strong>未复制——存储空间已满</strong>。"
+      ]
+    },
+    "archiveDocument": {
+      "title": "归档文档",
+      "steps": [
+        "打开文档。",
+        "按<strong>更多文档操作</strong>，然后选择<strong>归档文档</strong>。",
+        "按<strong>归档文档</strong>确认。"
+      ],
+      "after": [
+        "文档会离开其文件夹，但其版本历史会保留。“文档”中没有可将其恢复的按钮，因此只归档你已处理完毕的内容。只有当你有权管理该文档时，菜单才会出现。"
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "ZIP 最多包含 500 个项目和 60 MiB。它包含所选文件夹中你有权读取的内容。文档以 Markdown 或 HTML 到达，电子表格为 .xlsx，线框图为 .wf.zip，文件保持原始格式。若选择过大，请分批下载。"
       ]
     },
+    "keyboard": {
+      "title": "使用键盘操作",
+      "text": [
+        "在<strong>列</strong>和<strong>列表</strong>视图中，选中某个项目并使用以下按键。若写着 Ctrl，在 Mac 上请使用 Cmd。"
+      ],
+      "items": [
+        "上箭头和下箭头移动选择，按住 Shift 可选择一个范围。Home 和 End 跳转到第一个和最后一个项目。",
+        "Enter 打开该项目。右箭头打开文件夹，左箭头返回。",
+        "输入名称的开头，即可跳转到该项目。",
+        "F2 重命名，Delete 在询问后删除，Escape 取消选择。",
+        "Ctrl+A 全选，Ctrl+I 打开<strong>Get Info</strong>，Ctrl+Shift+N 新建文件夹。浏览器可能会保留 Ctrl+Shift+N 供自身使用。",
+        "Shift+F10 或菜单键会打开该项目的菜单。"
+      ]
+    },
     "phone": {
       "title": "在你的手机上",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "点按 + 按钮新建文档。菜单可新建文件夹、电子表格、数据表和线框图，导入电子表格以及上传文件。",
-        "点按某一行即可在其中书写。上方的按钮可为你选中的文字或接下来输入的内容设置格式。你可以发布文档并为版本命名。尚未保存的文字会保留在手机上。包含应用无法编辑内容的文档只能查看。",
+        "点按某一行即可在其中输入。上方的按钮会对你选中的文字或接下来输入的文字设置格式，编辑器还提供<strong>Task list</strong>、<strong>Divider</strong>、<strong>表格</strong>、<strong>Underline</strong>和<strong>Strikethrough</strong>。你可以发布文档并为版本命名。",
         "应用中可以新建、导入和编辑电子表格。请参阅 <spreadsheets>Spreadsheets</spreadsheets>。",
         "文本文件可以编辑。音频和视频在文件自身的页面上播放。PDF 和图片用手机的查看器打开。HTML 文件提供 <strong>Preview</strong> 和 <strong>Code</strong>，你在 Code 中所做的更改会自动保存。应用自行绘制页面，从不运行其中的脚本，因此在浏览器中看起来可能有所不同；按 <strong>Download</strong> 保存文件，即可在浏览器中打开。SVG 文件同样会绘制显示，线框图打开后页面和链接均可正常使用。点按 SVG 文件可放大查看。",
         "在线框图或 HTML 文件上点按 <strong>Edit with agent</strong>，会打开与可以修改它的智能体的聊天。该聊天仅你可见。所有能打开该文件的人都能看到已保存的内容。其他内容都在 <strong>More</strong> 菜单的 <strong>Details</strong> 中：版本、评论、共享，线框图还可以选择 <strong>Cards</strong> 或 <strong>Lines</strong>。",
         "要添加备注，请长按以选中段落中的文字，然后点按<strong>添加备注</strong>。点按带标记的段落即可阅读其备注并回复。如果选区跨过换行，备注只取换行前的文字。无法在代码块中选中文字来添加备注。",
-        "<strong>版本历史</strong>只显示一份文本，而不是两栏。删除的文字带有减号并加删除线。新增的文字带有加号并加下划线。"
+        "<strong>版本历史</strong>只显示一份文本，而不是两栏。删除的文字带有减号并加删除线。新增的文字带有加号并加下划线。",
+        "如果文档包含应用无法保留的内容，它会打开供阅读。<strong>Edit anyway</strong>会先询问，因为保存会删除编辑器无法保留的内容。",
+        "尚未保存的文字会保留在手机上。它们会显示为<strong>此设备上未保存的文字</strong>，在此处按<strong>恢复我的文字</strong>即可将其恢复。",
+        "项目菜单中有<strong>移动或复制</strong>。<strong>共享</strong>包括公开链接和下载链接，已发布的项目文档会提供<strong>让项目阅读此内容</strong>。",
+        "Excel 文件有<strong>工作簿预览</strong>、<strong>处理行</strong>和关联的进度电子表格。"
+      ]
+    },
+    "ownWindow": {
+      "title": "在独立窗口中打开文档",
+      "text": [
+        "在 <desktop>Nessie 桌面应用</desktop>中，打开文档或文件会为其提供一个独立窗口，标题为其名称。它具有相同的附件、版本历史、评论和编辑器，但没有侧栏。在浏览器中，文档会在你的文件夹旁边打开。"
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "已保存的版本和创建记录在文档存在期间一直保留。重命名、移动、归档和发布保留31天，列表会说明它能从哪一天起回答。被截断的列表会这样说明，绝不会看起来像是完整的。"
       ]
     },
+    "research": {
+      "title": "使用 DeepWater 开展研究",
+      "text": [
+        "DeepWater 会研究一个问题，并撰写一份报告，你可以在文档中打开它。在对话中消息框旁边的<strong>调研</strong>，或在<strong>文档</strong>下，都可以启动它。参见<deepwater>使用 DeepWater 进行调研</deepwater>。"
+      ]
+    },
     "agents": {
       "title": "智能体与文档",
       "text": [
@@ -343,6 +514,17 @@
       "title": "查看谁在文档中",
       "text": [
         "当其他人（人或智能体）也打开了同一份文档或 spreadsheet 时，他们的头像会出现在顶部，并在正文中标出其所在位置。将鼠标悬停在头像上，即可查看他们所在的位置。"
+      ]
+    },
+    "connected": {
+      "title": "ChatGPT 或 Claude 能用你的文档做什么",
+      "text": [
+        "你连接的程序以你的身份运行，且在你授予它的权限范围内。参见<connect>连接 ChatGPT 和 Claude</connect>。"
+      ],
+      "items": [
+        "ChatGPT 和 Claude 可以列出并阅读文档、创建和编辑草稿，以及修改电子表格。",
+        "连接到 Nessie 完整连接器的 Claude 和其他程序，还可以搜索文档、请求将草稿发布以供你批准、上传文件、编辑线框图以及处理表格。",
+        "如果你有权限，它们可以查看文档如何通过链接共享，并可以停止某个链接。它们无法创建链接。"
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "值得了解的事项",
       "items": [
         "文档归属于一个团队。其他团队的内容不会出现在这里，组织所有者和管理员也不例外。",
-        "已删除的文档无法恢复。已归档的文档会从其文件夹中消失，但其版本会被保留。",
+        "已删除的文档无法恢复。<archive>已归档</archive>的文档会保留其版本，但“文档”中没有可将其恢复的按钮。",
         "智能体遵循与人相同的访问规则。不被允许进入某个空间的智能体，无论谁提出请求，都无法读取其中的内容。",
         "ChatGPT 和 Claude 等已连接的 AI 应用可以以你的身份读取和编辑你的文档。参阅<connect>连接 ChatGPT 和 Claude</connect>。"
-      ]
-    },
-    "research": {
-      "title": "使用 DeepWater 开展研究",
-      "text": [
-        "在对话或回复串的消息输入框旁，或在<strong>文档</strong>中打开<strong>研究</strong>。如果无法使用，请按照设置提示操作；组织所有者或管理员可以为团队启用该功能。"
-      ],
-      "steps": [
-        "输入问题和背景，然后与 DeepWater 一起制定计划。回复规划助手，细化章节内容。开始前请检查其建议。",
-        "选择研究深度、章节详细程度和报告语言。高级设置包括搜索质量、来源语言、时效范围和写作风格。深度决定研究投入；章节详细程度并不代表确切字数。更改会随下次回复或启动操作一起发送。",
-        "选择完整报告或仅摘要，然后开始。研究卡片会在对话中更新。完整报告仍在生成时，即可打开已保存的摘要。在文档中打开结果以检查引用，或下载报告和来源。"
-      ],
-      "items": [
-        "取消操作会发送停止请求，请等待确认。停止的研究无法继续。重试导入只是重新保存已有结果，不会重新开展研究。如果访问权限发生变化，请按照提示开始新的研究。",
-        "尚未启动的研究任务说明是私密的。发布到 research.deepwater.live 的选项默认关闭；启用后，完成的报告将公开。",
-        "在报告详细程度中选择“学位论文”，即可采用详尽的章节、更充分的撰写和证据审查。这可能需要更长时间，篇幅并不固定。研究深度仍单独选择。“仅摘要”会跳过最终报告的撰写，包括学位论文。选择“让 DeepWater 决定”会将这两项详细程度设置交还给规划助手。"
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "“新建”菜单：文件夹、文档、Spreadsheet、网站、线框图和上传。",
-      "caption": "“新建”可添加文件夹、文档、spreadsheet、网站或线框图，也可以上传文件。"
+      "caption": "“新建”可添加文件夹、文档、电子表格、表格、网站或线框图，也可以上传文件。"
     },
     "website": {
       "alt": "一家咖啡馆的网站在聊天旁边打开，聊天对象是 Web Designer。页面标题已被选中，消息“把这个改短一点，并居中”即将发送。",
@@ -442,7 +608,7 @@
       "caption": "从“我的文档”中共享：选择一个人，以及对方是可以查看还是可以编辑。"
     },
     "menu": {
-      "alt": "文档的菜单：打开、编辑、获取信息、共享、版本历史、重命名、移动到、复制链接和删除。",
+      "alt": "文档菜单：打开、编辑、Get Info、共享、版本历史、重命名、移动到、复制链接和删除。",
       "caption": "右键单击任意文档或文件夹即可打开其菜单。"
     },
     "select": {

@@ -3,7 +3,7 @@
     "title": "Wie kan facturering zien",
     "text": [
       "Open <strong>Admin</strong> → <strong>Credits en facturering</strong>, of volg de factureringslink in een melding of toegangsmelding.",
-      "Eigenaren en beheerders van de organisatie kunnen voor alle teams in de organisatie de factuur, credits, abonnementen en betalingsgeschiedenis zien. Beheer je alleen een team, schakel dan naar dat team en open <strong>Credits en facturering</strong> om het <strong>Teamgebruik</strong> te bekijken. Alleen factureringsbeheerders van de organisatie kunnen het gedeelde saldo zien of betalingen doen."
+      "Eigenaren en beheerders van de organisatie kunnen de rekening, credits, abonnementen en betalingsgeschiedenis van alle teams in de organisatie zien. Beheer je alleen een team, schakel dan naar dat team en open <strong>Credits en facturering</strong> om het <strong>Teamgebruik</strong> te zien. Eigenaren en beheerders van de organisatie zijn de facturatiebeheerders van de organisatie: alleen zij zien het gedeelde saldo of doen betalingen."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Gebruik je een App Store-versie van Nessie, open je team dan in een webbrowser om betalingen te doen."
     ]
   },
+  "trial": {
+    "title": "Gebruik de gratis proefperiode",
+    "text": [
+      "Een nieuwe organisatie start met een gratis proefperiode voor de persoon die haar aanmaakt. De proefperiode dekt alleen hun zitplaats: betaald werk, zoals AI en cloudbrowsers, heeft nog steeds credits nodig.",
+      "Een herinnering in <strong>Meldingen</strong> noemt de dag waarop de proefperiode eindigt en biedt <strong>Facturering instellen</strong> aan. Alleen mensen die de facturering beheren zien die. Ze kunnen hem wegklikken, en hij komt de volgende dag terug."
+    ],
+    "items": [
+      "Iemand uitnodigen tijdens de proefperiode beëindigt de gratis periode. Voordat de uitnodiging werkt, is betaling nodig voor elke huidige zitplaats en de nieuwe. Je wordt gevraagd wanneer je de uitnodiging verstuurt, niet wanneer die wordt geaccepteerd.",
+      "Wanneer de proefperiode eindigt zonder betaling, vervangt een melding de pagina's van je team. Facturatiebeheerders kunnen vanuit die melding de facturering instellen; alle anderen krijgen te horen dat ze een eigenaar of beheerder van de organisatie moeten vragen. Het werk van het team wordt bewaard.",
+      "De gratis dagen worden achteraf niet in rekening gebracht."
+    ]
+  },
   "seats": {
     "title": "Plaatsen en uitnodigingen",
     "text": [
       "De vereisten voor plaatsen hangen af van je abonnement. Bij een abonnement met een vast aantal plaatsen kan een uitnodiging een beschikbare plaats nodig hebben. Zegt Nessie dat er geen zijn, annuleer dan een ongebruikte uitnodiging of neem contact op met support voor meer plaatsen.",
-      "Vraagt het versturen of opnieuw versturen om betaling, volg dan de volgende stap in de uitnodiging. Een eigenaar of beheerder van de organisatie kan <strong>Credits en facturering</strong> openen, de betaling afronden en daarna terugkeren om de uitnodiging opnieuw te versturen."
+      "Vraagt het versturen of opnieuw versturen om betaling, volg dan de volgende stap in de uitnodiging. Een eigenaar of beheerder van de organisatie kan <strong>Credits en facturering</strong> openen, de betaling afronden en daarna terugkeren om de uitnodiging opnieuw te versturen.",
+      "Of je het aantal zitplaatsen zelf kiest, hangt af van het abonnement. <strong>Te kopen zitplaatsen</strong> verschijnt alleen bij een abonnement met vaste zitplaatsen. Een factureringsperiode noemt de zitplaatsen <strong>Vaste zitplaatsen</strong> of <strong>Automatische zitplaatsen</strong> en laat zien hoeveel er waren in elk deel van de maand. Een <guests>gast</guests> gebruikt een betaalde zitplaats, net als elk ander lid."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Wanneer de credits op zijn, wordt werk waarvoor credits nodig zijn gepauzeerd. Gebruik waar dat wordt aangeboden <strong>Credits aanvragen</strong> om een factureringsbeheerder te waarschuwen, of neem contact op met je teambeheerder. Probeer de actie zelf opnieuw zodra er credits beschikbaar zijn."
     ]
   },
+  "usage": {
+    "title": "Zie wat er is gefactureerd en gebruikt",
+    "text": [
+      "<strong>Credits en facturering</strong> toont iets anders aan mensen die de facturering van de organisatie beheren dan aan de beheerders van een team."
+    ],
+    "items": [
+      "Eigenaren en beheerders van de organisatie zien <strong>Tot nu toe gefactureerd</strong> met de regels, en het <strong>Creditsaldo</strong> met een eventueel bedrag dat is gereserveerd voor werk dat nog bezig is. Bij elk bedrag staat wanneer het is vastgelegd.",
+      "Om één maand in detail te zien, druk je op <strong>Factureringsperioden bekijken</strong> en daarna op <strong>Cyclus bekijken</strong>. Dat toont de abonnementsregels, de <strong>Gebruikskosten</strong> met de credits die elk heeft verbruikt, het begin- en eindsaldo, en eventuele documenten, waaronder een <strong>Gebruiksoverzicht</strong> wanneer dat beschikbaar is.",
+      "De eigenaren en beheerders van een team die de facturering van de organisatie niet beheren, zien een pagina met de kop <strong>Teamgebruik</strong> voor het team waarin ze zitten, met <strong>Geregistreerde activiteit</strong>, <strong>Geregistreerd creditverbruik</strong> per bron en de <strong>Bewaarde creditgeschiedenis van het team</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kredietbudgetten",
     "text": [
-      "Kredietbudgetten stoppen betaald werk nooit; alleen een tegoed dat op is, doet dat. Een kredietdoel voor één run, of als standaard van een agent, is een advies: de agent probeert erbinnen te blijven en maakt het werk toch af.",
-      "Eigenaren, beheerders en factuurbeheerders zien elk budget en wat het heeft verbruikt onder <strong>Admin</strong> → <strong>Operationeel gebruik</strong>. Zegt een ouder budget dat het betaald werk stopt bij zijn limiet, kies dan een andere regel in de rij of druk op <strong>Verwijderen</strong>."
+      "Creditbudgetten stoppen betaald werk nooit; alleen op als de credits op zijn. Een agent kan voor elke run een standaarddoel voor credits hebben. Het is een advies: de agent probeert binnen dat doel te blijven en maakt het werk toch af. De webapp heeft er geen veld voor, dus vraag je Personal Assistant het in te stellen, of gebruik een gekoppelde app die agents mag wijzigen.",
+      "Eigenaren, beheerders en facturatiebeheerders zien elk budget en wat het heeft uitgegeven onder <strong>Admin</strong> → <strong>Gebruik van bewerkingen</strong>, op een pagina met de kop <strong>Gebruik en limieten</strong>. Als een oudere budget zegt dat het betaald werk stopt bij zijn plafond, kan een facturatiebeheerder in de rij <strong>Overnemen</strong> of <strong>Geen plafond op dit niveau</strong> kiezen, of op <strong>Verwijderen</strong> drukken."
+    ]
+  },
+  "storage": {
+    "title": "Beperk opgeslagen bestanden",
+    "text": [
+      "Opgeslagen bestanden hebben een eigen ruimtelimiet, los van credits. Eigenaren en beheerders van de organisatie stellen die in."
+    ],
+    "steps": [
+      "Schakel naar het team dat je wilt, open dan <strong>Admin</strong> → <strong>Gebruik van bewerkingen</strong> en zoek <strong>Opslagquota</strong>.",
+      "Elke rij toont hoeveel er is opgeslagen: voor de organisatie, het gekozen team en elk project van dat team.",
+      "Typ naast een rij een limiet in GB en verlaat het veld. Het wordt vanzelf opgeslagen. Laat het leeg voor onbeperkt."
+    ],
+    "after": [
+      "Eén limiet geldt voor elk nieuw bestand: die van het team als er een is, anders die van het project, anders die van de organisatie. Een bestand dat de opslag boven die limiet zou brengen, wordt geweigerd. Creditbudgetten wijzigen de opslaglimieten niet."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Verandert een aanbod, druk dan op <strong>Bijgewerkte opties bekijken</strong> en kies opnieuw. Stopt automatisch opwaarderen, controleer dan de betaalmethode en de factureringsmelding voor de volgende stap."
     ]
   },
+  "addOns": {
+    "title": "Abonnementen en add-ons beheren",
+    "text": [
+      "Wanneer <strong>Abonnementen en add-ons</strong> in <strong>Credits en facturering</strong> verschijnt, kunnen eigenaren en beheerders van de organisatie beschikbare aanbiedingen en huidige abonnementen bekijken. Wil je een add-on annuleren, controleer dan <strong>Eindigt</strong> en druk daarna op <strong>Annulering bevestigen</strong>."
+    ]
+  },
   "history": {
     "title": "Een factureringsperiode bekijken of een factuur downloaden",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Is de geschiedenis nog niet verwerkt, druk dan op <strong>Geschiedenis vernieuwen</strong> om opnieuw te controleren. Zie je afzonderlijke geschiedenissen voor <strong>Live facturering</strong> en <strong>Sandbox · testbetalingen</strong>, kies dan de gewenste."
-    ]
-  },
-  "addOns": {
-    "title": "Abonnementen en add-ons beheren",
-    "text": [
-      "Wanneer <strong>Abonnementen en add-ons</strong> in <strong>Credits en facturering</strong> verschijnt, kunnen eigenaren en beheerders van de organisatie beschikbare aanbiedingen en huidige abonnementen bekijken. Wil je een add-on annuleren, controleer dan <strong>Eindigt</strong> en druk daarna op <strong>Annulering bevestigen</strong>."
     ]
   },
   "recovery": {

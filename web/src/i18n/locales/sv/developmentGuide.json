@@ -75,7 +75,7 @@
       "Beskriv uppgiften under <strong>Vad ska Codex göra?</strong> och tryck på <strong>Starta</strong>.",
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
     ],
-    "assistant": "Välj den personliga assistentens modell under dess <strong>Inställningar → Modell</strong>. Om modellen körs på en lokal värd kontrollerar du att värden är online. Startdialogen använder Codex på den valda datorn. Om starten behöver godkännande eller Nessie inte kan avgöra om Codex startade väljer du <strong>Öppna konversation</strong> och kontrollerar assistentens svar innan du startar igen.",
+    "assistant": "Välj den personliga assistentens modell under <strong>Om → Modell</strong>. Om modellen körs på en lokal värd, kontrollera att värden är online. Om kodningssessionen behöver godkännande eller Nessie inte kan avgöra om den har startat, välj <strong>Öppna konversationen</strong> och kontrollera assistentens svar innan du startar om.",
     "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om startbegäran inte nådde Nessie och dialogen erbjuder <strong>Försök igen</strong> använder du det för att försöka med samma begäran igen. Om datorn inte kan öppna mappen, rätta undermappen eller välj en annan mapp och starta sessionen igen."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "En dators flik Personer i Nessie: en omkopplare för alla i teamet, ägaren och en person med Kan använda, samt ett projekt.",
       "caption": "Personer avgör vem som får använda datorn; Agenter avgör vilka agenter."
     }
+  },
+  "unattended": {
+    "title": "Låt agenter arbeta med ärenden när du är borta",
+    "text": [
+      "Att slå på en agent för en dator är behörigheten att arbeta med ärenden där. Det finns ingen särskild behörighet att ge och inget annat att förnya."
+    ],
+    "steps": [
+      "Öppna datorn under <strong>Admin</strong> › <strong>Datorer</strong> och välj <strong>Agenter</strong>.",
+      "Slå på agenten som arbetar med dina ärenden.",
+      "Ställ in ärendeflödet på projektets tavla med <strong>Sätt upp med Project Manager</strong>.",
+      "För att stoppa agenten från att arbeta på den datorn, slå av den igen. Den skickar inga fler kommandon dit och stänger sina ärendesessioner på datorn."
+    ],
+    "after": [
+      "Ärendearbete körs under datorns konto, med det kontots Git- och kodningsinloggningar. Tekniska frågor och godkännanden kommer fortfarande till dig, om inte datorns ägare har låtit ärendeagenten svara på sina egna frågor. Att slå av agenten är hur du stoppar den: inget avslutar ärendearbete efter ett visst antal timmar eller en viss kostnad.",
+      "Listan <strong>Stående åtkomst</strong> under fliken <strong>Aktivitet</strong> på en dator innehåller bara tidigare poster. Du behöver inte ställa in något där."
+    ]
   }
 }

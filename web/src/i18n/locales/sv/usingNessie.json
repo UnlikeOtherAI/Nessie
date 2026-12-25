@@ -59,6 +59,96 @@
         "Administration och Dina inställningar har samma sidor som webbappen; vad du ser beror på din roll. Länkar till Nessie-sidor i en agents svar eller på ett kort öppnas i appen. Delade länkar och offentliga formulär öppnas i en webbläsare.",
         "Skaka telefonen eller surfplattan för att rapportera ett problem. Feedback öppnas med en bild av skärmen bifogad, som du kan ta bort innan du skickar. Inget händer medan ett lösenord eller en nyckel syns på skärmen."
       ]
+    },
+    "searchCovers": {
+      "title": "Vad sökningen täcker",
+      "text": [
+        "Den fullständiga sökningssidan letar i dessa grupper och visar endast det du får öppna: Agenter, Appar, Anslagstavlor, Kanaler, Datorer, Anslutna konton, Konversationer, Kundposter, Instrumentppaneler, Dokument, Agentmail, Anslutna mejl, Minne, Meddelanden, Personer, Projekt, Dokumentutrymmen, Batchjobb, Datorsessioner, Ärenden och Utlösare.",
+        "<strong>Fulltext</strong> hittar de ord du skrev. <strong>Semantisk</strong> behåller deträffarna och lägger till träffar efter betydelse bland meddelanden, ärenden, dokument och minnen."
+      ],
+      "after": [
+        "En rad ovanför resultaten berättar när en grupp bara gav en del av sina resultat, tog för lång tid, inte kunde nås, ännu inte är ansluten, eller inte söks eftersom dess avsnitt är avstängt för dig."
+      ]
+    },
+    "alertKinds": {
+      "title": "Vad som hamnar i Aviseringar",
+      "text": [
+        "Vilka av dessa du ser beror på din roll och på vad du deltar i."
+      ],
+      "terms": [
+        {
+          "term": "Konversationer",
+          "meaning": "Någon nämner dig, publicerar ett meddelande, eller ringer dig och du missar det. Se <calls>Samtal</calls>."
+        },
+        {
+          "term": "Inbjudningar",
+          "meaning": "Du bjuds in till ett team. Tryck på <strong>Acceptera</strong> på raden."
+        },
+        {
+          "term": "Godkännanden",
+          "meaning": "En person eller en agent behöver ditt godkännande."
+        },
+        {
+          "term": "Arbete",
+          "meaning": "Arbete tilldelas dig, en påminnelse om en uppgift är förfallen, eller ett ärende du följer ändras."
+        },
+        {
+          "term": "Dokument",
+          "meaning": "Kunskap publiceras för dig, ett dokument delas med dig, eller en synkad fil behöver ditt beslut."
+        },
+        {
+          "term": "Automatiseringar",
+          "meaning": "En schemalagd uppgift slutar, en körning av ett arbetsflöde misslyckas, ett batchjobb behöver uppmärksamhet, en källa till en anslagstavla slutar synkronisera, eller en ärendeutlösare behöver maskinåtkomst."
+        },
+        {
+          "term": "Datorer och kodning",
+          "meaning": "En kodningssession behöver dig eller har slutförts, eller dokumentsynk eller en lokal modell på din dator behöver uppmärksamhet."
+        },
+        {
+          "term": "Anslutningar",
+          "meaning": "Ett e-post- eller kalenderkonto som tillhör dig slutar fungera, eller en Kunder-kanal behöver uppmärksamhet."
+        },
+        {
+          "term": "Administration",
+          "meaning": "Budgetar, fakturering för team, automatisk teamåtkomst, ansökningar om telefonnummer och oro över någon du övervakar, för de personer som ansvarar för dem."
+        }
+      ],
+      "after": [
+        "Att tysta en konversation stoppar dess pushnotiser, inte dess aviseringar. För att välja vad som når dina enheter, se <kinds>vad du kan få meddelanden om</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Skicka feedback",
+      "steps": [
+        "Öppna din kontomeny och välj <strong>Skicka feedback</strong>. Sidan <strong>Feedback</strong> öppnas.",
+        "Tryck på <strong>Skicka feedback</strong>.",
+        "Fyll i <strong>Titel</strong> och <strong>Detaljer</strong>. Beskriv vad som hände och vad du väntade dig.",
+        "För att lägga till en skärmbild eller en annan fil, tryck på <strong>Bifoga fil</strong>.",
+        "Tryck på <strong>Skicka feedback</strong>."
+      ],
+      "text": [
+        "Feedback registreras som ett ärende på GitHub som innehåller ditt namn och din e-postadress. Som standard hamnar den i Nessies publika arkiv, så skriv inget privat i den. Den bifogade filen själv kopieras inte dit, bara dess namn."
+      ],
+      "after": [
+        "<strong>Din feedback</strong> listar det du har skickat. <strong>Skickad till GitHub</strong> har en länk <strong>Visa ärende</strong>. <strong>Registrerad</strong> betyder att Nessie sparade den utan att skapa ett ärende, och <strong>Sändning misslyckades</strong> betyder att det misslyckades att skapa ärendet, även om Nessie behöll din text."
+      ]
+    },
+    "strip": {
+      "title": "Meddelandet ovanför appen",
+      "text": [
+        "De personer som kör Nessie kan visa ett kort meddelande i en rad ovanför appen. Om det har en länk, markera raden för att öppna den. Tryck på × för att avfärda det på den enheten. En ny version av meddelandet visas igen."
+      ]
+    },
+    "accounts": {
+      "title": "Använda flera konton",
+      "steps": [
+        "Öppna din kontomeny.",
+        "Tryck på <strong>+</strong> bredvid ditt namn (<strong>Lägg till ett annat konto</strong>) och logga in.",
+        "För att byta konto, öppna menyn igen och välj det andra."
+      ],
+      "after": [
+        "En enhet rymmer upp till sex konton. För att lägga till ett till efter det, logga ut från ett av dem. Med fler än ett inloggat anger utloggningsposten vilket konto den loggar ut."
+      ]
     }
   }
 }

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "여러분이 할 일",
+    "text": [
+      "보드에서 카페의 봄 메뉴를 계획합니다. 프로젝트 하나, 보드 하나, 티켓 세 개를 만들고, 그중 하나는 에이전트가 끝내게 합니다."
+    ],
+    "items": [
+      "조직 소유자 또는 관리자여야 합니다(<roles>액세스 수준</roles> 참고). 에이전트에게 티켓 도구와 그것을 시작하는 규칙을 줄 수 있는 사람은 이들뿐이기 때문입니다.",
+      "여러분이 소유하고 모델을 골라 둔 비공개 에이전트가 필요합니다. <firstAgent>첫 에이전트 만들기</firstAgent>를 참고하세요. 비공개와 공유의 차이는 <sharing>누가 사용할 수 있고 누가 바꿀 수 있는지</sharing>에서 확인하세요."
+    ]
+  },
+  "project": {
+    "title": "1. 프로젝트와 보드 만들기",
+    "steps": [
+      "<strong>프로젝트</strong>에서 <strong>새 프로젝트</strong>를 고르세요. <strong>프로젝트 만들기</strong> 대화상자가 열립니다.",
+      "<strong>이름</strong>에 <strong>봄 메뉴</strong>를 입력하고 <strong>프로젝트 만들기</strong>를 고르세요. 프로젝트가 열리며, 보드 하나 <strong>메인 보드</strong>가 이미 들어 있습니다.",
+      "<strong>프로젝트</strong> 목록에서 <strong>봄 메뉴</strong> 아래의 <strong>새 보드</strong>를 고르세요. <strong>보드</strong> 옆의 더하기 버튼입니다. <strong>새 보드</strong> 대화상자가 열립니다.",
+      "<strong>이름</strong>에 <strong>메뉴 출시</strong>를 입력하고, <strong>기본 열로 시작</strong>은 그대로 두고 <strong>보드 만들기</strong>를 고르세요. 새 보드가 열리며 열은 <strong>할 일</strong>, <strong>진행 중</strong>, <strong>검토</strong>, <strong>완료</strong>입니다."
+    ]
+  },
+  "tickets": {
+    "title": "2. 티켓 세 개 추가하고 하나 옮기기",
+    "steps": [
+      "<strong>메뉴 출시</strong>에서 <strong>새 작업</strong>을 고르고, <strong>제목</strong>에 <strong>봄 메뉴 세 가지 제안</strong>을 입력한 다음 <strong>작업 만들기</strong>를 고르세요. 티켓이 <strong>할 일</strong>에 나타납니다.",
+      "같은 방식으로 두 개를 더 추가하세요. 제목은 <strong>새 메뉴 가격 정하기</strong>와 <strong>메뉴판 인쇄하기</strong>입니다. 이제 <strong>할 일</strong>에 카드 세 장이 있습니다.",
+      "카드 <strong>새 메뉴 가격 정하기</strong>를 <strong>진행 중</strong>으로 끌어 놓으세요. 카드는 그곳에 남고, 그 열의 상태가 이제 카드 상태가 됩니다."
+    ],
+    "after": [
+      "각 열이 무엇을 뜻하는지는 <columns>열</columns>을 참고하세요."
+    ]
+  },
+  "agent": {
+    "title": "3. 에이전트가 티켓을 처리하도록 설정하기",
+    "text": [
+      "에이전트는 티켓을 사용할 도구와 시작하라는 규칙을 갖추기 전에는 티켓에서 일을 시작하지 않습니다."
+    ],
+    "steps": [
+      "<strong>관리</strong> → <strong>에이전트</strong> → <strong>내 것</strong>을 열고 여러분의 에이전트를 고른 다음 <strong>고급</strong> → <strong>접근</strong>을 선택하세요. <strong>도구와 앱</strong> 아래 <strong>프로젝트와 티켓</strong>에서 <strong>티켓 읽기</strong>, <strong>티켓에 댓글 달기</strong>, <strong>티켓 이동</strong>을 켜세요. 각 스위치는 누를 때마다 저장됩니다.",
+      "<strong>트리거</strong> 탭을 고른 다음 <strong>직접 트리거 추가</strong>를 선택하세요. <strong>트리거 이름</strong>에 <strong>Spring menu tickets</strong>를 입력하고, 트리거 유형으로 <strong>티켓 변경</strong>을 고르세요. 양식에 티켓 설정이 나타납니다.",
+      "<strong>작업 프로젝트</strong> 아래에서 <strong>봄 메뉴</strong>를, <strong>보드</strong> 아래에서 <strong>메뉴 출시</strong>를 고르세요. <strong>워크플로 지침</strong>에 다음을 씁니다. <em>Read the ticket. Add a comment with three spring dish ideas, one line each. Then move the ticket to Review.</em> 그다음 <strong>트리거 만들기</strong>를 선택하세요. 트리거가 <strong>트리거</strong> 탭에 나열됩니다."
+    ]
+  },
+  "handover": {
+    "title": "4. 티켓을 에이전트에게 넘기기",
+    "steps": [
+      "<strong>프로젝트</strong> → <strong>봄 메뉴</strong> → <strong>메뉴 출시</strong>로 돌아가 <strong>봄 메뉴 세 가지 제안</strong>을 여세요. <strong>담당자</strong> 아래에서 여러분의 에이전트를 고르세요. 선택은 즉시 저장되고 작업을 시작합니다.",
+      "같은 티켓에서 <strong>작업 스레드 열기</strong>를 고르세요. 에이전트가 일하는 모습이 보이며, 진행 상황을 그곳에 올립니다."
+    ],
+    "after": [
+      "에이전트와의 대화에서도 <strong>진행 중</strong> 아래에 <strong>작업 시작</strong> 카드가 나타납니다. <started>에이전트가 여러분의 티켓에서 시작할 때</started>를 참고하세요."
+    ]
+  },
+  "check": {
+    "title": "제대로 됐는지 확인하기",
+    "text": [
+      "티켓에 봄 메뉴 아이디어 세 개가 담긴 새 댓글이 있고, 그 카드가 <strong>검토</strong>에 있어야 합니다. 그렇지 않다면:"
+    ],
+    "items": [
+      "티켓에 <strong>이 담당자에게 설정된 트리거가 없습니다.</strong>라고 나옵니다. 규칙이 없거나, 다른 보드를 가리키고 있습니다. 트리거의 <strong>작업 프로젝트</strong>와 <strong>보드</strong>를 확인한 다음, <strong>담당자</strong>에서 에이전트를 다시 고르세요. <trigger>티켓에서 작업 시작하기</trigger>를 참고하세요.",
+      "에이전트는 실행되었지만 댓글을 달지 않았거나 카드를 옮기지 않았습니다. 3단계의 세 도구 스위치를 확인하세요. <access>사용할 수 있는 것 고르기</access>를 참고하세요."
+    ]
+  },
+  "next": {
+    "title": "다음 단계",
+    "items": [
+      "<trigger>티켓에서 작업 시작하기</trigger>: 티켓이 열에 들어가면 작업을 시작하고, 무엇이 작업을 끝내는지 고릅니다.",
+      "<projectCreate>프로젝트 만들기</projectCreate>: 공개 범위, 구성원, 설정.",
+      "<knowledge>팀과 에이전트가 쓸 수 있는 곳에 문서 두기</knowledge>.",
+      "<coding>에이전트가 티켓의 코드를 작성하게 하기</coding>."
+    ]
+  }
+}

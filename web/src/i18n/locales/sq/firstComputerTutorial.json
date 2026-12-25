@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do ta lidhni Mac-un ose kompjuterin tuaj Windows me ekipin tuaj në Nessie, do t’i lejoni një agjenti ta përdorë dhe do t’i kërkoni agjentit të shkruajë një skedar atje. Agjenti e shkruan në një kopje të veçantë, kështu që skedarët tuaj mbeten ashtu si janë derisa t’i miratoni."
+    ],
+    "items": [
+      "Një Mac me çip Apple (M1 ose më i ri) me macOS 15 ose më të ri, ose një kompjuter 64-bit me Windows 10 ose 11. Udhëzuesi i instalimit ka detajet për <mac>Mac</mac> dhe <windows>Windows</windows>.",
+      "Një llogari Nessie në ekipin për të cilin do të punojë kompjuteri, e hapur në shfletuesin tuaj të uebit me atë ekip të zgjedhur. Nuk ju duhet rol i veçantë për të lidhur kompjuterin tuaj.",
+      "Një agjent privat i juaji. Ky mësim e quan <strong>Ndihmësi i kafenesë</strong>. Për ta bërë një, shihni <agent>Krijoni agjentin tuaj të parë</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Instaloni dhe lidhni Nessie Computer",
+    "steps": [
+      "Në kompjuterin që po lidhni, hapni <strong>Admin</strong> → <strong>Kompjuterët</strong> dhe zgjidhni <strong>Shkarko për Mac</strong> ose <strong>Shkarko për Windows</strong>. Instaluesi shkarkohet.",
+      "Instaloni. Në Mac, hapni skedarin, tërhiqni <strong>Nessie Computer</strong> te Aplikacionet, hapeni dhe lejoni ndihmësin e tij në sfond te Cilësimet e sistemit nëse macOS e pyet. Në Windows, nisni instaluesin, kontrolloni që botuesi të jetë UnlikeOtherAI s.r.o., dhe pastaj hapni <strong>Nessie Computer</strong> nga Start. Aplikacioni shfaq një kod tetë shifror.",
+      "Te Nessie Computer, zgjidhni <strong>Hap Nessie për të përfunduar</strong>. Nessie hapet në shfletuesin tuaj me dritaren <strong>Shto një kompjuter</strong> që tregon kompjuterin me të cilin lidhet kodi.",
+      "Kontrolloni emrin e kompjuterit dhe ekipin, pastaj zgjidhni <strong>Lidh</strong>. Nessie e teston lidhjen dhe pastaj shfaq <strong>Kompjuteri u lidh</strong>, me dosjen që agjentët mund ta përdorin: një dosje e quajtur Nessie në dosjen tuaj të shtëpisë.",
+      "Zgjidhni <strong>Vazhdo</strong>, mos e ndani me askënd, dhe zgjidhni <strong>Ruaj dhe zgjidh agjentët</strong>. Faqja e kompjuterit hapet te skeda <strong>Agjentët</strong>."
+    ],
+    "after": [
+      "Kodi funksionon vetëm një herë dhe zgjat dhjetë minuta. Nëse ka skaduar, merrni një të ri në Nessie Computer. <connect>Hapat e lidhjes</connect> mbulojnë rastet e tjera."
+    ]
+  },
+  "allow": {
+    "title": "2. Lejoni një agjent ta përdorë",
+    "steps": [
+      "Ndizni çelësin pranë <strong>Ndihmësi i kafenesë</strong>. Ruhet menjëherë, dhe agjenti tani mund ta përdorë këtë kompjuter brenda asaj që lejon Nessie Computer atje.",
+      "Hapni <strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Të mijat</strong>, zgjidhni <strong>Ndihmësi i kafenesë</strong> dhe zgjidhni <strong>Hap bisedën</strong>. Biseda juaj private me agjentin hapet."
+    ]
+  },
+  "ask": {
+    "title": "3. Kërkojini agjentit të bëjë diçka",
+    "text": [
+      "Punën në një kompjuter e filloni nga biseda. Zgjidhni çfarë mund të bëjë agjenti atje për këtë kërkesë të vetme."
+    ],
+    "steps": [
+      "Zgjidhni butonin <strong>Ekzekuto në kompjuter</strong> te kutia e mesazhit. Hapet një dritare me të njëjtin emër, me <strong>Ndihmësi i kafenesë</strong> nën <strong>Agjenti</strong>.",
+      "Nën <strong>Çfarë mund të bëjë</strong>, zgjidhni <strong>Shkruaj dhe shqyrto një kopje drafti</strong>. Kompjuteri juaj shfaqet nën <strong>Kompjuteri</strong> si <strong>Kompjuteri privat</strong>; zgjidheni nëse nuk është zgjedhur tashmë.",
+      "Te <strong>Udhëzimi</strong>, shkruani: “Shkruaj një skedar të quajtur specials.txt me specialet e sotme: tortë karote £3 dhe supë domate £4.50. Pastaj listo çfarë ndryshove.”",
+      "Zgjidhni <strong>Fillo ekzekutimin në kompjuter</strong>. Udhëzimi juaj shfaqet në bisedë, dhe agjenti punon dhe përgjigjet se ka krijuar <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Shikoni çfarë bëri",
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Kompjuterët</strong>, zgjidhni kompjuterin tuaj dhe zgjidhni <strong>Aktiviteti</strong>. Nën <strong>Pret miratimin tuaj</strong> shihni <strong>Ndryshime në një skedar</strong>.",
+      "Hapni dosjen Nessie në dosjen tuaj të shtëpisë. Ajo nuk e përmban <code>specials.txt</code>, sepse agjenti shkroi në një kopje dhe ju nuk e keni miratuar."
+    ],
+    "after": [
+      "Lëreni ndryshimin ashtu si është tani. Miratimi i tij kërkon të konfirmoni kush jeni; <activity>seksioni i aktivitetit të kompjuterit</activity> mbulon shqyrtimin e ndryshimeve."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Ka funksionuar nëse përgjigja e agjentit përmend <code>specials.txt</code> dhe skeda <strong>Aktiviteti</strong> e kompjuterit liston <strong>Ndryshime në një skedar</strong>."
+    ],
+    "items": [
+      "<strong>Asnjë kompjuter nuk është gati</strong>, e ndjekur nga një arsye, te dritarja <strong>Ekzekuto në kompjuter</strong>. Nëse thotë se asnjë kompjuter nuk është ndarë me këtë agjent këtu, ndizni çelësin e agjentit te skeda <strong>Agjentët</strong> e kompjuterit. Nëse thotë se kompjuterët që mund të përdorte janë jashtë linje, zgjojeni kompjuterin dhe hapni Nessie Computer: shihni <offline>Ktheni një kompjuter në linjë</offline>.",
+      "Agjenti u përgjigj por asgjë nuk pret miratimin. Pyesni përsëri me <strong>Shkruaj dhe shqyrto një kopje drafti</strong> dhe mbani “listo çfarë ndryshove” në udhëzim, që agjenti të shqyrtojë kopjen e vet."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vijon",
+    "items": [
+      "<whoCanUse>Vendosni kush tjetër mund ta përdorë kompjuterin</whoCanUse>.",
+      "<operations>Shihni çfarë tjetër mund të bëjë një agjent me një kompjuter</operations>.",
+      "<codingTicket>Kërkoni nga një agjent të shkruajë kod për një biletë</codingTicket>.",
+      "<ownModel>Ekzekutoni një agjent në një model në kompjuterin tuaj</ownModel>."
+    ]
+  }
+}

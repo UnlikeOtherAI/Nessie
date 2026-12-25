@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Apa yang akan Anda lakukan",
+    "text": [
+      "Anda akan memutuskan berapa biaya AI di Juniper Studio, studio desain fiktif. Di akhir, dua tingkat model termahal hanya terbuka untuk admin, satu agen berjalan pada tingkat yang Anda pilih, Anda tahu apa yang membatasi pengeluaran dan Anda tahu di mana membaca apa yang sudah dipakai.",
+      "Nessie tidak punya anggaran yang menghentikan pekerjaan pada angka yang Anda tetapkan. Kredit dibayar di muka, dan pekerjaan yang memerlukannya akan berhenti saat kredit habis."
+    ],
+    "items": [
+      "Anda memiliki organisasi atau menjadi salah satu adminnya, dan Anda mengelola penagihannya. Lihat <whoBills>Siapa yang dapat melihat penagihan</whoBills>.",
+      "Penagihan sudah disiapkan untuk organisasi. Lihat <setUp>Siapkan penagihan</setUp>.",
+      "Satu agen untuk mencoba sebuah tingkat. Lihat <firstAgent>Buat agen pertama Anda dan beri pekerjaan</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Bandingkan biaya setiap tingkat",
+    "steps": [
+      "Di bilah kiri pilih <strong>Admin</strong>, lalu <strong>Model AI</strong>. Temukan <strong>Tingkat yang dipilih orang</strong>, yang mencantumkan tingkat dari <strong>Rendah</strong> sampai <strong>Ultra</strong>.",
+      "Baca baris di setiap entri yang menunjukkan berapa banyak balasan atau tugas yang lebih panjang yang dibeli sejumlah kredit. Tingkat yang lebih tinggi membeli lebih sedikit."
+    ],
+    "after": [
+      "Angka-angkanya adalah perkiraan dari harga model saat ini, bukan penawaran. Tingkat yang bertuliskan <strong>Tidak tersedia di sini.</strong> tidak dapat dipilih, dan Anda dapat mengabaikannya di bawah."
+    ]
+  },
+  "limit": {
+    "title": "2. Batasi tingkat mahal hanya untuk admin",
+    "steps": [
+      "Di ujung baris <strong>Max</strong>, di bawah <strong>Organisasi</strong>, pilih <strong>Hanya admin</strong>.",
+      "Lakukan hal yang sama pada baris <strong>Ultra</strong>. Setiap perubahan disimpan saat Anda memilihnya."
+    ],
+    "after": [
+      "Sekarang hanya admin yang dapat memilih <strong>Max</strong> atau <strong>Ultra</strong> untuk sebuah agen. Siapa pun yang sebelumnya bisa berbicara dengan agen tetap bisa."
+    ]
+  },
+  "agent": {
+    "title": "3. Pilih tingkat untuk satu agen",
+    "steps": [
+      "Pilih <strong>Admin</strong>, lalu <strong>Agen</strong>, dan tekan agen Anda. Agen itu terbuka di tab <strong>Tentang</strong>.",
+      "Di bawah <strong>Model</strong>, pilih <strong>Sedang</strong>, yang cocok untuk sebagian besar pekerjaan. Pilihan itu disimpan, dan agen memakainya mulai dari jalannya berikutnya."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Tetapkan apa yang membatasi pengeluaran",
+    "steps": [
+      "Pilih <strong>Admin</strong>, lalu <strong>Pemakaian + Penagihan</strong>. <strong>Kredit dan penagihan</strong> terbuka. Baca <strong>Saldo kredit</strong>: inilah yang dapat dipakai pekerjaan sebelum berhenti.",
+      "Baca baris di bawah <strong>Beli kredit</strong> dan <strong>Pengisian ulang otomatis</strong>, yang menyatakan apakah pengisian ulang otomatis aktif. Biarkan mati, sehingga tidak ada yang menambah kredit tanpa sepengetahuan Anda."
+    ],
+    "after": [
+      "Jika nanti Anda menyalakan pengisian ulang otomatis, setiap opsi yang dapat Anda pilih menyatakan jumlah maksimum yang akan ditambahkannya dalam sebulan."
+    ]
+  },
+  "usage": {
+    "title": "5. Temukan apa yang sudah dipakai",
+    "steps": [
+      "Di <strong>Kredit dan penagihan</strong>, baca <strong>Tagihan sejauh ini</strong> untuk biaya periode ini.",
+      "Tekan <strong>Lihat siklus penagihan</strong>, lalu <strong>Lihat siklus</strong> pada satu bulan. <strong>Biaya pemakaian</strong> mencantumkan apa saja yang memakai kredit."
+    ],
+    "after": [
+      "Organisasi baru mungkin belum memiliki siklus. Halaman itu kemudian bertuliskan <strong>Belum ada siklus penagihan.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Periksa bahwa ini berhasil",
+    "text": [
+      "Di <strong>Model AI</strong>, baris <strong>Max</strong> dan <strong>Ultra</strong> menampilkan <strong>Hanya admin</strong>, dan <strong>Model</strong> agen Anda menampilkan <strong>Sedang</strong>."
+    ],
+    "items": [
+      "Anda tidak dapat mengubah siapa yang boleh memilih tingkat: hanya pemilik dan admin organisasi yang dapat mengatur kolom <strong>Organisasi</strong>. Lihat <access>Siapa yang dapat memilih tingkat</access>.",
+      "<strong>Beli kredit</strong> dan <strong>Pengisian ulang otomatis</strong> tidak dapat ditekan, atau halamannya tidak ditampilkan kepada Anda: tanyakan kepada orang yang mengelola penagihan. Lihat <whoBills>Siapa yang dapat melihat penagihan</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<budgets>Anggaran kredit</budgets> menjelaskan apa yang ditampilkan anggaran lama dan mengapa anggaran itu tidak menghentikan pekerjaan.",
+      "<topUp>Beli kredit atau siapkan pengisian ulang otomatis</topUp>.",
+      "<levels>Tingkat model</levels> dan <thinking>Berpikir</thinking> menjelaskan apa yang diubah setiap pilihan.",
+      "<ownModel>Jalankan agen dengan model di komputer Anda sendiri</ownModel>, yang tidak memakai kredit organisasi Anda."
+    ]
+  }
+}

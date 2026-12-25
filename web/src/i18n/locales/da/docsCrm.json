@@ -150,5 +150,89 @@
     "text": [
       "Hvis en oprettelsesdialog siger, at anmodningen afventer et resultat, skal du bruge <strong>Prøv igen</strong> i dialogen. Nessie kontrollerer den samme anmodning og holder dens oplysninger låst, indtil resultatet er kendt. Vent på det oprindelige resultat, før du starter en ny post."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importér kontakter fra et regneark",
+    "text": [
+      "Brug dette til en liste, du allerede har i et regneark. Det kræver, at kunderegistreringer er opsat for det valgte team."
+    ],
+    "steps": [
+      "Åbn <strong>Tilføj kontakter</strong>, vælg <strong>Importér</strong> og derefter <strong>Fil</strong>. Upload en CSV-, XLSX-, XLS- eller ODS-fil med en overskriftsrække, eller vælg <strong>Brug et regneark gemt i Dokumenter</strong>, find det og vælg det. Et gemt regneark læses, som det var, da det blev gemt; senere redigeringer medtages ikke.",
+      "Hvis Nessie ikke kan se, hvad kolonnerne indeholder, beder den dig om at <strong>Sig, hvad hver kolonne indeholder.</strong> Vælg et felt, <strong>Udelad</strong> eller <strong>Et nyt detalje…</strong> for hver kolonne. Én kolonne skal indeholde navnet. Brug <strong>Skift regneark eller overskriftsrække</strong>, hvis den læste den forkerte.",
+      "Gennemgå de fundne personer. Fjern flueben ved dem, du ikke vil have, søg med <strong>Find i disse personer</strong>, og åbn <strong>Vis dem</strong> for at se rækker, der ikke kan tilføjes, for eksempel en ugyldig e-mailadresse eller et telefonnummer uden landekode. <strong>Skift</strong> ved siden af kolonnerne går tilbage til tilknytningen.",
+      "Vælg en liste under <strong>Tilføj til liste</strong>, hvis du vil, og tryk derefter på <strong>Tilføj … kontakter</strong>. Personer, der allerede er i dine kontakter, tilføjes ikke igen, men kommer stadig med på listen.",
+      "Når den er færdig, viser <strong>Se hvilke</strong> hvad der skete med hver række. <strong>Åbn person</strong> viser registreringen, <strong>Kør denne række igen</strong> prøver en usikker en gang til, og <strong>Hent CSV med problemer</strong> gemmer de rækker, der havde problemer."
+    ],
+    "after": [
+      "Én import tager en fil på op til 8 MB, 10.000 rækker, 100 kolonner og 20 regneark.",
+      "Hvis du lukker dialogen, mens den tilføjer, sættes importen på pause. Åbn <strong>Tilføj kontakter</strong> igen for at <strong>Genoptag import</strong> eller <strong>Udelad resten</strong>. Rækker, du har lagt til, slettes, når importen slutter eller annulleres, eller efter 24 timer.",
+      "En usikker række har måske allerede en registrering. Tjek dit CRM, før du importerer den igen.",
+      "Hvis CRM'et skal godkende en ny detalje først, skrives intet, før du godkender den dér og prøver igen.",
+      "Importer kan også sendes gennem <api>API'et</api>, som virker som dig, med dine tilladelser og de samme trin og grænser. En <connect>tilsluttet AI-app</connect> kan også køre en."
+    ]
+  },
+  "peopleList": {
+    "title": "Find personer på listen",
+    "text": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> viser hver persons <strong>Navn</strong>, <strong>Kanaler</strong>, <strong>Livscyklustrin</strong>, <strong>Mail</strong>, <strong>Telefon</strong> og hvor mange samtaler der er <strong>Åben</strong>."
+    ],
+    "items": [
+      "<strong>Søg i personer</strong> kigger på navne, e-mailadresser og telefonnumre. Den er skjult, mens du filtrerer efter trin.",
+      "Med mere end ét team vælger du et team eller <strong>Alle teams</strong>. I ét team indsnævrer <strong>Alle livscyklustrin</strong> listen til et trin.",
+      "Kontakter, der endnu ikke er i dit CRM, vises først, derefter dem <strong>I dit CRM</strong>. <strong>Vis alle</strong> åbner resten.",
+      "Når listen kun viser én konto, nævner en brik <strong>Nået via</strong> den.",
+      "Hver række har <strong>Tilføj til liste</strong>. Siden har <strong>Tilføj kontakter</strong> og <strong>Slettede</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Tilføj brugerdefinerede felter",
+    "text": [
+      "Brugerdefinerede felter rummer det, standardregistreringen ikke gør, for eksempel et medlemsnummer eller en kontraktdato. Åbn <strong>Felter</strong> øverst på <strong>Personer</strong>, <strong>Virksomheder</strong> eller <strong>Lokationer</strong>. Kun teamejere og administratorer kan tilføje eller ændre dem."
+    ],
+    "steps": [
+      "Tryk på <strong>Tilføj felt</strong>, giv det et <strong>Navn</strong>, og vælg en <strong>Type</strong>, for eksempel <strong>Tekst</strong>, <strong>Tal</strong>, <strong>Dato</strong>, <strong>Ja / nej</strong>, <strong>Valg fra en liste</strong> eller <strong>Link til en registrering</strong>.",
+      "For en liste med valgmuligheder tilføjes dem med <strong>Tilføj valg</strong>. Slå <strong>Kan rumme mere end én værdi</strong> til, hvis én registrering kan have brug for flere.",
+      "Tilføj <strong>Hjælpetekst</strong> for at forklare feltet til den, der udfylder det, og tryk derefter på <strong>Gem</strong>."
+    ],
+    "after": [
+      "Et felts type kan ikke ændres, når det er oprettet, og eksisterende valg kan ikke fjernes. <strong>Arkivér</strong> skjuler et felt; dets værdier bliver i CRM'ets historik. Nogle felter styres af CRM'et og kan kun læses."
+    ]
+  },
+  "crmStages": {
+    "title": "Skift livscyklustrinene på registreringer",
+    "text": [
+      "Trinene på en persons registrering er dit CRM's egne. De er adskilt fra salgstrinene, som Indbakken og Udbakken bruger, beskrevet i <clients>Clients-vejledningen</clients>."
+    ],
+    "steps": [
+      "Åbn valget <strong>Livscyklustrin</strong> på en registrering, og vælg <strong>Rediger disse livscyklustrin</strong>, hvis det tilbydes.",
+      "Omdøb et trin, vælg dets ikon og farve, fjern det, eller tryk på <strong>Tilføj trin</strong>. Der kan være op til 30.",
+      "Dine ændringer gemmes, mens du laver dem. Fjernede trin bliver på historiske registreringer."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Flet en kontakt, der endnu ikke er i CRM'et",
+    "text": [
+      "Når nogen skrev fra en ny adresse eller et nyt nummer, kan du koble den kontakt til den, du allerede har, før eller uden at oprette en registrering."
+    ],
+    "steps": [
+      "Åbn <strong>Ikke i dit CRM endnu</strong>, og tryk på <strong>Link</strong> for at åbne kontakten. Du kan også <strong>Link til en person</strong> eller <strong>Opret en person</strong> dér.",
+      "Under <strong>Mails og numre</strong> trykkes på <strong>Flet ind i…</strong>, og der søges efter navn, adresse eller nummer på den kontakt, der er den samme person.",
+      "Vælg <strong>Behold denne kontakt</strong> eller <strong>Behold denne registrering</strong>. Sæt flueben ved <strong>Flet også registreringerne i DeepCRM</strong>, hvis begge har en registrering, du vil have sammenlagt, og tryk derefter på <strong>Flet</strong>."
+    ],
+    "after": [
+      "<strong>Fjern sammenlægning</strong> fortryder en sammenlægning. Kontaktens historik viser, hvad der blev lagt sammen. Kun en leder af hver kanal, kontakterne kom ind ad, kan lægge dem sammen.",
+      "For at skille en adresse eller et nummer ud, åbnes dets menu, og du vælger <strong>Flyt til en ny kontakt</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Gennemse andre registreringstyper",
+    "text": [
+      "Dit CRM kan gemme andre slags registreringer end personer, virksomheder og lokationer. Hvilke typer der findes, afhænger af dit teams CRM."
+    ],
+    "steps": [
+      "Åbn en registrering, gå til <strong>Detaljer</strong>, og tryk på <strong>Åbn registreringsmappe</strong>. Administratorer kan også åbne <strong>Felter</strong>, derefter <strong>Brugerdata</strong> og <strong>Registreringstyper</strong>, og vælge en type.",
+      "Brug <strong>Søg i poster</strong> til at finde en, eller <strong>Opret registrering</strong> for at tilføje en.",
+      "Under <strong>Vis registreringer</strong> skiftes mellem <strong>Aktive</strong> og <strong>Slettede</strong> registreringer."
+    ]
   }
 }

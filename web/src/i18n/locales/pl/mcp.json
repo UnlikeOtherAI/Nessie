@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Przydzielanie narzędzia agentowi",
-      "projection": "Podłączenie serwera nie przekazuje jego narzędzi nikomu. Gdy instancja jest instalowana, Nessie ją sprawdza i rzutuje każde ogłoszone narzędzie do rejestru narzędzi, który administrator pokazuje pod <code>/admin/advanced/tools</code> — narzędzia wbudowane, narzędzia MCP, narzędzia pakietów i narzędzia komputera na jednej liście, każde z własnym źródłem i statusem.",
+      "projection": "Podłączenie serwera nie przekazuje jego narzędzi nikomu. Gdy instancja jest zainstalowana, Nessie ją sprawdza i dodaje każde ogłaszane przez nią narzędzie do rejestru narzędzi. Właściciele i administratorzy widzą je w <strong>Administracja</strong>, <strong>Zaawansowane</strong>, <strong>Rejestr narzędzi</strong>: narzędzia wbudowane, narzędzia MCP, narzędzia z pakietów i narzędzia komputera na jednej liście, każde z własnym źródłem i statusem.",
       "status": "Rzutowane narzędzie ma jeden z trzech statusów: <code>active</code>, <code>pending_review</code> lub <code>disabled</code>. Narzędzia z instalacji o zakresie wspólnym trafiają jako <code>pending_review</code> i muszą zostać zatwierdzone na tej stronie, zanim agent je zobaczy; narzędzia z twojej instalacji o zakresie <code>user</code> są od razu aktywne, bo jedyną osobą, na którą to wpływa, jesteś ty. Przegląd jest cykliczny, a nie jednorazowy: jeśli późniejsze sprawdzenie wykryje, że opis lub schemat narzędzia się zmienił, narzędzie wraca do <code>pending_review</code> i przestaje być oferowane, dopóki ktoś nie przyjrzy się zmianie.",
       "whoMayCall": "To, które agenty mogą następnie wywoływać aktywne narzędzie, rozstrzyga się na jeden z dwóch sposobów:",
       "callItems": [
@@ -71,7 +71,7 @@
         "W przeciwnym razie narzędzie jest domyślnie włączone dla agentów w zasięgu jego zakresu, a poszczególnych agentów wyłącza się na panelu szczegółów narzędzia."
       ],
       "grants": "Uprawnienie nazywa dokładnie jednego podmiota — rolę albo agenta, nigdy oba — a odmowa wygrywa z zezwoleniem. Dla połączenia o zakresie <code>user</code> pytanie się nie pojawia: każdy agent, z którym rozmawia ta osoba, może go użyć, a jedynie jawne wyłączenie je wstrzymuje.",
-      "wrongPlace": "Jedna rzecz, której łatwo szukać w złym miejscu: <code>/settings/accounts</code> w panelu administracyjnym to <em>połączone konta</em> — Slack, skrzynki pocztowe, subskrypcje modeli oraz linki OAuth do Linear, Jira, GitHub i Trello, które obsługują zewnętrzne tablice. Konektory MCP znajdują się pod <code>/admin/apps</code>, a narzędzia, które tworzą, pod <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Konektorów łatwo szukać w złym miejscu. <strong>Połączone konta</strong> w twoich ustawieniach zawiera Slack, skrzynki, subskrypcje modeli oraz logowania do Linear, Jira, GitHub i Trello, które obsługują zewnętrzne tablice. Konektory MCP są w <strong>Apps</strong>, a narzędzia, które tworzą, są w <strong>Rejestr narzędzi</strong>."
     },
     "approvals": {
       "heading": "Bramki zatwierdzania wywołań narzędzi",
@@ -79,9 +79,8 @@
       "intro": "Są dwie odrębne bramki i konfiguruje się je inaczej.",
       "items": [
         "<strong>Bramki strukturalne</strong> są cechą niektórych wbudowanych narzędzi i nie podlegają konfiguracji. Wysyłanie poczty ze skrzynki agenta albo z podłączonej skrzynki, wysyłanie szkicu Gmaila, odłączanie konta pocztowego, tworzenie, zmiana lub anulowanie wydarzenia w kalendarzu oraz działanie w przeglądarce, które zapisałoby coś na stronie, do której przeglądarka nie jest zalogowana, są wszystkie bramkowane w ten sposób. Mają 24-godzinne okno na odpowiedź, zamiast zwykłych 30 minut.",
-        "<strong>Bramki polityki</strong> pochodzą z reguł polityki dla pary <code>tool</code>/<code>invoke</code>. Reguła zezwalająca na wywołanie może nieść <code>requiresApproval</code>, a bez zweryfikowanego zatwierdzenia ocena zwraca <code>APPROVAL_REQUIRED</code> zamiast uruchomić wywołanie. Reguły są oceniane najpierw pod kątem odmowy i uporządkowane według zakresu."
-      ],
-      "gap": "Którego ekranu administracyjnego używa się, by utworzyć regułę polityki <code>requiresApproval</code> dla narzędzia — model danych i egzekwowanie są obie na miejscu, ale nie udało się potwierdzić ekranu, który taką regułę zapisuje."
+        "<strong>Bramki polityki</strong> pochodzą z reguł polityki dla pary <code>tool</code>/<code>invoke</code>. Reguła, która zezwala na wywołanie, może mieć <code>requiresApproval</code>, a bez sprawdzonego zatwierdzenia ocena zwraca <code>APPROVAL_REQUIRED</code> zamiast uruchomić wywołanie. Reguły są oceniane najpierw odmowy i uporządkowane według zakresu. Żaden ekran w Nessie nie zapisuje tego ustawienia: taką regułę dodaje operator platformy przez API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Otwórz <strong>Apps</strong> i wybierz <strong>Verified by Nessie</strong>. W sekcji <strong>Every app Nessie supports</strong> wyszukasz każdą usługę, z którą łączy się Nessie; <strong>Load more</strong> pokazuje resztę listy. <strong>Made by Nessie</strong> oznacza aplikację, którą Nessie uruchamia sam, <strong>Built into Nessie</strong> jeden z własnych łączników Nessie, a <strong>Reviewed by Nessie</strong> własny łącznik dostawcy: Nessie sprawdził, że dostawca go publikuje i jak się logujesz, ale nie wypróbował go na prawdziwym koncie.",
       "audience": "Podczas łączenia aplikacji wybierz, kto może korzystać z konta. Wybór niestandardowy pozwala dodać osoby, projekty lub wszystkie projekty. Dostęp można później zmienić na karcie kont aplikacji.",
       "accounts": "Każda aplikacja może mieć tyle połączonych kont, ile potrzebujesz, nawet w tej samej grupie odbiorców. Podczas łączenia wpisz opcjonalną etykietę konta — na przykład Sandbox lub Produkcja — lub edytuj ją później przez Edytuj odbiorców. Dla Odoo, Google Analytics, Stripe i Fermentea każde konto ma dodatkowo w sekcji <strong>Accounts</strong> przełącznik <strong>Basic tools</strong> i <strong>Full toolset</strong>: Basic daje agentom codzienne narzędzia, a Full dodaje każdą operację opisaną w dokumentacji usługi.",
-      "required": "Każdy członek łączy własne konto z każdą wymaganą aplikacją. Administratorzy zespołu mogą wymagać aplikacji od zespołu, a administratorzy organizacji także od całej organizacji lub uczestników projektu. Po zalogowaniu lub odświeżeniu strony wybierz Połącz obok każdej wymaganej aplikacji. Niższe numery priorytetu są wyświetlane wyżej."
+      "required": "Każdy członek łączy osobiste konto dla każdej wymaganej aplikacji. Administratorzy zespołu mogą wymagać aplikacji dla zespołu. Administratorzy organizacji mogą ją też wymagać dla organizacji albo projektu. Przy logowaniu albo po odświeżeniu wybierz Połącz obok każdej wymaganej aplikacji. Niższe numery priorytetu pojawiają się pierwsze. Zobacz <connections>Połączenia</connections>, żeby sprawdzić, co każda osoba łączy i gdzie."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
       "purpose": "Połącz swoje konto Google, aby agenci, z którymi rozmawiasz, mogli pracować z Twoim Gmailem, Google Calendar, Meet, kontaktami, Drive, Docs, Sheets i Slides. Każde uprawnienie wybierasz sam, a agenci używają Twojego konta tylko w Twoich własnych rozmowach.",
       "where": "W ustawieniach wybierz <strong>Google</strong>. W <strong>Apps</strong> prowadzą tam też Gmail, Google Drive, Google Docs, Google Sheets i Google Slides: wybierz <strong>Connect</strong>, a potem <strong>Manage Google services</strong>.",
-      "before": "Użyj własnego konta Google. W organizacji Google Workspace administrator decyduje, jakie uprawnienia można przyznać.",
-      "steps": [
-        "W sekcji <strong>Permissions</strong> włącz to, co agenci mogą robić, np. <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> lub <strong>Add and change rows in your Google Sheets</strong>.",
-        "Wybierz <strong>Grant selected permissions</strong> albo <strong>Grant all permissions</strong> dla całej listy.",
-        "Zatwierdź uprawnienia na ekranie zgody Google. Wracasz do Nessie, gdzie Twoje konto jest na liście.",
-        "Aby później dodać uprawnienie, otwórz konto i wybierz <strong>Grant</strong> obok niego. Aby zatrzymać jedno bez rozłączania, wybierz <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agenci działają w Twoim imieniu i widzą tylko to, co może otworzyć Twoje konto Google. Zanim agent utworzy dokument Google, doda do niego tekst lub zmieni arkusz Google, Nessie pokazuje Ci dokładny tekst albo każdą komórkę i czeka na Twoją zgodę. Agenci nie zmieniają, nie przenoszą, nie udostępniają i nie usuwają plików na Drive. Jeśli agent potrzebuje uprawnienia, którego nie przyznałeś, umieszcza przycisk do ustawień Google w Twojej rozmowie z osobistym asystentem. Uprawnienie oznaczone <strong>Not available yet</strong> nie jest jeszcze włączone w Twojej instalacji Nessie; może je włączyć osoba, która ją prowadzi."
+      "more": "Każde uprawnienie nadajesz sam, a Nessie pyta, zanim agent zapisze coś w dokumencie albo arkuszu Google. Agenci nie zmieniają, nie przenoszą, nie udostępniają ani nie usuwają plików na Dysku. Kroki, uprawnienia i co zrobić, gdy któregoś brakuje, znajdziesz w <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Dwa sposoby połączenia",
-      "browser": "Aplikacja, która potrafi otworzyć przeglądarkę — ChatGPT, Claude, Claude Code, Codex — używa profilu autoryzacji MCP: OAuth 2.1 z PKCE (S256), dynamiczną rejestracją klienta pod <code>POST /mcp/oauth/register</code>, tokenami odświeżania i wskaźnikami zasobów. Aplikacja kieruje osobę do <code>/settings/security</code>, ona wybiera, co może robić i do których swoich zespołów sięga, a przeglądarka wraca do aplikacji z kodem. Jej token dostępu jest ważny godzinę i jest odświeżany, a każdy token odświeżania działa jednorazowo; połączenie trwa, dopóki nie zostanie cofnięte albo przez 90 dni nieużywane.",
+      "browser": "Aplikacja, która potrafi otworzyć przeglądarkę (ChatGPT, Claude, Claude Code, Codex), używa profilu autoryzacji MCP: OAuth 2.1 z PKCE (S256), dynamiczną rejestracją klienta pod <code>POST /mcp/oauth/register</code>, tokenami odświeżania i wskaźnikami zasobów. Aplikacja wysyła osobę do jej ustawień <strong>Bezpieczeństwo</strong>, osoba wybiera, co aplikacja może robić i do których jej zespołów ma dostęp, a przeglądarka wraca do aplikacji z kodem. Jej token dostępu działa godzinę, a każdy token odświeżania działa raz; połączenie trwa, aż zostanie cofnięte albo nie będzie używane przez 90 dni.",
       "device": "Agent wiersza poleceń nie kontroluje przeglądarki i nie może hostować adresu zwrotnego, więc paruje się zamiast tego przez grant urządzenia (RFC 8628).",
       "steps": [
         "Agent wywołuje <code>POST /mcp/auth/device</code> z <code>clientName</code> i <code>scopes</code>, których chce. Dostaje z powrotem <code>device_code</code>, krótki <code>user_code</code>, <code>verification_uri</code> oraz <code>verification_uri_complete</code> z już wpisanym kodem w zapytaniu, a także <code>interval</code> odpytywania i <code>expires_in</code>. Wypisuje URI.",
-        "Osoba otwiera ten URI, będąc zalogowaną, pod <code>/settings/security</code>. Widzi, który agent pyta, na czyje konto miałby działać, do kiedy i dokładnie, co mógłby robić — i wybiera <strong>Zezwól</strong> albo <strong>Nie zezwalaj</strong>.",
+        "Osoba otwiera ten URI, będąc zalogowana, w swoich ustawieniach <strong>Bezpieczeństwo</strong>. Widzi, który agent prosi, w czyim imieniu by działał, do kiedy i dokładnie co mógłby robić, i wybiera <strong>Allow</strong> albo <strong>Nie zezwalaj</strong>.",
         "Agent odpytuje <code>POST /mcp/auth/token</code> z <code>deviceCode</code>, respektując <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po sukcesie otrzymuje <code>{ access_token, token_type, scope, expires_at }</code>. Agent, który zaczął z <code>\"refresh\": true</code>, otrzymuje też <code>refresh_token</code> i <code>expires_in</code>, odświeża na tej samej trasie i zachowuje połączenie, dopóki jest używane."
       ],
-      "humanStep": "Początkowo zaznaczone są wszystkie żądane uprawnienia. Odznacz tę opcję, aby wybrać je pojedynczo, lub zaznacz wszystkie i usuń te, których nie chcesz przyznać. W trybie indywidualnym początkowo żadne uprawnienie nie jest zaznaczone. W obu przypadkach jest krok człowieka, bo poświadczenie dziedziczy uprawnienia osoby, więc ktoś musi wybrać, by je użyczyć. Nic tu nie tworzy dostępu z niczego. Łączenie można też wyłączyć dla całej organizacji pod <code>/admin/security?tab=programs</code>, a ta odpowiedź jest sprawdzana, gdy ktoś zezwala na połączenie, a nie wtedy, gdy agent je rozpoczyna."
+      "humanStep": "Jeśli aplikacja nie prosi o uprawnienia zatwierdzania, zaznaczone jest <strong>Wszystkie żądane uprawnienia</strong>. Odznacz je, aby wybierać uprawnienia po jednym, zaczynając od pustej listy. Jeśli aplikacja prosi też o uprawnienia zatwierdzania, to pole się nie pokazuje: każde uprawnienie jest na liście, z odznaczonymi zatwierdzeniami i zaznaczonymi pozostałymi. <strong>Zaznacz wszystko</strong> i <strong>Wyczyść wszystko</strong> zmieniają każde uprawnienie oprócz zatwierdzeń. W obu przypadkach potrzebny jest krok człowieka, bo poświadczenie dziedziczy uprawnienia osoby, więc osoba musi wybrać, by je użyczyć. Nic tu nie tworzy dostępu z niczego. Łączenie można też wyłączyć dla całej organizacji w <strong>Admin › Security › Nessie MCP</strong>, a ta odpowiedź jest sprawdzana, gdy ktoś zezwala na połączenie, a nie wtedy, gdy agent je zaczyna."
     },
     "discovery": {
       "heading": "Wykrywanie",
@@ -406,7 +398,9 @@
         "mailWrite": "Porządkowanie poczty w tych skrzynkach, tworzenie szkiców i działania na e-mailu",
         "mailSend": "Wysyłanie z tych skrzynek bez pytania za każdym razem. Każdy e-mail można cofnąć przez 15 sekund",
         "channelsRead": "Zestawienie nieprzeczytanych, wątki, kanały i wiadomości bezpośrednie",
-        "channelsWrite": "Oznaczanie rozmów jako przeczytanych i publikowanie wiadomości w Twoim imieniu"
+        "channelsWrite": "Oznaczanie rozmów jako przeczytanych i publikowanie wiadomości w Twoim imieniu",
+        "approvalsRead": "Prośby czekające na twoją decyzję w zespole",
+        "approvalsWrite": "Zatwierdzanie albo odrzucanie tych próśb w twoim imieniu"
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
       "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."
@@ -436,6 +430,186 @@
         "Raporty newsletterów mają charakter tylko do odczytu. Ustal nową grupę odbiorców przed dostarczeniem.",
         "Zatwierdzanie publikowania dokumentów w Nessie. Czynności Finance, takie jak ewidencjonowanie środków, zatwierdzanie zestawień oraz wystawianie lub wysyłanie faktur, nadal wymagają udziału osoby."
       ]
+    },
+    "sections": {
+      "heading": "Domeny narzędzi i sekcje",
+      "intro": "Nessie grupuje narzędzia MCP w domeny, a każdą domenę w sekcje, aby aplikacja ładowała tylko to, czego potrzebuje. Aplikacja wypisuje sekcje, czyta jedną i uruchamia z niej narzędzie. Uruchomienie narzędzia wymaga poniższego uprawnienia, odpowiedniej części Nessie w danym zespole, jeśli jest wskazana, oraz twojego własnego dostępu do rekordu.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> wypisuje domeny, sekcje, przewodniki dłuższych zadań i uprawnienia, których jeszcze nie nadano. Może też szukać.",
+        "<code>nessie_tool_section_get</code> czyta przewodnik jednej sekcji i nazwy jej narzędzi albo formaty danych wskazanych narzędzi.",
+        "<code>nessie_skill_get</code> czyta przewodnik sekcji albo przewodnik dłuższego zadania, wraz z formatami narzędzi, które wymienia.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> i <code>nessie_tool_run_delete</code> uruchamiają narzędzie, zależnie od tego, czy czyta, zmienia czy usuwa.",
+        "<code>nessie_team_list</code> wypisuje podłączone zespoły, a <code>nessie_team_target</code> podaje adres dla jednego z nich."
+      ],
+      "columns": {
+        "section": "Sekcja",
+        "covers": "Czego dotyczy",
+        "read": "Do odczytu",
+        "change": "Do zmiany",
+        "needs": "Wymagana część zespołu"
+      },
+      "none": "Brak",
+      "areas": {
+        "projects": "Projekty",
+        "clients": "Klienci",
+        "admin": "Admin",
+        "computers": "Komputery",
+        "finance": "Finanse"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projekty i zgłoszenia",
+          "covers": "Projekty, tablice, zgłoszenia, listy kontrolne, oceny, etykiety, typy, zależności, gotowość jakościowa i korekty inżynierskie."
+        },
+        "documents": {
+          "title": "Dokumenty",
+          "covers": "Przestrzenie wiedzy, dokumenty, pliki, szkice interfejsów, publiczne linki do udostępniania i prośby o publikację."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheety",
+          "covers": "Arkusze, zakresy, formuły, wyszukiwanie komórek, wiersze, kolumny i formatowanie."
+        },
+        "tables": {
+          "title": "Tabele",
+          "covers": "Tabele zespołu: wiersze, kolumny, zapisane widoki oraz import i eksport CSV lub Excel. Pojawia się tylko tam, gdzie włączone są bazy danych zespołu."
+        },
+        "mail": {
+          "title": "Poczta",
+          "covers": "Podłączone skrzynki: szukanie, czytanie, porządkowanie, szkice, wysyłanie z możliwością cofnięcia i zapisywanie poczty w Nessie."
+        },
+        "channelsInbox": {
+          "title": "Skrzynka kanałów",
+          "covers": "Nieprzeczytane, pokoje, wiadomości bezpośrednie, wątki i wyszukiwanie; oznaczanie jako przeczytane i odpowiadanie."
+        },
+        "calendar": {
+          "title": "Kalendarz",
+          "covers": "Kto jest zajęty, nieobecny lub wolny, twoje godziny pracy i urlopy, spotkania oraz kalendarze Nessie."
+        },
+        "clientsInbox": {
+          "title": "Clients: skrzynka",
+          "covers": "Rozmowy z klientami przez e-mail, SMS, Facebook, Instagram i czat: odpowiadanie, tłumaczenie i ustawianie etapów sprzedaży."
+        },
+        "clientsOutbox": {
+          "title": "Clients: skrzynka nadawcza",
+          "covers": "Przeglądanie, edytowanie, planowanie i wysyłanie przygotowanych e-maili i SMS-ów. E-mail z dokumentem, który nie jest jeszcze udostępniony, albo z prywatnej skrzynki, wysyła osoba."
+        },
+        "clientsSignatures": {
+          "title": "Clients: podpisy e-mail",
+          "covers": "Podpis firmy, jej pola, wartości członków i domyślne ustawienia skrzynek."
+        },
+        "clientsContacts": {
+          "title": "Clients: kontakty",
+          "covers": "Klienci, listy kontaktów, powiązania tożsamości i scalanie duplikatów."
+        },
+        "clientsCrm": {
+          "title": "Clients: CRM",
+          "covers": "Rekordy CRM, pola, relacje, dzienniki, profile, decyzje i sugestie."
+        },
+        "clientsImports": {
+          "title": "Clients: importy",
+          "covers": "Źródła importu oraz przygotowanie, mapowanie i uruchamianie importów kontaktów."
+        },
+        "clientsFollowups": {
+          "title": "Clients: zadania kontrolne",
+          "covers": "Zadania kontrolne dotyczące klientów."
+        },
+        "clientsOutreach": {
+          "title": "Clients: wysyłka zbiorcza",
+          "covers": "Partie wysyłkowe i szablony wiadomości do wielokrotnego użytku, w tym wysyłanie i anulowanie."
+        },
+        "clientsNewsletters": {
+          "title": "Clients: newslettery",
+          "covers": "Projektowanie, wysyłanie i planowanie newsletterów oraz ich odbiorców, zasobów i ustawień."
+        },
+        "clientsForms": {
+          "title": "Clients: formularze",
+          "covers": "Formularze zapisu do newslettera, formularze kontaktowe na stronie, zapisy i zgłoszenia."
+        },
+        "clientsChannels": {
+          "title": "Clients: kanały",
+          "covers": "Konta e-mail klientów, Facebook i Instagram, czaty na stronie, dostęp, agenci i usługi."
+        },
+        "clientsPhone": {
+          "title": "Clients: telefon",
+          "covers": "Składanie wniosków i kupno numerów, kto na nie odpowiada, wykonywanie i przekierowywanie połączeń."
+        },
+        "financeCash": {
+          "title": "Finance: gotówka i paragony",
+          "covers": "Ruchy gotówkowe, paragony, wyciągi bankowe i kategorie."
+        },
+        "financeBilling": {
+          "title": "Finance: rozliczenia i fakturowanie",
+          "covers": "Klienci finansowi, faktury, noty kredytowe, pliki PDF, rozliczenia i spory. Niektóre szczegóły wymagają też uprawnienia do odczytu tablic, Clients albo poczty."
+        },
+        "financePayables": {
+          "title": "Finance: faktury od dostawców",
+          "covers": "Faktury od dostawców i proponowane zmiany w nich."
+        },
+        "financeLedger": {
+          "title": "Finance: księga główna i księgi",
+          "covers": "Zdarzenia księgowe i zestawienia oraz proponowane zapisy i zamknięcia."
+        },
+        "financeReports": {
+          "title": "Finance: raporty i kursy walut",
+          "covers": "Raporty gotówkowe, eksporty, harmonogramy należności, ustawienia raportowania i kursy walut."
+        },
+        "approvals": {
+          "title": "Zatwierdzenia",
+          "covers": "Prośby czekające na decyzję, w tym publikacja dokumentów i szkice instrukcji agentów. Szkice agentów wymagają też <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agenci",
+          "covers": "Agenci i ich ustawienia, dostęp, komputery, umiejętności, pamięć, pokoje, wyzwalacze, podagenci i szablony."
+        },
+        "builds": {
+          "title": "Dev: budowanie",
+          "covers": "Pojemność procesów budujących, opóźnienia w kolejce i postęp budowania."
+        },
+        "codingSessions": {
+          "title": "Sesje kodowania",
+          "covers": "Sesje kodowania na podłączonych komputerach, ich uruchamianie i porządkowanie, preferencje modeli i ślady retro."
+        },
+        "website": {
+          "title": "Strona internetowa",
+          "covers": "Hostowana przeglądarka na zarejestrowanej stronie internetowej twojego zespołu."
+        },
+        "team": {
+          "title": "Zespół",
+          "covers": "Zamiana awatara zespołu. Nie wymaga zakresu, tylko zaznaczenia <strong>Replace the team avatar</strong> na ekranie zatwierdzania."
+        }
+      },
+      "filing": "Niektóre zmiany sięgają do innego obszaru i wymagają też tego uprawnienia: zapisywania poczty na tablicy, w przestrzeni dokumentów albo w Finance oraz tworzenia zgłoszenia z rozmowy z klientem.",
+      "teamAddress": "Program, który ma działać tylko w jednym zespole, może użyć adresu tego zespołu: <code>/mcp/teams/</code> i identyfikator zespołu, na tym samym hoście. <code>nessie_team_target</code> go zwraca, a identyfikator innego zespołu jest tam odrzucany. Zespół musi być jednym z tych, które otrzymało połączenie.",
+      "chatgpt": "<code>/mcp/chatgpt</code> udostępnia krótszy katalog dla aplikacji Nessie w ChatGPT. Wszystkie te adresy przyjmują tylko <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Połącz aplikację, o którą prosi agent",
+    "text": [
+      "Gdy agent, z którym rozmawiasz, potrzebuje aplikacji, może wstawić do rozmowy kartę <strong>Connect an app</strong>."
+    ],
+    "steps": [
+      "Sprawdź, który agent prosi i co karta mówi, że użyje. Potem wybierz przycisk <strong>Połącz</strong> i nazwę aplikacji.",
+      "Dokończ logowanie u dostawcy. Jeśli przeglądarka zablokowała okno, wybierz <strong>Otwórz logowanie ↗</strong>. Jeśli aplikacja wymaga klucza, wpisz go i wybierz <strong>Save and verify key</strong>.",
+      "Jeśli karta mówi <strong>Choose what to connect</strong>, wybierz organizację, w której agent ma pracować."
+    ],
+    "after": [
+      "Połączenie służy do twojego własnego użytku, a kartę może użyć tylko osoba, która o nie prosiła. Prośba wygasa po 30 minutach. Poproś agenta ponownie, aby dostać nową kartę. Karta z napisem <strong>Could not connect</strong> oferuje <strong>Try again</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Dodaj aplikację, której nie ma w sklepie",
+    "text": [
+      "Jeśli dostawca poda ci adres zdalnego serwera MCP, możesz dodać go samodzielnie."
+    ],
+    "steps": [
+      "Otwórz <strong>Apps</strong> i wybierz <strong>Dodaj własną aplikację</strong>.",
+      "Wklej bezpieczny adres w polu <strong>Adres aplikacji</strong>, nadaj <strong>Nazwę</strong>, jeśli chcesz, i wybierz <strong>Dodaj aplikację</strong>.",
+      "Nessie sprawdza, jak aplikacja się łączy, i pokazuje dane logowania, zanim utworzy konto.",
+      "Wybierz <strong>Connect for you</strong> albo <strong>Connect for a project or channel</strong>, aby ustawić ją dla wspólnej grupy, i dokończ logowanie."
+    ],
+    "after": [
+      "Dodawaj tylko adresy od dostawcy, któremu ufasz: agenci, którym dasz aplikację, mogą wysyłać jej informacje. We wspólnym połączeniu nowe możliwości nie mogą być użyte, dopóki właściciel albo administrator organizacji ich nie sprawdzi przyciskiem <strong>Review new capabilities</strong> na karcie <strong>Manage</strong> aplikacji."
+    ]
   }
 }

@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "你将完成的事",
+    "text": [
+      "向一小份联系人名单发送一封电子邮件，在发出前检查谁会收到，并查看已发送的内容。示例中，咖啡馆 Juniper Café 告诉三位常客周一闭店。"
+    ],
+    "items": [
+      "你所选团队中一个能够发送的电子邮件频道。要创建一个，请<share>与团队共享一个电子邮件地址</share>或<email>连接一个</email>。",
+      "要创建并发送一批邮件，你需要管理该频道，或者是组织所有者或管理员。",
+      "为你的团队设置好的客户记录，这一步会自动完成。如果页面另有说明，请参见<crm>联系人与 CRM</crm>。",
+      "三个你可以打开的电子邮件地址，以便你看到邮件到达。"
+    ]
+  },
+  "contacts": {
+    "title": "1. 将联系人添加到列表",
+    "steps": [
+      "打开<strong>客户</strong>，点击<strong>联系人</strong>旁边的<strong>+</strong>，然后选择<strong>添加联系人</strong>。在<strong>方式</strong>下选择<strong>粘贴文本</strong>。",
+      "在<strong>包含人员的文本</strong>中输入三行，每行包含一个姓名和你的一个地址：<strong>Sam Hill</strong>、<strong>Priya Nair</strong>和<strong>Tom Reed</strong>。按<strong>查找联系人</strong>。Nessie 会显示它读取到的人员，每人旁边有一个勾选标记。",
+      "在<strong>添加到列表</strong>下，选择<strong>新建列表…</strong>，并在<strong>列表名称</strong>下输入<strong>咖啡馆常客</strong>。按<strong>将 3 人添加到咖啡馆常客</strong>，然后按<strong>完成</strong>。"
+    ],
+    "after": [
+      "该列表会出现在<strong>联系人</strong>下。添加人员不会向任何人发送消息。"
+    ]
+  },
+  "write": {
+    "title": "2. 撰写消息",
+    "text": [
+      "闭店是人们需要知道的事情，因此本批次使用<strong>服务</strong>用途。优惠和新闻请使用<strong>营销</strong>用途；它只会发送给已确认同意接收营销信息的人员。"
+    ],
+    "steps": [
+      "打开<strong>客户</strong> › <strong>外展</strong> › <strong>批次</strong>，按<strong>新建批次</strong>。",
+      "在<strong>名称</strong>下输入<strong>周一闭店</strong>，在<strong>发送自</strong>下选择你的电子邮件频道，在<strong>收件人</strong>下选择<strong>咖啡馆常客</strong>，并将<strong>用途</strong>设为<strong>服务</strong>。",
+      "将<strong>模板</strong>保持为<strong>自行撰写消息</strong>。在<strong>主题</strong>中输入<strong>周一闭店</strong>，然后在消息中输入<code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "按<strong>创建草稿</strong>。批次页面会打开，并在你修改时自动保存。"
+    ]
+  },
+  "send": {
+    "title": "3. 审阅并发送",
+    "steps": [
+      "按<strong>审阅…</strong>。Nessie 会读取名单，然后显示谁会收到消息、谁不会收到以及原因、一份带有真实名字的示例，以及预计费用。",
+      "阅读示例，然后按<strong>发送给 3 人</strong>。已发送的消息无法撤回。"
+    ],
+    "after": [
+      "消息每分钟发出几封，你可以离开此页面。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "批次页面会统计已发送的数量，<strong>收件人</strong>会列出每个人及其结果。当三人都显示<strong>已发送</strong>时，请查看你的三个收件箱。“已发送”表示消息已交给你的电子邮件服务商；电子邮件无法确认是否送达。"
+    ],
+    "items": [
+      "<strong>你的频道未列在“发送自”中。</strong>它暂时无法发送，或者你无法通过它回复。<channel>连接电子邮件地址</channel>一文说明了团队地址如何开始发送。",
+      "<strong>有人显示“未发送”。</strong>原因显示在其姓名旁边，例如缺少号码或地址，或其在过去 24 小时内已收到另一批消息。更多内容参见<follow>在批次发送时跟踪它</follow>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "<templates>在模板中保存措辞</templates>",
+      "<outbox>逐条检查智能体准备的消息</outbox>",
+      "<inbox>在客户收件箱中回复消息</inbox>",
+      "<newsletter>发送你的第一份新闻简报</newsletter>"
+    ]
+  }
+}

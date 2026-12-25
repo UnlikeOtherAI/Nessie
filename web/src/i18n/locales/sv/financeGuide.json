@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Håll ditt teams penningregister",
+    "text": [
+      "Ekonomi är där ett team för sina böcker: konton, kvitton, kontoutdrag, leverantörsfakturor, fakturor och lön. Varje team har egna register, och inget delas mellan team.",
+      "Ekonomi registrerar pengar. Att registrera en transaktion eller en betalning flyttar inga pengar i din bank."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "text": [
+      "Välj ditt team och öppna sedan <strong>Ekonomi</strong> i huvudnavigeringen. Du ser bara de menyposter du har åtkomst till."
+    ],
+    "items": [
+      "<strong>Ekonomi</strong> (översikten) och <strong>Min lön och utlägg</strong>.",
+      "<strong>Pengar in och ut</strong>: <strong>Kvitton</strong>, <strong>Transaktioner</strong>, <strong>Konton</strong>, <strong>Leverantörer och fakturor</strong> och <strong>Bankavstämning</strong>.",
+      "<strong>Försäljning</strong>: <strong>Fakturor</strong>, <strong>Kreditfakturor</strong>, <strong>Inbetalningar</strong> och <strong>Clients</strong>.",
+      "<strong>Personal och lön</strong> och <strong>Bokar</strong>: lön, månadsslut, efterlevnad, rapporter och huvudboken.",
+      "<strong>Ekonomiinställningar</strong>: finns också under <strong>Admin</strong> › <strong>Ekonomiinställningar</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Acceptera villkoren för Ekonomi",
+    "text": [
+      "Varje person accepterar villkoren en gång innan Ekonomi används, inklusive <strong>Min lön och utlägg</strong>, <strong>Ekonomiinställningar</strong> och de Ekonomi-verktyg en agent använder åt dig."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomi</strong>. Fönstret <strong>Villkor och ansvarsfriskrivning för Ekonomi och CFO-agenten</strong> öppnas.",
+      "Läs villkoren och rulla till botten. De fyra påståendena under dem blir tillgängliga.",
+      "Bocka i alla fyra påståenden. <strong>Acceptera och fortsätt</strong> blir tillgänglig.",
+      "Välj <strong>Acceptera och fortsätt</strong>. Ekonomi öppnas. Om du väljer <strong>Neka och lämna</strong> går du tillbaka till Kanaler."
+    ],
+    "after": [
+      "De fyra påståendena säger att Nessie är ett programvaru- och AI-verktyg och inte ett auktoriserat företag, skatterådgivare, revisor eller redovisningsbyrå; att du och ditt företag kontrollerar siffrorna och ansvarar för inlämning och betalning; att AI, beräkningar och data från tredje part kan vara fel, så en kompetent person måste granska dem; och att du accepterar ansvarsbegränsningen i punkt 1.",
+      "Den engelska och tjeckiska texten gäller. När en ny version av villkoren publiceras ombeds du att acceptera den igen."
+    ]
+  },
+  "access": {
+    "title": "Välj vem som kan använda böckerna",
+    "text": [
+      "Att vara teamägare eller administratör öppnar inte i sig Ekonomiposterna. Åtkomst till kassaboken och till lön ges var för sig."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Åtkomst</strong>.",
+      "Välj en person under <strong>Teammedlem</strong>.",
+      "Under <strong>Roll för kassabok</strong> väljer du <strong>Kassabokläsare</strong> eller <strong>Bokförare</strong>. Välj <strong>Ingen tilldelad roll</strong> för att ta bort rollen.",
+      "Välj <strong>Spara roll</strong>."
+    ],
+    "after": [
+      "En <strong>Kassabokläsare</strong> kan visa kassaboken. En <strong>Bokförare</strong> kan också registrera transaktioner, redigera kvitton och stämma av banklinjer. Att makulera ett kvitto och att koppla bort en bank kräver en separat behörighet som rollen Bokförare inte har. En plattformsadministratör lägger till den under Åtkomstregler.",
+      "Rollformuläret visas bara för en teamägare eller administratör som en plattformsadministratör har tillåtit att vidarebefordra dessa behörigheter. Du kan inte tilldela dig själv en roll för kassaboken, och gäster visas inte i listan.",
+      "<strong>Löneroller</strong> finns på samma skärm: <strong>Lönadministratör</strong>, <strong>Lön godkännare</strong>, <strong>Lönesetup</strong> och <strong>Revisor (endast läsning)</strong>. Teamets enda aktiva ägare eller administratör kan välja <strong>Dig själv</strong> för rollerna lönadministratör, godkännare och setup. Se <financePayroll>Lön</financePayroll>.",
+      "En plattformsadministratör hanterar behörigheter för fakturor, kreditfakturor, utkast, utfärdare och avräkningar under Åtkomstregler. Att registrera en betalning och tillämpa den på en faktura kräver behörigheter för avräkningar."
+    ]
+  },
+  "overview": {
+    "title": "Läs Ekonomi-översikten",
+    "text": [
+      "<strong>Ekonomi</strong> › <strong>Ekonomi</strong> visar vad som väntar och vad du har. Den har knapparna <strong>Lägg till kvitto</strong> och, om du kan skapa fakturor, <strong>Ny faktura</strong>."
+    ],
+    "items": [
+      "<strong>Att göra</strong> listar <strong>Kvitton som väntar på registrering</strong> och <strong>Omatchade banklinjer</strong>, var och en med ett antal. När inget väntar står det att dina kvitton och banklinjer är uppdaterade.",
+      "<strong>Kassasaldon</strong> visar saldon t.o.m. datumet som står ovanför dem, med knappen <strong>Rapporter</strong>.",
+      "Om du ser fakturor sammanfattar översikten även fakturasaldon och <strong>Avtalade förfallodagar</strong>. Se <financeInvoicing>Fakturering</financeInvoicing>."
+    ],
+    "after": [
+      "Ett nytt team ser i stället första stegen: <strong>Lägg till kontot du betalar från</strong>, <strong>Registrera ditt första kvitto eller importera ett kontoutdrag</strong> och <strong>Ställ in fakturering när du är redo att fakturera en kund</strong>.",
+      "Utan åtkomst till böckerna kan du ändå lämna in kvitton och se din egen lön under <strong>Min lön och utlägg</strong>. Ekonomi testas också med ett begränsat antal team, och där den inte är öppen för ditt team säger översikten det."
+    ]
+  },
+  "entities": {
+    "title": "Ställ in dina företagsenheter",
+    "text": [
+      "En företagsenhet är ett bolag, en enskild firma, ett handelsbolag eller en privat bokföring. Lägg till en för varje företag som ditt team för böcker för."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Företagsenheter</strong>.",
+      "Välj <strong>Lägg till företagsenhet</strong>. Formuläret öppnas.",
+      "Skriv in <strong>Enhetens namn</strong>, <strong>Land</strong> (ett EU-land eller Storbritannien), <strong>Enhetstyp</strong> och <strong>Valuta</strong>. Valutan fylls i utifrån landet.",
+      "Lägg till de registrerings- och skatteuppgifter som gäller. Bocka i <strong>Ange som standardenhet</strong> om det här är huvudföretaget.",
+      "Välj <strong>Spara enhet</strong>. Företaget visas i listan."
+    ],
+    "after": [
+      "I listan kan du öppna <strong>Fakturainställningar</strong>, öppna företagets efterlevnadskalender, och välja <strong>Ange som standard</strong> eller <strong>Arkivera</strong>. Det går inte att redigera ett sparat företag på den här skärmen. Det första företag du lägger till tar över de register som fördes före det.",
+      "<strong>Konton</strong>, <strong>Transaktioner</strong>, <strong>Kvitton</strong>, leverantörer och bankavstämning visar böckerna för standardföretaget. Om du väljer ett annat företag på översikten ändras fakturainställningarna och vyerna för fakturor och efterlevnad, inte kassaboken. <strong>Ange som standard</strong> ändrar vilken kassabok hela teamet ser."
+    ]
+  },
+  "phone": {
+    "title": "Använd Ekonomi i telefonen",
+    "text": [
+      "Öppna Ekonomi i telefonen från flikraden eller från Clients."
+    ],
+    "items": [
+      "Öppna <strong>Filter</strong> bredvid en listrubrik för att söka eller begränsa resultaten. Siffran på ikonen visar hur många filter som är aktiva.",
+      "När du lägger till ett kvitto på en iPhone eller Android-telefon använder <strong>Ta ett kvittofoto</strong> kameran.",
+      "Dina företag finns under <strong>Företagsenheter</strong> på översikten."
+    ]
+  },
+  "assistant": {
+    "title": "Få hjälp på en Ekonomi-sida",
+    "text": [
+      "Varje Ekonomi-sida har en panel <strong>Hjälp</strong> som förklarar sidan. Du kan visa eller dölja den. Där assistentchatten är påslagen kan den förklara stegen och hjälpa dig hitta en sida. Den kan inte läsa namn, belopp eller filer som visas på din skärm."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Kassabok",
+        "meaning": "Ditt teams konton och pengarna som registreras in på och ut från dem."
+      },
+      {
+        "term": "Företagsenhet",
+        "meaning": "Ett företag vars böcker ditt team för."
+      },
+      {
+        "term": "Standardföretag",
+        "meaning": "Företaget vars kassabok teamet ser."
+      },
+      {
+        "term": "Stämma av",
+        "meaning": "Kontrollera att bankens kontoutdrag och dina register stämmer överens."
+      },
+      {
+        "term": "Bokförd",
+        "meaning": "Registrerad i böckerna. En bokförd post rättas med en motpost, inte genom att tas bort."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Ekonomi-guiderna",
+    "items": [
+      "<financeCash>Kassabok</financeCash>: konton, transaktioner och kvitton.",
+      "<financeBank>Bank och avstämning</financeBank>: bankanslutningar och kontoutdrag.",
+      "<financeSuppliers>Leverantörer och fakturor</financeSuppliers>: vad du är skyldig.",
+      "<financeInvoicing>Fakturering</financeInvoicing>: fakturor, kreditfakturor och inbetalningar.",
+      "<financeLedger>Huvudbok och rapporter</financeLedger>: journaler, rapporter och månadsslut.",
+      "<financePayroll>Lön</financePayroll>: personer, lönekörningar och lönespecifikationer.",
+      "<financeCompliance>Efterlevnad</financeCompliance>: tidsfrister och register.",
+      "<financeAgents>Xero, agenter och godkännanden</financeAgents>: granska vad agenter och anslutna program vill göra."
+    ]
+  }
+}

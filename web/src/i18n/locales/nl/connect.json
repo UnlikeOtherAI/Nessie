@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Meld je aan met je gewone Nessie-account, kies een team en controleer de rechten die je ChatGPT geeft. Binnen dat team kun je vragen om een project te zoeken, een ticket bij te werken, documenten op te sommen en te lezen, een conceptdocument te maken of te bewerken, een spreadsheet te bewerken, een klantdossier op te zoeken, binnengekomen klantberichten te lezen of een nieuwsbrief in concept op te stellen. Je kunt ook een vervolgbericht in het postvak UIT voorbereiden of een kanaal of bestaand telefoonnummer van het team opzoeken.",
     "dev": "Als je ChatGPT leestoegang tot Dev geeft, kun je de status van een programmeersessie opzoeken of vragen: ‘Welke computer werkt aan welk ticket?’ Open Nessie om een sessie te starten of te wijzigen.",
-    "limits": "De ChatGPT-app kan geen acquisitieberichten versturen, telefoonnummers kopen, betalingen doen of programmeersessies of agents starten. Voeg een nieuwe aangepaste server toe in ChatGPT om de app zelf te verbinden.",
+    "limits": "De stappen hieronder gebruiken het adres van de Nessie-app voor ChatGPT. Dat eindigt op <code>/mcp/chatgpt</code> en biedt een kortere set hulpmiddelen: het kan geen outreach verzenden, geen telefoonnummers kopen, geen betalingen doen en geen coderingssessies of agents starten. Het algemene adres onder <address>Het adres</address> is een ander adres, voor aangepaste connectors, met elke toolsectie. Om de ChatGPT-app zelf te koppelen, voeg je in ChatGPT een nieuwe aangepaste server toe.",
     "steps": [
       "Open <plugins>ChatGPT-plug-ins</plugins>, selecteer de plusknop en kies daarna <strong>Aangepaste MCP-server toevoegen</strong>.",
       "Noem hem <strong>Nessie</strong>, en vul onder <strong>Verbinding</strong> <code>{{endpoint}}</code> in.",
@@ -44,7 +44,7 @@
     "heading": "Wat je beslist wanneer je verbindt",
     "intro": "Kies in de browser je team aan de hand van de organisatienaam en de teamafbeelding of initialen. Controleer bij <strong>Een programma verbinden</strong> het account, team en retouradres. Ga alleen verder als je de verbinding zojuist in die app bent gestart.",
     "items": [
-      "<strong>Wat hij mag doen.</strong> Alle gevraagde rechten zijn geselecteerd. Haal het vinkje weg om ze afzonderlijk te kiezen, of selecteer alles en vink uit wat je niet wilt toestaan. Het publiceren van een document is nooit een recht: de app kan alleen vragen, en jij keurt elk document goed.",
+      "<strong>Wat hij mag doen.</strong> Als de app geen goedkeuringsmachtigingen vraagt, staat <strong>Alle gevraagde machtigingen</strong> aangevinkt. Haal het vinkje weg om machtigingen één voor één te kiezen, te beginnen met een lege lijst. Als de app ook goedkeuringsmachtigingen vraagt, wordt dat vakje niet getoond: elke machtiging staat in de lijst, met de goedkeuringsmachtigingen uitgevinkt en de andere aangevinkt. <strong>Alles aanvinken</strong> en <strong>Alles wissen</strong> wijzigen elke machtiging behalve de goedkeuringsmachtigingen. Het publiceren van een document is nooit een machtiging: de app kan alleen vragen, en jij keurt elk verzoek goed.",
       "<strong>Welke teams.</strong> Begin bij verbindingen met een keuze met je huidige team of selecteer <strong>Al mijn teams</strong>. Daaronder vallen ook teams waarvan je later lid wordt. De app werkt met één team tegelijk en de regels van elk team gelden."
     ],
     "lifetime": "Een verbinding duurt tot je haar intrekt, of tot de app 90 dagen niet gebruikt wordt. Elke keer dat de app haar gebruikt, begint de periode van 90 dagen opnieuw."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Wat het kan doen",
     "items": [
-      "<strong>Tickets:</strong> projecten en borden vinden, tickets aanmaken, bewerken en verplaatsen, opmerkingen plaatsen, bestanden bijvoegen, documenten koppelen die je kunt lezen, en labels, tickettypen en checklists beheren.",
+      "<strong>Projecten en tickets:</strong> projecten en borden vinden, tickets maken, bewerken en verplaatsen, reageren, bestanden bijvoegen, documenten koppelen die je kunt lezen, en labels, tickettypen en checklists beheren.",
       "<strong>Documenten:</strong> je kennisruimten lezen, documenten en spreadsheets opstellen en bewerken, en vragen er een te publiceren.",
-      "<strong>Clients:</strong> lees toegestane klantgesprekken en contacten, beheer gesprekken en lijsten en bereid nieuwsbrieven of outreach voor. Voor klantreacties en outreach-verzendingen is <strong>Klanten berichten</strong> nodig. Nieuwsbrieven verstuurt altijd een persoon.",
-      "<strong>Agents:</strong> lees de agents die je ziet en hoe elk is ingesteld. Met <strong>Agents maken en wijzigen</strong> kun je ook agents maken en de agents wijzigen die je mag bewerken."
+      "<strong>Tabellen:</strong> de tabellen van je team lezen en wijzigen, en CSV- of Excel-bestanden importeren of exporteren, waar teamdatabases zijn ingeschakeld.",
+      "<strong>Mail:</strong> de postvakken die je aanvinkt doorzoeken en lezen, en ordenen, concepten maken of verzenden, alleen waar je dat ook toestaat.",
+      "<strong>Kanalen:</strong> je ongelezen berichten, draden en directe berichten lezen en doorzoeken, als gelezen markeren en berichten als jou plaatsen.",
+      "<strong>Agenda:</strong> zien wanneer mensen vrij zijn voor zover zij dat delen, je eigen uren en verlof wijzigen, en vergaderingen en Nessie-agendagebeurtenissen plannen.",
+      "<strong>Klanten:</strong> toegestane gesprekken, contacten, lijsten en kanalen lezen en beheren, en met <strong>Klanten berichten sturen</strong> antwoorden, outreach en nieuwsbrieven verzenden, ook voorbereide concepten uit de Uitgaande berichten. Een e-mail vanuit een privépostvak of met een document dat nog niet is gedeeld, verstuur je wel zelf.",
+      "<strong>Financiën:</strong> de gegevens en rapporten lezen die je financiële machtigingen toestaan, en gegevens en conceptfacturen voorbereiden, terwijl een persoon nog steeds de afschriften importeert en financiële acties goedkeurt.",
+      "<strong>Goedkeuringen:</strong> de verzoeken zien die op jou wachten en, als je dat toestaat, ze namens jou goedkeuren of afwijzen.",
+      "<strong>Agents:</strong> de agents lezen die je kunt zien en hoe elk is ingesteld, en met <strong>Agents maken en wijzigen</strong> ook agents maken en de agents wijzigen die je mag bewerken.",
+      "<strong>Coderingssessies:</strong> coderingsgesprekken op verbonden computers lezen en, als je dat toestaat, codeerwerk starten en besturen.",
+      "<strong>Website:</strong> de pagina's van de geregistreerde website van je team gebruiken in een gehoste browser."
     ],
     "phoneVerification": "Open de link van je gekoppelde app en voer de sms-code in Nessie in om je telefoonnummer te verifiëren.",
-    "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”."
+    "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”.",
+    "sections": "Wat een app kan bereiken hangt ook af van je eigen toegang en de onderdelen van Nessie die je in het team hebt. <sections>Tooldomeinen en secties</sections> toont elke sectie en de machtiging die die nodig heeft."
   },
   "tools": {
     "heading": "Hoe een app de tools vindt",

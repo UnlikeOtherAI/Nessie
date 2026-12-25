@@ -3,7 +3,6 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "De overdrachtslink opent het gesprek waarin het verzoek is ontvangen.",
       "Selecteer je team en open daarna <strong>Admin</strong> → <strong>Agents</strong>. Gebruik <strong>Mijn</strong> voor je privéagents, <strong>Gedeeld</strong> voor de teamagents die je kunt zien en <strong>Ingebouwd</strong> voor agents die bij Nessie horen.",
       "<strong>Nieuwe agent</strong> bovenaan die lijst, of het menu <strong>Maken</strong> → <strong>Agent</strong>, start een nieuwe.",
       "Selecteer een agent in de lijst om zijn pagina te openen. Biedt die <strong>Gesprek openen</strong>, gebruik dat dan om ermee te praten. Schakel vanaf hetzelfde scherm over naar <strong>Agent Store</strong> om agents te vinden die je aan je team kunt toevoegen.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "De drie soorten agents",
     "items": [
-      "<strong>Je Personal Assistant.</strong> Iedereen heeft er een. Het gesprek is alleen van jou, en daar werkt hij met jouw rechten: je documenten, je accounts, je projecten.",
+      "<strong>Je Personal Assistant.</strong> Iedereen heeft er een. Het gesprek is alleen voor jou zichtbaar, en hij werkt met jouw rechten: je documenten, je accounts en je projecten. Zie <assistant>je Personal Assistant</assistant>.",
       "<strong>Ingebouwde agents.</strong> Gemarkeerd met <strong>Aangeboden door Nessie</strong> en overal in het team hetzelfde. Elk heeft een privégesprek met jou, werkt daar met jouw rechten en verandert alleen wanneer Nessie wordt bijgewerkt.",
       "<strong>Je eigen agents.</strong> Die je team maakt. Een privéagent verschijnt onder <strong>Mijn</strong>; een gedeelde onder <strong>Gedeeld</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit."
   },
   "hire": {
-    "advertising": "Neem de advertentieagent aan in de agentwinkel en open het gesprek. Vraag tot welke klanten je team toegang heeft met je UnlikeOtherAI-aanmelding. Kies een klant voordat je naar een campagne vraagt. Controleer het account, het bedrag en de datums voordat je een wijziging goedkeurt. Is de uitkomst onduidelijk, laat de agent de campagne dan controleren voordat je het opnieuw probeert. Controleer vóór plaatsing de advertentie en de daadwerkelijke doelgroep. Controleer bij Amazon ook het product en het bod. Bij Amazon en Microsoft wordt het bedrag voor de looptijd lokaal gereserveerd. Dagelijkse uitgaven kunnen boven het gemiddelde liggen en de aanbieder heeft geen totaalplafond bevestigd. Open de materialen van de klant vanuit het goedgekeurde verzoek om een afbeelding of video te uploaden. Vraag naar de waarschuwingen van je team en de besluiten in het auditlogboek. Het goedkeuringsverzoek bevat een link naar de officiële budgetregels van het platform. Als de campagne tijdens je beoordeling verandert, vraag de agent dan om de huidige versie te tonen en een nieuw voorstel te doen. Vraag de agent een land of taal voor het concept te zoeken, campagnegegevens of de omslagafbeelding te wijzigen of teksten voor een bepaalde taal en een bepaald platform bij te werken.",
+    "advertising": "De <strong>Advertising Agent</strong> beheert de campagnes van de klanten die je in AdGoes.live hebt. Hij leest je gegevens met je UnlikeOtherAI-inlog, dus je geeft hem geen token of wachtwoord van een leverancier. Vóór elke wijziging vraagt hij om jouw goedkeuring.",
     "title": "Een agent inhuren die Nessie aanbiedt",
     "intro": "Nessie biedt agents aan die voor één taak zijn gemaakt. De eerste is de <strong>Verkoopdirecteur</strong>: hij zoekt werk voor het bedrijf en helpt het binnen te halen, volgens de verkoopmethode van Nessie. Als je hem inhuurt, komt hij als gedeelde agent in je team en is hij van jou. Zijn instructies, model en tools wijzig je zoals bij elke agent die je zelf hebt gemaakt.",
     "steps": [
@@ -93,7 +92,31 @@
         "Elk ervan heeft een eigen schakelaar in <strong>Aan de slag</strong>, voor wie het mag geven of intrekken."
       ],
       "note": "De Verkoopdirecteur vraagt hier niets van."
-    }
+    },
+    "advertisingSteps": [
+      "Open <strong>Admin</strong> → <strong>Agent Store</strong>. Druk op de kaart van de <strong>Advertising Agent</strong> op <strong>Inhuren</strong> en open daarna het gesprek.",
+      "Vraag welke klanten je team kan zien. Kies er één voordat je naar een campagne vraagt.",
+      "Begin met een vraag of een concept, bijvoorbeeld de campagnes van die klant en hoe ze presteren.",
+      "Wanneer hij een wijziging voorstelt, lees dan de kaart. Controleer de klant en de precieze wijziging. Kan de wijziging geld uitgeven, controleer dan het advertentieaccount, het dagbudget, de valuta en de tijdzone.",
+      "Druk op <strong>Goedkeuren</strong> om die ene wijziging toe te staan, of op <strong>Annuleren</strong> om haar te weigeren. Elke wijziging heeft haar eigen goedkeuring nodig.",
+      "Is het resultaat onduidelijk of loopt het in een time-out, vraag de agent dan de campagne te controleren voordat je het opnieuw probeert."
+    ],
+    "advertisingTermsIntro": "Wat de goedkeuringskaart laat zien:",
+    "advertisingTerms": [
+      "<strong>Klant</strong> en <strong>Advertentieaccount</strong>: van wie de campagne is en welk account betaalt.",
+      "<strong>Dagbudget</strong> en <strong>Maximum voor de looptijd</strong>: het dagbedrag en, waar de leverancier er een heeft, het meeste dat er mag worden uitgegeven.",
+      "<strong>Tijdzone</strong>, <strong>Start</strong>, <strong>Einde</strong> of <strong>Leverdatums (inclusief)</strong>: wanneer hij loopt, in de planningstijdzone van het advertentieaccount. <strong>Einde (exclusief)</strong> betekent dat de levering op dat moment stopt.",
+      "<strong>Lokale reservering</strong>: wat Nessie vasthoudt voor de hele planning, waar de leverancier een gemiddeld dagbudget instelt, zoals Amazon en Microsoft doen. Het is geen maximum voor de looptijd, en de dagelijkse uitgaven kunnen boven het gemiddelde liggen.",
+      "<strong>Creatie ter controle</strong> en <strong>Effectieve targeting</strong>: de opgeslagen advertentie en doelgroep om te controleren voordat een gepauzeerde advertentie wordt uitgerold. Bij Amazon controleer je ook de vermelding en het bod.",
+      "<strong>Budgetvoorwaarden van de leverancier</strong>: de eigen regels van de leverancier, met een link naar hun officiële budgetbeleid."
+    ],
+    "advertisingNotes": [
+      "Om een afbeelding of video te uploaden, gebruik je <strong>Klantbestanden openen</strong> op het goedgekeurde verzoek. Om een advertentieaccount te koppelen, gebruik je <strong>Doorgaan naar de leverancier</strong> op de kaart.",
+      "Je kunt de meldingen en auditbeslissingen van je team opvragen zonder een klant te kiezen. Om een melding te bevestigen, keur je die goed op een kaart.",
+      "Verandert de campagne terwijl je hem bekijkt, vraag de agent dan de huidige versie te tonen en de wijziging opnieuw voor te stellen.",
+      "Hij kan landen en talen in concept vinden, campagnedetails of de omslagafbeelding bewerken, en opgeslagen tekst bijwerken voor één taal en één platform.",
+      "Om afzonderlijke handelingen aan of uit te zetten, open je bij de ingehuurde agent <strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>Tools en apps</strong> en gebruik je het onderdeel <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Kopieën vinden en delen in de Agent Store",
@@ -131,7 +154,7 @@
       "<strong>To-do’s</strong> — herbruikbare checklists die hij afwerkt, wanneer to-do’s aanstaan.",
       "<strong>Subagents</strong> — de agents aan wie hij werk kan doorgeven.",
       "<strong>Triggers</strong> — alles wat hem wekt: planningen, gebeurtenissen, webhooks en handmatige starts. Zie <automations>triggers en automatiseringen</automations>.",
-      "<strong>Geavanceerd</strong> — wat je zelden opent: zijn <strong>Documenten</strong>, zijn <strong>Herinneringen</strong>, zijn <strong>Toegang</strong> (wat hij mag gebruiken en wie hem mag gebruiken) en zijn <strong>Activiteit</strong> (gesprekken en mislukte uitvoeringen), daarna de to-do-schakelaar en het verwijderen van hem."
+      "<strong>Geavanceerd</strong>: wat je zelden opent, zijn <strong>Documenten</strong>, zijn <strong>Herinneringen</strong>, zijn <strong>Toegang</strong> (wat hij mag gebruiken en wie hem mag gebruiken) en zijn <strong>Activiteit</strong> (<strong>Gesprekken</strong>, <strong>Mislukte taken</strong> en <strong>Helpers die hij startte</strong>), daarna de schakelaar voor taken en het verwijderen van de agent."
     ],
     "header": "Bovenaan de pagina is <strong>Gesprek openen</strong> beschikbaar voor agents met wie je rechtstreeks kunt praten. Kun je een gedeelde agent wel bekijken maar niet bewerken, gebruik dan <strong>Een kopie maken die van jou is</strong>. Onder de naam zie je op elk tabblad wat de agent doet en wie hem beheert. <strong>Stoppen</strong> verschijnt terwijl hij werkt.",
     "figureAlt": "De pagina van een agent op het tabblad Info, met de rij tabbladen van Info tot Geavanceerd",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Instructies</strong>, op het tabblad <strong>Info</strong>, zijn waar elke uitvoering begint. Zeg waar de agent voor is, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent. Voorkeuren die de agent tijdens een gesprek leert, blijven in het geheugen. Je wijzigt de vaste instructies van de agent hier.",
       "Instructies mogen zo lang zijn als het werk vraagt: de agent leest ze altijd helemaal. Zijn ze lang, dan meldt <strong>Info</strong> dat, omdat kortere instructies meer ruimte laten voor het werk zelf.",
-      "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Kort en direct</strong> en pas daarna de formulering aan) en de stem waarmee hij spreekt in een gesprek. Zijn werkwijze staat in <code>personality.md</code>.",
+      "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: kies onder <strong>Hoe de agent met je praat</strong> een stijl zoals <strong>Kort en direct</strong> en bewerk daarna de tekst. De werkstijl wordt bewaard in <code>personality.md</code>. De stem die hij gebruikt bij gesprekken, stel je in onder <strong>Model</strong>.",
       "<strong>Geavanceerd</strong> → <strong>Documenten</strong> is de eigen documentruimte van de agent. Zet er referentiemateriaal in en hij leest het wanneer hij werkt. Een document kan smaller worden gedeeld dan de agent zelf.",
       "Toont <strong>Over</strong> de optie <strong>Vereiste instructies herstellen</strong>, dan heeft iemand een bestand gearchiveerd dat de agent nodig heeft. Degene die de agent beheert, kan <strong>Vereist bestand herstellen</strong> kiezen om het met de opgeslagen geschiedenis terug te zetten.",
       "Staat er onder <strong>Over</strong> een nieuwer concept? Kies <strong>Concept openen</strong> om het te bekijken. Kies <strong>Concept v… gebruiken</strong> of <strong>Huidige versie behouden</strong> en bevestig je keuze. Beide versies blijven in de geschiedenis staan. Om een versie te kiezen, moet je de agent kunnen bewerken en alle versies van het bestand kunnen lezen.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Zijn stem aan de telefoon",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent in een telefoongesprek spreekt. De telefoonnummers van het team zelf worden ingesteld in Clients; zie <crm>telefoonnummers en klantkanalen</crm>. Bij een gesprek met een gast begroet de agent de beller zonder zijn privé-instructies te gebruiken."
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent spreekt tijdens een telefoongesprek. Dat staat los van <strong>Stem</strong>, ook onder <strong>Meer opties</strong>, de stem voor gesprekken die je vanuit de app voert. De telefoonnummers van het team stel je in bij Clients; zie <crm>telefoonnummers en klantkanalen</crm>. Bij gesprekken van gasten begroet de agent de beller zonder zijn privé-instructies te gebruiken."
   },
   "model": {
     "title": "Kies zijn model",
@@ -223,11 +246,11 @@
       "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
       "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau kost meer voor hetzelfde werk. Een niveau dat je niet mag kiezen, is grijs en zegt waarom; zie <levelAccess>Wie een niveau kan kiezen</levelAccess>.",
       "Laat onder <strong>Nadenken</strong> <strong>Standaard</strong> staan, of kies <strong>Snel</strong> voor snellere antwoorden of <strong>Grondig</strong> voor zorgvuldigere; zie <thinking>Nadenken</thinking>.",
-      "Open <strong>Meer opties</strong> om de agent in plaats daarvan op een van je eigen modellen te laten draaien, om <strong>Inspanning</strong> (hoe hard het model denkt) op je eigen model in te stellen, en voor <strong>Werkcontext</strong>, waarmee de agent zelf kan bepalen wat hij bij lange taken onthoudt."
+      "Open <strong>Meer opties</strong> om <strong>Werkcontext</strong> en de <strong>Stem</strong> voor gesprekken in te stellen. Bij een van je eigen modellen staat hier ook <strong>Nadenken</strong>, waarmee je instelt hoe hard dat model nadenkt."
     ],
     "notes": [
       "Je kiest een niveau, nooit een model op naam. De mensen die Nessie beheren kiezen welk model achter elk niveau zit en hoe hard het denkt. Wanneer ze dat wijzigen, gebruikt je agent het nieuwe model vanaf zijn volgende uitvoering.",
-      "Claude kan ook bij de laagste instelling voor redeneerinspanning nog nadenken.",
+      "Bij je eigen model zet <strong>Uit</strong> het nadenken alleen uit waar het model dat toestaat. Sommige modellen denken dan nog een beetje, op hun laagste stand.",
       "Welk model achter een niveau zit, hangt ook af van waar de modellen van je team draaien; zie <residency>Waar modellen draaien</residency>. Draait je team in één regio, dan staat onder het niveau wat daarvoor geldt, bijvoorbeeld „Verwerkt in de Europese Unie.“",
       "Om een agent te laten draaien op een AI-abonnement dat je al betaalt, koppel je hem onder <strong>Gekoppelde accounts</strong>. Een agent kan ook draaien op een model op je eigen computer; zie <localModels>AI-modellen op je eigen computers</localModels>.",
       "Is er geen model ingesteld voor waar de modellen van je team mogen draaien, dan zegt het modelveld dat en noemt het de plaats. Kies een van je eigen modellen, of vraag een eigenaar of beheerder om een andere plaats te kiezen.",
@@ -246,7 +269,7 @@
         "De mensen die Nessie beheren bepalen wat Standaard en Grondig op elk niveau betekenen. Je keuze behoudt zijn betekenis als je de agent naar een ander niveau verplaatst.",
         "Als een niveau de keuze van de agent niet meer aanbiedt, gebruikt de agent Standaard, en zijn modelveld zegt dat.",
         "Snel of Grondig staat naast het niveau op het tabblad <strong>Info</strong> van de agent en in het agentenpaneel van een kanaal, bijvoorbeeld <strong>Hoog · Grondig nadenken</strong>. Standaard voegt niets toe.",
-        "Bij een van je eigen modellen is er geen regeling voor Nadenken: <strong>Meer opties</strong> houdt <strong>Inspanning</strong> op de schaal van de aanbieder."
+        "Bij een van je eigen modellen worden de keuzes voor <strong>Nadenken</strong> van het niveau vervangen: <strong>Meer opties</strong> toont <strong>Nadenken</strong> op de eigen schaal van de leverancier, van <strong>Uit</strong> tot <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Alleen de eigenaar van de computer kan hem kiezen, voor zijn eigen agents.",
         "Het programma voert zelf nooit tools uit. Het stelt ze voor, en Nessie voert ze uit met de eigen rechten van de agent, zoals bij elk ander model.",
         "Je wordt niet gevraagd om een contextvenster: het programma beheert het zelf."
+      ]
+    },
+    "workingContext": {
+      "title": "Werkcontext",
+      "text": [
+        "Onder <strong>Model</strong> → <strong>Meer opties</strong> bepaalt <strong>Werkcontext</strong> hoe de agent omgaat met wat hij tijdens een taak in gedachten moet houden. Het beperkt niet wat een taak mag uitgeven."
+      ],
+      "terms": [
+        {
+          "term": "Standaard",
+          "meaning": "De gebruikelijke manier. Elke agent begint hier."
+        },
+        {
+          "term": "Door de agent beheerd",
+          "meaning": "De agent beslist tijdens het werk wat hij bewaart, inkort of opnieuw ophaalt. Dat kan helpen bij lange taken. Kosten en kwaliteit hangen af van het model."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Privé</strong> / <strong>Gedeeld</strong> — wie de agent kan zien en gebruiken.",
       "<strong>Van jou</strong> / <strong>Van het team</strong> — wie hem kan wijzigen.",
       "<strong>Helper</strong> — een tijdelijke agent die een andere agent startte voor een deel van zijn werk.",
-      "<strong>Aandacht nodig</strong> — op het tabblad Info: iets stopt de agent met goed werken, zoals een model dat niet meer wordt aangeboden of een trigger die is gestopt. Het linkt naar de oplossing."
+      "<strong>Aandacht nodig</strong>: op het tabblad Info staat iets dat verhindert dat de agent goed werkt, zoals een model dat niet meer wordt aangeboden of een trigger die is gestopt. Er is een link naar de oplossing; zie <attention>Los op wat Aandacht nodig meldt</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Elke e-mail die een agent schrijft, wacht tot een persoon op <strong>Verzenden</strong> drukt.",
       "Om met agents te praten, hun werk bij te sturen en te antwoorden op wat ze vragen, zie <conversations>werken met een agent</conversations>.",
       "Een verbonden app zoals ChatGPT of Claude kan een agent voor je wijzigen zodra je <strong>Agents maken en wijzigen</strong> toestaat; zie <connectAgents>Een agent wijzigen vanuit een verbonden app</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Houd zijn Clients-kanalen in de gaten",
+    "text": [
+      "Op de pagina <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent staan onder <strong>Clients-kanalen</strong> alle klantkanalen waarop hij werkt. Druk op een kanaal om de pagina te openen, waar de rol en de instructies worden gewijzigd."
+    ],
+    "items": [
+      "<strong>Dit kanaal is niet verbonden.</strong> Druk op <strong>Kanaal openen</strong> en verbind het opnieuw.",
+      "<strong>Dit kanaal kan op dit moment alleen berichten lezen.</strong> De agent kan daar geen antwoorden sturen zolang dit niet op de pagina van het kanaal is opgelost.",
+      "<strong>De toegang van deze agent op dit kanaal moet worden vernieuwd.</strong> Druk op <strong>Kanaal openen</strong> en vernieuw zijn rol.",
+      "Een rij voor websitechat toont ook de mappen waaruit hij antwoordt, de automatische antwoorden van vandaag en of ze zijn gepauzeerd.",
+      "Om de agent op een ander kanaal te zetten, druk je op <strong>Toevoegen aan een ander kanaal</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Laat het hele team één-op-één chatten met een gedeelde agent",
+    "text": [
+      "Een teamlid komt een gedeelde agent gewoonlijk tegen in een kanaal. Een eigenaar of beheerder van de organisatie kan elke persoon in het team ook een eigen chat met de agent geven."
+    ],
+    "steps": [
+      "Open het tabblad <strong>Geavanceerd</strong> van de agent, kies <strong>Toegang</strong> en zoek <strong>Wie hem mag gebruiken</strong>.",
+      "Zet <strong>Mensen in het team kunnen één-op-één met hem chatten</strong> aan."
+    ],
+    "after": [
+      "Elke persoon krijgt een eigen chat, en de agent werkt daarin met wat die persoon kan zien. Niemand anders in het team ziet die chat.",
+      "De schakelaar geldt voor een gedeelde agent die je team heeft gemaakt. Hij wordt niet aangeboden voor ingebouwde agents of subagents. De agent in een chat met meerdere personen zetten, vereist nog steeds een eigenaar of beheerder van de organisatie.",
+      "Zolang de schakelaar uit staat, kunnen alleen de eigenaar van de agent en de eigenaren en beheerders van de organisatie zo'n chat starten. Een teamlid onder toezicht kan nog steeds alleen de agents gebruiken die zijn beheerders toestaan."
+    ]
+  },
+  "needsAttention": {
+    "title": "Los op wat Aandacht nodig meldt",
+    "text": [
+      "Het tabblad <strong>Info</strong> toont een lijst <strong>Aandacht nodig</strong> wanneer iets verhindert dat de agent goed werkt. Elke regel heeft een link naar de plek waar je het oplost."
+    ],
+    "terms": [
+      {
+        "term": "Het model is niet meer beschikbaar, dus hij kan geen nieuw werk starten.",
+        "meaning": "Druk op <strong>Kies een ander model</strong> en kies een niveau of een model onder <strong>Model</strong>."
+      },
+      {
+        "term": "Het e-mailadres is opgeschort",
+        "meaning": "De reden volgt, als die er is. Druk op <strong>Open de e-mailinstellingen</strong>."
+      },
+      {
+        "term": "Een trigger is gestopt.",
+        "meaning": "Eigenaren en beheerders van de organisatie zien dit, met een aantal als er meerdere zijn. Druk op <strong>Open Triggers</strong>, los de oorzaak op en zie daarna <automations>triggers en automatiseringen</automations>."
+      },
+      {
+        "term": "Een taak die hij zelf startte, is mislukt.",
+        "meaning": "Druk op <strong>Bekijk wat er misging</strong>. Dat opent <strong>Activiteit</strong>, waar staat waarom."
+      }
+    ],
+    "after": [
+      "Als de agent in geen enkel kanaal zit dat jij ziet, staat dat onder <strong>Waar hij werkt</strong>. Voeg hem toe vanuit het kanaal."
+    ]
+  },
+  "memoryService": {
+    "title": "Koppel de geheugendienst en controleer die",
+    "text": [
+      "Geleerde herinneringen worden bewaard door een aparte geheugendienst, die degene die jouw Nessie beheert koppelt. Er is in de app niets voor jou om in te stellen, en de pagina <strong>Herinneringen</strong> zegt niet of de dienst is gekoppeld."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong>, kies <strong>Verified by Nessie</strong> en selecteer <strong>Geheugen</strong>.",
+      "Druk onder <strong>Verbinding</strong> op <strong>Verbinding controleren</strong>. Nessie probeert als jij één keer te lezen en één keer op te slaan, en schrijft geen herinnering weg.",
+      "Lees het resultaat voor <strong>Herinneringen lezen</strong> en <strong>Herinneringen opslaan</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Werkt",
+        "meaning": "Dat onderdeel is verbonden."
+      },
+      {
+        "term": "Niet ingesteld op deze Nessie",
+        "meaning": "De mensen die het beheren hebben geen geheugendienst gekoppeld."
+      },
+      {
+        "term": "Heeft je UnlikeOtherAI-inlog nodig in dit team",
+        "meaning": "Meld je in dit team aan met UnlikeOtherAI en controleer daarna opnieuw."
+      },
+      {
+        "term": "Niet gekoppeld aan deze Nessie: de geheugendienst staat uit of heeft een ander geheim",
+        "meaning": "Vraag het aan de mensen die je Nessie beheren."
+      },
+      {
+        "term": "De geheugendienst heeft het geweigerd",
+        "meaning": "Vraag het aan de mensen die je Nessie beheren."
+      },
+      {
+        "term": "De geheugendienst heeft niet geantwoord; probeer het zo dadelijk opnieuw",
+        "meaning": "Wacht even en controleer daarna opnieuw."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "De e-mail van een agent lezen",
+    "text": [
+      "Open bij de agent <strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>E-mail</strong> en druk op <strong>Inbox openen</strong>. Hier kun je de post lezen, maar niet schrijven. Het adres staat bovenaan."
+    ],
+    "items": [
+      "<strong>Inbox</strong>, <strong>Verzonden</strong>, <strong>Quarantaine</strong> en <strong>Spam</strong> tonen verschillende post.",
+      "In <strong>Inbox</strong> en <strong>Verzonden</strong> gebruik je <strong>Post zoeken</strong> en druk je daarna op <strong>Zoeken</strong>. Druk op een resultaat om het gesprek bij dat bericht te openen.",
+      "Als je de agent beheert, heeft elk ontvangen bericht knoppen: <strong>Markeren als spam</strong> of <strong>Afzender blokkeren</strong> in de inbox, <strong>Vrijgeven aan Inbox</strong>, <strong>Markeren als spam</strong> of <strong>Afzender blokkeren</strong> in quarantaine, en <strong>Terugzetten naar Inbox</strong> of <strong>Afzender blokkeren</strong> in spam. Een bericht terugzetten staat ook de afzender toe.",
+      "Post in <strong>Spam</strong> of <strong>Quarantaine</strong> wordt zeven dagen na aankomst verwijderd. Een vastgehouden bericht toont de datum.",
+      "Als de pagina zegt dat je de e-mail van de agent niet kunt lezen, druk dan op <strong>Toegang openen</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Waarom een bericht is vastgehouden",
+    "items": [
+      "<strong>De mailservice heeft malware in dit bericht gevonden.</strong>",
+      "<strong>Het domein van de afzender heeft niet bevestigd dat het dit heeft verstuurd.</strong>",
+      "<strong>De mailservice heeft dit als spam gemarkeerd.</strong>",
+      "<strong>Iemand heeft dit als spam gemarkeerd.</strong>",
+      "<strong>De afzender zit niet in dit team en niet op de lijst met toegestane afzenders.</strong>",
+      "<strong>Het adres van de afzender kon niet worden geverifieerd.</strong>",
+      "<strong>De afzender is geblokkeerd.</strong>",
+      "<strong>Er zijn in het afgelopen uur te veel berichten binnengekomen.</strong>",
+      "<strong>Jev heeft tekst gevonden die de agent probeert te sturen of over te nemen.</strong>",
+      "<strong>Te lang voor Jev om te controleren. Laat het alleen vrij als je het vertrouwt.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Een to-do van een agent afwerken",
+    "text": [
+      "Een to-do is een checklist die een agent stap voor stap afwerkt. Een sjabloon is een checklist die je bewaart en steeds opnieuw start.",
+      "Open het tabblad <strong>To-do’s</strong> van de agent. Staan to-do’s uit, dan toont het tabblad de schakelaar <strong>To-do’s voor deze agent inschakelen</strong>. Die staat ook op het tabblad <strong>Geavanceerd</strong>. Alleen een eigenaar of beheerder van de organisatie kan die aan of uit zetten."
+    ],
+    "steps": [
+      "Druk op <strong>Nieuwe to-do</strong>. Zet <strong>Opslaan als sjabloon</strong> aan om in plaats daarvan een sjabloon te maken.",
+      "Waar <strong>Zichtbaarheid</strong> wordt aangeboden, kies je <strong>Alleen jij</strong> of <strong>Gedeeld met team</strong>.",
+      "Geef het een titel, of een naam en een beschrijving voor een sjabloon.",
+      "Geef onder <strong>Stappen in volgorde</strong> elke stap een <strong>Titel</strong> en <strong>Instructies</strong>. Gebruik <strong>Stap toevoegen</strong> voor meer, en de pijltjes om de volgorde te wijzigen.",
+      "Druk op <strong>To-do aanmaken</strong> of <strong>Sjabloon aanmaken</strong>. Hij verschijnt in de lijst met status en voortgang."
+    ],
+    "after": [
+      "Iedereen die de agent kan zien, kan de stappen van een gedeelde to-do lezen. Zet daarom geen wachtwoorden of sleutels erin."
+    ]
+  },
+  "todoRun": {
+    "title": "Een to-do uitvoeren en volgen",
+    "steps": [
+      "Druk op een to-do in de lijst om hem te openen.",
+      "Kies het <strong>Kanaal om in uit te voeren</strong> en druk op <strong>Nu uitvoeren</strong>. De agent moet in dat kanaal zitten; een privé-to-do draait alleen in je eigen gesprek met hem.",
+      "Volg de stappen. Elke stap is <strong>In behandeling</strong>, <strong>Bezig</strong>, <strong>Voltooid</strong>, <strong>Mislukt</strong> of <strong>Overgeslagen</strong>. Je kunt de status van een stap zelf instellen als je de to-do hebt aangemaakt, de agent bezit of eigenaar of beheerder van de organisatie bent.",
+      "Druk op <strong>Draad openen</strong> om het gesprek te lezen, of op <strong>To-do annuleren</strong> om hem te stoppen."
+    ],
+    "after": [
+      "Een to-do is <strong>Open</strong>, <strong>Bezig</strong>, <strong>Voltooid</strong> of <strong>Geannuleerd</strong>. Met <strong>Sjabloon maken</strong> bij een open to-do bewaar je de stappen voor de volgende keer."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Een sjabloon gebruiken en herhalen",
+    "items": [
+      "<strong>To-do maken van sjabloon</strong> start een nieuwe to-do vanuit een <strong>Actief</strong> sjabloon. Een sjabloon kan ook <strong>Concept</strong> of <strong>Gearchiveerd</strong> zijn.",
+      "<strong>Bewerken</strong> wijzigt het sjabloon. Het wordt opgeslagen terwijl je typt. <strong>Archief</strong> haalt het uit gebruik.",
+      "<strong>Herhalen volgens planning</strong> voert het om de zoveel uur uit. Kies het <strong>Kanaal</strong> en <strong>Elke (uren)</strong>, en druk daarna op <strong>Planning aanmaken</strong>. Eigenaren en beheerders van de organisatie kunnen dit doen.",
+      "Alleen eigenaren en beheerders van de organisatie kunnen gedeelde sjablonen beheren. Je eigen privésjablonen kun je zelf wijzigen.",
+      "Een agent kan een gedeeld sjabloon voorstellen. Er staat dan <strong>voorgesteld door de agent</strong> en <strong>wacht op goedkeuring</strong> totdat een beheerder de kaart in het gesprek beantwoordt. Een sjabloon dat hij voorstelt voor jouw privéwerk is meteen bruikbaar."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agents in de telefoon-apps",
+    "text": [
+      "De apps voor iPhone, iPad en Android hebben eigen schermen voor agents. Open <strong>Admin</strong>, in de onderste balk of onder <strong>Meer</strong>, en daarna <strong>Agents</strong>."
+    ],
+    "items": [
+      "Gebruik de chips <strong>Mijn</strong>, <strong>Gedeeld</strong> en <strong>Ingebouwd</strong>, en <strong>Nieuwe agent</strong> om er een toe te voegen. <strong>Agent Store</strong> is een tabblad naast <strong>Agents</strong>.",
+      "De pagina van een agent heeft dezelfde tabbladen als op het web. <strong>Documenten</strong>, <strong>Herinneringen</strong>, <strong>Toegang</strong> en <strong>Activiteit</strong> zijn rijen onder <strong>Geavanceerd</strong>.",
+      "Hulp bij het wijzigen van een agent is een rij <strong>Design Assistant</strong> onder zijn naam, geen knop in de titelbalk.",
+      "<strong>Publiceren in de Agent Store</strong>, de e-mailinbox en <strong>Gesprek openen</strong> staan er ook."
     ]
   }
 }

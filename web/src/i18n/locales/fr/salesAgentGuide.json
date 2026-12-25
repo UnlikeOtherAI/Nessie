@@ -48,7 +48,7 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "L’agent : <strong>Admin</strong> › <strong>Agents</strong> › <strong>Partagés</strong>, puis ses onglets <strong>Accès</strong> et <strong>Réglages</strong>.",
+      "L’agent : <strong>Admin</strong> › <strong>Agents</strong> › <strong>Partagés</strong>, puis son onglet <strong>À propos</strong>, et <strong>Avancé</strong> → <strong>Accès</strong>.",
       "La source : <strong>Docs</strong>, le dossier avec votre liste, puis <strong>Partage &amp; réglages</strong>.",
       "Le canal : <strong>Admin</strong> › <strong>Clients</strong>, puis la page du canal.",
       "Le résultat : <strong>Clients</strong> › <strong>Boîte d’envoi</strong> › <strong>À vérifier</strong>, et les fiches dans <strong>Clients</strong> › <strong>Contacts</strong> et <strong>Entreprises</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Ouvrez <strong>Docs</strong> et le dossier qui contient la liste et votre document d’offre.",
       "Ouvrez <strong>Partage &amp; réglages</strong>. Sous <strong>Agents ayant accès</strong>, sélectionnez l’agent et attendez que <strong>Enregistrement…</strong> disparaisse.",
-      "Dans l’onglet <strong>Accès</strong> de l’agent, vérifiez que les outils <strong>Base de connaissances</strong> et <strong>Spreadsheets</strong> sont activés. Sans eux, l’agent ne peut pas ouvrir le dossier qui lui a été donné."
+      "Sous <strong>Avancé</strong> → <strong>Accès</strong> de l’agent, vérifiez que les outils <strong>Base de connaissances</strong> et <strong>Spreadsheets</strong> sont activés. Sans eux, l’agent ne peut pas ouvrir le dossier qui lui a été confié."
     ],
     "after": [
       "Partagez le seul dossier dont le travail a besoin, et non un espace entier. L’agent ne voit que ce que vous partagez avec lui."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Le laisser effectuer les recherches",
     "text": [
-      "Dans l’onglet <strong>Accès</strong> de l’agent, recherchez les outils pour <strong>web</strong> et activez <strong>Recherche web</strong> et <strong>Récupération web</strong>. Cela suffit pour lire les sites des entreprises, les annuaires et les registres publics du commerce."
+      "Sous <strong>Avancé</strong> → <strong>Accès</strong> de l’agent, cherchez les outils avec <strong>web</strong> et activez <strong>Recherche web</strong> et <strong>Récupération web</strong>. Cela suffit pour lire les sites web des entreprises, les annuaires et les registres publics du commerce."
     ],
     "after": [
       "Un site qui exige une connexion, ou qui n’affiche pas son contenu à une simple récupération, nécessite un navigateur. Cela fait l’objet d’une autorisation distincte, accordée par un propriétaire ou administrateur de l’organisation : voir <browsers>Agents avec navigateurs</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Lui permettre de conserver ce qu’il trouve",
     "steps": [
-      "Dans l’onglet <strong>Accès</strong> de l’agent, repérez la section <strong>DeepCRM</strong>.",
+      "Sous <strong>Avancé</strong> → <strong>Accès</strong> de l’agent, repérez la section <strong>DeepCRM</strong>.",
       "Activez les groupes de lecture des fiches, et de création et de mise à jour des fiches et des notes. Laissez la suppression désactivée.",
       "Un outil marqué <strong>Désactivé jusqu’à ce qu’un propriétaire ou administrateur l’accorde</strong> nécessite que l’un d’eux l’active."
     ],

@@ -1,0 +1,87 @@
+{
+  "intro": "Chacun a un assistant personnel. C’est un agent qui ne travaille que pour vous, avec vos autorisations, pour que vous puissiez lui demander de trouver, rédiger, programmer ou suivre des choses sans avoir à configurer d’abord un agent.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Assistant personnel</strong> dans le menu de gauche ouvre votre conversation avec lui.",
+      "Le bouton d’appel dans cette conversation lance un appel vocal avec lui.",
+      "<strong>Admin</strong> → <strong>Agents</strong> → <strong>Mes</strong> ouvre sa page. Nessie l’entretient, donc sa configuration ne peut pas être modifiée là. Vous pouvez choisir le modèle qu’il utilise dans vos propres conversations."
+    ]
+  },
+  "holds": {
+    "title": "Ce qu’elle peut faire",
+    "items": [
+      "Il dispose toujours de tous les outils intégrés, y compris ceux ajoutés plus tard, donc rien à activer. Il lit et écrit des documents, travaille avec les tickets et les projets, recherche des personnes et crée des canaux.",
+      "Il peut programmer du travail pour plus tard, créer un lien de réunion et lancer un appel.",
+      "Il travaille avec vos autorisations. Il peut lire ce que vous pouvez lire, et rien de plus.",
+      "Il ne conçoit ni ne supprime d’agents. Si vous lui en demandez un, il vous renvoie vers le Concepteur d’agents, avec un lien <strong>Continuer là-bas</strong>.",
+      "Pour utiliser l’un de vos ordinateurs, ajoutez-le depuis l’onglet <strong>Agents</strong> de cet ordinateur."
+    ],
+    "after": [
+      "Les actions qui demandent une personne, comme envoyer un e-mail, attendent toujours que vous les approuviez sur une carte. Voir <conversations>travailler avec un agent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Votre conversation privée",
+    "items": [
+      "Vous seul pouvez la lire. Là, l’assistant peut utiliser tout ce que vous pouvez lire, et ce qu’il écrit reste à vous tant que vous ne le partagez pas.",
+      "Les tâches récurrentes, comme un calendrier qui se répète, ont leur propre conversation sous <strong>En cours</strong>.",
+      "Si vous êtes la personne qui doit approuver quelque chose mais ne peut pas voir cette conversation, la carte apparaît aussi ici.",
+      "Pour changer son portrait, demandez-le-lui. Vous seul voyez son portrait."
+    ]
+  },
+  "later": {
+    "title": "Calendriers, déclencheurs et surveillances",
+    "items": [
+      "Demandez-lui de faire quelque chose plus tard ou de façon répétée. Demandez-lui ce que vous avez programmé, ou de modifier ou d’arrêter un calendrier. Voir <schedules>programmer depuis une conversation</schedules>.",
+      "Ses déclencheurs sont toujours privés. Ouvrez une conversation avec lui autre que sa conversation principale et choisissez <strong>Déclencheurs</strong> pour voir ce qui y est publié.",
+      "Demandez-lui de vous prévenir quand quelque chose arrive, comme un e-mail ou une réponse Slack que vous attendez. Il surveille, et n’intervient que lorsqu’un message correspondant arrive. Voir <watches>être prévenu quand quelque chose arrive</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Ajouter votre assistant à un canal",
+    "steps": [
+      "Ouvrez un canal dont vous êtes membre et choisissez <strong>Détails</strong> → <strong>Agents</strong>.",
+      "Cliquez sur <strong>Ajouter mon assistant</strong>. Les personnes du canal peuvent désormais lui confier une tâche.",
+      "Pour le retirer, cliquez sur <strong>Retirer du canal</strong> à côté de lui."
+    ],
+    "after": [
+      "Les autres peuvent lui poser des questions sur la conversation partagée. Vos documents privés restent privés, et il y peut faire moins que dans votre propre conversation avec lui. S’il a besoin d’une nouvelle autorisation, retirez-le puis ajoutez-le de nouveau."
+    ]
+  },
+  "accounts": {
+    "title": "Comptes connectés et connexions",
+    "text": [
+      "Ouvrez le menu de votre compte → <strong>Vos paramètres</strong> → <strong>Comptes connectés</strong> pour connecter votre messagerie, votre agenda, Slack et vos forfaits d’IA. Une boîte e-mail que vous connectez est accessible à votre assistant, sauf si vous désactivez cela sous <strong>Agents autorisés</strong>."
+    ],
+    "items": [
+      "<strong>Connexions enregistrées dans le navigateur.</strong> Les sites auxquels vous vous connectez dans votre navigateur <strong>Personnel</strong> restent connectés pour votre assistant et vos propres agents dans vos conversations privées. Voir <signIns>connexions et mots de passe</signIns>.",
+      "<strong>Saisie sécurisée.</strong> Quand une page demande un mot de passe ou un code, elle publie une carte. Ce que vous tapez va dans la page ; l’assistant ne le voit jamais et il n’est pas conservé dans la conversation.",
+      "Demandez-lui quels comptes de navigateur et quels forfaits d’IA vous avez connectés. Il peut vous dire lesquels existent, jamais leurs clés."
+    ]
+  },
+  "people": {
+    "title": "Trouver quelqu’un",
+    "text": [
+      "Demandez à votre assistant de trouver quelqu’un dans la liste actuelle des membres de votre équipe, par exemple à qui appartient un nom avant de lui écrire. Il ne regarde que l’équipe dans laquelle vous travaillez."
+    ]
+  },
+  "supervised": {
+    "title": "Si vous êtes un membre supervisé",
+    "items": [
+      "Votre propre assistant vous est toujours accessible, et les administrateurs de votre équipe ne peuvent pas lire vos conversations avec lui.",
+      "Il suit les consignes et les horaires que vos administrateurs fixent.",
+      "Il ne peut pas utiliser la messagerie, les appels, les réseaux sociaux, Clients, les newsletters, un navigateur ni les applications connectées, et ne peut pas concevoir d’agents. Il peut toujours lire votre propre agenda et la semaine de l’équipe."
+    ],
+    "after": [
+      "Voir <supervision>membres supervisés</supervision>. Un administrateur d’équipe peut aussi demander à leur propre assistant d’ajouter une consigne pour un membre."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un assistant vous appartient dans l’équipe où vous travaillez. Une autre équipe a sa propre conversation avec lui.",
+      "Pour créer un agent que d’autres utilisent, voir <agents>agents</agents>."
+    ]
+  }
+}

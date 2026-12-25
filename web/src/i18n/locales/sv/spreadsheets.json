@@ -30,15 +30,44 @@
         "Om du vill använda kalkylbladet som en lista med typade kolumner väljer du <strong>Skapa en tabell från detta</strong>. <tables>Importera det till Tabeller</tables> för att arbeta med en separat kopia av den senast sparade versionen."
       ]
     },
+    "openFile": {
+      "title": "Öppna en fil som redan finns i Dokument",
+      "text": [
+        "En .xlsx-, .csv- eller .tsv-fil kan finnas i Dokument som en fil och inte som en spreadsheet, till exempel en som sparats från en konversation. Du kan läsa den där och göra om den till en spreadsheet för att ändra den."
+      ],
+      "steps": [
+        "Öppna filens meny, eller öppna filen.",
+        "Välj <strong>Öppna som spreadsheet</strong>. Nessie läser filen och öppnar en ny spreadsheet i samma mapp."
+      ],
+      "after": [
+        "Originalfilen ligger kvar där den är, oförändrad. Detta skiljer sig från att hämta en fil från din dator: det skapar en spreadsheet direkt. För att välja en fil för en mapp, högerklicka på en tom del av mappen och välj <strong>Från en .xlsx-, .csv- eller .tsv-fil</strong>.",
+        "Du måste kunna redigera mappen. En gammal .xls-fil har alternativet gråtonat: spara den som .xlsx och ladda upp den."
+      ]
+    },
     "edit": {
       "title": "Arbeta i rutnätet",
       "items": [
         "<strong>Formler och formatering.</strong> Formler, talformat, teckensnitt, färger, kantlinjer, frysta rader och kolumner samt flera blad i ett spreadsheet fungerar. <strong>Formatera</strong> visar eller döljer formateringsfältet.",
         "<strong>Sortera.</strong> Markera ett område och välj <strong>Sortera…</strong>. Sortera efter en eller flera kolumner och markera <strong>Data har rubrikrad</strong> om rubrikerna ska ligga kvar överst.",
-        "<strong>Filtrera.</strong> <strong>Filter</strong> lägger till ett filter i varje kolumn. Filtrera efter värden du markerar eller efter villkor som <strong>Större än</strong> eller <strong>Texten innehåller</strong>. Fältet ovanför rutnätet visar filtren som används; <strong>Rensa alla</strong> tar bort dem.",
+        "<strong>Filter.</strong> <strong>Filter</strong> lägger till ett filter på varje kolumn. Filtrera efter de värden du markerar, eller efter ett villkor som <strong>Större än</strong> eller <strong>Text innehåller</strong>. Raden ovanför rutnätet visar filtren som används; <strong>Rensa alla</strong> tar bort dem. När värden ändras, <strong>Använd igen</strong> kontrollerar raderna mot filtren på nytt.",
         "<strong>Sök och ersätt.</strong> Sök i det här bladet, alla blad eller ett område, med alternativ för skiftlägeskänslighet, hela celler, sökning i formler eller reguljära uttryck.",
         "<strong>Helskärm.</strong> Låter rutnätet fylla fönstret.",
         "<strong>På telefon eller surfplatta.</strong> I apparna trycker du på en cell för att markera den och en gång till för att redigera den. Dra i de runda handtagen för att markera ett område, eller tryck på en rubrik för en hel rad eller kolumn. När du skriver en formel infogar ett tryck på en cell dess adress. Du ändrar en kolumns bredd genom att markera kolumnen och dra i handtaget på dess rubrik."
+      ]
+    },
+    "formulas": {
+      "title": "Använda formler och flera blad",
+      "text": [
+        "Skriv en formel i en cell eller i formelfältet ovanför rutnätet, med början med =. Den kan hänvisa till celler på andra blad."
+      ],
+      "items": [
+        "<strong>I en webbläsare.</strong> Flikarna längst ner är bladen. Använd plusknappen för att lägga till ett blad, och dubbelklicka på en flik för att byta namn på den.",
+        "Högerklicka på en flik, eller tryck på dess pil, för att flytta bladet åt vänster eller höger, byta namn på det, ändra dess färg, duplicera det, dölja det eller ta bort det. Det sista synliga bladet kan inte döljas eller tas bort.",
+        "Knappen för bladlistan bredvid plusknappen visar alla blad. Välj ett dolt blad där för att visa det igen.",
+        "<strong>I apparna.</strong> <strong>Blad</strong> under rutnätet innehåller <strong>Lägg till blad</strong>, <strong>Byt namn…</strong>, <strong>Duplicera</strong>, <strong>Flikfärg</strong>, <strong>Flytta åt vänster</strong>, <strong>Flytta åt höger</strong>, <strong>Dölj</strong>, <strong>Visa</strong> och <strong>Ta bort</strong>."
+      ],
+      "after": [
+        "Apparna räknar inte ut formler själva. En formel du skriver där visas som du skrev den tills Nessie skickar tillbaka resultatet, så medan du är offline stannar den så."
       ]
     },
     "together": {

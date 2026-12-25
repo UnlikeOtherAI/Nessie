@@ -127,5 +127,29 @@
     "after": [
       "Dessa flyttar kräver <strong>Läsa och skriva</strong>. När någon stänger ett ärende i GitHub visas det under <strong>Stängd</strong>, oavsett hur det stängdes eller om det fortfarande har förloppsetiketten."
     ]
+  },
+  "providers": {
+    "title": "Vad varje leverantör behöver",
+    "text": [
+      "Vilka knappar du ser under <strong>Konto</strong> beror på hur ditt Nessie har ställts in. Jira och Trello visas bara när inloggningen för dem har ställts in."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Logga in, eller klistra in en personlig åtkomsttoken med de behörigheter som anges under <before>Innan du börjar</before>. Under <strong>Vad som ska hämtas</strong> väljer du ett förråd eller projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Logga in i Jira. Under <strong>Vad som ska hämtas</strong> väljer du ett projekt. Listan visar webbplatsen och projektnyckeln bredvid varje namn."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Logga in i Trello. Under <strong>Vad som ska hämtas</strong> väljer du en av dina öppna tavlor."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Klistra in en <strong>Personlig API-nyckel</strong>, eller logga in där det erbjuds. Skapa nyckeln i Linear under Settings → Security & access. Ge den Läs för att kopiera ett team till en tavla, eller Läs och skriv om att flytta ett kort hit ska flytta ärendet. Under <strong>Vad som ska hämtas</strong> väljer du ett team."
+      }
+    ]
   }
 }

@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie verbinden Ihren eigenen Mac oder Windows-PC mit Ihrem Nessie-Team, lassen einen Agenten ihn nutzen und bitten den Agenten, dort eine Datei zu schreiben. Der Agent schreibt sie in einer eigenen Kopie, sodass Ihre eigenen Dateien unverändert bleiben, bis Sie zustimmen."
+    ],
+    "items": [
+      "Ein Mac mit Apple-Chip (M1 oder neuer) und macOS 15 oder neuer oder ein 64-Bit-PC mit Windows 10 oder 11. Die Installationsanleitung enthält die Einzelheiten für <mac>Mac</mac> und <windows>Windows</windows>.",
+      "Ein Nessie-Konto im Team, für das der Computer arbeiten soll, im Webbrowser mit diesem ausgewählten Team geöffnet. Um Ihren eigenen Computer zu verbinden, brauchen Sie keine besondere Rolle.",
+      "Ein eigener privater Agent. Diese Anleitung nennt ihn <strong>Café-Helfer</strong>. Um einen anzulegen, siehe <agent>Ihren ersten Agenten anlegen</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Nessie Computer installieren und verbinden",
+    "steps": [
+      "Öffnen Sie auf dem Computer, den Sie verbinden, <strong>Admin</strong> → <strong>Computer</strong> und wählen <strong>Für Mac herunterladen</strong> oder <strong>Für Windows herunterladen</strong>. Das Installationsprogramm wird heruntergeladen.",
+      "Installieren Sie es. Auf dem Mac öffnen Sie die Datei, ziehen <strong>Nessie Computer</strong> in den Ordner Programme, öffnen es und erlauben den Hintergrunddienst in den Systemeinstellungen, falls macOS danach fragt. Unter Windows starten Sie das Installationsprogramm, prüfen, dass der Herausgeber UnlikeOtherAI s.r.o. ist, und öffnen dann <strong>Nessie Computer</strong> über das Startmenü. Die App zeigt einen achtstelligen Code.",
+      "Wählen Sie in Nessie Computer <strong>Nessie öffnen, um fortzufahren</strong>. Nessie öffnet sich im Browser mit dem Fenster <strong>Computer hinzufügen</strong>, das den Computer zeigt, zu dem der Code gehört.",
+      "Prüfen Sie den Namen des Computers und das Team und wählen Sie dann <strong>Verbinden</strong>. Nessie testet die Verbindung und zeigt dann <strong>Computer verbunden</strong> mit dem Ordner, den Agenten verwenden dürfen: einem Ordner namens Nessie in Ihrem Benutzerordner.",
+      "Wählen Sie <strong>Fortsetzen</strong>, teilen Sie ihn mit niemandem und wählen Sie <strong>Speichern und Agenten wählen</strong>. Die Seite des Computers öffnet sich auf dem Reiter <strong>Agenten</strong>."
+    ],
+    "after": [
+      "Der Code funktioniert einmal und ist zehn Minuten gültig. Ist er abgelaufen, holen Sie in Nessie Computer einen neuen. Die <connect>Schritte zur Verbindung</connect> behandeln die übrigen Fälle."
+    ]
+  },
+  "allow": {
+    "title": "2. Einen Agenten nutzen lassen",
+    "steps": [
+      "Schalten Sie den Schalter neben <strong>Café-Helfer</strong> ein. Er wird sofort gespeichert, und der Agent darf diesen Computer nun im Rahmen dessen nutzen, was Nessie Computer dort erlaubt.",
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Meine</strong>, wählen Sie <strong>Café-Helfer</strong> und wählen Sie <strong>Unterhaltung öffnen</strong>. Ihre private Unterhaltung mit dem Agenten öffnet sich."
+    ]
+  },
+  "ask": {
+    "title": "3. Den Agenten um etwas bitten",
+    "text": [
+      "Sie starten Arbeit auf einem Computer aus der Unterhaltung heraus. Für diese eine Anfrage wählen Sie, was der Agent dort tun darf."
+    ],
+    "steps": [
+      "Wählen Sie im Nachrichtenfeld die Schaltfläche <strong>Auf einem Computer ausführen</strong>. Ein Fenster mit demselben Namen öffnet sich, mit <strong>Café-Helfer</strong> unter <strong>Agent</strong>.",
+      "Wählen Sie unter <strong>Was er darf</strong> die Option <strong>In eine Entwurfskopie schreiben und prüfen</strong>. Ihr Computer erscheint unter <strong>Computer</strong> als <strong>Privater Computer</strong>. Wählen Sie ihn, falls er noch nicht ausgewählt ist.",
+      "Tippen Sie unter <strong>Anweisung</strong>: „Schreibe eine Datei namens specials.txt mit den heutigen Angeboten: Karottenkuchen £3 und Tomatensuppe £4.50. Liste danach auf, was du geändert hast.“",
+      "Wählen Sie <strong>Computer-Lauf starten</strong>. Ihre Anweisung erscheint in der Unterhaltung, und der Agent arbeitet und antwortet, dass er <code>specials.txt</code> angelegt hat."
+    ]
+  },
+  "see": {
+    "title": "4. Sehen, was er getan hat",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Computer</strong>, wählen Sie Ihren Computer und dann <strong>Aktivität</strong>. Unter <strong>Wartet auf Ihre Freigabe</strong> sehen Sie <strong>Änderungen an einer Datei</strong>.",
+      "Öffnen Sie den Ordner Nessie in Ihrem Benutzerordner. Dort liegt <code>specials.txt</code> nicht, denn der Agent hat in eine Kopie geschrieben und Sie haben es noch nicht freigegeben."
+    ],
+    "after": [
+      "Lassen Sie die Änderung vorerst, wo sie ist. Sie freizugeben verlangt, dass Sie sich ausweisen. Der Abschnitt <activity>Aktivität des Computers</activity> erklärt die Prüfung von Änderungen."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Es hat funktioniert, wenn die Antwort des Agenten <code>specials.txt</code> nennt und der Reiter <strong>Aktivität</strong> des Computers <strong>Änderungen an einer Datei</strong> auflistet."
+    ],
+    "items": [
+      "<strong>Kein Computer bereit</strong>, gefolgt von einem Grund, im Fenster <strong>Auf einem Computer ausführen</strong>. Sagt es, dass hier kein Computer mit diesem Agenten geteilt ist, schalten Sie den Schalter des Agenten auf dem Reiter <strong>Agenten</strong> des Computers ein. Sagt es, dass die nutzbaren Computer offline sind, wecken Sie den Computer und öffnen Nessie Computer. Siehe <offline>Einen Computer wieder online bringen</offline>.",
+      "Der Agent hat geantwortet, aber nichts wartet auf Freigabe. Fragen Sie erneut mit <strong>In eine Entwurfskopie schreiben und prüfen</strong> und lassen Sie „liste auf, was du geändert hast“ in der Anweisung stehen, damit der Agent seine Kopie prüft."
+    ]
+  },
+  "next": {
+    "title": "Was als Nächstes kommt",
+    "items": [
+      "<whoCanUse>Festlegen, wer den Computer außerdem nutzen darf</whoCanUse>.",
+      "<operations>Sehen, was ein Agent sonst noch mit einem Computer tun kann</operations>.",
+      "<codingTicket>Einen Agenten Code für ein Ticket schreiben lassen</codingTicket>.",
+      "<ownModel>Einen Agenten auf einem Modell auf Ihrem eigenen Computer laufen lassen</ownModel>."
+    ]
+  }
+}

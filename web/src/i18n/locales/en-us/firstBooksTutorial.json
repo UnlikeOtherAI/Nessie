@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will keep a small cash book for Juniper Corner Café: one bank account, £240.00 in, £86.40 out with its receipt, and a bank statement matched and closed. At the end the book balance and the bank balance agree at £653.60.",
+      "These are real records in your team’s books. To practice, use a team kept for trying things out."
+    ],
+    "items": [
+      "A team that has Finance. Finance is being tried out with a limited number of teams.",
+      "The <strong>Bookkeeper</strong> role. See <access>who can use the books</access>.",
+      "A receipt file for the £86.40 purchase: PDF, JPEG, or PNG, up to 10 MiB. Any clear image will do for practice.",
+      "If the team already has a cash book, use the new account only and leave the others alone."
+    ]
+  },
+  "record": {
+    "title": "1. Add an account and record two transactions",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Accounts</strong>. If the Finance terms appear, read them, check the four statements, and choose <strong>Accept & continue</strong>. Choose <strong>Add account</strong>, enter <strong>Current account</strong> as the <strong>Name</strong>, choose <strong>GBP</strong> as the <strong>Currency</strong>, keep today’s <strong>Date</strong>, enter <strong>500.00</strong> as the <strong>Opening balance</strong> and choose <strong>Add account</strong>. The account appears with its balance.",
+      "Open <strong>Finance</strong> › <strong>Transactions</strong> and choose <strong>Record transaction</strong>. Choose <strong>Current account</strong> under <strong>Account</strong>, keep today’s <strong>Date</strong>, enter <strong>Catering order</strong> as the <strong>Description</strong> and <strong>240.00</strong> as the <strong>Amount</strong>, then choose <strong>Record transaction</strong>. Nessie says it is saved to the team cash book.",
+      "Record a second transaction the same way: <strong>Coffee beans</strong>, amount <strong>-86.40</strong>. The minus sign makes it money out."
+    ],
+    "after": [
+      "The account now holds £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Attach the receipt",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Receipts</strong> and choose <strong>Add receipt</strong>. Choose <strong>Choose file</strong> under <strong>Original file</strong> and pick your receipt. Enter <strong>Coffee beans</strong> as the <strong>Description</strong>, today as the <strong>Date</strong>, <strong>GBP</strong> and <strong>86.40</strong>, then choose <strong>Add receipt</strong>. The receipt is filed as <strong>Awaiting entry</strong>.",
+      "Open the receipt, choose <strong>Find an existing expense</strong>, select the <strong>Coffee beans</strong> entry and choose <strong>Link receipt</strong>. The receipt moves to <strong>Recorded</strong>. No balance changes."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Import the bank statement",
+    "text": [
+      "Normally you download this file from your bank. For the tutorial, use the two rows below and replace <code>YYYY-MM-DD</code> with today’s date."
+    ],
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> and choose <strong>Import statement</strong>. Choose <strong>Current account</strong>, enter today as the <strong>Statement end date</strong> and <strong>653.60</strong> as the <strong>Bank closing balance</strong>. Choose <strong>Paste CSV instead</strong>, paste the rows into <strong>CSV text</strong> and choose <strong>Review import</strong>. Both rows are marked <strong>New line</strong>. Choose <strong>Import statement</strong>. The statement opens."
+    ]
+  },
+  "close": {
+    "title": "4. Match the lines and close the statement",
+    "steps": [
+      "On the statement, choose <strong>Review unmatched lines</strong>. Open the <strong>Catering order</strong> line, select the entry under <strong>Eligible transactions</strong> and choose <strong>Match transaction</strong>. The line is now matched.",
+      "Go back and do the same for <strong>Coffee beans</strong>. <strong>Unmatched lines</strong> is empty.",
+      "Open the <strong>Statements</strong> tab and select the statement. The <strong>Difference</strong> is zero. Choose <strong>Close statement</strong> and confirm. The statement changes from <strong>Open</strong> to <strong>Closed</strong>."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The statement says <strong>Closed</strong>, its <strong>Book balance</strong> is £653.60 and the <strong>Difference</strong> is zero."
+    ],
+    "items": [
+      "If <strong>Review import</strong> reports a row, check that each date is today’s, written as year, month, and day with hyphens, and that the amounts use a decimal point. See <statements>importing a statement</statements>.",
+      "If <strong>Close statement</strong> is missing, something up to the end date is still unmatched or the difference is not zero. Every transaction recorded in this account up to that date needs its statement line too. See <closing>closing a statement</closing>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<categories>Categorize and tag transactions</categories>.",
+      "<receipts>File a receipt and record the expense from it</receipts>, when the money has not been entered yet.",
+      "<schedules>Schedule a repeating entry</schedules>, or <reopen>reopen a statement</reopen> to correct it.",
+      "<invoiceTutorial>Send your first invoice and record its payment</invoiceTutorial>."
+    ]
+  }
+}

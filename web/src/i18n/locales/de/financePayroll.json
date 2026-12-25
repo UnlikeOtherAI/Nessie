@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Wofür die Lohnabrechnung da ist",
+    "text": [
+      "Die Lohnabrechnung hält fest, wen Sie bezahlen und zu welchen Bedingungen, stellt jeden Abrechnungslauf zusammen, lässt ihn prüfen und freigeben und stellt die Lohnabrechnungen aus. Sie zahlen von Ihrem Bankkonto und reichen Ihre Meldungen selbst oder über Ihren Lohnabrechnungsdienstleister ein. Nessie macht beides nicht."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "Öffnen Sie in Ihrem Team <strong>Finanzen</strong>. Wählen Sie <strong>Lohnabrechnung</strong> für Abrechnungsläufe, <strong>Beschäftigte</strong> für Personen und Verträge und <strong>Arbeitszeit und Abwesenheiten</strong> für Stunden und Urlaub.",
+      "Ihre eigenen Abrechnungen, Angaben und Stunden finden Sie unter <strong>Finanzen</strong> › <strong>Mein Gehalt und meine Auslagen</strong>.",
+      "Arbeitgeber, Abteilungen, Freigaberegeln und Lohnrollen finden Sie unter <strong>Finanzeinstellungen</strong>. Sie öffnen sie aus dem Finanzmenü oder unter <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Akzeptieren Sie die Finanzbedingungen und prüfen Sie, ob Ihnen Finanzen offensteht: siehe <finance>Finanzen: Erste Schritte</finance>. Wer Finanzen im Menü sieht, hat trotzdem keinen Zugriff auf Gehälter, solange er keine Lohnrolle hat."
+    ]
+  },
+  "setup": {
+    "title": "Arbeitgeber und Abteilungen",
+    "text": [
+      "Sie brauchen die Rolle <strong>Lohnkonfiguration</strong>. Jeder Arbeitgeber ist ein Unternehmen, das Personen bezahlt."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzeinstellungen</strong> › <strong>Arbeitgeber und Abteilungen</strong> und wählen Sie <strong>Arbeitgeber hinzufügen</strong>.",
+      "Wählen Sie das <strong>Land</strong> (eines der 27 EU-Länder oder das Vereinigte Königreich) und dann <strong>Fortsetzen</strong>. Das Land eines Arbeitgebers lässt sich später nicht ändern. Legen Sie dann einen weiteren Arbeitgeber an.",
+      "Tragen Sie <strong>Rechtlicher Name</strong>, die <strong>Arbeitgeberregistrierung</strong> und den <strong>Abrechnungsdienstleister</strong> ein und wählen Sie dann <strong>Fortsetzen</strong>.",
+      "Legen Sie den <strong>Abrechnungsturnus</strong> (monatlich oder wöchentlich), den Zahltag, fest, was geschieht, <strong>Wenn der Zahltag auf ein Wochenende fällt</strong>, und das Datum unter <strong>Gültig ab</strong>. Wählen Sie dann <strong>Speichern</strong>.",
+      "Öffnen Sie den Arbeitgeber erneut, um Abteilungen hinzuzufügen: Tragen Sie unter <strong>Namen</strong> und <strong>Kostenstellencode</strong> ein und wählen Sie <strong>Abteilung hinzufügen</strong>. Wenn Sie eine Abteilung mit Personen entfernen, fragt Nessie, wohin diese Personen verschoben werden sollen."
+    ],
+    "after": [
+      "Unter <strong>Finanzeinstellungen</strong> › <strong>Lohnabrechnung</strong> schalten Sie <strong>Eine zweite Person muss zustimmen</strong> ein oder aus, legen <strong>Abweichung zum letzten Mal (%)</strong> fest und speichern die <strong>Regelmäßige Posten</strong> (Zuschläge, Abzüge oder Arbeitgeberkosten, die Sie den Abrechnungsläufen nach Namen hinzufügen). Jeder Abrechnungslauf behält die Freigaberegel, mit der er begonnen hat."
+    ]
+  },
+  "roles": {
+    "title": "Rollen",
+    "text": [
+      "Lohnrollen sind von den Rollen für das Zahlungsbuch getrennt. Um eine zu vergeben, öffnen Sie <strong>Finanzeinstellungen</strong> › <strong>Zugriff</strong>, suchen <strong>Lohnabrechnungsrollen</strong>, wählen ein <strong>Teammitglied</strong>, setzen die Häkchen bei den Rollen und wählen <strong>Rolle speichern</strong>. Für eine Freigabe wählen Sie außerdem die Abteilungen, die sie betreut, oder <strong>Alle Abteilungen, einschließlich Personen ohne Abteilung</strong>. Um eine Rolle zu entfernen, nehmen Sie das Häkchen weg und speichern.",
+      "Eine Teamadministration mit übertragener Lohnvollmacht oder eine Plattformadministration kann Rollen vergeben. Wer eine Lohnrolle erhält, kann unter Umständen sehen, was andere Personen verdienen."
+    ],
+    "terms": [
+      {
+        "term": "Leitung der Lohnabrechnung",
+        "meaning": "Bereitet die Lohnabrechnung vor: Personen, Verträge und Abrechnungsläufe."
+      },
+      {
+        "term": "Freigabe der Lohnabrechnung",
+        "meaning": "Prüft und gibt die Abrechnungsläufe der ihr zugewiesenen Abteilungen frei."
+      },
+      {
+        "term": "Lohnkonfiguration",
+        "meaning": "Richtet Arbeitgeber, Abteilungen, Freigaberegeln und regelmäßige Posten ein."
+      },
+      {
+        "term": "Buchhaltung (nur lesen)",
+        "meaning": "Liest Lohnunterlagen, ohne sie zu ändern."
+      }
+    ],
+    "after": [
+      "Eine Person kann mehrere Rollen haben. Zum Herunterladen von Arbeitsunterlagen braucht sie eine eigene Exportberechtigung."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Wenn Sie die einzige Administration sind",
+    "text": [
+      "Wenn Sie der einzige Inhaber oder Administrator des Teams sind, können Sie sich selbst Lohnrollen geben."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzeinstellungen</strong> › <strong>Zugriff</strong> und wählen Sie unter <strong>Lohnabrechnungsrollen</strong> als Teammitglied <strong>Sie selbst</strong>.",
+      "Setzen Sie das Häkchen bei <strong>Leitung der Lohnabrechnung</strong>, um Abrechnungsläufe vorzubereiten, und bei <strong>Lohnkonfiguration</strong>, um Arbeitgeber einzurichten. Um Ihre eigenen Läufe freizugeben, setzen Sie zusätzlich das Häkchen bei <strong>Freigabe der Lohnabrechnung</strong>.",
+      "Wählen Sie <strong>Rolle speichern</strong>.",
+      "Bevor Sie den ersten Abrechnungslauf starten, öffnen Sie <strong>Finanzeinstellungen</strong> › <strong>Lohnabrechnung</strong> und schalten <strong>Eine zweite Person muss zustimmen</strong> aus."
+    ],
+    "after": [
+      "Ist diese Einstellung an, kann die Person, die einen Lauf vorbereitet hat, ihn nicht selbst freigeben. Eine Änderung der Einstellung ändert keine bestehenden Läufe."
+    ]
+  },
+  "people": {
+    "title": "Die Personen hinzufügen, die Sie bezahlen",
+    "steps": [
+      "Öffnen Sie unter <strong>Finanzen</strong> die <strong>Beschäftigte</strong> und wählen Sie <strong>Person hinzufügen</strong>.",
+      "Wählen Sie den Arbeitgeber, tragen Sie die <strong>Personalnummer</strong> und den <strong>Name auf der Abrechnung</strong> ein. Wenn Sie möchten, verwenden Sie <strong>Teammitglied verknüpfen (optional)</strong>, damit die Person sich anmelden und ihre eigenen Unterlagen sehen kann. Wählen Sie <strong>Person hinzufügen</strong>.",
+      "Wählen Sie auf der Seite der Person <strong>Vergütung oder Vertrag ändern</strong>. Tragen Sie das Datum ein, ab dem die Bedingungen gelten, die Berufsbezeichnung, das Land, die Währung, den <strong>Zahlungsrhythmus</strong>, die <strong>Grundvergütung je Abrechnungszeitraum</strong> und einen Grund ein. Wählen Sie dann <strong>Vertragsbedingungen speichern</strong>."
+    ],
+    "after": [
+      "Den Namen auf der Abrechnung ändern Sie später, indem Sie <strong>Abrechnungsnamen ändern</strong> wählen und einen Grund angeben. Bereits ausgestellte Abrechnungen behalten den Namen, mit dem sie ausgestellt wurden.",
+      "Ein verknüpftes Mitglied kann die Abrechnungen sehen, die während der Verknüpfung abgeschlossen wurden. Mit <strong>Teammitglied ändern</strong> ändern Sie die Verknüpfung, und wenn Sie sie entfernen, endet der Zugriff."
+    ]
+  },
+  "payRuns": {
+    "title": "Löhne abrechnen",
+    "steps": [
+      "Wählen Sie unter <strong>Lohnabrechnung</strong> die Option <strong>Abrechnungslauf starten</strong> und wählen Sie den Arbeitgeber. Prüfen Sie die vorgeschlagenen wöchentlichen oder monatlichen Termine, passen Sie bei Bedarf den Zeitraum und den <strong>Zahltag</strong> an und wählen Sie die Währung. Bei der britischen Lohnabrechnung prüfen Sie außerdem den <strong>Zahltag für die britische Lohnsteuer</strong>, der für PAYE verwendet wird.",
+      "Öffnen Sie jede Person und erfassen Sie ihre Vergütung. Wählen Sie <strong>Beträge manuell erfassen</strong> und geben Sie an, woher die Zahlen stammen. Verwenden Sie <strong>Vergütung berechnen</strong>, wo Nessie rechnen kann, oder übernehmen Sie Beträge aus einer Datei. Um einen regelmäßigen Posten zu verwenden, wählen Sie <strong>Regulären Lohnbestandteil hinzufügen</strong> und tragen seinen Betrag ein.",
+      "Öffnen Sie <strong>Was sich geändert hat</strong>, um die gezahlte Vergütung mit dem letzten abgeschlossenen Lauf für denselben Arbeitgeber und dieselbe Währung zu vergleichen. Unter <strong>Summen</strong> sehen Sie die Zwischensummen je Abteilung. Sie sehen nur die Personen und Summen, auf die Sie Zugriff haben.",
+      "Nehmen Sie vor der Freigabe alle berechtigten Personen auf oder lassen Sie sie mit einem Grund weg: <strong>Für diesen Zeitraum steht kein Lohn zu</strong> oder <strong>Wird später bezahlt</strong>, dazu eine Notiz.",
+      "Wählen Sie <strong>Abrechnung genehmigen</strong> und bestätigen Sie, dass Sie die Beträge geprüft haben.",
+      "Wählen Sie <strong>Abschließen und Abrechnungen ausstellen</strong>. Damit werden die Zahlen gesperrt und die Abrechnungen ausgestellt."
+    ],
+    "after": [
+      "Der Reiter <strong>Braucht Aufmerksamkeit</strong> auf der Lohnabrechnungsseite listet Läufe auf, die auf Ihre Freigabe warten, freigegebene Läufe, die bereit zum Abschließen sind, und Personen, denen Angaben fehlen.",
+      "Für aufgeschobene Vergütung öffnen Sie unter <strong>Braucht Aufmerksamkeit</strong> die Nachverfolgung für den ursprünglichen Zeitraum. Deckt eine Abrechnung bereits überlappende Daten ab, prüfen Sie sie und wählen dann <strong>Restlichen Lohn erfassen</strong> oder <strong>Vollständige Abdeckung durch Abrechnungen bestätigen</strong> und halten den Grund fest."
+    ]
+  },
+  "time": {
+    "title": "Arbeitszeit und Abwesenheiten erfassen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Arbeitszeit und Abwesenheiten</strong> und wählen Sie den <strong>Abrechnungszeitraum</strong> und eine Person.",
+      "Tragen Sie je Tag die regulären Stunden, zusätzliche Stunden oder eine Abwesenheit ein und wählen Sie <strong>Tag speichern</strong>. Stundensätze legen Sie mit <strong>Stundensätze und Arbeitszeit</strong> im Vertrag der Person fest.",
+      "Prüfen Sie die Einträge und wählen Sie <strong>Stunden zur Abrechnung freigeben</strong>."
+    ],
+    "after": [
+      "Um Ihre eigene Zeit zu erfassen, öffnen Sie <strong>Finanzen</strong> › <strong>Mein Gehalt und meine Auslagen</strong> › <strong>Arbeitszeit und Abwesenheiten</strong> und wählen <strong>Meine Stunden bestätigen</strong>, sobald sie vollständig sind. Der Reiter erscheint, wenn es für Sie einen Abrechnungszeitraum gibt.",
+      "Ein Abrechnungszeitraum, den ein Abrechnungslauf verwendet hat, ist gesperrt.",
+      "Um Stunden aus einer Datei zu laden, wählen Sie <strong>Stunden importieren</strong> und folgen den <import>Importschritten unten</import>. Ordnen Sie Personalnummer, Datum und Stunden zu und benennen Sie jede Spalte für Zusatzstunden nach dem vereinbarten Satz."
+    ]
+  },
+  "import": {
+    "title": "Personen, Stunden oder Lohnbeträge importieren",
+    "text": [
+      "Fügen Sie Zellen ein oder wählen Sie eine CSV-, TSV- oder XLSX-Datei mit einem Blatt, kodiert in UTF-8, mit Spaltenüberschriften. Eine Datei kann bis zu 200 Zeilen, 32 Spalten und 256 KiB umfassen. Speichern Sie Formeln zuerst als Werte."
+    ],
+    "steps": [
+      "Für Personen und Verträge öffnen Sie <strong>Beschäftigte</strong> und wählen <strong>Personen importieren</strong>. Für Beträge aus Ihrem Lohnabrechnungsdienstleister öffnen Sie einen Abrechnungslauf im Entwurf und wählen <strong>Beträge importieren</strong>.",
+      "Wählen Sie die Datei oder fügen Sie die Zellen ein, wählen Sie dann <strong>Spalten zuordnen</strong> und legen Sie fest, was jede Spalte enthält.",
+      "Wählen Sie <strong>Prüfen</strong>, korrigieren oder überspringen Sie die Zeilen, die Nessie markiert, und wählen Sie <strong>Importieren</strong>. Bei einer Zeile, die eine neue Person anlegt, können Sie ein Mitglied des aktuellen Teams verknüpfen."
+    ],
+    "after": [
+      "<strong>Frühere Importe</strong> behält die Originaldateien. Einen Import von Personen können Sie rückgängig machen, solange nichts seine Einträge verwendet. Der Verlauf eines Laufs listet seine Betrags- und Stundenimporte auf. Wählen Sie <strong>Import rückgängig machen</strong>, solange die importierten Einträge unverändert sind und der Lauf noch im Entwurf ist."
+    ]
+  },
+  "corrections": {
+    "title": "Einen Fehler korrigieren",
+    "text": [
+      "Wählen Sie nach dem Fehler: die Vertragsbedingungen oder die Beträge in einem abgeschlossenen Lauf."
+    ],
+    "steps": [
+      "Bei falschen Bedingungen öffnen Sie die Person unter <strong>Beschäftigte</strong> und wählen <strong>Einen Fehler korrigieren</strong>. Wählen Sie die Fassung, tragen Sie die richtigen Angaben ein und geben Sie einen Grund an. Nessie listet die gesperrten Abrechnungsläufe auf, die die alten Bedingungen verwendet haben. Bei einem abgeschlossenen Lauf wählen Sie <strong>Korrektur vorbereiten</strong>.",
+      "Bei falschen Beträgen öffnen Sie den abgeschlossenen Lauf, wählen <strong>Diesen Lauf korrigieren</strong>, geben einen Grund an und wählen <strong>Korrektur anlegen</strong>.",
+      "Tragen Sie im Entwurf der Korrektur nur die Differenz ein, bei einer Minderung einer Position mit negativem Betrag. Danach geben Sie sie wie jeden anderen Lauf frei und schließen sie ab."
+    ],
+    "after": [
+      "Die ursprünglichen Gehaltsabrechnungen bleiben so, wie sie ausgestellt wurden. Wählen Sie <strong>Es hat sich ab einem Datum geändert</strong> statt <strong>Einen Fehler korrigieren</strong>, wenn sich die Bedingungen geändert haben und sie nicht falsch waren."
+    ]
+  },
+  "payments": {
+    "title": "Erfassen, wer bezahlt wurde",
+    "text": [
+      "Zahlen Sie zuerst von Ihrem Bankkonto. Nessie schickt kein Geld."
+    ],
+    "steps": [
+      "Öffnen Sie den abgeschlossenen Lauf und den Reiter <strong>Zahlungen</strong>. Wählen Sie <strong>Zahlungsliste herunterladen</strong>, wenn Sie sie für Ihre Bank brauchen.",
+      "Wählen Sie <strong>Als bezahlt markieren</strong> und nehmen Sie bei allen das Häkchen weg, die Sie noch nicht bezahlt haben.",
+      "Tragen Sie das Datum, eine Bezeichnung für das verwendete Konto und gegebenenfalls eine Zahlungsreferenz ein und wählen Sie dann <strong>Zahlungsnachweis speichern</strong>. Tragen Sie in diese Felder keine vollständigen Kontonummern ein."
+    ],
+    "after": [
+      "Um eine Erfassung rückgängig zu machen, wählen Sie <strong>Zahlungsmarkierung rückgängig machen</strong> und geben einen Grund an. Das Original bleibt im <strong>Zahlungsverlauf</strong>. Das Zahlungsdatum verwendet die Zeitzone für Berichte des Finanzbuchs, die UTC ist, bis sie festgelegt wird. Steuern und Sozialabgaben, die an Behörden zu zahlen sind, werden hier nicht erfasst."
+    ]
+  },
+  "payslips": {
+    "title": "Ihre Gehaltsabrechnungen finden",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Mein Gehalt und meine Auslagen</strong> › <strong>Gehaltsabrechnungen</strong>.",
+      "Wählen Sie unter <strong>Identität bestätigen</strong> die Option <strong>Code senden</strong> und tragen Sie den sechsstelligen Code aus Ihrem Anmeldedienst ein, dazu Ihren Authenticator-Code, falls er verlangt wird.",
+      "Öffnen Sie einen Abrechnungszeitraum, um die Gehaltsabrechnung anzusehen, oder wählen Sie <strong>Gehaltsabrechnung herunterladen</strong>."
+    ],
+    "after": [
+      "Der Reiter erscheint, sobald Gehaltsabrechnungen mit Ihrer Anmeldung verknüpft ausgestellt wurden. Lohnbuchhaltung kann die Gehaltsabrechnungen anderer Personen aus einem abgeschlossenen Lauf öffnen. Die eigenen öffnen Sie hier."
+    ]
+  },
+  "myDetails": {
+    "title": "Eigene Lohndaten prüfen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Mein Gehalt und meine Auslagen</strong> › <strong>Meine Angaben</strong> und bestätigen Sie Ihre Identität.",
+      "Um eine Änderung zu melden, wählen Sie <strong>Änderung an die Lohnbuchhaltung melden</strong>, wählen <strong>Name auf der Abrechnung</strong>, <strong>Steuern oder Versicherung</strong> oder <strong>Etwas anderes</strong>, schreiben, was es sein soll, und ergänzen ein Datum, wenn Sie es kennen. Wählen Sie dann <strong>An die Lohnbuchhaltung senden</strong>.",
+      "Den Ausgang verfolgen Sie unter <strong>Änderungsanfragen</strong>. Solange eine Anfrage wartet, können Sie sie <strong>Zurückziehen</strong>."
+    ],
+    "after": [
+      "Nur Ihre Lohnbuchhaltung kann die Anfrage lesen. Bei Änderungen der Bankverbindung oder Adresse wenden Sie sich an die Lohnbuchhaltung über Ihren üblichen sicheren Weg. Lohnbuchhaltung prüft Anfragen unter <strong>Beschäftigte</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Was Nessie für jedes Land berechnet",
+    "text": [
+      "Sie können immer die Zahlen Ihres Lohnabrechnungsdienstleisters eintragen. Nessie hat außerdem Berechnungsregeln für alle 27 EU-Länder und das Vereinigte Königreich. Jede deckt aber nur einen engen, üblichen Fall für 2026 ab (im Vereinigten Königreich das Steuerjahr 2026–27). Dass ein Land aufgeführt ist, heißt nicht, dass Ihre Mitarbeiterin oder Ihr Mitarbeiter hineinpasst.",
+      "Eine Berechnung braucht einen ganzen Kalendermonat oder für Irland und das Vereinigte Königreich eine ganze Woche. Außerdem braucht sie eine Grundvergütung, die die gesamte Bruttozahlung für diese Zahlung ist. Mehrere Länder verlangen außerdem, dass der Zahltag in den Monat der Arbeit fällt. Die Regeln für das Vereinigte Königreich nehmen die regelmäßige Vergütung wöchentlich oder monatlich für Personen, die keine Geschäftsführer sind, und lassen Renten, Darlehen und unregelmäßige Zahlungen aus. Die deutschen Regeln decken Bayern, Steuerklasse I und eine Krankenkasse ab."
+    ],
+    "steps": [
+      "Öffnen Sie auf der Seite der Person <strong>Steuer- und Versicherungsangaben</strong>, beantworten Sie die Fragen für deren Land, geben Sie an, woher die Angaben stammen, und wählen Sie <strong>Angaben speichern</strong>.",
+      "Öffnen Sie in einem Lauf im Entwurf die Person und wählen Sie unter <strong>Vergütung berechnen</strong> die Option <strong>Berechnung ansehen</strong>.",
+      "Prüfen Sie die Zahlen und wählen Sie <strong>Diese Beträge übernehmen</strong>. Kann Nessie nicht rechnen, sagt es den Grund oder listet auf, was fehlt. Tragen Sie dann die Zahlen Ihres Dienstleisters von Hand ein."
+    ],
+    "after": [
+      "Prüfen Sie berechnete Zahlen, bevor Sie sie freigeben. Manche Regeln gelten nur für einen Teil des Jahres 2026. In einem Korrekturlauf wird keine Berechnung angeboten. Nessie reicht keine Meldungen ein und zahlt keine Steuern an Behörden."
+    ]
+  },
+  "papers": {
+    "title": "Ihrer Buchhaltung die Arbeitsunterlagen geben",
+    "text": [
+      "Eine Leitung der Lohnabrechnung oder eine Buchhaltung mit uneingeschränktem Exportzugriff auf die Lohnabrechnung kann bei einem abgeschlossenen Lauf <strong>Für die Buchhaltung herunterladen</strong> oder <strong>Abrechnungslauf als ZIP herunterladen</strong> verwenden. Enthält der Download Ihre eigene Vergütung, bestätigen Sie vorher Ihre Identität. Für einen ganzen Monat verwenden Sie auf der Seite Monatsabschluss <strong>Lohnunterlagen herunterladen</strong>: siehe <ledger>Hauptbuch, Berichte und Monatsabschluss</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Der Lauf wird vorbereitet, und seine Zahlen können sich noch ändern."
+      },
+      {
+        "term": "Freigegeben",
+        "meaning": "Eine freigebende Person hat den Lauf unterschrieben. Er wartet darauf, abgeschlossen zu werden."
+      },
+      {
+        "term": "Beendet",
+        "meaning": "Die Gehaltsabrechnungen sind ausgestellt, und die Zahlen sind gesperrt."
+      },
+      {
+        "term": "Braucht Angaben",
+        "meaning": "Der Person fehlen Bedingungen oder Beträge."
+      },
+      {
+        "term": "Von Hand erfasst",
+        "meaning": "Eine Person hat die Zahlen eingetippt."
+      },
+      {
+        "term": "Von Nessie berechnet",
+        "meaning": "Nessie hat die Zahlen aus den Landesregeln berechnet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Die Lohnabrechnung gehört zum ausgewählten Team. Jedes Team hat eigene Arbeitgeber, Personen und Läufe.",
+      "Nessie bewegt kein Geld, reicht keine Meldungen ein und legt nichts bei einer Behörde ab.",
+      "Die Lohnunterlagen so lange aufzubewahren, wie das Gesetz verlangt, liegt bei Ihnen. Fragen Sie Ihre Buchhaltung, wie lange das ist."
+    ]
+  }
+}

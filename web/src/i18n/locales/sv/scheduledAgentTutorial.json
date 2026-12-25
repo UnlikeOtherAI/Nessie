@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Vad du ska göra",
+    "text": [
+      "Du ska låta en agent publicera en kort sammanfattning i caféets kanal #kok varje vardagsmorgon. I slutet har du ett schema som du har testat en gång, och du vet var dess körningar visas."
+    ],
+    "items": [
+      "En agent som redan finns i en kanal. Den här guiden använder Menyskribenten i #kok från <firstAgent>Skapa din första agent</firstAgent>.",
+      "Vara organisationsägare eller administratör. Du behöver det för att köra schemat för hand från agentens sida. Se <roles>åtkomstnivåer</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Be om schemat",
+    "steps": [
+      "Öppna kanalen #kok och skicka ett vanligt meddelande, till exempel: “Vi har slut på basilika. Vem kan beställa mer?” Sammanfattningen har nu något att rapportera.",
+      "Skriv @, välj Menyskribenten i listan och lägg till: “Varje vardag klockan 8:00, publicera här en kort sammanfattning av vad som skrivits i den här kanalen sedan den senaste arbetsdagen, och lista alla frågor som ingen besvarade. Kalla schemat Köksammanfattning.” Tryck på <strong>Skicka meddelande</strong>.",
+      "Läs svaret. Menyskribenten säger att schemat är sparat och när det körs nästa gång. Om den frågar något, till exempel din tidszon, svarar du på det."
+    ],
+    "after": [
+      "Eftersom du bad om det är schemat privat för dig: det körs med din åtkomst, och bara du ser det och kan ändra det."
+    ]
+  },
+  "review": {
+    "title": "2. Kontrollera vad som sparades",
+    "steps": [
+      "Öppna <strong>Admin</strong>, sedan <strong>Agenter</strong>, välj <strong>Delade</strong> och markera Menyskribenten. Dess sida öppnas.",
+      "Välj <strong>Utlösare</strong>. En utlösare som heter Köksammanfattning visas i listan.",
+      "Tryck på dess namn. Utlösarens sida visar när den körs och dess <strong>Nästa körning</strong>, som ska vara 8:00 nästa vardag."
+    ]
+  },
+  "test": {
+    "title": "3. Kör den en gång",
+    "steps": [
+      "På utlösarens sida trycker du på <strong>Kör nu</strong>. En rad under <strong>Senaste leveranser</strong> visar försöket, och <strong>Levererad</strong> betyder att Menyskribenten började arbeta.",
+      "Gå tillbaka till #kok och vänta på inlägget. Det ska nämna basilikafrågan som obesvarad."
+    ],
+    "after": [
+      "Varje senare körning läggs till under <strong>Senaste leveranser</strong> på samma sida."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Schemat fungerar när <strong>Senaste leveranser</strong> visar din testkörning och sammanfattningen finns i #kok. Om den inte gör det, kontrollera följande."
+    ],
+    "items": [
+      "Leveransen säger <strong>Misslyckades</strong> eller <strong>Hoppad över</strong>. Läs orsaken bredvid. Se <history>varför en utlösare kördes eller inte kördes</history>.",
+      "Det finns ingen utlösare Köksammanfattning. Menyskribenten sparade inte schemat. Skicka begäran igen med dag, tid och vad som ska publiceras. Se <conversation>schema från en konversation</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer härnäst",
+    "items": [
+      "<manage>Pausa, ändra eller ta bort utlösaren</manage>. Pausa den nu om du bara skapade den för att prova.",
+      "<types>Se vad mer som kan väcka en agent</types>.",
+      "<approvals>Låt en agent fråga innan den agerar</approvals>."
+    ]
+  }
+}

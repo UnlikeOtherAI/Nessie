@@ -127,5 +127,29 @@
     "after": [
       "이러한 이동에는 <strong>읽기 및 쓰기</strong> 권한이 필요합니다. 누군가 GitHub에서 이슈를 닫으면 어떤 방식으로 닫혔는지 또는 여전히 진행 라벨이 있는지와 관계없이 <strong>닫힘</strong>에 표시됩니다."
     ]
+  },
+  "providers": {
+    "title": "각 공급자가 필요로 하는 것",
+    "text": [
+      "<strong>계정</strong> 아래에 보이는 버튼은 본인의 Nessie가 어떻게 설정되어 있는지에 따라 다릅니다. Jira와 Trello는 로그인이 설정되어 있을 때만 나타납니다."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "로그인하거나, <before>시작하기 전에</before>에 나열된 권한 범위를 가진 개인 액세스 토큰을 붙여 넣습니다. <strong>가져올 항목</strong> 아래에서 저장소나 프로젝트를 고르세요."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Jira에 로그인합니다. <strong>가져올 항목</strong> 아래에서 프로젝트를 고르세요. 목록에는 각 이름 옆에 사이트와 프로젝트 키가 표시됩니다."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Trello에 로그인합니다. <strong>가져올 항목</strong> 아래에서 열려 있는 보드 중 하나를 고르세요."
+      },
+      {
+        "term": "Linear",
+        "meaning": "<strong>개인 API 키</strong>를 붙여 넣거나, 제공되는 경우 그곳에 로그인합니다. 키는 Linear의 Settings → Security & access에서 만듭니다. 팀을 보드로 가져오기만 하려면 Read 권한을 주고, 카드를 여기로 옮길 때 이슈도 함께 옮기려면 Read와 Write를 줍니다. <strong>가져올 항목</strong> 아래에서 팀을 고르세요."
+      }
+    ]
   }
 }

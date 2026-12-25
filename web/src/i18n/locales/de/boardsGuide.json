@@ -9,7 +9,7 @@
     "title": "Wo Sie sie finden",
     "items": [
       "Unter <strong>Projekte</strong> klappen Sie ein Projekt auf und wählen <strong>Boards</strong>. Jedes Board wird darunter aufgelistet; das Standard-Board des Projekts öffnet sich zuerst.",
-      "Auf einem Telefon öffnen Sie das Projekt; die Boards erscheinen als Leiste oben auf dem Board.",
+      "Auf einem Telefon öffnen Sie das Projekt; die Boards sind eine Leiste oben auf dem Board. Siehe <phone>Boards und Projekte auf einem Telefon</phone>.",
       "<strong>Neu erstellen</strong> → <strong>Ticket</strong> fügt von überall in der App ein Ticket zu einem beliebigen Projekt und Board hinzu.",
       "Suchen Sie ein Ticket anhand seines Titels, öffnet es sich auf seinem Board."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Board-Einstellungen",
     "text": [
-      "Öffnen Sie ein Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>. Die Tabs heißen <strong>Allgemein</strong>, <strong>Spalten</strong>, <strong>Beobachter</strong>, <strong>Labels</strong>, <strong>Typen</strong> und <strong>Verbundene Quellen</strong>. Unter <strong>Allgemein</strong> benennen Sie das Board um, ändern sein Symbol und wählen <strong>Als Standard festlegen</strong>, damit es das Board ist, auf dem das Projekt sich öffnet.",
-      "Wähle in den Board-Einstellungen unter Freigabe ein Team und seine Berechtigung. Das Team kann das Board ansehen, zusätzlich kommentieren, Tickets erstellen und die ihm persönlich zugewiesenen bearbeiten oder alle bearbeitbaren Tickets bearbeiten. Bei eigenen Tickets wird ein neues Ticket der Person zugewiesen, die es erstellt. Endet die Zuweisung, kann sie weiterhin lesen und kommentieren. Ändere oder entferne den Zugriff in der Teamzeile. Empfangende Teams finden das Board in der Projektübersicht."
+      "Öffnen Sie ein Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>. Die Reiter sind <strong>Allgemein</strong>, <strong>Spalten</strong>, <strong>Beobachter</strong>, <strong>Labels</strong>, <strong>Typen</strong>, <strong>Verbundene Quellen</strong> und <strong>Freigabe</strong>. Unter <strong>Allgemein</strong> benennen Sie das Board um, ändern sein Symbol und wählen <strong>Als Standard festlegen</strong>, damit das Projekt es beim Öffnen zeigt.",
+      "Ein Gast sieht den Reiter <strong>Freigabe</strong> nicht. Was dieser Reiter tut, steht unter <share>Ein Board mit einem anderen Team teilen</share>."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Prüfungen verschieben nie ein Ticket: Sie können es auch mit offenen Prüfungen nach Erledigt verschieben. Ein Dokumentlink öffnet das Dokument in Dokumente, wo sich eine Datei herunterladen lässt; ein Link gibt niemandem Zugriff auf ein Dokument, das er vorher nicht öffnen konnte.",
-      "Ein Workflow ist strenger. Er kann ein Ticket nicht auf Fertig setzen, solange eine Prüfung nicht abgehakt ist, außer das wurde im Workflow mit einer Begründung erlaubt, die am Ticket veröffentlicht wird. Prüfungen, die die Live-Seite kontrollieren, halten das Ticket für alle außerhalb von Fertig, bis sie bestehen."
+      "Ein Workflow ist strenger. Er kann ein Ticket nicht nach Fertig verschieben, solange eine Prüfung nicht abgehakt ist, außer das wurde im Workflow mit einem Grund erlaubt; dieser Grund wird am Ticket veröffentlicht. Prüfungen, die die Live-Seite kontrollieren, halten das Ticket für alle aus Fertig, bis sie bestehen. <live>Live-Prüfung</live> erklärt, wie Sie sie einrichten."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Der Tab Allgemein der Board-Einstellungen mit dem Namen und Symbol des Boards, einem Hinweis, dass dies das Standard-Board ist, dem Bereich Project Manager mit einer Schaltfläche Mit Project Manager einrichten und Board löschen.",
       "caption": "Board-Einstellungen → Allgemein, dort ist der Project Manager."
     }
+  },
+  "shareBoard": {
+    "title": "Ein Board mit einem anderen Team teilen",
+    "text": [
+      "Teams sind getrennt: Ein anderes Team sieht nichts von Ihrem, bis es jemand teilt. Sie teilen jeweils ein Board, bewusst, mit einem anderen Team, dem Sie angehören. Dieses Team bekommt nur dieses Board, nicht das Projekt oder seine anderen Boards."
+    ],
+    "steps": [
+      "Öffnen Sie das Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong> → <strong>Freigabe</strong>. Sehen Sie das Board, können aber seine Einstellungen nicht ändern, wählen Sie <strong>Konfigurieren</strong> → <strong>Freigabe</strong>.",
+      "Wählen Sie <strong>Mit dem ersten Team teilen</strong> oder <strong>Board teilen</strong>, wenn das Board schon geteilt ist.",
+      "Wählen Sie unter <strong>Team</strong> ein Team. Die Liste enthält die anderen Teams, denen Sie angehören, auch Teams in anderen Organisationen.",
+      "Wählen Sie unter <strong>Zugriff</strong>, was dieses Team tun darf.",
+      "Wählen Sie <strong>Board teilen</strong>. Das Team erscheint unter <strong>Teams mit Zugriff</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kann anzeigen",
+        "meaning": "Das Board, seine Tickets und deren Kommentare lesen."
+      },
+      {
+        "term": "Kann anzeigen und kommentieren",
+        "meaning": "Zusätzlich Kommentare zu Tickets hinzufügen."
+      },
+      {
+        "term": "Kann eigene Tickets erstellen und bearbeiten",
+        "meaning": "Zusätzlich Tickets erstellen, die derjenigen Person zugewiesen werden, die sie anlegt, und Titel, Beschreibung, Spalte und Priorität von Tickets bearbeiten, die ihnen zugewiesen sind. Bei anderen Tickets, auch bei einem, das neu zugewiesen oder nicht mehr zugewiesen wurde, können sie anzeigen und kommentieren."
+      },
+      {
+        "term": "Kann bearbeiten",
+        "meaning": "Zusätzlich Tickets erstellen und Titel, Beschreibung, Spalte und Priorität jedes Tickets bearbeiten, das über ein geteiltes Board bearbeitet werden kann."
+      }
+    ],
+    "after": [
+      "Um den Zugriff zu ändern oder zu beenden, wählen Sie neben dem Team <strong>Zugriff ändern</strong>, wählen eine andere Stufe oder <strong>Kein Zugriff</strong> und wählen <strong>Speichern</strong>.",
+      "Nur das Team, dem das Board gehört, kann die Freigabe ändern, und Sie müssen dort vollwertiges Mitglied sein, kein Gast. Jeder, der das Projekt öffnen kann, darf <strong>Kann anzeigen</strong> vergeben. Die anderen drei Stufen brauchen die Berechtigung, die Boards des Projekts zu ändern."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Ein mit Ihrem Team geteiltes Board öffnen",
+    "steps": [
+      "Wechseln Sie zu dem Team, mit dem das Board geteilt wurde, und wählen Sie dann <strong>Projekte</strong> → <strong>Alle Projekte durchsuchen</strong>.",
+      "Wählen Sie unter <strong>Für dieses Team freigegebene Boards</strong> das Board. Der Abschnitt erscheint nur, wenn etwas geteilt wurde.",
+      "Prüfen Sie das Etikett neben dem Namen des Boards, das Ihre Zugriffsstufe zeigt. Das kleine Bild zeigt das Team, von dem das Board stammt.",
+      "Wählen Sie ein Ticket, um es zu lesen. Mit dem passenden Zugriff können Sie kommentieren, es bearbeiten oder <strong>Neue Aufgabe</strong> wählen."
+    ],
+    "after": [
+      "Ein geteiltes Board wird als Liste angezeigt, einschließlich archivierter Tickets. Ein Ticket zeigt Titel, Beschreibung, Spalte, Priorität und Kommentare. Zuständige, Labels, Typen, Anhänge und verknüpfte Dokumente werden nicht angezeigt.",
+      "Manche Tickets lassen sich nur lesen: archivierte, die auch keine Kommentare annehmen, Tickets, die mit GitHub, Jira, Linear oder Trello verknüpft sind, und Tickets, bei denen es eine Freigabe oder einen Workflow-Schritt gab. Ein Ticket, das <live>Live-Prüfung</live> braucht, kann erst nach Fertig verschoben werden, wenn die Prüfung besteht.",
+      "Das Projekt selbst bleibt für Ihr Team geschlossen. Gäste Ihres Teams bekommen keine geteilten Boards."
+    ]
+  },
+  "clientTicket": {
+    "title": "Ein Ticket aus einer Unterhaltung in Klienten",
+    "text": [
+      "Ein Ticket, das aus einer Unterhaltung mit einem Kunden entstanden ist, zeigt <strong>Aus einer Unterhaltung in Klienten erstellt</strong>. <strong>Unterhaltung öffnen</strong> daneben bringt Sie dorthin, wenn Sie diese Unterhaltung lesen dürfen."
+    ],
+    "after": [
+      "Wie man eines erstellt, steht unter <clients>Eine Unterhaltung in ein Ticket umwandeln</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Boards und Projekte auf einem Telefon",
+    "text": [
+      "Die Apps für iPhone und Android haben eigene Bildschirme für Projekte und Boards."
+    ],
+    "items": [
+      "Wählen Sie unter <strong>Projekte</strong> ein Projekt, öffnet sich auf einem Telefon sein Board und auf einem Tablet seine <strong>Übersicht</strong>. Die Reiter oben wechseln zwischen den Abschnitten des Projekts, darunter <strong>Übersicht</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> und <strong>Einstellungen</strong>.",
+      "Hat ein Projekt mehr als ein Board, stehen deren Namen über den Tickets. In den Karten- und Zeilenansichten wählen Sie darunter <strong>Alle</strong> oder einen Spaltennamen, um die Liste auf diese Spalte einzugrenzen.",
+      "Die Plus-Schaltfläche fügt ein Ticket hinzu. Oben auf dem Board können Sie es filtern, <strong>Board-Einstellungen…</strong> öffnen und ein Menü öffnen, um verbundene Quellen zu synchronisieren, erledigte Tickets zu archivieren, die Mitglieder des Projekts zu sehen und <strong>Neues Board…</strong> zu wählen. Welche Einträge erscheinen, hängt vom Board und Ihrem Zugriff ab.",
+      "Ein Ticket öffnet sich als Blatt. Nachdem Sie Titel oder Beschreibung geändert haben, wählen Sie <strong>Speichern</strong>.",
+      "Die Board-Einstellungen haben dieselben Reiter wie im Web. Die Projekteinstellungen bieten <strong>Allgemein</strong>, <strong>Personen</strong>, <strong>Boards</strong>, <strong>Felder</strong>, <strong>Computer</strong> und <strong>Live-Prüfung</strong>.",
+      "Mit Ihrem Team geteilte Boards stehen auf dem Bildschirm <strong>Alle Projekte</strong> unter <strong>Für dieses Team freigegebene Boards</strong>."
+    ]
   }
 }

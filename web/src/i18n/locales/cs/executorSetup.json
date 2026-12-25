@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Příkazová řádka ze zdrojového kódu",
     "heading": "macOS",
-    "body": "Vyžaduje Apple silicon a macOS 15 nebo novější. Otevřete DMG, přetáhněte Nessie Computer do Aplikací a spusťte jej. Po výzvě povolte pomocnou službu na pozadí v Nastavení systému."
+    "body": "Vyžaduje čip Apple silicon a macOS 15 nebo novější. Otevřete DMG, přetáhněte Nessie Computer do složky Aplikace a otevřete ho. Když to systém vyžádá, v Nastavení systému povolte jeho pomocný program na pozadí. Aplikace nepodporuje Macy s procesorem Intel. Na Macu s Intelem a macOS 12 nebo novějším můžete příkazový řádek sestavit ze zdrojového kódu podle odkazu níže; práce vyžadující virtuální stroj v sandboxu musí běžet na jiném počítači."
   },
   "windows": {
     "heading": "Nessie Computer pro Windows",
@@ -27,7 +27,7 @@
       "Zadejte kód a zvolte <strong>Pokračovat</strong>. Zkontrolujte název počítače a vybraný tým a potom zvolte <strong>Připojit</strong>. Kód funguje jednou a vyprší po deseti minutách. Pokud vyprší, zvolte v Nessie Computer <strong>Získat nový kód</strong>.",
       "Nechte Nessie Computer otevřený a počítač probuzený, zatímco Nessie testuje připojení. Když uvidíte <strong>Počítač připojen</strong>, zkontrolujte zobrazené složky a programy."
     ],
-    "desktop": "V Nessie Desktop pro Windows nebo Linux zvolte na kartě instalace <strong>Připojit tento počítač</strong>, pokud je tato možnost dostupná, a připojte používané zařízení."
+    "desktop": "V Nessie Desktop na Windows, pokud karta instalace nabídne <strong>Připojit tento počítač</strong>, zvolte ji a připojte počítač, na kterém právě pracujete."
   },
   "startupHeading": "Spuštění, stav a aktualizace",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problém",
         "meaning": "Na dotčeném počítači otevřete Nessie Computer a přečtěte si zprávu pro tento tým. Pokud selhala změna místního nastavení, po výzvě použijte <strong>Zkusit znovu</strong>."
+      },
+      {
+        "term": "Dokončování",
+        "meaning": "Dokončuje práci, kterou má rozpracovanou, a nic nového nepřebírá."
+      },
+      {
+        "term": "Bez odezvy",
+        "meaning": "Nessie Computer na něm se od přidání neozval. Nechte aplikaci na tomto počítači otevřenou; tato stránka se aktualizuje sama."
       }
     ],
     "after": [
       "Pokud přidáte tým, který je už připojený, Nessie Computer otevře jeho existující připojení a ponechá jeho oprávnění. Pokud párování zrušíte v režimu offline, dialog můžete zavřít. Zrušení se dokončí po návratu připojení."
     ]
   },
-  "startup": "Na Macu a Windows použijte <strong>Nastavení</strong> › <strong>Otevřít Nessie Computer při přihlášení</strong>, pokud chcete spouštění při přihlášení. <strong>Restartovat tým po zastavení</strong> restartuje přerušené připojení. Tým, který pozastavíte, zůstane pozastavený, dokud ho neobnovíte."
+  "startup": "Na Macu a Windows použijte <strong>Nastavení</strong> › <strong>Otevřít Nessie Computer při přihlášení</strong>, pokud chcete spouštění při přihlášení. <strong>Restartovat tým po zastavení</strong> restartuje přerušené připojení. Tým, který pozastavíte, zůstane pozastavený, dokud ho neobnovíte.",
+  "share": {
+    "title": "Sdílejte počítač při jeho připojování",
+    "text": [
+      "Po <strong>Počítač připojen</strong> zvolte <strong>Pokračovat</strong>. Další krok se zeptá, zda počítač sdílet s týmem. Zatím ho může používat jen vy."
+    ],
+    "steps": [
+      "Chcete-li, aby ho mohl používat celý tým, zapněte <strong>Všichni v</strong> a název vašeho týmu.",
+      "Nebo pod <strong>Nebo vyberte lidi</strong> přidejte lidi, kteří ho smějí používat. Každý z nich dostane <strong>Může používat</strong>.",
+      "Zvolte <strong>Uložit a vybrat agenty</strong>. Nessie sdílení uloží a otevře kartu <strong>Agenti</strong> počítače, kde vyberete, které agenty ho smějí používat.",
+      "Chcete-li ho nechat jen pro sebe, zvolte <strong>Zatím jen já</strong>. Otevře se stránka počítače."
+    ],
+    "after": [
+      "Později to můžete změnit na kartě <strong>Lidé</strong> počítače. Pokud sdílení nelze uložit, krok to řekne a můžete to zkusit znovu, nebo sdílet později ze stránky počítače."
+    ]
+  }
 }

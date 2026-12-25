@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "やること",
+    "text": [
+      "Juniper Corner Café の小さな現金出納帳をつけます。口座は1つで、240.00ポンドの入金、領収書付きの86.40ポンドの出金があり、銀行明細を照合して締めます。最後に、帳簿残高と銀行残高が653.60ポンドで一致します。",
+      "ここでの記録は、チームの帳簿に実際に保存されます。練習には、試し用のチームを使ってください。"
+    ],
+    "items": [
+      "財務が使えるチームであること。財務は、限られた数のチームで試験的に提供されています。",
+      "<strong>経理担当</strong>の役割があること。<access>帳簿を使える人</access>を参照してください。",
+      "86.40ポンドの購入の領収書ファイル。PDF、JPEG、PNGのいずれかで、最大10 MiBです。練習には、見やすい画像ならどれでも使えます。",
+      "チームにすでに現金出納帳がある場合は、新しい口座だけを使い、他の口座には手を付けないでください。"
+    ]
+  },
+  "record": {
+    "title": "1. 口座を追加し、取引を2件記録する",
+    "steps": [
+      "<strong>財務</strong> › <strong>アカウント</strong>を開きます。財務の利用規約が表示された場合は、内容を読み、4つの項目にチェックを入れて<strong>同意して続行</strong>を選びます。<strong>口座を追加</strong>を選び、<strong>名前</strong>に <strong>当座預金</strong>、<strong>通貨</strong>に <strong>GBP</strong> を選び、<strong>日付</strong>は今日のままにします。<strong>開始残高</strong>に <strong>500.00</strong> と入力し、<strong>口座を追加</strong>を選びます。口座が残高と一緒に表示されます。",
+      "<strong>財務</strong> › <strong>取引</strong>を開き、<strong>取引を記録</strong>を選びます。<strong>アカウント</strong>の下で<strong>当座預金</strong>を選び、<strong>日付</strong>は今日のままにします。<strong>説明</strong>に <strong>ケータリング注文</strong>、<strong>金額</strong>に <strong>240.00</strong> と入力し、<strong>取引を記録</strong>を選びます。Nessieがチームの現金出納帳に保存されたと表示します。",
+      "2件目の取引も同じ方法で記録します。<strong>コーヒー豆</strong>、金額は <strong>-86.40</strong> です。マイナス記号は、お金が出ていったことを表します。"
+    ],
+    "after": [
+      "この口座の残高は653.60ポンドになりました。"
+    ]
+  },
+  "receipt": {
+    "title": "2. 領収書を添付する",
+    "steps": [
+      "<strong>財務</strong> › <strong>領収書</strong>を開き、<strong>領収書を追加</strong>を選びます。<strong>元のファイル</strong>の下で<strong>ファイルを選択</strong>を選び、領収書を選びます。<strong>説明</strong>に <strong>コーヒー豆</strong>、<strong>日付</strong>に今日の日付、<strong>GBP</strong> と <strong>86.40</strong> を入力し、<strong>領収書を追加</strong>を選びます。領収書は<strong>記録待ち</strong>として保存されます。",
+      "領収書を開き、<strong>既存の経費を検索</strong>を選び、<strong>コーヒー豆</strong>の項目を選んで、<strong>領収書を紐付ける</strong>を選びます。領収書は<strong>記録済み</strong>に移ります。残高は変わりません。"
+    ]
+  },
+  "importStatement": {
+    "title": "3. 銀行明細を取り込む",
+    "text": [
+      "通常は、このファイルを銀行からダウンロードします。練習では、下の2行を使い、<code>YYYY-MM-DD</code> を今日の日付に置き換えてください。"
+    ],
+    "steps": [
+      "<strong>財務</strong> › <strong>銀行照合</strong>を開き、<strong>明細書を取り込む</strong>を選びます。<strong>当座預金</strong>を選び、<strong>明細書の終了日</strong>に今日の日付、<strong>銀行の締め残高</strong>に <strong>653.60</strong> と入力します。<strong>代わりにCSVを貼り付ける</strong>を選び、行を<strong>CSVテキスト</strong>に貼り付けて、<strong>取込を確認</strong>を選びます。2行とも<strong>新しい行</strong>と表示されます。<strong>明細書を取り込む</strong>を選びます。明細書が開きます。"
+    ]
+  },
+  "close": {
+    "title": "4. 行を照合し、明細書を締める",
+    "steps": [
+      "明細書で<strong>未照合の明細を確認</strong>を選びます。<strong>ケータリング注文</strong>の行を開き、<strong>照合可能な取引</strong>の下にある項目を選んで、<strong>取引を照合</strong>を選びます。この行は照合済みになります。",
+      "戻って、<strong>コーヒー豆</strong>についても同じ操作をします。<strong>未照合の明細</strong>が空になります。",
+      "<strong>明細書</strong>タブを開き、明細書を選びます。<strong>差額</strong>はゼロです。<strong>明細書を締める</strong>を選び、確定します。明細書の状態が<strong>オープン</strong>から<strong>クローズ</strong>に変わります。"
+    ]
+  },
+  "check": {
+    "title": "うまくいったか確認する",
+    "text": [
+      "明細書に<strong>クローズ</strong>と表示され、<strong>帳簿残高</strong>は653.60ポンド、<strong>差額</strong>はゼロになっているはずです。"
+    ],
+    "items": [
+      "<strong>取込を確認</strong>で行が報告される場合は、各日付が今日の日付になっているか、年・月・日の順にハイフンで区切られているか、金額に小数点が使われているかを確認してください。<statements>明細書の取り込み</statements>を参照してください。",
+      "<strong>明細書を締める</strong>が表示されない場合は、終了日までの項目に未照合のものがあるか、差額がゼロではありません。終了日までにこの口座に記録された取引には、すべて明細の行が必要です。<closing>明細書を締める</closing>を参照してください。"
+    ]
+  },
+  "next": {
+    "title": "次にすること",
+    "items": [
+      "<categories>取引を分類し、タグを付ける</categories>。",
+      "お金がまだ入力されていない場合は、<receipts>領収書を登録し、その領収書から経費を記録する</receipts>。",
+      "<schedules>繰り返しの記録を予定する</schedules>、または訂正するために<reopen>明細書を開き直す</reopen>。",
+      "<invoiceTutorial>最初の請求書を送り、その支払を記録する</invoiceTutorial>。"
+    ]
+  }
+}
