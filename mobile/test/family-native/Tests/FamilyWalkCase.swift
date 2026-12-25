@@ -125,9 +125,18 @@ class FamilyWalkCase: XCTestCase {
     app.launch()
     guard let person else { return }
     // The app reopens where it was left, which can be a chat of an earlier walk that the example
-    // server no longer has: the chats' own list first.
-    app.open(try address("/family/chat"))
-    try eventually("The app opened.", 60) { isSignedIn || getIn.exists }
+    // server no longer has: the chats' own list first. A link sent while the app is still starting
+    // is not heard on a busy Mac, so it is sent again.
+    let chats = try address("/family/chat")
+    var asked = Date.distantPast
+    try eventually("The app opened.", 90) {
+      if isSignedIn || getIn.exists { return true }
+      if Date().timeIntervalSince(asked) > 12 {
+        app.open(chats)
+        asked = Date()
+      }
+      return false
+    }
     if !isSignedIn {
       try server("who?person=" + person)
       signIn()
