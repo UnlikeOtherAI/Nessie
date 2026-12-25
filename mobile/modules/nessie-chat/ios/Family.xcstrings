@@ -58413,7 +58413,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím žádné chaty s pomocníky."
+            "value": "{{name}} zatím nemá žádné chaty s pomocníky."
           }
         },
         "de": {
@@ -58678,7 +58678,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomocníci si z chatů zatím nic nezapamatovali."
+            "value": "Pomocníci si z chatů uživatele {{name}} zatím nic nezapamatovali."
           }
         },
         "de": {
@@ -58731,7 +58731,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z chatů s pomocníky"
+            "value": "Z chatů uživatele {{name}} s pomocníky"
           }
         },
         "de": {
