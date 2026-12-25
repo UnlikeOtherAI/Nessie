@@ -241,19 +241,16 @@
   "purpose": {
     "title": "What it is for",
     "text": [
-      "Clients is where every conversation with a customer lives, whichever channel it came in on: email, text message, WhatsApp, Facebook, Instagram or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
+      "Clients is where conversations with customers live, whichever channel they came in on: email, text message, WhatsApp, Facebook, Instagram, Apple Messages for Business or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
     ]
   },
   "where": {
     "title": "Where to find it",
     "items": [
       "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. In the phone apps, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu.",
-      "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again.",
-      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees.",
-      "In the phone apps, tap the three dots beside a mailbox in the Clients menu to open its settings. Below the calendar, a list explains what each colour means.",
-      "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
-      "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
-      "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
+      "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then your channels under <strong>Accounts</strong> and one row per stage under <strong>Lifecycle</strong>. If you belong to more than one team, a <strong>Teams</strong> group appears too. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
+      "<strong>Tasks</strong>, near the top of the menu, lists the follow-ups your team has to do. <strong>Calendars</strong>, <strong>Outbox</strong>, <strong>Newsletter</strong>, <strong>Outreach</strong>, <strong>Contacts</strong> and <strong>Businesses</strong> have their own groups, and <strong>Mailboxes</strong> appears once a mailbox is connected.",
+      "Settings are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong>, <strong>Email tracking</strong>, <strong>Customer records</strong> (which includes <strong>Sales lifecycle</strong>) and <strong>Languages & translation</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +264,30 @@
   "before": {
     "title": "Before you start",
     "items": [
-      "Conversations arrive once a channel is connected. Anyone in the team can connect one, for themselves or for the team; see <channels>Customer channels</channels>."
+      "Conversations arrive once a channel is connected. Anyone in the team can connect one, for themselves or for the team; see <channels>Customer channels</channels>.",
+      "Messages from website forms are covered in <contactForms>contact forms</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Start the day on the Dashboard",
     "text": [
-      "The <strong>Dashboard</strong> shows how many customers are at each lifecycle stage, contacts that may be the same person, the open conversations, who in the team is online, and how many conversations opened and closed lately. Each number opens the list behind it. A new team sees a short setup guide here instead: <strong>Connect a channel</strong>, then <strong>Decide who answers</strong>."
+      "Open <strong>Clients</strong> › <strong>Dashboard</strong> to see where your customers stand and what is waiting. A team with no channel yet sees a short setup guide here: <strong>Connect a channel</strong>, then <strong>Decide who answers</strong>."
+    ],
+    "items": [
+      "<strong>Lifecycle</strong>: how many customers are at each stage. Press a stage to see those people.",
+      "Contacts that may be the same person, so you can merge them.",
+      "<strong>Inbox</strong>: open conversations, with tabs for <strong>Open</strong>, <strong>Assigned</strong> and <strong>Unassigned</strong>. Press a row to read it, or <strong>View all</strong>.",
+      "<strong>Team members</strong>: who is online, away or offline, and how many open conversations each person has.",
+      "<strong>Conversations</strong>: how many opened and closed in the last 7, 14 or 30 days (14 unless you change it), compared with the period before. Closed means resolved or closed after inactivity."
+    ],
+    "after": [
+      "The line at the top says when the figures were last updated; press <strong>Refresh</strong> to read them again. With more than one team, choose a team or <strong>All teams</strong>. Team admins with a CRM also get <strong>Edit lifecycle stages</strong>."
     ]
   },
   "reply": {
     "title": "Answer a conversation",
     "steps": [
-      "Open <strong>Inbox</strong> › <strong>Unassigned</strong> to see what nobody has taken, or <strong>Mine</strong> for your own. Use <strong>Show</strong> to sort by <strong>Waiting longest</strong>.",
+      "Open <strong>Inbox</strong> › <strong>Unassigned</strong> to see what nobody has taken, or <strong>Mine</strong> for your own. The longest waiting come first.",
       "Open a conversation. The customer's details are beside it: their record, their other channels and their emails and numbers.",
       "If you are taking an unassigned team conversation, open the assignee menu and choose <strong>Assign to me</strong>.",
       "Write in the box under <strong>Reply</strong> and press <strong>Send</strong>. Type / to insert a saved reply. On email, <strong>Draft with AI</strong> writes a first version for you to edit.",
@@ -377,19 +385,48 @@
   "translate": {
     "title": "Read and reply in any language",
     "text": [
-      "Set the languages you speak under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, and whether new conversations are translated automatically or when you ask. In a conversation, <strong>Translate message</strong> shows a message in your language and <strong>Show original</strong> goes back. Write your reply in your own language: the reply box says which language the customer gets it in, and Nessie translates it before it is sent."
+      "Translation is switched on for each team, and translating uses the team’s credits. Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, each person sets <strong>Your languages</strong>: <strong>Languages you speak</strong>, <strong>Translate customer messages into</strong> and <strong>Default for new conversations</strong>, which can keep the original messages, translate when you ask, or translate automatically. Changes are saved as you make them."
+    ],
+    "steps": [
+      "A team admin or organisation admin chooses a <strong>Translation level</strong> under <strong>This team</strong>, then turns on <strong>AI translation</strong>.",
+      "To record what a customer speaks, open the person, or a contact that is not in the CRM yet, and go to <strong>Languages</strong>. Fill in <strong>Speaks</strong>. With two or more languages, choose <strong>Reply in</strong>. This needs permission to manage the contact’s channels.",
+      "Turn on <strong>Only people who speak one of these languages may handle this client</strong> to limit who can take the conversation. Others are told that the client requires an operator who speaks one of their languages.",
+      "In a conversation, open the languages button in the header and choose <strong>Translate this conversation</strong> or <strong>Show this conversation in its original languages</strong>. <strong>Translate message</strong> translates one message and <strong>Show original</strong> goes back.",
+      "Write your reply in your own language. The reply box says which language the customer gets, and Nessie translates it as you send, without a review step. The message then shows what the customer received and your original."
+    ],
+    "after": [
+      "If the reply cannot be translated, nothing is sent. Notes and AI email drafts are not translated."
     ]
   },
   "savedReplies": {
     "title": "Reuse answers with saved replies",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> holds short answers your team gives often. In any reply, type / or press the saved replies button to insert one. Anything you have written can be kept with <strong>Save what you wrote as a reply…</strong>; it is saved as a draft and appears in the list once it is published."
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> holds short answers your team gives often. In any reply, type / or press the saved replies button to insert one. Only published replies appear there. Anything you have written can be kept with <strong>Save what you wrote as a reply…</strong>; it is saved as a draft and appears in the list once it is published."
+    ],
+    "steps": [
+      "Replies live in a Docs space of the team. If there is none yet, press <strong>Create the replies space</strong> and give it a name. With more than one, choose it under <strong>Replies space</strong>.",
+      "Press <strong>New reply</strong>, give it a title and the reply text, and press <strong>Save reply</strong>. A reply written here is published straight away.",
+      "To bring replies from elsewhere, press <strong>Import</strong> and choose a JSON file of up to 1,000 replies and 2 MB. Imported replies stay drafts until someone publishes them.",
+      "Use <strong>Search replies</strong> to find one. Press a row to edit it, or <strong>Open in Docs</strong> for the whole space."
+    ],
+    "after": [
+      "Remove customer details before you save a reply. You need write access to the space to add or import replies."
     ]
   },
   "tasks": {
     "title": "Keep track of follow-ups in Tasks",
     "text": [
-      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder. On iPhone and Android, pull down on the task list to refresh it."
+      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote."
+    ],
+    "steps": [
+      "Add one from a person’s or business’s record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Say what the <strong>Next step</strong> is, who it is <strong>Assigned to</strong> and the <strong>New date</strong>. <strong>Set a reminder</strong> is on to begin with; choose the <strong>Reminder time</strong>. Times use your browser’s time zone.",
+      "In <strong>Tasks</strong>, filter by <strong>Assigned to</strong> (<strong>Mine</strong>, <strong>Everyone</strong> or one person) and <strong>Show</strong> (<strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong>). Late dates are marked.",
+      "Open a task to see who it is assigned to, when it is due, its reminder and a link to the record. Press <strong>Mark done</strong>, or <strong>Choose a new date</strong> and optionally say why, then <strong>Save date</strong>.",
+      "To drop a task, press <strong>Cancel task</strong>, give a reason and press <strong>Confirm cancellation</strong>. <strong>History</strong> shows when it was created and what changed."
+    ],
+    "after": [
+      "A reminder is an alert inside Nessie for the person the task is assigned to. Nothing is sent to the customer. Changing the date replaces an earlier reminder that has not been read.",
+      "On iPhone and Android, pull down on the task list to refresh it."
     ]
   },
   "tickets": {
@@ -431,6 +468,14 @@
         "meaning": "You answered and are waiting for them."
       },
       {
+        "term": "Snoozed",
+        "meaning": "Set aside for later. A new message from the customer brings it back to Needs reply."
+      },
+      {
+        "term": "Needs routing",
+        "meaning": "Held until it is routed. An agent does not answer it automatically."
+      },
+      {
         "term": "Resolved",
         "meaning": "Someone on the team marked it done."
       },
@@ -457,9 +502,10 @@
     "items": [
       "Anyone in the team can connect a channel, for themselves or for the team; Facebook and Instagram need an organisation owner or admin. On a channel connected as <strong>Team</strong>, everyone in the team can reply, whoever the conversation is assigned to.",
       "An agent sends only a limited number of automatic replies an hour and a day to one conversation, then pauses and says so.",
-      "Facebook, Instagram and WhatsApp allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
+      "Facebook, Instagram and WhatsApp limit when you can reply. Agents, and everyone on WhatsApp, have 24 hours from the customer’s last message. On Facebook and Instagram, a person can reply for up to seven days where your Nessie server has Meta’s human agent feature. The reply box shows when the window closes; after that you can only add a note.",
       "Under <strong>Inbox</strong> › <strong>Accounts</strong>, your personal channels appear beside team channels, marked <strong>Only you</strong>. Open a personal mailbox's menu and choose <strong>Open mailbox settings</strong> to manage it.",
-      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or share the mailbox with your team; see <share>Share a channel with your team</share>. A new Gmail owner must sign in."
+      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or share the mailbox with your team; see <share>Share a channel with your team</share>. A new Gmail owner must sign in.",
+      "A connected AI app can work with Clients too; see <connect>connect an AI app</connect>."
     ]
   },
   "assignment": {
@@ -497,6 +543,72 @@
     "text": [
       "In <strong>Finance › My pay and expenses › My details</strong>, confirm your identity to view your current payroll details. Choose <strong>Tell payroll something changed</strong>, select a category and send the request. Check the outcome under <strong>Change requests</strong>. Payroll staff can review these requests from <strong>People on payroll</strong>.",
       "Describe what should change and add an effective date if you know it. You can withdraw a request while it is pending."
+    ]
+  },
+  "calendars": {
+    "title": "Calendars beside your conversations",
+    "items": [
+      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees.",
+      "Below the calendar, a list explains what each colour means.",
+      "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again."
+    ]
+  },
+  "findConversation": {
+    "title": "Find the conversation you need",
+    "steps": [
+      "Open <strong>Inbox</strong> and choose <strong>Mine</strong>, <strong>Unassigned</strong> or <strong>All</strong>.",
+      "The button at the top of the list shows the state and order, at first <strong>Open</strong> and <strong>Waiting longest</strong>. Choose a state: <strong>Open</strong>, <strong>Needs reply</strong>, <strong>Waiting on customer</strong>, <strong>Snoozed</strong>, <strong>Needs routing</strong>, <strong>Resolved</strong>, <strong>Closed after inactivity</strong> or <strong>All states</strong>.",
+      "Choose <strong>Waiting longest</strong>, <strong>Newest</strong> or <strong>Oldest</strong> to set the order, or turn on <strong>Unreplied</strong>.",
+      "Press the search icon, type in <strong>Search conversations</strong> and press Enter. Close the search with the X."
+    ],
+    "after": [
+      "Each filter you have applied appears as a chip above the list, such as a team, an assignee, an account, a contact, a stage or your search. Remove a chip to widen the list. When nothing matches you see <strong>No conversations match this view.</strong>",
+      "If you select a single account under <strong>Accounts</strong>, its address appears above the list with <strong>Channel settings</strong>. Your order is remembered in this browser."
+    ]
+  },
+  "newMessage": {
+    "title": "Message a customer who has not written first",
+    "text": [
+      "The button at the top of the Inbox list reads <strong>New email</strong> or <strong>New text message</strong>, or <strong>New message</strong> when your team can send both. It appears when an email account or a text number in your team can send. To use one in particular, select it under <strong>Accounts</strong> first."
+    ],
+    "steps": [
+      "For an email, choose <strong>From</strong>, type the <strong>Email address</strong>, <strong>Subject</strong> and <strong>Message</strong>, add files if you need them, and press <strong>Send</strong>.",
+      "For a text message, choose <strong>From</strong>, type the <strong>Mobile number</strong> with its country code, for example +44 7700 900123, write the <strong>Message</strong> (up to 1,600 characters) and press <strong>Send</strong>. The team pays for it from its prepaid credits."
+    ],
+    "after": [
+      "The conversation is yours once it is sent. What you typed is kept as a draft until then.",
+      "If there is not enough prepaid credit, add credit and try again. If the customer already has a conversation, nothing is sent and you can open that conversation instead.",
+      "To set up the sender, see <emailAddresses>email addresses</emailAddresses> and <phoneNumbers>phone numbers</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Choose the channel, add files and check delivery",
+    "items": [
+      "The line above the reply box reads <strong>From</strong> and the account your reply goes from. When a customer has written on more than one channel, open that line to choose; it starts on the channel they used most recently.",
+      "<strong>Attach files</strong> is available on email and Facebook. Instagram and text messages do not take attached files here.",
+      "Some channels limit how long a message can be. A counter appears as you near the limit.",
+      "Under each message you sent, you see <strong>Waiting to send</strong>, <strong>Sending</strong>, <strong>Sent</strong>, <strong>Delivered</strong>, <strong>Seen</strong>, <strong>Delivery unconfirmed</strong> or <strong>Send failed</strong>, as far as the channel reports it. Email gives no delivery receipt, so it shows as sent.",
+      "If delivery is unconfirmed, press <strong>Check delivery</strong> under the reply box. It looks again without sending a second copy. If sending failed, the reason is shown and <strong>Edit and try again</strong> puts the message back.",
+      "Press Ctrl and Enter, or Command and Enter on a Mac, to send."
+    ]
+  },
+  "salesStages": {
+    "title": "Name your sales stages",
+    "text": [
+      "Team admins set the stages under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Customer records</strong> › <strong>Sales lifecycle</strong>. Everyone else can read them. The stages kept on records in your CRM are a separate list; see <crm>the CRM guide</crm>."
+    ],
+    "steps": [
+      "For each stage, set the <strong>Stage name</strong>, <strong>Colour</strong>, <strong>Face</strong> and <strong>When to use this stage</strong>. The last one is what the agent reads when it decides which stage a relationship is at.",
+      "Use <strong>Move up</strong> and <strong>Move down</strong> to order the stages, and <strong>Add stage</strong> for a new one.",
+      "To retire a stage, press <strong>Archive stage</strong> and choose <strong>Move current assignments to</strong>, or <strong>Archive only if unused</strong>. <strong>Uncontacted</strong> and <strong>Contacted · Cold</strong> cannot be archived.",
+      "Press <strong>Save changes</strong>. If another admin changed the stages meanwhile, you can reapply your text or keep the current settings."
+    ]
+  },
+  "phones": {
+    "title": "Use Clients in the phone apps",
+    "items": [
+      "On iPhone, iPad and Android, Clients opens as native screens, including the Dashboard, Inbox, Outbox, contacts, businesses, newsletters, contact forms, outreach, mail and calendar.",
+      "Tap the three dots beside a mailbox in the Clients menu to open its settings."
     ]
   }
 }
