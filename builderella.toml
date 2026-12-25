@@ -1865,6 +1865,10 @@ inputs = [
   "mobile/package.json",
   "mobile/patches",
   "mobile/test/fixtures/native-delta-vectors.json",
+  # The apps' live listeners, whose event names the delta test compares with the schema.
+  "mobile/modules/nessie-chat/ios/ClientsInboxLive.swift",
+  "mobile/modules/nessie-chat/ios/ChannelsHomeStore.swift",
+  "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/InboxActivitySocket.kt",
   "native/dictation-mobile/package.json",
   "desktop/package.json",
   "gateway/package.json",
