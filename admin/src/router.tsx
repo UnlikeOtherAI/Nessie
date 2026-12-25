@@ -53,9 +53,6 @@ import {
 // lets PageArrival distinguish a pending chunk from a settled destination.
 const routeLoading = (variant: SkeletonVariant): ReactElement => <RouteLoading variant={variant} />
 
-// Inject the lazy page registry here so layouts never depend on a page.
-const NativeAdmin = lazy(() => import('./pages/admin/native-admin/NativeAdmin'))
-
 // `beside` mounts with the screen, so only once the screen's code has arrived.
 // The public pages and a family team's screens take the boundary alone: none
 // of them leads to the conversation screen.
@@ -131,7 +128,7 @@ export const createAppRouter = (basename = '/') => {
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
   {
-    element: <AdminShellLayout adminHost={NativeAdmin} />,
+    element: <AdminShellLayout />,
     children: [
       { path: '/threads', element: lazyElement(ThreadsPage, 'list') },
       { path: '/unread-messages', element: lazyElement(UnreadMessagesPage, 'list') },

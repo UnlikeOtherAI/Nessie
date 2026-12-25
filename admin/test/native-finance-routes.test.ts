@@ -8,7 +8,6 @@ import { financeSettingsPath, financeSettingsTabs } from '../src/navigation/fina
 import { isAndroidNativePage, isNativeFinanceRoute, nativeStackForm } from '../src/lib/native-shell'
 import { deriveNavigationLayout } from '../src/navigation/layout'
 import { nativeStackScopeOf } from '../src/navigation/native-stack'
-import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 
 test('every web Finance route and settings tab opens on both installed apps', () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
@@ -36,9 +35,6 @@ test('every web Finance route and settings tab opens on both installed apps', ()
       assert.equal(nativeStackScopeOf(url.pathname), 'finance', address)
       url.searchParams.set('entityId', id)
       const scoped = url.pathname + url.search
-      for (const shell of [ios, android]) {
-        assert.equal(canPresentNativeChatLocation(url.pathname, url, 'PUSH', null, shell), true, scoped)
-      }
       assert.equal(isNativeFinanceRoute(scoped, ios), true, scoped)
       assert.equal(isAndroidNativePage(scoped, android), true, scoped)
       assert.equal(isNativeFinanceRoute(scoped + '&entityId=other', ios), false, scoped)

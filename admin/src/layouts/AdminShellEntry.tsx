@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, type PropsWithChildren } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { nativeTeamInterface } from '../lib/native-shell'
 import { KnowledgeProviderDoorway } from './admin-shell/ShellKnowledgeProvider';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { SectionFeatureGate } from './admin-shell/SectionFeatureGate'
@@ -11,9 +10,7 @@ import { AdminContentFrameProvider } from '../components/shared/AdminContentFram
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
-import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { useTeamInterface } from '../facades/team/interface';
-import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import { useTeamContentContext } from '../providers/useTeamContentContext';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { signInContinuationState } from '../lib/sign-in-continuation';
@@ -57,17 +54,9 @@ export const AdminShellEntry = ({ children }: PropsWithChildren) => {
     return <Navigate to="/login" replace state={signInContinuationState(location)} />;
   }
 
-  // A remembered session can arrive from the other app. Resolve the correct
-  // team before mounting its navigation, team queries or content.
-  const appInterface = nativeTeamInterface();
-  if (appInterface && appInterface !== (family ? 'family' : 'work')) {
-    return <NativeTeamEntry key={appInterface} me={me} teamInterface={appInterface} />;
-  }
-
   return (
     <SectionFeatureGate><HostedBrowserEntry>
     <TeamQueryProvider key={contentContext.generation}>
-      <NativeNavigationTabsBridge />
     {/* A popped-out browser outlives the page it came from, within the team. */}
     <BrowserFloatProvider>
     <LocalBackProvider>

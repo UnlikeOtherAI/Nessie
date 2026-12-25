@@ -1,4 +1,3 @@
-import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -27,10 +26,6 @@ import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 import { useOpenMailSettings } from '../../components/shared/useOpenMailSettings'
 import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 import { commsContactsPath } from './comms-menu'
-import { isAndroidNativePage, isReactNativeWebView } from '../../lib/native-shell'
-import { withNativeFinanceDoorway } from './clients-menu/native-finance-doorway'
-import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
-import { NativePhoneChat } from './NativePhoneChat'
 
 // The menu's dialogs stay out of the first download (docs/standards/admin/first-load.md).
 const AddContactsDialog = lazyDoorway(() => import('../../components/features/comms/add-contacts/AddContactsDialog')
@@ -53,9 +48,6 @@ const NO_OUTBOX_COUNTS = { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with
 const noImportToForget = () => undefined
 
 export const CommsSidebarNav = () => {
-  const nativeAddContacts = isNativeClientsRoute('/compose/clients-contacts') || isAndroidNativePage('/compose/clients-contacts')
-  const nativeConnect = isNativeClientsRoute('/compose/clients-channel') || isAndroidNativePage('/compose/clients-channel')
-  const sectionFeatures = useSectionFeatures()
   const { pathname, search } = useLocation()
   const navigate = useOpenRoute()
   // Which list dialog is open: a new list, or one of the team's being deleted. A list is renamed on its page.
@@ -65,12 +57,11 @@ export const CommsSidebarNav = () => {
   const [channelDialogLoaded, setChannelDialogLoaded] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
-  const { t: finance } = useTranslation('finance')
   const { t: shell } = useTranslation('shell')
   // The reader's Calendars: their own accounts and the calendars kept in Nessie they may read.
   const { me } = useAuthSession()
   const calendarDirectory = useCalendarDirectory(me?.context.teamId ?? null)
-  const channelOptions = useCommsEndpoints(addingChannel && !nativeConnect)
+  const channelOptions = useCommsEndpoints(addingChannel)
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
   const { recordsExpanded, controller, inboxExpanded } = useClientsMenuExpansion()
@@ -94,7 +85,7 @@ export const CommsSidebarNav = () => {
   // else the dialog opens over the screen the person is on, so adding one
   // contact does not cost them their place.
   const addContacts = () => {
-    if (nativeAddContacts || !onContacts) { setAdding(true); return }
+    if (!onContacts) { setAdding(true); return }
     const params = new URLSearchParams(search)
     params.set('add', '1')
     void navigate(`/comms/customers?${params.toString()}`)
@@ -155,7 +146,7 @@ export const CommsSidebarNav = () => {
     <>
       <SidebarMenu
         expansion={controller}
-        model={withNativeFinanceDoorway(buildClientsMenuModel({
+        model={buildClientsMenuModel({
           accounts,
           accountAttention: Object.fromEntries((attention.data ?? []).map((row) => [row.endpointId, row.count])),
           calendars: {
@@ -200,70 +191,35 @@ export const CommsSidebarNav = () => {
           t: { comms },
           teamOpenCounts,
           teams,
-        }), isReactNativeWebView() && sectionFeatures.enabled('finance'), finance('title'))}
+        })}
       />
       {adding ? (
-        nativeAddContacts ? (
-          <NativePhoneChat
-            close={() => { setAdding(false); void lists.refetch(); void contactCounts.refetch() }}
-            onConfirm={() => { setAdding(false); void lists.refetch(); void contactCounts.refetch() }}
-            path={selectedList ? `/compose/clients-contacts?list=${encodeURIComponent(selectedList)}` : '/compose/clients-contacts'}
+        <Suspense fallback={null}>
+          <AddContactsDialog
+            importId={null}
+            onBatchId={continueOnContacts}
+            onClose={() => setAdding(false)}
+            onOpenList={(id) => { setAdding(false); void navigate(commsContactsPath({ list: id, view: 'people' })) }}
+            onReset={noImportToForget}
+            open={!onContacts}
           />
-        ) : (
-          <Suspense fallback={null}>
-            <AddContactsDialog
-              importId={null}
-              onBatchId={continueOnContacts}
-              onClose={() => setAdding(false)}
-              onOpenList={(id) => { setAdding(false); void navigate(commsContactsPath({ list: id, view: 'people' })) }}
-              onReset={noImportToForget}
-              open={!onContacts}
-            />
-          </Suspense>
-        )
+        </Suspense>
       ) : null}
       {listDialog?.kind === 'new' ? (
-        nativeAddContacts ? (
-          <NativePhoneChat
-            close={() => { setListDialog(null); void lists.refetch() }}
-            onConfirm={() => { setListDialog(null); void lists.refetch() }}
-            path="/compose/clients-list"
-          />
-        ) : (
-          <Suspense fallback={null}>
-            <NewListDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
-              onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'people' }))} />
-          </Suspense>
-        )
+        <Suspense fallback={null}>
+          <NewListDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
+            onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'people' }))} />
+        </Suspense>
       ) : null}
 
       {listDialog?.kind === 'delete' && dialogList ? (
-        nativeAddContacts ? (
-          <NativePhoneChat
-            close={() => setListDialog(null)}
-            onConfirm={() => {
-              const id = dialogList.id
-              setListDialog(null)
-              void lists.refetch()
-              if (onList(id)) void navigate(commsContactsPath({ view: 'people' }))
-            }}
-            path={`/compose/clients-list?delete=${encodeURIComponent(dialogList.id)}`}
-          />
-        ) : (
-          <Suspense fallback={null}>
-            <DeleteListDialog list={dialogList} onClose={() => setListDialog(null)}
-              // The list on screen is gone: its page would say so, so go to everyone instead.
-              onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'people' })) }} />
-          </Suspense>
-        )
+        <Suspense fallback={null}>
+          <DeleteListDialog list={dialogList} onClose={() => setListDialog(null)}
+            // The list on screen is gone: its page would say so, so go to everyone instead.
+            onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'people' })) }} />
+        </Suspense>
       ) : null}
-      {nativeConnect && addingChannel ? (
-        <NativePhoneChat
-          close={() => { setAddingChannel(false); void channelOptions.refetch(); void personalSms.refetch() }}
-          onConfirm={() => { setAddingChannel(false); void channelOptions.refetch(); void personalSms.refetch() }}
-          path="/compose/clients-channel"
-        />
-      ) : channelDialogLoaded ? (
+      {channelDialogLoaded ? (
         <Suspense fallback={null}>
           <AddChannelDialog availableMailboxes={channelOptions.data?.availableMailboxes ?? []}
             onClose={() => setAddingChannel(false)} open={addingChannel} />
