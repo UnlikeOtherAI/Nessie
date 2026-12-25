@@ -254,7 +254,8 @@
       "<strong>Assign the ticket to the agent when work starts</strong> claims a ticket that nobody has.",
       "To start by hand only, choose <strong>Only when I confirm Run now</strong>. Then open the ticket, choose <strong>Run now</strong> beside the rule and confirm with <strong>Start this ticket</strong>.",
       "For a private agent you choose a <strong>Work project</strong>, and work starts only when a person assigns the agent to a ticket.",
-      "A column used by a rule shows an <strong>Agent workflow</strong> badge. See <boards>setting up a workflow with the Project Manager</boards>."
+      "A column used by a rule shows an <strong>Agent workflow</strong> badge. See <boards>setting up a workflow with the Project Manager</boards>.",
+      "The agent needs ticket tools to work on the ticket, and they are off until granted. Open its <strong>Advanced</strong> → <strong>Access</strong> and check that <strong>Read Ticket</strong>, <strong>Comment on Ticket</strong> and <strong>Move Ticket</strong> are switched on."
     ]
   },
   "ticketMachine": {

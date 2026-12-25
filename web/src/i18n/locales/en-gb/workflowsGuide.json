@@ -53,7 +53,7 @@
       },
       {
         "term": "Agent step",
-        "meaning": "An agent does a piece of work. Choose the agent and the <strong>Channel</strong>, write the <strong>Instruction</strong> and, if you like, a <strong>Subject (optional)</strong> for the thread."
+        "meaning": "An agent does a piece of work. Choose the agent and the <strong>Channel</strong>, write the <strong>Instruction</strong> and, if you like, a <strong>Subject (optional)</strong>, a short name for the job. The subject does not start a new thread: the agent replies in the channel."
       },
       {
         "term": "Web Search and Web Fetch",

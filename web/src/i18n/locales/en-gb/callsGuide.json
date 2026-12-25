@@ -54,7 +54,7 @@
   "provider": {
     "title": "Choose the call service",
     "text": [
-      "An organisation owner or admin chooses the service for each team."
+      "An organisation owner or admin chooses the service for each team. A new team starts with Google Meet, so until someone changes it, the person who starts a call needs a connected Google account."
     ],
     "steps": [
       "Open <strong>Admin</strong>, then <strong>Teams</strong>, and choose the team.",

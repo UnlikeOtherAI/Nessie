@@ -50,7 +50,7 @@
       "A <strong>Cash book reader</strong> can view the cash book. A <strong>Bookkeeper</strong> can also record transactions, edit receipts and reconcile bank entries. Voiding a receipt and disconnecting a bank need a separate permission that the Bookkeeper role does not include; a platform administrator adds it in Access rules.",
       "The role form is shown only to a team owner or administrator whom a platform administrator has allowed to pass on these permissions. You cannot assign a cash book role to yourself, and guests are not listed.",
       "<strong>Payroll roles</strong> are on the same screen: <strong>Payroll manager</strong>, <strong>Payroll approver</strong>, <strong>Payroll setup</strong> and <strong>Accountant (read only)</strong>. A team’s only active owner or administrator can choose <strong>Yourself</strong> for the manager, approver and setup roles. See <financePayroll>Payroll</financePayroll>.",
-      "A platform administrator manages permissions for invoices, drafts and issuers in Access rules."
+      "A platform administrator manages permissions for invoices, credit notes, drafts, issuers and settlements in Access rules. Recording a payment and applying it to an invoice need permissions on settlements."
     ]
   },
   "overview": {

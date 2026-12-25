@@ -49,7 +49,7 @@
   "countryRules": {
     "title": "What the country rules cover",
     "text": [
-      "The issuing country follows the business entity. Nessie has invoicing rules for the 27 EU countries and the United Kingdom, for 2026. When you choose a country, a card in <strong>Tax and rules</strong> shows its currency, standard and reduced VAT rates, VAT number format, company register, how long records must be kept and its 2026 electronic invoicing position."
+      "The issuing country follows the business entity. Nessie has invoicing rules for the 27 EU countries and the United Kingdom. A document’s issue and supply dates must fall in 2026 or 2027, or in 2026 if you use one of the two older UK or Czech rule sets marked 2026. When you choose a country, a card in <strong>Tax and rules</strong> shows its currency, standard and reduced VAT rates, VAT number format, company register, how long records must be kept and its 2026 electronic invoicing position."
     ],
     "items": [
       "The rules cover standard, reduced, zero-rated and exempt invoices, invoices from a business that is not VAT registered, reverse charge between EU businesses, exports outside the scope of VAT, and the local VAT conversion on a foreign-currency invoice.",

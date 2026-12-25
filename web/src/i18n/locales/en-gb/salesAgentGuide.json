@@ -48,7 +48,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "The agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>, then its <strong>Access</strong> and <strong>Settings</strong> tabs.",
+      "The agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>, then its <strong>About</strong> tab, and <strong>Advanced</strong> → <strong>Access</strong>.",
       "The source: <strong>Docs</strong>, the folder with your list, then <strong>Sharing & settings</strong>.",
       "The channel: <strong>Admin</strong> › <strong>Clients</strong>, then the channel's page.",
       "The result: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>, and the records in <strong>Clients</strong> › <strong>Contacts</strong> and <strong>Businesses</strong>."

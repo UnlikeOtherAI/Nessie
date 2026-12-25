@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>AI models</strong> › <strong>AI on people’s own computers</strong>: whether people may use AI on their own computers at all. Organisation owners and admins only.",
       "On Mac and Windows, open Nessie Computer, choose the team at the top, then open the <strong>AI</strong> tab. Find Claude Code and Codex under <strong>On this computer</strong>, and the servers under <strong>Model servers</strong>.",
-      "The agent's <strong>Settings</strong> tab › <strong>Model</strong>, under <strong>Your computers</strong>: where you choose it.",
+      "The agent’s <strong>About</strong> tab › <strong>Model</strong>, under <strong>Your computers</strong>: where you choose it.",
       "<strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong>: each computer's local models, with <strong>Pause local models</strong> and <strong>Disconnect local models</strong>."
     ]
   },
@@ -112,9 +112,9 @@
   "choose": {
     "title": "Choose it for an agent",
     "steps": [
-      "Open the agent's <strong>Settings</strong> tab and go to <strong>Model</strong>.",
+      "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
       "Open the model field. Under <strong>Your computers</strong>, choose the model; a model from a server you added is named after the server, such as “Studio GPU · qwen3:8b”. Typing in the field searches by either name.",
-      "Save. The agent's page then says where it runs."
+      "The choice saves by itself. The agent’s page then says where it runs."
     ],
     "after": [
       "There is no approval on the computer: choosing and saving is the approval, and only the computer's owner can do it."
