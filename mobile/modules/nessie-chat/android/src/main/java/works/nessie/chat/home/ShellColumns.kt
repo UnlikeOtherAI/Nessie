@@ -54,7 +54,7 @@ private fun MenuBar(title: String, root: Boolean, copy: PageCopy, choose: (Strin
     val ask = { what: String -> choose(what, "") }
     val items = teamItems(copy, ask)
     PageTopBar(title,
-        leading = if (root) teamLeading(ask) else NessieBarLeading.Back { ask("back") },
+        leading = if (root) teamLeading(copy, ask) else NessieBarLeading.Back { ask("back") },
         overflow = listOf(if (root) items else items.take(1)))
 }
 

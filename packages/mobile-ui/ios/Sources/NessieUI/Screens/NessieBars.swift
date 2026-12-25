@@ -30,7 +30,7 @@ public enum NessieBarLeading {
   /// Leaves a flow or a full-screen cover.
   case close(() -> Void)
   /// Opens the section menu.
-  case menu(() -> Void)
+  case menu(label: String? = nil, () -> Void)
 }
 
 /// The bar at the top of a screen: where you are, the way back, and at most two actions plus “More”.
@@ -64,7 +64,7 @@ public struct NessieTopBar: View {
     case .none: Color.clear.frame(width: NessieSpace.s12, height: NessieSize.touchTarget)
     case .back(let action): NessieIconButton(.back, label: strings.back, action: action)
     case .close(let action): NessieIconButton(.close, label: strings.close, action: action)
-    case .menu(let action): NessieIconButton(.menu, label: strings.more, action: action)
+    case .menu(let label, let action): NessieIconButton(.menu, label: label ?? strings.more, action: action)
     }
   }
 
@@ -144,7 +144,7 @@ private struct NessieTopBarModifier: ViewModifier {
     switch leading {
     case .none, .back: EmptyView()
     case .close(let action): NessieIconButton(.close, label: strings.close, action: action)
-    case .menu(let action): NessieIconButton(.menu, label: strings.more, action: action)
+    case .menu(let label, let action): NessieIconButton(.menu, label: label ?? strings.more, action: action)
     }
   }
 

@@ -146,7 +146,7 @@ internal fun ChannelsPage(
                     ?: t("Channels")
                 val offers = data?.canCreate
                 PageTopBar(teamName, subtitle = data?.userName,
-                leading = NessieBarLeading.Menu { session.emit("team-picker") },
+                leading = teamLeading(session.copy) { session.emit(it) },
                 actions = listOf(
                     NessieBarAction(NessieIconName.Search, t("Search")) { showSearch = !showSearch; filter = "" },
                     alertsAction(t, shellAlertCount(palette, data?.alerts ?: 0), session::open)),

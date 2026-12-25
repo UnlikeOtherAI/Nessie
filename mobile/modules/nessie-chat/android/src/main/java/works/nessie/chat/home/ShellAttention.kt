@@ -23,7 +23,8 @@ internal val shellRootPages =
     setOf("/projects", "/knowledge-base", "/search", "/finance", "/finance/live", "/comms", "/admin", "/dev")
 
 /** The team, where a list fills a tab's first screen: nothing lies beneath it to go back to. */
-internal fun teamLeading(ask: (String) -> Unit) = NessieBarLeading.Menu { ask("team-picker") }
+internal fun teamLeading(copy: PageCopy, ask: (String) -> Unit) =
+    NessieBarLeading.Menu(copy("Switch team")) { ask("team-picker") }
 
 /** What such a screen offers under More about the person and the team. */
 internal fun teamItems(copy: PageCopy, ask: (String) -> Unit) = listOf(
