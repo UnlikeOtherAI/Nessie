@@ -18,7 +18,7 @@
     "test:file-download": "tsx --test src/lib/native-file-export.test.ts",
     "test:appearance-navigation": "tsx --test src/lib/navigation-tabs.test.ts src/lib/compact-native-tab-navigation.test.ts",
     "eas-build-pre-install": "node scripts/prepare-kelpie-ios.mjs",
-    "build:packages": "pnpm exec turbo run build --filter=@nessie/schemas --filter=@nessie/wireframes --filter=@unlikeotherai/billing-statement-protocol --concurrency=2",
+    "build:packages": "pnpm exec turbo run build --filter=@nessie/schemas --filter=@nessie/error-reporting --filter=@nessie/wireframes --filter=@unlikeotherai/billing-statement-protocol --concurrency=2",
     "check:app-bundle": "node scripts/check-app-bundle.mjs",
     "eas-build-post-install": "node scripts/prepare-a2ui-plugin.mjs && pnpm run build:packages",
     "test:dictation-capture": "tsx --test src/lib/dictation-capture.test.ts src/lib/dictation-recognition.test.ts src/lib/dictation-elapsed.test.ts src/lib/typing-chunks.test.ts",
