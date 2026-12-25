@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Connect your Google account, and the agents you talk to can work with Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides as you: find an email and draft a reply, check when you are free, read a file in Drive or add rows to a spreadsheet. You choose each permission. Sending an email, and changing a document or a spreadsheet, waits for your approval."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Your settings</strong> → <strong>Google</strong>: connect an account, choose what agents may do, and open each account.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> or <strong>Google Slides</strong> → <strong>Connect</strong>, then <strong>Manage Google services</strong>. It opens the same page.",
+      "In a conversation: when an agent needs an account or a permission you have not given, a card headed <strong>Google account needed</strong> or <strong>Permission needed</strong> takes you there with <strong>Connect Google</strong> or <strong>Manage Google services</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Google sign-in has to be set up on your Nessie. If the page says Google is not available, ask whoever runs it.",
+      "Use your own Google account. In a Google Workspace organisation, your administrator may limit which permissions you can grant.",
+      "A permission marked <strong>Not available yet</strong> has not been enabled on your Nessie. Whoever runs it has to enable it before anyone can grant it. Drive, Docs, Sheets and Slides are off until they do.",
+      "Your Personal Assistant can use Google as soon as you have granted a permission. Any other agent also needs its Google tools switched on, under <strong>Access</strong> on its page."
+    ]
+  },
+  "connect": {
+    "title": "Connect your account",
+    "steps": [
+      "Open <strong>Your settings</strong> → <strong>Google</strong>. If you already have an account listed and want another, choose <strong>Connect Google</strong>.",
+      "Every permission starts switched on. Switch off the ones you do not want.",
+      "Choose <strong>Grant selected permissions</strong>, or <strong>Grant all permissions</strong> for all the ones that are available.",
+      "Accept on Google’s consent screen. You come back to Nessie, and your account is listed."
+    ],
+    "after": [
+      "To change access later, open the account. Under <strong>Permissions</strong>, choose <strong>Grant</strong> to ask Google for a permission, or <strong>Block</strong> to switch one off in Nessie without disconnecting."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Choose which agents may use your Gmail",
+    "text": [
+      "Gmail has its own list of agents, on top of your permissions. Your Personal Assistant is allowed when you connect."
+    ],
+    "steps": [
+      "Open <strong>Your settings</strong> → <strong>Google</strong>, then open your account.",
+      "Under <strong>Agents with access</strong>, switch on each agent that may use this mailbox. The agent also needs its Gmail tools on."
+    ],
+    "after": [
+      "Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides have no list: an agent with its Google tools on can use them in your conversations."
+    ]
+  },
+  "products": {
+    "title": "What agents can do in each product",
+    "items": [
+      "<strong>Gmail</strong>: search your email, read messages, threads and attachments, save an attachment into Nessie, write and revise drafts, send them once you approve, and label, archive, mark as read or move a thread to the bin.",
+      "<strong>Google Calendar</strong>: list your calendars, read events, see when you are busy, create, change and cancel events, and answer invitations.",
+      "<strong>Google Meet</strong>: make a Meet link, for a call or for a calendar event. See <calls>Calls</calls>.",
+      "<strong>Contacts</strong>: look up a name you mention, in your contacts and your organisation’s directory, to get the email address.",
+      "<strong>Google Drive</strong>: search your files, see their details, read their text, and save a copy of a file into Nessie. Nothing in Drive is changed, moved, shared or deleted.",
+      "<strong>Google Docs</strong>: read a document, create one, and add text to it.",
+      "<strong>Google Sheets</strong>: read cells and tabs, add rows, and replace the values in a range.",
+      "<strong>Google Slides</strong>: read the text and speaker notes of a presentation."
+    ],
+    "after": [
+      "With <strong>Read your email</strong> granted, you can also read your Gmail yourself in Nessie: select <strong>Open mail</strong> on the account’s page."
+    ]
+  },
+  "approvals": {
+    "title": "What waits for your approval",
+    "items": [
+      "Sending an email always waits for you. No setting switches this off.",
+      "Creating a document, adding text to one, adding rows and replacing cells each wait for you. The card shows the exact text or cells, and approving writes exactly that.",
+      "Creating a calendar event with guests, changing an event’s guest list and cancelling an event wait for you.",
+      "An event with no guests, a change to an event that does not touch its guest list, and your answer to an invitation do not wait. Google may still tell the guests about the change.",
+      "Drafting and organising email, creating a Meet link and saving a file into Nessie do not wait."
+    ],
+    "after": [
+      "To let an agent make calendar changes for you without asking, open your account and use <strong>Calendar assistance</strong> → <strong>Let an agent handle calendar actions…</strong>. Choose <strong>Act whenever I ask, without confirming</strong>, or <strong>Decide within a note I write</strong> and describe what it may decide. This covers requests you make, never schedules or automations, and never sending email."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Granted",
+        "meaning": "Google allows it, and agents can use it."
+      },
+      {
+        "term": "Blocked here",
+        "meaning": "Google allows it, but you switched it off in Nessie. Google cannot take back a single permission, so disconnect the account to remove it at Google."
+      },
+      {
+        "term": "Declined at Google",
+        "meaning": "Nessie asked for it and you did not allow it on Google’s screen. Choose <strong>Ask again</strong>."
+      },
+      {
+        "term": "Not available yet",
+        "meaning": "Whoever runs your Nessie has not enabled it, so it cannot be granted."
+      },
+      {
+        "term": "Needs reauthorization",
+        "meaning": "Google no longer accepts the saved sign-in. Sign in again."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Restore access or change Google accounts",
+    "items": [
+      "If your account says <strong>Needs reauthorization</strong>, open it and choose <strong>Sign in to Google again</strong> under <strong>Status and data</strong>.",
+      "A permission marked <strong>Blocked here</strong> stays blocked after another Google sign-in. Choose <strong>Unblock</strong> to let agents use it again.",
+      "To add another account, open <strong>Your settings</strong> → <strong>Google</strong> and choose <strong>Connect Google</strong>. With more than one, tell the agent which address to use if it asks.",
+      "To stop Nessie using an account, open it and choose <strong>Disconnect</strong> under <strong>Status and data</strong>. <strong>Delete imported data</strong> is a separate action that removes what was imported."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Agents see only what your Google account can open. They use it when you ask them, or on a schedule you set up yourself, and what they read is shown only to you.",
+      "The connection belongs to you in the team you made it in. In another team, connect again.",
+      "An agent reads files up to 20 MB as text. A larger file, or an image, gives only its details. A copy saved into Nessie can be up to 25 MB, and so can a saved email attachment.",
+      "One change to a spreadsheet is limited to 500 rows, 2,000 cells and 20,000 characters. One addition to a document is limited to 20,000 characters.",
+      "Agents do not use your Google account for work on a ticket."
+    ]
+  }
+}
