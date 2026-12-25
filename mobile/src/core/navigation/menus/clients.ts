@@ -4,6 +4,7 @@ import { mailProviderOf, type MailProvider } from '../../../../../admin/src/faca
 import {
   compareClientsNames as compareNames, orderMailboxes,
 } from '../../../../../admin/src/layouts/admin-shell/clients-menu/mailbox-order'
+import { connectedMailSettingsPath } from '../../../../../admin/src/facades/mail/settings-path'
 import { counted, type NavigationCopy } from '../copy'
 import type { MenuIcon } from '../menu-icons'
 import {
@@ -141,15 +142,29 @@ class ClientsRows {
     ])
   }
 
+  /** Where one mailbox is managed: a person's own in their settings, a shared one in the team's connections. */
+  private mailboxSettings(box: Mailbox): MenuCommand {
+    const label = this.words.mailboxSettings
+    const address = connectedMailSettingsPath({
+      id: encodeURIComponent(box.id), scope: box.shared ? 'shared' : 'personal',
+      // Every account Nessie reaches through a provider's sign-in is kept in one place.
+      source: box.source === 'mailbox' ? 'mailbox' : 'gmail',
+    })
+    return { id: `mailbox-menu:${box.source}:${box.id}`, label, role: 'menu', disabled: false,
+      items: [{ id: openCommand(address), label, icon: 'settings', disabled: false }] }
+  }
+
   private accounts(): MenuEntry[] {
     const { accounts, mailboxes, numbers, attention } = this.data
     const held = new Map(accounts.filter(account => account.mailbox).map(account => [account.mailbox, account]))
-    const channel = (account: ClientsData['accounts'][number], id = `account:${account.id}`) =>
-      menuRow(id, account.label, inbox({ endpoint: account.id }), {
-        depth: 1, mark: providerMark(account.provider), ...(account.personal ? { accessories: this.onlyYou } : {}),
-        badge: { value: attention[account.id] ?? 0,
-          label: this.words.attentionCount.replace('{{count}}', String(attention[account.id] ?? 0)) },
-      })
+    const channel = (
+      account: ClientsData['accounts'][number], id = `account:${account.id}`, commands: MenuCommand[] = [],
+    ) => menuRow(id, account.label, inbox({ endpoint: account.id }), {
+      depth: 1, commands, mark: providerMark(account.provider),
+      ...(account.personal ? { accessories: this.onlyYou } : {}),
+      badge: { value: attention[account.id] ?? 0,
+        label: this.words.attentionCount.replace('{{count}}', String(attention[account.id] ?? 0)) },
+    })
     const problems: Record<NonNullable<Mailbox['problem']>, string> = {
       reconnect: this.words.mailboxReconnect, off: this.words.mailboxOff, 'no-access': this.words.mailboxNoAccess,
     }
@@ -158,12 +173,13 @@ class ClientsRows {
     const boxes = orderMailboxes(mailboxes, this.input.mailboxOrder).map(box => {
       const account = box.shared && box.source === 'mailbox' ? held.get(box.id) : undefined
       const id = `mailbox:${box.source}:${box.id}`
+      const commands = [this.mailboxSettings(box)]
       if (account) {
         listed.add(account.id)
-        return channel(account, id)
+        return channel(account, id, commands)
       }
       return menuRow(id, box.label, `/mail/${encodeURIComponent(box.source)}/${encodeURIComponent(box.id)}`, {
-        depth: 1, mark: mailboxMark(box),
+        depth: 1, commands, mark: mailboxMark(box),
         ...(box.problem ? { accessories: [{ icon: 'circleAlert', label: problems[box.problem], warning: true }] }
           : box.shared ? {} : { accessories: this.onlyYou }),
       })

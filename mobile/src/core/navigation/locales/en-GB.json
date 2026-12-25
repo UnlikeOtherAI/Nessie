@@ -44,6 +44,7 @@
     "mailboxReconnect": "Signed out",
     "mailboxOff": "Switched off",
     "mailboxNoAccess": "No permission to read",
+    "mailboxSettings": "Open mailbox settings",
     "newsletter": "Newsletter",
     "campaigns": "Campaigns",
     "performance": "Performance",
