@@ -534,6 +534,9 @@ When the project has several verified repositories, pass `repository` as
 `host/owner/repo` and use the approved base listed for it.
 The Computer generates an isolated branch from the launch key. Retry with
 that key on the selected Computer if the receipt is lost.
+Only the Computer owner's own request can start one: a chat message they typed, or a
+**Run on a computer** launch. A run started by a trigger, schedule or webhook gets
+`t3_project_access_required`.
 
 A cold capacity check requests a fresh signed sample. CPU, free memory, active
 T3 runs and tool availability stay unknown when the Computer cannot report them.
