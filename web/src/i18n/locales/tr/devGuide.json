@@ -57,6 +57,7 @@
       "<strong>Working on it</strong> altında her satır bir kodlama oturumudur: durumu, makinesi ve modeliyle <strong>Main session</strong> (Ana oturum), <strong>Review session</strong> (İnceleme oturumu) ya da <strong>Helper session</strong> (Yardımcı oturum).",
       "Ne yaptığını okumak için bir T3 Code oturumunu açın: talimatlarınız, ajanın mesajları ve çalıştırdığı her araç; sonuç için <strong>Show output</strong> (Çıktıyı göster). T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
       "Oturumu yanıtlamak ya da gidişatını değiştirmek için <strong>Open in T3 Code</strong>’a basın.",
+      "<strong>Tokens used</strong> (Kullanılan token’lar), bu talebin T3 Code oturumlarında her modelin ne kadar okuyup yazdığını ve kaç çalıştırmanın başarısız olduğunu ya da yeniden başladığını gösterir. “At least” (en az), kullanımın bir kısmının bildirilmediği anlamına gelir. Sayılar için T3 Code’u çalıştıran makinede güncel bir Nessie Computer gerekir.",
       "En alttaki <strong>What happened</strong> (Neler oldu), görevin olaylarını en yenisi üstte listeler. Üstteki <strong>Open ticket</strong> (Görevi aç) ve <strong>Open work conversation</strong> (Çalışma sohbetini aç), sizi panodaki göreve ve ajanın onunla ilgili sohbetine götürür."
     ],
     "readOnly": "Dev’deki oturum sayfası bir kayıttır. Orada yaptığınız hiçbir şey oturuma ulaşmaz; oturumu T3 Code’da yanıtlarsınız.",

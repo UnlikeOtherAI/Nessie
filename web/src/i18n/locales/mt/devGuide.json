@@ -57,6 +57,7 @@
       "Taħt <strong>Qed jaħdem fuqu</strong>, kull ringiela hija sessjoni ta’ kodifikazzjoni waħda: <strong>Sessjoni prinċipali</strong>, <strong>Sessjoni ta’ reviżjoni</strong> jew <strong>Sessjoni ta’ għajnuna</strong>, bl-istat, il-magna u l-mudell tagħha.",
       "Iftaħ sessjoni ta’ T3 Code biex taqra x’għamlet: l-istruzzjonijiet tiegħek, il-messaġġi tal-aġent u kull għodda li ħaddem, b’<strong>Uri l-output</strong> għar-riżultat. Skrollja ’l fuq f’sessjoni ta’ T3 Code biex il-messaġġi l-antiki jitgħabbew awtomatikament.",
       "Biex twieġeb lis-sessjoni jew tbiddel id-direzzjoni tagħha, agħfas <strong>Iftaħ f’T3 Code</strong>.",
+      "<strong>Tokens użati</strong> juri x’qara u x’kiteb kull mudell fis-sessjonijiet ta’ T3 Code għal dan it-ticket, u kemm eżekuzzjonijiet fallew jew reġgħu bdew. “Mill-inqas” ifisser li parti mill-użu ma ġietx irrappurtata. Għaċ-ċifri trid Nessie Computer aġġornat fuq il-magna li tħaddem T3 Code.",
       "<strong>X’ġara</strong> fil-qiegħ jelenka l-ġrajjiet tal-biljett, l-aktar ġodda l-ewwel. <strong>Iftaħ il-biljett</strong> u <strong>Iftaħ il-konverżazzjoni tax-xogħol</strong> fuq nett jeħduk għall-biljett fuq il-bord tiegħu u għall-konverżazzjoni tal-aġent dwaru."
     ],
     "readOnly": "Il-paġna tas-sessjoni f’Dev hija reġistru. Xejn li tagħmel hemm ma jasal għas-sessjoni; twieġibha f’T3 Code.",

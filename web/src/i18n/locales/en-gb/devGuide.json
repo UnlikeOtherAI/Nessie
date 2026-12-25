@@ -57,6 +57,7 @@
       "Under <strong>Working on it</strong>, each row is one coding session: a <strong>Main session</strong>, a <strong>Review session</strong> or a <strong>Helper session</strong>, with its state, machine and model.",
       "Open a T3 Code session to read what it did: your instructions, the agent's messages and each tool it ran, with <strong>Show output</strong> for the result. Scroll up in a T3 Code session to load older messages automatically.",
       "To answer the session or change its course, press <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> shows what each model read and wrote in this ticket's T3 Code sessions, and how many runs failed or restarted. “At least” means part of the usage was not reported. The counts need an up-to-date Nessie Computer on the machine that runs T3 Code.",
       "<strong>What happened</strong> at the bottom lists the ticket's events, newest first. <strong>Open ticket</strong> and <strong>Open work conversation</strong> at the top take you to the ticket on its board and to the agent's conversation about it."
     ],
     "readOnly": "The session page in Dev is a record. Nothing you do there reaches the session; you answer it in T3 Code.",

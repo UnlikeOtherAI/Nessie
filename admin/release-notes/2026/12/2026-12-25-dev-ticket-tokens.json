@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See how many tokens a ticket used",
+  "changes": [
+    "Open a ticket in Dev to see how many tokens its T3 Code sessions used, by session, model and effort, with failed and restarted runs.",
+    "Input read from the cache is shown separately. A count that was not fully reported is marked as a minimum.",
+    "The counts come from Nessie Computer. Update it on the machine that runs T3 Code to start seeing them."
+  ]
+}
