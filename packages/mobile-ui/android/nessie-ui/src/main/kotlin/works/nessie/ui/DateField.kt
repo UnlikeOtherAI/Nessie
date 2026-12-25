@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -140,46 +141,49 @@ fun NessieDateDialog(
     val palette = LocalNessiePalette.current
     var shown by remember { mutableStateOf(value) }
     val allowed = { date: Date -> (min == null || !date.before(min)) && (max == null || !date.after(max)) }
+    val page = LocalDensity.current
     Dialog(onDismissRequest = onClose) {
         val shape = RoundedCornerShape(look.sheetRadius)
-        Column(
-            Modifier
-                .nessieElevation(NessieElevation.Modal, shape)
-                .background(palette.surface, shape)
-                .padding(NessieSpace.s16),
-            verticalArrangement = Arrangement.spacedBy(NessieSpace.s12),
-        ) {
-            if (mode != NessieDateMode.Time) {
-                MonthPicker(shown, locale, weekStartsOn, allowed) { shown = it }
-            }
-            if (mode != NessieDateMode.Date) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    NessieStepper(
-                        hourLabel ?: label,
-                        shown.part(Calendar.HOUR_OF_DAY),
-                        { hour -> shown = shown.changed { set(Calendar.HOUR_OF_DAY, hour) } },
-                        min = 0,
-                        max = LAST_HOUR,
-                    )
-                    NessieText(":", role = NessieTextRole.BodyStrong)
-                    NessieStepper(
-                        minuteLabel ?: label,
-                        shown.part(Calendar.MINUTE),
-                        { minute -> shown = shown.changed { set(Calendar.MINUTE, minute) } },
-                        min = 0,
-                        max = LAST_MINUTE,
-                    )
+        PageText(page) {
+            Column(
+                Modifier
+                    .nessieElevation(NessieElevation.Modal, shape)
+                    .background(palette.surface, shape)
+                    .padding(NessieSpace.s16),
+                verticalArrangement = Arrangement.spacedBy(NessieSpace.s12),
+            ) {
+                if (mode != NessieDateMode.Time) {
+                    MonthPicker(shown, locale, weekStartsOn, allowed) { shown = it }
                 }
+                if (mode != NessieDateMode.Date) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        NessieStepper(
+                            hourLabel ?: label,
+                            shown.part(Calendar.HOUR_OF_DAY),
+                            { hour -> shown = shown.changed { set(Calendar.HOUR_OF_DAY, hour) } },
+                            min = 0,
+                            max = LAST_HOUR,
+                        )
+                        NessieText(":", role = NessieTextRole.BodyStrong)
+                        NessieStepper(
+                            minuteLabel ?: label,
+                            shown.part(Calendar.MINUTE),
+                            { minute -> shown = shown.changed { set(Calendar.MINUTE, minute) } },
+                            min = 0,
+                            max = LAST_MINUTE,
+                        )
+                    }
+                }
+                DialogButtons(
+                    enabled = allowed(shown),
+                    onCancel = onClose,
+                    onDone = { onChange(shown) },
+                )
             }
-            DialogButtons(
-                enabled = allowed(shown),
-                onCancel = onClose,
-                onDone = { onChange(shown) },
-            )
         }
     }
 }

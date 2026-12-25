@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 
 /** `Medium`: as tall as its content, up to most of the screen. `Large`: the whole screen, for a form or a long list. */
 enum class NessieSheetSize { Medium, Large }
@@ -145,6 +146,7 @@ fun NessieSheet(
 ) {
     if (!isPresented) return
     val palette = LocalNessiePalette.current
+    val page = LocalDensity.current
     // A sheet that is saving stays until the save ends.
     val busy by rememberUpdatedState(confirm?.isLoading == true)
     val state = rememberModalBottomSheetState(
@@ -168,15 +170,17 @@ fun NessieSheet(
         scrimColor = palette.scrim,
         dragHandle = null,
     ) {
-        NessieSheetScaffold(
-            title,
-            onClose,
-            if (size == NessieSheetSize.Large) Modifier.fillMaxHeight() else Modifier,
-            subtitle = subtitle,
-            scrolls = scrolls,
-            confirm = confirm,
-            content = content,
-        )
+        PageText(page) {
+            NessieSheetScaffold(
+                title,
+                onClose,
+                if (size == NessieSheetSize.Large) Modifier.fillMaxHeight() else Modifier,
+                subtitle = subtitle,
+                scrolls = scrolls,
+                confirm = confirm,
+                content = content,
+            )
+        }
     }
 }
 
@@ -314,14 +318,23 @@ fun NessieConfirm(
         onDismiss()
         onConfirm()
     }
+    val page = LocalDensity.current
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            NessieButton(confirmTitle, confirm, variant = NessieButtonVariant.Plain, destructive = destructive)
+            PageText(page) {
+                NessieButton(confirmTitle, confirm, variant = NessieButtonVariant.Plain, destructive = destructive)
+            }
         },
-        dismissButton = { NessieButton(cancelTitle, onDismiss, variant = NessieButtonVariant.Plain) },
-        title = { NessieText(title, role = NessieTextRole.Heading) },
-        text = message?.let { { NessieText(it, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) } },
+        dismissButton = {
+            PageText(page) { NessieButton(cancelTitle, onDismiss, variant = NessieButtonVariant.Plain) }
+        },
+        title = { PageText(page) { NessieText(title, role = NessieTextRole.Heading) } },
+        text = message?.let {
+            {
+                PageText(page) { NessieText(it, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) }
+            }
+        },
         shape = RoundedCornerShape(look.sheetRadius),
         containerColor = LocalNessiePalette.current.surface,
         tonalElevation = NessieSpace.s0,

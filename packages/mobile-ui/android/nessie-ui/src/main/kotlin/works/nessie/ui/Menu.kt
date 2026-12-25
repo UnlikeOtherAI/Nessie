@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -36,6 +37,7 @@ private val menuWidth = 240.dp
 @Composable
 internal fun NessieMenuPopover(isOpen: Boolean, sections: List<List<NessieMenuItem>>, onClose: () -> Unit) {
     val palette = LocalNessiePalette.current
+    val page = LocalDensity.current
     DropdownMenu(
         expanded = isOpen,
         onDismissRequest = onClose,
@@ -52,7 +54,7 @@ internal fun NessieMenuPopover(isOpen: Boolean, sections: List<List<NessieMenuIt
                 val tint = if (item.destructive) palette.dangerText else palette.ink
                 val icon = if (item.isSelected) NessieIconName.Check else item.icon
                 DropdownMenuItem(
-                    text = { NessieText(item.title, tint = tint) },
+                    text = { PageText(page) { NessieText(item.title, tint = tint) } },
                     onClick = {
                         onClose()
                         item.onClick()
