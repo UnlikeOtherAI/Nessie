@@ -400,7 +400,8 @@ private struct OrgLocalUsage: View {
     }
     let title = adminText("operations.telemetry.localUsage.rows.\(by).\(kind)")
     guard kind == "private_agents", (row["count"].orgNumber ?? 0) > 0 else { return title }
-    return title + " " + adminText("operations.telemetry.localUsage.privateAgentsCount", ["count": tokens(row, "count")])
+    return title + " "
+      + adminText("operations.telemetry.localUsage.privateAgentsCount", ["count": tokens(row, "count")])
   }
 
   private func tokens(_ row: ChatValue, _ field: String) -> String {

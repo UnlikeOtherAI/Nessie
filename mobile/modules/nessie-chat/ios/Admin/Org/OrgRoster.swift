@@ -45,7 +45,8 @@ struct OrgRoster: View {
       if let notice { OrgNote(notice, tone: .success) }
       if mayAdd, tab != .automatic {
         OrgButton(
-          title: tab == .guests ? adminText("settings.members.guests.invite") : adminText("settings.members.invitePeople"),
+          title: tab == .guests
+            ? adminText("settings.members.guests.invite") : adminText("settings.members.invitePeople"),
           primary: true
         ) { inviting = true }
       }
@@ -138,7 +139,8 @@ struct OrgRoster: View {
           NessieEmptyState(
             inactive
               ? adminText("settings.members.noDeactivatedMembers") : adminText("settings.members.noActiveMembers"),
-            message: inactive ? adminText("settings.members.deactivatedHelp") : adminText("settings.members.inviteFirst"),
+            message: inactive
+              ? adminText("settings.members.deactivatedHelp") : adminText("settings.members.inviteFirst"),
             icon: .users)
         } else {
           NessieSection(

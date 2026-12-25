@@ -168,7 +168,8 @@ struct OrgBillingRegion: View {
         if !asksOnly {
           NessieSection {
             NessieValueRow(
-              adminText("billing.region.title"), value: Self.name(region["region"].text) + " · " + region["currency"].text)
+              adminText("billing.region.title"),
+              value: Self.name(region["region"].text) + " · " + region["currency"].text)
           }
         }
       } else if region["can_set"].yes {

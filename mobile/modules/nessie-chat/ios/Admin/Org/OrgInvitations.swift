@@ -147,7 +147,8 @@ private struct OrgInviteByEmail: View {
       if !whole, session.viewer.isOwnerOrAdmin {
         NessieSection {
           NessieSwitchRow(
-            adminText("settings.members.invite.supervised"), detail: adminText("settings.members.invite.supervisedHint"),
+            adminText("settings.members.invite.supervised"),
+            detail: adminText("settings.members.invite.supervisedHint"),
             isOn: $supervised)
         }
         if supervised {

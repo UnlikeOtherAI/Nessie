@@ -29,7 +29,8 @@ struct OrgFeed<Content: View>: View {
         content(rows)
         if !next.isEmpty {
           NessieLoadMore(
-            older.busy ? .loading : older.error.map { NessiePagingState.failed($0) } ?? .more, title: more, action: readOlder)
+            older.busy ? .loading : older.error.map { NessiePagingState.failed($0) } ?? .more, title: more,
+            action: readOlder)
         }
       } else {
         NessieSpinner().frame(maxWidth: .infinity)
@@ -57,7 +58,8 @@ struct OrgFeed<Content: View>: View {
     let asked = path
     let cursor = next
     older.run(message: { _ in failure }) {
-      let answer = page(try await session.page(asked + (asked.contains("?") ? "&" : "?") + "cursor=" + orgQuery(cursor)))
+      let next = asked + (asked.contains("?") ? "&" : "?") + "cursor=" + orgQuery(cursor)
+      let answer = page(try await session.page(next))
       guard asked == path, cursor == next else { return }
       let sent = Set(answer.rows.map { $0[key].text })
       rows = rows.filter { !sent.contains($0[key].text) } + answer.rows

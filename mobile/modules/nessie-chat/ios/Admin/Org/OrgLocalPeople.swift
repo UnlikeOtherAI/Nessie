@@ -156,7 +156,8 @@ struct OrgLocalPeople: View {
       NessieSection {
         NessieListRow(
           OrgWords.adminPlural("agents.members.pausedPrivateAgents", paused),
-          subtitle: adminText("agents.members.pausedPrivateAgentsExplanation"), leading: .icon(.pause), subtitleLines: 4)
+          subtitle: adminText("agents.members.pausedPrivateAgentsExplanation"), leading: .icon(.pause),
+          subtitleLines: 4)
       }
     }
     let shared = agents.filter { $0["ownerUserId"].text.isEmpty }

@@ -140,7 +140,8 @@ private struct OrgCycle: View {
       ) {
         ForEach(lines, id: \.id) { line in
           NessieListRow(
-            line["label"].text, subtitle: ([terms(line)] + line["intervals"].items.map(interval)).joined(separator: "\n"),
+            line["label"].text,
+            subtitle: ([terms(line)] + line["intervals"].items.map(interval)).joined(separator: "\n"),
             accessory: .value(line["customer_charge"]["display"].text), subtitleLines: 20)
         }
       }

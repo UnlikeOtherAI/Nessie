@@ -293,10 +293,12 @@ private struct OrgMemberInference: View {
   var body: some View {
     OrgLoaded(
       session: session,
-      path: "/api/v1/workflows/settings/scoped?keys=inference.localAgents.enabled&scope=user&userId=" + orgQuery(userID),
+      path: "/api/v1/workflows/settings/scoped?keys=inference.localAgents.enabled&scope=user&userId="
+        + orgQuery(userID),
       failure: adminText("settingsConnections.models.policyLoadFailed")
     ) { answer, reload in
-      let setting = answer["data"]["settings"].items.first { $0["key"].text == "inference.localAgents.enabled" } ?? .null
+      let settings = answer["data"]["settings"].items
+      let setting = settings.first { $0["key"].text == "inference.localAgents.enabled" } ?? .null
       let enabled = setting["value"].yes
       NessieSection {
         NessieSwitchRow(
@@ -379,7 +381,8 @@ struct OrgSectionAccess: View {
   private static let configurable: Set<String> = ["comms", "finance", "projects", "dev", "admin", "search"]
 
   private var path: String {
-    "/api/v1/identity/team/section-access?teamId=" + orgQuery(teamID) + (subject.map { "&subject=" + orgQuery($0) } ?? "")
+    "/api/v1/identity/team/section-access?teamId=" + orgQuery(teamID)
+      + (subject.map { "&subject=" + orgQuery($0) } ?? "")
   }
 
   var body: some View {
