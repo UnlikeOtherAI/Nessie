@@ -466,7 +466,7 @@ internal fun devSnapshotRead(
     val context = LocalContext.current
     var read by remember(session.route.owner, path) {
         val sync = DevSnapshots.cachedSync(session, path)
-        mutableStateOf(if (sync != null) Read(value = sync, loading = !cacheOnly) else Read())
+        mutableStateOf<Read<JSONObject>>(if (sync != null) Read(value = sync, loading = !cacheOnly) else Read())
     }
     LaunchedEffect(session.route.owner, path, version, cacheOnly, LocalGrantRevision.current) {
         if (read.value == null) {

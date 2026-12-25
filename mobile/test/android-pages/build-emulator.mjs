@@ -62,5 +62,5 @@ appendFileSync('gradle.properties',
 // the browser and native dependencies to finish even after Kotlin reports errors.
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
   ` --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=${abi}`
-if (!process.argv.includes('--app-only')) run(gradle + ' :nessie-chat:testDebugUnitTest')
+run(gradle + (process.argv.includes('--app-only') ? ' :nessie-chat:compileReleaseKotlin' : ' :nessie-chat:testDebugUnitTest'))
 if (!process.argv.includes('--unit-tests-only')) run(gradle + ' :app:assembleEmulator')
