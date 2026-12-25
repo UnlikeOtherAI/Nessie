@@ -30,6 +30,7 @@ import type channelsGuide from './locales/en-gb/channelsGuide.json'
 import type communication from './locales/en-gb/communication.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
+import type connectAiAppTutorial from './locales/en-gb/connectAiAppTutorial.json'
 import type connectionsGuide from './locales/en-gb/connectionsGuide.json'
 import type contact from './locales/en-gb/contact.json'
 import type contactFormsGuide from './locales/en-gb/contactFormsGuide.json'
@@ -49,7 +50,9 @@ import type financeLedger from './locales/en-gb/financeLedger.json'
 import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
 import type firstAgentTutorial from './locales/en-gb/firstAgentTutorial.json'
+import type firstBooksTutorial from './locales/en-gb/firstBooksTutorial.json'
 import type firstCustomerTutorial from './locales/en-gb/firstCustomerTutorial.json'
+import type firstInvoiceTutorial from './locales/en-gb/firstInvoiceTutorial.json'
 import type firstNewsletterTutorial from './locales/en-gb/firstNewsletterTutorial.json'
 import type firstOutreachTutorial from './locales/en-gb/firstOutreachTutorial.json'
 import type googleWorkspaceGuide from './locales/en-gb/googleWorkspaceGuide.json'
@@ -134,6 +137,7 @@ export type Catalogs = {
   communication: typeof communication
   common: typeof common
   connect: typeof connect
+  connectAiAppTutorial: typeof connectAiAppTutorial
   connectionsGuide: typeof connectionsGuide
   contact: typeof contact
   contactFormsGuide: typeof contactFormsGuide
@@ -153,7 +157,9 @@ export type Catalogs = {
   financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
   firstAgentTutorial: typeof firstAgentTutorial
+  firstBooksTutorial: typeof firstBooksTutorial
   firstCustomerTutorial: typeof firstCustomerTutorial
+  firstInvoiceTutorial: typeof firstInvoiceTutorial
   firstNewsletterTutorial: typeof firstNewsletterTutorial
   firstOutreachTutorial: typeof firstOutreachTutorial
   googleWorkspaceGuide: typeof googleWorkspaceGuide

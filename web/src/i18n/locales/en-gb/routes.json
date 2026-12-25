@@ -91,5 +91,8 @@
   "first-newsletter": "first-newsletter",
   "first-agent": "first-agent",
   "scheduled-agent": "scheduled-agent",
-  "agent-approvals": "agent-approvals"
+  "agent-approvals": "agent-approvals",
+  "first-invoice": "first-invoice",
+  "first-books": "first-books",
+  "connect-ai-app": "connect-ai-app"
 }

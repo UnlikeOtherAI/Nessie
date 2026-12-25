@@ -472,6 +472,21 @@
       "navLabel": "Site agents",
       "title": "Add a site agent to your website",
       "summary": "Set up a chat assistant for your site, install its script, control who can use it and teach it procedures."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Send an invoice",
+      "title": "Send your first invoice and record its payment",
+      "summary": "Set up your business, issue and email one invoice, and record the money when it arrives."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Keep a cash book",
+      "title": "Keep a cash book and check it against the bank",
+      "summary": "Add an account, record two transactions with a receipt, then import, match and close a bank statement."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Use Nessie from Claude",
+      "title": "Use Nessie from Claude",
+      "summary": "Connect Claude to Nessie, choose what it may do, ask it about your team’s work and have it create a ticket."
     }
   }
 }

@@ -18,6 +18,7 @@ import { ConnectPage } from './connect'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
+import { ConnectAiAppTutorialPage } from './connect-ai-app-tutorial'
 import { ConnectionsGuidePage } from './connections-guide'
 import { ContactFormsGuidePage } from './contact-forms-guide'
 import { CtoEngineeringGuidePage } from './cto-engineering-guide'
@@ -41,7 +42,9 @@ import { FinanceLedgerGuidePage } from './finance-ledger-guide'
 import { FinancePayrollGuidePage } from './finance-payroll-guide'
 import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
 import { FirstAgentTutorialPage } from './first-agent-tutorial'
+import { FirstBooksTutorialPage } from './first-books-tutorial'
 import { FirstCustomerTutorialPage } from './first-customer-tutorial'
+import { FirstInvoiceTutorialPage } from './first-invoice-tutorial'
 import { FirstNewsletterTutorialPage } from './first-newsletter-tutorial'
 import { FirstOutreachTutorialPage } from './first-outreach-tutorial'
 import { FolderSyncPage } from './folder-sync'
@@ -77,6 +80,9 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/first-customer', 'firstCustomerTutorial', FirstCustomerTutorialPage, 'tutorials'),
   docsGuide('/docs/first-outreach', 'firstOutreachTutorial', FirstOutreachTutorialPage, 'tutorials'),
   docsGuide('/docs/first-newsletter', 'firstNewsletterTutorial', FirstNewsletterTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-invoice', 'firstInvoiceTutorial', FirstInvoiceTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-books', 'firstBooksTutorial', FirstBooksTutorialPage, 'tutorials'),
+  docsGuide('/docs/connect-ai-app', 'connectAiAppTutorial', ConnectAiAppTutorialPage, 'tutorials'),
 
   // Team chat
   docsGuide('/docs/channels', 'channelsGuide', TeamChannelsGuidePage, 'chat'),
