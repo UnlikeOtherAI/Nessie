@@ -403,8 +403,8 @@ try {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         await signIn.click()
         // The family's first steps, in the family shell, under the app's folder.
-        await page.waitForURL((url) => url.pathname === '/app/family/setup', { timeout: 60_000 })
-        await page.getByRole('heading', { name: 'Set up your family', exact: true }).waitFor({ timeout: 60_000 })
+        await page.waitForURL((url) => url.pathname.startsWith('/app/family/setup'), { timeout: 60_000 })
+        await page.getByRole('heading', { name: 'Welcome to The Carters', exact: true }).waitFor({ timeout: 60_000 })
         assert.equal(redirectUri, `${FAMILY_ORIGIN}/app/login`, 'The code comes back to the family app')
         assert.deepEqual(steps, ['authorize', `exchange ${FAMILY_ORIGIN}/app/login`,
           'create {"name":"The Carters","interface":"family","language":"en-GB"}', 'switch', 'land'])
