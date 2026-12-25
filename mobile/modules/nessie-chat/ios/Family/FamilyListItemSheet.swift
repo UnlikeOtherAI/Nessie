@@ -308,6 +308,6 @@ enum FamilyPhotoToList {
       return try await api.get(
         "/api/v1/messaging/channels/conversations", "POST", ["agentIds": [hired], "userIds": [String]()])
     }
-    return try await FamilyAssistant.chat(api)
+    return try await FamilyHelpers.assistantChat(api)
   }
 }

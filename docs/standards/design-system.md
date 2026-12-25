@@ -16,9 +16,7 @@ Specialist-team diagrams share `TeamDiagram` across Mermaid proposals, saved
 chat references and Agent → Sub-agents. Authorized graph data owns identities
 and navigation; diagrams never store configuration. Rendering, accessibility
 and browser verification follow [specialist team diagrams](../testing/specialist-team-diagrams.md).
-A family team has a design system of its own, `packages/family-ui`, for the web, iOS and
-Android. Its screens use that library and no work component restyled by hand; see
-[the family look](family-shell.md).
+A family team's screens use a design system of their own, `packages/family-ui`: see [the family look](family-shell.md).
 
 - The admin is fully color-themed via CSS custom properties. **All color lives in
   `admin/src/styles.css`** — the base `:root` is the Classic (`nebula`) theme, and

@@ -112,7 +112,7 @@ struct FamilyConversationPage: View {
         .accessibilityAddTraits(.isHeader)
       }
     }
-    .environment(\.composerPlaceholder, placeholder(loaded.chat))
+    .environment(\.chatSurfaceCopy, ChatSurfaceCopy(placeholder: placeholder(loaded.chat)))
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.conversation")
   }

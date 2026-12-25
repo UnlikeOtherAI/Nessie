@@ -168,25 +168,20 @@ struct FamilyCalendarEntrySheet: View {
       }
     } else {
       if refused == .who { FamilyRefusalLine(text: familyText("calendar.entry.whoRequired")) }
-      let colours = FamilyColour.byID(people)
       NessieSection(familyText("calendar.entry.who")) {
-        FamilyColourMarked([nil]) {
-          NessieChoiceRow(
-            familyText("calendar.entry.everyone"), kind: .multiple,
-            isSelected: draft.whoChosen && draft.people.isEmpty
-          ) {
-            draft.people = []
-            draft.whoChosen = true
-          }
+        NessieChoiceRow(
+          familyText("calendar.entry.everyone"), kind: .multiple,
+          isSelected: draft.whoChosen && draft.people.isEmpty
+        ) {
+          draft.people = []
+          draft.whoChosen = true
         }
         ForEach(people, id: \ChatValue.["userId"].text) { person in
           let id = person["userId"].text
-          FamilyColourMarked([colours[id]]) {
-            NessieChoiceRow(name(person), kind: .multiple, isSelected: draft.people.contains(id)) {
-              if draft.people.contains(id) { draft.people.remove(id) } else { draft.people.insert(id) }
-              // Taking the last person away leaves the question open again.
-              draft.whoChosen = !draft.people.isEmpty
-            }
+          NessieChoiceRow(name(person), kind: .multiple, isSelected: draft.people.contains(id)) {
+            if draft.people.contains(id) { draft.people.remove(id) } else { draft.people.insert(id) }
+            // Taking the last person away leaves the question open again.
+            draft.whoChosen = !draft.people.isEmpty
           }
         }
       }

@@ -26,6 +26,13 @@ func familyBillingTime(_ text: String) -> String {
   return date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: chatLocale()))
 }
 
+/// The wording the billing service writes its amounts in.
+func familyBillingLocale() -> String {
+  let language = chatLocale().language.languageCode?.identifier ?? "en"
+  guard language == "en" else { return ["cs", "de", "es", "fr", "it"].contains(language) ? language : "en-GB" }
+  return chatLocale().region?.identifier == "US" ? "en-US" : "en-GB"
+}
+
 enum FamilyPlanAPI {
   static let base = "/api/v1/billing-platform/billing"
 

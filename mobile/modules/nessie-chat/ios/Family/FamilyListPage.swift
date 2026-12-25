@@ -193,7 +193,10 @@ struct FamilyListPage: View {
 
   @MainActor private func sendPhoto(_ selected: PhotosPickerItem, list: FamilyList) async {
     photoState = .sending
-    let channel = await FamilyPhotoToList.send(selected, list: list, api: api)
+    var channel: String?
+    if let file = try? await FamilyPhotoFile(selected) {
+      channel = await FamilyPhotoToList.send(file, list: list, api: api)
+    }
     guard api.isActive else { return }
     photoState = channel == nil ? .failed : .idle
     if let channel { navigate(FamilyRoute.conversation(channel)) }

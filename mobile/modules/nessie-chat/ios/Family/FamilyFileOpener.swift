@@ -48,7 +48,9 @@ private struct FamilyFilePreview: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .sheet(item: $opener.preview, onDismiss: opener.clean) { file in FilePreview(url: file.url).ignoresSafeArea() }
+      .sheet(item: $opener.preview, onDismiss: opener.clean) { file in
+        if let url = file.url { FilePreview(url: url).ignoresSafeArea() }
+      }
       .onDisappear(perform: opener.clean)
   }
 }

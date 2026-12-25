@@ -3,6 +3,7 @@
 import UIKit
 
 public protocol AnyDefinition {}
+extension AnyDefinition { public func runOnQueue(_ queue: DispatchQueue) -> AnyDefinition { self } }
 struct Definition: AnyDefinition {}
 public struct ModuleDefinition { init() {} }
 public struct ViewDefinition: AnyDefinition { init() {} }
