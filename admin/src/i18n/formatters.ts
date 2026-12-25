@@ -28,3 +28,7 @@ export const formatDateTime = (value: string, locale: string): string =>
 /** A readable date alone, in the reader's own time zone. */
 export const formatDay = (value: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(value))
+
+/** A large count short enough to compare at a glance, such as 2.5M. */
+export const formatCompactNumber = (value: number, locale: string): string =>
+  new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value)

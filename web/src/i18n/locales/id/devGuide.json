@@ -57,6 +57,7 @@
       "Di bawah <strong>Mengerjakan</strong>, setiap baris adalah satu sesi coding: <strong>Sesi utama</strong>, <strong>Sesi peninjauan</strong>, atau <strong>Sesi pembantu</strong>, dengan status, mesin, dan modelnya.",
       "Buka sesi T3 Code untuk membaca apa yang dilakukannya: instruksi Anda, pesan agen, dan setiap alat yang dijalankannya, dengan <strong>Tampilkan keluaran</strong> untuk hasilnya. Gulir ke atas dalam sesi T3 Code untuk memuat pesan lama secara otomatis.",
       "Untuk menjawab sesi atau mengubah arahnya, tekan <strong>Buka di T3 Code</strong>.",
+      "<strong>Token yang dipakai</strong> menunjukkan apa yang dibaca dan ditulis setiap model dalam sesi T3 Code untuk tiket ini, serta berapa banyak proses yang gagal atau dimulai ulang. “Setidaknya” berarti sebagian pemakaian tidak dilaporkan. Angka ini memerlukan Nessie Computer versi terbaru di mesin yang menjalankan T3 Code.",
       "<strong>Yang terjadi</strong> di bagian bawah mencantumkan peristiwa tiket, terbaru lebih dulu. <strong>Buka tiket</strong> dan <strong>Buka percakapan kerja</strong> di bagian atas membawa Anda ke tiket di papannya dan ke percakapan agen tentang tiket itu."
     ],
     "readOnly": "Halaman sesi di Dev adalah catatan. Apa pun yang Anda lakukan di sana tidak sampai ke sesi; jawab sesi itu di T3 Code.",

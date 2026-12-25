@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom'
 import { BuildRows } from '../components/features/dev/builds/BuildRows'
 import { DevPlacementSection } from '../components/features/dev/work/DevPlacementSection'
 import { DevSessionsTable } from '../components/features/dev/work/DevSessionsTable'
+import { DevTicketUsageTable } from '../components/features/dev/work/DevTicketUsageTable'
 import {
   DevStagePill, pullRequestText, stageReasonText, ticketKey,
 } from '../components/features/dev/work/dev-work-words'
@@ -91,6 +92,11 @@ export const DevTicketPage = () => {
               <Section description={t('ticket.sessions.description')} title={t('ticket.sessions.title')}>
                 <DevSessionsTable sessions={data.sessions} taskId={data.taskId} />
               </Section>
+              {data.usage ? (
+                <Section description={t('ticket.usage.description')} title={t('ticket.usage.title')}>
+                  <DevTicketUsageTable usage={data.usage} />
+                </Section>
+              ) : null}
               {data.builds && (data.builds.jobs.length || data.builds.coverage) ? <Section title={t('machines.columns.builds')}>
                 {data.builds.coverage ? <div className="flex flex-wrap gap-x-2 text-sm" data-testid="build-coverage">
                   <span>{t(`build.revision.${data.builds.coverage.status}`)}</span>

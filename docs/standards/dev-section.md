@@ -208,8 +208,36 @@ the conversation's own read gate admits the reader). Then:
 - **Working on it**: one row per session (`DevSessionsTable`) with role (Main,
   Review or Helper session), source, state, machine and model. A T3 row opens
   its log and offers **Open in T3 Code**; a native row opens its session screen.
+- **Tokens used**: what the ticket's T3 Code threads used, [below](#tokens-used).
 - **Where it runs**: placement, below.
 - **What happened**: `events`, newest first, worded by `ticket.events.kind.*`.
+
+### Tokens used
+
+T3's MCP tools return no usage. The local T3 app stores the provider's exact
+counters for every turn, so the paired Nessie Computer reads them there and
+answers in its signed heartbeat (`t3ThreadUsageRequest` → `t3ThreadUsage`).
+Nessie never estimates a count from text.
+
+- **What is asked for.** `dev_usage_threads` lists the ticket's threads: session
+  links are listed on a heartbeat, a T3 reviewer when `reviewTicket` launches it.
+  A thread with changes in the last day is read every five minutes, a quiet one
+  once a day.
+- **What is accepted.** Only threads Nessie asked for, from an unpaused private
+  computer that is still the verified host of that T3 environment.
+- **What is stored.** `dev_run_usage` holds one row per ticket and finished T3
+  run, so repeated reads and several API replicas count it once. A later read
+  replaces an earlier one, except that a partial read never replaces a complete one.
+- **What is unknown stays unknown.** A counter the provider left out is null.
+  A row with `incompleteRuns` is shown as a minimum. `missingRuns` counts runs
+  T3 had already dropped from its window. Threads a session started itself are
+  not linked to the ticket; T3 reports only the part it folds into the parent run.
+- **Who reads it.** `usage` on `DevWorkDetail`, after the ticket's own read rules,
+  and `ticketUsage` in the agents' `dev_thread_read`. Both are grouped by role,
+  model and effort. Account names, balances and prices are not part of it.
+
+A computer reports nothing until it runs a Nessie Computer release with this
+field. Until then the section says that no counts have arrived.
 
 ## A T3 Code session's log
 
@@ -503,6 +531,9 @@ When the project has several verified repositories, pass `repository` as
 `host/owner/repo` and use the approved base listed for it.
 The Computer generates an isolated branch from the launch key. Retry with
 that key on the selected Computer if the receipt is lost.
+Only the Computer owner's own request can start one: a chat message they typed, or a
+**Run on a computer** launch. A run started by a trigger, schedule or webhook gets
+`t3_project_access_required`.
 
 A cold capacity check requests a fresh signed sample. CPU, free memory, active
 T3 runs and tool availability stay unknown when the Computer cannot report them.

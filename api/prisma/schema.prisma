@@ -8286,6 +8286,8 @@ model Task {
   importedSourceId String? @map("imported_source_id") @db.Uuid
   importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
+  usageThreads DevUsageThread[]
+  runUsage DevRunUsage[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
   assignmentEventId String? @map("assignment_event_id") @db.Uuid
@@ -21917,6 +21919,7 @@ model DevEnvironment {
   instanceId     String? @map("instance_id") @db.Uuid
   machineId      String? @map("machine_id") @db.Uuid
   remoteEnvironmentId String? @map("remote_environment_id")
+  usageThreads   DevUsageThread[]
 
   @@unique([id, organizationId, teamId])
   @@unique([instanceId, organizationId, teamId], map: "dev_environments_selected_instance_key")
@@ -22059,6 +22062,57 @@ model DevThreadLink {
   @@index([threadId], map: "dev_thread_links_physical_thread_idx")
   @@index([organizationId, teamId, taskId], map: "dev_thread_links_team_task_idx")
   @@map("dev_thread_links")
+}
+
+/// A ticket's T3 Code thread whose token usage its Nessie Computer reports.
+model DevUsageThread {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  teamId         String    @map("team_id") @db.Uuid
+  projectId      String    @map("project_id") @db.Uuid
+  taskId         String    @map("task_id") @db.Uuid
+  task           Task      @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  environmentId  String    @map("environment_id") @db.Uuid
+  environment    DevEnvironment @relation(fields: [environmentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  threadId       String    @map("thread_id")
+  role           String
+  requestedAt    DateTime? @map("requested_at")
+  observedAt     DateTime? @map("observed_at")
+  /// When a new run was last seen, or the thread was listed.
+  changedAt      DateTime  @default(now()) @map("changed_at")
+  runs           DevRunUsage[]
+
+  @@unique([environmentId, threadId], map: "dev_usage_threads_thread_key")
+  @@index([taskId], map: "dev_usage_threads_task_idx")
+  @@map("dev_usage_threads")
+}
+
+/// One finished T3 run. A null counter is one the provider did not report.
+model DevRunUsage {
+  taskId           String    @map("task_id") @db.Uuid
+  task             Task      @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  runId            String    @map("run_id")
+  usageThreadId    String    @map("usage_thread_id") @db.Uuid
+  thread           DevUsageThread @relation(fields: [usageThreadId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  ordinal          Int
+  status           String
+  attempts         Int
+  models           String[]
+  effort           String?
+  coverage         String
+  inputTokens      BigInt?   @map("input_tokens")
+  cacheReadTokens  BigInt?   @map("cache_read_tokens")
+  cacheWriteTokens BigInt?   @map("cache_write_tokens")
+  outputTokens     BigInt?   @map("output_tokens")
+  otherInputTokens BigInt?   @map("other_input_tokens")
+  otherOutputTokens BigInt?  @map("other_output_tokens")
+  startedAt        DateTime? @map("started_at")
+  completedAt      DateTime? @map("completed_at")
+  observedAt       DateTime  @map("observed_at")
+
+  @@id([taskId, runId])
+  @@index([usageThreadId], map: "dev_run_usage_thread_idx")
+  @@map("dev_run_usage")
 }
 
 /// Consent history. Only withdrawnAt may change after a grant is issued.

@@ -1,5 +1,8 @@
 package works.nessie.chat
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -13,19 +16,35 @@ internal class SettlementBook(
     companion object {
         private val actions = setOf("settlement.record", "allocation.create", "allocation.reverse", "refund.record")
 
-        suspend fun read(session: PageSession, sessionId: String, books: FinanceBooks): SettlementBook {
-            val allowed = try {
-                val data = session.financeRead(books.entities.path("native/settlements/capabilities"))
-                val rows = data.getJSONArray("actions")
-                require(data.text("ledgerId") == books.ledger && rows.length() <= actions.size)
-                (0 until rows.length()).map { rows.getString(it) }.toSet().also { require(actions.containsAll(it)) }
-            } catch (failure: PageFailure) {
-                if (failure.code != "HTTP_404") throw failure
-                emptySet()
+        suspend fun read(session: PageSession, sessionId: String, books: FinanceBooks): SettlementBook = coroutineScope {
+            val mayRecord = books.allows("issuer") && books.allows("settlement", "create")
+            val capsTask = async {
+                try {
+                    val data = session.financeRead(books.entities.path("native/settlements/capabilities"))
+                    val rows = data.getJSONArray("actions")
+                    require(data.text("ledgerId") == books.ledger && rows.length() <= actions.size)
+                    (0 until rows.length()).map { rows.getString(it) }.toSet().also { require(actions.containsAll(it)) }
+                } catch (failure: PageFailure) {
+                    if (failure.code != "HTTP_404") throw failure
+                    emptySet()
+                }
             }
+            val issuerTask = if (mayRecord) {
+                async<Result<JSONObject>> {
+                    try {
+                        Result.success(session.page(books.entities.path("$FINANCE_API/native/issuer?ledgerId=" + books.ledger)))
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Result.failure(error)
+                    }
+                }
+            } else null
+            val allowed = capsTask.await()
             var issuer: JSONObject? = null
             if (books.allows("issuer") && "settlement.record" in allowed) {
-                val reply = session.page(books.entities.path("$FINANCE_API/native/issuer?ledgerId=" + books.ledger))
+                val reply = issuerTask?.await()?.getOrThrow()
+                    ?: session.page(books.entities.path("$FINANCE_API/native/issuer?ledgerId=" + books.ledger))
                 require(reply.has("data"))
                 if (!reply.isNull("data")) {
                     val ref = reply.draftAt("data.configuration.reference")
@@ -33,8 +52,10 @@ internal class SettlementBook(
                         financeId(ref.text("issuerId")) && ref.optLong("configurationVersion") > 0)
                     issuer = ref
                 }
+            } else {
+                issuerTask?.cancel()
             }
-            return SettlementBook(session, sessionId, books, issuer, allowed)
+            SettlementBook(session, sessionId, books, issuer, allowed)
         }
     }
 
