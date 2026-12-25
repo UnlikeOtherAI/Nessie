@@ -66,7 +66,7 @@ export async function publisher(admitted: TicketWorkspace, options?: { maxReadBy
       await response.body?.cancel()
     } catch { /* A transport error must never expose headers or a provider response. */ }
     if (post && [400, 401, 403, 404, 405, 413, 415, 422].includes(status)) throw new PublicationRejected()
-    if (!post && status === 404 && path.includes('/pulls/')) return null
+    if (!post && status === 404 && /\/(?:pulls|branches)\//.test(path)) return null
     throw new Error('Ticket publisher could not confirm the host response.')
   }
 }
@@ -84,7 +84,12 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   // Preserve path separators so proxies never have to forward encoded slashes.
   const headPath = github ? encodeURIComponent(writer.branch) : writer.branch.split('/').map(encodeURIComponent).join('/')
   const checkBranch = async () => {
-    const tip = branch.parse(await request(root + '/branches/' + headPath))
+    const found = await request(root + '/branches/' + headPath)
+    if (found === null) {
+      throw new Error('The ticket’s branch ' + writer.branch + ' is not on the repository host. Have the session push its '
+        + 'work to exactly that branch. A pull request from another branch cannot be linked to the ticket.')
+    }
+    const tip = branch.parse(found)
     if (tip.name !== writer.branch || (github ? tip.commit.sha : tip.commit.id) !== input.head) throw mismatch()
   }
   if (identity.parse(await request('/user')).login !== repo.publisher) throw mismatch()

@@ -50,7 +50,7 @@ test('a missing publisher file means no publisher, and a broken one is an error'
   await assert.rejects(withPublisher(stock), /unavailable/)
 })
 
-function host(writer: TicketWriter, body: string | null) {
+function host(writer: TicketWriter, body: string | null, pushed = true) {
   const repo = { id: 987, full_name: 'client/app' }
   const calls: string[] = []
   return { calls, request: async (path: string, post?: Record<string, unknown>) => {
@@ -58,7 +58,9 @@ function host(writer: TicketWriter, body: string | null) {
     assert.equal(post, undefined, 'the session already opened the pull request')
     if (path === '/user') return { login: 'dev' }
     if (path === '/repositories/987') return repo
-    if (path.startsWith('/repositories/987/branches/')) return { name: writer.branch, commit: { sha: HEAD } }
+    if (path.startsWith('/repositories/987/branches/')) {
+      return pushed ? { name: writer.branch, commit: { sha: HEAD } } : null
+    }
     if (path.startsWith('/repositories/987/pulls?')) {
       assert.equal(new URL('https://fixture.example' + path).searchParams.get('head'), 'client:' + writer.branch)
       return [{ number: 4, head: { ref: writer.branch, repo } }]
@@ -87,4 +89,6 @@ test('publishing links a pull request the session opened, after its repository m
     await assert.rejects(publish(body), (error: Error) => error.message.endsWith('publish again: ' + marker))
   }
   await assert.rejects(publish(null, { ...stock, isolation: 'dedicated_branch_only' }), /changed/)
+  await assert.rejects(reconcilePull(writer, stock, { sessionId: writer.id, head: HEAD },
+    host(writer, marker, false).request, async () => assert.fail('No POST')), /ticket\/work is not on the repository host/)
 })
