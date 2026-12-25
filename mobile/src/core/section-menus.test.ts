@@ -223,6 +223,12 @@ test('Clients draws its pages before any read, and Finance only where the team h
   assert.ok(ids(without).includes('dashboard'))
 })
 
+test('no two lines of Clients share an id, because the lists draw a repeated one twice', () => {
+  const box = { id: 'm1', source: 'mailbox', label: 'Post', address: 'post@acme.example', shared: true, problem: null }
+  const drawn = clientsMenu.draw({ ...NO_CLIENTS_DATA, mailboxes: [box] }, INPUT)
+  assert.deepEqual(ids(drawn).filter((id, index, all) => all.indexOf(id) !== index), [])
+})
+
 test('one refused read leaves the rest of Clients, and none at all is a failure', async () => {
   const paths: string[] = []
   const get = Object.assign((path: string): Promise<unknown> => {

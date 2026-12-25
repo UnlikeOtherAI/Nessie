@@ -10,6 +10,10 @@
     "While you arrange a dashboard, you can scroll to the last chart.",
     "With a keyboard connected, the send button is no longer hidden behind the tab bar.",
     "The pages in Clients and Dev take the colours of your theme, also in dark mode.",
-    "In Appearance, billing and model lists, the option you chose has a tick, and the others no longer have an arrow."
+    "In Appearance, billing and model lists, the option you chose has a tick, and the others no longer have an arrow.",
+    "A ticket without a deadline shows a dash instead of today's date, and a deadline shows the right day in every time zone.",
+    "While a ticket's comments are loading, it no longer says that there are none.",
+    "In Clients, Businesses has its own heading again.",
+    "An empty board column says that it has no cards, not that an assignee has none."
   ]
 }

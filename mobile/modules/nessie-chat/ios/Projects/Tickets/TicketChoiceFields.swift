@@ -119,19 +119,10 @@ struct TicketChoiceFields: View {
   }
 
   private var deadlineRow: some View {
-    NessieRowLayout {
-      EmptyView()
-    } content: {
-      NessieDateField(ticketsText("taskDialog.deadline"), selection: Binding(
-        get: { chatDate(store.held["dueDate"].text) ?? Date() },
-        set: { store.deadlineChanged(TicketDay.localKey($0)) }))
-    } trailing: {
-      if store.editable, !store.heldDeadline.isEmpty {
-        NessieIconButton(.close, label: projectsText("common.delete") + ", " + ticketsText("taskDialog.deadline"),
-                         size: .compact) { store.deadlineChanged(nil) }
-      }
-    }
-    .disabled(!store.editable || store.writing)
+    TicketDayRow(
+      name: ticketsText("taskDialog.deadline"), day: store.heldDeadline,
+      editable: store.editable && !store.writing
+    ) { store.deadlineChanged($0) }
   }
 
   private var typeOptions: [NessieOption<String>] {

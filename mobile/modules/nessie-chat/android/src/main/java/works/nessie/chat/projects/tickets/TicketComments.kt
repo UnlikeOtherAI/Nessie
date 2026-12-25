@@ -75,7 +75,8 @@ internal fun TicketCommentsSection(store: TicketStore) {
         if ("comments" in store.failures && store.comments.isEmpty()) {
             TicketFailure(session.ticket("comments.loadError")) { scope.launch { store.readComments() } }
         }
-        if (store.comments.isEmpty() && "comments" !in store.failures) {
+        if (store.comments.isEmpty() && store.commentsUnread) NessieSpinner()
+        else if (store.comments.isEmpty() && "comments" !in store.failures) {
             NessieListRow(session.proj("comments.empty"), leading = NessieRowLeading.Icon(NessieIconName.Message))
         }
         store.comments.forEach { comment ->
