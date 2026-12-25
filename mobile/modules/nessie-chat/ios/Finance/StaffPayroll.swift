@@ -83,7 +83,7 @@ struct PayrollScope {
   }
 
   func link(_ key: String, _ address: String) -> some View {
-    NessieListRow(payrollCopy(key), accessory: .chevron) { open(address) }
+    FinanceLeaveRow(label: payrollCopy(key)) { open(address) }
   }
 
   func save(_ command: [String: Any], onSuccess: @escaping (String) -> Void = { _ in }) {
@@ -113,7 +113,7 @@ struct StaffPayroll: View {
   private var people: Bool { session.route.path.hasPrefix(peopleRoot) }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { if !busy { version += 1 } } }, content: {
+    FinanceScreen(refresh: { if !busy { version += 1 } }, content: {
       if busy { NessieSpinner(financeCopy("cash.loading")) }
       if !message.isEmpty { NessieNotice(message).nessiePageMargin() }
       FinanceRead(session: session, failureKey: failure, load: load) { book, current, refresh in

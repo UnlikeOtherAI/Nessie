@@ -20,6 +20,8 @@ enum ChatPath {
     var folder: String?
     var threadID: String?
     var draftID: String?
+    /// The agent's mail card this email was prepared on. The server's card says who it goes to.
+    var agentCardID: String?
     var replyMessageID: String?
     var mode: String?
     var to: String?
@@ -28,6 +30,8 @@ enum ChatPath {
   }
 
   enum InboxRoute: Equatable, Hashable {
+    /// Every mailbox of the person, and the way to connect another.
+    case mailAccounts
     case mailInbox(account: MailAccountRouteRef?, folder: String?, filter: String?)
     case mailThread(account: MailAccountRouteRef, threadID: String, folder: String?)
     case mailCompose(MailComposeRouteTarget)
@@ -38,13 +42,15 @@ enum ChatPath {
   static let validTabs: Set<String> = [
     "conversations", "messages", "files", "to-dos", "triggers", "automations", "agents",
   ]
+  /// A conversation also offers its tickets, which its info pages do not.
+  static let validRoomTabs = validTabs.union(["tickets"])
   static let validInfoSections: Set<String> = [
     "general", "agents", "notifications", "responses", "automations", "webhooks",
   ]
   static let validAlertsQueryKeys: Set<String> = ["unread", "cursor", "page", "direction", "limit"]
   private static let mailSources: Set<String> = ["gmail", "microsoft", "mailbox"]
   private static let connectedMailQueryKeys: Set<String> = [
-    "filter", "folder", "mode", "reply", "replyAll", "forward", "threadId", "draftId", "new", "compose",
+    "filter", "folder", "mode", "reply", "replyAll", "forward", "threadId", "draftId", "new", "compose", "agentCard",
   ]
 
   static func pathname(_ path: String) -> String {
@@ -76,7 +82,17 @@ enum ChatPath {
   }
 
   static func tab(_ path: String) -> String? {
-    query(path, "tab").flatMap { validTabs.contains($0) ? $0 : nil }
+    query(path, "tab").flatMap { validRoomTabs.contains($0) ? $0 : nil }
+  }
+
+  /// The call a push tap asks a room to answer (`?incomingCall=`), when it is a UUID.
+  static func incomingCall(_ path: String) -> String? {
+    query(path, "incomingCall").flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
+  }
+
+  /// The agent a trigger's link asks to connect a repository with (`?repositorySetup=`), when it is a UUID.
+  static func repositorySetup(_ path: String) -> String? {
+    query(path, "repositorySetup").flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
   }
 
   static func infoSection(_ path: String) -> String? {
@@ -90,6 +106,12 @@ enum ChatPath {
 
   static func channelFilter(_ path: String) -> String? {
     query(path, "channelId").flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
+  }
+
+  /// One channel's unread messages (`?channelId=`): a list by thread, not the inbox's triage.
+  static func channelUnread(_ path: String) -> String? {
+    guard [["unread-messages"], ["channels", "inbox", "unread"]].contains(parts(path)) else { return nil }
+    return channelFilter(path)
   }
 
   private static func isUUID(_ text: String) -> Bool { UUID(uuidString: text) != nil }
@@ -119,12 +141,12 @@ enum ChatPath {
     let segments = encodedSegments.compactMap { $0.removingPercentEncoding }
     guard encodedSegments.count == segments.count else { return nil }
     guard !segments.isEmpty else { return nil }
-    if nonEmptyQuery(url, "agentCard") != nil { return nil }
+    let agentCard = url.queryItems?.contains { $0.name == "agentCard" } == true
 
     if (segments == ["threads"] && research(path) == nil) || segments == ["channels", "inbox", "threads"] {
       return .threads
     }
-    if segments == ["channels", "inbox", "unread"], nonEmptyQuery(url, "channelId") != nil {
+    if channelUnread(path) != nil {
       return nil
     }
     if segments == ["unread-messages"] || segments == ["channels", "inbox", "unread"] {
@@ -158,7 +180,7 @@ enum ChatPath {
       mailSegments = nil
     }
 
-    guard let mailSegments else { return nil }
+    guard let mailSegments, !agentCard || opensAgentCard(url, mail: mailSegments) else { return nil }
     let folder = nonEmptyQuery(url, "folder")
     let filter = nonEmptyQuery(url, "filter")
 
@@ -172,6 +194,7 @@ enum ChatPath {
         folder: folder,
         threadID: nonEmptyQuery(url, "threadId"),
         draftID: nonEmptyQuery(url, "draftId"),
+        agentCardID: nonEmptyQuery(url, "agentCard"),
         replyMessageID: nonEmptyQuery(url, "reply") ?? nonEmptyQuery(url, "forward"),
         mode: mode,
         to: nonEmptyQuery(url, "to"),
@@ -181,6 +204,7 @@ enum ChatPath {
     }
 
     if mailSegments.isEmpty {
+      if segments[0] == "mail" { return .mailAccounts }
       return .mailInbox(account: nil, folder: folder, filter: filter)
     }
     if mailSegments == ["compose"] {
@@ -209,6 +233,16 @@ enum ChatPath {
   }
 
   /// Canonical mail destinations supported on regular iOS builds.
+  /// Edit on an agent's mail card. Only the composer reads it, and only what names the mailbox and the
+  /// conversation may stand beside it: the card itself holds the recipients and the text.
+  private static func opensAgentCard(_ url: URLComponents, mail: [String]) -> Bool {
+    let items = url.queryItems ?? []
+    return mail.count == 3 && mail[2] == "compose" && ["gmail", "mailbox"].contains(mail[0])
+      && Set(items.map(\.name)).count == items.count
+      && items.allSatisfy { ["agentCard", "folder", "threadId"].contains($0.name) && $0.value?.isEmpty == false }
+      && nonEmptyQuery(url, "agentCard").map(isUUID) == true
+  }
+
   static func connectedMailRoute(_ path: String) -> InboxRoute? {
     guard path.hasPrefix("/"), let url = URLComponents(string: path), url.fragment == nil,
       !url.percentEncodedPath.contains("//"),
@@ -243,6 +277,8 @@ enum ChatPath {
       case .direct: components.percentEncodedPath = "/channels/inbox/direct"
       case .shared: components.percentEncodedPath = "/channels/inbox/shared"
       }
+    case .mailAccounts:
+      components.percentEncodedPath = "/mail"
     case .mailInbox(let account, let folder, let filter):
       if let account {
         components.percentEncodedPath = "/channels/inbox/mail/\(encodedRouteSegment(account.source))/\(encodedRouteSegment(account.accountID))"
@@ -263,6 +299,9 @@ enum ChatPath {
       if let folder = target.folder, !folder.isEmpty { queryItems.append(URLQueryItem(name: "folder", value: folder)) }
       if let threadID = target.threadID, !threadID.isEmpty { queryItems.append(URLQueryItem(name: "threadId", value: threadID)) }
       if let draftID = target.draftID, !draftID.isEmpty { queryItems.append(URLQueryItem(name: "draftId", value: draftID)) }
+      if let card = target.agentCardID, !card.isEmpty {
+        queryItems.append(URLQueryItem(name: "agentCard", value: card))
+      }
       if let reply = target.replyMessageID, !reply.isEmpty { queryItems.append(URLQueryItem(name: "reply", value: reply)) }
       if let mode = target.mode, !mode.isEmpty { queryItems.append(URLQueryItem(name: "mode", value: mode)) }
       if let to = target.to, !to.isEmpty { queryItems.append(URLQueryItem(name: "to", value: to)) }
@@ -276,13 +315,13 @@ enum ChatPath {
 
   static func setFormQuery(_ items: [URLQueryItem], on components: inout URLComponents) {
     components.queryItems = items
-    // Both the WebView and the API parse a literal plus as a form-encoded space.
+    // Both the web app and the API parse a literal plus as a form-encoded space.
     components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
   }
 
   /// Keep a route in the native stack whenever ChatPage or native inbox views handle its complete address.
   static func canOpenFromChannels(_ path: String) -> Bool {
-    if inboxRoute(path) != nil { return true }
+    if inboxRoute(path) != nil || channelUnread(path) != nil { return true }
     guard path.hasPrefix("/"), !path.hasPrefix("//"), let url = URLComponents(string: path),
       url.fragment == nil else { return false }
     let parts = url.percentEncodedPath.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)
@@ -308,6 +347,13 @@ enum ChatPath {
     }
     if parts.count == 4 && parts[2] == "tools" && parts[3] == "conversations" {
       return url.query == nil
+    }
+    if parts.count == 4 && parts[2] == "tools" && parts[3] == "browser" {
+      return hasOnlyQuery(url) { name, value in
+        guard let value else { return false }
+        return (["handoff", "take"].contains(name) && isUUID(value))
+          || (name == "session" && ["personal", "team", "private"].contains(value))
+      }
     }
     if parts.count >= 4 && parts[2] == "info" {
       let rest = Array(parts.dropFirst(3))
@@ -336,7 +382,9 @@ enum ChatPath {
       guard let value else { return false }
       if name == "message" || name == "messageId" { return isUUID(value) }
       if name == "research" { return isResearchValue(value) }
-      if name == "tab" && !isReply { return validTabs.contains(value) }
+      if name == "tab" && !isReply { return validRoomTabs.contains(value) }
+      // A push names the call to answer here; a reply thread has none.
+      if name == "incomingCall" || name == "repositorySetup" { return !isReply && isUUID(value) }
       return false
     }
   }

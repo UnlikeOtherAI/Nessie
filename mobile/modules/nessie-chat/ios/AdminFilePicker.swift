@@ -58,6 +58,8 @@ struct AdminDocumentPicker: View {
   let completed: (String) -> Void
   @State private var file: AdminFileSelection?
   @State private var failure: String?
+  /// The chosen photo, for a controller that has this app crop it.
+  @State private var photo: UIImage?
 
   private var avatar: Bool { item.kind == .teamAvatar || item.kind == .profileAvatar }
   private var types: [UTType] {
@@ -76,14 +78,14 @@ struct AdminDocumentPicker: View {
         && parts?.queryItems?.first { $0.name == "tab" }?.value == "workflows"
     }
     if item.kind == .themeArchive {
-      return api.path.split(separator: "?").first == "/admin/personal/appearance"
+      return api.showsPersonalSettings("appearance")
     }
     if item.kind == .profileAvatar {
       if let id = item.fileId, id == "new" || UUID(uuidString: id) != nil {
         return URLComponents(string: api.path)?.path == "/admin/agents/" + id
       }
-      return api.path == "/admin/personal/profile" || api.path == "/admin/organisation"
-        || api.path == "/admin/organisation?tab=profile"
+      return ["/admin/personal/profile", "/settings/profile", "/admin/organisation", "/admin/organisation?tab=profile"]
+        .contains(api.path)
     }
     if avatar {
       let parts = api.path.split(separator: "?").first?.split(separator: "/") ?? []
@@ -93,27 +95,63 @@ struct AdminDocumentPicker: View {
   }
 
   var body: some View {
-    AdminFilePicker(item: item, types: types, busy: busy || item.disabled == true,
-                    selected: $file, error: failure) {
-      failure = item.error
-      completed(#"{"picked":false}"#)
-    }
-    .onChange(of: file) { _, next in
-      if next != nil {
-        failure = nil
-        completed(#"{"picked":true}"#)
+    VStack(alignment: .leading, spacing: NessieSpace.s4) {
+      AdminFilePicker(item: item, types: types, busy: busy || item.disabled == true,
+                      selected: $file, error: failure) {
+        failure = item.error
+        completed(#"{"picked":false}"#)
+      }
+      if let crop = item.crop, let photo {
+        NessieAvatar(name: item.label ?? "", image: Image(uiImage: crop.applied(to: photo)), size: .xxl, shape: .tile)
+          .nessiePageMargin()
       }
     }
+    .task(id: file) { await choose(file) }
     .task(id: item.selected) {
       if let attempt = item.selected { await read(attempt) }
     }
+  }
+
+  /// A photo answers with its size, so the controller knows which way it can be moved.
+  @MainActor private func choose(_ next: AdminFileSelection?) async {
+    photo = nil
+    guard let next else { return }
+    failure = nil
+    guard item.kind == .profileAvatar else {
+      completed(#"{"picked":true}"#)
+      return
+    }
+    busy = true
+    let decoded = await Self.photo(next.url, limit: limit)
+    busy = false
+    guard !Task.isCancelled else { return }
+    guard let decoded else {
+      failure = item.error
+      completed(#"{"picked":false}"#)
+      return
+    }
+    photo = decoded
+    completed(#"{"picked":true,"width":\#(Int(decoded.size.width)),"height":\#(Int(decoded.size.height))}"#)
+  }
+
+  nonisolated private static func photo(_ url: URL, limit: Int) async -> UIImage? {
+    guard let data = try? await AdminFilePicker.read(url, limit: limit) else { return nil }
+    return AdminCrop.photo(data)
   }
 
   @MainActor private func read(_ attempt: String) async {
     busy = true
     defer { busy = false }
     var receipt = ["attempt": attempt]
-    if api.isActive, api.isAdminPage, permitted,
+    if let crop = item.crop {
+      if api.isActive, api.isAdminPage, permitted, let photo, let file = file?.url,
+         let bytes = crop.applied(to: photo).pngData() {
+        receipt["name"] = file.deletingPathExtension().lastPathComponent + ".png"
+        receipt["type"] = UTType.png.preferredMIMEType
+        receipt["size"] = String(bytes.count)
+        receipt["data"] = bytes.base64EncodedString()
+      }
+    } else if api.isActive, api.isAdminPage, permitted,
        let file = file?.url, let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType,
        types.contains(where: { $0.preferredMIMEType == mime }),
        let bytes = try? await AdminFilePicker.read(file, limit: limit) {

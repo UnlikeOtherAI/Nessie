@@ -14,7 +14,6 @@ import { useAgentDetail, useAgentStatus } from '../../../facades/agents/hooks'
 import { useCancelRun } from '../../../facades/runs/hooks'
 import type { AgentRecord } from '../../../lib/api-client'
 import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
-import { openExternalUrl } from '../../../lib/open-external-url'
 import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../navigation/LocalBackContext'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../navigation/useTabParam'
@@ -102,7 +101,6 @@ function Ready(props: AgentPageReadyProps & AdminPublisher) {
       primary: action.primary, disabled: action.disabled })
     if (action.disabled && action.title) items.push({ id: action.id + '-why', kind: 'notice', label: action.title })
   }
-  items.push({ id: 'help', kind: 'row', label: t('assistant.helpTitle'), run: () => showPanel('help') })
   if (canAsk) items.push({ id: 'ask', kind: 'row', label: agents('designer.assistant'), run: () => showPanel('chat') })
   items.push({ id: 'tabs', kind: 'tabs', label: t('tabs.ariaLabel'), selected: agentPageTabOf(view),
     choices: page.tabs.map(value => ({ id: value, label: agentPageViewLabel(value, t),
@@ -136,11 +134,7 @@ function Ready(props: AgentPageReadyProps & AdminPublisher) {
   const overlay = panel === 'chat' && canAsk ? <AgentAssistant frame={section(agents('designer.assistant'), close)}
     assistant={assistant} describe={text => void assistant.chat.send(text)}
     pageContext={agentPageAssistantContext(view, t)}
-    footer={proposal} /> : panel === 'help' ? <AdminContent {...section(t('assistant.helpTitle'), close)} items={[
-      { id: 'body', kind: 'notice', label: t('assistant.helpBody') },
-      { id: 'guide', kind: 'row', label: t('assistant.helpTitle'),
-        run: () => void openExternalUrl('https://nessie.works/docs/agents#agent-page') },
-    ]} /> : null
+    footer={proposal} /> : null
   // Keep the tab mounted while the assistant presents a proposal. Its tool handler
   // remains registered, but commands under the sheet stay out of the bridge.
   return <><Body {...context} frame={overlay ? { ...frame, publish: () => undefined } : frame} />{overlay}</>

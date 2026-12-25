@@ -9,6 +9,7 @@ struct NativeDeepCrmApproval: View {
   let env: NativeApprovalEnv
   @State private var viewer: NativeDeepCrmViewer?
   @State private var unread = false
+  @State private var resolverName = ""
   @State private var note = ""
 
   private var context: NativeDeepCrmContext? { NativeDeepCrmContext(env.context["deepCrm"]) }
@@ -26,18 +27,25 @@ struct NativeDeepCrmApproval: View {
     }
   }
 
+  @MainActor private func readResolver() async {
+    let resolver = env.approval["resolverId"].text
+    guard !resolver.isEmpty, !NativeApprovalModel.sameID(resolver, env.api.userID),
+      let people = try? await env.api.get("/api/v1/identity/users") else { return }
+    resolverName = people.items.first { NativeApprovalModel.sameID($0.id, resolver) }?["displayName"].text ?? ""
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       if let context {
         content(context)
       } else {
         Text(L("This request could not be read.")).font(.caption).foregroundStyle(palette.danger)
-        NativeCardHandoff(openInWeb: env.openInWeb)
       }
     }
     .task(id: env.id + "#\(env.refusals)" + (env.active ? "#live" : "#closed")) {
       if env.active { await readStanding() }
     }
+    .task(id: env.approval["resolverId"].text) { await readResolver() }
   }
 
   @ViewBuilder private func content(_ context: NativeDeepCrmContext) -> some View {
@@ -65,7 +73,7 @@ struct NativeDeepCrmApproval: View {
     let confirm = context.kind == .confirm
     let canPress = standing == .mayPress && !env.busy
     if let standing {
-      let allowed = who(context)
+      let allowed = nativeDeepCrmWhoMayDecide(context)
       let why = reason(standing, context, team: team)
       if let why, why != allowed { Text(allowed).font(.caption).foregroundStyle(palette.textMuted) }
       Text(why ?? allowed).font(.caption).foregroundStyle(palette.textMuted)
@@ -96,26 +104,13 @@ struct NativeDeepCrmApproval: View {
 
   // MARK: Words
 
-  /// Who may decide, always said.
-  private func who(_ context: NativeDeepCrmContext) -> String {
-    guard let name = context.requesterName else {
-      if context.kind == .confirm { return L("Only the person who requested this can confirm it.") }
-      return context.requiredRole == "owner"
-        ? L("A different team owner must approve this.") : L("A different team admin or owner must approve this.")
-    }
-    if context.kind == .confirm { return String(format: L("Only %@ can confirm this."), name) }
-    return context.requiredRole == "owner"
-      ? String(format: L("Only a team owner other than %@ approves this."), name)
-      : String(format: L("A team admin or owner other than %@ approves this."), name)
-  }
-
   /// Why the buttons are disabled for this viewer; nil when they may press.
   private func reason(_ standing: NativeDeepCrmStanding, _ context: NativeDeepCrmContext, team: String) -> String? {
     switch standing {
     case .mayPress: return nil
     case .requester: return L("You asked for this; someone else must approve it.")
     case .notSignedIn: return String(format: L("Sign in with UnlikeOtherAI in %@ to answer this."), team)
-    case .notPerson, .role: return who(context)
+    case .notPerson, .role: return nativeDeepCrmWhoMayDecide(context)
     }
   }
 
@@ -127,7 +122,7 @@ struct NativeDeepCrmApproval: View {
     let note = approval["resolutionNote"].text.trimmingCharacters(in: .whitespacesAndNewlines)
     let viewerDecided = NativeApprovalModel.sameID(approval["resolverId"].text, env.api.userID)
     let when = NativeApprovalTime.relative(approval["resolvedAt"].text, locale: locale)
-    let name = L("someone")
+    let name = resolverName.isEmpty ? L("someone") : resolverName
     let lapsed = status == "expired" || (status == "pending" && NativeApprovalModel.isExpired(approval))
     if status == "approved", !viewerDecided {
       Text(String(format: L(confirm ? "Confirmed by %1$@ · %2$@" : "Approved by %1$@ · %2$@"), name, when))
@@ -151,5 +146,29 @@ struct NativeDeepCrmApproval: View {
     let duration = NativeApprovalTime.waited(created: approval["createdAt"].text, expires: approval["expiresAt"].text,
       locale: locale) ?? L("the time allowed")
     return String(format: L("Nobody decided within %@"), duration)
+  }
+}
+
+/// Who may decide, always said.
+func nativeDeepCrmWhoMayDecide(_ context: NativeDeepCrmContext) -> String {
+  guard let name = context.requesterName else {
+    if context.kind == .confirm { return L("Only the person who requested this can confirm it.") }
+    return context.requiredRole == "owner"
+      ? L("A different team owner must approve this.") : L("A different team admin or owner must approve this.")
+  }
+  if context.kind == .confirm { return String(format: L("Only %@ can confirm this."), name) }
+  return context.requiredRole == "owner"
+    ? String(format: L("Only a team owner other than %@ approves this."), name)
+    : String(format: L("A team admin or owner other than %@ approves this."), name)
+}
+
+/// The resolve route's own refusals, in the card's words: the standing moved since the card read it.
+func nativeDeepCrmRefusal(_ code: String, _ context: NativeDeepCrmContext) -> String? {
+  switch code {
+  case "DEEPCRM_SIGN_IN_REQUIRED":
+    return String(format: L("Sign in with UnlikeOtherAI in %@ to answer this."), context.teamName ?? L("this team"))
+  case "DEEPCRM_APPROVER_MUST_DIFFER": return L("You asked for this; someone else must approve it.")
+  case "DEEPCRM_APPROVER_ROLE_REQUIRED", "APPROVER_REQUIRED": return nativeDeepCrmWhoMayDecide(context)
+  default: return nil
   }
 }

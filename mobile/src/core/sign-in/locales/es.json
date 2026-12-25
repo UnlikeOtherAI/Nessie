@@ -1,0 +1,168 @@
+{
+  "headline": {
+    "work": "Entre reunión y reunión también pueden pasar cosas buenas.",
+    "family": "Tu casa, un poco más organizada."
+  },
+  "signIn": {
+    "getIn": "Entrar",
+    "signIn": "Iniciar sesión",
+    "loadFailed": "No se pudieron cargar las opciones de inicio de sesión. Comprueba tu conexión e inténtalo de nuevo.",
+    "retry": "Volver a cargar las opciones de inicio de sesión",
+    "none": "No hay proveedores de inicio de sesión configurados.",
+    "finishing": "Iniciando sesión…",
+    "addTitle": "Añadir otra cuenta",
+    "addLede": "Inicia sesión con otra cuenta. Sigues con la sesión iniciada como {{email}} y puedes cambiar entre cuentas desde el menú de cuenta.",
+    "accounts": "Con sesión iniciada en este dispositivo",
+    "continueAs": "Continuar como {{email}}",
+    "continueFailed": "{{email}} ya no tiene la sesión iniciada en este dispositivo. Vuelve a iniciar sesión.",
+    "ended": "Tu sesión ha terminado. Inicia sesión de nuevo para continuar.",
+    "language": "Idioma",
+    "documentation": "Documentación",
+    "local": "Desarrollo local"
+  },
+  "reasons": {
+    "cancelled": "Se canceló el inicio de sesión.",
+    "expired": "El inicio de sesión ha caducado. Inténtalo de nuevo.",
+    "unconfirmed": "No se pudo confirmar el inicio de sesión. Inténtalo de nuevo.",
+    "failed": "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
+    "offline": "Comprueba la conexión y vuelve a intentarlo.",
+    "limited": "Demasiados intentos. Inténtalo de nuevo en {{minutes}} min.",
+    "unavailable": "El servicio de inicio de sesión no respondió. Inténtalo de nuevo en un momento.",
+    "accessDenied": "No se ha concedido acceso a este equipo. Contacta con quien administra el equipo.",
+    "accessUnavailable": "Ahora no podemos comprobar el acceso al equipo. Intenta iniciar sesión de nuevo en unos momentos.",
+    "accessUnverified": "Se cerró tu sesión porque UnlikeOtherAI, el servicio con el que inicias sesión, no pudo confirmar tu acceso a este equipo. Vuelve a iniciar sesión para continuar.",
+    "deactivated": "Se desactivó tu acceso a esta organización. Pide a uno de sus propietarios o administradores que lo vuelva a activar, o inicia sesión con otra cuenta.",
+    "membershipEnded": "UnlikeOtherAI, el servicio con el que inicias sesión, ya no te tiene como miembro de esta organización. Si es un error, habla con uno de sus propietarios o administradores, o vuelve a iniciar sesión para abrir otra organización.",
+    "credentials": "El correo o la contraseña no son correctos.",
+    "accountLimit": "Cierra la sesión de una cuenta en este dispositivo para añadir otra.",
+    "accountConflict": "Este inicio de sesión no coincide con la cuenta de Nessie que tenemos para ti. Contacta con soporte para que lo solucionen.",
+    "roleUnknown": "Nessie no reconoce tu rol en esta organización. Pide a un propietario o administrador que lo cambie.",
+    "providerGone": "El acceso mediante UnlikeOtherAI no está disponible en esta instalación.",
+    "otherTeam": "La sesión renovada no abrió el equipo solicitado. Intenta cambiar de equipo otra vez."
+  },
+  "entry": {
+    "needsBrowser": "Abre el enlace de acceso de tu organización en un navegador web. Esta aplicación aún no puede completar ese inicio de sesión.",
+    "openBrowser": "Continuar en el navegador",
+    "browserFailed": "No se pudo abrir el inicio de sesión en el navegador. Inténtalo de nuevo.",
+    "brokenLink": "Este enlace de acceso a la organización no es válido. Abre un enlace nuevo de tu organización.",
+    "unavailable": "Este equipo no está disponible o tu acceso ha cambiado.",
+    "tryAgain": "Intentar de nuevo",
+    "opening": "Abriendo {{name}}…",
+    "noTeam": {
+      "work": "Todavía no estás en ningún equipo",
+      "family": "Todavía no estás en ninguna familia"
+    },
+    "noTeamDetail": "Acepta una invitación, crea uno nuevo o inicia sesión con otra cuenta.",
+    "otherAccount": "Añadir otra cuenta",
+    "signOut": "Cerrar sesión"
+  },
+  "invitations": {
+    "title": "Invitaciones",
+    "invitedBy": "Invitación de {{name}}",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "accepting": "Aceptando…",
+    "acceptFailed": "No se pudo aceptar esta invitación. Inténtalo de nuevo.",
+    "declineFailed": "No se ha podido rechazar la invitación. Inténtalo de nuevo."
+  },
+  "teams": {
+    "title": "Equipos",
+    "team": "Equipo",
+    "add": "Añadir un equipo o una familia",
+    "create": "Crear un equipo",
+    "organisationWide": "Toda la organización",
+    "empty": "Sin resultados",
+    "close": "Cerrar",
+    "switchAccountFailed": "{{email}} ya no tiene la sesión iniciada en este dispositivo. Vuelve a añadirla desde el menú de cuenta.",
+    "switch": {
+      "unavailable": "Este equipo no está disponible o tu acceso ha cambiado.",
+      "unknown": "No se pudo confirmar si se completó el cambio a {{target}}. Comprueba la conexión y actualiza la página antes de volver a intentarlo.",
+      "reauthenticate": "No se pudo completar el cambio a {{target}}. Inicia sesión de nuevo cuando quieras continuar.",
+      "currentTeam": "tu equipo actual",
+      "base": "No se pudo cambiar a {{target}}. Sigues en {{current}}.",
+      "verification": "Este equipo requiere otra verificación de inicio de sesión.",
+      "serviceUnavailable": "El servicio de inicio de sesión no respondió. Inténtalo de nuevo en un momento.",
+      "conflict": "Otra actualización de sesión terminó primero. Inténtalo de nuevo.",
+      "signInUoa": "Inicia sesión con tu proveedor de acceso para abrir el equipo.",
+      "unlinked": "Este equipo no está vinculado a tu proveedor de acceso y no se puede abrir. Volver a iniciar sesión no ayudará. Un administrador debe recrearlo allí."
+    }
+  },
+  "create": {
+    "title": {
+      "organisation": "Crear una organización",
+      "team": "Crear un equipo",
+      "family": "Crear una familia"
+    },
+    "what": "¿Qué quieres crear?",
+    "inOrganisation": "En {{name}}",
+    "inThisOrganisation": "En esta organización",
+    "newOrganisation": "Nueva organización",
+    "name": "Nombre",
+    "nameRequired": "Introduce un nombre.",
+    "familyName": "Nombre de la familia",
+    "example": {
+      "organisation": "p. ej., Acme S. L.",
+      "team": "p. ej., Diseño",
+      "family": "p. ej., Los García"
+    },
+    "explanation": {
+      "organisation": "Crea la organización en UnlikeOtherAI, te asigna como propietario y abre su primer equipo.",
+      "team": "Añade un equipo a tu organización actual y lo abre.",
+      "family": "Serás el primer padre o la primera madre de la familia y después añadirás a los demás."
+    },
+    "submit": {
+      "organisation": "Crear organización",
+      "team": "Crear equipo",
+      "family": "Crear familia"
+    },
+    "failed": "No se pudo crear. No se ha cambiado nada; inténtalo de nuevo."
+  },
+  "address": {
+    "taken": "Esta dirección ya está en uso.",
+    "tooShort": "Usa al menos 2 caracteres.",
+    "tooLong": "Usa como máximo 63 caracteres.",
+    "charset": "Usa solo letras, números y guiones. La dirección debe empezar y terminar con una letra o un número.",
+    "doubleHyphen": "No se permiten dos guiones seguidos.",
+    "allDigits": "Una dirección no puede contener solo números.",
+    "reserved": "Esta dirección está reservada.",
+    "checking": "Comprobando disponibilidad…",
+    "available": "Disponible",
+    "label": "Dirección",
+    "explanation": "La dirección web de este elemento. Puedes cambiarla más adelante.",
+    "example": {
+      "organisation": "p. ej., acme",
+      "team": "p. ej., equipo"
+    }
+  },
+  "region": {
+    "title": "Región de facturación",
+    "help": "Los precios y cargos serán en {{currency}}. No se podrá cambiar más adelante.",
+    "names": {
+      "UK": "Reino Unido",
+      "US": "Estados Unidos",
+      "EUROPE": "Europa"
+    }
+  },
+  "firstRun": {
+    "eyebrow": "Configuración inicial",
+    "title": "Crea la cuenta propietaria de este equipo de Nessie.",
+    "detail": "Aquí nadie tiene cuenta todavía. La primera se crea con el token de la dirección de configuración del servidor.",
+    "email": "Correo electrónico",
+    "displayName": "Nombre visible",
+    "password": "Contraseña",
+    "token": "Token de configuración",
+    "create": "Crear cuenta propietaria",
+    "failed": "Falló la configuración inicial",
+    "passwordShort": "Usa al menos 8 caracteres.",
+    "tokenRefused": "Este token no es válido. Cópialo de nuevo de la dirección de configuración.",
+    "done": "La primera cuenta ya existe. Inicia sesión.",
+    "required": "Obligatorio",
+    "invalidEmail": "Introduce una dirección de correo electrónico válida."
+  },
+  "code": {
+    "title": "Código de inicio de sesión de un solo uso",
+    "detail": "Pega el código o su JSON para crear una sesión nueva.",
+    "signIn": "Iniciar sesión",
+    "refused": "El código no es válido, ha caducado o no está disponible."
+  }
+}

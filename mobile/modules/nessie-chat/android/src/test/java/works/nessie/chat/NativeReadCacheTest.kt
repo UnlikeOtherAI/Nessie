@@ -52,6 +52,47 @@ class NativeReadCacheTest {
             cold.clearAllDisk()
             cold.flushDiskForTesting()
             assertNull(cold.record(scopeB, "/api/v1/messaging/channels"))
+
+            // Mutation tracking stays scoped per generation for DevSnapshots fresh-window invalidation
+            assertEquals(0L, cache.lastMutationMs("gen-a"))
+            cache.noteMutation("gen-a", 12_345L)
+            assertEquals(12_345L, cache.lastMutationMs("gen-a"))
+            assertEquals(0L, cache.lastMutationMs("gen-b"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun keepsOnlyTheReadsOfTheTeamsItIsTold() {
+        val root = tempRoot()
+        try {
+            val mine = ReadScopes.of("https://api.nessie.works", "u1", "o1", "t1")
+            val left = ReadScopes.of("https://api.nessie.works", "u2", "o1", "t1")
+            val path = "/api/v1/messaging/channels"
+            val first = NativeReadCache().apply { configureDiskRoot(root) }
+            first.store(mine, "gen-a", path, json = "{\"data\":[1]}")
+            first.store(left, "gen-b", path, json = "{\"data\":[2]}")
+            first.flushDiskForTesting()
+
+            // A cold start that opens another account: the last one's reads are only on disk.
+            val cache = NativeReadCache().apply { configureDiskRoot(root) }
+            val late = cache.currentEpoch()
+            cache.keepOnly(setOf(mine))
+            assertEquals("{\"data\":[1]}", cache.record(mine, path)?.json)
+            assertNull(cache.record(left, path))
+            assertFalse(File(root, NativeDeltaCodec.sha256Hex(left)).exists())
+
+            // Neither a late answer nor a screen that is still closing puts anything back.
+            cache.store(left, "gen-b", path, json = "{\"data\":[2]}")
+            cache.store(mine, "gen-a", path, json = "{\"data\":[3]}", expectedEpoch = late)
+            cache.flushDiskForTesting()
+            assertNull(cache.record(left, path))
+            assertFalse(File(root, NativeDeltaCodec.sha256Hex(left)).exists())
+            assertEquals("{\"data\":[1]}", cache.record(mine, path)?.json)
+
+            cache.keepOnly(emptySet())
+            assertNull(cache.record(mine, path))
+            assertEquals(0, root.listFiles()?.size ?: 0)
         } finally {
             root.deleteRecursively()
         }

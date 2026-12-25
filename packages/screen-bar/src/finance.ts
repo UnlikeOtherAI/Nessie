@@ -48,6 +48,12 @@ export function nativeFinanceSection(address: string, besideList = false): Nativ
     && only('proposal', 'entityId') && financeId(params.get('proposal'))) return 'movement'
   if (path === '/admin/finance' && params.get('section') === 'labels' && only('section', 'entityId')) return 'labels'
   if (path === '/finance/live/cash/reports' && reportAddress(params, only)) return 'reports'
+  if (path === '/finance/live/cash/preferences' && only('entityId', 'ratePage', 'rateFrom', 'rateTo', 'rateDate')
+    && validFinancePage(params.get('ratePage')) && orderedDays(params, 'rateDate')
+    && ['rateFrom', 'rateTo'].every(key => !params.has(key) || financeCurrencies.includes(params.get(key) ?? ''))) {
+    // The web page redirects this retired address to the reporting settings (FinanceSettingsRedirect).
+    return 'reporting'
+  }
   if (path === '/admin/finance' && params.get('section') === 'reporting'
     && only('section', 'entityId', 'ratePage', 'rateFrom', 'rateTo', 'rateDate')
     && validFinancePage(params.get('ratePage')) && orderedDays(params, 'rateDate')

@@ -57,7 +57,8 @@ private fun Detail(scope: PayrollScope, person: JSONObject) {
     val path = PEOPLE_ROOT + "/" + person.id
     NessieSection(title = payName(person)) { scope.Link("people", PEOPLE_ROOT) }
     PayrollInbox(scope, person.id)
-    NessieTabStrip(tab, { if (it != tab && scope.ready) scope.open("$path?tab=$it") },
+    val leave = financeLeave()
+    NessieTabStrip(tab, { if (it != tab && scope.ready) leave { scope.open("$path?tab=$it") } },
         listOf("contract", "tax").map { NessieTab(it, scope.label(it)) })
     if (tab == "tax") PayrollFacts(scope, person)
     else {
@@ -76,6 +77,7 @@ private fun AddPerson(scope: PayrollScope) {
     var number by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var member by remember { mutableStateOf("") }
+    FinanceUnsaved(number.isNotEmpty() || name.isNotEmpty() || member.isNotEmpty())
     NessieSection(title = scope.label("addPerson")) {
         PayrollEmployer(scope, employer) { selected = it }
         if (rows.isNotEmpty()) {
@@ -104,6 +106,7 @@ private fun Identity(scope: PayrollScope, person: JSONObject, member: Boolean) {
     var input by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf("") }
     val value = if (member) input else input.trim()
+    FinanceUnsaved(editing && (input != original || reason.isNotEmpty()))
     NessieSection(title = title) {
         if (editing && scope.book.allows(action)) {
             if (member) PayrollMember(scope, input) { input = it }

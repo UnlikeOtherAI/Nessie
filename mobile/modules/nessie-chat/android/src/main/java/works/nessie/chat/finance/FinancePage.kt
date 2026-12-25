@@ -2,10 +2,11 @@ package works.nessie.chat
 
 import android.os.SystemClock
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -74,7 +75,7 @@ internal object FinanceAdmissionLease {
     }
 }
 
-internal suspend fun PageSession.financeAdmission(): FinanceAdmission = coroutineScope {
+internal suspend fun PageSession.financeAdmission(): FinanceAdmission = withContext(PageReadMode(forceNetwork = true)) {
     val language = if (copy.locale.language == "cs") "cs" else "en"
     val meTask = async { get("/api/auth/me") }
     val termsTask = async { get("$FINANCE_API/terms/status?locale=$language") }
@@ -95,8 +96,9 @@ internal suspend fun PageSession.financeAdmission(): FinanceAdmission = coroutin
 
 @Composable
 internal fun FinancePage(session: PageSession) {
+    FinanceBusiness.attach(LocalContext.current.applicationContext)
     key(session.route.owner, session.route.address) {
-        FinanceFileHost(session) { AdmittedFinancePage(session) }
+        FinanceLeaveGuard(session) { FinanceFileHost(session) { AdmittedFinancePage(session) } }
     }
 }
 
@@ -152,7 +154,7 @@ private fun AdmittedFinancePage(session: PageSession) {
                     throw cancelled
                 } catch (error: Exception) {
                     FinanceAdmissionLease.clear()
-                    val isAuthFailure = error is PageFailure && error.code in setOf("HTTP_401", "HTTP_403")
+                    val isAuthFailure = error.accessLost
                     if (!background || isAuthFailure) {
                         admitted = null
                         leaseExpiry = 0L
@@ -195,7 +197,7 @@ private fun AdmittedFinancePage(session: PageSession) {
 
         val currentAdmitted = admitted
         when {
-            failed -> FinanceScreen(session, session.finance("title"), actions, help = false) {
+            failed -> FinanceScreen(session, session.finance("title"), actions) {
                 NessieErrorState(session.finance(if (denied) "financeNativeSummary.state.denied" else "terms.loadError"),
                     onRetry = { FinanceAdmissionLease.clear(); actions.refresh() })
             }
@@ -208,7 +210,10 @@ private fun AdmittedFinancePage(session: PageSession) {
                 CashMovement(session)
             session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "labels" -> CashLabels(session)
             session.uri.path == CASH_ROOT + "reports" -> FinanceReports(session)
-            session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "reporting" -> CashReporting(session)
+            // The web redirects the retired cash preferences address to the reporting settings.
+            session.uri.path == CASH_ROOT + "preferences" ||
+                (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "reporting") ->
+                CashReporting(session)
             session.uri.path?.startsWith(CASH_ROOT + "receipts/") == true -> CashReceiptPage(session)
             session.uri.pathSegments.getOrNull(3) in listOf("templates", "schedules") -> CashPlans(session)
             session.uri.path?.startsWith(CASH_ROOT + "suppliers/") == true && session.uri.pathSegments.size == 5 -> Payables(session)
@@ -251,11 +256,13 @@ private fun AdmittedFinancePage(session: PageSession) {
 
 @Composable
 internal fun FinanceScreen(
-    session: PageSession, title: String, actions: PageActions, help: Boolean = true, content: @Composable () -> Unit,
+    session: PageSession, title: String, actions: PageActions, content: @Composable () -> Unit,
 ) {
+    val leave = financeLeave()
     NessieScreen(surface = NessieScreenSurface.Grouped, topBar = {
-        FinanceBar(session, title, help)
-    }, onRefresh = { if (actions.busy == null) actions.refresh() }) {
+        PageTopBar(title, leading = NessieBarLeading.Back { leave { session.emit("back") } })
+    // A pull rebuilds what is on the page, so with something typed it asks first, as leaving does.
+    }, onRefresh = { if (actions.busy == null) leave { actions.refresh() } }) {
         val files = LocalFinanceFiles.current
         files.confirm?.let { retry ->
             NessieNotice(session.finance("cashReports.confirmPayrollDownload"))
@@ -277,6 +284,8 @@ internal fun FinanceScreen(
 internal fun <T : Any> FinanceRead(
     session: PageSession, actions: PageActions, load: suspend () -> T, retireOnRenewal: Boolean = false,
     failureKey: ((Exception) -> String)? = null,
+    // A refusal offers the way to Team access, where the web offers it.
+    accessDoorway: Boolean = false,
     content: @Composable (T, () -> Boolean) -> Unit,
 ) {
     key(actions.version) {
@@ -306,12 +315,16 @@ internal fun <T : Any> FinanceRead(
                     throw cancelled
                 } catch (error: Exception) {
                     value = null
-                    if (error is PageFailure && error.code in setOf("HTTP_401", "HTTP_403")) {
+                    if (error.accessLost) {
                         FinanceAdmissionLease.clear()
                     }
                     val denied = error is PageFailure && error.code == "HTTP_403"
-                    failure = failureKey?.invoke(error) ?: "financeNativeSummary.state." +
-                        if (denied) "denied" else "unavailable"
+                    // Too many invoices to total is its own answer: trying again cannot help.
+                    failure = failureKey?.invoke(error) ?: "financeNativeSummary.state." + when {
+                        error is RecordFinanceTooMany -> "tooMany"
+                        denied -> "denied"
+                        else -> "unavailable"
+                    }
                     break
                 }
             }
@@ -319,7 +332,14 @@ internal fun <T : Any> FinanceRead(
         val data = value
         val error = failure
         when {
-            error != null -> NessieErrorState(session.finance(error), onRetry = actions::refresh)
+            error != null -> {
+                NessieErrorState(session.finance(error), onRetry = actions::refresh)
+                if (accessDoorway && error == "financeNativeSummary.state.denied") NessiePageMargin {
+                    NessieButton(session.finance("access.title"), {
+                        if (session.active()) session.open(session.settingsAddress("access"))
+                    })
+                }
+            }
             data != null && current() -> content(data, current)
             else -> NessieSpinner(label = session.finance("cash.loading"))
         }

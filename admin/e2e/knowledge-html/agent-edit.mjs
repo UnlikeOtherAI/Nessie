@@ -61,8 +61,35 @@ export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
   await chat.getByRole('textbox').last().click()
   const saved = await versionAfter(call, html, before, 30_000, 'turning to the chat saved nothing')
   assert.equal(saved.authorType, 'user')
-  await page.getByText(`Version ${saved.versionNumber}`, { exact: true }).waitFor()
+  await page.waitForFunction(() => !document.querySelector('[data-nessie-document-editing]'))
   await page.screenshot({ path: join(shots, 'pane-chat-beside.png') })
+}
+
+/**
+ * Pointing at a part of the page without a mouse: the arrows go from part to
+ * part and say what each is, Enter chooses, and Escape gives the focus back.
+ */
+export const verifyKeyboardPointing = async ({ page }) => {
+  await chooseHtmlView(page, 'preview')
+  const point = page.getByTestId('html-point')
+  const layer = page.getByTestId('html-pick-layer')
+  await point.focus()
+  await page.keyboard.press('Enter')
+  await layer.waitFor()
+  await page.keyboard.press('Escape')
+  await layer.waitFor({ state: 'detached' })
+  assert.equal(await point.evaluate((node) => node === document.activeElement), true, 'the focus is back on Point & ask')
+  await page.keyboard.press('Enter')
+  const said = layer.getByRole('status')
+  for (let step = 0; step < 12 && !(await said.textContent()).startsWith('Heading'); step += 1) {
+    await page.keyboard.press('ArrowDown')
+  }
+  const heading = await said.textContent()
+  assert.match(heading, /^Heading: “.+”$/)
+  await page.keyboard.press('Enter')
+  const chat = page.getByTestId('design-conversation')
+  await chat.getByText(heading).waitFor()
+  await chat.getByRole('button', { name: `Remove ${heading}` }).click()
 }
 
 /**
@@ -77,12 +104,13 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   const chat = page.getByTestId('design-conversation')
   // The workbench that is open now must still be the one showing the designer's version.
   await page.getByTestId('html-workbench').evaluate((node) => { node.dataset.opened = 'once' })
-  // The designer is in the file while it works: its tile in the strip, and "is editing" while it saves.
+  // The page says it is being written while it is. The person's own designer speaks in the chat, not in the bar too.
   await page.evaluate(() => {
-    const seen = { editing: '', tile: false }
+    const seen = { editing: '', tile: false, writing: false }
     window.designerSeen = seen
     new MutationObserver(() => {
       seen.tile ||= Boolean(document.querySelector('[data-testid="collab-presence-tile"]'))
+      seen.writing ||= Boolean(document.querySelector('[data-testid="html-writing"]'))
       seen.editing ||= document.querySelector('[data-testid="html-editing-marker"]')?.textContent ?? ''
     }).observe(document.body, { childList: true, subtree: true, characterData: true })
   })
@@ -102,12 +130,10 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   // The open file moves to that version in place: no reload, same workbench, same chat.
   const detail = page.frameLocator('[data-testid="html-file-detail"]')
   await detail.getByRole('heading', { name: HEADING }).waitFor({ timeout: 60_000 })
-  await page.getByText(`Version ${latest.versionNumber}`, { exact: true }).waitFor()
   assert.equal(await page.getByTestId('html-workbench').getAttribute('data-opened'), 'once')
   assert.match(await page.locator('.cm-content').innerText(), new RegExp(HEADING), 'the code shows it too')
   const seen = await page.evaluate(() => window.designerSeen)
-  assert.equal(seen.tile, true, 'the designer showed in the presence strip while it worked')
-  assert.match(seen.editing, /is editing$/, 'and was named as editing the file while it saved')
+  assert.deepEqual(seen, { editing: '', tile: false, writing: true })
   // The designer says what it did, in the same conversation, without a reload.
   try {
     await chat.getByText(new RegExp(HEADING)).nth(1).waitFor({ timeout: 120_000 })
@@ -124,6 +150,14 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   })
   assert.ok(overflow <= 1, 'the conversation stays inside its column')
   await page.screenshot({ path: join(shots, 'pane-agent-edit.png') })
+
+  // Undo takes the designer's change back, and Redo makes it again.
+  const heading = detail.locator('h1')
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await heading.filter({ hasNotText: HEADING }).waitFor({ timeout: 30_000 })
+  assert.equal(await download((await latestVersion(call, html)).id), original)
+  await page.getByRole('button', { name: 'Redo', exact: true }).click()
+  await heading.filter({ hasText: HEADING }).waitFor({ timeout: 30_000 })
   console.log(`knowledge-html e2e: the designer saved version ${latest.versionNumber}`)
 }
 

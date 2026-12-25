@@ -7,6 +7,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
+import java.time.format.DateTimeFormatter
+import java.time.YearMonth
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
@@ -44,6 +46,16 @@ private suspend fun PageSession.monthAccess(): MonthAccess = coroutineScope {
     MonthAccess(uri.getQueryParameter("month") ?: month.previous, payroll, today != null)
 }
 
+/** The last five years of months, newest first, and the month in the address when it is none of them. */
+private fun monthChoices(selected: String, locale: Locale): List<NessieOption<String>> {
+    val name = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
+    val now = YearMonth.now(ZoneOffset.UTC)
+    val recent = (0 until 60).map { now.minusMonths(it.toLong()) }
+    val chosen = runCatching { YearMonth.parse(selected) }.getOrNull()
+    val months = if (chosen == null || chosen in recent) recent else recent + chosen
+    return months.map { NessieOption(it.toString(), it.format(name)) }
+}
+
 @Composable
 internal fun FinanceMonthEnd(session: PageSession) {
     val actions = rememberActions()
@@ -52,7 +64,8 @@ internal fun FinanceMonthEnd(session: PageSession) {
             var selected by remember { mutableStateOf(access.month) }
             NessiePageMargin {
                 NessieFormField(session.reportText("packageMonth"), isRequired = true) {
-                    NessieTextField(selected, { selected = it.take(7) }, "YYYY-MM")
+                    NessieSelect(session.reportText("packageMonth"), selected, { selected = it },
+                        monthChoices(selected, session.copy.locale))
                 }
             }
             val period = remember(selected) { runCatching { FinanceMonth(selected) }.getOrNull() }

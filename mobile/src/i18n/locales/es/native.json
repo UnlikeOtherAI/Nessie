@@ -8,24 +8,6 @@
     "admin": "Administración",
     "search": "Buscar"
   },
-  "toolbar": {
-    "back": "Atrás",
-    "forward": "Adelante",
-    "recentChannels": "Canales recientes",
-    "helpAndFeedback": "Ayuda y comentarios",
-    "moreActions": "Más acciones",
-    "moreNavigationControls": "Más controles de navegación",
-    "cancel": "Cancelar"
-  },
-  "account": {
-    "menu": "Menú de cuenta",
-    "switchTeam": "Cambiar de equipo",
-    "team": "Equipo"
-  },
-  "focus": {
-    "turnOn": "Activar modo de concentración",
-    "turnOff": "Desactivar modo de concentración"
-  },
   "creation": {
     "openMenu": "Abrir menú de creación",
     "closeMenu": "Cerrar menú de creación",
@@ -50,15 +32,5 @@
     "skip": "Omitir esta versión",
     "remindTomorrow": "Recordármelo mañana",
     "update": "Actualizar"
-  },
-  "connection": {
-    "title": "No se puede conectar con {app}",
-    "description": "Comprueba tu conexión o vuelve a intentarlo en un minuto.",
-    "retry": "Reintentar",
-    "retrying": "Conectando…"
-  },
-  "recovery": {
-    "title": "No se pudo cargar Nessie.",
-    "retry": "Reintentar"
   }
 }

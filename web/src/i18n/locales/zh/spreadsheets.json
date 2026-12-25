@@ -6,7 +6,8 @@
       "items": [
         "在左侧导航栏中打开<strong>文档</strong>，进入某个文件夹并打开一份 spreadsheet。Spreadsheet 带有网格图标。",
         "在项目中，打开项目菜单中的<strong>文档</strong>。",
-        "打开的 spreadsheet 底部的工具栏包含其各项操作：排序、筛选、查找、<strong>保存版本</strong>、<strong>历史记录</strong>、<strong>导出</strong>和<strong>全屏</strong>。"
+        "打开的 spreadsheet 底部的工具栏包含其各项操作：排序、筛选、查找、<strong>保存版本</strong>、<strong>历史记录</strong>、<strong>导出</strong>和<strong>全屏</strong>。",
+        "在 iPhone、iPad 和 Android 应用中，网格下方的工具栏包含<strong>撤销</strong>、<strong>重做</strong>、<strong>格式</strong>、<strong>单元格、行和列</strong>、<strong>筛选</strong>、<strong>查找</strong>和<strong>工作表</strong>。<strong>排序…</strong>、<strong>导出电子表格</strong>、<strong>保存版本</strong>以及<strong>详情和历史记录</strong>位于右上角的菜单中。"
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>排序。</strong>选择一个区域并按下<strong>排序…</strong>。可按一列或多列排序，并勾选<strong>数据包含标题行</strong>，使标题保持在顶部。",
         "<strong>筛选。</strong><strong>筛选</strong>会为每一列添加筛选器。可以按你勾选的值筛选，也可以按<strong>大于</strong>或<strong>文本包含</strong>等条件筛选。网格上方的条带会列出正在使用的筛选器；<strong>全部清除</strong>会将它们全部移除。",
         "<strong>查找与替换。</strong>可以在本工作表、所有工作表或某个区域中搜索，并可选择区分大小写、匹配整个单元格、在公式内搜索，或使用正则表达式。",
-        "<strong>全屏。</strong>让网格占满整个窗口。"
+        "<strong>全屏。</strong>让网格占满整个窗口。",
+        "<strong>在手机或平板上。</strong>在应用中，点按单元格即可选中，再次点按即可编辑。拖动圆形手柄可选择区域，点按标题可选中整行或整列。输入公式时，点按单元格会插入它的地址。要更改列宽，请选中该列，然后拖动列标题上的手柄。"
       ]
     },
     "together": {
       "title": "共同编辑",
       "text": [
         "打开电子表格的每个人都会实时看到彼此的更改，并在顶部看到谁正在使用它。如果连接中断，你仍可继续输入。重新上线后，Nessie 会发送排队的编辑。",
-        "如果有人在编辑等待期间移动或删除行，Nessie 会尝试在正确位置应用编辑。如果报告编辑无法重新应用，请在再次输入前检查受影响的行。"
+        "如果有人在编辑等待期间移动或删除行，Nessie 会尝试在正确位置应用编辑。如果报告编辑无法重新应用，请在再次输入前检查受影响的行。",
+        "在应用中，请保持 Nessie 打开，直到排队的编辑全部发送：离线时关闭应用会丢失这些编辑。添加、删除或移动行、列和工作表，重命名或复制工作表，以及排序、筛选、查找和复制单元格，都需要网络连接。"
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "在 Excel 工作簿中，被筛选器隐藏的行仍会隐藏。工作簿不会保留筛选规则。",
-        "在已安装的手机应用中，按照 <downloads>其他 Docs 下载所用的相同步骤保存</downloads>。"
+        "在 iPhone、iPad 和 Android 应用中，<strong>导出电子表格</strong>位于已打开的电子表格右上角的菜单中。"
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "值得了解的事项",
       "items": [
+        "在应用中，<strong>撤销</strong>只会撤回你自己在应用中所做的更改。在浏览器中所做的更改，请在浏览器中撤销，或通过<strong>历史记录</strong>恢复。",
         "导入文件中的合并单元格会保留在文件中，但不会显示为合并状态。数据验证、单元格批注、图表、图片和数据透视表目前尚不支持。",
         "Spreadsheet 与其他任何文档一样，遵循其所在文件夹的访问权限。参阅<documents>谁可以看到什么</documents>。",
         "对 spreadsheet 的更改不会唤醒监视该文件夹变更的智能体。"

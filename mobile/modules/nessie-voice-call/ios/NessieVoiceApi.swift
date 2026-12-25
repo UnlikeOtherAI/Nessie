@@ -3,10 +3,8 @@ import Foundation
 /// The voice-scoped device credential, as the phone holds it.
 ///
 /// In memory only, for the length of one call. It is deliberately not
-/// persisted: the WebView mints a fresh one on every call, so a stored copy
-/// would be a credential nothing ever reads. Phase 3 — the assistant placing
-/// the call — is where a durable one starts to matter, because there is no
-/// WebView in that path to mint from.
+/// persisted: the screen that starts a call mints a fresh one, so a stored
+/// copy would be a credential nothing ever reads.
 struct VoiceDeviceCredential {
     let token: String
     let expiresAt: Date
@@ -62,7 +60,7 @@ enum NessieVoiceApiError: LocalizedError {
 }
 
 /// The Nessie half of a native call: everything except the audio, which goes
-/// straight to Google.
+/// straight to the voice provider.
 ///
 /// Every request carries the voice-scoped device credential as a bearer token.
 /// That credential is accepted on the enumerated voice routes and refused with
@@ -89,24 +87,25 @@ actor NessieVoiceApi {
 
     // MARK: - Calls
 
-    func startSession() async throws -> VoiceSessionCredential {
+    /// The server picks the provider from the agent's voice. `offer` is this app's WebRTC offer, which only an
+    /// OpenAI call uses; it and the answer never go into a log.
+    func startSession(offer: String?) async throws -> VoiceSessionCredential {
         var body: [String: Any] = [
             "installationId": credential.installationId,
-            "provider": "gemini",
+            "supportsFish": true
         ]
+        if let offer { body["sdp"] = offer }
         if let agentId = credential.agentId, !agentId.isEmpty,
            let threadId = credential.threadId, !threadId.isEmpty {
             body["agentId"] = agentId
             body["threadId"] = threadId
         }
-        return try await post(
-            path: "/api/v1/messaging/voice/sessions",
-            body: body
-        )
+        return try await post(path: "/api/v1/messaging/voice/sessions", body: body)
     }
 
-    func rotateSession(_ voiceSessionId: String) async throws -> VoiceSessionRotation {
-        try await post(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/rotate", body: [:])
+    func rotateSession(_ voiceSessionId: String, offer: String? = nil) async throws -> VoiceSessionRotation {
+        try await post(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/rotate",
+                       body: offer.map { ["sdp": $0] } ?? [:])
     }
 
     func reportUsage(_ report: VoiceUsageEnvelope) async throws {
@@ -169,27 +168,38 @@ actor NessieVoiceApi {
     func submitTranscript(
         voiceSessionId: String,
         lines: [VoiceTranscriptLine],
-        durationMs: Int
+        durationMs: Int,
+        endedFor: String?
     ) async throws {
         let encoded = try JSONEncoder().encode(lines)
         let payload = try JSONSerialization.jsonObject(with: encoded)
-        _ = try await postRaw(
-            path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/transcript",
-            body: ["lines": payload, "durationMs": durationMs]
-        )
+        var body: [String: Any] = ["lines": payload, "durationMs": durationMs]
+        if let endedFor { body["endedFor"] = endedFor }
+        _ = try await postRaw(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/transcript", body: body)
     }
 
     func endSession(_ voiceSessionId: String) async throws {
         _ = try await postRaw(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/end", body: [:])
     }
 
+    /// The call's control socket. The credential goes in the header, never in the address.
+    func streamRequest(_ voiceSessionId: String) async throws -> URLRequest {
+        await refreshIfDue()
+        var upgrade = try request(
+            method: "GET", path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/stream", body: nil)
+        if let url = upgrade.url, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            parts.scheme = parts.scheme == "http" ? "ws" : "wss"
+            upgrade.url = parts.url
+        }
+        return upgrade
+    }
+
     // MARK: - The device credential
 
     /// Renews the credential if it is due, coalescing concurrent callers.
     ///
-    /// The native side owns this, not the WebView: a locked-phone call outlives
-    /// any foreground refresh, and rotation, usage and the transcript all need
-    /// a live credential mid-call.
+    /// A locked-phone call outlives any screen, and rotation, usage and the
+    /// transcript all need a live credential mid-call.
     func refreshIfDue() async {
         guard Date() >= credential.refreshAfter else { return }
         _ = try? await refreshCredential()

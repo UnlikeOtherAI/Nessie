@@ -6,7 +6,8 @@
       "items": [
         "Abre <strong>Documentos</strong> en la barra de la izquierda, ve a una carpeta y abre un spreadsheet. Los spreadsheets tienen un icono de cuadrícula.",
         "En un proyecto, abre <strong>Documentos</strong> en el menú del proyecto.",
-        "La barra inferior de un spreadsheet abierto contiene sus acciones: ordenar, filtrar, buscar, <strong>Guardar versión</strong>, <strong>Historial</strong>, <strong>Exportar</strong> y <strong>Pantalla completa</strong>."
+        "La barra inferior de un spreadsheet abierto contiene sus acciones: ordenar, filtrar, buscar, <strong>Guardar versión</strong>, <strong>Historial</strong>, <strong>Exportar</strong> y <strong>Pantalla completa</strong>.",
+        "En las apps para iPhone, iPad y Android, la barra de debajo de la cuadrícula contiene <strong>Deshacer</strong>, <strong>Rehacer</strong>, <strong>Formato</strong>, <strong>Celdas, filas y columnas</strong>, <strong>Filtrar</strong>, <strong>Buscar</strong> y <strong>Hojas</strong>. <strong>Ordenar…</strong>, <strong>Exportar spreadsheet</strong>, <strong>Guardar versión</strong> y <strong>Detalles e historial</strong> están en el menú de arriba a la derecha."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Ordenar.</strong> Selecciona un rango y pulsa <strong>Ordenar…</strong>. Ordena por una o varias columnas, y marca <strong>Los datos tienen fila de encabezado</strong> para mantener los títulos arriba.",
         "<strong>Filtrar.</strong> <strong>Filtrar</strong> añade un filtro a cada columna. Filtra por los valores que marques, o por una condición como <strong>Mayor que</strong> o <strong>El texto contiene</strong>. La franja sobre la cuadrícula enumera los filtros en uso; <strong>Quitar todos</strong> los elimina.",
         "<strong>Buscar y reemplazar.</strong> Busca en esta hoja, en todas las hojas o en un rango, con opciones para distinguir mayúsculas, coincidir con celdas completas, buscar dentro de las fórmulas o usar expresiones regulares.",
-        "<strong>Pantalla completa.</strong> Llena la ventana con la cuadrícula."
+        "<strong>Pantalla completa.</strong> Llena la ventana con la cuadrícula.",
+        "<strong>En un teléfono o una tableta.</strong> En las apps, toca una celda para seleccionarla y vuelve a tocarla para editarla. Arrastra los tiradores redondos para seleccionar un rango, o toca un encabezado para seleccionar toda la fila o la columna. Mientras escribes una fórmula, al tocar una celda se inserta su dirección. Para cambiar el ancho de una columna, selecciónala y arrastra el tirador de su encabezado."
       ]
     },
     "together": {
       "title": "Trabaja en ella en equipo",
       "text": [
         "Todas las personas que tienen abierta la hoja de cálculo ven los cambios de las demás a medida que suceden y quién está dentro en la parte superior. Si se interrumpe la conexión, puedes seguir escribiendo. Nessie envía tus ediciones en cola cuando vuelves a estar conectado.",
-        "Si alguien mueve o elimina filas mientras una edición está pendiente, Nessie intenta aplicarla en el lugar correcto. Si indica que no se pudo volver a aplicar una edición, comprueba las filas afectadas antes de introducirla de nuevo."
+        "Si alguien mueve o elimina filas mientras una edición está pendiente, Nessie intenta aplicarla en el lugar correcto. Si indica que no se pudo volver a aplicar una edición, comprueba las filas afectadas antes de introducirla de nuevo.",
+        "En las apps, mantén Nessie abierto hasta que se envíen los cambios en cola: si lo cierras sin conexión, se pierden. Necesitas conexión para añadir, eliminar o mover filas, columnas y hojas, cambiar el nombre de una hoja o duplicarla, ordenar, filtrar, buscar y copiar celdas."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "En el libro de Excel, las filas ocultas por un filtro permanecen ocultas. El libro no conserva las reglas del filtro.",
-        "En la aplicación de teléfono instalada, sigue los <downloads>mismos pasos de guardado que para otras descargas de Documentos</downloads>."
+        "En las apps para iPhone, iPad y Android, <strong>Exportar spreadsheet</strong> está en el menú de arriba a la derecha de la hoja de cálculo abierta."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Conviene saber",
       "items": [
+        "En las apps, <strong>Deshacer</strong> revierte tus propios cambios hechos en una app. Los que hiciste en un navegador se deshacen allí o desde el <strong>Historial</strong>.",
         "Las celdas combinadas de un archivo importado se conservan en el archivo, pero no se muestran como combinadas. La validación de datos, los comentarios de celda, los gráficos, las imágenes y las tablas dinámicas todavía no se admiten.",
         "Un spreadsheet sigue el acceso de la carpeta en la que está, como cualquier otro documento. Consulta <documents>Quién puede ver qué</documents>.",
         "Un cambio en un spreadsheet no despierta a un agente que vigila la carpeta en busca de cambios."

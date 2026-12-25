@@ -89,7 +89,7 @@ the native window remain separate device checks.
 The shared C++ core owns recognition admission, session tokens, cancellation,
 SQLite settings, paired-phone digests and history. Desktop Rust supplies verified model downloads,
 the transcribe.cpp recognizer, the loopback HTTP listener and the LAN phone-keyboard receiver. Mobile supplies the
-download manager and a native sherpa-onnx recognizer through React Native. The hosted WebView supplies
+download manager and a native sherpa-onnx recognizer through React Native. The desktop's hosted page supplies
 only finite actions and bounded 16 kHz mono PCM, never paths, download URLs or
 listener addresses. Trusted-origin checks precede native dispatch.
 
@@ -156,7 +156,7 @@ error instead of dropping audio. Stop admits one core session for the whole
 dictation, recognizes the tail and completes it with every segment's text
 joined by single spaces, so it is one history row with the dictionary applied
 once, pasted once. Cancel discards everything. Every engine call stays at or
-under 55 seconds. Hosted pages (the chat composer in Nessie desktop or the phone app) drive the same flow with
+under 55 seconds. The chat composer (a hosted page in Nessie desktop, native in the phone apps) drives the same flow with
 `transcribeSegment` (`{ audioBase64 }` → `{ text }`, no session or history)
 and a final `transcribe` carrying `prefix`, after `beginTranscription` with the
 whole dictation's sample count; with a prefix the tail may be empty.

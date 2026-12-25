@@ -5,6 +5,7 @@ import { NessieIcon, NessieText } from '../theme/primitives'
 import type { IconName } from '../theme/icons.generated'
 import { toneFill, toneSoft, useNessiePalette, type NessieTone } from '../theme/theme'
 import { radius, size, space } from '../theme/tokens.generated'
+import { WorkflowDiagram, type WorkflowDiagramProps } from './WorkflowDiagram'
 import { acceptsDrop, contains, fit, scaled, screen, world, defaultCamera,
   type WorkflowCamera, type WorkflowPoint } from './workflowViewport'
 
@@ -132,8 +133,16 @@ function Card({ node, camera, labels, onSelect, onConnect }: Pick<Props, 'labels
 
 const point = (touch: { locationX: number; locationY: number }) => ({ x: touch.locationX, y: touch.locationY })
 
+/**
+ * A workflow or a diagram on a canvas. With `nodes` it is an editor the host owns; with a `diagram` it is a
+ * picture to read, and the canvas places the boxes itself.
+ */
+export function NessieWorkflowCanvas(props: Props | WorkflowDiagramProps) {
+  return 'diagram' in props ? <WorkflowDiagram {...props} /> : <WorkflowEditor {...props} />
+}
+
 /** A single touch surface keeps drag, port and pinch coordinates relative to the same origin. */
-export function NessieWorkflowCanvas({ nodes, links, labels, onSelect, onMove, onLink, onCenter, panOnly,
+function WorkflowEditor({ nodes, links, labels, onSelect, onMove, onLink, onCenter, panOnly,
   onConnect }: Props) {
   const palette = useNessiePalette()
   const [camera, set] = useState(defaultCamera)

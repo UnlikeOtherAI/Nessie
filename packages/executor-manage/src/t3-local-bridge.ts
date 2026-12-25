@@ -24,7 +24,7 @@ const decompress = promisify(gunzip)
 const MAX_ACTIVE_EXCHANGES = 24
 const REQUEST_TTL_MS = 25_000
 const WAIT_TIMEOUT_MS = 22_000
-const POLL_INTERVAL_MS = 80
+const POLL_INTERVALS_MS = [20, 30, 50, 80] as const
 const MAX_DECOMPRESSED_BYTES = 12 * 1024 * 1024
 
 type Db = Prisma.TransactionClient
@@ -271,8 +271,9 @@ export async function callT3LocalBridge<T = unknown>(
   }
   try {
     const deadline = Math.min(expiresAt.getTime(), Date.now() + WAIT_TIMEOUT_MS)
+    let pollAttempt = 0
     while (Date.now() < deadline) {
-      await delay(POLL_INTERVAL_MS)
+      await delay(POLL_INTERVALS_MS[Math.min(pollAttempt++, POLL_INTERVALS_MS.length - 1)]!)
       const row = await db.executorT3LocalBridgeExchange.findUnique({
         where: { id },
         select: { responseCiphertext: true },

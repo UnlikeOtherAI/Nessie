@@ -111,48 +111,50 @@ fun NessieDateField(
     val shown = draft ?: return
     val allowed = { date: Date -> (min == null || !date.before(min)) && (max == null || !date.after(max)) }
     Dialog(onDismissRequest = { draft = null }) {
-        val shape = RoundedCornerShape(NessieRadius.xl)
-        Column(
-            Modifier
-                .nessieElevation(NessieElevation.Modal, shape)
-                .background(palette.surface, shape)
-                .padding(NessieSpace.s16),
-            verticalArrangement = Arrangement.spacedBy(NessieSpace.s12),
-        ) {
-            if (mode != NessieDateMode.Time) {
-                MonthPicker(shown, locale, weekStartsOn, allowed) { draft = it }
-            }
-            if (mode != NessieDateMode.Date) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    NessieStepper(
-                        hourLabel ?: label,
-                        shown.part(Calendar.HOUR_OF_DAY),
-                        { hour -> draft = shown.changed { set(Calendar.HOUR_OF_DAY, hour) } },
-                        min = 0,
-                        max = LAST_HOUR,
-                    )
-                    NessieText(":", role = NessieTextRole.BodyStrong)
-                    NessieStepper(
-                        minuteLabel ?: label,
-                        shown.part(Calendar.MINUTE),
-                        { minute -> draft = shown.changed { set(Calendar.MINUTE, minute) } },
-                        min = 0,
-                        max = LAST_MINUTE,
-                    )
+        NessieTextScale {
+            val shape = RoundedCornerShape(NessieRadius.xl)
+            Column(
+                Modifier
+                    .nessieElevation(NessieElevation.Modal, shape)
+                    .background(palette.surface, shape)
+                    .padding(NessieSpace.s16),
+                verticalArrangement = Arrangement.spacedBy(NessieSpace.s12),
+            ) {
+                if (mode != NessieDateMode.Time) {
+                    MonthPicker(shown, locale, weekStartsOn, allowed) { draft = it }
                 }
+                if (mode != NessieDateMode.Date) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        NessieStepper(
+                            hourLabel ?: label,
+                            shown.part(Calendar.HOUR_OF_DAY),
+                            { hour -> draft = shown.changed { set(Calendar.HOUR_OF_DAY, hour) } },
+                            min = 0,
+                            max = LAST_HOUR,
+                        )
+                        NessieText(":", role = NessieTextRole.BodyStrong)
+                        NessieStepper(
+                            minuteLabel ?: label,
+                            shown.part(Calendar.MINUTE),
+                            { minute -> draft = shown.changed { set(Calendar.MINUTE, minute) } },
+                            min = 0,
+                            max = LAST_MINUTE,
+                        )
+                    }
+                }
+                DialogButtons(
+                    enabled = allowed(shown),
+                    onCancel = { draft = null },
+                    onDone = {
+                        onChange(shown)
+                        draft = null
+                    },
+                )
             }
-            DialogButtons(
-                enabled = allowed(shown),
-                onCancel = { draft = null },
-                onDone = {
-                    onChange(shown)
-                    draft = null
-                },
-            )
         }
     }
 }

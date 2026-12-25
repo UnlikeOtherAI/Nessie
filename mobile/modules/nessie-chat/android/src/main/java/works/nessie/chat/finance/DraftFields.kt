@@ -18,7 +18,8 @@ internal fun DraftFields(
         val kind = raw.draftAt(path).obj("source").text("kind")
         val help = if (kind in setOf("entered", "crm", "file")) session.draftText("provenance." + kind) else null
         if (editable) NessieFormField(name, isRequired = path.startsWith("lines."), help = help, error = error(path)) {
-            NessieTextField(draft[path], { update(draft.field(path, it)) }, name)
+            if (key == "terms") NessieTextArea(draft[path], { update(draft.field(path, it)) }, name)
+            else NessieTextField(draft[path], { update(draft.field(path, it)) }, name)
         } else if (draft[path].isNotEmpty()) {
             NessieValueRow(name, draft[path])
             if (help != null) NessieNotice(help)
@@ -37,13 +38,15 @@ internal fun DraftFields(
     when {
         tab == "parties" -> {
             if (value.suggestion != null && raw.isNull("billTo") && editable) {
+                // A draft started from a client's list takes that client by itself once it is read, as the web's does.
                 val link = value.suggestion.customerLink()
-                NessieSection(title = session.draftText("chooseBillTo")) {
+                NessieSection {
                     DraftCustomer(session, link) { row, valid ->
-                        NessieListRow(row.name.ifEmpty { session.customer("unnamedClient") }, subtitle = row.link.id, onClick = {
-                            if (valid() && current()) change(value.copy(
-                                content = draft.select("billTo", row.data.text("role"), value.suggestion), suggestion = null))
-                        })
+                        NessieSpinner()
+                        LaunchedEffect(row.link.id) {
+                            if (valid() && current()) change(value.copy(suggestion = null,
+                                content = draft.select("billTo", row.data.text("role"), value.suggestion)))
+                        }
                     }
                 }
             }

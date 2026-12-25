@@ -93,6 +93,7 @@ private fun FamilyDaySection(scope: FamilyAgendaScope, day: FamilyWeekDay) {
             )
         },
     )
+    if (day.entries.isNotEmpty()) FamilyDayPeople(scope, day)
     scope.clashLines(day).forEach { line ->
         key(line) { NessiePageMargin { NessieNotice(line, tone = NessieTone.Warning) } }
     }
@@ -109,6 +110,32 @@ private fun FamilyDaySection(scope: FamilyAgendaScope, day: FamilyWeekDay) {
                 }
             }
         }
+    }
+}
+
+/** Who has something on the day, each by their colour and name, four at most and then "+". */
+@Composable
+private fun FamilyDayPeople(scope: FamilyAgendaScope, day: FamilyWeekDay) {
+    val session = scope.session
+    val people = day.entries.flatMap { entry -> entry.named.ifEmpty { listOf(null) } }.distinct()
+        .filter { it == null || scope.faces[it] != null }
+    NessieChipStrip {
+        people.take(4).forEach { id ->
+            val person = id?.let { scope.faces[it] }
+            key(id) {
+                Row(
+                    Modifier.semantics(mergeDescendants = true) { },
+                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FamilyColourDots(listOf(person?.colour))
+                    NessieText(
+                        person?.said ?: session.fam("calendar.entry.everyone"), role = NessieTextRole.Footnote,
+                        color = NessieColorRole.InkMuted)
+                }
+            }
+        }
+        if (people.size > 4) NessieText("+", role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
     }
 }
 

@@ -100,7 +100,7 @@
   "files": {
     "title": "Filer och externa bilder",
     "items": [
-      "Öppna en bilaga för att förhandsvisa den. På iPhone och iPad öppnas den i Överblick, på Android i systemets visare.",
+      "Öppna en bilaga för att förhandsvisa den. I mobilapparna spelas ljud och video upp i Nessie. Andra filer öppnas i Överblick på iPhone och iPad; på Android öppnas en fil som Nessie inte kan visa i en annan app.",
       "Ladda ned filen eller välj <strong>Spara i Dokument</strong> för att lägga en kopia i en mapp i <documents>Dokument</documents>.",
       "Fjärrbilder i mejl från andra blockeras så att avsändaren inte ser att du öppnat meddelandet; välj <strong>Läs in bilder</strong> om du litar på den. Dina egna skickade mejl visar alltid sina bilder."
     ]
@@ -141,7 +141,7 @@
     "title": "På telefon och dator",
     "items": [
       "iPhone och iPad: inbyggda e-postskärmar med svepåtgärder och Överblick. iPad visar meny, lista och meddelande sida vid sida.",
-      "Android: inbyggda skärmar med svep och ångra, lista och meddelande sida vid sida på breda skärmar samt systemets filvisning och sparning.",
+      "Android: inbyggda skärmar med svep och ångra, lista och meddelande sida vid sida på breda skärmar samt systemets egen skärm för att spara filer.",
       "Datorappen: en meny <strong>Mail</strong> med kortkommandon för nytt mejl, svara, svara alla, arkivera och synkronisera alla brevlådor."
     ]
   },

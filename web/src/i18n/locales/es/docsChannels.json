@@ -50,12 +50,12 @@
       "En <strong>Antes de que escriban</strong>, decide si pides un nombre y un correo, y si los visitantes deben aceptar tus condiciones.",
       "En <strong>Quién responde</strong>, añade a las personas que contestan, elige el agente que responde a los visitantes y, bajo <strong>Responde desde estas carpetas</strong>, las carpetas de Documentos de las que puede responder. Allí también se fijan las instrucciones del agente para este chat. Sin ninguna carpeta, cada chat va a tu equipo.",
       "En <strong>Mantenlo seguro</strong>, añade tu web en <strong>Sitios web permitidos</strong> y define a partir de cuántas respuestas automáticas al día se avisa a los gestores del chat. El agente sigue respondiendo.",
-      "En <strong>Ponlo en tu web</strong>, pulsa <strong>Copiar código</strong> y pega la línea en tu sitio, justo antes de la etiqueta de cierre del body. En Android, comparte el código de instalación con quien desarrolla tu sitio."
+      "En <strong>Ponlo en tu web</strong>, pulsa <strong>Copiar código</strong> y pega la línea en tu sitio, justo antes de la etiqueta de cierre del body."
     ],
     "after": [
       "La página muestra <strong>En directo en …</strong> cuando el globo se carga en tu sitio. Los mensajes llegan a la bandeja de Clientes.",
       "En <strong>Mostrar en</strong>, selecciona Móvil, Tableta u Ordenador. Las tres opciones están seleccionadas inicialmente; desmárcalas todas para ocultar el chat en todas partes. Se usa el ancho del navegador: móvil por debajo de 768 px, tableta de 768 a 1023 px y ordenador desde 1024 px. La vista previa del diseño sigue visible.",
-      "En el iPhone, pulse <strong>Guardar</strong> después de editar el texto. En la aplicación web, los cambios se guardan automáticamente. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
+      "Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
       "Para quitar el globo de tu web, desactiva <strong>Mostrar en tu sitio web</strong> en <strong>Ponlo en tu web</strong>. Desaparece en pocos minutos y sus conversaciones se quedan en la bandeja de entrada.",
       "Mientras ningún agente responde a los visitantes, el estado de la página dice <strong>Ningún agente responde todavía a los visitantes</strong>, y tu equipo responde todos los chats en la bandeja de entrada."
     ],
@@ -132,7 +132,7 @@
       "Si Nessie muestra <strong>Terminando la configuración</strong>, pulsa <strong>Reintentar</strong>. Las respuestas siguen desactivadas hasta que Meta confirme el número.",
       "El inicio de sesión con Meta dura 15 minutos. Después, vuelve a iniciar sesión con Meta.",
       "Puedes responder dentro de las 24 horas posteriores al último mensaje del cliente, con texto de hasta 4.096 caracteres. Después, tu borrador se queda en el cuadro de respuesta, pero <strong>Enviar</strong> está desactivado hasta que el cliente vuelva a escribir.",
-      "Las fotos, los mensajes de voz, los vídeos y los archivos que envían los clientes se guardan con su mensaje. Las respuestas son solo de texto.",
+      "Las fotos, los mensajes de voz, los vídeos y los archivos que envían los clientes se guardan con su mensaje. Los mensajes de voz y los vídeos se reproducen ahí mismo, y en las apps para teléfono puedes cambiar la velocidad. Las respuestas son solo de texto.",
       "Nessie nunca envía una respuesta dos veces. Si WhatsApp no confirma que la respuesta llegó, el mensaje muestra <strong>Entrega sin confirmar</strong>.",
       "Los agentes solo trabajan en un número de WhatsApp conectado como <strong>Equipo</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Abre la página del canal y busca al agente en <strong>Agentes</strong>. En un chat web está en el paso <strong>Quién responde</strong>.",
       "Dale <strong>Borradores para aprobar</strong> o <strong>Responde automáticamente</strong>, o <strong>Borrador</strong> en el correo. El cuadro aparece bajo el rol.",
-      "En el iPhone, pulse <strong>Guardar</strong> después de editar el texto. En la aplicación web, los cambios se guardan automáticamente."
+      "En las apps para teléfono, toca <strong>Guardar</strong> después de editar el texto. En la aplicación web, los cambios se guardan automáticamente."
     ],
     "after": [
       "El agente las recibe cada vez que llega un mensaje de un cliente a este canal, separadas de lo que escribió el cliente. No le llegan en ningún otro sitio.",

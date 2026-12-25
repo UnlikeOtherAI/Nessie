@@ -41,6 +41,9 @@ internal fun EmployerForm(scope: PayrollSetupScope, employer: JSONObject?) {
     var weekend by remember { mutableStateOf(details?.text("weekend") ?: "previous") }
     var format by remember { mutableStateOf(details?.text("bankFormat").orEmpty()) }
     var from by remember { mutableStateOf(maxOf(scope.today, version?.text("effectiveOn").orEmpty())) }
+    val typed = listOf(country, name, registration, provider, frequency, payDay, month, weekend, format, from)
+    val start = remember { typed }
+    FinanceUnsaved(scope.editable && typed != start)
     val weekly = frequency == "weekly"
     val day = payDay.toIntOrNull()
     val validName = validSetupText(name) && validSetupText(registration, 240, false) && validSetupText(provider, required = false)
@@ -111,6 +114,7 @@ internal fun PayrollDepartments(scope: PayrollSetupScope, employer: JSONObject) 
     var replacement by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
+    FinanceUnsaved(scope.editable && (name.isNotEmpty() || code.isNotEmpty() || replacement.isNotEmpty()))
     val rows = employer.rows("departments")
     NessieSection(title = scope.label("departments")) {
         for (row in rows) {

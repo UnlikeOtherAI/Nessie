@@ -114,13 +114,11 @@ extension GeminiLiveClient {
             } else {
                 emitStatus("Reconnected")
             }
-            if isAudioActive, !isCapturing {
-                do {
-                    try startCapture()
-                } catch {
-                    let message = "The microphone could not start."
-                    onEvent?(.failed(message, .unexpected(error, during: .audio)))
-                }
+            do {
+                try audio.startCapture()
+            } catch {
+                let message = "The microphone could not start."
+                onEvent?(.failed(message, .unexpected(error, during: .audio)))
             }
         }
 
@@ -155,7 +153,7 @@ extension GeminiLiveClient {
                     isModelSpeaking = true
                     onEvent?(.modelSpeakingChanged(true))
                 }
-                playPCM24K(data: pcmData)
+                audio.play(pcmData)
             }
         }
 
@@ -164,8 +162,7 @@ extension GeminiLiveClient {
             // or it keeps talking for however much audio was buffered ahead.
             isModelSpeaking = false
             onEvent?(.modelSpeakingChanged(false))
-            playerNode.stop()
-            playerNode.play()
+            audio.flush()
             // The half-sentence the model got out is still a line that was
             // said. Without this it merges into the next assistant line under
             // the wrong timestamp.

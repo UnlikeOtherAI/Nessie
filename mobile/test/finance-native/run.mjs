@@ -14,8 +14,6 @@ const run = (tool, args) => execFileSync(tool, args, { stdio: 'inherit' })
 try {
   const executable = join(work, 'finance')
   run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
-    source('Finance/FinanceGuideIndex'), source('Finance/FinanceGuideRoutes'),
-    source('Finance/FinanceGuideGroups'), source('Finance/FinanceGuideTopics'),
     source('Finance/IssuerForm'), source('Finance/IssuerDefaults'), source('Finance/IssuerCatalogue'),
     source('Finance/CommercialFacts'), source('Finance/InvoiceCatalogue'), source('Finance/FinanceCommitment'),
     source('Finance/DraftContent'), source('Finance/DocumentFields'), source('Finance/SettlementAddress'), source('Finance/IssuedAddress'), source('Finance/PreparationAddress'), source('Finance/DraftAddress'), source('Finance/CustomerAddress'), source('Finance/BankConsent'), source('Finance/BankAddress'), source('Finance/PayableDraft'), source('Finance/CashPlanAddress'), source('Finance/RateSelection'), source('Finance/ReportAddress'), source('Finance/FinanceMonth'), source('Finance/LedgerAddress'), source('Finance/LedgerPosting'),
@@ -30,9 +28,9 @@ try {
   run('xcrun', [...flags, ...library, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(work, 'NessieUI.swiftmodule'),
     ...sources(join(root, 'packages/mobile-ui/ios/Sources/NessieUI'))])
   const inputs = ['-I', work, ...sources(join(ios, 'Finance')),
-    ...['ChatAPI', 'ChatAPI+ReadCache', 'ChatReadCache', 'NativeDeltaCodec', 'ChatWire', 'ChatAvatarImages', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
+    ...['ChatAPI', 'ChatAPI+ReadCache', 'ChatUploadProgress', 'AgentDisplayName', 'ChatReadCache', 'NativeDeltaCodec', 'ChatWire', 'ChatAvatarImages', 'AvatarVector', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'PersonStore', 'ChatSecretScan', 'SecretOnScreen', 'ChatPath',
       'NativeCompanionSupport', 'ClientsRecordFinanceAccess', 'ClientsRecordFinanceSummary',
-      'ClientsRecordFinanceSchedule'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
+      'ClientsRecordFinanceSchedule', 'Media/MediaKind'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
     join(test, 'TypecheckStubs.swift')]
   if (app) {
     const bundle = join(work, 'FinancePreview.app')

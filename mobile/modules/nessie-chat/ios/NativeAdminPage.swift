@@ -3,6 +3,7 @@ import SwiftUI
 
 struct NativeAdminPage<Catalog: View>: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.dynamicTypeSize) private var textSize
   @ObservedObject var api: ChatAPI
   let action: ChatAction
   @ViewBuilder let catalog: () -> Catalog
@@ -17,10 +18,14 @@ struct NativeAdminPage<Catalog: View>: View {
     return strings
   }
 
-  private func send(_ command: Int?, in snapshot: AdminSnapshot, clock: Date? = nil) {
+  private func send(_ command: Int?, in snapshot: AdminSnapshot, clock: Date? = nil, colour: String? = nil) {
     guard let command, api.isActive, api.adminScreen?.revision == snapshot.revision else { return }
     let items = snapshot.screen.sheet?.items ?? snapshot.screen.items
     let key = "\(snapshot.revision):\(command)"
+    if let colour {
+      action("admin", key + ":" + colour)
+      return
+    }
     if let clock {
       action("admin", key + ":" + String(Int64((clock.timeIntervalSince1970 * 1_000).rounded())))
       return
@@ -46,16 +51,41 @@ struct NativeAdminPage<Catalog: View>: View {
     if let snapshot = api.adminScreen, snapshot.path == api.path {
       if snapshot.screen.sessionView == .catalog {
         List {
+          holdNotice
           catalog()
           ForEach(snapshot.screen.items) { item in control(item, in: snapshot) }
         }
+        .refreshable { await reread() }
       } else {
-        NessieScreen {
+        NessieScreen(onRefresh: { await reread() }) {
+          holdNotice
           ForEach(snapshot.screen.items) { item in control(item, in: snapshot) }
         }
       }
     } else {
       NessieSpinner()
+    }
+  }
+
+  /// Why access is held, said on Credits and billing, the one place a manager may still open while it is
+  /// (`BillingAccessNotice` on the web). What it says comes with the colours.
+  @ViewBuilder private var holdNotice: some View {
+    if api.path.hasPrefix("/admin/billing"),
+      let notice = BillingNotice(palette.values["billingHold"], locale: palette.contentLocale) {
+      NessieNotice(notice.body, title: notice.title, tone: .warning) {}
+    }
+  }
+
+  /// Reads the screen again, as the web's pull to refresh refetches the page (`PhoneNavigationLayer`), and
+  /// ends when the controller has answered with a newer screen.
+  @MainActor private func reread() async {
+    let before = api.adminScreen?.revision ?? 0
+    guard api.isActive else { return }
+    action("refresh", "")
+    // A controller that does not answer must not leave the person holding the list.
+    let deadline = Date().addingTimeInterval(15)
+    while api.isActive, (api.adminScreen?.revision ?? 0) <= before, Date() < deadline {
+      try? await Task.sleep(for: .milliseconds(40))
     }
   }
 
@@ -140,6 +170,7 @@ struct NativeAdminPage<Catalog: View>: View {
           } else {
             NessieTextField(item.placeholder ?? "", text: value, isSecure: item.kind == .secret,
               hasError: item.error != nil)
+              .secretOnScreen(item.kind == .secret && !value.wrappedValue.isEmpty)
           }
         }
         .textInputAutocapitalization(verbatim ? .never : nil)
@@ -156,6 +187,9 @@ struct NativeAdminPage<Catalog: View>: View {
         get: { item.checked == true },
         set: { if $0 != item.checked { send(item.run, in: snapshot) } }
       )).disabled(item.run == nil || item.run == 0)
+    } else if item.kind == .colour {
+      NessieColorPicker(label, value: item.value ?? "") { send(item.run, in: snapshot, colour: $0) }
+        .disabled(item.disabled == true).nessiePageMargin()
     } else if let raw = item.value, let milliseconds = Double(raw) {
       NessieDateField(label, selection: Binding(
         get: { Date(timeIntervalSince1970: milliseconds / 1_000) },
@@ -224,10 +258,18 @@ struct NativeAdminPage<Catalog: View>: View {
   }
 
   @ViewBuilder private func imagePreview(_ item: AdminSnapshot.Item, label: String) -> some View {
+    if let drawing = item.drawing {
+      AdminDrawingPreview(drawing: drawing, label: label)
+    } else {
+      imagePreview(bytes: item.value, label: label)
+    }
+  }
+
+  @ViewBuilder private func imagePreview(bytes: String?, label: String) -> some View {
     let path = api.path.split(separator: "?").first
-    let paths = ["/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance"]
-    if paths.contains(String(path ?? "")) || path?.hasPrefix("/admin/agents/") == true,
-       let value = item.value, value.utf8.count < 200_000,
+    if api.showsPersonalSettings("profile", "appearance") || path == "/admin/organisation" || path == "/admin/finance"
+      || path?.hasPrefix("/admin/agents/") == true,
+       let value = bytes, value.utf8.count < 200_000,
        let data = Data(base64Encoded: value), let photo = UIImage(data: data) {
       NessieAvatar(name: label, image: Image(uiImage: photo), size: .xxl, shape: .tile)
     }
@@ -240,7 +282,8 @@ struct NativeAdminPage<Catalog: View>: View {
     case .keyReveal:
       AdminKeyReveal(api: api, item: item)
     case .code:
-      AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
+      AdminCopyField(item: item).privacySensitive(item.sensitive == true)
+        .secretOnScreen(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
     case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
@@ -256,10 +299,11 @@ struct NativeAdminPage<Catalog: View>: View {
     let label = item.label ?? ""
     let options = item.choices ?? []
     switch item.kind {
-    case .switchRow, .clock:
+    case .switchRow, .clock, .colour:
       preference(item, in: snapshot)
     case .row:
       AdminListRow(api: api, item: item, label: label, options: options, send: send)
+      if let lines = item.diff { AdminTextDiff(lines: lines).nessiePageMargin() }
     case .time, .dateTime, .field, .secret, .area, .toggle:
       formField(item, label: label, in: snapshot)
     case .imagePreview:
@@ -267,7 +311,7 @@ struct NativeAdminPage<Catalog: View>: View {
     case .mailBody, .mailFile:
       AdminMailItem(api: api, item: item).nessiePageMargin()
     case .markdown:
-      NessieRichText(attributed: AttributedString(NessieRichMarkdown(item.value ?? "").rendered))
+      NessieRichText(attributed: AttributedString(NessieRichMarkdown(item.value ?? "", size: textSize).rendered))
         .textSelection(.enabled).nessiePageMargin()
     case .message:
       NessieMessageRow(
@@ -321,19 +365,25 @@ extension AdminSnapshot {
   }
 }
 
+extension ChatAPI {
+  /// A person's own settings have one screen and two addresses, in Admin and in Your settings.
+  func showsPersonalSettings(_ names: String...) -> Bool {
+    let path = self.path.split(separator: "?").first
+    return names.contains { path == "/admin/personal/\($0)" || path == "/settings/\($0)" }
+  }
+}
+
 private struct AdminCopyField: View {
   let item: AdminSnapshot.Item
   @State private var copied = false
 
   var body: some View {
     NessieFormField(item.label ?? "") {
-      NessieCodeBlock(item.value ?? "")
+      if let lines = item.diff { AdminTextDiff(lines: lines) } else { NessieCodeBlock(item.value ?? "") }
       NessieButton((copied ? item.copied : item.copy) ?? "", variant: .secondary) {
         guard let value = item.value else { return }
         if item.sensitive == true {
-          UIPasteboard.general.setItems([["public.utf8-plain-text": value]], options: [
-            .localOnly: true, .expirationDate: Date().addingTimeInterval(1_800)
-          ])
+          SecretPasteboard.copy(value)
         } else {
           UIPasteboard.general.string = value
         }
@@ -350,6 +400,11 @@ private struct AdminCopyField: View {
 }
 
 private struct AdminListRow: View {
+  private struct Source: Equatable {
+    let portrait: String?
+    let drawing: AdminDrawing?
+  }
+
   let api: ChatAPI
   let item: AdminSnapshot.Item
   let label: String
@@ -357,11 +412,16 @@ private struct AdminListRow: View {
   let send: (Int?) -> Void
   @State private var picture: Image?
 
+  private var leading: NessieRowLeading {
+    if let mark = item.mark.flatMap(NessieMarkName.init(rawValue:)) { return .mark(mark) }
+    return item.avatar == true ? .avatar(NessieAvatar(name: label, image: picture)) : .none
+  }
+
   var body: some View {
     HStack(spacing: NessieSpace.s4) {
       NessieListRow(
-        label, subtitle: item.detail, meta: item.meta,
-        leading: item.avatar == true ? .avatar(NessieAvatar(name: label, image: picture)) : .none,
+        label, subtitle: item.diff == nil ? item.detail : nil, meta: item.meta,
+        leading: leading,
         accessory: item.run == nil ? .none : .chevron,
         destructive: item.danger == true, titleLines: .max, subtitleLines: .max,
         action: item.run.map { command in { send(command) } })
@@ -371,10 +431,14 @@ private struct AdminListRow: View {
         })
       }
     }
-    .task(id: item.portrait) {
+    .task(id: Source(portrait: item.portrait, drawing: item.drawing)) {
       picture = nil
-      let route = api.path.split(separator: "?").first
-      if route == "/admin/personal/appearance" || route == "/admin/organisation",
+      if let drawing = item.drawing {
+        let painted = await drawing.painted()
+        if !Task.isCancelled { picture = painted.map(Image.init(uiImage:)) }
+        return
+      }
+      if api.showsPersonalSettings("appearance") || api.path.split(separator: "?").first == "/admin/organisation",
          let url = item.portrait, url.hasPrefix("data:image/png;base64,"), url.utf8.count < 200_000,
          let data = Data(base64Encoded: String(url.dropFirst("data:image/png;base64,".count))),
          let image = UIImage(data: data) {
@@ -384,6 +448,20 @@ private struct AdminListRow: View {
       guard let path = item.portrait, path.hasPrefix("/api/"),
             let image = await ChatAvatarStore.shared.image(api, paths: [path]), !Task.isCancelled else { return }
       picture = Image(uiImage: image)
+    }
+  }
+}
+
+/// A page of the shared admin controllers, or the coding session one of them leads to.
+struct AdminPageRoot: View {
+  @ObservedObject var api: ChatAPI
+  let action: ChatAction
+
+  @ViewBuilder var body: some View {
+    if api.adminScreen?.screen.sessionView != nil, api.adminScreen?.path == api.path {
+      DevPage(api: api, path: api.path, action: action)
+    } else {
+      NativeAdminPage(api: api, action: action) { EmptyView() }
     }
   }
 }

@@ -8,7 +8,7 @@ struct InvoiceDraftEditor: View {
   var body: some View {
     let load = { try await DraftSnapshot.read(session, id: id) }
     FinanceRead(session: session, load: load) { snapshot, valid, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if !snapshot.state.isEmpty {
           DraftProblem(state: snapshot.state, retry: refresh)
         } else {
@@ -60,7 +60,7 @@ private struct DraftEditor: View {
   }
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: NessieSpace.s16) {
       if state == "gone" {
         NessieNotice(draftCopy("states.gone"))
       } else if !picking.isEmpty && editable {
@@ -133,6 +133,10 @@ private struct DraftEditor: View {
     if accepted["revision"].count > buffer.revision {
       let name = accepted["content"]["billTo"]["commercial"]["legalName"]["value"].text
       NessieValueRow(draftCopy("currentSaved"), value: name.isEmpty ? draftCopy("unnamed") : name)
+      let preview = accepted["preview"]
+      if preview != .null {
+        NessieValueRow(draftCopy("grossAmount"), value: financeAmount(preview, amount: preview["grossAmount"].text))
+      }
       NessieNotice(draftCopy("mergeHint"))
       NessieButton(draftCopy("continueCurrent")) {
         var next = buffer
@@ -276,11 +280,28 @@ private struct DraftEditor: View {
 private struct DraftPrevious: View {
   let content: ChatValue
   var body: some View {
-    ForEach(paths, id: \.self) { path in
-      let field = String(path.split(separator: ".").last ?? "")
-      let name = field == "0" ? "line1" : field == "1" ? "line2" : field
-      let value = content.atField(path)["value"].text
-      if !value.isEmpty { NessieValueRow(draftCopy("fields." + name), value: value) }
+    ForEach(paths, id: \.self) { row($0) }
+    ForEach(content["lines"].items.indices, id: \.self) { index in
+      NessieNotice(draftCopy("line", ["number": String(index + 1)]))
+      ForEach(DraftContent.lineFields, id: \.self) { row("lines.\(index)." + $0) }
+      tax(content.atField("lines.\(index).tax")["value"])
+    }
+  }
+
+  @ViewBuilder private func row(_ path: String) -> some View {
+    let field = String(path.split(separator: ".").last ?? "")
+    let name = field == "0" ? "line1" : field == "1" ? "line2" : field
+    let value = content.atField(path)["value"].text
+    if !value.isEmpty { NessieValueRow(draftCopy("fields." + name), value: value) }
+  }
+
+  @ViewBuilder private func tax(_ value: ChatValue) -> some View {
+    let mode = value["mode"].text
+    let rates = value["components"].items
+    if !mode.isEmpty { NessieValueRow(draftCopy("fields.tax"), value: draftCopy("tax." + mode)) }
+    ForEach(rates.indices, id: \.self) { index in
+      let rate = rates[index]["ratePercent"].text
+      if !rate.isEmpty { NessieValueRow(draftCopy("fields.rate", ["number": String(index + 1)]), value: rate) }
     }
   }
 
@@ -289,9 +310,6 @@ private struct DraftPrevious: View {
     for owner in DraftContent.addresses {
       paths += DraftContent.commercial.map { owner + "." + $0 }
       paths += DraftContent.address.map { owner + ".address." + $0 }
-    }
-    for index in content["lines"].items.indices {
-      paths += DraftContent.lineFields.map { "lines.\(index)." + $0 }
     }
     return paths
   }

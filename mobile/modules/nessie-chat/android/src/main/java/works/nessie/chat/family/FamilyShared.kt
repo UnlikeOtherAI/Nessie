@@ -283,9 +283,10 @@ internal fun PageSession.familyDayLine(task: JSONObject, now: Date): Pair<String
 }
 
 /** Whom an item can be for (`GET /api/v1/tasks/assignees`), the reader first. */
-internal data class FamilyPerson(val id: String, val name: String, val isSelf: Boolean)
+internal data class FamilyPerson(val id: String, val name: String, val isSelf: Boolean, val colour: String)
 
 internal fun familyRoster(users: List<JSONObject>, me: String): List<FamilyPerson> {
-    val people = users.map { FamilyPerson(it.id, it.text("displayName"), it.id == me) }
-    return people.filter { it.isSelf } + people.filter { !it.isSelf }
+    val ordered = users.filter { it.id == me } + users.filter { it.id != me }
+    val colours = FamilyColour.inTurn(ordered.map { it.id to it.text("colour") })
+    return ordered.map { FamilyPerson(it.id, it.text("displayName"), it.id == me, colours[it.id].orEmpty()) }
 }

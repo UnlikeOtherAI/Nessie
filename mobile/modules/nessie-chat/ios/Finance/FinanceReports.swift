@@ -19,7 +19,7 @@ struct FinanceReports: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { report, valid, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         workspace(report, valid: valid)
       })
     }
@@ -115,14 +115,7 @@ private struct CashReport: View {
   var body: some View {
     FinanceRead(session: session, load: load) { data, current, refresh in
       let open: (String) -> Void = { if current() { session.open($0) } }
-      let balances = data["balances"].items
-      NessieSection(reportCopy("cashBalances")) {
-        if balances.isEmpty { NessieNotice(reportCopy("noAccounts")) }
-        ForEach(balances.indices, id: \.self) { index in
-          let row = balances[index]
-          NessieValueRow(row["currency"].text, value: financeAmount(row))
-        }
-      }
+      FinanceCashBalances(overview: .object(["balances": data["balances"], "through": .string(report.until)]))
       NessieNotice(reportCopy("cashFlowHelp")).nessiePageMargin()
       let totals = data["totals"].items
       ForEach(totals.indices, id: \.self) { index in
@@ -230,7 +223,7 @@ private struct CashReport: View {
     }
     ForEach(data["exports"].items, id: \.id) { item in
       ForEach(["csv", "json"], id: \.self) { format in
-        let title = financeCopy("cashReports.download" + format, ["date": item["savedAt"].text])
+        let title = financeCopy("cashReports.download" + format, ["date": financeInstant(item["savedAt"].text)])
         FinanceDownload(session: session, title: title, name: "cash-report-\(report.since)--\(report.until).\(format)",
                         path: "cash/reports/exports/" + item.id + "/" + format, current: current)
       }

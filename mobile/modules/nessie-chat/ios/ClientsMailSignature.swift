@@ -14,8 +14,9 @@ struct ClientsMailSignature: View {
   @State private var busy = false
   @State private var reload = 0
   private var path: String {
-    let id = (account["source"].text == "gmail" ? "comms:" : "mailbox:") + account.id
-    return "/api/v1/identity/accounts/" + ClientsMailRoute.encode(id) + "/signature"
+    let provider = ["gmail", "microsoft"].contains(account["source"].text)
+    let id = (provider ? "comms:" : "mailbox:") + account.id
+    return "/api/v1/identity/accounts/" + ChatPath.encodedRouteSegment(id) + "/signature"
   }
   private var template: ChatValue {
     catalog["templates"].items.first { $0.id == catalog["signatureId"].text } ?? overview["template"]
@@ -27,6 +28,7 @@ struct ClientsMailSignature: View {
   }
   var body: some View {
     Group {
+      if catalog == .null && settings == .null && overview == .null && error == nil { LoadStandIn() }
       if catalog["canChoose"].yes && !catalog["templates"].items.isEmpty {
         Picker(mailText("sig.library.myChoice"), selection: Binding(get: { catalog["signatureId"].text }, set: { id in
           Task { await updateChoice(id) }
@@ -61,7 +63,7 @@ struct ClientsMailSignature: View {
         (overview, catalog) = try await (summary, choices)
         guard !Task.isCancelled, configured else { return }
         settings = try await api.get(path)
-        async let fields = api.get("/api/v1/comms/email-signature/values/" + ClientsMailRoute.encode(api.userID))
+        async let fields = api.get("/api/v1/comms/email-signature/values/" + ChatPath.encodedRouteSegment(api.userID))
         async let person = api.get("/api/auth/me")
         let (details, me) = try await (fields, person)
         var values: [String: String] = [:]
@@ -131,7 +133,9 @@ private struct ClientsMailSignatureImage: View {
   let path: String
   @State private var image: UIImage?
   var body: some View {
-    Group { if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 100) } }
+    Group {
+      if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 100) } else { LoadStandIn() }
+    }
       .task(id: path) {
         image = nil
         if let bytes = try? await api.bytes(path), !Task.isCancelled, api.isActive {

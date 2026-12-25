@@ -1,20 +1,16 @@
 package works.nessie.chat
 
-import android.net.Uri
 import expo.modules.kotlin.Promise
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody
 import okhttp3.Response
-import okio.BufferedSink
 import org.json.JSONObject
 import org.json.JSONArray
 import java.io.File
@@ -22,18 +18,21 @@ import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** Credentials and all network calls are owned by a single mounted route. */
 class NessieChatModule : Module() {
-    private class Grant(val origin: HttpUrl, val scope: List<String>, var token: String) {
+    internal class Grant(val origin: HttpUrl, val scope: List<String>, var token: String) {
         val calls = mutableMapOf<String, Call>()
+        /** Requests that wait for a newer bearer. One that is cancelled meanwhile is not sent again. */
+        val renewing = mutableSetOf<String>()
         val activity = mutableSetOf<okhttp3.WebSocket>()
         val files = mutableListOf<File>()
     }
-    private val grants = mutableMapOf<String, Grant>()
+    internal val grants = mutableMapOf<String, Grant>()
     // Only a route identity is observable. The credential never becomes Compose state.
     internal val routes = MutableStateFlow<Map<String, PageRoute>>(emptyMap())
     internal val dictation = PageDictation { id, command ->
@@ -47,67 +46,30 @@ class NessieChatModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidChat")
-        Events("onChatStream", "onDictation", "onClientRender")
+        Events("onDictation", "onClientRender", "onDrawing", "onShake")
+        OnCreate { DrawingReader.send = { sendEvent("onDrawing", it) } }
+        Function("drawingConnected") { connected: Boolean -> DrawingReader.connect(connected) }
+        Function("drawingReply") { id: String, json: String -> DrawingReader.receive(id, json) }
+        AsyncFunction("takeScreenshot") { generation: String, promise: Promise ->
+            val activity = appContext.currentActivity
+            if (activity == null) promise.resolve(false)
+            else ShakeReport.photograph(activity, generation) { promise.resolve(it) }
+        }.runOnQueue(Queues.MAIN)
         Function("clientBlockId") { UUID.randomUUID().toString() }
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
-        Constant("dictationVersion") { 1 }
-        Constant("financeSections") {
-            listOf("menu", "receipts", "payroll", "issuer", "payrollSetup", "access", "businesses", "compliance", "settlements", "documents", "preparations", "drafts", "customers", "banks", "bank", "payables", "cashPlans", "bookReceipt", "reporting", "reports", "labels", "movement", "ledger", "monthEnd", "expenseReview", "ownPayslips", "ownDetails", "time", "home", "cash", "cashEdit", "cashLookup")
-        }
         AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
             dictation.transcribe(key, pcm, promise)
         }
         Function("dictationConnected") { connected: Boolean -> dictation.connect(connected) }
         Function("dictationReply") { id: String, json: String -> dictation.reply(id, json) }
         Function("dictationEvent") { json: String -> dictation.event(json) }
-        Function("admit") { data: Map<String, String>, origin: String ->
-            admit(data, origin)
-            if (data["path"] == "/channels") startup.remember(context, data, origin)
+        Function("presentIncomingCall") { callId: String, channelId: String ->
+            IncomingCalls.present(callId, channelId)
         }
-        AsyncFunction("restoreLaunch") { origin: String, admin: String ->
-            val result = runCatching { startup.restore(context, client, origin, admin) }
-            synchronized(grants) {
-                endLaunch()
-                launchSession = result.getOrNull()
-                mapOf("scope" to launchSession?.scope.orEmpty(),
-                    "rejected" to (result.exceptionOrNull() is AndroidSessionStart.Rejected))
-            }
+        Function("keepReads") { origin: String, user: String, teams: List<Map<String, String>> ->
+            ReadScopes.keep(context, origin, user, teams)
         }
-        AsyncFunction("renewLaunch") { owner: String, revision: String ->
-            renewLaunch(owner, revision)
-        }
-        Function("openLaunch") { path: String, section: String ->
-            synchronized(grants) {
-                val session = launchSession ?: return@synchronized ""
-                if (!session.permits(path, section)) return@synchronized ""
-                val owner = UUID.randomUUID().toString()
-                admit(session.grant + mapOf("owner" to owner, "path" to path), session.origin)
-                val previous = session.owner
-                val sheet = AndroidSessionStart.isSheet(path)
-                val retain = sheet && previous != null &&
-                    routes.value[previous]?.address?.let { !AndroidSessionStart.isSheet(it) } == true
-                if (retain) session.parentOwner = previous else previous?.let(::retire)
-                if (!sheet) {
-                    session.parentOwner?.let(::retire)
-                    session.parentOwner = null
-                }
-                session.owner = owner
-                owner
-            }
-        }
-        Function("dismissLaunchSheet") { child: String, parent: String ->
-            synchronized(grants) {
-                val session = launchSession ?: return@synchronized false
-                if (session.owner != child || session.parentOwner != parent || parent !in grants) {
-                    return@synchronized false
-                }
-                retire(child)
-                session.owner = parent
-                session.parentOwner = null
-                true
-            }
-        }
-        Function("endLaunch") { synchronized(grants) { endLaunch() } }
+        Function("admit") { data: Map<String, String>, origin: String -> admit(data, origin) }
         Function("adminScreen") { owner: String, wire: String ->
             val snapshot = runCatching { JSONObject(wire) }.getOrNull() ?: return@Function
             synchronized(grants) {
@@ -118,6 +80,7 @@ class NessieChatModule : Module() {
                 }
             }
         }
+        Function("assistant") { wire: String -> AssistantStore.receive(wire) }
         Function("accounts") { owner: String, wire: String ->
             synchronized(grants) {
                 val current = routes.value[owner] ?: return@synchronized
@@ -130,117 +93,47 @@ class NessieChatModule : Module() {
                 if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
             }
             if (owner.isEmpty()) {
-                OutboxStore.clear()
-                OutboxOrder.clear()
-                OutboxEdits.clear()
+                FinanceAdmissionLease.clear()
+                clearOutbox()
                 PageReadCache.clear()
                 NativeReadCache.shared.clear()
-                FinanceAdmissionLease.clear()
-                (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }
-        Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
-        OnDestroy {
+        // One person's session in one team is over. `AndroidPagesModule` drops what its screens had read.
+        Function("retireScope") { generation: String ->
             synchronized(grants) {
-                endLaunch(); grants.keys.toList().forEach(::retire); OutboxStore.clear()
-                OutboxEdits.clear(); PageReadCache.clear(); NativeReadCache.shared.clear()
-                FinanceAdmissionLease.clear()
+                grants.filterValues { it.scope.first() == generation }.keys.forEach(::retire)
+                clearOutbox()
+            }
+            FinanceAdmissionLease.clear()
+            ShakeReport.forget(generation)
+        }
+        OnActivityEntersForeground {
+            appContext.currentActivity?.let(SecretClipboard::returned)
+            ShakeReport.listen(context) {
+                val ready = appContext.currentActivity?.let(ShakeReport::ready) == true
+                if (ready) sendEvent("onShake", emptyMap<String, Any>())
             }
         }
-        AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
-            try {
-                perform(owner, id, options, { promise.resolve(it) }, { code, message, e, detail ->
-                    // The JS transport unpacks this pair. Never forward the full error payload.
-                    val apiCode = detail?.opt("code") as? String
-                    val reason = if (options["errorDetail"] == "1" && !apiCode.isNullOrEmpty()) {
-                        "nessie-http:" + JSONObject().put("code", apiCode).put("message", message.orEmpty())
-                    } else message
-                    promise.reject(code, reason, e)
-                })
+        OnActivityEntersBackground {
+            FinanceAdmissionLease.clear()
+            ShakeReport.stop()
+        }
+        OnDestroy {
+            FinanceAdmissionLease.clear()
+            ShakeReport.stop()
+            DrawingReader.connect(false)
+            DrawingReader.send = null
+            synchronized(grants) {
+                grants.keys.toList().forEach(::retire); clearOutbox()
+                PageReadCache.clear(); NativeReadCache.shared.clear()
             }
-            catch (error: Exception) { promise.reject("ERR_CHAT_REQUEST", error.message, error) }
         }
     }
 
-    private val startup = AndroidSessionStart()
-    private var launchSession: AndroidSessionStart.Session? = null
+    private fun clearOutbox() { OutboxStore.clear(); OutboxOrder.clear(); OutboxEdits.clear() }
 
-    internal fun listLaunchAccounts(owner: String) {
-        val session = synchronized(grants) {
-            launchSession?.takeIf { it.owner == owner && routes.value[owner]?.address == "/account-menu" }
-        } ?: return
-        val accounts = runCatching { startup.accounts(client, session) }.getOrNull() ?: return
-        synchronized(grants) {
-            if (launchSession !== session || session.owner != owner) return
-            val current = routes.value[owner] ?: return
-            routes.value += owner to current.copy(accounts = accounts)
-        }
-    }
-
-    private fun renewLaunch(owner: String, revision: String): String {
-        val previous = synchronized(grants) {
-            val active = launchSession ?: return "stale"
-            if (!active.owns(owner) || routes.value[owner]?.revision?.toString() != revision) return "stale"
-            // A new credential immediately refused a second time needs account recovery.
-            if (active.renewedAt?.let { android.os.SystemClock.elapsedRealtime() - it < 10_000 } == true) {
-                return "unavailable"
-            }
-            active
-        }
-        // Keep network I/O outside the grant lock. A navigation can change which
-        // owners need the new credential while the request is in flight.
-        val fresh = try {
-            startup.restore(context, client, previous.origin, previous.grant.getValue("adminOrigin"), previous)
-        } catch (_: AndroidSessionStart.Rejected) {
-            retireFailedScope(owner)
-            return "rejected"
-        } catch (_: Exception) {
-            null
-        } ?: return "unavailable"
-        synchronized(grants) {
-            if (previous !== launchSession) return "stale"
-            val owners = listOfNotNull(previous.parentOwner, previous.owner)
-            val active = owners.map { routes.value[it] ?: return "unavailable" }
-            if (active.any { !fresh.permits(it.address) }) {
-                retireFailedScope(owner)
-                endLaunch()
-                return "restricted"
-            }
-            fresh.owner = previous.owner
-            fresh.parentOwner = previous.parentOwner
-            fresh.renewedAt = android.os.SystemClock.elapsedRealtime()
-            launchSession = fresh
-            // The owner and generation stay stable. Only reads restart on a new revision.
-            for (route in active) {
-                admit(fresh.grant + mapOf("owner" to route.owner, "path" to route.address), fresh.origin, renewed = true)
-            }
-            return "renewed"
-        }
-    }
-
-    private fun retireFailedScope(owner: String) {
-        routes.value[owner]?.let { r ->
-            val scope = listOf(r.origin, r.user, r.organization, r.team).joinToString("|")
-            NativeReadCache.shared.retireScope(scope, r.generation)
-        }
-    }
-
-    private fun endLaunch() {
-        val previous = launchSession ?: return
-        launchSession = null
-        previous.owner?.let(::retire)
-        previous.parentOwner?.let(::retire)
-        // A hosted session owns a different generation, even for the same team.
-        AgentCalls.retire(previous.grant.getValue("generation"))
-        PageReadCache.retire(previous.grant.getValue("generation"))
-        NativeReadCache.shared.retire(previous.grant.getValue("generation"))
-        FinanceAdmissionLease.clear()
-        OutboxStore.clear()
-        OutboxOrder.clear()
-        OutboxEdits.clear()
-    }
-
-    private fun admit(data: Map<String, String>, origin: String, renewed: Boolean = false) {
+    private fun admit(data: Map<String, String>, origin: String) {
         val url = origin.toHttpUrl()
         require(url.encodedPath == "/" && url.query == null && url.fragment == null
             && url.username.isEmpty() && url.password.isEmpty()
@@ -252,34 +145,28 @@ class NessieChatModule : Module() {
             val existing = grants[owner]
             val token = data.getValue("token")
             if (existing == null) grants[owner] = Grant(url, scope, token)
-            else {
-                require(existing.scope == scope && existing.origin == url)
-            }
+            else require(existing.scope == scope && existing.origin == url)
             val previous = routes.value[owner]
-            val revision = (previous?.revision ?: 0) + if (!renewed && existing?.token == token) 0 else 1
+            val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+            if (existing != null && existing.token != token) FinanceAdmissionLease.clear()
             if (existing != null) existing.token = token
-            val route = PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
-                data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),
-                origin, data["messageLinkEntry"].orEmpty(),
-                runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
-                data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
-                    ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
-                data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty(),
-                data["nativeBrowserClientId"], previous?.adminScreen, data["adminPage"])
+            val route = pageRoute(data, origin, revision, previous)
             OutboxEdits.enter(route)
             ChannelsLaunchCache.enter(context, route)
-            NativeReadCache.shared.configureDiskRoot(File(context.noBackupFilesDir, "nessie-read-cache-v1"))
+            ReadScopes.open(context)
+            PersonStore.files(context).arrived(route.user)
             routes.value += owner to route
         }
     }
 
-    private fun retire(owner: String) {
+    internal fun retire(owner: String) {
         val grant = grants.remove(owner) ?: return
         renderer.retire(owner)
         dictation.retire(owner)
         PageConsent.retire(owner)
         routes.value -= owner
         grant.token = ""
+        grant.renewing.clear()
         grant.calls.values.forEach(Call::cancel)
         grant.activity.forEach { it.cancel() }
         grant.files.forEach(File::delete)
@@ -287,20 +174,34 @@ class NessieChatModule : Module() {
 
     internal suspend fun request(route: PageRoute, options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String =
         if (options["kind"] == "render") renderer.render(route.owner, options) { route.owner in routes.value }
-        else if (options["kind"] == "inboxActivity") {
-            val request = synchronized(grants) {
+        else if (options["kind"] == "inboxActivity" || options["kind"] == "browserCanvas") {
+            val canvas = options["kind"] == "browserCanvas"
+            val path = if (canvas) requireNotNull(options["path"]) else "/api/v1/messaging/activity"
+            require(!canvas || path.startsWith("/api/v1/executors/browser-sessions/") && path.endsWith("/canvas"))
+            val (refused, request) = synchronized(grants) {
                 val grant = grants[route.owner] ?: throw kotlinx.coroutines.CancellationException()
-                Request.Builder().url(requireNotNull(grant.origin.resolve("/api/v1/messaging/activity")))
+                grant.token to Request.Builder().url(requireNotNull(grant.origin.resolve(path)))
                     .header("Authorization", "Bearer ${grant.token}").build()
             }
-            listenForInboxActivity(streaming, request, route, register = { socket, open ->
-                synchronized(grants) {
-                    val grant = grants[route.owner]
-                    if (!open) grant?.activity?.remove(socket)
-                    else if (grant == null || routes.value[route.owner]?.revision != route.revision) socket.cancel()
-                    else grant.activity.add(socket)
+            try {
+                val register = { socket: okhttp3.WebSocket, open: Boolean ->
+                    synchronized(grants) {
+                        val grant = grants[route.owner]
+                        if (!open) grant?.activity?.remove(socket)
+                        else if (grant == null || routes.value[route.owner]?.revision != route.revision) socket.cancel()
+                        else grant.activity.add(socket)
+                    }
+                    Unit
                 }
-            }, receive = requireNotNull(receive))
+                if (canvas) listenForBrowserCanvas(streaming, request, route, path, register, requireNotNull(receive))
+                else listenForInboxActivity(streaming, request, inboxScopes(route, options["dashboard"]), route, register,
+                    requireNotNull(receive))
+            } catch (error: PageFailure) {
+                val session = PageSessionSource.of(refused)
+                if (error.code != "HTTP_401" || session == null) throw error
+                // The screen opens an ended socket again, now with the newer bearer.
+                if (!renew(session, refused)) throw PageFailure(error.code, error.detail, settled = true)
+            }
             ""
         } else suspendCancellableCoroutine { continuation ->
             val id = "page-" + UUID.randomUUID()
@@ -318,25 +219,71 @@ class NessieChatModule : Module() {
                     if (continuation.isActive) pendingPreview = file else file.delete()
                 }
                 continuation.resume(value)
-            }, { code, _, _, detail ->
-                continuation.resumeWithException(PageFailure(code, detail))
+            }, { code, detail ->
+                val settled = bearer(route.owner)?.let(PageSessionSource::of) != null
+                continuation.resumeWithException(PageFailure(code, detail, settled))
             }, receive)
             continuation.invokeOnCancellation {
                 synchronized(grants) {
-                    grants[route.owner]?.calls?.get(id)?.cancel()
+                    cancel(route.owner, id)
                     pendingPreview?.delete()
                 }
             }
         }
 
+    private fun bearer(owner: String): String? = synchronized(grants) { grants[owner]?.token }
+
+    private fun cancel(owner: String, id: String) {
+        synchronized(grants) {
+            grants[owner]?.renewing?.remove(id)
+            grants[owner]?.calls?.get(id)?.cancel()
+        }
+    }
+
+    /** Every page that holds the refused bearer takes the newer one. Its revision stays, so no read restarts. */
+    private suspend fun renew(session: PageSessionAuthority, refused: String): Boolean {
+        val newer = session.renew(refused) ?: return false
+        FinanceAdmissionLease.clear()
+        synchronized(grants) { grants.values.filter { it.token == refused }.forEach { it.token = newer } }
+        return true
+    }
+
+    /** A bearer the app's own session issued is renewed here, and the refused request is sent once more. */
     private fun perform(owner: String, id: String, options: Map<String, String>, resolve: (String) -> Unit,
-                        reject: (String, String?, Throwable?, JSONObject?) -> Unit,
-                        receive: ((PageEvent) -> Unit)? = null) {
+                        reject: (String, JSONObject?) -> Unit, receive: ((PageEvent) -> Unit)?) {
+        val refused = bearer(owner)
+        val route = routes.value[owner]
+        send(owner, id, options, resolve, { code, detail ->
+            val session = if (code == "HTTP_401") refused?.let(PageSessionSource::of) else null
+            if (refused == null || session == null) return@send reject(code, detail)
+            synchronized(grants) {
+                grants[owner]?.takeIf { it.calls[id]?.isCanceled() != true }?.renewing?.add(id)
+            }
+            appContext.backgroundCoroutineScope.launch {
+                try {
+                    val renewed = renew(session, refused)
+                    // A bearer is refused before the request is acted on, so a write is sent again too.
+                    val wanted = synchronized(grants) { grants[owner]?.renewing?.remove(id) == true }
+                    if (renewed && wanted) send(owner, id, options, resolve, { again, body ->
+                        // The newer bearer is refused too: this session may read nothing any more.
+                        if (again == "HTTP_401") ReadScopes.refuse(route)
+                        reject(again, body)
+                    }, receive)
+                    else reject(code, detail)
+                } catch (_: Exception) {
+                    reject("ERR_CHAT_REQUEST", null)
+                }
+            }
+        }, receive)
+    }
+
+    private fun send(owner: String, id: String, options: Map<String, String>, resolve: (String) -> Unit,
+                     reject: (String, JSONObject?) -> Unit, receive: ((PageEvent) -> Unit)?) {
         val kind = options.getValue("kind")
         val path = options.getValue("path")
         val method = options.getValue("method")
         val (delta, early) = NativeDeltaHttp.prepare(routes.value[owner], kind, path, method, options)
-        if (early == NativeDeltaHttp.CACHE_MISS_SENTINEL) { reject("CACHE_MISS", "Cache miss", null, null); return }
+        if (early == NativeDeltaHttp.CACHE_MISS_SENTINEL) { reject("CACHE_MISS", null); return }
         if (early != null) { resolve(early); return }
         val grant: Grant
         val call: Call
@@ -347,14 +294,15 @@ class NessieChatModule : Module() {
             require(sameOrigin(target, grant.origin) && target.encodedPath.startsWith("/api/"))
             val builder = Request.Builder().url(target).header("Authorization", "Bearer ${grant.token}")
             NativeDeltaHttp.attachHeaders(builder, delta, options)
-            NativeDeltaHttp.attachFinanceHeaders(builder, method, target)
+            builder.financeReadHeaders(method, target)
+            builder.buildReadHeaders(method, target)
             if (method != "GET") builder.header("Origin", grant.origin.toString().removeSuffix("/"))
             if (kind == "stream") {
                 builder.header("Accept", "text/event-stream")
                 options["after"]?.takeIf { it.isNotEmpty() }?.let { builder.header("Last-Event-ID", it) }
             }
             val body = when {
-                kind == "upload" -> uploadBody(options)
+                kind == "upload" -> uploadBody(options, context.contentResolver, uploadProgress(receive))
                 method == "GET" -> null
                 else -> pageJsonBody(method, target.encodedPath, options["body"].orEmpty())
             }
@@ -369,9 +317,10 @@ class NessieChatModule : Module() {
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 synchronized(grants) { grant.calls.remove(id) }
-                reject("ERR_CHAT_NETWORK", e.message, e, null)
+                reject("ERR_CHAT_NETWORK", null)
             }
             override fun onResponse(call: Call, response: Response) {
+                var held = call
                 try {
                     var next = response
                     var hops = 0
@@ -382,13 +331,7 @@ class NessieChatModule : Module() {
                                 && url.username.isEmpty() && url.password.isEmpty())
                             val request = if (sameOrigin(url, previous.request.url)) previous.request.newBuilder().url(url)
                                 else {
-                                    val cleanPath = path.substringBefore('?')
-                                    val allowCrossOrigin = ((kind == "download" || kind == "attachmentPreview") &&
-                                        cleanPath.startsWith("/api/attachments/")) ||
-                                        (kind == "avatar" && (cleanPath.startsWith("/api/attachments/") ||
-                                            (cleanPath.startsWith("/api/v1/identity/users/") && cleanPath.endsWith("/avatar")) ||
-                                            (cleanPath.startsWith("/api/v1/identity/team/members/") && cleanPath.endsWith("/avatar"))))
-                                    require(allowCrossOrigin && url.isHttps)
+                                    require(mayLeaveOrigin(kind, path) && url.isHttps)
                                     Request.Builder().url(url)
                                 }
                             client.newCall(request.build())
@@ -396,104 +339,64 @@ class NessieChatModule : Module() {
                         synchronized(grants) {
                             check(grants[owner] === grant && grant.calls[id]?.isCanceled() == false)
                             grant.calls[id] = redirected
+                            held = redirected
                         }
                         next = redirected.execute()
                     }
                     next.use { result ->
-                        val allowNotModified = delta.allowsDelta && !delta.isDeltaRetry &&
-                            delta.cachedRecord != null && result.code == 304
+                        val allowNotModified = NativeDeltaHttp.isConditionalNotModified(delta, options, result.code)
                         if (!result.isSuccessful && !allowNotModified) {
                             NativeDeltaHttp.noteFailure(delta, result.code)
                             val detail = runCatching {
                                 JSONObject(result.peekBody(65536).string()).getJSONObject("error")
                             }.getOrNull()
-                            val message = detail?.opt("message") as? String
-                            reject("HTTP_${result.code}", message ?: result.message, null, detail)
+                            reject("HTTP_${result.code}", detail)
                             return@use
                         }
                         val syncAtHeader = result.header("X-Nessie-Sync-At")
                         if (delta.scope.isNotEmpty() && !syncAtHeader.isNullOrEmpty()) {
                             NativeReadCache.shared.recordSyncAt(delta.scope, path, syncAtHeader)
                         }
+                        NativeDeltaHttp.trackConditionalEtag(delta, options, path, result.header("ETag"))
                         val body = result.body
                         val value = when (kind) {
-                            "stream" -> NativeDeltaHttp.readSse(path, requireNotNull(body)) { name, cursor, data ->
-                                if (receive != null) receive(PageEvent(name, cursor, data))
-                                else sendEvent("onChatStream", mapOf("owner" to owner, "id" to id,
-                                    "event" to name, "cursor" to cursor, "data" to data))
+                            "stream" -> {
+                                readEventStream(path, requireNotNull(body)) { name, cursor, data ->
+                                    NativeDeltaHttp.noteLiveEvent(delta)
+                                    receive?.invoke(pageEvent(path, name, cursor, data))
+                                }
+                                ""
                             }
-                            "avatar" -> NativeDeltaHttp.readAvatar(requireNotNull(body))
-                            "download", "attachmentPreview" -> {
-                                val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }
-                                val file = File.createTempFile("chat-", suffix?.let { ".$it" } ?: ".bin", context.cacheDir)
-                                try {
-                                    val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
-                                    val b = requireNotNull(body)
-                                    check(b.contentLength() <= limit)
-                                    file.outputStream().use { output ->
-                                        val input = b.byteStream()
-                                        val buffer = ByteArray(16_384)
-                                        var remaining = limit
-                                        while (true) {
-                                            val count = input.read(buffer)
-                                            if (count == -1) break
-                                            check(count <= remaining)
-                                            remaining -= count
-                                            output.write(buffer, 0, count)
-                                        }
-                                    }
-                                    synchronized(grants) { check(grants[owner] === grant); grant.files.add(file) }
-                                } catch (error: Exception) { file.delete(); throw error }
-                                Uri.fromFile(file).toString()
+                            "avatar" -> readAvatar(requireNotNull(body))
+                            "download", "attachmentPreview" -> readDownload(
+                                requireNotNull(body), options, context.cacheDir,
+                            ) { file ->
+                                synchronized(grants) { check(grants[owner] === grant); grant.files.add(file) }
                             }
                             else -> {
                                 synchronized(grants) { check(grants[owner] === grant) }
-                                NativeDeltaHttp.noteMutationOnComplete(delta)
-                                val resolved = NativeDeltaHttp.resolveJson(delta, result, syncAtHeader)
-                                if (resolved == null && !delta.isDeltaRetry) {
-                                    perform(owner, id, options + ("deltaRetry" to "1"), resolve, reject, receive)
-                                    return@use
+                                if (result.code == 304 && !delta.allowsDelta) {
+                                    NativeDeltaHttp.NOT_MODIFIED_SENTINEL
+                                } else {
+                                    NativeDeltaHttp.noteMutationOnComplete(delta)
+                                    val resolved = NativeDeltaHttp.resolveJson(delta, result, syncAtHeader)
+                                    if (resolved == null && !delta.isDeltaRetry) {
+                                        perform(owner, id, options + ("deltaRetry" to "1"), resolve, reject, receive)
+                                        return@use
+                                    }
+                                    resolved ?: throw IllegalStateException("Delta response could not be resolved")
                                 }
-                                resolved ?: throw IllegalStateException("Delta response could not be resolved")
                             }
                         }
                         synchronized(grants) { check(grants[owner] === grant) }
                         resolve(value)
                     }
-                } catch (e: Exception) { reject("ERR_CHAT_NETWORK", e.message, e, null) }
-                finally { synchronized(grants) { if (grant.calls[id] === call) grant.calls.remove(id) } }
+                } catch (_: Exception) { reject("ERR_CHAT_NETWORK", null) }
+                // A refused request may have been sent again under the same id by now.
+                finally { synchronized(grants) { if (grant.calls[id] === held) grant.calls.remove(id) } }
             }
         })
     }
 
     private fun sameOrigin(a: HttpUrl, b: HttpUrl) = a.scheme == b.scheme && a.host == b.host && a.port == b.port
-
-    private fun uploadBody(options: Map<String, String>): RequestBody {
-        val uri = Uri.parse(options.getValue("uri"))
-        require(uri.scheme in setOf("content", "file"))
-        val part = object : RequestBody() {
-            override fun contentType() = options.getValue("mimeType").toMediaType()
-            override fun writeTo(sink: BufferedSink) {
-                val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
-                requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    var total = 0L
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        check(total <= limit) { "Attachment too large" }
-                        sink.write(buffer, 0, count)
-                    }
-                }
-            }
-        }
-        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
-        options["fields"]?.let { data ->
-            val fields = JSONObject(data)
-            for (key in fields.keys()) form.addFormDataPart(key, fields.getString(key))
-        }
-        return form
-            .addFormDataPart("file", options.getValue("name").replace(Regex("[\\r\\n\"\\\\]"), "_"), part).build()
-    }
 }

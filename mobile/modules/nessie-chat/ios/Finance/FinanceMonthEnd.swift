@@ -3,6 +3,28 @@ import SwiftUI
 
 func reportCopy(_ key: String) -> String { financeCopy("cashReports." + key) }
 
+/// The last five years of months, newest first, and the month in the address when it is none of them.
+private func monthChoices(_ selected: String) -> [NessieOption<String>] {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = .gmt
+  let name = DateFormatter()
+  name.locale = chatLocale()
+  name.calendar = calendar
+  name.timeZone = .gmt
+  name.setLocalizedDateFormatFromTemplate("LLLLyyyy")
+  let value = DateFormatter()
+  value.locale = Locale(identifier: "en_US_POSIX")
+  value.calendar = calendar
+  value.timeZone = .gmt
+  value.dateFormat = "yyyy-MM"
+  var months = (0..<60).compactMap { calendar.date(byAdding: .month, value: -$0, to: Date()) }
+    .map { NessieOption(value.string(from: $0), name.string(from: $0)) }
+  if !months.contains(where: { $0.value == selected }), let date = value.date(from: selected) {
+    months.append(NessieOption(selected, name.string(from: date)))
+  }
+  return months
+}
+
 private struct MonthAccess {
   let month: String
   let payroll: Bool
@@ -15,11 +37,11 @@ struct FinanceMonthEnd: View {
 
   var body: some View {
     FinanceRead(session: session, load: access) { access, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         let selected = month ?? access.month
         NessieFormField(reportCopy("packageMonth"), isRequired: true) {
-          NessieTextField("YYYY-MM", text: Binding(get: { selected }, set: { month = $0 }))
-            .keyboardType(.numbersAndPunctuation)
+          NessieSelect(reportCopy("packageMonth"), selection: Binding(get: { selected }, set: { month = $0 }),
+                       options: monthChoices(selected))
         }.nessiePageMargin()
         if let period = FinanceMonth(selected) {
           if access.cash {

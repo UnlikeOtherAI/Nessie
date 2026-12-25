@@ -1,5 +1,19 @@
 import Foundation
 
+/// The business this person last chose in this team, kept as the web keeps it, so that every Finance
+/// address without an `entityId` opens it. It is all Finance keeps on the device.
+enum FinanceBusiness {
+  private static func key(_ session: FinanceSession) -> String {
+    PersonStore.key("finance.entity." + session.api.teamID, user: session.api.userID)
+  }
+
+  static func chosen(_ session: FinanceSession) -> String? { UserDefaults.standard.string(forKey: key(session)) }
+
+  static func choose(_ id: String, _ session: FinanceSession) {
+    UserDefaults.standard.set(id, forKey: key(session))
+  }
+}
+
 struct FinanceEntities {
   let rows: [ChatValue]
   let id: String?
@@ -21,7 +35,11 @@ struct FinanceEntities {
       id = matches.count == 1 ? matches.first?.id : nil
       invalid = id == nil
     } else {
-      id = active.first(where: { $0.id == page["defaultEntityId"].text })?.id ?? active.first?.id
+      // A business the person can no longer see gives way to the team's default.
+      let chosen = FinanceBusiness.chosen(session)
+      id = [chosen, page["defaultEntityId"].text].lazy.compactMap { wanted in
+        active.first(where: { $0.id == wanted })?.id
+      }.first ?? active.first?.id
       invalid = false
     }
   }

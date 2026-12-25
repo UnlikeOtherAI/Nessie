@@ -7,13 +7,12 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Í iPhone (forskoðuninni, iOS 17 eða nýrra) byrjarðu á flipanum <strong>Rásir</strong> og opnar samtalið. Samþykktar- og heimildaspjöld birtast í samtalinu og þú svarar þeim þar. Þú þarft ekki að opna samtalið í vafra.",
-      "Í iPhone eru hlutar samtals, til dæmis <strong>Skrár</strong>, sýnilegir í samtalinu sjálfu. Veldu einn til að opna hann. Til að fara til baka ýtirðu á bakkhnappinn eða strýkur inn frá vinstri brún skjásins.",
-      "Í iPhone notarðu verkfæri skilaboðareitsins fyrir verk eins og að hengja við skrár, setja markmið eða hefja ítarlega rannsókn. Hvaða verkfæri birtast fer eftir umboðsmanninum, teyminu þínu og heimildum þínum.",
+      "Í símaforritunum skaltu byrja á flipanum <strong>Rásir</strong> og opna samtalið. Samþykkis- og heimildarspjöld birtast þar svo þú getur svarað án vafra.",
+      "Verkfærin við skilaboðareitinn hengja við skrár, setja markmið eða hefja djúpa rannsókn. Hver þeirra birtast fer eftir fulltrúanum, teyminu og heimildum þínum.",
       "Í valmynd skilaboðanna geturðu afritað tengil sem opnar þau í réttu teymi og samtali eða merkt þau sem ólesin hjá þér.",
       "Opnaðu <strong>Innhólf</strong> efst í <strong>Rásum</strong> til að sjá ólesið eftir verkefnum, <strong>Beinum</strong> og <strong>Sameiginlegum</strong>. Pikkaðu á skilaboð til að opna þau í samtalinu. Aðeins rásir sem þú tilheyrir teljast með. Í hvert sinn sem þú gengur í rás byrjar talningin á núlli.",
       "Í <strong>Rásum</strong> sýnir hver samanbrotinn hluti heildarfjölda ólesinna atriða í hlutanum.",
-      "Á iPhone skaltu opna <strong>Rásir</strong> og ýta á fljótandi <strong>+</strong> hnappinn fyrir ofan flipana neðst. Veldu <strong>Skilaboð</strong>, <strong>Verkefni</strong>, <strong>Rás</strong> eða <strong>Fulltrúa</strong>. Valkosturinn <strong>Verkliður</strong> birtist ef þú ert með verkefni þar sem þú getur stofnað verkliði.",
+      "Í símaforritunum skaltu opna <strong>Rásir</strong> og ýta á fljótandi <strong>+</strong> fyrir ofan neðstu flipana. Veldu <strong>Skilaboð</strong>, <strong>Verkefni</strong>, <strong>Rás</strong> eða <strong>Fulltrúa</strong>. Valkosturinn <strong>Verkliður</strong> birtist ef þú ert með verkefni þar sem þú getur stofnað verkliði.",
       "Í farsímaforritinu skaltu ýta á <strong>Meira</strong> á neðstu yfirlitsstikunni. Plúshnappurinn er falinn á meðan valmyndin er opin.",
       "<strong>Persónulegur aðstoðarmaður</strong> í valmyndinni til vinstri er samtalið við þinn eigin aðstoðarmann. Biddu aðstoðarmanninn þinn að leita að einhverjum á núverandi félagalista teymisins.",
       "Hver umboðsmaður sem þú talar við er með samtöl sín undir nafni sínu í valmyndinni. <strong>Nýtt samtal</strong> byrjar annað.",
@@ -45,7 +44,7 @@
       "Ef rás virðist tóm skaltu opna <strong>Ólesin skilaboð</strong> í rásinni til að finna samtöl með ólesnum skilaboðum.",
       "Bættu sameiginlegum umboðsmanni í rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>. Einkaumboðsmenn vinna aðeins í einkasamtali eiganda síns.",
       "Nefndu umboðsmanninn með <strong>@</strong> til að spyrja hann um eitthvað. Í rás með öðru fólki svarar hann í svarþræðinum undir skilaboðunum þínum, svo að aðalspjallið haldist læsilegt; í samtali þar sem þú ert einn svarar hann í aðalspjallinu.",
-      "Á meðan hann vinnur út frá skilaboðum fylgir þeim skilaboðum viðbragðið 👀. Í Android geturðu opnað viðbrögð við skilaboðum til að skoða eða leita að tjáknum. Ýttu á + og veldu Emoji til að bæta tjákni við uppkastið. Á báðum stöðum geturðu valið flokk og húðlit.",
+      "Á meðan hann vinnur út frá skilaboðum fylgir þeim skilaboðum viðbragðið 👀. Opnaðu viðbrögð við skilaboðum til að skoða eða leita að emoji. Ýttu á + og veldu Emoji til að bæta tjákni við uppkastið. Á báðum stöðum geturðu valið flokk og húðlit.",
       "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni.",
       "Þegar umboðsmaður nefnir þig með <strong>@</strong>, eða birtir spjald sem tilgreinir þig til að svara, færðu færslu í bjölluna þína og sömu tilkynningu í tækin þín og þegar manneskja nefnir þig. <strong>Stillingar › Tilkynningar › Nefningar</strong> kveikir eða slekkur á tilkynningunni í tækjunum. Að þagga rásina stöðvar hana líka; færslan í bjöllunni þinni helst."
     ]
@@ -144,9 +143,9 @@
       "Undir spjaldinu segir umboðsmaðurinn frá því þegar hann hefur spurt spurningar á verkmiðanum, þegar vinnan er föst þar til manneskja lítur á hana og þegar vinnunni lýkur eða hún stöðvast. Skrefin sjálf eru í vinnuþræði verkmiðans.",
       "Til að svara skaltu senda ein skilaboð undir spjaldinu. Ef þau eiga að fara til vinnunnar við verkmiðann sendir umboðsmaðurinn þau orðrétt áfram í vinnuþráð verkmiðans, þar sem þeir sem geta opnað þráðinn lesa þau. Viðhengi fylgja ekki með: bættu skrám við verkmiðann.",
       "Þú þarft heimild til að breyta töflu verkmiðans. Ef þú sendir fleiri skilaboð gæti umboðsmaðurinn beðið þig að endurtaka svarið í einum skilaboðum eða skrifa það á verkmiðann. Ef vinnunni er lokið eða umboðsmaðurinn getur ekki sent svarið áfram skaltu skrifa það á verkmiðann.",
-      "Til að stöðva fréttir af verkmiða í samtalinu þínu skaltu eyða spjaldinu hans í vefforritinu. Vinnan sjálf heldur áfram.",
+      "Til að hætta að fá fréttir af verkbeiðni í samtalinu skaltu eyða spjaldi hennar. Vinnan sjálf heldur áfram.",
       "Ef verkmiði færist í verkefni sem þú getur ekki opnað er titill hans ekki lengur sýndur. Aðeins lok vinnunnar eru birt, sem verkmiði sem færðist í annað verkefni.",
-      "Verkefnissamtal hefur flipann <strong>Verkmiðar</strong> með vinnu umboðsmannsins í því verkefni. Hann er í vefforritinu; símaforritin hafa hann ekki enn.",
+      "Verkefnissamtal hefur flipann <strong>Verkmiðar</strong> með vinnu umboðsmannsins í því verkefni.",
       "Þegar þú hefur fært uppfærslur verkefnis fær vinna sem er í gangi nýtt spjald í nýja samtalinu með næstu frétt sinni."
     ]
   },
@@ -210,7 +209,7 @@
       "Ef þú ert sá sem þarf að samþykkja en sérð ekki það samtal kemur spjaldið einnig í samtalið við Persónulega aðstoðarmanninn þinn.",
       "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Samþykkja og ekki spyrja aftur</strong> eða <strong>Hætta að spyrja áður en tölvupóstur er sendur</strong> (<strong>fyrir í dag</strong>, <strong>í 30 daga</strong> eða <strong>þar til ég slekk á því</strong>) reglu. Þú getur afturkallað hana undir <strong>Tengdir reikningar</strong>. Hún gildir aldrei um áætlun eða sjálfvirkni.",
       "Það er enginn sérstakur listi yfir samþykki. Þau eru alltaf í því samtali sem þau komu úr.",
-      "Svaraðu samþykktar- eða heimildaspjaldi með stjórntækjunum á spjaldinu sjálfu, í iPhone eins og á vefnum. Ef spjald biður þig að skrá þig inn hjá þjónustuaðila gerirðu það af spjaldinu.",
+      "Svaraðu samþykkis- eða heimildarspjaldi með stýringunum á spjaldinu sjálfu. Ef spjald biður þig að skrá þig inn hjá þjónustuaðila gerirðu það af spjaldinu.",
       "Þú getur opnað síðuna eða verkefnalistann af birtingarspjaldinu jafnvel eftir að þú hefur tekið ákvörðun."
     ],
     "figureAlt": "Spjald frá Umboðsmannahönnuðinum sem leggur til sölumann, með Samþykkja, Breyta og Hafna",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Sendu og opnaðu skrár í spjalli",
     "steps": [
-      "Í skilaboðareitnum skaltu velja <strong>Attach files</strong> eða draga skrár inn í samtalið. Skrifaðu hvað umboðsmaðurinn á að gera við þær og sendu síðan skilaboðin. Notaðu <strong>Remove</strong> við hlið skráar til að taka hana út áður en þú sendir.",
+      "Í skilaboðareitnum skaltu velja <strong>Attach files</strong> eða draga skrár inn í samtalið. Skrifaðu hvað umboðsmaðurinn á að gera við þær og sendu síðan skilaboðin. Notaðu <strong>Remove</strong> við hlið skráar til að taka hana út áður en þú sendir. Í símaforritunum hengir <strong>Taka upp talskilaboð</strong> í skilaboðareitnum við upptöku sem aðrir geta spilað í samtalinu.",
       "Til að opna skrá sem einhver sendi skaltu velja heiti hennar í skilaboðunum. Notaðu <strong>Download</strong> til að geyma afrit eða <strong>Save to Docs</strong> til að velja möppu sem þú mátt skrifa í. Lokaðu forskoðuninni til að fara aftur í skilaboðin.",
       "Ef Nessie gat ekki staðfest afhendinguna skaltu velja <strong>Retry sending this message</strong> á upphaflegu tilrauninni. Þetta athugar sömu sendingu og heldur viðhengjunum saman."
     ]
@@ -324,7 +323,7 @@
     "title": "Raddsímtöl við fulltrúa",
     "intro": "Hafðu raddsamtal í beinni við fulltrúa úr haus samtalsins. Hljóð fer beint á milli tækis þíns og Fish Audio, OpenAI eða Google á meðan textauppskrift streymir inn í samtalið.",
     "steps": [
-      "Opnaðu samtal við fulltrúann sem þú vilt hringja í og ýttu á símtalshnappinn í hausnum. Í Android þarftu að leyfa forritinu að nota hljóðnemann í símtalinu.",
+      "Opnaðu samtal við fulltrúann sem þú vilt hringja í og ýttu á símtalshnappinn í hausnum. Í símaforritunum skaltu leyfa aðgang að hljóðnemanum þegar beðið er um það.",
       "Um → Líkan → Fleiri valkostir → Rödd — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Notaðu Til baka í spjall á meðan símtali stendur til að skoða samþykktir, kort eða svör án þess að slíta sambandinu."
     ],
@@ -332,7 +331,8 @@
       "Hrátt hljóð frá hljóðnema og hátalara fer beint til Fish Audio, OpenAI eða Google og er aldrei vistað né áframsent sem hljóð af Nessie.",
       "Bútar úr uppskrift berast í númeruðum skömmtum samkvæmt niðurhalsheimildum og varðveislureglum samtalsins.",
       "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna.",
-      "Símtal stendur á meðan inneign er til að greiða fyrir það. Ef hún klárast meðan á símtalinu stendur heyrir þú þrjú stutt píp um það bil mínútu fyrir lok, fulltrúinn kveður og símtalsskráin segir að inneignin hafi klárast."
+      "Símtal stendur á meðan inneign er til að greiða fyrir það. Ef hún klárast meðan á símtalinu stendur heyrir þú þrjú stutt píp um það bil mínútu fyrir lok, fulltrúinn kveður og símtalsskráin segir að inneignin hafi klárast.",
+      "Forritin fyrir iPhone, iPad og Android hringja með sömu rödd og vefurinn: Fish Audio, OpenAI eða Google, eftir því hvað er stillt fyrir fulltrúann."
     ]
   }
 }

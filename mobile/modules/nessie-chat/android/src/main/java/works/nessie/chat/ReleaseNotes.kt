@@ -12,7 +12,7 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 private fun PageSession.releaseText(key: String) = copy.text("ReleaseNotes", key)
-private fun Context.releasePreferences() = getSharedPreferences("nessie-release-notes", Context.MODE_PRIVATE)
+private fun Context.releasePreferences() = PersonStore.preferences(this, PersonPreferences.ReleaseNotes)
 
 private data class InstalledRelease(val version: String, val build: String, val notes: List<JSONObject>) {
     companion object {

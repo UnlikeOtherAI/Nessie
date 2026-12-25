@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { opensInSettings } from './settings.mjs'
 
 export async function checkGoogle({ page, tap, visible, command, notice, base }) {
   const address = base + '/admin/personal/google'
@@ -111,5 +112,10 @@ export async function checkGoogle({ page, tap, visible, command, notice, base })
     await visible('missing')
     const content = await page.evaluate(() => JSON.stringify(window.probe.screen))
     assert.ok(!content.includes('Other studio') && !content.includes(detail.label))
+  }
+  for (const address of [
+    'google?reviewChannel=team', 'google/' + subject, 'accounts?tab=mail', 'accounts/' + subject,
+  ]) {
+    await opensInSettings({ page, base }, address)
   }
 }

@@ -40,16 +40,7 @@ class ConversationTabsTest {
         assertFalse(canStartTrigger("active", "event", false))
     }
 
-    @Test fun participantNeedsBothAnOwnedThreadAndAnEnabledChoice() {
-        val messages = "messages" to "Messages"
-        val triggers = "triggers" to "Triggers"
-        val tickets = "tickets" to "Tickets"
-        val all = listOf(messages, triggers, tickets)
-        assertEquals(listOf(messages), conversationTabs(all, null, false))
-        assertEquals(listOf(messages, triggers), conversationTabs(all, null, true))
-        assertEquals(listOf(messages), conversationTabs(all, listOf(messages), true))
-        assertEquals(listOf(messages), conversationTabs(listOf(messages), all, false))
-        assertEquals(all, conversationTabs(all, all, false))
+    @Test fun aConversationThreadMustBeItsOwnRoomAndAgents() {
         assertTrue(matchesDirectThread("a", "t", "g", "p", "a", "t", "p", false))
         assertFalse(matchesDirectThread("a", "t", "g", "p", "b", "t", "p", false))
         assertFalse(matchesDirectThread("a", "t", "g", "p", "a", "t", "q", false))

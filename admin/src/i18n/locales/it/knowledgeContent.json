@@ -37,6 +37,7 @@
     "sharedDocuments": "Condivisi tramite link in {{team}}",
     "sharedOn": "Data di condivisione",
     "sharing": "Condivisione…",
+    "share": "Condividi",
     "stop": "Interrompi la condivisione",
     "thisTeam": "Questo team",
     "unavailable": "Questo link non è disponibile.",
@@ -70,7 +71,7 @@
     "askAdminToEnable": "Chiedi a un amministratore dell’organizzazione di attivarla.",
     "blockedSpreadsheet": "I fogli di calcolo non si possono ancora condividere tramite link.",
     "blockedFolder": "Le cartelle non si possono ancora condividere tramite link.",
-    "blockedPackage": "I pacchetti non si possono ancora condividere tramite link.",
+    "blockedPackage": "I wireframe non si possono ancora condividere tramite link.",
     "askEditor": "Chiedi a una persona che può modificare il documento di cambiare questa opzione.",
     "yourOrganization": "la tua organizzazione",
     "keepLink": "Mantieni questo link",
@@ -86,7 +87,14 @@
     "notOpeningUnspecified": "Non funziona",
     "sharedMetadata": "{{name}} · {{date}}",
     "stopQuestion": "Interrompere la condivisione di «{{title}}»?",
-    "stopConsequence": "Il link smetterà di funzionare per chiunque lo abbia."
+    "stopConsequence": "Il link smetterà di funzionare per chiunque lo abbia.",
+    "webPage": {
+      "anyoneDescription": "Chiunque abbia il link può vedere questa pagina senza accedere, anche persone esterne a {{organization}}. Vede sempre l’ultima versione.",
+      "open": "Apri",
+      "download": "Invia invece il file da scaricare",
+      "note": "Anteprima del progetto. I moduli di questa pagina non inviano nulla.",
+      "visitorsSee": "I visitatori vedono un’anteprima del progetto: lo dice una riga in alto e i moduli della pagina non inviano ancora nulla."
+    }
   },
   "documentBody": "Contenuto del documento",
   "agent": "agente",
@@ -154,8 +162,7 @@
   "uploadNewVersion": "Carica nuova versione",
   "openAsSpreadsheet": "Apri come spreadsheet",
   "editTextFile": "Modifica file di testo",
-  "htmlPreview": "Anteprima HTML",
-  "interactiveHtml": "Anteprima interattiva",
+  "htmlPreview": "Anteprima a schermo intero",
   "htmlLoadError": "Impossibile caricare il file HTML. Scaricalo per visualizzarlo per intero.",
   "htmlWorkbench": {
     "view": "Vista",
@@ -163,23 +170,33 @@
     "sideBySide": "Affiancati",
     "width": "Larghezza dell’anteprima",
     "fullWidth": "Larghezza piena",
+    "tablet": "Tablet",
     "phone": "Telefono",
-    "interactive": "Interattiva",
-    "interactiveHint": "Esegue gli script della pagina, così i suoi pulsanti e menu funzionano. Gli stili e le immagini salvati in altri file non vengono caricati.",
-    "interactiveNote": "Finché è attiva, gli stili e le immagini salvati in altri file non vengono mostrati.",
+    "try": "Prova",
+    "tryHint": "Usa la pagina come un visitatore: pulsanti, menu e moduli funzionano.",
+    "tryNote": "Stai usando la pagina come un visitatore. Ciò che scrivi non viene inviato.",
+    "linkAway": "Questo link porta fuori dalla pagina, quindi qui non si apre.",
+    "formHeld": "Non inviato. È un’anteprima: i suoi moduli non inviano nulla.",
     "source": "Sorgente HTML",
     "loadingCode": "Caricamento del codice…",
     "editText": "Modifica testo",
-    "editTextHint": "Fai clic su un testo della pagina per modificarlo.",
+    "editTextHint": "Scegli un testo della pagina e scrivi per cambiarlo.",
     "editingBy": "{{name}} sta modificando",
     "agent": {
       "toggle": "Chat",
+      "replied": "Chat, nuova risposta",
       "chat": "Chat della pagina",
       "back": "Torna alla pagina",
       "resize": "Ridimensiona la chat",
       "privacy": "La tua chat è privata. Le modifiche salvate sono condivise con chi può aprire questo file.",
       "placeholder": "Descrivi cosa cambiare",
-      "empty": "Indica cosa cambiare e l’agente modifica la pagina. Salva ogni modifica come nuova versione."
+      "placeholderTarget": "Cosa va cambiato?",
+      "placeholderBlank": "Descrivi la pagina",
+      "placeholderWorking": "Aggiungi un dettaglio",
+      "empty": "Di’ cosa cambiare. La pagina cambia davanti a te e Annulla ripristina ogni modifica.",
+      "emptyPage": "Di’ a cosa serve la pagina e cosa deve contenere. Viene scritta davanti a te e poi puoi cambiare tutto.",
+      "answered": "C’è una nuova risposta nella chat.",
+      "open": "Apri la chat"
     },
     "find": {
       "find": "Trova",
@@ -201,6 +218,78 @@
       "go": "Vai",
       "completions": "Suggerimenti",
       "controlCharacter": "Carattere di controllo"
+    },
+    "live": {
+      "starting": "Inizio della pagina",
+      "writing": "In scrittura: {{heading}}",
+      "writingPage": "Scrivo la pagina…",
+      "thinking": "Sto pensando…",
+      "finishing": "Sto finendo…",
+      "follow": "Segui"
+    },
+    "steps": {
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "named": "{{step}}: {{note}}",
+      "failed": "La pagina è appena cambiata. Riprova."
+    },
+    "pick": {
+      "start": "Indica e chiedi",
+      "title": "Scegli una parte della pagina e di’ cosa cambiare",
+      "hint": "Scegli la parte della pagina da cambiare.",
+      "named": "{{kind}}: «{{words}}»",
+      "kinds": {
+        "button": "Pulsante",
+        "field": "Campo",
+        "form": "Modulo",
+        "heading": "Titolo",
+        "link": "Link",
+        "list": "Elenco",
+        "menu": "Menu",
+        "picture": "Immagine",
+        "section": "Sezione",
+        "text": "Testo"
+      }
+    },
+    "subject": {
+      "add": "Aggiungi immagini per la pagina",
+      "remove": "Rimuovi {{name}}",
+      "widen": "Scegli la parte più grande intorno",
+      "saving": "Salvataggio…",
+      "failed": "Non salvata. Aggiungila di nuovo."
+    },
+    "blank": {
+      "title": "Non c’è ancora nulla in questa pagina",
+      "hint": "Scrivi in chat a cosa serve e apparirà qui mentre viene scritta.",
+      "ask": "Descrivi la pagina",
+      "working": "Sto pensando alla tua pagina",
+      "workingHint": "Appare qui mentre viene scritta.",
+      "runs": "Questa pagina si disegna quando è in esecuzione",
+      "runsHint": "Il suo contenuto viene da uno script, disattivato in questa vista."
+    },
+    "starters": {
+      "label": "Prova con una di queste",
+      "ideas": {
+        "cafe": "Un caffè",
+        "portfolio": "I miei lavori",
+        "event": "Un evento",
+        "product": "Un nuovo prodotto"
+      },
+      "briefs": {
+        "cafe": "Un sito per un piccolo caffè: com’è, il menu con i prezzi, gli orari, come arrivarci e un modulo per prenotare un tavolo. Caldo e tranquillo, con foto.",
+        "portfolio": "Un sito di una pagina con i miei lavori: una breve presentazione, sei progetti con un’immagine e una frase ciascuno e come contattarmi. Semplice e sicuro.",
+        "event": "Una pagina per un evento di un giorno: di cosa si tratta, data e luogo, il programma ora per ora, i relatori e un modulo di iscrizione. Decisa e vivace.",
+        "product": "Una pagina che presenta un nuovo prodotto: cosa fa in una frase, tre motivi per volerlo, come funziona passo per passo, il prezzo, le domande frequenti e un pulsante per ordinare. Pulita e moderna."
+      },
+      "changes": {
+        "modern": "Rendila più moderna",
+        "form": "Aggiungi un modulo di contatto",
+        "colours": "Proponi colori più caldi",
+        "phone": "Rendila più leggibile sul telefono",
+        "questions": "Aggiungi una pagina con le domande frequenti",
+        "menu": "Aggiungi un menu che porti a tutte le pagine",
+        "app": "Disegnalo come un’app per telefono"
+      }
     }
   },
   "processWithTaskSet": "Elabora con un set di attività",
@@ -430,12 +519,9 @@
     "partPosition": "Parte {{number}} di {{count}}"
   },
   "wireframe": {
-    "chat": "Chat del wireframe",
     "back": "Torna al wireframe",
-    "privacy": "La tua chat è privata. Le modifiche salvate sono condivise con chi può aprire questo wireframe.",
     "openingChat": "Apertura della chat…",
     "chatError": "Impossibile aprire la chat. Riprova.",
-    "edit": "Modifica con l’agente",
     "download": "Scarica .wf.zip",
     "opening": "Apertura del wireframe…",
     "loadError": "Impossibile caricare questo wireframe. Riprova.",
@@ -449,14 +535,7 @@
     "preview": "Wireframe cliccabile",
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci da schermo intero",
-    "new": "Nuovo wireframe",
     "home": "Home",
-    "about": "Informazioni",
-    "footer": "Piè di pagina condiviso",
-    "title": "Titolo",
-    "createError": "Impossibile creare il wireframe. Riprova.",
-    "cancel": "Annulla",
-    "create": "Crea",
     "files": "File",
     "components": "Componenti",
     "pages": "Pagine",
@@ -497,5 +576,31 @@
     "started": "Download avviato.",
     "codeFailed": "Controlla il codice o richiedine uno nuovo. Il link potrebbe essere scaduto.",
     "privateFile": "Download privato"
+  },
+  "newDesign": {
+    "website": {
+      "title": "Nuovo sito web",
+      "name": "Sito web",
+      "example": "Un sito per la mia toelettatura a Bologna: servizi con prezzi, qualche foto, orari e un modulo per chiedere un appuntamento."
+    },
+    "wireframe": {
+      "title": "Nuovo wireframe",
+      "name": "Wireframe",
+      "example": "Un’app per prenotare un tavolo: un elenco di ristoranti, un ristorante con gli orari liberi e una conferma.",
+      "about": "Uno schizzo in grigio di cosa c’è in ogni pagina e dove portano i link. Per una pagina dall’aspetto finito, crea un sito web."
+    },
+    "brief": "A cosa serve?",
+    "briefHelp": "Lo vedi nascere e poi puoi cambiare tutto.",
+    "ideas": "Oppure parti da un’idea",
+    "name": "Nome",
+    "start": "Progetta",
+    "starting": "Avvio…",
+    "empty": "Inizia da vuoto",
+    "failed": "Impossibile crearlo. Riprova.",
+    "made": "{{name}} è pronto da progettare",
+    "notAsked": "Impossibile inviare la descrizione. Scrivila nella chat della pagina.",
+    "photos": "Aggiungi foto",
+    "photosHelp": "Le tue foto per la pagina. Senza, si usano foto di repertorio.",
+    "photosMissed": "Non è stato possibile salvare alcune foto. Aggiungile nella chat della pagina."
   }
 }

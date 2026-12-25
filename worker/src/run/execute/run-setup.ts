@@ -2,7 +2,8 @@ import { mergeInvestigationCitations } from './investigation-receipts.js'
 import { investigationsForRun } from './context-investigations.js'
 import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { sentryTriagePrompt } from './sentry-triage-scope.js'
-import { CFO_SLUG, WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
+import { CFO_SLUG } from '@nessie/team-admin'
+import { isDesignerRun } from './design-turn.js'
 import { readContextView } from './context-state-store.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { createWorkerPersonReader } from '../person-displays.js'
@@ -212,7 +213,7 @@ export const prepareRunExecution = async (
   // A customer's wake, and any untrusted event's wake, recalls nothing either:
   // what it answers from is what it reads through the tools it is allowed.
   // Package editing has its own private thread and checkpoint; unrelated recall must not enter shared authoring.
-  const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
+  const packageAuthoring = isDesignerRun(context)
   const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext)
     && !confinedToOwnInput(context, admission)
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)

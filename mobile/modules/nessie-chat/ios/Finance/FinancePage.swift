@@ -102,6 +102,7 @@ struct FinancePage: View {
       } else { NessieSpinner(financeCopy("cash.loading")) }
     }
     .modifier(FinanceFileHost())
+    .modifier(FinanceLeaveGuard { action("back", "") })
     .id(ObjectIdentifier(api))
     .id(api.path)
     .navigationTitle(route.title)
@@ -113,6 +114,7 @@ struct FinancePage: View {
     .onChange(of: phase) { _, next in
       if next != .active { FinanceAdmissionLease.clear() }
     }
+    .onChange(of: api.credentialRevision) { _, _ in FinanceAdmissionLease.clear() }
     .privacySensitive()
     .accessibilityIdentifier("nessie.native.finance")
   }
@@ -121,6 +123,7 @@ struct FinancePage: View {
 /// Admits the Finance route in parallel (`/api/auth/me` + `terms/status`) and reuses an active
 /// foreground RAM lease within its 30-second window while silently re-verifying in the background.
 private struct FinanceAdmission: View {
+  @Environment(\.nativeListColumn) private var listColumn
   let api: ChatAPI
   let route: FinanceRoute
   let action: ChatAction
@@ -186,12 +189,12 @@ private struct FinanceAdmission: View {
             case .cashLookup: CashLookup(session: session)
             case .cashEdit: CashEditor(session: session)
             case .cash: FinanceCashList(session: session)
-            case .menu where UIDevice.current.userInterfaceIdiom != .pad:
+            case .menu where listColumn || UIDevice.current.userInterfaceIdiom != .pad:
               FinanceMenu(session: session, superAdmin: superAdmin)
             case .home, .menu: FinanceHome(session: session)
             case .time: FinanceTime(session: session)
             }
-          }.modifier(FinanceGuide(route: route))
+          }
         } else {
           FinanceTerms(api: api, document: status["document"], path: route.path,
                        decline: { action("navigate", "/channels") },
@@ -242,10 +245,12 @@ private struct FinanceAdmission: View {
     language: String, background: Bool, start: ContinuousClock.Instant
   ) async -> Bool {
     do {
-      async let profileRead = api.get("/api/auth/me")
-      async let termsRead = api.get("/api/v1/finance/terms/status?locale=" + language)
+      let revision = api.credentialRevision
+      async let profileRead = api.get("/api/auth/me", forceNetwork: true)
+      async let termsRead = api.get("/api/v1/finance/terms/status?locale=" + language, forceNetwork: true)
       let (profile, result) = try await (profileRead, termsRead)
       try Task.checkCancellation()
+      guard api.credentialRevision == revision else { return false }
       let context = profile["context"]
       guard api.isActive, profile["user"].id == api.userID, context["teamId"].text == api.teamID,
         context["organizationId"].text == api.organizationID, context["teamInterface"].text != "family",
@@ -295,6 +300,8 @@ struct FinanceRead<Value, Content: View>: View {
   let session: FinanceSession
   var retireOnRenewal = false
   var failureKey: ((Error) -> String)?
+  /// A refusal offers the way to Team access, where the web offers it.
+  var accessDoorway = false
   let load: () async throws -> Value
   @ViewBuilder let content: (Value, @escaping () -> Bool, @escaping () -> Void) -> Content
   @State private var value: Value?
@@ -305,7 +312,14 @@ struct FinanceRead<Value, Content: View>: View {
   var body: some View {
     Group {
       if let errorKey {
-        NessieErrorState(financeCopy(errorKey), retry: refresh)
+        VStack(spacing: NessieSpace.s8) {
+          NessieErrorState(financeCopy(errorKey), retry: refresh)
+          if accessDoorway && errorKey == "financeNativeSummary.state.denied" {
+            NessieButton(financeCopy("access.title")) {
+              if session.active { session.open(session.settingsAddress("access")) }
+            }
+          }
+        }
       } else if let value, current() {
         content(value, current, refresh)
       } else { NessieSpinner(financeCopy("cash.loading")) }
@@ -344,7 +358,9 @@ struct FinanceRead<Value, Content: View>: View {
         let statusCode = (error as? ChatFailure)?.status
         if statusCode == 401 || statusCode == 403 { FinanceAdmissionLease.clear() }
         let denied = statusCode == 403
-        let fallback = "financeNativeSummary.state." + (denied ? "denied" : "unavailable")
+        // Too many invoices to total is its own answer: trying again cannot help.
+        let limit = (error as? ClientsFinanceProblem) == .tooMany
+        let fallback = "financeNativeSummary.state." + (limit ? "tooMany" : denied ? "denied" : "unavailable")
         errorKey = failureKey?(error) ?? fallback
         return
       }

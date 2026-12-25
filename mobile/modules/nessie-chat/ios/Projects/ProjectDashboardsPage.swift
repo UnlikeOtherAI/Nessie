@@ -1,53 +1,32 @@
 import NessieUI
 import SwiftUI
 
-/// `/projects/:projectId/dashboards` — List, search, and create project dashboards natively.
+/// `/projects/:projectId/dashboards` — the project's dashboards: search them or start one.
 struct ProjectDashboardsListPage: View {
   let api: ChatAPI
   let projectID: String
   let navigate: (String) -> Void
 
-  @StateObject private var loader = ProjectsReadModel()
+  @State private var dashboards: [DashboardSummary]?
+  @State private var failed = false
   @State private var query = ""
   @State private var creating = false
+  /// A live project the reader may change.
+  @State private var canCreate = false
   @State private var toast: NessieToast?
-  @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: reload) {
+    NessieScreen(surface: .grouped, onRefresh: refresh) {
       ProjectSectionTabs(projectID: projectID, active: .dashboards, navigate: navigate)
-      NessieSearchField(text: $query, placeholder: projectsText("dashboardList.search"))
-        .nessiePageMargin()
-      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }, content: { data in
-        let items = filtered(data.items)
-        if items.isEmpty {
-          NessieEmptyState(
-            query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-              ? projectsText("dashboardList.emptyTitle") : projectsText("dashboardList.noSearchMatch"),
-            message: projectsText("dashboardList.emptyBody"),
-            icon: .dashboard
-          ) {
-            NessieButton(projectsText("dashboardList.blank"), variant: .primary, isLoading: creating) {
-              Task { await createBlank() }
-            }
-          }
-        } else {
-          NessieSection {
-            ForEach(items, id: \.id) { dash in
-              NessieListRow(
-                dash["title"].text,
-                subtitle: DevTime.relative(dash["updatedAt"].text),
-                leading: .icon(.dashboard, tone: .info),
-                accessory: .chevron
-              ) { navigate(ProjectsRoute.dashboard(projectID, dash.id)) }
-            }
-          }
+      if let dashboards {
+        list(dashboards)
+      } else if failed {
+        NessieEmptyState(dashboardsText("projects.dashboardList.loadError"), icon: .dashboard) {
+          NessieButton(dashboardsText("retry")) { Task { await reload() } }
         }
-      })
-    }
-    .overlay(alignment: .bottomTrailing) {
-      NessieFAB(.plus, label: projectsText("dashboardList.blank")) { Task { await createBlank() } }
-        .padding(NessieSpace.s16)
+      } else {
+        NessieSpinner(dashboardsText("projects.dashboardList.loading"))
+      }
     }
     .navigationTitle(projectsText("navigation.tileLabels.dashboards"))
     .nessieToast($toast)
@@ -55,148 +34,128 @@ struct ProjectDashboardsListPage: View {
       api: api, key: "dashboards:\(projectID)", interval: 60,
       events: ["dashboard.updated", "directory.updated"]
     ) { await reload() })
-    .task(id: revision) { await reload() }
+    .task { await reload() }
+    .task { await readProject() }
   }
 
-  private func filtered(_ items: [ChatValue]) -> [ChatValue] {
+  @ViewBuilder private func list(_ all: [DashboardSummary]) -> some View {
     let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !term.isEmpty else { return items }
-    return items.filter { $0["title"].text.localizedCaseInsensitiveContains(term) }
+    let items = term.isEmpty ? all : all.filter { $0.title.localizedCaseInsensitiveContains(term) }
+    if !all.isEmpty {
+      NessieSearchField(text: $query, placeholder: dashboardsText("projects.dashboardList.search"))
+        .nessiePageMargin()
+    }
+    if all.isEmpty {
+      NessieEmptyState(
+        dashboardsText("projects.dashboardList.emptyTitle"),
+        message: dashboardsText("projects.dashboardList.emptyBody"), icon: .dashboard
+      ) {
+        if canCreate {
+          NessieButton(dashboardsText("projects.dashboardList.startChat"), isLoading: creating) {
+            Task { await create(designer: true) }
+          }
+        }
+      }
+    } else if items.isEmpty {
+      NessieEmptyState(dashboardsText("projects.dashboardList.noSearchMatch"), icon: .dashboard)
+    } else {
+      NessieSection {
+        ForEach(items) { dashboard in
+          NessieListRow(
+            dashboard.title, subtitle: subtitle(dashboard), leading: .icon(.dashboard, tone: .info),
+            accessory: .chevron
+          ) { navigate(ProjectsRoute.dashboard(projectID, dashboard.id)) }
+        }
+      }
+    }
+    if canCreate {
+      NessieButtonRow {
+        NessieButton(dashboardsText("projects.dashboardList.askDesigner"), variant: .primary, isLoading: creating) {
+          Task { await create(designer: true) }
+        }
+        NessieButton(dashboardsText("projects.dashboardList.blank"), isLoading: creating) {
+          Task { await create(designer: false) }
+        }
+      }
+      .nessiePageMargin()
+    }
+  }
+
+  private func readProject() async {
+    do {
+      let projects = try await api.get("/api/v1/tasks/projects")
+      let project = projects.items.first { $0["id"].text == projectID }
+      canCreate = project.map { $0["archivedAt"] == .null && $0["viewerCanWrite"] != .flag(false) } ?? false
+    } catch {
+      if Task.isCancelled { return }
+      NSLog("[NessieDashboards] The project was not read: %@", error.localizedDescription)
+      toast = NessieToast(dashboardsText("projects.dashboardList.loadError"))
+    }
+  }
+
+  private func subtitle(_ dashboard: DashboardSummary) -> String {
+    let parts = [
+      dashboardAgo(dashboard.updatedAt),
+      dashboard.createdByAgent ? dashboardsText("projects.dashboardList.builtByAgent") : nil
+    ]
+    return parts.compactMap { $0 }.joined(separator: " · ")
+  }
+
+  /// A pull: asks the server even within moments of the last read.
+  @MainActor private func refresh() async {
+    api.noteMutation()
+    await reload()
   }
 
   @MainActor private func reload() async {
-    let path = "/api/v1/integrations/dashboards?projectId=" + ClientsLink.segment(projectID)
-    await loader.load(api: api, path: path, errorKey: "dashboardList.loadError")
+    let path = dashboardsRoot + "?projectId=" + ClientsLink.segment(projectID)
+    if dashboards == nil, let kept = api.cachedGet(path) {
+      dashboards = kept.items.compactMap(DashboardSummary.init)
+    }
+    do {
+      let value = try await api.get(path)
+      dashboards = value.items.compactMap(DashboardSummary.init)
+      failed = false
+    } catch {
+      if Task.isCancelled { return }
+      NSLog("[NessieDashboards] The list was not read: %@", error.localizedDescription)
+      if readAccessLost(error) { dashboards = nil }
+      failed = dashboards == nil
+      if dashboards != nil { toast = NessieToast(dashboardsText("projects.dashboardList.loadError")) }
+    }
   }
 
-  private func createBlank() async {
+  /// A new dashboard, opened as it is or with Dashboard Designer beside it.
+  private func create(designer: Bool) async {
     guard !creating else { return }
     creating = true
     defer { creating = false }
     do {
-      let created = try await api.get("/api/v1/integrations/dashboards", "POST", [
-        "projectId": projectID,
-        "title": projectsText("dashboardList.untitled")
+      let created = try await api.get(dashboardsRoot, "POST", [
+        "projectId": projectID, "title": dashboardsText("projects.dashboardList.untitled")
       ])
-      if !created.id.isEmpty { navigate(ProjectsRoute.dashboard(projectID, created.id)) }
+      guard let id = created["id"].dashboardString else { throw DashboardFailure() }
+      navigate(ProjectsRoute.dashboard(projectID, id) + (designer ? "/designer" : ""))
     } catch {
-      toast = NessieToast(projectsText("dashboardList.createFailed"))
+      NSLog("[NessieDashboards] A dashboard was not created: %@", error.localizedDescription)
+      toast = NessieToast(dashboardsText("projects.dashboardList.createFailed"))
     }
   }
 }
 
-/// `/projects/:projectId/dashboards/:dashboardId` — Native dashboard widget renderer with refresh, rename, delete.
+/// One dashboard, from its project, its designer address or the conversation that showed it.
 struct ProjectDashboardDetailPage: View {
   let api: ChatAPI
-  let projectID: String
-  let dashboardID: String
+  let route: ProjectsRoute
   let navigate: (String) -> Void
 
-  @StateObject private var loader = ProjectsReadModel()
-  @State private var widgetData: [String: ChatValue] = [:]
-  @State private var confirmDelete = false
-  @State private var toast: NessieToast?
-  @State private var revision = 0
-
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: reload) {
-      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }, content: { dash in
-        NessiePageHeader(dash["title"].text, subtitle: DevTime.relative(dash["updatedAt"].text))
-        let widgets = dash["widgets"].items
-        if widgets.isEmpty {
-          NessieEmptyState(projectsText("dashboardList.emptyTitle"), icon: .dashboard)
-        } else {
-          ForEach(widgets, id: \.id) { widget in
-            widgetCard(widget)
-          }
-        }
-      })
-    }
-    .navigationTitle(navTitle)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        Menu {
-          Button(projectsText("knowledge.refresh")) { revision += 1 }
-          Button(projectsText("common.delete"), role: .destructive) { confirmDelete = true }
-        } label: {
-          NessieIcon(.more, role: .ink)
-        }
-      }
-    }
-    .nessieConfirm(
-      projectsText("common.delete"),
-      isPresented: $confirmDelete,
-      confirmTitle: projectsText("common.delete"),
-      cancelTitle: projectsText("common.cancel")
-    ) { Task { await deleteDashboard() } }
-    .nessieToast($toast)
-    .modifier(ClientsInboxLive(
-      api: api, key: "dashboard:\(dashboardID)", interval: 60,
-      events: ["dashboard.updated", "directory.updated"]
-    ) { await reload() })
-    .task(id: revision) { await reload() }
-  }
-
-  private var navTitle: String {
-    if case .loaded(let dash) = loader.phase, !dash["title"].text.isEmpty { return dash["title"].text }
-    return projectsText("dashboards.title")
-  }
-
-  @ViewBuilder private func widgetCard(_ widget: ChatValue) -> some View {
-    let data = widgetData[widget.id]
-    NessieCard {
-      NessieCardHeader(
-        widget["title"].text.isEmpty ? widget["kind"].text.capitalized : widget["title"].text,
-        eyebrow: widget["kind"].text.uppercased()
-      )
-      if let data {
-        let rows = data["dataset"]["rows"].items.isEmpty ? data["rows"].items : data["dataset"]["rows"].items
-        let primaryValue = data["value"].text.isEmpty ? data["formattedValue"].text : data["value"].text
-        if !primaryValue.isEmpty {
-          NessieStatTile(widget["title"].text, value: primaryValue, caption: data["subtitle"].text)
-        } else if !rows.isEmpty {
-          ForEach(Array(rows.prefix(10).enumerated()), id: \.offset) { _, row in
-            let label = row["label"].text.isEmpty ? row["name"].text : row["label"].text
-            let val = row["value"].text.isEmpty ? String(row["count"].count) : row["value"].text
-            NessieValueRow(label.isEmpty ? row.id : label, value: val)
-          }
-        } else if !data["text"].text.isEmpty {
-          Text(data["text"].text).nessieText(.body, .ink)
-        } else {
-          NessieEmptyState(projectsText("common.pagination.empty"), icon: .dashboard)
-        }
-      } else {
-        NessieSpinner()
-      }
-    }
-    .nessiePageMargin()
-  }
-
-  @MainActor private func reload() async {
-    let seg = ClientsLink.segment(dashboardID)
-    await loader.load(api: api, path: "/api/v1/integrations/dashboards/" + seg, errorKey: "dashboardList.loadError")
-    if case .loaded(let dash) = loader.phase {
-      for widget in dash["widgets"].items {
-        let widgetPath = "/api/v1/integrations/dashboard-widgets/" + ClientsLink.segment(widget.id) + "/data"
-        if widgetData[widget.id] == nil, let seeded = api.cachedGet(widgetPath) { widgetData[widget.id] = seeded }
-        do {
-          widgetData[widget.id] = try await api.get(widgetPath, forceNetwork: true)
-        } catch {
-          let status = (error as? ChatFailure)?.status ?? 0
-          if status == 403 || status == 404 || status == 410 { widgetData.removeValue(forKey: widget.id) }
-        }
-      }
-    } else {
-      widgetData.removeAll()
-    }
-  }
-
-  private func deleteDashboard() async {
-    do {
-      _ = try await api.get("/api/v1/integrations/dashboards/" + ClientsLink.segment(dashboardID), "DELETE")
-      navigate(ProjectsRoute.project(projectID, tab: "dashboards"))
-    } catch {
-      toast = NessieToast(projectsText("common.forms.actionFailed"))
-    }
+    let fromThread = route.parts.first == "channels"
+    let dashboardID = route.value(fromThread ? 5 : 3)
+    let designer = !fromThread && route.parts.count > 4
+      ? DashboardDesignerLink(replyID: route.parts.count == 7 && route.parts[5] == "replies" ? route.value(6) : nil)
+      : nil
+    DashboardPage(api: api, dashboardID: dashboardID, designer: designer, notes: fromThread, navigate: navigate)
+      .id(dashboardID)
   }
 }

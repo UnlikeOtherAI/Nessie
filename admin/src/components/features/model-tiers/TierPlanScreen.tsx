@@ -12,14 +12,13 @@ import { Notice } from '../../primitives/Notice'
 import { TabBar } from '../../primitives/TabBar'
 import { Input } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
-import {
-  HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
-} from '../../shared/HelpRail'
+import { HelpRail, HelpRailLayout, useHelpRail } from '../../shared/HelpRail'
+import { PageHelpPassages } from '../../shared/PageHelpPassages'
 import { PageBody, PageFooter, Section } from '../../shared/PageBody'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { MODELS_GUIDE_HREF, residencyName } from './tier-copy'
+import { residencyName } from './tier-copy'
 import { TierPlanCatalogue, type TierPlanCatalogueProps } from './TierPlanCatalogue'
 import { modelUses, type CatalogueModel } from './tier-plan-catalogue'
 import { withTier } from './tier-plan-draft'
@@ -56,30 +55,9 @@ const PageIcon = () => (
   </span>
 )
 
-const PlanHelpRail = ({ onClose }: { onClose: () => void }) => {
-  const { t } = useTranslation('aiModels')
-  return (
-    <HelpRail id="tier-plan-help-heading" onClose={onClose}>
-      <HelpRailSection title={t('help.plan.what')}>{t('help.plan.whatText')}</HelpRailSection>
-      <HelpRailSection title={t('help.plan.residency')}>{t('help.plan.residencyText')}</HelpRailSection>
-      <HelpRailSection title={t('help.plan.effort')}>{t('help.plan.effortText')}</HelpRailSection>
-      <HelpRailSection title={t('help.plan.surcharge')}>
-        {t('help.plan.surchargeText', { percent: MODEL_RESIDENCY_SURCHARGE_PERCENT.us })}
-      </HelpRailSection>
-      <HelpRailSection title={t('help.plan.words')}>
-        <HelpRailTerms
-          terms={[
-            { meaning: t('help.plan.notOfferedMeaning'), term: t('plan.notOffered') },
-            { meaning: t('help.plan.usedByMeaning'), term: t('catalogue.usedBy') },
-            { meaning: t('help.plan.regionUnknownMeaning'), term: t('catalogue.regionUnknown') },
-            { meaning: t('help.plan.testMeaning'), term: t('models.table.test') },
-          ]}
-        />
-      </HelpRailSection>
-      <HelpRailGuideLink href={MODELS_GUIDE_HREF} />
-    </HelpRail>
-  )
-}
+const PlanHelpRail = ({ onClose }: { onClose: () => void }) => (
+  <HelpRail id="tier-plan-help-heading" onClose={onClose}><PageHelpPassages topic="modelPlan" /></HelpRail>
+)
 
 /**
  * Super users › AI models: the installation's plan. One tab per place holds

@@ -11,7 +11,7 @@ struct CashPlans: View {
   var body: some View {
     if let address = CashPlanAddress(path: route.path, params: route.params) {
       FinanceRead(session: session, load: { try await load(address) }, content: { data, valid, refresh in
-        NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+        FinanceScreen(refresh: { refresh() }, content: {
           let record = address.id == nil ? ChatValue.null : data["rows"].items.first ?? .null
           let actions = address.actions(record, write: data["write"].yes)
           let open: (String) -> Void = { if valid() { session.open($0) } }

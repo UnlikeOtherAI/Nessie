@@ -67,6 +67,7 @@ private data class ContactDirectoryData(
     val endpoints: List<JSONObject>,
     val stages: List<JSONObject>,
     val authority: JSONObject?,
+    val extras: DirectoryExtras,
 )
 
 @Composable
@@ -81,9 +82,9 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
         val authorities = session.get("$CLIENTS_API/crm-authorities")
         val authority = authorities.rows("authorities").firstOrNull { it.text("teamId") == session.route.team }
         val lists = session.get("$CLIENTS_API/contact-lists").rows("lists")
-        val endpoints = if (list.isEmpty() && view != "suggestions") {
-            session.get("$CLIENTS_API/endpoints").rows("endpoints").filter { it.text("teamId") == session.route.team }
-        } else emptyList()
+        val channels = if (list.isEmpty() && view != "suggestions") session.get("$CLIENTS_API/endpoints")
+        else JSONObject()
+        val endpoints = channels.rows("endpoints").filter { it.text("teamId") == session.route.team }
         val stages = if (authority != null && list.isEmpty() && view == "people") {
             session.get(clientsQuery("$CLIENTS_API/overview/stages", "teamId" to session.route.team)).rows("stages")
         } else emptyList()
@@ -98,7 +99,9 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
                 "limit" to limit, "cursor" to session.clientsParam("cursor"),
                 "direction" to session.clientsParam("direction"))
         }
-        ContactDirectoryData(session.get(path), lists, endpoints, stages, authority)
+        val directory = session.get(path)
+        val extras = session.directoryExtras(authorities, authority, channels, directory, view, list, query)
+        ContactDirectoryData(directory, lists, endpoints, stages, authority, extras)
     }
     // Revalidate the submitted query even while a different search is being typed.
     if (!read.accessLost) RefreshVisiblePage(session, busy = read.loading || actions.busy != null,
@@ -109,7 +112,10 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
         val menus = listOf("people" to "contacts.title", "unlinked" to "unlinked.title",
             "suggestions" to "suggestions.title").map { (key, title) -> key to session.contacts(title) }
         ClientsPicker(session.contacts("contacts.title"), list.ifEmpty { view },
-            menus + data.lists.map { it.id to it.clientsLabel() }) { selected ->
+            menus + data.lists.map {
+                val name = it.clientsLabel()
+                it.id to session.contacts("add.countedChoice", "name" to name, "count" to it.optInt("count"))
+            }) { selected ->
             session.open(if (selected in menus.map { it.first }) clientsQuery("/comms/customers", "view" to selected)
                 else clientsQuery("/comms/customers", "list" to selected))
         }
@@ -140,6 +146,10 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
                     session.open(clientsQuery("/compose/clients-contacts", "list" to list, "importId" to importId))
                 }
                 ClientsLink(session.contacts("fields.title")) { session.open("/comms/fields/contacts") }
+                if (data.extras.personObject.isNotEmpty()) ClientsLink(session.contacts("recordLifecycle.deleted")) {
+                    session.open("/comms/objects/" + segment(it.text("provider")) + "/" + segment(session.route.team) +
+                        "/" + segment(data.extras.personObject) + "?state=deleted")
+                }
             }
         }
         if (list.isNotEmpty() && data.lists.any { it.id == list }) {
@@ -160,15 +170,27 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
             }
         }
         val rows = data.page.rows("rows")
-        if (rows.isEmpty()) PageNote(session.contacts(when {
-            view == "suggestions" -> "suggestions.empty"
-            list.isNotEmpty() -> "lists.empty"
-            view == "unlinked" && query.isEmpty() -> "unlinked.empty"
-            else -> "contacts.noMatch"
-        }))
+        if (data.extras.preview.isNotEmpty()) {
+            NessieSectionHeader(session.contacts("unlinked.title"))
+            PageNote(session.contacts("unlinked.description"))
+            data.extras.preview.forEach { row ->
+                ContactDirectoryRow(session, actions, row, data.lists, list, data.authority, data.extras)
+            }
+            if (data.extras.previewTotal > data.extras.preview.size) {
+                ClientsLink(session.contacts("unlinked.showAll", "count" to data.extras.previewTotal)) {
+                    session.open(clientsQuery("/comms/customers", "view" to "unlinked", "q" to query,
+                        "endpoint" to session.clientsParam("endpoint")))
+                }
+            }
+            NessieSectionHeader(session.contacts("unlinked.inCrm"))
+        }
+        if (rows.isEmpty()) {
+            if (view == "suggestions") PageNote(session.contacts("suggestions.empty"))
+            else ContactsEmpty(session, view, list, data.lists, data.authority != null, data.extras)
+        }
         rows.forEach { row ->
             if (view == "suggestions") ContactSuggestion(session, actions, row)
-            else ContactDirectoryRow(session, actions, row, data.lists, list, data.authority)
+            else ContactDirectoryRow(session, actions, row, data.lists, list, data.authority, data.extras)
         }
         ContactPager(session, data.page, view, page)
         ClientsPicker(session.contacts("common.pagination.itemsPerPage"), limit, listOf("10", "25", "50", "100")
@@ -184,6 +206,7 @@ private fun ContactDirectoryRow(
     lists: List<JSONObject>,
     list: String,
     authority: JSONObject?,
+    extras: DirectoryExtras,
 ) {
     val record = row.optJSONObject("record")
     val recordKey = record?.optJSONObject("key") ?: row.obj("recordLink").obj("key")
@@ -199,9 +222,16 @@ private fun ContactDirectoryRow(
     }
     val details = listOf(row.text("email"), row.text("phone"), row.text("lifecycle")) +
         record?.cardStrings("emails").orEmpty() + record?.cardStrings("phones").orEmpty()
-    ClientsLink(record?.clientsLabel() ?: row.clientsLabel(), details.filter(String::isNotBlank).distinct().joinToString(" · ").ifEmpty { null }) {
+    val reached = details.filter(String::isNotBlank).distinct().joinToString(" · ")
+    val detail = listOf(contactChannels(session, row), reached)
+        .filter(String::isNotEmpty).joinToString("\n")
+    ContactPersonRow(session, record?.clientsLabel() ?: row.clientsLabel(), row.text("pictureUrl"), detail,
+        row.rows("channels").firstOrNull()?.text("provider")) {
         session.open(target)
     }
+    val unlinked = authority != null && list.isEmpty() && record == null && row.text("kind") == "contact" &&
+        recordKey.text("recordId").isEmpty()
+    if (unlinked) UnlinkedAnswers(session, row, extras.suggested[row.id])
     val openCount = row.optInt("openConversations")
     if (openCount > 0 && row.id.isNotEmpty()) {
         ClientsLink(session.contacts("contacts.openConversations", "count" to openCount)) {
@@ -216,13 +246,11 @@ private fun ContactDirectoryRow(
             actions.refresh()
         }
     }
-    if (person != null) {
+    if (person != null && recordId.isNotEmpty()) {
         if (list.isNotEmpty()) {
             PageButton(session.contacts("lists.remove"), actions.busy == null) { membership(list, false) }
-        } else if (lists.isNotEmpty()) {
-            ClientsPicker(session.contacts("lists.addOne.action"), null, lists.map { it.id to it.clientsLabel() }) {
-                membership(it, true)
-            }
+        } else {
+            AddToList(session, actions, lists, record?.clientsLabel() ?: row.clientsLabel(), recordId)
         }
     }
 }
@@ -318,4 +346,21 @@ private fun ContactListEditor(session: PageSession, actions: PageActions) {
             }
         }
     }
+}
+
+/** Where a person reaches the team: one name per network. A CRM person nobody has written as yet has none. */
+private fun contactChannels(session: PageSession, row: JSONObject): String {
+    val providers = row.rows("channels").map { it.text("provider") }.filter(String::isNotEmpty).distinct()
+    if (providers.isEmpty()) return session.contacts("contacts.noChannels")
+    return providers.joinToString { session.contacts("providers.$it") }
+}
+
+@Composable
+private fun ContactPersonRow(
+    session: PageSession, name: String, path: String, detail: String, provider: String?, onClick: () -> Unit,
+) {
+    val face = rememberCustomerFace(rememberPictures(session), path)
+    NessieListRow(name, subtitle = detail, subtitleLines = 4,
+        leading = NessieRowLeading.Avatar(name, image = face, mark = provider?.let(::commsProviderMark)),
+        accessory = NessieRowAccessory.Chevron, onClick = onClick)
 }

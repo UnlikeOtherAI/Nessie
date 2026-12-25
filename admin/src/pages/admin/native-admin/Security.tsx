@@ -1,6 +1,7 @@
 import { ApiClientError } from '@nessie/client-core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { useRevokeSession } from '../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useCurrentOrganization } from '../../../facades/organization/hooks'
@@ -16,7 +17,9 @@ import { SecurityPrograms } from './SecurityPrograms'
 import { SecuritySharing } from './SecuritySharing'
 
 export default function Security({ publish }: AdminPublisher) {
-  const model = useSecurityPage(true)
+  // Your settings holds a person's own access. The organisation's is Admin's alone.
+  const organisation = !useLocation().pathname.startsWith('/settings/')
+  const model = useSecurityPage(organisation)
   const { t, tabs, tab, labels, selectTab, me } = model
   const { t: common } = useTranslation('common')
   const title = t('security.title')
@@ -28,7 +31,8 @@ export default function Security({ publish }: AdminPublisher) {
   const key = me.user.id + ':' + me.context.teamId
   if (tab === 'devices') return <Devices key={key} frame={frame} model={model} />
   if (tab === 'keys') return <SecurityKeys key={key} frame={frame} />
-  if (tab === 'programs') return <SecurityPrograms key={key} frame={frame} model={model} />
+  if (tab === 'programs') return <SecurityPrograms key={key} frame={frame} model={model}
+    organisation={organisation} />
   if (tab === 'sso' && model.isOrganizationAdmin) return <SingleSignOn key={key} frame={frame} />
   if (tab === 'audit' && model.isOrganizationAdmin) return <SecurityAudit key={key} frame={frame} />
   if (tab === 'document-sharing' && model.administers) return <SecuritySharing key={key} frame={frame} />

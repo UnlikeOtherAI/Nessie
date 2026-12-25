@@ -90,6 +90,125 @@ internal fun transcriptRuns(source: String): List<NessieRichRun> = buildList {
     if (cursor < source.length) add(NessieRichRun(source.substring(cursor)))
 }
 
+/** A fence line as CommonMark reads one: the language of a backtick fence is no place for a backtick. */
+private fun fenceOn(line: String): MatchResult? = fence.matchEntire(line)?.takeIf {
+    !it.groupValues[1].startsWith("`") || '`' !in it.groupValues[2]
+}
+
+/**
+ * Triple-backtick fences written loosely, made the blocks their author meant. The web does this before it renders
+ * (`normalizeMessageMarkdown`, admin/src/lib/message-markdown.ts) and its cases give the same lines here. What that
+ * pass cannot see is left to the parser, which already reads it aright: a fence on a quoted line, because a quote
+ * holds its own Markdown and this runs again inside it, and a fence of more than three backticks around a shorter one.
+ */
+internal fun normalizeTranscriptFences(lines: List<String>): List<String> {
+    if (lines.none { "```" in it }) return lines
+    val out = ArrayList<String>(lines.size)
+    var index = 0
+    // What is left of line `index` after a closing fence. It is read on from, as the web reads on.
+    var rest: String? = null
+    while (index < lines.size) {
+        val current = rest ?: lines[index]
+        val start = fenceRun(current, 0)
+        if ((rest == null && quoted.matches(current)) || start == null) {
+            out += current
+            index++
+            rest = null
+            continue
+        }
+        val lead = current.substring(0, start.first)
+        val closing = fenceClose(lines, index, current, start.last + 1, start.last + 1 - start.first)
+        // Only a whole line starts where a fence may start.
+        val wholeLine = rest == null
+        if (wholeLine && closing != null && isFencePair(lines, lead, closing)) {
+            // A pair as CommonMark reads it, left as written with all that stands between.
+            out += lines.subList(index, closing.first + 1)
+            index = closing.first + 1
+            continue
+        }
+        if (closing == null && wholeLine && isFenceIndent(lead) && isLanguageTag(current.substring(start.last + 1))) {
+            // A block still being written: code to the end, as the parser already reads it.
+            out += lines.subList(index, lines.size)
+            break
+        }
+        // Loose: what stands before it is a paragraph, the fence holds the words of its own line too, and what
+        // follows the closing fence goes on as text.
+        if (lead.isNotEmpty()) out += lead
+        out += ""
+        out += "```"
+        out += fenceSnippet(lines, index, current, start, closing)
+        out += "```"
+        out += ""
+        if (closing != null) {
+            if (closing.first == index) rest = current.substring(closing.second.last + 1)
+            else {
+                out += lines[closing.first].substring(closing.second.last + 1)
+                index = closing.first + 1
+                rest = null
+            }
+        } else break
+    }
+    return out
+}
+
+/** A run of three or more backticks that starts at or after `from`, which never stands inside one. */
+private fun fenceRun(line: String, from: Int): IntRange? {
+    val at = line.indexOf("```", from)
+    if (at < 0) return null
+    var end = at + 3
+    while (end < line.length && line[end] == '`') end++
+    return at until end
+}
+
+/** The next run at least `width` long: after the opening on its line, or on a line below that is not quoted. */
+private fun fenceClose(
+    lines: List<String>, opening: Int, text: String, after: Int, width: Int,
+): Pair<Int, IntRange>? {
+    for (number in opening until lines.size) {
+        val held = if (number == opening) text else lines[number]
+        val found = fenceRun(held, if (number == opening) after else 0) ?: continue
+        if (number != opening && quoted.matches(held)) continue
+        if (found.last + 1 - found.first >= width) return number to found
+    }
+    return null
+}
+
+/** A pair as CommonMark reads it: each fence at the start of its line, the closing one last on its. */
+private fun isFencePair(lines: List<String>, lead: String, closing: Pair<Int, IntRange>): Boolean {
+    val held = lines[closing.first]
+    return isFenceIndent(lead) && isFenceIndent(held.substring(0, closing.second.first)) &&
+        held.substring(closing.second.last + 1).all { it == ' ' || it == '\t' }
+}
+
+/**
+ * What a loose fence holds, with one line break trimmed from each end as the web trims it: its own line after the
+ * backticks, the lines between, and the closing line up to its backticks.
+ */
+private fun fenceSnippet(
+    lines: List<String>, opening: Int, text: String, start: IntRange, closing: Pair<Int, IntRange>?,
+): List<String> {
+    val pieces = mutableListOf<String>()
+    if (closing != null && closing.first == opening) {
+        pieces += text.substring(start.last + 1, closing.second.first)
+    } else {
+        pieces += text.substring(start.last + 1)
+        pieces += lines.subList(opening + 1, closing?.first ?: lines.size)
+        if (closing != null) pieces += lines[closing.first].substring(0, closing.second.first)
+    }
+    if (pieces.firstOrNull() == "") pieces.removeAt(0)
+    if (pieces.lastOrNull() == "") pieces.removeAt(pieces.lastIndex)
+    return pieces
+}
+
+/** At most three spaces or tabs: where CommonMark lets a fence start. */
+private fun isFenceIndent(lead: String): Boolean = lead.length <= 3 && lead.all { it == ' ' || it == '\t' }
+
+/** Nothing, or one word: the rest of the opening line that CommonMark keeps as the language. */
+private fun isLanguageTag(info: String): Boolean {
+    val tag = info.trim()
+    return tag.isEmpty() || tag.none { it.isWhitespace() }
+}
+
 /** Code never emits links or mentions. An unfinished fence is common in a streaming reply. */
 internal fun transcriptParts(source: String, depth: Int = 0): List<TranscriptPart> = buildList {
     if (source.isEmpty()) return@buildList
@@ -142,7 +261,7 @@ internal fun transcriptParts(source: String, depth: Int = 0): List<TranscriptPar
             table = table, columns = columns,
         ))
     }
-    for (line in source.lineSequence()) {
+    for (line in normalizeTranscriptFences(source.lines())) {
         val quote = if (marker.isEmpty() && depth < 6) quoted.matchEntire(line) else null
         if (quote != null) {
             flush()
@@ -150,7 +269,7 @@ internal fun transcriptParts(source: String, depth: Int = 0): List<TranscriptPar
             continue
         }
         flushQuote()
-        val delimiter = fence.matchEntire(line)
+        val delimiter = fenceOn(line)
         if (marker.isNotEmpty()) {
             if (delimiter != null && delimiter.groupValues[1].startsWith(marker) && delimiter.groupValues[2].isBlank()) {
                 flush()
@@ -178,26 +297,35 @@ internal fun transcriptParts(source: String, depth: Int = 0): List<TranscriptPar
 @Composable
 internal fun TranscriptText(session: PageSession, content: String) {
     val handler = LocalUriHandler.current
-    val parts = remember(content) { transcriptParts(content) }
     val openLink: (String) -> Unit = { url ->
         if (session.active()) {
-            if (url.startsWith("/")) session.open(url) else runCatching { handler.openUri(url) }
+            if (url.startsWith("/")) session.open(url)
+            else if (!session.follow(url)) runCatching { handler.openUri(url) }
         }
     }
-    TranscriptBlocks(parts, openLink)
+    InlinePictures(session, content) { words ->
+        TranscriptBlocks(session, remember(words) { transcriptParts(words) }, openLink)
+    }
 }
 
 @Composable
-private fun TranscriptBlocks(parts: List<TranscriptPart>, openLink: (String) -> Unit) {
+private fun TranscriptBlocks(session: PageSession, parts: List<TranscriptPart>, openLink: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
         for (part in parts) {
             when {
                 part.code -> {
-                    if (part.language.isNotEmpty()) NessieText(part.language, role = NessieTextRole.Caption)
-                    NessieCodeBlock(part.text, wraps = false)
+                    val mermaid = part.language == "mermaid"
+                    val team = remember(part) { if (mermaid) parseTeamDiagram(part.text) else null }
+                    val chart = remember(part) { if (mermaid && team == null) parseFlowchart(part.text) else null }
+                    if (team != null) TeamDiagramPart(session, team)
+                    else if (chart != null) FlowchartPart(session, chart)
+                    else {
+                        if (part.language.isNotEmpty()) NessieText(part.language, role = NessieTextRole.Caption)
+                        NessieCodeBlock(part.text, wraps = false)
+                    }
                 }
                 part.rule -> NessieDivider()
-                part.quote -> NessieInset { TranscriptBlocks(part.children, openLink) }
+                part.quote -> NessieInset { TranscriptBlocks(session, part.children, openLink) }
                 part.marker != null -> Row(
                     Modifier.padding(start = NessieSpace.s12 * part.indent),
                     horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6),
@@ -255,7 +383,7 @@ private fun TranscriptTable(part: TranscriptPart, openLink: (String) -> Unit) {
 
 @Composable
 internal fun TranscriptMentions(
-    session: PageSession, route: ConversationRoute, message: JSONObject,
+    session: PageSession, route: ConversationRoute, channel: JSONObject, message: JSONObject,
     agents: List<JSONObject>, people: Map<String, JSONObject>,
 ) {
     if (message.text("editedAt").isNotEmpty()) return
@@ -276,6 +404,7 @@ internal fun TranscriptMentions(
         if (!conversationContainsMention(prose, name)) continue
         var open by remember(identity.id, agent) { mutableStateOf(false) }
         NessieLink("@$name", onClick = { open = true })
-        if (open) ConversationAuthor(session, route, identity, identity.takeIf { agent }, name, { open = false })
+        if (open) ConversationAuthor(
+            session, route, channel, identity, identity.takeIf { agent }, name, agents, people) { open = false }
     }
 }

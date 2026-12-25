@@ -27,14 +27,28 @@ export type DeviceRow = {
   createdAt: Date
 }
 
+/** The sign-in behind a bearer, as the session registry knows it. */
+export type SignIn = { startedAt: Date; local?: true; revokedAt?: Date; userId?: string }
+
+const sessionId = '00000000-0000-4000-8000-0000000000c1'
+const uoaIdentity = {
+  subject: 'person', organizationId: 'uoa-organization', teamId: 'uoa-team', tokenVersion: null,
+}
+
 const actorContextFor = (
   userId: string,
-  activeOrganizationId = organizationId,
-  pushRegistrationVersion = '0',
+  activeOrganizationId: string,
+  pushRegistrationVersion: string,
+  signIn: SignIn | undefined,
 ): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
   tenant: { organizationId: activeOrganizationId, projectId },
-  actionContext: { requestId: `req-devices-${userId}`, pushRegistrationVersion },
+  actionContext: {
+    requestId: `req-devices-${userId}`,
+    pushRegistrationVersion,
+    ...(signIn ? { sessionId } : {}),
+    ...(signIn && !signIn.local ? { uoaIdentity } : {}),
+  },
 })
 
 /** In-memory physical-token store shared by route regressions. */
@@ -43,9 +57,15 @@ export const makeApp = (
   rows: DeviceRow[] = [],
   activeOrganizationId = organizationId,
   pushRegistrationVersion = '0',
+  signIn?: SignIn,
 ) => {
   let registrationGeneration = BigInt(pushRegistrationVersion)
   const prisma = {
+    authSession: {
+      findUnique: async () => signIn
+        ? { createdAt: signIn.startedAt, revokedAt: signIn.revokedAt ?? null, userId: signIn.userId ?? userId }
+        : null,
+    },
     deviceToken: {
       updateMany: async ({
         where,
@@ -132,7 +152,7 @@ export const makeApp = (
   const app = Fastify({ logger: false })
   registerDeviceRoutes(app, {
     prisma,
-    requireActorContext: () => actorContextFor(userId, activeOrganizationId, pushRegistrationVersion),
+    requireActorContext: () => actorContextFor(userId, activeOrganizationId, pushRegistrationVersion, signIn),
   } as unknown as Parameters<typeof registerDeviceRoutes>[1])
   return { app, rows }
 }

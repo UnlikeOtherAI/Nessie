@@ -3996,6 +3996,39 @@ var ClientsRenderer = (function (exports) {
         'center',
         'right'
     ]))();
+    const NEWSLETTER_BLOCK_TYPES = /* @__PURE__ */ (() => ([
+        'Logo',
+        'Heading',
+        'Text',
+        'Picture',
+        'Button',
+        'Social',
+        'Columns',
+        'Section',
+        'Card',
+        'Divider',
+        'Spacer',
+        'Hero',
+        'Quote',
+        'Person',
+        'Stat',
+        'Badge',
+        'Menu',
+        'Steps',
+        'Table',
+        'Coupon',
+        'Rating',
+        'Event',
+        'Gallery',
+        'Video',
+        'Feature',
+        'Progress',
+        'Faq',
+        'Price',
+        'Pricing',
+        'Product',
+        'Products'
+    ]))();
     const NEWSLETTER_SIZES = /* @__PURE__ */ (() => ([
         'sm',
         'md',
@@ -4132,6 +4165,7 @@ var ClientsRenderer = (function (exports) {
     ]))();
     const GOOGLE_FONT_CATALOG_PACKED = /* @__PURE__ */ (() => ("Roboto|0|1;Open Sans|0|1;Google Sans|0|1;Inter|0|1;Montserrat|0|1;Poppins|0|1;Lato|0|1;Noto Sans JP|0|1;Arimo|0|1;Roboto Condensed|0|1;Roboto Mono|4|1;Oswald|0|1;Noto Sans|0|1;DM Sans|0|1;Raleway|0|1;Playfair Display|1|1;Nunito|0|1;Nunito Sans|0|1;Roboto Slab|1|1;Rubik|0|1;Manrope|0|1;Ubuntu|0|1;Outfit|0|1;Merriweather|1|1;Kanit|0|1;Noto Sans KR|0|1;Plus Jakarta Sans|0|1;Work Sans|0|1;Lora|1|1;Figtree|0|1;Quicksand|0|1;Archivo Black|0|0;Bebas Neue|0|0;JetBrains Mono|4|1;PT Sans|0|1;Noto Sans TC|0|1;Archivo|0|1;Mulish|0|1;Barlow|0|1;Source Sans 3|0|1;IBM Plex Sans|0|1;Prompt|0|1;Jost|0|1;Saira|0|1;Black Ops One|2|0;Inconsolata|4|1;Space Grotesk|0|1;Libre Baskerville|1|1;Fira Sans|0|1;Share Tech|0|0;Smooch Sans|0|1;Noto Serif|1|1;Bricolage Grotesque|0|1;Karla|0|1;Cormorant Garamond|1|1;Heebo|0|1;Titillium Web|0|1;PT Serif|1|1;Inter Tight|0|1;IBM Plex Mono|4|1;Barlow Condensed|0|1;Josefin Sans|0|1;Noto Sans SC|0|1;Source Code Pro|4|1;Noto Color Emoji|0|0;Anton|0|0;Dancing Script|3|1;Libre Franklin|0|1;EB Garamond|1|1;Instrument Serif|1|0;Fraunces|1|1;Cairo|0|1;Public Sans|0|1;Sora|0|1;Noto Serif JP|1|1;Fjalla One|0|0;Changa One|2|0;Mukta|0|1;Assistant|0|1;Rajdhani|0|1;Geist|0|1;Lobster Two|2|1;Schibsted Grotesk|0|1;Caveat|3|1;Bitter|1|1;Urbanist|0|1;Nanum Gothic|0|1;Alfa Slab One|2|0;Merriweather Sans|0|1;Cabin|0|1;DM Serif Display|1|0;Lexend|0|1;Dosis|0|1;Source Serif 4|1|1;Red Hat Display|0|1;Roboto Flex|0|1;Fredoka|0|1;Hind Siliguri|0|1;Instrument Sans|0|1;Noto Sans Khmer|0|1;Newsreader|1|1;M PLUS Rounded 1c|0|1;Oxygen|0|1;Google Sans Flex|0|1;Exo 2|0|1;Hind|0|1;Orbitron|0|1;Noto Sans Telugu|0|1;Cinzel|1|1;Overpass|0|1;Tajawal|0|1;Ramabhadra|0|0;Crimson Text|1|1;Anek Telugu|0|1;Pacifico|3|0;Slabo 27px|1|0;Barlow Semi Condensed|0|1;Hanken Grotesk|0|1;Geist Mono|4|1;Arvo|1|1;Lobster|2|0;PT Sans Narrow|0|1;Comfortaa|2|1;Chakra Petch|0|1;Bungee|2|0;DM Mono|4|0;Teko|0|1;Bodoni Moda|1|1;Noto Sans Arabic|0|1;Domine|1|1;Space Mono|4|1;Abel|0|0;Zeyada|3|0;Zen Kaku Gothic New|0|1;Noto Sans Thai|0|1;Shadows Into Light|3|0;M PLUS 1p|0|1;Asap|0|1;Almarai|0|1;Questrial|0|0;Maven Pro|0|1;Archivo Narrow|0|1;Epilogue|0|1;Play|0|1;Lilita One|2|0;IBM Plex Sans Arabic|0|1;Zilla Slab|1|1;Great Vibes|3|0;Abril Fatface|2|0;Albert Sans|0|1;Roboto Serif|1|1;Be Vietnam Pro|0|1;Nanum Myeongjo|1|1;Spectral|1|1;Saira Condensed|0|1;ABeeZee|0|0;Marcellus|1|0;Satisfy|3|0;Lexend Deca|0|1;Onest|0|1;Varela Round|0|0;Unbounded|0|1;IBM Plex Serif|1|1;Exo|0|1;Gravitas One|2|0;Syne|0|1;Cormorant|1|1;League Spartan|0|1;Permanent Marker|3|0;Noto Serif KR|1|1;Geologica|0|1;Doppio One|0|0;Baloo 2|2|1;Noto Serif TC|1|1;Slabo 13px|1|0;Indie Flower|3|0;Frank Ruhl Libre|1|1;Noto Serif SC|1|1;Noto Kufi Arabic|0|1;Zen Maru Gothic|0|1;Sarabun|0|1;Amiri|1|1;Courier Prime|4|1;Fira Sans Condensed|0|1;Red Hat Text|0|1;Vollkorn|1|1;Kalam|3|1;Oleo Script|2|1;Sofia Sans|0|1;Noto Sans Tamil|0|1;Alegreya Sans|0|1;Sanchez|1|0;Atkinson Hyperlegible|0|1;Fira Code|4|1;Rethink Sans|0|1;News Cycle|0|1;Catamaran|0|1;Faustina|1|1;Yanone Kaffeesatz|0|1;Signika|0|1;Cardo|1|1;Literata|1|1;Viga|0|0;Shippori Mincho|1|1;Quantico|0|1;Crimson Pro|1|1;Luckiest Guy|2|0;Montserrat Alternates|0|1;Righteous|2|0;Noto Sans Devanagari|0|1;Encode Sans|0|1;Bree Serif|1|0;Noto Naskh Arabic|1|1;Alegreya|1|1;Press Start 2P|2|0;Readex Pro|0|1;Playfair|1|1;Baskervville|1|1;IBM Plex Sans Condensed|0|1;League Gothic|0|0;Hammersmith One|0|0;Yellowtail|3|0;DM Serif Text|1|0;LINE Seed JP|0|1;Prata|1|0;Patua One|2|0;Tinos|1|1;Delius|3|0;Golos Text|0|1;Titan One|2|0;Amatic SC|3|1;Aleo|1|1;Russo One|0|0;Nanum Gothic Coding|3|1;Hind Madurai|0|1;Chivo|0|1;Acme|0|0;Andada Pro|1|1;Gothic A1|0|1;Rowdies|2|1;Libre Caslon Text|1|1;Noto Sans Display|0|1;Special Elite|2|0;Bangers|2|0;Tenor Sans|0|0;Google Sans Code|4|1;Comic Neue|3|1;Khand|0|1;Allura|3|0;Alata|0|0;Kaushan Script|3|0;Creepster|2|0;Courgette|3|0;Chelsea Market|2|0;Noticia Text|1|1;Changa|0|1;Rubik Mono One|0|0;Noto Nastaliq Urdu|1|1;Lexend Giga|0|1;Antic Slab|1|0;Kumbh Sans|0|1;Noto Sans Mono|0|1;STIX Two Text|1|1;Audiowide|2|0;Old Standard TT|1|1;Sawarabi Mincho|1|0;Patrick Hand|3|0;Paytone One|0|0;Passion One|2|1;Sen|0|1;Sacramento|3|0;Cantarell|0|1;Crete Round|1|0;Share Tech Mono|4|0;Commissioner|0|1;Fugaz One|2|0;Oxanium|2|1;Sawarabi Gothic|0|0;Quattrocento|1|1;Philosopher|0|1;El Messiri|0|1;Noto Sans Bengali|0|1;Unna|1|1;Martel|1|1;Alexandria|0|1;Antonio|0|1;PT Sans Caption|0|1;BIZ UDPGothic|0|1;Yantramanav|0|1;Francois One|0|0;Zen Old Mincho|1|1;Libre Barcode 39|2|0;Gruppo|0|0;VT323|4|0;Didact Gothic|0|0;Signika Negative|0|1;Neuton|1|1;Ubuntu Condensed|0|0;Noto Sans Hebrew|0|1;Playball|2|0;Asap Condensed|0|1;Radio Canada|0|1;Architects Daughter|3|0;Vazirmatn|0|1;Forum|2|0;Josefin Slab|1|1;Gloria Hallelujah|3|0;Istok Web|0|1;Playfair Display SC|1|1;Pinyon Script|3|0;Bai Jamjuree|0|1;Rokkitt|1|1;Homemade Apple|3|0;Alex Brush|3|0;Gabarito|2|1;Rammetto One|2|0;Damion|3|0;Advent Pro|0|1;Sofia Sans Condensed|0|1;Gilda Display|1|0;Dela Gothic One|2|0;Tangerine|3|1;Noto Sans HK|0|1;Racing Sans One|2|0;Kosugi Maru|0|0;Saira Extra Condensed|0|1;Quattrocento Sans|0|1;Poiret One|2|0;M PLUS 1|0|1;PT Mono|4|0;Amaranth|0|1;Encode Sans Condensed|0|1;Saira Semi Condensed|0|1;Mitr|0|1;Noto Sans Myanmar|0|1;Ubuntu Mono|4|1;Cookie|3|0;Michroma|0|0;Cutive Mono|4|0;Reenie Beanie|3|0;Krub|0|1;Concert One|2|0;Cinzel Decorative|2|1;Nanum Pen Script|3|0;Libre Bodoni|1|1;Staatliches|2|0;Black Han Sans|0|0;Merienda|3|1;Goldman|2|1;Pathway Gothic One|0|0;Biryani|0|1;Abhaya Libre|1|1;Yeseva One|2|0;Noto Sans Malayalam|0|1;Italianno|3|0;IBM Plex Sans Thai|0|1;Gelasio|1|1;Lustria|1|0;Lalezar|0|0;Arsenal|0|1;Jua|0|0;Vidaloka|1|0;Eczar|1|1;Rock Salt|3|0;Actor|0|0;Carlito|0|1;Volkhov|1|1;Atkinson Hyperlegible Next|0|1;Host Grotesk|0|1;Nothing You Could Do|3|0;Belleza|0|0;Cuprum|0|1;Parisienne|3|0;Monda|0|1;Fustat|0|1;Hind Guntur|0|1;GFS Didot|1|0;Lusitana|1|1;Alegreya Sans SC|0|1;Petrona|1|1;Radio Canada Big|0|1;Sorts Mill Goudy|1|0;Handlee|3|0;Cormorant Infant|1|1;Comic Relief|2|1;Syncopate|0|1;Andika|0|1;Red Hat Mono|4|1;Noto Serif Display|1|1;Bowlby One SC|2|0;Mrs Saint Delafield|3|0;Calistoga|2|0;Caveat Brush|3|0;Fira Mono|4|1;Besley|1|1;Anonymous Pro|4|1;Afacad|0|1;Mona Sans|0|1;Fira Sans Extra Condensed|0|1;Amita|3|1;Balsamiq Sans|2|1;Mr Dafoe|3|0;Blinker|0|1;Georama|0|1;Berkshire Swash|3|0;Shippori Mincho B1|1|1;Alice|1|0;Bad Script|3|0;Sriracha|3|0;Mada|0|1;Kaisei Decol|1|1;Arapey|1|0;Unica One|2|0;Secular One|0|0;Sofia Sans Extra Condensed|0|1;Reddit Sans|0|1;Reem Kufi|0|1;Rye|2|0;Pragati Narrow|0|1;Ms Madi|3|0;Sarala|0|1;Pirata One|2|0;Averia Serif Libre|2|1;Marck Script|3|0;Varela|0|0;Lemonada|2|1;Cousine|4|1;Jura|0|1;Potta One|2|0;Spline Sans|0|1;Monoton|2|0;Mukta Malar|0|1;M PLUS 2|0|1;K2D|0|1;Ultra|1|0;Hind Vadodara|0|1;Hachi Maru Pop|3|0;Julius Sans One|0|0;Pridi|1|1;Sofia|3|0;Italiana|0|0;Pangolin|3|0;Skranji|2|1;Gochi Hand|3|0;Gudea|0|1;Funnel Sans|0|1;Alumni Sans|0|1;Bowlby One|2|0;IBM Plex Sans JP|0|1;Noto Serif Bengali|1|1;Zen Kaku Gothic Antique|0|1;Gloock|1|0;Limelight|2|0;Baloo Bhai 2|2|1;Taviraj|1|1;Do Hyeon|0|0;Economica|0|1;Whisper|3|0;Germania One|2|0;Wix Madefor Display|0|1;IM Fell English|1|0;Itim|3|0;Noto Sans Symbols|0|1;Squada One|2|0;Coda|2|0;Anek Bangla|0|1;Familjen Grotesk|0|1;Caprasimo|2|0;Palanquin|0|1;Leckerli One|3|0;Wix Madefor Text|0|1;Suez One|1|0;Rozha One|1|0;Carter One|2|0;Tektur|2|1;Dongle|0|1;UnifrakturMaguntia|2|0;Adamina|1|0;Ruda|0|1;Yuji Mai|1|0;Ropa Sans|0|0;Kreon|1|1;Pixelify Sans|2|1;Azeret Mono|4|1;Mate|1|0;Belanosima|0|1;Sansita|0|1;IBM Plex Sans KR|0|1;Jersey 25|2|0;Funnel Display|2|1;Bevan|1|0;Khula|0|1;Mandali|0|0;Cedarville Cursive|3|0;La Belle Aurore|3|0;Shrikhand|2|0;Gowun Batang|1|1;Cabin Condensed|0|1;Six Caps|0|0;Days One|0|0;Geo|0|0;Covered By Your Grace|3|0;Yrsa|1|1;Rufina|1|1;Big Shoulders|2|1;Marcellus SC|1|0;Anuphan|0|1;Darker Grotesque|0|1;Murecho|0|1;Silkscreen|2|1;Proza Libre|0|1;Chewy|2|0;Chonburi|2|0;Basic|0|0;Chango|2|0;Noto Sans Georgian|0|1;Charm|3|1;Londrina Solid|2|0;Ovo|1|0;Eater|2|0;MuseoModerno|2|1;Special Gothic Expanded One|0|0;Mali|3|1;Akshar|0|1;Martel Sans|0|1;Playpen Sans|3|1;Pontano Sans|0|1;Cabin Sketch|2|1;Fahkwang|0|1;Ma Shan Zheng|3|0;Niramit|0|1;Parkinsans|0|1;Anek Latin|0|1;Noto Sans Meetei Mayek|0|1;Stardos Stencil|2|1;Krona One|0|0;Tomorrow|0|1;BenchNine|0|1;Aboreto|2|0;Lateef|1|1;Noto Sans Gujarati|0|1;Pattaya|0|0;Special Gothic|0|1;Gantari|0|1;Sintony|0|1;Grandstander|2|1;Nixie One|2|0;Boogaloo|2|0;Shadows Into Light Two|3|0;Young Serif|1|0;Libre Caslon Display|1|0;Tiro Bangla|1|0;Fragment Mono|4|0;Kameron|1|1;Noto Sans Sinhala|0|1;Palanquin Dark|0|1;Neucha|3|0;Knewave|2|0;Overpass Mono|4|1;Barriecito|2|0;Just Another Hand|3|0;Baloo Da 2|2|1;Aclonica|0|0;Corben|2|1;REM|0|1;DotGothic16|0|0;Kiwi Maru|1|0;Oranienbaum|1|0;Telex|0|0;Fredericka the Great|2|0;Tilt Warp|2|0;Chivo Mono|4|1;Niconne|3|0;Charis SIL|1|1;Angkor|2|0;Castoro|1|0;Qwitcher Grypen|3|1;Oooh Baby|3|0;Trirong|1|1;Radley|1|0;Armata|0|0;BIZ UDGothic|0|1;Enriqueta|1|1;Caladea|1|1;Yatra One|2|0;Zalando Sans|0|1;Lexend Exa|0|1;Bellefair|1|0;Poller One|2|0;Kodchasan|0|1;Aldrich|0|0;Petit Formal Script|3|0;Livvic|0|1;Athiti|0|1;Spline Sans Mono|4|1;Alef|0|1;Averia Libre|2|1;PT Serif Caption|1|0;Electrolize|0|0;Cal Sans|0|0;Sofia Sans Semi Condensed|0|1;Inria Serif|1|1;Podkova|1|1;Vina Sans|2|0;Noto Sans Gurmukhi|0|1;Glegoo|1|1;TikTok Sans|0|1;Original Surfer|2|0;Graduate|1|0;Karma|1|1;Nobile|0|1;Caudex|1|1;Cantata One|1|0;Herr Von Muellerhoff|3|0;Ubuntu Sans|0|1;Share|0|1;Aref Ruqaa|1|1;Afacad Flux|0|1;Markazi Text|1|1;Rakkas|2|0;Hepta Slab|1|1;Kosugi|0|0;Judson|1|1;Nanum Brush Script|3|0;Nova Square|2|0;Sedgwick Ave Display|3|0;Baloo Bhaijaan 2|2|1;Anaheim|0|1;Mochiy Pop One|0|0;Hahmlet|1|1;Seaweed Script|2|0;Noto Sans Kannada|0|1;Vujahday Script|3|0;Martian Mono|4|1;Spinnaker|0|0;Metrophobic|0|0;Sigmar One|2|0;Allerta Stencil|0|0;Klee One|3|0;Pathway Extreme|0|1;ZCOOL XiaoWei|0|0;Alegreya SC|1|1;Tiro Devanagari Hindi|1|0;Cormorant SC|1|1;Libre Barcode 128|2|0;Zalando Sans Expanded|0|1;Allison|3|0;Candal|0|0;Noto Emoji|0|1;Brygada 1918|1|1;Halant|1|1;Glory|0|1;ZCOOL KuaiLe|0|0;Schoolbell|3|0;Annie Use Your Telescope|3|0;Coming Soon|3|0;Bona Nova SC|1|1;Allerta|0|0;Lexend Zetta|0|1;Rosario|0|1;Ibarra Real Nova|1|1;B612 Mono|4|1;Norican|3|0;BIZ UDPMincho|1|1;Style Script|3|0;Hina Mincho|1|0;Grand Hotel|3|0;Mouse Memoirs|0|0;Rancho|3|0;IM Fell English SC|1|0;DynaPuff|2|1;Marvel|0|1;Gowun Dodum|0|0;Laila|1|1;Fondamento|3|0;Rampart One|2|0;Hedvig Letters Serif|1|0;Gabriela|1|0;Cormorant Upright|1|1;ADLaM Display|2|0;Shantell Sans|2|1;Anybody|2|1;Red Rose|2|1;Montagu Slab|1|1;Dawning of a New Day|3|0;Wallpoet|2|0;Sniglet|2|0;Antic Didone|1|0;Fjord One|1|0;Arbutus Slab|1|0;B612|0|1;Libre Barcode 39 Text|2|0;Metamorphous|2|0;Marmelad|0|0;Anton SC|0|0;Monomaniac One|0|0;RocknRoll One|0|0;Alatsi|0|0;AR One Sans|0|1;Chiron GoRound TC|0|1;Bentham|1|0;Mountains of Christmas|2|1;Special Gothic Condensed One|0|0;Tilt Neon|2|0;IBM Plex Sans Hebrew|0|1;Goudy Bookletter 1911|1|0;Libertinus Serif|1|1;Kristi|3|0;Average Sans|0|0;Arizonia|3|0;Inria Sans|0|1;Noto Sans Oriya|0|1;BioRhyme|1|1;Lexend Peta|0|1;Yusei Magic|0|0;Bayon|0|0;Flow Circular|2|0;Cormorant Unicase|1|1;Waiting for the Sunrise|3|0;Koulen|2|0;Scada|0|1;Calligraffitti|3|0;Baloo Thambi 2|2|1;Gaegu|3|1;Delicious Handrawn|3|0;Overlock|2|1;Corinthia|3|1;Noto Serif Devanagari|1|1;Hi Melody|3|0;Libertinus Math|2|0;Love Ya Like A Sister|2|0;STIX Two Math|1|0;Fuzzy Bubbles|3|1;Nova Mono|4|0;Grenze Gotisch|2|1;Asul|1|1;Yesteryear|3|0;Birthstone|3|0;Oxygen Mono|4|0;Ysabeau Office|0|1;Anek Devanagari|0|1;Bubblegum Sans|2|0;Amarante|2|0;Agbalumo|2|0;Irish Grover|2|0;Amiko|0|1;Reddit Sans Condensed|0|1;Major Mono Display|4|0;Monsieur La Doulaise|3|0;Yuji Syuku|1|0;Trocchi|1|0;Inclusive Sans|0|1;Zalando Sans SemiExpanded|0|1;Pompiere|2|0;Voltaire|0|0;Akatab|0|1;Ephesis|3|0;Over the Rainbow|3|0;Kantumruy Pro|0|1;MedievalSharp|2|0;Mansalva|3|0;Maitree|1|1;Zen Dots|2|0;Copse|1|0;Bungee Inline|2|0;Megrim|2|0;Allan|2|1;Faster One|2|0;Bellota Text|2|1;Magra|0|1;David Libre|1|1;Recursive|0|1;Encode Sans Expanded|0|1;Turret Road|2|1;Quintessential|3|0;Sometype Mono|4|1;Poetsen One|2|0;Ruslan Display|2|0;Lekton|4|1;KoHo|0|1;Meddon|3|0;Noto Serif Georgian|1|1;Molengo|0|0;Scheherazade New|1|1;Capriola|0|0;Noto Serif Thai|1|1;Bungee Spice|2|0;Noto Sans Math|0|0;Cairo Play|0|1;Rubik Doodle Shadow|2|0;Qwigley|3|0;Cambay|0|1;Rochester|3|0;Rouge Script|3|0;Hurricane|3|0;Tenali Ramakrishna|0|0;Platypi|1|1;Noto Serif Khojki|1|1;Encode Sans Semi Condensed|0|1;Kaisei Opti|1|1;Spectral SC|1|1;Bungee Shade|2|0;Zen Kurenaido|0|0;Mukta Vaani|0|1;Fasthand|2|0;Sansita Swashed|2|1;Noto Sans Thai Looped|0|1;Jockey One|0|0;Farro|0|1;Tienne|1|1;Manjari|0|1;Vast Shadow|1|0;New Rocker|2|0;Miriam Libre|0|1;Sancreek|2|0;Average|1|0;Syne Mono|4|0;Noto Sans Symbols 2|0|0;Beth Ellen|3|0;Baloo Tamma 2|2|1;Kelly Slab|2|0;Noto Sans Armenian|0|1;Gotu|0|0;Sunflower|0|1;Meow Script|3|0;Kablammo|2|0;Fanwood Text|1|0;IM Fell DW Pica|1|0;Noto Sans Ol Chiki|0|1;Boldonse|2|0;ZCOOL QingKe HuangYou|0|0;Fauna One|1|0;Croissant One|2|0;Inknut Antiqua|1|1;Zain|0|1;Zen Antique|1|0;Give You Glory|3|0;Puritan|0|1;Libre Barcode 39 Extended Text|2|0;Gulzar|1|0;Sue Ellen Francisco|3|0;Kadwa|1|1;Aguafina Script|3|0;Slackey|2|0;Mukta Mahee|0|1;Alkatra|2|1;Train One|2|0;Jaldi|0|1;Numans|0|0;Just Me Again Down Here|3|0;Coustard|1|0;Piazzolla|1|1;Alike|1|0;Rambla|0|1;Carrois Gothic|0|0;Patrick Hand SC|3|0;Contrail One|2|0;Coiny|2|0;Happy Monkey|2|0;Nosifer|2|0;Cherry Bomb One|2|0;Square Peg|3|0;Almendra|1|1;Balthazar|1|0;Rubik Glitch|2|0;Prosto One|2|0;Freehand|2|0;Poly|1|0;Vibur|3|0;Codystar|2|0;Short Stack|3|0;Stick No Bills|0|1;Hanuman|1|1;Karantina|2|1;Rasa|1|1;Buenard|1|1;Crafty Girls|3|0;Gurajada|0|0;Moon Dance|3|0;McLaren|2|0;Inder|0|0;Phudu|2|1;Mr De Haviland|3|0;Metal Mania|2|0;Qahiri|0|0;Reggae One|2|0;Fontdiner Swanky|2|0;Shippori Antique|0|0;Rubik Dirt|2|0;Bona Nova|1|1;Unkempt|2|1;Quando|1|0;Sedgwick Ave|3|0;Cutive|1|0;Fresca|0|0;Noto Sans Lao|0|1;Ruwudu|1|1;Sour Gummy|0|1;Zen Antique Soft|1|0;Walter Turncoat|3|0;Nata Sans|0|1;Gluten|2|1;Jomhuria|2|0;MonteCarlo|3|0;Borel|3|0;Arima|2|1;Lacquer|2|0;Noto Sans Ethiopic|0|1;Encode Sans Semi Expanded|0|1;Euphoria Script|3|0;Bilbo Swash Caps|3|0;Teachers|0|1;Freeman|2|0;Battambang|2|1;Kranky|2|0;Rosarivo|1|0;Expletus Sans|2|1;Solway|1|1;Alkalami|1|0;IBM Plex Sans Thai Looped|0|1;Ribeye|2|0;Medula One|2|0;Finger Paint|2|0;Frijole|2|0;Imprima|0|0;Montez|3|0;Brawler|1|1;Della Respira|1|0;Averia Sans Libre|2|1;Padauk|0|1;Sulphur Point|0|1;Sumana|1|1;Xanh Mono|4|0;Mirza|1|1;Carattere|3|0;Asta Sans|0|1;Wendy One|0|0;Grape Nuts|3|0;Duru Sans|0|0;Gupter|1|1;Thasadith|0|1;Modak|2|0;Abyssinica SIL|1|0;UnifrakturCook|2|1;Amiri Quran|1|0;Scope One|1|0;Aladin|2|0;Iceberg|2|0;Kurale|1|0;Ledger|1|0;Port Lligat Sans|0|0;Bakbak One|2|0;Macondo|2|0;Kalnia|1|1;League Script|3|0;Atma|2|1;Eagle Lake|3|0;Oregano|2|0;Redressed|3|0;Song Myung|1|0;Sarpanch|0|1;Bagel Fat One|2|0;Supermercado One|2|0;IM Fell Great Primer|1|0;Noto Music|0|0;Antic|0|0;Stack Sans Headline|0|1;Cherry Cream Soda|2|0;TASA Orbiter|0|1;Charmonman|3|1;Engagement|3|0;Jersey 10|2|0;Dokdo|2|0;Mallanna|0|0;Gentium Book Plus|1|1;Vesper Libre|1|1;Sarina|2|0;Arya|0|1;Prociono|1|0;Chicle|2|0;Libertinus Sans|0|1;Grenze|1|1;Reddit Mono|4|1;Life Savers|2|1;Kaisei Tokumin|1|1;Gamja Flower|3|0;Protest Strike|2|0;Shojumaru|2|0;Licorice|3|0;Clarity City|0|1;Kavivanar|3|0;Holtwood One SC|1|0;Orelega One|2|0;Honk|2|0;Atkinson Hyperlegible Mono|0|1;Noto Sans Warang Citi|0|0;Libre Caslon Condensed|1|1;Dynalight|2|0;Cambo|1|0;Anta|0|0;Madimi One|0|0;Bitcount Ink|2|1;Henny Penny|2|0;Mako|0|0;Julee|3|0;The Girl Next Door|3|0;Orienta|0|0;Doto|0|1;Bigshot One|2|0;Oleo Script Swash Caps|2|1;Protest Revolution|2|0;Artifika|1|0;Elsie|2|0;Kufam|0|1;Darumadrop One|2|0;Convergence|0|0;Uncial Antiqua|2|0;Lily Script One|2|0;Isometra|1|0;Viaoda Libre|2|0;Federo|0|0;Noto Serif HK|1|1;Sunshiney|3|0;Baloo Paaji 2|2|1;Spicy Rice|2|0;Loved by the King|3|0;IM Fell Double Pica|1|0;WindSong|3|0;Kulim Park|0|1;M PLUS 1 Code|4|1;Iceland|2|0;Poltawski Nowy|1|1;Wire One|0|0;Suranna|1|0;Mozilla Headline|0|1;Vollkorn SC|1|1;Stack Sans Text|0|1;Baloo Chettan 2|2|1;Mooli|0|0;Shanti|0|0;Salsa|2|0;Stick|0|0;Harmattan|0|1;Atomic Age|2|0;Mohave|0|1;Road Rage|2|0;Goblin One|2|0;Aoboshi One|1|0;Protest Riot|2|0;Modern Antiqua|2|0;Swanky and Moo Moo|3|0;Cactus Classical Serif|1|0;Meie Script|3|0;LXGW WenKai TC|3|1;Trade Winds|2|0;Alike Angular|1|0;Alan Sans|0|1;Bellota|2|1;Amethysta|1|0;Story Script|0|0;Science Gothic|0|1;Rubik Bubbles|2|0;Birthstone Bounce|3|0;Anek Tamil|0|1;Habibi|1|0;Mochiy Pop P One|0|0;Manuale|1|1;Crushed|2|0;Moderustic|0|1;Anek Malayalam|0|1;Hedvig Letters Sans|0|0;Imbue|1|1;Galada|2|0;Tiny5|0|0;Nova Flat|2|0;Homenaje|0|0;Voces|0|0;Varta|0|1;Kdam Thmor Pro|0|0;IM Fell French Canon|1|0;Clicker Script|3|0;Gasoek One|0|0;Huninn|0|0;Fuggles|3|0;Monofett|4|0;Yomogi|3|0;SUSE|0|1;Nova Round|2|0;Montaga|1|0;Raleway Dots|2|0;Mina|0|1;The Nautigal|3|1;Nokora|0|1;Tiro Devanagari Sanskrit|1|0;Playwrite US Trad|3|0;Freckle Face|2|0;IBM Plex Sans Devanagari|0|1;Margarine|2|0;Yarndings 12|2|0;Kavoon|2|0;Baumans|2|0;Sail|2|0;NTR|0|0;Sansation|0|1;Gugi|2|0;IM Fell DW Pica SC|1|0;Faculty Glyphic|0|0;Lovers Quarrel|3|0;Maiden Orange|1|0;Fenix|1|0;Comme|0|1;Kripa|0|1;Bitcount Single|2|1;Momo Trust Sans|0|1;Ysabeau SC|0|1;Emilys Candy|2|0;Pavanam|0|0;Overlock SC|2|0;Moul|2|0;Esteban|1|0;Gayathri|0|1;Carme|0|0;Kode Mono|4|1;Long Cang|3|0;Waterfall|3|0;Libre Barcode 128 Text|2|0;Zhi Mang Xing|3|0;Mozilla Text|0|1;Baloo Tammudu 2|2|1;Gafata|0|0;Koh Santepheap|1|1;Lemon|2|0;Agdasima|0|1;Ceviche One|2|0;Elms Sans|0|1;Bubbler One|0|0;Zilla Slab Highlight|1|1;Rubik Spray Paint|2|0;Redacted|2|0;Ranchers|2|0;Mogra|2|0;Denk One|0|0;Mystery Quest|2|0;Smythe|2|0;BhuTuka Expanded One|1|0;Lavishly Yours|3|0;Kotta One|1|0;Chau Philomene One|0|0;Baskervville SC|1|1;Edu TAS Beginner|3|1;Bonheur Royale|3|0;Macondo Swash Caps|2|0;Chocolate Classical Sans|0|0;Headland One|1|0;Nova Oval|2|0;BIZ UDMincho|1|1;Edu NSW ACT Cursive|3|1;Jolly Lodger|2|0;Imperial Script|3|0;Noto Serif Tamil|1|1;Peralta|1|0;Asset|2|0;Bodoni Moda SC|1|1;Dangrek|2|0;Delius Swash Caps|3|0;Edu SA Beginner|3|1;Sura|1|1;Playwrite CU|3|0;Tauri|0|0;Baloo Bhaina 2|2|1;Sekuya|2|0;IM Fell Double Pica SC|1|0;Nova Slim|2|0;Kapakana|3|0;IM Fell French Canon SC|1|0;Solitreo|3|0;Jaro|0|0;Bokor|2|0;Luxurious Script|3|0;Timmana|0|0;Delius Unicase|3|1;Belgrano|1|0;Rationale|0|0;Genos|0|1;East Sea Dokdo|3|0;Yuji Boku|1|0;Englebert|0|0;Gemunu Libre|0|1;Trispace|0|1;Gentium Plus|1|1;Mynerve|3|0;Cherry Swash|2|1;Noto Serif Malayalam|1|1;IM Fell Great Primer SC|1|0;Notable|0|0;Truculenta|0|1;Akronim|2|0;Noto Serif Hebrew|1|1;Miniver|2|0;Nerko One|3|0;Wittgenstein|1|1;Akaya Kanadaka|2|0;Flamenco|2|0;Playwrite VN|3|0;Kenia|2|0;Sevillana|2|0;Hubot Sans|0|1;Miltonian|2|0;Ballet|3|0;Ancizar Serif|1|1;Jomolhari|1|0;Miltonian Tattoo|2|0;Erica One|2|0;Smooch|3|0;Asar|1|0;Momo Trust Display|0|0;Climate Crisis|2|0;Astloch|2|1;Gorditas|2|1;Sree Krushnadevaraya|1|0;Stalemate|3|0;Noto Serif Kannada|1|1;Noto Serif Lao|1|1;Liu Jian Mao Cao|3|0;Caesar Dressing|2|0;Beau Rivage|3|0;Geom|0|1;Benne|1|0;Barrio|2|0;Londrina Outline|2|0;Yeon Sung|2|0;Single Day|2|0;Spirax|2|0;Victor Mono|4|1;Anek Kannada|0|1;Cantora One|0|0;Noto Serif Telugu|1|1;Nova Cut|2|0;Ruthie|3|0;Devonshire|3|0;Marhey|2|1;Metal|2|0;Anek Gujarati|0|1;Tillana|2|1;Cagliostro|0|0;Girassol|2|0;Khmer|0|0;Suwannaphum|1|1;Comforter|3|0;Stint Ultra Condensed|1|0;Odibee Sans|2|0;Nova Script|2|0;Stylish|0|0;Port Lligat Slab|1|0;Ysabeau|0|1;Noto Sans Bhaiksuki|0|0;Badeen Display|2|0;Handjet|2|1;Nabla|2|0;Srisakdi|2|1;Content|2|1;Dorsa|0|0;Passions Conflict|3|0;Akaya Telivigala|2|0;Mea Culpa|3|0;Montserrat Underline|0|1;Cute Font|2|0;Shalimar|3|0;Mate SC|1|0;Strait|0|0;SN Pro|0|1;Maname|1|0;Rum Raisin|0|0;Noto Sans Tagalog|0|0;Rubik Wet Paint|2|0;Lexend Mega|0|1;Unlock|2|0;Risque|2|0;Katibeh|2|0;Zen Tokyo Zoo|2|0;Text Me One|0|0;Gwendolyn|3|1;Vend Sans|0|1;Offside|2|0;Bruno Ace SC|2|0;Carrois Gothic SC|0|0;National Park|0|1;Junge|1|0;Sigmar|2|0;Joan|1|0;Stint Ultra Expanded|1|0;Stoke|1|0;Tourney|2|1;Liter|0|0;Geostar Fill|2|0;Braah One|0|0;Water Brush|3|0;Kaisei HarunoUmi|1|1;Poor Story|2|0;Playwrite VN Guides|3|0;Playwrite NO|3|0;Griffy|2|0;Sono|0|1;Noto Serif Tibetan|1|1;Paprika|2|0;Smokum|2|0;Noto Serif Khmer|1|1;Galindo|2|0;Yaldevi|0|1;Sonsie One|2|0;Luxurious Roman|2|0;Manufacturing Consent|2|0;Romanesco|3|0;Noto Serif Gujarati|1|1;Butcherman|2|0;Lugrasimo|3|0;Shippori Antique B1|0|0;Edu QLD Hand|3|1;Jacques Francois|1|0;Playwrite IN|3|0;Bigelow Rules|2|0;Jim Nightshade|3|0;Noto Sans Old Persian|0|0;Texturina|1|1;Stack Sans Notch|0|1;Rubik Scribble|2|0;Dekko|3|0;Vampiro One|2|0;Arbutus|1|0;Buda|2|0;Monomakh|2|0;Island Moments|3|0;Ysabeau Infant|0|1;Averia Gruesa Libre|2|0;New Amsterdam|0|0;Noto Sans Linear A|0|0;Fascinate|2|0;Festive|3|0;Playwrite AU NSW|3|0;Noto Sans Mongolian|0|0;Tac One|0|0;Beiruti|0|1;Rubik Moonrocks|2|0;Intel One Mono|4|1;Finlandica Text|0|1;Noto Sans Samaritan|0|0;Ramaraja|1|0;BBH Bartle|0|0;LXGW WenKai Mono TC|4|1;Chilanka|3|0;Glass Antiqua|2|0;Jacques Francois Shadow|2|0;Noto Sans Gothic|0|0;Kite One|0|0;Encode Sans SC|0|1;Comforter Brush|3|0;Orbit|0|0;Playwrite DE Grund|3|0;Bitcount Grid Double|2|1;Autour One|2|0;Pliant|0|1;Noto Sans Buhid|0|0;Noto Serif Ahom|1|0;Seymour One|0|0;Playwrite IS|3|0;Cascadia Code|0|1;Linden Hill|1|0;Tiro Devanagari Marathi|1|0;Elsie Swash Caps|2|0;Condiment|3|0;Jacquard 12|2|0;Castoro Titling|2|0;Chenla|2|0;Big Shoulders Stencil|2|1;New Tegomin|1|0;Sahitya|1|1;Sassy Frass|3|0;Noto Serif Armenian|1|1;Akt|0|1;BBH Hegarty|0|0;Underdog|2|0;Princess Sofia|3|0;Tilt Prism|2|0;Noto Sans Canadian Aboriginal|0|1;Milonga|2|0;Fascinate Inline|2|0;Noto Sans Nandinagari|0|0;Trykker|1|0;Anek Odia|0|1;Inika|1|1;Ruluko|0|0;Siemreap|0|0;Farsan|2|0;Jacquarda Bastarda 9|2|0;Ravi Prakash|2|0;Winky Sans|0|1;Bilbo|3|0;Almendra SC|1|0;Bungee Hairline|2|0;Butterfly Kids|3|0;Plaster|2|0;Fruktur|2|0;Alumni Sans Pinstripe|0|0;Piedra|2|0;Fleur De Leah|3|0;Sirin Stencil|2|0;Oi|2|0;Bruno Ace|2|0;Londrina Shadow|2|0;Send Flowers|3|0;Meera Inimai|0|0;Simonetta|2|0;Aref Ruqaa Ink|1|1;Libre Barcode EAN13 Text|2|0;Konkhmer Sleokchher|2|0;Playpen Sans Arabic|3|1;Marko One|1|0;Lexend Tera|0|1;Felipa|3|0;Bitcount Prop Single|2|1;Chiron Hei HK|0|1;Sofadi One|2|0;Donegal One|1|0;Noto Rashi Hebrew|1|1;Playwrite AU SA|3|0;Tuffy|0|1;Edu AU VIC WA NT Hand|3|1;Reem Kufi Fun|0|1;Emblema One|2|0;Noto Sans Sora Sompeng|0|1;Chathura|0|1;Gideon Roman|2|0;Diplomata|2|0;Chela One|2|0;Dai Banna SIL|1|1;Bungee Tint|2|0;Chiron Sung HK|1|1;Odor Mean Chey|1|0;Kumar One|2|0;Neonderthaw|3|0;Almendra Display|2|0;Joti One|2|0;Libre Barcode 39 Extended|2|0;Noto Serif Sinhala|1|1;Hubballi|0|0;Nuosu SIL|0|0;Praise|3|0;Playwrite CA Guides|3|0;Preahvihear|0|0;My Soul|3|0;Ewert|2|0;Tiro Gurmukhi|1|0;Babylonica|3|0;Arsenal SC|0|1;Jersey 15|2|0;Wellfleet|1|0;Dhurjati|0|0;SUSE Mono|0|1;Noto Sans Coptic|0|0;Federant|2|0;Londrina Sketch|2|0;Keania One|2|0;Uchen|1|0;Vibes|2|0;Bahiana|2|0;Ranga|2|1;Noto Sans Thaana|0|1;TASA Explorer|0|1;Ribeye Marrow|2|0;Lakki Reddy|3|0;Galdeano|0|0;Inspiration|3|0;Reem Kufi Ink|0|0;Snippet|0|0;Playwrite IE|3|0;Anek Gurmukhi|0|1;Kedebideri|0|1;Edu NSW ACT Foundation|3|1;Noto Sans Javanese|0|1;Momo Signature|0|0;Bonbon|3|0;Bungee Outline|2|0;Caramel|3|0;Sixtyfour|4|0;Gveret Levin|3|0;Grechen Fuemen|3|0;Noto Sans Lao Looped|0|1;Cascadia Mono|0|1;WDXL Lubrifont JP N|0|0;Diplomata SC|2|0;Updock|3|0;Passero One|2|0;Ruge Boogie|3|0;Ojuju|0|1;Alumni Sans Inline One|2|0;Noto Sans Osmanya|0|0;Noto Sans Mende Kikakui|0|0;Iosevka Charon Mono|4|1;Jersey 20|2|0;Rubik Iso|2|0;Twinkle Star|3|0;Foldit|2|1;Bacasime Antique|1|0;Tulpen One|2|0;Rhodium Libre|1|0;Noto Sans Tai Viet|0|0;Noto Sans Cypriot|0|0;Kirang Haerang|2|0;Ubuntu Sans Mono|4|1;GFS Neohellenic|0|1;Oldenburg|2|0;Edu VIC WA NT Beginner|3|1;Estedad|0|1;Noto Sans Adlam|0|1;Playwrite AU QLD|3|0;Epunda Sans|0|1;Noto Serif Ethiopic|1|1;Grey Qo|3|0;Rubik Distressed|2|0;Lancelot|2|0;Slackside One|3|0;Diphylleia|1|0;Playwrite HR|3|0;Micro 5|2|0;Estonia|3|0;Iansui|3|0;Peddana|1|0;Dr Sugiyama|3|0;Mr Bedfort|3|0;Alumni Sans SC|0|1;Tiro Kannada|1|0;Playwrite PL|3|0;Idiqlat|1|0;Purple Purse|2|0;Miranda Sans|0|1;Miss Fajardose|3|0;Ancizar Sans|0|1;Zen Loop|2|0;Sedan|1|0;Geist Pixel|2|0;Noto Sans Anatolian Hieroglyphs|0|0;Stalinist One|2|0;Noto Sans Tangsa|0|1;Noto Sans Egyptian Hieroglyphs|0|0;Playwrite US Modern|3|0;Hanalei Fill|2|0;Sixtyfour Convergence|4|0;Molle|3|0;Noto Serif Gurmukhi|1|1;Revalia|2|0;Amarna|0|1;Rubik Microbe|2|0;Shizuru|2|0;Lunasima|0|1;Noto Sans Hanunoo|0|0;Gidugu|0|0;Playwrite AR|3|0;Alumni Sans Collegiate One|0|0;Aubrey|2|0;Gidole|0|0;Cherish|3|0;Tiro Telugu|1|0;Cause|3|1;Playwrite RO|3|0;Langar|2|0;Tsukimi Rounded|0|1;BioRhyme Expanded|1|1;Flavors|2|0;Protest Guerrilla|2|0;Rubik Burned|2|0;Tapestry|3|0;WDXL Lubrifont SC|0|0;Jacquard 24|2|0;Black And White Picture|2|0;Alyamama|1|1;Mrs Sheppards|3|0;Noto Sans Glagolitic|0|0;Matemasie|0|0;Love Light|3|0;Syne Tactile|2|0;Noto Sans Vithkuqi|0|1;Noto Sans Shavian|0|0;Kolker Brush|3|0;Rubik Vinyl|2|0;Bitcount Grid Single|2|1;Playpen Sans Hebrew|3|1;Noto Sans Pahawh Hmong|0|0;Rubik Marker Hatch|2|0;Snowburst One|2|0;Labrada|1|1;Rubik Gemstones|2|0;Noto Serif Dives Akuru|1|0;Playwrite GB S|3|0;Menbere|0|1;Explora|3|0;Flow Block|2|0;Cossette Titre|0|1;Noto Sans Tai Le|0|0;Noto Sans Kharoshthi|0|0;Trochut|2|1;Danfo|1|0;Cossette Texte|0|1;Iosevka Charon|4|1;Splash|3|0;Suravaram|1|0;BBH Bogle|0|0;Triodion|2|0;Sedan SC|1|0;Valley Sans|0|1;Noto Sans Marchen|0|0;Noto Sans Multani|0|0;Rubik 80s Fade|2|0;Noto Sans Cherokee|0|1;UoqMunThenKhung|1|0;Noto Serif NP Hmong|1|1;Blaka|2|0;Lumanosimo|3|0;Rubik Beastly|2|0;Rubik Puddles|2|0;Moo Lah Lah|2|0;Playwrite CA|3|0;Ga Maamli|2|0;Noto Sans Takri|0|0;Noto Sans NKo|0|0;Noto Sans Balinese|0|1;Asimovian|0|0;Are You Serious|3|0;Libertinus Mono|4|0;Noto Serif Tangut|1|0;Noto Sans Old Permic|0|0;Noto Sans Sunuwar|0|0;Redacted Script|2|1;Tiro Tamil|1|0;Playwrite DK Uloopet|3|0;Tai Heritage Pro|1|1;Noto Sans Old Italic|0|0;Narnoor|0|1;Noto Serif Myanmar|1|1;Combo|2|0;Noto Sans Mandaic|0|0;Kings|3|0;Playwrite AT|3|0;WDXL Lubrifont TC|0|0;Playwrite DK Loopet|3|0;Noto Sans Cypro Minoan|0|0;Edu AU VIC WA NT Dots|3|1;Noto Sans Batak|0|0;Taprom|2|0;Noto Sans Yi|0|0;Noto Sans Runic|0|0;Agu Display|2|0;Parastoo|1|1;Petemoss|3|0;Noto Sans Sundanese|0|1;Moulpali|0|0;Phetsarath|0|1;Annapurna SIL|1|1;Workbench|4|0;Scoutie Sans|0|1;Lilex|4|1;Edu AU VIC WA NT Guides|3|1;Saira Stencil|2|1;Playwrite MX Guides|3|0;Playwrite NL|3|0;Playwrite HU|3|0;Bpmf Huninn|0|0;Rubik Glitch Pop|2|0;Tagesschrift|2|0;Noto Sans Syriac|0|1;Rock 3D|2|0;Noto Serif Balinese|1|0;LXGW Marker Gothic|0|0;Geostar|2|0;M PLUS Code Latin|0|1;Playwrite FR Moderne|3|0;Noto Sans Old Turkic|0|0;Ole|3|0;Kalnia Glaze|2|1;Noto Sans Kaithi|0|0;Noto Sans Carian|0|0;Kumar One Outline|2|0;Noto Serif Dogra|1|0;Coral Pixels|2|0;Playwrite BE VLG|3|0;Libertinus Serif Display|2|0;Playwrite ES|3|0;Ingrid Darling|3|0;Ponomar|2|0;Noto Sans Old North Arabian|0|0;Noto Serif Vithkuqi|1|1;Noto Sans Elymaic|0|0;Noto Sans Tifinagh|0|0;Noto Sans Nag Mundari|0|1;Winky Rough|0|1;Epunda Slab|1|1;Big Shoulders Inline|2|1;M PLUS U|0|1;Bahianita|2|0;Playwrite DE SAS|3|0;Noto Sans Old Hungarian|0|0;Rubik Pixels|2|0;Sankofa Display|0|0;Palette Mosaic|2|0;Linefont|2|1;Alien Block|2|0;Rubik Broken Fax|2|0;Grandiflora One|1|0;Noto Sans Buginese|0|0;Gajraj One|2|0;Montenegrin Gothic One|1|0;Noto Sans Avestan|0|0;Playwrite NZ Basic|3|0;Playwrite IT Moderna|3|0;Noto Sans Syloti Nagri|0|0;Moirai One|2|0;Savate|0|1;Finlandica Headline|0|1;Noto Serif Toto|1|1;Noto Sans Elbasan|0|0;Noto Sans Duployan|0|1;Bitcount|2|1;Geomini|0|1;Chokokutai|2|0;Flow Rounded|2|0;Playwrite ZA|3|0;Rubik Maps|2|0;Hind Mysuru|0|1;Noto Sans Osage|0|0;Noto Sans Vai|0|0;Noto Sans Adlam Unjoined|0|1;Noto Sans Indic Siyaq Numbers|0|0;Noto Serif Yezidi|1|1;Datatype|4|1;Noto Sans Grantha|0|0;Playwrite AU TAS|3|0;Puppies Play|3|0;Edu QLD Beginner|3|1;Jaini Purva|2|0;Edu SA Hand|3|1;Edu AU VIC WA NT Pre|3|1;Noto Sans Cuneiform|0|0;Namdhinggo|1|1;Playpen Sans Deva|3|1;Noto Sans Phoenician|0|0;Playwrite GB J|3|0;Bytesized|0|0;Hibur Mono|4|0;Pochaevsk|2|0;Lisu Bosa|1|1;Exile|2|0;Shafarik|2|0;Playwrite PT|3|0;Sirivennela|0|0;Playpen Sans Thai|3|1;Hanalei|2|0;Karla Tamil Inclined|0|1;Noto Serif Oriya|1|1;Noto Sans Syriac Eastern|0|1;Asap Sharp|0|1;Rubik Maze|2|0;Playwrite HR Lijeva|3|0;Noto Sans Lisu|0|1;Playwrite MX|3|0;Rubik Doodle Triangles|2|0;Edu VIC WA NT Hand|3|1;Playwrite BE WAL|3|0;Noto Sans Medefaidrin|0|1;Allkin|2|0;Rubik Lines|2|0;Caacupe One|2|0;Rubik Storm|2|0;Noto Sans Newa|0|0;Karla Tamil Upright|0|1;Warnes|2|0;Noto Traditional Nushu|0|1;Noto Sans Bamum|0|1;Noto Serif Khitan Small Script|1|0;Noto Sans Meroitic|0|0;Wavefont|2|1;Bpmf Zihi Kai Std|0|0;Blaka Hollow|2|0;Noto Serif Ottoman Siyaq|1|0;Playwrite ID|3|0;Bitcount Grid Single Ink|2|1;Yarndings 20 Charted|2|0;Noto Sans Lydian|0|0;Noto Sans Mahajani|0|0;Playwrite NG Modern|3|0;Blaka Ink|2|0;Noto Sans Nabataean|0|0;Noto Serif Todhri|1|0;Noto Sans Miao|0|0;Playwrite DE LA|3|0;Tirra|0|1;Strichpunkt Sans|0|1;Yuji Hentaigana Akari|3|0;Edu AU VIC WA NT Arrows|3|1;BJCree|1|1;Noto Sans Khojki|0|0;Playwrite NZ|3|0;Noto Serif Makasar|1|0;Ponnala|2|0;Noto Sans Zanabazar Square|0|0;Noto Sans Cham|0|1;Playwrite CZ|3|0;Noto Sans Tai Tham|0|1;Noto Serif Grantha|1|0;Bitcount Grid Double Ink|2|1;Noto Sans Linear B|0|0;Noto Sans Inscriptional Parthian|0|0;Noto Sans Wancho|0|0;Mingzat|0|0;Kay Pho Du|1|1;Jaini|2|0;Playwrite AU VIC|3|0;Yuyu|3|0;Yuyu Short|3|0;Playwrite GB J Guides|3|0;Noto Sans Tagbanwa|0|0;Libertinus Keyboard|2|0;Noto Sans Imperial Aramaic|0|0;Noto Sans Inscriptional Pahlavi|0|0;Bitcount Single Ink|2|1;Playwrite SK|3|0;Bitcount Prop Double|2|1;Noto Sans Syriac Western|0|1;Noto Sans Palmyrene|0|0;Noto Sans Deseret|0|0;Jacquard 12 Charted|2|0;Bpmf Iansui|3|0;Playwrite CO|3|0;Matangi|0|1;Playwrite TZ|3|0;Noto Sans Lycian|0|0;Noto Sans Nushu|0|0;Noto Sans Brahmi|0|0;Yuji Hentaigana Akebono|3|0;Noto Sans Mayan Numerals|0|0;Micro 5 Charted|2|0;Noto Sans Tirhuta|0|0;Playwrite CO Guides|3|0;Bitcount Prop Double Ink|2|1;Noto Sans Old South Arabian|0|0;Noto Sans Siddham|0|0;Noto Sans Khudawadi|0|0;Noto Sans New Tai Lue|0|1;Betania Patmos|3|0;Noto Sans Hatran|0|0;Padyakke Expanded One|1|0;Noto Serif Hentaigana|1|1;Noto Sans SignWriting|0|0;Playwrite PE|3|0;Noto Sans Soyombo|0|0;Noto Sans Modi|0|0;Noto Sans NKo Unjoined|0|1;Noto Serif Old Uyghur|1|0;Noto Sans Ugaritic|0|0;Noto Znamenny Musical Notation|0|0;Bitcount Prop Single Ink|2|1;Playwrite ES Deco|3|0;Playwrite BE WAL Guides|3|0;Edu NSW ACT Hand Pre|3|1;Noto Sans Old Sogdian|0|0;Playwrite CU Guides|3|0;Noto Sans Sharada|0|0;Noto Sans Caucasian Albanian|0|0;Noto Sans Lepcha|0|0;Noto Sans Ogham|0|0;Noto Sans Chakma|0|0;Playwrite CL|3|0;Noto Sans Sogdian|0|0;Jacquard 24 Charted|2|0;Noto Sans Tamil Supplement|0|0;Noto Sans Kawi|0|1;Noto Sans Mro|0|0;Edu VIC WA NT Hand Pre|3|1;Betania Patmos In|3|0;Playwrite BR|3|0;Jersey 25 Charted|2|0;Jersey 10 Charted|2|0;Noto Sans Hanifi Rohingya|0|1;Noto Sans Saurashtra|0|0;Playwrite NZ Guides|3|0;Betania Patmos In GDL|3|0;Noto Sans Psalter Pahlavi|0|0;Noto Sans Pau Cin Hau|0|0;Betania Patmos GDL|3|0;Noto Sans Limbu|0|0;Jersey 15 Charted|2|0;Playwrite DE Grund Guides|3|0;Noto Sans Bassa Vah|0|1;Noto Sans Rejang|0|0;Jersey 20 Charted|2|0;Noto Sans PhagsPa|0|0;Noto Sans Masaram Gondi|0|0;Playwrite AU VIC Guides|3|0;Noto Sans Chorasmian|0|0;Noto Sans Gunjala Gondi|0|1;Playwrite FR Trad|3|0;Playwrite US Trad Guides|3|0;Noto Sans Manichaean|0|0;Playwrite DE VA|3|0;Kanchenjunga|0|1;Jacquarda Bastarda 9 Charted|2|0;Playwrite IT Trad|3|0;Noto Sans Kayah Li|0|1;Playwrite IN Guides|3|0;Playwrite PT Guides|3|0;Playwrite PL Guides|3|0;Playwrite GB S Guides|3|0;Yarndings 12 Charted|2|0;Playwrite PE Guides|3|0;Playwrite TZ Guides|3|0;Ramsina|1|0;Playwrite NZ Basic Guides|3|0;Playwrite AR Guides|3|0;Yarndings 20|2|0;Playwrite IS Guides|3|0;Playwrite DK Uloopet Guides|3|0;Playwrite DE VA Guides|3|0;Playwrite ZA Guides|3|0;Playwrite RO Guides|3|0;Playwrite BR Guides|3|0;Playwrite FR Moderne Guides|3|0;Playwrite US Modern Guides|3|0;Playwrite IT Moderna Guides|3|0;Playwrite ES Deco Guides|3|0;Playwrite AU NSW Guides|3|0;Playwrite DK Loopet Guides|3|0;Playwrite NG Modern Guides|3|0;Playwrite ES Guides|3|0;Playwrite DE LA Guides|3|0;Playwrite IE Guides|3|0;Playwrite FR Trad Guides|3|0;Playwrite AU SA Guides|3|0;Playwrite IT Trad Guides|3|0;Playwrite DE SAS Guides|3|0;Playwrite HR Lijeva Guides|3|0;Playwrite AU TAS Guides|3|0;Playwrite BE VLG Guides|3|0;Playwrite AT Guides|3|0;Playwrite ID Guides|3|0;Playwrite HU Guides|3|0;Playwrite AU QLD Guides|3|0;Playwrite CL Guides|3|0;Playwrite NO Guides|3|0;Playwrite NL Guides|3|0;Playwrite SK Guides|3|0;Playwrite CZ Guides|3|0;Playwrite HR Guides|3|0"))();
 
+    const NEWSLETTER_FONT_CATEGORIES = /* @__PURE__ */ (() => (GOOGLE_FONT_CATEGORIES))();
     const NEWSLETTER_DEFAULT_FONT = /* @__PURE__ */ (() => ('Inter'))();
     const FALLBACKS = /* @__PURE__ */ (() => ({
         display: 'Impact, "Arial Black", sans-serif',
@@ -4163,18 +4197,8 @@ var ClientsRenderer = (function (exports) {
     const read = /* @__PURE__ */ (() => (()=>catalogue$1.value ??= unpack()))();
     const newsletterFonts = /* @__PURE__ */ (() => (()=>read().fonts))();
     const findNewsletterFont = /* @__PURE__ */ (() => ((family)=>read().byFamily.get(family) ?? null))();
-    const newsletterFontStack = /* @__PURE__ */ (() => ((family)=>{
-        const font = findNewsletterFont(family);
-        const fallback = FALLBACKS[font?.category ?? 'sans-serif'];
-        return font ? `"${font.family}", ${fallback}` : fallback;
-    }))();
     const newsletterFontFallback = /* @__PURE__ */ (() => ((family)=>FALLBACKS[findNewsletterFont(family)?.category ?? 'sans-serif']))();
-    const newsletterFontHref = /* @__PURE__ */ (() => ((family)=>{
-        const font = findNewsletterFont(family);
-        if (!font) return null;
-        const name = encodeURIComponent(font.family).replaceAll('%20', '+');
-        return `https://fonts.googleapis.com/css2?family=${name}${font.hasBold ? ':wght@400;700' : ''}&display=swap`;
-    }))();
+    const newsletterFontFallbackName = /* @__PURE__ */ (() => ((family)=>(newsletterFontFallback(family).split(',')[0] ?? '').replaceAll('"', '').trim()))();
 
     const NEWSLETTER_STOCK_INDUSTRIES = /* @__PURE__ */ (() => ([
         'travel',
@@ -4271,11 +4295,6 @@ var ClientsRenderer = (function (exports) {
         };
     }))();
     const isNewsletterStockId = /* @__PURE__ */ (() => ((value)=>parseNewsletterStockId(value) !== null))();
-    const newsletterStockPath = /* @__PURE__ */ (() => ((stockId, small = false)=>{
-        const [industry, slot] = stockId.split('/');
-        return `/newsletter-stock/${industry}/${small ? 'thumb/' : ''}${slot}.jpg`;
-    }))();
-    const newsletterSocialIconPath = /* @__PURE__ */ (() => ((network, tone, shape)=>`/newsletter-social/${tone}${shape === 'circle' ? '-circle' : ''}/${network}.png`))();
 
     const NEWSLETTER_EMAIL_LIMITS = /* @__PURE__ */ (() => ({
         blocks: 200,
@@ -6506,13 +6525,51 @@ var ClientsRenderer = (function (exports) {
         ].join('\n');
     }))();
 
-    const renderEmailPictureCell = /* @__PURE__ */ (() => ((input)=>{
-        const { src, width, height, description, href, halfWidth } = input;
-        const dimensions = height === undefined ? '' : ` height="${height}"`;
-        const image = `<img src="${escapeNewsletterHtml(src)}" width="${width}"${dimensions} alt="${escapeNewsletterHtml(description)}" ` + `style="display:block;width:100%;max-width:${width}px;height:auto;border:0;border-radius:${input.radius ?? 4}px;">`;
-        const linked = href !== undefined ? `<a href="${escapeNewsletterHtml(href)}" target="_blank" style="text-decoration:none;">${image}</a>` : image;
-        return `<table${input.className ? ` class="${input.className}"` : ''} role="presentation" cellpadding="0" cellspacing="0" border="0" width="${width}" ` + `style="width:${input.share ?? (halfWidth ? '50%' : '100%')};max-width:${width}px;"><tr><td>${linked}</td></tr></table>`;
-    }))();
+    const EMAIL_CANVAS_NO_EDGES = /* @__PURE__ */ (() => ([
+        0,
+        0,
+        0,
+        0
+    ]))();
+    const canvasFrame = /* @__PURE__ */ (() => ((nodes, look = {})=>({
+            background: null,
+            border: null,
+            fill: null,
+            minHeight: 0,
+            nodes,
+            padding: EMAIL_CANVAS_NO_EDGES,
+            radius: 0,
+            valign: 'top',
+            ...look
+        })))();
+    const canvasBox = /* @__PURE__ */ (() => ((nodes, look = {}, place = {})=>({
+            align: 'left',
+            frame: canvasFrame(nodes, look),
+            hug: false,
+            kind: 'box',
+            width: null,
+            ...place
+        })))();
+    const canvasSpace = /* @__PURE__ */ (() => ((height)=>({
+            height,
+            kind: 'space'
+        })))();
+    const canvasCell = /* @__PURE__ */ (() => ((width, size, nodes, look = {})=>({
+            frame: canvasFrame(nodes, look),
+            size,
+            width
+        })))();
+    const canvasRow = /* @__PURE__ */ (() => ((cells, look = {})=>({
+            align: 'left',
+            cells,
+            flip: false,
+            gapShare: 0,
+            hug: false,
+            kind: 'row',
+            phone: 'keep',
+            stackGap: 0,
+            ...look
+        })))();
 
     const clampByte = /* @__PURE__ */ (() => ((value)=>Math.max(0, Math.min(255, Math.round(value)))))();
     const channels = /* @__PURE__ */ (() => ((hex)=>[
@@ -6595,35 +6652,221 @@ var ClientsRenderer = (function (exports) {
             width: props.width === 'short' ? `${NEWSLETTER_EMAIL_METRICS.divider.short}px` : props.width === 'half' ? '50%' : '100%'
         })))();
 
-    const NL_TABLE = /* @__PURE__ */ (() => ('role="presentation" cellpadding="0" cellspacing="0" border="0"'))();
-    const drawOn = /* @__PURE__ */ (() => ((draw, surface)=>({
-            ...draw,
+    const canvasOn = /* @__PURE__ */ (() => ((at, surface)=>surface ? {
+            ...at,
             surface,
-            text: newsletterSurfaceTextColor(draw.style, surface)
+            text: newsletterSurfaceTextColor(at.style, surface)
+        } : at))();
+    const canvasQuiet = /* @__PURE__ */ (() => ((at)=>newsletterQuietColor(at.text, at.surface)))();
+    const canvasWords = /* @__PURE__ */ (() => ((paragraphs, at, look)=>({
+            align: 'left',
+            color: at.text,
+            face: 'body',
+            kind: 'text',
+            letterSpacing: 0,
+            lineHeight: NEWSLETTER_EMAIL_METRICS.text.lineHeight,
+            paragraphs,
+            size: NEWSLETTER_EMAIL_METRICS.text.fontSize,
+            uppercase: false,
+            weight: 400,
+            ...look
         })))();
-    const isWebLink = /* @__PURE__ */ (() => ((url)=>/^https?:\/\//i.test(url.trim())))();
-    const trackedLink = /* @__PURE__ */ (() => ((url, draw)=>isWebLink(url) ? draw.context.trackLink(url.trim()) : url.trim()))();
-    const linkHref = /* @__PURE__ */ (() => ((url, draw)=>escapeNewsletterHtml(trackedLink(url, draw))))();
-    const alignedCell = /* @__PURE__ */ (() => ((align, inner)=>`<table ${NL_TABLE} width="100%"><tr><td align="${align}">${inner}</td></tr></table>`))();
-    const htmlLines = /* @__PURE__ */ (() => ((text)=>text.trim().split(/\r?\n/).map((line)=>escapeNewsletterHtml(line)).join('<br>')))();
-    const headingFamily = /* @__PURE__ */ (() => ((draw)=>draw.headingStack ? `font-family:${escapeNewsletterHtml(draw.headingStack)};` : ''))();
-    const pictureSource = /* @__PURE__ */ (() => ((ref, draw, standIn = true)=>{
-        const { context } = draw;
-        const stock = ref.stockId && isNewsletterStockId(ref.stockId) && context.assetOrigin ? `${context.assetOrigin}${newsletterStockPath(ref.stockId, context.smallStockPictures === true)}` : null;
-        return (ref.pictureId ? context.pictureUrl(ref.pictureId) : null) ?? stock ?? (standIn ? context.missingPictureUrl ?? null : null);
+    const canvasRuns = /* @__PURE__ */ (() => ((runs, at, look = {})=>canvasWords([
+            {
+                before: 0,
+                indent: 0,
+                runs
+            }
+        ], at, look)))();
+    const canvasLine = /* @__PURE__ */ (() => ((text, at, look = {})=>canvasRuns([
+            {
+                text: look.edit ? text : text.trim().replaceAll('\r\n', '\n')
+            }
+        ], at, look)))();
+    const canvasEdit = /* @__PURE__ */ (() => ((field, limit, rich = false)=>({
+            field,
+            limit,
+            rich
+        })))();
+    const PARAGRAPH_GAP = /* @__PURE__ */ (() => (12))();
+    const LIST_INDENT = /* @__PURE__ */ (() => (24))();
+    const LIST_GAP = /* @__PURE__ */ (() => (4))();
+    const canvasRichText = /* @__PURE__ */ (() => ((html, at)=>{
+        const link = newsletterLinkColor(at.style, at.surface);
+        const paragraphs = [];
+        const lists = [];
+        const open = {
+            em: 0,
+            s: 0,
+            strong: 0,
+            u: 0
+        };
+        const place = {
+            link: false,
+            marker: '',
+            quotes: 0
+        };
+        let current = null;
+        const start = (before, align)=>{
+            const marker = place.marker;
+            place.marker = '';
+            const above = marker && (lists.at(-1)?.count ?? 0) > 1 ? LIST_GAP : before;
+            current = {
+                ...align ? {
+                    align
+                } : {},
+                before: paragraphs.length === 0 ? 0 : above,
+                indent: lists.length * LIST_INDENT + place.quotes * PARAGRAPH_GAP,
+                ...marker ? {
+                    marker
+                } : {},
+                ...place.quotes > 0 ? {
+                    quote: true
+                } : {},
+                runs: []
+            };
+            paragraphs.push(current);
+            return current;
+        };
+        const write = (text)=>{
+            if (!text) return;
+            const into = current ?? start(PARAGRAPH_GAP);
+            into.runs.push({
+                ...place.link ? {
+                    color: link
+                } : {},
+                ...open.em > 0 ? {
+                    italic: true
+                } : {},
+                ...open.s > 0 ? {
+                    strike: true
+                } : {},
+                text,
+                ...open.u > 0 || place.link ? {
+                    underline: true
+                } : {},
+                ...open.strong > 0 ? {
+                    weight: 700
+                } : {}
+            });
+        };
+        for (const [whole, closing, tagName, rest] of html.matchAll(/<(\/?)([a-z0-9]+)([^>]*)>|[^<]+|</gi)){
+            const tag = tagName?.toLowerCase();
+            const ends = closing === '/';
+            switch(tag){
+                case undefined:
+                    {
+                        const words = newsletterHtmlToText(`x${whole.replace(/\s+/g, ' ')}x`).slice(1, -1);
+                        if (current || words.trim()) write(words);
+                        break;
+                    }
+                case 'p':
+                    {
+                        if (ends) current = null;
+                        else start(PARAGRAPH_GAP, alignOf(rest));
+                        break;
+                    }
+                case 'ul':
+                case 'ol':
+                    current = null;
+                    if (ends) lists.pop();
+                    else lists.push({
+                        count: 0,
+                        ordered: tag === 'ol'
+                    });
+                    break;
+                case 'li':
+                    {
+                        current = null;
+                        const list = lists.at(-1);
+                        if (ends || !list) {
+                            place.marker = '';
+                            break;
+                        }
+                        list.count += 1;
+                        place.marker = list.ordered ? `${list.count}.` : '•';
+                        break;
+                    }
+                case 'blockquote':
+                    current = null;
+                    place.quotes = Math.max(0, place.quotes + (ends ? -1 : 1));
+                    break;
+                case 'br':
+                    write('\n');
+                    break;
+                case 'a':
+                    place.link = !ends;
+                    break;
+                case 'strong':
+                case 'em':
+                case 'u':
+                case 's':
+                    open[tag] = Math.max(0, open[tag] + (ends ? -1 : 1));
+                    break;
+            }
+        }
+        const written = paragraphs.filter((entry)=>entry.runs.some((run)=>run.text.length > 0));
+        const [first, ...others] = written;
+        return first ? [
+            {
+                ...first,
+                before: 0
+            },
+            ...others
+        ] : [
+            {
+                before: 0,
+                indent: 0,
+                runs: []
+            }
+        ];
     }))();
-    const buttonTable = /* @__PURE__ */ (() => ((props, draw)=>{
-        const look = newsletterButtonLook(draw.style, draw.surface, props);
-        const label = `style="display:${look.full ? 'block' : 'inline-block'};padding:${look.paddingY}px ${look.paddingX}px;` + `font-family:${escapeNewsletterHtml(draw.stack)};font-size:${look.fontSize}px;font-weight:700;line-height:1.2;` + `color:${look.color};text-decoration:none;${look.full ? 'text-align:center;' : ''}"`;
-        const inner = props.url.trim() ? `<a href="${linkHref(props.url, draw)}" target="_blank" ${label}>${escapeNewsletterHtml(props.label)}</a>` : `<span ${label}>${escapeNewsletterHtml(props.label)}</span>`;
-        const face = look.background ? `bgcolor="${look.background}" style="background:${look.background};border-radius:${look.radius}px;"` : `style="border:2px solid ${look.border ?? look.color};border-radius:${look.radius}px;"`;
-        return `<table ${NL_TABLE}${look.full ? ' width="100%"' : ''}${look.background ? '' : ' style="border-collapse:separate;"'}>` + `<tr><td ${face}>${inner}</td></tr></table>`;
+    const alignOf = /* @__PURE__ */ (() => ((attributes)=>/text-align:\s*(left|center|right)/i.exec(attributes ?? '')?.[1]?.toLowerCase()))();
+    const canvasSource = /* @__PURE__ */ (() => ((ref)=>ref.pictureId ? `picture:${ref.pictureId}` : ref.stockId && parseNewsletterStockId(ref.stockId) ? `stock:${ref.stockId}` : null))();
+    const ratioOf = /* @__PURE__ */ (() => ((ref)=>{
+        const slot = ref.pictureId ? null : parseNewsletterStockId(ref.stockId ?? '')?.slot;
+        return slot ? NEWSLETTER_STOCK_SLOTS[slot].width / NEWSLETTER_STOCK_SLOTS[slot].height : null;
     }))();
-    const pictureTag = /* @__PURE__ */ (() => ((input)=>{
-        const image = `<img src="${escapeNewsletterHtml(input.src)}" width="${input.width}" alt="${escapeNewsletterHtml(input.alt)}" ` + `style="display:block;width:100%;height:auto;border:0;border-radius:${input.radius}px;">`;
-        return input.href ? `<a href="${escapeNewsletterHtml(input.href)}" target="_blank" style="text-decoration:none;">${image}</a>` : image;
+    const canvasPicture = /* @__PURE__ */ (() => ((ref, look = {})=>({
+            align: 'left',
+            alt: ref.alt,
+            height: null,
+            kind: 'picture',
+            maxWidth: null,
+            radius: NEWSLETTER_EMAIL_METRICS.pictureRadius,
+            ratio: ratioOf(ref),
+            share: 1,
+            source: canvasSource(ref),
+            square: null,
+            ...look
+        })))();
+    const canvasPortrait = /* @__PURE__ */ (() => ((ref, name, size, align = 'left')=>canvasSource(ref) ? canvasPicture({
+            ...ref,
+            alt: name
+        }, {
+            align,
+            radius: size / 2,
+            square: size
+        }) : null))();
+    const canvasButton = /* @__PURE__ */ (() => ((props, at, align = 'left', edit)=>{
+        const look = newsletterButtonLook(at.style, at.surface, props);
+        return {
+            align,
+            background: look.background,
+            border: look.border,
+            color: look.color,
+            ...edit ? {
+                edit
+            } : {},
+            full: look.full,
+            kind: 'button',
+            label: props.label,
+            paddingX: look.paddingX,
+            paddingY: look.paddingY,
+            radius: look.radius,
+            size: look.fontSize
+        };
     }))();
-    const portraitTag = /* @__PURE__ */ (() => ((src, alt, size)=>`<img src="${escapeNewsletterHtml(src)}" width="${size}" height="${size}" alt="${escapeNewsletterHtml(alt)}" ` + `style="display:block;width:${size}px;height:${size}px;border:0;border-radius:${size}px;">`))();
 
     const NEWSLETTER_ELEMENT_METRICS = /* @__PURE__ */ (() => ({
         badge: {
@@ -6682,108 +6925,7 @@ var ClientsRenderer = (function (exports) {
             sm: 28
         }
     }))();
-    const E = /* @__PURE__ */ (() => (NEWSLETTER_ELEMENT_METRICS))();
-    const quiet$1 = /* @__PURE__ */ (() => ((draw)=>newsletterQuietColor(draw.text, draw.surface)))();
-    const line = /* @__PURE__ */ (() => ((draw)=>newsletterFaintColor(draw.text, draw.surface)))();
-    const mark = /* @__PURE__ */ (() => ((own, draw, needed = 1.5)=>own ?? newsletterAccentOn(draw.style, draw.surface, draw.text, needed)))();
-    const drawStat = /* @__PURE__ */ (() => (({ props }, draw)=>`<div style="text-align:${props.align};"><div style="${headingFamily(draw)}font-size:${E.stat[props.size ?? 'md']}px;` + `line-height:1.1;font-weight:700;${props.color ? `color:${props.color};` : ''}">${escapeNewsletterHtml(props.value)}</div>` + `<div style="margin:4px 0 0 0;font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;line-height:1.4;">${escapeNewsletterHtml(props.label)}</div></div>`))();
-    const drawBadge = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const outline = props.look === 'outline';
-        const colour = mark(props.color, draw, outline ? 4.5 : 1.5);
-        const face = outline ? `border:1px solid ${colour};color:${colour};` : `background:${colour};color:${newsletterReadableOn(colour)};`;
-        return alignedCell(props.align, `<table ${NL_TABLE} style="border-collapse:separate;"><tr><td style="${face}` + `border-radius:${props.shape === 'square' ? 4 : 999}px;padding:${E.badge.paddingY}px ${E.badge.paddingX}px;` + `font-size:${E.badge.fontSize}px;font-weight:700;letter-spacing:0.08em;line-height:1.4;text-transform:uppercase;">` + `${escapeNewsletterHtml(props.text)}</td></tr></table>`);
-    }))();
-    const SEPARATORS = /* @__PURE__ */ (() => ({
-        dot: ' &nbsp;&middot;&nbsp; ',
-        none: ' &nbsp;&nbsp;&nbsp; ',
-        pipe: ' &nbsp;|&nbsp; '
-    }))();
-    const drawMenu = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const links = props.links.filter((link)=>link.label.trim());
-        if (links.length === 0) return '';
-        const colour = props.color ?? draw.text;
-        const size = props.size === 'sm' ? NEWSLETTER_EMAIL_METRICS.text.sizes.sm : props.size === 'lg' ? NEWSLETTER_EMAIL_METRICS.text.sizes.lg : 15;
-        return `<div style="text-align:${props.align};font-size:${size}px;line-height:1.9;font-weight:600;color:${colour};">` + links.map((link)=>`<a href="${link.url.trim() ? linkHref(link.url, draw) : '#'}" target="_blank" ` + `style="color:${colour};text-decoration:none;white-space:nowrap;">${escapeNewsletterHtml(link.label)}</a>`).join(SEPARATORS[props.separator ?? 'dot']) + '</div>';
-    }))();
-    const drawSteps = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const items = props.items.filter((item)=>item.title.trim() || item.text.trim());
-        if (items.length === 0) return '';
-        const colour = mark(props.color, draw);
-        const size = E.marker;
-        const marker = (index)=>props.marker === 'dot' ? `<table ${NL_TABLE} style="border-collapse:separate;"><tr><td width="10" height="10" style="width:10px;height:10px;` + `border-radius:5px;background:${colour};font-size:0;line-height:0;">&nbsp;</td></tr></table>` : `<table ${NL_TABLE} style="border-collapse:separate;"><tr><td width="${size}" height="${size}" align="center" ` + `valign="middle" style="width:${size}px;height:${size}px;border-radius:${size / 2}px;background:${colour};` + `color:${newsletterReadableOn(colour)};font-size:14px;font-weight:700;line-height:${size}px;">` + `${props.marker === 'check' ? '&#10003;' : index + 1}</td></tr></table>`;
-        const column = props.marker === 'dot' ? 10 : size;
-        const rows = items.map((item, index)=>{
-            const below = index === items.length - 1 ? 0 : NEWSLETTER_EMAIL_METRICS.blockGap;
-            return `<tr><td width="${column}" valign="top" style="width:${column}px;padding:${props.marker === 'dot' ? 7 : 0}px 0 ${below}px 0;">` + `${marker(index)}</td><td valign="top" style="padding:${props.marker === 'dot' ? 0 : 4}px 0 ${below}px 12px;">` + `${item.title.trim() ? `<div style="${headingFamily(draw)}font-size:${NEWSLETTER_EMAIL_METRICS.text.fontSize}px;font-weight:700;line-height:1.4;">${escapeNewsletterHtml(item.title)}</div>` : ''}` + `${item.text.trim() ? `<div style="margin:2px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(item.text)}</div>` : ''}` + '</td></tr>';
-        });
-        return `<table ${NL_TABLE} width="100%">${rows.join('')}</table>`;
-    }))();
-    const drawTable = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const rows = props.rows.filter((row)=>row.label.trim() || row.value.trim());
-        if (rows.length === 0) return '';
-        const look = props.look ?? 'lines';
-        const rule = line(draw);
-        const stripe = newsletterFaintColor(draw.text, draw.surface, 0.94);
-        const side = look === 'striped' ? 12 : 0;
-        const header = props.header && (props.header.label.trim() || props.header.value.trim()) ? `<tr><td style="padding:0 ${side}px 8px ${side}px;font-size:${E.badge.fontSize}px;font-weight:700;letter-spacing:0.08em;` + `text-transform:uppercase;color:${quiet$1(draw)};">${escapeNewsletterHtml(props.header.label)}</td><td align="right" ` + `style="padding:0 ${side}px 8px 12px;font-size:${E.badge.fontSize}px;font-weight:700;letter-spacing:0.08em;` + `text-transform:uppercase;color:${quiet$1(draw)};">${escapeNewsletterHtml(props.header.value)}</td></tr>` : '';
-        const body = rows.map((row, index)=>{
-            const total = props.total === true && index === rows.length - 1;
-            const top = look === 'plain' ? '' : total ? `border-top:2px solid ${draw.text};` : look === 'lines' ? `border-top:1px solid ${rule};` : '';
-            const fill = look === 'striped' && index % 2 === 0 && !total ? `background:${stripe};` : '';
-            const cell = `padding:10px ${side}px;${top}${fill}font-size:15px;line-height:1.4;${total ? 'font-weight:700;' : ''}`;
-            return `<tr><td valign="top" style="${cell}">${escapeNewsletterHtml(row.label)}` + `${row.note?.trim() ? `<div style="font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;font-weight:400;color:${quiet$1(draw)};">${escapeNewsletterHtml(row.note)}</div>` : ''}` + `</td><td valign="top" align="right" style="${cell}padding-left:12px;font-weight:${total ? 700 : 600};white-space:nowrap;">` + `${escapeNewsletterHtml(row.value)}</td></tr>`;
-        });
-        return `<table ${NL_TABLE} width="100%">${header}${body.join('')}</table>`;
-    }))();
-    const drawCoupon = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const inside = props.background ? drawOn(draw, props.background) : draw;
-        const colour = mark(props.color, inside, 3);
-        return `<table ${NL_TABLE} width="100%" style="border-collapse:separate;"><tr><td align="${props.align}" ` + `${props.background ? `bgcolor="${props.background}" ` : ''}style="${props.background ? `background:${props.background};` : ''}` + `border:2px dashed ${colour};border-radius:${NEWSLETTER_EMAIL_METRICS.box.radius}px;padding:${E.coupon.padding}px;color:${inside.text};` + `text-align:${props.align};">` + `${props.title.trim() ? `<div style="font-size:${NEWSLETTER_EMAIL_METRICS.text.fontSize}px;font-weight:700;line-height:1.4;">${escapeNewsletterHtml(props.title)}</div>` : ''}` + `<div style="margin:6px 0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:${E.coupon.codeSize}px;` + `font-weight:700;letter-spacing:0.12em;line-height:1.3;color:${colour};">${escapeNewsletterHtml(props.code)}</div>` + `${props.note.trim() ? `<div style="font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;line-height:1.5;color:${quiet$1(inside)};">${htmlLines(props.note)}</div>` : ''}` + '</td></tr></table>';
-    }))();
-    const drawRating = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const size = E.rating[props.size ?? 'md'];
-        const colour = mark(props.color, draw, 3);
-        return `<div style="text-align:${props.align};"><div style="font-size:${size}px;line-height:1.2;letter-spacing:2px;">` + `<span style="color:${colour};">${'&#9733;'.repeat(props.stars)}</span>` + `<span style="color:${newsletterFaintColor(draw.text, draw.surface, 0.7)};">${'&#9733;'.repeat(5 - props.stars)}</span></div>` + `${props.text.trim() ? `<div style="margin:4px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(props.text)}</div>` : ''}</div>`;
-    }))();
-    const drawEvent = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const colour = mark(props.color, draw);
-        const leaf = E.event.leaf;
-        return `<table ${NL_TABLE} width="100%"><tr><td width="${leaf}" valign="top" style="width:${leaf}px;">` + `<table ${NL_TABLE} width="${leaf}" style="border-collapse:separate;"><tr><td align="center" bgcolor="${colour}" ` + `style="background:${colour};color:${newsletterReadableOn(colour)};border-radius:${NEWSLETTER_EMAIL_METRICS.box.radius}px ${NEWSLETTER_EMAIL_METRICS.box.radius}px 0 0;` + `padding:4px 0;font-size:${E.badge.fontSize}px;font-weight:700;letter-spacing:0.08em;line-height:1.5;` + `text-transform:uppercase;">${escapeNewsletterHtml(props.month)}</td></tr><tr><td align="center" style="border:1px solid ${colour};` + `border-top:0;border-radius:0 0 ${NEWSLETTER_EMAIL_METRICS.box.radius}px ${NEWSLETTER_EMAIL_METRICS.box.radius}px;${headingFamily(draw)}font-size:28px;` + `font-weight:700;line-height:1.6;">${escapeNewsletterHtml(props.day)}</td></tr></table></td>` + `<td valign="middle" style="padding:0 0 0 ${NEWSLETTER_EMAIL_METRICS.blockGap}px;"><div style="${headingFamily(draw)}font-size:18px;` + `font-weight:700;line-height:1.3;">${escapeNewsletterHtml(props.title)}</div>` + `${props.details.trim() ? `<div style="margin:4px 0 0 0;font-size:14px;line-height:1.5;color:${quiet$1(draw)};">${htmlLines(props.details)}</div>` : ''}` + '</td></tr></table>';
-    }))();
-    const drawFeature = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const size = E.feature.tile;
-        const tile = props.color ?? newsletterFaintColor(draw.style.accentColor, draw.surface);
-        const icon = `<table ${NL_TABLE} style="border-collapse:separate;"><tr><td width="${size}" height="${size}" align="center" ` + `valign="middle" bgcolor="${tile}" style="width:${size}px;height:${size}px;border-radius:10px;background:${tile};` + `color:${newsletterReadableOn(tile)};font-size:22px;font-weight:700;line-height:${size}px;">${escapeNewsletterHtml(props.icon)}</td></tr></table>`;
-        const words = `<div style="${headingFamily(draw)}font-size:${NEWSLETTER_EMAIL_METRICS.text.fontSize}px;font-weight:700;line-height:1.4;">${escapeNewsletterHtml(props.title)}</div>` + `${props.text.trim() ? `<div style="margin:2px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(props.text)}</div>` : ''}`;
-        if (props.layout === 'stacked') {
-            return `<div style="text-align:${props.align};">${alignedCell(props.align, icon)}<div style="margin:10px 0 0 0;">${words}</div></div>`;
-        }
-        return `<table ${NL_TABLE} width="100%"><tr><td width="${size}" valign="top" style="width:${size}px;">${icon}</td>` + `<td valign="top" style="padding:0 0 0 12px;">${words}</td></tr></table>`;
-    }))();
-    const drawProgress = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const colour = mark(props.color, draw);
-        const track = line(draw);
-        const height = E.progress;
-        const radius = height / 2;
-        const bar = (share, fill, corners)=>share <= 0 ? '' : `<td width="${share}%" bgcolor="${fill}" style="width:${share}%;height:${height}px;background:${fill};` + `border-radius:${corners};font-size:0;line-height:0;">&nbsp;</td>`;
-        const done = props.value;
-        return `<table ${NL_TABLE} width="100%"><tr><td style="font-size:15px;font-weight:700;line-height:1.4;">${escapeNewsletterHtml(props.label)}</td>` + `<td align="right" style="font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;line-height:1.4;color:${quiet$1(draw)};">${escapeNewsletterHtml(props.caption)}</td></tr></table>` + `<table ${NL_TABLE} width="100%" style="margin:6px 0 0 0;border-collapse:separate;"><tr>` + `${bar(done, colour, done >= 100 ? `${radius}px` : `${radius}px 0 0 ${radius}px`)}` + `${bar(100 - done, track, done <= 0 ? `${radius}px` : `0 ${radius}px ${radius}px 0`)}</tr></table>`;
-    }))();
-    const drawFaq = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const items = props.items.filter((item)=>item.question.trim());
-        if (items.length === 0) return '';
-        const ruled = props.look !== 'plain';
-        return `<table ${NL_TABLE} width="100%">${items.map((item, index)=>`<tr><td style="padding:${index === 0 ? 0 : 14}px 0 ${index === items.length - 1 ? 0 : 14}px 0;` + `${ruled && index > 0 ? `border-top:1px solid ${line(draw)};` : ''}">` + `<div style="${headingFamily(draw)}font-size:${NEWSLETTER_EMAIL_METRICS.text.fontSize}px;font-weight:700;line-height:1.4;">${escapeNewsletterHtml(item.question)}</div>` + `<div style="margin:4px 0 0 0;font-size:15px;line-height:${NEWSLETTER_EMAIL_METRICS.text.lineHeight};">${htmlLines(item.answer)}</div></td></tr>`).join('')}</table>`;
-    }))();
-    const priceWords = /* @__PURE__ */ (() => ((input, draw)=>`<div style="text-align:${input.align};"><span style="${headingFamily(draw)}font-size:${input.size}px;font-weight:700;` + `line-height:1.2;${input.color ? `color:${input.color};` : ''}">${escapeNewsletterHtml(input.amount)}</span>` + `${input.was.trim() ? ` <span style="font-size:${Math.max(13, Math.round(input.size / 2))}px;color:${quiet$1(draw)};` + `text-decoration:line-through;">${escapeNewsletterHtml(input.was)}</span>` : ''}` + `${input.note.trim() ? `<div style="margin:2px 0 0 0;font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;line-height:1.4;color:${quiet$1(draw)};">${escapeNewsletterHtml(input.note)}</div>` : ''}</div>`))();
-    const drawPrice = /* @__PURE__ */ (() => (({ props }, draw)=>priceWords({
-            ...props,
-            size: E.price[props.size ?? 'md']
-        }, draw)))();
 
-    const quiet = /* @__PURE__ */ (() => ((draw)=>newsletterQuietColor(draw.text, draw.surface)))();
-    const cssUrl = /* @__PURE__ */ (() => ((src)=>escapeNewsletterHtml(src).replaceAll("'", '%27')))();
-    const pictured = /* @__PURE__ */ (() => ((input)=>`<table ${NL_TABLE} width="100%"${input.src ? ` background="${escapeNewsletterHtml(input.src)}"` : ''} bgcolor="${input.base}" ` + `style="background-color:${input.base};${input.src ? `background-image:url('${cssUrl(input.src)}');background-position:center;background-size:cover;` : ''}` + `border-collapse:separate;border-radius:${input.radius}px;"><tr><td height="${input.height}" valign="${input.valign ?? 'middle'}" ` + `align="${input.align}" style="height:${input.height}px;padding:${input.padding}px;background-color:${input.veil};` + `border-radius:${input.radius}px;text-align:${input.align};">${input.inner}</td></tr></table>`))();
     const NEWSLETTER_HERO_INK = /* @__PURE__ */ (() => ({
         dark: '#ffffff',
         light: '#111827'
@@ -6793,79 +6935,144 @@ var ClientsRenderer = (function (exports) {
         light: '#f3f4f6'
     }))();
     const newsletterHeroShade = /* @__PURE__ */ (() => ((shade, surface)=>shade === 'auto' ? newsletterLuminance(surface) < 0.4 ? 'dark' : 'light' : shade))();
-    const drawHero = /* @__PURE__ */ (() => (({ props }, draw, flush)=>{
-        const shade = newsletterHeroShade(props.shade, draw.surface);
+
+    const SMALL = /* @__PURE__ */ (() => (NEWSLETTER_EMAIL_METRICS.text.sizes.sm))();
+    const NOTE = /* @__PURE__ */ (() => ({
+        lineHeight: 1.5,
+        size: 14
+    }))();
+    const LABEL = /* @__PURE__ */ (() => ({
+        letterSpacing: NEWSLETTER_ELEMENT_METRICS.badge.fontSize * 0.08,
+        size: NEWSLETTER_ELEMENT_METRICS.badge.fontSize,
+        uppercase: true,
+        weight: 700
+    }))();
+    const TITLE = /* @__PURE__ */ (() => ({
+        face: 'heading',
+        lineHeight: 1.4,
+        size: NEWSLETTER_EMAIL_METRICS.text.fontSize,
+        weight: 700
+    }))();
+    const mark = /* @__PURE__ */ (() => ((own, at, needed = 1.5)=>own ?? newsletterAccentOn(at.style, at.surface, at.text, needed)))();
+    const edges = /* @__PURE__ */ (() => ((y, x)=>[
+            y,
+            x,
+            y,
+            x
+        ]))();
+    const all$1 = /* @__PURE__ */ (() => ((space)=>edges(space, space)))();
+    const written = /* @__PURE__ */ (() => ((text, above, node)=>text.trim() ? [
+            ...above > 0 ? [
+                canvasSpace(above)
+            ] : [],
+            node(text)
+        ] : []))();
+    const tile = /* @__PURE__ */ (() => ((glyph, size, look, at, align = 'left')=>canvasBox([
+            canvasLine(glyph, at, {
+                align: 'center',
+                color: newsletterReadableOn(look.fill),
+                lineHeight: 1,
+                size: look.fontSize,
+                weight: 700
+            })
+        ], {
+            fill: look.fill,
+            minHeight: size,
+            radius: look.radius,
+            valign: 'middle'
+        }, {
+            align,
+            width: size
+        })))();
+    const hero = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const shade = newsletterHeroShade(props.shade, at.surface);
         const ink = NEWSLETTER_HERO_INK[shade];
-        const base = NEWSLETTER_HERO_BASE[shade];
-        const alpha = NEWSLETTER_ELEMENT_METRICS.hero.veil[props.strength ?? 'md'];
+        const over = {
+            ...at,
+            surface: NEWSLETTER_HERO_BASE[shade],
+            text: ink
+        };
         const large = props.height !== 'sm';
         const type = NEWSLETTER_EMAIL_METRICS.heading[large ? 'display' : 'h1'];
-        const eyebrow = props.eyebrow?.trim() ? `<div style="margin:0 0 10px 0;font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;font-weight:700;letter-spacing:0.08em;` + `line-height:1.4;text-transform:uppercase;color:${ink};">${escapeNewsletterHtml(props.eyebrow)}</div>` : '';
-        const heading = props.heading.trim() ? `<h1${large ? ' class="nl-display"' : ''} style="margin:0;${headingFamily(draw)}font-size:${type.fontSize}px;` + `line-height:${type.lineHeight};font-weight:700;color:${ink};">${escapeNewsletterHtml(props.heading)}</h1>` : '';
-        const text = props.text.trim() ? `<div style="margin:12px 0 0 0;font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.lg}px;line-height:1.5;color:${ink};">${htmlLines(props.text)}</div>` : '';
-        const button = props.buttonLabel.trim() ? `<div style="margin:20px 0 0 0;">${alignedCell(props.align, buttonTable({
-        color: ink,
-        label: props.buttonLabel,
-        url: props.buttonUrl
-    }, {
-        ...draw,
-        surface: base}))}</div>` : '';
-        return pictured({
-            align: props.align,
-            base,
-            height: NEWSLETTER_ELEMENT_METRICS.hero.height[props.height],
-            inner: `${eyebrow}${heading}${text}${button}`,
-            padding: flush ? NEWSLETTER_EMAIL_METRICS.cardPadding : 24,
-            radius: flush ? 0 : NEWSLETTER_EMAIL_METRICS.cardRadius,
-            src: pictureSource(props, draw),
-            valign: props.position,
-            veil: shade === 'dark' ? `rgba(17,24,39,${alpha})` : `rgba(255,255,255,${alpha})`
-        });
+        const align = props.align;
+        const padding = at.flush ? NEWSLETTER_EMAIL_METRICS.cardPadding : 24;
+        const eyebrow = props.eyebrow ?? '';
+        return [
+            canvasBox([
+                ...written(eyebrow, 0, (text)=>canvasLine(text, over, {
+                        align,
+                        letterSpacing: SMALL * 0.08,
+                        lineHeight: 1.4,
+                        size: SMALL,
+                        uppercase: true,
+                        weight: 700
+                    })),
+                ...eyebrow.trim() ? [
+                    canvasSpace(10)
+                ] : [],
+                ...written(props.heading, 0, (text)=>canvasLine(text, over, {
+                        align,
+                        face: 'heading',
+                        lineHeight: type.lineHeight,
+                        ...large ? {
+                            phoneSize: NEWSLETTER_EMAIL_METRICS.heading.displayPhone
+                        } : {},
+                        size: type.fontSize,
+                        weight: 700
+                    })),
+                ...written(props.text, 12, (text)=>canvasLine(text, over, {
+                        align,
+                        lineHeight: 1.5,
+                        size: NEWSLETTER_EMAIL_METRICS.text.sizes.lg
+                    })),
+                ...written(props.buttonLabel, 20, (label)=>canvasButton({
+                        color: ink,
+                        label
+                    }, over, align))
+            ], {
+                background: {
+                    source: canvasSource(props),
+                    veil: shade === 'dark' ? '#111827' : '#ffffff',
+                    veilOpacity: NEWSLETTER_ELEMENT_METRICS.hero.veil[props.strength ?? 'md']
+                },
+                fill: over.surface,
+                minHeight: NEWSLETTER_ELEMENT_METRICS.hero.height[props.height] + padding * 2,
+                padding: all$1(padding),
+                radius: at.flush ? 0 : NEWSLETTER_EMAIL_METRICS.cardRadius,
+                valign: props.position ?? 'middle'
+            })
+        ];
     }))();
-    const drawVideo = /* @__PURE__ */ (() => (({ props }, draw, available)=>{
-        const play = `<table ${NL_TABLE} align="center" style="border-collapse:separate;margin:0 auto;"><tr><td width="64" ` + 'height="64" align="center" valign="middle" bgcolor="#ffffff" style="width:64px;height:64px;border-radius:32px;' + 'background:#ffffff;color:#111827;font-size:24px;line-height:64px;">&#9654;&#xFE0E;</td></tr></table>';
-        const inner = props.url.trim() ? `<a href="${linkHref(props.url, draw)}" target="_blank" style="display:block;text-decoration:none;">${play}</a>` : play;
-        const frame = pictured({
-            align: 'center',
-            base: '#111827',
-            height: Math.round(available * 9 / 16),
-            inner,
-            padding: 0,
-            radius: newsletterPictureRadius(props.corners, false),
-            src: pictureSource(props, draw),
-            veil: 'rgba(17,24,39,0.25)'
-        });
-        return props.caption.trim() ? `${frame}<div style="margin:8px 0 0 0;font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;line-height:1.5;text-align:center;color:${quiet(draw)};">` + `${escapeNewsletterHtml(props.caption)}</div>` : frame;
-    }))();
+    const video = /* @__PURE__ */ (() => (({ props }, at)=>[
+            canvasBox([
+                tile('▶\uFE0E', 64, {
+                    fill: '#ffffff',
+                    fontSize: 24,
+                    radius: 32
+                }, at, 'center')
+            ], {
+                background: {
+                    source: canvasSource(props),
+                    veil: '#111827',
+                    veilOpacity: 0.25
+                },
+                fill: '#111827',
+                minHeight: Math.round(at.available * 9 / 16),
+                radius: newsletterPictureRadius(props.corners, false),
+                valign: 'middle'
+            }),
+            ...written(props.caption, 8, (text)=>canvasLine(text, at, {
+                    align: 'center',
+                    color: canvasQuiet(at),
+                    lineHeight: 1.5,
+                    size: SMALL
+                }))
+        ]))();
     const GALLERY_GAP = /* @__PURE__ */ (() => (8))();
-    const drawGallery = /* @__PURE__ */ (() => (({ props }, draw, available)=>{
-        const pictures = props.pictures.flatMap((picture)=>{
-            const src = pictureSource(picture, draw);
-            return src ? [
-                {
-                    ...picture,
-                    src
-                }
-            ] : [];
-        });
-        if (pictures.length === 0) return '';
+    const gallery = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const pictures = props.pictures;
+        if (pictures.length === 0) return [];
         const radius = newsletterPictureRadius(props.corners, false);
-        const half = GALLERY_GAP / 2;
-        const gapShare = GALLERY_GAP / Math.max(available, 1) * 100;
-        const gapCell = `<td width="${gapShare.toFixed(2)}%" style="width:${gapShare.toFixed(2)}%;font-size:0;line-height:0;">&nbsp;</td>`;
-        const row = (items)=>{
-            const share = ((100 - gapShare * (items.length - 1)) / items.length).toFixed(2);
-            const width = Math.floor((available - GALLERY_GAP * (items.length - 1)) / items.length);
-            return `<table ${NL_TABLE} width="100%"><tr>${items.map((picture)=>`<td width="${share}%" valign="top" style="width:${share}%;">${pictureTag({
-                alt: picture.alt,
-                radius,
-                src: picture.src,
-                width,
-                ...picture.link.trim() ? {
-                    href: trackedLink(picture.link, draw)
-                } : {}
-            })}</td>`).join(gapCell)}</tr></table>`;
-        };
         if (props.layout === 'masonry') {
             const stacks = Array.from({
                 length: pictures.length >= 6 ? 3 : 2
@@ -6879,18 +7086,26 @@ var ClientsRenderer = (function (exports) {
                 stack.items.push(picture);
                 stack.height += slot ? NEWSLETTER_STOCK_SLOTS[slot].height / NEWSLETTER_STOCK_SLOTS[slot].width : 1;
             }
-            const share = (100 / stacks.length).toFixed(2);
-            const width = Math.floor((available - GALLERY_GAP * (stacks.length - 1)) / stacks.length);
-            return `<table ${NL_TABLE} width="100%"><tr>${stacks.map((stack, index)=>`<td width="${share}%" valign="top" style="width:${share}%;padding:0 ${index === stacks.length - 1 ? 0 : half}px 0 ` + `${index === 0 ? 0 : half}px;">${stack.items.map((picture, at)=>`<div style="margin:${at === 0 ? 0 : GALLERY_GAP}px 0 0 0;">${pictureTag({
-                    alt: picture.alt,
-                    radius,
-                    src: picture.src,
-                    width,
-                    ...picture.link.trim() ? {
-                        href: trackedLink(picture.link, draw)
-                    } : {}
-                })}</div>`).join('')}</td>`).join('')}</tr></table>`;
+            const half = GALLERY_GAP / 2;
+            return [
+                canvasRow(stacks.map((stack, index)=>canvasCell('share', 1 / stacks.length, stack.items.flatMap((picture, place)=>[
+                            ...place > 0 ? [
+                                canvasSpace(GALLERY_GAP)
+                            ] : [],
+                            canvasPicture(picture, {
+                                radius
+                            })
+                        ]), {
+                        padding: [
+                            0,
+                            index === stacks.length - 1 ? 0 : half,
+                            0,
+                            index === 0 ? 0 : half
+                        ]
+                    })))
+            ];
         }
+        const gapShare = GALLERY_GAP / Math.max(at.available, 1);
         const rows = props.layout === 'row' ? [
             pictures
         ] : props.layout === 'feature' ? [
@@ -6899,162 +7114,1010 @@ var ClientsRenderer = (function (exports) {
         ] : pictures.flatMap((_picture, index)=>index % 2 === 0 ? [
                 pictures.slice(index, index + 2)
             ] : []);
-        const drawn = rows.filter((items)=>items.length > 0).map(row);
-        return `<table ${NL_TABLE} width="100%">${drawn.map((html, index)=>`<tr><td style="padding:0 0 ${index === drawn.length - 1 ? 0 : GALLERY_GAP}px 0;">${html}</td></tr>`).join('')}</table>`;
+        return rows.filter((items)=>items.length > 0).flatMap((items, index)=>[
+                ...index > 0 ? [
+                    canvasSpace(GALLERY_GAP)
+                ] : [],
+                canvasRow(items.map((picture)=>canvasCell('share', (1 - gapShare * (items.length - 1)) / items.length, [
+                        canvasPicture(picture, {
+                            radius
+                        })
+                    ])), {
+                    gapShare
+                })
+            ]);
     }))();
-    const drawPerson = /* @__PURE__ */ (() => (({ props }, draw)=>{
+    const person = /* @__PURE__ */ (() => (({ props }, at)=>{
         const size = NEWSLETTER_ELEMENT_METRICS.portrait[props.size ?? 'md'];
-        const src = pictureSource(props, draw, false);
-        const words = `<div style="font-size:${NEWSLETTER_EMAIL_METRICS.text.fontSize}px;font-weight:700;line-height:1.3;">${escapeNewsletterHtml(props.name)}</div>` + `${props.role.trim() ? `<div style="font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;line-height:1.4;color:${quiet(draw)};">${escapeNewsletterHtml(props.role)}</div>` : ''}` + `${props.text.trim() ? `<div style="margin:6px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(props.text)}</div>` : ''}`;
-        if (props.layout === 'stacked') {
-            return `<div style="text-align:${props.align};">${src ? alignedCell(props.align, portraitTag(src, props.name, size)) : ''}` + `<div style="margin:${src ? 10 : 0}px 0 0 0;">${words}</div></div>`;
-        }
-        return alignedCell(props.align, `<table ${NL_TABLE}><tr>` + `${src ? `<td width="${size}" valign="middle" style="width:${size}px;">${portraitTag(src, props.name, size)}</td>` : ''}` + `<td valign="middle" style="padding:0 0 0 ${src ? 14 : 0}px;text-align:left;">${words}</td></tr></table>`);
+        const stacked = props.layout === 'stacked';
+        const align = stacked ? props.align : 'left';
+        const portrait = canvasPortrait(props, props.name, size, align);
+        const words = [
+            canvasLine(props.name, at, {
+                align,
+                lineHeight: 1.3,
+                weight: 700
+            }),
+            ...written(props.role, 0, (text)=>canvasLine(text, at, {
+                    align,
+                    color: canvasQuiet(at),
+                    lineHeight: 1.4,
+                    size: SMALL
+                })),
+            ...written(props.text, 6, (text)=>canvasLine(text, at, {
+                    align,
+                    ...NOTE
+                }))
+        ];
+        if (stacked) return [
+            ...portrait ? [
+                portrait,
+                canvasSpace(10)
+            ] : [],
+            ...words
+        ];
+        return [
+            canvasRow([
+                ...portrait ? [
+                    canvasCell('fixed', size, [
+                        portrait
+                    ], {
+                        valign: 'middle'
+                    })
+                ] : [],
+                canvasCell('hug', 0, words, {
+                    padding: [
+                        0,
+                        0,
+                        0,
+                        portrait ? 14 : 0
+                    ],
+                    valign: 'middle'
+                })
+            ], {
+                align: props.align,
+                hug: true
+            })
+        ];
     }))();
-    const drawQuote = /* @__PURE__ */ (() => (({ props }, draw)=>{
-        const inside = props.background ? drawOn(draw, props.background) : draw;
-        const mark = props.markColor ?? newsletterAccentOn(draw.style, inside.surface, inside.text);
-        const src = pictureSource(props, draw, false);
-        const who = [
-            props.name.trim() ? `<span style="font-weight:700;">${escapeNewsletterHtml(props.name)}</span>` : '',
-            props.role.trim() ? `<span style="color:${quiet(inside)};">${escapeNewsletterHtml(props.role)}</span>` : ''
-        ].filter(Boolean).join('<br>');
-        const by = who || src ? `<div style="margin:14px 0 0 0;">${alignedCell(props.align, `<table ${NL_TABLE}><tr>` + `${src ? `<td width="48" valign="middle" style="width:48px;">${portraitTag(src, props.name, 48)}</td>` : ''}` + `<td valign="middle" style="padding:0 0 0 ${src ? 12 : 0}px;font-size:14px;line-height:1.4;text-align:left;">${who}</td>` + '</tr></table>')}</div>` : '';
-        const body = `<div style="text-align:${props.align};"><div style="font-family:Georgia,'Times New Roman',serif;` + `font-size:44px;line-height:0.8;color:${mark};">&ldquo;</div>` + `<div style="margin:6px 0 0 0;font-size:${NEWSLETTER_ELEMENT_METRICS.quote[props.size ?? 'md']}px;line-height:1.45;font-style:italic;">` + `${htmlLines(props.text)}</div>${by}</div>`;
-        if (!props.background) return body;
-        return `<table ${NL_TABLE} width="100%" style="border-collapse:separate;"><tr><td bgcolor="${props.background}" ` + `style="background:${props.background};border-radius:${NEWSLETTER_EMAIL_METRICS.box.radius}px;padding:${NEWSLETTER_EMAIL_METRICS.box.paddingX}px;color:${inside.text};">` + `${body}</td></tr></table>`;
+    const quote = /* @__PURE__ */ (() => (({ props }, outside)=>{
+        const at = canvasOn(outside, props.background);
+        const { align } = props;
+        const portrait = canvasPortrait(props, props.name, 48);
+        const who = {
+            lineHeight: 1.4,
+            size: 14
+        };
+        const words = [
+            ...written(props.name, 0, (text)=>canvasLine(text, at, {
+                    ...who,
+                    weight: 700
+                })),
+            ...written(props.role, 0, (text)=>canvasLine(text, at, {
+                    ...who,
+                    color: canvasQuiet(at)
+                }))
+        ];
+        const body = [
+            canvasLine('“', at, {
+                align,
+                color: props.markColor ?? newsletterAccentOn(at.style, at.surface, at.text),
+                face: 'serif',
+                lineHeight: 0.8,
+                size: 44
+            }),
+            canvasSpace(6),
+            canvasRuns([
+                {
+                    italic: true,
+                    text: props.text.trim()
+                }
+            ], at, {
+                align,
+                lineHeight: 1.45,
+                size: NEWSLETTER_ELEMENT_METRICS.quote[props.size ?? 'md']
+            }),
+            ...words.length > 0 || portrait ? [
+                canvasSpace(14),
+                canvasRow([
+                    ...portrait ? [
+                        canvasCell('fixed', 48, [
+                            portrait
+                        ], {
+                            valign: 'middle'
+                        })
+                    ] : [],
+                    canvasCell('hug', 0, words, {
+                        padding: [
+                            0,
+                            0,
+                            0,
+                            portrait ? 12 : 0
+                        ],
+                        valign: 'middle'
+                    })
+                ], {
+                    align,
+                    hug: true
+                })
+            ] : []
+        ];
+        return props.background ? [
+            canvasBox(body, {
+                fill: props.background,
+                padding: all$1(NEWSLETTER_EMAIL_METRICS.box.paddingX),
+                radius: NEWSLETTER_EMAIL_METRICS.box.radius
+            })
+        ] : body;
     }))();
-    const productCard = /* @__PURE__ */ (() => ((item, sale, draw, available)=>{
-        const inside = sale.background ? drawOn(draw, sale.background) : draw;
-        const room = available - (sale.background ? NEWSLETTER_EMAIL_METRICS.cell.padding * 2 : 0);
-        const src = pictureSource(item, draw);
+    const stat = /* @__PURE__ */ (() => (({ props }, at)=>[
+            canvasLine(props.value, at, {
+                align: props.align,
+                color: props.color ?? at.text,
+                face: 'heading',
+                lineHeight: 1.1,
+                size: NEWSLETTER_ELEMENT_METRICS.stat[props.size ?? 'md'],
+                weight: 700
+            }),
+            canvasSpace(4),
+            canvasLine(props.label, at, {
+                align: props.align,
+                lineHeight: 1.4,
+                size: SMALL
+            })
+        ]))();
+    const badge = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const outline = props.look === 'outline';
+        const colour = mark(props.color, at, outline ? 4.5 : 1.5);
+        return [
+            canvasBox([
+                canvasLine(props.text, at, {
+                    ...LABEL,
+                    color: outline ? colour : newsletterReadableOn(colour),
+                    lineHeight: 1.4
+                })
+            ], {
+                border: outline ? {
+                    color: colour,
+                    dashed: false,
+                    width: 1
+                } : null,
+                fill: outline ? null : colour,
+                padding: edges(NEWSLETTER_ELEMENT_METRICS.badge.paddingY, NEWSLETTER_ELEMENT_METRICS.badge.paddingX),
+                radius: props.shape === 'square' ? 4 : 999
+            }, {
+                align: props.align,
+                hug: true
+            })
+        ];
+    }))();
+    const NBSP = /* @__PURE__ */ (() => ('\u00a0'))();
+    const SEPARATORS = /* @__PURE__ */ (() => ({
+        dot: ` ${NBSP}·${NBSP} `,
+        none: ` ${NBSP}${NBSP}${NBSP} `,
+        pipe: ` ${NBSP}|${NBSP} `
+    }))();
+    const menu = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const links = props.links.filter((link)=>link.label.trim());
+        if (links.length === 0) return [];
+        const runs = [
+            {
+                text: links.map((link)=>link.label.replaceAll(' ', NBSP)).join(SEPARATORS[props.separator ?? 'dot']),
+                weight: 600
+            }
+        ];
+        return [
+            canvasRuns(runs, at, {
+                align: props.align,
+                color: props.color ?? at.text,
+                lineHeight: 1.9,
+                size: props.size === 'sm' ? SMALL : props.size === 'lg' ? NEWSLETTER_EMAIL_METRICS.text.sizes.lg : 15
+            })
+        ];
+    }))();
+    const steps = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const colour = mark(props.color, at);
+        const dot = props.marker === 'dot';
+        const size = dot ? 10 : NEWSLETTER_ELEMENT_METRICS.marker;
+        const items = props.items.filter((item)=>item.title.trim() || item.text.trim());
+        return items.flatMap((item, index)=>[
+                ...index > 0 ? [
+                    canvasSpace(NEWSLETTER_EMAIL_METRICS.blockGap)
+                ] : [],
+                canvasRow([
+                    canvasCell('fixed', size, [
+                        dot ? canvasBox([], {
+                            fill: colour,
+                            minHeight: size,
+                            radius: size / 2
+                        }, {
+                            width: size
+                        }) : tile(props.marker === 'check' ? '✓' : String(index + 1), size, {
+                            fill: colour,
+                            fontSize: 14,
+                            radius: size / 2
+                        }, at)
+                    ], {
+                        padding: [
+                            dot ? 7 : 0,
+                            0,
+                            0,
+                            0
+                        ]
+                    }),
+                    canvasCell('fill', 0, [
+                        ...written(item.title, 0, (text)=>canvasLine(text, at, TITLE)),
+                        ...written(item.text, 2, (text)=>canvasLine(text, at, NOTE))
+                    ], {
+                        padding: [
+                            dot ? 0 : 4,
+                            0,
+                            0,
+                            12
+                        ]
+                    })
+                ])
+            ]);
+    }))();
+    const table = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const rows = props.rows.filter((row)=>row.label.trim() || row.value.trim());
+        if (rows.length === 0) return [];
+        const look = props.look ?? 'lines';
+        const side = look === 'striped' ? 12 : 0;
+        const line = (color, thickness)=>({
+                align: 'left',
+                color,
+                kind: 'rule',
+                length: null,
+                share: 1,
+                thickness
+            });
+        const heading = props.header && (props.header.label.trim() || props.header.value.trim()) ? [
+            canvasRow([
+                canvasCell('fill', 0, [
+                    canvasLine(props.header.label, at, {
+                        ...LABEL,
+                        color: canvasQuiet(at)
+                    })
+                ], {
+                    padding: [
+                        0,
+                        side,
+                        8,
+                        side
+                    ]
+                }),
+                canvasCell('hug', 0, [
+                    canvasLine(props.header.value, at, {
+                        ...LABEL,
+                        align: 'right',
+                        color: canvasQuiet(at)
+                    })
+                ], {
+                    padding: [
+                        0,
+                        side,
+                        8,
+                        12
+                    ]
+                })
+            ])
+        ] : [];
+        return [
+            ...heading,
+            ...rows.flatMap((row, index)=>{
+                const total = props.total === true && index === rows.length - 1;
+                const cell = {
+                    lineHeight: 1.4,
+                    size: 15
+                };
+                const above = look === 'plain' ? [] : total ? [
+                    line(at.text, 2)
+                ] : look === 'lines' ? [
+                    line(newsletterFaintColor(at.text, at.surface), 1)
+                ] : [];
+                const words = canvasRow([
+                    canvasCell('fill', 0, [
+                        canvasLine(row.label, at, {
+                            ...cell,
+                            weight: total ? 700 : 400
+                        }),
+                        ...written(row.note ?? '', 0, (text)=>canvasLine(text, at, {
+                                color: canvasQuiet(at),
+                                lineHeight: 1.4,
+                                size: SMALL
+                            }))
+                    ], {
+                        padding: edges(10, side)
+                    }),
+                    canvasCell('hug', 0, [
+                        canvasLine(row.value.replaceAll(' ', NBSP), at, {
+                            ...cell,
+                            align: 'right',
+                            weight: total ? 700 : 600
+                        })
+                    ], {
+                        padding: [
+                            10,
+                            side,
+                            10,
+                            12
+                        ]
+                    })
+                ]);
+                const striped = look === 'striped' && index % 2 === 0 && !total;
+                return [
+                    ...above,
+                    striped ? canvasBox([
+                        words
+                    ], {
+                        fill: newsletterFaintColor(at.text, at.surface, 0.94)
+                    }) : words
+                ];
+            })
+        ];
+    }))();
+    const coupon = /* @__PURE__ */ (() => (({ props }, outside)=>{
+        const at = canvasOn(outside, props.background);
+        const { align } = props;
+        const colour = mark(props.color, at, 3);
+        return [
+            canvasBox([
+                ...written(props.title, 0, (text)=>canvasLine(text, at, {
+                        align,
+                        lineHeight: 1.4,
+                        weight: 700
+                    })),
+                canvasSpace(6),
+                canvasLine(props.code, at, {
+                    align,
+                    color: colour,
+                    face: 'mono',
+                    letterSpacing: NEWSLETTER_ELEMENT_METRICS.coupon.codeSize * 0.12,
+                    lineHeight: 1.3,
+                    size: NEWSLETTER_ELEMENT_METRICS.coupon.codeSize,
+                    weight: 700
+                }),
+                canvasSpace(6),
+                ...written(props.note, 0, (text)=>canvasLine(text, at, {
+                        align,
+                        color: canvasQuiet(at),
+                        lineHeight: 1.5,
+                        size: SMALL
+                    }))
+            ], {
+                border: {
+                    color: colour,
+                    dashed: true,
+                    width: 2
+                },
+                fill: props.background ?? null,
+                padding: all$1(NEWSLETTER_ELEMENT_METRICS.coupon.padding),
+                radius: NEWSLETTER_EMAIL_METRICS.box.radius
+            })
+        ];
+    }))();
+    const rating = /* @__PURE__ */ (() => (({ props }, at)=>[
+            canvasRuns([
+                {
+                    color: mark(props.color, at, 3),
+                    text: '★'.repeat(props.stars)
+                },
+                ...props.stars < 5 ? [
+                    {
+                        color: newsletterFaintColor(at.text, at.surface, 0.7),
+                        text: '★'.repeat(5 - props.stars)
+                    }
+                ] : []
+            ], at, {
+                align: props.align,
+                letterSpacing: 2,
+                lineHeight: 1.2,
+                size: NEWSLETTER_ELEMENT_METRICS.rating[props.size ?? 'md']
+            }),
+            ...written(props.text, 4, (text)=>canvasLine(text, at, {
+                    align: props.align,
+                    ...NOTE
+                }))
+        ]))();
+    const event = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const colour = mark(props.color, at);
+        const leaf = canvasBox([
+            canvasBox([
+                canvasLine(props.month, at, {
+                    ...LABEL,
+                    align: 'center',
+                    color: newsletterReadableOn(colour),
+                    lineHeight: 1.5
+                })
+            ], {
+                fill: colour,
+                padding: edges(4, 0)
+            }),
+            canvasLine(props.day, at, {
+                align: 'center',
+                face: 'heading',
+                lineHeight: 1.6,
+                size: 28,
+                weight: 700
+            })
+        ], {
+            border: {
+                color: colour,
+                dashed: false,
+                width: 1
+            },
+            radius: NEWSLETTER_EMAIL_METRICS.box.radius
+        }, {
+            width: NEWSLETTER_ELEMENT_METRICS.event.leaf
+        });
+        return [
+            canvasRow([
+                canvasCell('fixed', NEWSLETTER_ELEMENT_METRICS.event.leaf, [
+                    leaf
+                ]),
+                canvasCell('fill', 0, [
+                    canvasLine(props.title, at, {
+                        face: 'heading',
+                        lineHeight: 1.3,
+                        size: 18,
+                        weight: 700
+                    }),
+                    ...written(props.details, 4, (text)=>canvasLine(text, at, {
+                            ...NOTE,
+                            color: canvasQuiet(at)
+                        }))
+                ], {
+                    padding: [
+                        0,
+                        0,
+                        0,
+                        NEWSLETTER_EMAIL_METRICS.blockGap
+                    ],
+                    valign: 'middle'
+                })
+            ])
+        ];
+    }))();
+    const feature = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const size = NEWSLETTER_ELEMENT_METRICS.feature.tile;
+        const stacked = props.layout === 'stacked';
+        const align = stacked ? props.align : 'left';
+        const icon = tile(props.icon, size, {
+            fill: props.color ?? newsletterFaintColor(at.style.accentColor, at.surface),
+            fontSize: 22,
+            radius: 10
+        }, at, align);
+        const words = [
+            canvasLine(props.title, at, {
+                ...TITLE,
+                align
+            }),
+            ...written(props.text, 2, (text)=>canvasLine(text, at, {
+                    align,
+                    ...NOTE
+                }))
+        ];
+        return stacked ? [
+            icon,
+            canvasSpace(10),
+            ...words
+        ] : [
+            canvasRow([
+                canvasCell('fixed', size, [
+                    icon
+                ]),
+                canvasCell('fill', 0, words, {
+                    padding: [
+                        0,
+                        0,
+                        0,
+                        12
+                    ]
+                })
+            ])
+        ];
+    }))();
+    const progress = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const bar = (share, fill)=>share > 0 ? [
+                canvasCell('share', share / 100, [
+                    canvasSpace(NEWSLETTER_ELEMENT_METRICS.progress)
+                ], {
+                    fill
+                })
+            ] : [];
+        return [
+            canvasRow([
+                canvasCell('fill', 0, [
+                    canvasLine(props.label, at, {
+                        lineHeight: 1.4,
+                        size: 15,
+                        weight: 700
+                    })
+                ]),
+                canvasCell('hug', 0, [
+                    canvasLine(props.caption, at, {
+                        align: 'right',
+                        color: canvasQuiet(at),
+                        lineHeight: 1.4,
+                        size: SMALL
+                    })
+                ])
+            ]),
+            canvasSpace(6),
+            canvasBox([
+                canvasRow([
+                    ...bar(props.value, mark(props.color, at)),
+                    ...bar(100 - props.value, newsletterFaintColor(at.text, at.surface))
+                ])
+            ], {
+                radius: NEWSLETTER_ELEMENT_METRICS.progress / 2
+            })
+        ];
+    }))();
+    const faq = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const ruled = props.look !== 'plain';
+        return props.items.filter((item)=>item.question.trim()).flatMap((item, index)=>[
+                ...index > 0 ? [
+                    canvasSpace(14)
+                ] : [],
+                ...ruled && index > 0 ? [
+                    {
+                        align: 'left',
+                        color: newsletterFaintColor(at.text, at.surface),
+                        kind: 'rule',
+                        length: null,
+                        share: 1,
+                        thickness: 1
+                    }
+                ] : [],
+                ...index > 0 ? [
+                    canvasSpace(14)
+                ] : [],
+                canvasLine(item.question, at, TITLE),
+                ...written(item.answer, 4, (text)=>canvasLine(text, at, {
+                        size: 15
+                    }))
+            ]);
+    }))();
+    const price = /* @__PURE__ */ (() => ((input, at)=>[
+            canvasRuns([
+                {
+                    ...input.color ? {
+                        color: input.color
+                    } : {},
+                    face: 'heading',
+                    text: input.amount,
+                    weight: 700
+                },
+                ...input.was.trim() ? [
+                    {
+                        text: ' '
+                    },
+                    {
+                        color: canvasQuiet(at),
+                        size: Math.max(13, Math.round(input.size / 2)),
+                        strike: true,
+                        text: input.was
+                    }
+                ] : []
+            ], at, {
+                align: input.align,
+                lineHeight: 1.2,
+                size: input.size
+            }),
+            ...written(input.note, 2, (text)=>canvasLine(text, at, {
+                    align: input.align,
+                    color: canvasQuiet(at),
+                    lineHeight: 1.4,
+                    size: SMALL
+                }))
+        ]))();
+    const columnShare = /* @__PURE__ */ (() => ((count, at)=>{
+        const gapShare = NEWSLETTER_EMAIL_METRICS.columnGap / at.available;
+        return {
+            gapShare,
+            share: (1 - gapShare * (count - 1)) / count
+        };
+    }))();
+    const pricing = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const plans = props.plans.filter((plan)=>plan.name.trim() || plan.price.trim());
+        if (plans.length === 0) return [];
+        const colour = props.color ?? newsletterAccentOn(at.style, at.surface, at.text, 3);
+        const { gapShare, share } = columnShare(plans.length, at);
+        return [
+            canvasRow(plans.map((plan)=>canvasCell('share', share, [
+                    canvasLine(plan.name, at, {
+                        face: 'heading',
+                        lineHeight: 1.3,
+                        size: 15,
+                        weight: 700
+                    }),
+                    canvasSpace(6),
+                    ...price({
+                        align: 'left',
+                        amount: plan.price,
+                        note: plan.period,
+                        size: NEWSLETTER_ELEMENT_METRICS.price.md,
+                        was: ''
+                    }, at),
+                    ...plan.features.split(/\r?\n/).map((line)=>line.trim()).filter(Boolean).flatMap((line)=>[
+                            canvasSpace(6),
+                            canvasRuns([
+                                {
+                                    color: colour,
+                                    text: '✓',
+                                    weight: 700
+                                },
+                                {
+                                    text: `${NBSP} ${line}`
+                                }
+                            ], at, {
+                                lineHeight: 1.45,
+                                size: 14
+                            })
+                        ]),
+                    ...written(plan.buttonLabel, 14, (label)=>canvasButton({
+                            color: colour,
+                            label,
+                            look: plan.featured ? 'filled' : 'outline',
+                            width: 'full'
+                        }, at))
+                ], {
+                    border: plan.featured ? {
+                        color: colour,
+                        dashed: false,
+                        width: 2
+                    } : {
+                        color: newsletterFaintColor(at.text, at.surface),
+                        dashed: false,
+                        width: 1
+                    },
+                    padding: all$1(NEWSLETTER_EMAIL_METRICS.cell.padding),
+                    radius: NEWSLETTER_EMAIL_METRICS.cell.radius
+                })), {
+                gapShare,
+                phone: 'stack',
+                stackGap: NEWSLETTER_EMAIL_METRICS.blockGap
+            })
+        ];
+    }))();
+    const product = /* @__PURE__ */ (() => ((item, sale, outside)=>{
+        const at = canvasOn(outside, sale.background);
         const side = sale.layout === 'side';
-        const width = side ? Math.round(room * 0.4) : room;
-        const picture = src ? pictureTag({
-            alt: item.alt,
-            radius: NEWSLETTER_EMAIL_METRICS.pictureRadius,
-            src,
-            width,
-            ...item.buttonUrl.trim() ? {
-                href: trackedLink(item.buttonUrl, draw)
-            } : {}
-        }) : '';
-        const words = `<div style="${headingFamily(inside)}font-size:${NEWSLETTER_EMAIL_METRICS.text.fontSize}px;font-weight:700;line-height:1.3;">${escapeNewsletterHtml(item.name)}</div>` + `${item.price.trim() ? `<div style="margin:4px 0 0 0;">${priceWords({
-        align: 'left',
-        amount: item.price,
-        note: '',
-        size: 18,
-        was: item.was
-    }, inside)}</div>` : ''}` + `${item.text.trim() ? `<div style="margin:6px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(item.text)}</div>` : ''}` + `${item.buttonLabel.trim() ? `<div style="margin:12px 0 0 0;">${buttonTable({
-        label: item.buttonLabel,
-        look: sale.look,
-        size: 'sm',
-        url: item.buttonUrl,
-        width: side ? 'auto' : 'full'
-    }, inside)}</div>` : ''}`;
-        const body = side ? `<table ${NL_TABLE} width="100%"><tr>${picture ? `<td class="nl-col nl-col-gap" width="40%" valign="top" style="width:40%;padding:0 ${NEWSLETTER_EMAIL_METRICS.blockGap}px 0 0;">${picture}</td>` : ''}` + `<td class="nl-col" valign="middle">${words}</td></tr></table>` : `${picture}<div style="margin:${picture ? 10 : 0}px 0 0 0;">${words}</div>`;
-        if (!sale.background) return body;
-        return `<table ${NL_TABLE} width="100%" style="border-collapse:separate;"><tr><td bgcolor="${sale.background}" ` + `style="background:${sale.background};border-radius:${NEWSLETTER_EMAIL_METRICS.cell.radius}px;padding:${NEWSLETTER_EMAIL_METRICS.cell.padding}px;color:${inside.text};">` + `${body}</td></tr></table>`;
+        const picture = canvasPicture(item);
+        const words = [
+            canvasLine(item.name, at, {
+                ...TITLE,
+                lineHeight: 1.3
+            }),
+            ...item.price.trim() ? [
+                canvasSpace(4),
+                ...price({
+                    align: 'left',
+                    amount: item.price,
+                    note: '',
+                    size: 18,
+                    was: item.was
+                }, at)
+            ] : [],
+            ...written(item.text, 6, (text)=>canvasLine(text, at, NOTE)),
+            ...written(item.buttonLabel, 12, (label)=>canvasButton({
+                    label,
+                    look: sale.look,
+                    size: 'sm',
+                    width: side ? 'auto' : 'full'
+                }, at))
+        ];
+        const body = side ? [
+            canvasRow([
+                canvasCell('share', 0.4, [
+                    picture
+                ], {
+                    padding: [
+                        0,
+                        NEWSLETTER_EMAIL_METRICS.blockGap,
+                        0,
+                        0
+                    ],
+                    phonePadding: [
+                        0,
+                        0,
+                        NEWSLETTER_EMAIL_METRICS.blockGap,
+                        0
+                    ]
+                }),
+                canvasCell('share', 0.6, words, {
+                    valign: 'middle'
+                })
+            ], {
+                phone: 'stack'
+            })
+        ] : [
+            picture,
+            canvasSpace(10),
+            ...words
+        ];
+        return sale.background ? [
+            canvasBox(body, {
+                fill: sale.background,
+                padding: all$1(NEWSLETTER_EMAIL_METRICS.cell.padding),
+                radius: NEWSLETTER_EMAIL_METRICS.cell.radius
+            })
+        ] : body;
     }))();
-    const drawProducts = /* @__PURE__ */ (() => (({ props }, draw, available)=>{
+    const CANVAS_PAIR_PADDING = /* @__PURE__ */ (() => ([
+        0,
+        NEWSLETTER_EMAIL_METRICS.blockGap / 4,
+        NEWSLETTER_EMAIL_METRICS.blockGap,
+        NEWSLETTER_EMAIL_METRICS.blockGap / 4
+    ]))();
+    const products = /* @__PURE__ */ (() => (({ props }, at)=>{
         const items = props.items.filter((item)=>item.name.trim() || item.pictureId || item.stockId);
-        if (items.length === 0) return '';
-        const across = props.perRow;
-        const pixels = (available - NEWSLETTER_EMAIL_METRICS.columnGap * (across - 1)) / across;
-        const percent = (width)=>`${Math.round(width / available * 10000) / 100}%`;
+        const { gapShare, share } = columnShare(props.perRow, at);
         const pair = props.phone === 'pair';
         const onCell = props.background && !pair ? props.background : undefined;
-        const inside = onCell ? drawOn(draw, onCell) : draw;
+        const inside = canvasOn(at, onCell);
         const sale = {
             background: onCell ? undefined : props.background,
             layout: 'stacked',
             look: props.look
         };
-        const gap = `<td class="${pair ? 'nl-gap-none' : 'nl-gap'}" width="${percent(NEWSLETTER_EMAIL_METRICS.columnGap)}" style="width:${percent(NEWSLETTER_EMAIL_METRICS.columnGap)};` + 'font-size:0;line-height:0;">&nbsp;</td>';
         const rows = [];
-        for(let start = 0; start < items.length; start += across){
-            const cells = Array.from({
-                length: across
+        for(let start = 0; start < items.length; start += props.perRow){
+            rows.push(canvasRow(Array.from({
+                length: props.perRow
             }, (_unused, index)=>{
                 const item = items[start + index];
-                const card = item && onCell ? ` bgcolor="${onCell}" style="width:${percent(pixels)};background:${onCell};border-radius:${NEWSLETTER_EMAIL_METRICS.cell.radius}px;` + `padding:${NEWSLETTER_EMAIL_METRICS.cell.padding}px;color:${inside.text};"` : ` style="width:${percent(pixels)};"`;
-                return `<td class="${pair ? 'nl-col-pair' : `nl-col${onCell ? ' nl-cell' : ''}`}" width="${percent(pixels)}" valign="top"${card}>` + `${item ? productCard(item, sale, inside, Math.round(pixels) - (onCell ? NEWSLETTER_EMAIL_METRICS.cell.padding * 2 : 0)) : ''}</td>`;
-            });
-            rows.push(`<table ${NL_TABLE} width="100%" style="border-collapse:separate;"><tr>${cells.join(gap)}</tr></table>`);
+                if (!item) return canvasCell('share', share, []);
+                return canvasCell('share', share, product(item, sale, inside), onCell ? {
+                    fill: onCell,
+                    padding: all$1(NEWSLETTER_EMAIL_METRICS.cell.padding),
+                    radius: NEWSLETTER_EMAIL_METRICS.cell.radius
+                } : pair ? {
+                    phonePadding: CANVAS_PAIR_PADDING
+                } : {});
+            }), {
+                gapShare,
+                phone: pair ? 'pair' : 'stack',
+                stackGap: NEWSLETTER_EMAIL_METRICS.blockGap
+            }));
         }
-        return `<table ${NL_TABLE} width="100%">${rows.map((html, index)=>`<tr><td style="padding:0 0 ${index === rows.length - 1 ? 0 : NEWSLETTER_EMAIL_METRICS.blockGap}px 0;">${html}</td></tr>`).join('')}</table>`;
+        return rows.flatMap((row, index)=>[
+                ...index > 0 ? [
+                    canvasSpace(NEWSLETTER_EMAIL_METRICS.blockGap)
+                ] : [],
+                row
+            ]);
     }))();
-    const drawPricing = /* @__PURE__ */ (() => (({ props }, draw, available)=>{
-        const plans = props.plans.filter((plan)=>plan.name.trim() || plan.price.trim());
-        if (plans.length === 0) return '';
-        const colour = props.color ?? newsletterAccentOn(draw.style, draw.surface, draw.text, 3);
-        const rule = newsletterFaintColor(draw.text, draw.surface);
-        const pixels = (available - NEWSLETTER_EMAIL_METRICS.columnGap * (plans.length - 1)) / plans.length;
-        const percent = (width)=>`${Math.round(width / available * 10000) / 100}%`;
-        const share = percent(pixels);
-        const cells = plans.map((plan)=>{
-            const features = plan.features.split(/\r?\n/).map((feature)=>feature.trim()).filter(Boolean).map((feature)=>`<div style="margin:6px 0 0 0;font-size:14px;line-height:1.45;"><span style="color:${colour};font-weight:700;">` + `&#10003;</span>&nbsp; ${escapeNewsletterHtml(feature)}</div>`).join('');
-            const button = plan.buttonLabel.trim() ? `<div style="margin:14px 0 0 0;">${buttonTable({
-            color: colour,
-            label: plan.buttonLabel,
-            look: plan.featured ? 'filled' : 'outline',
-            url: plan.buttonUrl,
-            width: 'full'
-        }, draw)}</div>` : '';
-            return `<td class="nl-col nl-cell" width="${share}" valign="top" style="width:${share};` + `border:${plan.featured ? `2px solid ${colour}` : `1px solid ${rule}`};border-radius:${NEWSLETTER_EMAIL_METRICS.cell.radius}px;` + `padding:${NEWSLETTER_EMAIL_METRICS.cell.padding}px;"><div style="${headingFamily(draw)}font-size:15px;font-weight:700;line-height:1.3;">${escapeNewsletterHtml(plan.name)}</div>` + `<div style="margin:6px 0 0 0;">${priceWords({
-            align: 'left',
-            amount: plan.price,
-            note: plan.period,
-            size: NEWSLETTER_ELEMENT_METRICS.price.md,
-            was: ''
-        }, draw)}</div>` + `${features}${button}</td>`;
-        });
-        const gap = `<td class="nl-gap" width="${percent(NEWSLETTER_EMAIL_METRICS.columnGap)}" style="width:${percent(NEWSLETTER_EMAIL_METRICS.columnGap)};font-size:0;` + 'line-height:0;">&nbsp;</td>';
-        return `<table ${NL_TABLE} width="100%" style="border-collapse:separate;"><tr>${cells.join(gap)}</tr></table>`;
-    }))();
-    const drawNewsletterElement = /* @__PURE__ */ (() => ((entry, draw, available, flush)=>{
+    const canvasElement = /* @__PURE__ */ (() => ((entry, at)=>{
         switch(entry.type){
             case 'Hero':
-                return drawHero(entry, draw, flush);
+                return hero(entry, at);
             case 'Quote':
-                return drawQuote(entry, draw);
+                return quote(entry, at);
             case 'Person':
-                return drawPerson(entry, draw);
+                return person(entry, at);
             case 'Stat':
-                return drawStat(entry, draw);
+                return stat(entry, at);
             case 'Badge':
-                return drawBadge(entry, draw);
+                return badge(entry, at);
             case 'Menu':
-                return drawMenu(entry, draw);
+                return menu(entry, at);
             case 'Steps':
-                return drawSteps(entry, draw);
+                return steps(entry, at);
             case 'Table':
-                return drawTable(entry, draw);
+                return table(entry, at);
             case 'Coupon':
-                return drawCoupon(entry, draw);
+                return coupon(entry, at);
             case 'Rating':
-                return drawRating(entry, draw);
+                return rating(entry, at);
             case 'Event':
-                return drawEvent(entry, draw);
+                return event(entry, at);
             case 'Gallery':
-                return drawGallery(entry, draw, available);
+                return gallery(entry, at);
             case 'Video':
-                return drawVideo(entry, draw, available);
+                return video(entry, at);
             case 'Feature':
-                return drawFeature(entry, draw);
+                return feature(entry, at);
             case 'Progress':
-                return drawProgress(entry, draw);
+                return progress(entry, at);
             case 'Faq':
-                return drawFaq(entry, draw);
+                return faq(entry, at);
             case 'Price':
-                return drawPrice(entry, draw);
+                return price({
+                    ...entry.props,
+                    size: NEWSLETTER_ELEMENT_METRICS.price[entry.props.size ?? 'md']
+                }, at);
             case 'Pricing':
-                return drawPricing(entry, draw, available);
+                return pricing(entry, at);
             case 'Product':
-                return productCard(entry.props, entry.props, draw, available);
+                return product(entry.props, entry.props, at);
             case 'Products':
-                return drawProducts(entry, draw, available);
+                return products(entry, at);
         }
+    }))();
+
+    const newsletterSlotHolds = /* @__PURE__ */ (() => ((slot, type)=>{
+        if (slot.container === 'root') return true;
+        if (type === 'Section') return false;
+        if (slot.container === 'section') return true;
+        if (type === 'Columns') return false;
+        return slot.container === 'column' || type !== 'Card';
+    }))();
+    const sameSlot = /* @__PURE__ */ (() => ((one, other)=>one.container === other.container && (one.container === 'root' || 'id' in other && one.id === other.id) && (one.container !== 'column' || 'side' in other && one.side === other.side)))();
+    const slotsOf = /* @__PURE__ */ (() => ((entry)=>{
+        if (entry.type === 'Section') return [
+            {
+                list: entry.props.blocks,
+                slot: {
+                    container: 'section',
+                    id: entry.props.id
+                }
+            }
+        ];
+        if (entry.type === 'Card') return [
+            {
+                list: entry.props.blocks,
+                slot: {
+                    container: 'card',
+                    id: entry.props.id
+                }
+            }
+        ];
+        if (entry.type !== 'Columns') return [];
+        return NEWSLETTER_COLUMN_SIDES.map((side)=>({
+                list: entry.props[side],
+                slot: {
+                    container: 'column',
+                    id: entry.props.id,
+                    side
+                }
+            }));
+    }))();
+    const listAt = /* @__PURE__ */ (() => ((document, slot)=>{
+        if (slot.container === 'root') return document.content;
+        const holder = newsletterBlocks(document).find((entry)=>entry.props.id === slot.id);
+        if (!holder) return null;
+        return slotsOf(holder).find((held)=>sameSlot(held.slot, slot))?.list ?? null;
+    }))();
+    const withList = /* @__PURE__ */ (() => ((document, slot, next)=>{
+        if (slot.container === 'root') return {
+            ...document,
+            content: [
+                ...next
+            ]
+        };
+        const replace = (list)=>list.map((entry)=>{
+                const mine = entry.props.id === slot.id;
+                if (entry.type === 'Section' || entry.type === 'Card') {
+                    const blocks = mine && slot.container !== 'column' ? next : replace(entry.props.blocks);
+                    return {
+                        ...entry,
+                        props: {
+                            ...entry.props,
+                            blocks
+                        }
+                    };
+                }
+                if (entry.type !== 'Columns') return entry;
+                const sides = Object.fromEntries(NEWSLETTER_COLUMN_SIDES.map((side)=>[
+                        side,
+                        mine && slot.container === 'column' && slot.side === side ? next : replace(entry.props[side])
+                    ]));
+                return {
+                    ...entry,
+                    props: {
+                        ...entry.props,
+                        ...sides
+                    }
+                };
+            });
+        return {
+            ...document,
+            content: replace(document.content)
+        };
+    }))();
+    const locateNewsletterBlock = /* @__PURE__ */ (() => ((document, id)=>{
+        const search = (list, slot)=>{
+            const index = list.findIndex((entry)=>entry.props.id === id);
+            if (index >= 0) return {
+                index,
+                slot
+            };
+            for (const entry of list){
+                for (const inner of slotsOf(entry)){
+                    const found = search(inner.list, inner.slot);
+                    if (found) return found;
+                }
+            }
+            return null;
+        };
+        return search(document.content, {
+            container: 'root'
+        });
+    }))();
+    const findNewsletterBlock = /* @__PURE__ */ (() => ((document, id)=>{
+        const where = locateNewsletterBlock(document, id);
+        return where ? listAt(document, where.slot)?.[where.index] ?? null : null;
+    }))();
+    const insertNewsletterBlock = /* @__PURE__ */ (() => ((document, entry, target)=>{
+        if (!newsletterSlotHolds(target.slot, entry.type)) return document;
+        if (target.slot.container === 'card' && entry.type === 'Card') return document;
+        const list = listAt(document, target.slot);
+        if (!list) return document;
+        const index = Math.max(0, Math.min(target.index, list.length));
+        return withList(document, target.slot, [
+            ...list.slice(0, index),
+            entry,
+            ...list.slice(index)
+        ]);
+    }))();
+    const removeNewsletterBlock = /* @__PURE__ */ (() => ((document, id)=>{
+        const where = locateNewsletterBlock(document, id);
+        if (!where) return document;
+        return withList(document, where.slot, (listAt(document, where.slot) ?? []).filter((entry)=>entry.props.id !== id));
+    }))();
+    const moveNewsletterBlock = /* @__PURE__ */ (() => ((document, id, target)=>{
+        const where = locateNewsletterBlock(document, id);
+        const entry = findNewsletterBlock(document, id);
+        if (!where || !entry || !newsletterSlotHolds(target.slot, entry.type)) return document;
+        if (!listAt(document, target.slot)) return document;
+        if ('id' in target.slot && (target.slot.id === id || newsletterBlocks({
+            content: [
+                entry
+            ]
+        }).some((held)=>'id' in target.slot && held.props.id === target.slot.id))) return document;
+        const index = sameSlot(where.slot, target.slot) && where.index < target.index ? target.index - 1 : target.index;
+        return insertNewsletterBlock(removeNewsletterBlock(document, id), entry, {
+            index,
+            slot: target.slot
+        });
+    }))();
+    const HELD$1 = /* @__PURE__ */ (() => (new Set([
+        'id',
+        'blocks',
+        ...NEWSLETTER_COLUMN_SIDES
+    ])))();
+    const updateNewsletterBlock = /* @__PURE__ */ (() => ((document, id, patch)=>{
+        const where = locateNewsletterBlock(document, id);
+        if (!where) return document;
+        const named = Object.entries(patch).filter(([key])=>!HELD$1.has(key));
+        const stays = ([key, value])=>value !== null || key === 'pictureId';
+        const changes = Object.fromEntries(named.filter(stays));
+        const cleared = new Set(named.filter((entry)=>!stays(entry)).map(([key])=>key));
+        const changed = (entry)=>{
+            const kept = Object.fromEntries(Object.entries(entry.props).filter(([key])=>!cleared.has(key)));
+            const next = {
+                ...entry,
+                props: {
+                    ...kept,
+                    ...changes
+                }
+            };
+            if (next.type !== 'Columns') return next;
+            return {
+                ...next,
+                props: {
+                    ...next.props,
+                    ...newsletterColumnsFor(next.props.layout, next.props)
+                }
+            };
+        };
+        const list = listAt(document, where.slot) ?? [];
+        return withList(document, where.slot, list.map((entry)=>entry.props.id === id ? changed(entry) : entry));
+    }))();
+    const updateNewsletterStyle = /* @__PURE__ */ (() => ((document, patch)=>{
+        const props = Object.fromEntries(Object.entries({
+            ...document.root.props,
+            ...patch
+        }).filter(([, value])=>value !== null && value !== undefined));
+        return {
+            ...document,
+            root: {
+                props
+            }
+        };
     }))();
 
     const NEWSLETTER_FOOTER_WORDS = /* @__PURE__ */ (() => ({
@@ -7135,304 +8198,337 @@ var ClientsRenderer = (function (exports) {
         };
     }))();
 
-    const PARAGRAPH_GAP = /* @__PURE__ */ (() => (12))();
-    const BOX_BORDER = /* @__PURE__ */ (() => (2))();
     const PHONE_FILL = /* @__PURE__ */ (() => (150))();
-    const PICTURE_SHARES = /* @__PURE__ */ (() => ({
-        full: '100%',
-        half: '50%',
-        quarter: '25%',
-        third: '33.33%'
+    const BOX_BORDER = /* @__PURE__ */ (() => (2))();
+    const all = /* @__PURE__ */ (() => ((space)=>[
+            space,
+            space,
+            space,
+            space
+        ]))();
+    const refuses = /* @__PURE__ */ (() => ((container)=>NEWSLETTER_BLOCK_TYPES.filter((type)=>!newsletterSlotHolds({
+                container
+            }, type))))();
+    const slot = /* @__PURE__ */ (() => ((id, container, blocks, at)=>({
+            blocks: blocks.map((entry)=>block(entry, at)),
+            id,
+            kind: 'slot',
+            refuses: refuses(container)
+        })))();
+    const section = /* @__PURE__ */ (() => ((entry, at)=>{
+        const { background, blocks, border, id } = entry.props;
+        const space = newsletterSectionSpace(entry.props);
+        const room = space.box ? at.available - (border ? BOX_BORDER * 2 : 0) : NEWSLETTER_EMAIL_METRICS.width;
+        const inside = {
+            ...canvasOn(at, background),
+            available: room - space.paddingX * 2,
+            flush: space.paddingX === 0
+        };
+        const phoneX = space.paddingX > 0 ? NEWSLETTER_EMAIL_METRICS.cardPaddingPhone : 0;
+        return canvasBox([
+            slot(`${id}:blocks`, 'section', blocks, inside)
+        ], {
+            border: space.box && border ? {
+                color: border,
+                dashed: false,
+                width: BOX_BORDER
+            } : null,
+            fill: background,
+            padding: [
+                space.paddingY,
+                space.paddingX,
+                space.paddingY,
+                space.paddingX
+            ],
+            phonePadding: [
+                space.paddingY,
+                phoneX,
+                space.paddingY,
+                phoneX
+            ],
+            radius: space.box ? NEWSLETTER_EMAIL_METRICS.box.radius : 0
+        });
     }))();
-    const newsletterRichTextHtml = /* @__PURE__ */ (() => ((html, draw)=>{
-        const flow = `margin:${PARAGRAPH_GAP}px 0 0 0;`;
-        const link = newsletterLinkColor(draw.style, draw.surface ?? newsletterCardColor(draw.style));
-        const styled = html.replace(/<p(?:\s+style="\s*text-align:\s*(left|center|right)\s*;?\s*")?\s*>/gi, (_whole, align)=>`<p style="${flow}${align ? `text-align:${align};` : ''}">`).replace(/<(ul|ol)\s*>/gi, (_whole, tag)=>`<${tag} style="${flow}padding:0 0 0 24px;">`).replace(/<li\s*>/gi, '<li style="margin:0 0 4px 0;">').replace(/<blockquote\s*>/gi, `<blockquote style="${flow}padding:0 0 0 12px;border-left:3px solid #d1d5db;">`).replace(/<a\s[^>]*?href="([^"]*)"[^>]*>/gi, (_whole, href)=>{
-            const address = newsletterHtmlToText(href);
-            return `<a href="${escapeNewsletterHtml(isWebLink(address) ? draw.context.trackLink(address.trim()) : address.trim())}" ` + `target="_blank" style="color:${link};text-decoration:underline;">`;
-        }).replace(/(<li[^>]*>)\s*<p style="margin:\d+px 0 0 0;/gi, '$1<p style="margin:0;');
-        return styled.replace(flow, 'margin:0;');
+    const card = /* @__PURE__ */ (() => ((entry, at)=>{
+        const { background, blocks, border, id, padding, radius } = entry.props;
+        const space = NEWSLETTER_EMAIL_METRICS.card.padding[padding ?? 'md'];
+        const inside = {
+            ...canvasOn(at, background),
+            available: at.available - space * 2 - (border ? 2 : 0),
+            flush: space === 0
+        };
+        return canvasBox([
+            slot(`${id}:blocks`, 'card', blocks, inside)
+        ], {
+            border: border ? {
+                color: border,
+                dashed: false,
+                width: 1
+            } : null,
+            fill: background ?? null,
+            padding: all(space),
+            radius: NEWSLETTER_EMAIL_METRICS.card.radius[radius ?? 'md']
+        });
     }))();
-    const columnClass = /* @__PURE__ */ (() => ((phone, extra)=>phone === 'keep' ? '' : phone === 'pair' ? ' class="nl-col-pair"' : ` class="nl-col${extra}"`))();
-    const renderColumns = /* @__PURE__ */ (() => ((entry, draw, available)=>{
-        const { cellBackground, cellBorder, flip, layout, phone, valign } = entry.props;
+    const columns = /* @__PURE__ */ (() => ((entry, at)=>{
+        const { cellBackground, cellBorder, flip, id, layout, phone = 'stack', valign } = entry.props;
         const sides = newsletterColumnSides(layout);
-        const widths = NEWSLETTER_COLUMN_WIDTHS[layout];
-        const card = Boolean(cellBackground || cellBorder);
-        const inside = cellBackground ? drawOn(draw, cellBackground) : draw;
-        const room = available - NEWSLETTER_EMAIL_METRICS.columnGap * (sides.length - 1);
-        const percent = (pixels)=>`${Math.round(pixels / available * 10000) / 100}%`;
-        const inset = card ? NEWSLETTER_EMAIL_METRICS.cell.padding * 2 + (cellBorder ? 2 : 0) : 0;
+        const gapShare = NEWSLETTER_EMAIL_METRICS.columnGap / at.available;
+        const room = at.available - NEWSLETTER_EMAIL_METRICS.columnGap * (sides.length - 1);
+        const drawn = Boolean(cellBackground || cellBorder);
+        const inset = drawn ? NEWSLETTER_EMAIL_METRICS.cell.padding * 2 + (cellBorder ? 2 : 0) : 0;
         const cells = sides.map((side, index)=>{
-            const pixels = room * (widths[index] ?? 0) / 100;
-            const width = percent(pixels);
-            const look = card ? `${cellBackground ? `background:${cellBackground};` : ''}${cellBorder ? `border:1px solid ${cellBorder};` : ''}` + `border-radius:${NEWSLETTER_EMAIL_METRICS.cell.radius}px;padding:${NEWSLETTER_EMAIL_METRICS.cell.padding}px;color:${inside.text};` : '';
-            return `<td${columnClass(phone, card ? ' nl-cell' : '')}${flip ? ' dir="ltr"' : ''} width="${width}" ` + `valign="${valign ?? 'top'}"${cellBackground ? ` bgcolor="${cellBackground}"` : ''} style="width:${width};${look}">` + `${renderBlocks(entry.props[side], inside, Math.round(pixels) - inset)}</td>`;
+            const pixels = room * (NEWSLETTER_COLUMN_WIDTHS[layout][index] ?? 0) / 100;
+            const inside = {
+                ...canvasOn(at, cellBackground),
+                available: Math.round(pixels) - inset,
+                flush: false
+            };
+            return canvasCell('share', pixels / at.available, [
+                slot(`${id}:${side}`, 'column', entry.props[side], inside)
+            ], {
+                ...drawn ? {
+                    border: cellBorder ? {
+                        color: cellBorder,
+                        dashed: false,
+                        width: 1
+                    } : null,
+                    fill: cellBackground ?? null,
+                    padding: all(NEWSLETTER_EMAIL_METRICS.cell.padding),
+                    radius: NEWSLETTER_EMAIL_METRICS.cell.radius
+                } : {},
+                ...phone === 'pair' ? {
+                    phonePadding: CANVAS_PAIR_PADDING
+                } : {},
+                valign: valign ?? 'top'
+            });
         });
-        const stacks = phone === 'stack' || phone === undefined;
-        const gap = `<td${stacks ? ' class="nl-gap"' : phone === 'pair' ? ' class="nl-gap-none"' : ''} width="${percent(NEWSLETTER_EMAIL_METRICS.columnGap)}" ` + `style="width:${percent(NEWSLETTER_EMAIL_METRICS.columnGap)};font-size:0;line-height:0;">&nbsp;</td>`;
-        return `<table ${NL_TABLE}${flip ? ' dir="rtl"' : ''} width="100%"${card ? ' style="border-collapse:separate;"' : ''}>` + `<tr>${cells.join(gap)}</tr></table>`;
-    }))();
-    const renderSocial = /* @__PURE__ */ (() => ((entry, draw)=>{
-        const { context } = draw;
-        const links = entry.props.links.filter((link)=>link.url.trim() || context.showUnlinkedSocial);
-        if (links.length === 0) return '';
-        const size = NEWSLETTER_EMAIL_METRICS.social[entry.props.size ?? 'md'];
-        const tone = newsletterSocialTone(entry.props.tone, draw.surface);
-        const href = (url)=>url.trim() ? linkHref(url, draw) : '#';
-        if (!context.assetOrigin) {
-            const colour = newsletterLinkColor(draw.style, draw.surface);
-            return alignedCell(entry.props.align, `<span style="font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes.sm}px;">${links.map((link)=>`<a href="${href(link.url)}" target="_blank" style="color:${colour};text-decoration:underline;">` + `${escapeNewsletterHtml(newsletterSocialName(link.network, context.language))}</a>`).join(' &nbsp;&middot;&nbsp; ')}</span>`);
-        }
-        const half = NEWSLETTER_EMAIL_METRICS.social.gap / 2;
-        const cells = links.map((link)=>{
-            const src = `${context.assetOrigin}${newsletterSocialIconPath(link.network, tone, entry.props.iconShape ?? 'plain')}`;
-            return `<td style="padding:0 ${half}px;"><a href="${href(link.url)}" target="_blank" style="text-decoration:none;">` + `<img src="${escapeNewsletterHtml(src)}" width="${size}" height="${size}" alt="${escapeNewsletterHtml(newsletterSocialName(link.network, context.language))}" ` + `style="display:block;width:${size}px;height:${size}px;border:0;"></a></td>`;
+        return canvasRow(cells, {
+            flip: flip === true,
+            gapShare,
+            phone,
+            stackGap: NEWSLETTER_EMAIL_METRICS.blockGap
         });
-        return alignedCell(entry.props.align, `<table ${NL_TABLE}><tr>${cells.join('')}</tr></table>`);
     }))();
-    const boxed = /* @__PURE__ */ (() => ((input)=>{
-        const { background, border } = input;
-        const inside = background ? drawOn(input.draw, background) : input.draw;
-        const room = input.room - input.paddingX * 2 - (border ? input.borderWidth * 2 : 0);
-        return `<table ${NL_TABLE} width="100%" style="border-collapse:separate;"><tr>` + `<td${input.className ? ` class="${input.className}"` : ''}${background ? ` bgcolor="${background}"` : ''} style="` + `${background ? `background:${background};` : ''}${border ? `border:${input.borderWidth}px solid ${border};` : ''}` + `border-radius:${input.radius}px;padding:${input.paddingY}px ${input.paddingX}px;` + `${background ? `color:${inside.text};` : ''}">${input.inner(inside, room)}</td></tr></table>`;
+    const picture$1 = /* @__PURE__ */ (() => (({ props }, at)=>{
+        const width = Math.round(at.available * NEWSLETTER_EMAIL_METRICS.picture[props.width]);
+        const grows = props.width === 'full' && width >= PHONE_FILL;
+        return canvasPicture(props, {
+            align: props.align,
+            maxWidth: grows ? null : width,
+            share: NEWSLETTER_EMAIL_METRICS.picture[props.width],
+            radius: newsletterPictureRadius(props.corners, at.flush && props.width === 'full')
+        });
     }))();
-    const renderBlock = /* @__PURE__ */ (() => ((entry, draw, available, flush = false)=>{
-        const { context } = draw;
-        if (isNewsletterElement(entry)) return drawNewsletterElement(entry, draw, available, flush);
+    const nodesOf = /* @__PURE__ */ (() => ((entry, at)=>{
+        if (isNewsletterElement(entry)) return canvasElement(entry, at);
         switch(entry.type){
             case 'Logo':
                 {
-                    const height = NEWSLETTER_EMAIL_METRICS.logo[entry.props.size];
-                    const mark = context.logoUrl ? `<img src="${escapeNewsletterHtml(context.logoUrl)}" height="${height}" alt="${escapeNewsletterHtml(context.teamName)}" ` + `style="display:block;height:${height}px;width:auto;border:0;border-radius:8px;">` : `<span style="font-size:${Math.round(height / 2.4)}px;font-weight:700;">${escapeNewsletterHtml(context.teamName)}</span>`;
-                    return alignedCell(entry.props.align, mark);
+                    const { align, size } = entry.props;
+                    const height = NEWSLETTER_EMAIL_METRICS.logo[size];
+                    return [
+                        at.logo ? canvasPicture({
+                            alt: at.teamName,
+                            pictureId: null
+                        }, {
+                            align,
+                            height,
+                            radius: 8,
+                            ratio: 1,
+                            source: 'logo'
+                        }) : canvasLine(at.teamName, at, {
+                            align,
+                            size: Math.round(height / 2.4),
+                            weight: 700
+                        })
+                    ];
                 }
             case 'Heading':
                 {
-                    const type = newsletterHeadingType(entry.props.level);
-                    const phone = entry.props.level === 'display' || entry.props.level === 'giant' ? ` class="nl-${entry.props.level}"` : '';
-                    return `<${type.tag}${phone} style="margin:0;` + `${headingFamily(draw)}font-size:${type.fontSize}px;line-height:${type.lineHeight};font-weight:700;` + `${entry.props.color ? `color:${entry.props.color};` : ''}text-align:${entry.props.align};">` + `${escapeNewsletterHtml(entry.props.text)}</${type.tag}>`;
+                    const { align, color, level, text } = entry.props;
+                    const type = newsletterHeadingType(level);
+                    const phoneSize = level === 'display' ? NEWSLETTER_EMAIL_METRICS.heading.displayPhone : level === 'giant' ? NEWSLETTER_EMAIL_METRICS.heading.giantPhone : undefined;
+                    return [
+                        canvasLine(text, at, {
+                            align,
+                            color: color ?? at.text,
+                            edit: canvasEdit('text', NEWSLETTER_EMAIL_LIMITS.headingCharacters),
+                            face: 'heading',
+                            lineHeight: type.lineHeight,
+                            ...phoneSize ? {
+                                phoneSize
+                            } : {},
+                            size: type.fontSize,
+                            weight: 700
+                        })
+                    ];
                 }
             case 'Text':
                 {
-                    const colour = entry.props.color ?? (entry.props.quiet ? newsletterQuietColor(draw.text, draw.surface) : null);
-                    return `<div style="font-size:${NEWSLETTER_EMAIL_METRICS.text.sizes[entry.props.size ?? 'md']}px;line-height:${NEWSLETTER_EMAIL_METRICS.text.lineHeight};` + `${colour ? `color:${colour};` : ''}">` + `${newsletterRichTextHtml(entry.props.html, draw)}</div>`;
+                    const { color, html, quiet, size } = entry.props;
+                    return [
+                        canvasWords(canvasRichText(html, at), at, {
+                            color: color ?? (quiet ? canvasQuiet(at) : at.text),
+                            edit: canvasEdit('html', NEWSLETTER_EMAIL_LIMITS.textCharacters, true),
+                            size: NEWSLETTER_EMAIL_METRICS.text.sizes[size ?? 'md']
+                        })
+                    ];
                 }
             case 'Picture':
-                {
-                    const url = pictureSource(entry.props, draw);
-                    if (!url) return '';
-                    const width = Math.round(available * NEWSLETTER_EMAIL_METRICS.picture[entry.props.width]);
-                    return alignedCell(entry.props.align, renderEmailPictureCell({
-                        ...entry.props.width === 'full' && width >= PHONE_FILL ? {
-                            className: 'nl-pic'
-                        } : {},
-                        description: entry.props.alt,
-                        href: entry.props.link.trim() ? trackedLink(entry.props.link, draw) : undefined,
-                        radius: newsletterPictureRadius(entry.props.corners, flush && entry.props.width === 'full'),
-                        share: PICTURE_SHARES[entry.props.width],
-                        src: url,
-                        width
-                    }));
-                }
+                return [
+                    picture$1(entry, at)
+                ];
             case 'Button':
-                return alignedCell(entry.props.align, buttonTable(entry.props, draw));
+                return [
+                    canvasButton(entry.props, at, entry.props.align, canvasEdit('label', NEWSLETTER_EMAIL_LIMITS.buttonLabelCharacters))
+                ];
             case 'Social':
-                return renderSocial(entry, draw);
+                {
+                    const { align, iconShape, links, size, tone } = entry.props;
+                    if (links.length === 0) return [];
+                    const square = NEWSLETTER_EMAIL_METRICS.social[size ?? 'md'];
+                    const half = NEWSLETTER_EMAIL_METRICS.social.gap / 2;
+                    const set = `${newsletterSocialTone(tone, at.surface)}${iconShape === 'circle' ? '-circle' : ''}`;
+                    return [
+                        canvasRow(links.map(({ network })=>canvasCell('fixed', square + NEWSLETTER_EMAIL_METRICS.social.gap, [
+                                canvasPicture({
+                                    alt: newsletterSocialName(network, at.language),
+                                    pictureId: null
+                                }, {
+                                    radius: 0,
+                                    source: `social:${set}/${network}`,
+                                    square
+                                })
+                            ], {
+                                padding: [
+                                    0,
+                                    half,
+                                    0,
+                                    half
+                                ]
+                            })), {
+                            align,
+                            hug: true
+                        })
+                    ];
+                }
             case 'Columns':
-                return renderColumns(entry, draw, available);
+                return [
+                    columns(entry, at)
+                ];
             case 'Section':
-                {
-                    const space = newsletterSectionSpace(entry.props);
-                    if (!space.box) {
-                        return renderBlocks(entry.props.blocks, drawOn(draw, entry.props.background), available, space.paddingX === 0);
-                    }
-                    return boxed({
-                        background: entry.props.background,
-                        border: entry.props.border,
-                        borderWidth: BOX_BORDER,
-                        className: space.paddingX > 0 ? 'nl-box' : '',
-                        draw,
-                        inner: (inside, room)=>renderBlocks(entry.props.blocks, inside, room, space.paddingX === 0),
-                        paddingX: space.paddingX,
-                        paddingY: space.paddingY,
-                        radius: NEWSLETTER_EMAIL_METRICS.box.radius,
-                        room: available
-                    });
-                }
+                return [
+                    section(entry, at)
+                ];
             case 'Card':
-                {
-                    const padding = NEWSLETTER_EMAIL_METRICS.card.padding[entry.props.padding ?? 'md'];
-                    return boxed({
-                        background: entry.props.background,
-                        border: entry.props.border,
-                        borderWidth: 1,
-                        className: '',
-                        draw,
-                        inner: (inside, room)=>renderBlocks(entry.props.blocks, inside, room, padding === 0),
-                        paddingX: padding,
-                        paddingY: padding,
-                        radius: NEWSLETTER_EMAIL_METRICS.card.radius[entry.props.radius ?? 'md'],
-                        room: available
-                    });
-                }
+                return [
+                    card(entry, at)
+                ];
             case 'Divider':
                 {
                     const look = newsletterDividerLook(entry.props);
-                    const whole = look.width === '100%';
-                    const line = `<table ${NL_TABLE} width="${look.width.replace('px', '')}"${whole ? '' : ` style="width:${look.width};"`}>` + `<tr><td style="border-top:${look.thickness}px solid ${look.color};font-size:0;line-height:0;` + 'height:1px;">&nbsp;</td></tr></table>';
-                    return whole ? line : alignedCell(entry.props.align ?? 'center', line);
+                    return [
+                        {
+                            align: entry.props.align ?? 'center',
+                            color: look.color,
+                            kind: 'rule',
+                            length: look.width.endsWith('px') ? Number.parseInt(look.width, 10) : null,
+                            share: look.width === '50%' ? 0.5 : 1,
+                            thickness: look.thickness
+                        }
+                    ];
                 }
             case 'Spacer':
-                {
-                    const height = NEWSLETTER_EMAIL_METRICS.spacer[entry.props.height];
-                    return `<table ${NL_TABLE} width="100%"><tr><td height="${height}" style="height:${height}px;font-size:0;` + 'line-height:0;">&nbsp;</td></tr></table>';
-                }
+                return [
+                    canvasSpace(NEWSLETTER_EMAIL_METRICS.spacer[entry.props.height])
+                ];
         }
     }))();
-    const renderBlocks = /* @__PURE__ */ (() => ((blocks, draw, available, flush = false)=>{
-        const drawn = blocks.map((entry)=>renderBlock(entry, draw, available, flush)).filter((html)=>html.length > 0);
-        if (drawn.length === 0) return '';
-        return `<table ${NL_TABLE} width="100%">${drawn.map((html, index)=>`<tr><td style="padding:0 0 ${index === drawn.length - 1 ? 0 : NEWSLETTER_EMAIL_METRICS.blockGap}px 0;">${html}</td></tr>`).join('')}</table>`;
-    }))();
-    const drawFor = /* @__PURE__ */ (() => ((context, style)=>{
-        const heading = style.headingFontFamily && style.headingFontFamily !== style.fontFamily ? style.headingFontFamily : null;
-        return {
-            context,
-            headingStack: heading ? newsletterFontStack(heading) : null,
-            stack: newsletterFontStack(style.fontFamily),
+    const block = /* @__PURE__ */ (() => ((entry, at, wide = false)=>({
+            id: entry.props.id,
+            nodes: nodesOf(entry, at),
+            type: entry.type,
+            wide
+        })))();
+    const font = /* @__PURE__ */ (() => ((family)=>({
+            category: findNewsletterFont(family)?.category ?? 'sans-serif',
+            family
+        })))();
+    const newsletterEmailCanvas = /* @__PURE__ */ (() => ((document, input)=>{
+        const style = document.root.props;
+        const at = {
+            available: NEWSLETTER_EMAIL_METRICS.width - NEWSLETTER_EMAIL_METRICS.cardPadding * 2,
+            flush: false,
+            language: input.language,
+            logo: input.hasLogo,
             style,
             surface: newsletterCardColor(style),
+            teamName: input.teamName,
             text: style.textColor
         };
+        const words = newsletterFooterWordsFor(input.language, input.teamName);
+        const footer = (runs)=>({
+                before: 0,
+                indent: 0,
+                runs
+            });
+        return {
+            background: style.backgroundColor,
+            blocks: document.content.map((entry)=>{
+                const wide = entry.type === 'Hero' || entry.type === 'Section' && entry.props.shape !== 'box';
+                return block(entry, entry.type === 'Hero' ? {
+                    ...at,
+                    available: NEWSLETTER_EMAIL_METRICS.width,
+                    flush: true
+                } : at, wide);
+            }),
+            bodyFont: font(style.fontFamily),
+            cardColor: at.surface,
+            cardPadding: NEWSLETTER_EMAIL_METRICS.cardPadding,
+            cardPaddingPhone: NEWSLETTER_EMAIL_METRICS.cardPaddingPhone,
+            cardRadius: NEWSLETTER_EMAIL_METRICS.cardRadius,
+            footer: canvasWords([
+                footer([
+                    {
+                        text: words.because
+                    }
+                ]),
+                footer([
+                    {
+                        text: words.unsubscribe,
+                        underline: true
+                    },
+                    {
+                        text: ' \u00a0·\u00a0 '
+                    },
+                    {
+                        text: words.unsubscribeAll,
+                        underline: true
+                    }
+                ]),
+                ...input.postalAddress.trim() ? [
+                    footer([
+                        {
+                            text: input.postalAddress.trim().replaceAll('\r\n', '\n')
+                        }
+                    ])
+                ] : []
+            ], at, {
+                align: 'center',
+                color: newsletterFooterColor(style),
+                lineHeight: NEWSLETTER_EMAIL_METRICS.footer.lineHeight,
+                size: NEWSLETTER_EMAIL_METRICS.footer.fontSize
+            }),
+            footerPaddingX: 16,
+            gap: NEWSLETTER_EMAIL_METRICS.blockGap,
+            headingFont: font(style.headingFontFamily ?? style.fontFamily),
+            marginX: 12,
+            marginY: NEWSLETTER_EMAIL_METRICS.pagePadding,
+            phoneWidth: NEWSLETTER_EMAIL_METRICS.widthPhone,
+            width: NEWSLETTER_EMAIL_METRICS.width
+        };
     }))();
-    const renderCard = /* @__PURE__ */ (() => ((blocks, draw, available)=>{
-        const rows = blocks.map((entry)=>{
-            if (entry.type === 'Hero') {
-                return {
-                    colour: null,
-                    html: renderBlock(entry, draw, NEWSLETTER_EMAIL_METRICS.width, true),
-                    paddingX: 0,
-                    paddingY: 0,
-                    wide: true
-                };
-            }
-            if (entry.type !== 'Section' || entry.props.shape === 'box') {
-                return {
-                    colour: null,
-                    html: renderBlock(entry, draw, available),
-                    paddingX: 0,
-                    paddingY: 0,
-                    wide: false
-                };
-            }
-            const space = newsletterSectionSpace(entry.props);
-            return {
-                colour: entry.props.background,
-                html: renderBlock(entry, draw, NEWSLETTER_EMAIL_METRICS.width - space.paddingX * 2),
-                paddingX: space.paddingX,
-                paddingY: space.paddingY,
-                wide: true
-            };
-        }).filter((row)=>row.colour !== null || row.html.length > 0);
-        if (rows.length === 0) return `<tr><td style="padding:${NEWSLETTER_EMAIL_METRICS.cardPadding}px;"></td></tr>`;
-        return rows.map((row, index)=>{
-            const before = rows[index - 1];
-            const after = rows[index + 1];
-            if (row.wide) {
-                const top = before ? 0 : NEWSLETTER_EMAIL_METRICS.cardRadius;
-                const bottom = after ? 0 : NEWSLETTER_EMAIL_METRICS.cardRadius;
-                const edged = row.paddingX > 0;
-                const fill = row.colour ? ` bgcolor="${row.colour}" style="background:${row.colour};color:${drawOn(draw, row.colour).text};` : ' style="';
-                return `<tr><td${edged ? ' class="nl-row"' : ''}${fill}padding:${row.paddingY}px ${row.paddingX}px;` + `border-radius:${top}px ${top}px ${bottom}px ${bottom}px;${edged ? '' : 'overflow:hidden;'}">${row.html}</td></tr>`;
-            }
-            const atTop = !before || before.wide;
-            const atBottom = !after || after.wide;
-            const classes = [
-                'nl-row',
-                atTop ? 'nl-row-top' : '',
-                atBottom ? 'nl-row-bottom' : ''
-            ].filter(Boolean).join(' ');
-            return `<tr><td class="${classes}" style="padding:${atTop ? NEWSLETTER_EMAIL_METRICS.cardPadding : NEWSLETTER_EMAIL_METRICS.blockGap}px ${NEWSLETTER_EMAIL_METRICS.cardPadding}px ` + `${atBottom ? NEWSLETTER_EMAIL_METRICS.cardPadding : 0}px ${NEWSLETTER_EMAIL_METRICS.cardPadding}px;">${row.html}</td></tr>`;
-        }).join('');
-    }))();
-    const renderFooter = /* @__PURE__ */ (() => ((draw)=>{
-        const { context, style } = draw;
-        const words = newsletterFooterWordsFor(context.language, context.teamName);
-        const color = newsletterFooterColor(style);
-        const link = (url, label)=>`<a href="${url ? escapeNewsletterHtml(url) : '#'}" style="color:${color};text-decoration:underline;">${escapeNewsletterHtml(label)}</a>`;
-        const address = context.postalAddress.trim() ? `<div>${context.postalAddress.trim().split(/\r?\n/).map((line)=>escapeNewsletterHtml(line)).join('<br>')}</div>` : '';
-        const subscriber = context.subscriberFooter;
-        if (subscriber) {
-            return `<tr><td align="center" style="padding:${NEWSLETTER_EMAIL_METRICS.pagePadding}px 16px 0 16px;font-family:${escapeNewsletterHtml(draw.stack)};` + `font-size:${NEWSLETTER_EMAIL_METRICS.footer.fontSize}px;line-height:${NEWSLETTER_EMAIL_METRICS.footer.lineHeight};color:${color};">` + `<div>${escapeNewsletterHtml(subscriber.because)}</div><div>${link(subscriber.stopUrl, subscriber.stop)}</div>${address}</td></tr>`;
-        }
-        return `<tr><td align="center" style="padding:${NEWSLETTER_EMAIL_METRICS.pagePadding}px 16px 0 16px;font-family:${escapeNewsletterHtml(draw.stack)};` + `font-size:${NEWSLETTER_EMAIL_METRICS.footer.fontSize}px;line-height:${NEWSLETTER_EMAIL_METRICS.footer.lineHeight};color:${color};">` + `<div>${escapeNewsletterHtml(words.because)}</div>` + `<div>${link(context.unsubscribeUrl, words.unsubscribe)} &nbsp;&middot;&nbsp; ` + `${link(context.unsubscribeAllUrl, words.unsubscribeAll)}</div>${address}</td></tr>`;
-    }))();
-    const phoneStyles = /* @__PURE__ */ (() => (()=>[
-            `@media (max-width:${NEWSLETTER_EMAIL_METRICS.width + 20}px){`,
-            `.nl-row{padding-left:${NEWSLETTER_EMAIL_METRICS.cardPaddingPhone}px !important;padding-right:${NEWSLETTER_EMAIL_METRICS.cardPaddingPhone}px !important;}`,
-            `.nl-row-top{padding-top:${NEWSLETTER_EMAIL_METRICS.cardPaddingPhone}px !important;}`,
-            `.nl-row-bottom{padding-bottom:${NEWSLETTER_EMAIL_METRICS.cardPaddingPhone}px !important;}`,
-            '.nl-col{display:block !important;width:100% !important;padding:0 !important;}',
-            `.nl-col-gap{padding-bottom:${NEWSLETTER_EMAIL_METRICS.blockGap}px !important;}`,
-            '.nl-gap-none{display:none !important;}',
-            '.nl-col .nl-pic,.nl-col .nl-pic img{max-width:100% !important;}',
-            `.nl-cell{box-sizing:border-box;padding:${NEWSLETTER_EMAIL_METRICS.cell.padding}px !important;}`,
-            `.nl-gap{display:block !important;width:100% !important;height:${NEWSLETTER_EMAIL_METRICS.blockGap}px !important;}`,
-            '.nl-col-pair{display:inline-block !important;width:50% !important;box-sizing:border-box;' + `padding:0 ${NEWSLETTER_EMAIL_METRICS.blockGap / 4}px ${NEWSLETTER_EMAIL_METRICS.blockGap}px ${NEWSLETTER_EMAIL_METRICS.blockGap / 4}px !important;vertical-align:top;}`,
-            `.nl-box{padding-left:${NEWSLETTER_EMAIL_METRICS.cardPaddingPhone}px !important;padding-right:${NEWSLETTER_EMAIL_METRICS.cardPaddingPhone}px !important;}`,
-            `.nl-display{font-size:${NEWSLETTER_EMAIL_METRICS.heading.displayPhone}px !important;}`,
-            `.nl-giant{font-size:${NEWSLETTER_EMAIL_METRICS.heading.giantPhone}px !important;}`,
-            '}'
-        ]))();
-    const renderNewsletterHtml = /* @__PURE__ */ (() => ((document, context)=>{
-        const style = document.root.props;
-        const draw = drawFor(context, style);
-        const heading = style.headingFontFamily && style.headingFontFamily !== style.fontFamily ? style.headingFontFamily : null;
-        const fonts = [
-            style.fontFamily,
-            ...heading ? [
-                heading
-            ] : []
-        ].map((family)=>context.fontStylesheet?.(family) ?? newsletterFontHref(family)).filter((href)=>href !== null);
-        const inner = NEWSLETTER_EMAIL_METRICS.width - NEWSLETTER_EMAIL_METRICS.cardPadding * 2;
-        const preheader = context.previewText.trim() ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeNewsletterHtml(context.previewText.trim())}` + `${'&#847;&zwnj;&nbsp;'.repeat(60)}</div>` : '';
-        const pixel = context.openPixelUrl ? `<img src="${escapeNewsletterHtml(context.openPixelUrl)}" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px;">` : '';
-        return [
-            '<!doctype html>',
-            `<html lang="${escapeNewsletterHtml(context.language)}"><head><meta charset="utf-8">`,
-            '<meta name="viewport" content="width=device-width,initial-scale=1">',
-            '<meta name="x-apple-disable-message-reformatting">',
-            `<title>${escapeNewsletterHtml(context.subject)}</title>`,
-            ...fonts.map((href)=>`<link rel="stylesheet" href="${escapeNewsletterHtml(href)}">`),
-            '<!--[if mso]><style>body,table,td,a,p,h1,h2,li,span,div{' + `font-family:${newsletterFontFallback(style.fontFamily)} !important;}` + `${heading ? `h1,h2,h3{font-family:${newsletterFontFallback(heading)} !important;}` : ''}</style><![endif]-->`,
-            '<style>',
-            'body{margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}',
-            'table{border-collapse:collapse;}',
-            ...phoneStyles(),
-            '</style></head>',
-            `<body style="margin:0;padding:0;background:${style.backgroundColor};">`,
-            preheader,
-            `<table ${NL_TABLE} width="100%" bgcolor="${style.backgroundColor}" style="background:${style.backgroundColor};">`,
-            `<tr><td align="center" style="padding:${NEWSLETTER_EMAIL_METRICS.pagePadding}px 12px;">`,
-            `<table ${NL_TABLE} width="${NEWSLETTER_EMAIL_METRICS.width}" style="width:100%;max-width:${NEWSLETTER_EMAIL_METRICS.width}px;">`,
-            `<tr><td class="nl-card" bgcolor="${draw.surface}" style="background:${draw.surface};border-radius:${NEWSLETTER_EMAIL_METRICS.cardRadius}px;` + `font-family:${escapeNewsletterHtml(draw.stack)};color:${style.textColor};">`,
-            `<table ${NL_TABLE} width="100%">${renderCard(document.content, draw, inner)}</table>`,
-            '</td></tr>',
-            renderFooter(draw),
-            '</table></td></tr></table>',
-            pixel,
-            '</body></html>'
-        ].filter((line)=>line.length > 0).join('\n');
-    }))();
-    const newsletterPreviewContext = /* @__PURE__ */ (() => ((input)=>({
-            ...input,
-            openPixelUrl: null,
-            showUnlinkedSocial: true,
-            trackLink: (url)=>url,
-            unsubscribeAllUrl: null,
-            unsubscribeUrl: null
-        })))();
 
     const CHOICES = /* @__PURE__ */ (() => ({
         align: NEWSLETTER_ALIGNS,
@@ -8310,8 +9406,8 @@ var ClientsRenderer = (function (exports) {
     const ITALIC = /* @__PURE__ */ (() => (/(^|[^*\w])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?![*\w])/g))();
     const UNDERLINE = /* @__PURE__ */ (() => (/(^|[^_\w])__(?=[^\s_])([^\n]*?[^\s_])__(?![_\w])/g))();
     const STRUCK = /* @__PURE__ */ (() => (/~~(?=\S)([^\n]*?\S)~~/g))();
-    const HELD$1 = /* @__PURE__ */ (() => ('\u0000'))();
-    const HELD_LINK = /* @__PURE__ */ (() => (new RegExp(`${HELD$1}(\\d+)${HELD$1}`, 'g')))();
+    const HELD = /* @__PURE__ */ (() => ('\u0000'))();
+    const HELD_LINK = /* @__PURE__ */ (() => (new RegExp(`${HELD}(\\d+)${HELD}`, 'g')))();
     const SCHEMES = /* @__PURE__ */ (() => (new RegExp(`^(?:${NEWSLETTER_RICH_TEXT.schemes.map((scheme)=>scheme.startsWith('http') ? `${scheme}://` : `${scheme}:`).join('|')})\\S+$`, 'i')))();
     const isNewsletterLinkAddress = /* @__PURE__ */ (() => ((address)=>SCHEMES.test(address.trim())))();
     const classify = /* @__PURE__ */ (() => ((raw)=>{
@@ -8365,10 +9461,10 @@ var ClientsRenderer = (function (exports) {
     const marks = /* @__PURE__ */ (() => ((text)=>text.replace(BOLD, '<strong>$1</strong>').replace(ITALIC, '$1<em>$2</em>').replace(UNDERLINE, '$1<u>$2</u>').replace(STRUCK, '<s>$1</s>')))();
     const inline = /* @__PURE__ */ (() => ((text)=>{
         const links = [];
-        const held = escapeNewsletterHtml(text.replaceAll(HELD$1, '')).replace(LINK, (_whole, words, address)=>{
+        const held = escapeNewsletterHtml(text.replaceAll(HELD, '')).replace(LINK, (_whole, words, address)=>{
             if (!isNewsletterLinkAddress(address.replaceAll('&amp;', '&'))) return words;
             links.push(`<a href="${address}">${marks(words)}</a>`);
-            return `${HELD$1}${links.length - 1}${HELD$1}`;
+            return `${HELD}${links.length - 1}${HELD}`;
         });
         return marks(held).replace(HELD_LINK, (_whole, index)=>links[Number(index)] ?? '');
     }))();
@@ -8632,188 +9728,6 @@ var ClientsRenderer = (function (exports) {
         AuthoredCardSchema,
         AuthoredLeafSchema
     ])))();
-
-    const newsletterSlotHolds = /* @__PURE__ */ (() => ((slot, type)=>{
-        if (slot.container === 'root') return true;
-        if (type === 'Section') return false;
-        if (slot.container === 'section') return true;
-        if (type === 'Columns') return false;
-        return slot.container === 'column' || type !== 'Card';
-    }))();
-    const sameSlot = /* @__PURE__ */ (() => ((one, other)=>one.container === other.container && (one.container === 'root' || 'id' in other && one.id === other.id) && (one.container !== 'column' || 'side' in other && one.side === other.side)))();
-    const slotsOf = /* @__PURE__ */ (() => ((entry)=>{
-        if (entry.type === 'Section') return [
-            {
-                list: entry.props.blocks,
-                slot: {
-                    container: 'section',
-                    id: entry.props.id
-                }
-            }
-        ];
-        if (entry.type === 'Card') return [
-            {
-                list: entry.props.blocks,
-                slot: {
-                    container: 'card',
-                    id: entry.props.id
-                }
-            }
-        ];
-        if (entry.type !== 'Columns') return [];
-        return NEWSLETTER_COLUMN_SIDES.map((side)=>({
-                list: entry.props[side],
-                slot: {
-                    container: 'column',
-                    id: entry.props.id,
-                    side
-                }
-            }));
-    }))();
-    const listAt = /* @__PURE__ */ (() => ((document, slot)=>{
-        if (slot.container === 'root') return document.content;
-        const holder = newsletterBlocks(document).find((entry)=>entry.props.id === slot.id);
-        if (!holder) return null;
-        return slotsOf(holder).find((held)=>sameSlot(held.slot, slot))?.list ?? null;
-    }))();
-    const withList = /* @__PURE__ */ (() => ((document, slot, next)=>{
-        if (slot.container === 'root') return {
-            ...document,
-            content: [
-                ...next
-            ]
-        };
-        const replace = (list)=>list.map((entry)=>{
-                const mine = entry.props.id === slot.id;
-                if (entry.type === 'Section' || entry.type === 'Card') {
-                    const blocks = mine && slot.container !== 'column' ? next : replace(entry.props.blocks);
-                    return {
-                        ...entry,
-                        props: {
-                            ...entry.props,
-                            blocks
-                        }
-                    };
-                }
-                if (entry.type !== 'Columns') return entry;
-                const sides = Object.fromEntries(NEWSLETTER_COLUMN_SIDES.map((side)=>[
-                        side,
-                        mine && slot.container === 'column' && slot.side === side ? next : replace(entry.props[side])
-                    ]));
-                return {
-                    ...entry,
-                    props: {
-                        ...entry.props,
-                        ...sides
-                    }
-                };
-            });
-        return {
-            ...document,
-            content: replace(document.content)
-        };
-    }))();
-    const locateNewsletterBlock = /* @__PURE__ */ (() => ((document, id)=>{
-        const search = (list, slot)=>{
-            const index = list.findIndex((entry)=>entry.props.id === id);
-            if (index >= 0) return {
-                index,
-                slot
-            };
-            for (const entry of list){
-                for (const inner of slotsOf(entry)){
-                    const found = search(inner.list, inner.slot);
-                    if (found) return found;
-                }
-            }
-            return null;
-        };
-        return search(document.content, {
-            container: 'root'
-        });
-    }))();
-    const findNewsletterBlock = /* @__PURE__ */ (() => ((document, id)=>{
-        const where = locateNewsletterBlock(document, id);
-        return where ? listAt(document, where.slot)?.[where.index] ?? null : null;
-    }))();
-    const insertNewsletterBlock = /* @__PURE__ */ (() => ((document, entry, target)=>{
-        if (!newsletterSlotHolds(target.slot, entry.type)) return document;
-        if (target.slot.container === 'card' && entry.type === 'Card') return document;
-        const list = listAt(document, target.slot);
-        if (!list) return document;
-        const index = Math.max(0, Math.min(target.index, list.length));
-        return withList(document, target.slot, [
-            ...list.slice(0, index),
-            entry,
-            ...list.slice(index)
-        ]);
-    }))();
-    const removeNewsletterBlock = /* @__PURE__ */ (() => ((document, id)=>{
-        const where = locateNewsletterBlock(document, id);
-        if (!where) return document;
-        return withList(document, where.slot, (listAt(document, where.slot) ?? []).filter((entry)=>entry.props.id !== id));
-    }))();
-    const moveNewsletterBlock = /* @__PURE__ */ (() => ((document, id, target)=>{
-        const where = locateNewsletterBlock(document, id);
-        const entry = findNewsletterBlock(document, id);
-        if (!where || !entry || !newsletterSlotHolds(target.slot, entry.type)) return document;
-        if (!listAt(document, target.slot)) return document;
-        if ('id' in target.slot && (target.slot.id === id || newsletterBlocks({
-            content: [
-                entry
-            ]
-        }).some((held)=>'id' in target.slot && held.props.id === target.slot.id))) return document;
-        const index = sameSlot(where.slot, target.slot) && where.index < target.index ? target.index - 1 : target.index;
-        return insertNewsletterBlock(removeNewsletterBlock(document, id), entry, {
-            index,
-            slot: target.slot
-        });
-    }))();
-    const HELD = /* @__PURE__ */ (() => (new Set([
-        'id',
-        'blocks',
-        ...NEWSLETTER_COLUMN_SIDES
-    ])))();
-    const updateNewsletterBlock = /* @__PURE__ */ (() => ((document, id, patch)=>{
-        const where = locateNewsletterBlock(document, id);
-        if (!where) return document;
-        const named = Object.entries(patch).filter(([key])=>!HELD.has(key));
-        const stays = ([key, value])=>value !== null || key === 'pictureId';
-        const changes = Object.fromEntries(named.filter(stays));
-        const cleared = new Set(named.filter((entry)=>!stays(entry)).map(([key])=>key));
-        const changed = (entry)=>{
-            const kept = Object.fromEntries(Object.entries(entry.props).filter(([key])=>!cleared.has(key)));
-            const next = {
-                ...entry,
-                props: {
-                    ...kept,
-                    ...changes
-                }
-            };
-            if (next.type !== 'Columns') return next;
-            return {
-                ...next,
-                props: {
-                    ...next.props,
-                    ...newsletterColumnsFor(next.props.layout, next.props)
-                }
-            };
-        };
-        const list = listAt(document, where.slot) ?? [];
-        return withList(document, where.slot, list.map((entry)=>entry.props.id === id ? changed(entry) : entry));
-    }))();
-    const updateNewsletterStyle = /* @__PURE__ */ (() => ((document, patch)=>{
-        const props = Object.fromEntries(Object.entries({
-            ...document.root.props,
-            ...patch
-        }).filter(([, value])=>value !== null && value !== undefined));
-        return {
-            ...document,
-            root: {
-                props
-            }
-        };
-    }))();
 
     const BlockRefSchema = /* @__PURE__ */ (() => (stringType().min(1).max(80)))();
     const NewsletterDesignerIntoSchema = /* @__PURE__ */ (() => (objectType({
@@ -9086,6 +10000,18 @@ var ClientsRenderer = (function (exports) {
         return authored.map((block)=>blockOf(block, state, context));
     }))();
 
+    const NEWSLETTER_DESIGN_CATEGORIES = /* @__PURE__ */ (() => ([
+        'newsletter',
+        'announcement',
+        'promotion',
+        'event',
+        'welcome',
+        'story',
+        'catalogue',
+        'digest',
+        'seasonal',
+        'update'
+    ]))();
     const defineNewsletterDesign = /* @__PURE__ */ (() => ((design)=>design))();
     const NEWSLETTER_DESIGN_SOCIAL = /* @__PURE__ */ (() => ([
         {
@@ -9144,6 +10070,23 @@ var ClientsRenderer = (function (exports) {
             previewText: words.previewText,
             subject: words.subject
         };
+    }))();
+    const newsletterDesignSlots = /* @__PURE__ */ (() => ((design)=>{
+        const used = [];
+        const palette = design.palettes[0];
+        if (!palette) return used;
+        design.build({
+            c: palette,
+            picture: (slot)=>{
+                if (Object.hasOwn(NEWSLETTER_STOCK_SLOTS, slot) && !used.includes(slot)) used.push(slot);
+                return {
+                    pictureId: null
+                };
+            },
+            social: NEWSLETTER_DESIGN_SOCIAL,
+            w: design.copy['en-GB']
+        });
+        return used;
     }))();
 
     var d0 = defineNewsletterDesign({
@@ -35138,6 +36081,71 @@ var ClientsRenderer = (function (exports) {
             } : {}
         })))();
 
+    const newsletterDesignListing = /* @__PURE__ */ (() => ((design)=>({
+            category: design.category,
+            copy: Object.fromEntries(Object.entries(design.copy).map(([language, words])=>[
+                    language,
+                    {
+                        name: words.name,
+                        summary: words.summary
+                    }
+                ])),
+            fonts: design.fonts.map((pair)=>({
+                    ...pair
+                })),
+            id: design.id,
+            industries: [
+                ...design.industries
+            ],
+            palettes: design.palettes.map(({ accent, bold, id, page })=>({
+                    accent,
+                    bold,
+                    id,
+                    page
+                })),
+            slots: newsletterDesignSlots(design)
+        })))();
+    const wordsOf = /* @__PURE__ */ (() => ((text)=>text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en').split(/[^\p{L}\p{N}]+/u).filter(Boolean)))();
+    const slack = /* @__PURE__ */ (() => ((word)=>word.length >= 9 ? 2 : word.length >= 5 ? 1 : 0))();
+    const distance = /* @__PURE__ */ (() => ((one, other, limit)=>{
+        if (Math.abs(one.length - other.length) > limit) return limit + 1;
+        let before = [];
+        let previous = Array.from({
+            length: other.length + 1
+        }, (_value, index)=>index);
+        for(let i = 1; i <= one.length; i += 1){
+            const row = [
+                i
+            ];
+            for(let j = 1; j <= other.length; j += 1){
+                const cost = one[i - 1] === other[j - 1] ? 0 : 1;
+                let best = Math.min((previous[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, (previous[j - 1] ?? 0) + cost);
+                if (i > 1 && j > 1 && one[i - 1] === other[j - 2] && one[i - 2] === other[j - 1]) {
+                    best = Math.min(best, (before[j - 2] ?? 0) + 1);
+                }
+                row.push(best);
+            }
+            if (Math.min(...row) > limit) return limit + 1;
+            before = previous;
+            previous = row;
+        }
+        return previous[other.length] ?? limit + 1;
+    }))();
+    const wordFound = /* @__PURE__ */ (() => ((word, words)=>words.some((candidate)=>candidate.startsWith(word) || distance(word, candidate, slack(word)) <= slack(word) || candidate.length > word.length && distance(word, candidate.slice(0, word.length), slack(word)) <= slack(word))))();
+    const newsletterDesignMatches = /* @__PURE__ */ (() => ((listing, query)=>{
+        const wanted = wordsOf(query);
+        if (wanted.length === 0) return true;
+        const words = wordsOf([
+            listing.id,
+            listing.category,
+            ...Object.values(listing.copy).flatMap((copy)=>[
+                    copy.name,
+                    copy.summary
+                ])
+        ].join(' '));
+        return wanted.every((word)=>wordFound(word, words));
+    }))();
+
     function contact(form, origins) {
       return { preview: renderContactFormPreviewDocument(form, origins), embedCode: renderContactFormEmbedCode(form, origins),
         assistantBrief: renderContactFormAssistantBrief(form, origins), pageURL: contactFormPageUrl(origins, form.id) }
@@ -35148,18 +36156,19 @@ var ClientsRenderer = (function (exports) {
         assistantBrief: renderNewsletterSignupAssistantBrief(form, origins), pageURL: newsletterSignupPageUrl(origins, form.id) }
     }
 
-    function email(document, context) {
-      const { pictures = {}, stock = {}, ...rest } = context;
-      const html = renderNewsletterHtml(document, newsletterPreviewContext({ ...rest, assetOrigin: 'https://assets.invalid',
-        pictureUrl: id => pictures[id] ?? null }));
-      return html.replace(/https:\/\/assets\.invalid\/newsletter-stock\/([A-Za-z0-9/-]+)\.jpg/g,
-        (_, id) => stock[id] ?? '')
+    // The email as the native canvas draws it: `NessieEmailCanvas` in packages/mobile-ui takes this shape.
+    function emailCanvas(document, input) {
+      return newsletterEmailCanvas(document, input)
     }
     function designList(language) {
-      return designs.map(({ id, copy, industries, palettes, fonts }) => ({
-        id, name: copy[language].name, summary: copy[language].summary, industries,
+      return designs.map(({ id, category, copy, industries, palettes, fonts }) => ({
+        id, category, name: copy[language].name, summary: copy[language].summary, industries,
         palettes: palettes.map(palette => palette.id), fonts: fonts.map(pair => pair.heading + ' / ' + pair.body),
       }))
+    }
+    // A search reads each design's words in every language, as the web's store does.
+    function designSearch(query) {
+      return designs.filter(item => newsletterDesignMatches(newsletterDesignListing(item), query)).map(item => item.id)
     }
     function design(id, choice, brand, language) {
       return designEmail(designs.find(item => item.id === id), choice, brand, language)
@@ -35170,15 +36179,19 @@ var ClientsRenderer = (function (exports) {
     }
     function catalogue() {
       return { settings: BLOCK_SETTINGS, choices: CHOICES, layouts: LAYOUT_IDS, presets: PRESET_IDS,
-        industries: NEWSLETTER_STOCK_INDUSTRIES, slots: NEWSLETTER_STOCK_SLOT_IDS, fonts: newsletterFonts().map(font => font.family) }
+        industries: NEWSLETTER_STOCK_INDUSTRIES, slots: NEWSLETTER_STOCK_SLOT_IDS,
+        designCategories: NEWSLETTER_DESIGN_CATEGORIES, fontCategories: NEWSLETTER_FONT_CATEGORIES,
+        fonts: newsletterFonts().map(({ family, category }) =>
+          ({ family, category, fallback: newsletterFontFallbackName(family) })) }
     }
 
     exports.catalogue = catalogue;
     exports.contact = contact;
     exports.design = design;
     exports.designList = designList;
+    exports.designSearch = designSearch;
     exports.designerChange = designerChange;
-    exports.email = email;
+    exports.emailCanvas = emailCanvas;
     exports.layoutDocument = layoutDocument;
     exports.newNewsletterBlock = newNewsletterBlock;
     exports.presetDocument = presetDocument;

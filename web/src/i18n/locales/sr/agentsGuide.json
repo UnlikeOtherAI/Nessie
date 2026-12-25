@@ -24,7 +24,7 @@
       "<strong>Menadžer projekta</strong> — organizuje table projekata i odlučuje koji agenti rade na zadacima i kako.",
       "<strong>Dizajner kontrolnih tabli</strong> — pravi kontrolne table od vaših podataka.",
       "<strong>CFO</strong> — ponovo gradi i vodi knjige firme iz njenih stvarnih zapisa, kao nacrte ili u potpunosti.",
-      "<strong>Dizajner wireframe-ova</strong> — menja klikabilne wireframe-ove.",
+      "<strong>Web Designer</strong> — dizajnira web-mesta i klikabilne wireframe-ove.",
       "<strong>App Release Agent</strong> — Preuzima postojeći postupak objavljivanja aplikacija ili pomaže da se uspostavi novi. Otvorite razgovor sa liste ugrađenih agenata. Pri prvom korišćenju izaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne naloge i računare. Agent proverava beleške izdanja, snimke ekrana, opise i API kompatibilnost i poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
     ],
     "hire": "<strong>Prodavnica agenata</strong> ima i policu <strong>Obezbeđuje Nessie</strong> sa agentima koje vaš tim može da angažuje, na primer <strong>Direktora prodaje</strong>. Angažovani agent nije ugrađen: pridružuje se vašem timu kao običan deljeni agent koga možete da menjate. Pogledajte <hire>Angažujte agenta koga obezbeđuje Nessie</hire>."

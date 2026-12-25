@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseDocumentPackage, starterWireframe } from '@nessie/schemas'
+import { parseDocumentPackage } from '@nessie/schemas'
+import { linkedWireframe } from '../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import type { KnowledgePageRecord } from '@nessie/knowledge'
 import { exportDocumentPackage, importDocumentPackage } from '../src/services/document-package-archive.js'
 import { dbAvailable, seedSpreadsheetRoutes } from './spreadsheet-route-fixture.js'
@@ -10,7 +11,7 @@ const dbTest = dbAvailable ? test : test.skip
 dbTest('route metadata follows exact package body access and omits package contents', async () => {
   const fixture = await seedSpreadsheetRoutes('wireframe-route-index')
   try {
-    const content = starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
+    const content = linkedWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
     const created = await fixture.request('owner', { method: 'POST',
       url: `/api/v1/knowledge/spaces/${fixture.readOnlySpaceId}/pages`,
       payload: { kind: 'package', title: 'Website', body: JSON.stringify(content) },
@@ -36,7 +37,7 @@ dbTest('route metadata follows exact package body access and omits package conte
     // Packages currently have no published-body fallback for this reader.
     await fixture.prisma.knowledgePage.update({ where: { id: page.id },
       data: { status: 'published', publishedVersionId: page.latestVersion!.id } })
-    const draft = starterWireframe({ title: 'Private', home: 'Private home', about: 'Private detail', footer: 'Private' })
+    const draft = linkedWireframe({ title: 'Private', home: 'Private home', about: 'Private detail', footer: 'Private' })
     draft.files['content/sitemap.yaml'] = draft.files['content/sitemap.yaml']!.replace('"id": "about"', '"id": "private"')
     await fixture.prisma.knowledgePageVersion.create({ data: {
       pageId: page.id, versionNumber: page.latestVersion!.versionNumber + 1,
@@ -57,7 +58,7 @@ dbTest('route metadata follows exact package body access and omits package conte
 dbTest('package routes preserve read/write access, private conversations and portable ZIP content', async () => {
   const fixture = await seedSpreadsheetRoutes('wireframe-routes')
   try {
-    const content = starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
+    const content = linkedWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
     const created = await fixture.request('owner', { method: 'POST',
       url: `/api/v1/knowledge/spaces/${fixture.readOnlySpaceId}/pages`,
       payload: { kind: 'package', title: 'Website', body: JSON.stringify(content) },
@@ -133,7 +134,7 @@ dbTest('package routes preserve read/write access, private conversations and por
     assert.notEqual(copy.id, page.id)
     assert.deepEqual(parseDocumentPackage(copy.latestVersion!.body!), exported)
     const replacementUrl = `${base}?revision=${saved.revision}`
-    const replacement = starterWireframe({ title: 'New site', home: 'Orders', about: 'Order detail', footer: 'Updated' })
+    const replacement = linkedWireframe({ title: 'New site', home: 'Orders', about: 'Order detail', footer: 'Updated' })
     const upload = { method: 'PUT' as const, url: replacementUrl,
       headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
       payload: multipartZip(exportDocumentPackage(replacement)) }

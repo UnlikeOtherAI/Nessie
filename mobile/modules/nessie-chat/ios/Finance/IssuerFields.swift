@@ -29,6 +29,9 @@ func issuerOption(_ key: String, _ value: String) -> String {
   }
 }
 
+/// The web's accent presets.
+private let issuerAccents = ["#152235", "#0F4C81", "#0D6E52", "#7C2D12", "#4C1D95", "#1F2937"]
+
 struct IssuerFields: View {
   let read: IssuerRead
   @ObservedObject var journal: IssuerJournal
@@ -78,6 +81,13 @@ struct IssuerFields: View {
     return result
   }
 
+  private func accents(_ label: String) -> some View {
+    NessieColorPicker(
+      label, value: model["accentColor"].text.isEmpty ? "#152235" : model["accentColor"].text,
+      swatches: issuerAccents.map { NessieSwatch($0, name: $0) },
+      onChange: { change("accentColor", .string($0)) })
+  }
+
   @ViewBuilder private func field(_ key: String) -> some View {
     let label = issuerLabel(key)
     let text = Binding(get: { model[key].text }, set: { change(key, .string($0)) })
@@ -87,8 +97,12 @@ struct IssuerFields: View {
       NessieSwitchRow(label, isOn: Binding(get: { model[key].yes }, set: { change(key, .flag($0)) }))
     } else {
       NessieFormField(label) {
-        if let values = issuerOptions[key] {
+        if key == "accentColor" {
+          accents(label)
+        } else if let values = issuerOptions[key] {
           NessieSelect(label, selection: text, options: options(key, values))
+        } else if ["paymentInstructions", "defaultTerms", "footerNote"].contains(key) {
+          NessieTextArea(label, text: text)
         } else { NessieTextField(label, text: text) }
       }
     }

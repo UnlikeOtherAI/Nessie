@@ -31,6 +31,12 @@ data class NessieStrings(
     val pageOf: String = "Page %1\$d of %2\$d",
     /** `%d` is the largest count a badge spells out before it shows this. */
     val countOverflow: String = "%d+",
+    val hue: String = "Hue",
+    val saturation: String = "Saturation",
+    val lightness: String = "Lightness",
+    val hexColour: String = "Hex colour",
+    val invalidColour: String = "Use a hex colour, such as #2563eb.",
+    val pictureFailed: String = "Couldn’t load the picture",
 ) {
     /** “Page 2 of 7” in the host's words. */
     fun page(page: Int, count: Int): String =

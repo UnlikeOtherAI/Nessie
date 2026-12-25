@@ -38,10 +38,12 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
       await taskVisibilityFor(actor), taskId)
     if (!detail) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket work not found.')
     reply.header('Cache-Control', 'no-store')
-    const builds = wantsBuildEvidence(request.headers) && process.env.NESSIE_BUILDERELLA_CONFIG ? await readDevBuilds({
-      db: prisma, encryption: deps.encryptionKeyRing, actor, projectId: detail.project.id, taskId: detail.taskId,
-    }) : undefined
-    const sessions = await withTicketT3Organize(deps, actor, detail.sessions)
+    const [builds, sessions] = await Promise.all([
+      wantsBuildEvidence(request.headers) && process.env.NESSIE_BUILDERELLA_CONFIG ? readDevBuilds({
+        db: prisma, encryption: deps.encryptionKeyRing, actor, projectId: detail.project.id, taskId: detail.taskId,
+      }) : undefined,
+      withTicketT3Organize(deps, actor, detail.sessions),
+    ])
     return createApiResponse(DevWorkDetailSchema.parse({ ...detail, sessions,
       ...(builds && (builds.jobs.length || builds.coverage) ? { builds } : {}),
     }))

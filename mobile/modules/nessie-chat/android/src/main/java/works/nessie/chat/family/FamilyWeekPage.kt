@@ -254,7 +254,7 @@ internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
                         ),
                         groups, columns,
                     )
-                    if (!viewer.supervised) FamilyCalendarSettingsRow(session, data.week, data.canConnect)
+                    if (!viewer.supervised) FamilyCalendarSettingsRow(session, data.week, data.canConnect, actions::refresh)
                 }
             }
         }

@@ -1,11 +1,11 @@
 import type { Executor, Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole, type AuthorizedActionContext, type DevMachine, type T3Computer, type DevMachineSettingsUpdate } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { canManageExecutor, canViewExecutor, resolveExecutorHumanAccess } from './executor-access.js'
+import { canManageExecutor, canViewExecutor, resolveExecutorHumanAccess, resolveExecutorHumanAccessBatch } from './executor-access.js'
 import { executorHeartbeatCutoff, executorTakesWork } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { executorHumanSharingScope } from './executor-human-authority.js'
-import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
+import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCounts, readDevHardware } from './dev-machine-state.js'
 
 type Client = Prisma.TransactionClient
 type Viewer = DevMachine['viewer']
@@ -26,6 +26,36 @@ export const machineViewer = async (
         select: { role: true } }))?.role ?? null)
   }
   return canManage || canViewExecutor(machine, access) ? { owns, canManage } : null
+}
+
+export const machineViewers = async (
+  db: Client, actor: AuthorizedActionContext, machines: readonly Executor[],
+): Promise<Map<string, Viewer>> => {
+  const result = new Map<string, Viewer>()
+  if (actor.actor.actorType !== 'user' || !actor.tenant.teamId || !machines.length) return result
+  const userId = actor.actor.actorId
+  const accesses = await resolveExecutorHumanAccessBatch(db, actor.tenant.organizationId, userId, machines, actor)
+  const needsTeamManageCheck = machines.some(machine => {
+    const access = accesses.get(machine.id)
+    if (!access?.organizationRole) return false
+    const owns = machine.pairingOwnerUserId === userId
+    return !owns && !canManageExecutor(machine, access) && machine.devKind === 'team'
+  })
+  let canManageTeam = false
+  if (needsTeamManageCheck) {
+    canManageTeam = actor.actionContext.uoaIdentity
+      ? (await executorHumanSharingScope(db, actor))?.canManageTeam === true
+      : isAdminRole((await db.teamMember.findUnique({ where: { teamId_userId: { teamId: actor.tenant.teamId, userId } },
+        select: { role: true } }))?.role ?? null)
+  }
+  for (const machine of machines) {
+    const access = accesses.get(machine.id)
+    if (!access?.organizationRole) continue
+    const owns = machine.pairingOwnerUserId === userId
+    const canManage = owns || canManageExecutor(machine, access) || (machine.devKind === 'team' && canManageTeam)
+    if (canManage || canViewExecutor(machine, access)) result.set(machine.id, { owns, canManage })
+  }
+  return result
 }
 
 export const machineScope = async (db: Client, actor: AuthorizedActionContext) => ({
@@ -81,10 +111,14 @@ export const readT3Computers = async (db: Client, encryption: EncryptionKeyRingI
   const machines = await db.executor.findMany({ where: { ...await machineScope(db, actor),
     pairingOwnerUserId: actor.actor.actorId, scopeKind: 'private', status: 'online', t3ConnectHost: { not: null } },
     orderBy: [{ label: 'asc' }, { id: 'asc' }], take: 200 })
-  const result: T3Computer[] = []
-  for (const machine of machines) {
+  const candidates = machines.flatMap(machine => {
     const t3ConnectHost = currentT3Host(machine, actor.actor.actorId, now)
-    if (!t3ConnectHost || !(await machineViewer(db, actor, machine))?.owns) continue
+    return t3ConnectHost ? [{ machine, t3ConnectHost }] : []
+  })
+  const viewers = await machineViewers(db, actor, candidates.map(c => c.machine))
+  const result: T3Computer[] = []
+  for (const { machine, t3ConnectHost } of candidates) {
+    if (!viewers.get(machine.id)?.owns) continue
     if (!readDevHardware(machine, encryption).settings.sessions.enabled) continue
     result.push({ id: machine.id, label: machine.label, t3ConnectHost })
   }
@@ -96,30 +130,50 @@ export const readDevMachines = async (db: Client, encryption: EncryptionKeyRingI
   ticket?: { platform: DevMachine['os']; pinnedMachineId?: string | null }): Promise<DevMachine[]> => {
   const machines = await db.executor.findMany({ where: { ...await machineScope(db, actor),
     status: { notIn: ['pending_pairing', 'revoked'] } }, orderBy: [{ label: 'asc' }, { id: 'asc' }] })
-  const visible: DevMachine[] = []
+  const viewers = await machineViewers(db, actor, machines)
+  const admitted: Array<{
+    machine: Executor; viewer: Viewer; hardware: ReturnType<typeof readDevHardware>;
+    observed: ReturnType<typeof devHostTelemetry>
+  }> = []
   for (const machine of machines) {
-    const viewer = await machineViewer(db, actor, machine)
+    const viewer = viewers.get(machine.id)
     if (!viewer) continue
     const hardware = readDevHardware(machine, encryption)
+    admitted.push({ machine, viewer, hardware, observed: devHostTelemetry(machine, hardware, now) })
+    if (admitted.length === 200) break
+  }
+  if (!admitted.length) return []
+  const workMachineIds = !ticket
+    ? admitted.filter(entry => entry.viewer.owns || entry.hardware.settings.kind === 'team').map(entry => entry.machine.id)
+    : []
+  const [runningByMachine, hostSessions] = await Promise.all([
+    devRunningCounts(db, admitted.map(entry => ({ id: entry.machine.id, observed: entry.observed }))),
+    workMachineIds.length ? db.executorHostSession.findMany({
+      where: { executorId: { in: workMachineIds }, status: { in: ['starting', 'working'] } },
+      select: { executorId: true, sessionId: true, title: true },
+      orderBy: [{ executorId: 'asc' }, { sessionId: 'asc' }],
+    }) : [],
+  ])
+  const workByMachine = new Map<string, Array<{ sessionId: string; title: string }>>()
+  for (const row of hostSessions) {
+    let list = workByMachine.get(row.executorId)
+    if (!list) { list = []; workByMachine.set(row.executorId, list) }
+    if (list.length < 64) list.push({ sessionId: row.sessionId, title: row.title })
+  }
+  return admitted.map(({ machine, viewer, hardware }) => {
     const { settings } = hardware
-    const running = await devRunningCount(db, machine.id, undefined, undefined,
-      devHostTelemetry(machine, hardware, now))
-    const work = !ticket && (viewer.owns || settings.kind === 'team') ? await db.executorHostSession.findMany({
-      where: { executorId: machine.id, status: { in: ['starting', 'working'] } },
-      select: { sessionId: true, title: true }, take: 64, orderBy: { sessionId: 'asc' },
-    }) : []
+    const running = runningByMachine.get(machine.id) ?? 0
+    const work = workByMachine.get(machine.id) ?? []
     const pause = machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)
       ? { pausedAt: machine.devPausedAt.toISOString(),
         until: machine.devPausedUntil?.toISOString() ?? null, by: null } : null
-    visible.push({ id: machine.id, label: machine.label, os: hardware.platform, status: machine.status, viewer,
+    return { id: machine.id, label: machine.label, os: hardware.platform, status: machine.status, viewer,
       settings, pause, sessions: { running, limit: settings.maxSessions }, load: devMachineLoad(machine, hardware, now),
       now: { sessions: devMachineAdmission(machine, hardware, 'sessions', running, !ticket && viewer.owns, now,
           ticket?.platform, ticket?.pinnedMachineId),
         builds: devMachineAdmission(machine, hardware, 'builds', running, viewer.owns, now) },
-      work: work.map(row => ({ sessionId: row.sessionId, title: row.title.slice(0, 300), source: 'native', ticket: null })) })
-    if (visible.length === 200) break
-  }
-  return visible
+      work: work.map(row => ({ sessionId: row.sessionId, title: row.title.slice(0, 300), source: 'native', ticket: null })) }
+  })
 }
 
 export const devMachineSettings = async (prisma: PrismaClient, encryption: EncryptionKeyRingInput,

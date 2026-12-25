@@ -18,6 +18,8 @@ internal fun PaymentProposals(book: SettlementBook, route: SettlementAddress, cu
             { session.payment("actions." + operation(it)) }, { id ->
                 val address = clientsQuery("/finance/live/settlements", mapOf(key to id))
                 if (current()) session.open(book.books.entities.path(address))
+            }, refusal = { status ->
+                session.payment(if (key != "proposal" && status == 409) "states.conflict" else "states.unavailable")
             }) { row, valid ->
             val action = PaymentOperation.entries.first { it.action == operation(row) }
             PaymentProposal(book, row.obj("review"), action, valid)

@@ -1,9 +1,21 @@
 package works.nessie.chat
 
+import android.content.Context
+import android.content.SharedPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
+
+/** The business this person last chose in this team, kept as the web keeps it, so that every Finance address
+ * without an `entityId` opens it. It is all Finance keeps on the device. */
+internal object FinanceBusiness {
+    @Volatile private var store: SharedPreferences? = null
+    fun attach(context: Context) { store = PersonStore.preferences(context, PersonPreferences.Menu) }
+    private fun key(route: PageRoute) = PersonStore.key(route, "finance-entity/" + route.team)
+    fun chosen(route: PageRoute): String? = store?.getString(key(route), null)
+    fun choose(route: PageRoute, id: String) { store?.edit()?.putString(key(route), id)?.apply() }
+}
 
 internal data class FinanceEntities(
     val rows: List<JSONObject>, val id: String?, val invalid: Boolean, val visible: Boolean,
@@ -20,7 +32,9 @@ internal fun PageSession.financeEntities(page: JSONObject?): FinanceEntities {
             financeId(it.id) && it.text("slug").isNotEmpty()
     })
     val id = if (requested != null) rows.singleOrNull { it.id == requested || it.text("slug") == requested }?.id
-        else rows.firstOrNull { it.id == page?.text("defaultEntityId") }?.id ?: rows.firstOrNull()?.id
+        // A business the person can no longer see gives way to the team's default.
+        else listOfNotNull(FinanceBusiness.chosen(route), page?.text("defaultEntityId"))
+            .firstNotNullOfOrNull { wanted -> rows.firstOrNull { it.id == wanted }?.id } ?: rows.firstOrNull()?.id
     return FinanceEntities(rows, id, requested != null && id == null, page != null)
 }
 

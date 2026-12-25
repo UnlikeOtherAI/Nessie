@@ -1,5 +1,5 @@
 {
-  "intro": "Is sna Doiciméid a choinníonn d’fhoireann an méid a scríobhann sí síos: pleananna, nótaí, spreadsheets, wireframes agus gach comhad a uaslódálann tú. Oibríonn daoine agus gníomhairí sna doiciméid chéanna, leis na rialacha rochtana céanna, agus coinnítear gach athrú mar leagan a bhfuil tú in ann filleadh air.",
+  "intro": "Is sna Doiciméid a choinníonn d’fhoireann an méid a scríobhann sí síos: pleananna, nótaí, spreadsheets, suíomhanna gréasáin, wireframes agus gach comhad a uaslódálann tú. Oibríonn daoine agus gníomhairí sna doiciméid chéanna, leis na rialacha rochtana céanna, agus coinnítear gach athrú mar leagan a bhfuil tú in ann filleadh air.",
   "sections": {
     "find": {
       "title": "Cá bhfaighear é",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Cruthaigh doiciméad, spreadsheet, tábla nó wireframe",
+      "title": "Cruthaigh doiciméad, spreadsheet, tábla, suíomh gréasáin nó wireframe",
       "steps": [
         "Oscail an fillteán ar cheart dó dul ann.",
-        "Brúigh <strong>Nua</strong> agus roghnaigh <strong>Fillteán</strong>, <strong>Doiciméad</strong>, <strong>Spreadsheet</strong>, <strong>Tábla</strong>, <strong>Wireframe</strong> nó <strong>Uaslódáil…</strong>.",
-        "Clóscríobh teideal. Osclaíonn doiciméad nua san eagarthóir; osclaíonn spreadsheet nó wireframe réidh le húsáid."
+        "Brúigh <strong>Nua</strong> agus roghnaigh <strong>Fillteán</strong>, <strong>Doiciméad</strong>, <strong>Spreadsheet</strong>, <strong>Tábla</strong>, <strong>Suíomh gréasáin</strong>, <strong>Wireframe</strong> nó <strong>Uaslódáil…</strong>.",
+        "Clóscríobh teideal. Osclaíonn doiciméad nua san eagarthóir; osclaíonn spreadsheet réidh le húsáid. I gcás suíomh gréasáin nó wireframe, inis cad chuige a bhfuil sé ina ionad sin."
       ],
       "after": [
         "Tairgeann cliceáil dheas ar chuid folamh de fhillteán na roghanna céanna. Taispeánann fillteán folamh cnaipí do na cinn a théann isteach ann freisin.",
@@ -123,23 +123,47 @@
         "Roghnaigh fillteán ar féidir leat scríobh chuige. Glacann an comhad sábháilte rialacha rochtana an fhillteáin sin, mar sin seiceáil cé atá in ann é a léamh sula sábhálann tú é."
       ]
     },
-    "htmlMockups": {
-      "title": "Múnlaí HTML",
+    "website": {
+      "title": "Dearadh suímh ghréasáin",
       "text": [
-        "Uaslódáil comhad HTML neamhspleách má tá leathanach deartha agat cheana. Roghnaigh sreangfhráma chun roinnt leathanach a sceitseáil a roinneann comhpháirteanna; scríobhtar leathanaigh an tsreangfhráma in YAML. Is féidir le gníomhaire ceann acu a chur in eagar duit.",
-        "Taispeánann Doiciméid múnlaí HTML agus sreangfhrámaí i bhfráma réamhamhairc. Tá trí radharc ag comhad HTML: taispeánann <strong>Preview</strong> an leathanach, taispeánann <strong>Code</strong> a HTML in eagarthóir, agus taispeánann <strong>Side by side</strong> an dá cheann, agus nuashonraítear an leathanach de réir mar a scríobhann tú. Roghnaigh <strong>Phone</strong> chun an leathanach a fheiceáil ar leithead gutháin.",
-        "Chun focail a athrú gan baint leis an gcód, brúigh <strong>Edit text</strong> in Preview agus clóscríobh ar an leathanach. Fanann JavaScript as feidhm go dtí go gcasann tú <strong>Interactive preview</strong> air, a ritheann comhad HTML neamhspleách ionas gur féidir leat a rialtáin a thriail.",
-        "Chun go n-athródh gníomhaire an leathanach, scríobh cad is mian leat sa comhrá in aice leis. Ar scáileán leathan bíonn an comhrá oscailte ar thaobh na clé; <strong>Chat</strong> ceilteann nó taispeánann é. Is príobháideach duit an comhrá. Sábháiltear na hathruithe sa dréacht céanna go dtí go bhfoilsítear é.",
+        "Déan cur síos ar an suíomh gréasáin atá uait agus déanann an <strong>Web Designer</strong>, ceann de ghníomhairí Nessie féin, é os do chomhair. Athraíonn tú ar an gcaoi chéanna é: abair cad ba cheart a bheith difriúil, nó cuir do mhéar air."
+      ],
+      "steps": [
+        "Roghnaigh <strong>Cruthaigh</strong> → <strong>Suíomh gréasáin</strong>. I bhfillteán, roghnaigh <strong>Nua</strong> → <strong>Suíomh gréasáin</strong>.",
+        "Inis cad chuige a bhfuil an suíomh gréasáin agus cad ba cheart a bheith air, nó tosaigh le smaoineamh. Ansin brúigh <strong>Design it</strong>.",
+        "Féach ar an leathanach á scríobh, ón mbarr anuas. Is féidir leat an chéad teachtaireacht eile a scríobh cheana féin agus é ag obair.",
+        "Iarr athruithe sa chomhrá in aice leis an leathanach. Marcáiltear ar an leathanach an chuid a athraíonn."
+      ],
+      "items": [
+        "<strong>Abair cén mothú ba chóir a bheith leis.</strong> Is leor “ciúin agus geal” nó “láidir, ar chúlra dorcha”: roghnaíonn an Web Designer clónna, dathanna agus leagan amach a oireann dó. Samplaí is ea na grianghraif a chuireann sé féin isteach. Cuir do chuid féin ina n-áit sula roinneann tú an leathanach.",
+        "<strong>Cuir méar ar chuid.</strong> Brúigh <strong>Point & ask</strong>, cliceáil ar cheannteideal, pictiúr nó roinn iomlán, agus abair cad ba cheart a athrú. Oibríonn na saigheadeochracha agus Enter freisin.",
+        "<strong>Cuir do phictiúir féin leis.</strong> Greamaigh nó scaoil isteach sa chomhrá iad agus abair cá mbaineann siad. Sábháiltear iad san fhillteán céanna leis an leathanach. Is féidir leat iad a chur leis le <strong>Add photos</strong> freisin nuair a chuireann tú síos ar an suíomh gréasáin den chéad uair.",
+        "<strong>Cealaigh athrú.</strong> Oibríonn <strong>Undo</strong> agus <strong>Redo</strong> os cionn an leathanaigh ar athruithe iomlána. Tá gach athrú i stair na leaganacha freisin.",
+        "<strong>Ceartaigh na focail tú féin.</strong> Brúigh <strong>Edit text</strong>, cliceáil ar théacs ar bith ar an leathanach agus clóscríobh.",
+        "<strong>Úsáid é mar a úsáidfeadh cuairteoir é.</strong> Cuireann <strong>Try it</strong> cnaipí, roghchláir agus foirmeacha an leathanaigh ar siúl. Ní sheoltar aon rud a chlóscríobhann tú i bhfoirm.",
+        "<strong>Féach air ar scáileáin eile.</strong> Roghnaigh <strong>Tablet</strong> nó <strong>Phone</strong> chun an leathanach a fheiceáil ag an leithead sin.",
+        "<strong>Taispeáin do dhuine éigin é.</strong> Roinn an comhad agus cuir <strong>Anyone with the link can view</strong> air. Osclaíonn an nasc an leathanach féin, lena phictiúir agus a stíleanna. Ní sheolann foirmeacha ar an leathanach aon rud."
+      ],
+      "after": [
+        "Is príobháideach duit an comhrá. Roinntear an leathanach le gach duine atá in ann an comhad a oscailt, agus feiceann siadsan é ag athrú freisin.",
+        "Sna haipeanna fóin agus táibléid, roghnaigh <strong>New website</strong> ó roghchlár fillteáin. Feiceann tú an leathanach á tharraingt ansin freisin, agus osclaíonn <strong>Edit with agent</strong> an comhrá. Níl <strong>Point & ask</strong>, <strong>Undo</strong> ná <strong>Redo</strong> ar fáil ach sa bhrabhsálaí agus san aip deisce."
+      ]
+    },
+    "websiteCode": {
+      "title": "Cód an leathanaigh, agus leathanaigh atá agat cheana",
+      "text": [
+        "Comhad HTML amháin is suíomh gréasáin anseo. Taispeánann <strong>Code</strong> a HTML in eagarthóir, agus taispeánann <strong>Side by side</strong> an cód agus an leathanach le chéile, agus nuashonraítear an leathanach de réir mar a scríobhann tú.",
+        "Uaslódáil comhad HTML chun oibriú ar leathanach atá agat cheana. Chun ceann leasaithe a chur ina ionad, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid. Coinnítear an nasc agus stair na leaganacha.",
         "Nuair a bhíonn comhad ar oscailt ag daoine eile, taispeántar a bpictiúirí sa bharra os a chionn, mar aon le hainm gach duine atá ag athrú air, an gníomhaire san áireamh. Feictear a n-athruithe de réir mar a shábháiltear iad.",
-        "Chun múnla atá ann cheana a nuashonrú, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad HTML leasaithe. Coinnítear an nasc agus stair na leaganacha.",
         "Má chuireann beirt an sliocht céanna in eagar, cuirtear an sábháil uathoibríoch ar sos. Seiceáil an dá athrú san amharc cóid, ansin bain triail as an tsábháil arís."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Roghnaigh <strong>New</strong> → <strong>Wireframe</strong> chun suíomh gréasáin nó aip a sceitseáil. Lean naisc sa réamhamharc nó úsáid <strong>Files</strong> chun léim go leathanach. Athraíonn <strong>Wireframe style</strong> go <strong>Cards</strong> nó <strong>Lines</strong> é do gach duine a osclaíonn an sreangfhráma.",
-        "Brúigh <strong>Edit with agent</strong> agus abair cad atá le hathrú. Is príobháideach duit an comhrá. Feictear athruithe sábháilte do gach duine atá in ann an sreangfhráma a oscailt."
+        "Is sceitse simplí de shuíomh gréasáin nó d’aip é wireframe: cad atá ar gach leathanach agus conas a nascann na leathanaigh le chéile, sula roghnaíonn aon duine dathanna. Roghnaigh <strong>Nua</strong> → <strong>Wireframe</strong> agus déan cur síos air, mar a dhéanfá ar shuíomh gréasáin. Feictear na leathanaigh ceann i ndiaidh an chinn de réir mar a tharraingítear iad.",
+        "Lean naisc sa réamhamharc nó roghnaigh leathanach ón liosta lena thaobh. Oibríonn <strong>Point & ask</strong>, <strong>Undo</strong> agus <strong>Redo</strong> mar a oibríonn siad ar shuíomh gréasáin. Athraíonn <strong>Cards</strong> agus <strong>Lines</strong> an chaoi a dtarraingítear an wireframe do gach duine a osclaíonn é, agus taispeánann <strong>Fullscreen</strong> leathanach amháin ina aonar.",
+        "Is príobháideach duit an comhrá. Feictear athruithe sábháilte do gach duine atá in ann an wireframe a oscailt."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Ar do ghuthán",
       "text": [
-        "Oibríonn Doiciméid mar an gcéanna ar ghuthán. Osclaíonn fillteáin ceann amháin ag an am; cuireann <strong>Nua</strong> → <strong>Uaslódáil…</strong> grianghraif agus comhaid ón nguthán leis an bhfillteán ina bhfuil tú, agus seolann <strong>Roinn nasc</strong> doiciméad tríd painéal roinnte an ghutháin."
+        "Tá a scáileáin Doiciméad féin ag na haipeanna fóin. Osclaítear fillteáin ceann ar cheann."
+      ],
+      "items": [
+        "Úsáid an cnaipe + le haghaidh doiciméid nua. Cruthaíonn an roghchlár fillteáin, scarbhileoga, táblaí agus sreangfhrámaí, iompórtálann sé scarbhileog agus uaslódálann sé comhaid.",
+        "Tapáil líne chun scríobh inti. Formáidíonn na cnaipí os a cionn na focail a roghnaíonn tú, nó an chéad rud eile a chlóscríobhann tú. Is féidir doiciméid a fhoilsiú agus leaganacha a ainmniú. Fanann focail nár sábháladh ar an bhfón. Osclaítear doiciméad a bhfuil ábhar ann nach féidir leis an aip a chur in eagar le hamharc amháin.",
+        "Is féidir scarbhileoga a chruthú, a iompórtáil agus a chur in eagar sna haipeanna. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Is féidir comhaid téacs a chur in eagar. Seinntear fuaim agus físeán ar leathanach an chomhaid féin. Osclaítear comhaid PDF agus pictiúir in amharcóir an fhóin. Tá <strong>Preview</strong> agus <strong>Code</strong> ag comhad HTML, agus sábháiltear uaidh féin a n-athraíonn tú in Code. Tarraingíonn an aip féin an leathanach agus ní ritheann sí a scripteanna riamh, mar sin d’fhéadfadh cuma éagsúil a bheith air i mbrabhsálaí; brúigh <strong>Download</strong> chun an comhad a shábháil agus é a oscailt ansin. Tarraingítear comhaid SVG freisin, agus osclaítear sreangfhrámaí agus a leathanaigh agus a naisc ag obair. Tapáil comhad SVG chun súmáil isteach air.",
+        "Osclaíonn <strong>Edit with agent</strong> ar shreangfhráma nó ar chomhad HTML comhrá le gníomhaire ar féidir leis é a athrú. Is príobháideach duit an comhrá. Feiceann gach duine atá in ann an comhad a oscailt a bhfuil sábháilte. Tá gach rud eile sa roghchlár <strong>More</strong> faoi <strong>Details</strong>: leaganacha, tuairimí, comhroinnt agus, i gcás sreangfhráma, <strong>Cards</strong> nó <strong>Lines</strong>.",
+        "Chun nóta a chur leis, coinnigh do mhéar síos chun focail a roghnú in alt, ansin tapáil <strong>Cuir nóta leis</strong>. Tapáil sliocht marcáilte chun a nóta a léamh agus freagra a thabhairt. Má théann an roghnúchán thar bhriseadh líne, glacann an nóta na focail roimhe. Ní féidir focail i mbloc cóid a roghnú le haghaidh nóta.",
+        "Taispeánann <strong>Stair na leaganacha</strong> téacs amháin in ionad dhá cholún. Bíonn comhartha lúide ar fhocail a baineadh agus líne tríothu. Bíonn comhartha móide ar fhocail a cuireadh leis agus líne fúthu."
       ]
     },
     "download": {
       "title": "Íoslódáil comhad chuig do ghléas",
       "steps": [
         "Oscail comhad uaslódáilte ó <strong>Docs</strong> nó <strong>Docs</strong> tionscadail, ansin brúigh <strong>Download</strong>. Is féidir leat <strong>Download</strong> a roghnú ó roghchlár shraith an chomhaid freisin.",
-        "San aip Android, roghnaigh fillteán ceann scríbe. In aip iPhone nó iPad, roghnaigh <strong>Save to Files</strong> sa bhileog chomhroinnte. I mbrabhsálaí, téann an comhad trí íoslódálacha do bhrabhsálaí."
+        "Sna haipeanna fóin osclaítear an roghchlár comhroinnte, áit a roghnaíonn tú cá sábhálfar nó cá seolfar an comhad. I mbrabhsálaí, téann an comhad trí íoslódálacha do bhrabhsálaí."
       ],
       "after": [
-        "Má iarrann an aip ort nuashonrú a dhéanamh le haghaidh íoslódálacha, suiteáil an nuashonrú nó oscail Nessie i do bhrabhsálaí. Maidir le comhaid os cionn 64 MiB, úsáid an brabhsálaí."
+        "Íoslódálann na haipeanna fóin suas le 60 MiB ag an am. Le haghaidh tuilleadh, úsáid brabhsálaí."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Cruthaigh spás: ainm, cé a fheiceann é agus cé na gníomhairí a oibreoidh ann."
     },
     "newMenu": {
-      "alt": "Roghchlár Nua: Fillteán, Doiciméad, Spreadsheet, Wireframe agus Uaslódáil.",
-      "caption": "Nua cuireann fillteán, doiciméad, spreadsheet nó wireframe leis, nó uaslódálann comhaid."
+      "alt": "Roghchlár Nua: Fillteán, Doiciméad, Spreadsheet, Suíomh gréasáin, Wireframe agus Uaslódáil.",
+      "caption": "Nua cuireann fillteán, doiciméad, spreadsheet, suíomh gréasáin nó wireframe leis, nó uaslódálann comhaid."
+    },
+    "website": {
+      "alt": "Suíomh gréasáin caifé ar oscailt le hais an chomhrá leis an Web Designer. Tá ceannteideal an leathanaigh roghnaithe, agus tá an teachtaireacht “Déan é seo níos giorra agus cuir sa lár é” ar tí a seoladh.",
+      "caption": "Cuir méar ar chuid den leathanach, ansin abair cad ba cheart a athrú."
     },
     "archive": {
       "alt": "Ábhar cartlainne liostaithe i dialóg, le cnaipe Díchartlannaigh.",

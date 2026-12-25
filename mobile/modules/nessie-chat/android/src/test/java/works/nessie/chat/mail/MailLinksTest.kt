@@ -18,5 +18,15 @@ class MailLinksTest {
         assertEquals("Ready" to "> Original", splitQuotedMail("Ready\r\n\r\n> Original"))
         assertEquals("> Only quote" to null, splitQuotedMail("> Only quote"))
         assertEquals("A > B" to null, splitQuotedMail("A > B"))
+        assertEquals("Hotovo" to "Dne 3. 1. napsal Jan:\n> Původní",
+            splitQuotedMail("Hotovo\n\nDne 3. 1. napsal Jan:\n> Původní"))
+        assertEquals("Danke" to "-----Ursprüngliche Nachricht-----\nHallo",
+            splitQuotedMail("Danke\n-----Ursprüngliche Nachricht-----\nHallo"))
+    }
+
+    @Test fun keepsAnswersWrittenBetweenQuotedLinesInView() {
+        val answered = "> When?\nOn Friday\n> Where?\nIn Brno"
+        assertEquals(answered to null, splitQuotedMail(answered))
+        assertEquals("On Friday" to "> When?", splitQuotedMail("On Friday\n> When?"))
     }
 }

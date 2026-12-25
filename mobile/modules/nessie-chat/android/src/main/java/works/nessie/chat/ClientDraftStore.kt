@@ -11,17 +11,27 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
-import java.security.MessageDigest
 
 /** A private draft is only ever reopened under its original server, person,
  * organisation and team. Reads and writes are serialized across route owners. */
-internal class ClientDraftStore(context: Context, scope: String) {
+internal class ClientDraftStore(context: Context, route: PageRoute, name: String) {
     // All owners use the same ordered IO dispatcher. An edit queued before a send
     // cannot subsequently replace the delivery receipt or recreate a cleared draft.
-    private companion object {
-        val lock = Any()
-        val io = Dispatchers.IO.limitedParallelism(1)
-        val edits = CoroutineScope(SupervisorJob() + io)
+    companion object {
+        private val lock = Any()
+        private val io = Dispatchers.IO.limitedParallelism(1)
+        private val edits = CoroutineScope(SupervisorJob() + io)
+
+        /** Removes this person's drafts of something they may no longer open. */
+        suspend fun forget(context: Context, user: String, which: (JSONObject) -> Boolean) = withContext(io) {
+            synchronized(lock) {
+                val shelf = PersonStore.files(context).item("draft", PersonShelf.ClientDrafts, user).parentFile
+                for (file in shelf?.listFiles().orEmpty().map(::AtomicFile)) {
+                    val draft = runCatching { JSONObject(file.readFully().decodeToString()) }.getOrNull()
+                    if (draft != null && which(draft)) file.delete()
+                }
+            }
+        }
     }
     var editFailed by mutableStateOf(false)
         private set
@@ -31,8 +41,12 @@ internal class ClientDraftStore(context: Context, scope: String) {
             editFailed = try { save(snapshot); false } catch (_: java.io.IOException) { true }
         }
     }
-    private val key = MessageDigest.getInstance("SHA-256").digest(scope.toByteArray()).joinToString("") { "%02x".format(it) }
-    private val file = AtomicFile(File(context.noBackupFilesDir, "client-$key.json"))
+    private val people = PersonStore.files(context)
+    private val user = route.user
+    private val file = PersonFiles.digest(route.preferenceKey(name)).let { key ->
+        val earlier = File(context.noBackupFilesDir, "client-$key.json")
+        AtomicFile(people.item("$key.json", PersonShelf.ClientDrafts, user, earlier))
+    }
 
     suspend fun read(): JSONObject = withContext(io) {
         synchronized(lock) {
@@ -43,6 +57,7 @@ internal class ClientDraftStore(context: Context, scope: String) {
 
     suspend fun save(snapshot: JSONObject) = withContext(io) {
         synchronized(lock) {
+            people.open(file.baseFile, user)
             val stream = file.startWrite()
             try {
                 stream.write(snapshot.toString().toByteArray())
@@ -62,8 +77,7 @@ internal class ClientDraftStore(context: Context, scope: String) {
 @Composable
 internal fun rememberClientDraftStore(session: PageSession, name: String): ClientDraftStore {
     val context = LocalContext.current.applicationContext
-    val scope = session.route.preferenceKey(name)
-    return remember(scope) { ClientDraftStore(context, scope) }
+    return remember(session.route.preferenceKey(name)) { ClientDraftStore(context, session.route, name) }
 }
 
 /** The form is unavailable until we know whether a previous write needs

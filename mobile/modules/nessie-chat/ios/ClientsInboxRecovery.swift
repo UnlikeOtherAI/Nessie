@@ -4,23 +4,19 @@ import SwiftUI
 /// Keep only an unsettled request. The app replays it exclusively when its author asks to check delivery.
 struct InboxSendReceipt {
   private let file: URL
+  private let user: String
   init(_ api: ChatAPI, lane: String, id: String) throws {
     let scope = api.drafts.scope
     let identity = [api.endpoint.absoluteString, scope.organization, api.teamID, api.userID, lane, id]
     let hash = SHA256.hash(data: try JSONEncoder().encode(identity)).map { String(format: "%02x", $0) }.joined()
-    var root = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-      appropriateFor: nil, create: true).appendingPathComponent("ClientsInboxPending", isDirectory: true)
-    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true,
-      attributes: [.protectionKey: FileProtectionType.complete])
-    var flags = URLResourceValues()
-    flags.isExcludedFromBackup = true
-    try root.setResourceValues(flags)
-    file = root.appendingPathComponent(hash)
+    user = api.userID
+    file = PersonStore.item(hash, on: .inbox, user: user)
   }
 
   func save(_ body: [String: Any], lane: String, messageID: String = "", conversationID: String = "", files: [ChatDraftFile] = []) throws {
     let envelope: [String: Any] = ["request": body, "lane": lane, "messageId": messageID, "conversationId": conversationID,
       "files": files.map { ["id": $0.id, "filename": $0.filename] }]
+    try PersonStore.open(file.deletingLastPathComponent(), user: user)
     try JSONSerialization.data(withJSONObject: envelope).write(to: file, options: [.atomic, .completeFileProtection])
   }
   func read() throws -> (body: [String: Any], lane: String, message: String, conversation: String, files: [ChatDraftFile])? {
@@ -63,7 +59,7 @@ struct ClientsInboxFunding: View {
                 let result = try await api.get("/api/v1/billing-platform/billing/credits/funding-request", "POST", [:])
                 delivered = result["delivered"].yes
                 error = delivered ? "" : inboxText("billing.credits.fundingRequestNotDelivered")
-              } catch { self.error = error.localizedDescription }
+              } catch { self.error = inboxReason(error) }
             }
           }.disabled(busy)
         }
@@ -74,6 +70,6 @@ struct ClientsInboxFunding: View {
   private func load() async {
     guard !unconfirmed else { return }
     do { capability = try await api.get("/api/v1/billing-platform/billing/capability"); error = "" }
-    catch { self.error = error.localizedDescription }
+    catch { self.error = inboxReason(error) }
   }
 }

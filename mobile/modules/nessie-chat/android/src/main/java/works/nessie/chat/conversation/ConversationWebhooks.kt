@@ -1,9 +1,5 @@
 package works.nessie.chat
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.os.PersistableBundle
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import org.json.JSONObject
@@ -81,13 +77,7 @@ internal fun ConversationWebhooks(session: PageSession, route: ConversationRoute
     NessieSheet(t("Webhook URL"), revealed.isNotEmpty(), { revealed = "" }) {
         NessieText(revealed, selectable = true)
         fun copy(label: String, content: String) {
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText(t(label), content)
-            clip.description.extras = PersistableBundle().apply {
-                putBoolean("android.content.extra.IS_SENSITIVE", true)
-            }
-            clipboard.setPrimaryClip(clip)
-            copied = label
+            if (SecretClipboard.copy(context, content, SecretClipboard.CARRY_SECONDS)) copied = label
         }
         fun title(label: String) = t(if (copied == label) "Copied" else label)
         NessieButton(title("Copy URL"), { copy("Copy URL", revealed) })

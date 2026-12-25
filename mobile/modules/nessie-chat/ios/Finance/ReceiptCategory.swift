@@ -44,7 +44,7 @@ struct ReceiptCategory: View {
               picker(data, allowed: allowed)
             }
           }
-        }.disabled(busy)
+        }.disabled(busy).financeUnsaved(command(data) != nil)
       }
     }
   }

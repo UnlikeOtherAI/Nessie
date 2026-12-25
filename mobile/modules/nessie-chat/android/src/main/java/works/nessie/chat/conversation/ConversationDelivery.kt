@@ -30,6 +30,9 @@ internal fun conversationRefusalSettles(code: String, requested: Boolean, accept
 
 internal class ConversationAudience(val request: JSONObject, val outside: List<String>, val canInvite: Boolean)
 
+/** Adding the mentioned people stopped part-way; [remaining] are the ones still to add. */
+internal class MentionAddFailure(val remaining: ConversationAudience) : Exception()
+
 internal suspend fun conversationCheckAudience(
     session: PageSession, route: ConversationRoute, request: JSONObject,
 ): ConversationAudience? {
@@ -49,8 +52,13 @@ internal suspend fun conversationChooseAudience(
     val request = JSONObject(audience.request.toString())
     if (choice == "invite") {
         require(audience.canInvite)
-        for (id in audience.outside) {
-            session.post("${route.channelApi}/members", JSONObject().put("userId", id))
+        audience.outside.forEachIndexed { index, id ->
+            try {
+                session.post("${route.channelApi}/members", JSONObject().put("userId", id))
+            } catch (failure: PageFailure) {
+                throw MentionAddFailure(ConversationAudience(
+                    audience.request, audience.outside.drop(index), audience.canInvite))
+            }
         }
     } else {
         val users = request.optJSONArray("channelMentionUserIds") ?: JSONArray()
@@ -95,10 +103,20 @@ internal suspend fun conversationDeliver(
         val payload = JSONObject(request.toString()).apply {
             listOf("targetThreadId", "targetChannelId", "requested", "sourcePosted", "copies").forEach { remove(it) }
         }
+        val before = livenessSignature(state.rows, session.route.user)
         val result = session.post("/api/v1/messaging/threads/${segment(thread)}/messages", payload)
         sourceAccepted = true
+        if (state.responding || state.rows.any { it.text("role") == "assistant" }) state.awaiting = before
         val message = result.optJSONObject("message")
-        if (message != null) state.rows = conversationMerge(state.rows, listOf(message))
+        if (message != null) {
+            state.rows = conversationMerge(state.rows, listOf(message))
+            // An agent asked to open a page finds the screen this was written on.
+            session.emit("message-sent", "$thread/${message.id}")
+        }
+        if (request.text("targetChannelId").isEmpty()) {
+            val asked = result.rows("pendingAgentInvites").filterNot { added -> draft.invites.any { it.id == added.id } }
+            draft.invites = draft.invites + asked.map { it.put("triggerMessageId", message?.id.orEmpty()) }
+        }
         state.refresh++
         val copies = request.rows("copies")
         if (copies.isNotEmpty()) {

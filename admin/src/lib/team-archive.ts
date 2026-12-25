@@ -62,3 +62,32 @@ export const submitTeamArchive = async (pending: PendingTeamArchive, token: stri
   })
   if (!response.ok) throw new Error('ARCHIVE_UNCONFIRMED')
 }
+
+export type TeamArchiveReceipt = z.infer<typeof TeamArchiveReceiptSchema>
+
+/** Asks for the archive once and reads what became of it, since the answer itself may get lost. */
+export const requestTeamArchive = async (
+  pending: PendingTeamArchive, token: string,
+): Promise<TeamArchiveReceipt> => {
+  try { await submitTeamArchive(pending, token) }
+  catch { /* A lost response is reconciled through the UOA receipt. */ }
+  const receipt = await readArchiveReceipt(pending.ticket)
+  if (!receipt) throw new Error('ARCHIVE_UNCONFIRMED')
+  return receipt
+}
+
+const SETTLES_EVERY_MS = 3_000
+/** Ten minutes. Billing across the connected products stops within a few. */
+const SETTLES_WITHIN = 200
+
+/** Whether the archive finished, for a screen that is gone by then. An unanswered read is asked again. */
+export const teamArchiveSettled = async (
+  ticket: string, wait = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms) }),
+): Promise<boolean> => {
+  for (let read = 0; read < SETTLES_WITHIN; read++) {
+    await wait(SETTLES_EVERY_MS)
+    const receipt = await readArchiveReceipt(ticket).catch(() => null)
+    if (receipt?.status === 'ARCHIVED') return true
+  }
+  return false
+}

@@ -107,6 +107,11 @@ struct ProjectSectionTabs: View {
 }
 
 /// Shared async read controller for Projects screens with team/grant scoping and manual refresh.
+/// The server says this person may no longer read it, so what is on screen goes.
+func projectsAccessLost(_ error: Error) -> Bool {
+  [403, 404, 410].contains((error as? ChatFailure)?.status ?? 0)
+}
+
 @MainActor
 final class ProjectsReadModel: ObservableObject {
   @Published var phase: NessieLoadPhase<ChatValue> = .loading
@@ -138,8 +143,7 @@ final class ProjectsReadModel: ObservableObject {
       phase = .loaded(value)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      let status = (error as? ChatFailure)?.status ?? 0
-      if !hadData || status == 403 || status == 404 || status == 410 {
+      if !hadData || projectsAccessLost(error) {
         phase = .failed(projectsText(errorKey))
       }
     }

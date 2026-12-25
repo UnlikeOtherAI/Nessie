@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAutosave } from '../../../hooks/useAutosave'
 import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
-import { diffChanged, lineDiff } from '../../../components/shared/line-diff'
+import { diffChanged, lineDiff, type DiffLine } from '../../../lib/line-diff'
 import { agentStoreErrorMessage } from '../../../components/features/agent-store/agent-store-errors'
 import { listingProblems } from '../../../components/features/agent-store/publish/publish-view'
 import { usePublishItem } from '../../../components/features/agent-store/publish/usePublishItem'
@@ -101,13 +101,13 @@ export function PublishReader({ version, item, show, selectShow, close, ...scree
         { id: 'prepared', label: t('publish.showPrepared'), run: () => selectShow('prepared') },
         { id: 'changes', label: t('publish.showChanges'), run: () => selectShow('changes') },
       ] })
-    const code = (value: string) => body.push({ id: 'text', kind: 'code', label: title, value,
+    const code = (value: string, diff?: DiffLine[]) => body.push({ id: 'text', kind: 'code', label: title, value, diff,
       copy: common('copy'), copied: common('copied') })
     if (show === 'changes' && source !== null && !isListing) {
       const lines = lineDiff(source, text)
       body.push({ id: 'private', kind: 'notice', label: t('publish.onlyYou') })
       if (diffChanged(lines)) code(lines.map(line =>
-        (line.kind === 'added' ? '+ ' : line.kind === 'removed' ? '- ' : '  ') + line.text).join('\n'))
+        (line.kind === 'added' ? '+ ' : line.kind === 'removed' ? '- ' : '  ') + line.text).join('\n'), lines)
       else body.push({ id: 'unchanged', kind: 'notice', label: t('publish.noChanges') })
     } else code(text)
   }

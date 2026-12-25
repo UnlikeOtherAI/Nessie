@@ -1,9 +1,9 @@
 // Only routes that open inside the installed app. Keep these sections in step
 // with the hosted URL parser and the Apple association files.
 const workSections = [
-  'admin', 'alerts', 'channels', 'comms', 'dev', 'documents', 'finance',
-  'knowledge-base', 'mail', 'news', 'projects', 'search', 'settings',
-  'threads', 'unread-messages',
+  'admin', 'alerts', 'browser-window', 'calendar', 'channels', 'comms', 'dev',
+  'documents', 'feedback', 'finance', 'knowledge-base', 'mail', 'news',
+  'projects', 'search', 'settings', 'threads', 'unread-messages',
 ]
 const appHost = 'app.nessie.works'
 const familyHost = 'family.nessie.works'

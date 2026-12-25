@@ -279,6 +279,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/settings/accounts",
   "/settings/accounts/:accountId",
   "/settings/computers",
+  "/settings/apps/:appId",
   "/settings/keys",
   "/settings/usage",
   "/settings/security",

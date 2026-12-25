@@ -69,7 +69,8 @@
     "after": [
       "Die Anordnung wird am Ende jedes Ziehens oder Größenänderns gespeichert: Die Zeile unter dem Titel zeigt <strong>Wird gespeichert…</strong> und danach <strong>Gespeichert</strong>. <strong>Fertig</strong> beendet nur das Bearbeiten, es gibt also nichts zu speichern oder zu verwerfen. Hat jemand anders das Dashboard geändert, während Sie es anordnen, zeigt die Zeile <strong>Gerade von jemand anderem aktualisiert</strong>, und das Dashboard lädt mit dessen Änderung neu.",
       "Ein Dashboard hat eine eigene Anordnung für breite, mittlere und telefonbreite Bildschirme. Sie ordnen jene an, die Sie gerade ansehen.",
-      "Ein Dashboard, das neben einer Unterhaltung geöffnet ist, wird genauso angeordnet, mit <strong>Layout bearbeiten</strong> und <strong>Fertig</strong>."
+      "Ein Dashboard, das neben einer Unterhaltung geöffnet ist, wird genauso angeordnet, mit <strong>Layout bearbeiten</strong> und <strong>Fertig</strong>.",
+      "Auch in den Telefon- und Tablet-Apps können Sie ein Dashboard anordnen: Wählen Sie im Menü oben rechts <strong>Bearbeiten</strong> und ziehen Sie ein Widget an seinem Griff, oder nutzen Sie die Befehle zum Verschieben und zur Größe in seinem Menü. Ein Telefon zeigt eine Spalte, in der Sie Reihenfolge und Höhe der Widgets ändern; auf einem breiteren Bildschirm können Sie auch die Breite ändern und Widgets nebeneinanderlegen."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Wählen Sie <strong>Widget hinzufügen</strong>. Das Widget erscheint am unteren Ende des Dashboards; ziehen Sie es an seinen Platz."
     ],
     "after": [
-      "Das Feld fügt ein Widget in seiner schlichtesten Form hinzu und verwendet vorhandene Quellen. Um eine neue Quelle zu verbinden, ein Widget zu ändern oder zu entfernen oder einen Vergleich mit einem früheren Zeitraum, eine Trendlinie auf einer Karte, Spalten statt einer Linie oder Statuskennzeichen in einer Tabelle hinzuzufügen, fragen Sie den Dashboard Designer."
+      "Das Feld fügt ein Widget in seiner schlichtesten Form hinzu und verwendet vorhandene Quellen. Um eine neue Quelle zu verbinden, ein Widget zu ändern oder zu entfernen oder einen Vergleich mit einem früheren Zeitraum, eine Trendlinie auf einer Karte, Spalten statt einer Linie oder Statuskennzeichen in einer Tabelle hinzuzufügen, fragen Sie den Dashboard Designer. In den Telefon- und Tablet-Apps können Sie ein Widget auch selbst ändern oder entfernen: Wählen Sie beim Bearbeiten des Dashboards im Menü des Widgets <strong>Bearbeiten</strong> oder <strong>Entfernen</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Änderungen an einem Dashboard prüfen",
     "steps": [
-      "Öffnen Sie das Dashboard und wählen Sie <strong>Verlauf</strong>.",
+      "Öffnen Sie das Dashboard und wählen Sie <strong>Verlauf</strong>. In den Telefon- und Tablet-Apps wählen Sie <strong>Versionen</strong> im Menü oben rechts.",
       "Prüfen Sie unter <strong>Versionen</strong>, wann und was am Dashboard geändert wurde und ob ein Agent die Änderung vorgenommen hat."
     ],
     "after": [

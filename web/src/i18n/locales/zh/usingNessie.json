@@ -3,8 +3,7 @@
     "navigation": {
       "title": "熟悉界面",
       "text": [
-        "打开团队的 Nessie 地址后会进入 <strong>Channels</strong>。在计算机上使用左侧导航，在手机上使用底部标签在各区域间移动。手机浏览器中，如果标签不可见，请查看 <strong>More</strong>。 再次打开 Android 应用时，你可以在 Nessie 确认登录状态的同时选择要前往的页面。点按最近使用的频道。Nessie 确认你仍有访问权限后，就会打开该频道。",
-        "在 Android 上，向下滚动启动菜单即可查看大型群组中的更多频道。",
+        "打开团队的 Nessie 地址后会进入 <strong>Channels</strong>。在计算机上使用左侧导航，在手机上使用底部标签在各区域间移动。手机浏览器中，如果标签不可见，请查看 <strong>More</strong>。",
         "返回 <strong>Channels</strong> <conversations>继续对话</conversations>，打开 <strong>Projects</strong> <projects>查找项目</projects>，或打开 <strong>Docs</strong> <documents>查找文件</documents>。",
         "使用 <strong>Recent channels</strong> 跳回访问过的对话。在计算机上使用顶部栏中的 <strong>Back</strong> 和 <strong>Forward</strong> 回到之前的位置。"
       ]
@@ -47,6 +46,18 @@
       "text": [
         "在 <docs>Nessie docs</docs> 中搜索任务步骤。要报告问题或建议改进，请打开账户菜单并选择 <strong>Send feedback</strong>。在手机上，账户菜单位于 <strong>Channels</strong> 顶部。",
         "你也可以用自己的话问任何智能体，例如“怎么添加同事？”。它会在这些文档中查找步骤，并给出页面链接。说“带我去那里”，它就会为你打开该页面。"
+      ]
+    },
+    "phoneApps": {
+      "title": "手机应用",
+      "items": [
+        "更新到新版手机应用后，所有人需要重新登录一次。删除并重新安装应用也会退出登录。",
+        "一部手机最多可登录六个账户，可在账户菜单中添加和切换。退出登录会从手机上删除该账户保存的数据和通知。",
+        "应用会保留聊天、项目、工单、文档、数据表、仪表盘、客户列表和家庭内容的副本，因此界面可立即打开，随后更新。",
+        "应用不保留管理页面、财务、已连接邮箱、提醒、密码、家庭安全界面和搜索结果的副本。",
+        "Dev 会保留你打开过的会话。即使电脑已关机，T3 Code 会话仍可查看。",
+        "管理和你的设置与网页应用页面相同，可见内容取决于你的角色。智能体回复或卡片中指向 Nessie 页面的链接会在应用中打开。共享链接和公开表单在浏览器中打开。",
+        "要报告问题，请摇动手机或平板电脑。反馈页面会打开并附上屏幕图片，发送前可以将其移除。屏幕上有密码或密钥时不会有任何反应。"
       ]
     }
   }

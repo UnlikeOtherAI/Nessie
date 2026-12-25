@@ -64,6 +64,12 @@ extension ChatPalette {
     words.search = L("Search")
     words.more = L("More")
     words.send = L("Send")
+    words.hue = L("ui.hue")
+    words.saturation = L("ui.saturation")
+    words.lightness = L("ui.lightness")
+    words.hexColour = L("ui.hexColour")
+    words.invalidColour = L("ui.invalidColour")
+    words.pictureFailed = L("ui.pictureFailed")
     return words
   }
 }

@@ -100,7 +100,7 @@
   "files": {
     "title": "Fajls u stampi remoti",
     "items": [
-      "Iftaħ mehmuż biex tarah minn qabel. Fuq iPhone u iPad jinfetaħ fi Quick Look, fuq Android fil-viewer tas-sistema.",
+      "Iftaħ mehmuż biex tarah minn qabel. Fl-apps tal-mowbajl, l-awdjo u l-vidjow jindaqqu ġewwa Nessie. Fajls oħra jinfetħu fi Quick Look fuq iPhone u iPad; fuq Android, fajl li Nessie ma jistax juri jinfetaħ f’app oħra.",
       "Niżżel il-fajl, jew agħżel <strong>Salva fid-Dokumenti</strong> biex tqiegħed kopja f’folder fid-<documents>Dokumenti</documents>.",
       "Stampi remoti f’imejls mingħand ħaddieħor huma mblukkati biex min bagħat ma jkunx jaf li ftaħt il-messaġġ; jekk tafdah, agħżel <strong>Tella’ l-istampi</strong>. L-imejls mibgħuta tiegħek stess dejjem juru l-istampi tagħhom."
     ]
@@ -141,7 +141,7 @@
     "title": "Fuq mowbajl u desktop",
     "items": [
       "iPhone u iPad: skrins tal-posta nattivi b’azzjonijiet bi swipe u Quick Look. L-iPad juri menu, lista u messaġġ ħdejn xulxin.",
-      "Android: skrins nattivi bi swipe u annullament, lista u messaġġ ħdejn xulxin fuq skrins wesgħin, u l-viewer u s-salvataġġ tal-fajls tas-sistema.",
+      "Android: skrins nattivi bi swipe u annullament, lista u messaġġ ħdejn xulxin fuq skrins wesgħin, u l-iskrin tas-sistema stess biex tissejvja l-fajls.",
       "App tad-desktop: menu <strong>Mail</strong> b’shortcuts għal email ġdida, tweġiba, tweġiba lil kulħadd, arkivjar u sinkronizzazzjoni tal-kaxex kollha."
     ]
   },

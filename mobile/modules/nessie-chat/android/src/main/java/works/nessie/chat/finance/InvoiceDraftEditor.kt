@@ -235,6 +235,10 @@ private fun DraftControls(
             state == "conflict" && accepted != null && accepted.getLong("revision") > buffer.revision -> {
                 val name = accepted.draftAt("content.billTo.commercial.legalName").text("value")
                 NessieValueRow(session.draftText("currentSaved"), name.ifEmpty { session.draftText("unnamed") })
+                accepted.optJSONObject("preview")?.let {
+                    NessieValueRow(session.draftText("grossAmount"),
+                        financeAmount(it, session.copy.locale, it.text("grossAmount")))
+                }
                 NessieNotice(session.draftText("mergeHint"))
                 NessieButton(session.draftText("continueCurrent"), {
                     val next = buffer.useCurrent(accepted)
@@ -269,10 +273,23 @@ private fun DraftPrevious(session: PageSession, content: JSONObject) {
         fields += DraftContent.commercial.map { "$owner.$it" }
         fields += DraftContent.address.map { "$owner.address.$it" }
     }
-    for (i in content.rows("lines").indices) fields += DraftContent.lineFields.map { "lines.$i.$it" }
-    for (path in fields) {
-        val name = when (val last = path.substringAfterLast('.')) { "0" -> "line1"; "1" -> "line2"; else -> last }
-        val value = content.draftAt(path).text("value")
-        if (value.isNotEmpty()) NessieValueRow(session.draftText("fields." + name), value)
+    for (path in fields) DraftPreviousValue(session, content, path)
+    for (index in content.rows("lines").indices) {
+        NessieNotice(session.draftText("line", "number" to index + 1))
+        for (field in DraftContent.lineFields) DraftPreviousValue(session, content, "lines.$index.$field")
+        val tax = content.draftAt("lines.$index.tax").obj("value")
+        val mode = tax.text("mode")
+        if (mode.isNotEmpty()) NessieValueRow(session.draftText("fields.tax"), session.draftText("tax.$mode"))
+        for ((item, component) in tax.rows("components").withIndex()) {
+            val rate = component.text("ratePercent")
+            if (rate.isNotEmpty()) NessieValueRow(session.draftText("fields.rate", "number" to item + 1), rate)
+        }
     }
+}
+
+@Composable
+private fun DraftPreviousValue(session: PageSession, content: JSONObject, path: String) {
+    val name = when (val last = path.substringAfterLast('.')) { "0" -> "line1"; "1" -> "line2"; else -> last }
+    val value = content.draftAt(path).text("value")
+    if (value.isNotEmpty()) NessieValueRow(session.draftText("fields." + name), value)
 }

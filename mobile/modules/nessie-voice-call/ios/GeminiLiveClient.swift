@@ -29,7 +29,7 @@ struct GeminiSetup {
 /// pipeline, session resumption, credential rotation and per-turn usage
 /// snapshots are the parts worth taking verbatim — the credential source is
 /// what changed, from Ledger directly to the Nessie voice routes.
-final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
+final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate, VoiceLiveClient {
     enum Event {
         case connected
         case status(String)
@@ -38,6 +38,10 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         case modelSpeakingChanged(Bool)
         case turnComplete
         case usage([String: Any])
+        /// The next credential was refused for want of credits; this one runs until the date.
+        case creditsExhausted(Date)
+        /// The credential that was refused has since been renewed.
+        case credentialRenewed
         case failed(String, VoiceCallFault?)
         case disconnected
     }
@@ -75,6 +79,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
     var credentialRotationTask: Task<Void, Never>?
     var reconnectAttempt = 0
     var isRotatingCredential = false
+    var isEndingForCredits = false
     var isStopping = false
     var didNotifyDisconnected = false
     var didNotifyConnected = false
@@ -85,35 +90,9 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
     var toolResponsesInFlight = 0
     var resumableAfterToolResponses = true
     var isModelSpeaking = false
-
-    // Audio state.
-    let audioEngine = AVAudioEngine()
-    let playbackEngine = AVAudioEngine()
-    let playerNode = AVAudioPlayerNode()
-    /// Gemini answers at 24 kHz mono PCM16, and the capture side sends 16 kHz.
-    /// Both are ordinary linear-PCM descriptions `AVAudioFormat` always builds,
-    /// so this is a constant rather than a value that can fail — but it is
-    /// written as a fallible lookup so a typo becomes a nil format the pipeline
-    /// refuses, not a launch-time crash.
-    static let playbackFormat = pcm16Format(sampleRate: 24_000)
-    static let captureFormat = pcm16Format(sampleRate: 16_000)
-
-    static func pcm16Format(sampleRate: Double) -> AVAudioFormat? {
-        AVAudioFormat(
-            commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true
-        )
-    }
-
-    let playerFormat = GeminiLiveClient.playbackFormat
-    var inputConverter: AVAudioConverter?
-    var isAudioActive = false
-    var isCapturing = false
-    var isInputMuted = false
     var isHeld = false
-    var routeChangeObserver: NSObjectProtocol?
-    var engineConfigurationObserver: NSObjectProtocol?
-    /// Where captured audio is encoded and written, off the render thread.
-    let audioSendQueue = DispatchQueue(label: "works.nessie.voice.audio-send")
+
+    let audio = VoiceAudioPipeline()
 
     init(
         setup: GeminiSetup,
@@ -124,6 +103,16 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         self.credentialProvider = credentialProvider
         self.toolHandler = toolHandler
         super.init()
+        audio.isReady = { [weak self] in self?.isReadyForRealtimeInput == true }
+        audio.onAudio = { [weak self] data in
+            self?.sendRealtimeInput([
+                "audio": ["mimeType": "audio/pcm;rate=16000", "data": data.base64EncodedString()]
+            ])
+        }
+        audio.onStatus = { [weak self] reason in self?.emitStatus(reason) }
+        audio.onFailure = { [weak self] error in
+            self?.onEvent?(.failed("The call audio stopped.", .unexpected(error, during: .audio)))
+        }
     }
 
     /// Opens the socket and waits for `setupComplete`.
@@ -138,7 +127,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         let credential = try await credentialProvider(false)
         guard !isStopping else { throw CancellationError() }
         apply(credential)
-        observeAudioRouteChanges()
+        audio.observeRouteChanges()
         connectWebSocket(accessToken: credential.accessToken)
         scheduleCredentialRotation()
 
@@ -171,8 +160,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         credentialRotationTask?.cancel()
         credentialRotationTask = nil
         isRotatingCredential = false
-        stopObservingAudioRouteChanges()
-        stopAudioEngines()
+        audio.shutDown()
         isSocketOpen = false
         isReadyForRealtimeInput = false
         isModelSpeaking = false
@@ -189,39 +177,25 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
 
     /// Starts I/O after CallKit activates its `AVAudioSession`.
     func activateAudio() throws {
-        guard !isStopping, !isAudioActive else { return }
-        isAudioActive = true
-        do {
-            try startPlayback()
-            if isReadyForRealtimeInput {
-                try startCapture()
-            }
-        } catch {
-            stopAudioEngines()
-            throw error
-        }
+        guard !isStopping else { return }
+        try audio.activate()
     }
 
     /// Stops I/O but leaves the socket connected, so a CallKit reactivation
     /// continues the same conversation rather than starting a second one.
     func deactivateAudio() {
-        stopAudioEngines()
+        audio.deactivate()
     }
 
     func setInputMuted(_ isMuted: Bool) {
-        isInputMuted = isMuted
+        audio.setInputMuted(isMuted)
     }
 
-    /// The platform took the call. Input stops entirely — see `send(buffer:)`
-    /// for why this is not the same as muting.
     func setHeld(_ held: Bool) {
         guard isHeld != held else { return }
         isHeld = held
-        if held {
-            isModelSpeaking = false
-            playerNode.stop()
-            playerNode.play()
-        }
+        audio.setHeld(held)
+        if held { isModelSpeaking = false }
         emitStatus(held ? "Call on hold" : "Call resumed")
     }
 
@@ -233,8 +207,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func resetForConnect() {
-        isAudioActive = false
-        isCapturing = false
+        audio.reset()
         didNotifyConnected = false
         didNotifyDisconnected = false
         didSeedContext = false
@@ -253,6 +226,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         credentialRotationTask = nil
         reconnectAttempt = 0
         isRotatingCredential = false
+        isEndingForCredits = false
         isStopping = false
     }
 
@@ -268,17 +242,8 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
 
 enum GeminiLiveError: LocalizedError {
     case setupTimedOut
-    case noMicrophoneInput
-    case audioFormatUnavailable
 
     var errorDescription: String? {
-        switch self {
-        case .setupTimedOut:
-            return "The voice service did not finish connecting."
-        case .noMicrophoneInput:
-            return "No microphone input is available."
-        case .audioFormatUnavailable:
-            return "This device could not open the call's audio format."
-        }
+        "The voice service did not finish connecting."
     }
 }

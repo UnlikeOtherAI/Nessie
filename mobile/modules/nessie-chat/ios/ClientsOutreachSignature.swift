@@ -35,6 +35,8 @@ import SwiftUI
   var canToggle: Bool { configured && settings != .null && settings["canManage"].yes }
   var canTurnOn: Bool { configured && !isEnabled && settings["canManage"].yes }
   var canAdd: Bool { !configured && (catalog["canManageTeam"].yes || overview["canManage"].yes) }
+  /// Whether there is anything to draw.
+  var shows: Bool { !choices.isEmpty || !parts.isEmpty || canTurnOn || canAdd || !error.isEmpty }
   private var path: String { "/api/v1/identity/accounts/" + account + "/signature" }
 
   func load(_ api: ChatAPI, account: String, address: String) async {
@@ -62,7 +64,7 @@ import SwiftUI
       parts = settings["enabled"].yes ? written() : []
     } catch {
       guard request == read, !Task.isCancelled else { return }
-      settings = .null; parts = []; self.error = error.localizedDescription
+      settings = .null; parts = []; self.error = reachOutboxRefusal(error, reachText("b.problem.load"))
     }
   }
 
@@ -73,7 +75,7 @@ import SwiftUI
       let choice: Any = id.isEmpty ? NSNull() as Any : id
       try await api.get("/api/v1/comms/email-signature/choice", "PUT", ["signatureId": choice])
       await load(api, account: account, address: address)
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = reachOutboxRefusal(error) }
   }
 
   func setEnabled(_ enabled: Bool, api: ChatAPI) async {
@@ -82,7 +84,7 @@ import SwiftUI
     do {
       settings = try await api.get(path, "PUT", ["enabled": enabled]); error = ""
       parts = settings["enabled"].yes ? written() : []
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = reachOutboxRefusal(error) }
   }
 
   func turnOn(_ api: ChatAPI) async {
@@ -223,6 +225,7 @@ struct ReachSignature: View {
   }
   var body: some View {
     Group {
+      if !signature.shows { LoadStandIn() }
       if !signature.choices.isEmpty {
         Picker(reachText("s.library.myChoice"), selection: Binding(get: { signature.catalog["signatureId"].text },
           set: { new in Task { await signature.choose(new, api: api, address: endpoint["address"].text) } })) {
@@ -252,7 +255,7 @@ private struct ReachSignatureImage: View {
   @State private var image: UIImage?
   var body: some View {
     Group {
-      if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 90) }
+      if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 90) } else { LoadStandIn() }
     }.task(id: id) {
       image = nil
       if let data = try? await api.bytes("/api/attachments/" + id), !Task.isCancelled { image = UIImage(data: data) }

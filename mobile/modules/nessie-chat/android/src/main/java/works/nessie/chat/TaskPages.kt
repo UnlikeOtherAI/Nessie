@@ -51,7 +51,7 @@ internal fun TasksPage(session: PageSession) {
     val trail = if (uri.getQueryParameter("scope") == scope && cursor.isNotBlank())
         uri.getQueryParameters("trail").takeLast(100) + cursor else emptyList()
 
-    // The host replaces this history entry. Back from a record and Open in web keep the same queue.
+    // The host replaces this history entry. Back from a record keeps the same queue.
     fun show(assignee: String = who, status: String = state, limit: String = size, cursors: List<String> = emptyList()) {
         val address = uri.buildUpon().clearQuery().appendQueryParameter("assignee", assignee)
             .appendQueryParameter("state", status).appendQueryParameter("limit", limit)
@@ -86,10 +86,14 @@ internal fun TasksPage(session: PageSession) {
             items(rows) { row ->
                 val task = row.obj("task")
                 val title = task.text("title")
-                val due = t.date(task.text("dueDate"))
+                // Past its date and still to be done, as the web marks it.
+                val overdue = parseTime(task.text("dueDate"))?.before(Date()) == true &&
+                    task.text("status") !in setOf("done", "cancelled")
+                val date = t.date(task.text("dueDate"))
+                val due = if (overdue) t("tasks.overdue") + " · " + date else date
                 NessieListRow(title = title, subtitle = listOf(row.text("clientLabel"), task.text("assigneeName"))
                     .filter(String::isNotEmpty).joinToString(" · "), meta = due, accessory = NessieRowAccessory.Chevron,
-                    onClick = { session.open("/comms/tasks/${segment(task.id)}") })
+                    destructive = overdue, onClick = { session.open("/comms/tasks/${segment(task.id)}") })
                 NessieDivider()
             }
             val next = response.obj("meta").text("nextCursor")
@@ -113,8 +117,15 @@ internal fun TaskDetailPage(session: PageSession) {
     val creating = id == "new"
     val actions = rememberActions()
     val read = readPage(session.route.owner, actions.version) {
-        if (creating) JSONObject() else session.get("$tasks/${segment(id)}")
+        if (creating) JSONObject() else try {
+            session.get("$tasks/${segment(id)}")
+        } catch (refused: PageFailure) {
+            if (refused.detail?.optString("code") != "CLIENT_TASK_NOT_FOUND") throw refused
+            JSONObject().put("ticketOnly", true)
+        }
     }
+    // A ticket no client has is the board's own ticket.
+    if (read.value?.optBoolean("ticketOnly") == true) return TicketByIdPage(session, id)
     var saved by remember(actions.version, session.route.revision) { mutableStateOf<JSONObject?>(null) }
     val item = saved ?: read.value
     val task = item?.obj("task") ?: JSONObject()

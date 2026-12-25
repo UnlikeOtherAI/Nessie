@@ -1,0 +1,74 @@
+{
+  "native.bridge.unavailable": {
+    "en-GB": "T3 Code on this computer is not connected to Nessie.",
+    "en-US": "T3 Code on this computer is not connected to Nessie.",
+    "cs": "T3 Code v tomto počítači není připojený k Nessie.",
+    "de": "T3 Code auf diesem Computer ist nicht mit Nessie verbunden.",
+    "es": "T3 Code de este ordenador no está conectado a Nessie.",
+    "fr": "T3 Code sur cet ordinateur n’est pas connecté à Nessie.",
+    "it": "T3 Code su questo computer non è collegato a Nessie."
+  },
+  "native.bridge.offline": {
+    "en-GB": "T3 Code is not running on this computer.",
+    "en-US": "T3 Code is not running on this computer.",
+    "cs": "T3 Code v tomto počítači neběží.",
+    "de": "T3 Code läuft auf diesem Computer nicht.",
+    "es": "T3 Code no se está ejecutando en este ordenador.",
+    "fr": "T3 Code n’est pas en cours d’exécution sur cet ordinateur.",
+    "it": "T3 Code non è in esecuzione su questo computer."
+  },
+  "native.bridge.disabled": {
+    "en-GB": "Nessie cannot use T3 Code on this computer. Check that it is installed and allowed there.",
+    "en-US": "Nessie cannot use T3 Code on this computer. Check that it is installed and allowed there.",
+    "cs": "Nessie nemůže v tomto počítači používat T3 Code. Zkontrolujte, že je tam nainstalovaný a povolený.",
+    "de": "Nessie kann T3 Code auf diesem Computer nicht nutzen. Prüfen Sie, ob es dort installiert und erlaubt ist.",
+    "es": "Nessie no puede usar T3 Code en este ordenador. Comprueba que esté instalado y permitido allí.",
+    "fr": "Nessie ne peut pas utiliser T3 Code sur cet ordinateur. Vérifiez qu’il y est installé et autorisé.",
+    "it": "Nessie non può usare T3 Code su questo computer. Controlla che sia installato e consentito."
+  },
+  "native.bridge.timeout": {
+    "en-GB": "T3 Code on this computer did not answer in time.",
+    "en-US": "T3 Code on this computer did not answer in time.",
+    "cs": "T3 Code v tomto počítači neodpověděl včas.",
+    "de": "T3 Code auf diesem Computer hat nicht rechtzeitig geantwortet.",
+    "es": "T3 Code de este ordenador no respondió a tiempo.",
+    "fr": "T3 Code sur cet ordinateur n’a pas répondu à temps.",
+    "it": "T3 Code su questo computer non ha risposto in tempo."
+  },
+  "native.bridge.busy": {
+    "en-GB": "This computer has too many T3 Code requests waiting. It will be tried again.",
+    "en-US": "This computer has too many T3 Code requests waiting. It will be tried again.",
+    "cs": "Na tomto počítači čeká příliš mnoho požadavků na T3 Code. Zkusí se to znovu.",
+    "de": "Auf diesem Computer warten zu viele T3-Code-Anfragen. Es wird erneut versucht.",
+    "es": "Este ordenador tiene demasiadas solicitudes de T3 Code en espera. Se volverá a intentar.",
+    "fr": "Cet ordinateur a trop de requêtes T3 Code en attente. Un nouvel essai aura lieu.",
+    "it": "Questo computer ha troppe richieste a T3 Code in attesa. Si riproverà."
+  },
+  "native.bridge.changed": {
+    "en-GB": "The connection to this computer changed while it was answering. It will be tried again.",
+    "en-US": "The connection to this computer changed while it was answering. It will be tried again.",
+    "cs": "Připojení k tomuto počítači se během odpovědi změnilo. Zkusí se to znovu.",
+    "de": "Die Verbindung zu diesem Computer hat sich während der Antwort geändert. Es wird erneut versucht.",
+    "es": "La conexión con este ordenador cambió mientras respondía. Se volverá a intentar.",
+    "fr": "La connexion à cet ordinateur a changé pendant sa réponse. Un nouvel essai aura lieu.",
+    "it": "La connessione a questo computer è cambiata durante la risposta. Si riproverà."
+  },
+  "native.bridge.missing": {
+    "en-GB": "T3 Code no longer has this session on this computer.",
+    "en-US": "T3 Code no longer has this session on this computer.",
+    "cs": "T3 Code v tomto počítači už tuto relaci nemá.",
+    "de": "T3 Code auf diesem Computer hat diese Sitzung nicht mehr.",
+    "es": "T3 Code de este ordenador ya no tiene esta sesión.",
+    "fr": "T3 Code sur cet ordinateur n’a plus cette session.",
+    "it": "T3 Code su questo computer non ha più questa sessione."
+  },
+  "native.bridge.failed": {
+    "en-GB": "This session could not be read from the computer.",
+    "en-US": "This session could not be read from the computer.",
+    "cs": "Tuto relaci se nepodařilo z počítače načíst.",
+    "de": "Diese Sitzung konnte nicht vom Computer gelesen werden.",
+    "es": "No se pudo leer esta sesión desde el ordenador.",
+    "fr": "Impossible de lire cette session depuis l’ordinateur.",
+    "it": "Non è stato possibile leggere questa sessione dal computer."
+  }
+}

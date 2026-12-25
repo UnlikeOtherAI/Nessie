@@ -121,6 +121,11 @@ internal fun BankConnections(session: PageSession) {
                     }
                 }
             }
+            NessiePageMargin {
+                NessieButton(session.finance("common.helpRail.guide"), {
+                    urls.openUri("https://nessie.works/docs/clients#finance-bank-reconciliation")
+                })
+            }
         }
     }
 }
@@ -133,7 +138,7 @@ private fun BankConnectionDetail(
     NessieSection(title = row.text("institution").ifEmpty { session.connection("bank") }) {
         NessieValueRow(session.connection("state"), session.connection("status." + row.text("status")))
         if (row.text("environment") == "sandbox") NessieNotice(session.connection("sandbox"))
-        if (!row.isNull("refreshedAt")) NessieNotice(session.connection("asOf", "date" to row.text("refreshedAt")))
+        if (!row.isNull("refreshedAt")) NessieNotice(session.connection("asOf", "date" to session.copy.date(row.text("refreshedAt"))))
         for ((action, label) in mapOf("start" to "resume", "finish" to "check", "refresh" to "refresh")) {
             if (allows(action, row, data)) NessieButton(session.connection(label), { execute(action, row.id) })
         }

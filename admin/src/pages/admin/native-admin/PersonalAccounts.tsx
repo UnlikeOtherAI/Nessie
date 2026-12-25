@@ -6,6 +6,7 @@ import { useCalendarVisibility, useSetCalendarVisibility } from '../../../facade
 import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 import { RedirectRoute } from '../../../navigation/RedirectRoute'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { TAB_COPY, useConnectedAccounts } from '../../settings/ConnectionsPage'
 import { useProjectConnections } from '../../settings/connections/ProjectToolConnections'
 import { useCalendarSharing } from '../../../components/features/calendar-sharing/CalendarSharingPanel'
@@ -20,9 +21,10 @@ import { PersonalPlans } from './PersonalPlans'
 
 export default function PersonalAccounts({ publish }: AdminPublisher) {
   const { search } = useLocation()
+  const settingsPath = usePersonalSettingsPath()
   const params = new URLSearchParams(search)
   if (params.get('connected') === 'google' || params.get('provider') === 'google') {
-    return <RedirectRoute to={'/admin/personal/google' + search} />
+    return <RedirectRoute to={settingsPath('/settings/google' + search)} />
   }
   return <Accounts publish={publish} />
 }
@@ -80,6 +82,7 @@ function ProjectTools({ accounts, ...frame }: Section) {
 function Mail({ accounts, connected, ...frame }: Section & { connected: () => void }) {
   const { t, openRoute, calendar, connections, needsCalendar, refused, readOnly } = useCalendarSharing()
   const { state } = useAdminList()
+  const settingsPath = usePersonalSettingsPath()
   const current = useCalendarVisibility()
   const save = useSetCalendarVisibility()
   const [adding, show] = useState(false)
@@ -87,7 +90,8 @@ function Mail({ accounts, connected, ...frame }: Section & { connected: () => vo
   const close = () => show(false)
   const items: AdminItem[] = [...frame.items, { id: 'connect', kind: 'button', label: t('page.connectMailboxAction'),
     primary: true, run: () => show(true) }, ...useTransferItems(), ...accounts,
-  { id: 'google', kind: 'row', label: t('googlePage.manage'), run: () => void openRoute('/admin/personal/google') },
+  { id: 'google', kind: 'row', label: t('googlePage.manage'),
+    run: () => void openRoute(settingsPath('/settings/google')) },
   { id: 'calendar', kind: 'row', label: t('calendarSharing.openTeamCalendar'), detail: t('calendarSharing.description'),
     run: () => void openRoute('/calendar') }]
   if (current.isError) items.push({ id: 'visibility-error', kind: 'notice', tone: 'danger', label: t('page.accountListError') })

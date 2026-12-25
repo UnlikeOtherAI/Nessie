@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Format text, leave notes and compare versions in the Android app",
+  "changes": [
+    "In a document, select words to make them bold, italic or a link.",
+    "Select a passage and choose Add note. The passage stays marked, and tapping it opens the note and its replies. You need permission to edit the document to add a note.",
+    "Open an earlier version of a document to see what was removed and added since, marked in one text.",
+    "Format an email as you write it, or tap Plain to send it exactly as typed.",
+    "Tap a Nessie link in a message, a document or an email to open it in the app, in the team it belongs to."
+  ]
+}

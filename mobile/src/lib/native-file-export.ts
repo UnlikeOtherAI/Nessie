@@ -18,19 +18,12 @@ export type NativeExportFile = {
   remove: () => void
 }
 
-export const fileExportResultScript = (result: FileExportResult): string =>
-  `window.dispatchEvent(new CustomEvent('nessie:native-file-export-result', { detail: ${JSON.stringify(result)} }));`
-
 export const isFileExportMessage = (value: unknown): value is FileExportMessage => {
   if (!value || typeof value !== 'object') return false
   const msg = value as Partial<FileExportMessage>
   return msg.type === 'nessie:file-export' && typeof msg.id === 'string'
     && /^[\w-]{1,80}$/.test(msg.id)
     && ['begin', 'chunk', 'finish', 'cancel'].includes(msg.action ?? '')
-}
-
-export const isNativeFileExportSource = (source: string, adminUrl: string): boolean => {
-  try { return new URL(source).origin === new URL(adminUrl).origin } catch { return false }
 }
 
 /** One short-lived byte transfer, with strict ordering and no credential/URL API. */

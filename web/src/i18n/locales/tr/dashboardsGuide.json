@@ -69,7 +69,8 @@
     "after": [
       "Düzenleme her sürükleme ya da yeniden boyutlandırmanın sonunda kaydedilir: başlığın altındaki satır önce <strong>Kaydediliyor…</strong>, ardından <strong>Kaydedildi</strong> yazar. <strong>Bitti</strong> yalnızca düzenlemeden çıkar; kaydedilecek ya da atılacak bir şey yoktur. Siz düzenlerken bir başkası gösterge panelini değiştirdiyse, satır <strong>Az önce bir başkası tarafından güncellendi</strong> der ve gösterge paneli onların değişikliğiyle yeniden yüklenir.",
       "Bir gösterge paneli geniş, orta ve telefon genişliğindeki ekranlar için ayrı bir düzen tutar. Baktığınız düzeni düzenlersiniz.",
-      "Bir sohbetin yanında açılan bir gösterge paneli de aynı şekilde düzenlenir; <strong>Düzeni düzenle</strong> ve <strong>Bitti</strong> ile."
+      "Bir sohbetin yanında açılan bir gösterge paneli de aynı şekilde düzenlenir; <strong>Düzeni düzenle</strong> ve <strong>Bitti</strong> ile.",
+      "Panoyu telefon ve tablet uygulamalarında da düzenleyebilirsiniz: sağ üstteki menüden <strong>Düzenle</strong>’yi seçin, ardından bir bileşeni tutamacından sürükleyin ya da menüsündeki taşıma ve boyut seçeneklerini kullanın. Telefon tek sütun gösterir; burada bileşenlerin sırasını ve yüksekliğini değiştirirsiniz. Daha geniş bir ekranda genişliklerini de değiştirebilir ve onları yan yana koyabilirsiniz."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "<strong>Bileşen ekle</strong>’yi seçin. Bileşen gösterge panelinin altında görünür; ait olduğu yere sürükleyin."
     ],
     "after": [
-      "Panel, bileşeni en sade biçimiyle ekler ve zaten var olan kaynakları kullanır. Yeni bir kaynak bağlamak, bir bileşeni değiştirmek ya da kaldırmak ya da önceki bir dönemle karşılaştırma, bir kartta trend çizgisi, çizgi yerine sütunlar ya da bir tabloda durum etiketleri eklemek için Dashboard Designer’a sorun."
+      "Panel, bileşeni en sade biçimiyle ekler ve zaten var olan kaynakları kullanır. Yeni bir kaynak bağlamak, bir bileşeni değiştirmek ya da kaldırmak ya da önceki bir dönemle karşılaştırma, bir kartta trend çizgisi, çizgi yerine sütunlar ya da bir tabloda durum etiketleri eklemek için Dashboard Designer’a sorun. Telefon ve tablet uygulamalarında bir bileşeni kendiniz de değiştirebilir ya da kaldırabilirsiniz: panoyu düzenlerken bileşenin menüsünden <strong>Düzenle</strong>’yi ya da <strong>Kaldır</strong>’ı seçin."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Kontrol edin what changed üzerinde bir dashboard",
     "steps": [
-      "Açın dashboard ve choose <strong>History</strong>.",
+      "Açın dashboard ve choose <strong>History</strong>. Telefon ve tablet uygulamalarında sağ üstteki menüden <strong>Sürümler</strong>’i seçin.",
       "In <strong>sürümler</strong>, check when dashboard changed, what changed ve whether bir ajan made change."
     ],
     "after": [

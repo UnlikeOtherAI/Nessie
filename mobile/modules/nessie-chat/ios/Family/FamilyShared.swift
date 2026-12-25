@@ -293,10 +293,14 @@ struct FamilyPerson: Identifiable, Equatable {
   let id: String
   let name: String
   let isSelf: Bool
+  let colour: String
 
   static func roster(_ users: [ChatValue], viewer: String) -> [FamilyPerson] {
-    let people = users.map { FamilyPerson(id: $0.id, name: $0["displayName"].text, isSelf: $0.id == viewer) }
-    return people.filter(\.isSelf) + people.filter { !$0.isSelf }
+    let ordered = users.filter { $0.id == viewer } + users.filter { $0.id != viewer }
+    let colours = FamilyColour.inTurn(ordered.map { (id: $0.id, chosen: $0["colour"].text) })
+    return ordered.map {
+      FamilyPerson(id: $0.id, name: $0["displayName"].text, isSelf: $0.id == viewer, colour: colours[$0.id] ?? "")
+    }
   }
 }
 

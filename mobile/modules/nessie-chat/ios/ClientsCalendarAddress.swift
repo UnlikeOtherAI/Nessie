@@ -6,6 +6,13 @@ func calendarText(_ key: String, _ values: [String: String] = [:]) -> String {
   }
 }
 
+/// Why the calendar refused, in the person's language: this app's own sentence, else one that says to try again.
+/// The server's words are English and are never shown.
+func calendarReason(_ error: Error, loading: Bool = false) -> String {
+  if let failure = error as? ChatFailure, failure.status == nil { return failure.message }
+  return loading ? L("Something went wrong") : calendarText("saveFailed")
+}
+
 func calendarName(_ calendar: ChatValue) -> String {
   calendar["kind"].text == "person" ? calendarText("nessie.kind.person") : calendar.label
 }

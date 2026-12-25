@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import test from 'node:test'
 import { contrastRatio, rgbToHex } from '@nessie/schemas/colour'
 import { mixColor } from './chrome-transition'
-import { parseRgb } from './webview-inject'
+import { parseRgb } from './native-colour'
 
 import {
   NATIVE_CREATION_ACTION_SIZE,
@@ -31,26 +31,16 @@ test('Apple creation rows retain the web create menu hue pairs', () => {
   })
 })
 
-test('Android creation marks use the visible sheet ink across themes', () => {
-  for (const [text, surface] of [['#172346', '#ffffff'], ['#f0e6fa', '#111827'], ['#31221d', '#fff9ed']]) {
-    for (const option of NATIVE_CREATION_OPTIONS) {
-      assert.deepEqual(nativeCreationOptionColors(option.action, { monochrome: true, surface, text }),
-        { glyph: text, wash: text, washOpacity: 0.12 })
-    }
-  }
-})
-
 test('Apple creation glyphs stay readable on daylight and midnight badges', () => {
   for (const [text, surface] of [['#111827', '#ffffff'], ['#e5e7eb', '#111827']]) {
     for (const option of NATIVE_CREATION_OPTIONS) {
-      const colors = nativeCreationOptionColors(option.action, { monochrome: false, surface, text })
+      const colors = nativeCreationOptionColors(option.action, { surface, text })
       const [r, g, b] = parseRgb(mixColor(surface, colors.wash, colors.washOpacity))!
       const fill = rgbToHex({ r: r / 255, g: g / 255, b: b / 255 })
       assert.ok(contrastRatio(fill, colors.glyph) >= 4.5, `${option.action} on ${surface}`)
     }
   }
-  assert.equal(nativeCreationOptionColors('agent', { monochrome: false, surface: '#111827', text: '#e5e7eb' }).glyph,
-    '#e5e7eb')
+  assert.equal(nativeCreationOptionColors('agent', { surface: '#111827', text: '#e5e7eb' }).glyph, '#e5e7eb')
 })
 
 test('Ticket follows Message: the row directly above the Message button', () => {
@@ -67,16 +57,16 @@ test('Ticket follows Message: the row directly above the Message button', () => 
 })
 
 test('the native menu omits project creation when the admin hides it', () => {
-  assert.deepEqual(visibleNativeCreationOptions(true, false).map(({ action }) => action),
-    ['channel', 'agent', 'ticket'])
+  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: false, ticket: true })
+    .map(({ action }) => action), ['channel', 'agent', 'ticket'])
 })
 
-test('Ticket is a row only for somebody the admin says has a project', () => {
-  assert.deepEqual(
-    visibleNativeCreationOptions(false).map((option) => option.action),
-    ['project', 'channel', 'agent'],
-  )
-  assert.deepEqual(visibleNativeCreationOptions(true), NATIVE_CREATION_OPTIONS)
+test('Ticket is a row only for somebody with a project, and Agent for somebody with Admin', () => {
+  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: true, ticket: false })
+    .map(({ action }) => action), ['project', 'channel', 'agent'])
+  assert.deepEqual(visibleNativeCreationOptions({ agent: false, project: true, ticket: true })
+    .map(({ action }) => action), ['project', 'channel', 'ticket'])
+  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: true, ticket: true }), NATIVE_CREATION_OPTIONS)
 })
 
 test('every badge draws the web menu glyph, a Font Awesome 6 solid icon, at one size', () => {
@@ -110,7 +100,7 @@ test('the sheet takes the colours of the list beneath it', () => {
     listText: '#1d1d1d',
     listTextMuted: '#4a4a4a',
   }), { mutedText: '#4a4a4a', surface: 'rgb(255, 255, 255)', text: '#1d1d1d' })
-  // An admin that predates the list palette: the chrome palette it does send.
+  // Before a theme has named the list's colours: the chrome's.
   assert.deepEqual(nativeCreationSheetPalette({
     ...chrome,
     listSurface: null,

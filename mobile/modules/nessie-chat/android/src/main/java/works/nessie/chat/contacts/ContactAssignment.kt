@@ -79,17 +79,37 @@ internal fun ContactAssignment(
         if (resultId.isNotEmpty() && resultId != contact.id) session.open(contactPath(resultId))
         else actions.refresh()
     }
+    val permissions = session.contacts("assignment.permissionsChanged")
+    val authorityChanged = session.contacts("assignment.authorityChanged")
+    val gone = session.contacts("assignment.contactGone")
+    val changed = session.contacts("assignment.changedElsewhere")
+    // The refusal's code says which of our sentences applies; a moved contact is read again.
+    fun refusal(fallback: String): (Exception) -> String = { error ->
+        val code = error.refusalCode
+        val status = error.refusalStatus
+        if (status == 409 || status == 404) actions.refresh()
+        when {
+            code == "CONTACT_FORBIDDEN" || status == 403 -> permissions
+            code == "CRM_AUTHORITY_CHANGED" || code == "CRM_UNAVAILABLE" -> authorityChanged
+            code == "CONTACT_MERGED" || status == 404 -> gone
+            status == 409 -> changed
+            else -> fallback
+        }
+    }
+    val unlinkFailure = session.contacts("assignment.unlinkFailed")
     val idle = actions.busy == null
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     // Creation and assignment have independent receipts. A failed second step must
     // never put the person back into a form that creates a second record.
     created?.target?.let { target ->
         if (idle && actions.error == null) PageNote(saveFailure)
-        PageButton(session.copy("Try again"), idle) { actions.submit("assign", saveFailure) { assign(target) } }
+        PageButton(session.copy("Try again"), idle) {
+            actions.submitRecovering("assign", refusal(saveFailure)) { assign(target) }
+        }
         return
     }
     if (current != null) PageButton(session.contacts("assignment.unlink"), idle) {
-        actions.submit("assign", saveFailure) { assign(null) }
+        actions.submitRecovering("assign", refusal(unlinkFailure)) { assign(null) }
     }
     val grant = LocalGrantRevision.current
     val catalog = readPageWithPolicy(Triple(team, provider, grant), actions.version, clearOnAccessLoss = true) {
@@ -138,6 +158,15 @@ internal fun ContactAssignment(
             }
             PageButton(session.inbox("crm.assignment.$label", "name" to query), idle) { creating = true }
         }
+        if (query.isEmpty() && active == "person") contact.rows("suggestions")
+            .filter { it.text("kind") == "link" && it.optJSONObject("record") != null }.forEach { suggestion ->
+                val record = suggestion.obj("record")
+                val target = assignmentTarget("person", record, authority, team, objectId)
+                PageButton(session.contacts("assignment.suggested") + " · " + record.clientsLabel(),
+                    idle && target != null) {
+                    if (target != null) actions.submitRecovering("assign", refusal(saveFailure)) { assign(target) }
+                }
+            }
         key(active, query, objectId, grant) {
             var earlier by remember { mutableStateOf(emptyList<JSONObject>()) }
             var cursor by remember { mutableStateOf("") }
@@ -146,13 +175,14 @@ internal fun ContactAssignment(
                 session.get(clientsQuery(path, "teamId" to team, "query" to query, "cursor" to cursor,
                     "limit" to if (active == "person") "" else "10", "objectId" to scope.objectId))
             }
-            ClientsRead(session, page, actions, failure) { result ->
+            if (query.isNotEmpty()) ClientsRead(session, page, actions,
+                session.contacts("assignment.searchFailed")) { result ->
                 val rows = earlier + result.rows("records")
                 if (rows.isEmpty()) PageNote(session.inbox("crm.assignment.noResults"))
                 rows.forEach { row ->
                     val target = assignmentTarget(active, row, authority, team, objectId)
                     PageButton(row.clientsLabel(), idle && target != null) {
-                        if (target != null) actions.submit("assign", saveFailure) { assign(target) }
+                        if (target != null) actions.submitRecovering("assign", refusal(saveFailure)) { assign(target) }
                     }
                 }
                 val next = result.text("nextCursor")

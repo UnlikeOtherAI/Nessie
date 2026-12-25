@@ -1,6 +1,6 @@
 import Foundation
 
-struct PayableDraft {
+struct PayableDraft: Equatable {
   let action: String
   let supplier: String
   let bill: ChatValue

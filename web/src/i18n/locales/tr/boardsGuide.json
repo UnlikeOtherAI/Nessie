@@ -93,7 +93,6 @@
       "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür."
     ],
     "after": [
-      "iPhone veya iPad’de açıklamaya bir ekran görüntüsü yapıştırın ya da fotoğraf arşivinden bir fotoğraf seçin.",
       "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır."
     ]
   },
@@ -125,7 +124,7 @@
     ],
     "items": [
       "<strong>Yorumlar</strong>: alttaki kutuya yazın ve <strong>Gönder</strong>’i seçin. <strong>Ekle</strong>, bir belge ya da ek olarak bir dosya ekler. Kendi yorumlarınız, menülerinden düzenlenebilir ya da silinebilir.",
-      "<strong>Ekler</strong>: <strong>Dosya yükle</strong> ya da dosyaları listeye sürükleyin. Bir dosyayı kaldırmak onu, adınız ve isteğe bağlı bir nedenle kaldırılmış olarak işaretler; yine de indirilebilir.",
+      "<strong>Ekler</strong>: <strong>Dosya yükle</strong> ya da dosyaları listeye sürükleyin. Bir dosyayı kaldırmak onu, adınız ve isteğe bağlı bir nedenle kaldırılmış olarak işaretler; yine de indirilebilir. Önizlemek için bir dosya seçin; ses ve video önizlemede oynatılır.",
       "<strong>Belgeler</strong>: projenin Belgeler bölümünden bir belge ya da klasör bağlayın, bir dosya yükleyin ya da göreve ait bir <strong>Yeni not</strong> ya da <strong>Yeni spreadsheet</strong> başlatın. Bağlı bir belgeyi seçerek Belgeler’de açın; burada dosya indirilebilir. Bağlanan her belge daha sonra bu görevi <strong>Bağlı görevler</strong> başlığı altında listeler.",
       "<strong>Etiketler</strong>: mevcut olanları seçin ya da yeni bir ad yazıp oluşturun. <strong>Etiketleri yönet…</strong>, panonun etiket ayarlarını açar.",
       "<strong>Etkinlik</strong>: kaydın üçüncü sekmesi, kayıt var olduğu sürece neyin değiştiğini ve kimin değiştirdiğini en yeniden başlayarak listeler. Bir değişiklik artık açamayacağınız bir şeyi adlandırıyorsa liste orada durur ve bunu söyler."

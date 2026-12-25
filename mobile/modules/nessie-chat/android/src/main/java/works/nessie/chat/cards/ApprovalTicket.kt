@@ -70,7 +70,8 @@ internal fun ApprovalTicket(
         if (context.optBoolean("publicationUnconfirmed")) UnknownPublication(t)
         if (context.optBoolean("publicationPosted")) {
             NessieText(if (context.optBoolean("publicationNotCopied")) {
-                t("The comment was posted to Linear. It was not added to this ticket in Nessie. Check Linear to view it.")
+                t("The comment was posted to Linear. It was not added to this ticket in Nessie. " +
+                    "Check Linear to view it.")
             } else t("The comment was posted to Linear."))
         }
     } else {
@@ -99,7 +100,6 @@ internal fun ApprovalTicket(
         if (draft.text("state") == "unknown") UnknownPublication(t)
         if (live && unavailable.isNotEmpty()) {
             NessieNotice(t("Screenshot unavailable. The comment cannot be approved."), tone = NessieTone.Warning)
-            NessieLink(t("Open in web"), { card.session.emit("present-web") })
         } else if (live && !ready) {
             NessieNotice(t("Review every screenshot before approving."), tone = NessieTone.Info)
         }

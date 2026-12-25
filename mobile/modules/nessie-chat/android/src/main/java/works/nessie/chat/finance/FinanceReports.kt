@@ -119,11 +119,7 @@ private fun CashReport(report: ReportAddress) {
     var saved by remember { mutableStateOf(false) }
     FinanceRead(session, actions, { report.cash() }) { data, current ->
         val open: (String) -> Unit = { if (current()) session.open(it) }
-        val balances = data.rows("balances")
-        NessieSection(title = session.reportText("cashBalances")) {
-            if (balances.isEmpty()) NessieNotice(session.reportText("noAccounts"))
-            for (row in balances) NessieValueRow(row.text("currency"), financeAmount(row, session.copy.locale))
-        }
+        FinanceCashBalances(session, JSONObject().put("balances", data.opt("balances")).put("through", report.until))
         NessiePageMargin { NessieNotice(session.reportText("cashFlowHelp")) }
         for (row in data.rows("totals")) {
             val currency = row.text("currency")
@@ -156,7 +152,7 @@ private fun CashReport(report: ReportAddress) {
                 }
             }
             for (item in data.rows("exports")) for (format in listOf("csv", "json")) {
-                val label = session.finance("cashReports.download$format", "date" to item.text("savedAt"))
+                val label = session.finance("cashReports.download$format", "date" to session.copy.date(item.text("savedAt")))
                 FinanceDownload(session, label, "cash-report-" + report.since + "--" + report.until + "." + format,
                     "cash/reports/exports/" + item.id + "/" + format, current)
             }

@@ -138,7 +138,7 @@
         "Det finns inga formler och inga kopplingar mellan rader i olika tabeller. Den enda uppslagningen mellan tabeller är filtret <strong>finns i en annan tabells kolumn</strong>.",
         "”Den här veckan”, ”förra månaden” och ”de senaste 30 dagarna” räknas i UTC.",
         "Ett spreadsheet som importeras från Dokument läses i sin senast sparade version.",
-        "En tabell fungerar i telefonen som en lista: sök, öppna en rad för att redigera dess fält, eller välj <strong>Visa som tabell</strong> för hela rutnätet.",
+        "I apparna visar en iPad eller en Android-surfplatta en tabell som ett rutnät som du kan redigera, klistra in i och ställa in kolumnbredder i. På en telefon är en tabell en lista med kort: öppna ett för att redigera fälten, eller välj <strong>Visa som tabell</strong> i tabellens meny för rutnätet.",
         "Om den som driver ert Nessie stänger av Tabeller försvinner avsnittet Tabeller, och likaså tabellverktygen för agenter och anslutna AI-program."
       ]
     }

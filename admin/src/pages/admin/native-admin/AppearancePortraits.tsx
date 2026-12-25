@@ -1,5 +1,5 @@
 import { AGENT_AVATAR_PRESETS, AGENT_AVATAR_STYLE_MAX_LENGTH } from '@nessie/schemas'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentPortraitSettings } from '../../../components/features/agent-portraits/AgentPortraitsSettings'
 import { usePortraitChoice } from '../../../components/features/agent-portraits/PortraitStylePanel'
@@ -7,35 +7,19 @@ import {
   PORTRAIT_CHOICES, PORTRAIT_EXAMPLES, portraitStyleName,
 } from '../../../components/features/agent-portraits/portrait-styles'
 import { useAdministratorContact } from '../../../components/shared/AdministratorContact'
-import type { AdminItem } from '../../../lib/native-admin-presentation'
+import type { AdminDrawing, AdminItem } from '../../../lib/native-admin-presentation'
 import type { AccountFrame } from './AccountSection'
 import { AdminContent, useAdminList } from './AdminContent'
+import { usePaintedPictures } from './drawings'
 
-function usePortraitExamples() {
-  const [images, show] = useState<Record<string, string>>({})
-  useEffect(() => {
-    let active = true
-    const load = async (id: typeof AGENT_AVATAR_PRESETS[number]) => {
-      const example = PORTRAIT_EXAMPLES[id][0]
-      const image = new Image()
-      image.src = example.src
-      await image.decode()
-      const canvas = document.createElement('canvas')
-      canvas.width = canvas.height = 96
-      const context = canvas.getContext('2d')
-      if (!context) return
-      context.fillStyle = example.background
-      context.fillRect(0, 0, 96, 96)
-      context.drawImage(image, 0, 0, 96, 96)
-      return [id, canvas.toDataURL()] as const
-    }
-    void Promise.all(AGENT_AVATAR_PRESETS.map(id => load(id).catch(() => undefined))).then(images => {
-      if (active) show(Object.fromEntries(images.filter(entry => !!entry)))
-    })
-    return () => { active = false }
-  }, [])
-  return images
-}
+/** One example per house style, on the tile colour it was drawn on. The app needs the whole address. */
+const portraitExamples = (): Record<string, AdminDrawing> => Object.fromEntries(AGENT_AVATAR_PRESETS.map(id => {
+  const { background, src } = PORTRAIT_EXAMPLES[id][0]
+  const box = { x: 0, y: 0, width: 96, height: 96 }
+  return [id, { size: 96, layers: [
+    { ...box, fill: background }, { ...box, image: new URL(src, window.location.origin).href },
+  ] }]
+}))
 
 type Model = ReturnType<typeof useAgentPortraitSettings>
 
@@ -70,7 +54,8 @@ export function Portraits(frame: AccountFrame) {
   const { t: common } = useTranslation('common')
   const { state } = useAdminList()
   const contact = useAdministratorContact({ names: contacts })
-  const examples = usePortraitExamples()
+  const [drawings] = useState(portraitExamples)
+  const examples = usePaintedPictures(drawings)
   const redraw = useRedrawItems(model)
   const pending = state(levelSettings, t('portraits.loadFailed'))
   const items: AdminItem[] = [...frame.items, { id: 'intro', kind: 'notice', label: t('portraits.description') }]
@@ -85,8 +70,8 @@ export function Portraits(frame: AccountFrame) {
   if (!canManage || lockReason) items.push({ id: 'locked', kind: 'notice',
     label: lockReason ?? t('portraits.readerOnly') + ' ' + contact })
   for (const id of PORTRAIT_CHOICES) {
-    const portrait = examples[id]
-    items.push({ id, kind: 'row', label: portraitStyleName(id, t), avatar: !!portrait, portrait,
+    const example = examples[id]
+    items.push({ id, kind: 'row', label: portraitStyleName(id, t), avatar: !!example, ...example,
       meta: active === id ? '✓' : undefined, run: editable ? () => choose(id) : undefined })
   }
   if (customOpen) {

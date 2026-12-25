@@ -51,6 +51,8 @@ final class ChatReadCache: @unchecked Sendable {
   private var order: [Key] = []
   private var lastMutation: [String: TimeInterval] = [:]
   private var epoch: UInt64 = 1
+  /// Nil until the app's session names its teams.
+  private var kept: Set<String>?
 
   init(diskDirectory: URL? = ChatReadCache.defaultDiskDirectory()) {
     self.diskRoot = diskDirectory
@@ -63,6 +65,11 @@ final class ChatReadCache: @unchecked Sendable {
   }
 
   func currentEpoch() -> UInt64 { lock.withLock { epoch } }
+
+  /// Every reader, writer and wipe spells a scope the same way.
+  static func scope(origin: String, user: String, organization: String, team: String) -> String {
+    [origin, user, organization, team].joined(separator: "|")
+  }
 
   private static func defaultDiskDirectory() -> URL? {
     FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
@@ -101,7 +108,7 @@ final class ChatReadCache: @unchecked Sendable {
       return nil
     }
     let key = Key(scope: scope, requestKey: requestKey)
-    let startEpoch = lock.withLock { epoch }
+    guard let startEpoch = lock.withLock({ holds(scope) ? epoch : nil }) else { return nil }
     if let hit = lock.withLock({ entries[key] }) { return hit }
     guard let loaded = diskQueue.sync(execute: { loadFromDisk(scope: scope, requestKey: requestKey) }) else {
       return nil
@@ -146,6 +153,7 @@ final class ChatReadCache: @unchecked Sendable {
     let key = Key(scope: scope, requestKey: requestKey)
     let writeEpoch: UInt64? = lock.withLock {
       if let expectedEpoch, epoch != expectedEpoch { return nil }
+      if !holds(scope) { return nil }
       if let existing = entries[key], existing.storedAt > now { return nil }
       insertMemory(key: key, record: record)
       return epoch
@@ -174,6 +182,7 @@ final class ChatReadCache: @unchecked Sendable {
     let key = Key(scope: scope, requestKey: requestKey)
     let writeEpoch: UInt64? = lock.withLock {
       if let expectedEpoch, epoch != expectedEpoch { return nil }
+      if !holds(scope) { return nil }
       insertMemory(key: key, record: updated)
       return epoch
     }
@@ -225,6 +234,11 @@ final class ChatReadCache: @unchecked Sendable {
     lock.withLock { lastMutation[generation] = now }
   }
 
+  func lastMutationTime(generation: String) -> TimeInterval? {
+    guard !generation.isEmpty else { return nil }
+    return lock.withLock { lastMutation[generation] }
+  }
+
   func retire(_ generation: String) {
     guard !generation.isEmpty else { return }
     lock.withLock {
@@ -244,6 +258,25 @@ final class ChatReadCache: @unchecked Sendable {
     }
     diskQueue.sync {
       if let dir = scopeDirectory(scope: scope) { try? FileManager.default.removeItem(at: dir) }
+    }
+  }
+
+  /// Reads of any other scope go from memory and disk, and none of them may come back.
+  func keepOnly(_ scopes: Set<String>) {
+    lock.withLock {
+      kept = scopes
+      epoch &+= 1
+      entries = entries.filter { scopes.contains($0.key.scope) }
+      order.removeAll { entries[$0] == nil }
+    }
+    let names = Set(scopes.map { NativeDeltaCodec.sha256Hex($0) })
+    diskQueue.sync {
+      guard let root = diskRoot,
+        let held = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+      else { return }
+      for directory in held where !names.contains(directory.lastPathComponent) {
+        try? FileManager.default.removeItem(at: directory)
+      }
     }
   }
 
@@ -300,6 +333,9 @@ final class ChatReadCache: @unchecked Sendable {
   }
 
   // MARK: - Private helpers
+
+  /// Asked with the lock held.
+  private func holds(_ scope: String) -> Bool { kept?.contains(scope) ?? true }
 
   private func insertMemory(key: Key, record: Record) {
     entries[key] = record

@@ -8,6 +8,7 @@ struct ProjectsDirectoryPage: View {
 
   @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
   @State private var receivedBoards: [ChatValue] = []
+  @State private var receivedFailed = false
   @State private var query = ""
   @State private var nextCursor: String?
   @State private var paging: NessiePagingState = .finished
@@ -28,7 +29,9 @@ struct ProjectsDirectoryPage: View {
       NessieSearchField(text: $query, placeholder: projectsText("search.title"))
         .nessiePageMargin()
 
-      if !receivedBoards.isEmpty {
+      if receivedFailed {
+        NessieNotice(projectsText("boardSharing.unavailable"), tone: .danger).nessiePageMargin()
+      } else if !receivedBoards.isEmpty {
         NessieSection(projectsText("boardSharing.received")) {
           ForEach(receivedBoards, id: \.id) { board in
             let access = board["access"].text
@@ -74,32 +77,48 @@ struct ProjectsDirectoryPage: View {
       return visibility == "protected"
         ? projectsText("directory.protected") : projectsText("directory.notMember")
     }()
-    let members = entry["members"].items.compactMap { item -> String? in
-      let name = item["displayName"].text
-      return name.isEmpty ? nil : name
+    let members = entry["members"].items
+    let nobody = members.isEmpty ? projectsText("directory.noMembers") : ""
+    let subtitle = projectsDetails(entry["description"].text, nobody)
+    return VStack(alignment: .leading, spacing: 0) {
+      ProjectSharedRow(
+        title: entry["name"].text,
+        subtitle: subtitle,
+        leading: .icon(visibility == "protected" ? .lock : .folder, tone: canOpen ? .accent : .neutral),
+        accessory: .pill(badgeText, tone: access == "full" ? .success : .neutral),
+        isEmphasized: canOpen,
+        teams: entry["project"]["sharedTeams"].items,
+        action: canOpen ? { navigate(ProjectsRoute.project(entry.id)) } : nil
+      )
+      if !members.isEmpty { memberStrip(members) }
     }
-    let memberLine = members.isEmpty ? projectsText("directory.noMembers") : members.prefix(4).joined(separator: ", ")
-    let subtitle = projectsDetails(entry["description"].text, memberLine)
-    return ProjectSharedRow(
-      title: entry["name"].text,
-      subtitle: subtitle,
-      leading: .icon(visibility == "protected" ? .lock : .folder, tone: canOpen ? .accent : .neutral),
-      accessory: .pill(badgeText, tone: access == "full" ? .success : .neutral),
-      isEmphasized: canOpen,
-      teams: entry["project"]["sharedTeams"].items,
-      action: canOpen ? { navigate(ProjectsRoute.project(entry.id)) } : nil
-    )
+  }
+
+  /// Who is in the project, each with their picture, as on the web.
+  private func memberStrip(_ members: [ChatValue]) -> some View {
+    ScrollView(.horizontal, showsIndicators: false) {
+      HStack(spacing: NessieSpace.s12) {
+        ForEach(members, id: \.self) { member in
+          HStack(spacing: NessieSpace.s4) {
+            WorkPersonAvatar(api: api, name: member["displayName"].text, userID: member["userId"].text, size: .xs)
+            Text(member["displayName"].text).nessieText(.caption, .inkSubtle)
+          }
+        }
+      }
+      .padding(.horizontal, NessieSpace.s16).padding(.bottom, NessieSpace.s8)
+    }
   }
 
   @MainActor private func loadFirst() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
-      async let dirEnvelope = api.page("/api/v1/tasks/projects/directory?limit=40")
-      async let sharedReq = try? api.get("/api/v1/tasks/shared-boards")
+      async let dirEnvelope = api.page("/api/v1/tasks/projects/directory?limit=40", forceNetwork: true)
+      async let sharedReq = try? api.get("/api/v1/tasks/shared-boards", forceNetwork: true)
       let env = try await dirEnvelope
-      let shared = await sharedReq?.items ?? []
+      let shared = await sharedReq
       guard !Task.isCancelled, api.isActive else { return }
-      receivedBoards = shared
+      receivedBoards = shared?.items ?? []
+      receivedFailed = shared == nil
       let items = env["data"].items
       let cursor = env["meta"]["nextCursor"].text
       nextCursor = cursor.isEmpty ? nil : cursor
@@ -116,7 +135,7 @@ struct ProjectsDirectoryPage: View {
     paging = .loading
     do {
       let encoded = ClientsLink.segment(cursor)
-      let env = try await api.page("/api/v1/tasks/projects/directory?limit=40&cursor=" + encoded)
+      let env = try await api.page("/api/v1/tasks/projects/directory?limit=40&cursor=" + encoded, forceNetwork: true)
       guard !Task.isCancelled, api.isActive else { return }
       let more = env["data"].items
       let next = env["meta"]["nextCursor"].text

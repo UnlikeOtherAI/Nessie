@@ -33,15 +33,14 @@ struct DraftFields: View {
     }
   }
 
+  /// A draft started from a client's list takes that client by itself once it is read, as the web's does.
   private var suggestion: some View {
     let link = CustomerLink(reference: buffer.suggestion.documentFields.mapValues(\.text))
-    return NessieSection(draftCopy("chooseBillTo")) {
-      DraftCustomer(session: session, link: link) { row, valid in
-        NessieListRow(row.name.isEmpty ? customerCopy("unnamedClient") : row.name, subtitle: row.id) {
-          guard valid(), current() else { return }
-          buffer.content.select("billTo", role: row.data["role"].text, reference: buffer.suggestion)
-          buffer.suggestion = .null
-        }
+    return DraftCustomer(session: session, link: link) { row, valid in
+      NessieSpinner().task(id: row.id) {
+        guard valid(), current(), buffer.suggestion != .null else { return }
+        buffer.content.select("billTo", role: row.data["role"].text, reference: buffer.suggestion)
+        buffer.suggestion = .null
       }
     }
   }
@@ -123,7 +122,9 @@ struct DraftFields: View {
     let help = ["entered", "crm", "file"].contains(kind) ? draftCopy("provenance." + kind) : nil
     if editable {
       NessieFormField(name, isRequired: path.hasPrefix("lines."), help: help, error: error(path)) {
-        NessieTextField(name, text: binding(path))
+        if key == "terms" { NessieTextArea(name, text: binding(path)) } else {
+          NessieTextField(name, text: binding(path))
+        }
       }
     } else if !buffer.content[path].isEmpty {
       NessieValueRow(name, value: buffer.content[path])

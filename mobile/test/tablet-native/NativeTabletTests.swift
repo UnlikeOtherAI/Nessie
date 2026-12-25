@@ -1,18 +1,11 @@
 import XCTest
 import CoreGraphics
 
-final class NativeTabletTests: XCTestCase {
-    private let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
-
-    private func capture(_ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
-    }
-
-    private func account() -> XCUIElement? {
-        app.buttons.matching(identifier: "Account menu").allElementsBoundByIndex.first { $0.isHittable }
+final class NativeTabletTests: InstalledAppCase {
+    /// The account picture, in the bar of the list column.
+    private func accounts() -> [XCUIElement] {
+        app.buttons.matching(NSPredicate(format: "identifier == 'nessie.channels.account' OR label == 'Open account'"))
+            .allElementsBoundByIndex.filter { $0.isHittable }
     }
 
     private func orient(_ orientation: UIDeviceOrientation) {
@@ -30,30 +23,52 @@ final class NativeTabletTests: XCTestCase {
         try checkTabletUserMenu([.landscapeLeft])
     }
 
+    private var signOut: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sign out'")).firstMatch
+    }
+
     private func checkTabletUserMenu(_ orientations: [UIDeviceOrientation]) throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
-        app.launch()
-        let retry = app.buttons["Retry"]
-        if retry.waitForExistence(timeout: 5) { retry.tap() }
-        let ready = NSPredicate { [self] _, _ in account() != nil }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed, app.debugDescription)
+        launchSignedIn()
+        waitUntil(90) { [self] in !accounts().isEmpty }
         for orientation in orientations {
             orient(orientation)
-            let button = try XCTUnwrap(account())
-            XCTAssertGreaterThan(button.frame.midX, app.frame.width * 0.7)
+            waitUntil { [self] in accounts().count == 1 }
+            let button = try XCTUnwrap(accounts().first)
+            XCTAssertLessThan(button.frame.midX, app.frame.width * 0.5)
             XCTAssertLessThan(button.frame.midY, 140)
-            XCTAssertEqual(app.buttons.matching(identifier: "Account menu").allElementsBoundByIndex.filter { $0.isHittable }.count, 1)
             button.tap()
-            let signOut = app.buttons["Sign out"]
             XCTAssertTrue(signOut.waitForExistence(timeout: 10))
             capture(orientation == .portrait ? "tablet-menu-portrait" : "tablet-menu-landscape")
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6)).tap()
-            XCTAssertFalse(signOut.isHittable)
-            XCTAssertTrue(app.webViews.staticTexts["Agents"].firstMatch.waitForExistence(timeout: 10))
+            app.buttons["Done"].firstMatch.waitAndTap()
+            XCTAssertTrue(signOut.waitForNonExistence(timeout: 10))
+            waitUntil { [self] in accounts().count == 1 }
             capture(orientation == .portrait ? "tablet-portrait" : "tablet-landscape")
         }
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Signing out leads to the sign-in screen, and the same code leads back in.
+    func testTabletSignOut() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        launchSignedIn()
+        waitUntil(90) { [self] in !accounts().isEmpty }
+        try XCTUnwrap(accounts().first).tap()
+        XCTAssertTrue(signOut.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !signOut.isHittable { app.swipeUp() }
+        signOut.tap()
+        let question = app.descendants(matching: .any).matching(NSPredicate(format:
+            "label == 'Sign out of this account?'")).firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 10), app.debugDescription)
+        waitUntil { [self] in hittable("Sign out") != nil }
+        hittable("Sign out")?.tap()
+        XCTAssertTrue(app.buttons["One-off login code"].firstMatch.waitForExistence(timeout: 30),
+                      app.debugDescription)
+        XCTAssertTrue(accounts().isEmpty)
+        capture("tablet-signed-out")
+        signInIfNeeded()
     }
 
     private func assertOriginalColours(_ element: XCUIElement) throws {
@@ -75,71 +90,36 @@ final class NativeTabletTests: XCTestCase {
 
     func testProjectShortcut() throws {
         continueAfterFailure = false
-        app.launch()
-        let toggle = app.switches["Add to sidebar/tab bar"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 90), app.debugDescription)
-        func shortcut() -> XCUIElement? {
-            app.buttons.matching(identifier: "Delivery").allElementsBoundByIndex.first {
-                $0.isHittable && $0.frame.midY > app.frame.height * 0.8
-            }
-        }
-        XCTAssertNotNil(shortcut(), app.debugDescription)
-        try assertOriginalColours(XCTUnwrap(shortcut()))
+        launchSignedIn()
+        waitUntil(90) { [self] in tabButton("Delivery") != nil }
+        try assertOriginalColours(XCTUnwrap(tabButton("Delivery")))
         capture("project-shortcut-photo")
-        toggle.tap()
-        let removed = NSPredicate { _, _ in shortcut() == nil }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: removed, evaluatedWith: app)], timeout: 15), .completed)
-        toggle.tap()
-        let added = NSPredicate { _, _ in shortcut() != nil }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: added, evaluatedWith: app)], timeout: 15), .completed)
-        try XCTUnwrap(shortcut()).tap()
-        let navigated = NSPredicate { _, _ in !toggle.exists }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: navigated, evaluatedWith: app)], timeout: 15), .completed)
-        let more = try XCTUnwrap(app.buttons.matching(identifier: "More").allElementsBoundByIndex.first {
-            $0.isHittable && $0.frame.midY > app.frame.height * 0.8
-        })
-        XCTAssertTrue(more.isHittable)
-        more.tap()
-        XCTAssertTrue(app.webViews.descendants(matching: .any).matching(identifier: "Docs").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        try XCTUnwrap(tabButton("Delivery")).tap()
+        waitUntil(30) { [self] in hittable("Board") != nil }
+        let settings = app.buttons["Settings"].firstMatch
+        for _ in 0..<4 where !settings.isHittable { hittable("Board")?.swipeLeft() }
+        settings.waitAndTap()
+        let toggle = app.switches["Add to sidebar/tab bar"].firstMatch
+        for _ in 0..<12 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
+        XCTAssertEqual(toggle.value as? String, "1", app.debugDescription)
+        // The row carries the switch at its trailing edge.
+        let control = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        control.tap()
+        // The bar follows with the next reading of the person's record, 15 seconds apart.
+        waitUntil(30) { [self] in tabButton("Delivery") == nil }
+        waitUntil { toggle.exists && toggle.isHittable && toggle.value as? String == "0" }
+        control.tap()
+        waitUntil(30) { [self] in tabButton("Delivery") != nil }
+        waitUntil { [self] in tabButton("More") != nil }
+        try XCTUnwrap(tabButton("More")).tap()
+        XCTAssertTrue(app.buttons["Docs"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         capture("project-shortcut-more")
-    }
-
-    func testCaptureProjectGeneralBefore() {
-        continueAfterFailure = false
-        app.launch()
-        let section = app.webViews.staticTexts.matching(
-            NSPredicate(format: "label CONTAINS[c] %@", "Name and description")
-        ).firstMatch
-        XCTAssertTrue(section.waitForExistence(timeout: 90), app.debugDescription)
-        XCTAssertFalse(app.switches["Add to sidebar/tab bar"].firstMatch.exists)
-        capture("project-general-before")
     }
 
     func testPhoneTabs() {
         continueAfterFailure = false
-        app.launch()
-        let projects = app.buttons["Projects"]
-        XCTAssertTrue(projects.waitForExistence(timeout: 90))
-        XCTAssertGreaterThan(projects.frame.midY, app.frame.height * 0.8)
+        launchSignedIn()
+        waitUntil(90) { [self] in tabButton("Projects") != nil }
         capture("phone-tabs")
-    }
-
-    func testCaptureBase() throws {
-        continueAfterFailure = false
-        XCUIDevice.shared.orientation = .portrait
-        app.launch()
-        let baseAccount = app.descendants(matching: .any).matching(identifier: "Account menu").firstMatch
-        let ready = NSPredicate { _, _ in baseAccount.exists && baseAccount.isHittable }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed, app.debugDescription)
-        XCTAssertTrue(app.webViews.staticTexts["Agents"].firstMatch.waitForExistence(timeout: 10))
-        for orientation in [UIDeviceOrientation.portrait] {
-            orient(orientation)
-            capture(orientation == .portrait ? "tablet-before-portrait" : "tablet-before-landscape")
-            baseAccount.tap()
-            XCTAssertTrue(app.buttons["Sign out"].waitForExistence(timeout: 10))
-            capture(orientation == .portrait ? "tablet-before-menu-portrait" : "tablet-before-menu-landscape")
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6)).tap()
-        }
-        XCUIDevice.shared.orientation = .portrait
     }
 }

@@ -64,17 +64,19 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     const params = parseInput(ThreadParamsSchema, request.params, reply)
     if (!params) return reply
     reply.header('Cache-Control', 'no-store')
-    const lists = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, params.id)
+    const [lists, initialBridgeStatus, authorized] = await Promise.all([
+      readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, params.id),
+      readT3LocalBridgeStatus(deps.prisma, actor, params.id),
+      resolveAuthorizedT3Link(deps, actor, params.id, params.threadId),
+    ])
+    let bridgeStatus = initialBridgeStatus
     const first = lists[0]
     if (first?.enabled && first.available && !first.snapshot) {
       const refreshed = await refreshT3OrganizeList(deps.prisma, deps.encryptionKeyRing, actor, first, params.threadId)
       if (refreshed) lists[0] = refreshed
+      bridgeStatus = await readT3LocalBridgeStatus(deps.prisma, actor, params.id)
     }
-    const [bridgeStatus, authorized] = await Promise.all([
-      readT3LocalBridgeStatus(deps.prisma, actor, params.id),
-      resolveAuthorizedT3Link(deps, actor, params.id, params.threadId),
-    ])
-    const [list] = await withT3OrganizeAccess(deps, actor, lists)
+    const [list] = await withT3OrganizeAccess(deps, actor, lists, params.threadId)
     if (!list) return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
     const row = list.snapshot?.rows.find(candidate => candidate.id === params.threadId) ?? null
     if (!list.enabled) {
@@ -98,8 +100,17 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     let hasMoreHistory = false
     let bridgeEnvironmentId: string | null = bridgeStatus.environmentId
     let bridgeError: string | null = null
+    // The phone apps word the reason from the code; the sentence is English.
+    let bridgeErrorCode: string | null = null
     let loadedViaBridge = false
     let canControl = false
+
+    const agentPromise = authorized?.link ? deps.prisma.agent.findUnique({
+      where: { id: authorized.link.agentId }, select: { id: true, name: true },
+    }) : Promise.resolve(null)
+    const writerCountPromise = authorized?.link.threadId && authorized.env?.instanceId && !authorized.link.fencedAt
+      ? deps.prisma.devTicketWriter.count({ where: { id: authorized.link.id } })
+      : Promise.resolve(1)
 
     if (bridgeStatus.ready && row) {
       const bridgeRes = await local<{
@@ -131,6 +142,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
           return sendApiError(reply, 404, 'NOT_FOUND', 'Session was not found on this computer.')
         }
         bridgeError = bridgeRes.error
+        bridgeErrorCode = bridgeRes.code
       }
     }
 
@@ -149,12 +161,9 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     }
 
     const providers = mergeT3Providers(liveProviders, list.snapshot?.rows ?? [])
-    const agent = authorized?.link ? await deps.prisma.agent.findUnique({
-      where: { id: authorized.link.agentId }, select: { id: true, name: true },
-    }) : null
-
-    const canSendLinked = authorized?.link.threadId && authorized.env?.instanceId && !authorized.link.fencedAt
-      && !await deps.prisma.devTicketWriter.count({ where: { id: authorized.link.id } })
+    const [agent, writerCount] = await Promise.all([agentPromise, writerCountPromise])
+    const canSendLinked = Boolean(authorized?.link.threadId && authorized.env?.instanceId
+      && !authorized.link.fencedAt && writerCount === 0)
     return createApiResponse({
       executorId: list.executorId,
       machineLabel: list.label,
@@ -172,6 +181,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
       hasMoreHistory,
       bridgeReady: loadedViaBridge,
       bridgeError,
+      bridgeErrorCode,
       launchingAgent: agent,
       canSend: Boolean(list.available && (loadedViaBridge ? canControl : canSendLinked)),
     })

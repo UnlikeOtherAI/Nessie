@@ -27,6 +27,15 @@ internal fun channelInput(value: String): String = value.lowercase()
     .filter { it in 'a'..'z' || it in '0'..'9' || it == '-' || it.isWhitespace() }
     .replace(Regex("[\\s-]+"), "-").trimStart('-')
 
+/** What the chosen visibility means for people outside the project or the channel. */
+private fun visibilityHelp(channel: Boolean, everyone: Boolean): String = when {
+    channel && everyone -> "Anyone in the organisation can find this channel, read it and join."
+    channel -> "Shown with a lock. People outside it see only its name and who is in it, " +
+        "and are added by someone already here."
+    everyone -> "Anyone in the organisation can find this project and open it."
+    else -> "Shown with a lock. People outside it see only its name and members; a member can add them."
+}
+
 @Composable
 private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
     val t = session.copy
@@ -56,7 +65,10 @@ private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
     }
     NessieSheet(title, true, { session.emit("close") },
         confirm = NessieSheetAction(t("Create"), enabled = !busy && label.isNotBlank() && valid, isLoading = busy || access.loading) {
-            actions.submit("create", failure) {
+            actions.submitRecovering("create", {
+                if ((it as? PageFailure)?.code == "CHANNEL_SLUG_CONFLICT") t("A channel with that name already exists.")
+                else t(if (channel) "Unable to create channel." else "Unable to create the project.")
+            }) {
                 val body = JSONObject().put("teamId", session.route.team).put("visibility", visibility)
                     .put(if (channel) "label" else "name", label)
                 if (channel) {
@@ -68,7 +80,8 @@ private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
             }
         }) {
         val field = t("Name")
-        NessieFormField(field, isRequired = true) {
+        NessieFormField(field, isRequired = true, help = if (!channel) null
+            else t("Lowercase letters, numbers and hyphens. Spaces become hyphens.")) {
             NessieTextField(name, { name = if (channel) channelInput(it) else it }, field,
                 Modifier.semantics { contentDescription = field }, enabled = !busy)
         }
@@ -84,6 +97,7 @@ private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
         }
         NessieSegmentedControl(t("Visibility"), visibility, { if (!busy) visibility = it },
             listOf(NessieOption("public", t("Public")), NessieOption("protected", t("Protected"))))
+        PageNote(t(visibilityHelp(channel, visibility == "public")))
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     }
 }
@@ -133,7 +147,7 @@ private fun NewMessage(session: PageSession) {
     val busy = actions.busy != null || draft.sending || draft.attempt != null
     val state = remember { ConversationTranscriptState() }
     NessieScreen(scrolls = false, spacing = NessieSpace.s8, topBar = {
-        NessieTopBar(t("New message"), leading = NessieBarLeading.Close { session.emit("back") },
+        PageTopBar(t("New message"), leading = NessieBarLeading.Close { session.emit("back") },
             actions = listOf(NessieBarAction(NessieIconName.ArrowRight, t("Open conversation"),
                 enabled = !busy && chosen.isNotEmpty()) {
                 actions.submit("open", failure) {
@@ -172,8 +186,16 @@ private fun NewMessage(session: PageSession) {
                 item { NessieSectionHeader(t(if (agent) "Agents" else "People")) }
                 items(matches, key = { it.agent.toString() + it.id }) { person ->
                     val picked = person.id in selected
-                    NessieListRow(person.title, subtitle = person.detail.ifEmpty { null },
-                        meta = if (person.record.optBoolean("guest")) t("guest") else null,
+                    val own = !person.agent && person.id == session.route.user
+                    NessieListRow(if (own) "${person.title} (${t("you")})" else person.title,
+                        subtitle = person.detail.ifEmpty { null },
+                        meta = when {
+                            person.record.optBoolean("guest") -> t("guest")
+                            !person.agent -> null
+                            person.record.text("visibility") == "private" -> t("Private")
+                            !person.record.optBoolean("systemManaged") -> t("Shared")
+                            else -> null
+                        },
                         leading = NessieRowLeading.Avatar(person.title, icon = if (agent) NessieIconName.Bot else null),
                         isSelected = picked, accessory = if (picked) NessieRowAccessory.Check else null,
                         onClick = if (busy) null else ({

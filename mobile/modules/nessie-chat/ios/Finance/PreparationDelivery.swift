@@ -31,6 +31,8 @@ struct PreparationDelivery: View {
         NessieSection(deliveryCopy("title")) {
           content(status, valid: { current() && valid() }, reload: reload)
         }.disabled(busy)
+          .financeUnsaved(status["attempt"] == .null
+            && (!sender.isEmpty || text != deliveryCopy("defaultBody", ["number": document.number])))
       }
       NessieButton(deliveryCopy("close")) { showing = false; reviewed = .null }.disabled(busy).nessiePageMargin()
     } else {
@@ -85,7 +87,7 @@ struct PreparationDelivery: View {
     NessieValueRow(deliveryCopy("to"), value: status["recipient"].text)
     NessieValueRow(deliveryCopy("subject"), value: document.number)
     NessieValueRow(deliveryCopy("attachment"), value: status["filename"].text)
-    NessieTextField(deliveryCopy("message"), text: Binding(get: { text }, set: { message = $0 }))
+    NessieTextArea(deliveryCopy("message"), text: Binding(get: { text }, set: { message = $0 }))
   }
 
   private func read() async throws -> ChatValue {
@@ -172,7 +174,7 @@ struct DeliveryProposals: View {
         && exact(row)?["renderVersion"].text == FinanceArtifact.renderVersion
     }, label: { row in row.atField("review.message.subject").text }, open: { id in
       session.open(books.entities.path(financePath(session.route.path, ["mailProposal": id])))
-    }, mail: true, review: { row, valid in
+    }, mail: true, refusal: { _ in deliveryCopy("failed") }, review: { row, valid in
       NessieSection(deliveryCopy("title")) {
         DeliveryEnvelope(message: row["review"]["message"], filename: "", observed: row["receipt"]["observedAt"].text)
       }

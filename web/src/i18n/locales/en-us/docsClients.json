@@ -247,9 +247,10 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. On iPhone, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu. If a reply is unconfirmed on Android, reopen the conversation and check delivery before sending it again.",
-      "On Android, Nessie refreshes your sign-in automatically. If you see an option to retry, tap it to reload the page. If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again. You can change the font or display size in Android settings without closing your draft.",
-      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. On Android, the selected calendar or account name appears above the button to show all calendars. A shared calendar shows its attendees. Show all restores your People filter.",
+      "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. In the phone apps, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu.",
+      "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again.",
+      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees.",
+      "In the phone apps, tap the three dots beside a mailbox in the Clients menu to open its settings. Below the calendar, a list explains what each color means.",
       "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
       "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
       "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
@@ -260,7 +261,7 @@
     "text": [
       "Under Lifecycle in Outbox, choose Not sent yet to see messages waiting for review, scheduled to send, or back with the agent.",
       "In Clients, open Lifecycle in Outbox or Inbox. Only stages with messages appear. After the first send is accepted, the message stays in Outbox as Contacted · Cold. A customer reply moves the whole thread to Inbox. Prepare a follow-up there to review it in Outbox at the current stage.",
-      "Open Revision history below a draft or sent message to read earlier versions. For a rewritten message, the history also shows the latest note requesting changes. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship."
+      "Open Revision history below a draft or sent message to read earlier versions. For a rewritten message, the history also shows the latest note requesting changes. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship. To correct a stage yourself, open the customer's details from the conversation and choose another one under Sales lifecycle."
     ]
   },
   "before": {
@@ -289,8 +290,7 @@
     "after": [
       "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting.",
       "A first message sent from the <strong>Outbox</strong> waits under <strong>Outbox</strong> › <strong>Sent</strong>; once the customer replies, the conversation appears in the <strong>Inbox</strong>.",
-      "If an attachment fails to load and you manage the conversation, open the message menu and choose Retry.",
-      "On Android, Nessie remembers your inbox sort order and which mailboxes you expanded in Channels for each team."
+      "If an attachment fails to load and you manage the conversation, open the message menu and choose Retry."
     ],
     "figure": {
       "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
@@ -348,14 +348,14 @@
     "title": "Write an email",
     "text": [
       "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Inbox</strong> from a connected mailbox.",
-      "In Mail on Android, open Search filters to find messages by sender, recipient, subject or date. You can enter the whole subject, including spaces.",
+      "In the phone apps, open the search filters in Mail to find messages by sender, recipient, subject or date. You can enter the whole subject, including spaces.",
       "Swipe an email in the list to mark it as read or unread, archive it, or see more actions.",
-      "On Android, select threads on several pages, then choose one action for all of them. If you lose access to a mailbox, open its settings from Mail. If only some changes succeed, tap Retry to repeat the action on the threads that remain selected. Mail checks the source before reopening a draft. If the check fails, tap Retry.",
-      "On Android, select text in a rich email, then tap a formatting button. Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list.",
+      "In the phone apps, you can select several threads and choose one action for all of them. If you lose access to a mailbox, open its settings from Mail. If only some changes succeed, tap Retry to repeat the action on the threads that remain selected. Mail checks the source before reopening a draft. If the check fails, tap Retry.",
+      "Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list.",
       "In an email thread, open More to share a link in a channel, ask an agent, or create a project ticket. You can also send an eligible attachment to Finance. Check who can see anything you copy from a private mailbox."
     ],
     "steps": [
-      "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links.",
+      "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links. In the phone apps, tap <strong>Plain</strong> to send the email without formatting, exactly as you typed it.",
       "For a picture, choose <strong>Insert</strong> › <strong>Picture</strong>, then <strong>This computer</strong> or <strong>Documents</strong>. Select the inserted picture to use <strong>Add link</strong> or <strong>Describe the picture</strong>.",
       "For a video, choose <strong>Insert</strong> › <strong>Video</strong>, then <strong>Paste a link</strong> or <strong>Documents</strong>. If Nessie cannot get a still, choose a picture. The recipient presses the play button on the picture to open the video.",
       "For a document, choose <strong>Insert</strong> › <strong>Document</strong> and pick it from <strong>Documents</strong>. The email shows a card the recipient can open.",

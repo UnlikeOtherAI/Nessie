@@ -52,20 +52,5 @@ internal fun JSONObject.ticketProject(): String {
     }.orEmpty()
 }
 
-internal fun conversationChoices(panel: JSONObject?, path: String?): List<Pair<String, String>>? =
-    panel?.takeIf { it.id == path && it.text("layout") == "picker" }?.rows("controls")
-        ?.filter { it.text("role") == "choice" && !it.optBoolean("disabled") && it.text("label").isNotBlank() }
-        ?.distinctBy { it.id }?.map { it.id to it.text("label") }
-
-internal fun conversationTabs(
-    available: List<Pair<String, String>>, published: List<Pair<String, String>>?, manages: Boolean,
-): List<Pair<String, String>> {
-    val fallback = available.filter { (id) -> id != "tickets" && (id != "triggers" || manages) }
-    if (published == null) return fallback
-    val allowed = available.map { it.first }.toSet()
-    val visible = published.filter { it.first in allowed }
-    return if (visible.any { it.first == "messages" }) visible else fallback.filter { it.first == "messages" }
-}
-
 internal fun allowsEmailSetup(personal: Boolean, slug: String, guest: Boolean, allowed: List<String>?) =
     personal && slug.isEmpty() && !guest && (allowed == null || allowed.containsAll(listOf("admin", "comms")))

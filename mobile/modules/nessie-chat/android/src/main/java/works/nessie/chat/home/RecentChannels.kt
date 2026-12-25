@@ -1,6 +1,5 @@
 package works.nessie.chat
 
-import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -16,7 +15,7 @@ internal fun RememberChannelVisit(session: PageSession, id: String) {
     val presented = LocalPagePresented.current
     LaunchedEffect(key, id, presented) {
         if (!presented || !session.active() || id.isBlank() || '|' in id) return@LaunchedEffect
-        val store = context.getSharedPreferences("channels-layout", Context.MODE_PRIVATE)
+        val store = PersonStore.preferences(context, PersonPreferences.Menu)
         val previous = store.getString(key, "").orEmpty().split('|')
         store.edit().putString(key, recentChannelIds(id, previous).joinToString("|")).apply()
     }
@@ -26,19 +25,10 @@ internal fun RememberChannelVisit(session: PageSession, id: String) {
  * including when the conversation is opened beside an already visible sidebar. */
 @Composable
 internal fun rememberRecentChannels(store: SharedPreferences, key: String, rows: List<DirectoryRow>): List<DirectoryRow> {
-    fun read() = store.getString(key, "").orEmpty()
-    var ids by remember(store, key) { mutableStateOf(read()) }
-    DisposableEffect(store, key) {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
-            if (changed == key || changed == null) ids = read()
-        }
-        store.registerOnSharedPreferenceChangeListener(listener)
-        ids = read()
-        onDispose { store.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
+    val ids = rememberRecentIds(store, key)
     return remember(ids, rows) {
         val channels = rows.filter { it.icon == NessieIconName.Channel && !it.locked && it.roomId.isNotBlank() }
             .associateBy { it.roomId }
-        ids.split('|').mapNotNull(channels::get)
+        ids.mapNotNull(channels::get)
     }
 }

@@ -351,5 +351,135 @@
       "expired": "Cette demande ou autorisation a expiré. Créez une nouvelle demande.",
       "revoked": "Autorisation révoquée. Cette clé ne peut plus autoriser de nouvelles vérifications d’exécution."
     }
+  },
+  "operations": {
+    "file": {
+      "list": "Parcourir les fichiers",
+      "read": "Lire les fichiers",
+      "write": "Modifier des copies de travail"
+    },
+    "command": {
+      "run": "Exécuter les programmes autorisés"
+    },
+    "browser": {
+      "open": "Ouvrir un navigateur isolé",
+      "observe": "Lire le navigateur isolé",
+      "act": "Utiliser le navigateur isolé",
+      "connected": {
+        "open": "Connecter un onglet approuvé",
+        "observe": "Lire l’onglet connecté",
+        "act": "Utiliser l’onglet connecté"
+      }
+    },
+    "coding": {
+      "launch": "Démarrer une session de code",
+      "observe": "Suivre l’avancement du code"
+    },
+    "workspace": {
+      "review": "Examiner les modifications en brouillon",
+      "promote": "Appliquer les modifications approuvées à l’ordinateur"
+    },
+    "sandbox": {
+      "stop": "Arrêter une session de travail"
+    },
+    "mcp": {
+      "tools": "Découvrir les outils des apps locales",
+      "call": "Utiliser les outils des apps locales"
+    }
+  },
+  "change": {
+    "pause": {
+      "title": "Mettre l’ordinateur en pause",
+      "description": "Arrête le travail en cours et en bloque tout nouveau jusqu’à la reprise de cet ordinateur."
+    },
+    "resume": {
+      "title": "Reprendre l’ordinateur",
+      "description": "Autorise de nouveaux travaux sur cet ordinateur. Les sessions arrêtées ne redémarrent pas."
+    },
+    "revoke": {
+      "title": "Déconnecter l’ordinateur",
+      "description": "Arrête tout travail et révoque cet appairage. Appairez à nouveau l’ordinateur pour l’utiliser. Son historique reste dans Nessie."
+    },
+    "remove": {
+      "title": "Supprimer l’ordinateur",
+      "description": "Arrête tout travail, révoque cet appairage et retire l’ordinateur de la liste Ordinateurs. Appairez-le à nouveau pour l’utiliser. Son historique reste dans Nessie."
+    },
+    "drain": {
+      "title": "Ne plus accepter de travail",
+      "description": "Arrête les sessions en cours et empêche tout nouveau travail. Cet état ne peut pas être repris."
+    },
+    "descriptor": {
+      "approveTitle": "Approuver les modifications de l’ordinateur",
+      "disableTitle": "Désactiver les autorisations de l’ordinateur",
+      "approveDescription": "Voici les autorisations que les agents pourront utiliser.",
+      "disableDescription": "Les agents ne pourront plus utiliser ces autorisations.",
+      "approve": "Approuver les modifications",
+      "disable": "Désactiver les autorisations"
+    },
+    "grant": {
+      "addTitle": "Ajouter un agent",
+      "removeTitle": "Retirer l’accès de l’agent",
+      "allowed": "{{name}} pourra utiliser les autorisations approuvées de cet ordinateur.",
+      "removed": "{{name}} ne pourra plus utiliser cet ordinateur.",
+      "missing": "Impossible de charger l’agent sélectionné. Fermez cette modification et réessayez.",
+      "permission": "Autorisation : {{operation}}."
+    },
+    "access": {
+      "allow": "Autoriser l’accès",
+      "remove": "Retirer l’accès"
+    },
+    "assignment": {
+      "changeTitle": "Modifier l’accès à l’ordinateur",
+      "removeTitle": "Retirer l’accès à l’ordinateur",
+      "lose": "{{name}} perdra l’accès à cet ordinateur.",
+      "manage": "{{name}} pourra gérer cet ordinateur et les personnes autorisées à l’utiliser.",
+      "use": "{{name}} pourra utiliser cet ordinateur.",
+      "missing": "Impossible de charger la personne ou l’agent sélectionné. Fermez cette modification et réessayez."
+    },
+    "standing": {
+      "title": "Autoriser un accès permanent à la machine",
+      "description": "{{name}} traitera les tickets de « {{trigger}} » sur {{machines}}. Toute personne pouvant modifier ce tableau pourra alors faire exécuter par Claude des commandes à votre nom, avec vos connexions git et agent de code, dans les limites et consignes qui vous ont été présentées.",
+      "missing": "Impossible de charger l’agent. Fermez cette modification et réessayez.",
+      "allow": "Autoriser l’accès à la machine"
+    },
+    "unknown": {
+      "title": "Examiner la modification de l’ordinateur",
+      "description": "Cette modification ne peut pas être examinée dans cette version de Nessie.",
+      "confirm": "Confirmer"
+    }
+  },
+  "launcher": {
+    "listFiles": {
+      "label": "Lister les fichiers de l’espace de travail",
+      "description": "L’agent voit les noms des fichiers des dossiers que cet ordinateur partage."
+    },
+    "readFile": {
+      "label": "Lire un fichier de l’espace de travail",
+      "description": "L’agent lit un fichier dans les dossiers que cet ordinateur partage."
+    },
+    "writeDraft": {
+      "label": "Écrire dans une copie de brouillon",
+      "description": "L’agent écrit dans une copie distincte du dossier ; les fichiers d’origine restent inchangés."
+    },
+    "reviewDraft": {
+      "label": "Écrire dans une copie de brouillon et l’examiner",
+      "description": "L’agent écrit dans une copie distincte et liste ce qu’il a modifié pour que vous le vérifiiez. Rien n’atteint les fichiers d’origine tant que vous ne l’appliquez pas."
+    },
+    "site": {
+      "label": "Agir sur un site approuvé",
+      "description": "L’agent ouvre un site autorisé par le propriétaire de l’ordinateur, le lit, puis clique et saisit du texte dedans. Vérifiez d’abord le site auprès du propriétaire : la liste des sites autorisés reste sur l’ordinateur."
+    },
+    "command": {
+      "label": "Exécuter et examiner une commande de l’espace de travail",
+      "description": "L’agent exécute l’un des programmes que cet ordinateur autorise, dans une copie distincte du dossier, et liste ce qui a changé pour que vous le vérifiiez avant que quoi que ce soit soit appliqué."
+    },
+    "codex": {
+      "label": "Travailler dans une session Codex gérée",
+      "description": "L’agent lance une tâche Codex dans une copie distincte sur l’ordinateur. Sa connexion reste sur l’ordinateur ; Nessie voit seulement l’avancement de la tâche et ce qu’elle a modifié, jamais ce qu’elle a affiché."
+    },
+    "localApps": {
+      "label": "Applications locales sur cet ordinateur",
+      "description": "Les programmes que le propriétaire de cet ordinateur a activés dans sa configuration locale, par exemple un navigateur local ou un agent de code. L’agent voit les outils propres à chaque programme."
+    }
   }
 }

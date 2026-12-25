@@ -113,7 +113,7 @@ struct ClientsFormsFields: View {
   }
   private func apply(_ next: [FormFieldDraft]) {
     Task {
-      do { try await save(next.map(\.payload)); problem = nil } catch { problem = error.localizedDescription }
+      do { try await save(next.map(\.payload)); problem = nil } catch { problem = formsRefusal(error) }
     }
   }
 }
@@ -186,7 +186,7 @@ private struct ClientsFormsFieldEditor: View {
     defer { busy = false }
     var next = field
     next.options = choiceKinds.contains(field.kind) ? options() : []
-    do { try await save(next); dismiss() } catch { problem = error.localizedDescription }
+    do { try await save(next); dismiss() } catch { problem = formsRefusal(error) }
   }
 
   // Unchanged choices retain their posted values, including provider-specific CRM enum IDs.

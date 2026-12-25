@@ -208,10 +208,10 @@ final class FamilyProbeTests: XCTestCase {
     try eventually("Undo took the entry back.") { try !holdsEntry("Carol concert") }
     picture("13-undone")
 
-    // Connecting a calendar is the page's own screen.
+    // The reader's own calendar is a sheet over the week.
     button("Calendar settings").tap()
-    shown(screenPath, 10)
-    XCTAssertEqual(screenPath.label, "/family/calendar")
+    shown(button("Close"), 10)
+    button("Close").tap()
   }
 
   func testWhoseWeek() throws {
@@ -256,9 +256,9 @@ final class FamilyProbeTests: XCTestCase {
     picture("20-chats")
     // The row says which chat it is, not the name of the list it is in.
     button("Family chat").tap()
-    // One conversation is the page's own screen.
-    shown(screenPath, 10)
-    XCTAssertTrue(screenPath.label.hasPrefix("/family/chat/a0000000"))
+    // One conversation is drawn here too, under the family's own header.
+    shown(text("Everyone in the family"), 10)
+    picture("21-family-chat")
   }
 
   func testChild() throws {
@@ -306,8 +306,7 @@ final class FamilyProbeTests: XCTestCase {
     shown(button("Swimming lesson"), 5)
     picture("35-young-tomorrow")
     button("Ask a grown-up").tap()
-    shown(screenPath, 10)
-    XCTAssertTrue(screenPath.label.hasPrefix("/family/chat/a0000000"))
+    shown(text("Everyone in the family"), 10)
   }
 
   func testDark() throws {

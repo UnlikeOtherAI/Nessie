@@ -45,7 +45,7 @@ internal fun FinanceDocuments(session: PageSession, sessionId: String) {
                 if (route.id == null && kind == "invoice") {
                     InvoiceStages(session, books.entities, "issued", current)
                     if (books.drafts?.obj("actions")?.optBoolean("create") == true) {
-                        NewFinanceDraft(session, sessionId, books, current)
+                        NewFinanceDraft(session, sessionId, books, current, route.client)
                     }
                 }
                 if (books.ledger == null) InvoiceSetupLink(session, books, current)

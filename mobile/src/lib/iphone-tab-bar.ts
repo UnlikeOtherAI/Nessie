@@ -1,12 +1,11 @@
 import { isDark } from './native-colour'
 import { nativeReadableForeground } from './native-readable-foreground'
 
-// Shared native and WebView geometry for the translucent iPhone tab bar.
+// The height of the translucent iPhone tab bar, which the screens beneath it keep clear.
 export const IPHONE_TAB_BAR_HEIGHT = 49
 
-// Keep the native controller's host no taller than the actual tab-bar overlay.
-// A full-screen TabView placed above the WebView would also intercept content
-// touches; this bottom host lets the WebView stay interactive everywhere else.
+// The host of the tab bar is no taller than the bar itself. A TabView as tall as
+// the window would take the touches meant for the screens beneath it.
 export const getIphoneTabBarHostHeight = (bottomInset: number): number =>
   IPHONE_TAB_BAR_HEIGHT + (Number.isFinite(bottomInset) ? Math.max(0, bottomInset) : 0)
 

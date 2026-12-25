@@ -95,14 +95,10 @@ struct ConversationAgentSheet: View {
   let openPage: (String) -> Void
   @State private var availability: ChatValue?
 
-  private var provider: String { agent["provider"].text }
-  private var isLocal: Bool {
-    ["local/ollama", "executor/chatgpt"].contains(provider) || !agent["localInferenceBindingId"].text.isEmpty
-  }
-  private var systemManaged: Bool { agent["systemManaged"].yes }
+  private var reading: ChatAgentAvailability { ChatAgentAvailability(agent: agent, privateRoom: true) }
 
   @MainActor private func load() async {
-    guard isLocal || systemManaged else { return }
+    guard reading.applies else { return }
     availability = try? await api.get("/api/v1/agents/" + agent.id + "/availability")
   }
 
@@ -115,10 +111,12 @@ struct ConversationAgentSheet: View {
             if !agent["role"].text.isEmpty { Text(agent["role"].text).foregroundStyle(palette.textMuted) }
           }
           HStack {
-            Circle().fill(statusColor).frame(width: 10, height: 10).accessibilityHidden(true)
-            Text(statusLabel)
+            Circle().fill(agentStatusColor(agent["status"].text, palette)).frame(width: 10, height: 10)
+              .accessibilityHidden(true)
+            Text(agentStatusWords(agent["status"].text))
           }
-          if let line = availabilityLine { Text(line).foregroundStyle(palette.textMuted) }
+          Text(agentOwnership(agent, viewerID: api.userID)).foregroundStyle(palette.textMuted)
+          if let line = availability.flatMap(reading.line) { Text(line).foregroundStyle(palette.textMuted) }
         }.listRowBackground(palette.surface)
         Section {
           Button(L("Open agent page")) { openPage("/admin/agents/" + agent.id) }
@@ -131,55 +129,5 @@ struct ConversationAgentSheet: View {
       .task { await load() }
     }
     .background(NativeChatStatusInkObserver())
-  }
-
-  private var statusColor: Color {
-    switch agent["status"].text {
-    case "error": return palette.danger
-    case "executing", "thinking": return palette.link
-    case "waiting_approval", "waiting_input": return palette.warning
-    default: return palette.textMuted
-    }
-  }
-
-  private var statusLabel: String {
-    switch agent["status"].text {
-    case "error": return L("Failed")
-    case "executing": return L("Running")
-    case "thinking": return L("Thinking…")
-    case "waiting_approval", "waiting_input": return L("Waiting for an answer")
-    case "offline": return L("Offline")
-    default: return L("Idle")
-    }
-  }
-
-  /// The web's availability sentence for a local model, from the same reading of the same record.
-  private var availabilityLine: String? {
-    guard let value = availability, isLocal || value["inference"] != .null else { return nil }
-    let expires = chatDate(value["validUntil"].text)
-    let state = expires.map { $0 > Date() } == true ? value["availability"].text : "unknown"
-    let chatgpt = (value["inference"]["provider"].text.isEmpty ? provider : value["inference"]["provider"].text)
-      == "executor/chatgpt"
-    let reason = value["reason"].text
-    if state == "offline" && reason == "needs_reauthorization" {
-      return L(chatgpt ? "ChatGPT needs choosing again" : "Local model needs choosing again")
-    }
-    if chatgpt {
-      switch state {
-      case "online": return L("ChatGPT ready")
-      case "offline": return L("ChatGPT computer offline")
-      default: return L("ChatGPT availability unknown")
-      }
-    }
-    if state == "offline" && reason == "not_shared" { return L("Local model not shared with your team") }
-    if state == "online" && reason == "busy" { return L("Local model busy — new messages wait their turn") }
-    if state == "online" && value["inference"]["sharedWithTeam"].yes {
-      return String(format: L("Runs on %@, shared with your team"), value["inference"]["computerLabel"].text)
-    }
-    switch state {
-    case "online": return L("Local model online")
-    case "offline": return L("Local model offline")
-    default: return L("Local model availability unknown")
-    }
   }
 }

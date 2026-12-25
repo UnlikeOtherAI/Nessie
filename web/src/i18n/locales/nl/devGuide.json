@@ -10,7 +10,7 @@
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
       "Het menu van Dev heeft drie pagina’s, <strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong> (Mislukte CI), daarna <strong>Needs you</strong> (Wacht op jou) en <strong>Tickets in progress</strong> (Tickets in uitvoering) met één rij per ticket. Daarna volgt <strong>T3 Sessions</strong>, je T3 Code-sessies; tik erop om de lijst te openen of te sluiten.",
       "Op een telefoon opent Dev op het menu. Kies daar <strong>Work</strong> of een ticket.",
-      "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren)."
+      "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren). <strong>Monitor</strong> toont in een grafiek het gebruik van de processor en de grafische kaart in de afgelopen 60 seconden; raak in de telefoon- en tabletapps de grafiek aan om een moment af te lezen."
     ]
   },
   "before": {
@@ -153,17 +153,17 @@
     "agentPicks": "Meer heeft een agent niet nodig. Hij ziet op welke computers jouw T3 Code draait en welke projecten erin staan, en kiest zelf het project bij elk ticket; je voert daarvoor geen project of adres in."
   },
   "apps": {
-    "title": "Dev in de iPhone- en iPad-apps",
-    "intro": "Open in de iPhone- en iPad-apps het tabblad <strong>More</strong> en kies <strong>Dev</strong>. Het opent met het menu (<strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong>, daarna tickets die op jou wachten en tickets in uitvoering). Op elk scherm kun je omlaag trekken om het opnieuw te lezen.",
+    "title": "Dev in de telefoonapps",
+    "intro": "Open in de telefoonapps <strong>More</strong> en kies <strong>Dev</strong>. Het opent met het menu (<strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong>, daarna tickets die op jou wachten en tickets in uitvoering). Op elk scherm kun je omlaag trekken om het opnieuw te lezen.",
     "items": [
       "<strong>Work</strong>: wissel tussen <strong>In progress</strong> en <strong>Done</strong> en open een ticket.",
       "Een ticket: lees de fase, de codesessies en <strong>What happened</strong>, en kies het platform of de machine onder <strong>Where it runs</strong>. Wacht een sessie op jou, druk dan op <strong>Answer in T3 Code</strong>.",
       "Het logboek van een sessie: lees wat een T3 Code-sessie deed. Om te antwoorden druk je op <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: lees de <strong>Capacity</strong> van de teammachines, je computers en computers die met je gedeeld zijn, en bekijk de T3 Code-verbindingen.",
-      "Een machine: stel onder <strong>Availability</strong> in wat de machine is, de uren voor codesessies en builds, <strong>Sessions at once</strong> en <strong>Lend to the team</strong>, of druk op <strong>Pause all work</strong> of <strong>Resume work</strong>. Elke keuze wordt direct opgeslagen. De uren gebruiken de tijdzone onder de dagen."
+      "Een machine: stel onder <strong>Availability</strong> in wat de machine is, de uren voor codesessies en builds, <strong>Sessions at once</strong> en <strong>Lend to the team</strong>, of druk op <strong>Pause all work</strong> of <strong>Resume work</strong>. Elke keuze wordt direct opgeslagen. De uren gebruiken de tijdzone onder de dagen.",
+      "Een codesessie: stuur een bericht of stop de sessie als de verbinding dat toestaat. Een terminalscherm kun je lezen, maar je kunt er niet in typen."
     ],
-    "pages": "Op het web, iOS en Android toont Dev de sessies en berichten die op dit apparaat zijn opgeslagen terwijl de verbinding wordt hersteld. Zodra Nessie je toegang bevestigt, kun je weer berichten versturen. Open op iOS en Android Builderella om buildlogboeken te bekijken of DeepTest om bestaande tickets te volgen.",
-    "android": "Open op Android Meer en kies Dev om tickets te bekijken, sessielogboeken te lezen of de beschikbaarheid van een computer te wijzigen. Open een ticket of programmeersessie vanuit het Dev-menu. Tickets die op je reactie wachten, staan bovenaan."
+    "pages": "Op het web, iOS en Android toont Dev de sessies en berichten die op dit apparaat zijn opgeslagen terwijl de verbinding wordt hersteld. Zodra Nessie je toegang bevestigt, kun je weer berichten versturen. Open op iOS en Android Builderella om buildlogboeken te bekijken of DeepTest om bestaande tickets te volgen."
   },
   "words": {
     "title": "Wat de woorden betekenen",

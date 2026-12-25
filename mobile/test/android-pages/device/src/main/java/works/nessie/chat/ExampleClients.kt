@@ -134,8 +134,12 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         }
         "/api/v1/billing-platform/billing/capability" -> """{"canManageBilling":false}"""
         "/api/v1/billing-platform/billing/credits/funding-request" -> """{"delivered":true}"""
-        "$CLIENT_CONVERSATIONS/client/sender" -> JSONObject().put("messages", messages)
+        // The reply agent's thread stands among the emails. An email without its conversation stays hidden.
+        "$CLIENT_CONVERSATIONS/client/sender" -> JSONObject().put("messages", JSONArray(messages.toString())
+                .put(JSONObject("""{"id":"orphan","conversationId":"gone","kind":"inbound",
+                    "body":"This email must not appear.","occurredAt":"2026-12-18T12:05:00Z"}""")))
             .put("sources", JSONArray().put(conversation)).put("emailCount", 1)
+            .put("activities", JSONArray("""[{"threadId":"proof","channelId":"room"}]"""))
             .put("replyTargets", JSONArray("""[{"agent":{"name":"Robin"},"endpointId":"box"}]""")).toString()
         "$CLIENT_CONVERSATIONS/client/sender/request" -> {
             val request = requireNotNull(body)

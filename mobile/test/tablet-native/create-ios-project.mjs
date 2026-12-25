@@ -1,14 +1,18 @@
 // Generate a standalone, manual-only XCTest UI runner for an already installed shell.
+// How to start each journey: README.md beside this file.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SIGN_IN_CODE } from './sign-in.mjs'
 const output = resolve(process.argv[2] || '.native-verification/ios-ui')
 const project = resolve(output, 'NativeTabletTests.xcodeproj')
 await mkdir(resolve(project, 'xcshareddata/xcschemes'), { recursive: true })
 const testSources = process.argv.length > 3 ? process.argv.slice(3).map(path => resolve(path))
   : [fileURLToPath(new URL('./NativeTabletTests.swift', import.meta.url))]
-const sources = await Promise.all(testSources.map(path => readFile(path, 'utf8')))
-await writeFile(resolve(output, 'NativeTabletTests.swift'), sources.join('\n'))
+const shared = fileURLToPath(new URL('./InstalledAppCase.swift', import.meta.url))
+const sources = await Promise.all([shared, ...testSources].map(path => readFile(path, 'utf8')))
+await writeFile(resolve(output, 'NativeTabletTests.swift'),
+  [...sources, `let fixtureSignInCode = ${JSON.stringify(SIGN_IN_CODE)}\n`].join('\n'))
 await writeFile(resolve(project, 'project.pbxproj'), `// !$*UTF8*$!
 {
  archiveVersion = 1; objectVersion = 56;

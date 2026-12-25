@@ -19,6 +19,14 @@ class PageReadTest {
         }
     }
 
+    @Test fun yourSettingsDrawTheirAdminScreen() {
+        val page = PageRoute("owner", "/settings/profile", "team", "user", "org", 1, adminPage = "settingsProfile")
+        assertTrue(page.usesAdminScreen)
+        assertTrue(page.waitingForAdmin)
+        assertFalse(page.copy(adminPage = null).usesAdminScreen)
+        assertFalse(page.copy(address = "/channels/one").usesAdminScreen)
+    }
+
     @Test fun meetingInvitationsAreNeverAutomaticallyRepeated() {
         val request = pageJsonBody("POST", "/api/v1/comms/calendar/meetings", "{}")
         assertTrue(request.isOneShot())

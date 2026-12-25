@@ -1,11 +1,15 @@
 import type { ReactElement, ReactNode } from 'react'
 import { ActivityIndicator, Switch, View } from 'react-native'
 import { NessieBadge, NessieDot, NessiePill } from '../marks/NessiePill'
+import { NessieBrandMark } from '../marks/NessieBrandMark'
+import type { NessieMarkName } from '../marks/NessieBrandMark'
+import { NessieStageMark } from '../marks/NessieStageMark'
+import type { NessieStage } from '../marks/NessieStageMark'
 import type { IconName } from '../theme/icons.generated'
 import { NessieIcon, NessiePressable, NessieText } from '../theme/primitives'
 import { toneFill, useNessiePalette } from '../theme/theme'
 import type { NessieTone } from '../theme/theme'
-import { size, space } from '../theme/tokens.generated'
+import { radius, size, space } from '../theme/tokens.generated'
 
 /** The bones of every row: something leading, the content, something trailing. Use it for a row no other row fits. */
 export function NessieRowLayout(props: { leading?: ReactNode; trailing?: ReactNode; children: ReactNode }) {
@@ -32,6 +36,8 @@ export type NessieRowLeading =
   | { kind: 'icon'; name: IconName; tone?: NessieTone }
   | { kind: 'avatar'; avatar: ReactElement }
   | { kind: 'dot'; tone: NessieTone }
+  | { kind: 'mark'; name: NessieMarkName }
+  | { kind: 'stage'; stage: NessieStage }
 
 /**
  * What a row shows after its text. `chevron`: the row opens something. `value`: the current value
@@ -43,6 +49,9 @@ export type NessieRowAccessory =
   | { kind: 'check' }
   | { kind: 'badge'; count: number }
   | { kind: 'pill'; text: string; tone?: NessieTone }
+
+/** A lifecycle stage named under a row's text: the stage's mark and name, in its colour. */
+export type NessieStageTag = { name: string; stage: NessieStage }
 
 /**
  * The row of every list: a title, an optional second line, an optional time or amount beside the
@@ -61,6 +70,7 @@ export function NessieListRow(props: {
   /** How many lines the title may take before it is cut. Two unless told. */
   titleLines?: number
   subtitleLines?: number
+  stageTag?: NessieStageTag
   /** Spoken in place of the button's visible text, for icons and abbreviated counts. */
   accessibilityLabel?: string
   onPress?: () => void
@@ -84,6 +94,10 @@ export function NessieListRow(props: {
       leading.avatar
     ) : leading?.kind === 'dot' ? (
       <NessieDot tone={leading.tone} />
+    ) : leading?.kind === 'mark' ? (
+      <NessieBrandMark name={leading.name} size="lg" />
+    ) : leading?.kind === 'stage' ? (
+      <NessieStageMark stage={leading.stage} size="lg" />
     ) : null
   const chevron = <NessieIcon name="chevronRight" size="sm" color="inkSubtle" />
   const accessoryView =
@@ -146,6 +160,7 @@ export function NessieListRow(props: {
           ) : (
             subtitleView
           )}
+          {props.stageTag ? <NessiePill text={props.stageTag.name} stage={props.stageTag.stage} /> : null}
         </View>
       </NessieRowLayout>
     </View>
@@ -200,6 +215,8 @@ export function NessieSwitchRow(props: {
   title: string
   detail?: string
   icon?: IconName
+  /** A service's own mark, in place of `icon`. */
+  mark?: NessieMarkName
   value: boolean
   onChange: (value: boolean) => void
   isBusy?: boolean
@@ -209,7 +226,13 @@ export function NessieSwitchRow(props: {
   const line = props.lockedReason ?? props.detail
   return (
     <NessieRowLayout
-      leading={props.icon ? <NessieIcon name={props.icon} size="lg" color="inkSubtle" /> : null}
+      leading={
+        props.mark ? (
+          <NessieBrandMark name={props.mark} size="lg" />
+        ) : props.icon ? (
+          <NessieIcon name={props.icon} size="lg" color="inkSubtle" />
+        ) : null
+      }
       trailing={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s8 }}>
           {props.isBusy ? <ActivityIndicator size="small" color={palette.inkSubtle} /> : null}
@@ -263,30 +286,58 @@ export function NessieChoiceRow(props: {
   kind?: NessieChoiceKind
   isSelected: boolean
   onPress: () => void
+  /** Why this choice cannot be taken; it stays in the list, dimmed. */
+  lockedReason?: string
+  /** Dims a choice that is only busy. */
+  disabled?: boolean
+  /** Draws the title as a sample of what it names, a font's own family. */
+  titleFontFamily?: string
 }) {
   const kind = props.kind ?? 'single'
+  const closed = props.disabled || props.lockedReason !== undefined
   return (
     <NessiePressable
       onPress={props.onPress}
+      disabled={closed}
       accessibilityRole={kind === 'single' ? 'radio' : 'checkbox'}
-      accessibilityState={{ checked: props.isSelected }}
+      accessibilityState={{ checked: props.isSelected, disabled: closed }}
     >
       <NessieRowLayout leading={<NessieSelectionMark kind={kind} isOn={props.isSelected} />}>
         <View style={{ gap: space.s2 }}>
-          <NessieText variant="body">{props.title}</NessieText>
-          {props.detail ? (
-            <NessieText variant="footnote" color="inkMuted">
-              {props.detail}
-            </NessieText>
-          ) : null}
+          <NessieText
+            variant="body"
+            style={props.titleFontFamily ? { fontFamily: props.titleFontFamily } : undefined}
+          >
+            {props.title}
+          </NessieText>
+          {[props.detail, props.lockedReason].map((line) =>
+            line ? (
+              <NessieText key={line} variant="footnote" color="inkMuted">
+                {line}
+              </NessieText>
+            ) : null,
+          )}
         </View>
       </NessieRowLayout>
     </NessiePressable>
   )
 }
 
-/** One more fact of a data row: a label and its value. */
-export type NessieDataCell = { label: string; value: string }
+/** One more fact of a data row: a label and its value, and for a bar its share of the largest, 0 to 1. */
+export type NessieDataCell = { label: string; value: string; share?: number }
+
+/** How much of the largest value this one is; the value beside it says the number. */
+function CellBar(props: { share: number }) {
+  const palette = useNessiePalette()
+  const share = Math.max(0, Math.min(props.share, 1))
+  return (
+    <View
+      style={{ height: space.s4, borderRadius: radius.full, overflow: 'hidden', backgroundColor: palette.surfaceSunken }}
+    >
+      <View style={{ width: `${share * 100}%`, height: '100%', backgroundColor: palette.accent }} />
+    </View>
+  )
+}
 
 /**
  * A record on a phone: what a table row becomes. The title and the amount lead; the status is a
@@ -326,13 +377,16 @@ export function NessieDataRow(props: {
       {props.cells?.length ? (
         <View style={{ gap: space.s2 }}>
           {props.cells.map((cell) => (
-            <View key={cell.label} style={{ flexDirection: 'row', gap: space.s12 }}>
-              <NessieText variant="caption" color="inkSubtle" style={{ flex: 1 }}>
-                {cell.label}
-              </NessieText>
-              <NessieText variant="label" color="inkMuted" align="right" style={{ fontVariant: ['tabular-nums'] }}>
-                {cell.value}
-              </NessieText>
+            <View key={cell.label} style={{ gap: space.s2 }}>
+              <View style={{ flexDirection: 'row', gap: space.s12 }}>
+                <NessieText variant="caption" color="inkSubtle" style={{ flex: 1 }}>
+                  {cell.label}
+                </NessieText>
+                <NessieText variant="label" color="inkMuted" align="right" style={{ fontVariant: ['tabular-nums'] }}>
+                  {cell.value}
+                </NessieText>
+              </View>
+              {cell.share == null ? null : <CellBar share={cell.share} />}
             </View>
           ))}
         </View>

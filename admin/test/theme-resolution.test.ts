@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { resolveThemeChoice, type ThemeResolutionInput } from '../src/providers/theme-resolution.js'
+import {
+  DEFAULT_THEME, resolveThemeChoice, signInThemeOf, type ThemeResolutionInput,
+} from '../src/providers/theme-resolution.js'
 
 const resolve = (over: Partial<ThemeResolutionInput> = {}) =>
   resolveThemeChoice({
@@ -58,6 +60,16 @@ test('System stays the OS pair, and never substitutes the brand palette', () => 
     resolve({ organizationHasTheme: true, serverChoice: 'system', systemDark: false }),
     { applied: 'daylight', choice: 'system' },
   )
+})
+
+test('the identity service gets a palette it can paint', () => {
+  assert.equal(signInThemeOf('forest', 'light'), 'forest')
+  assert.equal(signInThemeOf(DEFAULT_THEME, undefined), 'nessie')
+  for (const applied of ['organization', 'custom:00000000-0000-4000-8000-000000000001', 'team-default'] as const) {
+    assert.equal(signInThemeOf(applied, 'light'), 'daylight')
+    assert.equal(signInThemeOf(applied, 'dark'), 'midnight')
+    assert.equal(signInThemeOf(applied, undefined), 'midnight')
+  }
 })
 
 test('signed out, only the browser has an answer', () => {

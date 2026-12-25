@@ -31,6 +31,9 @@ internal data class RecordFinanceSummary(
     val schedule: List<RecordFinanceSchedule>?,
 )
 
+/** Ten full pages and more to come: no total is shown rather than a partial one. */
+internal class RecordFinanceTooMany : IllegalStateException("Incomplete finance inventory")
+
 private data class RecordFinanceInventory(
     val point: JSONObject,
     val records: Map<String, JSONObject>,
@@ -121,7 +124,7 @@ private suspend fun readFinanceInventory(
         require(state == "page" && rows.size == 100 && cursor.isNotEmpty() && cursors.add(cursor) &&
             (settlement || page.text("nextAfterId") == rows.last().id))
     }
-    error("Incomplete finance inventory")
+    throw RecordFinanceTooMany()
 }
 
 private suspend fun loadInvoiceBalancesBatch(
