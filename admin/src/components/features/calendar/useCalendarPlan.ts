@@ -34,8 +34,8 @@ export const useCalendarPlan = <V extends PlanView>(views: readonly V[], wide: V
   const rawDay = searchParams.get('day')
   const day = useMemo(() => dayOfParam(rawDay, today), [rawDay, today])
 
-  /** Both parts of the address in one change: two in one tick would each start from the same one. */
-  const show = useCallback((change: { view?: V; day?: Date }) => setSearchParams((current) => {
+  /** Every part of the address in one change: two in one tick would each start from the same one. */
+  const show = useCallback((change: { view?: V; day?: Date; params?: Readonly<Record<string, string>> }) => setSearchParams((current) => {
     const next = new URLSearchParams(current)
     if (change.view) {
       if (change.view === fallback) next.delete('view')
@@ -45,6 +45,7 @@ export const useCalendarPlan = <V extends PlanView>(views: readonly V[], wide: V
       if (dayKey(change.day) === todayKey) next.delete('day')
       else next.set('day', dayParam(change.day))
     }
+    for (const [name, value] of Object.entries(change.params ?? {})) next.set(name, value)
     return next
   }, { replace: true, state }), [fallback, setSearchParams, state, todayKey])
 

@@ -1,3 +1,4 @@
+import { PlannedEvents } from '../calendar/PlannedEvents'
 import { ProjectDocumentsSection } from './ProjectDocumentsSection'
 import { ProjectKickoffCard } from './ProjectKickoffCard'
 import { ProjectNavigationTiles } from './ProjectNavigationTiles'
@@ -24,11 +25,13 @@ type ProjectDashboardProps = {
  * A new project's first step, its interview, comes straight after it and leaves
  * once the brief is written.
  *
- * What is left is the two things a count cannot say, in two columns:
+ * What is left is the three things a count cannot say, in two columns:
  *
  *   **Where the work is** — the reader's own open tickets, or, with none of
  *   their own, what nobody has picked up. Named rather than implied; see
  *   `projectWorkQueue`.
+ *   **Planned** — the shifts, journeys and time set aside for this project,
+ *   and a new one that already names it.
  *   **Latest documents** — what has been written down, newest first.
  *
  * The page therefore takes the navigation's colour rather than the work
@@ -60,6 +63,7 @@ export const ProjectDashboard = ({ projectId }: ProjectDashboardProps) => (
     <div className="project-overview-columns">
       <div className="project-overview-column">
         <ProjectWorkSection projectId={projectId} />
+        <PlannedEvents className="admin-card cal-planned-card" start={{ projectId }} thing={{ project: projectId }} />
       </div>
       <div className="project-overview-column">
         <ProjectDocumentsSection projectId={projectId} />

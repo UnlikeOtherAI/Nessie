@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { DndContext } from '@dnd-kit/core'
 import { openPlaces, type NessieCalendarEvent, type NessieEventPatch, type ScheduleCheck } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
@@ -33,6 +33,8 @@ import {
 import { useCalendarPlan } from './useCalendarPlan'
 import { checkSentence, useCalendarWords } from './useCalendarWords'
 import { usePlanDrag } from './usePlanDrag'
+import { namesOn, type PlanSnapshot } from './plan-site-agent'
+import { usePlanSiteAgent } from './usePlanSiteAgent'
 import './calendar.css'
 
 /** A week of rows does not fit a phone, so a phone looks at a day of them, a list or a month. */
@@ -69,10 +71,11 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const byId = useMemo(() => new Map(events.map((event) => [event.id, event])), [events])
   const eventOf = useCallback((id: string) => byId.get(id), [byId])
   const checks = useMemo(() => (data ? checksWithBusy(data, week.data?.people) : []), [data, week.data])
-  const people = data?.people ?? []
-  const sentence = (check: ScheduleCheck) =>
-    checkSentence(check, { words, people, eventOf, bookables: data?.bookables ?? [] })
-  const warnings = new Map([...checksOf(checks)].map(([id, about]) => [id, about.map(sentence).join(' ')]))
+  const people = useMemo(() => data?.people ?? [], [data])
+  const sentence = useCallback((check: ScheduleCheck) =>
+    checkSentence(check, { words, people, eventOf, bookables: data?.bookables ?? [] }), [data, eventOf, people, words])
+  const warnings = useMemo(() => new Map([...checksOf(checks)].map(([id, about]) => [id, about.map(sentence).join(' ')])),
+    [checks, sentence])
   const rows = useMemo(() => (data ? shiftRows(data, by) : []), [by, data])
   const hours = useMemo(() => (data ? hoursOf(data, days) : new Map()), [data, days])
   const changeable = useMemo(() => changeableCalendars(data?.calendars ?? []), [data])
@@ -107,12 +110,24 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     rows, by, people, words, warnings, todayKey, canPlan, hours, onOpen: open, onAdd: add, onRow: openRow,
     movable: (event) => canMove(event, changeable),
   }
+  const root = useRef<HTMLDivElement>(null)
+  const drawn = useMemo((): PlanSnapshot | null => (data ? {
+    part: 'shifts', view, from: plan.from, to: plan.to, by, canPlan: data.canPlan,
+    items: entries.map((entry) => ({
+      entry, people: namesOn(entry, people, words), warning: warnings.get(entry.id), open: entry.event ? openPlaces(entry.event) : 0,
+    })),
+  } : null), [by, data, entries, people, plan.from, plan.to, view, warnings, words])
+  usePlanSiteAgent(root, drawn, {
+    show: ({ by: rows, ...change }) => plan.show({ ...change, ...(rows ? { params: { by: rows } } : {}) }),
+    open: (entry) => { if (entry.to) void openRoute(entry.to) },
+    begin: (start) => onNew({ calendarId: data?.scheduleCalendarId ?? 'schedule', ...start }),
+  })
   const openDay = (day: Date) => plan.show(single ? { day } : { view: 'day', day })
   const listed = { entries, onOpen: (entry: PlanEntry) => { if (entry.event) open(entry.event) }, open: openLines, people, todayKey, warnings, words }
   const marked = new Set(planDays('week', plan.day).filter((day) => work.some((event) => eventOnDay(event, day))).map(dayKey))
 
   return (
-    <div className="cal" data-layout={single ? 'single' : 'split'}>
+    <div className="cal" data-layout={single ? 'single' : 'split'} ref={root}>
       <CalendarDates plan={{ ...plan, view }} views={single ? PHONE_VIEWS : PLAN_VIEWS} words={words}>
         {view === 'day' || view === 'week' ? (
           <TabBar<ShiftRowsBy> ariaLabel={t('rows.label')} items={SHIFT_ROWS.map((value) => ({ label: t(`rows.by.${value}`), value }))}

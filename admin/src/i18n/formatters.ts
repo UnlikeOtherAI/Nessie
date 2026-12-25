@@ -24,3 +24,7 @@ export const formatRelativeTime = (value: string, locale: string): string => {
 /** A readable date and local time without seconds, using the active UI locale. */
 export const formatDateTime = (value: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+
+/** A readable date alone, in the reader's own time zone. */
+export const formatDay = (value: string, locale: string): string =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(value))

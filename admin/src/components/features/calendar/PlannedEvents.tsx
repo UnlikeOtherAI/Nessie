@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useLinkedEvents, usePlanningSetup, type LinkedThing } from '../../../facades/team-calendar/schedule'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useSectionFeatures } from '../../../providers/useSectionFeatures'
 import { TabBar } from '../../primitives/TabBar'
 import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { CalendarProblem } from './CalendarProblem'
@@ -22,13 +23,22 @@ const WHEN = ['ahead', 'past'] as const
  * What is planned for one thing, on that thing's own page: a project, a
  * ticket, a customer, a crew, a place or a van. What is ahead first, what is
  * over one press away, and a new one that already knows what it is for.
+ * Nothing for a person whose team does not open the calendar to them.
  */
-export const PlannedEvents = ({ thing, start, heading }: {
+export const PlannedEvents = (props: PlannedEventsProps) => {
+  const { enabled } = useSectionFeatures()
+  return enabled('comms') ? <Planned {...props} /> : null
+}
+
+type PlannedEventsProps = {
   thing: LinkedThing
   /** What an event planned from here already knows. */
   start: Partial<EventStart>
   heading?: string | undefined
-}) => {
+  className?: string | undefined
+}
+
+const Planned = ({ thing, start, heading, className = '' }: PlannedEventsProps) => {
   const { t } = useTranslation('calendarPlan')
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? null
@@ -51,7 +61,7 @@ export const PlannedEvents = ({ thing, start, heading }: {
     })
   }
   return (
-    <section aria-label={heading ?? t('planned.title')} className="cal cal-planned">
+    <section aria-label={heading ?? t('planned.title')} className={`cal cal-planned ${className}`}>
       <div className="cal-planned-head">
         <h2 className="cal-plan-title">{heading ?? t('planned.title')}</h2>
         <TabBar ariaLabel={t('planned.when')} collapse="never" items={WHEN.map((value) => ({ label: t(`planned.${value}`), value }))}

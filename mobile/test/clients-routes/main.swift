@@ -16,13 +16,17 @@ let examples: [(String, ClientsSection)] = [
   ("/compose/clients-list", .addContacts),
   ("/compose/clients-channel", .connect),
   ("/compose/clients-intro", .settings),
-  ("/calendar?schedule=1&guest=a%2Bb%40example.test", .calendar),
+  ("/calendar?schedule=1&guest=a%2Bb%40example.test", .calendarPlan),
+  ("/calendar/events/e1", .calendarPlan),
+  ("/calendar/crews/c1", .calendarPlan),
+  ("/calendar/places/p1", .calendarPlan),
+  ("/calendar/bookables/b1", .calendarPlan),
 ]
 for (address, expected) in examples {
   precondition(ClientsRoute(path: address)?.section == expected, address)
 }
 for address in ["/comms", "/comms/no-such-page", "/compose/ticket",
-                "/comms/accounts/id/invalid", "/mail/invalid", "/comms/dashboard/missing", "/calendar#invalid", "/finance", "/settings/accounts", "/contact/f1", "//external.test"] {
+                "/comms/accounts/id/invalid", "/mail/invalid", "/comms/dashboard/missing", "/calendar#invalid", "/calendar/events", "/calendar/unknown/1", "/finance", "/settings/accounts", "/contact/f1", "//external.test"] {
   precondition(ClientsRoute(path: address)?.section == nil, address)
 }
 

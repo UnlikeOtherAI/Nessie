@@ -35,8 +35,8 @@ enum ClientsSection: String {
   case settings
   /// `/mail`, `/mail/:source/:accountId`, `.../threads/:threadId`, `.../compose`
   case mail
-  /// `/calendar`
-  case calendar
+  /// `/calendar`, `/calendar/events/:eventId`, `/calendar/crews/:id`, `/calendar/places/:id`, `/calendar/bookables/:id`
+  case calendarPlan
 }
 
 /// A Clients address the app draws: which section owns it, and the address taken apart.
@@ -126,7 +126,11 @@ struct ClientsRoute: Equatable {
       (.mail, "/mail/:source/:account"),
       (.mail, "/mail/:source/:account/threads/:thread"),
       (.mail, "/mail/:source/:account/compose"),
-      (.calendar, "/calendar"),
+      (.calendarPlan, "/calendar"),
+      (.calendarPlan, "/calendar/events/:id"),
+      (.calendarPlan, "/calendar/crews/:id"),
+      (.calendarPlan, "/calendar/places/:id"),
+      (.calendarPlan, "/calendar/bookables/:id"),
     ]
     return routes.map { ($0.0, $0.1.split(separator: "/")) }
   }()

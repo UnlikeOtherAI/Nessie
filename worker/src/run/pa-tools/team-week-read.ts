@@ -1,7 +1,7 @@
 import { projectTaskVisibilityFor, readTeamCalendarWeek, TeamCalendarAccessError,
   type TeamCalendarWeekDeps } from '@nessie/team-admin'
 import {
-  commonFreeTimeAnswer, TEAM_CALENDAR_MAX_PEOPLE, TEAM_CALENDAR_MAX_RANGE_DAYS, type TeamCalendarWeek,
+  commonFreeTimeAnswer, TEAM_CALENDAR_MAX_PEOPLE, TEAM_CALENDAR_MAX_RANGE_DAYS, TEAM_CALENDAR_MAX_RANGE_MS, type TeamCalendarWeek,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -83,7 +83,7 @@ export const runTeamWeekRead = async (
   const timeMin = parsed.data.timeMin ?? new Date().toISOString()
   const timeMax = parsed.data.timeMax ?? new Date(Date.parse(timeMin) + 7 * DAY_MS).toISOString()
   const span = Date.parse(timeMax) - Date.parse(timeMin)
-  if (!Number.isFinite(span) || span <= 0 || span > TEAM_CALENDAR_MAX_RANGE_DAYS * DAY_MS) {
+  if (!Number.isFinite(span) || span <= 0 || span > TEAM_CALENDAR_MAX_RANGE_MS) {
     throw new Error(`Give timeMin before timeMax, at most ${TEAM_CALENDAR_MAX_RANGE_DAYS} days apart.`)
   }
   // The person, their live role and the run's team: the page's reader, never the agent.

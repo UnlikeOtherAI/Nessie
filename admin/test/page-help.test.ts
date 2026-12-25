@@ -48,7 +48,7 @@ test('the price of a region is the one the models are sold at', () => {
 
 test('an address has the help its web page shows', () => {
   const pages: [address: string, topic: PageHelpTopic | null, managesTeam?: boolean][] = [
-    ['/calendar', 'calendar'], ['/comms/dashboard', 'clients'], ['/comms/outreach', 'outreach'],
+    ['/calendar', 'calendar'], ['/calendar/events/e1', 'calendar'], ['/comms/dashboard', 'clients'], ['/comms/outreach', 'outreach'],
     ['/comms/newsletter', 'newsletters'], ['/comms/newsletter?tab=forms', 'signupForms'],
     [`/comms/newsletter/campaigns/${id}`, null], [`/comms/newsletter/campaigns/${id}/content`, 'newsletterBuilder'],
     ['/channels', null], ['/channels/inbox/all', 'mail'], [`/channels/inbox/mail/mailbox/${id}/threads/a%2Fb`, 'mail'],

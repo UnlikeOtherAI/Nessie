@@ -164,6 +164,15 @@
         "google": "Google",
         "microsoft": "Microsoft"
       }
+    },
+    "calendarShift": {
+      "published": "New on your calendar: {{what}}",
+      "changed": "Changed on your calendar: {{what}}",
+      "removed": "Taken off your calendar: {{what}}",
+      "declined": "{{actor}} can't make it: {{what}}",
+      "taken": "{{actor}} took a place: {{what}}",
+      "andMore": "{{what}}, and {{more}} more",
+      "unknown": "Something changed on your calendar"
     }
   }
 }

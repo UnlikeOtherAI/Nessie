@@ -13,6 +13,10 @@ const NEW = 'new'
  */
 const PAGES: readonly [path: string, topic: PageHelpTopic][] = [
   ['/calendar', 'calendar'],
+  ['/calendar/events/:eventId', 'calendar'],
+  ['/calendar/crews/:resourceId', 'calendar'],
+  ['/calendar/places/:resourceId', 'calendar'],
+  ['/calendar/bookables/:resourceId', 'calendar'],
   ['/comms/dashboard', 'clients'],
   ['/comms/newsletter', 'newsletters'],
   ['/comms/newsletter/campaigns/:campaignId/content', 'newsletterBuilder'],

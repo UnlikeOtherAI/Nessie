@@ -7,7 +7,7 @@ import {
 } from './nessie-calendar.js'
 import { PersonColourSchema } from './person-settings.js'
 import { CalendarTravelTimeSchema, ScheduleCheckSchema } from './schedule-checks.js'
-import { TEAM_CALENDAR_MAX_RANGE_DAYS, TeamCalendarRosterPersonSchema } from './team-calendar.js'
+import { TEAM_CALENDAR_MAX_RANGE_DAYS, TEAM_CALENDAR_MAX_RANGE_MS, TeamCalendarRosterPersonSchema } from './team-calendar.js'
 import { WorkingHoursSchema } from './working-hours.js'
 
 /**
@@ -79,12 +79,11 @@ export const CalendarBookablePatchSchema = CalendarBookableWriteSchema.partial()
 export type CalendarBookablePatch = z.infer<typeof CalendarBookablePatchSchema>
 
 const instant = z.string().datetime({ offset: true })
-const DAY_MS = 24 * 60 * 60 * 1000
 const rangeIsSound = (value: { from: string; to: string }, context: z.RefinementCtx): void => {
   const span = Date.parse(value.to) - Date.parse(value.from)
   if (!(span > 0)) {
     context.addIssue({ code: 'custom', message: 'The range must end after it starts.', path: ['to'] })
-  } else if (span > TEAM_CALENDAR_MAX_RANGE_DAYS * DAY_MS) {
+  } else if (span > TEAM_CALENDAR_MAX_RANGE_MS) {
     context.addIssue({ code: 'custom', message: `The range is at most ${TEAM_CALENDAR_MAX_RANGE_DAYS} days.`, path: ['to'] })
   }
 }

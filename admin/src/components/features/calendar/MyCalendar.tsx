@@ -23,6 +23,8 @@ import { TICKET_MINUTES, ToPlan } from './ToPlan'
 import { useCalendarPlan } from './useCalendarPlan'
 import { useCalendarWords } from './useCalendarWords'
 import { usePlanDrag, type DraggedTicket } from './usePlanDrag'
+import { namesOn, type PlanSnapshot } from './plan-site-agent'
+import { usePlanSiteAgent } from './usePlanSiteAgent'
 import './calendar.css'
 
 /** How far ahead a free hour for a ticket is looked for. */
@@ -101,6 +103,19 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     onNew({ kind: 'block', calendarId: 'mine', title, task: { id: ticket.id, title }, projectId: ticket.projectId ?? '', ...gap })
   }
 
+  const root = useRef<HTMLDivElement>(null)
+  const drawn = useMemo((): PlanSnapshot | null => (week.data ? {
+    part: 'mine', view, from: plan.from, to: plan.to,
+    items: entries.map((entry) => ({ entry, people: namesOn(entry, week.data?.roster ?? [], words) })),
+    toPlan: [...toPlan.late, ...toPlan.due, ...toPlan.later].map((ticket) => ({
+      id: ticket.id, title: ticket.title ?? t('untitled'), projectId: ticket.projectId, due: ticket.dueDate ?? null,
+    })),
+  } : null), [entries, plan.from, plan.to, t, toPlan, view, week.data, words])
+  usePlanSiteAgent(root, drawn, {
+    show: plan.show, open: (entry) => { if (entry.to) void openRoute(entry.to) },
+    begin: (start) => onNew({ calendarId: 'mine', ...start }),
+  })
+
   const none: ReadonlyMap<string, string> = useMemo(() => new Map(), [])
   const shared = { entries, todayKey, words, warnings: none, drag, onOpen: open }
   const openDay = (day: Date) => plan.show(single ? { day } : { view: 'day', day })
@@ -111,7 +126,7 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
 
   return (
     <DndContext {...drag.context}>
-      <div className="cal" data-layout={single ? 'single' : 'split'}>
+      <div className="cal" data-layout={single ? 'single' : 'split'} ref={root}>
         <CalendarDates plan={plan} views={PLAN_VIEWS} words={words} />
         <OwnCalendarStep self={self} />
         {single && view === 'day' ? <DayStrip marked={marked} plan={plan} words={words} /> : null}

@@ -52,7 +52,8 @@ export const APP_PAGES: readonly AppPage[] = [
   { path: '/feedback', name: 'Send feedback', menu: 'Your account menu › Send feedback', guide: 'using-nessie#find-help',
     does: 'Suggest an improvement or report a bug or problem to the people who make Nessie.' },
   { path: '/calendar', name: 'Calendar', menu: 'Clients › Calendars', guide: 'people#team-calendar',
-    does: 'The team’s week: who is free, busy or away on holiday, meetings, time off and working hours.' },
+    does: 'Your own day, week and month; who in the team is free, busy or away; shifts, crews, places and journeys; '
+      + 'time off and working hours.' },
 
   // Projects and development
   { path: '/projects', name: 'Projects', menu: 'Projects', guide: 'projects',

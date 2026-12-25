@@ -44,6 +44,8 @@ export const parseCalendarVisibility = (stored: unknown, present: boolean): Cale
 
 /** The longest range one read covers: the six whole weeks a month is drawn in. */
 export const TEAM_CALENDAR_MAX_RANGE_DAYS = 42
+/** That range in time: local days, so one of them may be an hour longer when the clocks go back. */
+export const TEAM_CALENDAR_MAX_RANGE_MS = (TEAM_CALENDAR_MAX_RANGE_DAYS * 24 + 1) * 60 * 60 * 1000
 
 /** The most people one read can be narrowed to by name. */
 export const TEAM_CALENDAR_MAX_PEOPLE = 100
@@ -68,7 +70,7 @@ export const TeamCalendarQuerySchema = z.object({
   const to = Date.parse(value.to)
   if (!(to > from)) {
     context.addIssue({ code: 'custom', message: 'The range must end after it starts.', path: ['to'] })
-  } else if (to - from > TEAM_CALENDAR_MAX_RANGE_DAYS * 24 * 60 * 60 * 1000) {
+  } else if (to - from > TEAM_CALENDAR_MAX_RANGE_MS) {
     context.addIssue({ code: 'custom', message: `The range is at most ${TEAM_CALENDAR_MAX_RANGE_DAYS} days.`, path: ['to'] })
   }
 })

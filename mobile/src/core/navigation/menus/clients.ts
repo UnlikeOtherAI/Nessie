@@ -115,11 +115,13 @@ class ClientsRows {
   calendars(): MenuEntry[] {
     const { accounts, kept } = this.data.calendars
     return this.group('calendars', this.words.calendars, [
-      menuRow('calendar-overview', this.words.calendarOverview, '/calendar'),
+      menuRow('calendar-mine', this.words.calendarMine, '/calendar'),
+      menuRow('calendar-team', this.words.calendarTeam, calendar({ tab: 'team' })),
+      menuRow('calendar-shifts', this.words.calendarShifts, calendar({ tab: 'shifts' })),
       ...accounts.map(({ id, name }) => menuRow(`calendar-account-${id}`, name,
-        calendar({ account: id, view: 'week', people: this.input.me.user.id }))),
+        calendar({ tab: 'team', account: id, view: 'week', people: this.input.me.user.id }))),
       ...kept.map(({ id, name }) =>
-        menuRow(`calendar-${id}`, name || this.words.calendarOwn, calendar({ calendar: id, view: 'week' }))),
+        menuRow(`calendar-${id}`, name || this.words.calendarOwn, calendar({ tab: 'team', calendar: id, view: 'week' }))),
     ], { startsOpen: false })
   }
 

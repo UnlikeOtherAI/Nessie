@@ -164,6 +164,15 @@
         "google": "Google",
         "microsoft": "Microsoft"
       }
+    },
+    "calendarShift": {
+      "published": "Nové ve vašem kalendáři: {{what}}",
+      "changed": "Změna ve vašem kalendáři: {{what}}",
+      "removed": "Odebráno z vašeho kalendáře: {{what}}",
+      "declined": "{{actor}} nemůže přijít: {{what}}",
+      "taken": "{{actor}} přebírá volné místo: {{what}}",
+      "andMore": "{{what}} a další ({{more}})",
+      "unknown": "Ve vašem kalendáři se něco změnilo"
     }
   }
 }

@@ -60,7 +60,12 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
     onSaved?.(saved)
     onClose()
   }
-  const submit = (event: FormEvent) => { event.preventDefault(); void save('published') }
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    // It also opens over a ticket, whose own form must not hear this one.
+    event.stopPropagation()
+    void save('published')
+  }
 
   // Whatever calendar the form names is one of the choices, also before the first event has made it.
   const calendars = [
