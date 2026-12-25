@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "audience": "system",
   "title": "Show who can read drafts before setup approval",
   "changes": [
     "A job can stay private while everyone on the team can read its Outbox drafts. Setup cards now explain that difference before you approve. A temporary worker cannot use a specialist’s approval.",
