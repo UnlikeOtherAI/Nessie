@@ -100,7 +100,7 @@ private suspend fun devMonitorRead(session: PageSession, id: String, last: DevMo
 internal fun devShare(used: Double, total: Double) =
     if (used.isNaN() || !(total > 0)) Double.NaN else minOf(100.0, 100 * used / total)
 
-private fun devPercent(value: Double) = if (value.isNaN()) "—" else "${Math.round(value)}%"
+internal fun devPercent(value: Double) = if (value.isNaN()) "—" else "${Math.round(value)}%"
 
 @Composable
 private fun DevMonitorMachine(

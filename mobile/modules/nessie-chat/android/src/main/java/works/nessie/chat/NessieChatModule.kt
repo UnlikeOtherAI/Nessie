@@ -272,6 +272,7 @@ class NessieChatModule : Module() {
             val builder = Request.Builder().url(target).header("Authorization", "Bearer ${grant.token}")
             NativeDeltaHttp.attachHeaders(builder, delta, options)
             builder.financeReadHeaders(method, target)
+            builder.buildReadHeaders(method, target)
             if (method != "GET") builder.header("Origin", grant.origin.toString().removeSuffix("/"))
             if (kind == "stream") {
                 builder.header("Accept", "text/event-stream")

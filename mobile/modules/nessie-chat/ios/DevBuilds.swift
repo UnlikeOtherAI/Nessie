@@ -8,8 +8,6 @@ struct DevBuilds: View {
   let id: String?
   let navigate: (String) -> Void
   @State private var revision = 0
-  @State private var confirming = false
-  @State private var busy = false
   @State private var result = ""
 
   var body: some View {
@@ -21,7 +19,12 @@ struct DevBuilds: View {
               revision: revision, every: { _ in .seconds(5) }, content: { data in
         status(data)
         if let id {
-          if let job = data["jobs"].items.first(where: { $0.id == id }) { detail(job, path: path) }
+          if let job = data["jobs"].items.first(where: { $0.id == id }) {
+            let worker = data["workers"].items.first { $0.id == job["machineId"].text }
+            DevBuildDetail(
+              api: api, job: job, worker: worker?["label"].text ?? "", path: path, navigate: navigate,
+              result: $result, refresh: { revision += 1 })
+          }
         } else { fleet(data) }
       })
     }
@@ -113,42 +116,6 @@ struct DevBuilds: View {
       ) { navigate("/dev/builds/" + ClientsLink.segment(job.id)) }
     }
   }
-
-  private func detail(_ job: ChatValue, path: String) -> some View {
-    Section {
-      NessieListRow(DevBuildWords.name(job), subtitle: DevBuildWords.facts(job),
-                    meta: devWord("build.sign", job["sign"].text), subtitleLines: 8)
-      ForEach(Array(job["reasons"].items.enumerated()), id: \.offset) { _, reason in
-        NessieNotice(devWord("build.reason", reason["kind"].text), tone: .warning)
-      }
-      ForEach(Array(job["steps"].items.enumerated()), id: \.offset) { _, step in
-        NessieListRow(step["name"].text, meta: devWord("build.stepState", step["status"].text))
-      }
-      if job["stop"] != .null { stop(job, path: path) }
-    }
-  }
-
-  @ViewBuilder private func stop(_ job: ChatValue, path: String) -> some View {
-    let title = devText(job["subscription"].yes ? "build.detach" : "build.stop")
-    if confirming {
-      NessieNotice(devText(job["subscription"].yes ? "build.shared" :
-                            job["phase"].text == "queued" ? "build.queueLoss" : "build.loss"))
-      NessieButton(devText("build.keep")) { confirming = false }
-      NessieButton(title, destructive: true) {
-        guard !busy, var proof = job["stop"].devJSON as? [String: Any] else { return }
-        busy = true
-        proof["confirmed"] = true
-        Task {
-          defer { busy = false; confirming = false; revision += 1 }
-          do {
-            result = try await api.get(path + "/stop", "POST", proof)["result"].text
-          } catch { result = "unconfirmed" }
-        }
-      }.disabled(busy)
-    } else {
-      NessieButton(title, destructive: true) { confirming = true }
-    }
-  }
 }
 
 /// How a build and its computer are worded, as the web's build rows word them.
@@ -192,7 +159,33 @@ enum DevBuildWords {
     return devText("dashboard.duration.minutes", ["minutes": String(minutes), "seconds": String(seconds % 60)])
   }
 
-  private static func elapsed(_ job: ChatValue) -> String {
+  /// The moment of an event the server gives in milliseconds, or that it is not known.
+  static func moment(_ value: ChatValue) -> String {
+    guard let at = number(value), at > 0 else { return devText("sessionState.unknown") }
+    return Date(timeIntervalSince1970: at / 1_000).formatted(
+      Date.FormatStyle(date: .abbreviated, time: .standard, locale: chatLocale()))
+  }
+
+  /// The processors and memory a build holds.
+  static func allocation(_ job: ChatValue) -> String {
+    metric(number(job["reserved"]["cpu"])) + " " + devText("monitor.cpu") + " · "
+      + devText("build.memoryAmount", ["value": memory(job["reserved"]["memory"])])
+  }
+
+  /// What the assistant is asked about a build, with the figures the person sees.
+  static func question(_ job: ChatValue) -> String {
+    let opening = devText(
+      "build.prompt", ["id": job.id, "time": elapsed(job), "cpu": metric(number(job["cpu"]))])
+    let figures = [
+      devWord("build.sign", job["sign"].text),
+      devText("build.reserved") + " " + allocation(job),
+      devText("monitor.memory") + " " + devText("build.memoryAmount", ["value": memory(job["memory"])])
+    ]
+    return ([opening] + figures + job["reasons"].items.map { devWord("build.reason", $0["kind"].text) })
+      .joined(separator: " · ")
+  }
+
+  static func elapsed(_ job: ChatValue) -> String {
     let start = number(job[job["machineId"].text.isEmpty ? "createdAt" : "startedAt"])
     guard let start, let end = number(job["exitedAt"]) ?? number(job["observedAt"]) else {
       return devText("sessionState.unknown")
@@ -217,13 +210,11 @@ enum DevBuildWords {
        let observed = number(job["observedAt"]) {
       activity.append(devText("build.reported") + " · " + duration(observed - reported))
     }
-    let allocation = metric(number(job["reserved"]["cpu"])) + " " + devText("monitor.cpu") + " · "
-      + devText("build.memoryAmount", ["value": memory(job["reserved"]["memory"])])
     return [
       job["project"].text,
       revision == .null ? "" : devDetails(
         devWord("build.revision", revision["role"].text), String(revision["head"].text.prefix(12))),
-      step, activity.joined(separator: " · "), elapsed(job) + " · " + allocation
+      step, activity.joined(separator: " · "), elapsed(job) + " · " + allocation(job)
     ].filter { !$0.isEmpty }.joined(separator: "\n")
   }
 

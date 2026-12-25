@@ -184,6 +184,7 @@ final class ChatAPI: ObservableObject {
     var request = URLRequest(url: url)
     request.httpMethod = method
     applyFinanceHeaders(&request, method: method, url: url)
+    applyBuildHeaders(&request, method: method, url: url)
     if method != "GET" { request.setValue(endpoint.absoluteString, forHTTPHeaderField: "Origin") }
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     return request

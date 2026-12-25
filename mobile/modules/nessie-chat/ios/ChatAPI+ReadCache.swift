@@ -18,6 +18,17 @@ extension ChatAPI {
     }
   }
 
+  /// A build's report carries its revision, coverage and set-up only for an app that says it can read them
+  /// (`BUILD_EVIDENCE_HEADER` in `packages/schemas/src/dev-builds.ts`).
+  func applyBuildHeaders(_ request: inout URLRequest, method: String, url: URL) {
+    guard method == "GET" else { return }
+    let parts = url.path.split(separator: "/").map(String.init)
+    guard parts.starts(with: ["api", "v1", "executors", "dev"]) else { return }
+    let builds = parts.count <= 6 && parts.dropFirst(4).first == "builds"
+    let ticket = parts.count == 6 && parts[4] == "work"
+    if builds || ticket { request.setValue("1", forHTTPHeaderField: "x-nessie-build-evidence") }
+  }
+
   /// The path and query of a request, as the cache spells them.
   static func apiPath(of url: URL) -> String? {
     guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
