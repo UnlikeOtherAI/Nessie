@@ -9,7 +9,7 @@
     "title": "Sådan finder du dem",
     "items": [
       "Under <strong>Projekter</strong> udvider du et projekt og vælger <strong>Tavler</strong>. Hver tavle står opført nedenunder; projektets standardtavle åbner først.",
-      "På en telefon åbner du projektet; tavlerne er en stribe øverst på tavlen.",
+      "På en telefon åbner du projektet; tavlerne vises som en stribe øverst på tavlen. Se <phone>Tavler og projekter på en telefon</phone>.",
       "<strong>Opret ny</strong> → <strong>Ticket</strong> tilføjer et ticket til et hvilket som helst projekt og en hvilken som helst tavle fra hvor som helst i appen.",
       "Søger du efter et ticket på titlen, åbnes det på sin tavle."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Tavleindstillinger",
     "text": [
-      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Fanerne er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> og <strong>Forbundne kilder</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer ikonet og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på.",
-      "Åbn Deling i tavlens indstillinger, og vælg et team og dets adgang. Teamet kan se, se og kommentere, oprette sager og redigere dem, den enkelte har fået tildelt, eller redigere alle redigerbare sager. Med adgang til egne sager tildeles en ny sag den, der opretter den. Når tildelingen ændres eller fjernes, kan personen stadig læse og kommentere. Skift eller fjern adgang i teamets række. Den delte tavle findes i projektoversigten."
+      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Dens faner er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Forbundne kilder</strong> og <strong>Deling</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer dens ikon og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på.",
+      "En gæst ser ikke fanen <strong>Deling</strong>. Se <share>Del en tavle med et andet team</share> for, hvad den fane gør."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Tjek flytter aldrig et ticket: du kan flytte det til Færdig, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før.",
-      "En arbejdsgang er strengere. Den kan ikke flytte et ticket til Færdig, mens et tjek er uafkrydset, medmindre det er tilladt i arbejdsgangen med en begrundelse, som bliver slået op på ticketet. Tjek, der kontrollerer den live hjemmeside, holder ticketet ude af Færdig for alle, indtil de består."
+      "En workflow er strengere. Den kan ikke flytte en ticket til Færdig, mens en Eval ikke er markeret, medmindre det var tilladt i workflowen med en begrundelse, som bliver skrevet på ticketen. Evals, der kontrollerer det levende website, holder ticketen ude af Færdig for alle, indtil de består. <live>Livekontrol</live> forklarer, hvordan du opsætter dem."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Fanen Generelt i tavleindstillinger med tavlens navn, ikon, en note om at dette er standardtavlen, afsnittet Projektleder med knappen Opsæt med Projektlederen og Slet tavle.",
       "caption": "Tavleindstillinger → Generelt, hvor Projektlederen er."
     }
+  },
+  "shareBoard": {
+    "title": "Del en tavle med et andet team",
+    "text": [
+      "Teams er adskilte: et andet team ser intet af dit, medmindre nogen deler det. Du deler én tavle ad gangen, bevidst, med et andet team, du er medlem af. Det team får kun denne tavle, ikke projektet eller dets andre tavler."
+    ],
+    "steps": [
+      "Åbn tavlen, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong> → <strong>Deling</strong>. Hvis du kan se tavlen, men ikke ændre dens indstillinger, skal du vælge <strong>Konfigurér</strong> → <strong>Deling</strong>.",
+      "Vælg <strong>Del med dit første team</strong>, eller <strong>Del tavle</strong>, hvis tavlen allerede er delt.",
+      "Under <strong>Team</strong> vælger du et team. Listen indeholder de andre teams, du er medlem af, også teams i andre organisationer.",
+      "Under <strong>Adgang</strong> vælger du, hvad det team må gøre.",
+      "Vælg <strong>Del tavle</strong>. Teamet vises under <strong>Teams med adgang</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kan se",
+        "meaning": "Læse tavlen, dens tickets og deres kommentarer."
+      },
+      {
+        "term": "Kan se og kommentere",
+        "meaning": "Tilføje kommentarer til tickets også."
+      },
+      {
+        "term": "Kan oprette og redigere egne tickets",
+        "meaning": "Oprette tickets også, som tildeles den, der opretter dem, og redigere titel, beskrivelse, kolonne og prioritet på tickets tildelt dem. På andre tickets, herunder en ticket, der er blevet tildelt igen eller frataget tildeling, kan de se og kommentere."
+      },
+      {
+        "term": "Kan redigere",
+        "meaning": "Oprette tickets også og redigere titel, beskrivelse, kolonne og prioritet på enhver ticket, der kan redigeres fra en delt tavle."
+      }
+    ],
+    "after": [
+      "For at ændre eller afslutte adgangen vælger du <strong>Redigér adgang</strong> ved siden af teamet, vælger et andet niveau eller <strong>Ingen adgang</strong>, og vælger <strong>Gem</strong>.",
+      "Kun det team, der ejer tavlen, kan ændre deling, og du skal være fuldgyldigt medlem af det, ikke gæst. Enhver, der kan åbne projektet, kan give <strong>Kan se</strong>. De tre andre niveauer kræver tilladelse til at ændre projektets tavler."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Åbn en tavle, der er delt med dit team",
+    "steps": [
+      "Skift til det team, tavlen blev delt med, og vælg derefter <strong>Projekter</strong> → <strong>Gennemse alle projekter</strong>.",
+      "Under <strong>Tavler delt med dette team</strong> vælger du tavlen. Afsnittet vises kun, når noget er delt.",
+      "Kontrollér mærket ved siden af tavlens navn, som er dit adgangsniveau. Det lille billede viser det team, tavlen kommer fra.",
+      "Vælg en ticket for at læse den. Med den rette adgang kan du kommentere, redigere den eller vælge <strong>Ny opgave</strong>."
+    ],
+    "after": [
+      "En delt tavle vises som en liste, også med arkiverede tickets. En ticket viser sin titel, beskrivelse, kolonne, prioritet og kommentarer. Ansvarlige, etiketter, typer, vedhæftede filer og tilknyttede dokumenter vises ikke.",
+      "Nogle tickets kan kun læses: arkiverede, som heller ikke tager kommentarer, tickets knyttet til GitHub, Jira, Linear eller Trello, og tickets, der har haft en godkendelse eller et workflow-trin. En ticket, der kræver <live>livekontrol</live>, kan ikke flyttes til Færdig, før kontrollen består.",
+      "Selve projektet forbliver lukket for dit team. Gæster i dit team får ikke delte tavler."
+    ]
+  },
+  "clientTicket": {
+    "title": "En ticket fra en Clients-samtale",
+    "text": [
+      "En ticket, der er lavet ud fra en samtale med en kunde, siger <strong>Oprettet fra en Clients-samtale</strong>. <strong>Åbn samtale</strong> ved siden af fører dig dertil, hvis du må læse samtalen."
+    ],
+    "after": [
+      "For at lave en, se <clients>Lav en samtale om til en ticket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tavler og projekter på en telefon",
+    "text": [
+      "iPhone- og Android-appene har egne skærme til projekter og tavler."
+    ],
+    "items": [
+      "Når du vælger et projekt under <strong>Projekter</strong>, åbnes dets tavle på en telefon og dets <strong>Oversigt</strong> på en tablet. Fanerne øverst skifter mellem projektets afsnit, herunder <strong>Oversigt</strong>, <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> og <strong>Indstillinger</strong>.",
+      "Når et projekt har mere end én tavle, står deres navne over tickets. I kort- og listevisningerne vælger du <strong>Alle</strong> eller en kolonnes navn under dem for at indsnævre listen til den kolonne.",
+      "Plusknappen tilføjer en ticket. Øverst på tavlen kan du filtrere den, åbne <strong>Tavleindstillinger…</strong> og åbne en menu for synkronisering af forbundne kilder, arkivering af færdige tickets, projektets medlemmer og <strong>Ny tavle…</strong>. Hvilke poster der vises, afhænger af tavlen og din adgang.",
+      "En ticket åbnes som et ark. Efter at have redigeret dens titel eller beskrivelse vælger du <strong>Gem</strong>.",
+      "Tavleindstillinger har de samme faner som på nettet. Projektindstillinger tilbyder <strong>Generelt</strong>, <strong>Personer</strong>, <strong>Tavler</strong>, <strong>Felter</strong>, <strong>Computere</strong> og <strong>Livekontrol</strong>.",
+      "Tavler, der er delt med dit team, står under <strong>Tavler delt med dette team</strong> på skærmen <strong>Alle projekter</strong>."
+    ]
   }
 }

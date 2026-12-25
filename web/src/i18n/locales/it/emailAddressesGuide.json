@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Configura gli indirizzi email da cui scrive la tua azienda, come un indirizzo vendite o assistenza, scegli quali agenti possono usarli e dai alla posta in uscita una firma aziendale."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Admin</strong> › <strong>Indirizzi email</strong> elenca i tuoi account collegati e, per i proprietari e gli amministratori dell’organizzazione, gli indirizzi condivisi del team selezionato. Premi un indirizzo per aprirne la pagina.",
+      "La scheda <strong>Firme email</strong> nella stessa pagina contiene le firme. Appare per i proprietari e gli amministratori dell’organizzazione e per chi gestisce le firme del team.",
+      "I tuoi dati di firma e la tua scelta si trovano in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>.",
+      "Per rispondere ai clienti da un indirizzo, aggiungilo a Clienti. Vedi <channels>Canali clienti</channels>. Per leggere la tua posta, vedi <inbox>Posta in arrivo email</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Collega il tuo indirizzo",
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Indirizzi email</strong> e premi <strong>Collega email personale</strong>.",
+      "Inserisci il tuo indirizzo email e premi <strong>Continua</strong>. Nessie cerca le impostazioni del server e chiede ciò che serve per accedere."
+    ],
+    "after": [
+      "Un indirizzo personale resta privato, a meno che tu non lo condivida con il team."
+    ]
+  },
+  "team": {
+    "title": "Aggiungi un indirizzo del team",
+    "text": [
+      "Devi essere proprietario o amministratore dell’organizzazione, con il team selezionato."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Indirizzi email</strong> e premi <strong>Aggiungi indirizzo</strong>.",
+      "Inserisci l’indirizzo, premi <strong>Continua</strong> e accedi come ti viene chiesto.",
+      "Sotto <strong>Quali agenti possono usarlo?</strong>, attiva gli agenti che possono lavorare con questo indirizzo, poi premi <strong>Continua</strong>. Ogni email che un agente invia da qui attende la tua approvazione.",
+      "Sotto <strong>Rispondere ai clienti da questo indirizzo?</strong>, premi <strong>Aggiungi a Clienti</strong> per inserirlo nella posta condivisa del team, oppure <strong>Non ora</strong>."
+    ],
+    "after": [
+      "Una volta collegato l’indirizzo, chiudere la finestra non lo rimuove. Puoi rispondere alle due domande più tardi, nella pagina dell’indirizzo e in Clienti.",
+      "Rispondere dalla posta di Clienti inizia disattivato. Attivalo con <strong>Attiva invio</strong> nella pagina del canale."
+    ]
+  },
+  "share": {
+    "title": "Condividi un indirizzo con il team",
+    "text": [
+      "Per rendere il team proprietario di un indirizzo che hai collegato tu, apri la sua pagina, premi <strong>Condividi con</strong> e scegli il nome del team. La condivisione funziona in un solo senso. <share>Condividi un canale con il tuo team</share> spiega cosa ottiene il team e cosa resta privato."
+    ]
+  },
+  "page": {
+    "title": "Gestisci un indirizzo",
+    "text": [
+      "La pagina di un indirizzo mostra il suo stato e, a seconda dell’account, queste parti:"
+    ],
+    "items": [
+      "<strong>Azioni sulla posta in arrivo</strong>: quali agenti leggono la nuova posta, sotto <strong>Agenti per la posta in arrivo</strong>.",
+      "Le impostazioni della firma per questo indirizzo.",
+      "Gli agenti che vi hanno accesso.",
+      "Dove viene usato l’indirizzo.",
+      "I comandi per modificare o scollegare una casella, per le persone autorizzate a usarle."
+    ]
+  },
+  "signature": {
+    "title": "Scrivi la firma aziendale",
+    "text": [
+      "L’organizzazione ha una sola firma aziendale predefinita. La scrivono i proprietari e gli amministratori dell’organizzazione. Una modifica raggiunge ogni indirizzo che la usa, a partire dalla email successiva."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firme email</strong>.",
+      "Sotto <strong>Parti da un modello</strong>, scegli <strong>Semplice</strong>, <strong>Logo a sinistra</strong>, <strong>Con un banner</strong> o <strong>Compatto</strong>. <strong>Cambia modello</strong> te li propone di nuovo.",
+      "Scrivi la chiusura. Usa <strong>Inserisci campo</strong> per i dati che cambiano da persona a persona.",
+      "Aggiungi un logo, un banner, dei link, un colore di accento, un separatore o una nota in piccolo. Un’immagine può arrivare fino a 500 KB.",
+      "Controlla l’anteprima, attiva o disattiva <strong>Usa per tutti gli indirizzi e-mail</strong> e premi <strong>Salva firma</strong>."
+    ],
+    "after": [
+      "Sotto l’interruttore, Nessie indica su quanti indirizzi è attiva la firma."
+    ]
+  },
+  "fields": {
+    "title": "Decidi quali dati devono compilare le persone",
+    "text": [
+      "Sotto <strong>Campi della firma</strong> nella stessa scheda, aggiungi un campo, per esempio il numero di cellulare, con <strong>Aggiungi campo</strong>. <strong>Ordine</strong> e <strong>Telefono</strong> ci sono già per iniziare. Dai al campo il nome della domanda a cui le persone risponderanno.",
+      "Nessie compila <code>{EMAIL}</code> con l’indirizzo da cui viene inviata l’email. Ogni persona scrive gli altri campi in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>. Una riga i cui campi sono tutti vuoti viene omessa.",
+      "Al momento, <code>{FULL_NAME}</code> resta vuoto quando una persona firma la propria email in un’organizzazione che accede tramite single sign-on, quindi aggiungi un campo tuo per il nome."
+    ],
+    "after": [
+      "Rimuovere un campo cancella anche le risposte di tutti a quel campo. Non si può annullare."
+    ]
+  },
+  "library": {
+    "title": "Tieni più di una firma",
+    "text": [
+      "L’elenco <strong>Firme email</strong> in alto nella scheda contiene la <strong>Firma aziendale predefinita</strong>, le <strong>Firme dell’organizzazione</strong> e le <strong>Firme del team</strong>. Scegli <strong>Aggiungi una firma</strong> sotto il gruppo che vuoi, dalle un nome e salvala. Eliminarne una riporta le persone che la usavano alla firma aziendale predefinita."
+    ]
+  },
+  "mine": {
+    "title": "Scegli la tua firma",
+    "steps": [
+      "Apri <strong>Le tue impostazioni</strong> › <strong>Profilo</strong> e trova la sezione della firma.",
+      "Sotto <strong>La mia firma per questo team</strong>, scegli una firma. Compare quando ci sono firme oltre a quella aziendale predefinita.",
+      "Compila <strong>I vostri dati</strong> e premi <strong>Salva dati</strong>."
+    ],
+    "after": [
+      "Quando scrivi un’email, il comando <strong>Firma aziendale</strong> decide se quella singola email riporta la firma."
+    ]
+  },
+  "address": {
+    "title": "Imposta la firma di un solo indirizzo",
+    "text": [
+      "Nella pagina dell’indirizzo, attiva o disattiva <strong>Usa la firma aziendale</strong>. <strong>Usa l’impostazione aziendale</strong> torna alla scelta dell’azienda.",
+      "Sotto <strong>Quando un agente risponde da solo</strong>, scegli <strong>Firma come persona</strong> e seleziona <strong>Di chi sono i contatti</strong>, oppure <strong>Firma come agente</strong> e scrivi la <strong>Riga sotto il nome dell’agente</strong>."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Solo i proprietari e gli amministratori dell’organizzazione possono aggiungere indirizzi del team.",
+      "Un indirizzo del team appartiene al team che era selezionato quando lo hai aggiunto. Non compare negli altri team.",
+      "Una modifica successiva a una firma non cambia la posta già inviata."
+    ]
+  }
+}

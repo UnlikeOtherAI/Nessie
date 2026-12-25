@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Lo que vas a hacer",
+    "text": [
+      "Vas a configurar el equipo de un estudio de diseño inventado, Juniper Studio. Al final, tu equipo tendrá su propio nombre e imagen, habrás invitado a dos compañeros, uno de ellos será administrador y tu perfil mostrará tu foto y el nombre con el que te llaman los agentes."
+    ],
+    "items": [
+      "Una cuenta de Nessie Cloud que sea propietaria de la organización, como la que acabas de crear. Consulta <signUp>Empieza con Nessie Cloud</signUp>.",
+      "Las direcciones de correo de dos compañeros.",
+      "Una imagen cuadrada para el equipo y una foto tuya, en archivos PNG o JPEG. La imagen del equipo debe pesar 1 MB o menos."
+    ]
+  },
+  "name": {
+    "title": "1. Pon nombre al equipo",
+    "text": [
+      "Tu nombre e imagen indican a tus compañeros a qué equipo se han unido. Solo los propietarios y administradores de la organización pueden cambiarlos."
+    ],
+    "steps": [
+      "En la barra de la izquierda, elige <strong>Admin</strong> y después <strong>Personas</strong>. En <strong>Personas y organización</strong>, elige <strong>Equipos</strong> y pulsa tu equipo. Se abre la pestaña <strong>General</strong>.",
+      "En <strong>Nombre del equipo</strong>, escribe <strong>Juniper Studio</strong> y pulsa Intro. La página dice <strong>Guardado</strong>.",
+      "Debajo de <strong>Avatar del equipo</strong>, pulsa <strong>Subir imagen</strong> y elige la imagen de tu equipo. La nueva imagen aparece junto al botón."
+    ],
+    "after": [
+      "El selector de equipos ya muestra Juniper Studio y su imagen."
+    ]
+  },
+  "invite": {
+    "title": "2. Invita a dos compañeros",
+    "text": [
+      "Define lo que los nuevos miembros pueden abrir antes de invitar a nadie. Los miembros siempre pueden usar Documentos y Canales."
+    ],
+    "steps": [
+      "Elige <strong>Admin</strong> y después <strong>Personas</strong>. En la pestaña <strong>Miembros</strong>, abre <strong>Acceso predeterminado del equipo</strong> y pon <strong>Dev</strong> en <strong>Denegar</strong>, porque nadie del estudio escribe software. Deja las demás secciones como están.",
+      "Pulsa <strong>Invitar a personas</strong> y elige <strong>Invitar por correo</strong>. Escribe <strong>sam@example.com</strong> en <strong>Correo</strong>, con la dirección real de tu compañero; después escribe <strong>Sam</strong> en <strong>Nombre (opcional)</strong> y pulsa <strong>Enviar invitación</strong>. Un mensaje dice <strong>Invitación enviada</strong>.",
+      "Invita a tu segundo compañero de la misma forma, con su dirección y el nombre <strong>Priya</strong>.",
+      "Abre la pestaña <strong>Invitaciones pendientes</strong>. Las dos invitaciones aparecen en la lista hasta que tus compañeros las acepten por correo."
+    ]
+  },
+  "admin": {
+    "title": "3. Haz administrador a un compañero",
+    "text": [
+      "Las personas que invitas entran como miembros. Sam te ayudará a dirigir el equipo, así que Sam será administrador. Hazlo cuando Sam haya aceptado la invitación."
+    ],
+    "steps": [
+      "En la pestaña <strong>Miembros</strong>, pulsa Sam.",
+      "En <strong>Rol</strong>, elige <strong>Admin</strong>. El cambio se guarda en cuanto lo eliges."
+    ],
+    "after": [
+      "La fila de Sam en <strong>Miembros</strong> muestra ahora <strong>Admin</strong>. Priya sigue siendo <strong>Miembro</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Configura tu perfil",
+    "steps": [
+      "Abre el menú de tu cuenta y elige <strong>Tus ajustes</strong> y después <strong>Perfil</strong>, si no está ya abierto.",
+      "Debajo de tu foto, pulsa <strong>Sustituir foto</strong> (dice <strong>Subir foto</strong> si no tienes ninguna), elige tu archivo, colócalo y pulsa <strong>Guardar foto</strong>. Aparece tu nueva foto.",
+      "En <strong>Cómo apareces</strong>, escribe cómo deben llamarte los agentes en <strong>Nombre o tratamiento</strong>, por ejemplo <strong>Alex</strong>, y pulsa <strong>Guardar</strong>. La página dice <strong>Guardado.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Comprueba que ha funcionado",
+    "text": [
+      "El selector de equipos muestra <strong>Juniper Studio</strong> con tu imagen. <strong>Admin</strong> → <strong>Personas</strong> te muestra a ti, y muestra a Sam y a Priya en cuanto hayan aceptado."
+    ],
+    "items": [
+      "No se envió una invitación porque Nessie pide pago o dice que todas las plazas están en uso: consulta <seats>Plazas e invitaciones</seats>.",
+      "Una invitación muestra <strong>Esperando la aprobación de un administrador de la organización.</strong>: tu proveedor de inicio de sesión debe aprobarla primero. Consulta <approval>Invitaciones pendientes de aprobación</approval>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<firstChannel>Abre un canal, habla, responde en un hilo y llama</firstChannel>.",
+      "<roles>Elige el nivel de acceso adecuado</roles> explica cada rol y cada ajuste de sección.",
+      "<teams>Equipos y tu organización</teams> cubre el nombre, el logotipo, los colores de la organización y más equipos.",
+      "<yourSettings>Tus ajustes</yourSettings> cubre las notificaciones, la apariencia y las cuentas conectadas."
+    ]
+  }
+}

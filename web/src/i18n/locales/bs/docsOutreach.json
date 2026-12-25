@@ -69,7 +69,7 @@
       "Popunite <strong>Naziv</strong>, <strong>Čemu služi</strong> i <strong>Prvo napisano u</strong>, zatim pritisnite <strong>Kreiraj šablon</strong>.",
       "Napišite formulaciju za svaki kanal. Tekst može imati do 1.600 znakova; e-mail ima predmet i poruku.",
       "Pritisnite <strong>Dodaj jezik</strong>, ili koristite <strong>Prevedi…</strong> na prvom jeziku, da dodate ostale.",
-      "Za WhatsApp, otvorite meni formulacije i izaberite <strong>Pošalji na odobrenje</strong>. Meta provjerava svaku WhatsApp formulaciju prije nego što može otvoriti razgovor."
+      "Tekst za WhatsApp ima <strong>Pošalji na odobrenje</strong> u svom meniju. Ne radi s WhatsApp brojem povezanim pod <channels>Kanali kupaca</channels>."
     ],
     "after": [
       "Šablon se takođe može staviti u odgovor u Sandučetu pomoću <strong>Umetni šablon</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Serija dopire najviše do 500 osoba, a niko ne dobija više od jedne serije u 24 sata.",
       "Marketinške tekstualne poruke dobijaju liniju za odjavu, a marketinški e-mailovi link za odjavu, dodano za vas.",
-      "Možete podesiti WhatsApp serije i dobiti odobrenje njihovih šablona, ali WhatsApp serije još nisu isporučene. Za sada koristite tekst ili e-mail.",
+      "WhatsApp serije još nisu isporučene, a WhatsApp broj povezan pod <channels>Kanali kupaca</channels> ne može dobiti odobrene šablone. Za sada koristite tekst ili e-poštu.",
       "Izlazno sanduče radi za tekstualne i e-mail kanale. Personalni asistent ne priprema poruke Izlaznog sandučeta; to radi agent na kanalu."
     ]
   }

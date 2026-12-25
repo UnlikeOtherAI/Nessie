@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Mbani regjistrat e parave të ekipit tuaj",
+    "text": [
+      "Financat është vendi ku ekipi mban librat e tij: llogaritë, dëftesat, pasqyrat bankare, faturat e furnitorëve, faturat e shitjes dhe pagat. Çdo ekip ka regjistrat e veta dhe asgjë nuk ndahet mes ekipeve.",
+      "Financat regjistron para. Regjistrimi i një transaksioni ose i një pagese nuk lëviz asnjë lekë në bankën tuaj."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "text": [
+      "Zgjidhni ekipin tuaj, pastaj hapni <strong>Financat</strong> në navigimin kryesor. Shihni vetëm hyrjet e menusë për të cilat keni qasje."
+    ],
+    "items": [
+      "<strong>Financat</strong> (përmbledhja) dhe <strong>Pagat dhe shpenzimet e mia</strong>.",
+      "<strong>Hyrjet dhe daljet e parasë</strong>: <strong>Dëftesat</strong>, <strong>Transaksionet</strong>, <strong>Llogaritë</strong>, <strong>Furnitorët dhe faturat</strong> dhe <strong>Rakordimi bankar</strong>.",
+      "<strong>Shitjet</strong>: <strong>Faturat</strong>, <strong>Shënimet e kreditit</strong>, <strong>Pagesat e marra</strong> dhe <strong>Klientët</strong>.",
+      "<strong>Personat dhe pagat</strong> dhe <strong>Rezervon</strong>: pagat, mbyllja e muajit, pajtueshmëria, raportet dhe libri i përgjithshëm.",
+      "<strong>Cilësimet e financave</strong>: gjithashtu nën <strong>Admin</strong> › <strong>Cilësimet e financave</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Pranoni kushtet e Financave",
+    "text": [
+      "Çdo person pranon kushtet një herë përpara se të përdorë Financat, përfshirë <strong>Pagat dhe shpenzimet e mia</strong>, <strong>Cilësimet e financave</strong> dhe mjetet e Financave që përdor një agjent për ju."
+    ],
+    "steps": [
+      "Hapni <strong>Financat</strong>. Hapet dritarja <strong>Kushtet e agjentit Financat & CFO dhe mohimi ligjor</strong>.",
+      "Lexoni kushtet dhe lëvizni deri në fund. Katër deklaratat nën to bëhen të disponueshme.",
+      "Vendosni shenjën te të katër deklaratat. <strong>Prano & vazhdo</strong> bëhet i disponueshëm.",
+      "Zgjidhni <strong>Prano & vazhdo</strong>. Financat hapet. Nëse zgjidhni <strong>Refuzo & largohu</strong>, kthehuni te Kanalet."
+    ],
+    "after": [
+      "Katër deklaratat thonë se Nessie është një mjet softueri dhe inteligjence artificiale dhe nuk është firmë e autorizuar, këshilltar tatimor, auditor ose firmë kontabiliteti; se ju dhe biznesi juaj kontrolloni shifrat dhe jeni përgjegjës për dorëzimin dhe pagesën; se IA, llogaritjet dhe të dhënat e palëve të treta mund të gabojnë, prandaj një person i kompetentshëm duhet t’i shqyrtojë; dhe se pranoni kufizimin e përgjegjësisë në Klauzolën 1.",
+      "Tekstet në anglisht dhe çekisht janë ato zyrtare. Kur publikohet një version i ri i kushteve, ju kërkohet ta pranoni sërish."
+    ]
+  },
+  "access": {
+    "title": "Zgjidhni kush mund t’i përdorë librat",
+    "text": [
+      "Të qenit pronar ose administrator i ekipit nuk hap vetvetiu regjistrat e Financave. Qasja te libri i arkës dhe qasja te pagat jepen veçmas."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Qasja</strong>.",
+      "Zgjidhni një person te <strong>Anëtari i ekipit</strong>.",
+      "Te <strong>Roli i librit të arkës</strong>, zgjidhni <strong>Lexues i librit të arkës</strong> ose <strong>Kontabilisti</strong>. Zgjidhni <strong>Asnjë rol i caktuar</strong> për ta hequr rolin.",
+      "Zgjidhni <strong>Ruaj rolin</strong>."
+    ],
+    "after": [
+      "Një <strong>Lexues i librit të arkës</strong> mund ta shikojë librin e arkës. Një <strong>Kontabilist</strong> mund të regjistrojë gjithashtu transaksione, të redaktojë dëftesa dhe të rakordojë hyrjet bankare. Anulimi i një dëftese dhe shkëputja e një banke kërkojnë një leje të veçantë që roli Kontabilist nuk e përfshin; një administrator i platformës e shton atë te Rregullat e qasjes.",
+      "Formulari i roleve u shfaqet vetëm pronarit ose administratorit të ekipit që një administrator i platformës e ka lejuar t’i japë këto leje të tjerëve. Nuk mund t’i caktoni vetes një rol të librit të arkës, dhe mysafirët nuk listohen.",
+      "<strong>Rolet e pagave</strong> janë në të njëjtin ekran: <strong>Përgjegjës i pagave</strong>, <strong>Autorizues i pagave</strong>, <strong>Konfigurimi i pagave</strong> dhe <strong>Kontabilist (vetëm lexim)</strong>. Pronari ose administratori i vetëm aktiv i ekipit mund të zgjedhë <strong>Vetja juaj</strong> për rolet e përgjegjësit, autorizuesit dhe konfigurimit. Shihni <financePayroll>Pagat</financePayroll>.",
+      "Një administrator i platformës menaxhon lejet për faturat, shënimet e kreditit, draftet, emetuesit dhe shlyerjet te Rregullat e qasjes. Regjistrimi i një pagese dhe aplikimi i saj në një faturë kërkojnë leje për shlyerjet."
+    ]
+  },
+  "overview": {
+    "title": "Lexoni përmbledhjen e Financave",
+    "text": [
+      "<strong>Financat</strong> › <strong>Financat</strong> shfaq çfarë pret dhe çfarë keni në dorë. Ka butona për <strong>Shto dëftesë</strong> dhe, nëse mund të krijoni fatura, <strong>Faturë e re</strong>."
+    ],
+    "items": [
+      "<strong>Për të bërë</strong> liston <strong>Dëftesat në pritje të regjistrimit</strong> dhe <strong>Rreshtat bankare të pa lidhur</strong>, secili me një numër. Kur nuk ka asgjë në pritje, shfaqet që dëftesat dhe rreshtat bankarë janë të përditësuara.",
+      "<strong>Bilancet e arkës</strong> shfaq bilancet deri në datën e shtypur mbi to, me një buton <strong>Raportet</strong>.",
+      "Nëse shihni fatura, përmbledhja përmbledh gjithashtu bilancet e faturave dhe <strong>Afatet kontraktuale të pagesës</strong>. Shihni <financeInvoicing>Faturimin</financeInvoicing>."
+    ],
+    "after": [
+      "Një ekip i ri sheh në vend të kësaj hapat e parë: <strong>Shtoni llogarinë nga e cila paguani</strong>, <strong>Regjistroni dëftesën tuaj të parë ose importoni një pasqyrë bankare</strong> dhe <strong>Konfiguroni faturimin kur jeni gati t’i faturoni një klienti</strong>.",
+      "Pa qasje te librat, ende mund të dorëzoni dëftesa dhe të shihni pagën tuaj te <strong>Pagat dhe shpenzimet e mia</strong>. Financat po testohet edhe me një numër të kufizuar ekipesh, dhe aty ku nuk është e hapur për ekipin tuaj, përmbledhja e thotë këtë."
+    ]
+  },
+  "entities": {
+    "title": "Konfiguroni subjektet e biznesit",
+    "text": [
+      "Një subjekt biznesi është një kompani, tregtar individual, shoqëri ose një grup personal librash. Shtoni një për secilin biznes për të cilin ekipi mban regjistra."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Subjektet e biznesit</strong>.",
+      "Zgjidhni <strong>Shto subjekt biznesi</strong>. Hapet formulari.",
+      "Shkruani <strong>Emri i subjektit</strong>, <strong>Shtetin</strong> (një vend i BE-së ose Mbretëria e Bashkuar), <strong>Lloji i subjektit</strong> dhe <strong>Monedhën</strong>. Monedha plotësohet nga vendi.",
+      "Shtoni detajet e regjistrimit dhe të tatimit që zbatohen. Vendosni shenjën te <strong>Vendos si subjekt parazgjedhje</strong> nëse ky është biznesi kryesor.",
+      "Zgjidhni <strong>Ruaj subjektin</strong>. Biznesi shfaqet në listë."
+    ],
+    "after": [
+      "Në listë mund të hapni <strong>Cilësimet e faturave</strong>, të hapni kalendarin e pajtueshmërisë së biznesit, të zgjidhni <strong>Vendos si parazgjedhje</strong> ose <strong>Arkivo</strong>. Nuk ka mënyrë për të redaktuar një biznes të ruajtur në këtë ekran. Biznesi i parë që shtoni merr përsipër regjistrat e mbajtura më parë.",
+      "<strong>Llogaritë</strong>, <strong>Transaksionet</strong>, <strong>Dëftesat</strong>, furnitorët dhe rakordimi bankar tregojnë librat e biznesit parazgjedhje. Zgjedhja e një biznesi tjetër në përmbledhje ndryshon cilësimet e faturave dhe pamjet e faturave dhe të pajtueshmërisë, jo librin e arkës. <strong>Vendos si parazgjedhje</strong> ndryshon cilin libër arke e sheh i tërë ekipi."
+    ]
+  },
+  "phone": {
+    "title": "Përdorni Financat në telefon",
+    "text": [
+      "Në telefon, hapni Financat nga shiriti i skedave ose nga Klientët."
+    ],
+    "items": [
+      "Hapni <strong>Filtrat</strong> pranë titullit të një liste për të kërkuar ose ngushtuar rezultatet. Numri te ikona tregon sa filtra janë aktivë.",
+      "Kur shtoni një dëftesë në një iPhone ose telefon Android, <strong>Bëj foto të dëftesës</strong> përdor kamerën.",
+      "Bizneset tuaja gjenden te <strong>Subjektet e biznesit</strong> në përmbledhje."
+    ]
+  },
+  "assistant": {
+    "title": "Merrni ndihmë në një faqe të Financave",
+    "text": [
+      "Çdo faqe e Financave ka një panel <strong>Ndihma</strong> që e shpjegon faqen. Mund ta shfaqni ose fshihni. Aty ku bisedës së asistentit është e ndezur, ai mund të shpjegojë hapat dhe t’ju ndihmojë të gjeni një faqe. Ai nuk mund të lexojë emrat, shumat ose skedarët që shfaqen në ekranin tuaj."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Libri i arkës",
+        "meaning": "Llogaritë e ekipit tuaj dhe paratë e regjistruara që hyjnë dhe dalin prej tyre."
+      },
+      {
+        "term": "Subjekt biznesi",
+        "meaning": "Një biznes, librat e të cilit mban ekipi juaj."
+      },
+      {
+        "term": "Biznes parazgjedhje",
+        "meaning": "Biznesi, libri i arkës i të cilit e sheh ekipi."
+      },
+      {
+        "term": "Rakordoj",
+        "meaning": "Kontrolloni që pasqyra e bankës dhe regjistrat tuaj përputhen."
+      },
+      {
+        "term": "I postuar",
+        "meaning": "I regjistruar në libra. Një regjistrim i postuar korrigjohet me një hyrje të kundërt, jo duke u fshirë."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Udhëzuesit e Financave",
+    "items": [
+      "<financeCash>Libri i arkës</financeCash>: llogaritë, transaksionet dhe dëftesat.",
+      "<financeBank>Banka dhe rakordimi</financeBank>: lidhjet bankare dhe pasqyrat.",
+      "<financeSuppliers>Furnitorët dhe faturat</financeSuppliers>: çfarë u detyroheni.",
+      "<financeInvoicing>Faturimi</financeInvoicing>: faturat, shënimet e kreditit dhe pagesat e marra.",
+      "<financeLedger>Libri i përgjithshëm dhe raportet</financeLedger>: regjistrat ditorë, pasqyrat dhe mbyllja e muajit.",
+      "<financePayroll>Pagat</financePayroll>: personat, cikli i pagave dhe pagesat.",
+      "<financeCompliance>Pajtueshmëria</financeCompliance>: afatet dhe regjistrat.",
+      "<financeAgents>Xero, agjentët dhe miratimet</financeAgents>: shqyrtimi i asaj që kërkojnë agjentët dhe programet e lidhura të bëjnë."
+    ]
+  }
+}

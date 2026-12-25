@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez tenir un petit livre de trésorerie pour le café Juniper Corner : un compte bancaire, 240,00 £ d’entrées, 86,40 £ de sorties avec leur reçu, et un relevé bancaire rapproché puis clôturé. À la fin, le solde comptable et le solde bancaire concordent à 653,60 £.",
+      "Ce sont de vrais enregistrements dans les livres de votre équipe. Pour vous entraîner, utilisez une équipe réservée aux essais."
+    ],
+    "items": [
+      "Une équipe qui dispose des Finances. Les Finances sont en test auprès d’un nombre limité d’équipes.",
+      "Le rôle <strong>Comptable</strong>. Voir <access>qui peut utiliser les livres</access>.",
+      "Un fichier de reçu pour l’achat de 86,40 £ : PDF, JPEG ou PNG, jusqu’à 10 Mio. Toute image nette suffit pour s’entraîner.",
+      "Si l’équipe dispose déjà d’un livre de trésorerie, utilisez uniquement le nouveau compte et ne touchez pas aux autres."
+    ]
+  },
+  "record": {
+    "title": "1. Ajouter un compte et enregistrer deux opérations",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Comptes</strong>. Si les conditions Finances apparaissent, lisez-les, cochez les quatre déclarations et choisissez <strong>Accepter et continuer</strong>. Choisissez <strong>Ajouter un compte</strong>, saisissez <strong>Compte courant</strong> comme <strong>Nom</strong>, choisissez <strong>GBP</strong> comme <strong>Devise</strong>, conservez la <strong>Date</strong> du jour, saisissez <strong>500.00</strong> comme <strong>Solde initial</strong>, puis choisissez <strong>Ajouter un compte</strong>. Le compte apparaît avec son solde.",
+      "Ouvrez <strong>Finances</strong> › <strong>Transactions</strong> et choisissez <strong>Enregistrer une opération</strong>. Choisissez <strong>Compte courant</strong> sous <strong>Compte</strong>, conservez la <strong>Date</strong> du jour, saisissez <strong>Commande traiteur</strong> comme <strong>Description</strong> et <strong>240.00</strong> comme <strong>Montant</strong>, puis choisissez <strong>Enregistrer une opération</strong>. Nessie indique qu’elle est enregistrée dans le livre de trésorerie de l’équipe.",
+      "Enregistrez une deuxième opération de la même façon : <strong>Grains de café</strong>, montant <strong>-86.40</strong>. Le signe moins en fait une sortie d’argent."
+    ],
+    "after": [
+      "Le compte détient désormais 653,60 £."
+    ]
+  },
+  "receipt": {
+    "title": "2. Joindre le reçu",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong> et choisissez <strong>Ajouter un justificatif</strong>. Choisissez <strong>Choisir un fichier</strong> sous <strong>Fichier original</strong> et sélectionnez votre reçu. Saisissez <strong>Grains de café</strong> comme <strong>Description</strong>, aujourd’hui comme <strong>Date</strong>, <strong>GBP</strong> et <strong>86.40</strong>, puis choisissez <strong>Ajouter un justificatif</strong>. Le reçu est classé <strong>À comptabiliser</strong>.",
+      "Ouvrez le reçu, choisissez <strong>Rechercher une dépense enregistrée</strong>, sélectionnez l’écriture <strong>Grains de café</strong> et choisissez <strong>Associer le justificatif</strong>. Le reçu passe à <strong>Enregistré</strong>. Aucun solde ne change."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importer le relevé bancaire",
+    "text": [
+      "Normalement, vous téléchargez ce fichier depuis votre banque. Pour le tutoriel, utilisez les deux lignes ci-dessous et remplacez <code>YYYY-MM-DD</code> par la date du jour."
+    ],
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> et choisissez <strong>Importer un relevé</strong>. Choisissez <strong>Compte courant</strong>, saisissez aujourd’hui comme <strong>Date de fin du relevé</strong> et <strong>653.60</strong> comme <strong>Solde de clôture bancaire</strong>. Choisissez <strong>Coller du texte CSV</strong>, collez les lignes dans <strong>Texte CSV</strong> et choisissez <strong>Vérifier l’import</strong>. Les deux lignes sont marquées <strong>Nouvelle ligne</strong>. Choisissez <strong>Importer un relevé</strong>. Le relevé s’ouvre."
+    ]
+  },
+  "close": {
+    "title": "4. Rapprocher les lignes et clôturer le relevé",
+    "steps": [
+      "Sur le relevé, choisissez <strong>Vérifier les lignes non rapprochées</strong>. Ouvrez la ligne <strong>Commande traiteur</strong>, sélectionnez l’écriture sous <strong>Écritures correspondantes</strong> et choisissez <strong>Rapprocher l’opération</strong>. La ligne est désormais rapprochée.",
+      "Revenez en arrière et faites de même pour <strong>Grains de café</strong>. <strong>Lignes non rapprochées</strong> est vide.",
+      "Ouvrez l’onglet <strong>Relevés</strong> et sélectionnez le relevé. L’<strong>Écart</strong> est nul. Choisissez <strong>Clôturer le relevé</strong> et confirmez. Le statut du relevé passe de <strong>Ouvert</strong> à <strong>Fermé</strong>."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Le relevé indique <strong>Fermé</strong>, son <strong>Solde comptable</strong> est de 653,60 £ et l’<strong>Écart</strong> est nul."
+    ],
+    "items": [
+      "Si <strong>Vérifier l’import</strong> signale une ligne, vérifiez que chaque date est celle du jour, écrite sous la forme année, mois, jour avec des tirets, et que les montants utilisent un point décimal. Voir <statements>importer un relevé</statements>.",
+      "Si <strong>Clôturer le relevé</strong> est absent, quelque chose jusqu’à la date de fin reste non rapproché ou l’écart n’est pas nul. Chaque opération enregistrée sur ce compte jusqu’à cette date a aussi besoin de sa ligne de relevé. Voir <closing>clôturer un relevé</closing>."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "<categories>Classer les opérations et leur attribuer des étiquettes</categories>.",
+      "<receipts>Classer un reçu et enregistrer la dépense qui en découle</receipts>, lorsque l’argent n’a pas encore été saisi.",
+      "<schedules>Programmer une écriture récurrente</schedules>, ou <reopen>rouvrir un relevé</reopen> pour le corriger.",
+      "<invoiceTutorial>Envoyer votre première facture et enregistrer son paiement</invoiceTutorial>."
+    ]
+  }
+}

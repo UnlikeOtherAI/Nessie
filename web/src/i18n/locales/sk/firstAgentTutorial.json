@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Čo urobíte",
+    "text": [
+      "Vytvoríte agenta, ktorý píše popisy na tabuľu pre malú kaviareň, pridáte ho do kanála a dostanete jeho prvú odpoveď. Na konci máte zdieľaného agenta, na ktorého sa váš tím môže opýtať aj zajtra."
+    ],
+    "items": [
+      "Prihláste sa do svojho tímu. Pozrite si <signIn>prihlásenie do tímu</signIn>.",
+      "Buďte vlastníkom alebo správcom organizácie, pretože len oni môžu pridať agenta do kanála. Pozrite si <roles>úrovne prístupu</roles>.",
+      "Mať kredity alebo vlastný model, na ktorom agenti bežia. Vytvorenie agenta cez Návrhára agentov spotrebuje kredity. Pozrite si <billing>fakturáciu</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Vytvorte agenta",
+    "steps": [
+      "Stlačte <strong>Vytvoriť</strong> a vyberte <strong>Agent</strong>. Stránka nového agenta sa otvorí na karte <strong>Vytvoriť</strong>, vedľa prázdneho <strong>Konceptu</strong> je chat Návrhára agentov.",
+      "Do chatu napíšte nasledujúci text a stlačte <strong>Odoslať</strong>: „Pomenuj ho Pisateľ jedálneho lístka. Píše popisy na tabuľu pre jedlá v našej kaviarni. Najviac dve priateľské vety a nikdy nevymýšľa suroviny. Zdieľaj ho s tímom.“ Návrhár agentov vyplní <strong>Koncept</strong>. Ak sa vás na niečo opýta, odpovedzte.",
+      "Skontrolujte <strong>Koncept</strong>. Malo by tam byť meno Pisateľ jedálneho lístka a <strong>Zdieľané s tímom</strong>. Ak tam je <strong>Iba vy</strong>, požiadajte Návrhára agentov, aby agenta zdieľal s tímom.",
+      "Stlačte <strong>Vytvoriť agenta</strong>. Otvorí sa váš vlastný rozhovor s Pisateľom jedálneho lístka."
+    ]
+  },
+  "add": {
+    "title": "2. Pridajte ho do kanála",
+    "steps": [
+      "Stlačte <strong>Vytvoriť</strong> a vyberte <strong>Kanál</strong>. Do poľa <strong>Názov</strong> napíšte <code>kitchen</code>, nechajte <strong>Viditeľnosť</strong> na <strong>Verejné</strong> a stlačte <strong>Vytvoriť kanál</strong>. Nový kanál sa otvorí.",
+      "V hlavičke kanála stlačte <strong>Podrobnosti</strong> a vyberte <strong>Agenti</strong>. Pod <strong>Pridať do tohto kanála</strong> stlačte pri Pisateľovi jedálneho lístka tlačidlo <strong>Pridať</strong>. Na to treba vlastníka alebo správcu organizácie. Pisateľ jedálneho lístka sa teraz zobrazí medzi agentmi v kanáli."
+    ]
+  },
+  "ask": {
+    "title": "3. Požiadajte ho o niečo",
+    "steps": [
+      "Vráťte sa do rozhovoru #kitchen. Do poľa správy napíšte @, z ponuky vyberte Pisateľ jedálneho lístka a doplňte: „Dnešná polievka je pečená paradajka s bazalkou. Prosím, napíš riadok na tabuľu.“ Stlačte <strong>Odoslať správu</strong>. Vaša správa sa zobrazí s menom Pisateľa jedálneho lístka.",
+      "Počkajte na odpoveď. Zobrazí sa pod vašou správou, buď v kanáli, alebo ako vlákno. Ak ide o vlákno, otvorte odpovede pod vašou správou. Mali by ste vidieť jednu alebo dve vety o polievke."
+    ],
+    "after": [
+      "Ak chcete zmeniť znenie, odpovedzte pod odpoveďou a znova spomeňte Pisateľa jedálneho lístka, napríklad: „@Pisateľ jedálneho lístka, prosím, kratšie.“"
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Hotovo ste vtedy, keď Pisateľ jedálneho lístka odpovedal v #kitchen. Ak neprišlo nič, skontrolujte tieto dve veci."
+    ],
+    "items": [
+      "Pisateľ jedálneho lístka nie je v kanáli. Otvorte <strong>Podrobnosti</strong>, potom <strong>Agenti</strong> a pridajte ho. Ak sa tlačidlo <strong>Pridať</strong> nedá stlačiť, požiadajte vlastníka alebo správcu organizácie. Pozrite si <settings>nastavenia kanála</settings>.",
+      "Meno sa napísalo ručne a nebolo vybrané zo zoznamu, preto je to obyčajný text. Znova napíšte @, vyberte Pisateľa jedálneho lístka a správu pošlite znova. Pozrite si <respond>ako agenti odpovedajú</respond>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<scheduled>Nechajte agenta robiť niečo podľa plánu</scheduled>.",
+      "<instructions>Zmeňte, čo má robiť</instructions>.",
+      "<access>Vyberte, čo smie používať</access>, napríklad webové vyhľadávanie alebo vaše dokumenty.",
+      "<conversations>Pracujte s agentmi v rozhovoroch a kanáloch</conversations>."
+    ]
+  }
+}

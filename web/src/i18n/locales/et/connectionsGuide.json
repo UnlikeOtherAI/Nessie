@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Administraatorid otsustavad, mida ettevõte oma agentide jaoks on ühendanud, milliseid rakendusi inimesed tohivad või peavad ühendama ja milliseid ühendatud tööriistu agendid võivad kasutada. See leht käsitleb neid ülesandeid. Teenuse ühendamiseks enda jaoks vaata <connectApp>Teenuse ühendamine jaotises Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> → <strong>Ettevõtte ühendused</strong>: jagatud postkastid, brauseri avaleht ja lukustatud rakendused. Ainult organisatsiooni omanikud ja administraatorid.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: lukusta rakendus või nõua seda.",
+      "<strong>Admin</strong> → <strong>Täpsemalt</strong> → <strong>Tööriistade register</strong>: kinnita või keela tööriistu. Ainult organisatsiooni omanikud ja administraatorid."
+    ]
+  },
+  "company": {
+    "title": "Vaata, mida ettevõte on ühendanud",
+    "text": [
+      "Jaotises <strong>Kontod</strong> loetleb <strong>Ettevõtte ühendused</strong> kontod meeskonnast, kus töötad, ja kogu organisatsiooni omad. Iga rida ütleb, kelle konto see on."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Ettevõtte ühendused</strong>.",
+      "Vali konto, et avada selle leht.",
+      "Kasuta <strong>Agendid, kellel on juurdepääs</strong>, et valida, millised agendid võivad sellega töötada, <strong>Kontrolli juurdepääsu</strong>, et testida ühte agenti samm-sammult, ja <strong>Kasutatakse</strong>, et näha, mis lakkaks töötamast, kui konto eemaldataks."
+    ],
+    "after": [
+      "Teise meeskonna ühenduste vaatamiseks lülitu sellesse meeskonda. Kui ühendus lakkab töötamast, vaata <repair>Teenuse parandamine või ühenduse katkestamine</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Ühenda jagatud postkast",
+    "text": [
+      "Jagatud postkast on selline nagu support@ või hello@, mida meeskond juba kasutab. Agendid loevad seda ja vastavad sealt otse; midagi ei kopeerita Nessie'sse."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Ettevõtte ühendused</strong> ja leia sinu meeskonna <strong>Jagatud postkastid</strong>.",
+      "Sisesta postkasti aadress ja jätka. Nessie otsib postiserveri seaded. Logi sisse teenusepakkujaga või sisesta parool või rakenduse parool, mida see küsib.",
+      "Ava loendis uus postkast ja lülita sisse agendid, kes seda tohivad kasutada."
+    ],
+    "after": [
+      "Agent vajab ka postkastide tööriistu oma tööriistade loendis sisselülitatult. Postkasti juurdepääs ütleb, millist postkasti ta tohib kasutada; tööriista lüliti ütleb, kas ta üldse tohib postkaste kasutada.",
+      "Nessie pakutav ettevõtte e-posti aadress seadistatakse mujal; vaata <emailAddresses>ettevõtte e-posti aadresse</emailAddresses>. Gmaili ja Drive'i kontode kohta vaata <google>Google Workspace'i</google>."
+    ]
+  },
+  "browser": {
+    "title": "Määra pilvebrauseri avaleht",
+    "text": [
+      "Pilvebrauseri pakub Nessie; ühendada pole midagi. Jaotis <strong>Brauser</strong> jaotises <strong>Ettevõtte ühendused</strong> ütleb, kas pilvebrauserid on ühendatud ja kui hind on seatud, mis üks minut maksab."
+    ],
+    "steps": [
+      "Jaotises <strong>Brauser</strong> leia <strong>Avaleht kogu organisatsioonile</strong> või oma meeskonna avaleht.",
+      "Sisesta avalik veebiaadress. Brauser avaneb sinna enne, kui agent kuhugi mujale läheb. Kui jätad välja tühjaks, järgitakse ülemist taset."
+    ],
+    "after": [
+      "Brauseri aja eest makstakse ettemakstud krediitidega; vaata <billing>Krediidid ja arveldus</billing>. Brauseri kasutamise kohta agendiga vaata <browsers>Brausereid</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Lukusta rakendus",
+    "text": [
+      "Liikmed ei saa lukustatud rakendust ise ühendada. Juba ühendatud kontod töötavad edasi, kuni keegi need eemaldab."
+    ],
+    "steps": [
+      "Ava <strong>Apps</strong>, ava rakendus ja mine jaotisse <strong>Halda</strong>.",
+      "Vajuta <strong>Lukusta sinu organisatsioonile</strong> ja kinnita."
+    ],
+    "after": [
+      "Sinu lukustatud rakendused on loetletud jaotises <strong>Lukustatud rakendused</strong> lehel <strong>Ettevõtte ühendused</strong>, kus saad need lahti lukustada. Nessie'd haldavad inimesed saavad lukustada rakenduse iga organisatsiooni jaoks, kus see on, ja ainult nemad saavad selle lukustuse eemaldada.",
+      "Rakendus, mis ütleb, et on sinu organisatsioonile blokeeritud, ei saa üldse ühendada."
+    ]
+  },
+  "required": {
+    "title": "Nõua rakendust",
+    "text": [
+      "Igalt inimeselt palutakse nõutav rakendus ühendada oma kontoga. Meeskonna omanikud ja administraatorid saavad nõuda rakendust oma meeskonnale. Organisatsiooni omanikud ja administraatorid saavad seda nõuda ka kogu organisatsioonile või projektile."
+    ],
+    "steps": [
+      "Ava <strong>Apps</strong> ja ava rakendus.",
+      "Kui rakendusel on juba konto, ava <strong>Kontod</strong>. Muidu vajuta <strong>Ühenda sinu jaoks</strong> ja jäta <strong>Kes seda kasutada saab</strong> väärtuseks <strong>Ainult sina</strong>.",
+      "Lülita sisse <strong>Kohustuslik kogu meeskonnale</strong>, <strong>Kohustuslik kogu organisatsioonile</strong> või <strong>Kohustuslik projektile</strong>. Projekti puhul vali see enne.",
+      "Kui soovid, muuda <strong>Prioriteet</strong>. Madalamad numbrid on loendis ees."
+    ],
+    "after": [
+      "Lüliti salvestub kohe, sõltumata sellest, kas ühendad rakenduse ise või mitte. Nessie sisseehitatud rakendusi ei saa nõuda.",
+      "Inimene, kes pole nõutavat rakendust ühendanud, näeb sisselogimisel või uuesti laadimisel <strong>Nõutavad toimingud</strong>, kus iga rakenduse kõrval on <strong>Ühenda</strong>. Selle võib sulgeda, ja see ilmub uuesti. Projekti nõue jõuab selle projekti liikmeteni. Külalisi ei palu."
+    ]
+  },
+  "registry": {
+    "title": "Vaata läbi tööriistade register",
+    "text": [
+      "Register loetleb iga tööriista, mida agendile võib anda: need, mille Nessie kaasa toob, need, mis tulevad ühendatud rakendustest, ja need, mis tulevad seotud seansist."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Täpsemalt</strong> → <strong>Tööriistade register</strong>.",
+      "Kitsenda loendit vahekaartidega <strong>Kõik</strong>, <strong>Sisseehitatud</strong>, <strong>Kohandatud</strong>, <strong>Apps</strong> ja <strong>Seanss</strong>, oleku filtriga või otsinguga <strong>Otsi tööriistu</strong>.",
+      "Vali tööriist, et lugeda, mida see teeb ja millised agendid seda võivad kasutada."
+    ]
+  },
+  "approve": {
+    "title": "Kinnita või keela ühendatud tööriist",
+    "text": [
+      "Tööriist rakendusest, mis on ühendatud meeskonnale, projektile või organisatsioonile, ootab ülevaatust enne, kui mõni agent seda kutsuda saab. Kui rakendus hiljem muudab tööriista tegevust, ootab see uuesti. Sisseehitatud tööriistu siin ei vaadata üle."
+    ],
+    "steps": [
+      "Registris vali oleku filtris <strong>Ootab ülevaatust</strong>.",
+      "Ava tööriist, loe, mida see teeb, ja vajuta <strong>Kinnita</strong> või <strong>Keela</strong>.",
+      "Mitme korraga otsustamiseks märgi need loendis, vajuta <strong>Vaata valitud tööriistad üle</strong> ja seejärel <strong>Kinnita valitud</strong> või <strong>Keela valitud</strong>."
+    ],
+    "after": [
+      "Enne kinnitamist vaata, mida iga tööriist teeb. Mõni neist võib andmeid muuta või kustutada. Keelatud tööriista ei saa ükski agent kutsuda. Rakenduse vahekaart <strong>Halda</strong> pakub ka selle uute võimete üle vaatamist."
+    ]
+  },
+  "agents": {
+    "title": "Vali, millised agendid tööriista saavad",
+    "text": [
+      "Tööriista kinnitamine ei anna seda alati agendile. Järgmine samm sõltub sellest, mis on tööriista lehel jaotises <strong>Agendi juurdepääs</strong>."
+    ],
+    "items": [
+      "Kui tööriist on vaikimisi välja lülitatud, lülita sisse selle agendi rida, kellel see peaks olema. Rea väljalülitamine eemaldab ainult selle õiguse.",
+      "Muidu vali tööriist iga agendi enda lehelt koos tema ülejäänud tööriistadega. Vaata <agentAccess>Anna agendile juurdepääs</agentAccess>."
+    ],
+    "after": [
+      "Rakenduse lehel näed jaotises <strong>Agendid, kellel on juurdepääs</strong>, kes seda kasutada saab. Isiklik assistent saab alati kõik sisseehitatud tööriistad, millele ta on õigustatud."
+    ]
+  },
+  "overrides": {
+    "title": "Vaata, mida meeskond endale seab",
+    "text": [
+      "Ava <strong>Admin</strong> → <strong>Teams</strong>, ava meeskond ja vali <strong>Erandid</strong>. See näitab meeskonna jaoks kehtivaid väärtusi, sealhulgas <strong>Ühendatud postkastid</strong>, <strong>Brauseri juurdepääs</strong> ja <strong>Avaleht</strong>. Iga rida avab lehe, kus seadet muudetakse. Vahekaart täidetakse ainult meeskonna jaoks, kus töötad. Vaata <teams>Meeskonnad ja sinu organisatsioon</teams>."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Ootab ülevaatust",
+        "meaning": "Tööriist ootab administraatorit. Ükski agent ei saa seda veel kutsuda."
+      },
+      {
+        "term": "Aktiivne",
+        "meaning": "Tööriist on kinnitatud või tuleb Nessie'ga kaasa. Agent, kellele see on antud, saab seda kutsuda."
+      },
+      {
+        "term": "Keelatud",
+        "meaning": "Ükski agent ei saa tööriista kutsuda."
+      },
+      {
+        "term": "Lukustatud",
+        "meaning": "Liikmed ei saa rakendust ise ühendada. Olemasolevad kontod töötavad edasi."
+      },
+      {
+        "term": "Kohustuslik",
+        "meaning": "Igalt inimeselt, keda nõue puudutab, palutakse ühendada oma konto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Ettevõtte ühendused on see, millesse ettevõte on sisse logitud. Apps on teenuste kataloog, mida saab ühendada.",
+      "Teise meeskonna ühendusi ei näidata enne, kui sinna lülitud.",
+      "Rakenduse nõudmine ei ühenda seda kellegi jaoks: iga inimene logib sisse oma kontoga."
+    ]
+  }
+}

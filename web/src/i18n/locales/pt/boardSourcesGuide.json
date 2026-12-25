@@ -127,5 +127,29 @@
     "after": [
       "Essas movimentações precisam de <strong>Leitura e gravação</strong>. Quando alguém fecha uma issue no GitHub, ela aparece em <strong>Fechado</strong>, independentemente de como foi fechada ou de ainda ter o rótulo de progresso."
     ]
+  },
+  "providers": {
+    "title": "O que cada fornecedor precisa",
+    "text": [
+      "Os botões que vê em <strong>Conta</strong> dependem da forma como o seu Nessie foi configurado. O Jira e o Trello aparecem só quando o início de sessão para eles foi configurado."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Inicie sessão, ou cole um token de acesso pessoal com as permissões indicadas em <before>Antes de começar</before>. Em <strong>O que trazer</strong>, escolha um repositório ou projeto."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Inicie sessão no Jira. Em <strong>O que trazer</strong>, escolha um projeto; a lista mostra o site e a chave do projeto ao lado de cada nome."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Inicie sessão no Trello. Em <strong>O que trazer</strong>, escolha um dos seus quadros abertos."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Cole uma <strong>Chave de API pessoal</strong>, ou inicie sessão onde isso for oferecido. Crie a chave no Linear em Definições → Segurança e acesso. Dê-lhe Leitura para copiar uma equipa para um quadro, ou Leitura e Escrita se mover um cartão para aqui deve mover também o problema. Em <strong>O que trazer</strong>, escolha uma equipa."
+      }
+    ]
   }
 }

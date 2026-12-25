@@ -6,12 +6,11 @@
       "<strong>Pergunte na conversa.</strong> Diga a um agente o que deve fazer e quando — «todas as segundas às 8:00, resuma os tickets da semana passada» — e ele guarda o agendamento por si.",
       "Página de um agente → <strong>Gatilhos</strong>: o que acorda este agente. Um proprietário ou administrador da organização vê os gatilhos de equipa do agente e os seus próprios gatilhos privados; qualquer outra pessoa vê os gatilhos que configurou nas suas próprias conversas com o agente. Os agendamentos de uma só vez já executados estão listados em <strong>Concluídos</strong>. <strong>Pedir … um novo agendamento</strong> abre a sua conversa com o agente, que pode configurar um agendamento sozinho. Um proprietário ou administrador da organização tem também <strong>Adicionar gatilho manualmente</strong>, que abre o formulário para qualquer tipo de gatilho.",
       "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Agendamentos e gatilhos</strong> — os gatilhos a que tem acesso, com filtros por agente, projeto, tipo e estado.",
-      "No celular ou tablet, abra Fluxos de trabalho e toque em Importar. Escolha um arquivo .workflow.json, confira o nome e toque em Importar de novo. O fluxo de trabalho abre como rascunho.",
-      "No celular ou tablet, abra um fluxo de trabalho no editor. Arraste uma etapa para movê-la. Para conectar duas etapas, toque na saída da primeira e escolha a próxima na lista.",
+      "<workflows>Fluxos de trabalho</workflows> e <batchJobs>tarefas em lote</batchJobs> têm os seus próprios separadores ao lado dos gatilhos, em <strong>Automatizações</strong>.",
       "Uma conversa com o seu <strong>Assistente Pessoal</strong> que não seja a principal → <strong>Gatilhos</strong>: os gatilhos que configurou que publicam aí. Só você os vê.",
       "Quando só estão você e um agente, abra qualquer conversa que não seja a conversa principal dele e escolha <strong>Gatilhos</strong> para ver os gatilhos que publicam aí. Tudo o resto que publica aí aparece em <strong>Também publica aqui</strong>.",
       "Na conversa, abra <strong>Detalhes</strong> → <strong>Automações</strong> para ver o que está configurado nesse canal.",
-      "As definições de coluna de um quadro de projeto, uma pasta de documentos e as definições de email de uma caixa de correio oferecem os gatilhos que pertencem a cada um: alteração de ticket, alteração de documento e email recebido."
+      "Uma pasta de documentos e as definições de email de uma caixa de correio oferecem os gatilhos que lhes pertencem: alteração de documento e email recebido. Um quadro de projeto oferece <strong>Configurar com o Gestor de Projetos</strong> para o <tickets>trabalho em tickets</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Agendamento</strong> — uma vez, a uma hora definida, ou num calendário repetido, como <strong>Dias úteis 9:00</strong>, no fuso horário que escolher.",
       "<strong>Intervalo</strong> — a cada número de minutos, a partir de uma primeira execução que escolher, opcionalmente até uma hora de <strong>Parar após</strong>.",
       "<strong>Evento</strong> — quando algo acontece no Nessie, como uma tarefa mudar de estado, um fluxo de trabalho terminar, um novo comentário na Página de Facebook ou na conta de Instagram da equipa, ou destinatários abrirem uma newsletter.",
-      "<strong>Webhook</strong> — quando outro serviço chama o Nessie com a chave deste próprio gatilho. Escolha dados não fiáveis para classificar sem iniciar o agente. Os dados suspeitos ficam para revisão. Pode guardar a categoria e a referência no DeepCRM, o que pode iniciar as suas automatizações.",
+      "<strong>Webhook</strong>: quando outro serviço chama o Nessie com a chave própria deste gatilho. Para dados de pessoas ou serviços em que não confia, veja <untrusted>Tratar entradas não fiáveis</untrusted>.",
       "<strong>Alteração de ticket</strong> — quando alguém atribui um ticket ao agente ou o move para uma coluna de início de trabalho. Cada ticket tem o seu próprio fio de trabalho. O cartão <strong>Trabalho iniciado</strong> e as novidades vão para uma conversa do projeto: a do proprietário, num agente privado, ou a de quem iniciou o trabalho, num agente partilhado.",
       "<strong>Alteração de documento</strong> — depois de alguém guardar um documento do projeto que o agente acompanha. O agente revê a alteração num fio.",
       "<strong>Email recebido</strong> — quando chega correio a uma caixa de correio: <strong>Rever email</strong>, <strong>Preparar uma resposta</strong> ou <strong>Responder automaticamente</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Receba as atualizações de um agente por e-mail",
     "steps": [
-      "Na página de um agente compartilhado, abra <strong>Acesso</strong> e ative <strong>Enviar por e-mail o que ele enviar</strong>. A opção está disponível para agentes autorizados a enviar e-mails aos assinantes.",
+      "Na página de um agente partilhado, abra <strong>Avançado</strong> → <strong>Acesso</strong> e ative <strong>Enviar-me o que ele envia</strong>. O interruptor está disponível para agentes autorizados a enviar email a subscritores.",
       "Quando o agente envia uma atualização aos assinantes, ela vem do próprio endereço de e-mail do agente. Se a atualização usar material que nem todos os assinantes podem ler, o agente pedirá uma revisão na conversa antes de enviar.",
-      "Volte a <strong>Acesso</strong> e desative a opção para parar de receber atualizações. Cada colega gerencia a própria assinatura."
+      "Volte a <strong>Avançado</strong> → <strong>Acesso</strong> e desative o interruptor para parar as suas atualizações. Cada colega gere a sua própria subscrição."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Os gatilhos do seu Assistente Pessoal são só seus. Publicam na sua conversa com ele, a menos que lhe peça para agendar um trabalho ou uma mensagem para um canal de que é membro.",
       "A página de um gatilho liga em <strong>Destino</strong> à conversa onde publica, a menos que seja a conversa principal do agente ou uma que não possa abrir. Se essa conversa aparecer em <strong>Em curso</strong>, use <strong>Mover atualizações para uma conversa nova</strong> no menu dela; para mover uma rotina, ou um lembrete único, diga-o ao agente. Veja <conversations>trabalhar com um agente</conversations>.",
       "Além do seu Assistente Pessoal, os agentes integrados não aceitam gatilhos pelo formulário. Mesmo assim, pode pedir a um agente integrado, numa conversa, que agende trabalho: por exemplo, peça ao Dashboard Designer que atualize um painel num agendamento. Para um webhook, um evento ou outro tipo de gatilho, use o seu Assistente Pessoal ou um dos seus próprios agentes.",
-      "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos gatilhos, em <strong>Admin</strong> → <strong>Automatizações</strong>. Execute o fluxo de trabalho no editor para atualizar os exemplos de resultados das etapas da equipa selecionada. Abra a tarefa em lote na equipa onde a criou. O catálogo de fluxos de trabalho conta as instalações que pode ver na equipa selecionada.",
+      "Abra uma tarefa em lote na equipa onde a criou. A lista de fluxos de trabalho conta apenas as instalações que pode ver na equipa selecionada.",
       "Quando o fluxo de trabalho chega a um passo bloqueado, fica à espera. Um administrador pode abrir a execução e desbloquear ou ignorar esse passo. Se a execução for cancelada, os passos pendentes não arrancam.",
       "Se um evento iniciar um fluxo de trabalho com uma etapa de agente que tem de ser iniciada por uma pessoa, a execução falha. Abra a execução para ver o motivo. Inicie uma nova execução manualmente com as suas permissões.",
       "Para conversas, aprovações e para parar uma execução, veja <conversations>trabalhar com um agente</conversations>."
     ]
   },
-  "repository": "Escolha primeiro um canal do projeto. Se o tempo de configuração expirar, aguarde 90 segundos e peça ao CTO para voltar a ligar o repositório antes de reparar o envio ou substituir a chave secreta. Em Acionadores, escolha GitHub ou Forgejo e inicie os aplicativos locais no seu Nessie Computer. Quando o CTO responder, responda pessoalmente à mensagem inicial com o repositório, o pedido de integração e o ticket. Para o Forgejo, salve um token de aplicativo localmente com fj auth add-token. Use um Nessie Computer com a aplicação de repositórios e permissões para gerir webhooks. Abra o acionador e retome-o após o teste assinado. O teste não inicia trabalho. Peça ao CTO que repare a ligação ou substitua a chave secreta. Depois de ativado, o Nessie consulta o repositório e envia atualizações de revisões e verificações para a sessão original do T3 Code. As consultas regulares recuperam as atualizações em falta. Consulte os resultados no histórico do acionador. O acionador recebe eventos de todos os pedidos de integração do repositório. O pedido selecionado serve apenas para verificação. Depois de eliminar o acionador, remova separadamente o webhook indicado no repositório.",
   "sentry": {
     "title": "Transformar problemas do Sentry em tickets de erro",
     "steps": [
@@ -164,7 +162,7 @@
       "Escolha o <strong>Projeto Nessie</strong>, o <strong>Quadro</strong> e o <strong>Tipo de ticket</strong> Erro. Em <strong>Encaminhar projetos do Sentry para épicos</strong>, introduza o slug de cada projeto do Sentry e escolha o respetivo épico.",
       "Mantenha <strong>Problemas novos e regressões</strong> para limitar o tráfego. <strong>Cada evento de erro</strong> requer o Sentry Business ou Enterprise e uma subscrição de webhook de erros.",
       "No Sentry, crie uma integração interna. Cole o seu segredo de cliente em <strong>Segredo de cliente do Sentry</strong> e carregue em <strong>Criar gatilho</strong>. Copie o <strong>URL do webhook</strong> resultante para o Sentry e subscreva os webhooks de problemas.",
-      "Nas <strong>Apps</strong> do Nessie, ligue um token de integração do Sentry só de leitura partilhado pelo projeto e conceda ao agente as ferramentas de leitura revistas. No separador <strong>Acesso</strong> do agente, ative <strong>Ler ticket</strong> e <strong>Atualizar ticket</strong>. Use um canal do projeto de destino e diga ao agente para preservar a descrição existente ao acrescentar conclusões."
+      "Em <strong>Apps</strong> do Nessie, ligue um token de integração do Sentry só de leitura, partilhado com o projeto, e conceda ao agente as ferramentas de leitura revistas. Em <strong>Avançado</strong> → <strong>Acesso</strong> do agente, ative <strong>Ler ticket</strong> e <strong>Atualizar ticket</strong>. Use um canal do projeto de destino e diga ao agente para preservar a descrição existente ao acrescentar as conclusões."
     ],
     "limits": "Cada problema do Sentry gera um ticket e uma análise inicial. Os eventos repetidos atualizam o seu registo sem nova execução do modelo; as regressões permitem um seguimento por problema e por dia UTC. As alterações humanas ao ticket mantêm-se. Muitos problemas distintos podem ainda gerar muitas análises, por isso use, quando necessário, os controlos de despesas do seu agente e da equipa.",
     "recovery": "Se um ticket não aparecer, veja o histórico de entregas do gatilho. Restaure o acesso ou corrija o destino, e a entrega guardada pode ser repetida. Teste a partir do Sentry; Executar agora não está disponível. Para rodar o segredo, cole o substituto e carregue em Guardar segredo de cliente. O segredo guardado nunca volta a ser mostrado."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Pausa após falhas",
     "text": "Um acionador agendado é colocado em pausa após três falhas consecutivas. Veja o erro em Acionadores e retome após o corrigir."
+  },
+  "events": {
+    "title": "Escolher o evento",
+    "text": [
+      "Um gatilho de evento acorda um agente quando algo acontece. No formulário de um agente seu ou partilhado, escolha-o em <strong>O que acontece</strong>. O seu Assistente Pessoal e os <workflows>fluxos de trabalho</workflows> têm formulários mais curtos."
+    ],
+    "terms": [
+      {
+        "term": "Email recebido",
+        "meaning": "O correio chega a uma caixa de correio. Aparece quando há uma caixa de correio que pode usar."
+      },
+      {
+        "term": "Alguém comenta uma publicação",
+        "meaning": "Cada comentário público novo numa Página do Facebook ou numa conta do Instagram, na própria conversa dessa publicação. Ligue a conta em <strong>Clientes</strong> → <strong>Canais</strong>, escolha-a em <strong>Canal</strong> e depois escolha <strong>Sugerir respostas para aprovação</strong> ou <strong>Responder automaticamente</strong>."
+      },
+      {
+        "term": "Destinatários abrem, clicam ou cancelam a subscrição de uma newsletter",
+        "meaning": "O que os destinatários fizeram desde a última vez que o agente foi avisado, com uma conversa para cada campanha. As newsletters que ele acompanha são escolhidas em <strong>Clientes</strong> → <strong>Newsletter</strong>."
+      },
+      {
+        "term": "Novo problema no GitHub",
+        "meaning": "Escolha o <strong>Projeto</strong> e a <strong>Fonte do GitHub</strong> e escreva as <strong>Instruções</strong>. O repositório tem de estar ligado em <strong>Fontes ligadas</strong> nas definições do quadro, com <strong>Leitura e escrita</strong>, e o agente tem de já estar num canal público desse projeto. Os problemas existentes são ignorados. As etiquetas, os comentários e o fecho são escritos de volta no GitHub; a prioridade fica só no Nessie."
+      },
+      {
+        "term": "Triagem técnica para o Suporte",
+        "meaning": "O agente avalia os problemas que o Suporte liga a um ticket, enquanto o Suporte responde ao cliente. Escolha o <strong>Canal</strong>, o <strong>Projeto</strong> e o <strong>Quadro</strong>."
+      },
+      {
+        "term": "Outro evento (avançado)",
+        "meaning": "Escreva as <strong>Instruções</strong>, depois abra <strong>Avançado</strong> e indique os <strong>Nomes dos eventos</strong>, um por linha. O <strong>JSON do filtro de eventos</strong> é opcional."
+      }
+    ],
+    "after": [
+      "Estes eventos são sempre para toda a equipa e não têm <strong>Executar agora</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Acordar um agente quando um documento muda",
+    "steps": [
+      "Em <documents>Documentos</documents>, abra o menu de uma pasta, de um documento ou de um ficheiro e escolha <strong>Avisar um agente quando isto mudar…</strong>. Também pode abrir a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong> → <strong>Alteração de documento</strong>.",
+      "Escolha o canal público do projeto e o <strong>Espaço</strong>. Restrinja com <strong>Pasta</strong>, <strong>Páginas</strong> (até 50) ou <strong>Etiquetas</strong>.",
+      "Em <strong>Acordar o agente em</strong>, escolha <strong>Documentos</strong>, <strong>Ficheiros</strong> ou ambos.",
+      "Em <strong>Acordá-lo em</strong>, escolha <strong>Cada gravação</strong> ou <strong>Uma publicação</strong>. Ative <strong>Acordar também com as gravações de outro agente</strong> se quiser também essas.",
+      "Defina a <strong>Janela de espera (segundos)</strong>. Está em 180, salvo se o alterar, e pode ir de 10 a 3600. Todas as gravações dentro dessa janela acordam o agente uma só vez.",
+      "Escreva as <strong>Instruções</strong> e crie o gatilho."
+    ],
+    "items": [
+      "A entrada do menu aparece num espaço que todos no canal podem ler, para as pessoas que podem criar gatilhos.",
+      "As folhas de cálculo nunca o acordam, nem as gravações do próprio agente.",
+      "O agente revê cada documento numa conversa própria. O documento mostra que foi enviado para revisão e, depois, que foi revisto.",
+      "Se o agente perder o acesso, ou se o espaço ficar mais restrito do que o canal, o gatilho para. Corrija o acesso e escolha <strong>Retomar</strong>. Não tem <strong>Executar agora</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Começar o trabalho a partir de um ticket",
+    "steps": [
+      "No quadro, escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong> → <strong>Geral</strong> → <strong>Configurar com o Gestor de Projetos</strong>. Para preencher o formulário você mesmo, abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong> → <strong>Alteração de ticket</strong>.",
+      "Escolha o <strong>Quadro</strong> e, se quiser, os <strong>Tipos de ticket</strong>.",
+      "Ative <strong>Começar quando um ticket for atribuído a este agente</strong>, marque colunas em <strong>Começar o trabalho quando um ticket entrar</strong>, ou ambos.",
+      "Em <strong>O trabalho termina quando um ticket entrar</strong>, escolha as colunas que concluem o trabalho.",
+      "Escreva as <strong>Instruções do fluxo de trabalho</strong> e crie o gatilho."
+    ],
+    "items": [
+      "Só uma pessoa que possa editar o quadro inicia o trabalho ao mover um ticket. Uma movimentação feita por um agente, por um token de API ou por um quadro ligado não o inicia.",
+      "<strong>Atribuir o ticket ao agente quando o trabalho começar</strong> reclama um ticket que ninguém tem.",
+      "Para iniciar apenas manualmente, escolha <strong>Só quando eu confirmar Executar agora</strong>. Depois abra o ticket, escolha <strong>Executar agora</strong> ao lado da regra e confirme com <strong>Iniciar este ticket</strong>.",
+      "Para um agente privado, escolha um <strong>Projeto de trabalho</strong>, e o trabalho só começa quando uma pessoa atribuir o agente a um ticket.",
+      "Uma coluna usada por uma regra mostra o distintivo <strong>Fluxo de trabalho do agente</strong>. Veja <boards>configurar um fluxo de trabalho com o Gestor de Projetos</boards>.",
+      "O agente precisa das ferramentas de ticket para trabalhar no ticket, e estas estão desativadas até as conceder. Abra <strong>Avançado</strong> → <strong>Acesso</strong> do agente e confirme que <strong>Ler ticket</strong>, <strong>Comentar ticket</strong> e <strong>Mover ticket</strong> estão ativadas."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Dar um computador ao trabalho com tickets",
+    "text": [
+      "O trabalho com tickets que exige código ou um terminal corre num <computers>Nessie Computer</computers>. O agente tem de ser adicionado a um computador privado."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Computadores</strong> e abra o computador.",
+      "No separador <strong>Agentes</strong>, adicione o agente."
+    ],
+    "after": [
+      "Ao remover o agente, deixam de ser executados novos comandos e fecham-se as sessões de tickets dele nesse computador. Se o computador estiver offline, fecham-se quando voltar a ligar-se. Não há nenhum limite de horas ou de gastos que pare o trabalho."
+    ]
+  },
+  "workflowStart": {
+    "title": "Iniciar um fluxo de trabalho a partir de um gatilho",
+    "steps": [
+      "Abra o <workflows>fluxo de trabalho</workflows> e depois a sua instalação.",
+      "Em <strong>Gatilhos</strong>, escolha <strong>Adicionar gatilho</strong>. Também pode criar um novo gatilho noutro sítio e definir o <strong>Tipo de destino</strong> como <strong>Fluxo de trabalho</strong>.",
+      "Escolha <strong>Agendamento</strong>, <strong>Intervalo</strong>, <strong>Webhook</strong>, <strong>Evento</strong> ou <strong>Manual</strong> e preencha-o."
+    ],
+    "after": [
+      "Um gatilho de fluxo de trabalho é para toda a equipa. Uma execução iniciada automaticamente não pode executar um passo do agente que precise de uma pessoa: inicie esse fluxo de trabalho você mesmo."
+    ]
+  },
+  "untrusted": {
+    "title": "Triar entradas não fiáveis",
+    "text": [
+      "Use isto para um webhook que recebe texto de desconhecidos, como um formulário público. O Jev verifica e separa cada entrega sem iniciar o agente, abrir ligações ou ler os seus ficheiros."
+    ],
+    "steps": [
+      "Abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong> e escolha <strong>Webhook</strong>.",
+      "Em <strong>Origem do webhook</strong>, escolha <strong>Entrada não fiável</strong>.",
+      "Escreva de 2 a 8 categorias, separadas por vírgulas.",
+      "Para guardar um registo das entradas claras, marque <strong>Criar um registo do DeepCRM para entradas claras</strong> e preencha <strong>Slug do objeto</strong>, <strong>Slug do campo de título</strong> e <strong>Slug do campo de categoria</strong>. Depois as suas automatizações do CRM podem correr.",
+      "Crie o gatilho e dê o seu endereço ao remetente. Leia o que chega no histórico de entregas do gatilho."
+    ],
+    "terms": [
+      {
+        "term": "Triada",
+        "meaning": "A entrada era clara e tem uma categoria."
+      },
+      {
+        "term": "Possível manipulação e Precisa de revisão",
+        "meaning": "Fica no histórico de entregas para você ver."
+      },
+      {
+        "term": "Ver entrada original · guardada durante 7 dias",
+        "meaning": "Abre o que foi enviado. Depois disso, o original deixa de estar disponível."
+      }
+    ],
+    "after": [
+      "O gatilho é sempre privado e nunca inicia uma execução. As categorias e os campos do CRM ficam fixos depois de o criar.",
+      "Aceita JSON até 16 KiB e 30 entregas novas por minuto. Entregas idênticas são contadas uma só vez."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Enviar revisões do GitHub ou do Forgejo de volta a uma sessão de código",
+    "text": [
+      "Este gatilho envia as atualizações de revisão e de CI de um pull request de volta à sessão do T3 Code que está a trabalhar nele."
+    ],
+    "steps": [
+      "Confirme que é dono do Nessie Computer, que tem acesso ao projeto e que é proprietário ou administrador da organização. O agente precisa da concessão de Operador do projeto e de acesso ao computador, e tem de estar no canal.",
+      "Nesse computador, inicie sessão no GitHub ou no Forgejo pela linha de comandos, com uma conta que possa gerir os webhooks do repositório. Para o Forgejo, guarde um token de aplicação.",
+      "Abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong>, escolha <strong>Webhook</strong> e depois <strong>GitHub / Forgejo</strong> em <strong>Origem do webhook</strong>.",
+      "Escolha um canal do projeto e inicie as <strong>Apps locais</strong> no seu Nessie Computer.",
+      "Quando o CTO responder, responda você mesmo à mensagem de arranque, com o repositório, o pull request e o ticket.",
+      "Aguarde que o teste assinado seja verificado e depois abra o gatilho e escolha <strong>Retomar</strong>. O teste não inicia trabalho nenhum."
+    ],
+    "items": [
+      "Se a configuração expirar, aguarde 90 segundos e peça ao CTO que volte a ligar-se antes de reparar o remetente ou rodar o seu segredo.",
+      "O gatilho recebe eventos de todos os pull requests do repositório. O que indicou serve para verificar a ligação.",
+      "O Nessie também verifica o repositório regularmente, para recuperar atualizações que tenha perdido.",
+      "O histórico de entregas do gatilho mostra o que chegou e se o computador conseguiu verificar.",
+      "Depois de apagar o gatilho, remova você mesmo do repositório o webhook que ele indica."
+    ]
+  },
+  "takeOver": {
+    "title": "Reautorizar ou assumir um gatilho",
+    "steps": [
+      "Abra um gatilho marcado como <strong>Precisa de reautorização</strong> e leia porque parou.",
+      "Corrija a causa e depois escolha <strong>Reautorizar</strong>.",
+      "Se outra pessoa autorizou um gatilho para toda a equipa, o Nessie indica-o. Escolha <strong>Assumir e reautorizar</strong> para o reiniciar com o acesso do agente. Num webhook do Sentry, assumir usa o seu acesso ao projeto de destino."
+    ],
+    "after": [
+      "Só um proprietário ou administrador da organização pode fazer isto, na equipa onde o gatilho foi configurado."
+    ]
   }
 }

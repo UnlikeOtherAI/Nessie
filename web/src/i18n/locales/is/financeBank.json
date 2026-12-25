@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Athugaðu bókhaldið þitt við bankann",
+    "text": [
+      "Afstemming sýnir að sjóðbókin þín og bankinn stemma. Þú flytur inn yfirlit, parar hverja línu við skráða færslu og lokar tímabilinu. Þú getur líka tengt banka til að sjá stöður hans og nýlegar færslur."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Fjármál</strong> › <strong>Bankaafstemming</strong>, með flipunum <strong>Ópöruð línur</strong>, <strong>Paraðar línur</strong> og <strong>Yfirlit</strong>.",
+      "Frá reikningi undir <strong>Fjármál</strong> › <strong>Reikningar</strong> velurðu <strong>Bankaafstemming</strong>.",
+      "<strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Bankatengingar</strong>, eða hnappinn <strong>Bankatengingar</strong> á <strong>Reikningar</strong> og <strong>Bankaafstemming</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Bættu reikningnum við í <financeCash>sjóðbókinni</financeCash>. Pörun, innflutningur og tenging banka krefjast hlutverksins <strong>Bókari</strong>; lesandi getur aðeins skoðað. Ef teymið þitt er með fleiri en eitt fyrirtæki sýna þessar síður sjálfgefna fyrirtækið."
+    ]
+  },
+  "connect": {
+    "title": "Tengdu banka til að sjá stöður hans",
+    "text": [
+      "Tenging er lesaðgangur. Hún bætir engum færslum í sjóðbókina þína og engum línum í yfirlit, svo þú stemmir samt af með innfluttri skrá."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Bankatengingar</strong>.",
+      "Veldu <strong>Bættu við fyrstu bankatengingunni þinni</strong> eða <strong>Bæta við bankatengingu</strong>.",
+      "Notaðu <strong>Leita að löndum eða bönkum</strong>, eða veldu land eða <strong>Allir bankar</strong>, og veldu bankann þinn.",
+      "Samþykktu lesaðgang í finAPI. Þegar þú snýrð aftur sýnir taflan <strong>Banki</strong>, <strong>Tengdir reikningar</strong> og <strong>Staða</strong>.",
+      "Opnaðu tenginguna til að sjá nýlegar færslur, allt að 100 frá síðustu 30 dögum. Veldu <strong>Endurnýja bankagögn</strong> til að uppfæra þær."
+    ],
+    "after": [
+      "Stöðurnar eru <strong>Bíður samþykkis banka</strong>, <strong>Samþykkistengill útrunninn</strong>, <strong>Athuga samþykki banka</strong>, <strong>Connected</strong> og <strong>Aftengist</strong>. Sú manneskja sem byrjaði tenginguna getur notað <strong>Halda áfram í banka</strong> eða <strong>Athuga tengingu</strong> til að ljúka henni.",
+      "<strong>Disconnect</strong> stöðvar aðganginn og fjarlægir vistaðar stöður og færslur úr teyminu þínu. Það krefst sérstakrar heimildar sem hlutverkið Bókari nær ekki yfir.",
+      "Þar sem bankatengingar eru ekki settar upp í uppsetningunni þinni segir Fjármál að veitandinn sé ekki tiltækur."
+    ]
+  },
+  "import": {
+    "title": "Fluttu inn yfirlit",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Bankaafstemming</strong> og veldu <strong>Flytja inn yfirlit</strong>.",
+      "Veldu <strong>Reikning</strong> og sláðu inn <strong>Lokadagsetning yfirlits</strong> og <strong>Lokastaða banka</strong>.",
+      "Bættu við <strong>CSV-skrá yfirlits</strong>, eða veldu <strong>Líma CSV í staðinn</strong>. Skráin má vera allt að 512 KB og 1.000 línur, vistuð sem UTF-8.",
+      "Veldu <strong>Yfirfara innflutning</strong>. Hver lína er merkt <strong>Ný lína</strong> eða <strong>Þegar vistað</strong>, og villur eru taldar upp. Leiðréttu skrána og yfirfarðu hana aftur ef þörf krefur.",
+      "Veldu <strong>Flytja inn yfirlit</strong>. Nýju línurnar birtast undir <strong>Ópöruð línur</strong>."
+    ],
+    "after": [
+      "Dálkarnir eru <code>reference,date,description,amount</code>, með dagsetningum sem <code>YYYY-MM-DD</code> og aukastaf í upphæðum. Peningar inn eru jákvæðir og peningar út neikvæðir.",
+      "Fyrir tímabil án hreyfinga skaltu hlaða upp skrá með aðeins dálkahausunum. Notaðu lokadagsetningu í opnu tímabili sem hefur ekkert yfirlit fyrir reikninginn ennþá, og lokastöðu fyrra yfirlits, eða upphafsstöðu reikningsins fyrir fyrsta yfirlitið.",
+      "Ef sama skrá er þegar vistuð skaltu velja <strong>Skoða yfirlit</strong>."
+    ]
+  },
+  "match": {
+    "title": "Paraðu línur yfirlits",
+    "steps": [
+      "Undir <strong>Ópöruð línur</strong> opnarðu línu. <strong>Gjaldgengar færslur</strong> eru færslur á sama reikningi með sömu undirrituðu upphæð.",
+      "Veldu færsluna og veldu <strong>Para færslu</strong> í glugganum sem opnast.",
+      "Ef ein lína nær yfir margar færslur, svo sem millifærslu og gjald hennar, velurðu <strong>Sameina færslur</strong>. Veldu tvær eða fleiri ópöruðar færslur sem leggjast saman nákvæmlega í línuna.",
+      "Veldu <strong>Para valdar færslur</strong> og staðfestu. Línan færist yfir í <strong>Paraðar línur</strong>."
+    ],
+    "after": [
+      "Ef ekkert passar skaltu velja <strong>Opna Færslur</strong> og skrá færsluna fyrst. Til að afturkalla pörun opnarðu línuna og velur <strong>Fjarlægja pörun</strong>. Í lokuðu yfirliti þarftu fyrst að opna það aftur."
+    ]
+  },
+  "close": {
+    "title": "Lokaðu yfirliti",
+    "steps": [
+      "Opnaðu flipann <strong>Yfirlit</strong> og veldu yfirlitið. Það sýnir <strong>Bókfærð staða</strong>, <strong>Mismunur</strong> og það sem er enn ópöruð.",
+      "Notaðu <strong>Yfirfara ópöruðar línur</strong> til að afgreiða það sem eftir er.",
+      "Þegar sérhver lína og sérhver færsla fram að lokadagsetningu er paruð og mismunurinn er núll, velurðu <strong>Loka yfirliti</strong>. Það breytist úr <strong>Open</strong> í <strong>Closed</strong>."
+    ],
+    "after": [
+      "Ef lokadagsetningin eða lokastaðan er röng velurðu <strong>Leiðrétta upplýsingar yfirlits</strong> og gefur upp <strong>Ástæðu</strong>. <strong>Sækja upprunalegu CSV-skrána</strong> gefur þér skrána sem þú fluttir inn."
+    ]
+  },
+  "reopen": {
+    "title": "Opnaðu lokað yfirlit aftur",
+    "steps": [
+      "Opnaðu nýjasta lokaða yfirlitið fyrir reikninginn. Opnaðu síðari yfirlit aftur fyrst.",
+      "Veldu <strong>Opna yfirlit aftur</strong>, sláðu inn <strong>Ástæðu</strong> og staðfestu. Þú getur nú breytt pörunum og færslum á því tímabili.",
+      "Lokaðu yfirlitinu aftur þegar það stemmir."
+    ],
+    "after": [
+      "<strong>Saga yfirlits</strong> geymir það sem breyttist."
+    ]
+  },
+  "history": {
+    "title": "Sjáðu hver breytti pörun",
+    "steps": [
+      "Opnaðu línu yfirlitsins.",
+      "Opnaðu <strong>Pörunarsögu</strong>. Þar sjást <strong>Áður</strong> og <strong>Eftir</strong> fyrir hverja breytingu, notandakenni og tíminn.",
+      "Veldu <strong>Skoða færslu</strong> til að opna færslu."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Lína yfirlits",
+        "meaning": "Ein röð úr skrá bankans."
+      },
+      {
+        "term": "Parað",
+        "meaning": "Línan er tengd einni eða fleiri færslum í sjóðbókinni."
+      },
+      {
+        "term": "Bókfærð staða",
+        "meaning": "Staðan sem sjóðbókin þín sýnir á lokadagsetningu yfirlitsins."
+      },
+      {
+        "term": "Mismunur",
+        "meaning": "Bilið á milli lokastöðu banka og bókfærðrar stöðu."
+      },
+      {
+        "term": "Closed",
+        "meaning": "Tímabilið er lokið. Pörunum er læst þar til yfirlitið er opnað aftur."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Þegar forrit eða umboðsmaður biður um breytingu á pörun eða yfirliti samþykkir manneskja hana: sjá <financeAgents>Xero, umboðsmenn og samþykktir</financeAgents>."
+    ]
+  }
+}

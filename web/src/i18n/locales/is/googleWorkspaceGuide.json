@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Tengdu Google aðganginn þinn, og umboðsmennirnir sem þú talar við geta unnið með Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets og Slides í þínu nafni: fundið tölvupóst og skrifað drög að svari, athugað hvenær þú ert laus, lesið skrá í Drive eða bætt röðum við töflureikni. Þú velur hverja heimild. Að senda tölvupóst, og að breyta skjali eða töflureikni, bíður eftir samþykki þínu."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Stillingarnar þínar</strong> → <strong>Google</strong>: tengdu aðgang, veldu hvað umboðsmenn mega gera og opnaðu hvern aðgang.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> eða <strong>Google Slides</strong> → <strong>Tengja</strong>, og síðan <strong>Stjórna Google þjónustum</strong>. Þá opnast sama síða.",
+      "Í samtali: þegar umboðsmaður þarf aðgang eða heimild sem þú hefur ekki veitt, vísar spjald með fyrirsögninni <strong>Vantar Google aðgang</strong> eða <strong>Vantar heimild</strong> þér þangað með <strong>Tengja Google</strong> eða <strong>Stjórna Google þjónustum</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Innskráning hjá Google þarf að vera sett upp í Nessie þínu. Ef síðan segir að Google sé ekki tiltækt, spurðu þann sem sér um kerfið.",
+      "Notaðu þinn eigin Google aðgang. Í Google Workspace stofnun getur stjórnandinn þinn takmarkað hvaða heimildir þú getur veitt.",
+      "Heimild sem er merkt <strong>Not available yet</strong> hefur ekki verið virkjuð í Nessie þínu. Sá sem sér um kerfið þarf að virkja hana áður en nokkur getur veitt hana. Drive, Docs, Sheets og Slides eru ekki virkjuð sjálfgefið.",
+      "Persónulegi aðstoðarmaðurinn þinn getur notað Google um leið og þú hefur veitt heimild. Hver annar umboðsmaður þarf einnig að hafa Google verkfærin sín kveikt, undir <strong>Aðgangur</strong> á síðu hans."
+    ]
+  },
+  "connect": {
+    "title": "Tengdu reikninginn þinn",
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Google</strong>. Ef þú ert nú þegar með aðgang á listanum og vilt annan, velurðu <strong>Tengja Google</strong>.",
+      "Hver heimild byrjar kveikt. Slökktu á þeim sem þú vilt ekki.",
+      "Veldu <strong>Veita valdar heimildir</strong>, eða <strong>Veita allar heimildir</strong> fyrir allar þær sem eru tiltækar.",
+      "Samþykktu á samþykkisskjá Google. Þú kemur aftur í Nessie og aðgangurinn þinn er á listanum."
+    ],
+    "after": [
+      "Til að breyta aðgangi síðar opnarðu aðganginn. Undir <strong>Permissions</strong> velurðu <strong>Grant</strong> til að biðja Google um heimild, eða <strong>Block</strong> til að slökkva á einni í Nessie án þess að aftengja."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Veldu hvaða umboðsmenn mega nota Gmail þitt",
+    "text": [
+      "Gmail er með sinn eigin lista yfir umboðsmenn, ofan á heimildirnar þínar. Persónulegi aðstoðarmaðurinn þinn fær leyfi þegar þú tengir."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Google</strong>, og opnaðu síðan aðganginn þinn.",
+      "Undir <strong>Agents with access</strong> kveikirðu á hverjum umboðsmanni sem má nota þetta pósthólf. Umboðsmaðurinn þarf einnig að hafa Gmail verkfærin sín kveikt."
+    ],
+    "after": [
+      "Calendar, Meet, Contacts, Drive, Docs, Sheets og Slides hafa engan lista: umboðsmaður með Google verkfærin sín kveikt getur notað þau í samtölunum þínum."
+    ]
+  },
+  "products": {
+    "title": "Hvað umboðsmenn geta gert í hverri vöru",
+    "items": [
+      "<strong>Gmail</strong>: leitað í tölvupóstinum þínum, lesið skilaboð, þræði og viðhengi, vistað viðhengi í Nessie, skrifað og breytt drögum, sent þau þegar þú hefur samþykkt, og merkt, geymt, merkt sem lesið eða fært þráð í ruslið.",
+      "<strong>Google Calendar</strong>: skráð dagatölin þín, lesið viðburði, séð hvenær þú ert upptekin/n, búið til, breytt og afturkallað viðburði og svarað boðum.",
+      "<strong>Google Meet</strong>: búið til Meet-tengil, fyrir símtal eða fyrir dagatalsviðburð. Sjá <calls>Símtöl</calls>.",
+      "<strong>Contacts</strong>: flett upp nafni sem þú nefnir, í tengiliðunum þínum og skrá stofnunarinnar, til að fá netfangið.",
+      "<strong>Google Drive</strong>: leitað í skránum þínum, séð upplýsingar um þær, lesið texta þeirra og vistað afrit af skrá í Nessie. Ekkert í Drive er breytt, fært, deilt eða eytt.",
+      "<strong>Google Docs</strong>: lesið skjal, búið til skjal og bætt texta við það.",
+      "<strong>Google Sheets</strong>: lesið reiti og flipa, bætt við röðum og skipt út gildum á svæði.",
+      "<strong>Google Slides</strong>: lesið texta og ræðuglósur kynningar."
+    ],
+    "after": [
+      "Þegar <strong>Read your email</strong> hefur verið veitt geturðu líka lesið Gmail þitt sjálf/ur í Nessie: veldu <strong>Opna póst</strong> á síðu aðgangsins."
+    ]
+  },
+  "approvals": {
+    "title": "Hvað bíður eftir samþykki þínu",
+    "items": [
+      "Að senda tölvupóst bíður alltaf eftir þér. Engin stilling slekkur á þessu.",
+      "Að búa til skjal, bæta texta við það, bæta við röðum og skipta um reiti bíður hvert um sig eftir þér. Spjaldið sýnir nákvæmlega textann eða reitina, og samþykki skrifar nákvæmlega það.",
+      "Að búa til dagatalsviðburð með gestum, breyta gestalista viðburðar og afturkalla viðburð bíða eftir þér.",
+      "Viðburður án gesta, breyting á viðburði sem snertir ekki gestalistann hans, og svar þitt við boði bíða ekki. Google gæti samt sagt gestunum frá breytingunni.",
+      "Að semja drög og raða tölvupósti, búa til Meet-tengil og vista skrá í Nessie bíða ekki."
+    ],
+    "after": [
+      "Til að láta umboðsmann gera dagatalsbreytingar fyrir þig án þess að spyrja, opnarðu aðganginn þinn og notar <strong>Aðstoð við dagatal</strong> → <strong>Leyfa umboðsmanni að sjá um dagatalsaðgerðir…</strong>. Veldu <strong>Framkvæma alltaf þegar ég bið, án staðfestingar</strong>, eða <strong>Ákveða innan minnismiða sem ég skrifa</strong> og lýstu því sem hann má ákveða. Þetta nær yfir beiðnir sem þú gerir, aldrei áætlanir eða sjálfvirkni, og aldrei sendingu tölvupósts."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Veitt",
+        "meaning": "Google leyfir það og umboðsmenn geta notað það."
+      },
+      {
+        "term": "Lokað hér",
+        "meaning": "Google leyfir það, en þú slökktir á því í Nessie. Google getur ekki tekið til baka eina og eina heimild, svo aftengdu aðganginn til að fjarlægja hana hjá Google."
+      },
+      {
+        "term": "Hafnað hjá Google",
+        "meaning": "Nessie bað um hana og þú leyfðir hana ekki á skjá Google. Veldu <strong>Spyrja aftur</strong>."
+      },
+      {
+        "term": "Ekki tiltækt enn",
+        "meaning": "Sá sem sér um Nessie þitt hefur ekki virkjað hana, svo ekki er hægt að veita hana."
+      },
+      {
+        "term": "Þarf heimild aftur",
+        "meaning": "Google tekur ekki lengur við vistaðri innskráningu. Skráðu þig inn aftur."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Endurheimtu aðgang eða breyttu Google aðgöngum",
+    "items": [
+      "Ef aðgangurinn þinn segir <strong>Þarf heimild aftur</strong>, opnaðu hann og veldu <strong>Skráðu þig aftur inn hjá Google</strong> undir <strong>Status and data</strong>.",
+      "Heimild sem er merkt <strong>Lokað hér</strong> helst lokuð eftir aðra innskráningu hjá Google. Veldu <strong>Opna aftur</strong> til að leyfa umboðsmönnum að nota hana á ný.",
+      "Til að bæta við öðrum aðgangi, opnaðu <strong>Stillingarnar þínar</strong> → <strong>Google</strong> og veldu <strong>Tengja Google</strong>. Ef þú ert með fleiri en einn, segðu umboðsmanninum hvaða netfang á að nota ef hann spyr.",
+      "Til að hætta að láta Nessie nota aðgang, opnaðu hann og veldu <strong>Disconnect</strong> undir <strong>Status and data</strong>. <strong>Eyða innfluttum gögnum (Delete imported data)</strong> er sérstök aðgerð sem fjarlægir það sem var flutt inn."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Umboðsmenn sjá aðeins það sem Google aðgangurinn þinn getur opnað. Þeir nota hann þegar þú biður þá um það, eða samkvæmt áætlun sem þú setur sjálf/ur upp, og það sem þeir lesa er aðeins sýnt þér.",
+      "Tengingin tilheyrir þér í teyminu sem þú bjóst hana til í. Í öðru teymi tengirðu aftur.",
+      "Umboðsmaður les skrár allt að 20 MB sem texta. Stærri skrá, eða mynd, sýnir aðeins upplýsingar um hana. Afrit sem vistað er í Nessie getur verið allt að 25 MB, og það sama gildir um vistað viðhengi úr tölvupósti.",
+      "Ein breyting á töflureikni er takmörkuð við 500 raðir, 2.000 reiti og 20.000 stafi. Ein viðbót við skjal er takmörkuð við 20.000 stafi.",
+      "Umboðsmenn sem vinna að verkmiða geta ekki notað Drive, Docs, Sheets eða Slides þitt."
+    ]
+  }
+}

@@ -30,15 +30,44 @@
         "Chcete-li tabulku použít jako seznam s typovanými sloupci, zvolte <strong>Vytvořit z toho tabulku</strong>. Pomocí <tables>Importovat do Tabulek</tables> vytvořte samostatnou kopii naposledy uložené verze."
       ]
     },
+    "openFile": {
+      "title": "Otevřete soubor, který už je v Dokumentech",
+      "text": [
+        "Soubor .xlsx, .csv nebo .tsv může být v Dokumentech jako soubor, nikoli jako spreadsheet, například soubor uložený z konverzace. Můžete ho tam číst a převést ho na spreadsheet, abyste ho mohli upravovat."
+      ],
+      "steps": [
+        "Otevřete nabídku souboru, nebo soubor otevřete.",
+        "Zvolte <strong>Otevřít jako spreadsheet</strong>. Nessie soubor přečte a otevře nový spreadsheet ve stejné složce."
+      ],
+      "after": [
+        "Původní soubor zůstane beze změny tam, kde je. To je něco jiného než import souboru z počítače: ten vytvoří spreadsheet hned. Chcete-li vybrat soubor pro jednu složku, klikněte pravým tlačítkem na prázdné místo ve složce a zvolte <strong>Ze souboru .xlsx, .csv nebo .tsv</strong>.",
+        "Musíte mít právo upravovat složku. U starého souboru .xls je tato volba šedá: uložte ho jako .xlsx a nahrajte tento soubor."
+      ]
+    },
     "edit": {
       "title": "Práce v mřížce",
       "items": [
         "<strong>Vzorce a formátování.</strong> Vzorce, číselné formáty, písma, barvy, ohraničení, zmrazené řádky a sloupce i více listů v jednom spreadsheetu fungují. <strong>Formát</strong> zobrazí nebo skryje lištu formátování.",
         "<strong>Řazení.</strong> Vyberte oblast a stiskněte <strong>Řadit…</strong>. Řaďte podle jednoho nebo více sloupců a zaškrtněte <strong>Data mají řádek záhlaví</strong>, aby nadpisy zůstaly nahoře.",
-        "<strong>Filtr.</strong> <strong>Filtr</strong> přidá filtr ke každému sloupci. Filtrujte podle hodnot, které zaškrtnete, nebo podle podmínky, například <strong>Větší než</strong> nebo <strong>Text obsahuje</strong>. Pruh nad mřížkou vypisuje použité filtry; <strong>Zrušit vše</strong> je odstraní.",
+        "<strong>Filtr.</strong> <strong>Filtr</strong> přidá filtr ke každému sloupci. Filtrujte podle hodnot, které zaškrtnete, nebo podle podmínky, například <strong>Větší než</strong> nebo <strong>Text obsahuje</strong>. Pruh nad mřížkou ukazuje používané filtry; <strong>Vymazat vše</strong> je odstraní. Po změně hodnot <strong>Použít znovu</strong> znovu zkontroluje řádky podle filtrů.",
         "<strong>Najít &amp; nahradit.</strong> Hledejte v tomto listu, ve všech listech nebo v oblasti, s volbami pro shodu velikosti písmen, celých buněk, hledání uvnitř vzorců nebo použití regulárních výrazů.",
         "<strong>Celá obrazovka.</strong> Vyplní okno mřížkou.",
         "<strong>Na telefonu nebo tabletu.</strong> V aplikacích buňku klepnutím vyberete a dalším klepnutím ji začnete upravovat. Tažením za kulaté úchyty vyberete oblast, klepnutím na záhlaví celý řádek nebo sloupec. Když píšete vzorec, klepnutí na buňku do něj vloží její adresu. Šířku sloupce změníte tak, že sloupec vyberete a potáhnete za úchyt na jeho záhlaví."
+      ]
+    },
+    "formulas": {
+      "title": "Používejte vzorce a více listů",
+      "text": [
+        "Vzorec napište do buňky nebo do řádku vzorců nad mřížkou, začněte znakem =. Může odkazovat na buňky na jiných listech."
+      ],
+      "items": [
+        "<strong>V prohlížeči.</strong> Karty dole jsou listy. Tlačítkem plus přidáte další a dvojklikem na kartu ji přejmenujete.",
+        "Klikněte pravým tlačítkem na kartu nebo stiskněte její šipku, abyste list posunuli doleva nebo doprava, přejmenovali ho, změnili jeho barvu, duplikovali ho, skryli ho nebo smazali. Poslední viditelný list nelze skrýt ani smazat.",
+        "Tlačítko seznamu listů vedle plus vypíše všechny listy. Zvolte tam skrytý list, aby se znovu zobrazil.",
+        "<strong>V aplikacích.</strong> <strong>Listy</strong> pod mřížkou obsahují <strong>Přidat list</strong>, <strong>Přejmenovat…</strong>, <strong>Duplikovat</strong>, <strong>Barva karty</strong>, <strong>Posunout doleva</strong>, <strong>Posunout doprava</strong>, <strong>Skrýt</strong>, <strong>Zobrazit</strong> a <strong>Smazat</strong>."
+      ],
+      "after": [
+        "Aplikace vzorce sama nepočítá. Vzorec, který tam napíšete, se zobrazí tak, jak jste ho napsali, dokud Nessie nepošle výsledek, takže zůstane takto, dokud jste offline."
       ]
     },
     "together": {

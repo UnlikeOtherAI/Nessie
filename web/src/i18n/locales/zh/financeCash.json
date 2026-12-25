@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "记录资金并保存收据",
+    "text": [
+      "现金账簿保存你团队的账户、记入和支出这些账户的资金，以及每笔费用背后的收据。它给出一个余额，你可以与银行核对。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "text": [
+      "打开<strong>财务</strong>，然后在<strong>收支</strong>下："
+    ],
+    "items": [
+      "<strong>账户</strong>，用于查看账户和余额。",
+      "<strong>交易</strong>，用于记录收入、支出以及账户之间的转账。其中的<strong>交易模板</strong>和<strong>定期分录</strong>按钮会打开相应的列表。",
+      "<strong>收据</strong>，用于收据。",
+      "<strong>我的薪资和报销</strong>，用于提交你自己的收据。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "text": [
+      "接受“财务”条款，并拥有现金账簿角色：参见<finance>财务</finance>。阅读者只能查看；记账员可以记录和编辑。",
+      "如果你的团队有多个业务，现金账簿会显示默认业务。"
+    ]
+  },
+  "accounts": {
+    "title": "添加和管理账户",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>账户</strong>，然后选择<strong>添加账户</strong>。",
+      "输入<strong>名称</strong>、<strong>货币</strong>、<strong>日期</strong>和<strong>期初余额</strong>。货币之后无法更改。",
+      "选择<strong>添加账户</strong>。账户会显示其余额。",
+      "打开账户，可以查看其<strong>状态</strong>、<strong>期初余额</strong>、<strong>余额</strong>和交易。要查看较早某一天的余额，请在筛选条件中设置<strong>截至</strong>，然后应用。它会显示为<strong>所选日期的余额</strong>。",
+      "选择<strong>管理账户</strong>，可以进行<strong>重命名账户</strong>、<strong>归档账户</strong>或<strong>重新启用账户</strong>。归档前，请先结束该账户即将到期的计划。"
+    ],
+    "after": [
+      "已归档的账户会保留其历史记录和余额。重新启用后，即可再次在其中记录。"
+    ]
+  },
+  "record": {
+    "title": "记录账户的收入、支出或转账",
+    "text": [
+      "交易记录的是已经发生的资金变动。"
+    ],
+    "steps": [
+      "打开<strong>财务</strong> › <strong>交易</strong>，然后选择<strong>记录交易</strong>。你也可以从某个账户开始。",
+      "选择<strong>账户</strong>，并输入<strong>日期</strong>、<strong>描述</strong>和<strong>金额</strong>。收入使用正数金额，支出使用负数金额。",
+      "如果需要，可以选择<strong>供应商</strong>或<strong>支出收据</strong>。",
+      "选择<strong>记录交易</strong>。财务会确认它已保存到团队的现金账簿。"
+    ],
+    "after": [
+      "对于你自己账户之间的资金转移，请选择<strong>记录转账</strong>。选择<strong>账户</strong>和<strong>目标账户</strong>，然后输入<strong>日期</strong>、<strong>描述</strong>和<strong>金额</strong>。如果货币不同，还需输入<strong>收到的金额</strong>。可选的<strong>转账手续费</strong>会单独记为支出。转账只记录资金的流动，实际转账需在你的银行完成。"
+    ]
+  },
+  "reverse": {
+    "title": "更正交易",
+    "steps": [
+      "从<strong>交易</strong>或其所属账户中打开该分录。",
+      "选择<strong>冲销交易</strong>或<strong>冲销转账</strong>。",
+      "输入<strong>日期</strong>和<strong>冲销原因</strong>并确认。财务会添加一笔相反的分录，并保留原始分录。"
+    ],
+    "after": [
+      "冲销转账会抵消两个账户以及已记录的任何手续费。",
+      "请先移除银行对账单的匹配；如果是转账，请检查两个账户。如果已关闭的期间，请先重新打开对账单。如果该分录来自收据，请打开收据并将其作废。"
+    ]
+  },
+  "categories": {
+    "title": "分类并标记交易",
+    "text": [
+      "类别用于说明资金的用途。标签则用于添加你自己的标注。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>类别和标签</strong>。选择<strong>添加类别</strong>，输入<strong>名称</strong>和<strong>类型</strong>（<strong>支出</strong>、<strong>收入</strong>或<strong>转账手续费</strong>），或选择<strong>添加标签</strong>。",
+      "打开一笔交易，在<strong>类别和标签</strong>下选择<strong>编辑类别和标签</strong>。",
+      "选择一个类别并添加所需标签。若要把金额拆分到多个类别，请选择<strong>添加拆分</strong>。各部分的正负号相同，并且以其货币计算的总和等于交易金额。",
+      "选择<strong>保存分类</strong>。<strong>分类历史</strong>会显示之前的值，以及在能获取姓名时由谁更改。"
+    ],
+    "after": [
+      "你自己账户之间的转账可以添加标签，但不能分类。",
+      "在设置中，你可以对类别或标签进行<strong>重命名</strong>、<strong>归档</strong>或<strong>恢复</strong>。已归档的类别或标签仍保留在过去的交易中，但不能再次分配。选择某个名称即可查看与之匹配的交易。"
+    ]
+  },
+  "templates": {
+    "title": "使用模板复用交易",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>交易</strong>，选择<strong>交易模板</strong>，然后选择<strong>新建模板</strong>。",
+      "选择<strong>交易类型</strong>：<strong>收入</strong>、<strong>支出</strong>或<strong>转账</strong>。输入<strong>名称</strong>、<strong>账户</strong>以及你希望复用的默认值。转账还需要<strong>目标账户</strong>。",
+      "保存模板。它会出现在列表中。",
+      "打开模板并选择<strong>使用模板</strong>。系统会打开一笔带有这些值的新分录。检查日期和金额，然后记录。"
+    ],
+    "after": [
+      "打开模板并选择<strong>编辑模板</strong>可以进行修改，选择<strong>归档模板</strong>可将其从列表中移除。已经记录的交易会保留。"
+    ]
+  },
+  "schedules": {
+    "title": "安排重复的分录",
+    "text": [
+      "计划会在分录到期时提醒你。在你确认之前，不会记录任何内容。"
+    ],
+    "steps": [
+      "打开<strong>财务</strong> › <strong>交易</strong>，选择<strong>定期分录</strong>，然后选择<strong>新建计划</strong>。",
+      "选择<strong>定期交易类型</strong>（<strong>分录</strong>或<strong>转账</strong>）、<strong>账户</strong>、<strong>描述</strong>和<strong>金额</strong>。对于分录，负数金额表示支出。",
+      "设置第一个<strong>日期</strong>、<strong>频率</strong>（<strong>天</strong>、<strong>周</strong>、<strong>月</strong>或<strong>年</strong>）以及<strong>重复间隔</strong>。",
+      "在<strong>结束</strong>下，选择<strong>无结束日期</strong>、<strong>在结束日期</strong>或<strong>在发生一定次数后</strong>。",
+      "检查<strong>后续发生日期</strong>，然后保存。",
+      "当分录到期时，打开该计划并选择<strong>记录分录</strong>，然后确认描述和金额。也可以选择<strong>跳过分录</strong>。"
+    ],
+    "after": [
+      "对于按月和按年的计划，如果<strong>遇到该日不存在</strong>，可以选择<strong>使用当月最后一天</strong>或<strong>跳过该月</strong>。<strong>时区</strong>默认为 UTC；请输入你自己的时区，例如 Europe/London。",
+      "你可以选择<strong>编辑计划</strong>来修改即将到来的日期，或选择<strong>暂停计划</strong>、<strong>恢复计划</strong>或<strong>取消计划</strong>。恢复时，请选择<strong>保留错过的日期以供审阅</strong>或<strong>跳过较早的日期</strong>。<strong>发生历史</strong>会显示每个日期的结果。"
+    ]
+  },
+  "receipts": {
+    "title": "归档收据并记录支出",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>收据</strong>，然后选择<strong>添加收据</strong>。",
+      "使用<strong>选择文件</strong>附加<strong>原始文件</strong>：XML、PDF、JPEG 或 PNG，最大 10 MiB。在手机上，可以使用<strong>拍摄收据照片</strong>。请检查日期和总额是否清晰可读。",
+      "如果需要，可以选择<strong>读取收据详情</strong>，自动填入商户、日期、货币、总额和印刷的增值税。它会使用你团队的模型，可能产生费用，且不适用于 XML。请逐项检查。",
+      "输入收据上显示的<strong>描述</strong>、<strong>日期</strong>、<strong>货币</strong>和<strong>金额</strong>，以及任何<strong>已保存的供应商</strong>和其他信息，然后保存。如果该文件已经归档，请选择<strong>打开已保存的收据</strong>。",
+      "打开已保存的收据，选择<strong>记录支出</strong>。选择与收据货币相同的<strong>账户</strong>以及<strong>付款日期</strong>。支出会被记录，收据会移至<strong>已记录</strong>。"
+    ],
+    "after": [
+      "<strong>待录入</strong>、<strong>已记录</strong>、<strong>已作废</strong>和<strong>所有记录</strong>等标签页可以筛选列表。选择原始文件即可查看或下载。尚未记录的收据可使用<strong>编辑收据</strong>进行修改。",
+      "要撤销收据，请先移除所有银行匹配，然后打开收据并选择<strong>作废收据</strong>。输入<strong>原因</strong>；如果已记录支出，还需输入<strong>更正日期</strong>。原始记录会保留在<strong>收据历史</strong>中。作废需要单独的权限。",
+      "附在供应商账单上的收据，需要从账单中处理。参见<financeSuppliers>供应商和账单</financeSuppliers>。"
+    ]
+  },
+  "lines": {
+    "title": "逐项列出收据",
+    "steps": [
+      "打开尚未记录的收据，进入<strong>明细项目</strong>。",
+      "选择<strong>添加收据明细</strong>或<strong>编辑明细</strong>。",
+      "为每一行输入数量和单价，选择收据上的<strong>价格</strong>是<strong>不含增值税</strong>还是<strong>含增值税</strong>，并设置<strong>税务处理</strong>和<strong>税率（%）</strong>。",
+      "保存。各行的总和必须与收据金额一致，然后才能记录或关联支出。"
+    ]
+  },
+  "suggest": {
+    "title": "选择支出类别",
+    "steps": [
+      "在收据上，进入<strong>支出类别</strong>。",
+      "选择<strong>建议类别</strong>，由你团队的模型给出建议；对照原始文件检查后再接受建议。或者选择<strong>选择类别</strong>，然后选择<strong>保存类别</strong>。"
+    ],
+    "after": [
+      "记录或关联支出时，系统会将该类别应用到支出上。请先在<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>类别和标签</strong>中添加类别。如果文件无法读取，或没有可用的模型，请自行选择类别。"
+    ]
+  },
+  "matching": {
+    "title": "将收据关联到已记录的支出",
+    "steps": [
+      "打开尚未记录的收据，选择<strong>查找现有支出</strong>。或者在<strong>交易</strong>中打开一笔支出，然后选择<strong>查找收据</strong>。",
+      "选中匹配的记录，然后选择<strong>关联收据</strong>。金额和货币必须一致；如果两边都写明了供应商，则必须是同一家。"
+    ],
+    "after": [
+      "收据各行的总和必须正确，并且现金账簿期间必须处于开放状态。关联不会改变任何余额或银行匹配，原始文件会保留在收据上。",
+      "要撤销关联，请打开收据，选择<strong>取消关联收据</strong>并填写<strong>原因</strong>。如果期间已关闭，请先在<strong>银行对账</strong>下重新打开对账单。"
+    ]
+  },
+  "employee": {
+    "title": "提交你自己的收据",
+    "text": [
+      "凡是有权访问<strong>我的薪资和报销</strong>的人，都可以将收据发送给记账。"
+    ],
+    "steps": [
+      "打开<strong>财务</strong> › <strong>我的薪资和报销</strong>，在<strong>收据</strong>中选择<strong>添加收据</strong>。",
+      "附加文件并填写详细信息。在<strong>谁付的款？</strong>下，选择<strong>我自己付的</strong>或<strong>公司（卡或账户）</strong>。",
+      "选择<strong>发送给记账</strong>。收据会显示<strong>已发送给记账</strong>，然后显示<strong>已接受</strong>或<strong>退回给你</strong>。",
+      "如果被退回，请更正后再次选择<strong>发送给记账</strong>。<strong>以前的提交记录</strong>会显示之前的详细信息和原因。原始文件会保持附加状态。"
+    ],
+    "after": [
+      "如果财务无法确认你的收据已保存，请在重新发送之前选择<strong>检查</strong>。",
+      "记账员打开<strong>财务</strong> › <strong>收据</strong> › <strong>待检查的收据</strong>，然后选择<strong>接受收据</strong>或<strong>退回修改</strong>，并填写<strong>需要修改什么？</strong>。已接受的收据会出现在<strong>收据</strong>中；<strong>打开收据</strong>可查看它。",
+      "关于工资单，参见<financePayroll>薪资</financePayroll>。"
+    ]
+  },
+  "lookup": {
+    "title": "检查未确认的保存是否已完成",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>月末</strong>，然后选择<strong>查找财务操作</strong>。",
+      "输入<strong>操作密钥</strong>，或选择列出的某个未确认保存的密钥。",
+      "选择<strong>搜索记录</strong>。财务会显示记录的时间，并提供<strong>打开记录</strong>；如果该操作不可用，则会提示。"
+    ],
+    "after": [
+      "只有拥有团队操作恢复权限的人才会看到此按钮。你还需要有权查看该记录。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "已匹配",
+        "meaning": "该分录已关联到银行对账单上的某一行。"
+      },
+      {
+        "term": "未匹配",
+        "meaning": "该分录尚未关联到银行对账单的任何一行。"
+      },
+      {
+        "term": "待录入",
+        "meaning": "已归档但尚未记录或关联支出的收据。"
+      },
+      {
+        "term": "已作废",
+        "meaning": "已取消的收据。它会保留在记录中。"
+      },
+      {
+        "term": "到期",
+        "meaning": "等待你记录或跳过的定期分录。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "管理员可以分别授予添加和编辑收据、记录支出以及作废收据的权限。",
+      "当程序或智能体请求更改现金账簿时，需要由本人批准：参见<financeAgents>Xero、智能体和审批</financeAgents>。",
+      "要将账簿与银行核对，参见<financeBank>银行与对账</financeBank>。"
+    ]
+  }
+}

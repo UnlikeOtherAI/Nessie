@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Mire való",
     "text": [
-      "A csatorna olyan cím, amelyre az ügyfelei írnak: csevegőbuborék a weboldalán, a Facebook-oldala vagy Instagram-fiókja, e-mail-cím, mobilszám vagy WhatsApp Business-szám. Egyszer kell csatlakoztatni, saját magának vagy a csapatának, és az üzenetei a Clients postafiókjába érkeznek, ahol Ön, a csapata és a csatornára helyezett ügynökei válaszolnak rájuk."
+      "A csatorna olyan cím, amelyre az ügyfelei írnak: csevegőbuborék a weboldalán, a Facebook-oldala vagy az Instagram-fiókja, e-mail-cím, mobilszám, WhatsApp Business-szám, vagy egy erre beállított szerveren az Apple Messages for Business. Egyszer csatlakoztassa, és az üzenetei a Clients beérkezett üzenetei közé kerülnek. Ott Ön, a csapata és a csatornára helyezett ügynökei válaszolnak rájuk."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Csatornák</strong>: itt látható minden csatorna, a tetején a <strong>Csatorna hozzáadása</strong> gombbal.",
       "A Clients menüben minden csatornának saját sora van a <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt, a személyes csatornák pedig <strong>Csak Ön</strong> jelzéssel vannak megjelölve. A <strong>Postafiók</strong> melletti + gombbal is megnyílik a <strong>Csatorna hozzáadása</strong>.",
-      "A mobilszámok az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt, a közös e-mail-címek pedig az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt vannak. A beállítások kezeléséhez nyisd meg a saját címedet az e-mail-címek listájában. A csapat e-mail-címeit és telefonszámait csak a szervezet tulajdonosai és adminisztrátorai kezelhetik."
+      "A mobilszámok az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt, a megosztott e-mail-címek pedig az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt találhatók. A saját címét az E-mail-címek között nyissa meg a beállításai kezeléséhez. A csapati e-mail-címeket és telefonszámokat csak a szervezet tulajdonosai és adminisztrátorai kezelhetik. Lásd: <phoneNumbers>Telefonszámok</phoneNumbers> és <emailAddresses>E-mail-címek és aláírások</emailAddresses>."
     ]
   },
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
-      "A csapat bármely tagja hozzáadhat webes csevegést, e-mail-címet, mobilszámot vagy WhatsApp-számot. A Facebookhoz és az Instagramhoz a szervezet tulajdonosa vagy adminisztrátora szükséges.",
+      "A csapat bármely tagja hozzáadhat weboldali csevegést, e-mail-címet vagy WhatsApp-számot. A Facebookhoz, az Instagramhoz és az Apple Messages for Business-hez szervezettulajdonos vagy adminisztrátor kell.",
       "Facebook és Instagram esetén: egy Facebook-oldal, amelyet az Üzenetküldés feladattal kezel, és Instagram esetén egy ahhoz az oldalhoz kapcsolt profi fiók.",
       "E-mail esetén: egy cím, amelyhez Ön hozzáfér. A szervezet tulajdonosai és adminisztrátorai az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztatott közös csapat-postafiókot is hozzáadhatnak.",
-      "Mobilszám esetén: olyan szám, amelyet a szervezet tulajdonosa vagy adminisztrátora adott hozzá az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt, Önnek vagy a csapatának.",
-      "WhatsApp esetén: egy WhatsApp Business-szám, amelyet a Meta-bejelentkezéskor ellenőrizhet."
+      "Mobilszámhoz: a szervezet tulajdonosa vagy adminisztrátora először hozzáadja az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt. Saját személyes számát Ön is hozzáadhatja. A csapati számot az adhatja hozzá, aki a csapatot vagy a szám csatornáját kezeli.",
+      "WhatsApp esetén: egy WhatsApp Business-szám, amelyet a Meta-bejelentkezéskor ellenőrizhet.",
+      "Apple Messages for Business-hez: olyan Apple-jóváhagyott márka, amelyet az Nessie-szerver üzemeltetője állított be a csapatának."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Telefonszám hozzáadása",
     "text": [
-      "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>Telefonszámok</strong> › <strong>Szám hozzáadása</strong> alatt ad hozzá számot. Válassza ki, melyik országban szeretne számot, és melyik cég nevében igényli.",
-      "Keressen rá az ország nevére. Minden találatnál látható a zászló, az elérhető számtípusok, valamint a hívást vagy az SMS-t jelző feliratos ikonok. Alapból azok az országok jelennek meg, amelyek legalább egy számtípushoz elfogadják a cég jelenlegi címét. Kapcsolja be a lista feletti <strong>Összes ország megjelenítése</strong> kapcsolót, ha azokat is látni szeretné, amelyek helyi címet kérnek, vagy amelyeknek a szabályai még nincsenek megerősítve.",
-      "Ha elérhető, alapértelmezés szerint a hívásra és SMS-re egyaránt alkalmas számok jelennek meg. A kínálattól függően csak hívásra vagy csak SMS-re alkalmas számot is választhat. Ezután válasszon az elérhető mobil-, helyi, országos vagy díjmentesen hívható számok típusai közül.",
-      "Ellenőrizze, milyen céges címet és dokumentumokat kér az adott ország ehhez a számtípushoz. Adja meg a cég tényleges működési helyének címét. Ha a címet igazolni kell, az igazolást külön fájlként csatolja. Ugyanannak a cégnek a bejegyzését igazoló korábbi dokumentumot újra felhasználhatja, ha a kiválasztott ország elfogadja.",
-      "A jóváhagyás előtt a <strong>Számok előnézete</strong> legfeljebb három példát mutat. Az előnézet nem foglal le számot. Az esetleges jóváhagyás után vásárláskor az összes éppen elérhető, megfelelő szám közül választhat. Megerősítés előtt ellenőrizze a havidíjat.",
-      "A hívások kezdetben ki vannak kapcsolva. A használatukhoz külön válassza ki, ki fogadja őket, és engedélyezze a hívásdíjak terhelését. Ha a szám SMS-t is fogad, válassza ki a csapatot, majd a <strong>Hová menjenek a bejövő SMS-ek?</strong> mezőben a <strong>Clients postafiókját</strong> vagy egy ügynök nevét."
+      "A szervezet tulajdonosa vagy adminisztrátora számokat ad hozzá az <strong>Admin</strong> › <strong>Telefonszámok</strong> › <strong>Add number</strong> alatt. A <phoneNumbers>Telefonszámok</phoneNumbers> részben olvashat az igénylésről, az azonosítási ellenőrzésről, arról, ki veszi fel a hívásokat, és mibe kerülnek a hívások. Ha egy szám SMS-eit a Clientsben szeretné olvasni és megválaszolni, adja hozzá csatornaként:"
     ],
     "steps": [
       "Az <strong>Csatorna hozzáadása</strong> részben nyomja meg az <strong>SMS</strong> melletti <strong>Csatlakoztatás</strong> gombot.",
@@ -183,7 +179,7 @@
     "after": [
       "Az ügynök minden alkalommal megkapja őket, amikor ügyfélüzenet érkezik erre a csatornára, az ügyfél szövegétől elkülönítve. Máshol nem jutnak el hozzá.",
       "Legfeljebb 4000 karakteresek lehetnek. A törléshez ürítse ki a mezőt.",
-      "Az ügynök <strong>Hozzáférés</strong> lapja a <strong>Clients csatornák</strong> alatt felsorolja az összes csatornát, amelyen szerepel, és hogy van-e ott utasítása."
+      "Az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> részében, a <strong>Clients channels</strong> alatt látható minden csatorna, amelyen szerepel, és az is, hogy van-e rá vonatkozó utasítása."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Jó tudni",
     "items": [
-      "Az itt csatlakoztatott WhatsApp-szám a beszélgetésekhez való. Nem kínálják az Outreach-sablonokhoz a <strong>Jóváhagyásra küldés</strong> alatt.",
+      "Az itt csatlakoztatott WhatsApp-szám beszélgetésekre való. Nem küldhet jóváhagyásra Megkeresés-szövegeket, és nem küldhet WhatsApp-csoportos üzeneteket.",
       "A WhatsApp-válaszok az ügyfél utolsó üzenete után 24 órán át érhetők el. Facebookon és Instagramon ellenőrizd a csatorna oldalán a <strong>Válaszok</strong> részt. Megmutatja, mikor válaszolhatnak a csapatod tagjai legfeljebb hét napig.",
       "A weboldali csevegés ügynöke csak az Ön által kiválasztott mappákat olvassa, bármi mást lásson is máshol.",
       "Egy ügynök óránként legfeljebb 8, naponta legfeljebb 30 automatikus választ küld egy beszélgetésbe, majd szünetel, és ezt megmondja.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Ha a beállítás megszakadt, nyisd meg a számot, és válaszd a <strong>Beállítás befejezése</strong> lehetőséget. Ha egy meglévő csatornán a <strong>Újracsatlakozás szükséges</strong> látható, válaszd az <strong>Újracsatlakozás</strong> lehetőséget, és a csatorna előzményeinek megtartásához válaszd ugyanazt a számot a Metában.",
       "<strong>SMS.</strong> Az <strong>Admin</strong> › <strong>Telefonszámok</strong> menüben nyisd meg a számot, és ellenőrizd a <strong>Részletek</strong> részt. Ha az üzenetküldés beállítása megszakadt, használd a <strong>Beállítás folytatása</strong> lehetőséget, ha felajánlja. Ha a szolgáltató nem erősítette meg az eredményt, újrapróbálás előtt használd az <strong>Állapot ellenőrzése</strong> gombot. Ha egy csapat üzenete előre fizetett jóváírás hiánya miatt nem küldhető el, próbálkozás előtt adj jóváírást a hozzárendelt csapatnak.",
       "<strong>Webhelyes csevegés.</strong> Nyisd meg a csevegés tervezési oldalát, és a <strong>Helyezd el a webhelyeden</strong> alatt ellenőrizd a <strong>Megjelenítés a webhelyeden</strong> beállítást. Ha be van kapcsolva, de a látogatók továbbra sem látják a csevegést, a <strong>Kód másolása</strong> segítségével ellenőrizd, hogy a webhely beágyazta-e ezt a csevegést. Nyisd meg a közzétett oldalt, és küldj tesztüzenetet. Ellenőrizd, hogy megjelenik-e az <strong>Ügyfelek</strong> › <strong>Beérkező üzenetek</strong> alatt a csevegés fiókjában."
+    ]
+  },
+  "apple": {
+    "title": "Apple Messages for Business csatlakoztatása",
+    "text": [
+      "Válaszoljon azoknak az ügyfeleknek, akik a márkájának az Apple Üzenetek alkalmazásában írnak. Ennek kártyája a szervezet tulajdonosainak és adminisztrátorainak az <strong>Csatorna hozzáadása</strong> alatt jelenik meg, és csak akkor, ha a Nessie-szerver be van állítva a márkájához."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Csatornák</strong> részt, és nyomja meg az <strong>Csatorna hozzáadása</strong> gombot.",
+      "Az <strong>Apple Messages for Business</strong> kártyán nyomja meg a <strong>Connect</strong> gombot."
+    ],
+    "after": [
+      "Az ügyfélnek kell először írnia, a weboldaláról, az alkalmazásából vagy az Apple Térkép bejegyzéséről. A válaszok szöveges üzenetek. Ha az ügyfél lezárja a beszélgetést, addig nem válaszolhat, amíg újra nem ír. Mielőtt az ügyfeleknek szólna róla, küldjön próbaüzenetet egy valódi Apple-eszközről."
+    ]
+  },
+  "manage": {
+    "title": "Csatornák átrendezése, átnevezése és leválasztása",
+    "items": [
+      "<strong>Átrendezés.</strong> A Clients menüben, a <strong>Inbox</strong> › <strong>Accounts</strong> alatt húzzon egy csatlakoztatott postafiókot új helyre. Billentyűzettel nyomja meg a Space billentyűt a felvételhez, mozgassa a nyilakkal, majd nyomja meg újra a Space billentyűt a letételhez, vagy az Escape billentyűt a megszakításhoz. Ez akkor jelenik meg, ha egynél több van.",
+      "<strong>Átnevezés.</strong> Nyisson meg egy e-mail-csatornát, és nyomja meg az <strong>Szerkesztés</strong> gombot. A név az, amit a csapata lát a Clientsben. A cím nem változik.",
+      "<strong>Leválasztás.</strong> Nyissa meg a csatornát, nyomja meg a <strong>Disconnect channel</strong> gombot, majd erősítse meg. A Nessie leáll az ahhoz tartozó üzenetek fogadásával és küldésével. A beérkezett üzenetek közül a már meglévő beszélgetések megmaradnak. A gomb azoknak jelenik meg, akik leválaszthatják a csatornát.",
+      "Ha nem szeretné megjeleníteni a weboldali csevegést, kapcsolja ki a <strong>Show on your website</strong> beállítást annak tervezési oldalán."
     ]
   }
 }

@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Waarvoor DeepTest dient",
+    "text": [
+      "DeepTest controleert de code in een repository op beveiligingszwakheden en toont de code achter elke zwakheid. Je koppelt een repository, de AI-modellen van DeepTest lezen die, en een tweede, onafhankelijke AI-beoordelaar bevraagt de ernstige bevindingen voordat jij ze ziet. DeepTest wijzigt nooit je code."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Kies <strong>Dev</strong>, en dan <strong>DeepTest</strong>.",
+      "Beveiligingsprojecten staan ook in het menu <strong>Projecten</strong>, met een waarschuwingsdriehoek. Een slotje betekent dat je identiteit nog niet is geverifieerd.",
+      "Op iPhone en Android staat DeepTest onder <strong>Meer</strong>, en dan <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Een lijst met de zwakke punten in je software is gevaarlijk in verkeerde handen. DeepTest controleert daarom wie het gebruikt, en je organisatie stemt in met waarvoor het mag worden gebruikt. Je moet aangemeld zijn met UnlikeOtherAI Authenticator, en DeepTest moet op je Nessie-server zijn ingesteld.",
+      "Tot je toegang hebt, biedt de pagina <strong>Het voorbeeldrapport openen</strong> aan: een afgerond onderzoek van een verzonnen betaaldienst met zeven bevindingen, zodat je ziet hoe een onderzoek eruitziet."
+    ],
+    "steps": [
+      "Kies <strong>Verifiëren met Stripe</strong> en geef Stripe een foto van je paspoort, rijbewijs of identiteitskaart en een selfie. Dit doe je één keer. De pagina zegt dat Stripe je documenten controleert en dat ze zichzelf bijwerkt zodra de controle klaar is.",
+      "Mislukt de controle, dan zegt de pagina waarom (de foto kon niet worden gelezen, de selfie kwam niet overeen, het document is verlopen, of de controle is gesloten voordat die klaar was). Kies <strong>Opnieuw proberen met Stripe</strong>.",
+      "Kies <strong>Lezen en ondertekenen</strong> om de overeenkomst te openen. Eén persoon met de bevoegdheid om dat te doen, tekent één keer namens de hele organisatie. Er staat dat de organisatie DeepTest alleen gebruikt op software die zij bezit of waarvoor zij schriftelijke toestemming heeft om te testen.",
+      "Typ bij <strong>Je functie bij</strong> je organisatie, vink beide vakjes aan en druk op de knop <strong>Ondertekenen voor</strong>, die eindigt met de naam van je organisatie.",
+      "Moet iemand anders tekenen, kies dan <strong>Iemand anders vragen te tekenen</strong>, kies die persoon en kies <strong>Verzoek versturen</strong>. Nessie stuurt die persoon een bericht met een link. Zij verifiëren hun identiteit, en lezen en tekenen dan."
+    ],
+    "after": [
+      "<strong>De overeenkomst lezen</strong> opent haar op elk moment. Zodra je identiteit is geverifieerd en de overeenkomst is getekend, kun je een beveiligingsproject starten."
+    ]
+  },
+  "create": {
+    "title": "Een beveiligingsproject maken",
+    "text": [
+      "Elk beveiligingsproject controleert één repository. Een project maken heeft vier stappen: repository, toestemming, personen en klaar."
+    ],
+    "steps": [
+      "Kies <strong>Nieuw project</strong>. Het venster voor het nieuwe project opent bij <strong>Waar staat de code?</strong>",
+      "Laat <strong>Andere Git-server</strong> geselecteerd. Dat werkt met elke repository die je kunt bereiken met een adres en een token, ook repositories op GitHub en GitLab. De keuzes GitHub en GitLab zeggen dat er geen account is gekoppeld.",
+      "Vul het <strong>Adres van de repository</strong> in (het adres waarmee je zou klonen), een <strong>Toegangstoken met alleen-lezen rechten</strong> dat die ene repository kan lezen, en de <strong>Branch</strong>. Kies <strong>Doorgaan</strong>.",
+      "Vink de verklaring aan dat je organisatie de repository bezit, of de schriftelijke toestemming van de eigenaar heeft om die te testen. Je geverifieerde naam en de datum worden daarbij vastgelegd. Kies <strong>Doorgaan</strong>.",
+      "Geef het project een <strong>Projectnaam</strong>, voeg de <strong>Personen die het kunnen openen</strong> toe en kies <strong>Project aanmaken</strong>.",
+      "Kies <strong>Project openen</strong>."
+    ],
+    "after": [
+      "Het aanmaken van het project probeert ook de eerste beoordeling te starten. Staat er bij het project nog <strong>Nog niet beoordeeld</strong>, kies dan <strong>Een beoordeling starten</strong>."
+    ]
+  },
+  "review": {
+    "title": "Een beoordeling volgen",
+    "steps": [
+      "Open het project. De status bovenaan zegt waar de beoordeling staat.",
+      "Terwijl een beoordeling loopt, kijk je naar <strong>Controles klaar</strong> om te zien hoe ver die is. Bevindingen verschijnen hieronder zodra DeepTest ze bevestigt.",
+      "Je mag de pagina verlaten. De beoordeling blijft doorlopen, en een beoordeling van een grote repository kan uren duren.",
+      "Als een beoordeling klaar is, kies je <strong>Opnieuw beoordelen</strong> om er nog een te starten. Kies <strong>Reviews</strong> om elke beoordeling van de repository te zien, wanneer die begon, het resultaat ervan en het aantal bevindingen."
+    ],
+    "after": [
+      "De startpagina van DeepTest heeft een tabblad <strong>Projecten</strong> dat elk beveiligingsproject toont met de laatste beoordeling, hoeveel van de repository is gecontroleerd en de openstaande bevindingen."
+    ]
+  },
+  "findings": {
+    "title": "De bevindingen lezen",
+    "steps": [
+      "Open het project en kies <strong>Bevindingen</strong>. Elke rij heeft een ernst, de bevinding, hoe zeker DeepTest is en het ticket.",
+      "Kies een bevinding. De pagina begint met wat er mis is, daarna <strong>Waar</strong>, <strong>Gevonden</strong> en <strong>Overtreden regel</strong>.",
+      "Lees <strong>Wat DeepTest vond</strong> en <strong>Bewijs</strong>, de code waarop de bevinding rust. Er staat of de code overeenkomt met de beoordeelde commit of niet met die commit kon worden vergeleken.",
+      "Lees <strong>Waarom het ertoe doet</strong> en <strong>Hoe het op te lossen</strong>.",
+      "Controleer de <strong>Tweede mening</strong>. Bevindingen onder Hoog worden niet naar een tweede beoordelaar gestuurd."
+    ],
+    "terms": [
+      {
+        "term": "Kritiek",
+        "meaning": "Iedereen kan het nu gebruiken om bij gegevens of geld te komen."
+      },
+      {
+        "term": "Hoog",
+        "meaning": "Een ernstige zwakheid die enige toegang of vaardigheid vraagt om te gebruiken."
+      },
+      {
+        "term": "Gemiddeld",
+        "meaning": "Beperkte schade, of moeilijk te bereiken."
+      },
+      {
+        "term": "Laag",
+        "meaning": "Verzwakt een beveiliging zonder een toegang te openen."
+      },
+      {
+        "term": "Bevestigd",
+        "meaning": "De code bewijst het. Voor bevindingen van Kritiek en Hoog is ook een tweede beoordelaar het eens geweest."
+      },
+      {
+        "term": "Waarschijnlijk",
+        "meaning": "De code wijst erop, maar één stap kon niet alleen uit de code worden bewezen."
+      },
+      {
+        "term": "Heeft jouw beoordeling nodig",
+        "meaning": "DeepTest kon het niet bepalen. Iemand die het systeem kent, moet ernaar kijken."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Een bevinding omzetten in een ticket",
+    "text": [
+      "Een bevinding wordt pas een ticket als iemand erom vraagt."
+    ],
+    "steps": [
+      "Open de bevinding.",
+      "Kies <strong>Ticket</strong> in de koptekst. Nessie maakt een ticket op het bord van het beveiligingsproject en opent het bord bij dat ticket.",
+      "Kies later <strong>Ticket openen</strong> bij dezelfde bevinding om er weer naartoe te gaan."
+    ],
+    "after": [
+      "De kolom Ticket toont <strong>Te doen</strong>, <strong>Bezig</strong> of <strong>Opgelost, niet opnieuw gecontroleerd</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Zien wat er is gecontroleerd",
+    "steps": [
+      "Open het project en kies <strong>Wat er is gecontroleerd</strong>.",
+      "Lees <strong>Bestanden</strong>. <strong>Gecontroleerde</strong> bestanden zijn broncodebestanden waarop elke regel is toegepast, <strong>Gelezen voor context</strong> omvat configuratie, documentatie en tests, en <strong>Weggelaten</strong> omvat afhankelijkheden, gegenereerde code, afbeeldingen en andere bestanden waar niets te beoordelen valt.",
+      "Lees <strong>Regels</strong>. Per regel toont het de plekken die zijn gecontroleerd, geslaagd, mislukt en onbeslist.",
+      "Lees <strong>Wat dit onderzoek je niet kan vertellen</strong> voordat je een schoon resultaat als bewijs gebruikt."
+    ]
+  },
+  "people": {
+    "title": "Kiezen wie een project kan openen",
+    "steps": [
+      "Open het project en druk op de knop <strong>Leden</strong>, die laat zien hoeveel er zijn.",
+      "Om iemand toe te voegen, zoek je die onder <strong>Personen die het kunnen openen</strong> en kies je <strong>Toevoegen aan project</strong>.",
+      "Om iemand te verwijderen, kies je <strong>Uit project verwijderen</strong> naast zijn naam. Een project moet minstens één persoon houden."
+    ],
+    "after": [
+      "Iedereen die is toegevoegd, verifieert zijn identiteit voordat het project voor hem opent. Iemand die aan een project is toegevoegd en niet is geverifieerd, ziet alleen een pagina die vraagt om zijn identiteit te verifiëren.",
+      "Het tabblad <strong>Toegang</strong> op de startpagina van DeepTest toont de getekende overeenkomst, je eigen identiteit en elke persoon in een beveiligingsproject, met of die is geverifieerd."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Nog niet beoordeeld",
+        "meaning": "Er is nog geen beoordeling van de repository van dit project uitgevoerd."
+      },
+      {
+        "term": "Voorbereiden",
+        "meaning": "DeepTest haalt de repository op en bepaalt wat er gecontroleerd moet worden."
+      },
+      {
+        "term": "Beoordelen",
+        "meaning": "Een beoordeling loopt."
+      },
+      {
+        "term": "Afgerond",
+        "meaning": "De laatste beoordeling is afgerond."
+      },
+      {
+        "term": "Heeft jou nodig",
+        "meaning": "De beoordeling is gestopt en heeft iets van jou nodig, bijvoorbeeld nieuwe toegang tot de repository."
+      },
+      {
+        "term": "Gestopt",
+        "meaning": "De beoordeling is gestopt."
+      },
+      {
+        "term": "Mislukt",
+        "meaning": "De beoordeling is niet voltooid."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "DeepTest leest de repository alleen. Het pusht nooit, opent geen pull requests en wijzigt geen instellingen. De code die het leest, wordt naar de AI-providers gestuurd die in de overeenkomst zijn genoemd, en het stuurt niets naar je servers tenzij je organisatie een aparte toestemming voor testen tekent.",
+      "Nessie bewaart het toegangstoken versleuteld en gebruikt het alleen om de code voor beoordelingen op te halen.",
+      "Alleen de leden van een beveiligingsproject zien de bevindingen ervan, en elk van hen moet geverifieerd zijn. Teambeheerders en beheerders van de organisatie buiten het project kunnen dat niet. Bevindingen verschijnen nooit in zoekresultaten, in <strong>Kanalen</strong> of in andere projecten.",
+      "Stripe bewaart de foto's van de identiteitscontrole. Nessie krijgt alleen het resultaat te horen: je geverifieerde naam en de datum.",
+      "Beveiligingsprojecten horen bij het geselecteerde team. Je geverifieerde identiteit en de getekende overeenkomst gelden voor de hele organisatie."
+    ]
+  }
+}

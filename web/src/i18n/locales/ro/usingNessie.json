@@ -59,6 +59,96 @@
         "Administrarea și Setările dvs. au aceleași pagini ca aplicația web; ce vedeți depinde de rolul dvs. Linkurile către pagini Nessie din răspunsul unui agent sau de pe un card se deschid în aplicație. Linkurile partajate și formularele publice se deschid în browser.",
         "Pentru a raporta o problemă, scuturați telefonul sau tableta. Se deschide pagina de feedback cu o imagine a ecranului atașată, pe care o puteți elimina înainte de trimitere. Nu se întâmplă nimic cât timp pe ecran este o parolă sau o cheie."
       ]
+    },
+    "searchCovers": {
+      "title": "Ce acoperă căutarea",
+      "text": [
+        "Pagina completă de căutare caută în aceste grupuri și arată doar ce aveți voie să deschideți: Agenți, Aplicații, Panouri, Canale, Calculatoare, Conturi conectate, Conversații, Fișe de clienți, Tablouri de bord, Documente, Poșta agenților, Poștă conectată, Memorie, Mesaje, Persoane, Proiecte, Spații de documente, Sarcini în lot, Sesiuni de calculator, Tichete și Declanșatoare.",
+        "<strong>Text complet</strong> găsește cuvintele pe care le-ați scris. <strong>Semantic</strong> păstrează aceste potriviri și adaugă potriviri după sens printre mesaje, tichete, documente și memorii."
+      ],
+      "after": [
+        "O linie deasupra rezultatelor vă spune când un grup a dat doar o parte din rezultate, a durat prea mult, nu a putut fi contactat, nu este conectat încă sau nu este căutat pentru că secțiunea lui este dezactivată pentru dvs."
+      ]
+    },
+    "alertKinds": {
+      "title": "Ce ajunge în Alerte",
+      "text": [
+        "Care dintre acestea vedeți depinde de rolul dvs. și de ce faceți parte."
+      ],
+      "terms": [
+        {
+          "term": "Conversații",
+          "meaning": "Cineva vă menționează, publică un anunț sau vă sună și pierdeți apelul. Vedeți <calls>Apeluri</calls>."
+        },
+        {
+          "term": "Invitații",
+          "meaning": "Sunteți invitat într-o echipă. Apăsați <strong>Acceptă</strong> pe rând."
+        },
+        {
+          "term": "Aprobări",
+          "meaning": "O persoană sau un agent are nevoie de aprobarea dvs."
+        },
+        {
+          "term": "Muncă",
+          "meaning": "Munca vă este atribuită, un memento de sarcină este scadent sau un tichet pe care îl urmăriți se schimbă."
+        },
+        {
+          "term": "Documente",
+          "meaning": "Cunoștințele sunt publicate pentru dvs., un document este partajat cu dvs. sau un fișier sincronizat are nevoie de decizia dvs."
+        },
+        {
+          "term": "Automatizări",
+          "meaning": "O sarcină programată se oprește, o rulare a unui flux de lucru eșuează, o sarcină în lot are nevoie de atenție, o sursă a unei table nu mai sincronizează sau un declanșator de tichet are nevoie de acces la mașină."
+        },
+        {
+          "term": "Calculatoare și programare",
+          "meaning": "O sesiune de programare are nevoie de dvs. sau s-a terminat, ori sincronizarea documentelor sau un model local de pe calculatorul dvs. are nevoie de atenție."
+        },
+        {
+          "term": "Conexiuni",
+          "meaning": "Un cont de e-mail sau de calendar al dvs. încetează să funcționeze sau un canal Clienți are nevoie de atenție."
+        },
+        {
+          "term": "Administrare",
+          "meaning": "Bugete, facturarea echipei, accesul automat la echipă, cererile pentru numere de telefon și îngrijorările despre cineva pe care îl supravegheați, pentru persoanele responsabile de ele."
+        }
+      ],
+      "after": [
+        "Dezactivarea sunetului unei conversații oprește notificările ei push, nu alertele. Ca să alegeți ce ajunge pe dispozitivele dvs., vedeți <kinds>despre ce puteți fi notificat</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Trimiteți feedback",
+      "steps": [
+        "Deschideți meniul contului dvs. și alegeți <strong>Trimite feedback</strong>. Se deschide pagina <strong>Feedback</strong>.",
+        "Apăsați <strong>Trimite feedback</strong>.",
+        "Completați <strong>Titlu</strong> și <strong>Detalii</strong>. Spuneți ce s-a întâmplat și ce ați așteptat.",
+        "Ca să adăugați o captură de ecran sau alt fișier, apăsați <strong>Atașează fișier</strong>.",
+        "Apăsați <strong>Trimite feedback</strong>."
+      ],
+      "text": [
+        "Feedbackul se înregistrează ca o problemă GitHub care poartă numele și adresa dvs. de e-mail. Implicit, merge în depozitul public al Nessie, deci nu scrieți nimic privat în el. Fișierul atașat nu este copiat acolo, doar numele lui."
+      ],
+      "after": [
+        "<strong>Feedbackul dvs.</strong> listează ce ați trimis. <strong>Trimis pe GitHub</strong> are un link <strong>Vezi problema</strong>. <strong>Înregistrată</strong> înseamnă că Nessie l-a salvat fără să deschidă o problemă, iar <strong>Trimitere eșuată</strong> înseamnă că deschiderea a eșuat, deși Nessie a păstrat textul dvs."
+      ]
+    },
+    "strip": {
+      "title": "Mesajul de deasupra aplicației",
+      "text": [
+        "Persoanele care administrează Nessie pot afișa un mesaj scurt într-o bandă deasupra aplicației. Dacă are un link, selectați banda ca să-l deschideți. Apăsați × ca să-l închideți pe acel dispozitiv. O versiune nouă a mesajului apare din nou."
+      ]
+    },
+    "accounts": {
+      "title": "Folosiți mai multe conturi",
+      "steps": [
+        "Deschideți meniul contului dvs.",
+        "Apăsați <strong>+</strong> lângă numele dvs. (<strong>Adaugă alt cont</strong>) și conectați-vă.",
+        "Ca să schimbați contul, deschideți din nou meniul și selectați celălalt."
+      ],
+      "after": [
+        "Un dispozitiv ține până la șase conturi. Ca să adăugați un altul după aceea, deconectați-vă de la unul. Cu mai multe conectate, opțiunea de deconectare numește contul pe care îl deconectează."
+      ]
     }
   }
 }

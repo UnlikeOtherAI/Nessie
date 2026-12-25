@@ -27,7 +27,7 @@
       "items": [
         "<strong>Fragen Sie, und er findet das Dokument.</strong> Ein Agent durchsucht die Dokumente, die er lesen darf, und antwortet anhand von ihnen.",
         "<strong>Sehen Sie zu, wie er schreibt.</strong> Schreibt ein Agent einen Bericht, sehen Sie den Text erscheinen, während er schreibt. Sie können ihn jederzeit stoppen, dann wird nichts gespeichert.",
-        "<strong>Ein Assistent neben jedem Dokument.</strong> Drücken Sie bei einem geöffneten Dokument <strong>Assistent</strong> und bitten Sie um eine Änderung; der Agent bearbeitet die Seite, die Sie gerade ansehen.",
+        "<strong>Ein Assistent neben jedem Dokument.</strong> Wählen Sie bei jedem geöffneten Dokument <strong>Seitenassistent</strong> und bitten Sie um eine Änderung. Der Agent bearbeitet die Seite, die Sie gerade ansehen.",
         "<strong>Lebendige Spreadsheets.</strong> Ein Agent füllt ein Spreadsheet aus oder räumt es auf, während Sie zusehen, wie sich die Zellen ändern, und alle sehen, wer gerade darin ist."
       ]
     },
@@ -61,7 +61,7 @@
         "Ziehen Sie ein paar Dateien hinein: eine Preisliste, einen Vertrag, die Notizen vom letzten Monat.",
         "Bitten Sie in einer Unterhaltung Ihren Personal Assistant, sie zu lesen und eine einseitige Zusammenfassung in denselben Ordner zu schreiben. Sehen Sie zu, wie er schreibt.",
         "Öffnen Sie die Zusammenfassung, drücken Sie <strong>Bearbeiten</strong> und ändern Sie eine Zeile. Öffnen Sie dann den <strong>Versionsverlauf</strong>, um beide Versionen zu sehen.",
-        "Klicken Sie mit der rechten Maustaste auf die Zusammenfassung, wählen Sie <strong>Teilen…</strong> und teilen Sie sie mit einer Kollegin oder einem Kollegen."
+        "Klicken Sie mit der rechten Maustaste auf die Zusammenfassung, wählen Sie <strong>Teilen</strong> und teilen Sie sie mit einer Kollegin oder einem Kollegen."
       ],
       "after": [
         "Jeder Schritt ist in den Anleitungen erklärt: <documents>Dokumente</documents>, <spreadsheets>Spreadsheets</spreadsheets> und <folderSync>Dokumente mit Ihrem Computer synchronisieren</folderSync>."

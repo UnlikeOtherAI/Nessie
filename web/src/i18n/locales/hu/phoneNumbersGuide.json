@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A vállalkozásának saját telefonszámai lehetnek a Nessie-ban SMS-ekhez, hívásokhoz vagy mindkettőhöz. Az ügyfelektől érkező SMS-ek az Ügyfelek postafiókjába érkezhetnek, vagy egy ügynökhöz kerülhetnek, és egy ügynök is válaszolhat a hívásokra."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt három lap van: <strong>Számok</strong>, <strong>Alkalmazások</strong> és <strong>Hívások</strong>, felül a <strong>Szám hozzáadása</strong> gombbal. Szervezettulajdonosoknak és rendszergazdáknak való.",
+      "Az <strong>Admin</strong> › <strong>Csapatok</strong> › az Ön csapata › <strong>Telefonszámok</strong> alatt felsorolja a kiválasztott csapat számait, és azt, hogy ki válaszol mindegyikre.",
+      "Az Ön által részt vett hívások a <strong>Hívásaim</strong> alatt vannak, az <strong>Az Ön beállításai</strong> › <strong>Profil</strong> menüben.",
+      "Ahhoz, hogy az Ügyfelek között olvassa és megválaszolja az SMS-eket, adja hozzá a számot csatornaként. Lásd: <channels>Ügyfélcsatornák</channels>."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "Annak, aki számot ad hozzá, szervezettulajdonosnak vagy rendszergazdának kell lennie.",
+      "A Nessie-kiszolgálónak szüksége van kapcsolatra az SMS-szolgáltatóval. Ha nincs ilyen, a képernyő ezt mondja, és aki a kiszolgálót üzemelteti, be tudja állítani.",
+      "Legyen kéznél annak a vállalkozásnak a jogi neve, cégjegyzékszáma és címe, amelynek a szám a tulajdona lesz, valamint az ország által kért iratok.",
+      "A csapatszámon az SMS-ek és hívások díját a csapat előre fizetett jóváírásaiból fizetik. Lásd: <billing>Jóváírások és számlázás</billing>."
+    ]
+  },
+  "add": {
+    "title": "Szám hozzáadása",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Telefonszámok</strong> menüt, és nyomja meg a <strong>Szám hozzáadása</strong> gombot.",
+      "Válassza ki az országot a <strong>Honnan legyen a szám?</strong> alatt. Azok az országok, amelyek helyi címet kérnek, vagy amelyek szabályai nincsenek megerősítve, akkor jelennek meg, ha bekapcsolja az <strong>Összes ország megjelenítése</strong> lehetőséget. Ha egy vállalkozás már korábban kérelmezett, a <strong>Jogi vállalkozás</strong> alatt kiválaszthatja.",
+      "Ha az ország választást kínál, válassza a hívásokat, az SMS-eket vagy mindkettőt, majd a <strong>Számtípus</strong> alatt: <strong>Mobil</strong>, <strong>Helyi</strong>, <strong>Országos</strong> vagy <strong>Díjmentes</strong>. A <strong>Számok előnézete</strong> legfeljebb három példát mutat. Ezek nincsenek lefoglalva. Nyomja meg a <strong>Következő</strong> gombot.",
+      "Töltse ki a vállalkozás adatait, és töltse fel az ország által kért iratokat. Minden fájl PDF, JPEG vagy PNG formátumú, 5 MB alatti. A válaszai a haladás közben mentődnek.",
+      "Ha személyazonosság-ellenőrzést kérnek, végezze el. Lásd lentebb a személyazonosságról szóló részt.",
+      "Adja meg a <strong>Kérelem kapcsolattartó e-mail-címe</strong> mezőt, és nyomja meg a <strong>Kérelem beküldése</strong> gombot. A szolgáltató erre a címre küldi az állapotfrissítéseket.",
+      "Miután a kérelmet jóváhagyták, válassza ki a számát vagy számait. Ha szeretné, nevezze el őket, válasszon vállalkozási címet, ha a számnak szüksége van rá, és ellenőrizze a havi díjat.",
+      "Nyomja meg a gombot, amely megmutatja, hány számot ad hozzá, és a havi díjat, majd fizessen. Minden szám külön havi díjat jelent."
+    ],
+    "after": [
+      "Ha nem jelennek meg az árak, a Nessie kérésére válassza ki a szervezete számlázási régióját."
+    ]
+  },
+  "status": {
+    "title": "Kövesse a kérelmét",
+    "text": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Telefonszámok</strong> › <strong>Alkalmazások</strong> menüt, és nyomjon meg egy kérelmet. Amíg a szolgáltató vizsgálja, kiléphet. Az <strong>Állapot ellenőrzése</strong> gombbal újra megkérdezheti. Kérelem megszakításához válassza a <strong>Kérelem visszavonása</strong> lehetőséget."
+    ],
+    "terms": [
+      {
+        "term": "Piszkozat",
+        "meaning": "Még nincs beküldve. Ott folytathatja, ahol abbahagyta."
+      },
+      {
+        "term": "Beküldve vagy vizsgálat alatt",
+        "meaning": "A szolgáltató vizsgálja."
+      },
+      {
+        "term": "Ideiglenesen jóváhagyva",
+        "meaning": "A vizsgálat nincs befejezve. Várja meg a jóváhagyást, mielőtt számot választ."
+      },
+      {
+        "term": "Teendő",
+        "meaning": "Valamit ki kell javítani. Nyissa meg a kérelmet, módosítsa a kért adatokat, és küldje be újra."
+      },
+      {
+        "term": "Jóváhagyva",
+        "meaning": "Választhat számot."
+      },
+      {
+        "term": "Lejárt",
+        "meaning": "A jóváhagyás lejárt. Kérdezze meg, aki a Nessie-kiszolgálóját üzemelteti."
+      },
+      {
+        "term": "Visszavonva",
+        "meaning": "Lezárva. Új kérelmet indíthat ugyanarra a vállalkozásra és országra."
+      }
+    ]
+  },
+  "identity": {
+    "title": "A képviselő személyazonosságának ellenőrzése",
+    "text": [
+      "Egyes kérelmek megkérik a vállalkozást képviselő személyt, hogy igazolja, ki ő, a <strong>A képviselő személyazonosságának ellenőrzése</strong> alatt. Ez az ellenőrzés külön van a kérelem jóváhagyásától."
+    ],
+    "steps": [
+      "Készítse elő a kért eredeti igazolványt, és használjon kamerával rendelkező eszközt.",
+      "Nyomja meg a <strong>Személyazonosság-ellenőrzés indítása</strong> gombot.",
+      "Nyomja meg a <strong>Megnyitás ezen az eszközön</strong> gombot, vagy olvassa be a kódot egy másik eszközzel.",
+      "Kövesse a szolgáltató utasításait, és olvassa el a hozzájárulási tájékoztatóját, mielőtt bármit megosztana.",
+      "Térjen vissza a Nessie-ba, és nyomja meg az <strong>Állapot ellenőrzése</strong> gombot. A szolgáltató oldalának bezárása nem jelenti azt, hogy ellenőrizték."
+    ],
+    "after": [
+      "A link lejár. Ha ez történik, nyomja meg az <strong>Új ellenőrző link kérése</strong> gombot. Ne ossza meg a linket senkivel."
+    ]
+  },
+  "team": {
+    "title": "Adja a számot csapatnak, és állítsa be az üzenetküldést",
+    "text": [
+      "Egy szám egy csapathoz tartozik. Ha olyan számot nyit meg, amelynek nincs csapata, miközben egy csapat van kiválasztva, a Nessie hozzárendeli azt a csapathoz, majd magától beállítja az üzenetküldést. Az oldal a <strong>A száma előkészítése folyamatban</strong> feliratot mutatja, amíg ez fut, és akkor is folytatódik, ha Ön kilép.",
+      "Ha a beállítás üzenettel megáll, nyomja meg a <strong>Beállítás folytatása</strong> gombot. A beállítás befejezéséig a szám a <strong>Beállítás szükséges</strong> feliratot mutatja."
+    ]
+  },
+  "owner": {
+    "title": "Válassza ki, kié a szám",
+    "text": [
+      "A szám csapatának kiválasztásával nyissa meg a számot, és a <strong>Kié ez a szám?</strong> alatt válassza ki: <strong>Csapatszám</strong>, <strong>Személyes számom</strong> vagy <strong>Egy másik csapattag száma</strong>. Ha egy személyes számot másnak szeretne átadni, előbb csapatszámmá kell tennie."
+    ]
+  },
+  "answering": {
+    "title": "Válassza ki, ki válaszol az SMS-ekre és hívásokra",
+    "steps": [
+      "A szám csapatának kiválasztásával nyissa meg a számot.",
+      "A <strong>Hová menjenek a bejövő SMS-ek?</strong> alatt válassza az <strong>Ügyfelek postafiókját</strong> vagy egy ügynököt. Személyes szám esetén az adott személy Személyi asszisztense jelenik meg az Ügyfelek postafiókja helyett.",
+      "A <strong>Melyik ügynök válaszoljon a hívásokra?</strong> alatt válasszon egy ügynököt, vagy a <strong>Csak SMS</strong> lehetőséget (csak hívásokra szolgáló számon a <strong>Hívások kikapcsolva</strong>), hogy ne fogadjon hívásokat."
+    ],
+    "after": [
+      "Csak azok a csapattagok küldhetnek SMS-t a számra, akik ellenőrizték a saját telefonszámukat.",
+      "Ha SMS-ekhez ügynököt választ, az magától válaszolhat, és engedélyezi neki, hogy ezekre a válaszokra költse a csapat előre fizetett jóváírásait.",
+      "A hívások kikapcsolva indulnak. A bekapcsolás önmagában nem kerül semmibe. A hívások és az élő hang percenként számlázódnak, a modell használata pedig tokenenként."
+    ]
+  },
+  "countries": {
+    "title": "Mely országokba küldhet SMS-t egy szám",
+    "text": [
+      "Egy szám a saját országán belül küld SMS-eket. Más országokba küldéshez írjon e-mailt ide: <email/>. Külföldi számokról érkező üzenetek a szolgáltatóktól függően még megérkezhetnek, de egy ilyen fogadása nem jelenti, hogy válaszolhat is rá."
+    ]
+  },
+  "calls": {
+    "title": "Hívások megtekintése és indítása",
+    "text": [
+      "Nyissa meg a számot az <strong>Admin</strong> › <strong>Csapatok</strong> › az Ön csapata › <strong>Telefonszámok</strong> menüből. A szám kezelői látják annak <strong>Hívások</strong> listáját: a másik számot, az <strong>Állapot</strong>ot, az <strong>Időt</strong>, a <strong>Hívót</strong>, az <strong>Időtartamot</strong> és a <strong>Telefon-jóváírást</strong>."
+    ],
+    "items": [
+      "Ha a hívások be vannak kapcsolva, írja be a <strong>Hívandó szám</strong> mezőt, és nyomja meg a <strong>Hívás</strong> gombot. A hívott számnak ugyanabban az országban kell lennie, mint az Önnek.",
+      "Amíg a hívás csörög vagy élő, megnyomhatja a <strong>Hívás befejezése</strong> gombot. Egy élő hívást az <strong>Átadás</strong> gombbal lehet továbbadni.",
+      "A <strong>Hívási előzmények</strong> megmutatja, mit mondott az ügynök, azoknak, akik részt vettek a hívásban. A hívó beszédét nem rögzítik, és nincs visszajátszás.",
+      "Az <strong>Az Ön beállításai</strong> › <strong>Profil</strong> alatt a <strong>Hívásaim</strong> felsorolja azokat a hívásokat, amelyekben részt vett."
+    ]
+  },
+  "usage": {
+    "title": "Hívásforgalom és jóváírás ellenőrzése",
+    "text": [
+      "Az <strong>Admin</strong> › <strong>Telefonszámok</strong> › <strong>Hívások</strong> alatt válasszon egy <strong>Hónapot</strong>, hogy lássa a hívások számát, a kapcsolódási időt, a számlázott perceket és az egyes személyek telefon-jóváírását. A modell tokenjeit külön számlázzák."
+    ],
+    "items": [
+      "Nincs beállítható hívási korlát. A hívás addig tart, ameddig a csapat előre fizetett jóváírása fedezi, legfeljebb négy óráig.",
+      "Ha elfogy a jóváírás, a hívó nagyjából egy perccel a vége előtt három rövid sípolást hall, az ügynök elbúcsúzik, a listában pedig megjelenik: <strong>Vége: elfogyott a jóváírás</strong>. Ha a hívás eléri a négy órát, ez áll: <strong>Vége: elérte a leghosszabb hívásidőt</strong>.",
+      "Egy csapatszámon az <strong>Előre fizetett SMS-ek</strong> alatt félretehet meglévő csapat-jóváírásokat a bejövő SMS-ekhez: írjon be egy összeget a <strong>További jóváírás a bejövő SMS-ekhez</strong> mezőbe, majd nyomja meg a <strong>Jóváírás félretétele</strong> gombot."
+    ]
+  },
+  "manage": {
+    "title": "Szám szüneteltetése vagy felszabadítása",
+    "steps": [
+      "Nyissa meg a számot az <strong>Admin</strong> › <strong>Telefonszámok</strong> menüből.",
+      "A <strong>Szüneteltetés vagy felszabadítás</strong> alatt nyomja meg a <strong>Küldés szüneteltetése</strong> gombot, vagy csak hívásokra szolgáló számon a <strong>Hívások szüneteltetése</strong> gombot. A havi bérlet tovább fut.",
+      "Ha le szeretné adni a számot, nyomja meg a <strong>Szám felszabadítása</strong> gombot. A jövőbeli hívások és üzenetek megszűnnek, és lehet, hogy ugyanazt a számot később nem tudja visszakapni."
+    ],
+    "after": [
+      "A <strong>Szám szerkesztése</strong> gomb a <strong>Szám adatai</strong> alatt megváltoztatja a nevét és leírását. A változások magától mentődnek."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy számot minden hónapban számláznak. Az SMS-ek és hívások ezen felül díjazódnak.",
+      "Egy hosszú SMS több díjköteles részre bontható.",
+      "Egy felszabadított szám nem fogadhat hívásokat, és nem küldhet vagy fogadhat SMS-eket.",
+      "A segélyhívás és a hívóazonosító a szolgáltató beállításai. A Nessie-ban nem kezelik őket."
+    ]
+  }
+}

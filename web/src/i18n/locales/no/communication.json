@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanaler.</strong> Åpne kanaler som alle i teamet kan bli med i, og beskyttede kanaler som bare medlemmene kan åpne.",
       "<strong>Tråder.</strong> Svar ligger under meldingen de svarer på, med egen teller for uleste, slik at hovedchatten holder seg leselig.",
-      "<strong>Direktemeldinger.</strong> Skriv til én person eller en liten gruppe, og gjør samtalen om til en gruppe når noen flere må være med.",
+      "<strong>Direktemeldinger.</strong> Skriv til én person eller en liten gruppe. For å få flere med, start en kanal.",
       "<strong>Nevninger og varsler.</strong> Nevn en person eller en agent. Tellere for uleste og en bjelle viser hva som venter, og en nevning når datamaskinen eller telefonen din som et varsel.",
       "<strong>Filer.</strong> Slipp en fil i en melding. Hver samtale samler filene sine i én fane, og ett trykk lagrer en fil i Dokumenter.",
       "<strong>Reaksjoner, redigering og søk.</strong> Reager med en emoji, rediger eller slett det du skrev, og søk i meldingene i en kanal.",
-      "<strong>Samtaler.</strong> Start en samtale fra en chat, så ringer det på enhetene til de som er med i den. Selve samtalen kjører i møtetjenesten teamet ditt bruker, for eksempel Google Meet eller Jitsi.",
+      "<strong>Samtaler.</strong> Start en samtale fra en samtale, så ringer den personene i den. Selve samtalen går i møtetjenesten teamet ditt bruker, for eksempel Google Meet, Jitsi eller Microsoft Teams.",
       "<strong>Webhooks.</strong> De andre systemene dine kan poste i en kanal: bygget ble ferdig, en bestilling kom inn."
     ]
   },

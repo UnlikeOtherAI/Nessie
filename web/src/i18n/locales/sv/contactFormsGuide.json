@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Ett kontaktformulär låter personer skriva till ditt team från din webbplats, en app eller en länk. Varje meddelande sparas i Nessie, avsändaren läggs till i ditt CRM och i formulärets egen lista, och en teambrevlåda kan få veta om det."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformulär</strong> listar teamets formulär, med <strong>Nytt kontaktformulär</strong> överst.",
+      "Varje formulär har tre flikar: <strong>Formulär</strong>, <strong>Lägg till på din webbplats</strong> och <strong>Meddelanden</strong>.",
+      "Ett formulär som är aktivt på en webbplats listas också under <strong>Kanaler</strong> medan <strong>Visa under Kanaler</strong> är påslaget."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Alla i teamet kan skapa och ändra teamets formulär.",
+      "För att få meddelanden om dem via e-post, och för att skicka bekräftelsen för marknadsföring, anslut en teambrevlåda. Se <email>Företagets e-postadresser</email>.",
+      "För att avsändare ska läggas till i ditt CRM behöver ditt team sitt CRM. Utan det sparas meddelandet ändå. Se <crm>Kontakter och CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Bygg ett formulär",
+    "steps": [
+      "Tryck på <strong>Nytt kontaktformulär</strong>.",
+      "Ge det ett <strong>Namn</strong> för ditt team, välj <strong>Personer går med</strong> (en egen ny lista, eller en annan kontaktformulärs lista) och <strong>Språk</strong>, och tryck sedan på <strong>Skapa formulär</strong>.",
+      "På fliken <strong>Formulär</strong>, skriv vad formuläret säger: rubriken, raden under rubriken, knappen och orden som visas efter att det skickats. En tom inställning använder orden som visas i grått.",
+      "Ställ in <strong>Fälten</strong>. Välj <strong>Lägg till ett fält…</strong>, ge varje fält en <strong>Etikett</strong> och en <strong>Typ</strong>, markera det som <strong>Obligatoriskt</strong> om det måste besvaras, och flytta fälten upp eller ned.",
+      "Under <strong>Meddela den här brevlådan</strong>, välj vem som får ett e-postmeddelande för varje meddelande, eller lämna <strong>Ingen får e-post</strong>.",
+      "Under <strong>De landar på</strong>, välj Nessies tackssida eller en sida på din webbplats. Detta gäller när din webbplats skickar formuläret direkt.",
+      "Kontrollera <strong>Förhandsvisningen</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Välj fälten",
+    "text": [
+      "Det här är typerna av fält:"
+    ],
+    "items": [
+      "<strong>E-post</strong>, avsändarens e-postadress.",
+      "<strong>Text</strong> och <strong>Meddelande</strong>, en rad eller en längre anteckning.",
+      "<strong>Telefon</strong>.",
+      "<strong>Rullista</strong> och <strong>Alternativknappar</strong>, ett val bland dina alternativ. Skriv ett alternativ per rad.",
+      "<strong>Kryssruta</strong> och <strong>Flera kryssrutor</strong>.",
+      "<strong>Kryssruta för marknadsföring</strong>, som ber om samtycke att skicka marknadsföring."
+    ],
+    "after": [
+      "<strong>Sparas i</strong> anger vilket CRM-fält ett svar skrivs till. Ett fält kan också vara <strong>Sparas bara med meddelandet</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Be om samtycke till marknadsföring",
+    "text": [
+      "Kryssrutan för marknadsföring är aldrig obligatorisk. Att skriva till dig är inte ett godkännande av marknadsföring, så ett formulär fyller bara listor som kräver samtycke.",
+      "Den som kryssar i rutan får ett bekräftelsemejl. Kampanjer till listan når dem först efter att de trycker på dess länk. Om de inte trycker på den inom 30 dagar visar meddelandet <strong>Aldrig bekräftad</strong>."
+    ]
+  },
+  "install": {
+    "title": "Lägg till formuläret på din webbplats",
+    "steps": [
+      "Öppna formuläret och välj <strong>Lägg till på din webbplats</strong>.",
+      "Under <strong>Inbäddningskod</strong>, tryck på <strong>Kopiera kod</strong> och klistra in den på din webbplats där formuläret ska visas.",
+      "Eller dela <strong>Länken till formuläret</strong>, som öppnar formuläret på en egen sida. Den passar en app, ett meddelande eller en QR-kod.",
+      "Om en utvecklare eller en kodningsassistent gör arbetet, tryck på <strong>Kopiera uppdraget</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Vad besökaren ser",
+    "text": [
+      "Besökaren fyller i dina fält och trycker på din knapp. Formuläret visar sedan dina ord efter sändningen i stället för fälten. Ett enkelt formulär som skickas från din egen webbplats skickar dem till Nessies tackssida eller till sidan du valde.",
+      "Om ett obligatoriskt fält är tomt eller e-postadressen inte är giltig säger formuläret det. Om för många meddelanden kommer från en adress, ber det dem försöka igen senare.",
+      "För att stoppa robotar har varje formulär ett dolt fälla-fält, en kontroll som webbläsaren gör själv och gränser för hur ofta en plats kan skicka."
+    ]
+  },
+  "messages": {
+    "title": "Läs meddelandena",
+    "steps": [
+      "Öppna formuläret och välj <strong>Meddelanden</strong>.",
+      "Sök, eller använd <strong>Visa</strong> för att lista <strong>Alla</strong>, <strong>Olästa</strong> eller <strong>Bad om marknadsföring</strong>.",
+      "Tryck på ett meddelande. Därifrån kan du <strong>Svara via e-post</strong>, <strong>Öppna post</strong> i CRM, eller <strong>Ta bort meddelande</strong>."
+    ],
+    "after": [
+      "Att ta bort ett meddelande tar bort det för alla. CRM-posten och dess plats på listan finns kvar.",
+      "E-postmeddelandet till din teambrevlåda listar varje svar, och att svara på det skriver till personen."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Tar emot meddelanden",
+        "meaning": "Formuläret fungerar."
+      },
+      {
+        "term": "Tar inte emot meddelanden",
+        "meaning": "Formulärets lista togs bort. Välj en annan lista på fliken <strong>Formulär</strong>."
+      },
+      {
+        "term": "Bekräftelse skickad",
+        "meaning": "Personen kryssade i rutan för marknadsföring och har ännu inte bekräftat."
+      },
+      {
+        "term": "Marknadsföring bekräftad",
+        "meaning": "Personen bekräftade via e-post."
+      },
+      {
+        "term": "Aldrig bekräftad",
+        "meaning": "Bekräftelsen trycktes inte i tid."
+      },
+      {
+        "term": "Engångsadress",
+        "meaning": "Adressen kommer från en tillfällig e-posttjänst."
+      },
+      {
+        "term": "Skickat ovanligt snabbt",
+        "meaning": "Formuläret fylldes i snabbare än en person vanligtvis gör."
+      },
+      {
+        "term": "Skickat många gånger",
+        "meaning": "Samma adress har tidigare skrivit till teamets kontaktformulär under det senaste dygnet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ett team kan ha upp till 50 kontaktformulär.",
+      "Ett svar på en rad kan vara upp till 500 tecken och ett meddelande upp till 5 000.",
+      "Meddelanden tas bort efter ett år. CRM-posterna finns kvar.",
+      "Att ta bort ett formulär stoppar det på din webbplats och dess länk, och tar bort dess meddelanden. Personer som redan finns på dess lista stannar kvar där.",
+      "För att samla in nyhetsbrevsanmälningar i stället, använd ett anmälningsformulär. Se <newsletters>Nyhetsbrev</newsletters>."
+    ]
+  }
+}

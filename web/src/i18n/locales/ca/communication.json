@@ -14,11 +14,11 @@
     "items": [
       "<strong>Canals.</strong> Públics, on pot entrar qualsevol persona de l’equip, i protegits, que només poden obrir els seus membres.",
       "<strong>Fils de respostes.</strong> Les respostes queden sota el missatge al qual responen, amb el seu propi recompte de no llegits, perquè el xat principal es continuï llegint bé.",
-      "<strong>Missatges directes.</strong> Escriu a una persona o a un grup petit, i converteix la conversa en un grup quan hi ha d’entrar algú més.",
+      "<strong>Missatges directes.</strong> Escriu a una persona o a un petit grup. Per afegir-hi més persones, comença un canal.",
       "<strong>Mencions i notificacions.</strong> Menciona una persona o un agent. Els recomptes de no llegits i una campana mostren què t’espera, i una menció t’arriba a l’ordinador o al mòbil com a notificació.",
       "<strong>Fitxers.</strong> Deixa un fitxer en un missatge. Cada conversa guarda els seus fitxers en una sola pestanya, i amb un clic en deses un a Documents.",
       "<strong>Reaccions, edicions i cerca.</strong> Reacciona amb un emoji, edita o esborra el que has escrit i cerca entre els missatges d’un canal.",
-      "<strong>Trucades.</strong> Inicia una trucada des d’una conversa i sonen els dispositius de les persones que hi són, com en una trucada. La trucada es fa al servei de reunions que fa servir el teu equip, com Google Meet o Jitsi.",
+      "<strong>Trucades.</strong> Inicia una trucada des d’una conversa i sonarà a les persones que hi són. La trucada en si es fa al servei de reunions que fa servir el vostre equip, com Google Meet, Jitsi o Microsoft Teams.",
       "<strong>Webhooks.</strong> Els teus altres sistemes poden publicar en un canal: la compilació ha acabat, ha entrat una comanda."
     ]
   },

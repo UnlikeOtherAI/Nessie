@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Käivitad väikese mudeli oma Mac- või Windowsi arvutis Ollamaga, valid selle ühele privaatsele agendile ja kontrollid, et sinu arvuti kirjutas vastuse. Nessie saadab päringu siiski ise, nii et agendi lugemiseks vajalik sisu liigub sinu arvutisse."
+    ],
+    "items": [
+      "Arvuti, mis on juba sinu meeskonnaga Nessie Computeriga ühendatud ja sisse lülitatud. Vaata <firstComputer>Ühenda Nessie Computer</firstComputer>.",
+      "Mudeli jaoks piisavalt vaba kettaruumi ja mälu. Näide, <code>qwen3:8b</code>, on umbes 5 GB allalaadimine.",
+      "Oma privaatne agent. See õpetus nimetab teda <strong>Kohviku abiline</strong>. Selle loomiseks vaata <firstAgent>Loo oma esimene agent</firstAgent>.",
+      "Tehisintellekt inimeste enda arvutites on sinu organisatsioonis lubatud. Organisatsiooni omanik või administraator lülitab selle korra sisse: vaata <allow>Luba tehisintellekt inimeste enda arvutites</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Käivita mudel",
+    "steps": [
+      "Paigalda ühendatud arvutisse Ollama <ollama>Ollama allalaadimislehelt</ollama> ja ava see. Ollama töötab siis taustal.",
+      "Ava Macis Terminal või Windowsis PowerShell, kirjuta <code>ollama pull qwen3:8b</code> ja vajuta Enter. Mudel laaditakse alla ja käsk teatab edust, kui on lõpetanud."
+    ]
+  },
+  "offer": {
+    "title": "2. Kontrolli, et Nessie Computer seda näeb",
+    "steps": [
+      "Ava Nessie Computer, vali üleval oma meeskond ja ava vahekaart <strong>AI</strong>.",
+      "Jaotises <strong>Mudeliserverid</strong> otsi <strong>Ollama</strong>. See näitab <strong>Online</strong>, aadressi sellel arvutil ja <code>qwen3:8b</code>. Pole vaja seda lisada: Nessie Computer leiab Ollama tavapärasest pordist."
+    ],
+    "after": [
+      "Kui mudel puudub, vajuta <strong>Kontrolli ühendusi</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Vali see ühele agendile",
+    "steps": [
+      "Ava Nessies <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Minu</strong> ja vali <strong>Kohviku abiline</strong>. Agendi leht avaneb vahekaardil <strong>Teave</strong>.",
+      "Jaotises <strong>Mudel</strong> ava mudeli väli ja kirjuta <code>qwen3</code>. Mudel ilmub jaotisse <strong>Sinu arvutid</strong>.",
+      "Vali see. Valik salvestub kohe ja muutub ainult see agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Räägi agendiga",
+    "steps": [
+      "Vajuta agendi lehel nuppu <strong>Ava vestlus</strong>. Roheline täpp agendi nime kõrval üleval ütleb <strong>Kohalik mudel võrgus</strong>, kui sellele osutad.",
+      "Kirjuta „Kirjuta lühike lauajoon tänase porgandikoogi kohta, £3 viil.“ ja saada see. Agent vastab. Esimene vastus võib kauem aega võtta, kuni mudel laadib."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see töötas",
+    "text": [
+      "Kohe pärast vastust kirjuta samasse terminaliaknasse <code>ollama ps</code>. See loetleb <code>qwen3:8b</code> laadituna, sest sinu arvuti just käivitas selle. Agent, mis on seatud mudelile sinu arvutis, ei lange kunagi tagasi pilvemudelile, seega vastus tuli sealt."
+    ],
+    "items": [
+      "Mudel ei ole jaotises <strong>Sinu arvutid</strong>. Kontrolli, et arvuti on sisse lülitatud, Nessie Computer ja Ollama on avatud ning et tehisintellekt inimeste enda arvutites on lubatud. Seejärel vajuta vahekaardil <strong>AI</strong> nuppu <strong>Kontrolli ühendusi</strong> ja laadi agendi leht uuesti.",
+      "Vastust ei tule ja agendi nime kõrval olev täpp muutub punaseks; kui sellele osutad, ütleb see <strong>Kohalik mudel ei ole võrgus</strong>. Ava sellel arvutil Ollama ja Nessie Computer ning vaata <words>Mida sõnad tähendavad</words>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<share>Lase oma meeskonnal mudelit kasutada</share>.",
+      "<server>Ühenda teine mudeliserver</server>.",
+      "<models>Võrdle mudeleid ja jälgi kulusid</models>."
+    ]
+  }
+}

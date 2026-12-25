@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Wofür Stapelaufgaben da sind",
+    "text": [
+      "Eine Stapelaufgabe arbeitet eine Liste Punkt für Punkt ab: jede Firma in einem Spreadsheet recherchieren oder jeden Datensatz in einer Datei zusammenfassen. Ein Modell erledigt für jeden Eintrag dieselbe Aufgabe, und Nessie bewahrt jedes Ergebnis auf.",
+      "Das Menü nennt die Funktion <strong>Stapelaufgaben</strong>. Ihre Seiten nennen jede einzelne einen Aufgabensatz. Es ist dasselbe."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Stapelaufgaben</strong> → <strong>Neues Aufgabenset</strong>.",
+      "Öffnen Sie in Dokumente eine CSV-, TSV-, SQLite-, JSON- oder JSON-Lines-Datei und wählen Sie dann <strong>Weitere Dateiaktionen</strong> → <strong>Mit Stapelauftrag verarbeiten</strong>. Bei einer hochgeladenen Excel-Arbeitsmappe wählen Sie <strong>Zeilen verarbeiten</strong>.",
+      "Öffnen Sie einen Aufgabensatz in der Liste, um seinen Fortschritt und seine Artikel zu sehen.",
+      "Auch die Apps für Telefon und Tablet haben die Stapelaufgaben ebenfalls unter Automatisierungen."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Sie brauchen ein Modell, das die Arbeit erledigt: eines der Modelle Ihrer Organisation, eines aus Ihrem eigenen Modelltarif oder ein lokales Modell auf einem mit Nessie verbundenen Computer. Siehe <models>Lokale Modelle</models>.",
+      "Für eine Datei als Eingabe laden Sie sie zuerst unter <documents>Dokumente</documents> hoch.",
+      "Ein Aufgabensatz gehört Ihnen. Er gehört zum Team, das Sie gewählt haben, und nur Sie können ihn sehen und ausführen."
+    ]
+  },
+  "create": {
+    "title": "Einen Aufgabensatz erstellen",
+    "steps": [
+      "Wählen Sie <strong>Neues Aufgabenset</strong>.",
+      "Geben Sie ihm einen <strong>Namen</strong> und ein <strong>Ziel</strong>.",
+      "Beschreiben Sie unter <strong>Gemeinsame Anweisungen</strong>, was mit jedem Artikel geschehen soll, wie das Ergebnis aussehen soll und wie festgehalten wird, dass nichts gefunden wurde.",
+      "Wählen Sie den Prozessor, die Eingabe, die Ausgabe und, falls gewünscht, einen Agenten, der danach übernimmt.",
+      "Wählen Sie <strong>Aufgabensatz erstellen</strong>. Er wird als <strong>Entwurf</strong> gespeichert; nichts läuft, bis Sie ihn starten."
+    ],
+    "after": [
+      "Solange ein Aufgabensatz nicht fertig ist, öffnen Sie auf seiner Seite <strong>Aufgabensatz bearbeiten</strong>, um ihn zu ändern. Änderungen werden gespeichert, sobald Sie sie machen. Während ein Artikel läuft, können Sie nicht bearbeiten, und die Eingabedatei steht fest, sobald der Satz Artikel hat."
+    ]
+  },
+  "processor": {
+    "title": "Festlegen, wer jeden Artikel bearbeitet",
+    "terms": [
+      {
+        "term": "Prozessormodell",
+        "meaning": "Das Modell, das die Artikel abarbeitet. Ein lokales Modell weicht nie auf ein Cloud-Modell aus."
+      },
+      {
+        "term": "Recherche-Werkzeuge",
+        "meaning": "<strong>Keine Webrecherche</strong> oder <strong>Vom Prozessor konfigurierte Suche</strong>. Ein lokales Modell braucht auf seinem Computer eine eingerichtete Ollama-Suche; ohne sie stoppt der Auftrag und sagt das."
+      },
+      {
+        "term": "Parallele Anfragen über Aufgabensätze hinweg",
+        "meaning": "Jeder Aufgabensatz arbeitet jeweils einen Artikel ab. Das begrenzt, wie viele Aufgabensätze gleichzeitig denselben Prozessor nutzen. Der Standardwert ist 1."
+      },
+      {
+        "term": "Höchstzahl an Versuchen pro Artikel",
+        "meaning": "Wie oft ein fehlgeschlagener Artikel versucht wird, bevor der Satz anhält. Der Standardwert ist 3, der höchste Wert ist 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Die Eingabe wählen",
+    "text": [
+      "Wählen Sie unter <strong>Eingabedatei</strong> eine Datei aus oder lassen Sie das Feld leer und fügen Sie die Artikel selbst hinzu. Der Satz verwendet die Version, die Sie gewählt haben, auch wenn die Datei später bearbeitet wird."
+    ],
+    "terms": [
+      {
+        "term": "Dateiformat",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON oder JSON Lines. Nessie trägt das aus der Datei ein; ändern Sie es, wenn es falsch geraten hat."
+      },
+      {
+        "term": "Tabellenblatt, Tabelle und Datensatzpfad",
+        "meaning": "Wo die Datensätze liegen: das <strong>Tabellenblatt</strong> in einer Arbeitsmappe, die <strong>Tabelle</strong> in SQLite (erforderlich) oder der <strong>Datensatzpfad</strong> in JSON. Lassen Sie den Datensatzpfad leer, wenn die Datei auf oberster Ebene eine Liste ist."
+      },
+      {
+        "term": "Kopfzeile, erste Zeile und letzte Zeile",
+        "meaning": "Die Zeile mit den Feldnamen, meist 1, und der Bereich, der verarbeitet wird. Lassen Sie erste und letzte Zeile leer, um alles zu verarbeiten."
+      },
+      {
+        "term": "Schlüsselfeld",
+        "meaning": "Optional. Ein Feld, das jeden Datensatz kennzeichnet, etwa company_id."
+      },
+      {
+        "term": "Eingabefelder",
+        "meaning": "Welche Felder jeder Artikel erhält, eines pro Zeile als <code>Name = Quellfeld oder Spaltennummer</code>. Leer lassen, um alle einzuschließen."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Artikel selbst hinzufügen",
+    "steps": [
+      "Erstellen Sie den Aufgabensatz ohne Eingabedatei.",
+      "Wählen Sie auf seiner Seite <strong>Artikel hinzufügen</strong>, solange er noch ein Entwurf ist.",
+      "Schreiben Sie die <strong>Artikelanleitung</strong>. Stellen Sie <strong>Eingabetyp</strong> auf Text oder JSON und füllen Sie <strong>Eingabedaten</strong> aus, wenn der Artikel sie braucht.",
+      "Baut der Artikel auf früheren auf, wählen Sie diese unter <strong>Voraussetzung hinzufügen</strong>. Ihre Ergebnisse werden an diesen Artikel übergeben.",
+      "Wählen Sie <strong>Artikel hinzufügen</strong>. Die Artikel laufen in der angezeigten Reihenfolge."
+    ]
+  },
+  "output": {
+    "title": "Festlegen, wohin die Ergebnisse gehen",
+    "text": [
+      "Jedes Ergebnis wird im Aufgabensatz aufbewahrt. <strong>Ergebnisse speichern unter</strong> bestimmt, ob Nessie außerdem eine Datei schreibt."
+    ],
+    "terms": [
+      {
+        "term": "Ergebnisse in diesem Aufgabensatz",
+        "meaning": "Keine Datei. Öffnen Sie jeden Artikel, um sein Ergebnis zu lesen."
+      },
+      {
+        "term": "Dateien in Dokumente",
+        "meaning": "Eine <strong>Text</strong>- oder <strong>JSON-Zeilen</strong>-Datei im <strong>Ausgabeordner</strong>, den Sie wählen."
+      },
+      {
+        "term": "Ein neues Excel-Spreadsheet",
+        "meaning": "Eine neue Arbeitsmappe im Ausgabeordner. Schreiben Sie unter <strong>Ergebnisspalten</strong> eine Spalte pro Zeile als <code>Spaltenname = Ergebnisfeld</code>; das Modell muss diese Felder zurückgeben."
+      },
+      {
+        "term": "Ursprüngliche Spalten behalten",
+        "meaning": "Kopiert jede Zeile einer Excel-Eingabe in die neue Arbeitsmappe und fügt eine Spalte Recherchestatus sowie Ihre Ergebnisspalten hinzu. Dafür werden ein Tabellenblatt und eine Kopfzeile benötigt. Andere Blätter, Formatierungen und Formeln werden nicht kopiert, und Ihre Datei wird nicht verändert."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Die Ergebnisse an einen Agenten übergeben",
+    "steps": [
+      "Wählen Sie unter <strong>Empfänger (optional)</strong> einen <strong>Empfängeragenten</strong>.",
+      "Wählen Sie das <strong>Gespräch mit dem Empfänger</strong>, in dem es weitergehen soll.",
+      "Schreiben Sie die <strong>Anleitung zum Empfänger</strong>. Wenn der Satz fertig ist, erhält der Agent die Ergebnisse zusammen mit dieser Anleitung."
+    ],
+    "after": [
+      "Die Seite des Satzes zeigt die Zustellung als <strong>Nicht gesendet</strong>, <strong>Ausstehend</strong>, <strong>Zugestellt</strong> oder <strong>Blockiert</strong>. Ist sie blockiert, prüfen Sie das Gespräch und wählen Sie <strong>Zustellung erneut versuchen</strong>. Fertige Artikel werden nicht erneut ausgeführt. Dass ein Agent in einem Gespräch ist, erlaubt ihm allein noch nicht, dort Daten zu teilen, die andere möglicherweise nicht sehen."
+    ]
+  },
+  "run": {
+    "title": "Starten, pausieren und abbrechen",
+    "steps": [
+      "Wählen Sie <strong>Beginnen Sie mit der Verarbeitung</strong>. Zuerst wird eine Datei importiert, danach laufen die Artikel nacheinander.",
+      "Verfolgen Sie die Anzahl der abgeschlossenen Artikel. <strong>Aktuelles Element öffnen</strong> zeigt den gerade laufenden Artikel, und <strong>Aktualisieren</strong> liest den neuesten Stand.",
+      "Um vorübergehend anzuhalten, wählen Sie <strong>Aufgabensatz pausieren</strong>. Der aktuelle Artikel hält an, dann wartet der Satz. <strong>Aufgabensatz fortsetzen</strong> macht weiter und behält die fertigen Ergebnisse.",
+      "Um endgültig anzuhalten, wählen Sie <strong>Aufgabensatz abbrechen</strong>. Ein abgebrochener Satz lässt sich nicht fortsetzen."
+    ],
+    "after": [
+      "Wenn er fertig ist, öffnet <strong>Gespeicherte Ausgabe öffnen</strong> die Datei. <strong>Eingabedatei öffnen</strong> und <strong>Öffnen Sie das Gespräch mit dem Empfänger</strong> führen zu den beiden anderen Enden."
+    ]
+  },
+  "items": {
+    "title": "Einen Artikel erneut versuchen oder überspringen",
+    "steps": [
+      "Öffnen Sie den Artikel in der Tabelle <strong>Elemente</strong>. Sie zeigt den Status, den Grund, die Zahl der Versuche, die Eingabe und ein eventuelles Ergebnis.",
+      "Ist er fehlgeschlagen oder wartet er auf eine Voraussetzung, wählen Sie <strong>Element erneut versuchen</strong> oder <strong>Artikel überspringen</strong>. Nur der nächste nicht fertige Artikel kann erneut versucht oder übersprungen werden.",
+      "Nach einem Überspringen ist der Satz pausiert. Wählen Sie <strong>Aufgabensatz fortsetzen</strong>."
+    ],
+    "after": [
+      "Sie können die Anleitung, Eingabe und Voraussetzungen eines Artikels ändern, der nicht abgeschlossen ist. Ein Artikel, dessen Voraussetzung übersprungen wurde, bleibt blockiert, bis Sie seine Voraussetzungen ändern."
+    ]
+  },
+  "attention": {
+    "title": "Wenn ein Satz Aufmerksamkeit braucht",
+    "text": [
+      "Die Seite des Satzes zeigt den Grund. Beheben Sie ihn und setzen Sie dann den Satz fort oder versuchen Sie den Artikel erneut."
+    ],
+    "terms": [
+      {
+        "term": "Der Prozessor",
+        "meaning": "Er ist offline, pausiert oder hat keine freien Plätze; seine Verbindung oder Berechtigung hat sich geändert; oder er konnte den Artikel nicht fertigstellen. Starten oder setzen Sie den Computer fort, verbinden Sie das Modell oder das Abonnement neu oder wählen Sie den Prozessor erneut aus. Ein lokaler Prozessor, der länger als 30 Minuten offline war, löst eine Warnung aus."
+      },
+      {
+        "term": "Das Gerät kann nicht bestätigen, dass die Generierung gestoppt wurde",
+        "meaning": "Lösen Sie auf diesem Computer den belegten Platz, bevor dort etwas anderes läuft."
+      },
+      {
+        "term": "Dieser Artikel passt nicht in den Kontext des gewählten Modells",
+        "meaning": "Wählen Sie weniger Felder oder ein Modell mit größerem Kontext. Nessie kürzt die Eingabe nicht."
+      },
+      {
+        "term": "Das Modell hat dieselben Schritte wiederholt oder ein Werkzeug angefordert, das es nicht verwenden kann",
+        "meaning": "Prüfen Sie die Anleitung und die Einstellung zur Recherche und versuchen Sie dann den Artikel erneut oder überspringen Sie ihn."
+      },
+      {
+        "term": "Das Ergebnis der letzten Anfrage ging verloren",
+        "meaning": "Das Modell hat die Arbeit vielleicht schon erledigt. Versuchen Sie es nur erneut, wenn ein erneuter Lauf des Artikels unbedenklich ist."
+      },
+      {
+        "term": "Dieser Artikel hat seine Wiederholungsgrenze erreicht",
+        "meaning": "Lesen Sie den Artikel und versuchen Sie ihn dann erneut oder überspringen Sie ihn."
+      },
+      {
+        "term": "Ollama-Suche",
+        "meaning": "Richten Sie sie auf dem Computer ein oder ersetzen Sie eine abgelehnte Anmeldedaten. Ist das Kontingent aufgebraucht, warten Sie, bis es zurückgesetzt wird. Ist eine Antwort zu groß, stellen Sie eine engere Frage."
+      },
+      {
+        "term": "Das Ergebnis passt nicht zur Tabelle",
+        "meaning": "Das Ergebnis ist kein gültiges JSON, ein zugeordnetes Feld fehlt, oder ein Wert ist zu lang für eine Excel-Zelle. Ändern Sie die Anleitung oder die Zuordnung oder speichern Sie als JSON-Zeilen und versuchen Sie es dann erneut."
+      },
+      {
+        "term": "Eingabe oder Ausgabe ist nicht verfügbar oder hat sich geändert",
+        "meaning": "Stellen Sie Ihren Zugriff oder die Datei wieder her. Wenn sich die Datei selbst geändert hat, erstellen Sie einen neuen Satz aus der gewünschten Version. Ist der Ausgabeordner weg, wählen Sie einen anderen."
+      },
+      {
+        "term": "Der Empfänger war nicht erreichbar",
+        "meaning": "Die Ergebnisse sind gespeichert. Prüfen Sie das Gespräch des Agenten und seine Berechtigung, sie zu lesen, und versuchen Sie dann die Zustellung erneut."
+      },
+      {
+        "term": "Ihr Zugriff muss neu autorisiert werden",
+        "meaning": "Stellen Sie Ihren Zugriff auf die Organisation und auf die Eingabe wieder her und versuchen Sie es dann erneut."
+      },
+      {
+        "term": "Bitten Sie einen Administrator, diesen Satz zu prüfen",
+        "meaning": "Ein Datensatz oder eine Berechtigung konnte nicht geprüft werden. Ein Administrator der Organisation muss ihn ansehen."
+      }
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Satzstatus",
+        "meaning": "<strong>Entwurf</strong>, <strong>Wird importiert</strong>, <strong>Bereit</strong>, <strong>In Bearbeitung</strong>, <strong>Wartet</strong> (auf Kapazität oder einen Computer), <strong>Pausiert</strong>, <strong>Braucht Aufmerksamkeit</strong>, <strong>Abgeschlossen</strong> oder <strong>Abgebrochen</strong>."
+      },
+      {
+        "term": "Artikelstatus",
+        "meaning": "<strong>Ausstehend</strong>, <strong>In Bearbeitung</strong>, <strong>Abgeschlossen</strong>, <strong>Fehlgeschlagen</strong>, <strong>Übersprungen</strong> oder <strong>Wartet auf Voraussetzung</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Vorübergehendes Warten auf einen Computer oder einen freien Platz verbraucht keine Versuche.",
+      "Ausgabenziele halten den nächsten Artikel nie an und tauschen das Modell nicht aus. Die Nutzung wird trotzdem erfasst, und ein Anbieter ohne verbleibendes Guthaben kann nicht antworten.",
+      "Für eine feste Reihe unterschiedlicher Schritte verwenden Sie einen <workflows>Workflow</workflows>."
+    ]
+  }
+}

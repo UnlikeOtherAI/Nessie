@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is féidir le do ghnó a uimhreacha gutháin féin a bheith aige i Nessie, do théacsanna, do ghlaonna nó don bheirt acu. Is féidir le téacsanna ó chustaiméirí teacht isteach i mbosca isteach Cliant nó dul chuig gníomhaire, agus is féidir le gníomhaire glaonna a fhreagairt."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Tá trí chluaisín ag <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>: <strong>Numbers</strong>, <strong>Iarratais</strong> agus <strong>Calls</strong>, agus <strong>Cuir uimhir leis</strong> ag an mbarr. Is do úinéirí agus riarthóirí na heagraíochta é.",
+      "<strong>Admin</strong> › <strong>Teams</strong> › do fhoireann › <strong>Uimhreacha gutháin</strong> liostaíonn uimhreacha do fhoirne roghnaithe agus cé a fhreagraíonn gach ceann acu.",
+      "Tá na glaonna a ghlac tú páirt iontu faoi <strong>Mo ghlaonna</strong> i <strong>Do shocruithe</strong> › <strong>Próifíl</strong>.",
+      "Chun na téacsanna i Clients a léamh agus a fhreagairt, cuir an uimhir leis mar chainéal. Féach <channels>Cainéil custaiméirí</channels>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Ní mór don duine a chuireann uimhir leis a bheith ina úinéir eagraíochta nó ina riarthóir.",
+      "Teastaíonn nasc chuig soláthraí SMS ó do fhreastalaí Nessie. Mura bhfuil aon nasc ann, deir an scáileán é, agus is féidir leis an duine a reáchtálann an freastalaí é a shocrú.",
+      "Bí ag an ainm dlíthiúil, uimhir chláraithe agus seoladh an ghnó a bheidh ina úinéir ar an uimhir, agus na doiciméid a iarrann an tír.",
+      "Íoctar as téacsanna agus glaonna ar uimhir foirne as creidmheasa réamhíoctha na foirne. Féach <billing>Creidmheasa agus billeáil</billing>."
+    ]
+  },
+  "add": {
+    "title": "Cuir uimhir leis",
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> agus brúigh <strong>Cuir uimhir leis</strong>.",
+      "Roghnaigh an tír faoi <strong>Cá as ba chóir an uimhir a bheith?</strong> Tá tíortha a éilíonn seoladh áitiúil, nó a bhfuil a rialacha neamhdhearbhaithe, le feiceáil nuair a chasann tú ar <strong>Taispeáin gach tír</strong>. Má chuir gnó iarratas isteach roimhe seo, is féidir leat é a roghnú faoi <strong>Gnó dlíthiúil</strong>.",
+      "Má thairgeann an tír rogha, roghnaigh glaonna, téacsanna nó an bheirt acu, agus ansin an <strong>Cineál uimhreach</strong>: <strong>Soghluaiste</strong>, <strong>Áitiúil</strong>, <strong>Náisiúnta</strong> nó <strong>Saor ó tháille</strong>. Taispeánann <strong>Réamhamharc ar uimhreacha</strong> suas le trí shampla. Ní chúltacaítear iad. Brúigh <strong>Ar aghaidh</strong>.",
+      "Líon isteach sonraí an ghnó agus uaslódáil na doiciméid a iarrann an tír. Is PDF, JPEG nó PNG é gach comhad faoi 5 MB. Sábhálfar do fhreagraí de réir a chéile.",
+      "Má iarrtar seiceáil aitheantais, déan é. Féach an chuid faoi aitheantas thíos.",
+      "Tabhair <strong>Ríomhphost teagmhála an iarratais</strong> agus brúigh <strong>Cuir an iarratas isteach</strong>. Seolann an soláthraí nuashonruithe stádais chuig an seoladh sin.",
+      "Nuair a ceadaítear an t-iarratas, roghnaigh do uimhir nó do uimhreacha. Tabhair ainm do gach ceann más maith leat, roghnaigh seoladh gnó mura gá uimhir a bheith aige, agus seiceáil an praghas míosúil.",
+      "Brúigh an cnaipe a thaispeánann cé mhéad uimhir atá tú ag cur leis agus an praghas míosúil, agus íoc ansin. Is íocaíocht mhíosúil ar leith é gach uimhir."
+    ],
+    "after": [
+      "Mura bhfeictear praghsanna, roghnaigh réigiún billeála d’eagraíochta nuair a iarrann Nessie air."
+    ]
+  },
+  "status": {
+    "title": "Lean d’iarratas",
+    "text": [
+      "Oscail <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Iarratais</strong> agus brúigh iarratas. Is féidir leat imeacht agus an soláthraí á athbhreithniú. Brúigh <strong>Seiceáil stádas</strong> chun fiafraí arís. Chun iarratas a stopadh, roghnaigh <strong>Cealaigh an t-iarratas</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Dréacht",
+        "meaning": "Níor cuireadh isteach fós é. Is féidir leat leanúint ar aghaidh ón áit ar fhág tú."
+      },
+      {
+        "term": "Curtha isteach nó á athbhreithniú",
+        "meaning": "Tá an soláthraí ag athbhreithniú é."
+      },
+      {
+        "term": "Ceadaithe go sealadach",
+        "meaning": "Níl an athbhreithniú críochnaithe. Fan go dtí Ceadaithe sula roghnaíonn tú uimhir."
+      },
+      {
+        "term": "Gníomh ag teastáil",
+        "meaning": "Caithfear rud éigin a cheartú. Oscail an t-iarratas, athraigh an méid a iarrtar agus cuir isteach arís é."
+      },
+      {
+        "term": "Ceadaithe",
+        "meaning": "Is féidir leat uimhir a roghnú."
+      },
+      {
+        "term": "Imithe in éag",
+        "meaning": "Rith an ceadú amach. Iarr ar an duine a reáchtálann do fhreastalaí Nessie."
+      },
+      {
+        "term": "Cealaithe",
+        "meaning": "Dúnta. Is féidir leat iarratas nua a thosú don ghnó agus don tír chéanna."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Fíoraigh aitheantas an ionadaí",
+    "text": [
+      "Iarrann roinnt iarratas ar an duine a ionadaíonn an gnó a chruthú cé hé, faoi <strong>Fíoraigh aitheantas an ionadaí</strong>. Tá an seiceáil seo ar leith ó cheadú an iarratais."
+    ],
+    "steps": [
+      "Bí ullamh leis an aitheantas bunaidh a iarradh, agus úsáid gléas le ceamara.",
+      "Brúigh <strong>Tosaigh fíorú aitheantais</strong>.",
+      "Brúigh <strong>Oscail ar an ngléas seo</strong>, nó scan an cód le gléas eile.",
+      "Lean treoracha an soláthraí agus léigh a fhógra toilithe sula roinneann tú aon rud.",
+      "Fill ar Nessie agus brúigh <strong>Seiceáil stádas</strong>. Ní chiallaíonn leathanach an tsoláthraí a dhúnadh go bhfuil tú fíoraithe."
+    ],
+    "after": [
+      "Rachaidh an nasc in éag. Má tharlaíonn sé sin, brúigh <strong>Faigh nasc fíoraithe nua</strong>. Ná roinn an nasc le duine ar bith."
+    ]
+  },
+  "team": {
+    "title": "Tabhair an uimhir do fhoireann agus socraigh teachtaireacht",
+    "text": [
+      "Baineann uimhir le foireann amháin. Nuair a osclaíonn tú uimhir nach bhfuil foireann aici agus foireann roghnaithe agat, sanníonn Nessie don fhoireann sin í agus socraíonn sí teachtaireacht uaithi féin ansin. Taispeánann an leathanach <strong>Do uimhir á hullmhú</strong> agus an rud seo á rith, agus leanann sé ar aghaidh má fhágann tú.",
+      "Má stadann an socrú le teachtaireacht, brúigh <strong>Lean ar aghaidh leis an socrú</strong>. Go dtí go gcríochnaíonn an socrú, taispeánann an uimhir <strong>Socrú ag teastáil</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Roghnaigh cé leis an uimhir",
+    "text": [
+      "Agus foireann na huimhreach roghnaithe agat, oscail an uimhir agus roghnaigh faoi <strong>Cé leis an uimhir seo?</strong>: <strong>Uimhir foirne</strong>, <strong>Mo uimhir phearsanta</strong> nó <strong>Uimhir comhghleacaí eile</strong>. Chun uimhir phearsanta a aistriú chuig duine eile, déan uimhir foirne di arís ar dtús."
+    ]
+  },
+  "answering": {
+    "title": "Roghnaigh cé a fhreagraíonn téacsanna agus glaonna",
+    "steps": [
+      "Agus foireann na huimhreach roghnaithe agat, oscail an uimhir.",
+      "Faoi <strong>Cá háit ba chóir téacsanna isteacha a dhul?</strong>, roghnaigh <strong>Bosca isteach na gCliant</strong> nó gníomhaire. Tairgeann uimhir phearsanta Cúntóir Pearsanta an duine sin in ionad bhosca isteach Clients.",
+      "Faoi <strong>Cé an gníomhaire ba chóir glaonna a fhreagairt?</strong>, roghnaigh gníomhaire, nó <strong>Téacs amháin</strong> (<strong>Glaonna as</strong> ar uimhir glaonna amháin) chun gan glaonna a ghlacadh."
+    ],
+    "after": [
+      "Ní féidir ach le comhghleacaithe a bhfuil a uimhir teileafóin féin fíoraithe acu téacs a sheoladh chuig an uimhir.",
+      "Má roghnaíonn tú gníomhaire le haghaidh téacsanna, ligeann sé dó freagra a thabhairt uaidh féin ar na freagraí sin, agus údaraíonn sé dó creidmheasa réamhíoctha na foirne a chaitheamh orthu.",
+      "Tosaíonn glaonna as. Ní chosnaíonn sé rud ar bith iad a chasadh ar siúl leis féin. Gearrtar glaonna agus fuaim bheo in aghaidh an nóiméid, agus gearrtar úsáid na samhla in aghaidh na tocán."
+    ]
+  },
+  "countries": {
+    "title": "Na tíortha a bhfuil téacs ar a chumas ag uimhir",
+    "text": [
+      "Seolann uimhir téacsanna laistigh dá tír féin. Chun téacsanna a sheoladh go tíortha eile, seol ríomhphost chuig <email/>. Is féidir teachtaireachtaí ó uimhreacha eachtracha a theacht fós, ag brath ar na oibreoirí, ach ní thugann glacadh le ceann acu cead freagra a thabhairt."
+    ]
+  },
+  "calls": {
+    "title": "Féach ar ghlaonna agus cuir glaonna",
+    "text": [
+      "Oscail an uimhir ó <strong>Admin</strong> › <strong>Teams</strong> › do fhoireann › <strong>Uimhreacha gutháin</strong>. Feiceann daoine a bhainistíonn an uimhir a liosta <strong>Calls</strong>: an uimhir eile, <strong>Status</strong>, <strong>Time</strong>, <strong>Caller</strong>, <strong>Duration</strong> agus <strong>Phone credits</strong>."
+    ],
+    "items": [
+      "Agus glaonna casta ort, cuir isteach <strong>Uimhir le glaoch</strong> agus brúigh <strong>Glaoigh</strong>. Caithfidh an uimhir a ghlaonn tú a bheith sa tír chéanna leatsa.",
+      "Agus glao ag bualadh nó nasctha, is féidir leat <strong>Críochnaigh glao</strong> a bhrú. Is féidir glao nasctha a aistriú le <strong>Aistrigh</strong>.",
+      "Taispeánann <strong>Stair glaonna</strong> cad a dúirt an gníomhaire, do dhaoine a ghlac páirt sa ghlao. Ní thaifeadtar caint an ghlaoiteora agus níl athsheinm ann.",
+      "Liostaíonn <strong>Mo ghlaonna</strong> faoi <strong>Do shocruithe</strong> › <strong>Próifíl</strong> na glaonna a ghlac tú páirt iontu."
+    ]
+  },
+  "usage": {
+    "title": "Seiceáil úsáid glaonna agus creidmheasa",
+    "text": [
+      "Faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Calls</strong>, roghnaigh <strong>Mí</strong> chun líon na nglaonna, an t-am nasctha, na nóiméid bille agus creidmheasa fóin do gach duine a fheiceáil. Gearrtar úsáid tocán na samhla ar leith."
+    ],
+    "items": [
+      "Níl teorainn glaonna le socrú. Maireann glao chomh fada agus a chlúdaíonn creidmheasa réamhíoctha na foirne é, suas le ceithre huaire an chloig.",
+      "Má rithfidh na creidmheasa amach, cloiseann an glaoiteoir trí bhíp ghearra thart ar nóiméad roimh an deireadh, deir an gníomhaire slán, agus taispeánann an liosta <strong>Críochnaithe: rith na creidmheasa amach</strong>. Taispeánann glao a shroicheann na ceithre huaire <strong>Críochnaithe: sroicheadh an fad is faide glao</strong>.",
+      "Faoi <strong>Téacs réamhíoctha</strong> ar uimhir foirne, is féidir leat creidmheasa foirne atá ann cheana a choinneáil ar leith do théacsanna isteacha: cuir isteach méid faoi <strong>Creidmheasa breise le haghaidh téacsanna isteacha</strong> agus brúigh <strong>Coinnigh creidmheasa ar leith</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Cuir uimhir ar sos nó scaoil í",
+    "steps": [
+      "Oscail an uimhir ó <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>.",
+      "Faoi <strong>Pause or release</strong>, brúigh <strong>Cuir seoladh ar sos</strong> nó, ar uimhir glaonna amháin, <strong>Cuir glaonna ar sos</strong>. Leanann an cíos míosúil ar aghaidh.",
+      "Chun an uimhir a thabhairt suas, brúigh <strong>Scaoil uimhir</strong>. Stopann glaonna agus teachtaireachtaí amach anseo, agus b’fhéidir nach mbeidh tú in ann an uimhir chéanna a fháil ar ais."
+    ],
+    "after": [
+      "Athraíonn <strong>Cuir an uimhir in eagar</strong> faoi <strong>Sonraí na huimhreach</strong> a hainm agus a tuairisc. Sábhálann athruithe iad féin."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Gearrtar muirear ar uimhir gach mí. Gearrtar téacsanna agus glaonna ina dhiaidh sin.",
+      "Is féidir téacs fada a roinnt ina roinnt codanna muirearaithe.",
+      "Ní féidir le huimhir a scaoileadh glaonna a ghlacadh ná téacsanna a sheoladh nó a fháil.",
+      "Is socruithe ón soláthraí iad glaonna éigeandála agus aitheantas glaoiteora. Ní bhainistítear iad i Nessie."
+    ]
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Aģenti savas atbildes raksta ar AI modeļiem. Jūs nekad neizvēlaties vienu no savas organizācijas modeļiem pēc nosaukuma: izvēlaties līmeni, un līmenis nosaka modeli un to, cik smagi tas domā. Šajā lapā aprakstīts, uz kā darbojas katrs līmenis, kur tiek apstrādāti pieprasījumi, kas drīkst izvēlēties katru līmeni un ko vēl varat izmantot."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> → <strong>AI modeļi</strong>. Ikviens to var atvērt. Organizācijas īpašnieki un administratori maina tur esošos iestatījumus, komandas īpašnieki un administratori maina komandas daļu, bet visi pārējie lasa, kas attiecas, un zina, kam jautāt.",
+      "Lapai ir divas cilnes: <strong>Modeļi</strong> līmeņiem un vietām, un <strong>Voice and audio</strong> diktēšanai ierīcē, ko lietojat.",
+      "Lai izvēlētos līmeni vienam aģentam, atveriet aģentu un dodieties uz <strong>Modelis</strong>. Skatiet <agentModel>Izvēlieties tā modeli</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Modeļu līmeņi",
+    "text": [
+      "Zem <strong>Līmeņi, no kuriem cilvēki izvēlas</strong> katra rinda ir viens līmenis. Tā saka, kam līmenis paredzēts, cik atbilžu vai garāku uzdevumu par noteiktu kredītu skaitu tajā var nopirkt un modeli, kas darbojas komandai, ar kuru strādājat."
+    ],
+    "terms": [
+      {
+        "term": "Zema",
+        "meaning": "Ātrs, rutīnas darbs par viszemāko cenu."
+      },
+      {
+        "term": "Vidēja",
+        "meaning": "Labs izmaksu un kvalitātes līdzsvars lielākajai daļai darba."
+      },
+      {
+        "term": "Augsta",
+        "meaning": "Spēcīgāka spriešana grūtākiem jautājumiem par augstāku cenu."
+      },
+      {
+        "term": "Ļoti augsts",
+        "meaning": "Sarežģīts darbs, kam nepieciešama rūpīga domāšana vairākos soļos."
+      },
+      {
+        "term": "Max",
+        "meaning": "Visgrūtākie uzdevumi. Lēnāk un dārgāk."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Spējīgākais modelis augstākajā piepūlē. Vislēnākais un visdārgākais."
+      }
+    ],
+    "after": [
+      "Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik tas domā. Kad viņi to maina, aģenti no nākamā palaiduma izmanto jauno modeli.",
+      "Vienu aģentu var iestatīt domāt vairāk vai mazāk nekā tā līmenis. Skatiet <thinking>Domāšana</thinking>.",
+      "Līmeni, kas rāda <strong>Šeit nav piedāvāts.</strong>, nevar izvēlēties: tam nav iestatīts neviens modelis vietās, kur darbojas jūsu komandas modeļi, vai administrators to ir izslēdzis."
+    ]
+  },
+  "prices": {
+    "title": "Ko maksā līmenis",
+    "text": [
+      "Darbu ar organizācijas modeļiem apmaksā ar kredītiem. Augstāks līmenis tam pašam darbam maksā vairāk.",
+      "Salīdziniet līmeņus pēc aplēses katrā rindā: cik atbilžu vai garāku uzdevumu par noteiktu kredītu skaitu var nopirkt. To aprēķina no pašreizējām modeļu cenām, tāpēc tā ir orientācija, nevis piedāvājums. Līmenis bez publicētas cenas aplēsi nerāda.",
+      "Lapā nav uzskaitītas katra modeļa cenas. Lai iegādātos kredītus, pārbaudītu atlikumu vai redzētu, kas ir iekasēts, atveriet <strong>Admin</strong> → <strong>Credits and billing</strong>; skatiet <billing>Credits and billing</billing>."
+    ],
+    "after": [
+      "Darbs vienā reģionā palielina cenu, kā paskaidro nākamā sadaļa. Jūsu pašu AI plāns vai modelis jūsu pašā datorā neizmanto jūsu organizācijas kredītus."
+    ]
+  },
+  "residency": {
+    "title": "Kur darbojas modeļi",
+    "text": [
+      "Organizācijas īpašnieki un administratori izvēlas, kur tiek apstrādāti pieprasījumi AI modeļiem. Tas nemaina to, kur Nessie glabā jūsu dokumentus vai sarunas."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>AI modeļi</strong>.",
+      "Zem <strong>Kur darbojas modeļi</strong> izvēlieties <strong>Jebkur</strong>, <strong>Tikai ASV</strong> vai <strong>Tikai Eiropas Savienība</strong>. Katrā kartītē redzama tās cena un modeļi, kas tur darbojas.",
+      "Izlasiet dialogu, kurā uzskaitīts, kas mainās, un pēc tam apstipriniet ar pogu, kurā nosaukta vieta."
+    ],
+    "items": [
+      "<strong>Jebkur</strong>: katrs pakalpojumu sniedzējs apstrādā pieprasījumu jebkurā no saviem reģioniem, ko izvēlas, par <strong>Standarta cena</strong>. Tas attiecas, līdz kāds izvēlas citādi. Tajā nav iekļauta Ķīna: Nessie nepiedāvā modeļus no ķīniešu pakalpojumu sniedzējiem.",
+      "<strong>Tikai ASV</strong> vai <strong>Tikai Eiropas Savienība</strong>: katrs pieprasījums tiek apstrādāts tur. Komanda, kas darbojas vienā reģionā, maksā par 10% vairāk nekā Jebkur. Modeļu pakalpojumu sniedzēji par to iekasē maksu, un tā iet viņiem, nevis Nessie.",
+      "<strong>Nav pieejams</strong>: šai vietai jūsu Nessie nav iestatīts neviens modelis, tāpēc to nevar izvēlēties. Jautājiet cilvēkiem, kas to vada."
+    ],
+    "after": [
+      "Katrs aģents mainās nākamajā palaiduma reizē. Palaidieni, kas jau notiek, pabeidzas tur, kur sākās. Līmenis vienā vietā var darboties ar citu modeli nekā citā, jo modelis tiek piedāvāts tikai tur, kur tā pakalpojumu sniedzējs to var apstrādāt."
+    ]
+  },
+  "require": {
+    "title": "Prasiet to visām komandām",
+    "text": [
+      "Organizācijas vieta ir tikai noklusējums, ja vien to nepieprasāt."
+    ],
+    "steps": [
+      "Ieslēdziet <strong>Prasīt šos iestatījumus visām komandām</strong>. Dialogā teikts, cik komandas tiks pārvietotas.",
+      "Apstipriniet. Katra komanda tagad darbojas organizācijas vietā ar organizācijas līmeņu iestatījumiem, un neviena komanda tos nevar mainīt."
+    ],
+    "after": [
+      "Ja slēdzis ir izslēgts, komanda var darboties citur un var padarīt līmeņus stingrākus. Lai izvēlētos vienai komandai, pārslēdzieties uz šo komandu un zem <strong>Kur darbojas modeļi, kam</strong> un komandas nosaukuma izvēlieties <strong>Sekot organizācijai</strong> vai vienu no trim vietām. To var organizācijas īpašnieki un administratori, kā arī komandas paši īpašnieki un administratori. Ja slēdzi atkal izslēdz, katra komanda atgūst to, ko bija izvēlējusies iepriekš."
+    ]
+  },
+  "access": {
+    "title": "Kas var izvēlēties līmeni",
+    "text": [
+      "Katrs līmenis ir pieejams <strong>Visi</strong>, <strong>Tikai administratori</strong> vai <strong>Neviens</strong>. Tas nosaka, kas var izvēlēties līmeni aģentam, nevis to, kas var runāt ar aģentu."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>AI modeļi</strong> un dodieties uz <strong>Līmeņi, no kuriem cilvēki izvēlas</strong>.",
+      "Līmeņa rindas beigās izvēlieties, kas to var izmantot. Kolonna <strong>Organizācija</strong> attiecas uz katru komandu. Kolonna ar jūsu komandas nosaukumu attiecas tikai uz šo komandu.",
+      "Ja aģenti jau izmanto līmeni, ko iestatījāt uz <strong>Neviens</strong>, izlasiet dialogu, kurā teikts, cik aģentu un uz kura līmeņa tie darbosies, un apstipriniet."
+    ],
+    "after": [
+      "Komanda var padarīt līmeni stingrāku nekā organizācija, nekad vaļīgāku. Vismaz vienam līmenim jāpaliek pieejamam. Šeit administratori ir organizācijas īpašnieki un administratori, kā arī komandas paši īpašnieki un administratori.",
+      "Aģents līmenī, kas kļūst par <strong>Tikai administratori</strong>, to paturi. Aģents līmenī, kas kļūst par <strong>Neviens</strong>, darbojas uz tuvākā zemākā līmeņa, kas joprojām tiek piedāvāts, vai zemākā augstākā, un atgriežas pie saglabātā līmeņa, kad tas atkal tiek piedāvāts."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI cilvēku pašu datoros",
+    "text": [
+      "Cilvēki var palaist aģentus uz modeļa, kas darbojas viņu pašu datorā, vai uz Codex vai Claude Code, kas tur ir instalēts. Organizācijas īpašnieki un administratori izlemj, vai tas ir atļauts, sadaļā <strong>Admin</strong> → <strong>AI modeļi</strong> zem <strong>AI cilvēku pašu datoros</strong>.",
+      "Atļauja nevienam neizvēlas ne datoru, ne modeli. Skatiet <localModels>AI modeļi jūsu pašu datoros</localModels>, lai uzzinātu, kā to ieslēgt, bloķēt visām komandām un pieslēgt datoru."
+    ]
+  },
+  "personalPlan": {
+    "title": "Izmantojiet savu AI plānu",
+    "steps": [
+      "Atveriet <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong> → <strong>AI inference nodrošinātājs</strong>.",
+      "Zem <strong>Personīgie modeļu abonementi</strong> nospiediet pogu <strong>Savienot</strong> savam nodrošinātājam, ielīmējiet atslēgu laukā <strong>Abonementa atslēga</strong> un nospiediet <strong>Savienot abonementu</strong>.",
+      "Atveriet aģentu, dodieties uz <strong>Modelis</strong> un zem <strong>Papildu opcijas</strong> palaidiet to uz sava modeļa."
+    ],
+    "after": [
+      "Jūsu savienojums paliek privāts. Citi cilvēki var izmantot aģentu, kuru jūs tiem piešķirat, vai mainīt tā modeli, bet viņi nevar pārvaldīt vai izmantot atkārtoti jūsu savienojumu. Ja atvienojat abonementu, aģenti, kas iestatīti darboties ar to, apstājas, līdz to atkal savienojat vai izvēlaties citu modeli.",
+      "ChatGPT plāns tā vietā savienojas caur Nessie Computer; skatiet <chatgpt>Savienojiet ChatGPT plānu</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktējiet ar modeli savā ierīcē",
+    "text": [
+      "Cilnē <strong>Voice and audio</strong> <strong>Lokāla diktēšana angļu valodā</strong> pārvērš runu tekstā jūsu pašā ierīcē bez lietošanas maksas. Šie iestatījumi attiecas uz šo ierīci un nemaina jūsu komandas modeļus."
+    ],
+    "steps": [
+      "Atveriet Nessie lietotni ierīcē, tad <strong>Admin</strong> → <strong>AI modeļi</strong> → <strong>Voice and audio</strong>.",
+      "Nospiediet <strong>Lejupielādēt bezmaksas modeli</strong>. Lejupielāde ir 663 MB un prasa vismaz 2 GB brīvas vietas.",
+      "Kad lapā parādās, ka angļu diktēšana ir gatava, sarunā nospiediet mikrofonu, runājiet un pirms sūtīšanas pārbaudiet tekstu."
+    ],
+    "after": [
+      "Lokālajai diktēšanai vajadzīga 64 bitu ierīce ar vismaz 8 GB atmiņas. Pārlūkprogramma modeli nevar lejupielādēt. Vairāk par darbvirsmas un tālruņu lietotnēm ir sadaļā <dictation>Lokāla diktēšana angļu valodā</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Līmenis",
+        "meaning": "Ko jūs izvēlaties aģentam modeļa vietā. Ir līdz sešiem, no Low līdz Ultra."
+      },
+      {
+        "term": "Darbojas uz",
+        "meaning": "Modelis, kas atbild līmenim jūsu komandā."
+      },
+      {
+        "term": "Sekot organizācijai",
+        "meaning": "Komanda izmanto organizācijas vietu un mainās tad, kad mainās arī tā."
+      },
+      {
+        "term": "Organizācijas prasīts",
+        "meaning": "Organizācijas īpašnieks vai administrators ir iestatījis vietu visām komandām."
+      },
+      {
+        "term": "Personas paša modelis",
+        "meaning": "Modelis kāda datorā vai AI plāns, par ko šī persona maksā. Organizācija to neizvēlas un par to nemaksā."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Kur darbojas modeļi attiecas uz modeļiem, par kuriem maksā jūsu organizācija. Tas neaptur modeli cilvēka pašu datorā.",
+      "Lai mainītu citas komandas iestatījumus, vispirms pārslēdzieties uz šo komandu."
+    ]
+  }
+}

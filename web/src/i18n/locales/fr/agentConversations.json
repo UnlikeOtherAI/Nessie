@@ -12,7 +12,7 @@
       "Dans le menu d’un message, copiez son lien pour l’ouvrir dans la conversation de la bonne équipe, ou marquez-le comme non lu pour vous.",
       "Ouvrez la <strong>Boîte de réception</strong> en haut de <strong>Canaux</strong> pour voir les non-lus par projet, <strong>Directs</strong> et <strong>Partagés</strong>. Touchez un message pour l’ouvrir dans la conversation. Seuls les canaux dont vous êtes membre comptent dans vos non-lus. À chaque fois que vous rejoignez un canal, son compteur repart de zéro.",
       "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
-      "Dans les applications mobiles, ouvrez <strong>Canaux</strong> et touchez le bouton flottant <strong>+</strong> au-dessus des onglets du bas. Choisissez <strong>Message</strong>, <strong>Projet</strong>, <strong>Canal</strong> ou <strong>Agent</strong>. L’option <strong>Ticket</strong> apparaît si vous avez un projet dans lequel vous pouvez créer des tickets.",
+      "Dans les applications mobiles, ouvrez <strong>Canaux</strong> et touchez le <strong>+</strong> flottant au-dessus des onglets du bas. Choisissez <strong>Message</strong> ou <strong>Canal</strong>. <strong>Projet</strong>, <strong>Agent</strong> et <strong>Ticket</strong> apparaissent si vous avez le droit de les créer.",
       "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant. Demandez à votre assistant de chercher une personne dans la liste à jour des membres de l’équipe.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Suivez un travail qui prend plusieurs étapes",
     "items": [
-      "Pour un travail que l’agent doit poursuivre à travers les exécutions, choisissez <strong>Définir un objectif</strong> dans la zone de message. Décrivez ce qui serait considéré comme terminé et envoyez le message. La carte d’objectif montre son état et offre <strong>Suspendre</strong>, <strong>Reprendre</strong> ou <strong>Arrêter</strong> selon la disponibilité. Envoyez un suivi dans la même conversation si les exigences changent.",
+      "Un objectif est un travail que vous voulez que l’agent poursuive sur plusieurs exécutions jusqu’à ce qu’il soit terminé.",
       "Quand l’agent publie une carte de tâches, lisez son nombre d’étapes terminées et étendez les étapes restantes pour voir ce qui reste. La carte se met à jour au fur et à mesure que l’agent travaille dans la liste de tâches."
+    ],
+    "steps": [
+      "Dans une conversation avec un agent, écrivez ce que vous voulez et ce qui compterait comme terminé.",
+      "Appuyez sur <strong>Définir un objectif</strong> dans la zone de message au lieu d’Envoyer. Votre message est envoyé comme objectif.",
+      "Suivez la carte de l’objectif. Elle indique l’état, un éventuel blocage et ce qui doit être vrai pour que l’objectif soit considéré comme terminé.",
+      "Appuyez sur <strong>Pause</strong> pour le suspendre, <strong>Reprendre</strong> pour continuer, ou <strong>Arrêter</strong> pour y mettre fin. La carte ne propose que ce qui s’applique.",
+      "Pour modifier l’objectif, demandez-le dans la même conversation."
+    ],
+    "ticket": "Pour un travail sur un ticket, ouvrez le ticket et appuyez sur <strong>Exécuter comme objectif</strong> dans le travail de l’agent. Vous devez avoir le droit de modifier le tableau du ticket.",
+    "states": [
+      "<strong>Active</strong> : l’agent travaille à l’atteindre.",
+      "<strong>En attente</strong> : il attend quelque chose, comme une réponse ou une approbation.",
+      "<strong>En pause</strong> : quelqu’un l’a suspendu. Appuyez sur <strong>Reprendre</strong>.",
+      "<strong>Bloqué</strong> : il ne peut pas continuer. La carte indique pourquoi.",
+      "<strong>Terminé</strong> ou <strong>Annulé</strong> : il est fini."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Avant une action qui nécessite une personne, l’agent s’arrête et publie une carte dans la conversation où il travaille. La carte indique ce qu’il veut faire et pourquoi.",
     "steps": [
       "Lisez la carte. Utilisez <strong>Afficher les détails</strong> lorsqu’elle est proposée pour inspecter ce que l’agent veut faire. S’il demande de publier un commentaire de ticket avec des captures d’écran, vérifiez le commentaire et les images avant d’approuver.",
-      "Appuyez sur <strong>Approuver</strong>, ou sur <strong>Envoyer</strong> pour un e-mail, pour le laisser poursuivre. L’agent reprend là où il s’était arrêté.",
+      "Appuyez sur <strong>Approuver</strong> pour le laisser aller de l’avant. Pour un e-mail, le bouton est <strong>Envoyer</strong>, ou <strong>Envoyer l’e-mail</strong> lorsque l’agent l’a rédigé depuis sa propre adresse. L’agent reprend là où il s’était arrêté.",
       "Appuyez sur <strong>Annuler</strong> pour refuser l’action proposée. Si vous voulez un changement différent, expliquez-le dans la conversation afin que l’agent puisse préparer une nouvelle proposition."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Certaines cartes proposent plusieurs réponses. La proposition de l’Agent Designer, par exemple, comporte <strong>Accepter</strong>, <strong>Modifier</strong> et <strong>Refuser</strong>.",
       "Si vous êtes la personne qui doit approuver mais ne pouvez pas voir cette conversation, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
       "Pour les e-mails envoyés depuis votre propre Gmail, <strong>Approuver sans redemander</strong> ou <strong>Ne plus demander avant d’envoyer un e-mail</strong> (<strong>pour aujourd’hui</strong>, <strong>pendant 30 jours</strong> ou <strong>jusqu’à désactivation</strong>) enregistre une règle. Vous pouvez la retirer dans <strong>Comptes connectés</strong>. Elle ne s’applique jamais à une planification ni à une automatisation.",
-      "Il n’existe pas de liste séparée des approbations. Elles se trouvent toujours dans la conversation dont elles sont issues.",
+      "Dans Nessie, il n’existe pas de liste séparée des approbations. Elles se trouvent dans la conversation d’où elles viennent. La carte d’un e-mail envoyé depuis l’adresse propre de l’agent se ferme dès que vous répondez, et le journal d’audit conserve la décision. Un programme que vous avez connecté peut lister et trancher celles qui vous attendent, si vous l’avez autorisé ; voir <connect>Connecter une application</connect>.",
       "Répondez à une carte d’approbation ou d’autorisation avec les commandes de la carte elle-même. Si une carte vous demande de vous connecter à un fournisseur, faites-le depuis la carte.",
       "Vous pouvez ouvrir la page ou la liste de tâches depuis la carte de publication, même après avoir pris votre décision."
     ],
@@ -276,7 +291,7 @@
     "title": "En cas de problème",
     "items": [
       "Si une exécution échoue, l’agent en indique la raison dans la conversation, en mots simples : un modèle occupé, un identifiant à mettre à jour, une conversation trop longue pour son modèle.",
-      "La page de l’agent les liste sous <strong>Activité</strong> → <strong>Exécutions en échec</strong>.",
+      "La page de l’agent les liste sous <strong>Activité</strong> → <strong>Tâches qui ont échoué</strong>.",
       "La plupart des échecs indiquent qui peut les corriger. Redemandez une fois le problème réglé."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Appels vocaux avec un agent",
     "intro": "Lancez un appel vocal en direct avec un agent depuis l’en-tête de la conversation. L’audio circule directement entre votre appareil et Fish Audio, OpenAI ou Google, tandis que la transcription s’affiche dans la conversation.",
     "steps": [
-      "Ouvrez une conversation avec l’agent souhaité et appuyez sur le bouton d’appel dans l’en-tête. Dans les applications mobiles, autorisez l’accès au micro quand on vous le demande.",
-      "À propos → Modèle → Plus d’options → Voix — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Utilisez Retour à la conversation pendant l’appel pour consulter les approbations, cartes ou réponses sans couper l’audio."
+      "Ouvrez votre conversation avec l’agent et appuyez sur le bouton d’appel dans l’en-tête. Dans les applications mobiles, autorisez l’accès au microphone lorsqu’on vous le demande.",
+      "Parlez. Ce que vous et l’agent dites apparaît sous forme de texte dans la conversation pendant que vous parlez.",
+      "Appuyez sur <strong>Retour au chat</strong> pour voir les approbations, les cartes ou les réponses sans terminer l’appel. Appuyez sur <strong>Terminer l’appel</strong> pour raccrocher."
     ],
     "notes": [
       "L’audio brut du microphone et du haut-parleur est transmis directement à Fish Audio, OpenAI ou Google et n’est jamais stocké ni relayé par Nessie.",
@@ -333,6 +348,13 @@
       "Si la connexion coupe avant la validation du dernier lot, Nessie conserve le texte reçu et marque l’enregistrement et le fichier téléchargeable comme partiels.",
       "Un appel dure tant qu’il reste des crédits pour le payer. S’ils s’épuisent pendant l’appel, vous entendez trois bips courts environ une minute avant la fin, l’agent vous dit au revoir et le compte rendu de l’appel indique que les crédits étaient épuisés.",
       "Les applications pour iPhone, iPad et Android appellent avec la même voix que sur le web : Fish Audio, OpenAI ou Google, selon le réglage de l’agent."
+    ],
+    "voice": "Pour choisir la voix, ouvrez la page de l’agent, <strong>À propos</strong> → <strong>Modèle</strong> → <strong>Plus d’options</strong> → <strong>Voix</strong>. La liste est groupée sous <strong>Fish Audio (Live 3)</strong>, <strong>Voix OpenAI (gpt-live-1.1)</strong> et <strong>Voix Google (gemini-4-live)</strong> ; <strong>Valeur par défaut du déploiement</strong> laisse le choix à votre Nessie. Les appels vers un numéro de téléphone utilisent un réglage séparé, <agentPhone>Voix téléphonique</agentPhone>."
+  },
+  "respond": {
+    "title": "Quand les agents répondent",
+    "text": [
+      "Chaque canal décide quand ses agents répondent sans être mentionnés, sous <strong>Détails</strong> → <strong>Réponses des agents</strong>. Voir <channels>Canaux et messages directs</channels> pour savoir comment le configurer."
     ]
   }
 }

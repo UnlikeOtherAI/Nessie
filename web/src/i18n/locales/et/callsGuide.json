@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Alusta vestlusest videokõnet ja Nessie helistab vestluses olevatele inimestele. Kõne ise toimub teenuses, mida sinu meeskond kasutab: Google Meet, Jitsi või Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "text": [
+      "Ava kanal või otsesõnum ja vajuta päises <strong>Alusta kõnet</strong>. Kui kõne käib, loeb sama nupp <strong>Liitu kõnega</strong>. Võid paluda ka oma isikliku assistendi kõne alustada."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Pead olema vestluse liige ja vestluses peab olema vähemalt üks teine inimene. Enda märkmel kõnenuppu ei ole.",
+      "Agendi vestluses on nupp <strong>Helista oma assistendile</strong>, mis on häälkõne agendiga. Vaata <voice>häälkõnesid</voice>.",
+      "Sinu meeskond vajab kõneteenust ja mõned teenused vajavad sinu konto ühendamist. Vaata allolevaid jaotisi."
+    ]
+  },
+  "start": {
+    "title": "Alusta kõnet",
+    "steps": [
+      "Ava vestlus ja vajuta <strong>Alusta kõnet</strong>.",
+      "Aken <strong>Kõne algas</strong> näitab kasutatavat teenust ning <strong>Ootame vastuseid</strong>, kuni teisi kutsutakse.",
+      "Vajuta <strong>Liitu kõnega</strong>, et avada koosolek. <strong>Kopeeri link</strong> kopeerib selle aadressi."
+    ],
+    "items": [
+      "<strong>Vastused</strong> näitab iga inimest kui <strong>Ootab vastust</strong>, <strong>Vastu võetud</strong>, <strong>Keeldus</strong>, <strong>Vastamata</strong> või <strong>Tühistatud</strong>.",
+      "<strong>Tühista kõne</strong> peatab helisemise enne, kui keegi on liitunud. <strong>Lõpeta kõne</strong> lõpetab käimasoleva kõne.",
+      "Kanalis on korraga üks kõne. Kui see juba käib, pakub <strong>Kõne on juba käimas</strong> valikut <strong>Liitu olemasoleva kõnega</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Võta kõne vastu või keeldu",
+    "text": [
+      "Kõigile teistele vestluses helistatakse. Aken <strong>Sissetulev kõne</strong> ilmub igal Nessie'i ekraanil, mis neil lahti on, koos helinaga, ning nende telefon või brauser võib näidata teavitust."
+    ],
+    "steps": [
+      "Loe, kes kõne algatas ja millises kanalis.",
+      "Vajuta <strong>Võta vastu</strong>, et avada koosolek, või <strong>Keeldu</strong>, et öelda, et ei liitu."
+    ],
+    "after": [
+      "Keskendumisrežiimi ja vaikse aja ajal helin vaikib. Kui kõne on juba avatud, ütleb aken seda ja saad ikka lingi kaudu liituda."
+    ]
+  },
+  "missed": {
+    "title": "Leia vastamata kõne",
+    "text": [
+      "Kõne heliseb 45 sekundit, kui sinu installatsioonis pole teisiti seatud. Kui selle aja jooksul keegi ei võta vastu, märgitakse kõne vastamata kõneks: kanalisse ilmub sõnum <strong>Vastamata kõne</strong> ja need, kes ei vastanud, saavad teavituse. Link jääb saadavaks, kuni koosolek veel käib."
+    ]
+  },
+  "provider": {
+    "title": "Vali kõneteenus",
+    "text": [
+      "Organisatsiooni omanik või administraator valib iga meeskonna jaoks teenuse. Uus meeskond alustab Google Meet'iga, seega kuni keegi seda ei muuda, vajab kõne alustaja ühendatud Google'i kontot."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong>, seejärel <strong>Teams</strong> ja vali meeskond.",
+      "Jaotises <strong>Üldine</strong> leia <strong>Kõned</strong>.",
+      "Vali teenus. Uued kõned selles meeskonnas kasutavad seda."
+    ],
+    "after": [
+      "Jitsi ei vaja kontot. Google Meet ja Microsoft Teams on saadaval ainult siis, kui sinu Nessie'i installatsioon on nende jaoks seadistatud."
+    ]
+  },
+  "connect": {
+    "title": "Ühenda Google või Microsoft",
+    "text": [
+      "Kui sinu meeskond kasutab Google Meet'i või Microsoft Teams'i, peab kõne alustajal olema oma konto ühendatud, sest koosolek luuakse selles kontos. Kutsutud inimestel on vaja ainult linki."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Kui Nessie küsib, vajuta <strong>Ühenda Google</strong> ja luba luua Google Meet'i lingid. Vaata <accounts>ühendatud kontosid</accounts>.",
+      "<strong>Microsoft Teams.</strong> Vajuta <strong>Ühenda Microsoft</strong>. Teams'i koosolekud vajavad töö- või koolikontot. Iga koosolek broneeritakse üheks tunniks ja pärast seda saab sellega veel liituda.",
+      "Kui oled ühendanud rohkem kui ühe Microsofti konto, ühenda lahti see, mida ei soovi kasutada."
+    ]
+  },
+  "meetings": {
+    "title": "Loe koosoleku kaarti",
+    "text": [
+      "Koosolek, mille agent postitab vestlusesse, ilmub kaardina märgisega <strong>Võrgus</strong> või <strong>Kohapeal</strong>. Kaart loeb vastused: <strong>Vastu võetud</strong>, <strong>Keeldus</strong>, <strong>Võib-olla</strong> ja <strong>Vastamata</strong>. Koosoleku ise korraldamiseks kasuta <calendar>meeskonna kalendrit</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Kõne",
+        "meaning": "Live video koosolek, mis algab vestlusest."
+      },
+      {
+        "term": "Kõneteenus",
+        "meaning": "Google Meet, Jitsi või Microsoft Teams, kus koosolek toimub."
+      },
+      {
+        "term": "Helisemine",
+        "meaning": "Lühike aeg, mille jooksul teisi palutakse vastu võtta või keelduda."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Nessie teeb lingi ja korraldab helisemise. Koosolek avaneb kõneteenuses, seega Nessie ei edasta ega salvesta selle heli ega pilti. Salvestus, kui see on olemas, on selle teenuse võimalus.",
+      "Nessie hoiab arvet selle üle, kes kõnele kutsuti ja kuidas nad vastasid.",
+      "Agendiga häälega rääkimise kohta vaata <voice>häälkõnesid</voice>."
+    ]
+  }
+}

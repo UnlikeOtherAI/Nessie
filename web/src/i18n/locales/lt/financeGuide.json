@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Saugokite savo komandos pinigų įrašus",
+    "text": [
+      "Finansai — tai vieta, kur komanda laiko savo knygas: sąskaitas, kvitus, banko išrašus, tiekėjų sąskaitas, sąskaitas faktūras ir darbo užmokestį. Kiekviena komanda turi savo įrašus, ir tarp komandų nieko nebendrinama.",
+      "Finansai įrašo pinigus. Operacijos ar mokėjimo įrašymas nepajudina pinigų jūsų banke."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "text": [
+      "Pasirinkite savo komandą, tada pagrindinėje navigacijoje atidarykite <strong>Finansai</strong>. Matote tik tuos meniu punktus, prie kurių turite prieigą."
+    ],
+    "items": [
+      "<strong>Finansai</strong> (apžvalga) ir <strong>Mano darbo užmokestis ir išlaidos</strong>.",
+      "<strong>Pinigai įeina ir išeina</strong>: <strong>Kvitai</strong>, <strong>Operacijos</strong>, <strong>Sąskaitos</strong>, <strong>Tiekėjai ir sąskaitos</strong> ir <strong>Banko išrašo suderinimas</strong>.",
+      "<strong>Pardavimai</strong>: <strong>Sąskaitos faktūros</strong>, <strong>Kreditinės sąskaitos</strong>, <strong>Gauti mokėjimai</strong> ir <strong>Klientai</strong>.",
+      "<strong>Žmonės ir darbo užmokestis</strong> ir <strong>Planuoja</strong>: darbo užmokestis, mėnesio pabaiga, atitiktis, ataskaitos ir didžioji knyga.",
+      "<strong>Finansų nustatymai</strong>: taip pat po <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Priimkite Finansų sąlygas",
+    "text": [
+      "Kiekvienas asmuo prieš naudodamasis Finansais priima sąlygas vieną kartą, įskaitant <strong>Mano darbo užmokestis ir išlaidos</strong>, <strong>Finansų nustatymai</strong> ir Finansų įrankius, kuriuos agentas naudoja jūsų vardu."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansai</strong>. Atsidaro langas <strong>Finansų ir CFO agento sąlygos bei teisinis atsakomybės atsisakymas</strong>.",
+      "Perskaitykite sąlygas ir slinkite iki galo. Tada pasirodo keturi teiginiai po jomis.",
+      "Pažymėkite visus keturis teiginius. Tada tampa prieinamas <strong>Priimti ir tęsti</strong>.",
+      "Pasirinkite <strong>Priimti ir tęsti</strong>. Atsidaro Finansai. Jei pasirinksite <strong>Atmesti ir išeiti</strong>, grįšite į Kanalus."
+    ],
+    "after": [
+      "Keturiuose teiginiuose sakoma, kad Nessie yra programinės įrangos ir DI įrankis, o ne įgaliota įmonė, mokesčių konsultantas, auditorius ar apskaitos įmonė; kad jūs ir jūsų verslas tikrinate skaičius ir atsakote už pateikimą bei mokėjimą; kad DI, skaičiavimai ir trečiųjų šalių duomenys gali būti klaidingi, todėl juos turi peržiūrėti kompetentingas asmuo; ir kad priimate atsakomybės apribojimą 1 punkte.",
+      "Autoritetingos yra anglų ir čekų kalbų versijos. Paskelbus naują sąlygų versiją, jūsų prašoma priimti ją dar kartą."
+    ]
+  },
+  "access": {
+    "title": "Pasirinkite, kas gali naudotis knygomis",
+    "text": [
+      "Vien tai, kad esate komandos savininkas ar administratorius, nesuteikia prieigos prie Finansų įrašų. Kasos knygos prieiga ir darbo užmokesčio prieiga suteikiamos atskirai."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Prieiga</strong>.",
+      "Pasirinkite asmenį skyriuje <strong>Komandos narys</strong>.",
+      "Skyriuje <strong>Kasos knygos vaidmuo</strong> pasirinkite <strong>Kasos knygos skaitytojas</strong> arba <strong>Buhalteris</strong>. Norėdami pašalinti vaidmenį, pasirinkite <strong>Nėra priskirto vaidmens</strong>.",
+      "Pasirinkite <strong>Išsaugoti vaidmenį</strong>."
+    ],
+    "after": [
+      "<strong>Kasos knygos skaitytojas</strong> gali peržiūrėti kasos knygą. <strong>Buhalteris</strong> gali be to įrašyti operacijas, redaguoti kvitus ir suderinti banko įrašus. Kvito anuliavimui ir banko atjungimui reikia atskiro leidimo, kurio Buhalterio vaidmuo neapima; platformos administratorius jį prideda skyriuje Prieigos taisyklės.",
+      "Vaidmenų forma rodoma tik komandos savininkui ar administratoriui, kuriam platformos administratorius leido perduoti šiuos leidimus. Kasos knygos vaidmens negalite priskirti sau, o svečiai nerodomi.",
+      "<strong>Darbo užmokesčio vaidmenys</strong> yra tame pačiame ekrane: <strong>Atlyginimų tvarkytojas</strong>, <strong>Atlyginimų tvirtintojas</strong>, <strong>Darbo užmokesčio nustatymas</strong> ir <strong>Apskaitininkas (tik skaitymui)</strong>. Vienintelis aktyvus komandos savininkas ar administratorius gali pasirinkti <strong>Jūs pats</strong> vadybininko, tvirtintojo ir nustatymo vaidmenims. Žr. <financePayroll>Darbo užmokestis</financePayroll>.",
+      "Platformos administratorius valdo sąskaitų faktūrų, kreditinių sąskaitų, juodraščių, išdavėjų ir atsiskaitymų leidimus skyriuje Prieigos taisyklės. Mokėjimo įrašymui ir jo taikymui sąskaitai faktūrai reikia atsiskaitymų leidimų."
+    ]
+  },
+  "overview": {
+    "title": "Perskaitykite Finansų apžvalgą",
+    "text": [
+      "<strong>Finansai</strong> › <strong>Finansai</strong> rodo, kas laukia ir ką turite. Yra mygtukai <strong>Pridėti kvitą</strong> ir, jei galite kurti sąskaitas faktūras, <strong>Nauja sąskaita faktūra</strong>."
+    ],
+    "items": [
+      "<strong>Atlikti</strong> išvardija <strong>Kvitai, laukiantys įrašymo</strong> ir <strong>Nesuderintos banko eilutės</strong>, kiekvieną su skaičiumi. Kai nieko nelaukia, rodoma, kad jūsų kvitai ir banko eilutės atnaujinti.",
+      "<strong>Kasos likučiai</strong> rodo likučius iki datos, nurodytos virš jų, su mygtuku <strong>Ataskaitos</strong>.",
+      "Jei matote sąskaitas faktūras, apžvalgoje taip pat apibendrinami sąskaitų faktūrų likučiai ir <strong>Sutartiniai mokėjimo terminai</strong>. Žr. <financeInvoicing>Sąskaitų faktūrų išrašymas</financeInvoicing>."
+    ],
+    "after": [
+      "Nauja komanda vietoj to mato pirmuosius žingsnius: <strong>Pridėkite sąskaitą, iš kurios mokate</strong>, <strong>Įrašykite pirmą kvitą arba importuokite banko išrašą</strong> ir <strong>Nustatykite sąskaitų faktūrų išrašymą, kai būsite pasiruošę išrašyti sąskaitą klientui</strong>.",
+      "Be prieigos prie knygų vis tiek galite pateikti kvitus ir matyti savo darbo užmokestį skyriuje <strong>Mano darbo užmokestis ir išlaidos</strong>. Finansai dar bandomi su ribotu komandų skaičiumi, ir kai jūsų komandai jie neatviri, apžvalga tai nurodo."
+    ]
+  },
+  "entities": {
+    "title": "Nustatykite savo įmonių subjektus",
+    "text": [
+      "Įmonės subjektas — tai bendrovė, individuali veikla, partnerystė ar asmeninė knygų apskaita. Pridėkite po vieną kiekvienam verslui, kuriam jūsų komanda tvarko įrašus."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Įmonių subjektai</strong>.",
+      "Pasirinkite <strong>Pridėti įmonės subjektą</strong>. Atsidaro forma.",
+      "Įveskite <strong>Subjekto pavadinimas</strong>, <strong>Šalis</strong> (ES šalis ar Jungtinė Karalystė), <strong>Subjekto tipas</strong> ir <strong>Valiuta</strong>. Valiuta užpildoma pagal šalį.",
+      "Pridėkite taikomus registracijos ir mokesčių duomenis. Pažymėkite <strong>Nustatyti kaip numatytąjį subjektą</strong>, jei tai pagrindinis verslas.",
+      "Pasirinkite <strong>Išsaugoti subjektą</strong>. Verslas atsiranda sąraše."
+    ],
+    "after": [
+      "Sąraše galite atidaryti <strong>Sąskaitų faktūrų nustatymai</strong>, atidaryti verslo atitikties kalendorių, pasirinkti <strong>Nustatyti kaip numatytąjį</strong> arba <strong>Archyvuoti</strong>. Šiame ekrane išsaugoto verslo redaguoti negalima. Pirmas jūsų pridėtas verslas perima įrašus, saugotus prieš tai.",
+      "<strong>Sąskaitos</strong>, <strong>Operacijos</strong>, <strong>Kvitai</strong>, tiekėjai ir banko suderinimas rodo numatytojo verslo knygas. Pasirinkus kitą verslą apžvalgoje, keičiami sąskaitų faktūrų nustatymai ir sąskaitų bei atitikties rodiniai, bet ne kasos knyga. <strong>Nustatyti kaip numatytąjį</strong> keičia, kurią kasos knygą mato visa komanda."
+    ]
+  },
+  "phone": {
+    "title": "Naudokite Finansus telefone",
+    "text": [
+      "Telefone atidarykite Finansus iš skirtukų juostos arba iš Clients."
+    ],
+    "items": [
+      "Atidarykite <strong>Filtrai</strong> šalia sąrašo pavadinimo, kad ieškotumėte ar sumažintumėte rezultatus. Skaičius ant piktogramos rodo, kiek filtrų aktyvūs.",
+      "Kai pridedate kvitą iPhone ar Android telefone, <strong>Nufotografuoti kvitą</strong> naudoja kamerą.",
+      "Jūsų verslai yra skyriuje <strong>Įmonių subjektai</strong> apžvalgoje."
+    ]
+  },
+  "assistant": {
+    "title": "Gaukite pagalbos Finansų puslapyje",
+    "text": [
+      "Kiekviename Finansų puslapyje yra skydelis <strong>Pagalba</strong>, kuris paaiškina puslapį. Galite jį rodyti ar slėpti. Kur įjungtas asistento pokalbis, jis gali paaiškinti žingsnius ir padėti rasti puslapį. Jis negali perskaityti pavadinimų, sumų ar failų, rodomų jūsų ekrane."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Kasos knyga",
+        "meaning": "Jūsų komandos sąskaitos ir pinigai, įrašyti į jas ir iš jų."
+      },
+      {
+        "term": "Įmonės subjektas",
+        "meaning": "Vienas verslas, kurio knygas tvarko jūsų komanda."
+      },
+      {
+        "term": "Numatytasis verslas",
+        "meaning": "Verslas, kurio kasos knygą mato komanda."
+      },
+      {
+        "term": "Suderinti",
+        "meaning": "Patikrinti, ar banko išrašas ir jūsų įrašai sutampa."
+      },
+      {
+        "term": "Įregistruotas",
+        "meaning": "Įrašytas knygose. Įregistruotas įrašas taisomas priešingu įrašu, o ne ištrinamas."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Finansų vadovai",
+    "items": [
+      "<financeCash>Kasos knyga</financeCash>: sąskaitos, operacijos ir kvitai.",
+      "<financeBank>Bankas ir suderinimas</financeBank>: banko jungtys ir išrašai.",
+      "<financeSuppliers>Tiekėjai ir sąskaitos</financeSuppliers>: ką esate skolingi.",
+      "<financeInvoicing>Sąskaitų faktūrų išrašymas</financeInvoicing>: sąskaitos faktūros, kreditiniai dokumentai ir gauti mokėjimai.",
+      "<financeLedger>Didžioji knyga ir ataskaitos</financeLedger>: žurnalai, išrašai ir mėnesio pabaiga.",
+      "<financePayroll>Darbo užmokestis</financePayroll>: žmonės, darbo užmokesčio paleidimai ir lapeliai.",
+      "<financeCompliance>Atitiktis</financeCompliance>: terminai ir registrai.",
+      "<financeAgents>Xero, agentai ir patvirtinimai</financeAgents>: peržiūrėti, ką agentai ir prijungtos programos prašo daryti."
+    ]
+  }
+}

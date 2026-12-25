@@ -3,7 +3,7 @@
     "title": "Kim ebilir gör billing",
     "text": [
       "Açın <strong>yönetici</strong> → <strong>Credits ve billing</strong>, veya follow billing link içinde bir alert veya erişim notice.",
-      "Organisation sahipler ve yöneticiler ebilir gör bill, credits, subscriptions ve payment history for all teams içinde kuruluş. Eğer siz only administer bir ekip, switch içiçinde that ekip ve open <strong>Credits ve billing</strong> içiçinde gör its <strong>Team usage</strong>. Yalnızca kuruluş billing managers ebilir gör paylaşılan balance veya make payments."
+      "Kuruluş sahipleri ve yöneticileri, kuruluştaki tüm takımlar için faturayı, kredileri, abonelikleri ve ödeme geçmişini görebilir. Yalnızca bir takımı yönetiyorsanız, o takıma geçin ve <strong>Credits ve billing</strong>’i açarak <strong>Takım kullanımı</strong>nı görün. Kuruluş sahipleri ve yöneticileri kuruluşun faturalandırma yöneticileridir: ortak bakiyeyi yalnızca onlar görebilir ya da ödeme yapabilir."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Eğer siz olur using bir App Store sürüm of Nessie, open sizin ekip içinde bir web browser içiçinde make payments."
     ]
   },
+  "trial": {
+    "title": "Ücretsiz denemeyi kullanın",
+    "text": [
+      "Yeni bir kuruluş, onu oluşturan kişi için ücretsiz denemeyle başlar. Deneme yalnızca o kişinin koltuğunu kapsar: yapay zekâ ve bulut tarayıcıları gibi ücretli işler yine kredi gerektirir.",
+      "<strong>Alerts</strong> içindeki bir hatırlatma, denemenin hangi gün bittiğini söyler ve <strong>Faturalandırmayı ayarlama</strong> seçeneğini sunar. Yalnızca faturalandırmayı yöneten kişiler bunu görür. Kapatabilirler; ertesi gün yeniden görünür."
+    ],
+    "items": [
+      "Deneme sırasında birini davet etmek ücretsiz dönemi sona erdirir. Davetin çalışması için, her mevcut koltuk ve yeni koltuk için ödeme gerekir. Davet gönderdiğinizde sorulur, kabul edildiğinde değil.",
+      "Deneme ödeme yapılmadan sona erdiğinde, takımınızın sayfalarının yerini bir bildirim alır. Faturalandırma yöneticileri oradan faturalandırmayı ayarlayabilir; diğerlerine bir kuruluş sahibi ya da yöneticisine sormaları söylenir. Takımın işi kaydedilir.",
+      "Ücretsiz günler sonradan ücretlendirilmez."
+    ]
+  },
   "seats": {
     "title": "Koltuklar ve davetler",
     "text": [
       "Seat requirements depend üzerinde sizin plan. On bir fixed-seat plan, bir invitation ebilir need bir kullanılabilir seat. Eğer Nessie says there olur none, cancel bir unused invitation veya contact support for more seats.",
-      "Eğer sending veya resending requires payment, follow sonraki step shown içinde invitation. An kuruluş sahip veya yönetici ebilir open <strong>Credits ve billing</strong>, complete payment, then return ve send invitation again."
+      "Eğer sending veya resending requires payment, follow sonraki step shown içinde invitation. An kuruluş sahip veya yönetici ebilir open <strong>Credits ve billing</strong>, complete payment, then return ve send invitation again.",
+      "Koltuk sayısını seçip seçemeyeceğiniz plana bağlıdır. <strong>Satın alınacak koltuklar</strong> yalnızca sabit koltuklu bir plan için görünür. Bir faturalandırma dönemi, koltukları <strong>Sabit koltuklar</strong> ya da <strong>Otomatik koltuklar</strong> olarak adlandırır ve ayın her bölümünde kaçının uygulandığını gösterir. Bir <guests>misafir</guests>, herhangi bir üye gibi ücretli bir koltuk kullanır."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Ne zaman credits run out, çalışma that needs credits pauses. Kullanın <strong>Ask for credits</strong> where offered içiçinde notify bir billing manager, veya contact sizin ekip yönetici. Once credits olur kullanılabilir, retry action yourself."
     ]
   },
+  "usage": {
+    "title": "Neyin ücretlendirildiğini ve kullanıldığını görün",
+    "text": [
+      "<strong>Credits ve billing</strong>, kuruluşun faturalandırmasını yöneten kişilere ve bir takımın kendi yöneticilerine farklı bir şey gösterir."
+    ],
+    "items": [
+      "Kuruluş sahipleri ve yöneticileri, satırlarıyla birlikte <strong>Şimdiye kadarki fatura</strong>yı ve hâlâ süren iş için ayrılmış tutarla birlikte <strong>Credit balance</strong>’ı görür. Her rakam ne zaman alındığını söyler.",
+      "Bir ayı ayrıntılı görmek için <strong>View billing cycles</strong>’a, ardından <strong>Dönemi görüntüle</strong>’ye basın. Abonelik satırlarını, her birinin tükettiği kredilerle <strong>Kullanım ücretleri</strong>ni, açılış ve kapanış bakiyesini ve varsa belgeleri gösterir; mevcutsa bir <strong>Kullanım dökümü</strong> de dahildir.",
+      "Kuruluşun faturalandırmasını yönetmeyen takım sahipleri ve yöneticileri, bulundukları takım için <strong>Takım kullanımı</strong> başlıklı bir sayfa görür: <strong>Kaydedilen etkinlik</strong>, kaynağa göre <strong>Kaydedilen kredi kullanımı</strong> ve <strong>Saklanan takım kredi geçmişi</strong> ile birlikte."
+    ]
+  },
   "creditBudgets": {
     "title": "Kredi bütçeleri",
     "text": [
-      "Kredi bütçeleri ücretli işi asla durdurmaz; onu yalnızca kredilerin bitmesi durdurur. Tek bir çalıştırma için ya da bir ajanın varsayılanı olarak belirlenen kredi hedefi bir öneridir: ajan bu hedefin içinde kalmaya çalışır ve yine de işi bitirir.",
-      "Sahipler, yöneticiler ve faturalama sorumluları her bütçeyi ve harcamasını <strong>yönetici</strong> → <strong>Operations usage</strong> altında görür. Daha eski bir bütçe, sınırında ücretli işi durdurduğunu söylüyorsa satırında başka bir kural seçin veya <strong>Delete</strong> düğmesine basın."
+      "Kredi bütçeleri ücretli işi asla durdurmaz; yalnızca kredilerin bitmesi durdurur. Bir ajan, her çalışma için varsayılan bir kredi hedefine sahip olabilir. Bu bir tavsiyedir: ajan bu hedef içinde kalmaya çalışır ve yine de işi bitirir. Web uygulamasında bunun için bir alan yoktur; bu yüzden Kişisel Asistanınıza ayarlamasını söyleyin ya da ajanları değiştirmesine izin verilen bağlı bir uygulama kullanın.",
+      "Sahipler, yöneticiler ve faturalandırma yöneticileri her bütçeyi ve ne harcadığını, <strong>Yönetici</strong> → <strong>Operations usage</strong> altında, <strong>Usage and limits</strong> başlıklı sayfada görür. Eski bir bütçe, ücretli işi tavanında durdurduğunu söylüyorsa, bir faturalandırma yöneticisi satırındaki <strong>Inherit</strong> ya da <strong>No cap at this scope</strong> seçeneğini seçebilir veya <strong>Sil</strong>’e basabilir."
+    ]
+  },
+  "storage": {
+    "title": "Saklanan dosyaları sınırlayın",
+    "text": [
+      "Saklanan dosyaların, kredilerden ayrı kendi alan sınırı vardır. Bunu kuruluş sahipleri ve yöneticileri ayarlar."
+    ],
+    "steps": [
+      "İstediğiniz takıma geçin, ardından <strong>Yönetici</strong> → <strong>Operations usage</strong> bölümünü açın ve <strong>Depolama kotaları</strong>nı bulun.",
+      "Her satır ne kadar depolandığını gösterir: kuruluş için, seçili takım için ve o takımın her projesi için.",
+      "Bir satırın yanına GB cinsinden bir sınır yazın ve alandan çıkın. Kendiliğinden kaydedilir. Sınırsız olması için boş bırakın."
+    ],
+    "after": [
+      "Her yeni dosyaya tek bir sınır uygulanır: takımın bir sınırı varsa o, yoksa projenin, yoksa kuruluşun. Bu sınırı aşacak bir dosya reddedilir. Kredi bütçeleri depolama sınırlarını değiştirmez."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Eğer bir offer changes, press <strong>Review updated options</strong> ve choose again. Eğer automatic top-up stops, check payment method ve billing alert for sonraki step."
     ]
   },
+  "addOns": {
+    "title": "yönet subscriptions ve ekle-ons",
+    "text": [
+      "Ne zaman <strong>Subscriptions & ekle-ons</strong> appears içinde <strong>Credits ve billing</strong>, kuruluş sahipler ve yöneticiler ebilir review kullanılabilir offers ve geçerli subscriptions. Eğer siz choose içiçinde cancel bir ekle-üzerinde, check <strong>Ends</strong>, then press <strong>Confirm cancellation</strong>."
+    ]
+  },
   "history": {
     "title": "Review bir billing cycle veya download bir invoice",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Eğer history olur still olur reconciled, press <strong>Refresh history</strong> içiçinde check again. Eğer siz gör separate <strong>Live billing</strong> ve <strong>Sandbox · test payments</strong> history, choose one siz need."
-    ]
-  },
-  "addOns": {
-    "title": "yönet subscriptions ve ekle-ons",
-    "text": [
-      "Ne zaman <strong>Subscriptions & ekle-ons</strong> appears içinde <strong>Credits ve billing</strong>, kuruluş sahipler ve yöneticiler ebilir review kullanılabilir offers ve geçerli subscriptions. Eğer siz choose içiçinde cancel bir ekle-üzerinde, check <strong>Ends</strong>, then press <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {

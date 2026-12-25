@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "Vaša firma môže mať v Nessie vlastné telefónne čísla pre správy, hovory alebo oboje. Správy od zákazníkov môžu prichádzať do Doručenej pošty Klienti alebo smerovať k agentovi a agent môže odpovedať na hovory."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefónne čísla</strong> má tri karty: <strong>Čísla</strong>, <strong>Aplikácie</strong> a <strong>Hovory</strong>, s tlačidlom <strong>Pridať číslo</strong> hore. Je určené pre vlastníkov a správcov organizácie.",
+      "<strong>Admin</strong> › <strong>Tímy</strong> › váš tím › <strong>Telefónne čísla</strong> zobrazuje čísla vybraného tímu a to, kto na každé odpovedá.",
+      "Hovory, na ktorých ste sa zúčastnili, sú pod <strong>Moje hovory</strong> v <strong>Vaše nastavenia</strong> › <strong>Profil</strong>.",
+      "Ak chcete čítať a odpovedať na správy v Klientoch, pridajte číslo ako kanál. Pozrite si <channels>Zákaznícke kanály</channels>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Osoba, ktorá pridáva číslo, musí byť vlastník alebo správca organizácie.",
+      "Váš server Nessie potrebuje pripojenie k poskytovateľovi SMS. Ak ho nemá, obrazovka to povie a ten, kto server spravuje, ho môže nastaviť.",
+      "Pripravte si úplný názov, registračné číslo a adresu firmy, ktorá bude číslo vlastniť, a dokumenty, ktoré krajina vyžaduje.",
+      "Správy a hovory na tímovom čísle sa platia z predplatených kreditov tímu. Pozrite si <billing>Kredity a fakturácia</billing>."
+    ]
+  },
+  "add": {
+    "title": "Pridanie čísla",
+    "steps": [
+      "Otvorte <strong>Admin</strong> › <strong>Telefónne čísla</strong> a stlačte <strong>Pridať číslo</strong>.",
+      "Vyberte krajinu pod <strong>Odkiaľ má byť číslo?</strong> Krajiny, ktoré vyžadujú miestnu adresu alebo ktorých pravidlá nie sú potvrdené, sa zobrazia po zapnutí <strong>Zobraziť všetky krajiny</strong>. Ak firma žiadala už skôr, môžete ju vybrať pod <strong>Právnická osoba</strong>.",
+      "Ak krajina ponúka výber, vyberte hovory, správy alebo oboje a potom <strong>Typ čísla</strong>: <strong>Mobilné</strong>, <strong>Miestne</strong>, <strong>Celoštátne</strong> alebo <strong>Bezplatné</strong>. <strong>Ukážka čísel</strong> ukáže až tri príklady. Nie sú rezervované. Stlačte <strong>Ďalšie</strong>.",
+      "Vyplňte údaje o firme a nahrajte dokumenty, ktoré krajina vyžaduje. Každý súbor je PDF, JPEG alebo PNG do 5 MB. Vaše odpovede sa ukladajú priebežne.",
+      "Ak sa vyžaduje overenie totožnosti, dokončite ho. Pozrite si časť o totožnosti nižšie.",
+      "Zadajte <strong>Kontaktný e-mail k žiadosti</strong> a stlačte <strong>Odoslať žiadosť</strong>. Poskytovateľ posiela aktualizácie stavu na túto adresu.",
+      "Keď je žiadosť schválená, vyberte svoje čísla. Ak chcete, pomenujte každé z nich, vyberte firemnú adresu, ak ju číslo potrebuje, a skontrolujte mesačnú cenu.",
+      "Stlačte tlačidlo, ktoré ukazuje, koľko čísel pridávate, a mesačnú cenu, a potom zaplaťte. Každé číslo má samostatnú mesačnú platbu."
+    ],
+    "after": [
+      "Ak sa ceny nezobrazia, keď sa Nessie opýta, vyberte fakturačný región vašej organizácie."
+    ]
+  },
+  "status": {
+    "title": "Sledujte svoju žiadosť",
+    "text": [
+      "Otvorte <strong>Admin</strong> › <strong>Telefónne čísla</strong> › <strong>Aplikácie</strong> a otvorte žiadosť. Môžete odísť, kým ju poskytovateľ posudzuje. Stlačte <strong>Skontrolovať stav</strong>, ak sa chcete opýtať znova. Žiadosť zastavíte výberom <strong>Zrušiť žiadosť</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Koncept",
+        "meaning": "Ešte neodoslané. Môžete pokračovať tam, kde ste skončili."
+      },
+      {
+        "term": "Odoslané alebo Posudzuje sa",
+        "meaning": "Poskytovateľ ju posudzuje."
+      },
+      {
+        "term": "Predbežne schválené",
+        "meaning": "Posudzovanie nie je ukončené. Počkajte na Schválené, skôr než vyberiete číslo."
+      },
+      {
+        "term": "Treba konanie",
+        "meaning": "Treba niečo opraviť. Otvorte žiadosť, zmeňte, čo sa žiada, a odošlite ju znova."
+      },
+      {
+        "term": "Schválené",
+        "meaning": "Môžete vybrať číslo."
+      },
+      {
+        "term": "Vypršané",
+        "meaning": "Schválenie vypršalo. Opýtajte sa toho, kto spravuje váš server Nessie."
+      },
+      {
+        "term": "Zrušené",
+        "meaning": "Uzavreté. Pre tú istú firmu a krajinu môžete začať novú žiadosť."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Overte totožnosť zástupcu",
+    "text": [
+      "Niektoré žiadosti vyžadujú, aby osoba, ktorá firmu zastupuje, dokázala svoju totožnosť pod <strong>Overte totožnosť zástupcu</strong>. Toto overenie je oddelené od schválenia žiadosti."
+    ],
+    "steps": [
+      "Pripravte si požadovaný originál dokladu totožnosti a použite zariadenie s kamerou.",
+      "Stlačte <strong>Začať overenie totožnosti</strong>.",
+      "Stlačte <strong>Otvoriť na tomto zariadení</strong> alebo naskenujte kód iným zariadením.",
+      "Postupujte podľa pokynov poskytovateľa a prečítajte si jeho oznámenie o súhlase skôr, než čokoľvek zdieľate.",
+      "Vráťte sa do Nessie a stlačte <strong>Skontrolovať stav</strong>. Zatvorenie stránky poskytovateľa neznamená, že ste overení."
+    ],
+    "after": [
+      "Odkaz vyprší. Ak sa to stane, stlačte <strong>Získať nový overovací odkaz</strong>. Odkaz nikomu nezdieľajte."
+    ]
+  },
+  "team": {
+    "title": "Priraďte číslo tímu a nastavte správy",
+    "text": [
+      "Číslo patrí jednému tímu. Keď otvoríte číslo, ktoré nemá tím, a máte vybratý tím, Nessie ho priradí tomuto tímu a potom nastaví správy sama. Počas toho stránka zobrazuje <strong>Pripravujeme vaše číslo</strong> a pokračuje, aj keď odídete.",
+      "Ak sa nastavenie zastaví so správou, stlačte <strong>Pokračovať v nastavení</strong>. Kým nastavenie neskončí, číslo zobrazuje <strong>Treba nastaviť</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Vyberte, čí je číslo",
+    "text": [
+      "Pri vybranom tíme čísla otvorte číslo a pod <strong>Kto vlastní toto číslo?</strong> vyberte: <strong>Tímové číslo</strong>, <strong>Moje osobné číslo</strong> alebo <strong>Číslo iného kolegu</strong>. Ak chcete osobné číslo presunúť inému človeku, najprv z neho znova urobte tímové číslo."
+    ]
+  },
+  "answering": {
+    "title": "Vyberte, kto odpovedá na správy a hovory",
+    "steps": [
+      "Pri vybranom tíme čísla otvorte číslo.",
+      "Pod <strong>Kam majú smerovať prichádzajúce správy?</strong> vyberte <strong>Doručená pošta Klienti</strong> alebo agenta. Osobné číslo ponúka osobného asistenta tej osoby namiesto Doručenej pošty Klienti.",
+      "Pod <strong>Ktorý agent má odpovedať na hovory?</strong> vyberte agenta alebo <strong>Iba správy</strong> (na čísle len pre hovory <strong>Hovory vypnuté</strong>), ak nechcete prijímať hovory."
+    ],
+    "after": [
+      "Na číslo môžu písať iba kolegovia, ktorí si overili vlastné telefónne číslo.",
+      "Výber agenta pre správy mu umožní odpovedať samostatne a povolí mu minúť predplatené kredity tímu na tieto odpovede.",
+      "Hovory sa začínajú vypnuté. Ich zapnutie samo o sebe nič nestojí. Hovory a živý zvuk sa účtujú za minútu a použitie modelu sa účtuje podľa tokenov."
+    ]
+  },
+  "countries": {
+    "title": "Do ktorých krajín môže číslo posielať správy",
+    "text": [
+      "Číslo posiela správy v rámci svojej krajiny. Ak chcete posielať správy do iných krajín, napíšte e-mail na <email/>. Správy zo zahraničných čísel môžu stále prichádzať, podľa operátorov, ale ich prijatie neznamená, že môžete odpovedať."
+    ]
+  },
+  "calls": {
+    "title": "Zobrazte a uskutočňujte hovory",
+    "text": [
+      "Otvorte číslo z <strong>Admin</strong> › <strong>Tímy</strong> › váš tím › <strong>Telefónne čísla</strong>. Ľudia, ktorí číslo spravujú, vidia jeho zoznam <strong>Hovory</strong>: druhé číslo, <strong>Stav</strong>, <strong>Čas</strong>, <strong>Volajúci</strong>, <strong>Trvanie</strong> a <strong>Telefónne kredity</strong>."
+    ],
+    "items": [
+      "Keď sú hovory zapnuté, zadajte <strong>Číslo na volanie</strong> a stlačte <strong>Zavolať</strong>. Číslo, ktoré voláte, musí byť v rovnakej krajine ako vaše.",
+      "Kým hovor zvoní alebo je spojený, môžete stlačiť <strong>Ukončiť hovor</strong>. Spojený hovor môžete preniesť cez <strong>Preniesť</strong>.",
+      "<strong>História hovorov</strong> ukazuje, čo agent povedal, ľuďom, ktorí sa hovoru zúčastnili. Reč volajúceho sa nenahráva a neexistuje prehrávanie.",
+      "<strong>Moje hovory</strong> v <strong>Vaše nastavenia</strong> › <strong>Profil</strong> vypisuje hovory, na ktorých ste sa zúčastnili."
+    ]
+  },
+  "usage": {
+    "title": "Skontrolujte využitie hovorov a kredit",
+    "text": [
+      "Pod <strong>Admin</strong> › <strong>Telefónne čísla</strong> › <strong>Hovory</strong> vyberte <strong>Mesiac</strong>, aby ste videli počet hovorov, čas spojenia, účtované minúty a telefónne kredity pre každú osobu. Tokeny modelu sa účtujú osobitne."
+    ],
+    "items": [
+      "Nie je možné nastaviť limit hovorov. Hovor trvá, kým ho pokrývajú predplatené kredity tímu, najviac štyri hodiny.",
+      "Ak kredity dôjdu, volajúci približne minútu pred koncom počuje tri krátke pípnutia, agent sa rozlúči a zoznam zobrazí <strong>Ukončené: došli kredity</strong>. Hovor, ktorý dosiahne štyri hodiny, zobrazí <strong>Ukončené: dosiahnutá maximálna dĺžka hovoru</strong>.",
+      "Pod <strong>Predplatené správy</strong> na tímovom čísle môžete odložiť existujúce kredity tímu na prichádzajúce správy: zadajte sumu pod <strong>Ďalšie kredity na prichádzajúce správy</strong> a stlačte <strong>Odložiť kredity</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Pozastavte alebo uvoľnite číslo",
+    "steps": [
+      "Otvorte číslo z <strong>Admin</strong> › <strong>Telefónne čísla</strong>.",
+      "Pod <strong>Pozastaviť alebo uvoľniť</strong> stlačte <strong>Pozastaviť odosielanie</strong> alebo pri čísle len pre hovory <strong>Pozastaviť hovory</strong>. Mesačný nájom pokračuje.",
+      "Ak číslo chcete vrátiť, stlačte <strong>Uvoľniť číslo</strong>. Budúce hovory a správy sa zastavia a možno nebudete môcť získať to isté číslo späť."
+    ],
+    "after": [
+      "<strong>Upraviť číslo</strong> pod <strong>Podrobnosti o čísle</strong> mení jeho názov a popis. Zmeny sa ukladajú samy."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Číslo sa účtuje každý mesiac. Správy a hovory sa účtujú navyše.",
+      "Dlhá správa sa môže rozdeliť na niekoľko spoplatnených častí.",
+      "Uvoľnené číslo nemôže prijímať hovory ani posielať či prijímať správy.",
+      "Tiesňové volania a identifikácia volajúceho sú nastavenia poskytovateľa. V Nessie sa nespravujú."
+    ]
+  }
+}

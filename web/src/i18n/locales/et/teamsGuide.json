@@ -1,0 +1,207 @@
+{
+  "intro": "Sinu organisatsioon hoiab oma meeskondi ja iga meeskond hoiab oma tööd. Organisatsiooni omanikud ja administraatorid kasutavad seda lehte meeskondade loomiseks, nende nimede ja aadresside andmiseks, organisatsiooni välimuse seadmiseks ning meeskonna arhiveerimiseks, kui seda enam vaja ei ole.",
+  "how": {
+    "title": "Kuidas organisatsioon, meeskonnad ja projektid kokku käivad",
+    "text": [
+      "Sinu organisatsioonis on üks või mitu meeskonda. Igal meeskonnal on oma projektid, vestlused, agendid, dokumendid ja ühendused. Projekt asub alati ühes meeskonnas.",
+      "Meeskonnad on eraldi. Ühes meeskonnas loodud asju ei näe teises, isegi organisatsiooni omanik või administraator mitte. Et töötada teises meeskonnas, lülitu sinna. Organisatsioon jagab oma inimesi, omanikke ja administraatoreid, seadeid ning arveldust."
+    ],
+    "items": [
+      "Organisatsiooni <strong>Omanik</strong> või <strong>Administraator</strong> haldab organisatsiooni ja selle meeskondi. Mõlemal on samad haldusõigused. Omandiõigust saab üle anda ainult omanik.",
+      "Ühe meeskonna omanik või administraator haldab selle meeskonna inimesi: liikmeid, külalisi ja järelevalve all olevaid liikmeid. Vaata <people>Inimesed ja sisselogimine</people>.",
+      "<strong>Arvelduse haldur</strong> näeb organisatsiooni ühist krediidijääki ja saab teha makseid. Vaata <billing>Arveldus</billing>."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Ava <strong>Admin</strong> → <strong>Inimesed</strong> ja seejärel jaotisest <strong>Inimesed ja organisatsioon</strong> <strong>Ülevaade</strong>, <strong>Meeskonnad</strong> või <strong>Organisatsioon</strong>.",
+      "Meeskonna loomiseks ava praeguse meeskonna nimi või pilt, et avada <strong>Meeskonnad</strong>, ja vali <strong>Lisa meeskond või pere</strong>."
+    ],
+    "after": [
+      "<strong>Ülevaade</strong> ja <strong>Organisatsioon</strong> on organisatsiooni omanikele ja administraatoritele. Teised inimesed näevad meeskondade loendit, kuid ei saa seda muuta."
+    ]
+  },
+  "overview": {
+    "title": "Vaata, mis vajab otsust",
+    "text": [
+      "<strong>Ülevaade</strong> loetleb ainult need asjad, mis ootavad otsust. Vajuta reale, et avada leht, kus seda otsustada."
+    ],
+    "items": [
+      "Kutsed, mida keegi pole vastu võtnud, sh need, mis ootavad kinnitust sinu sisselogimisteenuses.",
+      "Ajakavad, mis on töötamise lõpetanud.",
+      "Piletid, mis ootavad arvutit, mis on võrguühenduseta.",
+      "Ettevõtte või meeskonna kontod, mis vajavad tähelepanu.",
+      "Automaatsed meeskonnale juurdepääsu reeglid, mis vajavad uuesti volitamist.",
+      "DeepCRM ei hoia enam meeskonna agentide tööriistu ajakohasena.",
+      "Agendid, mis kasutavad mudelit, mis on välja lülitatud.",
+      "Krediidid, mis on otsas, või automaatne täitmine, mis vajab tähelepanu."
+    ],
+    "after": [
+      "Kui midagi ei oota, ütleb leht <strong>Otsust ei vaja midagi</strong>. Kui ta ei suuda midagi kontrollida, ütleb ta sellest, et tühja loendit ei peetaks kõige korras olevaks."
+    ]
+  },
+  "create": {
+    "title": "Loo meeskond",
+    "text": [
+      "Organisatsiooni omanikud ja administraatorid saavad lisada meeskonna organisatsioonile, kus nad on. See nõuab Nessiet, mis logib inimesi sisse UnlikeOtherAI kaudu."
+    ],
+    "steps": [
+      "Ava praeguse meeskonna nimi või pilt ja vali <strong>Lisa meeskond või pere</strong>.",
+      "Vali vahekaart <strong>Sinu organisatsioonis</strong>, mis on sinu organisatsiooni nimega.",
+      "Sisesta <strong>Nimi</strong>. Kontrolli <strong>Aadressi</strong> või kirjuta oma.",
+      "Vajuta <strong>Loo meeskond</strong>."
+    ],
+    "after": [
+      "Nessie avab uue meeskonna. Et selle asemel luua eraldi organisatsioon, vaata <install>Alusta Nessie Cloudiga</install>."
+    ]
+  },
+  "address": {
+    "title": "Nimeta meeskond ümber ja muuda selle aadressi",
+    "text": [
+      "Ava Adminis <strong>Meeskonnad</strong> ja vajuta meeskonnale. Vahekaardil <strong>Üldine</strong> on selle nimi, aadress, pilt ja kõnede teenusepakkuja."
+    ],
+    "steps": [
+      "Lülitu meeskonda, mida soovid muuta. UnlikeOtherAI-ga saab meeskonna ümber nimetada ainult seest.",
+      "Kirjuta uus <strong>Meeskonna nimi</strong> ja vajuta Enter või mine teisele väljale. Nimi salvestatakse.",
+      "Aadressi muutmiseks kirjuta uus <strong>Meeskonna aadress</strong>. Loe rida, mis näitab vana ja uut aadressi, ja vajuta <strong>Muuda aadressi</strong>."
+    ],
+    "items": [
+      "Vana aadress lakkab töötamast kohe, kui sa selle muudad.",
+      "Aadress on 2 kuni 63 märki: tähed, numbrid ja kriipsud. See algab ja lõpeb tähe või numbriga, ei sisalda kahte kriipsu järjest ega koosne ainult numbritest. Mõned sõnad on reserveeritud.",
+      "Nimi kuulub sinu UnlikeOtherAI meeskonnale, seega siin ümbernimetamine nimetab selle ümber ka teistes UnlikeOtherAI toodetes."
+    ]
+  },
+  "picture": {
+    "title": "Sea meeskonna pilt",
+    "steps": [
+      "Lülitu meeskonda, ava see Adminis jaotisest <strong>Meeskonnad</strong> ja leia vahekaardil <strong>Üldine</strong> <strong>Meeskonna avatar</strong>.",
+      "Vajuta <strong>Laadi pilt üles</strong> ja vali PNG, JPEG või WebP pilt kuni 1 MB. Parimad on ruudukujulised pildid.",
+      "Genereeritud pildi juurde tagasi minemiseks vajuta <strong>Eemalda</strong>."
+    ],
+    "after": [
+      "Seda saavad muuta ainult organisatsiooni omanikud ja administraatorid. Pilti hoiab UnlikeOtherAI, seega ilmub see selle meeskonna juures ka teistes UnlikeOtherAI toodetes. See on eraldi organisatsiooni logost."
+    ]
+  },
+  "calls": {
+    "title": "Vali, kuhu meeskonna kõned avanevad",
+    "text": [
+      "Meeskonna vahekaardil <strong>Üldine</strong> jaotises <strong>Kõned</strong> vali <strong>Google Meet</strong>, <strong>Jitsi</strong> või <strong>Microsoft Teams</strong>. Teenusepakkujat, mis ei ole sinu Nessie jaoks seadistatud, ei saa valida. Vaata <calls>Kõned</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Vaata, mida meeskond alistab",
+    "text": [
+      "Vahekaart <strong>Alistused</strong> näitab ühe meeskonna jõus olevaid seadeid, kust iga neist tuleb ja kas see on lukus. Vajuta reale, et avada leht, kus seda seadet muudetakse."
+    ],
+    "steps": [
+      "Lülitu meeskonda. Teise meeskonna vahekaart palub enne sinna lülituda.",
+      "Ava meeskond jaotisest <strong>Meeskonnad</strong> ja vali <strong>Alistused</strong>."
+    ],
+    "items": [
+      "<strong>Mudelid</strong>: <strong>Kus mudelid töötavad</strong> ja <strong>Kohalikud arvutid</strong>.",
+      "<strong>Agendid</strong>: <strong>Agendi portree stiil</strong> ja <strong>Ajavöönd</strong>.",
+      "<strong>Ühendused</strong>: <strong>Ühendatud postkastid</strong>, <strong>Brauseri juurdepääs</strong> ja <strong>Avaleht</strong>.",
+      "<strong>Dokumendid</strong>: <strong>Dokumentide jagamine</strong>.",
+      "<strong>Saladused</strong>: <strong>Saadaolevad võtmed</strong>."
+    ],
+    "after": [
+      "Hallis rida ütleb, kes saab seda seadet avada."
+    ]
+  },
+  "profile": {
+    "title": "Sea organisatsiooni nimi, logo ja ajavöönd",
+    "steps": [
+      "Ava Adminis <strong>Organisatsioon</strong>. Oled vahekaardil <strong>Profiil</strong>.",
+      "Muuda <strong>Organisatsiooni nime</strong> ja vajuta Enter või mine teisele väljale.",
+      "Jaotises <strong>Logo</strong> vajuta <strong>Laadi logo üles</strong> või <strong>Asenda logo</strong>, paiguta pilt ja vajuta <strong>Salvesta logo</strong>. Parim on ruudukujuline PNG või JPG.",
+      "Jaotises <strong>Ajavöönd</strong> vali organisatsiooni vaikeväärtus ja soovi korral ka meeskonnale, kus oled."
+    ],
+    "after": [
+      "Logo kuvatakse külgribal ja sisselogimise ekraanil. UnlikeOtherAI-ga nimetab organisatsiooni siin ümber kõikjal, kus seda kontot kasutatakse.",
+      "Vaikimisi ajavöönd kehtib inimestele, kes pole oma määranud, ja agenditööle, mida keegi ei alustanud, näiteks ajakavale. See ei muuda kellegi enda ajavööndit."
+    ]
+  },
+  "theme": {
+    "title": "Anna oma organisatsioonile oma värvid",
+    "text": [
+      "Organisatsiooni teema pakutakse kõigile organisatsioonis ja see on vaikeväärtus kõigile, kes pole teemat valinud. Inimesed saavad ikka valida mis tahes muu teema jaotises <yourSettings>Sinu seaded</yourSettings>."
+    ],
+    "steps": [
+      "Ava Adminis <strong>Organisatsioon</strong> ja vali vahekaart <strong>Välimus</strong>.",
+      "Jaotises <strong>Välimus</strong> vali <strong>Hele</strong> või <strong>Tume</strong>.",
+      "Vali <strong>Rõhkvärv</strong> ja seejärel <strong>Taust</strong>. Lülita välja <strong>Tuleta rõhkvärvist</strong>, kui soovid ise valida värvi <strong>Külgriba</strong> jaoks.",
+      "Loe väljade kõrval olevat <strong>Kontrolli</strong>."
+    ],
+    "after": [
+      "Rakendus näitab sinu värve, kui oled sellel lehel, ja sinu oma teema tuleb tagasi, kui lahkud. Et jätta organisatsiooni teema, vali see jaotises Välimus lehel <yourSettings>Sinu seaded</yourSettings>.",
+      "Muudatused salvestatakse, kui neid teed. Kombinatsioon, mis ei lähe läbi blokeerivat kontrolli, näiteks rõhkvärv, mis taustal ei paista, ei salvestu enne, kui parandad selle. <strong>Kontrolli</strong> hoiatab ka asjade eest, mis on lubatud, kuid raskesti loetavad.",
+      "Standardsete teemade juurde tagasi minemiseks vajuta <strong>Eemalda teema</strong>. Kõik, kes pole teemat valinud, lähevad tagasi teemale Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Tiimi oma aadress",
+    "text": [
+      "Võid suunata sinu omatud domeeni ühele meeskonnale. Selle avamine viib inimesed meeskonna tavalisele aadressile, mis jääb tööle."
+    ],
+    "steps": [
+      "Lülitu meeskonda. Ava <strong>Admin</strong> → <strong>Ettevõte</strong> või <strong>Organisatsioon</strong> → <strong>Profiil</strong> → <strong>Kohandatud domeen sellele meeskonnale</strong>.",
+      "Sisesta domeen ilma protokollita, pordita ja teeta ning vajuta <strong>Salvesta domeen</strong>.",
+      "Oma domeeniteenuse pakkujas lisa Nessie näidatud CNAME- ja TXT-kirjed. Kasuta režiimi ainult DNS. Juurdomeeni puhul kasuta lamedat CNAME-i või ALIAS-t.",
+      "Vajuta <strong>Testi DNS-i</strong>. Kui mõlemad kirjed on õiged, ütleb leht <strong>Mõlemad DNS-kirjed on õiged.</strong> ja näitab ühendatud aadressit."
+    ],
+    "after": [
+      "DNS-muudatused võivad jõuda kõigi lahendajateni ajaga. Kui test ebaõnnestub, ütleb leht, milline kirje parandada. Et oma domeeni kasutamine lõpetada, vajuta <strong>Katkesta domeeni ühendus</strong>.",
+      "Seda lehte näevad ainult organisatsiooni omanikud ja administraatorid Nessie puhul, mis logib sisse UnlikeOtherAI kaudu. Kui leht ütleb, et kohandatud domeenid pole seadistatud, sinu Nessie neid ei paku."
+    ]
+  },
+  "delete": {
+    "title": "Kustuta meeskond",
+    "text": [
+      "Meeskonna kustutamine arhiveerib selle ja peatab selle arvelduse. Kõik kaotavad juurdepääsu, sh ühendatud arvutid ja inimestena sisselogitud programmid. See arhiveerib meeskonna ka UnlikeOtherAI-s ja kõigis selle külge ühendatud toodetes.",
+      "Midagi ei kustutata jäädavalt. Meeskond on märgitud jäädavaks kustutamiseks ja see kustutamine on peatatud."
+    ],
+    "steps": [
+      "Lülitu meeskonda, mille soovid kustutada.",
+      "Ava <strong>Admin</strong> → <strong>Täpsemalt</strong> ja vali <strong>Ohtlik</strong>.",
+      "Vajuta <strong>Kustuta meeskond</strong> ja seejärel <strong>Jah, jätka</strong>.",
+      "Loe teine küsimus ja vajuta <strong>Jah, kustuta meeskond</strong>. Et kummagi küsimuse juures peatuda, vajuta <strong>Hoia meeskond</strong>."
+    ],
+    "after": [
+      "Seda saab teha ainult organisatsiooni omanik või administraator, kes on sisse logitud UnlikeOtherAI kaudu. Meeskonna enda administraatorid saavad avada <strong>Ohtlik</strong>, kuid ei saa meeskonda kustutada."
+    ]
+  },
+  "archived": {
+    "title": "Pärast meeskonna arhiveerimist",
+    "text": [
+      "Nessie näitab <strong>Arhiveerimine</strong> ja meeskonna nime, kuni arveldus peatatakse. See võib võtta paar minutit. Seejärel kinnitab ta, et meeskond on arhiveeritud, kõik on välja logitud ja arveldus on peatatud. Vajuta <strong>Jätka sisselogimiseni</strong>.",
+      "Kui näed <strong>Arhiveerimist ei kinnitatud</strong>, võivad arveldus ja juurdepääs endiselt olla aktiivsed. Kontrolli ühendust ja vajuta <strong>Proovi uuesti</strong>. <strong>Lahku kinnitamata</strong> viib sind sisselogimiseni ilma selle kinnituseta.",
+      "Teisi meeskondi ja organisatsioonilaiaid tellimusi see ei mõjuta. Juba tehtud maksed, jäägid ja õiguslikud dokumendid jäävad alles."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Organisatsioon",
+        "meaning": "Sinu ettevõte või grupp. Sinna kuuluvad meeskonnad, inimesed ja arveldus."
+      },
+      {
+        "term": "Meeskond",
+        "meaning": "Eraldi tööruum oma projektide, vestluste ja agentidega."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Üks tööosa ühes meeskonnas."
+      },
+      {
+        "term": "Kogu organisatsioonile",
+        "meaning": "Meeskond, kuhu kuulub kogu organisatsioon, sh hiljem liitunud inimesed."
+      },
+      {
+        "term": "Organisatsiooni seatud, Organisatsiooni lukustatud",
+        "meaning": "Vahekaardil <strong>Alistused</strong>: kust väärtus tuleb ja kas meeskond seda muuta saab."
+      }
+    ]
+  }
+}

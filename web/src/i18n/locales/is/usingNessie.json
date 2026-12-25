@@ -59,6 +59,96 @@
         "Stjórnun og Stillingarnar þínar eru með sömu síður og vefforritið; það sem þú sérð fer eftir hlutverki þínu. Tenglar á Nessie-síður í svari fulltrúa eða á spjaldi opnast í forritinu. Deildir tenglar og opinber eyðublöð opnast í vafra.",
         "Hristu símann eða spjaldtölvuna til að tilkynna vandamál. Ábendingasíðan opnast með mynd af skjánum í viðhengi sem þú getur fjarlægt áður en þú sendir. Ekkert gerist á meðan lykilorð eða lykill er á skjánum."
       ]
+    },
+    "searchCovers": {
+      "title": "Hvað leitin nær yfir",
+      "text": [
+        "Síða allsherjarleitar skoðar þessa flokka og sýnir aðeins það sem þú mátt opna: Umboðsmenn, Forrit, Spjöld, Rásir, Tölvur, Tengdir reikningar, Samtöl, Viðskiptavinaskrár, Mælaborð, Skjöl, Póstur umboðsmanna, Tengdur póstur, Minni, Skilaboð, Fólk, Verkefni, Skjalasvæði, Hópverk, Tölvulotur, Miðar og Kveikjur.",
+        "<strong>Leit í texta</strong> finnur orðin sem þú skrifaðir. <strong>Merkingarleit</strong> heldur þeim niðurstöðum og bætir við niðurstöðum eftir merkingu meðal skilaboða, miða, skjala og minna."
+      ],
+      "after": [
+        "Lína fyrir ofan niðurstöðurnar segir þér þegar flokkur skilaði aðeins hluta niðurstaðna sinna, tók of langan tíma, náðist ekki í hann, er ekki tengdur enn, eða er ekki leitað í honum því hlutinn er slökktur fyrir þig."
+      ]
+    },
+    "alertKinds": {
+      "title": "Hvað lendir í Viðvörunum",
+      "text": [
+        "Hvað af þessu þú sérð fer eftir hlutverki þínu og því sem þú tekur þátt í."
+      ],
+      "terms": [
+        {
+          "term": "Samtöl",
+          "meaning": "Einhver nefnir þig, birtir tilkynningu, eða hringir í þig og þú missir af því. Sjá <calls>Símtöl</calls>."
+        },
+        {
+          "term": "Boð",
+          "meaning": "Þér er boðið í teymi. Ýttu á <strong>Samþykkja</strong> í línunni."
+        },
+        {
+          "term": "Samþykki",
+          "meaning": "Manneskja eða umboðsmaður þarf samþykki þitt."
+        },
+        {
+          "term": "Verk",
+          "meaning": "Verk er falið þér, áminning um verkefni er á gjalddaga, eða miði sem þú fylgist með breytist."
+        },
+        {
+          "term": "Skjöl",
+          "meaning": "Þekking er birt fyrir þig, skjal er deilt með þér, eða samstillt skrá þarfnast ákvörðunar þinnar."
+        },
+        {
+          "term": "Sjálfvirkni",
+          "meaning": "Áætlað verkefni hættir, keyrsla vinnuflæðis mistekst, hópverk þarfnast athygli, samstilling spjalds stöðvast eða miðakveikja þarf aðgang að vél."
+        },
+        {
+          "term": "Tölvur og kóðun",
+          "meaning": "Kóðunarlota þarfnast þín eða er lokið, eða samstilling skjala eða staðbundið líkan á tölvunni þinni þarfnast athygli."
+        },
+        {
+          "term": "Tengingar",
+          "meaning": "Póst- eða dagatalsreikningur sem er þinn hættir að virka, eða rás viðskiptavina þarfnast athygli."
+        },
+        {
+          "term": "Stjórnun",
+          "meaning": "Fjárhagsáætlanir, reikningar teymis, sjálfvirkur aðgangur teymis, umsóknir um símanúmer og áhyggjur af einhverjum sem þú hefur eftirlit með, fyrir þá sem bera ábyrgð á þeim."
+        }
+      ],
+      "after": [
+        "Þögnun á samtali stöðvar ýtitilkynningar þess, ekki viðvaranir þess. Til að velja hvað nær í tækin þín, sjá <kinds>hvað þú getur fengið tilkynningar um</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Sendu endurgjöf",
+      "steps": [
+        "Opnaðu reikningsvalmyndina þína og veldu <strong>Senda endurgjöf</strong>. Síðan <strong>Endurgjöf</strong> opnast.",
+        "Ýttu á <strong>Senda endurgjöf</strong>.",
+        "Fylltu út <strong>Titill</strong> og <strong>Upplýsingar</strong>. Segðu hvað gerðist og hvað þú bjóst við.",
+        "Til að bæta við skjámynd eða annarri skrá, ýttu á <strong>Hengja skrá við</strong>.",
+        "Ýttu á <strong>Senda endurgjöf</strong>."
+      ],
+      "text": [
+        "Endurgjöf er skráð sem GitHub-mál sem ber nafn þitt og netfang. Sjálfgefið fer hún í opinberu GitHub-geymslu Nessie, svo skrifaðu ekkert einkamál í hana. Viðhengda skráin sjálf er ekki afrituð þangað, aðeins heiti hennar."
+      ],
+      "after": [
+        "<strong>Endurgjöfin þín</strong> sýnir það sem þú hefur sent. <strong>Sent til GitHub</strong> er með tengilinn <strong>Skoða mál</strong>. <strong>Skráð</strong> þýðir að Nessie vistaði hana án þess að stofna mál, og <strong>Sending mistókst</strong> þýðir að stofnun málsins mistókst, þó að Nessie hafi geymt textann þinn."
+      ]
+    },
+    "strip": {
+      "title": "Skilaboðin fyrir ofan forritið",
+      "text": [
+        "Fólkið sem keyrir Nessie getur sýnt stutt skilaboð í ræmu fyrir ofan forritið. Ef hún er með tengil, veldu ræmuna til að opna hana. Ýttu á × til að loka henni á því tæki. Ný útgáfa skilaboðanna birtist aftur."
+      ]
+    },
+    "accounts": {
+      "title": "Notaðu marga reikninga",
+      "steps": [
+        "Opnaðu reikningsvalmyndina þína.",
+        "Ýttu á <strong>+</strong> við hliðina á nafninu þínu (<strong>Bæta við öðrum reikningi</strong>) og skráðu þig inn.",
+        "Til að skipta um reikning, opnaðu valmyndina aftur og veldu hinn."
+      ],
+      "after": [
+        "Eitt tæki heldur allt að sex reikningum. Til að bæta við öðrum eftir það, skráðu þig út af einum. Þegar fleiri en einn er innskráður nefnir útskráningarvalið reikninginn sem það skráir út."
+      ]
     }
   }
 }

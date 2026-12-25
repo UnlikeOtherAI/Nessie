@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Talous pitää laskusi ja hyvityslaskusi tallessa ja kirjaa, mitä asiakkaat ovat maksaneet. Kirjoitat luonnoksen, varaat numeron kiinteällä PDF-tiedostolla, lähetät sen, vahvistat että se on annettu, ja kohdistat sitten jokaisen maksun laskuihin, joita se koskee. Se, mitä kukin asiakas vielä on velkaa, seuraa näistä tietueista.",
+      "Talous kirjaa rahaa, joka on jo liikkunut. Se ei veloita asiakasta eikä ota rahaa pankkitililtä."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Talous</strong> › <strong>Laskut</strong>, näkymillä <strong>Kaikki laaditut</strong>, <strong>Luonnokset</strong> ja <strong>Valmis annettavaksi</strong>.",
+      "<strong>Talous</strong> › <strong>Hyvityslaskut</strong> ja <strong>Talous</strong> › <strong>Saadut maksut</strong>.",
+      "<strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Laskuttaja ja numerointi</strong>, yrityksesi tiedoille ja numerosarjoille.",
+      "Asiakkaan tietue kohdassa <strong>Clients</strong> › <strong>Talous</strong>, josta näet, mitä asiakas on velkaa."
+    ],
+    "after": [
+      "Nessie-sovelluksissa iPhonelle, iPadille ja Androidille laskuille, hyvityslaskuille ja saaduille maksuille on omat näkymänsä."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Hyväksy Talouden ehdot ja tarkista käyttöoikeutesi. <finance>Talous: aloita tästä</finance> selittää molemmat.",
+      "Lisää jokainen yritys, toiminimi tai muu liiketoiminta, jolle laskutat, <finance>liiketoimintayksikkönä</finance>.",
+      "Perusta tiimin <crm>asiakastiedot</crm>. Lasku laskutetaan asiakkaalle näistä tiedoista."
+    ]
+  },
+  "issuer": {
+    "title": "Perusta laskuttaja, logo ja numerosarjat",
+    "text": [
+      "Jokainen liiketoimintayksikkö pitää omat yritystietonsa, logonsa, ulkoasunsa, pankkitietonsa, numerosarjansa, luonnoksensa ja annetut laskunsa. Avataksesi yhden yksikön asetukset valitse yleiskatsauksessa <strong>Laskutuksen asetukset</strong> tai kohdasta <strong>Talousasetukset</strong> › <strong>Liiketoimintayksiköt</strong>."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Laskuttaja ja numerointi</strong>. Jos tiimillä on useampi yritys, valitse kohdasta <strong>Liiketoimintayksikkö</strong> se, jota olet perustamassa.",
+      "Jos mitään ei ole vielä tallennettu, voit valita <strong>Täytä liiketoimintayksiköstä</strong> aloittaaksesi yksikön tietueesta.",
+      "Kohdassa <strong>Yrityksen tiedot</strong> kirjoita laillinen nimi, oikeudellinen muoto, osoite, rekisteröinnit sekä yhteys- ja rekisteritiedot, jotka täytyy näkyä asiakirjoissasi.",
+      "Kohdassa <strong>Vero ja säännöt</strong> tarkista maa, valitse valuutta ja kirjaa ALV-rekisteröinti sen voimassaoloajoilla. Kirjoita vain päivämäärät, jotka pystyt näyttämään. Tuntematon päättymispäivä ja päättymispäivän puuttuminen ovat eri vastauksia.",
+      "Kohdassa <strong>Ulkoasu ja logo</strong> lataa PNG- tai JPEG-logo, enintään 2 MiB, ja kooltaan 16–4 096 pikseliä sivulta. Valitse sen sijainti ja koko, <strong>Laskupohja</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> tai <strong>Executive</strong>), paperikoko, korostusväri, laskun kieli ja näytettävät sarakkeet.",
+      "Kohdassa <strong>Pankki- ja maksutiedot</strong> kirjoita tili, maksuohjeet, oletusarvoiset eräpäivät ja oletusmaksuehdot.",
+      "Valitse <strong>Lataa esimerkki-PDF</strong> tarkistaaksesi asettelun ja sen jälkeen <strong>Tallenna laskuttajan tiedot</strong>.",
+      "Kohdassa <strong>Numerointi</strong> valitse asiakirjatyyppi, etuliite, joka koostuu merkeistä A–Z, 0–9, / tai -, ja ensimmäinen käyttämätön numero. Valitse <strong>Luo numerosarja</strong>. Laskuilla ja hyvityslaskuilla on oltava erilliset sarjat."
+    ],
+    "after": [
+      "Voit tallentaa keskeneräiset tiedot, mutta tallentaminen ei anna sinun antaa asiakirjaa. Logon ja ulkoasun muutokset koskevat myöhemmin annettuja laskuja. Jo annetut asiakirjat pysyvät ennallaan. Numeroita ei käytetä koskaan kahteen kertaan.",
+      "Näiden tietojen muokkaaminen ja sarjan luominen vaativat kumpikin oikeuden. Kysy tiimin ylläpitäjältä kohdasta <strong>Talousasetukset</strong> › <strong>Käyttöoikeudet</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Mitä maasäännöt kattavat",
+    "text": [
+      "Laskuttajan maa seuraa liiketoimintayksikköä. Nessiellä on laskutussäännöt 27 EU-maalle ja Yhdistyneelle kuningaskunnalle. Asiakirjan antamis- ja toimituspäivien on osuttava vuoteen 2026 tai 2027, tai vuoteen 2026, jos käytät jompaakumpaa vanhemmista, 2026-merkityistä Yhdistyneen kuningaskunnan tai Tšekin sääntösarjasta. Kun valitset maan, kortti kohdassa <strong>Vero ja säännöt</strong> näyttää sen valuutan, yleisen ja alennetun ALV-kannan, ALV-numeron muodon, yritysrekisterin, sen, kuinka kauan kirjanpito on säilytettävä, sekä sähköisen laskutuksen tilanteen vuonna 2026."
+    ],
+    "items": [
+      "Säännöt kattavat yleiset, alennetut, nollaverotetut ja verottomat laskut, laskut yritykseltä, joka ei ole ALV-rekisteröity, käännetyn verovelvollisuuden EU-yritysten välillä, ALV:n ulkopuolelle jäävät viennit sekä paikallisen ALV-muunnoksen vieraassa valuutassa olevasta laskusta.",
+      "Vaihtoehdot, jotka on merkitty <strong>(ei tuettu)</strong>, kuten käteiskirjanpito, kiinteä veroprosentti, marginaalijärjestelmät, ALV-ryhmät, itselaskutus ja Pohjois-Irlanti, eivät ole käytettävissä asiakirjan antamiseen.",
+      "Yhdistynyt kuningaskunta: yleisellä verokannalla laskutettava ALV vaatii myös päivätyn verotapahtumakäytännön todisteineen. Tämä sivu näyttää, onko se kirjattu, eikä sitä voi lisätä täältä. Ilman sitä yleisen verokannan UK-laskua ei voi antaa.",
+      "Tšekin tasavalta: liiketoimen vastuuhenkilöt ja kirjanpitomerkinnästä vastaavat henkilöt kirjaavat kumpikin vakuutuksen ennen kuin asiakirja voidaan antaa.",
+      "Jos maa vaatii rakenteelliset sähköiset laskut, kortti kertoo siitä. Tarkista tämä ennen kuin luotat PDF-tiedostoon siellä."
+    ]
+  },
+  "drafts": {
+    "title": "Kirjoita laskuluonnos",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Laskut</strong> ja valitse <strong>Uusi lasku</strong>. Sama painike on Talouden yleiskatsauksessa. Laskuttajan oletukset voivat täyttää valuutan, laskupäivän, eräpäivän ja maksuehdot.",
+      "Kohdassa <strong>Osapuolet</strong> valitse <strong>Valitse laskutettava</strong>. Lisää maksaja, jos joku muu maksaa, ja toimitusyhteyshenkilö, jos aiot lähettää PDF-tiedoston sähköpostitse. Toimitusyhteyshenkilöllä on oltava sähköpostiosoite.",
+      "Asiakirjan nimen kohdalla kirjoita se tai valitse <strong>Kopioi nykyinen nimi tähän luonnokseen</strong>.",
+      "Kohdassa <strong>Dokumentti</strong> tarkista valuutta, aiotut laskupäivä ja eräpäivä, maksuehdot ja laskuttajan tiedot.",
+      "Kohdassa <strong>Lines</strong> valitse <strong>Lisää rivi</strong>. Anna jokaiselle rivelle kuvaus, määrä, yksikköhinta, alennus (0, jos sitä ei ole) ja verolaskenta: <strong>Ei verolaskentaa</strong>, <strong>ALV lisätään nettoon</strong> tai <strong>ALV sisältyy hintaan</strong>.",
+      "Jos haluat liittää luonnokseen tukitiedoston, avaa <strong>Liitetty todiste</strong>, valitse tiedosto, jonka voit lukea, esikatsele se ja valitse <strong>Liitä tämä tiedosto</strong>."
+    ],
+    "after": [
+      "Tallennuspainiketta ei ole. Muutokset tallentuvat, kun kaikki pakolliset kentät ovat kunnossa, ja luonnoksen yläpuolella oleva ilmoitus kertoo, onko ne tallennettu. Jos aiempi tallennus on epäselvä, valitse <strong>Tarkista tallennuksen tila</strong>. Jos joku muu on tallentanut toisen version, valitse <strong>Jatka tallennetusta versiosta</strong> ja kopioi takaisin ne muutokset, jotka haluat yhä, alla säilytetyistä.",
+      "Luonnos ei luo laskua eikä saatavaa. Poistaaksesi sen valitse <strong>Toiminnot</strong>-kohdasta <strong>Poista luonnos</strong>. Poistettua luonnosta ei voi palauttaa.",
+      "Agentit ja yhdistetyt ohjelmat voivat valmistella Talouden töitä, jotta voit tarkistaa ne. Katso <financeAgents>Xero, CFO-agentti ja Talouden hyväksynnät</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Valmistele numeroitu lasku ja vahvista antaminen",
+    "steps": [
+      "Avaa tallennettu luonnos ja valitse <strong>Tarkista tallennettu lasku</strong>. Vastaa kysymyksiin vastaanottajasta, toimituksesta, verosta ja päivämääristä sekä valitse numerosarja. Valitse <strong>Tarkista nämä tiedot</strong>.",
+      "Valitse <strong>Valmistele numeroitu asiakirja</strong>. Tämä varaa numeron ja lukitsee tarkistamasi tiedot. Lasku ei ole vielä annettu.",
+      "Valitse <strong>Avaa numeroitu valmistelu</strong> tai etsi se myöhemmin kohdasta <strong>Valmis annettavaksi</strong>. Valitse <strong>Lataa lukittu PDF</strong>.",
+      "Lähetä PDF tai anna asiakkaalle pääsy siihen sen päivän aikana, joka on tulostettu siihen (UTC). Voit lähettää sen sähköpostitse Nessiestä, kuten jäljempänä kerrotaan.",
+      "Jos lähetit sen muulla tavalla, valitse <strong>Liitä alkuperäinen todiste</strong> ja valitse JSON-lausuma, joka on liitetty tämän tiimin tikettiin. Se kirjaa, milloin ja miten vastaanottaja sai täsmälleen tämän PDF-tiedoston tai pääsi siihen. <strong>Lataa tyhjä todistepohja</strong> antaa rakenteen, jonka täytät. Valitse sitten <strong>Tallenna tämä todiste</strong>.",
+      "Tšekkiläisessä asiakirjassa, joka vaatii vakuutuksia, jokainen vastuuhenkilö käyttää <strong>Lataa oma vakuutus</strong> -painiketta, liittää JSON-tiedostonsa tiimin tikettiin ja kirjaa oman hyväksyntänsä.",
+      "Valitse <strong>Viimeistele antaminen</strong> ja sitten <strong>Vahvista antaminen</strong>. Tarkista tulos valitsemalla <strong>Avaa annettu asiakirja</strong>."
+    ],
+    "after": [
+      "Talous laskee laskun annetuksi vasta, kun vahvistat sen. Vahvistaminen ei lähetä mitään. Antaminen vaatii kirjatun lähetyksen tai vastaanottajan pääsyn laskupäivänä, joten suunnittele PDF-tiedoston lähettäminen sinä päivänä.",
+      "Annettu lasku näkyy kohdassa <strong>Kaikki laaditut</strong>. Avaa se nähdäksesi summat, sen riidat ja <strong>Lataa PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Lähetä PDF sähköpostitse",
+    "text": [
+      "Tarvitset <strong>Mail</strong>-sovelluksessa tiimin kanssa jaetun postilaatikon, luonnoksessa olevan toimituskontaktin sähköpostiosoitteen ja PDF-laskun laskupäiväksi tänään (UTC)."
+    ],
+    "steps": [
+      "Lataa kiinteä PDF valmistelun numeroidusta vaiheesta ja valitse sitten <strong>Lähetä PDF sähköpostitse</strong>.",
+      "Valitse tiimin postilaatikko ja tarkista vastaanottaja, aihe, liite ja viesti.",
+      "Valitse <strong>Tarkista sähköposti</strong> ja sitten <strong>Lähetä sähköposti</strong>.",
+      "Jos postipalvelin hyväksyi viestin mutta Talous ei ole vielä tallentanut sitä, valitse <strong>Kirjaa lähetys</strong>. Palaa sitten valmisteluun ja vahvista laskun antaminen."
+    ],
+    "after": [
+      "Jos tulos on epäselvä, valitse <strong>Tarkista lähetyksen tila</strong> ennen kuin lähetät toisen kopion. Postipalvelin on voinut jo hyväksyä viestin."
+    ]
+  },
+  "credits": {
+    "title": "Hyvitä tai peruuta lasku",
+    "text": [
+      "Annettu lasku oikaistaan hyvityslaskulla. Peruuttaaksesi laskun hyvitä sen koko jäljellä oleva summa. Alkuperäinen lasku ja kaikki maksut säilyvät historiassa."
+    ],
+    "steps": [
+      "Avaa annettu lasku ja valitse <strong>Tarkista hyvityslasku</strong>.",
+      "Kirjoita syy, valitse rivit, joita alennat, ja syötä kunkin alennuksen määrä. Valitse <strong>Tarkista nämä tiedot</strong>.",
+      "Valitse <strong>Valmistele numeroitu asiakirja</strong> ja lataa, lähetä ja viimeistele se samalla tavalla kuin lasku.",
+      "Avaa annettu hyvityslasku kohdasta <strong>Talous</strong> › <strong>Hyvityslaskut</strong>. Käytä hyvitystä valitsemalla <strong>Kohdista laskulle</strong>, tai valitse <strong>Kirjaa todettu hyvitys</strong> rahoille, jotka olet jo palauttanut."
+    ],
+    "after": [
+      "Hyvityslaskun antaminen, sen kohdistaminen ja rahan palauttaminen ovat erillisiä vaiheita. Kohdistamaton hyvitys ei maksa laskua, eikä hyvityksen kirjaaminen lähetä rahaa."
+    ]
+  },
+  "payments": {
+    "title": "Kirjaa maksu ja kohdista se laskuille",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Saadut maksut</strong> ja valitse <strong>Kirjaa saatu raha</strong>.",
+      "Valitse alkuperäinen maksuvelvollinen, eli asiakas, joka on velkaa rahat. Jos joku muu maksoi, kirjoita, kuka maksoi todellisuudessa.",
+      "Kirjoita summa, valuutta ja liikepäivä. Valitse <strong>Valitse todiste</strong>, kirjoita viite pankkitiliotteesta tai kuittauksesta ja valitse <strong>Käytä tätä viitettä</strong>.",
+      "Valitse <strong>Tarkista kirjaus</strong> ja sitten <strong>Vahvista kirjaus</strong>.",
+      "Avaa maksu ja valitse <strong>Kohdista laskulle</strong>. Valitse lasku, syötä koko summa tai osa siitä ja päivämäärä, tarkista ja vahvista. Jos tiedät, kuinka suuri osa tästä kohdistuksesta on kiistetty, syötä se. Jätä kenttä tyhjäksi, jos et tiedä."
+    ],
+    "after": [
+      "Mitään ei kohdisteta automaattisesti. Kohdistamaton raha pysyy käytettävissä, ja sen voi kohdistaa vain samalle maksuvelvolliselle, myöntäjälle ja valuutalle kuuluville laskuille.",
+      "Oikaise kohdistus valitsemalla <strong>Peru koko kohdistus</strong>, kirjoita syy ja kohdista uudelleen. Kirjataksesi käyttämättömästä summasta jo palautetun rahan valitse <strong>Kirjaa todettu hyvitys</strong>.",
+      "Jos Nessie ei voi vahvistaa kirjauksen tulosta, valitse <strong>Tarkista alkuperäinen tulos</strong> ennen uutta yritystä, jotta mitään ei kirjata kahdesti."
+    ]
+  },
+  "disputes": {
+    "title": "Kirjaa ja ratkaise riita",
+    "steps": [
+      "Avaa annettu lasku kohdasta <strong>Talous</strong> › <strong>Laskut</strong> ja valitse <strong>Kirjaa riita</strong>.",
+      "Syötä kiistetyt summat riveittäin, voimaantulopäivä, syy ja se, mistä riita ilmoitettiin, esimerkiksi sähköposti tai puhelu.",
+      "Kun riita on ratkaistu, valitse <strong>Ratkaise riita</strong> ja kirjaa päivämäärä, syy ja lähde."
+    ]
+  },
+  "balance": {
+    "title": "Tarkista asiakkaan saldo",
+    "text": [
+      "Avaa asiakas kohdasta <strong>Clients</strong> ja valitse <strong>Talous</strong>.",
+      "<strong>Laskun saldo</strong> on annetuista laskuista vielä maksamatta oleva summa. <strong>Nettotilanne</strong> vähentää samalle maksuvelvolliselle kirjatut maksut ja hyvitykset, joita et ole vielä kohdistanut. Negatiivinen nettotilanne tarkoittaa, että asiakkaalla on ylijäämää. Jokainen valuutta näkyy omalla rivillään. Jos tarvittavia tietoja ei ole kaikkia saatavilla, Nessie kertoo, että nettotilanne ei ole saatavilla.",
+      "Esimerkiksi avoin 120 punnan lasku ja 50 punnan maksu, jota ei ole vielä kohdistettu, antavat laskun saldoksi 120 puntaa ja nettotilanteeksi 70 puntaa."
+    ]
+  },
+  "schedule": {
+    "title": "Katso, mikä on erääntynyt tai myöhässä",
+    "text": [
+      "<strong>Sopimuksen mukaiset eräpäivät</strong> näkyvät Talouden yleiskatsauksessa ja asiakkaan Talous-näkymässä. Ne ryhmittelevät maksettavat summat laskuillasi sovittujen päivien mukaan. Käytössä ovat kirjatut eräpäivät, kohdistukset ja riidat. Summat merkitään <strong>Myöhässä</strong>, <strong>Kiistetty</strong> tai <strong>Ei eräpäivää</strong>.",
+      "Kiistämätön summa, joka on ylittänyt eräpäivänsä, lasketaan myöhässä olevaksi, kun kirjauksista voi päätellä vain yhden tavan jakaa saldo kiistettyyn ja kiistämättömään osaan. Jos jakoja on useita, jako jää ratkaisematta."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Luonnos",
+        "meaning": "Lasku, jota kirjoitat. Sille ei ole numeroa, eikä mitään ole velkaa."
+      },
+      {
+        "term": "Odottaa antamista",
+        "meaning": "Numero on varattu ja PDF on lukittu, mutta laskun antamista ei ole vielä kirjattu."
+      },
+      {
+        "term": "Annettu",
+        "meaning": "Talous on kirjannut asiakirjan annetuksi."
+      },
+      {
+        "term": "Avoin",
+        "meaning": "Laskusta jäljellä oleva summa sen jälkeen, kun siihen kohdistetut maksut ja hyvitykset on vähennetty."
+      },
+      {
+        "term": "Käytettävissä kohdistukseen tai palautukseen",
+        "meaning": "Maksun tai hyvityksen osa, jota et ole vielä käyttänyt tai palauttanut."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Talous ei luo maksulinkkejä eikä lähetä maksumuistutuksia automaattisesti.",
+      "Saldot kattavat sen, mitä Nessieen on kirjattu. Muualla pidetyt kirjanpidot ja maksut, joita kukaan ei ole kirjannut, eivät sisälly niihin.",
+      "Luettelosivu on yksi sivu kirjauksia, joten älä lue sitä kokonaissummana.",
+      "Talous näyttää vain valitun tiimin kirjaukset, joihin käyttöoikeutesi riittää. Kunkin liiketoimintayksikön kirjaukset pidetään erillään."
+    ]
+  }
+}

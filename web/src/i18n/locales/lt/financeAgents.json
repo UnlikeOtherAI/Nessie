@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Ką agentai ir prijungtos programos gali daryti su Finansais",
+    "text": [
+      "Nessie agentai gali paruošti finansinį darbą iš jūsų laiškų, failų ir apskaitos sistemos. Prijungta programa, pavyzdžiui Claude ar ChatGPT, gali skaityti jūsų Finansų įrašus ir paruošti pakeitimus. Viskas, kas įrašo pinigų judėjimą, laukia asmens, nebent suteikėte programai leidimą priimti patvirtinimus jūsų vietoje."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Prašymai patvirtinti yra to įrašo, kurį jie pakeistų, Finansų puslapyje: žr. <approvals>Peržiūrėkite ir patvirtinkite prašymą</approvals>.",
+      "Agentas <strong>CFO</strong> yra <strong>Administravimas</strong> › <strong>Agentai</strong> › <strong>Įmontuoti</strong>.",
+      "Xero yra <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Priimkite Finansų sąlygas ir patikrinkite savo Finansų prieigą: žr. <finance>Finansai: pradžia</finance>. Agentas ar programa niekada negauna daugiau prieigos nei asmuo, kurio vardu veikia."
+    ]
+  },
+  "approvals": {
+    "title": "Peržiūrėkite ir patvirtinkite prašymą",
+    "text": [
+      "Kai prijungta programa paruošia pinigų įrašą, patvirtinimą ar išduotą dokumentą, niekas nesikeičia, kol asmuo to nepatvirtina. Programa paprastai pateikia nuorodą į prašymą."
+    ],
+    "items": [
+      "<strong>Kasos knygos patvirtinimai</strong>: <cash>Sąskaitos, Operacijos, operacija, kvitas ar suplanuotas įrašas</cash>, ir <bank>banko suderinimas</bank> išrašų bei atitikmenų prašymams.",
+      "<strong>Mokėtinų sumų patvirtinimai</strong>: ties <suppliers>tiekėju ar sąskaita</suppliers>.",
+      "<strong>Didžiosios knygos patvirtinimai</strong>: ties <ledger>Didžiąja knyga</ledger>.",
+      "Sąskaitos faktūros, kreditiniai dokumentai, įrodymai, PDF siuntimas el. paštu, gauti mokėjimai, paskirstymai, grąžinimai, ginčai, išdavėjas ir numerių serijos: ties <invoicing>to juodraščio, dokumento, mokėjimo ar išdavėjo nustatymo puslapiu</invoicing>.",
+      "Xero knygų nuosavybė: skyriuje <strong>Nuosavybės prašymai</strong>, <strong>Apps</strong> › <strong>Xero</strong> › <strong>Apžvalga</strong>."
+    ],
+    "after": [
+      "Atidarykite prašymą ir patikrinkite sumas, sąskaitas, datas, tiekėją ar klientą ir failus, kuriuos jis rodo. Pasirinkite <strong>Patvirtinti</strong>, kad jis būtų įvykdytas, arba <strong>Atmesti</strong>. Tada prašymas rodo <strong>Patvirtinta</strong> arba <strong>Atmesta</strong>; atšauktas ar per ilgai neatliktas rodo <strong>Atšaukta</strong> arba <strong>Nebegalioja</strong>.",
+      "Patvirtinimui reikia to paties Finansų leidimo, kaip ir patiems atlikti veiksmą. Pavedimo patvirtinimas atnaujina tik kasos knygą ir nesiunčia pinigų."
+    ]
+  },
+  "connectXero": {
+    "title": "Prijunkite Xero",
+    "text": [
+      "Xero nebūtina: Finansai Nessie veikia ir be jos. Prijunkite, kai norite, kad agentas dirbtų jūsų Xero knygose."
+    ],
+    "steps": [
+      "Atidarykite <strong>Apps</strong> › <strong>Xero</strong> ir pasirinkite <strong>Prijungti</strong>.",
+      "Prisijunkite prie Xero pats ir pasirinkite organizaciją.",
+      "Atidarykite agentą, kuris turėtų naudoti Xero, ir jo skirtuke <strong>Įrankiai</strong> leiskite Xero įrankius, kurių jam reikia."
+    ],
+    "after": [
+      "Xero įrankiai skaito organizaciją, sąskaitų planą, mokesčių tarifus, kontaktus ir tiekėjų sąskaitas. Jie gali sukurti kontaktus, sukurti ir redaguoti tiekėjų sąskaitų juodraščius bei prikabinti iki 10 MB failą prie sąskaitos. Šie įrankiai nepatvirtina ir nemoka sąskaitų. Bendrame ryšyje kiekvienas asmuo prisijungia savo Xero paskyra."
+    ]
+  },
+  "books": {
+    "title": "Nurodykite, kuri komanda valdo Xero knygas",
+    "text": [
+      "Nuosavybės deklaracija vienai Nessie komandai rezervuoja Xero organizacijos pardavimų įrašus. Ji neleidžia kam nors skaityti ar keisti tų įrašų, o agentams jos nereikia, kad naudotų Xero įrankius. Komandai reikia Finansų knygų peržiūros ir administravimo leidimų; jei jų neturite, puslapis siūlo <strong>Prieigos taisyklės</strong>."
+    ],
+    "steps": [
+      "Atidarykite <strong>Apps</strong> › <strong>Xero</strong> › <strong>Apžvalga</strong> ir skyriuje <strong>Knygų nuosavybė</strong> pasirinkite <strong>Ryšys</strong>.",
+      "Pasirinkite <strong>Peržiūrėti nuosavybę</strong> ir patikrinkite komandą, Xero knygas ir ryšį.",
+      "Pažymėkite <strong>Patvirtinu, kad visi aktualūs pardavimų įrašai šiose Xero knygose priklauso šiai Nessie komandai.</strong> Pasirinkite <strong>Išsaugoti deklaraciją</strong>, tada <strong>Patvirtinti nuosavybę</strong>."
+    ],
+    "after": [
+      "Tas pačias Xero knygas diegime gali turėti tik viena Nessie komanda. <strong>Nutraukti deklaraciją</strong> ją baigia; istorija išsaugoma."
+    ]
+  },
+  "cfo": {
+    "title": "Įjunkite finansų direktoriaus (CFO) agentą darbui",
+    "text": [
+      "<strong>CFO</strong> — tai įmontuotas buhalterijos agentas. Jis atkuria ir saugo įmonės knygas pagal tikrus įrašus, pavyzdžiui laiškus, parduotuvės užsakymų istoriją ir prijungtą apskaitos sistemą. Jis nėra buhalteris ar mokesčių konsultantas."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Agentai</strong> › <strong>Įmontuoti</strong>, pasirinkite <strong>CFO</strong> ir <strong>Atidaryti pokalbį</strong>.",
+      "Pasakykite, kuriai įmonei, laikotarpiui, apskaitos sistemai ir šalims skirtas darbas.",
+      "Atsakykite, ar norite tik juodraščių, kurie paruošia įrašus jums peržiūrėti, ar visą įrašų paruošimą, kuris dar atlieka sutartus apskaitos veiksmus.",
+      "Atsakykite į jo klausimus, kai jie kyla. Jis įrašo jūsų sprendimus į taisyklių knygą, kad neklaustų dukart, ir saugo kiekvieno pirkimo registrą."
+    ],
+    "after": [
+      "Prieš pradėdamas CFO patikrina dabartines jūsų šalies taisykles ir pažymi jų šaltinius. Prieš naudodamas savo skaičius jis paveda antram agentui juos perskaičiuoti. Prieš bet kokį mokėjimą jis parodo gavėją, sumą, valiutą, sąskaitą ir paskirtį ir laukia jūsų atsakymo; tai instrukcija, kurios jis laikosi, o ne programinės įrangos užraktas, todėl patikrinkite, prie ko jis turi prieigą. Jis neprisijungia jūsų vardu ir nepateikia mokesčių deklaracijų: tai padarote jūs ar jūsų buhalteris.",
+      "Kad jam nustatytumėte nuolatines taisykles, paskelbkite dokumentą <strong>finance.md</strong> Dokumentų erdvėje, kurią jūsų komanda mato. <strong>finance.md</strong> projekte pakeičia komandos. Laikykite jį trumpą: įkeliamas tik ilgo dokumento pradžia."
+    ]
+  },
+  "files": {
+    "title": "Klauskite agento apie savo Finansų skaičius",
+    "text": [
+      "Nessie agentai, įskaitant CFO, negali skaityti ar keisti įrašų Finansų puslapiuose. Duokite jiems failą."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Ataskaitos</strong>, pasirinkite laikotarpį ir <strong>Taikyti laikotarpį</strong>.",
+      "Skyriuje <strong>Buhalterio eksportas</strong> pasirinkite <strong>Užšaldyti eksportą</strong>, tada atsisiųskite <strong>CSV</strong>.",
+      "Prikabinkite failą privačiame pokalbyje su agentu ir užduokite klausimą, pavyzdžiui, kurios sąskaitos pradelstos arba kokia santrauka pagal tiekėją."
+    ],
+    "after": [
+      "Eksportas apima jūsų pasirinktą laikotarpį ir išvardija visas skiltis, kurių neįtraukė, todėl pasakykite, kurį laikotarpį turite omenyje. Failą gali atidaryti kiekvienas, kas gali skaityti pokalbį."
+    ]
+  },
+  "programs": {
+    "title": "Naudokite Finansus iš prijungtos programos",
+    "text": [
+      "Prijunkite Claude, ChatGPT ar kitą programą, kaip aprašyta <connect>Prijunkite programėlę prie Nessie</connect>. Ji veikia vienoje komandoje vienu metu, jūsų vardu."
+    ],
+    "terms": [
+      {
+        "term": "Skaityti Finansus",
+        "meaning": "Programa gali skaityti kasos knygą, kvitus, banko išrašus, ataskaitas, sąskaitų juodraščius, sąskaitas, kreditinius dokumentus ir mokėjimus, kuriuos leidžia jūsų teisės. Kliento duomenims taip pat reikia <strong>Skaityti Clients</strong>."
+      },
+      {
+        "term": "Paruošti Finansų įrašus",
+        "meaning": "Ji gali išsaugoti kvitus, tiekėjus, kategorijas, suplanuotus įrašus, susiejimus, ataskaitų nustatymus, eksportus ir sąskaitų juodraščius bei paruošti prašymus, kuriuos patvirtinsite jūs."
+      },
+      {
+        "term": "Priimti patvirtinimus jūsų vietoje",
+        "meaning": "Ji gali patvirtinti ar atmesti prašymus jūsų vardu, įskaitant Finansų prašymus. Išjunkite, jei norite, kad kiekvieną pinigų įrašą patvirtintumėte jūs."
+      }
+    ],
+    "after": [
+      "Jei suteikta tik Skaityti Finansus ir Paruošti Finansų įrašus, šie dalykai lieka asmeniui: pinigų įrašymas, kvito registravimas ar anuliavimas, išrašo patvirtinimas, tiekėjų sąskaitos ir jų mokėjimai, didžiosios knygos įrašai ir laikotarpio uždarymas bei sąskaitų išrašymas ir siuntimas el. paštu. Programa dėl jų atidaro prašymą.",
+      "Naršyklės asistentas Finansų puslapyje mato tik puslapio pavadinimą ir Finansų navigaciją, o ne jūsų įrašus."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Laukiama",
+        "meaning": "Laukiama asmens sprendimo."
+      },
+      {
+        "term": "Patvirtinta",
+        "meaning": "Asmuo sutiko, ir pakeitimas įvyko."
+      },
+      {
+        "term": "Atmesta",
+        "meaning": "Prašymas atmestas; niekas nepasikeitė."
+      },
+      {
+        "term": "Nebegalioja",
+        "meaning": "Per laiką niekas nesprendė."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Finansų įrašai priklauso pasirinktai komandai, ir joks prašymas neperžengia į kitą komandą.",
+      "Nessie pinigų nejudina. Mokėjimo įrašymas ar pavedimo patvirtinimas keičia tik knygas.",
+      "Prieš pasikliaudami ar perduodami skaičius, kuriuos sukuria agentas, juos patikrinkite."
+    ]
+  }
+}

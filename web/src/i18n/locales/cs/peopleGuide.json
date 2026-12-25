@@ -48,7 +48,7 @@
       "title": "Kde to najdete",
       "items": [
         "<strong>Admin</strong> v levém panelu → <strong>Lidé</strong>.",
-        "<strong>Admin</strong> → <strong>Přehled</strong>: pokud čekají pozvání, jejich řádek otevře Lidé na záložce <strong>Nevyřízená pozvání</strong>."
+        "<strong>Správa</strong> → <strong>Lidé</strong> → <strong>Přehled</strong> v části <strong>Lidé a organizace</strong>: pokud čekají pozvánky, jejich řádek otevře Lidé na <strong>Nevyřízená pozvání</strong>."
       ],
       "after": [
         "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Vlastník</strong> a <strong>Administrátor</strong> jsou správní role. Vlastníci a administrátoři organizace mohou spravovat organizaci a u hostované fakturace i její platby. Role pro správu týmu platí pro daný tým.",
         "<strong>Člen</strong> je běžná role pro osobu pracující v týmu. <strong>Prohlížeč</strong>, pokud je k dispozici, poskytuje omezenější přístup.",
+        "Vlastníci a správci organizace mají stejná oprávnění ke správě. Jen vlastník může <handOver>předat vlastnictví</handOver>. Vlastníka běžným způsobem nelze odebrat, deaktivovat ani mu přidělit jinou roli.",
+        "<strong>Host</strong> je někdo zvenku týmu, kdo pracuje jen ve vybraných projektech. Viz <guests>Pozvěte hosta</guests>.",
         "Týmy <strong>Pro celou organizaci</strong> zahrnují všechny členy organizace včetně budoucích. Jejich vlastníci a administrátoři pocházejí z organizace, takže Lidé pro tento tým nemají samostatný seznam členů."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Vlastní adresa týmu",
+      "text": [
+        "Vlastníci a správci organizace mohou doménu, kterou vlastní, nasměrovat na jeden tým, a to na Nessie, které přihlašuje lidi přes UnlikeOtherAI. Viz <ownAddress>Použijte vlastní adresu týmu</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problémy s přihlášením",
+      "text": [
+        "Když vás Nessie odhlásí nebo vás nepustí dovnitř, zpráva řekne proč."
+      ],
+      "terms": [
+        {
+          "term": "Toto zařízení bylo odhlášeno",
+          "meaning": "Někdo tuto relaci ukončil, možná vy z jiného zařízení. Přihlaste se znovu. Viz <sessions>Odhlaste zařízení</sessions>."
+        },
+        {
+          "term": "Nepodařilo se potvrdit váš přístup k tomuto týmu",
+          "meaning": "Přihlašovací služba nemohla potvrdit váš přístup. Přihlaste se znovu."
+        },
+        {
+          "term": "Váš přístup k této organizaci byl vypnut",
+          "meaning": "Požádejte některého z jejích vlastníků nebo správců, aby ho znovu zapnul, nebo se přihlaste jiným účtem."
+        },
+        {
+          "term": "Už nejste členem této organizace",
+          "meaning": "Vaše přihlašovací služba vás už mezi členy neuvádí. Požádejte vlastníka nebo správce organizace."
+        },
+        {
+          "term": "Přihlášení bylo zrušeno, nebo Přihlášení vypršelo",
+          "meaning": "Začněte se přihlašovat znovu."
+        },
+        {
+          "term": "Přístup k tomuto týmu nebyl udělen",
+          "meaning": "Požádejte správce týmu."
+        },
+        {
+          "term": "Přístup k týmu teď nejde ověřit, nebo přihlašovací služba neodpověděla",
+          "meaning": "Chvíli počkejte a zkuste to znovu."
+        },
+        {
+          "term": "Tento tým vyžaduje jiné ověření přihlášení",
+          "meaning": "Pro tento tým se přihlaste znovu."
+        },
+        {
+          "term": "Na tomto zařízení už nejste přihlášeni",
+          "meaning": "Přidejte účet znovu pomocí <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Pokud zpráva říká, že aplikace nemůže dokončit přihlášení do vaší organizace, otevřete odkaz na přihlášení své organizace ve webovém prohlížeči."
+      ]
+    },
+    "approval": {
+      "title": "Pozvánky čekající na schválení",
+      "text": [
+        "Některé organizace vyžadují, aby pozvánku schválil správce. Pak se zobrazí <strong>Čeká se na schválení správcem organizace.</strong> a z Nessie ji nelze znovu odeslat ani zrušit.",
+        "Schválení se uděluje u vašeho poskytovatele přihlášení, ne v Nessie. Stránka <strong>Přehled</strong> ukazuje, kolik pozvánek na něj čeká."
+      ]
+    },
+    "handOver": {
+      "title": "Předat vlastnictví",
+      "text": [
+        "Tohle může udělat jen vlastník a jen aktivní osobě."
+      ],
       "steps": [
-        "V části Správa → Enterprise uložte doménu, přidejte uvedené DNS záznamy a otestujte DNS. Původní adresa týmu zůstane funkční."
+        "Otevřete <strong>Správa</strong> → <strong>Lidé</strong> → <strong>Všichni v organizaci</strong>.",
+        "Otevřete člověka, který se má stát vlastníkem, a stiskněte <strong>Předat vlastnictví</strong>.",
+        "Přečtěte si otázku a stiskněte <strong>Předat vlastnictví</strong> znovu."
+      ],
+      "after": [
+        "Tato osoba se stane vlastníkem organizace. Vy se stanete <strong>Správcem</strong> a zachováte stejná oprávnění ke správě."
+      ]
+    },
+    "notConnected": {
+      "title": "Tým, který není připojen",
+      "text": [
+        "Pokud tým už není propojen s vaší přihlašovací službou, nelze vypsat jeho členy a nelze ho otevřít. Opětovné přihlášení nepomůže.",
+        "V Nessie není tlačítko, kterým by se znovu připojil. Správce musí tým znovu vytvořit ve vaší přihlašovací službě."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Správa automatického přístupu",
+      "items": [
+        "Vypněte <strong>Automaticky přidávat lidi</strong>, pozastavíte tím všechny domény najednou. Potvrďte pomocí <strong>Pozastavit přidávání lidí</strong>.",
+        "U domény se zobrazí <strong>Čeká se na DNS</strong>, <strong>Ověřeno — zatím vypnuto</strong>, <strong>Zapnuto</strong>, <strong>Pozastaveno</strong> nebo <strong>Uvolněno</strong>. Osobní poskytovatelé e-mailu nejdou použít a každá subdoména se ověřuje zvlášť.",
+        "Pokud některý záznam DNS přestane fungovat, stiskněte <strong>Vydat nový záznam</strong>.",
+        "Stiskněte <strong>Přidat lidi, kteří už sem patří</strong>, aby se přidali odpovídající lidé, kteří se připojili dříve. Běh ukáže, kolik lidí bylo zkontrolováno, odpovídajících, přidaných, kteří už přístup měli, nebo u kterých selhalo. <strong>Zastavit přidávání</strong> ho ukončí a <strong>Spustit znovu</strong> ho zopakuje.",
+        "Pokud vaše přihlašovací služba už nepřijímá správce, který doménu nastavil, stiskněte <strong>Znovu autorizovat</strong> a potom název týmu.",
+        "<strong>Odebrat doménu</strong> pravidlo zastaví. Lidé si přístup ponechají a doménu můžete přidat znovu.",
+        "Správce jednoho týmu může zapnout <strong>Přidávat lidi z této domény do tohoto týmu</strong>."
       ]
     }
   }

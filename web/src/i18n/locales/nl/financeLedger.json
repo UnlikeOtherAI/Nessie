@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Het grootboek bevat de boeken van je team: het rekeningschema, de journaals die erop zijn geboekt en de periodes die je hebt afgesloten. Rapporten tonen je kas en je boekhoudkundige positie, en aan het eind van de maand kun je een pakket met gegevens voor je accountant downloaden.",
+      "Kasmutaties, facturen en leveranciersrekeningen komen pas in de boekhoudkundige overzichten terecht nadat je ze in het grootboek hebt geboekt."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Grootboekinstellingen</strong>, om de boeken en rekeningen in te richten.",
+      "<strong>Financiën</strong> › <strong>Grootboek</strong>, met <strong>Rekeningschema</strong>, <strong>Journaals en activiteit</strong>, <strong>Brongegevens controleren</strong> en <strong>Periodeafsluiting</strong>.",
+      "<strong>Financiën</strong> › <strong>Rapporten</strong>, met <strong>Kasrapporten</strong> en <strong>Boekhoudkundige overzichten</strong>. Het Financiën-overzicht heeft ook een knop <strong>Rapporten</strong>.",
+      "<strong>Financiën</strong> › <strong>Maandafsluiting</strong>.",
+      "<strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Rapportage</strong>, voor de rapportagevaluta en wisselkoersen."
+    ],
+    "after": [
+      "De Nessie-apps voor iPhone, iPad en Android hebben hun eigen grootboek-, overzicht- en maandafsluitschermen."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Accepteer de voorwaarden voor Financiën en controleer je toegang op <finance>Financiën: begin hier</finance>. Wat je in het grootboek kunt zien en doen, hangt af van je Financiën-toegang in het geselecteerde team.",
+      "Leg eerst het geld vast: zie het <financeCash>kasboek</financeCash>, de <financeInvoicing>facturatie</financeInvoicing> en de <financeSuppliers>leveranciers en rekeningen</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "De boeken inrichten",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Grootboekinstellingen</strong>.",
+      "Kies de <strong>Boekvaluta</strong> en de <strong>Eerste boekjaardatum</strong>, en kies daarna <strong>Boeken inrichten</strong>. Daarna kun je geen van beide meer wijzigen.",
+      "Voeg je rekeningen toe en boek daarna de beginsaldi met als datum de eerste boekjaardatum."
+    ]
+  },
+  "accounts": {
+    "title": "Het rekeningschema opstellen",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Grootboek</strong> › <strong>Rekeningschema</strong> en kies <strong>Rekening toevoegen</strong>.",
+      "Vul de <strong>Rekeningcode</strong> en de <strong>Rekeningnaam</strong> in en kies het <strong>Rekeningtype</strong>: <strong>Actief</strong>, <strong>Passief</strong>, <strong>Eigen vermogen</strong>, <strong>Inkomsten</strong> of <strong>Uitgave</strong>.",
+      "Kies de rij van een rekening om de journaals te zien die haar gebruiken."
+    ]
+  },
+  "journals": {
+    "title": "Journaals boeken en terugdraaien",
+    "steps": [
+      "Open <strong>Grootboek</strong> › <strong>Journaals en activiteit</strong> en kies <strong>Nieuw journaal</strong>. Je hebt minstens twee rekeningen nodig.",
+      "Kies het <strong>Journaaltype</strong>: <strong>Beginsaldi</strong>, <strong>Handmatig journaal</strong>, <strong>Voorziening</strong> of <strong>Correctie</strong>. Beginsaldi moeten op de eerste boekjaardatum staan.",
+      "Vul de <strong>Boekingsdatum</strong> en een omschrijving in, en vul daarna elke regel in met een rekening, debet of credit en een bedrag. Gebruik <strong>Regel toevoegen</strong> voor meer regels. De totalen van debet en credit moeten gelijk zijn.",
+      "Kies <strong>Journaal boeken</strong>."
+    ],
+    "after": [
+      "Om een geboekt journaal te corrigeren, open je het en kies <strong>Journaal terugdraaien</strong>. Geef een datum in een open periode en de reden. De terugdraaiing boekt elke regel aan de tegenoverliggende kant, en het oorspronkelijke journaal blijft in de geschiedenis staan."
+    ]
+  },
+  "sources": {
+    "title": "Opgeslagen gegevens in het grootboek boeken",
+    "text": [
+      "Brongegevens controleren toont de Financiën-gegevens die je hebt opgeslagen: <strong>Kasmutatie</strong>, <strong>Uitgegeven factuur of creditnota</strong>, <strong>Klantbetaling</strong>, <strong>Klantterugbetaling</strong>, <strong>Leveranciersrekening</strong> en <strong>Aanpassing leveranciersrekening</strong>. Wijzig het <strong>Vastleggingstype</strong> in de filters om elk soort te zien."
+    ],
+    "steps": [
+      "Open <strong>Grootboek</strong> › <strong>Brongegevens controleren</strong>.",
+      "Kies bij een vastlegging met de markering <strong>Klaar voor controle</strong> de optie <strong>Controleren voor boeking</strong>.",
+      "Controleer de omschrijving, kies per regel een rekening en een kant, en zorg dat debet en credit overeenkomen met het bedrag van de vastlegging.",
+      "Kies <strong>Journaal boeken</strong>."
+    ],
+    "after": [
+      "Een vastlegging in een andere valuta toont <strong>Exacte koers nodig</strong> totdat je een koers voor de datum opslaat in <strong>Financiën-instellingen</strong> › <strong>Rapportage</strong>.",
+      "Bij een kasmutatie, klantbetaling of terugbetaling kan Nessie overeenkomende vastleggingen voorstellen. Beschrijven twee vastleggingen hetzelfde geld, kies dan de overeenkomst onder <strong>Dezelfde betaling of terugbetaling</strong> zodat het maar één keer wordt geboekt. Wil je de vastlegging apart boeken, kies <strong>Deze vastlegging apart boeken</strong> en geef een reden.",
+      "Valt de datum van de vastlegging in een afgesloten periode, geef dan een boekingsdatum in een open periode en de <strong>Reden voor de correctie</strong>. Het journaal bewaart de oorspronkelijke datum en reden.",
+      "Wijzigingen in het grootboek die een agent of een gekoppeld programma voorstelt, wachten onder <strong>Goedkeuringen grootboek</strong>. Zie <financeAgents>Xero, de CFO-agent en goedkeuringen voor financiën</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Een boekingsperiode afsluiten",
+    "text": [
+      "Afsluiten vergrendelt de datum die je kiest en alle eerdere data, voorgoed. Controleer eerst de rapporten en de niet-geboekte vastleggingen."
+    ],
+    "steps": [
+      "Open <strong>Grootboek</strong> › <strong>Periodeafsluiting</strong>.",
+      "Vul <strong>Afsluiten t/m (inclusief)</strong> in. Nessie toont hoeveel brongegevens tot die datum nog niet zijn geboekt.",
+      "Kies <strong>Brongegevens controleren</strong> om ze na te kijken. Blijven er niet-geboekte gegevens over en sluit je toch af, vink dan aan: <strong>Ik heb de niet-geboekte brongegevens voor deze afsluiting gecontroleerd.</strong>",
+      "Vul de reden in en kies <strong>Periode afsluiten</strong>."
+    ],
+    "after": [
+      "Een vastlegging die je later vindt, boek je als correctie met een datum in een open periode."
+    ]
+  },
+  "cashReports": {
+    "title": "Kassaldi en kasstroom controleren",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Rapporten</strong> › <strong>Kasrapporten</strong>.",
+      "Stel in de filters <strong>Van</strong> en <strong>Tot</strong> in, kies een rapportagevaluta als je omgerekende totalen wilt, en kies <strong>Periode toepassen</strong>.",
+      "Controleer de saldi tot de einddatum, ook van gearchiveerde rekeningen.",
+      "Kies een valuta onder <strong>Kasstroom</strong> om de <strong>Brontransacties</strong> te filteren, en open daarna een transactie om de bijbehorende vastlegging te zien."
+    ],
+    "after": [
+      "<strong>Kasstroom</strong> toont ontvangsten, betalingen en de netto beweging in elke oorspronkelijke valuta. Overboekingen staan bij de brontransacties en vallen niet onder de totalen van de kasstroom. Correcties tellen op de datum van de correctie.",
+      "Omgerekende totalen gebruiken de koers die is opgeslagen voor de boekingsdatum van elke transactie, en melden hoeveel transacties zijn weggelaten. Met de knop <strong>Voorkeuren</strong> naast die melding open je <strong>Financiën-instellingen</strong> › <strong>Rapportage</strong>, waar je de ontbrekende koersen kunt toevoegen."
+    ]
+  },
+  "statements": {
+    "title": "De boekhoudkundige overzichten lezen",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Rapporten</strong> › <strong>Boekhoudkundige overzichten</strong> en stel de periode in de filters in.",
+      "Kies <strong>Proefbalans</strong>, <strong>Winst-en-verliesrekening</strong> of <strong>Balans</strong>.",
+      "Open een rekeningrij om de boekingen te zien, en open daarna een boeking om het journaal te bekijken. Kies <strong>Terug naar overzichten</strong> om terug te gaan.",
+      "Kies <strong>Deze versie in de link bewaren</strong> om de data en de positie van het journaal vast te zetten, zodat latere boekingen de cijfers bij die link niet veranderen.",
+      "Download de versie op het scherm als <strong>CSV</strong> of <strong>JSON</strong>."
+    ],
+    "after": [
+      "De overzichten bevatten alleen geboekte journaals, tot de getoonde positie van het journaal. <strong>Brongegevens bekijken</strong> brengt je naar de vastleggingen voor dezelfde data."
+    ]
+  },
+  "monthEnd": {
+    "title": "De maand afsluiten en de gegevens naar je accountant sturen",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Maandafsluiting</strong> en kies de <strong>Maand</strong>. Vorige maand is in het begin geselecteerd.",
+      "Werk de controles af: <strong>Bonnen wachtend op invoer</strong>, <strong>Niet-gekoppelde banklijnen</strong> en <strong>Niet-geboekte brongegevens t/m de maand</strong>. Kies een rij om te zien wat er nog open staat.",
+      "Kies <strong>Periodeafsluiting</strong> als je de maand in het grootboek wilt vergrendelen.",
+      "Wil je een ontvangstbevestiging van de aangifte of een ander bewijs meenemen, voeg het dan toe aan een ticket in dit team, kies <strong>Aangiftebewijs koppelen uit een ticket</strong> en kies het bestand.",
+      "Verschijnt er een landkeuze onder <strong>Pakket voor</strong>, kies dan een land of <strong>Interne controle</strong>. Landpakketten gelden voor maanden in 2026.",
+      "Mag je loonstroken exporteren, vink dan <strong>Definitieve loonadministratie opnemen</strong> aan om die in hetzelfde ZIP-bestand te zetten.",
+      "Kies <strong>Maandelijkse ZIP downloaden</strong>."
+    ],
+    "after": [
+      "Open <code>manifest.json</code> in het ZIP-bestand voordat je het deelt. Het bevat wat is opgenomen en de bekende hiaten, zoals ontbrekende waarden of originele bestanden. Een groot pakket komt aan als genummerde bestanden met een index: houd ze in één map en open het .001-bestand in 7-Zip.",
+      "Het pakket bevat werkdocumenten uit de gegevens van dit team. Je accountant doet de vereiste aangiften apart, en Nessie doet zelf geen aangiften. Bevoegde loonadministratie-medewerkers kunnen de loonwerkdocumenten ook zelf downloaden: zie <financePayroll>Loonadministratie</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Een kasexport bevriezen voor je accountant",
+    "steps": [
+      "Pas in <strong>Financiën</strong> › <strong>Rapporten</strong> › <strong>Kasrapporten</strong> de periode toe.",
+      "Kies onder <strong>Accountantsexport</strong> de optie <strong>Export bevriezen</strong>.",
+      "Kies <strong>CSV</strong> of <strong>JSON</strong> naast het opgeslagen tijdstip. Wil je dezelfde gegevens later downloaden, pas dan dezelfde periode toe en gebruik de opgeslagen export."
+    ],
+    "after": [
+      "Een bevroren export bewaart de beginsaldi en eindsaldi, kasmutaties, koersen, gegevens van het bankafschrift en links naar de originelen. Vorderingen en leveranciersrekeningen tot de einddatum zijn inbegrepen als je ze mag lezen, en het bestand vermeldt elk onderdeel dat het heeft weggelaten. Om een export met vorderingen te downloaden, heb je toegang tot die vorderingen nodig.",
+      "Een team dat vorderingen heeft vastgelegd, kan een export bevriezen voordat er een kasrekening wordt toegevoegd, mits je kasrecords mag inzien en aanmaken en de vorderingen mag lezen."
+    ]
+  },
+  "reporting": {
+    "title": "Rapportagevoorkeuren en wisselkoersen instellen",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Rapportage</strong>.",
+      "Kies de <strong>Rapportagevaluta</strong>, de <strong>Tijdzone voor rapportage</strong> en de maand en dag waarop je boekjaar begint, en kies daarna <strong>Rapportagevoorkeuren opslaan</strong>.",
+      "Om een omrekeningskoers op te slaan, kies je <strong>Wisselkoers toevoegen</strong>. Vul de twee valuta's in, de datum van de koers, de koers en de bron, en kies daarna <strong>Wisselkoers opslaan</strong>.",
+      "Om een opgeslagen koers te vervangen, open je hem en kies je <strong>Koers corrigeren</strong>. Eerdere versies blijven in de geschiedenis bewaard.",
+      "Gebruik <strong>Omrekening voorvertonen</strong> om een valutapaar, datum en bedrag te controleren."
+    ],
+    "after": [
+      "Nessie rekent alleen om wanneer een opgeslagen koers de richting en de exacte datum overeenkomt. Het oorspronkelijke bedrag en de valuta blijven zoals ze zijn vastgelegd. Een boekjaar kan niet op 29 februari beginnen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "In de boeken",
+        "meaning": "De vastlegging heeft een journaal in het grootboek."
+      },
+      {
+        "term": "Klaar voor controle",
+        "meaning": "De vastlegging is opgeslagen en wacht tot je haar boekt."
+      },
+      {
+        "term": "Exacte koers nodig",
+        "meaning": "Er is geen opgeslagen wisselkoers die overeenkomt met de valuta en datum van de vastlegging."
+      },
+      {
+        "term": "Vóór de openingsdatum",
+        "meaning": "De vastlegging is gedateerd vóór je eerste boekingsdatum."
+      },
+      {
+        "term": "In een afgesloten periode",
+        "meaning": "De datum van de vastlegging is vergrendeld, dus ze wordt als correctie geboekt."
+      },
+      {
+        "term": "Geboekt na dit rapport",
+        "meaning": "Het journaal is geboekt nadat de versie van het rapport die je leest, is gemaakt."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "De boeken horen bij het geselecteerde team. Niets wordt met een ander team gedeeld.",
+      "Kasrapporten worden opgebouwd uit kasmutaties en de boekhoudkundige overzichten uit geboekte journaals, dus hun cijfers kunnen verschillen.",
+      "Kasrapporten zijn geen staat van wettelijke winst en geen overzicht van verschuldigde belasting."
+    ]
+  }
+}

@@ -9,7 +9,7 @@
     "title": "Så hittar du dem",
     "items": [
       "Under <strong>Projekt</strong> expanderar du ett projekt och väljer <strong>Tavlor</strong>. Varje tavla visas under; projektets standardtavla öppnas först.",
-      "I en telefon öppnar du projektet; tavlorna finns i en remsa överst på tavlan.",
+      "På en telefon öppnar du projektet. Tavlorna är en rad högst upp på tavlan. Se <phone>Tavlor och projekt på en telefon</phone>.",
       "<strong>Skapa ny</strong> → <strong>Ärende</strong> lägger till ett ärende i valfritt projekt och tavla från var som helst i appen.",
       "Om du söker efter ett ärende på dess titel öppnas det på sin tavla."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Tavlans inställningar",
     "text": [
-      "Öppna en tavla och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>. Flikarna är <strong>Allmänt</strong>, <strong>Kolumner</strong>, <strong>Bevakare</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> och <strong>Anslutna källor</strong>. Under <strong>Allmänt</strong> byter du namn på tavlan, ändrar dess ikon och väljer <strong>Gör till standard</strong> för att göra den till tavlan som projektet öppnas på.",
-      "Öppna Delning i tavlans inställningar och välj team och behörighet. Teamet kan visa, visa och kommentera, skapa ärenden och redigera dem som tilldelats den enskilda personen eller redigera alla redigerbara ärenden. Med behörighet för egna ärenden tilldelas ett nytt ärende den som skapar det. När tilldelningen ändras eller tas bort kan personen fortfarande läsa och kommentera. Ändra eller ta bort åtkomsten på teamets rad. Den delade tavlan finns i projektlistan."
+      "Öppna en tavla och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>. Dess flikar är <strong>Allmänt</strong>, <strong>Kolumner</strong>, <strong>Bevakare</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Anslutna källor</strong> och <strong>Delning</strong>. Under <strong>Allmänt</strong> byter du namn på tavlan, ändrar dess ikon och väljer <strong>Gör till standard</strong> för att göra den till tavlan som projektet öppnas på.",
+      "En gäst ser inte fliken <strong>Delning</strong>. Se <share>Dela en tavla med ett annat team</share> för vad den fliken gör."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Kontroller flyttar aldrig ett ärende: du kan flytta det till Klar med oavbockade kontroller. När du väljer en dokumentlänk öppnas dokumentet i Dokument, där en fil kan laddas ner. En länk ger ingen åtkomst till ett dokument som man inte kunde öppna tidigare.",
-      "Ett arbetsflöde är strängare. Det kan inte flytta ett ärende till Klar medan en kontroll är obockad, om det inte har tillåtits i arbetsflödet med en motivering, som publiceras på ärendet. Kontroller som prövar den publicerade webbplatsen håller ärendet utanför Klar för alla tills de går igenom."
+      "Ett arbetsflöde är strängare. Det kan inte flytta ett ärende till Klar medan en Eval är avbockad, om inte det tillåtits i arbetsflödet med en motivering, som publiceras på ärendet. Evals som kontrollerar den publicerade webbplatsen håller ärendet borta från Klar för alla tills de godkänns. <live>Livekontroll</live> förklarar hur du ställer in dem."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Fliken Allmänt i tavlans inställningar med tavlans namn, ikon, en notering om att det här är standardtavlan, avsnittet Project Manager med knappen Sätt upp med Project Manager, och Ta bort tavla.",
       "caption": "Tavlans inställningar → Allmänt, där Project Manager finns."
     }
+  },
+  "shareBoard": {
+    "title": "Dela en tavla med ett annat team",
+    "text": [
+      "Team är separata: ett annat team ser inget av ditt om någon inte delar det. Du delar en tavla i taget, med avsikt, med ett annat team du tillhör. Det teamet får bara den här tavlan, inte projektet eller dess andra tavlor."
+    ],
+    "steps": [
+      "Öppna tavlan och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong> → <strong>Delning</strong>. Om du kan se tavlan men inte ändra dess inställningar väljer du <strong>Konfigurera</strong> → <strong>Delning</strong>.",
+      "Välj <strong>Dela med ditt första team</strong>, eller <strong>Dela tavla</strong> om tavlan redan är delad.",
+      "Under <strong>Team</strong> väljer du ett team. Listan innehåller de andra team du tillhör, inklusive team i andra organisationer.",
+      "Under <strong>Åtkomst</strong> väljer du vad det teamet får göra.",
+      "Välj <strong>Dela tavla</strong>. Teamet visas under <strong>Team med åtkomst</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kan visa",
+        "meaning": "Läsa tavlan, dess ärenden och deras kommentarer."
+      },
+      {
+        "term": "Kan visa och kommentera",
+        "meaning": "Lägga till kommentarer på ärenden också."
+      },
+      {
+        "term": "Kan skapa och redigera egna ärenden",
+        "meaning": "Skapa också ärenden, som tilldelas den som skapar dem, och redigera titel, beskrivning, kolumn och prioritet för ärenden som är tilldelade dem. På andra ärenden, inklusive ett som har tilldelats om eller tagits bort från tilldelning, kan de visa och kommentera."
+      },
+      {
+        "term": "Kan redigera",
+        "meaning": "Skapa också ärenden och redigera titel, beskrivning, kolumn och prioritet för alla ärenden som kan redigeras från en delad tavla."
+      }
+    ],
+    "after": [
+      "Om du vill ändra eller avsluta åtkomst väljer du <strong>Redigera åtkomst</strong> bredvid teamet, väljer en annan nivå eller <strong>Ingen åtkomst</strong> och väljer <strong>Spara</strong>.",
+      "Bara teamet som äger tavlan kan ändra delningen, och du måste vara fullvärdig medlem i det, inte gäst. Alla som kan öppna projektet kan ge <strong>Kan visa</strong>. De tre andra nivåerna kräver behörighet att ändra projektets tavlor."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Öppna en tavla som delats med ditt team",
+    "steps": [
+      "Byt till det team tavlan delades med och välj sedan <strong>Projekt</strong> → <strong>Bläddra bland alla projekt</strong>.",
+      "Under <strong>Tavlor delade med det här teamet</strong> väljer du tavlan. Avsnittet visas bara när något har delats.",
+      "Kontrollera etiketten bredvid tavlans namn, som är din åtkomstnivå. Den lilla bilden visar teamet tavlan kommer från.",
+      "Välj ett ärende för att läsa det. Med rätt åtkomst kan du kommentera, redigera det eller välja <strong>Ny uppgift</strong>."
+    ],
+    "after": [
+      "En delad tavla visas som en lista, arkiverade ärenden inkluderade. Ett ärende visar sin titel, beskrivning, kolumn, prioritet och kommentarer. Tilldelade personer, etiketter, typer, bilagor och länkade dokument visas inte.",
+      "Vissa ärenden kan bara läsas: arkiverade, som dessutom inte tar emot kommentarer, ärenden kopplade till GitHub, Jira, Linear eller Trello, och ärenden som har haft ett godkännande eller ett arbetsflödessteg. Ett ärende som behöver <live>livekontroll</live> kan inte flyttas till Klar förrän kontrollen godkänns.",
+      "Projektet i sig är fortfarande stängt för ditt team. Gäster i ditt team får inte delade tavlor."
+    ]
+  },
+  "clientTicket": {
+    "title": "Ett ärende från en Clients-konversation",
+    "text": [
+      "Ett ärende som skapades från en konversation med en kund säger <strong>Skapad från en Clients-konversation</strong>. <strong>Öppna konversation</strong> bredvid tar dig dit, om du får läsa den konversationen."
+    ],
+    "after": [
+      "För att skapa ett, se <clients>Gör en konversation till ett ärende</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tavlor och projekt på en telefon",
+    "text": [
+      "Apparna för iPhone och Android har egna skärmar för projekt och tavlor."
+    ],
+    "items": [
+      "Att välja ett projekt under <strong>Projekt</strong> öppnar dess tavla på en telefon, och dess <strong>Översikt</strong> på en surfplatta. Flikarna högst upp flyttar mellan projektets avsnitt, inklusive <strong>Översikt</strong>, <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong> och <strong>Inställningar</strong>.",
+      "När ett projekt har fler än en tavla visas deras namn ovanför ärendena. I kort- och radvyerna väljer du <strong>Alla</strong> eller namnet på en kolumn under dem för att smalna av listan till den kolumnen.",
+      "Plusknappen lägger till ett ärende. Högst upp på tavlan kan du filtrera den, öppna <strong>Tavlans inställningar…</strong> och öppna en meny för att synkronisera anslutna källor, arkivera klara ärenden, se projektets medlemmar och <strong>Ny tavla…</strong>. Vilka poster som visas beror på tavlan och din åtkomst.",
+      "Ett ärende öppnas som ett blad. Efter att du redigerat dess titel eller beskrivning väljer du <strong>Spara</strong>.",
+      "Tavlans inställningar har samma flikar som på webben. Projektets inställningar erbjuder <strong>Allmänt</strong>, <strong>Personer</strong>, <strong>Tavlor</strong>, <strong>Fält</strong>, <strong>Datorer</strong> och <strong>Livekontroll</strong>.",
+      "Tavlor som delats med ditt team listas under <strong>Tavlor delade med det här teamet</strong> på skärmen <strong>Alla projekt</strong>."
+    ]
   }
 }

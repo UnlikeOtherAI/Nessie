@@ -8,17 +8,23 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
-      "Hapni <strong>Kanalet</strong>. <strong>Kutia hyrëse</strong> është seksioni i parë i menusë, mbi <strong>Me yll</strong>, <strong>Projektet</strong>, <strong>Kanalet</strong> dhe <strong>Mesazhet direkte</strong>.",
+      "Hapni <strong>Kanalet</strong>. <strong>Kutia hyrëse</strong> është seksioni i parë i menysë, mbi <strong>Me yll</strong>, <strong>Projektet</strong>, <strong>Kanalet e përbashkëta</strong> dhe <strong>Mesazhet direkte</strong>.",
       "<strong>Fijet</strong> dhe mesazhet e palexuara tani janë brenda <strong>Kutisë hyrëse</strong>, jo në rreshta më vete në krye të menusë. Lidhjet e vjetra për postën, fijet dhe të palexuarat hapen aty.",
-      "Te <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong>, ose <strong>Administrimi</strong> → <strong>Adresat e email-it</strong>, zgjidhni <strong>Hap postën</strong>."
+      "Te <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong>, ose <strong>Administrimi</strong> → <strong>Adresat e email-it</strong>, zgjidhni <strong>Hap postën</strong>.",
+      "Pasi një kuti postare të jetë e lidhur, e njëjta postë gjendet gjithashtu te <clients>Klientët</clients> › <strong>Kutitë postare</strong> › <strong>Të gjitha</strong>."
     ]
   },
   "connect": {
     "title": "Lidhja e një llogarie email-i",
+    "text": [
+      "Mund të filloni nga <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong> → <strong>Email</strong> → <strong>Lidh kutinë postare</strong>, ose nga <strong>Klientët</strong> › <strong>Kutitë postare</strong> me <strong>Lidh një kuti postare</strong>. Kur nuk është e lidhur asnjë kuti postare, <strong>Lidh email-in</strong> shfaqet gjithashtu nën <strong>Kutia hyrëse</strong> te <strong>Kanalet</strong>."
+    ],
     "steps": [
-      "Pranë <strong>Kutisë hyrëse</strong> shtypni <strong>+</strong> dhe zgjidhni <strong>Lidh kutinë postare</strong>.",
-      "Zgjidhni Gmail, Microsoft 365 ose një adresë tjetër. Gmail dhe Microsoft 365 kërkojnë hyrje te ofruesi. Adresat e tjera përdorin serverat IMAP e SMTP dhe një fjalëkalim.",
-      "Kutia postare shfaqet nën <strong>Kutinë hyrëse</strong>. Menuja e saj <strong>⋯</strong> ka <strong>Cilësimet e kutisë</strong> dhe <strong>Sinkronizo tani</strong>."
+      "Nëse ju pyetet <strong>Ku është email-i juaj?</strong>, zgjidhni <strong>Gmail</strong>, <strong>iCloud Mail</strong> ose <strong>Adresë tjetër email</strong>. Përndryshe, shkruani adresën tuaj email dhe shtypni <strong>Vazhdo</strong>. Nessie kërkon cilësimet.",
+      "Për Google ose Microsoft, hyni në mënyrë të sigurt me ofruesin. Për adresat e tjera, shkruani fjalëkalimin tuaj. Disa ofrues, përfshirë iCloud, kërkojnë një fjalëkalim specifik për aplikacione, që e krijoni në llogarinë tuaj te ai ofrues.",
+      "Jepni lidhjes një emër nëse dëshironi, më pas shtypni <strong>Lidh</strong>.",
+      "Nëse cilësimet nuk gjenden, shkruani <strong>Serveri i postës</strong>, ose zgjidhni <strong>Shkruaj të gjitha cilësimet</strong> dhe plotësoni <strong>Email</strong>, <strong>Emri i përdoruesit</strong>, <strong>Fjalëkalimi</strong> dhe <strong>Serveri i postës</strong> për hyrjen dhe daljen, <strong>Porta</strong> dhe <strong>Siguria</strong>. Lëreni portat dhe sigurinë te <strong>Automatike</strong> që të provohen portat standarde. Mbështeten vetëm lidhje të enkriptuara.",
+      "Kutia postare shfaqet nën <strong>Kutia hyrëse</strong>. Për të zgjedhur cilët agjentë mund ta përdorin, hapni faqen e llogarisë së saj nga <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong> dhe shkoni te <strong>Agjentët me qasje</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Një agjent e lexon një kuti vetëm pasi i jepet qasje.",
       "Ajo që lexon agjenti nga një kuti <strong>Vetëm ju</strong> nuk u shfaqet kolegëve.",
       "Hedhja në kosh mund të zhbëhet nga <strong>Koshi</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Redaktoni, testoni ose shkëputni një kuti postare",
+    "items": [
+      "Hapni faqen e llogarisë së kutisë postare nga <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong>. Këto kontrolle janë për serverët e postës që keni futur me fjalëkalim.",
+      "<strong>Redakto</strong> ndryshon emrin, fjalëkalimin ose serverët, dhe kontrollon hyrjen e re përpara se të ruajë. Lëreni fjalëkalimin bosh për ta mbajtur.",
+      "<strong>Test</strong> kontrollon lidhjen dhe thotë <strong>Lidhja e kutisë postare funksionon.</strong> ose pse jo.",
+      "<strong>Shkëput</strong> heq menjëherë qasjen e agjentëve tuaj. Asgjë në vetë kutinë postare nuk prekët.",
+      "Personi që lidhi një kuti postare personale e menaxhon atë. Për një kuti postare të ndarë, e bën një pronar ose administrator."
+    ]
+  },
+  "problems": {
+    "title": "Kur një kuti postare ka nevojë për vëmendje",
+    "text": [
+      "Një shenjë paralajmëruese me tekstin <strong>Kërkon vëmendje</strong> shfaqet te kutia postare në menu. Te <strong>Kutitë postare</strong>, kutia mund të shfaqë <strong>Jashtë llogarisë</strong> me <strong>Rilidhu</strong>, ose <strong>Kontrollo cilësimet e kutisë postare</strong> kur qasja në postë është fikur ose leximi nuk lejohet."
+    ],
+    "items": [
+      "<strong>Hyni përsëri për të rifilluar sinkronizimin.</strong>: rilidheni kutinë postare.",
+      "<strong>Sinkronizimi i kutisë postare është fikur.</strong> ose <strong>Kjo kuti postare nuk lejon leximin.</strong>: kontrolloni cilësimet e kutisë postare.",
+      "Një kufizim shpejtësie ose një skadim kohe te ofruesi: prisni pak dhe rifreskoni.",
+      "Nëse thotë se pamja e dosjes ka ndryshuar, rifreskoni. Nëse ofruesi nuk mbështet një filtër kërkimi, hiqeni atë.",
+      "Një fjalëkalim i refuzuar ose një lidhje e sigurt e refuzuar shfaqet gjatë lidhjes ose testimit. Kontrolloni fjalëkalimin, ose përdorni një fjalëkalim specifik për aplikacione.",
+      "Nëse organizata juaj nuk lejon që ky aplikacion të hyjë në email, pyesni administratorin tuaj të emailit."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Draftet Gmail që kërkojnë Gmail",
+    "items": [
+      "Një draft Gmail me bashkëngjitje, ose me përmbajtje që Nessie nuk mund ta redaktojë me siguri, duhet dërguar nga Gmail. Përdorni <strong>Hap Gmail për të dërguar këtë draft</strong>.",
+      "Nëse një version më i hershëm mund të jetë tashmë një draft Gmail, provoni përsëri tekstin origjinal për ta rikuperuar, ose zgjidhni <strong>Krijo një draft të ri Gmail</strong> përpara se të dërgoni ndryshimet tuaja.",
+      "Nëse një përditësim i draftit ose një dërgim nuk mund të konfirmohet, shikoni te draftet tuaja Gmail ose te Postë e dërguar. Nessie nuk e dërgon përsëri. Pastaj filloni një email të ri."
     ]
   }
 }

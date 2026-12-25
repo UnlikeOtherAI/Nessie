@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Nustatykite el. pašto adresus, iš kurių rašo jūsų įmonė, pavyzdžiui pardavimų ar pagalbos adresą, pasirinkite, kurie agentai gali juos naudoti, ir suteikite išsiunčiamiems laiškams įmonės parašą."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Administravimas</strong> › <strong>El. pašto adresai</strong> rodo jūsų prijungtas paskyras, o organizacijos savininkams ir administratoriams — pasirinktos komandos bendrus adresus. Paspauskite adresą, kad atidarytumėte jo puslapį.",
+      "Skirtuke <strong>El. pašto parašai</strong> tame pačiame puslapyje laikomi parašai. Ji matoma organizacijos savininkams ir administratoriams bei asmenims, kurie tvarko komandos parašus.",
+      "Savo parašo duomenis ir pasirinkimą rasite skyriuje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>.",
+      "Norėdami atsakyti klientams iš adreso, pridėkite jį prie Clients. Žr. <channels>Klientų kanalai</channels>. Norėdami skaityti savo laiškus, žr. <inbox>El. pašto gautieji</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Prijunkite savo adresą",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> ir paspauskite <strong>Prijungti asmeninį el. paštą</strong>.",
+      "Įveskite savo el. pašto adresą ir paspauskite <strong>Tęsti</strong>. Nessie suranda serverio nustatymus ir paprašo to, ko reikia prisijungti."
+    ],
+    "after": [
+      "Asmeninis adresas lieka privatus, nebent jį bendrinate su komanda."
+    ]
+  },
+  "team": {
+    "title": "Pridėkite komandos adresą",
+    "text": [
+      "Turite būti organizacijos savininkas arba administratorius, pasirinkę komandą."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> ir paspauskite <strong>Pridėti adresą</strong>.",
+      "Įveskite adresą, paspauskite <strong>Tęsti</strong> ir prisijunkite, kaip būsite paprašyti.",
+      "Po <strong>Kurie agentai gali jį naudoti?</strong> įjunkite agentus, kurie gali dirbti su juo, ir paspauskite <strong>Tęsti</strong>. Kiekvienas agento išsiųstas laiškas laukia jūsų patvirtinimo.",
+      "Po <strong>Ar atsakinėti klientams iš jo?</strong> paspauskite <strong>Pridėti prie Clients</strong>, kad jis būtų komandos bendrame gautųjų aplanke, arba <strong>Ne dabar</strong>."
+    ],
+    "after": [
+      "Kai adresas prijungtas, uždarius dialogą jis lieka. Į abu klausimus galite atsakyti vėliau — adreso puslapyje ir Clients.",
+      "Atsakymas iš Clients gautųjų iš pradžių išjungtas. Įjunkite jį mygtuku <strong>Aktyvuoti siuntimą</strong> kanalo puslapyje."
+    ]
+  },
+  "share": {
+    "title": "Bendrinkite adresą su komanda",
+    "text": [
+      "Kad savo prijungtą adresą padarytumėte komandos, atidarykite jo puslapį, paspauskite <strong>Bendrinti su</strong> ir komandos pavadinimą. Bendrinimas veikia tik viena kryptimi. <share>Kanalo bendrinimas su komanda</share> paaiškina, ką gauna komanda ir kas lieka privatu."
+    ]
+  },
+  "page": {
+    "title": "Tvarkykite adresą",
+    "text": [
+      "Adreso puslapyje rodoma jo būsena ir, priklausomai nuo paskyros, šios dalys:"
+    ],
+    "items": [
+      "<strong>Gaunamo pašto veiksmai</strong>: kurie agentai skaito naujus laiškus, skyriuje <strong>Gautųjų laiškų skaitytojai</strong>.",
+      "Šio adreso parašo nustatymai.",
+      "Agentai, turintys prieigą prie jo.",
+      "Kur adresas naudojamas.",
+      "Valdymo elementai, skirti redaguoti arba atjungti pašto dėžutę, žmonėms, kuriems tai leidžiama."
+    ]
+  },
+  "signature": {
+    "title": "Parašykite įmonės parašą",
+    "text": [
+      "Organizacijoje yra vienas įmonės numatytasis parašas. Jį rašo organizacijos savininkai ir administratoriai. Pakeitimas pasiekia kiekvieną adresą, kuris jį naudoja, nuo kito išsiųsto laiško."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>El. pašto parašai</strong>.",
+      "Po <strong>Pradėkite nuo dizaino</strong> pasirinkite <strong>Paprastas</strong>, <strong>Logotipas kairėje</strong>, <strong>Su juosta</strong> arba <strong>Kompaktiškas</strong>. <strong>Keisti dizainą</strong> vėl pasiūlo šiuos variantus.",
+      "Parašykite pabaigą. Naudokite <strong>Įterpti lauką</strong> duomenims, kurie skiriasi nuo asmens prie asmens.",
+      "Pridėkite logotipą, juostą, nuorodas, akcento spalvą, skirtuką ar smulkų tekstą. Paveikslėlis gali būti iki 500 KB.",
+      "Peržiūrėkite, įjunkite arba išjunkite <strong>Naudoti kiekviename el. pašto adrese</strong> ir paspauskite <strong>Išsaugoti parašą</strong>."
+    ],
+    "after": [
+      "Po jungikliu Nessie nurodo, keliuose adresuose parašas įjungtas."
+    ]
+  },
+  "fields": {
+    "title": "Nuspręskite, kokius duomenis žmonės pildo",
+    "text": [
+      "Skirtuke, po <strong>Parašo laukai</strong>, pridėkite lauką, pavyzdžiui mobiliojo telefono numerį, paspausdami <strong>Pridėti lauką</strong>. <strong>Pareigos</strong> ir <strong>Telefonas</strong> pridedami iš pradžių. Pavadinkite lauką klausimu, į kurį žmonės atsakys.",
+      "Nessie į <code>{EMAIL}</code> įrašo adresą, iš kurio siunčiamas laiškas. Kiekvienas asmuo kitus laukus įveda skyriuje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>. Eilutė, kurios laukai visi tušti, praleidžiama.",
+      "Šiuo metu, kai asmuo pasirašo savo laišką organizacijoje, kuri prisijungia per vienkartinį prisijungimą, <code>{FULL_NAME}</code> lieka tuščias, todėl pridėkite savo lauką vardui."
+    ],
+    "after": [
+      "Pašalinus lauką, ištrinami ir visų atsakymai į jį. Tai neatšaukiama."
+    ]
+  },
+  "library": {
+    "title": "Laikykite daugiau nei vieną parašą",
+    "text": [
+      "Sąraše <strong>El. pašto parašai</strong> viršuje skirtuko yra <strong>Įmonės numatytasis</strong>, <strong>Organizacijos parašai</strong> ir <strong>Komandos parašai</strong>. Pasirinkite <strong>Pridėti parašą</strong> po norima grupe, pavadinkite jį ir išsaugokite. Ištrynus parašą, žmonės, kurie juo naudojosi, grįžta prie įmonės numatytojo."
+    ]
+  },
+  "mine": {
+    "title": "Pasirinkite savo parašą",
+    "steps": [
+      "Atidarykite <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong> ir raskite parašo skyrių.",
+      "Po <strong>Mano parašas šiai komandai</strong> pasirinkite parašą. Tai rodoma, kai yra parašų be įmonės numatytojo.",
+      "Užpildykite <strong>Jūsų duomenys</strong> ir paspauskite <strong>Išsaugoti duomenis</strong>."
+    ],
+    "after": [
+      "Kai rašote laišką, valdiklis <strong>Įmonės parašas</strong> nusprendžia, ar tas vienas laiškas turės parašą."
+    ]
+  },
+  "address": {
+    "title": "Nustatykite vieno adreso parašą",
+    "text": [
+      "Adreso puslapyje įjunkite arba išjunkite <strong>Naudoti įmonės parašą</strong>. <strong>Sekti įmonės nustatymą</strong> grąžina prie įmonės pasirinkimo.",
+      "Po <strong>Kai agentas atsako savarankiškai</strong> pasirinkite <strong>Pasirašyti kaip asmuo</strong> ir pasirinkite <strong>Kieno kontaktiniai duomenys</strong>, arba <strong>Pasirašyti kaip agentas</strong> ir parašykite <strong>Eilutę po agento vardu</strong>."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Komandų adresus gali pridėti tik organizacijos savininkai ir administratoriai.",
+      "Komandos adresas priklauso komandai, kuri buvo pasirinkta jį pridedant. Kitose komandose jis nerodomas.",
+      "Vėlesnis parašo pakeitimas nekeičia jau išsiųstų laiškų."
+    ]
+  }
+}

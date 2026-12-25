@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Començaràs un canal per a una feina de Juniper Studio, un estudi de disseny inventat, hi afegiràs dos companys, hi mantindràs una conversa curta i els trucaràs. Al final, el canal tindrà el teu missatge amb una resposta en un fil, hauràs enviat un missatge directe i hauràs iniciat una trucada."
+    ],
+    "items": [
+      "Un equip amb dos companys, aquí Sam i Priya, que han acceptat les seves invitacions. Consulta <firstTeam>Configura el teu equip i convida persones</firstTeam>.",
+      "Un equip les trucades del qual usen Jitsi, que no necessita compte. Un propietari o administrador de l’organització el tria sota <strong>Trucades</strong> a la pàgina de l’equip. Consulta <callService>Tria el servei de trucades</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Crea el canal",
+    "steps": [
+      "Obre <strong>Canals</strong> a la barra lateral. Al costat de <strong>Canals compartits</strong>, prem el signe més i <strong>Crea un canal</strong>. S’obre la finestra <strong>Crea un canal</strong>.",
+      "A <strong>Nom</strong>, escriu <strong>client-website</strong>, deixa <strong>Visibilitat</strong> a <strong>Públic</strong> i prem <strong>Crea un canal</strong>. El canal s’obre i tu n’ets el primer membre."
+    ]
+  },
+  "people": {
+    "title": "2. Afegeix els teus companys",
+    "steps": [
+      "A la capçalera del canal, prem <strong>Membres (1)</strong>. <strong>Detalls</strong> s’obre a <strong>Persones</strong>.",
+      "Prem <strong>Afegeix persones</strong> i després <strong>Afegeix</strong> al costat de Sam i al costat de Priya."
+    ],
+    "after": [
+      "Tanca <strong>Detalls</strong>. La capçalera ara compta tres membres, i el canal apareix a la llista de Sam i de Priya sota <strong>Canals compartits</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Escriu un missatge i respon en un fil",
+    "steps": [
+      "A la caixa de missatges, escriu <strong>@</strong> i tria Sam, després escriu <strong>Pots enviar les fotos noves de la pàgina principal?</strong> i prem Intro. El missatge apareix al canal, i la menció crida l’atenció de Sam.",
+      "Situa’t sobre el teu missatge i prem <strong>Respon al fil</strong>. El panell <strong>Fil</strong> s’obre al costat del canal.",
+      "Escriu <strong>Els necessito per divendres.</strong> al panell i prem Intro. Una barra sota el teu primer missatge indica que hi ha una resposta."
+    ],
+    "after": [
+      "Un fil manté el seguiment amb la pregunta, perquè el canal continuï sent llegible."
+    ]
+  },
+  "direct": {
+    "title": "4. Envia un missatge directe",
+    "steps": [
+      "Al costat de <strong>Missatges directes</strong>, prem el signe més i <strong>Inicia un xat nou</strong>. S’obre la pàgina <strong>Nou missatge</strong>.",
+      "A <strong>Per a</strong>, cerca Priya i tria-la. Escriu <strong>Pots mirar els colors abans que Sam enviï les fotos?</strong> i prem Intro. La conversa apareix sota <strong>Missatges directes</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Inicia una trucada",
+    "steps": [
+      "Torna a obrir <strong>client-website</strong> i prem <strong>Inicia una trucada</strong> a la capçalera. S’obre la finestra <strong>Trucada iniciada</strong> i es truca a Sam i a Priya.",
+      "Prem <strong>Uneix-te a la trucada</strong> per obrir la reunió."
+    ],
+    "after": [
+      "Cada company veu una finestra <strong>Trucada entrant</strong> en qualsevol pantalla de Nessie que tingui oberta, i prem <strong>Accepta</strong> per unir-se o <strong>Refusa</strong>. La finestra <strong>Trucada iniciada</strong> mostra cada resposta sota <strong>Respostes</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "<strong>client-website</strong> llista tres membres i mostra el teu missatge amb el seu fil, i el teu missatge a Priya és sota <strong>Missatges directes</strong>."
+    ],
+    "items": [
+      "No es ofereix Sam ni Priya quan afegeixes persones: encara no han acceptat la invitació. Consulta <pending>Mira qui hi ha a l’equip</pending>.",
+      "<strong>Inicia una trucada</strong> diu <strong>Afegeix una altra persona per iniciar una trucada</strong>: primer afegeix algú al canal.",
+      "La trucada no s’inicia i et demana que connectis un compte: el teu equip usa Google Meet o Microsoft Teams. Tria Jitsi, o <callAccount>connecta el compte</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "<firstAgent>Crea el teu primer agent i dona-li una feina</firstAgent>.",
+      "<settings>Canvia la configuració d’un canal</settings>, com el tema, qui el pot veure i qui n’és membre.",
+      "<respond>Com responen els agents</respond> explica què passa quan un agent és al canal.",
+      "<calls>Trucades</calls> tracta les trucades perdudes i els altres serveis de trucada."
+    ]
+  }
+}

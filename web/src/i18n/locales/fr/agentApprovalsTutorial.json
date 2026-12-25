@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez laisser l’agent d’un café rédiger un e-mail à un client, qui ne part qu’après votre accord. Vous en approuvez un, en refusez un autre et retrouvez les deux décisions. Nessie demande confirmation avant chaque e-mail qu’un agent rédige depuis sa propre adresse. Vous activez cette possibilité ; il n’y a aucun autre réglage d’approbation à choisir."
+    ],
+    "items": [
+      "Avoir un agent que vous avez créé. Ce tutoriel utilise Rédacteur de menu, créé dans <firstAgent>Créer votre premier agent</firstAgent>.",
+      "L’e-mail doit être configuré sur votre Nessie. Si ce n’est pas le cas, les <email>réglages e-mail</email> de l’agent indiquent <strong>L’e-mail n’est pas encore disponible ici.</strong>",
+      "Être propriétaire ou administrateur de l’organisation pour lire le journal d’audit à la dernière étape. Voir <roles>niveaux d’accès</roles>.",
+      "Avoir une adresse e-mail à vous pour jouer le rôle du client."
+    ]
+  },
+  "allow": {
+    "title": "1. Autoriser l’agent à rédiger des e-mails",
+    "steps": [
+      "Ouvrez <strong>Admin</strong>, puis <strong>Agents</strong>, choisissez <strong>Partagés</strong> et sélectionnez Rédacteur de menu. Choisissez <strong>Avancé</strong>, puis <strong>Accès</strong>, et allez à <strong>E-mail</strong>. Vous voyez l’adresse e-mail de l’agent.",
+      "Activez <strong>Recevoir des e-mails</strong>. Les personnes de votre équipe peuvent désormais écrire à l’agent, et le bouton suivant devient disponible.",
+      "Activez <strong>Peut rédiger des e-mails que vous envoyez</strong>. Sous ce bouton, vous lisez <strong>Vous appuyez sur Envoyer pour chacun.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Demander un e-mail et l’approuver",
+    "steps": [
+      "En haut de la page de l’agent, appuyez sur <strong>Ouvrir la conversation</strong>. Envoyez ceci, en mettant votre adresse à la place de [your address] : « Envoie un e-mail à [your address] avec pour objet Votre commande traiteur. Dis que nous livrerons 20 déjeuners vendredi à 12 h, et signe-le au nom du café. »",
+      "Attendez la carte intitulée <strong>E-mail à envoyer</strong>. Lisez à qui il est destiné, l’objet et le message. Rien n’a encore été envoyé.",
+      "Appuyez sur <strong>Envoyer l’e-mail</strong>. La carte se ferme, Rédacteur de menu poursuit son travail et l’e-mail part vers votre adresse."
+    ],
+    "after": [
+      "Une carte à laquelle personne ne répond expire au bout de 30 minutes, et rien n’est envoyé."
+    ]
+  },
+  "decline": {
+    "title": "3. En refuser un",
+    "steps": [
+      "Dans la même conversation, envoyez : « Envoie à nouveau un e-mail à la même adresse pour dire que la livraison est désormais gratuite. » Une nouvelle carte <strong>E-mail à envoyer</strong> apparaît.",
+      "Appuyez sur <strong>Annuler</strong>. La carte se ferme et l’e-mail n’est pas envoyé. Pour obtenir un autre message, indiquez à Rédacteur de menu ce qu’il faut changer."
+    ]
+  },
+  "history": {
+    "title": "4. Retrouver vos décisions",
+    "text": [
+      "La carte ne reste pas dans la conversation une fois que vous y avez répondu. Le journal d’audit conserve la trace."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong>, puis <strong>Sécurité</strong>, puis <strong>Journal d’audit</strong>. Cela nécessite un propriétaire ou un administrateur de l’organisation.",
+      "Recherchez les entrées <strong>Approbation accordée</strong> et <strong>Approbation refusée</strong>. Vous pouvez restreindre la liste avec <strong>Quoi</strong>. Appuyez sur une entrée pour voir qui a décidé et quand."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela fonctionne",
+    "text": [
+      "C’est terminé lorsque le premier e-mail arrive dans votre boîte de réception, que le second n’arrive jamais et que le journal d’audit affiche les deux décisions. Si aucune carte n’apparaît, vérifiez ces points."
+    ],
+    "items": [
+      "L’agent dit qu’il ne peut pas envoyer d’e-mail. Vérifiez que <strong>Recevoir des e-mails</strong> et <strong>Peut rédiger des e-mails que vous envoyez</strong> sont tous deux activés. Voir <email>son adresse e-mail</email>.",
+      "Vous n’avez pas créé l’agent. La carte doit être traitée par le propriétaire de l’agent. Voir <ownership>qui peut modifier un agent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "<cards>Répondre à ce qu’un agent demande</cards>, y compris d’autres types de cartes.",
+      "<audit>Rechercher dans le journal d’audit</audit>.",
+      "<customer>Répondre aux clients depuis une seule boîte de réception</customer>."
+    ]
+  }
+}

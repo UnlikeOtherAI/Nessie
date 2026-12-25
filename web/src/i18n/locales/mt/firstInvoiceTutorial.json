@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se twaqqaf negozju tal-plumbing, Kettle Lane Plumbing, tibgħat fattura lil Marigold Café għal £120 għat-tibdil ta’ vit tal-ilma, tibgħat il-PDF bl-email u tirreġistra l-ħlas. Fl-aħħar ikollok fattura maħruġa b’il-flus allokati għaliha.",
+      "L-eżempju huwa negozjant individwali fir-Renju Unit li mhuwiex reġistrat għall-VAT, u klijent fir-Renju Unit. Jekk in-negozju tiegħek huwa reġistrat għall-VAT jew il-klijent tiegħek jinsab barra, aqra <countryRules>x’tkopri r-regoli tal-pajjiż</countryRules> qabel ma tibda. Il-VAT standard tar-Renju Unit jeħtieġ politika tal-punt tat-taxxa li Finanzi għadha ma tistax tirreġistra. Finanzi tiċċekkja dak li tidħol; ma tagħtix parir dwar it-taxxa, mela wieġeb b’dak li hu veru għan-negozju tiegħek."
+    ],
+    "items": [
+      "Tim li għandu Finanzi, bl-ebda entità tan-negozju għadha. Finanzi qed tiġi ppruvata ma’ numru limitat ta’ timijiet.",
+      "Permess minn amministratur tal-pjattaforma, mogħti f’Regoli tal-aċċess, biex jimmaniġġa entitajiet tan-negozju, emittenti, abbozzi ta’ fatturi, fatturi u pagamenti riċevuti. Sid jew amministratur tat-tim ma għandux dawn awtomatikament. Ara <access>min jista’ juża l-kotba</access>.",
+      "Rekord tan-<businesses>negozju</businesses> għal Marigold Café u rekord tal-<contacts>persuna</contacts> għall-kuntatt tiegħek hemm, b’indirizz tal-email, f’<strong>Clients</strong>.",
+      "<mailboxes>Mailbox maqsuma mat-tim</mailboxes> f’<strong>Mail</strong>.",
+      "Klijent li qabel jirċievi l-fatturi bl-email. Finanzi tistaqsi, u mhux se toħroġ din il-fattura altrimenti.",
+      "Ħin biex tibgħat il-fattura fil-jum li tiddatha. Finanzi tgħodd dak il-jum f’UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Waqqaf in-negozju tiegħek",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong>. Aqra <terms>it-termini ta’ Finanzi</terms> sal-aħħar, immarka l-erba’ dikjarazzjonijiet u agħżel <strong>Aċċetta u kompli</strong>. Jekk diġà aċċettathom qabel, Finanzi tinfetaħ minnufih.",
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Entitajiet tan-negozju</strong> u agħżel <strong>Żid entità tan-negozju</strong>. Daħħal <strong>Kettle Lane Plumbing</strong> bħala l-<strong>Isem tal-entità</strong>, agħżel <strong>United Kingdom</strong> taħt <strong>Pajjiż</strong> u <strong>Negozjant individwali</strong> taħt <strong>Tip ta’ entità</strong>, imbagħad agħżel <strong>Issejvja l-entità</strong>. In-negozju jidher fil-lista.",
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Emittent u numerazzjoni</strong> u agħżel <strong>Mla minn entità tan-negozju</strong>. Taħt <strong>Dettalji tan-negozju</strong>, żid <strong>Linja 1 tal-indirizz</strong>, <strong>Belt jew raħal</strong>, <strong>Kodiċi postali</strong> u <strong>Dettalji tal-kuntatt tal-emittent</strong>. Taħt <strong>Taxxa u regoli</strong>, iċċekkja li <strong>Reġistrazzjoni tal-VAT</strong> jgħid <strong>Mhux reġistrat għall-VAT</strong>, daħħal id-data li minnha dan kien veru f’<strong>Status tal-VAT validu minn</strong> u agħżel <strong>Ebda data ta’ tmiem</strong>. Taħt <strong>Dehra u logo</strong>, daħħal il-kont tiegħek taħt <strong>Dettalji tal-bank u tal-ħlas</strong>, imbagħad <strong>14</strong> f’<strong>Jiem default tal-ħlas</strong> u <strong>Il-ħlas dovut fi żmien 14-il ġurnata</strong> f’<strong>Termini default tal-ħlas</strong>. Agħżel <strong>Issejvja d-dettalji tal-emittent</strong>. Nessie turi <strong>Irreġistrat minn Finanzi.</strong>",
+      "Fit-tab <strong>Numerazzjoni</strong>, agħżel <strong>Fattura</strong> bħala <strong>Tip ta’ dokument</strong>, daħħal <strong>INV-</strong> f’<strong>Prefiss tan-numru</strong> u <strong>1</strong> f’<strong>L-ewwel numru</strong>, imbagħad agħżel <strong>Oħloq serje ta’ numerazzjoni</strong>. Is-serje tidher fil-lista."
+    ]
+  },
+  "draft": {
+    "title": "2. Ħejji l-fattura",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Fatturi</strong> u agħżel <strong>Fattura ġdida</strong>. Fit-tab <strong>Partijiet</strong>, agħżel <strong>Agħżel min għandu jitħallas</strong>, għażel Marigold Café u agħżel <strong>Ikkopja l-isem attwali f’dan l-abbozz</strong>. Mla <strong>Linja 1 tal-indirizz</strong>, <strong>Belt jew raħal</strong>, <strong>Kodiċi postali</strong> u <strong>Kodiċi tal-pajjiż</strong> (<strong>GB</strong>). Imbagħad agħżel <strong>Agħżel kuntatt għall-kunsinna</strong>, għażel il-kuntatt tiegħek u agħżel il-buttuna <strong>Uża</strong> li turi l-indirizz tal-email tagħhom.",
+      "Fit-tab <strong>Dokument</strong>, iċċekkja li l-munita hija <strong>GBP</strong>, id-data maħsuba tal-ħruġ hija llum, id-data tal-ħlas hija 14-il ġurnata wara u t-termini tal-ħlas huma mimlija. Fit-tab <strong>Lines</strong>, agħżel <strong>Żid linja</strong> u daħħal <strong>Tibdil tal-vit tal-kċina</strong>, kwantità <strong>1</strong>, prezz unitarju <strong>120.00</strong> u skont <strong>0</strong>. Agħżel <strong>Ebda kalkolu tat-taxxa</strong>."
+    ],
+    "after": [
+      "M’hemm l-ebda buttuna Save. L-abbozz jiġi salvat waħdu ladarba l-oqsma meħtieġa jkunu validi, u l-messaġġ ta’ fuqu jgħid imbagħad <strong>Salvat f’Finanzi.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Ħruġ u bgħatu",
+    "text": [
+      "Il-ħruġ għandu l-kontrolli tiegħu. In-numru jiġi riżervat l-ewwel, u l-fattura titqies maħruġa ladarba Finanzi jkollha rekord li bgħattha fil-jum tal-ħruġ tagħha."
+    ],
+    "steps": [
+      "Agħżel <strong>Irrevedi l-fattura salvata</strong>. Agħżel is-<strong>Serje tan-numerazzjoni</strong> tiegħek u wieġeb il-mistoqsijiet, u ħalli dawk fakultattivi vojta: it-tnejn li huma <strong>United Kingdom (GB)</strong>, tip ta’ min jirċievi <strong>Negozju</strong>, tip ta’ provvista <strong>Servizzi</strong>, status tal-provvista <strong>Lestuta</strong>, trattament tal-iskont <strong>Ebda</strong>, ħlas bikri <strong>Le</strong> u llum bħala <strong>Data tal-provvista</strong>. Agħżel <strong>Li jmiss</strong>: trattament tat-taxxa <strong>Domestiku, mhux reġistrat għall-VAT</strong>, status tal-identifikatur tat-taxxa <strong>Mhux assenjat</strong> (il-kafè f’dan l-eżempju m’għandux wieħed), bażi għad-data tal-ħlas <strong>Data maqbula</strong>, ftehim għad-dokument elettroniku <strong>Iva</strong> u llum bħala <strong>Data ppjanata tad-disponibbiltà tal-klijent</strong>. Agħżel <strong>Li jmiss</strong>, daħħal il-<strong>Tmiem tal-perjodu kontabilistiku</strong> għall-perjodu kurrenti tiegħek u <strong>Le</strong> għal żamma legali, imbagħad agħżel <strong>Iċċekkja dawn il-fatti</strong>.",
+      "Agħżel <strong>Ipprepara d-dokument innumerat</strong>, imbagħad <strong>Iftaħ il-preparazzjoni innumerata</strong>. Agħżel <strong>Niżżel PDF fiss</strong> u iċċekkjaħ. Il-paġna tgħid li n-numru huwa riżervat u l-ħruġ qed jistenna.",
+      "Agħżel <strong>Ibgħat il-PDF bl-email</strong>, agħżel il-mailbox tat-tim tiegħek, agħżel <strong>Irrevedi l-email</strong> u mbagħad <strong>Ibgħat email</strong>. Nessie tgħid li s-server tal-posta aċċetta l-email u Finanzi salvat it-trasmissjoni. Jekk tioffri <strong>Irreġistra t-trasmissjoni</strong> minflok, agħżilha.",
+      "Agħżel <strong>Iffinalizza l-ħruġ</strong>, imbagħad <strong>Ikkonferma l-ħruġ</strong>. Agħżel <strong>Iftaħ id-dokument maħruġ</strong>. Il-fattura issa tidher taħt <strong>Kollha maħruġa</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Irreġistra l-ħlas",
+    "text": [
+      "Agħmel dan meta l-£120 jaslu fil-bank tiegħek. Ir-reġistrazzjoni ma tiċċaqlaqx flus."
+    ],
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Pagamenti mirċevuti</strong> u agħżel <strong>Irreġistra flus mirċevuti</strong>. Agħżel Marigold Café b’<strong>Agħżel id-debitur</strong>, daħħal <strong>Marigold Café</strong> taħt <strong>Min ħallas verament</strong>, imbagħad <strong>120.00</strong>, <strong>GBP</strong> u d-data li fiha l-flus waslu. Agħżel <strong>Agħżel evidenza</strong>, ikteb ir-referenza mill-istatement tal-bank tiegħek, agħżel <strong>Uża din ir-referenza</strong>, imbagħad <strong>Irrevedi r-rekord</strong> u <strong>Ikkonferma r-rekord</strong>.",
+      "Agħżel <strong>Iftaħ il-pagament</strong>, imbagħad <strong>Allokah għal fattura</strong>. Agħżel il-fattura tiegħek, daħħal <strong>120.00</strong> u d-data, ħalli l-parti kontestata vojta, imbagħad agħżel <strong>Irrevedi r-rekord</strong> u <strong>Ikkonferma r-rekord</strong>."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Il-ħlas ma juri xejn għadu taħt <strong>Disponibbli biex jiġi allokat jew rifuż</strong>, u l-fattura tiegħek hija elenkata taħt <strong>Finanzi</strong> › <strong>Fatturi</strong> › <strong>Kollha maħruġa</strong>."
+    ],
+    "items": [
+      "Jekk il-fatti jiġu miċħuda jew il-ħruġ ma jkunx disponibbli, iċċekkja li d-data tal-ħruġ, id-data tal-provvista u d-data ppjanata tad-disponibbiltà huma llum, li t-tnejn l-indirizzi huma kompleti u li d-dati tal-istatus tal-VAT huma mimlija. Imbagħad iċċekkja <access>il-permessi</access> tiegħek. Aktar f’<issue>tħejjija u ħruġ</issue>.",
+      "Jekk <strong>Ibgħat il-PDF bl-email</strong> ma jidhirx jew ikun imblukkat, niżżel l-ewwel il-PDF fiss, iċċekkja li l-abbozz kellu kuntatt għall-kunsinna b’indirizz tal-email u li t-tim għandu mailbox maqsuma, u ibgħat fil-jum tal-ħruġ. Ara <email>l-bgħit tal-PDF bl-email</email>."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<credits>Ikkredita jew ikkanċella fattura</credits> jekk xi ħaġa fiha kienet ħażina.",
+      "<overdue>Ara x’hu dovut u x’għadda ż-żmien</overdue>.",
+      "<booksTutorial>Żomm kotba tal-flus u iċċekkjahom mal-bank</booksTutorial>."
+    ]
+  }
+}

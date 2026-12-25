@@ -27,7 +27,7 @@
       "items": [
         "<strong>Demandez, et il trouve le document.</strong> Un agent recherche les documents qu’il est autorisé à lire et répond à partir de ceux-ci.",
         "<strong>Regardez-le écrire.</strong> Lorsqu’un agent rédige un rapport, vous voyez le texte apparaître au fur et à mesure. Arrêtez-le à tout moment : rien n’est enregistré.",
-        "<strong>Un assistant à côté de chaque document.</strong> Appuyez sur <strong>Assistant</strong> sur n’importe quel document ouvert et demandez une modification ; l’agent modifie la page que vous regardez.",
+        "<strong>Un assistant à côté de chaque document.</strong> Appuyez sur <strong>Assistant de la page</strong> sur n’importe quel document ouvert et demandez une modification ; l’agent modifie la page que vous regardez.",
         "<strong>Des spreadsheets en direct.</strong> Un agent complète ou met en ordre un spreadsheet pendant que vous regardez les cellules changer, et chacun voit qui y travaille."
       ]
     },
@@ -61,7 +61,7 @@
         "Glissez-y quelques fichiers : une grille tarifaire, un contrat, les notes du mois dernier.",
         "Dans une conversation, demandez à votre Assistant personnel de les lire et de rédiger une synthèse d’une page dans le même dossier. Regardez-le écrire.",
         "Ouvrez la synthèse, appuyez sur <strong>Modifier</strong> et changez une ligne. Puis ouvrez <strong>Historique des versions</strong> pour voir les deux versions.",
-        "Faites un clic droit sur la synthèse, choisissez <strong>Partage…</strong> et partagez-la avec un collègue."
+        "Faites un clic droit sur le résumé, choisissez <strong>Partager</strong> et partagez-le avec un collègue."
       ],
       "after": [
         "Chaque étape est expliquée dans les guides : <documents>Documents</documents>, <spreadsheets>Spreadsheets</spreadsheets> et <folderSync>Synchroniser les documents avec votre ordinateur</folderSync>."

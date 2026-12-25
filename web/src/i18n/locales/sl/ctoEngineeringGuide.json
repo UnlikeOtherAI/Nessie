@@ -226,6 +226,16 @@
         "<strong>Diagnostika retrospektiv iz sledi zagonov</strong><br/>Preglejte žarišča napak orodij, ponavljajoče se zanke poskusov in učinek pravil pred in po",
         "<code>nessie_retro_run_traces</code>",
         "Branje<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Programerske seje</strong><br/>Berete seje T3, zaganjate in urejate niti ter zahtevate uvoz prejšnje zgodovine T3. Odobritev, vpis in potrditev na računalniku ostanejo pri vas",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Branje / Pisanje<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Gradnje</strong><br/>Navede gradnje ekipe in prebere eno. Ustaviti gradnjo lahko samo kdo, ki ima nadzor, na njeni strani v Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Branje<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Primer: pregled in prilagoditev projekta iz Claude Code ali Codex",

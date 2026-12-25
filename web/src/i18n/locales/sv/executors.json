@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Skrivningar går till en kopia, och bara en person publicerar dem",
       "draft": "En agent skriver aldrig till dina filer. <code>file.write</code> skapar ett avgränsat träd med kopiering vid skrivning under Nessie Computers egen tillståndskatalog, knutet till körningen, och senare läsningar och listningar för den körningen ser utkastet. Gästarbete, inklusive kodsessioner, använder samma kopiering-vid-skrivning-arbetsyta.",
-      "promote": "Att tillämpa ett utkast på den riktiga arbetsytan är en enda operation — <code>workspace.promote</code> — och det är den enda värdskrivningen i systemet. Den har inget schema mot modeller alls: ingen agent, ingen assistent och ingen sökväg som anropare anger kan göra ett utkast till en värdskrivning. I stället öppnar en person <strong>Dina granskade utkast</strong>, trycker på <strong>Granska publicering</strong> och bekräftar med sitt nuvarande lösenord. Servern kontrollerar sedan det bekräftade granskningsdigestet, manifestdigestet, den ursprungliga körningen, användaren och agenten, auktorisationsrevisionen, operationsbidraget och den aktiva lokala policyn innan den skapar kommandot. På maskinen bygger Nessie Computer om manifestet själv och vägrar ett digest som ändrats — så en redigering som gjordes efter granskningen kan inte smyga in på granskningens godkännande.",
+      "promote": "Att tillämpa ett utkast på den riktiga arbetsytan är en enda åtgärd — <code>workspace.promote</code> — och det är den enda skrivningen till värddatorn i systemet. Den har inget schema som modellen kan se: ingen agent, ingen assistent och ingen sökväg från anroparen kan göra om ett utkast till en skrivning på värddatorn. I stället öppnar en person <strong>Dina granskade utkast</strong>, trycker på <strong>Granska och tillämpa</strong> och bekräftar med sitt nuvarande lösenord. Servern kontrollerar sedan den bekräftade granskningssumman, manifestets summa, körningen, användaren och agenten som skapade utkastet, behörighetsrevisionen, åtkomsten för åtgärden och den aktiva lokala policyn innan kommandot skapas. På datorn bygger Nessie Computer manifestet på nytt själv och vägrar en summa som har ändrats. En redigering som görs efter granskningen kan alltså inte smyga sig in på granskningens godkännande.",
       "apply": "Själva tillämpningen är beskrivningsbaserad och journalförd. Den inbyggda hjälpfunktionen får arbetsytans rot och utkastet som redan öppnade katalogbeskrivare, aldrig som sökvägar; den validerar varje komponent med operationer utan att följa länkar, vägrar symboliska länkar, hårda länkar, specialfiler och monteringsövergångar, och håller en allt-eller-återställ-journal så att en krasch antingen slutför det validerade manifestet eller återställer originalet innan något annat körs."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Vad en operatör beviljar, och hur de tar tillbaka det",
       "exact": "Behörigheten att använda en dator är inte en enda omkopplare. En agent kan anropa en operation bara när den har ett bidrag för den <em>exakta</em> datorn och den <em>exakta</em> operationen, <em>och</em> den vanliga logiska verktygspolicyn tillåter det, <em>och</em> körningens omfång stämmer, <em>och</em> maskinens egen lokala policy tillåter det. Att bevilja en dator en operation auktoriserar alltså ingenting på en annan, och ingenting når längre än vad maskinens ägare tillåter på den.",
       "immediate": "Agentåtkomst och delning träder båda i kraft direkt på själva sidan, utan något godkännandesteg, lösenordsfråga eller steg för ny autentisering. På datorns flik <strong>Agenter</strong> slår en chef på eller av en agents åtkomst till maskinen direkt; under <strong>Personer</strong> ger de en person Kan använda eller Admin, eller utökar användningen till ett projekt eller alla i det aktuella teamet, på samma sätt. I din egen assistentkonversation — bara där, aldrig i en delad kanal, ett schemalagt jobb eller en annan agents körning — kan assistenten i stället förbereda en ändring av agentåtkomst eller tilldelning, vilket lägger ett bekräftelsekort i den konversationen; ingenting ändras förrän du trycker på Tillåt åtkomst på det, och chattext är aldrig en bekräftelse.",
-      "password": "Två ändringar kräver fortfarande att du anger ditt nuvarande lösenord på nytt i ögonblicket för bekräftelsen: en assistentförberedd tilldelning som ger en person, snarare än en agent, maskinen; och en stående policy som låter kollegor starta kommandon på den som dess ägare, policyn för obevakat ärendearbete. Att koppla bort eller ta bort en maskin frågar avsiktligt inte efter något av det, eftersom en nödbroms aldrig får vara svårare att nå än det den stoppar. Publicering av ett granskat utkast kräver alltid det. Granskningsloggen registrerar den handlande personen och assistentens inblandning separat.",
+      "password": "Två ändringar kräver fortfarande att du skriver in ditt nuvarande lösenord när du bekräftar: en tilldelning som assistenten förberett och som ger en person, i stället för en agent, datorn; och tillämpningen av ett granskat utkast. Att koppla bort eller ta bort en dator frågar medvetet inte efter lösenordet, eftersom en nödbroms aldrig får vara svårare att nå än det den stoppar. Granskningsloggen registrerar den handlande personen och assistentens inblandning var för sig.",
       "states": "En dator rör sig genom en liten, explicit uppsättning tillstånd:",
       "lifecycle": "Öppna <strong>Stäng av eller ta bort</strong> på datorns sida. Använd <strong>Stäng av tills vidare</strong> för att stoppa nytt arbete och <strong>Slå på</strong> för att återuppta. <strong>Koppla från</strong> avslutar parningen. <strong>Ta bort från Nessie</strong> tar också bort datorn från listan. Om du pausade den på datorn återupptar du den där."
     }
@@ -258,6 +258,46 @@
       "Öppna en rad för <strong>Översikt</strong>, datorns anslutningsstatus och vad den kan göra. Använd <strong>Sessioner</strong> i rubriken för att hitta sessioner på dina datorer.",
       "För ett projekts datorer öppnar du projektets <strong>Inställningar</strong> › <strong>Datorer</strong>. Om en lokal mappändring behöver ditt godkännande använder du <strong>Granska ändringar</strong> ovanför listan.",
       "<strong>Online</strong> betyder att maskinen är ansluten. Kontrollera <strong>Personer</strong> och <strong>Agenter</strong> på datorns sida för åtkomst. Om maskinen är <strong>Offline</strong> eller <strong>Avstängd</strong> följer du <recovery>Få en dator online igen</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Kontrollera och byt namn på en dator",
+    "text": [
+      "Varje dator har en egen sida med flikarna <strong>Översikt</strong>, <strong>Agenter</strong>, <strong>Personer</strong>, <strong>Sessioner</strong> och <strong>Aktivitet</strong>, och <strong>Synk</strong> när du kan se dokumentsynken. Överst på sidan visas om den är online, dess operativsystem, när den sågs senast och hur du kan använda den."
+    ],
+    "steps": [
+      "Öppna datorn under <strong>Datorer</strong>.",
+      "För att byta namn, tryck på namnet överst på sidan, skriv det nya namnet och bekräfta. Bara datorns administratörer kan byta namn på den.",
+      "Läs <strong>Just nu</strong> på fliken <strong>Översikt</strong>: datorns status och hur många sessioner som körs. <strong>Visa sessioner</strong> öppnar dem.",
+      "Läs <strong>Angivet i Nessie</strong> för att se namnet, <strong>Agenter som får använda den</strong> och <strong>Vem som kan använda den</strong>. Administratörer kan ändra dem med <strong>Välj agenter</strong> och <strong>Ändra</strong>.",
+      "Läs avsnittet under rubriken <strong>Angivet på</strong> följt av datorns namn för vad som tillåtits på själva maskinen: <strong>Mappar agenter får läsa</strong>, <strong>Program agenter får köra (kommandoradsverktyg)</strong>, <strong>Appar agenter får använda</strong> och <strong>AI som körs på den här datorn</strong>. Du ändrar dessa i Nessie Computer på den maskinen, inte i Nessie, och bara datorns administratörer ser listorna."
+    ],
+    "after": [
+      "I Nessie Desktop erbjuder datorn du använder också <strong>Starta eller stoppa Nessie Computer på den här enheten</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Se vad en dator har gjort",
+    "steps": [
+      "Öppna datorn och välj <strong>Aktivitet</strong>.",
+      "Under <strong>Väntar på ditt godkännande</strong> väljer du <strong>Granska ändringar</strong> för att se på ändringar en agent gjort i en kopia av en av dina mappar. Dina riktiga filer förblir oförändrade tills du godkänner dem.",
+      "Under <strong>Nyligen</strong>, som datorns administratörer ser, läser du vad som har körts: <strong>Webbläsare i din Chrome</strong>, <strong>Kodningssession</strong> eller <strong>Arbete i mappkopior</strong>, och om det startar, kör, är klart, har misslyckats, tappat anslutningen eller behöver titta på.",
+      "Välj <strong>Öppna konversationen</strong> för att se var arbetet begärdes."
+    ]
+  },
+  "localApps": {
+    "title": "Använd lokala appar på en dator",
+    "text": [
+      "Lokala appar är andra program på datorn som erbjuder verktyg till agenter, till exempel Kelpie, T3 Code och verktygsservrar som redan är inställda för Claude Code eller Codex och körs på själva maskinen. I ett nyligen anslutet team är varje installerad lokal app på från början tills någon stänger av den. Ett team som anslöts tidigare behåller bara det dess ägare angav. En dator erbjuder högst åtta."
+    ],
+    "steps": [
+      "Öppna <strong>Åtkomst</strong> › <strong>Lokala appar</strong> i Nessie Computer på maskinen och stäng av allt agenter inte ska använda.",
+      "I Nessie ser administratörer under datorns <strong>Översikt</strong> vilka lokala appar som finns och vilka som inte är installerade eller inte kunde starta.",
+      "I en konversation väljer du <strong>Kör på en dator</strong>. Välj en <strong>Agent</strong>, ställ in <strong>Vad den får göra</strong> på <strong>Lokala appar på den här datorn</strong>, välj en <strong>Dator</strong>, skriv en <strong>Instruktion</strong> och välj <strong>Starta datorkörning</strong>.",
+      "Medan agenten har de lokala apparna visar meddelanderutan datorns namn och när de upphör. Välj <strong>Avsluta</strong> för att stoppa tidigare."
+    ],
+    "after": [
+      "Agenten behåller de lokala apparna för dina senare meddelanden i den konversationen. Det upphör när du väljer <strong>Avsluta</strong>, efter två timmar utan användning eller tolv timmar sammanlagt, eller när datorn stängs av eller kopplas bort eller din åtkomst dras in. Bara personen som startade det ser <strong>Avsluta</strong>. Programmets egna inställningar stannar på datorn, och Nessie får bara appens namn."
     ]
   }
 }

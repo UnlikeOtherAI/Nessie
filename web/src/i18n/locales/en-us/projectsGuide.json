@@ -9,9 +9,9 @@
     "title": "Where to find them",
     "items": [
       "<strong>Projects</strong> in the main navigation lists the projects in your team. Expand one to reach its <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
-      "<strong>Browse all projects</strong>, under the list, shows projects in your current team, including public projects you have not joined.",
+      "<strong>Browse all projects</strong>, under the list, opens the <strong>All projects</strong> page. It shows the public projects of your current team, including ones you have not joined, and the projects you are in. Protected projects you are not in are not listed, unless you are an organization owner or admin.",
       "<strong>New project</strong>, under the list, and <strong>Create new</strong> → <strong>Project</strong> both start a new one.",
-      "On a phone, use the expanded project in <strong>Projects</strong> to choose its section."
+      "On a phone, use the expanded project in <strong>Projects</strong> to choose its section; see <phone>Boards and projects on a phone</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projects shared with another team",
     "text": [
-      "When a board in a project is shared with another team, that team's small picture appears beside the project's name in lists and at the top of the project. A board you received shows the picture of the team it came from."
+      "When a board in a project is shared with another team, that team’s small picture appears beside the project’s name in lists and at the top of the project. A board you received shows the picture of the team it came from. Sharing is something a person does on purpose; see <share>Share a board with another team</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Name, description and picture",
     "text": [
-      "Under <strong>Settings</strong> → <strong>General</strong>, change the project's <strong>Name</strong>, <strong>Description</strong> or <strong>Project picture</strong>. Choose an emoji or upload a picture. Changes save as you make them."
+      "Change the project’s <strong>Name</strong>, <strong>Description</strong>, or <strong>Project picture</strong> under <strong>Settings</strong> → <strong>General</strong>. The menu on the project’s row in <strong>Projects</strong> opens the same page with <strong>Project settings</strong>. Changes save as you make them."
+    ],
+    "steps": [
+      "Open the project's <strong>Settings</strong> → <strong>General</strong>.",
+      "To rename it, type the new <strong>Name</strong>.",
+      "For an emoji picture, choose <strong>Choose emoji</strong>, or <strong>Change emoji</strong> if it already has one, and pick one.",
+      "For a photo, choose <strong>Upload photo</strong>, or <strong>Replace photo</strong>. Drag the picture to position it, zoom with the slider, and choose <strong>Use photo</strong>."
+    ],
+    "after": [
+      "A project has an emoji or a photo, not both: choosing one replaces the other. Photos can be PNG or JPG files, and square images work best."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Live verification",
-    "text": "In Project Settings, enter the deployed API address, such as https://api.nessie.works, and select an optional test board in your team. For a manual Forgejo merge record, also set that project’s Forgejo repository URL. A ticket that requires live verification stays open until its live Evals pass. If a person needs to finish a step, complete it and select Check again."
+    "text": [
+      "Live verification keeps a ticket out of Done until a check against the deployed site has passed, so a merged change counts as finished only once it works where people use it."
+    ],
+    "steps": [
+      "Open the project’s <strong>Settings</strong> → <strong>Live verification</strong>.",
+      "Under <strong>Deployed site</strong>, enter the HTTPS address of the deployed API. It has to report which revision it is running.",
+      "If checks will create tickets, choose a <strong>Test project (optional)</strong> and a <strong>Test board</strong>.",
+      "Fill in <strong>Forgejo repository</strong> only if you want to record Forgejo merges by hand.",
+      "Choose <strong>Save</strong>."
+    ],
+    "after": [
+      "To save these settings you need to be a team owner or admin who can also change the project. Once the first site is saved, the project requires live verification. <strong>Clear target</strong> removes the site, and tickets that require a check wait until you set one again."
+    ]
   },
   "qualityReadiness": {
     "title": "Software trackability gaps and engineering signals",
     "text": [
       "On software projects, <strong>Overview</strong> shows four calm operational cards when something needs attention — <strong>Needs your action</strong>, <strong>Live engineering pulse</strong>, <strong>Customer and production pressure</strong>, and <strong>Repeated agent mistakes</strong> (with one-click <strong>Mark kept</strong> and <strong>Retire</strong> actions) — plus missing trackability checks for bug tracking, crash reporting (such as Sentry), server monitoring, product analytics or customer feedback, a live verification target, and <code>development.md</code>. Each row links straight to the setup screen.",
       "Choose <strong>Not needed</strong> on any item that does not apply, or hide checks for non-software projects. Restore dismissed items or turn checks on for a new project in <strong>Settings</strong> → <strong>General</strong>. See <cto>CTO & engineering</cto> for the full playbook, retro and MCP guide."
+    ]
+  },
+  "star": {
+    "title": "Star a project",
+    "text": [
+      "Starring keeps the projects you use most at the top of <strong>Projects</strong>. Stars are your own; they do not change what anybody else sees."
+    ],
+    "steps": [
+      "In <strong>Projects</strong>, choose the star on the project’s row. In the phone and tablet apps, open the menu on the row and add it to <strong>Starred</strong> there.",
+      "The project moves into <strong>Starred</strong>, above the other projects.",
+      "To remove the star, open the menu on the project’s row in <strong>Starred</strong> and choose to remove it from <strong>Starred</strong>."
+    ],
+    "after": [
+      "An archived project has no star."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Invite a guest to a project",
+    "text": [
+      "A guest is someone from outside the team who works only in the projects you choose. Team owners and admins can invite one from the project; <guests>Invite a guest to chosen projects</guests> says what a guest can see."
+    ],
+    "steps": [
+      "Open the project’s <strong>Settings</strong> → <strong>People</strong> and choose <strong>Invite a guest</strong>.",
+      "Enter their email address, check that the right projects are checked, and choose <strong>Send invitation</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Share a computer with a project",
+    "text": [
+      "A computer connected with Nessie Computer can be shared with a project, so that its members can use it for that project’s work. <computers>Nessie Computer</computers> explains how to connect one."
+    ],
+    "steps": [
+      "Open the project’s <strong>Settings</strong> → <strong>Computers</strong> and choose <strong>Share a computer</strong>.",
+      "Choose one of the computers you connected. It opens on its <strong>People</strong> tab. For a computer someone else shared with you as an administrator, choose <strong>All computers</strong> and open it from there.",
+      "Under <strong>Projects</strong>, choose the project in <strong>Choose a project</strong> and then <strong>Add project</strong>."
+    ],
+    "after": [
+      "Sharing a computer with a project also lets the team’s administrators manage it. To stop, choose <strong>Remove</strong> beside the project on the same tab."
+    ]
+  },
+  "liveEvals": {
+    "title": "Add a live check to a ticket",
+    "steps": [
+      "Open the ticket and find <strong>Evals</strong>.",
+      "Write the check in <strong>New eval</strong>.",
+      "Choose an <strong>Eval method</strong>.",
+      "Choose <strong>Add eval</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Checklist",
+        "meaning": "An ordinary Eval that a person or agent checks off. It is not a live check."
+      },
+      {
+        "term": "HTTPS response",
+        "meaning": "Nessie requests the <strong>Request path</strong> on the deployed site and looks for the <strong>Expected response text</strong> in a successful reply."
+      },
+      {
+        "term": "Create and archive a sandbox ticket",
+        "meaning": "Nessie creates a scratch ticket on the test board through the deployed site, reads it, and archives it. This works only when the deployed site is the same Nessie you are working in."
+      },
+      {
+        "term": "Observed flow",
+        "meaning": "Somebody other than the writer of the change tries it and records what happened. Under <strong>Possible blocked step</strong> you can say that it may <strong>Needs a person to click</strong>, <strong>Needs a device</strong>, or <strong>Needs an external account or key</strong>."
+      }
+    ],
+    "after": [
+      "Anyone who can change the project can add a live check. Changing or removing one is for team owners and admins. A ticket already in Done has to be reopened first. A live check makes the ticket require verification even before the project has a deployed site."
+    ]
+  },
+  "liveResults": {
+    "title": "Run the check and read the result",
+    "text": [
+      "The <strong>Live verification</strong> box on the ticket shows the state, the deployed site, the merged and deployed commits, and the result of each check."
+    ],
+    "steps": [
+      "Wait until the deployed site serves the merged change, then choose <strong>Check again</strong>. Anyone who can edit the ticket can do this.",
+      "For an observed flow, choose the outcome, write the <strong>Observed result</strong>, and choose <strong>Record result</strong>. Team owners and admins, and the assigned tester agent, can record it.",
+      "If a step is blocked, do that step yourself, choose <strong>Check again</strong>, and record the new outcome."
+    ],
+    "terms": [
+      {
+        "term": "Set up verification",
+        "meaning": "The project has no deployed site yet. The ticket stays out of Done."
+      },
+      {
+        "term": "Waiting for deployment",
+        "meaning": "The site is not yet serving the merged change."
+      },
+      {
+        "term": "Awaiting live verification",
+        "meaning": "The deployed revision is confirmed. The live Evals still need to pass."
+      },
+      {
+        "term": "Live check failed",
+        "meaning": "The ticket is back in In progress. Read the failure before preparing a fix."
+      },
+      {
+        "term": "Live-blocked",
+        "meaning": "Somebody has to complete a step. The ticket stays out of Done."
+      },
+      {
+        "term": "Verified live",
+        "meaning": "The checks passed and the ticket can move to Done."
+      }
+    ],
+    "after": [
+      "Team owners and admins also see <strong>Merge record and tester</strong> on the ticket. There they choose the <strong>Writer agent</strong> and an <strong>Independent tester agent</strong>, then <strong>Assign tester</strong>. An agent that wrote the change cannot test it.",
+      "For a ticket whose work was not delivered through a connected repository, and in a project with a Forgejo repository set, they can also enter the <strong>Merged Forgejo pull request</strong> and the full <strong>Merged commit</strong>, then choose <strong>Record merge</strong>. The ticket shows who recorded it and says <strong>Merge not confirmed with the host</strong>."
     ]
   }
 }

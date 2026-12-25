@@ -36,10 +36,25 @@
       "steps": [
         "Open <strong>Zoeken</strong> in de bovenbalk en typ minstens twee tekens.",
         "Kies <strong>Volledige tekst</strong> om naar de ingevoerde woorden te zoeken, of <strong>Semantisch</strong> om waar beschikbaar ook overeenkomsten op betekenis mee te nemen.",
-        "Open een document uit de resultaten van <strong>Kennis</strong>. Zoeken gebruikt het geselecteerde team en je toegang."
+        "Open een document uit de resultaten van <strong>Documenten</strong>. Zoeken gebruikt het geselecteerde team en je toegang."
       ],
       "after": [
-        "Ontbreekt een geüpload bestand in de resultaten, klik dan met de rechtermuisknop op de rij en open <strong>Info opvragen</strong>. <strong>Doorzoekbaar</strong> toont of Nessie het heeft geïndexeerd of waarom dat niet kon."
+        "Ontbreekt een geüpload bestand in de resultaten, open dan <getInfo>Info opvragen</getInfo> om te zien of Nessie het heeft geïndexeerd of waarom dat niet kon."
+      ]
+    },
+    "getInfo": {
+      "title": "Zien wie een bestand kan zien en of zoeken het vindt",
+      "steps": [
+        "Klik met de rechtermuisknop op een document, bestand, map of ruimte en kies <strong>Info opvragen</strong>, of selecteer het en druk op Ctrl+I (Cmd+I op een Mac).",
+        "Lees de details. Druk op het pad naast <strong>Waar</strong> om naar die map te gaan, of druk op <strong>Delen</strong> om te wijzigen wie toegang heeft."
+      ],
+      "items": [
+        "<strong>Soort</strong>, <strong>Grootte</strong>, <strong>Aangemaakt</strong> en <strong>Gewijzigd</strong> beschrijven het item. Een map toont ook wat hij <strong>Bevat</strong>.",
+        "<strong>Op schijf</strong> verschijnt wanneer het item meer opslagruimte gebruikt dan zijn grootte, bijvoorbeeld omdat eerdere versies worden bewaard.",
+        "<strong>Delen</strong> zegt in gewone woorden wie het kan zien.",
+        "<strong>Zoeken</strong> zegt <strong>Doorzoekbaar</strong>, <strong>Indexeren…</strong> of <strong>Zoekindex voorbereiden…</strong>. Voor een map telt het wat doorzoekbaar is, wat nog wordt geïndexeerd en wat niet is geïndexeerd.",
+        "<strong>Indexeren mislukt</strong> betekent dat Nessie het niet kon lezen. Druk op <strong>Opnieuw proberen</strong>, of kies <strong>Opnieuw indexeren</strong> in het menu van het item als je het kunt bewerken.",
+        "<strong>Niet geïndexeerd</strong> geeft de reden: het document is nog een concept, het bestand is van een soort die niet doorzocht kan worden, het is groter dan 128 MiB, er is geen tekst in gevonden, of een spreadsheet heeft nog geen opgeslagen versie."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Een document schrijven en publiceren",
       "steps": [
         "Open het document en druk op <strong>Bewerken</strong>.",
-        "Schrijf. Koppen, lijsten, tabellen, links en afbeeldingen werken allemaal, en je wijzigingen worden opgeslagen terwijl je typt.",
+        "Schrijf. In een bestaand document worden je wijzigingen opgeslagen terwijl je typt.",
         "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Concepten.</strong> Een document met de markering <strong>Concept</strong> is nog niet gepubliceerd. Zoeken vindt het pas als het is gepubliceerd. Wijzigingen worden in hetzelfde concept opgeslagen totdat je het publiceert.",
         "<strong>Labels.</strong> Typ labels onder de tekst; een komma of spatie maakt elk een tag waarop je documenten kunt vinden.",
         "<strong>Links tussen documenten.</strong> Typ <strong>[[</strong> en het begin van een titel om naar een ander document te linken. Bestaat het nog niet, dan biedt Nessie aan het te maken. Een document toont de documenten die ernaar linken onder <strong>Gelinkt vanaf</strong>.",
-        "<strong>Bijlagen.</strong> <strong>Bijlage toevoegen</strong> onderaan een document voegt er een bestand aan toe, zonder het in de map te zetten.",
-        "<strong>Assistent.</strong> De knop <strong>Assistent</strong> rechtsboven opent een agent naast het document. Hij leest het document waarop je bent en kan het voor je bewerken, via dezelfde Bewerken en opslaan die jij gebruikt."
+        "<strong>Pagina-assistent.</strong> De knop <strong>Pagina-assistent</strong> rechtsboven opent een agent naast het document. Die leest het document waar je op staat en kan het voor je bewerken, via dezelfde Bewerken en opslaan die jij gebruikt."
+      ]
+    },
+    "format": {
+      "title": "Tekst opmaken",
+      "text": [
+        "De balk boven de tekst heeft <strong>Vet</strong>, <strong>Cursief</strong>, <strong>Kop 1</strong>, <strong>Kop 2</strong>, <strong>Opsomming</strong>, <strong>Genummerde lijst</strong>, <strong>Citaat</strong>, <strong>Code in regel</strong>, <strong>Codeblok</strong>, <strong>Koppelen</strong> en <strong>Document koppelen</strong>."
+      ],
+      "items": [
+        "Om een weblink toe te voegen, selecteer je de woorden, druk je op <strong>Koppelen</strong>, typ je het adres en druk je op Enter. Een leeg adres verwijdert de link.",
+        "De balk heeft geen knop voor tabellen of afbeeldingen. Tabellen en afbeeldingen die al in een document staan, worden er wel mee getoond.",
+        "Een nieuw document wordt pas opgeslagen wanneer je op <strong>Publiceren</strong> of <strong>Opslaan als concept</strong> drukt. Je kunt een opmerking bij de wijziging toevoegen om te zeggen wat het is.",
+        "In een opgeslagen document geeft <strong>Meer documentacties</strong> → <strong>Deze versie een naam geven…</strong> de huidige tekst een naam."
+      ]
+    },
+    "attachments": {
+      "title": "Een bestand aan een document toevoegen",
+      "steps": [
+        "Open het document.",
+        "Druk op <strong>Bijlage toevoegen</strong> en kies één bestand.",
+        "Het bestand staat onder <strong>Bijlagen</strong>, onder de tekst, met het aantal bijgevoegde bestanden."
+      ],
+      "items": [
+        "Wissel tussen <strong>Lijstweergave</strong> en <strong>Rasterweergave</strong>. Open een voorbeeld, download een bestand of verwijder het uit de lijst. Bij verwijderen wordt eerst gevraagd.",
+        "Zodra een document een bijlage heeft, kun je ook een ander bestand naar de lijst slepen.",
+        "Een bijlage hoort bij het document. Hij verschijnt niet in de map. Toevoegen en verwijderen vereist het recht om te bewerken."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Voorbeelden.</strong> Pdf’s, afbeeldingen, video, audio en tekstbestanden openen in Documenten. Andere Office-bestanden, boeken en lange bestanden openen als doorzoekbare tekstweergave; download het bestand voor de oorspronkelijke indeling.",
         "<strong>Word-documenten.</strong> Upload een .docx-bestand om de tekst en basisstructuur ervan te importeren in een bewerkbaar Nessie-document. De opmaak kan afwijken. Het originele bestand blijft beschikbaar om te downloaden, ook nadat je het document hebt bewerkt.",
         "<strong>Spreadsheetbestanden.</strong> Een geüpload .xlsx-, .csv- of .tsv-bestand wordt hier een spreadsheet die je kunt bewerken. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Tekstbestanden.</strong> Markdown-, HTML- en platte tekstbestanden kun je ter plaatse bewerken met <strong>Markdown bewerken</strong>, <strong>HTML bewerken</strong> of <strong>Tekstbestand bewerken</strong>.",
+        "<strong>Tekstbestanden.</strong> Open een Markdown-bestand en druk op <strong>Bewerken</strong> om het te wijzigen. Een HTML-bestand opent met zijn code en de pagina, beschreven onder <websiteCode>de code van de pagina</websiteCode>.",
         "<strong>Een nieuwe versie van een bestand.</strong> Bewerk je een bestand in een andere app, kies dan in het bestandsmenu <strong>Nieuwe versie uploaden…</strong> en selecteer het herziene bestand. De link en versiegeschiedenis blijven eraan gekoppeld.",
         "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>View archive contents</strong>. <strong>Unarchive</strong> zet die in een nieuwe map ernaast. Je kunt het ZIP-bestand bewaren om het later te downloaden. Het oorspronkelijke archief blijft na het uitpakken op zijn plaats."
+      ]
+    },
+    "longFile": {
+      "title": "Zoeken in een lang bestand",
+      "text": [
+        "Boeken, lange bestanden en Office-bestanden die niet zijn geïmporteerd, openen als een <strong>Leesbaar voorbeeld</strong>: de tekst van het bestand, verdeeld in delen."
+      ],
+      "steps": [
+        "Typ in <strong>Dit bestand doorzoeken</strong> en druk op <strong>Zoeken</strong>.",
+        "Druk naast een treffer op <strong>Deel lezen</strong> om dat deel te openen, of typ een nummer in <strong>Deel</strong> en druk op <strong>Ga</strong>."
+      ],
+      "after": [
+        "Kon Nessie het voorbeeld niet klaarmaken, druk dan op <strong>Voorbereiding opnieuw proberen</strong>. Een bestand van meer dan 128 MiB heeft geen voorbeeld: download het in plaats daarvan."
+      ]
+    },
+    "workbooks": {
+      "title": "Onderzoek op een Excel-bestand rij voor rij bijhouden",
+      "text": [
+        "Uploaden van een .xlsx-bestand met <strong>Uploaden…</strong> maakt er een spreadsheet van. Een Excel-bestand dat nog een bestand is, zoals een bestand dat in een gesprek is opgeslagen, opent als een <strong>Werkmapvoorbeeld</strong>. Kies een <strong>Werkblad</strong>, of typ een getal bij <strong>Ga naar rij</strong> en druk op <strong>Ga</strong>. Het oorspronkelijke bestand blijft ongewijzigd."
+      ],
+      "steps": [
+        "Druk op <strong>Rijen verwerken</strong> om een batchtaak in te stellen die het bestand doorloopt. Zie <taskSets>batchtaken</taskSets>.",
+        "Druk op <strong>Voortgangsspreadsheet koppelen</strong> en kies de spreadsheet waarin je agents hun onderzoek bijhouden. Het eerste werkblad heeft de kolommen <strong>Brongegevensrij</strong> en <strong>Onderzoeksstatus</strong> nodig, en er moet een opgeslagen versie zijn. Je hebt het recht nodig om het bestand te bewerken.",
+        "Druk op <strong>Voortgang vernieuwen</strong> om de laatste opgeslagen versie te lezen. Het voorbeeld toont de status naast elke rij."
+      ],
+      "items": [
+        "<strong>Brongegevensrij</strong> is het rijnummer in het oorspronkelijke Excel-bestand, waarbij de kopregel als rij 1 telt.",
+        "<strong>Onderzoeksstatus</strong> accepteert Niet gestart, Onderzoeken, Voltooid, Duplicaat, Opnieuw proberen, Geblokkeerd of Overgeslagen.",
+        "<strong>Gemarkeerde kopie downloaden</strong> slaat de waarden van het werkblad op, met de voortgang erbij. Opmaak, formules en andere werkbladen blijven in de oorspronkelijke download.",
+        "Een CSV-, TSV-, SQLite-, JSON- of JSONL-bestand heeft <strong>Verwerken met batchtaak</strong> onder <strong>Meer bestandsacties</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Wat te doen als de opslag vol is",
+      "text": [
+        "De strook onderaan Documenten toont hoeveel opslag je organisatie heeft gebruikt en, als er een limiet is ingesteld, die limiet."
+      ],
+      "items": [
+        "Wanneer de opslag bijna vol is, waarschuwt een upload met <strong>Dit kan je opslag overschrijden</strong> en zegt hij hoeveel er nog over is.",
+        "Een bestand dat niet past, toont <strong>Niet geüpload — opslag is vol</strong>, en bestanden die erachter wachten, kunnen <strong>Overgeslagen — opslag is vol</strong> tonen. Een kopie toont <strong>Niet gekopieerd — opslag is vol</strong>.",
+        "Om ruimte vrij te maken, verwijder je geüploade bestanden die je niet meer nodig hebt. Hun versies worden er met het bestand uit de opslag verwijderd. Een document archiveren houdt zijn opslag wel vast.",
+        "Een eigenaar of beheerder van de organisatie kan de limiet verhogen via <strong>Admin</strong> → <strong>Gebruik van bewerkingen</strong>, onder <strong>Opslagquota</strong>. Een leeg veld betekent onbeperkt."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframes",
       "text": [
         "Een wireframe is een eenvoudige schets van een website of app: wat er op elke pagina staat en hoe de pagina’s samenhangen, voordat iemand kleuren kiest. Kies <strong>Nieuw</strong> → <strong>Wireframe</strong> en beschrijf het zoals je een website zou beschrijven. De pagina’s verschijnen een voor een terwijl ze worden getekend.",
-        "Volg links in het voorbeeld of kies een pagina uit de lijst ernaast. <strong>Point & ask</strong>, <strong>Undo</strong> en <strong>Redo</strong> werken zoals bij een website. <strong>Cards</strong> en <strong>Lines</strong> veranderen hoe het wireframe wordt getekend voor iedereen die het opent, en <strong>Fullscreen</strong> toont een pagina op zichzelf.",
+        "Volg links in het voorbeeld, of kies een pagina uit de lijst ernaast. <strong>Point & ask</strong>, <strong>Ongedaan maken</strong> en <strong>Redo</strong> werken zoals op een website. <strong>Cards</strong> en <strong>Lines</strong> veranderen hoe het wireframe wordt getekend voor iedereen die het opent, en <strong>Volledig scherm</strong> toont een pagina op zichzelf. Op een smal scherm druk je op <strong>Bestanden</strong> om de lijst met pagina’s te openen.",
         "Het gesprek is alleen van jou. Opgeslagen wijzigingen verschijnen voor iedereen die het wireframe kan openen."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Wie wat kan zien",
       "text": [
-        "Waar een document staat, bepaalt wie het kan zien. Open <strong>Info opvragen</strong>, of <strong>Delen…</strong> in het menu, om het antwoord voor elk document in gewone woorden te zien."
+        "Waar een document staat, bepaalt wie het kan zien. Open <strong>Info opvragen</strong>, of <strong>Delen</strong> in het menu ervan, om het antwoord voor elk document in gewone woorden te zien."
       ],
       "items": [
         "<strong>Mijn documenten</strong> — alleen jij, plus iedereen met wie je een document deelt.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Een document uit Mijn documenten delen",
       "steps": [
-        "Klik met de rechtermuisknop op het document, bestand of de map en kies <strong>Delen…</strong>.",
+        "Klik met de rechtermuisknop op het document, bestand of de map en kies <strong>Delen</strong>.",
         "Kies een persoon onder <strong>Een persoon toevoegen…</strong>.",
         "Kies <strong>Kan bekijken</strong> om hen het te laten lezen en downloaden, of <strong>Kan bewerken</strong> om hen het ook te laten wijzigen.",
         "Druk op <strong>Gereed</strong>. Ze zien het meteen onder <strong>Gedeeld met mij</strong>; niemand hoeft het goed te keuren."
@@ -216,6 +297,31 @@
       "after": [
         "Iemand die jouw document kan bewerken, kan het nog steeds niet delen, verplaatsen, publiceren of verwijderen. Hun wijzigingen worden als versies onder hun naam opgeslagen, en jij publiceert ze. Ook inhoud die je later aan de gedeelde map toevoegt, valt onder de deling. Beheer de toegang in het team waartoe het document behoort. Ontvangers zien alleen documenten en namen van mappen waartoe ze toegang hebben. Gedeelde documenten verschijnen niet in het zoeken van de andere persoon.",
         "Als je een document rechtstreeks met iemand deelt, kan een doel dat namens die persoon wordt uitgevoerd de tekst lezen zolang het document gedeeld blijft. De ontvanger kan het opgeslagen antwoord in het gesprek over het doel lezen zolang het document gedeeld blijft en de ontvanger toegang heeft tot de overige bronnen."
+      ]
+    },
+    "removeShared": {
+      "title": "Iets verwijderen uit Gedeeld met mij",
+      "steps": [
+        "Open <strong>Gedeeld met mij</strong> en klik met de rechtermuisknop op het item.",
+        "Kies <strong>Verwijderen uit Gedeeld met mij</strong>."
+      ],
+      "after": [
+        "Dit beëindigt het delen voor jou meteen, zonder nog eens te vragen. Wil je het item terug, vraag dan de persoon die het deelde om het opnieuw met je te delen."
+      ]
+    },
+    "projectRead": {
+      "title": "Het project een gepubliceerde versie laten lezen",
+      "text": [
+        "Een gepubliceerd document in een project kan worden beperkt tot mensen die mogen lezen waarop het is gebaseerd, zoals een privégesprek dat een agent heeft gebruikt. Publiceren alleen maakt het niet open voor iedereen in het project."
+      ],
+      "steps": [
+        "Open het gepubliceerde document.",
+        "Druk onder de titel op <strong>Laat … dit lezen</strong>, met de naam van het project erin.",
+        "Lees de getoonde tekst, die precies is wat het project zal zien, en druk op <strong>Delen</strong>."
+      ],
+      "after": [
+        "Iedereen in het project kan die gepubliceerde tekst dan lezen, en e-mailantwoorden die je hebt toegestaan kunnen eruit citeren. Concepten en de bestanden waaruit het komt, blijven privé. Een nieuwe gepubliceerde versie heeft een nieuwe controle nodig.",
+        "Druk in hetzelfde dialoogvenster op <strong>Delen stoppen</strong> om het terug te nemen. Je moet het document kunnen beheren en alles kunnen lezen waarop het is gebaseerd."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Deel een document of bestand met iemand die geen Nessie-account heeft. Je kunt een team- of projectdocument delen dat je kunt openen en bewerken, of een document dat je bezit onder <strong>Mijn documenten</strong>, als je team delen via link toestaat. Gevoelige documenten en documenten die privé zijn voor een agent, kunnen zo niet worden gedeeld."
       ],
       "steps": [
-        "Klik in Documenten of de bestanden van een agent met de rechtermuisknop op het bestand en kies Delen.",
+        "Klik in Documenten of in de bestanden van een agent met de rechtermuisknop op het bestand en kies <strong>Delen</strong>.",
         "Beperk het aantal downloads (standaard drie), stel een eindtijd in of geef iedereen met de link of één ontvanger toegang. Die ontvanger heeft een code uit de eigen mailbox nodig. De link verloopt één uur na de eerste download.",
-        "Maak de link en kopieer of e-mail deze. De ontvanger opent de pagina en kiest Downloaden. In hetzelfde venster kunt u het delen stoppen."
+        "Maak de link, en kopieer hem of stuur hem per e-mail vanuit het dialoogvenster. De ontvanger opent de pagina en kiest <strong>Downloaden</strong>. Je kunt het delen stoppen in hetzelfde dialoogvenster."
       ],
       "after": [
         "Een link kan latere versies van het document tonen. Hij stopt met openen wanneer het document is gearchiveerd, verwijderd of gevoelig is gemaakt. Verplaatsen naar een ander team trekt de link in.",
-        "Een eigenaar of beheerder van de organisatie kan in het geselecteerde team <strong>Beveiliging</strong> → <strong>Documenten delen</strong> openen. Door daar het delen via links uit te schakelen, blokkeren bestaande links zolang de instelling uitstaat. Kies <strong>Delen stoppen</strong> bij een specifieke link om die URL permanent buiten gebruik te stellen. Het document opnieuw delen maakt een nieuwe URL."
+        "Een eigenaar of beheerder van de organisatie kan in het geselecteerde team <strong>Beveiliging</strong> → <strong>Documenten delen</strong> openen. Door daar het delen via links uit te schakelen, blokkeren bestaande links zolang de instelling uitstaat. Kies <strong>Delen stoppen</strong> bij een specifieke link om die URL permanent buiten gebruik te stellen. Het document opnieuw delen maakt een nieuwe URL.",
+        "Onder <strong>Documentdelen</strong> zorgt <strong>Hetzelfde voor elk team</strong> ervoor dat teams niet anders kiezen dan de organisatie. De lijst van documenten die via link zijn gedeeld in het geselecteerde team staat er ook, elk met <strong>Delen stoppen</strong>."
+      ],
+      "items": [
+        "Een geschreven document heeft ook de schakelaar <strong>Iedereen met de link kan bekijken</strong>, die het toont aan iedereen die het adres heeft, zonder in te loggen. Bij een webpagina staat de schakelaar eerst, en de downloadopties staan onder <strong>Het bestand om te downloaden in plaats daarvan verzenden</strong>.",
+        "Spreadsheets, mappen en wireframes kunnen nog niet via link worden gedeeld. Het dialoogvenster zegt dat, en ook wanneer je organisatie het delen via link heeft uitgeschakeld.",
+        "Een item met een link is in zijn map en in <strong>Info opvragen</strong> gemarkeerd als <strong>Gedeeld via link</strong>.",
+        "Bestaat een link maar kan hij niet meer worden geopend, dan staat de schakelaar op <strong>Deze link behouden</strong>. Zet hem uit om het adres buiten gebruik te stellen.",
+        "De ontvanger heeft geen account nodig. Voor een link die tot één adres is beperkt, drukt de ontvanger op <strong>Stuur me een code per e-mail</strong>, voert de <strong>Downloadcode</strong> uit zijn inbox in en drukt op <strong>Downloaden</strong>. Een geschreven document met afbeeldingen wordt gedownload als ZIP-bestand."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Hernoemen</strong> (F2) wijzigt de naam op dezelfde plek.",
         "<strong>Verplaatsen naar…</strong> opent een mapkiezer. Je kunt items ook naar een map slepen. Zou de verplaatsing wijzigen wie het kan zien, dan zegt Nessie wie het daarna ziet en vraagt het eerst.",
         "<strong>Verwijderen</strong> vraagt één keer bij een enkel document of een kleine map. Een map met meer erin, of meerdere items tegelijk, vraagt een tweede keer, omdat alles erin voor iedereen wordt verwijderd. Verwijderen kan niet ongedaan worden gemaakt."
+      ]
+    },
+    "copyItems": {
+      "title": "Documenten naar een andere map kopiëren",
+      "text": [
+        "Je kunt kopiëren tussen mappen op het hoogste niveau: Mijn documenten, projectmappen, ruimten en de documenten van agents. Binnen één daarvan kun je items verplaatsen maar niet kopiëren."
+      ],
+      "steps": [
+        "Klik met de rechtermuisknop op een item en kies <strong>Verplaatsen naar…</strong>, of selecteer eerst meerdere items.",
+        "Open een andere map op het hoogste niveau en kies waar de items naartoe moeten.",
+        "Lees wie ze daar gaat zien, en druk daarna op <strong>Hier kopiëren</strong>. <strong>Hier verplaatsen</strong> verplaatst ze in plaats daarvan."
+      ],
+      "items": [
+        "Je kunt items ook naar de andere map slepen, waarna wordt gevraagd <strong>Hier verplaatsen</strong> of <strong>Hier kopiëren</strong>. Houd Alt ingedrukt (Option op een Mac) terwijl je loslaat om meteen te kopiëren. Kun je de originelen alleen lezen, dan is slepen de manier om ze te kopiëren.",
+        "Een kopie is een nieuw document met de huidige tekst, de labels en de bijlagen. Het heeft geen versiegeschiedenis, opmerkingen, notities of delen. Vanuit een gepubliceerd document wordt de gepubliceerde tekst gekopieerd.",
+        "Nessie weigert een overdracht die beperkte inhoud aan meer mensen zou tonen, en het zegt <strong>Niet gekopieerd — opslag is vol</strong> wanneer er geen ruimte is."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Een document archiveren",
+      "steps": [
+        "Open het document.",
+        "Druk op <strong>Meer documentacties</strong> en kies <strong>Document archiveren</strong>.",
+        "Bevestig met <strong>Document archiveren</strong>."
+      ],
+      "after": [
+        "Het document verlaat zijn map en de versiegeschiedenis blijft bewaard. Documenten heeft geen knop om het terug te halen, dus archiveer alleen wat je klaar bent. Het menu verschijnt als je het document kunt beheren."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "Een ZIP bevat maximaal 500 items en 60 MiB. Hij bevat de inhoud van geselecteerde mappen die je kunt lezen. Documenten komen aan als Markdown of HTML, spreadsheets als .xlsx, wireframes als .wf.zip en bestanden in hun oorspronkelijke indeling. Is de selectie te groot, download dan kleinere batches."
       ]
     },
+    "keyboard": {
+      "title": "Werken met het toetsenbord",
+      "text": [
+        "In de weergaven <strong>Kolommen</strong> en <strong>Lijst</strong> selecteer je een item en gebruik je deze toetsen. Waar Ctrl staat, gebruik je Cmd op een Mac."
+      ],
+      "items": [
+        "Omhoog en Omlaag verplaatsen de selectie, met Shift om een reeks te selecteren. Home en End springen naar het eerste en laatste item.",
+        "Enter opent het item. Rechts opent een map en Links gaat terug.",
+        "Typ het begin van een naam om ernaar te springen.",
+        "F2 hernoemt, Delete verwijdert na een vraag, en Esc heft de selectie op.",
+        "Ctrl+A selecteert alles, Ctrl+I opent <strong>Info opvragen</strong> en Ctrl+Shift+N maakt een nieuwe map. Een browser kan Ctrl+Shift+N voor zichzelf houden.",
+        "Shift+F10 of de Menutoets opent het menu van het item."
+      ]
+    },
     "phone": {
       "title": "Op je telefoon",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Met de knop + maak je een nieuw document. Het menu maakt mappen, spreadsheets, tabellen en wireframes, importeert een spreadsheet en uploadt bestanden.",
-        "Tik op een regel om erin te schrijven. De knoppen erboven maken de woorden op die je selecteert, of wat je daarna typt. Je kunt documenten publiceren en versies een naam geven. Niet-opgeslagen woorden blijven op de telefoon. Een document met inhoud die de app niet kan bewerken, opent alleen-lezen.",
+        "Tik op een regel om erin te schrijven. De knoppen erboven maken de woorden die je selecteert of die je daarna typt op, en de editor biedt ook <strong>Takenlijst</strong>, <strong>Scheidingslijn</strong>, <strong>Tabel</strong>, <strong>Onderstrepen</strong> en <strong>Doorhalen</strong>. Je kunt documenten publiceren en versies een naam geven.",
         "In de apps kun je spreadsheets maken, importeren en bewerken. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
         "Tekstbestanden kun je bewerken. Geluid en video spelen af op de pagina van het bestand zelf. Pdf’s en afbeeldingen openen in de viewer van de telefoon. Een HTML-bestand heeft <strong>Preview</strong> en <strong>Code</strong>, en wat je in Code wijzigt, wordt vanzelf opgeslagen. De app tekent de pagina zelf en voert de scripts ervan nooit uit, dus in een browser kan die er anders uitzien; druk op <strong>Downloaden</strong> om het bestand op te slaan en daar te openen. SVG-bestanden worden ook weergegeven, en wireframes openen met werkende pagina’s en links. Tik op een SVG-bestand om in te zoomen.",
         "<strong>Bewerken met agent</strong> bij een wireframe of een HTML-bestand opent een chat met een agent die het kan wijzigen. De chat is alleen van jou. Iedereen die het bestand kan openen, ziet wat is opgeslagen. Al het andere staat in het menu <strong>Meer</strong> onder <strong>Details</strong>: versies, opmerkingen, delen en bij een wireframe <strong>Cards</strong> of <strong>Lines</strong>.",
         "Om een notitie toe te voegen, houd je je vinger op een alinea om woorden te selecteren en tik je op <strong>Notitie toevoegen</strong>. Tik op een gemarkeerde passage om de notitie te lezen en te reageren. Loopt de selectie over een regeleinde heen, dan hoort de notitie bij de woorden ervoor. In een codeblok kun je geen woorden selecteren voor een notitie.",
-        "<strong>Versiegeschiedenis</strong> toont één tekst in plaats van twee kolommen. Verwijderde woorden hebben een minteken en zijn doorgestreept. Toegevoegde woorden hebben een plusteken en zijn onderstreept."
+        "<strong>Versiegeschiedenis</strong> toont één tekst in plaats van twee kolommen. Verwijderde woorden hebben een minteken en zijn doorgestreept. Toegevoegde woorden hebben een plusteken en zijn onderstreept.",
+        "Een document met inhoud die de app niet kan bewaren, opent om te lezen. <strong>Toch bewerken</strong> vraagt eerst, omdat opslaan weghaalt wat de editor niet kan bewaren.",
+        "Woorden die niet zijn opgeslagen, blijven op de telefoon. Ze verschijnen als <strong>Niet-opgeslagen tekst op dit apparaat</strong>, waar <strong>Mijn tekst herstellen</strong> ze terugzet.",
+        "Het menu van een item heeft <strong>Verplaatsen of kopiëren</strong>. <strong>Delen</strong> bevat openbare en downloadlinks, en een gepubliceerd projectdocument biedt <strong>Laat het project dit lezen</strong>.",
+        "Een Excel-bestand heeft het <strong>Werkmapvoorbeeld</strong>, <strong>Rijen verwerken</strong> en de gekoppelde voortgangsspreadsheet."
+      ]
+    },
+    "ownWindow": {
+      "title": "Een document in een eigen venster openen",
+      "text": [
+        "In de <desktop>Nessie-desktopapp</desktop> krijgt een document of bestand dat je opent een eigen venster, met zijn naam als titel. Het heeft dezelfde bijlagen, versiegeschiedenis, opmerkingen en editor, zonder de zijbalk. In een browser openen documenten naast je mappen."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Opgeslagen versies en het aanmaken blijven zolang het document bestaat. Hernoemen, verplaatsen, archiveren en publiceren worden 31 dagen bewaard, en de lijst zegt vanaf welke datum ze kan antwoorden. Een ingekorte lijst zegt dat; ze ziet er nooit compleet uit."
       ]
     },
+    "research": {
+      "title": "Onderzoek met DeepWater",
+      "text": [
+        "DeepWater onderzoekt een vraag en schrijft een rapport dat je in Documenten kunt openen. Start het met <strong>Onderzoek</strong> naast het berichtveld in een gesprek, of onder <strong>Docs</strong>. Zie <deepwater>Onderzoeken met DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agents en documenten",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Zie wie er in een document zit",
       "text": [
         "Wanneer anderen — personen of agents — hetzelfde document of dezelfde spreadsheet open hebben, verschijnen hun foto’s bovenaan, en is hun plek in de tekst gemarkeerd. Houd de muis boven een foto om te zien waar ze zijn."
+      ]
+    },
+    "connected": {
+      "title": "Wat ChatGPT of Claude met je documenten kan doen",
+      "text": [
+        "Een programma dat je koppelt, werkt als jij, binnen de rechten die je het geeft. Zie <connect>ChatGPT en Claude koppelen</connect>."
+      ],
+      "items": [
+        "ChatGPT en Claude kunnen documenten tonen en lezen, concepten maken en bewerken, en spreadsheets wijzigen.",
+        "Claude en andere programma’s die zijn gekoppeld aan Nessies volledige connector kunnen ook documenten doorzoeken, vragen om een concept te publiceren ter goedkeuring door jou, bestanden uploaden, wireframes bewerken en met tabellen werken.",
+        "Ze kunnen zien hoe documenten via link worden gedeeld en een link stoppen, als jij dat toestaat. Ze kunnen er geen maken."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Goed om te weten",
       "items": [
         "Documenten horen bij één team. Niets uit een ander team verschijnt hier, ook niet voor eigenaars en beheerders van de organisatie.",
-        "Een verwijderd document kan niet worden hersteld. Een gearchiveerd document is uit zijn map verdwenen, maar zijn versies worden bewaard.",
+        "Een verwijderd document kan niet worden hersteld. Een <archive>gearchiveerd</archive> document bewaart zijn versies, maar Documenten heeft geen knop om het terug te halen.",
         "Agents volgen dezelfde toegang als personen. Een agent die niet in een ruimte mag, kan wat erin staat niet lezen, wie er ook vraagt.",
         "Verbonden AI-apps zoals ChatGPT en Claude kunnen je documenten als jou lezen en bewerken. Zie <connect>ChatGPT en Claude koppelen</connect>."
-      ]
-    },
-    "research": {
-      "title": "Onderzoek met DeepWater",
-      "text": [
-        "Open <strong>Onderzoek</strong> naast het berichtveld in een gesprek of antwoordthread, of onder <strong>Documenten</strong>. Is het niet beschikbaar, volg dan de instelinstructies; een organisatie-eigenaar of beheerder kan het voor het team inschakelen."
-      ],
-      "steps": [
-        "Voer je vraag en achtergrond in en maak een plan met DeepWater. Beantwoord de planner om de hoofdstukken te verfijnen. Controleer de voorstellen voordat je begint.",
-        "Kies de onderzoeksdiepte, het detailniveau van de hoofdstukken en de rapporttaal. Geavanceerde instellingen omvatten zoekkwaliteit, brontalen, actualiteit en schrijfstijl. Diepte bepaalt de onderzoeksinspanning; hoofdstukdetail is geen exact aantal woorden. Wijzigingen worden met je volgende antwoord of bij het starten verzonden.",
-        "Kies een volledig rapport of alleen een samenvatting en start. De onderzoekskaart wordt in het gesprek bijgewerkt. Je kunt een opgeslagen samenvatting openen terwijl het volledige rapport wordt gemaakt. Open het resultaat in Documenten om bronverwijzingen te bekijken, of download het rapport en de bronnen."
-      ],
-      "items": [
-        "Annuleren vraagt om een stop; wacht op bevestiging. Gestopt onderzoek kan niet worden hervat. Opnieuw importeren slaat een bestaand resultaat opnieuw op, zonder het onderzoek te herhalen. Is je toegang gewijzigd, volg dan de instructies om nieuw onderzoek te starten.",
-        "Je nog niet gestarte onderzoeksopdracht is privé. Publicatie op research.deepwater.live staat standaard uit; inschakelen maakt het voltooide rapport openbaar.",
-        "Bij rapportdetail kiest Proefschrift voor uitputtende hoofdstukken met uitgebreidere uitwerking en beoordeling van het bewijsmateriaal. Dat kan langer duren; de lengte staat niet vast. De onderzoeksdiepte blijft onafhankelijk. Alleen samenvatting slaat het eindrapport over, ook het proefschrift. Laat DeepWater kiezen geeft beide detailinstellingen terug aan de planner."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Het menu Nieuw: Map, Document, Spreadsheet, Website, Wireframe en Uploaden.",
-      "caption": "Nieuw voegt een map, document, spreadsheet, website of wireframe toe, of uploadt bestanden."
+      "caption": "Nieuw voegt een map, document, spreadsheet, tabel, website of wireframe toe, of uploadt bestanden."
     },
     "website": {
       "alt": "De website van een café naast de chat met de Web Designer. De kop van de pagina is aangewezen en het bericht “Maak dit korter en centreer het” wordt zo verzonden.",

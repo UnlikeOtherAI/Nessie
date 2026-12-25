@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Înregistrați banii și păstrați chitanțele",
+    "text": [
+      "Registrul de casă ține conturile echipei dvs., banii înregistrați intrați și ieșiți din ele și chitanțele din spatele fiecărei cheltuieli. Vă dă un sold pe care îl puteți verifica față de banca dvs."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "text": [
+      "Deschideți <strong>Finanțe</strong>, apoi sub <strong>Bani intrați și ieșiți</strong>:"
+    ],
+    "items": [
+      "<strong>Conturi</strong> pentru conturi și solduri.",
+      "<strong>Tranzacții</strong> pentru bani intrați, ieșiți și între conturi. Butoanele sale <strong>Șabloane de tranzacții</strong> și <strong>Înregistrări programate</strong> deschid acele liste.",
+      "<strong>Chitanțe</strong> pentru chitanțe.",
+      "<strong>Salariul și cheltuielile mele</strong> ca să depuneți o chitanță proprie."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Acceptați termenii Finance și aveți un rol în registrul de casă: vezi <finance>Finanțe</finance>. Un cititor poate doar să vadă; un contabil poate înregistra și edita.",
+      "Dacă echipa dvs. are mai multe afaceri, registrul de casă arată afacerea implicită."
+    ]
+  },
+  "accounts": {
+    "title": "Adăugați și gestionați conturi",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Conturi</strong> și alegeți <strong>Adăugați contul</strong>.",
+      "Introduceți <strong>Nume</strong>, <strong>Monedă</strong>, <strong>Dată</strong> și <strong>Sold inițial</strong>. Moneda nu mai poate fi schimbată ulterior.",
+      "Alegeți <strong>Adăugați contul</strong>. Contul apare cu soldul său.",
+      "Deschideți un cont ca să vedeți <strong>Stare</strong>, <strong>Sold inițial</strong>, <strong>Sold</strong> și tranzacțiile. Ca să vedeți soldul dintr-o zi anterioară, setați <strong>Până la</strong> în filtre și aplicați. Apare ca <strong>Sold până la data selectată</strong>.",
+      "Alegeți <strong>Gestionați contul</strong> ca să <strong>Redenumește contul</strong>, <strong>Arhivează contul</strong> sau <strong>Reactivează contul</strong>. Încheiați programările viitoare ale contului înainte să-l arhivați."
+    ],
+    "after": [
+      "Un cont arhivat păstrează istoricul și soldul. Reactivați-l ca să înregistrați din nou pe el."
+    ]
+  },
+  "record": {
+    "title": "Înregistrați bani intrați, ieșiți sau între conturi",
+    "text": [
+      "O tranzacție înregistrează banii care s-au mutat deja."
+    ],
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Tranzacții</strong> și alegeți <strong>Înregistrați tranzacția</strong>. Puteți porni și dintr-un cont.",
+      "Alegeți <strong>Contul</strong> și introduceți <strong>Data</strong>, <strong>Descrierea</strong> și <strong>Suma</strong>. Folosiți o sumă pozitivă pentru bani intrați și una negativă pentru bani ieșiți.",
+      "Dacă doriți, alegeți un <strong>Furnizor</strong> sau o <strong>Chitanță de cheltuială</strong>.",
+      "Alegeți <strong>Înregistrați tranzacția</strong>. Finance confirmă că a fost salvată în registrul de casă al echipei."
+    ],
+    "after": [
+      "Pentru bani mutați între conturile dvs., alegeți <strong>Înregistrați transferul</strong>. Alegeți <strong>Contul</strong> și <strong>Cont destinatar</strong>, apoi introduceți <strong>Data</strong>, <strong>Descrierea</strong> și <strong>Suma</strong>. Dacă monedele sunt diferite, introduceți și <strong>Suma primită</strong>. Un <strong>Comision de transfer</strong> opțional este înregistrat separat ca cheltuială. Transferul înregistrează doar mutarea; faceți-o la banca dvs."
+    ]
+  },
+  "reverse": {
+    "title": "Corectați o tranzacție",
+    "steps": [
+      "Deschideți înregistrarea din <strong>Tranzacții</strong> sau din contul ei.",
+      "Alegeți <strong>Stornați tranzacția</strong> sau <strong>Stornați transferul</strong>.",
+      "Introduceți <strong>Data</strong> și <strong>Motivul stornării</strong> și confirmați. Finance adaugă o înregistrare opusă și o păstrează pe cea originală."
+    ],
+    "after": [
+      "Stornarea unui transfer compensează ambele conturi și orice comision înregistrat.",
+      "Eliminați mai întâi asocierea cu un extras bancar, verificând ambele conturi în cazul unui transfer. Într-o perioadă închisă, redeschideți mai întâi extrasul. Dacă înregistrarea provine dintr-o chitanță, deschideți chitanța și anulați-o în schimb."
+    ]
+  },
+  "categories": {
+    "title": "Clasificați și etichetați tranzacțiile",
+    "text": [
+      "Categoriile spun pentru ce au fost banii. Etichetele adaugă propriile dvs. etichete."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Categorii și etichete</strong>. Alegeți <strong>Adăugați categorie</strong> și introduceți un <strong>Nume</strong> și un <strong>Tip</strong> (<strong>Cheltuială</strong>, <strong>Venit</strong> sau <strong>Comision de transfer</strong>), sau alegeți <strong>Adăugați etichetă</strong>.",
+      "Deschideți o tranzacție și, sub <strong>Categorii și etichete</strong>, alegeți <strong>Editați categoriile și etichetele</strong>.",
+      "Alegeți o categorie și adăugați etichetele dorite. Ca să împărțiți suma între categorii, alegeți <strong>Adăugați o împărțire</strong>. Părțile au același semn și se adună la suma tranzacției, în moneda ei.",
+      "Alegeți <strong>Salvați clasificarea</strong>. <strong>Istoricul clasificării</strong> arată valorile anterioare și cine le-a schimbat, atunci când numele lor este disponibil."
+    ],
+    "after": [
+      "Transferurile între conturile dvs. pot primi etichete, dar nu pot fi clasificate pe categorii.",
+      "În setări puteți alege <strong>Redenumește</strong>, <strong>Arhivează</strong> sau <strong>Restaurează</strong> pentru o categorie sau o etichetă. Cele arhivate rămân pe tranzacțiile trecute, dar nu mai pot fi atribuite din nou. Selectați un nume ca să vedeți tranzacțiile care i se potrivesc."
+    ]
+  },
+  "templates": {
+    "title": "Refolosiți o tranzacție cu un șablon",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Tranzacții</strong>, alegeți <strong>Șabloane de tranzacții</strong>, apoi <strong>Șablon nou</strong>.",
+      "Alegeți <strong>Tipul tranzacției</strong>: <strong>Venit</strong>, <strong>Cheltuială</strong> sau <strong>Transfer</strong>. Introduceți un <strong>Nume</strong>, <strong>Contul</strong> și valorile implicite pe care vreți să le refolosiți. Un transfer are și un <strong>Cont destinatar</strong>.",
+      "Salvați-l. Șablonul apare în listă.",
+      "Deschideți-l și alegeți <strong>Folosiți șablonul</strong>. Se deschide o înregistrare nouă cu aceste valori. Verificați data și sumele, apoi înregistrați-o."
+    ],
+    "after": [
+      "Deschideți un șablon și alegeți <strong>Editați șablonul</strong> ca să-l modificați, sau <strong>Arhivează șablonul</strong> ca să-l scoateți din listă. Tranzacțiile deja înregistrate rămân."
+    ]
+  },
+  "schedules": {
+    "title": "Programați o intrare care se repetă",
+    "text": [
+      "O programare vă reamintește când o intrare este scadentă. Nimic nu se înregistrează până nu confirmați."
+    ],
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Tranzacții</strong>, alegeți <strong>Înregistrări programate</strong>, apoi <strong>Program nou</strong>.",
+      "Alegeți <strong>Tipul tranzacției programate</strong> (<strong>Înregistrare</strong> sau <strong>Transfer</strong>), <strong>Contul</strong>, <strong>Descrierea</strong> și <strong>Suma</strong>. Pentru o înregistrare, o sumă negativă înseamnă bani ieșiți.",
+      "Setați prima <strong>Dată</strong>, <strong>Frecvența</strong> (<strong>Zile</strong>, <strong>Săptămâni</strong>, <strong>Luni</strong> sau <strong>Ani</strong>) și <strong>Se repetă la fiecare</strong>.",
+      "Sub <strong>Se încheie</strong>, alegeți <strong>Fără dată de încheiere</strong>, <strong>La o dată de încheiere</strong> sau <strong>După un număr de apariții</strong>.",
+      "Verificați <strong>Următoarele apariții</strong> și salvați.",
+      "Când o înregistrare este scadentă, deschideți programarea și alegeți <strong>Înregistrează intrarea</strong>, apoi confirmați descrierea și suma. Sau alegeți <strong>Sări peste intrare</strong>."
+    ],
+    "after": [
+      "Pentru programările lunare și anuale, <strong>Când ziua lipsește</strong> oferă <strong>Folosiți ultima zi a lunii</strong> sau <strong>Sari peste luna aceea</strong>. <strong>Fusul orar</strong> începe cu UTC; introduceți-l pe al dvs., de exemplu Europe/London.",
+      "Puteți alege <strong>Editați programarea</strong> ca să modificați datele viitoare, <strong>Puneți programarea în pauză</strong>, <strong>Reluați programarea</strong> sau <strong>Anulați programarea</strong>. Când o reluați, alegeți <strong>Păstrați datele ratate pentru verificare</strong> sau <strong>Sari peste datele anterioare</strong>. <strong>Istoricul aparițiilor</strong> arată ce s-a întâmplat cu fiecare dată."
+    ]
+  },
+  "receipts": {
+    "title": "Depuneți o chitanță și înregistrați cheltuiala",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong> și alegeți <strong>Adăugați chitanța</strong>.",
+      "Atașați <strong>Fișierul original</strong> cu <strong>Alegeți fișierul</strong>: XML, PDF, JPEG sau PNG, până la 10 MiB. Pe telefon puteți folosi <strong>Faceți o fotografie a chitanței</strong>. Verificați să fie lizibile data și totalul.",
+      "Dacă doriți, alegeți <strong>Citiți detaliile chitanței</strong> ca să completați comerciantul, data, moneda, totalul și TVA-ul tipărit. Folosește modelul echipei dvs., poate genera costuri și nu funcționează pentru XML. Verificați fiecare valoare.",
+      "Introduceți <strong>Descrierea</strong>, <strong>Data</strong>, <strong>Moneda</strong> și <strong>Suma</strong> de pe chitanță, plus eventualul <strong>Furnizor salvat</strong> și alte detalii, apoi salvați. Dacă fișierul este deja depus, alegeți <strong>Deschideți chitanța păstrată</strong>.",
+      "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un <strong>Cont</strong> în moneda chitanței și <strong>Data plății</strong>. Cheltuiala este înregistrată, iar chitanța trece la <strong>Înregistrată</strong>."
+    ],
+    "after": [
+      "Filele <strong>În așteptarea înregistrării</strong>, <strong>Înregistrată</strong>, <strong>Anulată</strong> și <strong>Toate înregistrările</strong> filtrează lista. Selectați fișierul original ca să-l vedeți sau să-l descărcați. <strong>Editați chitanța</strong> modifică o chitanță care nu este încă înregistrată.",
+      "Ca să anulați o chitanță, eliminați mai întâi orice asociere bancară, deschideți-o și alegeți <strong>Anulați chitanța</strong>. Introduceți un <strong>Motiv</strong> și o <strong>Dată de corecție</strong> dacă a fost înregistrată o cheltuială. Originalul rămâne în <strong>Istoricul chitanțelor</strong>. Anularea necesită o permisiune proprie.",
+      "O chitanță atașată unei facturi de furnizor se gestionează din factură. Vezi <financeSuppliers>Furnizori și facturi</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Detaliați o chitanță pe rânduri",
+    "steps": [
+      "Deschideți o chitanță care nu este încă înregistrată și mergeți la <strong>Rânduri de articole</strong>.",
+      "Alegeți <strong>Adăugați un rând de chitanță</strong> sau <strong>Editați rândurile</strong>.",
+      "Pentru fiecare rând, introduceți cantitatea și prețul unitar, alegeți dacă <strong>Prețul de pe chitanță</strong> este <strong>Înainte de TVA</strong> sau <strong>Inclusiv TVA</strong> și setați <strong>Tratamentul fiscal</strong> și <strong>Cota de TVA (%)</strong>.",
+      "Salvați. Rândurile trebuie să se adune la suma chitanței înainte să puteți înregistra sau lega cheltuiala."
+    ]
+  },
+  "suggest": {
+    "title": "Alegeți categoria cheltuielii",
+    "steps": [
+      "Pe chitanță, mergeți la <strong>Categoria cheltuielii</strong>.",
+      "Alegeți <strong>Sugerează categoria</strong> ca să întrebați modelul echipei dvs., apoi acceptați sugestia după ce o verificați cu originalul. Sau alegeți <strong>Alegeți o categorie</strong> și apoi <strong>Salvați categoria</strong>."
+    ],
+    "after": [
+      "Categoria se aplică cheltuielii când o înregistrați sau o legați. Adăugați mai întâi categoriile în <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Categorii și etichete</strong>. Dacă fișierul nu poate fi citit sau nu este disponibil niciun model, alegeți dvs. categoria."
+    ]
+  },
+  "matching": {
+    "title": "Legați o chitanță de o cheltuială deja înregistrată",
+    "steps": [
+      "Deschideți o chitanță neînregistrată și alegeți <strong>Găsiți o cheltuială existentă</strong>. Sau deschideți o cheltuială de ieșire din <strong>Tranzacții</strong> și alegeți <strong>Găsiți o chitanță</strong>.",
+      "Selectați fișa potrivită și alegeți <strong>Asociați chitanța</strong>. Suma și moneda trebuie să coincidă, iar dacă ambele indică un furnizor, trebuie să fie același."
+    ],
+    "after": [
+      "Rândurile chitanței trebuie să se adune, iar perioada de casă trebuie să fie deschisă. Legarea nu modifică niciun sold sau nicio asociere bancară, iar originalul rămâne pe chitanță.",
+      "Ca s-o anulați, deschideți chitanța, alegeți <strong>Dezasociați chitanța</strong> și dați un <strong>Motiv</strong>. Pentru o perioadă închisă, redeschideți mai întâi extrasul din <strong>Reconciliere bancară</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Depuneți o chitanță proprie",
+    "text": [
+      "Oricine are acces la <strong>Salariul și cheltuielile mele</strong> poate trimite o chitanță la contabilitate."
+    ],
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Salariul și cheltuielile mele</strong> și, la <strong>Chitanțe</strong>, alegeți <strong>Adăugați chitanța</strong>.",
+      "Atașați fișierul și completați detaliile. Sub <strong>Cine a plătit?</strong>, alegeți <strong>Am plătit eu</strong> sau <strong>Compania (card sau cont)</strong>.",
+      "Alegeți <strong>Trimiteți la contabilitate</strong>. Chitanța arată <strong>Trimisă la contabilitate</strong>, apoi <strong>Acceptată</strong> sau <strong>Returnată dvs.</strong>.",
+      "Dacă este returnată, corectați-o și alegeți din nou <strong>Trimiteți la contabilitate</strong>. <strong>Trimiteri anterioare</strong> arată detaliile de mai devreme și motivul. Fișierul original rămâne atașat."
+    ],
+    "after": [
+      "Dacă Finance nu poate confirma că chitanța dvs. a fost salvată, alegeți <strong>Verificați</strong> înainte să o trimiteți din nou.",
+      "Un contabil deschide <strong>Finanțe</strong> › <strong>Chitanțe</strong> › <strong>Chitanțe de verificat</strong>, apoi alege <strong>Acceptă chitanța</strong> sau <strong>Returnează pentru corectare</strong> și scrie <strong>Ce trebuie corectat?</strong> O chitanță acceptată apare în <strong>Chitanțe</strong>; <strong>Deschideți chitanța</strong> o deschide.",
+      "Pentru statele de plată, vezi <financePayroll>Salarizare</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Verificați dacă o salvare neconfirmată a reușit",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Sfârșitul lunii</strong> și alegeți <strong>Căutați o operațiune Finance</strong>.",
+      "Introduceți <strong>Cheia operațiunii</strong> sau alegeți una dintre cheile listate ale salvărilor neconfirmate.",
+      "Alegeți <strong>Căutați fișe</strong>. Finance arată când a fost înregistrată, cu <strong>Deschideți fișa</strong>, sau spune că operațiunea nu este disponibilă."
+    ],
+    "after": [
+      "Butonul apare doar dacă aveți permisiunea de recuperare a operațiunilor echipei dvs. Aveți nevoie și de permisiunea de a vedea fișa."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Asociată",
+        "meaning": "Înregistrarea este legată de o linie dintr-un extras bancar."
+      },
+      {
+        "term": "Nepotrivită",
+        "meaning": "Înregistrarea nu este încă legată de o linie dintr-un extras bancar."
+      },
+      {
+        "term": "În așteptarea înregistrării",
+        "meaning": "O chitanță depusă, fără cheltuială înregistrată sau legată."
+      },
+      {
+        "term": "Anulată",
+        "meaning": "O chitanță care a fost anulată. Rămâne în evidență."
+      },
+      {
+        "term": "Scadentă",
+        "meaning": "O înregistrare programată care așteaptă să fie înregistrată sau sărită."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un administrator poate da acces separat pentru adăugarea și editarea chitanțelor, înregistrarea cheltuielilor și anularea chitanțelor.",
+      "Când un program sau un agent cere să modifice registrul de casă, o persoană o aprobă: vezi <financeAgents>Xero, agenți și aprobări</financeAgents>.",
+      "Ca să verificați registrele față de banca dvs., vezi <financeBank>Banca și reconcilierea</financeBank>."
+    ]
+  }
+}

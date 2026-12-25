@@ -30,15 +30,44 @@
         "Hvis du vil bruge regnearket som en liste med typede kolonner, skal du vælge <strong>Lav en tabel ud fra dette</strong>. <tables>Importér det til Tabeller</tables> for at arbejde med en separat kopi af den senest gemte version."
       ]
     },
+    "openFile": {
+      "title": "Åbn en fil, der allerede er i Dokumenter",
+      "text": [
+        "En .xlsx, .csv eller .tsv kan ligge i Dokumenter som en fil frem for et regneark, for eksempel en, der er gemt fra en samtale. Du kan læse den dér og gøre den til et regneark for at ændre den."
+      ],
+      "steps": [
+        "Åbn filens menu, eller åbn filen.",
+        "Vælg <strong>Åbn som regneark</strong>. Nessie læser filen og åbner et nyt regneark i samme mappe."
+      ],
+      "after": [
+        "Den oprindelige fil bliver, hvor den er, uændret. Det er noget andet end at hente en fil fra din computer: det laver straks et regneark. For at vælge en fil til én mappe, højreklik på et tomt sted i mappen og vælg <strong>Fra en .xlsx, .csv eller .tsv</strong>.",
+        "Du skal kunne redigere mappen. En gammel .xls-fil har muligheden nedtonet: gem den som .xlsx, og upload den."
+      ]
+    },
     "edit": {
       "title": "Arbejd i gitteret",
       "items": [
         "<strong>Formler og formatering.</strong> Formler, talformater, skrifttyper, farver, kanter, fastfrosne rækker og kolonner, og flere ark i samme spreadsheet virker alle. <strong>Format</strong> viser eller skjuler formateringsværktøjslinjen.",
         "<strong>Sortér.</strong> Markér et område, og tryk på <strong>Sortér…</strong>. Sortér efter en eller flere kolonner, og sæt flueben ved <strong>Data har overskriftsrække</strong> for at holde overskrifterne øverst.",
-        "<strong>Filtrér.</strong> <strong>Filtrér</strong> tilføjer et filter til hver kolonne. Filtrér efter de værdier, du sætter flueben ved, eller efter en betingelse som <strong>Større end</strong> eller <strong>Tekst indeholder</strong>. Stribben over gitteret lister de filtre, der er i brug; <strong>Ryd alle</strong> fjerner dem.",
+        "<strong>Filter.</strong> <strong>Filtrér</strong> tilføjer et filter til hver kolonne. Filtrér efter de værdier, du sætter kryds ved, eller efter en betingelse som <strong>Større end</strong> eller <strong>Tekst indeholder</strong>. Stribben over gitteret viser de filtre, der er i brug; <strong>Ryd alle</strong> fjerner dem. Når værdier ændres, kontrollerer <strong>Anvend igen</strong> rækkerne mod filtrene igen.",
         "<strong>Find &amp; erstat.</strong> Søg i dette ark, alle ark eller et område, med valg for at matche store/små bogstaver, hele celler, søge inde i formler eller bruge regulære udtryk.",
         "<strong>Fuld skærm.</strong> Fylder vinduet med gitteret.",
         "<strong>På telefon eller tablet.</strong> I apps trykker du på en celle for at vælge den og trykker igen for at redigere den. Træk i de runde håndtag for at vælge et område, eller tryk på en overskrift for at vælge hele rækken eller kolonnen. Når du skriver en formel, indsætter et tryk på en celle dens adresse. Du ændrer en kolonnes bredde ved at vælge kolonnen og trække i grebet på dens overskrift."
+      ]
+    },
+    "formulas": {
+      "title": "Brug formler og flere ark",
+      "text": [
+        "Skriv en formel i en celle eller i formellinjen over gitteret, startende med =. Den kan henvise til celler på andre ark."
+      ],
+      "items": [
+        "<strong>I en browser.</strong> Fanerne nederst er arkene. Brug plusknappen for at tilføje et, og dobbeltklik på en fane for at omdøbe den.",
+        "Højreklik på en fane, eller tryk på dens pil, for at flytte arket til venstre eller højre, omdøbe det, ændre dets farve, duplikere det, skjule det eller slette det. Det sidste synlige ark kan ikke skjules eller slettes.",
+        "Arkliste-knappen ved siden af plusset viser alle ark. Vælg et skjult ark dér for at vise det igen.",
+        "<strong>I app'ene.</strong> <strong>Ark</strong> under gitteret indeholder <strong>Tilføj ark</strong>, <strong>Omdøb…</strong>, <strong>Dupliker</strong>, <strong>Fanefarve</strong>, <strong>Flyt til venstre</strong>, <strong>Flyt til højre</strong>, <strong>Skjul</strong>, <strong>Vis</strong> og <strong>Slet</strong>."
+      ],
+      "after": [
+        "App'ene beregner ikke selv formler. En formel, du skriver dér, vises, som du skrev den, indtil Nessie sender resultatet tilbage, så den bliver sådan, mens du er offline."
       ]
     },
     "together": {

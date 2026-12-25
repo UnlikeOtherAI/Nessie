@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Sukursite agentą, kuris rašo kreidos lentos aprašymus mažai kavinei, įdėsite jį į kanalą ir gausite pirmą atsakymą. Pabaigoje turėsite bendrinamą agentą, kurio komanda galės paklausti ir rytoj."
+    ],
+    "items": [
+      "Būkite prisijungę prie savo komandos. Žr. <signIn>prisijungimas prie komandos</signIn>.",
+      "Būkite organizacijos savininkas arba administratorius, nes tik jie gali pridėti agentą į kanalą. Žr. <roles>prieigos lygiai</roles>.",
+      "Turėkite kreditų arba savo modelį, kuriuo agentai galėtų veikti. Agento kūrimas su Agentų projektuotoju naudoja kreditus. Žr. <billing>atsiskaitymas</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Sukurkite agentą",
+    "steps": [
+      "Paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Agentas</strong>. Naujas agento puslapis atsidaro skirtuke <strong>Kurti</strong>, šalia tuščio <strong>Juodraščio</strong> rodomas Agentų projektuotojo pokalbis.",
+      "Pokalbyje parašykite toliau pateiktą tekstą ir paspauskite <strong>Siųsti</strong>: „Pavadink jį Meniu rašytojas. Jis rašo kreidos lentos aprašymus mūsų kavinės maistui. Ne daugiau kaip du draugiški sakiniai, ir jis niekada neišgalvoja ingredientų. Bendrink jį su komanda.“ Agentų projektuotojas užpildo <strong>Juodraštį</strong>. Jei jis jūsų ko nors klausia, atsakykite.",
+      "Perskaitykite <strong>Juodraštį</strong>. Jame turėtų būti vardas Meniu rašytojas ir <strong>Bendra su komanda</strong>. Jei rodoma <strong>Tik jums</strong>, paprašykite Agentų projektuotojo bendrinti agentą su komanda.",
+      "Paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pačių pokalbis su Meniu rašytoju."
+    ]
+  },
+  "add": {
+    "title": "2. Įdėkite jį į kanalą",
+    "steps": [
+      "Paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Kanalą</strong>. Lauke <strong>Pavadinimą</strong> įveskite <code>kitchen</code>, <strong>Matomumą</strong> palikite <strong>Viešas</strong> ir paspauskite <strong>Sukurti kanalą</strong>. Atsidaro naujas kanalas.",
+      "Kanalo antraštėje paspauskite <strong>Išsami informacija</strong> ir pasirinkite <strong>Agentai</strong>. Skiltyje <strong>Pridėti į šį kanalą</strong> šalia Meniu rašytojo paspauskite <strong>Pridėti</strong>. Tam reikia organizacijos savininko ar administratoriaus. Meniu rašytojas dabar rodomas tarp kanalo agentų."
+    ]
+  },
+  "ask": {
+    "title": "3. Paprašykite ko nors",
+    "steps": [
+      "Grįžkite į #kitchen pokalbį. Žinučių lauke įveskite @, iš sąrašo pasirinkite Meniu rašytojas ir pridėkite: „Šiandienos sriuba – kepti pomidorai su bazilikais. Prašau parašyti kreidos lentos eilutę.“ Paspauskite <strong>Siųsti žinutę</strong>. Jūsų žinutė rodoma su Meniu rašytojo vardu.",
+      "Palaukite atsakymo. Jis pasirodo po jūsų žinute – arba kanale, arba kaip atsakymų gija. Jei tai gija, atidarykite atsakymus po savo žinute. Turėtumėte matyti vieną ar du sakinius apie sriubą."
+    ],
+    "after": [
+      "Norėdami pakeisti formuluotę, atsakykite po atsakymu ir vėl paminėkite Meniu rašytoją, pavyzdžiui: „@Meniu rašytojas, prašau, trumpiau.“"
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Baigėte, kai Meniu rašytojas atsakė #kitchen kanale. Jei nieko neatkeliauja, patikrinkite šiuos du dalykus."
+    ],
+    "items": [
+      "Meniu rašytojo nėra kanale. Atidarykite <strong>Išsami informacija</strong>, tada <strong>Agentai</strong> ir jį pridėkite. Jei mygtuko <strong>Pridėti</strong> nepavyksta paspausti, kreipkitės į organizacijos savininką ar administratorių. Žr. <settings>kanalo nustatymai</settings>.",
+      "Vardas buvo surašytas ranka, o ne pasirinktas iš sąrašo, todėl jis yra paprastas tekstas. Vėl įveskite @, pasirinkite Meniu rašytoją ir išsiųskite žinutę iš naujo. Žr. <respond>kaip agentai atsako</respond>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<scheduled>Nurodykite agentui ką nors daryti pagal grafiką</scheduled>.",
+      "<instructions>Pakeiskite, ką jam nurodyta daryti</instructions>.",
+      "<access>Pasirinkite, ką jis gali naudoti</access>, pavyzdžiui, paiešką internete ar jūsų dokumentus.",
+      "<conversations>Dirbkite su agentais pokalbiuose ir kanaluose</conversations>."
+    ]
+  }
+}

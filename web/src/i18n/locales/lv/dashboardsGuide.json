@@ -173,5 +173,30 @@
     "after": [
       "Šo darbību redz tikai cilvēki, kuriem ir atļauja dzēst informācijas paneli. Dzēšana neatgriezeniski noņem informācijas paneli, tā koplietoto sarunu un ieplānotos atjauninājumus."
     ]
+  },
+  "dataSources": {
+    "title": "No kurienes nāk paneļa dati",
+    "text": [
+      "Logrīks lasa no avota. Panelis var izmantot trīs veidu datus."
+    ],
+    "items": [
+      "Paša projekta uzdevumi. Lūdziet Dashboard Designer; savienojums vai marķieris nav vajadzīgs.",
+      "Savienots pakalpojums, kas tiek lasīts pa HTTPS. To var atjaunot pēc grafika.",
+      "Fails, ko pievienojat sarunā. Tas ir statisks imports: tas rāda failu tādu, kāds tas bija, un netiek atjaunots."
+    ],
+    "after": [
+      "Ja paši pievienojat logrīku un izvēlēties nav nekā, panelis saka <strong>No data sources connected yet</strong>. Lūdziet Dashboard Designer izveidot avotu vai vispirms izvēlieties <strong>Open Apps & connections</strong>, lai <connections>savienotu lietotni</connections>.",
+      "Kad panelis ir atvērts blakus sarunai, zem tā esošās <strong>Avota piezīmes</strong> uzskaita katru avotu, ko drīkstat redzēt, un atzīmē to kā <strong>HTTPS avots</strong> vai <strong>statisks imports</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Pārdēvēt paneli",
+    "steps": [
+      "Atveriet paneli un augšā izvēlieties tā nosaukumu.",
+      "Ierakstiet jauno nosaukumu un nospiediet Enter. Escape saglabā veco nosaukumu. Tālruņa un planšetdatora lietotnēs izvēlnē augšā pa labi izvēlieties <strong>Rename dashboard</strong>."
+    ],
+    "after": [
+      "Pārdēvēt var tas, kas paneli izveidoja, un organizācijas īpašnieki un administratori. Arhivēta projekta paneļus nevar pārdēvēt."
+    ]
   }
 }

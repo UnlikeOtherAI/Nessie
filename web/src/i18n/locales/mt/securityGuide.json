@@ -1,0 +1,202 @@
+{
+  "intro": "Uża din il-paġna biex tara kif in-nies u l-programmi jidħlu f’Nessie tiegħek, iżżomm iċ-ċwievet sigrieti, ttemm sessjoni li ma tafx u tiċċekkja x’sar fi tim.",
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Sigurtà</strong>.",
+      "Għaċ-ċwievet, il-programmi u s-sessjonijiet tiegħek stess, iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Sigurtà</strong>."
+    ],
+    "after": [
+      "Kulħadd jara <strong>Ċwievet tal-aċċess</strong>, <strong>Nessie MCP</strong> u <strong>Sessjonijiet attivi</strong>. <strong>Idħol uniku (SSO)</strong>, <strong>Reġistru tal-awditu</strong> u <strong>Kondiviżjoni tad-dokumenti</strong> huma għal dawk li jimmaniġġjaw l-organizzazzjoni."
+    ]
+  },
+  "signIn": {
+    "title": "Kif jaħdem id-dħul",
+    "text": [
+      "Meta Nessie tiegħek tidħol lin-nies permezz ta’ UnlikeOtherAI, dak is-servizz jimmaniġġja l-password tiegħek u l-verifika f’żewġ passi, u int tibdilhom hemm. Installazzjoni mingħajrha żżomm il-kontijiet tagħha stess, b’passwords miżmuma minn Nessie.",
+      "Nessie tista’ titlob kodiċi mill-authenticator tiegħek meta turi ċavetta salvata. Ara <showKey>Uri jew ikopja ċavetta</showKey>. Jekk ma tistax tidħol, ara <problems>Problemi fid-dħul</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Iċċekkja l-idħol uniku",
+    "text": [
+      "Sidien u amministraturi jistgħu jaraw jekk l-organizzazzjoni tagħkom tidħol lin-nies permezz tal-fornitur tal-identità tagħha stess. Il-konnessjoni tiġi issettjata u mibdula f’UnlikeOtherAI, mhux f’Nessie."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Sigurtà</strong> → <strong>Idħol uniku (SSO)</strong>.",
+      "Aqra l-istatus ta’ kull konnessjoni taħt <strong>Fornituri tal-identità</strong>, u r-regola taħt <strong>Dħul meħtieġ</strong>.",
+      "Biex tibdel xi wieħed minnhom, is-sid tal-organizzazzjoni f’UnlikeOtherAI jagħfas <strong>Immaniġġja f’UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Dħul meħtieġ huwa waħda minn tliet regoli: in-nies jistgħu xorta jużaw metodi oħra permessi, in-nies b’dominju tal-email tal-organizzazzjoni verifikat iridu jużaw l-idħol uniku, jew kulħadd fl-organizzazzjoni irid. Installazzjoni li ma tuża UnlikeOtherAI m’għandhiex idħol uniku tal-organizzazzjoni."
+    ]
+  },
+  "sessions": {
+    "title": "Skonnettja apparat",
+    "steps": [
+      "Iftaħ <strong>Sigurtà</strong> u agħżel <strong>Sessjonijiet attivi</strong>. Telenka l-apparati li daħlu fil-kont tiegħek u meta kull wieħed kien attiv l-aħħar darba.",
+      "Sib apparat li ma tużax jew ma tafx, u agħfas <strong>Ħrog</strong>.",
+      "Ikkonferma <strong>Tixħet dan l-apparat?</strong> Dak l-apparat jiġi skonnettjat minnufih."
+    ],
+    "after": [
+      "L-apparat li qed tuża jiġi mmarkat <strong>Dan l-apparat</strong>. Biex tħroġ minn dan wieħed, uża <strong>Ħrog</strong> fil-menu tal-kont."
+    ]
+  },
+  "password": {
+    "title": "Ibdel il-password tiegħek",
+    "text": [
+      "Dan japplika għal installazzjonijiet li jżommu l-kontijiet tagħhom stess. Jekk tiegħek idħolok permezz ta’ fornitur tal-identità, ibdel il-password ma’ dak il-fornitur."
+    ],
+    "steps": [
+      "Iftaħ <strong>Sigurtà</strong> → <strong>Sessjonijiet attivi</strong> u sib <strong>Password</strong>.",
+      "Daħħal il-<strong>Il-password attwali</strong> tiegħek, imbagħad <strong>Password ġdida</strong> ta’ mill-inqas 8 karattri, u erġa’ taħt <strong>Ikkonferma l-password ġdida</strong>.",
+      "Agħfas <strong>Ibdel il-password</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Żid ċavetta",
+    "text": [
+      "Ċavetta tal-aċċess hija sigriet salvat, bħal token għal servizz, li l-aġenti jistgħu jużaw mingħajr ma tpoġġih int f’konversazzjoni."
+    ],
+    "steps": [
+      "Iftaħ <strong>Sigurtà</strong> → <strong>Ċwievet tal-aċċess</strong> u agħfas <strong>Żid ċavetta</strong>.",
+      "Daħħal <strong>Ċavetta sigrieta</strong>, l-isem tas-sigriet: ittri kbar, numri u underscores, li jibda b’ittra. Imbagħad daħħal il-<strong>Valur</strong> tiegħu.",
+      "Jekk jgħin, żid <strong>Isem tal-utent</strong>, <strong>Indirizz tal-websajt</strong> u <strong>Nota</strong>.",
+      "Taħt <strong>Disponibbli għal</strong>, agħżel <strong>Jien biss</strong>, <strong>Proġett</strong>, <strong>Dan it-tim</strong> jew <strong>L-organizzazzjoni kollha</strong>.",
+      "Agħfas <strong>Salva s-sigriet</strong>."
+    ],
+    "after": [
+      "Sid jew amministratur tal-organizzazzjoni biss jista’ jsalva ċavetta għal proġett, tim jew l-organizzazzjoni. Ċavetta ta’ kulħadd ieħor tiġi salvata bħala tiegħu stess.",
+      "Biex turi, tikkopja jew teditja ċavetta, ara <showKey>Uri jew ikopja ċavetta</showKey> u <editKey>Editja ċavetta</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Araw liema ċavetta tintuża",
+    "text": [
+      "L-istess ċavetta sigrieta tista’ tkun salvata f’aktar minn livell wieħed. L-ordni hija: l-organizzazzjoni, it-tim, il-proġett, imbagħad dik tiegħek. Dik l-aktar speċifika tirbaħ.",
+      "Biex tipprevjeni dan, sid jew amministratur jixgħel <strong>Ipprevjeni l-override</strong> meta jsalva ċavetta kondiviża. Imbagħad il-ċavetta usa’ tirbaħ, u ċavetta ġdida bl-istess isem ma tistax tiżdied taħtha."
+    ],
+    "items": [
+      "<strong>Minn fejn ġej</strong> juri <strong>Effettiv</strong> għall-ċavetta li qed tintuża, u <strong>Imsakkar</strong> għal dik li tipprevjeni l-override.",
+      "Ċavetta mdawla ma tkunx dik li qed tintuża. Il-kolonna tgħid x’jobbolha jew jimsakkarha."
+    ]
+  },
+  "revoke": {
+    "title": "Irrevoka ċavetta",
+    "steps": [
+      "Sib iċ-ċavetta taħt <strong>Ċwievet tal-aċċess</strong> u agħfas <strong>Irrevoka</strong>.",
+      "Ikkonferma <strong>Tirrevoka din iċ-ċavetta?</strong> b’<strong>Irrevoka s-sigriet</strong>. Iċ-ċavetta tieqaf taħdem kullimkien fejn intużat."
+    ],
+    "after": [
+      "Tista’ tirrevoka ċwievtek stess. Sidien u amministraturi tal-organizzazzjoni jistgħu jirrevokaw dawk kondiviżi. Ixgħel <strong>Uri dawk irrevokati</strong> biex tara ċwievet irrevokati u skaduti."
+    ]
+  },
+  "programs": {
+    "title": "Immaniġġja programmi mdaħħla bħalek",
+    "text": [
+      "Programm bħal ChatGPT, Claude jew aġent tal-kodifikazzjoni jista’ jidħol bħalek permezz ta’ Nessie MCP. Jaħdem bl-aċċess tiegħek. Ara <connect>Konnetti l-aġent tiegħek ma’ Nessie</connect>."
+    ],
+    "steps": [
+      "Iftaħ <strong>Sigurtà</strong> → <strong>Nessie MCP</strong>.",
+      "Aqra <strong>Programmi ffirmati bħalek</strong>: kull programm, jekk huwiex <strong>Attiva</strong>, <strong>Skada</strong> jew <strong>Irtirat</strong>, u meta jiskadi.",
+      "Ikklikkja programm biex tara x’jista’ jagħmel, liema timijiet u mailboxes jista’ jilħaq, u meta intuża l-aħħar darba.",
+      "Biex intemm l-aċċess tiegħu, ikklikkja <strong>Irtira</strong>."
+    ],
+    "after": [
+      "L-aċċess jibqa’ sa d-data murija, jew sakemm jiġi rtirat jew ma jintużax għal 90 jum.",
+      "Biex tippaire aġent tal-linja tal-kmand, ikklikkja <strong>Ipparja aġent</strong>, daħħal il-<strong>Kodiċi tal-ipparjar</strong> li juri l-għodda, aqra x’se jkun jista’ jagħmel u ikklikkja <strong>Ħalli</strong>. Ħalli biss jekk int ġust ħadt din l-għodda stess."
+    ]
+  },
+  "codingSessions": {
+    "title": "Ħalli programm jibda sessjonijiet ta’ kodifikazzjoni",
+    "text": [
+      "Dan jingħata lill-programm attiv tiegħek li għandu l-permess <strong>Ikkontrolla x-xogħol tal-kodifikazzjoni</strong>."
+    ],
+    "steps": [
+      "Iftaħ il-programm mill-<strong>Programmi ffirmati bħalek</strong>.",
+      "Taħt <strong>Ibda sessjonijiet ta’ kodifikazzjoni</strong>, agħżel <strong>ambjent T3</strong> u <strong>aġent Nessie</strong>.",
+      "Ikklikkja <strong>Ħalli l-bidu</strong>. Biex tirtirah aktar tard, ikklikkja <strong>Irtira</strong> f’dik it-taqsima."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Ikkontrolla l-programmi ppajrjati għall-organizzazzjoni",
+    "text": [
+      "L-amministraturi tal-organizzazzjoni jaraw <strong>Aġenti ppajrjati tal-organizzazzjoni</strong> fit-tab <strong>Nessie MCP</strong> f’Amministrazzjoni. Kull entry tgħid min <strong>Jaħdem bħala</strong> u tista’ tiġi rtirata.",
+      "Jekk titfi <strong>Ħalli l-ipparjar tal-aġenti</strong>, jieqaf l-approvazzjoni ta’ programmi godda. Il-programmi diġà ppajrjati wkoll ma jistgħux jaħdmu fit-timijiet tal-organizzazzjoni waqt li tkun mitfija."
+    ]
+  },
+  "audit": {
+    "title": "Fittex fir-reġistru tal-awditu",
+    "text": [
+      "Is-sidien u l-amministraturi jistgħu jaraw min għamel x’. Ir-reġistru juri t-tim li qed taħdem fih, flimkien ma’ entries dwar l-organizzazzjoni kollha. Biex tara tim ieħor, aqleb għalih."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Sigurtà</strong> → <strong>Reġistru tal-awditu</strong>.",
+      "Naqqas bil-<strong>Min</strong>, <strong>X’inhu</strong>, <strong>Fejn</strong>, <strong>Minn</strong> u <strong>Lil</strong>, u agħżel <strong>Kollha</strong>, <strong>Irnexxa</strong>, <strong>Miċħud</strong> jew <strong>Falla</strong>.",
+      "Ikklikkja entry biex tiftaħha. <strong>Ħassar il-filtri</strong> juri kollox mill-ġdid."
+    ],
+    "after": [
+      "<strong>Min</strong> jelenka sa 100 persuna u programm l-aktar attivi."
+    ]
+  },
+  "entry": {
+    "title": "Aqra entry tal-awditu",
+    "items": [
+      "<strong>X’ġara</strong>: meta, min, x’inhu, l-eżitu u l-għala, u r-rekord, it-tim, il-proġett jew il-konverżazzjoni involuti.",
+      "<strong>Dettalji</strong>: kull ħaġa oħra rrekordjata mal-azzjoni.",
+      "<strong>Ir-rekord</strong>: il-kodiċi tal-azzjoni, l-attur, it-talba, l-indirizz IP, il-browser jew l-app u n-numru tal-entry.",
+      "<strong>Relatati</strong>: entries oħra mill-istess persuna, jew għall-istess azzjoni."
+    ]
+  },
+  "verify": {
+    "title": "Iċċekkja u esporta r-reġistru tal-awditu",
+    "steps": [
+      "Ikklikkja <strong>Iċċekkja l-integrità</strong>. Jiċċekkja kull entry tal-organizzazzjoni kontra dik ta’ qabilha.",
+      "Aqra r-riżultat. Jgħid li l-entries kollha ġew ivverifikati, kemm minnhom huma iktar qodma u qabel il-verifika u ma jistgħux jiġu ċċekkjati, jew fejn it-traċċa ma taqbilx. Ikklikkja <strong>Iftaħ dik l-entry</strong> biex tarha.",
+      "Biex tieħu kopja, issettja l-filtri tiegħek u ikklikkja <strong>Esporta</strong>. Tieħu fajl CSV ta’ kull entry li taqbel, jew lilhom kollha jekk ebda filtru ma jkun issettjat."
+    ],
+    "after": [
+      "Traċċa li ma taqbilx tfisser li entry ġiet mibdula, mneħħija, miżjuda jew imqiegħda f’post ieħor. Kull esportazzjoni nfisha tiġi rrekordjata fir-reġistru."
+    ]
+  },
+  "sharing": {
+    "title": "Ikkontrolla l-qsim tad-dokumenti permezz ta’ link",
+    "text": [
+      "Link jippermetti lil xi ħadd jiftaħ dokument mingħajr ma jidħol. Dan huwa permess sakemm ma titfiex. Biex taqsam dokument, ara <shareDocument>Aqsam dokument permezz ta’ link</shareDocument>."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Sigurtà</strong> → <strong>Qsim tad-dokumenti</strong>.",
+      "Għall-organizzazzjoni, issettja <strong>Ħalli l-qsim permezz ta’ link</strong>. It-timijiet isegwuh sakemm ma jagħżlux mod ieħor. Ixgħel <strong>L-istess għal kull tim</strong> biex ma jkunux jistgħu jagħżlu.",
+      "Għat-tim li qed taħdem fih, issettja <strong>Ħalli l-qsim permezz ta’ link f’</strong> dak it-tim.",
+      "Iċċekkja l-lista ta’ dak li qed jinqasam permezz ta’ link. Ikklikkja <strong>Waqqaf il-qsim</strong> biex tieqaf link għal kulħadd."
+    ],
+    "after": [
+      "Waqt li l-qsim ikun mitfi, il-links eżistenti ma jiftħux."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Sessjoni",
+        "meaning": "Apparat jew browser wieħed fejn daħalt."
+      },
+      {
+        "term": "Ċavetta tal-aċċess",
+        "meaning": "Sigriet salvat li Nessie u l-aġenti tagħha jistgħu jużaw."
+      },
+      {
+        "term": "Ċavetta sigrieta",
+        "meaning": "L-isem ta’ ċavetta tal-aċċess, użat biex jiddeċiedi liema tieħu preċedenza."
+      },
+      {
+        "term": "Programm ppajrjat",
+        "meaning": "Programm li awtorizzajt biex jaħdem f’Nessie bħalek."
+      },
+      {
+        "term": "Miċħud",
+        "meaning": "Fir-reġistru tal-awditu: xi ħaġa ġiet ipprovata u ma kinitx permessa."
+      }
+    ]
+  }
+}

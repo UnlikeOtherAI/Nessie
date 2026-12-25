@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți planifica meniul de primăvară al unei cafenele pe un tablou: un proiect, un tablou, trei tichete și unul dintre tichete făcut de un agent."
+    ],
+    "items": [
+      "Trebuie să fiți proprietar sau administrator al organizației (vezi <roles>Niveluri de acces</roles>), pentru că doar ei pot da unui agent instrumentele pentru tichete și regula care îl pornește.",
+      "Aveți nevoie de un agent privat, al dvs., cu un model ales. Vezi <firstAgent>Creați primul agent</firstAgent> și, pentru diferența dintre privat și partajat, <sharing>Cine îl poate folosi și cine îl poate modifica</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Creați proiectul și tabloul său",
+    "steps": [
+      "La <strong>Proiecte</strong>, alegeți <strong>Proiect nou</strong>. Se deschide dialogul <strong>Creați un proiect</strong>.",
+      "Scrieți <strong>Meniul de primăvară</strong> la <strong>Nume</strong> și alegeți <strong>Creați project</strong>. Proiectul se deschide cu un tablou deja creat, <strong>Tablou principal</strong>.",
+      "În lista <strong>Proiecte</strong>, sub <strong>Meniul de primăvară</strong>, alegeți <strong>Tablou nou</strong>, butonul plus de lângă <strong>Tablouri</strong>. Se deschide dialogul <strong>Tablou nou</strong>.",
+      "Scrieți <strong>Lansarea meniului</strong> la <strong>Nume</strong>, lăsați <strong>Începe cu coloanele implicite</strong> și alegeți <strong>Creați tablou</strong>. Tabloul nou se deschide cu coloanele <strong>De făcut</strong>, <strong>În lucru</strong>, <strong>Revizuire</strong> și <strong>Gata</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Adăugați trei tichete și mutați unul",
+    "steps": [
+      "În <strong>Lansarea meniului</strong>, alegeți <strong>Sarcină nouă</strong>, scrieți <strong>Sugerați trei preparate de primăvară</strong> la <strong>Titlu</strong> și alegeți <strong>Creați sarcina</strong>. Tichetul apare în <strong>De făcut</strong>.",
+      "Adăugați încă două în același fel, cu titlurile <strong>Stabiliți prețul noilor preparate</strong> și <strong>Tipăriți cartonașele meniului</strong>. <strong>De făcut</strong> are acum trei carduri.",
+      "Trageți cardul <strong>Stabiliți prețul noilor preparate</strong> în <strong>În lucru</strong>. Rămâne acolo, iar starea lui este acum cea a coloanei respective."
+    ],
+    "after": [
+      "Vezi <columns>Coloane</columns> pentru ce reprezintă o coloană."
+    ]
+  },
+  "agent": {
+    "title": "3. Configurați agentul să lucreze tichetele",
+    "text": [
+      "Un agent nu începe să lucreze un tichet până nu are instrumentele necesare și o regulă care îi spune să înceapă."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Ale mele</strong>, alegeți agentul dvs., apoi <strong>Avansat</strong> → <strong>Acces</strong>. La <strong>Instrumente și aplicații</strong>, la <strong>Proiecte și tichete</strong>, activați <strong>Citește tichetul</strong>, <strong>Comentează tichetul</strong> și <strong>Mută tichetul</strong>. Fiecare comutator se salvează când îl apăsați.",
+      "Alegeți fila <strong>Declanșatoare</strong>, apoi <strong>Adaugă singur un declanșator</strong>. La <strong>Numele declanșatorului</strong> scrieți <strong>Tichete meniul de primăvară</strong> și alegeți tipul de declanșator <strong>Modificarea unui tichet</strong>. Formularul arată setările tichetului.",
+      "Alegeți <strong>Meniul de primăvară</strong> la <strong>Proiect de lucru</strong> și <strong>Lansarea meniului</strong> la <strong>Tablă</strong>. La <strong>Instrucțiunile fluxului de lucru</strong>, scrieți: <em>Citește tichetul. Adaugă un comentariu cu trei idei de preparate de primăvară, câte un rând fiecare. Apoi mută tichetul în Revizuire.</em> Alegeți <strong>Creați declanșatorul</strong>. Declanșatorul apare listat pe fila <strong>Declanșatoare</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Dați tichetul agentului",
+    "steps": [
+      "Reveniți la <strong>Proiecte</strong> → <strong>Meniul de primăvară</strong> → <strong>Lansarea meniului</strong> și deschideți <strong>Sugerați trei preparate de primăvară</strong>. La <strong>Responsabil</strong>, alegeți agentul dvs. Alegerea se salvează imediat și pornește lucrul.",
+      "În același tichet, alegeți <strong>Deschideți firul de lucru</strong>. Vedeți agentul lucrând, iar acolo își postează progresul."
+    ],
+    "after": [
+      "Un card <strong>Lucru început</strong> apare și în conversația dvs. cu agentul, sub <strong>În curs</strong>. Vezi <started>Când un agent începe pe tichetul dvs.</started>."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Tichetul are un comentariu nou cu trei idei de preparate, iar cardul său este în <strong>Revizuire</strong>. Dacă nu este:"
+    ],
+    "items": [
+      "Tichetul spune <strong>Nu a fost configurat niciun declanșator pentru această atribuire.</strong> Regula lipsește sau numește alt tablou. Verificați <strong>Proiect de lucru</strong> și <strong>Tablă</strong> de pe declanșator, apoi alegeți din nou agentul la <strong>Responsabil</strong>. Vezi <trigger>Porniți lucrul de pe un tichet</trigger>.",
+      "Agentul a rulat, dar nu a adăugat niciun comentariu sau nu a mutat cardul. Verificați cele trei comutatoare de instrumente de la pasul 3; vezi <access>Alegeți ce poate folosi</access>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<trigger>Porniți lucrul de pe un tichet</trigger>: porniți lucrul când un tichet intră într-o coloană și alegeți ce îl încheie.",
+      "<projectCreate>Creați un proiect</projectCreate>: vizibilitate, membri și setări.",
+      "<knowledge>Puneți documentele acolo unde le pot folosi echipa și agenții</knowledge>.",
+      "<coding>Lăsați un agent să scrie cod pentru un tichet</coding>."
+    ]
+  }
+}

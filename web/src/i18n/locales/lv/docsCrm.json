@@ -150,5 +150,89 @@
     "text": [
       "Ja izveides dialogā norādīts, ka pieprasījums gaida rezultātu, izmantojiet <strong>Retry</strong> šajā dialogā. Nessie pārbauda to pašu pieprasījumu un glabā tā informāciju bloķētu, līdz uzzina rezultātu. Pirms jauna ieraksta sākšanas uzgaidiet sākotnējo rezultātu."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Kontaktu importēšana no izklājlapas",
+    "text": [
+      "Izmantojiet to sarakstam, ko jau glabājat izklājlapā. Tam izvēlētajai komandai ir jābūt iestatītiem klientu ierakstiem."
+    ],
+    "steps": [
+      "Atveriet <strong>Pievienojiet kontaktus</strong>, izvēlieties <strong>Importēt</strong>, tad <strong>Fails</strong>. Augšupielādējiet CSV, XLSX, XLS vai ODS failu ar galvenes rindu vai izvēlieties <strong>Izmantot izklājlapu, kas saglabāta Dokumentos</strong>, atrodiet to un izvēlieties. Saglabātā izklājlapa tiek nolasīta tādā veidā, kā tā tika saglabāta; vēlākās izmaiņas netiek iekļautas.",
+      "Ja Nessie nevar noteikt, ko kolonnas satur, tā lūdz <strong>Norādiet, ko satur katra kolonna.</strong> Katrai kolonnai izvēlieties lauku, <strong>Neiekļaut</strong> vai <strong>Jauna informācija…</strong>. Vienai kolonnai jāsatur nosaukums. Ja tā nolasīja nepareizu, izmantojiet <strong>Mainīt darblapu vai galvenes rindu</strong>.",
+      "Pārskatiet atrastos cilvēkus. Noņemiet atzīmi no tiem, kurus nevēlaties, meklējiet ar <strong>Meklēt šajos cilvēkos</strong> un atveriet <strong>Rādīt tos</strong>, lai redzētu rindas, kuras nevar pievienot, piemēram, nederīgu e-pasta adresi vai tālruņa numuru bez valsts koda. <strong>Change</strong> blakus kolonnām atgriež kartējumā.",
+      "Ja vēlaties, izvēlieties sarakstu sadaļā <strong>Pievienot sarakstam</strong> un nospiediet <strong>Pievienot … kontaktus</strong>. Cilvēki, kas jau ir jūsu kontaktos, netiek pievienoti divreiz, bet pievienojas sarakstam.",
+      "Kad tas ir pabeigts, <strong>See which</strong> uzskaita, kas notika ar katru rindu. <strong>Open person</strong> rāda ierakstu, <strong>Replay this row</strong> mēģina neskaidru rindu vēlreiz, un <strong>Download issues CSV</strong> saglabā rindas, kurās bija problēmas."
+    ],
+    "after": [
+      "Vienā importā var būt fails līdz 8 MB, 10 000 rindām, 100 kolonnām un 20 darblapām.",
+      "Ja aizverat dialogu, kamēr notiek pievienošana, imports tiek apturēts. Atveriet <strong>Pievienojiet kontaktus</strong> vēlreiz, lai <strong>Turpināt importu</strong> vai <strong>Neiekļaut pārējos</strong>. Sagatavotās rindas tiek dzēstas, kad imports beidzas vai tiek atcelts, vai pēc 24 stundām.",
+      "Neskaidrai rindai var jau būt ieraksts. Pirms importēšanas vēlreiz pārbaudiet savu CRM.",
+      "Ja CRM vispirms jāapstiprina jauna informācija, nekas netiek ierakstīts, kamēr to tur neapstiprināt un nemēģināt vēlreiz.",
+      "Importus var nosūtīt arī caur <api>API</api>, kas darbojas jūsu vārdā ar jūsu atļaujām un tiem pašiem soļiem un ierobežojumiem. Arī <connect>savienota AI lietotne</connect> var veikt importu."
+    ]
+  },
+  "peopleList": {
+    "title": "Cilvēku atrašana sarakstā",
+    "text": [
+      "<strong>Klienti</strong> › <strong>Contacts</strong> › <strong>People</strong> rāda katras personas <strong>Nosaukumu</strong>, <strong>Channels</strong>, <strong>Lifecycle stage</strong>, <strong>E-pasts</strong>, <strong>Phone</strong> un cik sarunu ir <strong>Open</strong>."
+    ],
+    "items": [
+      "<strong>Meklēt cilvēkus</strong> meklē pēc vārdiem, e-pasta adresēm un tālruņa numuriem. Tā ir paslēpta, kamēr filtrējat pēc posma.",
+      "Ja esat vairākās komandās, izvēlieties komandu vai <strong>Visas komandas</strong>. Vienā komandā <strong>All lifecycle stages</strong> sašaurina sarakstu līdz posmam.",
+      "Kontakti, kas vēl nav jūsu CRM, ir uzskaitīti pirmie, pēc tiem tie, kas ir <strong>In your CRM</strong>. <strong>Rādīt visus</strong> atver pārējos.",
+      "Ja sarakstā ir tikai viens konts, čips <strong>Reached through</strong> to nosauc.",
+      "Katrai rindai ir <strong>Pievienot sarakstam</strong>. Lapā ir <strong>Pievienojiet kontaktus</strong> un <strong>Deleted</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Pielāgoto lauku pievienošana",
+    "text": [
+      "Pielāgotie lauki glabā to, ko standarta ieraksts neglabā, piemēram, biedrības numuru vai līguma datumu. Atveriet <strong>Fields</strong> <strong>People</strong>, <strong>Businesses</strong> vai <strong>Atrašanās vietas</strong> augšdaļā. Tos var pievienot vai mainīt tikai komandas īpašnieki un administratori."
+    ],
+    "steps": [
+      "Nospiediet <strong>Pievienot lauku</strong>, ievadiet <strong>Nosaukumu</strong> un izvēlieties <strong>Type</strong>, piemēram, <strong>Teksts</strong>, <strong>Skaitlis</strong>, <strong>Datums</strong>, <strong>Jā / nē</strong>, <strong>Izvēle no saraksta</strong> vai <strong>Saite uz ierakstu</strong>.",
+      "Izvēļu sarakstam pievienojiet izvēles ar <strong>Pievienot izvēli</strong>. Ieslēdziet <strong>Var saturēt vairāk nekā vienu vērtību</strong>, ja vienam ierakstam var vajadzēt vairākas.",
+      "Pievienojiet <strong>Palīdzības teksts</strong>, lai paskaidrotu lauku tam, kas to aizpildīs, tad nospiediet <strong>Save</strong>."
+    ],
+    "after": [
+      "Lauka tipu pēc izveides nevar mainīt, un esošās izvēles nevar noņemt. <strong>Arhivēt</strong> paslēpj lauku; tā vērtības paliek CRM vēsturē. Daži lauki tiek pārvaldīti no CRM un ir tikai lasāmi."
+    ]
+  },
+  "crmStages": {
+    "title": "Dzīves cikla posmu maiņa ierakstos",
+    "text": [
+      "Posmi cilvēka ierakstā ir jūsu pašu CRM. Tie ir atsevišķi no pārdošanas posmiem, ko izmanto Iesūtne un Outbox, kas aprakstīti <clients>Klientu rokasgrāmatā</clients>."
+    ],
+    "steps": [
+      "Atveriet izvēli <strong>Lifecycle stage</strong> ierakstā un izvēlieties <strong>Rediģēt šos dzīves cikla posmus</strong>, ja tā tiek piedāvāta.",
+      "Pārdēvējiet posmu, izvēlieties tā ikonu un krāsu, noņemiet to vai nospiediet <strong>Pievienot posmu</strong>. Var būt līdz 30.",
+      "Jūsu izmaiņas tiek saglabātas, kamēr tās veicat. Noņemtie posmi paliek vēsturiskos ierakstos."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Kontakta, kas vēl nav CRM, apvienošana",
+    "text": [
+      "Kad kāds rakstīja no jaunas adreses vai numura, varat saistīt šo kontaktu ar jau esošo, pirms vai bez ieraksta izveides."
+    ],
+    "steps": [
+      "Atveriet <strong>Not in your CRM yet</strong> un nospiediet <strong>Saistīt</strong>, lai atvērtu kontaktu. Tur varat arī <strong>Saistīt ar personu</strong> vai <strong>Izveidot personu</strong>.",
+      "Sadaļā <strong>E-pasti un numuri</strong> nospiediet <strong>Apvienot ar…</strong> un meklējiet pēc vārda, adreses vai numura kontaktu, kas ir tā pati persona.",
+      "Izvēlieties <strong>Paturēt šo kontaktu</strong> vai <strong>Paturēt šo ierakstu</strong>. Atzīmējiet <strong>Apvienot arī ierakstus DeepCRM</strong>, ja abiem ir ieraksts, ko vēlaties apvienot, tad nospiediet <strong>Apvienot</strong>."
+    ],
+    "after": [
+      "<strong>Atcelt apvienošanu</strong> atsauc apvienošanu. Kontakta vēsture rāda, kas tika apvienots. Apvienot tos var tikai pārvaldnieks katram kanālam, caur kuru kontakti nākuši.",
+      "Lai atdalītu vienu adresi vai numuru, atveriet tā izvēlni un izvēlieties <strong>Pārcelt uz jaunu kontaktu</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Citu ierakstu veidu pārlūkošana",
+    "text": [
+      "Jūsu CRM var glabāt arī citus ierakstu veidus, ne tikai cilvēkus, uzņēmumus un atrašanās vietas. Kādi veidi pastāv, atkarīgs no jūsu komandas CRM."
+    ],
+    "steps": [
+      "Atveriet ierakstu, dodieties uz <strong>Details</strong> un nospiediet <strong>Atvērt ierakstu katalogu</strong>. Administratori var atvērt arī <strong>Fields</strong>, tad <strong>Pielāgotie dati</strong> un <strong>Ierakstu veidi</strong>, un izvēlēties veidu.",
+      "Lai atrastu ierakstu, izmantojiet <strong>Meklēt ierakstus</strong>, vai <strong>Izveidot ierakstu</strong>, lai pievienotu jaunu.",
+      "Sadaļā <strong>Rādīt ierakstus</strong> pārslēdzieties starp <strong>Active</strong> un <strong>Deleted</strong> ierakstiem."
+    ]
   }
 }

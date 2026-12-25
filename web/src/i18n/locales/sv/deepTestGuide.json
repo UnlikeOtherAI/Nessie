@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Vad DeepTest är till för",
+    "text": [
+      "DeepTest granskar koden i ett förråd för säkerhetsbrister och visar koden bakom varje brist. Du ansluter ett förråd, DeepTests AI-modeller läser det, och en andra, oberoende AI-granskare utmanar de allvarliga fynden innan du ser dem. DeepTest ändrar aldrig din kod."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "Välj <strong>Dev</strong>, sedan <strong>DeepTest</strong>.",
+      "Säkerhetsprojekt listas också i menyn <strong>Projekt</strong>, markerade med en varningstriangel. Ett lås betyder i stället att din identitet ännu inte har verifierats.",
+      "På iPhone och Android finns DeepTest under <strong>Mer</strong>, sedan <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "En lista över svaga punkter i din programvara är farlig i fel händer. DeepTest kontrollerar därför vem som använder det, och din organisation godkänner vad det får användas på. Du måste vara inloggad med UnlikeOtherAI Authenticator, och DeepTest måste vara inställt på din Nessie-server.",
+      "Tills du har åtkomst erbjuder sidan <strong>Öppna exempelrapporten</strong>: en färdig granskning av en påhittad betaltjänst med sju fynd, så att du kan se hur en granskning ser ut."
+    ],
+    "steps": [
+      "Välj <strong>Verifiera med Stripe</strong> och ge Stripe ett foto av ditt pass, körkort eller id-kort och en selfie. Du gör detta en gång. Sidan säger att Stripe kontrollerar dina dokument och uppdateras själv när kontrollen är klar.",
+      "Om kontrollen misslyckas säger sidan varför (fotot kunde inte läsas, selfien stämde inte, dokumentet har gått ut, eller kontrollen avslutades innan den var klar). Välj <strong>Försök igen med Stripe</strong>.",
+      "Välj <strong>Läs och signera</strong> för att öppna avtalet. En person med behörighet att göra det signerar för hela organisationen, en gång. Där står att organisationen bara använder DeepTest på programvara som den äger eller har skriftligt tillstånd att testa.",
+      "Skriv <strong>Din roll på</strong> din organisation, markera båda rutorna och tryck på knappen <strong>Signera för</strong>, som slutar med din organisations namn.",
+      "Om någon annan ska signera, välj <strong>Be någon annan signera</strong>, välj personen och välj <strong>Skicka begäran</strong>. Nessie skickar ett meddelande med en länk. De verifierar sin identitet, läser sedan och signerar."
+    ],
+    "after": [
+      "<strong>Läs avtalet</strong> öppnar det när som helst. När din identitet är verifierad och avtalet är signerat kan du starta ett säkerhetsprojekt."
+    ]
+  },
+  "create": {
+    "title": "Skapa ett säkerhetsprojekt",
+    "text": [
+      "Varje säkerhetsprojekt granskar ett förråd. Att skapa ett projekt har fyra steg: förråd, behörighet, personer och klar."
+    ],
+    "steps": [
+      "Välj <strong>Nytt projekt</strong>. Fönstret för nytt projekt öppnas på <strong>Var finns koden?</strong>",
+      "Behåll <strong>En annan Git-server</strong> vald. Den fungerar med vilket förråd som helst som du kan nå med en adress och en token, inklusive förråd på GitHub och GitLab. Valen för GitHub och GitLab säger att inget konto är anslutet.",
+      "Ange <strong>Förrådsadressen</strong> (adressen du skulle klona från), en <strong>Token för skrivskyddad åtkomst</strong> som kan läsa just det förrådet, och <strong>Gren</strong>. Välj <strong>Fortsätt</strong>.",
+      "Markera påståendet att din organisation äger förrådet, eller har ägarens skriftliga tillstånd att testa det. Ditt verifierade namn och datumet registreras tillsammans med det. Välj <strong>Fortsätt</strong>.",
+      "Ge projektet ett <strong>Projektnamn</strong>, lägg till <strong>Personer som kan öppna den</strong> och välj <strong>Skapa projekt</strong>.",
+      "Välj <strong>Öppna projektet</strong>."
+    ],
+    "after": [
+      "Att skapa projektet försöker också starta dess första granskning. Om projektet fortfarande säger <strong>Inte granskat ännu</strong>, välj <strong>Starta en granskning</strong>."
+    ]
+  },
+  "review": {
+    "title": "Följ en granskning",
+    "steps": [
+      "Öppna projektet. Statusen överst visar var granskningen befinner sig.",
+      "Medan en granskning körs, titta på <strong>Kontroller klara</strong> för att se hur långt den har kommit. Fynd visas nedanför när DeepTest bekräftar dem.",
+      "Lämna sidan om du vill. Granskningen fortsätter att köra, och en granskning av ett stort förråd kan ta flera timmar.",
+      "När en granskning är klar, välj <strong>Granska igen</strong> för att köra en till. Välj <strong>Recensioner</strong> för att se varje granskning av förrådet, när den startade, dess resultat och hur många fynd den hade."
+    ],
+    "after": [
+      "DeepTests startsida har en flik <strong>Projekt</strong> som listar varje säkerhetsprojekt med dess senaste granskning, hur stor del av förrådet som kontrollerades och de öppna fynden."
+    ]
+  },
+  "findings": {
+    "title": "Läs fynden",
+    "steps": [
+      "Öppna projektet och välj <strong>Fynd</strong>. Varje rad har en allvarlighetsgrad, fyndet, hur säker DeepTest är och dess ärende.",
+      "Välj ett fynd. Sidan börjar med vad som är fel, sedan <strong>Var</strong>, <strong>Hittat</strong> och <strong>Brutet regel</strong>.",
+      "Läs <strong>Vad DeepTest hittade</strong> och <strong>Belägg</strong>, koden som fyndet bygger på. Där står om koden stämmer med den granskade incheckningen eller inte kunde jämföras med den.",
+      "Läs <strong>Varför det spelar roll</strong> och <strong>Så åtgärdar du det</strong>.",
+      "Kontrollera <strong>Andra åsikt</strong>. Fynd under Hög skickas inte till en andra granskare."
+    ],
+    "terms": [
+      {
+        "term": "Kritisk",
+        "meaning": "Vem som helst kan använda den nu för att komma åt data eller pengar."
+      },
+      {
+        "term": "Hög",
+        "meaning": "En allvarlig brist som kräver viss åtkomst eller kunskap för att användas."
+      },
+      {
+        "term": "Medel",
+        "meaning": "Begränsad skada, eller svår att nå."
+      },
+      {
+        "term": "Låg",
+        "meaning": "Försvagar ett skydd utan att öppna en väg in."
+      },
+      {
+        "term": "Bekräftad",
+        "meaning": "Koden bevisar det. För kritiska och höga fynd har även en andra granskare instämt."
+      },
+      {
+        "term": "Sannolik",
+        "meaning": "Koden pekar mot den, men ett steg kunde inte bevisas enbart från koden."
+      },
+      {
+        "term": "Behöver din granskning",
+        "meaning": "DeepTest kunde inte avgöra. Någon som känner systemet bör titta på det."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Gör ett fynd till ett ärende",
+    "text": [
+      "Ett fynd blir inte ett ärende förrän någon begär det."
+    ],
+    "steps": [
+      "Öppna fyndet.",
+      "Välj <strong>Ärende</strong> i sidhuvudet. Nessie skapar ett ärende på säkerhetsprojektets tavla och öppnar tavlan vid det ärendet.",
+      "Senare, välj <strong>Öppna ärende</strong> på samma fynd för att gå tillbaka till det."
+    ],
+    "after": [
+      "Ärendekolumnen visar <strong>Att göra</strong>, <strong>Pågår</strong> eller <strong>Åtgärdad, inte kontrollerad igen</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Se vad som kontrollerades",
+    "steps": [
+      "Öppna projektet och välj <strong>Vad som kontrollerades</strong>.",
+      "Läs <strong>Filer</strong>. <strong>Kontrollerade</strong> filer är källfiler som varje regel tillämpades på, <strong>Lästa för sammanhang</strong> omfattar konfiguration, dokumentation och tester, och <strong>Lämnade utanför</strong> omfattar beroenden, genererad kod, bilder och andra filer utan något att granska.",
+      "Läs <strong>Regler</strong>. För varje regel visar den platserna som kontrollerats, godkänts, underkänts och ännu inte avgjorts.",
+      "Läs <strong>Vad den här granskningen inte kan säga dig</strong> innan du behandlar ett rent resultat som bevis."
+    ]
+  },
+  "people": {
+    "title": "Välj vem som kan öppna ett projekt",
+    "steps": [
+      "Öppna projektet och tryck på knappen <strong>Medlemmar</strong>, som visar hur många det finns.",
+      "För att lägga till någon, hitta personen under <strong>Personer som kan öppna den</strong> och välj <strong>Lägg till i projekt</strong>.",
+      "För att ta bort någon, välj <strong>Ta bort från projektet</strong> bredvid personens namn. Ett projekt måste ha minst en person kvar."
+    ],
+    "after": [
+      "Alla som läggs till verifierar sin identitet innan projektet öppnas för dem. Någon som lagts till i ett projekt utan verifiering ser bara en sida som ber dem verifiera sin identitet.",
+      "Fliken <strong>Åtkomst</strong> på DeepTests startsida visar det signerade avtalet, din egen identitet och varje person i ett säkerhetsprojekt, och om de är verifierade."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Inte granskat ännu",
+        "meaning": "Ingen granskning av projektets förråd har körts."
+      },
+      {
+        "term": "Förbereder",
+        "meaning": "DeepTest hämtar förrådet och räknar ut vad som ska kontrolleras."
+      },
+      {
+        "term": "Granskar",
+        "meaning": "En granskning körs."
+      },
+      {
+        "term": "Avslutad",
+        "meaning": "Den senaste granskningen är klar."
+      },
+      {
+        "term": "Behöver dig",
+        "meaning": "Granskningen stoppades och behöver något från dig, till exempel ny åtkomst till förrådet."
+      },
+      {
+        "term": "Stoppad",
+        "meaning": "Granskningen stoppades."
+      },
+      {
+        "term": "Misslyckad",
+        "meaning": "Granskningen slutfördes inte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "DeepTest läser bara förrådet. Det skickar aldrig något, öppnar inga pull requests och ändrar inga inställningar. Koden det läser skickas till AI-leverantörerna som nämns i avtalet, och det skickar ingenting till dina servrar om inte din organisation signerar ett separat testtillstånd.",
+      "Nessie lagrar åtkomsttoken krypterad och använder den bara för att hämta koden till granskningar.",
+      "Bara medlemmarna i ett säkerhetsprojekt ser dess fynd, och var och en måste vara verifierad. Team- och organisationsadministratörer utanför projektet kan inte se dem. Fynd visas aldrig i sökning, i <strong>Kanaler</strong> eller i andra projekt.",
+      "Stripe behåller fotona från identitetskontrollen. Nessie får bara resultatet: ditt verifierade namn och datumet.",
+      "Säkerhetsprojekt hör till det valda teamet. Din verifierade identitet och det signerade avtalet gäller för hela organisationen."
+    ]
+  }
+}

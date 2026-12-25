@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "À quoi servent les workflows",
+    "text": [
+      "Un workflow est une série fixe d’étapes que Nessie exécute dans l’ordre que vous dessinez : récupérer une page, vérifier si elle a changé, demander à un agent de la regarder, publier un message. Utilisez-en un lorsque le même travail doit toujours se dérouler de la même façon.",
+      "Pour qu’un agent effectue une tâche selon un minuteur ou après un événement, un <automations>déclencheur</automations> suffit."
+    ]
+  },
+  "where": {
+    "title": "Où les trouver",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Flux de travail</strong> affiche la liste des workflows. <strong>Nouveau workflow</strong> ouvre le concepteur.",
+      "Ouvrez un workflow dans la liste pour voir ses étapes et ses installations, puis ouvrez une installation pour voir ses déclencheurs et ses exécutions.",
+      "<strong>Qu’est-ce qui a échoué ?</strong> en haut de la liste affiche les exécutions échouées de toutes les installations que vous pouvez voir.",
+      "Pour la livraison de logiciels, il existe un second concepteur, sous <strong>Dev</strong> → <strong>Travail</strong> → <strong>Flux de travail</strong>, avec <strong>Publier</strong> et les dépendances de tickets. Voir <factory>Software Factory</factory>. Cette page traite des workflows dans Automatisations.",
+      "Les applications pour téléphone et tablette ont le même onglet Flux de travail, avec <strong>Nouveau workflow</strong>, <strong>Importer</strong> et le concepteur."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Un propriétaire ou administrateur de l’organisation crée, modifie, installe et supprime les workflows et leur ajoute des déclencheurs. Les autres membres peuvent ouvrir les exécutions échouées auxquelles ils ont accès.",
+      "Une étape d’agent a besoin d’un agent et d’un canal où il travaille. Voir <agents>Agents</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Dessiner un workflow",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Flux de travail</strong> et choisissez <strong>Nouveau workflow</strong>.",
+      "Donnez-lui un nom dans le champ en haut.",
+      "Ajoutez la première étape à partir des vignettes à gauche du canevas, ou faites un clic droit sur le canevas. Sur un écran tactile, appuyez longuement. Un workflow commence en général par une étape de déclenchement.",
+      "Ajoutez l’étape suivante avec le <strong>+</strong> de la sortie de l’étape précédente. La nouvelle étape est placée après elle et reliée.",
+      "Sélectionnez une étape pour ouvrir les <strong>Réglages de l’étape</strong>. Donnez-lui un <strong>Nom</strong> et remplissez les champs de son type.",
+      "Choisissez <strong>Créer le workflow</strong>. Ensuite, le workflow s’enregistre automatiquement à mesure que vous le modifiez."
+    ],
+    "items": [
+      "<strong>Liaisons :</strong> faites glisser depuis la sortie d’une étape vers l’étape suivante. Chaque étape doit faire partie d’une seule chaîne. Une étape n’a qu’une liaison de sortie, sauf un classificateur, qui en a une pour chaque résultat. Les branches ne peuvent pas se rejoindre et la chaîne ne peut pas boucler.",
+      "<strong>Se déplacer :</strong> <strong>Sélectionner (V)</strong> déplace les étapes et <strong>Déplacer (H)</strong> fait glisser le canevas. <strong>Afficher toutes les étapes</strong> ajuste tout le workflow à l’écran.",
+      "<strong>Retirer une étape :</strong> sélectionnez-la et choisissez <strong>Retirer l’étape</strong>, ou appuyez sur Supprimer. Nessie demande confirmation, car il n’y a pas d’annulation.",
+      "<strong>Dans les applications pour téléphone :</strong> faites glisser une étape pour la déplacer. Pour relier deux étapes, touchez la sortie de la première et choisissez la suivante dans la liste."
+    ],
+    "after": [
+      "Si quelqu’un d’autre enregistre le même workflow pendant que vous le modifiez, l’en-tête affiche <strong>Une autre personne a enregistré ce workflow. Votre canevas est conservé.</strong> Choisissez <strong>Garder la mienne</strong> pour enregistrer le vôtre, ou <strong>Prendre leur version</strong> pour charger le leur.",
+      "Vous pouvez aussi demander à votre assistant personnel de rédiger un workflow, puis de l’ouvrir ici."
+    ]
+  },
+  "kinds": {
+    "title": "Les types d’étape",
+    "terms": [
+      {
+        "term": "Déclencheur",
+        "meaning": "Indique où le workflow commence : événement, intervalle, manuel, planifié ou webhook. Il ne démarre rien seul. Ajoutez la vraie planification, le webhook ou l’événement à l’<triggers>installation</triggers>."
+      },
+      {
+        "term": "Étape d’agent",
+        "meaning": "Un agent effectue un travail. Choisissez l’agent et le <strong>Canal</strong>, rédigez l’<strong>Instruction</strong> et, si vous le souhaitez, un <strong>Objet (facultatif)</strong>, un nom court pour la tâche. L’objet ne démarre pas un nouveau fil : l’agent répond dans le canal."
+      },
+      {
+        "term": "Recherche web et récupération web",
+        "meaning": "Recherchez sur le Web avec une <strong>Requête de recherche</strong>, ou lisez une seule page à une <strong>URL</strong>. Aucun agent n’intervient."
+      },
+      {
+        "term": "Lecture d’état, Écriture d’état et Détection de changement",
+        "meaning": "Conserve une valeur entre les exécutions sous une <strong>Clé d’état</strong>. Lecture d’état la lit, Écriture d’état la stocke, et Détection de changement compare une <strong>Valeur à comparer</strong> avec ce qui a été enregistré la fois précédente."
+      },
+      {
+        "term": "Envoi de message",
+        "meaning": "Publie un message fixe sans lancer d’agent. Elle n’a pas encore de champs propres : ajoutez <code>body</code> et <code>channelId</code> sous <strong>JSON avancé</strong>. L’identifiant du canal est la dernière partie de son adresse."
+      },
+      {
+        "term": "Transformation",
+        "meaning": "Remet en forme la sortie d’une étape précédente avec une expression JMESPath. Lancez d’abord un test : le panneau affiche la sortie de chaque étape précédente, pour que vous puissiez choisir des champs dedans."
+      },
+      {
+        "term": "Classificateur",
+        "meaning": "Pose une question à un modèle et envoie l’exécution sur un chemin selon la réponse. Voir <classify>Poser une question et brancher</classify>."
+      }
+    ],
+    "after": [
+      "Pour transmettre un résultat d’une étape à la suivante, utilisez <strong>Utiliser la sortie d’une étape précédente</strong> ou collez dans un champ un jeton tel que <code>steps.STEP.output.result</code> entre doubles accolades. Nessie le remplit lorsque l’exécution démarre.",
+      "Les workflows importés peuvent aussi contenir une étape <strong>Lancement d’environnement</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Poser une question et brancher",
+    "steps": [
+      "Ajoutez une étape <strong>Classificateur</strong> et choisissez le type de réponse : <strong>Choisir une option</strong>, <strong>Oui ou non</strong> ou <strong>Score</strong>.",
+      "Rédigez la <strong>Question</strong>. Laissez <strong>Ce qui est lu (facultatif)</strong> vide pour lui donner l’entrée de l’exécution et la sortie de chaque étape précédente.",
+      "Pour <strong>Choisir une option</strong>, nommez de deux à seize résultats et indiquez quand choisir chacun. Réglez la <strong>Confiance minimale (%)</strong> pour envoyer les réponses douteuses vers <strong>Pas sûr</strong>. À 0, la meilleure supposition est toujours retenue.",
+      "Pour <strong>Oui ou non</strong>, réglez <strong>Oui à partir de (%)</strong> et, si cela aide, décrivez ce qui compte comme oui et comme non.",
+      "Pour <strong>Score</strong>, décrivez l’<strong>Échelle</strong> en deux à dix niveaux, du plus bas au plus haut, puis répartissez de 0 à 100 en jusqu’à huit <strong>Plages</strong>.",
+      "Pour chaque résultat, choisissez <strong>Continuer sur son propre chemin</strong> ou <strong>S’arrêter ici</strong>. Au moins un doit continuer.",
+      "Ajoutez des étapes après chaque résultat avec son propre <strong>+</strong>."
+    ],
+    "after": [
+      "Seules les étapes du chemin choisi s’exécutent. Les autres sont marquées <strong>Ignoré</strong> et l’exécution continue."
+    ]
+  },
+  "test": {
+    "title": "Tester un workflow",
+    "steps": [
+      "Dans le concepteur, choisissez <strong>Exécution d’essai</strong>. Nessie enregistre le workflow, l’installe s’il ne l’est pas encore et lance une exécution.",
+      "Suivez les étapes sur le canevas. Sélectionnez une étape pour voir son <strong>Dernier test</strong>, avec le résultat, l’erreur et la sortie."
+    ],
+    "after": [
+      "Une exécution d’essai est une vraie exécution. Des messages sont envoyés, des agents travaillent et les valeurs enregistrées changent. Dirigez-la vers un canal de test si cela compte."
+    ]
+  },
+  "install": {
+    "title": "Installer et lancer",
+    "text": [
+      "Un workflow enregistré ne fait rien seul. Une installation est la copie qui peut s’exécuter et à laquelle sont rattachés les déclencheurs."
+    ],
+    "steps": [
+      "Ouvrez le workflow dans la liste. Il affiche <strong>Brouillon</strong> tant qu’il n’a pas d’installation.",
+      "Choisissez <strong>Installer</strong>.",
+      "Sur l’installation, choisissez <strong>Lancer</strong>.",
+      "Ouvrez une exécution sous <strong>Exécutions</strong> pour voir l’<strong>Entrée de l’exécution</strong>, la <strong>Sortie de l’exécution</strong> et ce que chaque étape a fait."
+    ],
+    "after": [
+      "Une installation peut être <strong>Active</strong>, <strong>En pause</strong> ou <strong>Désactivée</strong>. Tant qu’elle n’est pas active, ses exécutions et ses déclencheurs ne démarrent pas."
+    ]
+  },
+  "triggers": {
+    "title": "Le lancer automatiquement",
+    "steps": [
+      "Ouvrez l’installation et, sous <strong>Déclencheurs</strong>, choisissez <strong>Ajouter un déclencheur</strong>.",
+      "Choisissez un déclencheur de planification, d’intervalle, de webhook, d’événement ou manuel, et remplissez-le.",
+      "Choisissez <strong>Créer le déclencheur</strong>. Il apparaît maintenant sur l’installation ; ouvrez-le pour voir son historique."
+    ],
+    "after": [
+      "Les réglages de chaque type se trouvent dans <automations>Déclencheurs et automatisations</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Corriger une exécution échouée ou bloquée",
+    "steps": [
+      "Choisissez <strong>Que s’est-il passé ?</strong> dans la liste des workflows, ou ouvrez l’exécution depuis son installation.",
+      "Lisez l’erreur de l’exécution et celle de l’étape en échec. <strong>Entrée</strong> et <strong>Sortie</strong> montrent ce que l’étape a reçu et renvoyé.",
+      "Corrigez la cause, puis choisissez <strong>Réessayer</strong>. Nessie lance une nouvelle exécution et indique de quelle exécution il s’agit d’une nouvelle tentative."
+    ],
+    "items": [
+      "<strong>Annuler</strong> arrête une exécution en attente ou en cours. Les étapes qui n’ont pas commencé ne démarrent pas.",
+      "<strong>Bloquer</strong> retient une étape encore en attente. L’exécution attend lorsqu’elle l’atteint.",
+      "<strong>Débloquer</strong> permet à une étape bloquée de s’exécuter.",
+      "<strong>Ignorer</strong> passe au-dessus d’une étape en attente ou bloquée."
+    ],
+    "after": [
+      "Ces commandes sont réservées aux propriétaires et administrateurs de l’organisation. Une exécution qui échoue avec <strong>Ce processus s’exécute en tant que service. Une personne doit lancer le processus pour que cette étape de l’agent puisse s’exécuter.</strong> a été lancée automatiquement : choisissez <strong>Lancer</strong> pour l’exécuter avec vos propres droits."
+    ]
+  },
+  "transfer": {
+    "title": "Exporter, importer et supprimer",
+    "steps": [
+      "Pour garder une copie ou déplacer un workflow, ouvrez-le et choisissez <strong>Exporter</strong>. Vous obtenez un fichier <code>.workflow.json</code>.",
+      "Pour en importer un, choisissez <strong>Importer</strong> à côté du champ de recherche dans la liste des workflows et sélectionnez le fichier. Il arrive comme brouillon.",
+      "Pour retirer un brouillon, ouvrez-le et choisissez <strong>Supprimer</strong>. Un workflow installé ne peut pas être supprimé."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Brouillon",
+        "meaning": "Enregistré, sans installation pour l’instant."
+      },
+      {
+        "term": "Active",
+        "meaning": "Installé et prêt à s’exécuter. La liste peut aussi indiquer combien d’installations sont actives."
+      },
+      {
+        "term": "Statut de l’exécution",
+        "meaning": "<strong>En attente</strong>, <strong>En cours</strong>, <strong>Terminé</strong>, <strong>Échoué</strong> ou <strong>Annulé</strong>."
+      },
+      {
+        "term": "Statut de l’étape",
+        "meaning": "Le même, sans Annulé, plus <strong>Bloqué</strong>, qui attend quelqu’un, et <strong>Ignoré</strong>, qui ne s’est pas exécuté."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les workflows appartiennent à l’équipe que vous avez sélectionnée.",
+      "Les étapes d’agent d’une exécution lancée par une personne utilisent les droits de cette personne.",
+      "Pour traiter une longue liste d’enregistrements un par un, utilisez des <taskSets>tâches par lots</taskSets>."
+    ]
+  }
+}

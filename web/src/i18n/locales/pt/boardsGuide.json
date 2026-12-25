@@ -9,7 +9,7 @@
     "title": "Onde os encontrar",
     "items": [
       "Em <strong>Projetos</strong>, expanda um projeto e escolha <strong>Quadros</strong>. Cada quadro aparece por baixo; o quadro predefinido do projeto abre primeiro.",
-      "Num telemóvel, abra o projeto; os quadros são uma faixa no topo do quadro.",
+      "No telemóvel, abra o projeto; os quadros estão numa faixa no topo do quadro. Veja <phone>Quadros e projetos no telemóvel</phone>.",
       "<strong>Criar novo</strong> → <strong>Ticket</strong> adiciona um ticket a qualquer projeto e quadro, a partir de qualquer ponto da aplicação.",
       "Pesquisar um ticket pelo título abre-o no respetivo quadro."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Definições do quadro",
     "text": [
-      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> e <strong>Fontes ligadas</strong>. Em <strong>Geral</strong> pode mudar o nome do quadro e o seu ícone, e escolher <strong>Tornar predefinido</strong> para que seja o quadro em que o projeto abre.",
-      "Nas definições do quadro, abra a partilha e escolha a equipa e a permissão. A equipa pode ver, ver e comentar, criar pedidos e editar os atribuídos à própria pessoa, ou editar todos os pedidos editáveis. Com a permissão para pedidos próprios, os novos pedidos são atribuídos a quem os cria. Quando a atribuição muda ou é removida, a pessoa continua a poder ler e comentar. Altere ou retire o acesso na linha da equipa. O quadro partilhado aparece na lista de projetos."
+      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fontes ligadas</strong> e <strong>Partilha</strong>. Em <strong>Geral</strong>, muda o nome do quadro, altera o ícone e escolhe <strong>Definir como predefinido</strong> para ser o quadro que o projeto abre.",
+      "Um convidado não vê o separador <strong>Partilha</strong>. Veja <share>Partilhar um quadro com outra equipa</share> para saber o que esse separador faz."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "As verificações nunca movem um ticket: pode mover um ticket para Concluído com verificações ainda por assinalar. Escolher uma ligação a um documento abre-o em Documentos, onde um ficheiro pode ser transferido; uma ligação não dá acesso a um documento que a pessoa não podia abrir antes.",
-      "Um fluxo de trabalho é mais rigoroso. Não pode mover um ticket para Concluído enquanto uma verificação estiver por marcar, a não ser que isso tenha sido permitido no fluxo com um motivo, que fica publicado no ticket. As verificações que confirmam o site em produção mantêm o ticket fora de Concluído para toda a gente até passarem."
+      "Um fluxo de trabalho é mais rigoroso. Não pode mover um ticket para Concluído enquanto uma avaliação estiver desmarcada, a não ser que isso tenha sido permitido no fluxo de trabalho com um motivo, que é publicado no ticket. As avaliações que verificam o site em produção impedem o ticket de ficar em Concluído, para todos, até passarem. <live>A verificação em produção</live> explica como as configurar."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "O separador Geral das definições do quadro, com o nome e o ícone do quadro, uma nota a indicar que este é o quadro predefinido, a secção do Gestor de Projetos com um botão Configurar com o Gestor de Projetos, e Eliminar quadro.",
       "caption": "Definições do quadro → Geral, onde está o Gestor de Projetos."
     }
+  },
+  "shareBoard": {
+    "title": "Partilhar um quadro com outra equipa",
+    "text": [
+      "As equipas são separadas: outra equipa não vê nada do que é seu, a não ser que alguém o partilhe. Partilha um quadro de cada vez, de propósito, com outra equipa a que pertence. Essa equipa recebe só este quadro, e não o projeto nem os outros quadros."
+    ],
+    "steps": [
+      "Abra o quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong> → <strong>Partilha</strong>. Se vê o quadro mas não pode alterar as definições, escolha <strong>Configurar</strong> → <strong>Partilha</strong>.",
+      "Escolha <strong>Partilhar com a sua primeira equipa</strong>, ou <strong>Partilhar quadro</strong> se o quadro já estiver partilhado.",
+      "Em <strong>Equipa</strong>, escolha uma equipa. A lista tem as outras equipas a que pertence, incluindo equipas de outras organizações.",
+      "Em <strong>Acesso</strong>, escolha o que essa equipa pode fazer.",
+      "Escolha <strong>Partilhar quadro</strong>. A equipa aparece em <strong>Equipas com acesso</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Pode ver",
+        "meaning": "Ler o quadro, os seus tickets e os respetivos comentários."
+      },
+      {
+        "term": "Pode ver e comentar",
+        "meaning": "Acrescentar também comentários aos tickets."
+      },
+      {
+        "term": "Pode criar e editar os seus próprios tickets",
+        "meaning": "Criar também tickets, que ficam atribuídos a quem os cria, e editar o título, a descrição, a coluna e a prioridade dos tickets atribuídos a essa pessoa. Nos outros tickets, incluindo um que tenha sido reatribuído ou ficado sem responsável, pode ver e comentar."
+      },
+      {
+        "term": "Pode editar",
+        "meaning": "Criar também tickets e editar o título, a descrição, a coluna e a prioridade de qualquer ticket que possa ser editado a partir de um quadro partilhado."
+      }
+    ],
+    "after": [
+      "Para alterar ou terminar o acesso, escolha <strong>Editar acesso</strong> ao lado da equipa, escolha outro nível ou <strong>Sem acesso</strong>, e escolha <strong>Guardar</strong>.",
+      "Só a equipa dona do quadro pode alterar a partilha, e é preciso ser membro de pleno direito dessa equipa, e não convidado. Qualquer pessoa que possa abrir o projeto pode dar <strong>Pode ver</strong>. Os outros três níveis exigem permissão para alterar os quadros do projeto."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Abrir um quadro partilhado com a sua equipa",
+    "steps": [
+      "Mude para a equipa com a qual o quadro foi partilhado e depois escolha <strong>Projetos</strong> → <strong>Explorar todos os projetos</strong>.",
+      "Em <strong>Quadros partilhados com esta equipa</strong>, escolha o quadro. A secção só aparece quando algo foi partilhado.",
+      "Veja a etiqueta ao lado do nome do quadro, que é o seu nível de acesso. A imagem pequena mostra a equipa de onde o quadro vem.",
+      "Escolha um ticket para o ler. Com o acesso certo, pode comentar, editá-lo ou escolher <strong>Nova tarefa</strong>."
+    ],
+    "after": [
+      "Um quadro partilhado aparece como uma lista, incluindo os tickets arquivados. Um ticket mostra o seu título, a descrição, a coluna, a prioridade e os comentários. Os responsáveis, as etiquetas, os tipos, os anexos e os documentos ligados não aparecem.",
+      "Alguns tickets só se podem ler: os arquivados, que também não aceitam comentários, os tickets ligados ao GitHub, ao Jira, ao Linear ou ao Trello, e os tickets que tiveram uma aprovação ou um passo de fluxo de trabalho. Um ticket que precise de <live>verificação em produção</live> não pode ser movido para Concluído até a verificação passar.",
+      "O próprio projeto continua fechado à sua equipa. Os convidados da sua equipa não recebem quadros partilhados."
+    ]
+  },
+  "clientTicket": {
+    "title": "Um ticket de uma conversa de Clientes",
+    "text": [
+      "Um ticket criado a partir de uma conversa com um cliente indica <strong>Criado a partir de uma conversa de Clientes</strong>. <strong>Abrir conversa</strong> ao lado leva-o até lá, se tiver permissão para ler essa conversa."
+    ],
+    "after": [
+      "Para criar um, veja <clients>Transformar uma conversa num ticket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Quadros e projetos no telemóvel",
+    "text": [
+      "As apps para iPhone e Android têm ecrãs próprios para projetos e quadros."
+    ],
+    "items": [
+      "Escolher um projeto em <strong>Projetos</strong> abre o seu quadro num telemóvel, e a sua <strong>Visão geral</strong> num tablet. Os separadores no topo passam pelas secções do projeto, incluindo <strong>Visão geral</strong>, <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> e <strong>Definições</strong>.",
+      "Quando um projeto tem mais de um quadro, os nomes ficam por cima dos tickets. Nas vistas de cartões e de linhas, escolha <strong>Todas</strong> ou o nome de uma coluna por baixo deles para restringir a lista a essa coluna.",
+      "O botão de mais adiciona um ticket. No topo do quadro pode filtrá-lo, abrir <strong>Definições do quadro…</strong> e abrir um menu para sincronizar as fontes ligadas, arquivar os tickets concluídos, ver os membros do projeto e <strong>Novo quadro…</strong>. As entradas que aparecem dependem do quadro e do seu acesso.",
+      "Um ticket abre como uma folha. Depois de editar o título ou a descrição, escolha <strong>Guardar</strong>.",
+      "As definições do quadro têm os mesmos separadores que na web. As definições do projeto oferecem <strong>Geral</strong>, <strong>Pessoas</strong>, <strong>Quadros</strong>, <strong>Campos</strong>, <strong>Computadores</strong> e <strong>Verificação em produção</strong>.",
+      "Os quadros partilhados com a sua equipa aparecem em <strong>Quadros partilhados com esta equipa</strong>, no ecrã <strong>Todos os projetos</strong>."
+    ]
   }
 }

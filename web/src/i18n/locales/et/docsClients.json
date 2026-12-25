@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Tööandjate ja osakondade seadistamine",
+  "finance": {
+    "title": "Finantsil on oma juhendid",
     "text": [
-      "Lisage jaotises <strong>Haldus › Finantsid › Tööandjad ja osakonnad</strong> tööandja. Valige riik enne juriidiliste andmete sisestamist. Määrake jaotises <strong>Palgaarvestus</strong> jõustumiskuupäev ja otsustage, kas kinnitama peab ka teine inimene. Lisage osakonnad ja nende kulukoodid.",
-      "Jaotises Haldus › Rahandus › Juurdepääs saab volitatud meeskonnaadministraator või platvormi administraator valida meeskonnaliikme ja märkida tema palgaarvestuse rollid. Valige kinnitajale üksikud või kõik osakonnad. Rolli eemaldamiseks eemaldage märge ja salvestage.",
-      "<strong>Palgaarvestuse haldur</strong> valmistab palgaarvestuse ette. <strong>Palgaarvestuse kinnitaja</strong> vaatab üle talle määratud osakonnad. Määrake mõlemad rollid vajaduse korral ja andke eraldi load sellisteks tegevusteks nagu palgaarvestuse eksportimine. Kui oled meeskonna ainus administraator, vali jaotises Haldus › Rahandus › Juurdepääs › Palgaarvestuse rollid <strong>iseennast</strong>. Palgaarvestuse ettevalmistamiseks vali <strong>Palgaarvestuse haldur</strong> ning tööandjate ja kinnituseelistuste seadistamiseks <strong>Palgaarvestuse seadistus</strong>. Arvestuse ise kinnitamiseks vali ka <strong>Palgaarvestuse kinnitaja</strong> ning seejärel <strong>Salvesta roll</strong>. Enne arvestuse alustamist lülita jaotises Rahanduse sätted › Palgaarvestus › Kinnitamine välja <strong>Vajalik on teise isiku kinnitus</strong>. Finantsjaotise nähtavus ei anna juurdepääsu palgaandmetele."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Töötundide ja puudumiste märkimine",
-    "text": [
-      "Valige jaotises <strong>Finantsid › Palgaarvestus › Tööaeg ja puudumised</strong> palgaperiood ja töötaja. Sisestage iga päeva töötunnid või puudumine. Vaadake kanded üle ja kinnitage need enne palgaarvestust.",
-      "Enda töötundide sisestamiseks avage <strong>Finantsid › Minu palk ja kulud › Tööaeg ja puudumised</strong>.",
-      "Valige <strong>Too tunnid sisse</strong>, et kleepida read või laadida fail üles. Vastavus peab olema töötaja numbri, kuupäeva ja tundide osas. Nimetage lisatundide veerud kokkulepitud tasude järgi. Vaadake iga rida üle ja importige. Leivage algne fail ja tagasi võtmata imping palgaarvestuse ajaloos. Tasu määramiseks avage inimese leping ja valige <strong>Tasumäärad ja aeg</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Töötajate või palgasummade importimine",
-    "text": [
-      "Valige jaotises <strong>Palgaarvestuse töötajad</strong> käsk <strong>Impordi töötajad</strong>. Palgaarvestuse teenusepakkuja summade jaoks avage palgaarvestuse mustand ja valige <strong>Impordi summad</strong>. Sobitage veerud, kontrollige read ja kinnitage import.",
-      "Avage <strong>Palgaarvestuse töötajad › Import › Varasemad importimised</strong>, et leida algne fail või tagasi võtta inimeste import, mille kanded on veel kasutamata. Pärast importimist avage impitud inimene ja siduge ta valitud meeskonna liikmega. Lingi muutmiseks hiljem avage tema <strong>Leping</strong> ja valige <strong>Vaheta meeskonnaliiget</strong>.",
-      "Kui vaatate läbi impordi rida, mis loob uue inimese, saate valida praeguse meeskonna liikme, et siduda tema sisselogimine."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Palgalehtede vaatamine",
-    "text": [
-      "Kinnitage oma isik jaotises <strong>Finantsid › Minu palk ja kulud › Palgalehed</strong>, et näha ja alla laadida väljastatud palgalehed.",
-      "Volitatud palgaarvestuse personal saab avada väljastatud palgalehed lõpetatud palgaarvestusest ja kinnitada oma isiksust, kui seda küsitakse."
-    ]
-  },
-  "financePayroll": {
-    "title": "Palgaarvestus",
-    "steps": [
-      "Avage rahanduse jaotises töötajate nimekiri. Lisage töötaja number ja lepingutingimused koos jõustumiskuupäevaga. Kui lisate kellegi palgaarvestusesse, sisestage tema nimi nii, nagu see peaks palgaarvelehtedel ilmuma. Tema sisselogimise side on valikuline. Nime saab hiljem põhjendusega parandada. Välja antud palgaarvelehed säilitavad nimelise, millega need väljastati.",
-      "Valige palgaarvestuses <strong>Alusta palgaarvestust</strong> ja määrake tööandja. Vaadake soovitatud nädala- või kuupäevad üle ning kohandage vajaduse korral perioodi ja tegelikku <strong>Palgapäeva</strong>. Ühendkuningriigis kontrollige eraldi välja <strong>Ühendkuningriigi maksuarvestuse palgapäev</strong>, mida kasutatakse PAYE jaoks. Vajaduse korral muutke PAYE kuupäeva.",
-      "Avage iga töötaja andmed, et vaadata töötasu, kinnipidamisi ja tööandja makseid. Summade käsitsi sisestamisel märkige allikas. Seadistatud regulaarse palgakomponendi kasutamiseks valige <strong>Lisa regulaarne palgakomponent</strong>, valige sobiv komponent ja sisestage summa.",
-      "Avage <strong>Mis muutus</strong>, et võrrelda netopalka sama tööandja eelmise lõpetatud arvestusega samas vääringus. Osakondade vahesummad leiate jaotisest <strong>Summad</strong>. Kuvatakse ainult isikud ja summad, millele teil on ligipääs.",
-      "Enne kinnitamist lisage kõik arvestuse jaoks sobivad inimesed või kandke iga välistamise põhjus. Kui jätate kellegi ühest arvestusest välja, öelge, kas talle ei maksta selle perioodi eest midagi või ta makseta hiljem, ja lisage märkus.",
-      "Järgige selle palgaarvestuse kinnitamise reeglit. Palgalehtede väljastamiseks lõpetage arvestus. Lõpetatud palgaarvestuse parandamiseks avage see ja koostage vahe kohta paranduskirje."
-    ],
-    "after": [
-      "Avage palgaarvestuse lehel <strong>Vajab tähelepanu</strong>, et leida palgaarvestused, mille te saate kinnitada või lõpetada. Kui arvestus vajab teist kinnitajat, pöörduge palgaarvestuse kinnitamise rolliga teise inimese poole.",
-      "Edasilükatud tasu korral avage jaotises <strong>Vajab tähelepanu</strong> algse perioodi järelarvestus. Kontrollige kattuvate kuupäevade kohta juba väljastatud palgateatisi ja nende parandusi. Valige <strong>Sisesta ülejäänud tasu</strong> või <strong>Kinnita, et palgateatised katavad kogu tasu</strong>, ning märkige põhjus. Meeldetuletuse eemaldamiseks lõpetage järelarvestus.",
-      "Varasemate tingimuste parandamiseks avage inimese <strong>Leping</strong> ja valige <strong>Kommenteeri viga</strong>. Valige versioon, sisestage õpped andmed ja esitage põhjus. Vaadake üle seal loetletud lukustatud palgaarvestused. Lõpetatud arvestuse jaoks valige <strong>Koostage parandus</strong>, et avada vahelehtede parandamise mustand.",
-      "Pärast maksmist väljaspool Nessiet avage lõpetatud arvestuses <strong>Maksed</strong> ja valige <strong>Märgi makstuks</strong>. Eemaldage inimesed, keda te veel pole maksnud. Sisestage kuupäev ja see, kust te maksite, lisage makse viitenumber, kui teil on see olemas, ja salvestage. Kande tühistamiseks andke põhjus. Originaal jääb ajaloosse. Maksekuupäeva aluseks on finantsraamatu aruandluse ajavöönd. Kuni selle määramiseni kasutatakse UTC-d.",
-      "27 ELi riigi ja Ühendkuningriigi puhul ekspordi töödokumendid raamatupidajale. Kui eksport hõlmab sinu enda töötasu, kinnita oma isik. Esitage deklaratsioonid oma tavapärase palgaarvestuse teenusepakkuja kaudu või harilikul viisil."
-    ]
-  },
-  "teamFinance": {
-    "title": "Meeskonna rahanduse haldamine",
-    "text": [
-      "Valige oma meeskond ja avage peamenüüs <strong>Rahandus</strong>. Igal meeskonnal on oma kirjed. Teie juurdepääs selles meeskonnas määrab, mida saate näha ja muuta. Avage telefonis jaotis Rahandus vahekaardiribalt või jaotisest Kliendid. Ettevõtte vahetamiseks valige Ülevaade.",
-      "Avage finantssätetes jaotis Juurdepääs. Volitatud tiimiadministraator saab anda liikmele kassaraamatu lugemisõiguse või raamatupidaja rolli.",
-      "Otsimiseks või tulemuste piiramiseks avage loendi pealkirja kõrval filtrid. Ikoonil olev arv näitab aktiivsete filtrite arvu.",
-      "Kalendri avamiseks puudutage kuupäevavälja või klõpsake sellel. Valige päev või kuuvälja puhul kuu.",
-      "Seadistamise ajal valige <strong>Vaata näidet</strong>, et tutvuda näidisandmetega. Meeskonna kassaraamatus kandke raha, mis on juba liikunud. Isegi ülekande kanne kajastab liikumist ainult teie raamatutes.",
-      "Kui ühendatud programm taotleb Xero raamatupidamise kuuluvuse muutmist, ava <strong>Rakendused</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong>. Vali tiimi ühendus, kontrolli Xero organisatsiooni ning kinnita taotlus või lükka see tagasi. Nessie finantsid töötavad ka ilma Xerota."
-    ],
-    "items": [
-      "<financePayrollSetup>Tööandjate ja osakondade seadistamine</financePayrollSetup>",
-      "<financePayroll>Palgaarvestus</financePayroll>",
-      "<financePayrollTime>Töötundide ja puudumiste märkimine</financePayrollTime>",
-      "<financePayrollImport>Töötajate või palgasummade importimine</financePayrollImport>",
-      "<financePayrollPayslips>Palgalehtede vaatamine</financePayrollPayslips>",
-      "<financePayrollDetails>Kontrolli oma palgaandmeid</financePayrollDetails>",
-      "<financeClientBalance>Kontrolli kliendi saldot</financeClientBalance>",
-      "<financeAccounts>Kontode ülevaatamine ja tehingute parandamine</financeAccounts>",
-      "<financeCategories>Tehingute kategoriseerimine ja märgendamine</financeCategories>",
-      "<financeReceipts>Kulukviitungi lisamine ja kandmine</financeReceipts>",
-      "<financeReceiptMatching>Seo kuitt registreeritud kuluga</financeReceiptMatching>",
-      "<financeSupplierBills>Jälgi tarnijaarveid ja makseid</financeSupplierBills>",
-      "<financeBank>Pangaväljavõtte võrdlemine</financeBank>",
-      "<financeTemplates>Taaskasuta tehingute ja ülekannete malle</financeTemplates>",
-      "<financeSchedules>Korduva kande ajastamine</financeSchedules>",
-      "<financeCashReports>Vaata kassaaruandeid ja külmuta raamatupidaja eksport</financeCashReports>",
-      "<financeReporting>Määrake aruandluse eelistused ja vahetuskursid</financeReporting>",
-      "<financeInvoices>Arve või kreeditarve koostamine ja väljastamine</financeInvoices>",
-      "<financePayments>Rakenda makseid ja jälgi vaidlustatud arveid</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Kontode ülevaatamine ja tehingute parandamine",
-    "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Kontod</strong> ja valige <strong>Lisa konto</strong>. Sisestage konto nimi, valuuta, algkuupäev ja algsaldo. Uute kannete jaoks kasutage aktiivset kontot.",
-      "Telefonis ava filtrid, et muuta ajavahemikku või tühjendada otsing. Ettevõtte vahetamiseks ava rahanduse ülevaates ettevõtete loend.",
-      "Avage konto, et vaadata selle tehinguid. Määrake <strong>Kuni</strong>, et näha saldot selle kandekuupäeva seisuga. Konto nime muutmiseks, arhiveerimiseks või uuesti aktiveerimiseks valige <strong>Halda kontot</strong>. Enne arhiveerimist lõpetage selle alles jäänud ajastused. Konto säilitab oma ajaloo ja saldo.",
-      "Kontolt või jaotisest <strong>Tehingud</strong> avage kanne, mida soovite parandada. Eemaldage esmalt kõik pangaväljavõtte seosed, kontrollides ülekande puhul mõlemat kontot. Valige <strong>Storneeri tehing</strong> või <strong>Storneeri ülekanne</strong> ning sisestage kuupäev ja põhjus. Ülekande storno kompenseerib mõlemad kanded. Kui tehing pärineb kviitungist, parandage see kviitungi avamisega.",
-      "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>.",
-      "Salvestatud toimingu kontrollimiseks ava <strong>Finantsid</strong> › <strong>Kuu sulgemine</strong> › <strong>Otsi finantstoimingut</strong> ja sisesta toimingu algne võti. Vajad valitud tiimi toimingute taastamise õigust ja seotud kirje vaatamise õigust."
-    ]
-  },
-  "financeCategories": {
-    "title": "Tehingute kategoriseerimine ja märgendamine",
-    "steps": [
-      "Ava <strong>Haldus › Rahanduse seaded</strong> › <strong>Kategooriad ja sildid</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
-      "Ava <strong>Tehingud</strong> ja ava kirje, et määrata kategooriad ja sildid. Kui soovid tehingut kategooriate vahel jaotada, sisesta summad, mille kokkuvõte on võrdne tehingu valuutas algse märgiga summaga. Kirje säilitab nende muudatuste ajaloo.",
-      "Ajalugu näitab, kes muutis kategooriat või silti, kui nimi on saadaval."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Kulukviitungi lisamine ja kandmine",
-    "steps": [
-      "Filtreeri kviitungeid oleku järgi. Tehingute loendi värskendamiseks rakenda kuupäevavahemik.",
-      "Avage rahanduse jaotises oma palk ja kulud, lisage kviitung, märkige maksja ning saatke see raamatupidamisse. Siin näete kviitungi olekut. Raamatupidaja saab kontrollimist ootava kviitungi kinnitada või põhjendusega tagastada. Väljastatud palgalehe allalaadimiseks avage palgalehed ja kinnitage oma isik. Kviitungite vaates näete, mitu töötajate kviitungit ootab kontrollimist. Pärast kviitungi kinnitamist saate selle kassaraamatus avada. Pärast tagastatud kviitungi uuesti saatmist saate sina ja raamatupidaja kviitungi üksikasjades avada <strong>Varasemad esitamised</strong>, et vaadata varasemaid andmeid ja tagastamise põhjust. Algne fail jääb manusesse. Kui te pole iOS-is või Androidis kindel, kas kviitung saadeti, kontrollige enne uuesti saatmist selle olekut.",
-      "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal XML-, PDF-, JPEG- või PNG-failina, kuni 10 MiB. Sisestage kviitungil näidatud summa ja valuuta. Soovitust saab küsida ka kviitungi lisamisel. Kviitungist saab ka telefoniga pilti teha. Enne salvestamist kontrollige eelvaates, kas kuupäev ja kogusumma on loetavad. Laske lugeda kaupmehe nime, kuupäeva, valuutat, kogusummat ja märgitud käibemaksu. Kontrollige enne salvestamist andmeid ja sisestage puuduvad väärtused käsitsi.",
-      "Avage salvestatud kviitung ja valige <strong>Kanna kulu</strong>. Valige kviitungi valuutas aktiivne konto ja sisestage tegelik makse kuupäev. Originaali saate kviitungilt alla laadida.",
-      "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>.",
-      "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>."
-    ],
-    "after": [
-      "Administraator saab anda eraldi õigused kviitungite lisamiseks ja muutmiseks, kulude kirjendamiseks ning kviitungite tühistamiseks. Kui Finantsid pakub duplikaadi uuesti avamist, avatakse sinu üles laaditud kviitung.",
-      "Kandmata kviitungi kirjete lahtiselt esitamiseks avage <strong>Rearead</strong> ja valige <strong>Lisa kulukviitungi rida</strong> või <strong>Muuda ridu</strong>. Enne kande tegemist või sidumist kontrollige, et ridade summa vastaks salvestatud kviitungi summale. Kui sama fail on juba säilitatud, valige <strong>Ava säilitatud kviitung</strong>, et avada originaal ja kontrollida selle andmeid.",
-      "Eelvaateks või allalaadimiseks valige algfail. Kui kviitungile trükitud ühikuhind sisaldab käibemaksu, valige käibemaksuga hind ja sisestage trükitud hind.",
-      "Valige <strong>Soovita kategooriat</strong>, et küsida tiimi mudelilt kulukategooriat. Võrrelge ettepanekut originaaliga ning nõustuge sellega või valige teine kategooria. Kategooria rakendatakse kulule, kui selle kirjendate või seote. Lisage esmalt kulukategooriad jaotises <strong>Rahandus</strong> › <strong>Eelistused</strong>. Kui faili ei saa lugeda või tehisaru mudel pole saadaval, valige kategooria ise."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Seo kuitt registreeritud kuluga",
-    "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>, avage salvestatud, kandmata kuitt ja valige <strong>Leia olemasolev kulu</strong>. Võite alustada ka väljaminevast kulust jaotises <strong>Tehingud</strong> ja valida <strong>Leia kuitt</strong>.",
-      "Valige sobiv kirje ja valige <strong>Seo kuitt</strong>. Summa ja valuuta peavad ühtima. Kui mõlemas kirjes on märgitud tarnija, peab see olema sama tarnija. Algne fail jääb kuitile alles ning kulu säilitab oma saldo ja panga vastavuse.",
-      "Seose parandamiseks avage kuitt, valige <strong>Eemalda kuitti seos</strong> ja lisage põhjus. Vajadusel valige seejärel teine kulu. Suletud perioodi puhul avage see esmalt uuesti jaotises <strong>Panga vastavusse viimine</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Jälgi tarnijaarveid ja makseid",
-    "steps": [
-      "Avage tarnijate jaotises arved, et näha tasumata arveid maksetähtaja järjekorras. Tähtaja järgi filtreerides näete perioodi võlasummat igas valuutas eraldi. Üksikasjade avamiseks valige arve.",
-      "Kasuta sama nimega tarnijate puhul erinevaid viiteid.",
-      "Avage <strong>Rahandus</strong> › <strong>Tarnijad</strong>, valige tarnija ja kasutage nuppu <strong>Salvesta arve</strong>. Sisestage arve andmed ja salvestage. Et hoida algdokument arvega seotuna, valige kandmata <strong>Lähtekuitt</strong> sama summa ja valuutaga. Kuitt peab nimetama sama tarnija või tarnija väli peab olema tühi. Algdokumendi allalaadimiseks avage lähtekuitt.",
-      "Avage salvestatud arve jaotises <strong>Tarnijaarved</strong>. Tasumata summa vähendamiseks valige <strong>Registreeri tarnijakrediit</strong> ja sisestage krediit kuni tasumata summani. Juba tehtud makse puhul valige <strong>Registreeri juba tehtud makse</strong> ja valige arve valuutas aktiivne konto. Võite registreerida ka osamakse. Salvestamisel lisatakse väljamineva raha kassakanne.",
-      "Makse kande parandamiseks eemaldage kõigepealt kassakandelt kõik pangavastavused. Tarnijaarvel valige <strong>Storneeri makse kanne</strong>, sisestage põhjus ja kasutage avatud perioodi kuupäeva. Makse ja parandus jäävad arve ajalukku.",
-      "Tarnija kreeditarve parandamiseks <strong>tühista see arve tegevuste ajaloos</strong>. Enne <strong>arve tühistamist</strong> tühista sellega seotud maksed ja kreeditarved. Arve, algdokument ja ajalugu säilivad.",
-      "Kui ühendatud programm pakub välja muudatuse, ava tarnija või arve. Kontrolli summasid ja võimalikku rahaliikumist ning kinnita ettepanek või lükka see tagasi.",
-      "Seo kirjendatud väljaminek arvega. Seose eemaldamisel jääb algne kanne alles."
-    ]
-  },
-  "financeBank": {
-    "title": "Pangaväljavõtte võrdlemine",
-    "steps": [
-      "Jaotises <strong>Haldus › Rahanduse seaded › Pangaühendused</strong> lisa esimene pangaühendus. Otsi panka kõigist toetatud riikidest või vali riik, et näha selle panku. Vali pank ja kinnita finAPI-s kirjutuskaitstud juurdepääs. Naastes näed tabelis panka ja selle kontosid.",
-      "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail. Võid avada konto ka jaotises <strong>Kontod</strong> ning valida <strong>Pangavõrdlus</strong>. Sama konto jääb valituks nii importimisel kui ka tagasi liikudes.",
-      "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
-      "Kui kontol perioodi jooksul liikumisi ei olnud, laadige üles CSV-fail, mis sisaldab ainult eespool nimetatud veerupäiseid. Sisestage avatud perioodi lõppkuupäev, mille kohta pole sellel kontol veel väljavõtet salvestatud. Sisestage eelmise väljavõtte lõppsaldo või esimese väljavõtte puhul konto algsaldo. Valige <strong>Vaata impordi üle</strong> ja seejärel <strong>Impordi väljavõte</strong>.",
-      "Valige <strong>Vaata impordi üle</strong> ning kontrollige kehtetuid, kahekordseid või vastuolulisi ridu. Parandage vead CSV-failis ja proovige import uuesti. Avage seostamata rida ning valige <strong>Seosta tehinguga</strong> sama konto kanne, millel on sama märgiga summa.",
-      "Kui üks pangarida hõlmab mitut kannet, näiteks ülekannet ja selle teenustasu, valige sellel real <strong>Ühenda tehingud</strong>. Valige samal kontol ja samas valuutas vähemalt kaks sobivat kannet, mille summad koos märkidega annavad täpselt pangarea summa. Valige <strong>Seosta valitud tehingud</strong> ja kinnitage.",
-      "Avage programmi taotlus vastava väljavõtterea lingilt. Võrrelge jaotisi <strong>Enne</strong> ja <strong>Pärast</strong>, et kontrollida mõjutatud kannete kuupäevi ja summasid. Taotluse kinnitamiseks valige selles <strong>Seosta valitud tehingud</strong>.",
-      "Valige <strong>Sulge väljavõte</strong>, kui kõik read ja lõppkuupäevani tehtud tehingud on seostatud ning saldod ühtivad. Parandamiseks kasutage viimase suletud väljavõtte juures nuppu <strong>Ava väljavõte uuesti</strong> ja sisestage põhjus. Saate vaadata selle ajalugu ja laadida alles jäänud originaali alla.",
-      "Ava väljavõtte rida ja vaata vastendamise ajaloost tehinguid enne ja pärast muudatust, kasutaja ID-d ning muudatuse aega.",
-      "Ava ühendatud programmi saadetud ettepaneku link. Kontrolli pangaväljavõtte ridu või saldosid ja seejärel kinnita muudatus või lükka see tagasi."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Taaskasuta tehingute ja ülekannete malle",
-    "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Tehingud</strong>, avage <strong>Tehingumallid</strong> ja valige <strong>Uus mall</strong>. Valige sissetulek, kulu või ülekanne. Salvestage konto ja kirjeldus ning soovi korral ka vaikeväärtused, mida soovite taaskasutada. Ülekande puhul valige sihtkonto.",
-      "Valige <strong>Kasuta malli</strong>, et avada uus kanne nende vaikeväärtustega. Enne kandmist kontrollige kuupäeva ja tegelikke summasid. Valuutadevahelise ülekande puhul sisestage sihtvaluutas <strong>Saadud summa</strong>. Valikuline <strong>Ülekandetasu</strong> registreeritakse eraldi kuluna.",
-      "Ülekande ajastatud kordamiseks avage <strong>Ajastatud kanded</strong> › <strong>Uus ajastus</strong> ja valige jaotises <strong>Ajastatud tehingu tüüp</strong> valik <strong>Ülekanne</strong>. Määrake kordumissagedus. Kui kuupäev saabub, valige <strong>Kanna kirje</strong> ja kontrollige andmeid enne kandmist."
-    ],
-    "after": [
-      "Saate avada ka <strong>Tehingumallid</strong> rahanduse menüüst. Avage salvestatud mall ja valige <strong>Muuda malli</strong>, et muuta selle vaikeseadeid, või <strong>Arhiveeri mall</strong>, et eemaldada see saadaolevate mallide loendist."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Korduva kande ajastamine",
-    "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Ajastatud kanded</strong> › <strong>Uus ajastus</strong>. Valige aktiivne konto ja sisestage sissetuleva raha jaoks positiivne summa või väljamineva raha jaoks negatiivne summa.",
-      "Määrake sagedus ja esimene kuupäev. Ajastuse saate lõpetada kindla kuupäeva või kordade arvu järel. Enne salvestamist kontrollige <strong>Järgmised kuupäevad</strong>.",
-      "Kui kanne on tähtaegne, valige <strong>Kanna kanne</strong> ning kinnitage tegelik summa ja kirjeldus kandmiseks või valige <strong>Jäta kanne vahele</strong>. Tulevaste kannete muutmiseks, ajastuse peatamiseks, jätkamiseks või tühistamiseks kasutage ajastuse juhtnuppe. Jätkamisel valige, kas vaadata üle või vahele jäänud kuupäevad.",
-      "Ühendatud rakendus võib paluda teil tähtajani jõudnud kande registreerida. Avage taotlusest ajakava ning kontrollige enne otsust kuupäeva, kontosid ja summasid. Lõpetatud taotlus lingib registreeritud tehingule."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Uued ekspordid sisaldavad perioodi alg- ja lõppsaldot. Tühistamiskannetes kasutatakse algse kande kuupäeva vahetuskurssi. Nõuete arvestuspiir lähtub aruande ajavööndist."
-    ],
-    "title": "Vaata kassaaruandeid ja külmuta raamatupidaja eksport",
-    "steps": [
-      "Jaotises <strong>Rahandus</strong> leidke <strong>Kassasaldod</strong> ja valige <strong>Aruanded</strong>. Määrake <strong>Alates</strong> ja <strong>Kuni</strong>, valige soovi korral aruandlusvaluuta ja valige <strong>Rakenda periood</strong>.",
-      "Kontrollige kontosaldosid kuni lõppkuupäevani, kaasa arvatud arhiveeritud kontod. <strong>Rahavoog</strong> näitab laekumisi, väljamakseid ja netoliikumist igas algses valuutas. Ülekanded kuvatakse allikakannetes ja jäävad rahavoo kogusummadest välja. Parandused arvestatakse parandamise kuupäeval.",
-      "Valige valuutasumma, et filtreerida <strong>Allikakandeid</strong>, ja avage kanne, et näha selle üksikasju. Teisendatud summad kasutavad täpse kandekuupäeva salvestatud kursse ning näitavad, mitu kannet on välja jäetud.",
-      "Jaotises <strong>Raamatupidaja eksport</strong> valige <strong>Külmuta eksport</strong>. Laadige salvestatud ajatempli kõrvalt alla CSV või JSON. Sama andmestiku hilisemaks allalaadimiseks avage sama periood uuesti ja kasutage salvestatud külmutatud koopiat. Eksport hõlmab valitud perioodi kassakandeid.",
-      "<strong>Kuu lõpp</strong> → ZIP. Enne jagamist kontrollige failist manifest.json mudeli versiooni, lisatud originaale ja puuduvaid tõendeid. Esitamiskinnituse lisamiseks laadige see meeskonna ülesandesse ja siduge see kuu lõpetamise lehel."
-    ],
-    "after": [
-      "Eksport sisaldab valitud perioodi lõppevate pangaväljavõtete andmeid ja linke nende originaalidele. Kui andmed on saadaval, sisaldab eksport nõudeid ja tarnijate arveid kuni lõppkuupäevani. Eksport loetleb kõik jaotised, mida ei õnnestunud lisada. Salvestatud ekspordi allalaadimiseks, mis sisaldab nõudeid, peate omama juurdepääsu nendele kirjetele.",
-      "Meeskonnale, kellel on salvestatud nõuded, saab enne kassakonto lisamist eksporti külmutada. Vaja on luba kassakirjete vaatamiseks ja loomiseks ning meeskonna nõuete lugemiseks.",
-      "Kui teil on palgaarvestuse eksportimise luba, saavad volitatud eksportijad alla laadida eraldi palgaarvestuse ZIP-faili. Palgaarvestuse failid sisaldavad palgakomponentide summasid, makse nimekirja ja palgalehti. Kui teil on ka sularahaeksordi ligipääs, saate valida, et palgaarvestus lisataks sularaha ZIP-faili. Lõpetatud palgaarvestuses salvestab nupp <strong>Kuu lõpp</strong> CSV-faili palgakomponentide ja võimalikest välistatud inimeste koos nende märkustega."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Raamatupidamisaruanded",
-    "text": [
-      "Ava Finantsid → Aruanded → Raamatupidamisaruanded ja vali periood. Ava konto, et näha saldo aluseks olevaid kandeid. Aruanded ja allalaaditud failid sisaldavad kirjendatud kandeid kuni kuvatud järjekorranumbrini."
-    ]
-  },
-  "financeReporting": {
-    "title": "Määrake aruandluse eelistused ja vahetuskursid",
-    "steps": [
-      "Avage <strong>Haldus › Rahanduse seaded</strong> › <strong>Aruandlus</strong> ja määrake aruandlusvaluuta, ajavöönd ning majandusaasta algus.",
-      "Vahetuskursi salvestamiseks vali jaotises <strong>Aruandlus</strong> <strong>Lisa vahetuskurss</strong>. Sisesta lähte- ja sihtvaluuta, kursi kuupäev, kurss ja allikas. Salvestatud väärtuse asendamiseks kasuta nuppu <strong>Paranda kurssi</strong>. Varasemad versioonid jäävad ajalukku.",
-      "Valuutapaari, kuupäeva ja summa kontrollimiseks kasuta nuppu <strong>Eelvaata teisendust</strong>. Nessie teisendab ainult siis, kui salvestatud kurss vastab sellele suunale ja kuupäevale. Algne summa ja valuuta jäävad salvestatud kujul alles."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Arve või kreeditarve koostamine ja väljastamine",
-    "steps": [
-      "Seadistage <strong>Väljastaja ja numbrid</strong> jaotises <strong>Haldus › Rahanduse seaded</strong>. Avage <strong>Arved › Uus arve</strong>, valige arveldatav salvestatud meeskonnaklient, täitke dokument ja salvestage see. Kreeditarve koostamiseks avage väljastatud arve ja valige <strong>Vaata kreeditarve üle</strong>.",
-      "Avage salvestatud mustand ja valige <strong>Vaata salvestatud arve üle</strong>. Kontrollige andmeid ja valige <strong>Koosta nummerdatud dokument</strong>. Kasutage nuppu <strong>Ava nummerdatud koostamine</strong> või leidke see jaotisest <strong>Koostatud dokumendid</strong> ning valige <strong>Laadi alla fikseeritud PDF</strong>.",
-      "Koostamisel valige <strong>Seosta originaaltõend</strong> ja valige originaal-JSON meeskonna tiketilt, mida saate lugeda. Kontrollige, et see salvestab, millal saaja sai täpse PDF-i kätte või sai sellele juurdepääsu. Vaadake andmed üle ja valige <strong>Salvesta see tõend</strong>.",
-      "Tšehhi dokumentide puhul, mis nõuavad deklaratsioone, saab iga vastutav isik kasutada nuppu <strong>Laadi alla minu deklaratsioon</strong>, seejärel lisada oma originaal-JSON meeskonna tiketile ja salvestada oma kinnituse. Need kaks rolli hõlmavad eraldi vastutust nii tehingu kui ka raamatupidamiskande eest.",
-      "Kui vajalik tõend on salvestatud, valige <strong>Viimistle väljastamine</strong> ja <strong>Kinnita väljastamine</strong>. Tulemuse kontrollimiseks kasutage nuppu <strong>Ava väljastatud dokument</strong>. Nummerdatud koostamine loetakse väljastatuks pärast kinnitamist ja Nessie salvestab väljastamise.",
-      "Ava Finantsides väljastatud kreeditarve. Seo saadaolev summa arvega või registreeri juba tehtud tagasimakse."
-    ],
-    "after": [
-      "Jaotises <strong>Admin › Finance settings › Business entities</strong> valige mis tahes ettevõtte juures <strong>Invoice settings</strong> (või vahetage ettevõtet jaotises <strong>Issuer and numbering</strong>). Igal meeskonna äriüksusel on oma aadressid, kohustuslikud andmed, 2026. aasta reeglid kõigi 27 EL-i riigi ja Ühendkuningriigi jaoks, PNG- või JPEG-logo, mall, aktsentvärv, pangaandmed, numbriseeriad, mustandid ja väljastatud arved. Enne salvestamist saate kujundust kontrollida jaotises <strong>Appearance &amp; logo</strong> nupuga <strong>Download sample PDF</strong>. Ühendatud programm saab samuti lugeda, salvestada ja kustutada mustandeid kõigis neis ettevõtetes, kui ta ettevõtte ära märgib.",
-      "Fikseeritud PDF-i saatmiseks nummerdatud koostamisest valige dokumendi väljastamiskuupäeval (UTC) <strong>Saada PDF e-kirjaga</strong>. Valige meeskonnaga jagatud Mail-postkast ja kontrollige salvestatud adressaati, PDF-i ja sõnumit. Valige <strong>Vaata e-kirja üle</strong> ja seejärel <strong>Saada e-kiri</strong>. Kui tulemus on ebaselge, valige <strong>Kontrolli saatmise olekut</strong>. Postiserveri vastuvõtt salvestab edastustõendi. Väljastamise kinnitamiseks naaske koostamise juurde."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Kontrolli kliendi saldot",
-    "text": [
-      "Ava <strong>Kliendid</strong>, vali klient ja ava <strong>Finantsid</strong>.",
-      "<strong>Arvete saldo</strong> näitab väljastatud arvete tasumata summat. <strong>Netopositsioon</strong> lahutab sellest sama võlgniku laekumiste ja kreeditite kasutamata summad. Iga valuuta kuvatakse eraldi. Negatiivne netopositsioon tähendab, et kliendil on kreeditsaldo. Kui vajalikud kirjed pole kättesaadavad, ei saa netopositsiooni näidata.",
-      "Sama võlgniku 120 GBP suuruse avatud arve ja 50 GBP suuruse registreeritud sidumata laekumise korral on arvete saldo 120 GBP ning netopositsioon 70 GBP.",
-      "Tähtaja ületanud summad leiad jaotisest <strong>Lepingulised maksetähtajad</strong>. Kui kirjendatud summad võimaldavad vaidlustatud ja vaidlustamata osa jagada ainult ühel viisil, kuvatakse tähtaja ületanud vaidlustamata summa tähtaja ületanuna. Kui jaotusvõimalusi on mitu, jääb ülejäänud saldo jaotus lahtiseks."
-    ]
-  },
-  "financePayments": {
-    "title": "Rakenda makseid ja jälgi vaidlustatud arveid",
-    "steps": [
-      "Jaotises <strong>Rahandus</strong> › <strong>Registreeritud laekumised ja tagasimaksed</strong> vali <strong>Registreeri saadud raha</strong>, et lisada juba laekunud raha. Sisesta algne võlgnik, summa, valuuta ja kuupäev ning märgi algne väljavõte või kviitung. Vaata kirje üle ja kinnita see.",
-      "Ava kviitung ja vali <strong>Jaota arvele</strong>. Vali väljastatud arve ja summa. Jaotuse parandamiseks vali <strong>Tühista kogu jaotus</strong> ja vajadusel tee uus jaotus. Varem tagastatud raha jaotamata summast registreeri nupuga <strong>Registreeri tuvastatud tagasimakse</strong>.",
-      "Ava väljastatud arve jaotises <strong>Arved</strong>. Vali <strong>Registreeri vaidlus</strong> ja sisesta summa, kuupäev, põhjus ja allikas. Kui vaidlus on lahendatud, vali <strong>Lahenda vaidlus</strong> ja registreeri lahendamise kuupäev, põhjus ja allikas.",
-      "Vaata jaotises <strong>Rahandus</strong> › <strong>Registreeritud laekumised ja tagasimaksed</strong> läbi ootel taotlused laekunud raha registreerimiseks, makse või kreediti sidumiseks arvega, kogu jaotuse tühistamiseks või juba tehtud tagasimakse registreerimiseks. Kontrolli võlgnikku, summat ja kuupäeva ning kinnita taotlus või lükka see tagasi. Kui pearaamatu kirjed on muutunud, palu taotlus uuesti üle vaadata.",
-      "Jaotises <strong>Rahandus</strong> näitab <strong>Lepinguline graafik</strong> registreeritud tähtaegade, jaotuste ja vaidluste põhjal, mis on tasumisele kuuluv. See kuvab kokkulepitud kuupäevad ja summad."
+      "Arved, kassaraamat, pangakokkulepe, tarnijaarved, palgad ja aruanded on kirjeldatud juhendites <finance>Finantsjuhendid</finance>."
     ]
   },
   "purpose": {
     "title": "Milleks see on",
     "text": [
-      "Kliendid on koht, kus elavad kõik vestlused kliendiga, olenemata sellest, millisest kanalist need tulid: e-post, tekstisõnum, WhatsApp, Facebook, Instagram või sinu veebilehe vestlusaken. Sinu meeskond ja sinu agendid töötavad samas postkastis, nii et inimene näeb, mida agent ütles, võib vestluse enda kätte võtta ja tagasi anda."
+      "Kliendid on koht, kus elavad vestlused klientidega, sõltumata kanalist: e-post, tekstisõnum, WhatsApp, Facebook, Instagram, Apple Messages for Business või sinu veebisaidi vestlus. Su meeskond ja agendid töötavad samas postkastis, nii et inimene näeb, mida agent ütles, võib vestluse üle võtta ja tagasi anda."
     ]
   },
   "where": {
     "title": "Kust seda leida",
     "items": [
       "Arvutis valige <strong>Clients</strong>, et avada <strong>Dashboard</strong>. Puudutage telefonirakendustes <strong>Clients</strong> vaheriba peal või jaotises <strong>More</strong> ja valige siis menüüst leht.",
-      "Kui koosoleku loomise kohta ei tule kinnitust, kontrolli enne kutsete uuesti saatmist oma kalendrit.",
-      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Jagatud kalendris näete osalejaid.",
-      "Puudutage telefonirakendustes klientide menüüs postkasti kõrval kolme punkti, et avada selle seaded. Kalendri all olev loend selgitab, mida iga värv tähendab.",
-      "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>. Sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong> ja nupp + <strong>Postkasti</strong> kõrval avab <strong>Lisa kanal</strong>.",
-      "<strong>Ülesanded</strong> menüü ülaosas loetleb järelkontaktid, mida sinu meeskond peab tegema.",
-      "Kogu meeskonna seaded asuvad jaotises <strong>Admin</strong> › <strong>Kliendid</strong>: <strong>Kanalid</strong>, <strong>Salvestatud vastused</strong> ja <strong>Keeled ja tõlge</strong>."
+      "Klientide menüüs on <strong>Inbox</strong> koos valikutega <strong>All</strong>, <strong>Mine</strong> ja <strong>Unassigned</strong>, seejärel sinu kanalid jaotises <strong>Accounts</strong> ja iga etapi rida jaotises <strong>Lifecycle</strong>. Kui kuulud rohkem kui ühte meeskonda, ilmub ka rühm <strong>Teams</strong>. Sinu isiklikud kanalid on märgitud <strong>Ainult sina</strong> ja <strong>Inbox</strong> kõrval olev + avab <strong>Lisa kanal</strong>.",
+      "<strong>Tasks</strong>, menüü ülaosas, loetleb järelkontrollid, mida su meeskond peab tegema. <strong>Calendars</strong>, <strong>Väljuv kast</strong>, <strong>Newsletter</strong>, <strong>Väljuvad sõnumid</strong>, <strong>Contacts</strong> ja <strong>Businesses</strong> on omaette rühmad ning <strong>Postkastid</strong> ilmub, kui postkast on ühendatud.",
+      "Seaded on jaotises <strong>Admin</strong> › <strong>Kliendid</strong>: <strong>Channels</strong>, <strong>Saved replies</strong>, <strong>E-kirjade jälgimine</strong>, <strong>Kliendikirjed</strong> (kuhu kuulub <strong>Müügi elutsükkel</strong>) ja <strong>Keeled ja tõlge</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Vestlused saabuvad, kui kanal on ühendatud. Igaüks meeskonnas saab ühendada kanali, nii enda kui ka meeskonna jaoks; vaata <channels>Kliendikanaleid</channels>."
+      "Vestlused saabuvad, kui kanal on ühendatud. Igaüks meeskonnas saab ühendada kanali, nii enda kui ka meeskonna jaoks; vaata <channels>Kliendikanaleid</channels>.",
+      "Veebivormide sõnumeid kirjeldab <contactForms>kontaktivormide</contactForms> juhend."
     ]
   },
   "dashboard": {
     "title": "Alusta päeva vahekaardilt Ülevaade",
     "text": [
-      "<strong>Ülevaade</strong> näitab, mitu klienti on igas elutsükli etapis, kontakte, mis võivad olla sama inimene, avatud vestlusi, seda, kes meeskonnast on võrgus, ning mitu vestlust on hiljuti avatud ja suletud. Iga number avab selle taga oleva loendi. Uus meeskond näeb siin selle asemel lühikest seadistusjuhendit: <strong>Ühenda kanal</strong>, seejärel <strong>Otsusta, kes vastavad</strong>."
+      "Ava <strong>Kliendid</strong> › <strong>Dashboard</strong>, et näha, kus su kliendid on ja mis ootab. Meeskond, millel pole veel kanalit, näeb siin lühikest seadistusjuhendit: <strong>Ühenda kanal</strong> ja seejärel <strong>Otsusta, kes vastab</strong>."
+    ],
+    "items": [
+      "<strong>Lifecycle</strong>: mitu klienti on igas etapis. Vajuta etappi, et näha neid inimesi.",
+      "Kontaktid, mis võivad olla sama inimene, et neid saaksid ühendada.",
+      "<strong>Inbox</strong>: avatud vestlused vahekaartidel <strong>Open</strong>, <strong>Assigned</strong> ja <strong>Unassigned</strong>. Vajuta rida, et seda lugeda, või <strong>View all</strong>.",
+      "<strong>Team members</strong>: kes on võrgus, eemal või võrgust väljas ja kui palju avatud vestlusi igaühel on.",
+      "<strong>Conversations</strong>: kui mitu vestlust avati ja suleti viimase 7, 14 või 30 päeva jooksul (14, kui sa ei muuda), võrreldes eelmise perioodiga. Suletud tähendab lahendatud või pärast tegevusetust suletud."
+    ],
+    "after": [
+      "Ülaosas olev rida ütleb, millal arvud viimati uuendati. Nende uuesti lugemiseks vajuta <strong>Värskenda</strong>. Kui kuulud rohkem kui ühte meeskonda, vali meeskond või <strong>Kõik meeskonnad</strong>. CRM-iga meeskonna administraatoritele ilmub ka <strong>Edit lifecycle stages</strong>."
     ]
   },
   "reply": {
     "title": "Vasta vestlusele",
     "steps": [
-      "Ava <strong>Postkast</strong> › <strong>Määramata</strong>, et näha, mida keegi pole võtnud, või <strong>Minu</strong> oma vestluste jaoks. Kasuta <strong>Näita</strong>, et sortida <strong>Ootab kõige kauem</strong> järgi.",
+      "Ava <strong>Inbox</strong> › <strong>Unassigned</strong>, et näha, mida keegi pole võtnud, või <strong>Mine</strong>, et näha enda omi. Kõige kauem ootajad on esimesena.",
       "Ava vestlus. Kliendi üksikasjad on selle kõrval: tema kirje, tema muud kanalid ning e-posti aadressid ja numbrid.",
       "Kui võtad määramata meeskonnavestluse enda kanda, ava määraja menüü ja vali <strong>Assign to me</strong>.",
       "Kirjuta kasti <strong>Vasta</strong> alla ja vajuta <strong>Saada</strong>. Salvestatud vastuse lisamiseks kirjuta /. E-posti puhul kirjutab <strong>Koosta tehisintellektiga</strong> sulle esimese versiooni, mida muuta.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Kui mustand ütleb, et saatmine jagab dokumenti või videot jaotisest <strong>Dokumendid</strong>, siis saatmine või ajastamine loob lingi, mida keegi saab avada. Selle lingi toimimise lõpetamiseks ava <publicDocument>dokumendi jagamise seaded</publicDocument> ja lülita välja <strong>Igaüks, kellel on link, saab vaadata</strong>.",
-      "Organisatsiooni omanik või administraator seadistab allkirja jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>Meiliallkirjad</strong>. Alusta kujundusest või kasuta <strong>Muuda kujundust</strong>, seejärel vali paigutus, logo, rõhuvärv, eraldusjoon, lingitud bänner ja väiksema kirjaga tekst. Allkirja andmete juures vali pilt, et kasutada <strong>Lisa link</strong> või <strong>Kirjelda pilti</strong>. Lülita sisse <strong>Kasuta kõigil e-posti aadressidel</strong>, et sellest saaks ettevõtte vaikeallkiri. Iga aadress saab oma valiku teha jaotises <strong>Kasuta ettevõtte allkirja</strong>.",
-      "Võimaluse korral kasuta alla 100 KB suuruseid allkirjapilte. Üleslaadimise piir on 500 KB pildi kohta.",
-      "Täida oma allkirja andmed jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>.",
-      "Organisatsiooni administraatorid saavad lisada allkirju kõigile ja tiimi administraatorid oma tiimile. Vali selle tiimi allkiri oma profiilis või meili kirjutades.",
+      "Organisatsiooni omanik või administraator kirjutab ettevõtte allkirja ja sina täidad oma andmed: vaata <emailAddresses>Ettevõtte e-posti aadresside ja allkirjade seadistamine</emailAddresses>.",
       "Kui kohaletoimetamine pole kinnitatud, vaata enne uue kirja kirjutamist oma meiliteenuse saadetud kirjade kausta.",
       "Kui mustandit ei saa turvaliselt muuta või muudatus ei leidnud kinnitust, kontrolli seda Gmailis enne uue kirja alustamist.",
       "Vali agendi pakutud meilis „Muuda“. Enne saatmist kontrolli saajaid ja allkirja.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Loe ja vasta igas keeles",
     "text": [
-      "Määra keeled, mida räägid, jaotises <strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Keeled ja tõlge</strong>, ja see, kas uusi vestlusi tõlgitakse automaatselt või siis, kui palud. Vestluses näitab <strong>Tõlgi sõnum</strong> sõnumit sinu keeles ja <strong>Näita originaali</strong> viib tagasi. Kirjuta oma vastus oma keeles: vastuse kast ütleb, mis keeles klient selle saab, ja Nessie tõlgib selle enne saatmist."
+      "Tõlge on sisse lülitatud igale meeskonnale ja tõlkimine kasutab meeskonna krediite. Jaotises <strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Keeled ja tõlge</strong> seab igaüks <strong>Sinu keeled</strong>: <strong>Keeled, mida räägid</strong>, <strong>Tõlgi kliendisõnumid keelde</strong> ja <strong>Vaikimisi uutele vestlustele</strong>. Viimane võib jätta originaalsõnumid alles, tõlkida siis, kui küsid, või tõlkida automaatselt. Muudatused salvestatakse, kui neid teed."
+    ],
+    "steps": [
+      "Meeskonna administraator või organisatsiooni administraator valib jaotises <strong>See meeskond</strong> <strong>Tõlkimise tase</strong> ja lülitab seejärel sisse <strong>AI-tõlge</strong>.",
+      "Selleks, et märkida üles, mida klient räägib, ava inimene või kontakt, keda CRM-is veel pole, ja mine jaotisse <strong>Keeled</strong>. Täida <strong>Räägib</strong>. Kui on kaks või rohkem keelt, vali <strong>Vasta keeles</strong>. Selleks on vaja luba hallata kontakti kanaleid.",
+      "Lülita sisse <strong>Ainult inimesed, kes räägivad ühte neist keeltest, tohivad seda klienti teenindada</strong>, et piirata, kes vestlust võib võtta. Teised saavad teate, et klient nõuab operaatorit, kes räägib ühte tema keeltest.",
+      "Vestluses ava päises keelenupp ja vali <strong>Tõlgi see vestlus</strong> või <strong>Näita seda vestlust algkeeltes</strong>. <strong>Tõlgi sõnum</strong> tõlgib ühe sõnumi ja <strong>Näita originaali</strong> viib tagasi.",
+      "Kirjuta vastus oma keeles. Vastuse kast ütleb, millises keeles klient selle saab, ja Nessie tõlgib selle saates, ilma ülevaatuse sammuta. Sõnum näitab seejärel, mida klient sai, ja sinu originaali."
+    ],
+    "after": [
+      "Kui vastust ei saa tõlkida, ei saadeta midagi. Märkmeid ja AI e-kirjade mustandeid ei tõlgita."
     ]
   },
   "savedReplies": {
     "title": "Taaskasuta vastuseid salvestatud vastuste abil",
     "text": [
-      "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Salvestatud vastused</strong> hoiab lühikesi vastuseid, mida sinu meeskond sageli annab. Igas vastuses kirjuta / või vajuta salvestatud vastuste nuppu, et ühte lisada. Kõike, mida oled kirjutanud, saab hoida nupuga <strong>Salvesta kirjutatu vastusena…</strong>; see salvestatakse mustandina ja ilmub loendisse, kui see on avaldatud."
+      "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Saved replies</strong> hoiab lühikesi vastuseid, mida su meeskond sageli annab. Mis tahes vastuses kirjuta / või vajuta salvestatud vastuste nuppu, et üks lisada. Seal ilmuvad ainult avaldatud vastused. Kõik, mida oled kirjutanud, saab salvestada nupuga <strong>Salvesta kirjutatu vastusena…</strong>; see salvestatakse mustandina ja ilmub loendisse, kui see on avaldatud."
+    ],
+    "steps": [
+      "Vastused asuvad meeskonna dokumentide ruumis. Kui ruumi veel pole, vajuta <strong>Loo vastuste ruum</strong> ja anna sellele nimi. Kui neid on mitu, vali see jaotises <strong>Vastuste ruum</strong>.",
+      "Vajuta <strong>Uus vastus</strong>, anna sellele pealkiri ja vastuse tekst ning vajuta <strong>Salvesta vastus</strong>. Siin kirjutatud vastus avaldatakse kohe.",
+      "Et tuua vastuseid mujalt, vajuta <strong>Import</strong> ja vali JSON-fail, mis sisaldab kuni 1000 vastust ja on kuni 2 MB. Imporditud vastused jäävad mustanditeks, kuni keegi need avaldab.",
+      "Vastuse leidmiseks kasuta <strong>Search replies</strong>. Vajuta rida, et seda muuta, või <strong>Open in Docs</strong>, et avada kogu ruum."
+    ],
+    "after": [
+      "Eemalda kliendi andmed enne, kui vastuse salvestad. Vastuste lisamiseks või importimiseks on vaja ruumi kirjutamisõigust."
     ]
   },
   "tasks": {
     "title": "Hoia järelkontaktid jaotises Ülesanded",
     "text": [
-      "<strong>Ülesanded</strong> loetleb toimingud, mille sinu meeskond on kliendile lubanud: helista reede tagasi, saada pakkumine. Lisa üks inimese või ettevõtte kirjelt nupuga <strong>Järgmised sammud</strong> või <strong>Lisa järelkontakt</strong>. Filtreeri <strong>Määratud</strong> järgi ja <strong>Näita</strong> — <strong>Avatud</strong>, <strong>Tähtaja ületanud</strong> või <strong>Ajalugu</strong> — ning ava ülesanne, et <strong>Märgi tehtuks</strong>, vali uus kuupäev või seadista meeldetuletus. iPhone’is ja Androidis tõmmake ülesannete loendit värskendamiseks alla."
+      "<strong>Tasks</strong> loetleb toimingud, mida su meeskond kliendile lubas: helista reedel tagasi, saada pakkumine."
+    ],
+    "steps": [
+      "Lisa üks inimese või ettevõtte kirjest nupuga <strong>Next steps</strong> või <strong>Add follow-up</strong>. Ütle, mis on <strong>Next step</strong>, kellele see on <strong>Assigned to</strong> ja <strong>New date</strong>. <strong>Set a reminder</strong> on alguses sisse lülitatud; vali <strong>Reminder time</strong>. Ajad kasutavad sinu brauseri ajavööndit.",
+      "Jaotises <strong>Tasks</strong> filtreeri <strong>Assigned to</strong> järgi (<strong>Mine</strong>, <strong>Everyone</strong> või üks inimene) ja <strong>Näita</strong> järgi (<strong>Open</strong>, <strong>Overdue</strong> või <strong>History</strong>). Hilinenud kuupäevad on märgitud.",
+      "Ava ülesanne, et näha, kellele see on määratud, millal see tähtaeg on, selle meeldetuletust ja linki kirjele. Vajuta <strong>Mark done</strong> või <strong>Choose a new date</strong> ja soovi korral ütle põhjus, seejärel <strong>Save date</strong>.",
+      "Ülesande tühistamiseks vajuta <strong>Cancel task</strong>, anna põhjus ja vajuta <strong>Confirm cancellation</strong>. <strong>History</strong> näitab, millal see loodi ja mis muutus."
+    ],
+    "after": [
+      "Meeldetuletus on Nessie sisene teade inimesele, kellele ülesanne on määratud. Kliendile midagi ei saadeta. Kuupäeva muutmine asendab varasema, lugemata meeldetuletuse.",
+      "iPhone'is ja Androidis tõmba ülesannete loendit allapoole, et seda värskendada."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Sina vastasid ja ootad tema vastust."
       },
       {
+        "term": "Edasi lükatud",
+        "meaning": "Pandud hilisemaks. Kliendi uus sõnum toob selle tagasi jaotisse Vajab vastust."
+      },
+      {
+        "term": "Vajab suunamist",
+        "meaning": "Hoitakse kuni suunamiseni. Agent ei vasta sellele automaatselt."
+      },
+      {
         "term": "Lahendatud",
         "meaning": "Keegi meeskonnast märkis selle tehtuks."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Igaüks meeskonnas saab kanali ühendada, nii enda kui meeskonna jaoks; Facebook ja Instagram nõuavad organisatsiooni omanikku või administraatorit. Kanalil, mis on ühendatud kui <strong>Meeskond</strong>, saavad kõik meeskonnas vastata, olenemata sellest, kellele vestlus on määratud.",
       "Agent saadab ühele vestlusele ainult piiratud arvu automaatseid vastuseid tunnis ja päevas, siis peatub ja ütleb seda.",
-      "Facebook, Instagram ja WhatsApp lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit. Vastuse kast ütleb sulle, millal see aken on sulgunud.",
+      "Facebook, Instagram ja WhatsApp piiravad, millal võid vastata. Agentidel ja kõigil WhatsAppis on 24 tundi kliendi viimasest sõnumist. Facebookis ja Instagramis saab inimene vastata kuni seitse päeva, kui sinu Nessie serveril on Meta inimagendi funktsioon. Vastuse kast näitab, millal aken sulgub; pärast seda saab lisada ainult märkme.",
       "Jaotises <strong>Postkast</strong> › <strong>Kontod</strong> on sinu isiklikud kanalid meeskonna kanalite kõrval, märgitud sõnadega <strong>Ainult sina</strong>. Ava isikliku postkasti menüü ja vali <strong>Ava postkasti seaded</strong>, et seda hallata.",
-      "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda üle omandiõiguse teisele inimesele või jagada postkasti oma meeskonnaga; vaata <share>Kanali jagamine oma meeskonnaga</share>. Gmaili uus omanik peab sisse logima."
+      "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda üle omandiõiguse teisele inimesele või jagada postkasti oma meeskonnaga; vaata <share>Kanali jagamine oma meeskonnaga</share>. Gmaili uus omanik peab sisse logima.",
+      "Ühendatud AI rakendus saab töötada ka Klientidega; vaata <connect>AI rakenduse ühendamist</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Tegevuse lugemise õigusega inimesed saavad seda avada ilma agendi haldamise juhtnuppudeta. Tegevusajalool pole sõnumikoostajat."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Pearaamat",
-    "text": [
-      "Ava <strong>Haldus › Rahanduse seaded › Pearaamatu seadistus</strong> ning vali valuuta ja alguskuupäev. Lisa kontod siin. Kirjenda avasaldod selle kuupäevaga vaates <strong>Finance › General ledger</strong>. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood.",
-      "Vaata programmide ettepanekud üle pearaamatus. Kontrolli enne sulgemist kirjendamata dokumente ja kirjenda hilisemad parandused avatud perioodil."
+  "calendars": {
+    "title": "Kalendrid vestluste kõrval",
+    "items": [
+      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Jagatud kalendris näete osalejaid.",
+      "Kalendri all olev loend selgitab, mida iga värv tähendab.",
+      "Kui koosoleku loomise kohta ei tule kinnitust, kontrolli enne kutsete uuesti saatmist oma kalendrit."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Kontrolli oma palgaandmeid",
+  "findConversation": {
+    "title": "Leia vajalik vestlus",
+    "steps": [
+      "Ava <strong>Inbox</strong> ja vali <strong>Mine</strong>, <strong>Unassigned</strong> või <strong>All</strong>.",
+      "Nupp loendi ülaosas näitab olekut ja järjekorda, algselt <strong>Open</strong> ja <strong>Waiting longest</strong>. Vali olek: <strong>Open</strong>, <strong>Needs reply</strong>, <strong>Waiting on customer</strong>, <strong>Snoozed</strong>, <strong>Needs routing</strong>, <strong>Resolved</strong>, <strong>Closed after inactivity</strong> või <strong>All states</strong>.",
+      "Järjekorra määramiseks vali <strong>Waiting longest</strong>, <strong>Newest</strong> või <strong>Oldest</strong>, või lülita sisse <strong>Unreplied</strong>.",
+      "Vajuta otsingu ikooni, kirjuta kasti <strong>Search conversations</strong> ja vajuta Enter. Otsingu sulgemiseks vajuta X."
+    ],
+    "after": [
+      "Iga rakendatud filter ilmub loendi kohal kiibina, näiteks meeskond, vastutaja, konto, kontakt, etapp või su otsing. Kiibi eemaldamine laiendab loendit. Kui midagi ei sobi, näed teksti <strong>No conversations match this view.</strong>",
+      "Kui valid jaotises <strong>Accounts</strong> ühe konto, ilmub selle aadress loendi kohale koos nupuga <strong>Channel settings</strong>. Sinu järjekord jääb sellesse brauserisse meelde."
+    ]
+  },
+  "newMessage": {
+    "title": "Kirjuta kliendile, kes ei ole esimesena kirjutanud",
     "text": [
-      "Jaotises <strong>Finantsid › Minu palk ja kulud › Minu andmed</strong> kinnitage oma isik, et näha praeguseid palgaarvestuse andmeid. Valige <strong>Teata palgaarvestusele muudatusest</strong>, valige kategooria ja saatke päring. Vaadake tulemust jaotises <strong>Muudatusetaotlused</strong>. Palgaarvestuse personal saab neid taotlusi vaadata jaotisest <strong>Palgaarvestuse töötajad</strong>.",
-      "Kirjelda taotluses, mida tuleb muuta, ja lisa jõustumiskuupäev, kui see on teada. Ootel taotluse saad tagasi võtta."
+      "Postkasti loendi ülaosas olev nupp on <strong>New email</strong> või <strong>New text message</strong>, või <strong>Uus sõnum</strong>, kui su meeskond saab saata mõlemat. See ilmub, kui meeskonnas on e-posti konto või tekstinumber, millest saab saata. Kindla konto kasutamiseks vali see enne jaotises <strong>Accounts</strong>."
+    ],
+    "steps": [
+      "E-kirja jaoks vali <strong>From</strong>, kirjuta <strong>E-posti aadress</strong>, <strong>Subject</strong> ja <strong>Message</strong>, lisa vajadusel failid ja vajuta <strong>Saada</strong>.",
+      "Tekstisõnumi jaoks vali <strong>From</strong>, kirjuta <strong>Mobile number</strong> koos riigikoodiga, näiteks +44 7700 900123, kirjuta <strong>Message</strong> (kuni 1600 tähemärki) ja vajuta <strong>Saada</strong>. Meeskond maksab selle eelmaksega krediitidest."
+    ],
+    "after": [
+      "Pärast saatmist kuulub vestlus sulle. Kuni selleni hoitakse kirjutatu mustandina.",
+      "Kui eelmaksega krediiti ei jätku, lisa krediiti ja proovi uuesti. Kui kliendil on juba vestlus, ei saadeta midagi ja saad selle vestluse hoopis avada.",
+      "Saatja seadistamiseks vaata <emailAddresses>e-posti aadresse</emailAddresses> ja <phoneNumbers>telefoninumbreid</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Vali kanal, lisa failid ja kontrolli kohaletoimetamist",
+    "items": [
+      "Vastuse kasti kohal olev rida on <strong>From</strong> ja konto, millest su vastus saadetakse. Kui klient on kirjutanud rohkem kui ühel kanalil, ava see rida valimiseks; see algab kanalilt, mida ta viimati kasutas.",
+      "<strong>Attach files</strong> on saadaval e-posti ja Facebooki puhul. Instagram ja tekstisõnumid ei võta siin manuseid.",
+      "Mõned kanalid piiravad sõnumi pikkust. Piirile lähenedes ilmub loendur.",
+      "Iga saadetud sõnumi all näed <strong>Waiting to send</strong>, <strong>Saadetakse</strong>, <strong>Sent</strong>, <strong>Delivered</strong>, <strong>Seen</strong>, <strong>Delivery unconfirmed</strong> või <strong>Saatmine ebaõnnestus</strong>, niipalju kui kanal seda teatab. E-post ei anna kohaletoimetamise kinnitust, seega näitab see saadetud.",
+      "Kui kohaletoimetamist ei ole kinnitatud, vajuta vastuse kasti all <strong>Check delivery</strong>. See kontrollib uuesti, saatmata teist koopiat. Kui saatmine ebaõnnestus, näidatakse põhjust ja <strong>Edit and try again</strong> paneb sõnumi tagasi kirjutamiseks.",
+      "Saatmiseks vajuta Ctrl ja Enter või Macil Command ja Enter."
+    ]
+  },
+  "salesStages": {
+    "title": "Nimeta oma müügietapid",
+    "text": [
+      "Meeskonna administraatorid seavad etapid jaotises <strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kliendikirjed</strong> › <strong>Müügi elutsükkel</strong>. Kõik teised saavad neid lugeda. CRM-i kirjetel olevad etapid on eraldi loend; vaata <crm>CRM-i juhendit</crm>."
+    ],
+    "steps": [
+      "Iga etapi jaoks seadista <strong>Stage name</strong>, <strong>Colour</strong>, <strong>Icon</strong> ja <strong>When to use this stage</strong>. Viimane on see, mida agent loeb, kui otsustab, millises etapis suhe on.",
+      "Etappide järjestamiseks kasuta <strong>Move up</strong> ja <strong>Move down</strong> ning uue etapi lisamiseks <strong>Lisa etapp</strong>.",
+      "Etapi kasutusest kõrvaldamiseks vajuta <strong>Archive stage</strong> ja vali <strong>Move current assignments to</strong> või <strong>Archive only if unused</strong>. <strong>Uncontacted</strong> ja <strong>Contacted · Cold</strong> ei saa arhiveerida.",
+      "Vajuta <strong>Save changes</strong>. Kui teine administraator on sel ajal etappe muutnud, saad oma teksti uuesti rakendada või hoida praegused seaded."
+    ]
+  },
+  "phones": {
+    "title": "Kasuta Kliente telefoni rakendustes",
+    "items": [
+      "iPhone'is, iPadis ja Androidis avaneb Kliendid natiivsete ekraanidena, sealhulgas Dashboard, Postkast, Väljuv kast, kontaktid, ettevõtted, uudiskirjad, kontaktivormid, väljuvad sõnumid, post ja kalender.",
+      "Klientide menüüs puuduta postkasti kõrval olevaid kolme punkti, et avada selle seaded."
     ]
   }
 }

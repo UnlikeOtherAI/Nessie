@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Administratori odlučuju šta kompanija povezuje za svoje agente, koje aplikacije ljudi smiju ili moraju povezati i koje povezane alate agenti mogu koristiti. Ova stranica pokriva te poslove. Da povežete servis za sebe, pogledajte <connectApp>Povežite servis u Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Admin</strong> → <strong>Veze s kompanijom</strong>: dijeljeni sandučići, početna stranica pregledača i zaključane aplikacije. Samo vlasnici i administratori organizacije.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: zaključajte aplikaciju ili je učinite obaveznom.",
+      "<strong>Admin</strong> → <strong>Napredno</strong> → <strong>Registar alata</strong>: odobrite ili isključite alate. Samo vlasnici i administratori organizacije."
+    ]
+  },
+  "company": {
+    "title": "Pogledajte što je kompanija povezala",
+    "text": [
+      "Pod <strong>Nalozi</strong>, <strong>Veze s kompanijom</strong> navodi naloge tima u kojem radite i one cijele organizacije. Svaki red kaže čiji je."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Veze s kompanijom</strong>.",
+      "Izaberite nalog da otvorite njegovu stranicu.",
+      "Koristite <strong>Agenti s pristupom</strong> da izaberete koji agenti smiju raditi s njim, <strong>Provjeri pristup</strong> da korak po korak testirate jednog agenta, i <strong>Korišteno u</strong> da vidite što bi prestalo raditi ako se nalog ukloni."
+    ],
+    "after": [
+      "Da vidite veze drugog tima, prebacite se na taj tim. Ako veza prestane raditi, pogledajte <repair>Popravite ili prekinite vezu sa servisom</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Povežite dijeljeni sandučić",
+    "text": [
+      "Dijeljeni sandučić je onaj kao support@ ili hello@ koji tim već koristi. Agenti ga čitaju i odgovaraju iz njega direktno; ništa se ne kopira u Nessie."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Veze s kompanijom</strong> i pronađite <strong>Dijeljeni sandučići za</strong> vaš tim.",
+      "Unesite adresu sandučića i nastavite. Nessie traži postavke poštanskog servera. Prijavite se kod provajdera ili unesite lozinku ili lozinku za aplikaciju koju traži.",
+      "Otvorite novi sandučić na listi i uključite agente koji ga smiju koristiti."
+    ],
+    "after": [
+      "Agentu su također potrebni alati za sandučić uključeni u njegovoj sopstvenoj listi alata. Pristup sandučiću kaže koji sandučić smije koristiti; prekidač alata kaže smije li uopšte koristiti sandučiće.",
+      "Adresa kompanijske e-pošte koju obezbjeđuje Nessie podešava se drugdje; pogledajte <emailAddresses>Adrese kompanijske e-pošte</emailAddresses>. Za Gmail i Drive naloge, pogledajte <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Podesite početnu stranicu oblačnog pregledača",
+    "text": [
+      "Nessie obezbjeđuje oblačni pregledač; nema naloga za povezivanje. Odjeljak <strong>Pregledač</strong> pod <strong>Veze s kompanijom</strong> kaže jesu li oblačni pregledači povezani i, ako je postavljena cijena, koliko košta minut."
+    ],
+    "steps": [
+      "U odjeljku <strong>Pregledač</strong> pronađite <strong>Početna stranica za cijelu organizaciju</strong> ili početnu stranicu vašeg tima.",
+      "Unesite javnu web adresu. Pregledač se na njoj otvara prije nego agent ode bilo gdje drugdje. Ostavite polje prazno da slijedite nivo iznad."
+    ],
+    "after": [
+      "Vrijeme pregledača plaća se unaprijed plaćenim kreditima; pogledajte <billing>Krediti i naplata</billing>. Za korištenje pregledača s agentom, pogledajte <browsers>Pregledače</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Zaključajte aplikaciju",
+    "text": [
+      "Članovi ne mogu sami povezati zaključanu aplikaciju. Nalozi koji su već povezani nastavljaju raditi dok ih neko ne ukloni."
+    ],
+    "steps": [
+      "Otvorite <strong>Apps</strong>, otvorite aplikaciju i idite na <strong>Upravljaj</strong>.",
+      "Pritisnite <strong>Zaključaj za vašu organizaciju</strong> i potvrdite."
+    ],
+    "after": [
+      "Aplikacije koje ste zaključali navedene su pod <strong>Zaključane aplikacije</strong> na <strong>Veze s kompanijom</strong>, gdje ih možete otključati. Ljudi koji upravljaju Nessiejem takođe mogu zaključati aplikaciju za svaku organizaciju na njoj, a samo oni mogu ukloniti to zaključavanje.",
+      "Aplikacija za koju piše da je blokirana za vašu organizaciju ne može se uopšte povezati."
+    ]
+  },
+  "required": {
+    "title": "Učinite aplikaciju obaveznom",
+    "text": [
+      "Svaka osoba se pita da poveže obaveznu aplikaciju svojim nalogom. Vlasnici i administratori tima mogu učiniti aplikaciju obaveznom za svoj tim. Vlasnici i administratori organizacije mogu je takođe učiniti obaveznom za cijelu organizaciju ili za projekat."
+    ],
+    "steps": [
+      "Otvorite <strong>Apps</strong> i otvorite aplikaciju.",
+      "Ako aplikacija već ima nalog, otvorite <strong>Nalozi</strong>. Inače pritisnite <strong>Connect for you</strong> i ostavite <strong>Ko je može koristiti</strong> na <strong>Samo vi</strong>.",
+      "Uključite <strong>Obavezno za cijeli tim</strong>, <strong>Obavezno za cijelu organizaciju</strong> ili <strong>Obavezno za projekat</strong>. Za projekat, prvo ga izaberite.",
+      "Ako želite, promijenite <strong>Prioritet</strong>. Niži brojevi se navode prvi."
+    ],
+    "after": [
+      "Prekidač se čuva odmah, bez obzira na to hoćete li nakon toga sami povezati aplikaciju. Aplikacije ugrađene u Nessie ne mogu se učiniti obaveznim.",
+      "Osoba koja nije povezala obaveznu aplikaciju vidi <strong>Potrebne radnje</strong> kada se prijavi ili ponovo učita stranicu, s <strong>Poveži</strong> pored svake aplikacije. Može je zatvoriti, a vidjet će je ponovo. Zahtjev za projekat dopire do članova tog projekta. Gosti se ne pitaju."
+    ]
+  },
+  "registry": {
+    "title": "Pregledajte registar alata",
+    "text": [
+      "Registar navodi svaki alat koji agent može dobiti: one koje isporučuje Nessie, one koje dolaze iz povezanih aplikacija i one iz uparene sesije."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Napredno</strong> → <strong>Registar alata</strong>.",
+      "Suzite spisak karticama <strong>Sve</strong>, <strong>Ugrađeni</strong>, <strong>Prilagođeni</strong>, <strong>Apps</strong> i <strong>Sesija</strong>, filterom statusa ili <strong>Pretraži alate</strong>.",
+      "Izaberite alat da pročitate što radi i koji agenti ga smiju koristiti."
+    ]
+  },
+  "approve": {
+    "title": "Odobrite ili isključite povezani alat",
+    "text": [
+      "Alat iz aplikacije povezane za tim, projekat ili organizaciju čeka pregled prije nego ga bilo koji agent može pozvati. Ako aplikacija kasnije promijeni što alat radi, ponovo čeka. Ugrađeni alati se ovdje ne pregledaju."
+    ],
+    "steps": [
+      "U registru izaberite <strong>Čeka pregled</strong> u filteru statusa.",
+      "Otvorite alat, pročitajte što radi i pritisnite <strong>Odobri</strong> ili <strong>Isključi</strong>.",
+      "Ako želite odlučiti o nekoliko odjednom, označite ih na listi, pritisnite <strong>Pregledaj izabrane alate</strong>, zatim <strong>Odobri izabrane</strong> ili <strong>Isključi izabrane</strong>."
+    ],
+    "after": [
+      "Provjerite što svaki alat radi prije nego ga odobrite. Neki mogu mijenjati ili brisati podatke. Nijedan agent ne može pozvati isključeni alat. Kartica <strong>Upravljaj</strong> aplikacije takođe nudi pregled njenih novih mogućnosti."
+    ]
+  },
+  "agents": {
+    "title": "Izaberite koji agenti dobijaju alat",
+    "text": [
+      "Odobravanje alata ne daje ga uvijek agentu. Šta radite dalje zavisi od onoga što stranica alata kaže pod <strong>Pristup agenta</strong>."
+    ],
+    "items": [
+      "Ako je alat podrazumijevano isključen, uključite red svakog agenta koji ga treba imati. Isključivanje reda oduzima samo tu dozvolu.",
+      "Inače, izaberite alat na stranici svakog agenta, s ostalim alatima. Pogledajte <agentAccess>Dajte agentu pristup</agentAccess>."
+    ],
+    "after": [
+      "Stranica aplikacije pokazuje ko je može koristiti pod <strong>Agenti s pristupom</strong>. Personal Assistant uvijek ima svaki ugrađeni alat za koji je kvalifikovan."
+    ]
+  },
+  "overrides": {
+    "title": "Pogledajte što tim postavlja za sebe",
+    "text": [
+      "Otvorite <strong>Admin</strong> → <strong>Timove</strong>, otvorite tim i izaberite <strong>Izuzeci</strong>. Prikazuje vrijednosti koje važe za tim, uključujući <strong>Povezani sandučići</strong>, <strong>Pristup pregledaču</strong> i <strong>Početna stranica</strong>. Svaki red otvara stranicu na kojoj se postavka mijenja. Kartica se popunjava samo za tim u kojem radite. Pogledajte <teams>Timovi i vaša organizacija</teams>."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Čeka pregled",
+        "meaning": "Alat čeka administratora. Nijedan agent ga još ne može pozvati."
+      },
+      {
+        "term": "Aktivno",
+        "meaning": "Alat je odobren ili dolazi uz Nessie. Agent kojem je dat može ga pozvati."
+      },
+      {
+        "term": "Isključeno",
+        "meaning": "Nijedan agent ne može pozvati alat."
+      },
+      {
+        "term": "Zaključano",
+        "meaning": "Članovi ne mogu sami povezati aplikaciju. Postojeći nalozi nastavljaju raditi."
+      },
+      {
+        "term": "Obavezno",
+        "meaning": "Svaka osoba na koju se zahtjev odnosi traži se da poveže svoj nalog."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Veze s kompanijom su ono na što se kompanija prijavila. Apps je katalog servisa koji se mogu povezati.",
+      "Veze drugog tima se ne prikazuju dok se ne prebacite na njega.",
+      "Činjenica da je aplikacija obavezna ne povezuje je ni za koga: svaka osoba se prijavljuje sopstvenim nalogom."
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Didžioji knyga saugo jūsų komandos knygas: sąskaitų planą, į jį įrašytus žurnalus ir uždarytus laikotarpius. Ataskaitose matote savo kasą ir apskaitos padėtį, o mėnesio pabaigoje galite atsisiųsti įrašų paketą savo buhalteriui.",
+      "Kasos įrašai, sąskaitos ir tiekėjų sąskaitos į apskaitos ataskaitas patenka tik tada, kai juos įrašote į didžiąją knygą."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Didžiosios knygos nustatymai</strong>, knygoms ir sąskaitoms nustatyti.",
+      "<strong>Finansai</strong> › <strong>Didžioji knyga</strong>, su <strong>Sąskaitų planas</strong>, <strong>Žurnalai ir veikla</strong>, <strong>Šaltinių peržiūra</strong> ir <strong>Laikotarpio uždarymas</strong>.",
+      "<strong>Finansai</strong> › <strong>Ataskaitos</strong>, su <strong>Kasos ataskaitos</strong> ir <strong>Apskaitos ataskaitos</strong>. Finansų apžvalgoje taip pat yra mygtukas <strong>Ataskaitos</strong>.",
+      "<strong>Finansai</strong> › <strong>Mėnesio pabaiga</strong>.",
+      "<strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Ataskaitos</strong>, ataskaitų valiutai ir valiutų kursams."
+    ],
+    "after": [
+      "Nessie programėlės iPhone, iPad ir Android turi savo didžiosios knygos, išrašų ir mėnesio pabaigos ekranus."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Priimkite Finansų sąlygas ir patikrinkite savo prieigą skiltyje <finance>Finansai: pradžia</finance>. Tai, ką galite matyti ir daryti didžiojoje knygoje, priklauso nuo jūsų Finansų prieigos pasirinktoje komandoje.",
+      "Pirmiausia įrašykite pinigus: žr. <financeCash>kasos knygą</financeCash>, <financeInvoicing>sąskaitų išrašymą</financeInvoicing> ir <financeSuppliers>tiekėjus ir sąskaitas</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Nustatykite knygas",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Didžiosios knygos nustatymai</strong>.",
+      "Pasirinkite <strong>Knygų valiuta</strong> ir <strong>Pirmoji apskaitos data</strong>, tada pasirinkite <strong>Nustatyti knygas</strong>. Vėliau nei vieno, nei kito pakeisti negalėsite.",
+      "Pridėkite savo sąskaitas, tada įrašykite pradinius likučius, datuotus pirmąja apskaitos data."
+    ]
+  },
+  "accounts": {
+    "title": "Sudarykite sąskaitų planą",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Didžioji knyga</strong> › <strong>Sąskaitų planas</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>.",
+      "Įveskite <strong>Sąskaitos kodą</strong> ir <strong>Sąskaitos pavadinimą</strong>, pasirinkite <strong>Sąskaitos tipą</strong>: <strong>Turtas</strong>, <strong>Įsipareigojimas</strong>, <strong>Nuosavas kapitalas</strong>, <strong>Pajamos</strong> arba <strong>Išlaidos</strong>.",
+      "Pasirinkite sąskaitos eilutę, kad pamatytumėte ją naudojančius žurnalus."
+    ]
+  },
+  "journals": {
+    "title": "Įrašyti ir atšaukti žurnalus",
+    "steps": [
+      "Atidarykite <strong>Didžioji knyga</strong> › <strong>Žurnalai ir veikla</strong> ir pasirinkite <strong>Naujas žurnalas</strong>. Jums reikia bent dviejų sąskaitų.",
+      "Pasirinkite <strong>Žurnalo tipą</strong>: <strong>Pradiniai likučiai</strong>, <strong>Rankinis žurnalas</strong>, <strong>Kaupimas</strong> arba <strong>Korekcija</strong>. Pradiniai likučiai turi būti datuoti pirmąja apskaitos data.",
+      "Įveskite <strong>Apskaitos datą</strong> ir aprašymą, tada užpildykite kiekvieną eilutę: sąskaitą, debetą arba kreditą ir sumą. Daugiau eilučių pridėkite mygtuku <strong>Pridėti eilutę</strong>. Debeto ir kredito sumos turi sutapti.",
+      "Pasirinkite <strong>Skelbti žurnalą</strong>."
+    ],
+    "after": [
+      "Norėdami ištaisyti paskelbtą žurnalą, atidarykite jį ir pasirinkite <strong>Atšaukti žurnalą</strong>. Nurodykite datą atviame laikotarpyje ir priežastį. Atšaukimas įrašo kiekvieną eilutę priešingoje pusėje, o pirminis įrašas lieka istorijoje."
+    ]
+  },
+  "sources": {
+    "title": "Įrašyti išsaugotus įrašus į didžiąją knygą",
+    "text": [
+      "Šaltinių peržiūra rodo jūsų išsaugotus Finansų įrašus: <strong>Kasos operacija</strong>, <strong>Išrašyta sąskaita arba kreditinė sąskaita</strong>, <strong>Kliento mokėjimas</strong>, <strong>Kliento grąžinimas</strong>, <strong>Tiekėjo sąskaita</strong> ir <strong>Tiekėjo sąskaitos korekcija</strong>. Filtruose pakeiskite <strong>Įrašo tipą</strong>, kad pamatytumėte kiekvieną rūšį."
+    ],
+    "steps": [
+      "Atidarykite <strong>Didžioji knyga</strong> › <strong>Šaltinių peržiūra</strong>.",
+      "Įraše, pažymėtame <strong>Laukia peržiūros</strong>, pasirinkite <strong>Peržiūrėti skelbimui</strong>.",
+      "Patikrinkite aprašymą, kiekvienai eilutei pasirinkite sąskaitą ir pusę, o debetus ir kreditus suderinkite su įrašo suma.",
+      "Pasirinkite <strong>Skelbti žurnalą</strong>."
+    ],
+    "after": [
+      "Įrašas kita valiuta rodo <strong>Reikia tikslaus kurso</strong>, kol jo datai neišsaugosite kurso skiltyje <strong>Finansų nustatymai</strong> › <strong>Ataskaitos</strong>.",
+      "Kasos operacijai, kliento mokėjimui ar grąžinimui Nessie gali pasiūlyti atitinkančius įrašus. Jei du įrašai apibūdina tuos pačius pinigus, pasirinkite atitikmenį skiltyje <strong>Tas pats mokėjimas arba grąžinimas</strong>, kad jis būtų paskelbtas tik vieną kartą. Jei įrašą reikia skelbti atskirai, pasirinkite <strong>Skelbti šį įrašą atskirai</strong> ir nurodykite priežastį.",
+      "Jei įrašo data yra uždarytame laikotarpyje, nurodykite apskaitos datą atviame laikotarpyje ir <strong>Korekcijos priežastį</strong>. Žurnale išlieka pirminė data ir priežastis.",
+      "Agento ar prijungtos programos siūlomi didžiosios knygos pakeitimai laukia skiltyje <strong>Didžiosios knygos patvirtinimai</strong>. Žr. <financeAgents>Xero, CFO agentą ir finansų patvirtinimus</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Uždarykite apskaitos laikotarpį",
+    "text": [
+      "Uždarant užrakinama pasirinkta data ir visos ankstesnės datos, visam laikui. Pirmiausia peržiūrėkite ataskaitas ir nepaskelbtus įrašus."
+    ],
+    "steps": [
+      "Atidarykite <strong>Didžioji knyga</strong> › <strong>Laikotarpio uždarymas</strong>.",
+      "Įveskite <strong>Uždaryti iki (imtinai)</strong>. Nessie parodo, kiek šaltinio įrašų iki tos datos dar nepaskelbta.",
+      "Pasirinkite <strong>Šaltinių peržiūra</strong>, kad juos patikrintumėte. Jei dalis liko nepaskelbta, o uždarote vis tiek, pažymėkite laukelį <strong>Peržiūrėjau nepaskelbtus šio uždarymo šaltinio įrašus.</strong>",
+      "Įveskite priežastį ir pasirinkite <strong>Uždaryti laikotarpį</strong>."
+    ],
+    "after": [
+      "Vėliau rastą įrašą paskelbkite kaip korekciją su data atviame laikotarpyje."
+    ]
+  },
+  "cashReports": {
+    "title": "Peržiūrėkite kasos likučius ir pinigų srautus",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Ataskaitos</strong> › <strong>Kasos ataskaitos</strong>.",
+      "Filtruose nustatykite <strong>Nuo</strong> ir <strong>Iki</strong>, jei norite konvertuotų sumų, pasirinkite ataskaitų valiutą ir pasirinkite <strong>Taikyti laikotarpį</strong>.",
+      "Patikrinkite likučius iki pabaigos datos, įskaitant archyvuotas sąskaitas.",
+      "Pasirinkite valiutą skiltyje <strong>Pinigų srautai</strong>, kad filtruotumėte <strong>Šaltinio įrašus</strong>, tada atidarykite įrašą ir pamatykite jo įrašą."
+    ],
+    "after": [
+      "<strong>Pinigų srautai</strong> rodo gautus pinigus, mokėjimus ir grynąjį judėjimą kiekviena pirmine valiuta. Pervedimai rodomi šaltinio įrašuose ir į pinigų srautų sumas neįeina. Korekcijos skaičiuojamos korekcijos dieną.",
+      "Konvertuotos sumos naudoja kiekvienam įrašui išsaugotą kursą pagal įrašo datą ir parodo, kiek įrašų praleista. Mygtukas <strong>Nuostatos</strong> šalia šio pranešimo atidaro <strong>Finansų nustatymai</strong> › <strong>Ataskaitos</strong>, kur galite pridėti trūkstamus kursus."
+    ]
+  },
+  "statements": {
+    "title": "Skaitykite apskaitos ataskaitas",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Ataskaitos</strong> › <strong>Apskaitos ataskaitos</strong> ir filtruose nustatykite laikotarpį.",
+      "Pasirinkite <strong>Bandomasis balansas</strong>, <strong>Pelno ir nuostolių</strong> arba <strong>Balansas</strong>.",
+      "Atidarykite sąskaitos eilutę, kad pamatytumėte jos įrašus, tada atidarykite įrašą, kad pamatytumėte jo žurnalą. Norėdami grįžti, pasirinkite <strong>Grįžti į ataskaitas</strong>.",
+      "Pasirinkite <strong>Išlaikyti šią versiją nuorodoje</strong>, kad datos ir žurnalo pozicija būtų fiksuotos, o vėlesni įrašai nekeistų tos nuorodos skaičių.",
+      "Ekrane esančią versiją atsisiųskite kaip <strong>CSV</strong> arba <strong>JSON</strong>."
+    ],
+    "after": [
+      "Ataskaitose rodomi tik paskelbti žurnalai iki parodytos žurnalo pozicijos. <strong>Peržiūrėti šaltinio įrašus</strong> nukreipia į tų pačių datų įrašus."
+    ]
+  },
+  "monthEnd": {
+    "title": "Uždarykite mėnesį ir išsiųskite įrašus buhalteriui",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Mėnesio pabaiga</strong> ir pasirinkite <strong>Mėnuo</strong>. Pradžioje pasirinktas praėjęs mėnuo.",
+      "Patikrinkite: <strong>Kvitai, laukiantys įrašymo</strong>, <strong>Nesuderintos banko eilutės</strong> ir <strong>Nepaskelbti šaltiniai iki mėnesio pabaigos</strong>. Pasirinkite eilutę, kad atidarytumėte, kas liko.",
+      "Jei norite užrakinti mėnesį didžiojoje knygoje, pasirinkite <strong>Laikotarpio uždarymas</strong>.",
+      "Jei norite įtraukti pateikimo patvirtinimą ar kitą įrodymą, pridėkite jį prie užduoties šioje komandoje, pasirinkite <strong>Susieti pateikimo įrodymą iš užduoties</strong> ir pasirinkite failą.",
+      "Jei skiltyje <strong>Paketas skirtas</strong> atsiranda šalies pasirinkimas, pasirinkite šalį arba <strong>Vidinė peržiūra</strong>. Šalių paketai apima 2026 m. mėnesius.",
+      "Jei galite eksportuoti algas, pažymėkite <strong>Įtraukti patvirtintus algalapius</strong>, kad jie būtų tame pačiame ZIP.",
+      "Pasirinkite <strong>Atsisiųsti mėnesio ZIP</strong>."
+    ],
+    "after": [
+      "Prieš dalydamiesi ZIP atidarykite <code>manifest.json</code>. Jame nurodyta, kas įtraukta, ir žinomi trūkumai, pavyzdžiui trūkstamos reikšmės ar originalūs failai. Didelis paketas ateina kaip numeruoti failai su indeksu: laikykite juos viename aplanke ir atidarykite .001 failą programa 7-Zip.",
+      "Paketas apima šios komandos įrašų darbinius dokumentus. Būtinas deklaracijas buhalteris pateikia atskirai, o Nessie jokių dokumentų nepateikia. Įgalioti algų darbuotojai gali atsisiųsti algų darbinius dokumentus ir patys: žr. <financePayroll>Algos</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Užfiksuokite kasos eksportą buhalteriui",
+    "steps": [
+      "Skiltyje <strong>Finansai</strong> › <strong>Ataskaitos</strong> › <strong>Kasos ataskaitos</strong> taikykite laikotarpį.",
+      "Skiltyje <strong>Buhalterio eksportas</strong> pasirinkite <strong>Užfiksuoti eksportą</strong>.",
+      "Šalia išsaugoto laiko pasirinkite <strong>CSV</strong> arba <strong>JSON</strong>. Tuos pačius duomenis vėliau atsisiųsite, pritaikę tą patį laikotarpį ir naudodami išsaugotą eksportą."
+    ],
+    "after": [
+      "Užfiksuotame eksporte išlieka pradiniai ir galutiniai likučiai, kasos įrašai, kursai, banko išrašo duomenys ir nuorodos į originalus. Gautinos sumos ir tiekėjų sąskaitos iki pabaigos datos įtraukiamos, jei galite jas skaityti, o faile nurodoma, kurios dalys praleistos. Norint atsisiųsti eksportą, kuriame yra gautinų sumų, reikia prieigos prie jų.",
+      "Komanda, kuri įrašė gautinas sumas, gali užfiksuoti eksportą prieš pridėdama kasos sąskaitą, jei galite peržiūrėti ir kurti kasos įrašus bei skaityti gautinas sumas."
+    ]
+  },
+  "reporting": {
+    "title": "Nustatykite ataskaitų nuostatas ir valiutų kursus",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Ataskaitos</strong>.",
+      "Pasirinkite <strong>Ataskaitų valiuta</strong>, <strong>Ataskaitų laiko juosta</strong> ir mėnesį bei dieną, kuria prasideda jūsų finansiniai metai, tada pasirinkite <strong>Išsaugoti ataskaitų nuostatas</strong>.",
+      "Norėdami išsaugoti konvertavimo kursą, pasirinkite <strong>Pridėti valiutos kursą</strong>. Įveskite dvi valiutas, kurso datą, kursą ir jo šaltinį, tada pasirinkite <strong>Išsaugoti valiutos kursą</strong>.",
+      "Norėdami pakeisti išsaugotą kursą, atidarykite jį ir pasirinkite <strong>Taisyti kursą</strong>. Ankstesnės versijos lieka istorijoje.",
+      "Naudokite <strong>Peržiūrėti konvertavimą</strong>, kad patikrintumėte valiutų porą, datą ir sumą."
+    ],
+    "after": [
+      "Nessie konvertuoja tik tada, kai išsaugotas kursas atitinka kryptį ir tikslią datą. Pirminė suma ir valiuta lieka tokios, kokios įrašytos. Finansiniai metai negali prasidėti vasario 29 d."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Įrašyta į knygas",
+        "meaning": "Įraše yra žurnalas didžiojoje knygoje."
+      },
+      {
+        "term": "Laukia peržiūros",
+        "meaning": "Įrašas išsaugotas ir laukia, kol jį paskelbsite."
+      },
+      {
+        "term": "Reikia tikslaus kurso",
+        "meaning": "Nė vienas išsaugotas valiutos kursas neatitinka įrašo valiutos ir datos."
+      },
+      {
+        "term": "Prieš pradžios datą",
+        "meaning": "Įrašas datuotas anksčiau nei pirmoji apskaitos data."
+      },
+      {
+        "term": "Uždarytame laikotarpyje",
+        "meaning": "Įrašo data užrakinta, todėl jis skelbiamas kaip korekcija."
+      },
+      {
+        "term": "Paskelbta po šios ataskaitos",
+        "meaning": "Žurnalas paskelbtas po ataskaitos versijos, kurią skaitote."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Knygos priklauso pasirinktai komandai. Niekas nedalijama su kita komanda.",
+      "Kasos ataskaitos sudaromos iš kasos įrašų, o apskaitos ataskaitos – iš paskelbtų žurnalų, todėl jų skaičiai gali skirtis.",
+      "Kasos ataskaitos nėra įstatyminio pelno ar mokėtino mokesčio ataskaita."
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez configurer un formulaire d’inscription, vous inscrire vous-même à sa liste, concevoir un e-mail, le tester, l’envoyer et lire les résultats. L’exemple est Juniper Café qui annonce son menu de printemps. Votre premier lecteur, c’est vous, donc rien n’atteint personne d’autre."
+    ],
+    "items": [
+      "Une boîte mail d’équipe pour envoyer. Un propriétaire ou un administrateur de l’organisation en ajoute une ; voir <mailbox>Ajouter une adresse d’équipe</mailbox>.",
+      "Des fiches clients configurées pour votre équipe, ce qui se fait automatiquement. Voir <crm>Contacts et CRM</crm> si une page indique le contraire.",
+      "Une adresse e-mail à vous pour vous inscrire."
+    ]
+  },
+  "sender": {
+    "title": "1. Configurer l’expéditeur",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Réglages</strong> et trouvez <strong>Envoi</strong>. Votre boîte mail d’équipe figure sous <strong>Adresses d’envoi</strong>.",
+      "Saisissez l’adresse postale du café sous <strong>Adresse postale</strong> et cliquez en dehors de la case. Nessie l’imprime en pied de page de chaque e-mail, et <strong>Enregistré.</strong> apparaît."
+    ]
+  },
+  "signup": {
+    "title": "2. Créer un formulaire d’inscription et vous y inscrire",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Formulaires d’inscription</strong> et appuyez sur <strong>Nouveau formulaire d’inscription</strong>. Saisissez <strong>Juniper news</strong> sous <strong>Nom</strong>, laissez <strong>Les personnes rejoignent</strong> sur sa propre nouvelle liste, et appuyez sur <strong>Créer le formulaire</strong>.",
+      "Sur l’onglet <strong>Formulaire</strong>, vérifiez que <strong>E-mail de confirmation envoyé par</strong> affiche votre boîte mail d’équipe ; si ce n’est pas le cas, choisissez-la.",
+      "Ouvrez <strong>Ajouter à votre site</strong> et, sous <strong>Lien vers le formulaire</strong>, appuyez sur <strong>Ouvert</strong>. Saisissez votre propre adresse e-mail sur la page et envoyez-la, puis appuyez sur le bouton dans l’e-mail qui arrive. Vous êtes maintenant sur la liste, et l’onglet <strong>Inscriptions</strong> du formulaire vous affiche comme <strong>Dans la liste</strong> après un court délai."
+    ]
+  },
+  "design": {
+    "title": "3. Concevoir l’e-mail",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campagnes</strong> et appuyez sur <strong>Nouvelle campagne</strong>. Saisissez <strong>Menu de printemps</strong> sous <strong>Nom</strong> et choisissez votre nouvelle liste sous <strong>Envoyer à</strong>.",
+      "Sous <strong>Partir de</strong>, choisissez <strong>Modèles</strong> et appuyez sur <strong>Parcourir 51 modèles</strong>. Choisissez <strong>Restauration et boissons</strong>, ouvrez un modèle qui vous plaît, appuyez sur <strong>Utiliser ce modèle</strong>, puis sur <strong>Créer la campagne</strong>.",
+      "Sur la page de la campagne, sous <strong>Vérifier avant l’envoi</strong>, trouvez <strong>De</strong> : choisissez votre boîte mail sous <strong>Adresse</strong> et saisissez <strong>Juniper Café</strong> sous <strong>Nom</strong>. Réglez ensuite la <strong>Ligne d’objet</strong> sur <strong>Our spring menu is here</strong>.",
+      "Appuyez sur <strong>Modifier l’e-mail</strong>. Sélectionnez le titre du modèle, saisissez le vôtre, par exemple <strong>Spring on the table</strong>, et appuyez sur <strong>Terminé</strong>. Le créateur enregistre au fur et à mesure."
+    ],
+    "after": [
+      "Remplacez les autres mots d’exemple du modèle avant de l’envoyer à de vrais lecteurs."
+    ]
+  },
+  "send": {
+    "title": "4. Tester, envoyer et lire les résultats",
+    "steps": [
+      "Appuyez sur <strong>M’envoyer un test</strong>. Nessie indique à quelle adresse il est parti. Ouvrez l’e-mail et lisez-le comme le ferait un lecteur.",
+      "Appuyez sur <strong>Envoyer…</strong>. Nessie détermine qui le reçoit, puis appuyez sur <strong>Envoyer à 1 personne</strong>. Un e-mail envoyé ne peut pas être rappelé.",
+      "Ouvrez l’e-mail qui arrive à l’adresse avec laquelle vous vous êtes inscrit et cliquez sur un lien. Ouvrez ensuite de nouveau la campagne sous <strong>Campagnes</strong> et lisez <strong>Vue d’ensemble</strong>, qui affiche les ouvertures, les clics, les désabonnements et les rebonds."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "La campagne est marquée <strong>Envoyés</strong>, et <strong>Destinataires</strong> affiche votre adresse et ce que vous avez fait. Les ouvertures et les clics peuvent mettre un certain temps à apparaître."
+    ],
+    "items": [
+      "<strong>Aucun e-mail de confirmation.</strong> Regardez dans votre dossier de courrier indésirable et vérifiez la boîte mail choisie sous <strong>E-mail de confirmation envoyé par</strong>. L’onglet <strong>Inscriptions</strong> peut renvoyer la confirmation. Voir <signups>Recueillir les inscriptions sur votre site web</signups>.",
+      "<strong>Vous ne pouvez pas appuyer sur Envoyer.</strong> La page indique <strong>Encore à faire</strong> et nomme ce qui manque : une liste, un expéditeur, un objet ou l’e-mail."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<site>Placer le formulaire d’inscription sur votre site web</site>",
+      "<builder>Utiliser davantage de blocs du créateur</builder>",
+      "<contact>Recevoir des messages avec un formulaire de contact</contact>",
+      "<workflow>Automatiser une routine avec un flux de travail</workflow>"
+    ]
+  }
+}

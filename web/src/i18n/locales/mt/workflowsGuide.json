@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Għal xiex huma l-workflows",
+    "text": [
+      "Workflow huwa serje fissa ta’ passi li Nessie tmexxi fl-ordni li tpoġġi: tiġbed paġna, tiċċekkja jekk inbidlitx, titlob lil aġent jarahā, tibgħat messaġġ. Uża wieħed meta l-istess xogħol irid isir kull darba bl-istess mod.",
+      "Biex aġent wieħed jagħmel xogħol fuq timer jew wara avveniment, <automations>trigger</automations> huwa biżżejjed."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibhom",
+    "items": [
+      "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Workflows</strong> telenka l-workflows. <strong>Workflow ġdid</strong> tiftaħ id-designer.",
+      "Iftaħ workflow fil-lista biex tara l-passi u l-installazzjonijiet tiegħu, imbagħad iftaħ installazzjoni biex tara t-triggers u r-runs tagħha.",
+      "<strong>X’falla?</strong> fil-quċċata tal-lista juri r-runs li falliet minn kull installazzjoni li tara.",
+      "Għall-kunsinna tas-software hemm designer ieħor, taħt <strong>Dev</strong> → <strong>Xogħol</strong> → <strong>Workflows</strong>, b’<strong>Ippubblika</strong> u dipendenzi ta’ tickets. Ara <factory>Software Factory</factory>. Din il-paġna tkopri l-workflows fl-Awtomazzjonijiet.",
+      "L-apps tat-telefon u tat-tablet għandhom l-istess tab Workflows, b’<strong>Workflow ġdid</strong>, <strong>Importa</strong> u d-designer."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Sid jew amministratur tal-organizzazzjoni joħloq, jibdel, jinstalla u jħassar workflows u jżid triggers magħhom. Membri oħra jistgħu jiftħu runs li falliet li għandhom aċċess għalihom.",
+      "Pass ta’ aġent jeħtieġ aġent u kanal fejn jaħdem. Ara <agents>Aġenti</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Ħarbat workflow",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Workflows</strong> u agħżel <strong>Workflow ġdid</strong>.",
+      "Agħtih isem fil-qasam ta’ fuq.",
+      "Żid l-ewwel pass mill-kaxxi fuq ix-xellug tal-canvas, jew ikklikkja bil-lemin fuq il-canvas. Fuq skrin tal-mess, agħfas u żomm. Workflow normalment jibda b’pass ta’ trigger.",
+      "Żid il-pass li jmiss bil-<strong>+</strong> fuq l-output tal-pass ta’ qabel. Il-pass il-ġdid jitpoġġa wara dak u jitqabbad.",
+      "Agħżel pass biex tiftaħ <strong>Impostazzjonijiet tal-pass</strong>. Agħtih <strong>Isem</strong> u imla l-oqsma tat-tip tiegħu.",
+      "Agħżel <strong>Oħloq workflow</strong>. Minn dak il-ħin il-workflow jinħażen waħdu hekk kif tbiddlu."
+    ],
+    "items": [
+      "<strong>Konnessjonijiet:</strong> iġbed mill-output ta’ pass għall-pass li jmiss. Kull pass irid ikun parti minn katina waħda. Pass għandu konnessjoni waħda ’l barra, ħlief classifier, li għandu waħda għal kull riżultat. Fergħat ma jerġgħux jingħaqdu u l-katina ma tistax terġa’ lura għall-bidu.",
+      "<strong>It-tħarrik:</strong> <strong>Agħżel (V)</strong> iġġibed passi u <strong>Imxi (H)</strong> iġġibed il-canvas. <strong>Uri l-passi kollha</strong> jdaħħal il-workflow kollu fuq l-iskrin.",
+      "<strong>It-tneħħija ta’ pass:</strong> agħżlu u agħżel <strong>Neħħi l-pass</strong>, jew ipprema Delete. Nessie titlob konferma l-ewwel, għax ma hemm l-ebda undo.",
+      "<strong>F’apps tat-telefon:</strong> iġbed pass biex timxih. Biex tqabbad żewġ passi, ipprema l-output tal-ewwel u agħżel dak li jmiss mil-lista."
+    ],
+    "after": [
+      "Jekk xi ħadd ieħor isalva l-istess workflow waqt li int qed teditja, l-header jgħid <strong>Xi ħadd ieħor salva dan il-workflow — il-canvas tiegħek jinżamm</strong>. Agħżel <strong>Żomm tiegħi</strong> biex tisalva tiegħek, jew <strong>Ħu tagħhom</strong> biex tgħabbi tagħhom.",
+      "Tista’ wkoll titlob lill-Personal Assistant tiegħek biex ifassal workflow u mbagħad tiftħu hawn."
+    ]
+  },
+  "kinds": {
+    "title": "It-tipi ta’ pass",
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Jindika fejn il-workflow jibda: event, interval, manual, scheduled jew webhook. Ma jibdiex xejn waħdu. Żid l-iskeda, il-webhook jew l-avveniment verament fl-<triggers>installazzjoni</triggers>."
+      },
+      {
+        "term": "Pass ta’ aġent",
+        "meaning": "Aġent jagħmel biċċa xogħol. Agħżel l-aġent u l-<strong>Kanal</strong>, ikteb l-<strong>Istruzzjoni</strong> u, jekk trid, <strong>Suġġett (fakultattiv)</strong>, isem qasir għax-xogħol. Is-suġġett ma jibdiex thread ġdid: l-aġent iwieġeb fil-kanal."
+      },
+      {
+        "term": "Web Search u Web Fetch",
+        "meaning": "Fittex fuq il-web b’<strong>Mistoqsija tat-tfittxija</strong>, jew aqra paġna waħda f’<strong>URL</strong>. Ma jkun hemm ebda aġent involut."
+      },
+      {
+        "term": "State Get, State Put u Change Detect",
+        "meaning": "Iżomm valur bejn ir-runs taħt <strong>Ċavetta tal-istat</strong>. State Get jaqrah, State Put jaħżnu, u Change Detect iqabbel <strong>Valur biex jitqabbel</strong> ma’ dak li nħażen l-aħħar darba."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Jibgħat messaġġ fiss mingħajr ma jmexxi aġent. Għadu m’għandux oqsma tiegħu: żid <code>body</code> u <code>channelId</code> taħt <strong>Advanced JSON</strong>. L-ID tal-kanal huwa l-aħħar parti mill-indirizz tiegħu."
+      },
+      {
+        "term": "Trasforma",
+        "meaning": "Jerġa’ jiffoggja l-output ta’ pass ta’ qabel b’espressjoni JMESPath. Mexxi test l-ewwel u l-panew juri kull output ta’ qabel, sabiex tkun tista’ tagħżel oqsma minnu."
+      },
+      {
+        "term": "Klassifikatur",
+        "meaning": "Jistaqsi mudell mistoqsija waħda u jibgħat ir-run fi triq skont it-tweġiba. Ara <classify>Agħmel mistoqsija u ifforka</classify>."
+      }
+    ],
+    "after": [
+      "Biex tgħaddi riżultat minn pass għall-ieħor, uża <strong>Uża l-output tal-pass ta’ qabel</strong> jew ippejst token bħal <code>steps.STEP.output.result</code> bejn żewġ parentesi graffi doppji f’qasam. Nessie timlih meta jmur il-run.",
+      "Workflows importati jistgħu wkoll fihom pass ta’ <strong>Ibda l-ambjent</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Agħmel mistoqsija u ifforka",
+    "steps": [
+      "Żid pass ta’ <strong>Klassifikatur</strong> u agħżel it-tip tat-tweġiba: <strong>Agħżel għażla waħda</strong>, <strong>Iva jew le</strong> jew <strong>Punteġġ</strong>.",
+      "Ikteb il-<strong>Mistoqsija</strong>. Ħalli <strong>X’jaqra (fakultattiv)</strong> vojt biex tagħtih l-input tar-run u l-output tal-passi kollha ta’ qabel.",
+      "Għal <strong>Agħżel għażla waħda</strong>, semmi minn tnejn sa 16 riżultat u għid meta tagħżel kull wieħed. Issettja <strong>Kunfidenza minima (%)</strong> biex tibgħat it-tweġibiet dubjużi għal <strong>Mhux ċert</strong>. Fuq 0 dejjem jittieħed l-aħjar tahmin.",
+      "Għal <strong>Iva jew le</strong>, issettja <strong>Iva minn (%)</strong> u, jekk jgħin, iddeskrivi x’jitqies bħala iva u bħala le.",
+      "Għal <strong>Punteġġ</strong>, iddeskrivi l-<strong>Skala</strong> f’bejn tnejn u għaxar livelli, l-iktar baxx l-ewwel, imbagħad aqsam 0 sa 100 f’sa tmien <strong>Firxiet</strong>.",
+      "Għal kull riżultat, agħżel <strong>Kompli fit-triq tiegħu</strong> jew <strong>Waqqaf hawn</strong>. Irid ikun hemm mill-inqas wieħed li jkompli.",
+      "Żid passi wara kull riżultat bil-<strong>+</strong> tiegħu."
+    ],
+    "after": [
+      "Jitmexxew biss il-passi fuq it-triq magħżula. L-oħrajn jiġu mmarkati <strong>Imqabbeż</strong> u r-run jkompli."
+    ]
+  },
+  "test": {
+    "title": "Ittestja workflow",
+    "steps": [
+      "Fid-designer, agħżel <strong>Test run</strong>. Nessie tisalva l-workflow, tinstallah jekk għadha mhux installata u tibda run.",
+      "Ara l-passi fuq il-canvas. Agħżel pass biex tara l-<strong>L-aħħar test run</strong> tiegħu, bir-riżultat, l-iżball u l-output."
+    ],
+    "after": [
+      "Test run huwa run reali. Messaġġi jintbagħtu, aġenti jaħdmu u valuri salvati jinbidlu. Indirizzah lejn kanal ta’ test jekk dan jimpurtah."
+    ]
+  },
+  "install": {
+    "title": "Installah u mmexxih",
+    "text": [
+      "Workflow salvat ma jagħmel xejn waħdu. Installazzjoni hija l-kopja li tista’ tmexxi u li magħha jitqabbdu t-triggers."
+    ],
+    "steps": [
+      "Iftaħ il-workflow fil-lista. Juri <strong>Abbozz</strong> sakemm ikollu installazzjoni.",
+      "Agħżel <strong>Install</strong>.",
+      "Fuq l-installazzjoni, agħżel <strong>Ibda run</strong>.",
+      "Iftaħ run taħt <strong>Tmexxijiet</strong> biex tara l-<strong>Input tar-run</strong>, l-<strong>Output tat-run</strong> u x’għamel kull pass."
+    ],
+    "after": [
+      "Installazzjoni tista’ tkun <strong>Attiva</strong>, <strong>Ipawżat</strong> jew <strong>Mitfija</strong>. Sakemm ma tkunx attiva, ir-runs u t-triggers tagħha ma jibdewx."
+    ]
+  },
+  "triggers": {
+    "title": "Ibdieha awtomatikament",
+    "steps": [
+      "Iftaħ l-installazzjoni u, taħt <strong>Triggers</strong>, agħżel <strong>Żid trigger</strong>.",
+      "Agħżel trigger ta’ skeda, interval, webhook, avveniment jew manwali u imlih.",
+      "Agħżel <strong>Oħloq trigger</strong>. Issa jidher fuq l-installazzjoni; iftaħ biex tara l-istorja tiegħu."
+    ],
+    "after": [
+      "Is-settings għal kull tip jinsabu f’<automations>Triggers u awtomazzjonijiet</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Issewwi run li falla jew inblokka",
+    "steps": [
+      "Agħżel <strong>X’falla?</strong> fil-lista tal-workflows, jew iftaħ ir-run mill-installazzjoni tiegħu.",
+      "Aqra l-iżball fuq ir-run u fuq il-pass li falla. <strong>Input</strong> u <strong>Output</strong> juru x’irċieva u x’ta l-pass.",
+      "Issewwi l-kawża, imbagħad agħżel <strong>Erġa’ pprova</strong>. Nessie tibda run ġdid u turi liema run huwa tentattiv mill-ġdid tiegħu."
+    ],
+    "items": [
+      "<strong>Ikkanċella</strong> jieqaf run li qed jistenna jew jaħdem. Passi li ma bdewx ma jibdewx.",
+      "<strong>Ibblokka</strong> iżomm pass li għadu qed jistenna. Ir-run jistenna meta jilħqu.",
+      "<strong>Neħħi l-blokk</strong> iħalli pass imblukkat jaħdem.",
+      "<strong>Aqbeż</strong> jgħaddi minn pass li qed jistenna jew imblukkat."
+    ],
+    "after": [
+      "Dawn il-kontrolli huma għas-sidien u l-amministraturi tal-organizzazzjoni. Run li jfalli b’<strong>Dan il-workflow jaħdem bħala servizz. Persuna trid tibda l-workflow biex tmexxi dan il-pass tal-aġent.</strong> ġie mibda awtomatikament: agħżel <strong>Ibda run</strong> biex tmexxih bil-permessi tiegħek stess."
+    ]
+  },
+  "transfer": {
+    "title": "Esporta, importa u ħassar",
+    "steps": [
+      "Biex iżżomm kopja jew tmexxi workflow, iftaħ u agħżel <strong>Esporta</strong>. Jiġi fajl <code>.workflow.json</code>.",
+      "Biex iġġibu, agħżel <strong>Importa</strong> ħdejn il-qasam tat-tfittxija fil-lista tal-workflows u agħżel il-fajl. Jasal bħala abbozz.",
+      "Biex tneħħi abbozz, iftaħ u agħżel <strong>Ħassar</strong>. Workflow li ġie installat ma jistax jinħassar."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Abbozz",
+        "meaning": "Salvat, b’ebda installazzjoni għadha."
+      },
+      {
+        "term": "Attiva",
+        "meaning": "Installat u lest biex jaħdem. Il-lista tista’ wkoll tgħid kemm mill-installazzjonijiet huma attivi."
+      },
+      {
+        "term": "Status tar-run",
+        "meaning": "<strong>Pendenti</strong>, <strong>Qed jaħdem</strong>, <strong>Spiċċa</strong>, <strong>Falla</strong> jew <strong>Ikkanċellat</strong>."
+      },
+      {
+        "term": "Status tal-pass",
+        "meaning": "L-istess, mingħajr Ikkanċellat, flimkien ma’ <strong>Imblukkat</strong>, li jistenna lil xi ħadd, u <strong>Imqabbeż</strong>, li ma tmexxiex."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Workflows jappartjenu lit-tim li għażilt.",
+      "Passi ta’ aġent f’run li bdiet persuna jużaw il-permessi ta’ dik il-persuna.",
+      "Għal xogħol fuq lista ta’ ħafna rekords, wieħed kull darba, uża <taskSets>xogħlijiet bil-gruppi</taskSets>."
+    ]
+  }
+}

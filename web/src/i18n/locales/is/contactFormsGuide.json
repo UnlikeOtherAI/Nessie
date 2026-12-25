@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Tengiliðaeyðublað gerir fólki kleift að skrifa til teymisins þíns af vefsíðunni þinni, úr appi eða af tengli. Hvert skilaboð er geymt í Nessie, sendandinn er bættur við CRM-kerfið þitt og lista eyðublaðsins, og hægt er að tilkynna pósthólfi teymisins um það."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> › <strong>Tengiliðaeyðublöð</strong> sýnir eyðublöð teymisins, með <strong>Nýtt tengiliðaeyðublað</strong> efst.",
+      "Hvert eyðublað hefur þrjá flipa: <strong>Eyðublað</strong>, <strong>Bæta á vefsíðuna þína</strong> og <strong>Skilaboð</strong>.",
+      "Eyðublað sem er virkt á vefsíðu er líka skráð undir <strong>Rásir</strong> á meðan <strong>Sýna undir rásum</strong> er kveikt."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Allir í teyminu geta búið til og breytt eyðublöðum teymisins.",
+      "Til að fá tilkynningar um skilaboð í tölvupósti, og til að senda markaðsstaðfestinguna, tengdu pósthólf teymisins. Sjá <email>Netföng fyrirtækisins</email>.",
+      "Til að sendendur séu bættir við CRM-kerfið þitt þarf teymið þitt CRM. Án þess er skilaboðið samt geymt. Sjá <crm>Tengiliðir og CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Byggðu eyðublað",
+    "steps": [
+      "Ýttu á <strong>Nýtt tengiliðaeyðublað</strong>.",
+      "Gefðu því <strong>Heiti</strong> fyrir teymið þitt, veldu <strong>Fólk bætist við</strong> (sinn eigin nýja lista, eða lista annars tengiliðaeyðublaðs) og <strong>Tungumál</strong>, og ýttu síðan á <strong>Búa til eyðublað</strong>.",
+      "Á flipanum <strong>Eyðublað</strong> skaltu skrifa það sem eyðublaðið segir: titilinn, línuna undir titlinum, hnappinn og orðin sem birtast eftir sendingu. Auð stilling notar orðin sem sýnd eru með gráu.",
+      "Stilltu <strong>Reiti</strong>. Veldu <strong>Bæta við reit…</strong>, gefðu hverjum reit <strong>Merkimiða</strong> og <strong>Gerð</strong>, merktu hann <strong>Skylda</strong> ef svara þarf honum, og færðu reiti upp eða niður.",
+      "Undir <strong>Tilkynna þessu pósthólfi</strong> skaltu velja hver fær tölvupóst fyrir hvert skilaboð, eða láta <strong>Enginn fær tölvupóst</strong> standa.",
+      "Undir <strong>Lendir á</strong> skaltu velja þakkarsíðu Nessie eða síðu á vefsíðunni þinni. Þetta gildir þegar vefsíðan þín sendir eyðublaðið beint.",
+      "Athugaðu <strong>Forskoðun</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Veldu reitina",
+    "text": [
+      "Þetta eru gerðir reita:"
+    ],
+    "items": [
+      "<strong>Tölvupóstur</strong>, netfang sendandans.",
+      "<strong>Texti</strong> og <strong>Skilaboð</strong>, ein lína eða lengri athugasemd.",
+      "<strong>Sími</strong>.",
+      "<strong>Fellilisti</strong> og <strong>Valhnappar</strong>, eitt val úr valkostunum þínum. Skrifaðu einn valkost í hverja línu.",
+      "<strong>Gátreitur</strong> og <strong>Nokkrir gátreitir</strong>.",
+      "<strong>Markaðsgátreitur</strong>, sem biður um samþykki fyrir markaðsefni."
+    ],
+    "after": [
+      "<strong>Vistað í</strong> nefnir CRM-reitinn sem svarið er skrifað í. Reitur getur líka verið <strong>Geymdur aðeins með skilaboðunum</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Biddu um samþykki fyrir markaðsefni",
+    "text": [
+      "Markaðsgátreiturinn er aldrei skyldubundinn. Að skrifa til þín er ekki samþykki fyrir markaðsefni, þannig að eyðublað fyllir aðeins lista sem krefjast samþykkis.",
+      "Sá sem hakar við reitinn fær staðfestingarpóst. Herferðir á listann ná til hans aðeins eftir að hann ýtir á tengilinn. Ef hann ýtir ekki á hann innan 30 daga sýnir skilaboðið <strong>Aldrei staðfest</strong>."
+    ]
+  },
+  "install": {
+    "title": "Bættu eyðublaðinu við vefsíðuna þína",
+    "steps": [
+      "Opnaðu eyðublaðið og veldu <strong>Bæta á vefsíðuna þína</strong>.",
+      "Undir <strong>Innfellingarkóði</strong> skaltu ýta á <strong>Afrita kóða</strong> og líma hann inn á vefsíðuna þína þar sem eyðublaðið á að birtast.",
+      "Eða deildu <strong>Tengli á eyðublaðið</strong>, sem opnar eyðublaðið á eigin síðu. Það hentar í app, skilaboð eða QR-kóða.",
+      "Ef forritari eða kóðunaraðstoðarmaður vinnur verkið skaltu ýta á <strong>Afrita verklýsinguna</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Það sem gesturinn sér",
+    "text": [
+      "Gesturinn fyllir út reitina þína og ýtir á hnappinn þinn. Eyðublaðið sýnir þá orðin þín eftir sendingu í stað reitanna. Venjulegt eyðublað sem er sent af þinni eigin vefsíðu sendir gesti á þakkarsíðu Nessie eða síðuna sem þú valdir.",
+      "Ef reitur sem krafist er er tómur eða netfangið er ekki gilt segir eyðublaðið það. Ef of mörg skilaboð koma frá einu netfangi biður það um að reyna aftur síðar.",
+      "Til að stöðva vélmenni hefur hvert eyðublað falinn gildru-reit, athugun sem vafrinn framkvæmir sjálfur og takmarkanir á því hversu oft einn staður getur sent."
+    ]
+  },
+  "messages": {
+    "title": "Lestu skilaboðin",
+    "steps": [
+      "Opnaðu eyðublaðið og veldu <strong>Skilaboð</strong>.",
+      "Leitaðu, eða notaðu <strong>Sýna</strong> til að sýna <strong>Allt</strong>, <strong>Ólesið</strong> eða <strong>Beðið um markaðsefni</strong>.",
+      "Ýttu á skilaboð. Þaðan getur þú <strong>Svarað með tölvupósti</strong>, <strong>Opnað skrá</strong> í CRM-kerfinu, eða <strong>Eytt skilaboðum</strong>."
+    ],
+    "after": [
+      "Ef þú eyðir skilaboðum er þeim eytt fyrir alla. CRM-skráin og staða hennar á listanum haldast.",
+      "Tölvupósturinn á pósthólf teymisins þíns sýnir hvert svar, og ef þú svarar honum er það skrifað til manneskjunnar."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Tekur við skilaboðum",
+        "meaning": "Eyðublaðið virkar."
+      },
+      {
+        "term": "Tekur ekki við skilaboðum",
+        "meaning": "Lista eyðublaðsins var eytt. Veldu annan lista á flipanum <strong>Eyðublað</strong>."
+      },
+      {
+        "term": "Staðfesting send",
+        "meaning": "Manneskjan hakaði við markaðsreitinn og hefur ekki staðfest enn."
+      },
+      {
+        "term": "Markaðsefni staðfest",
+        "meaning": "Manneskjan staðfesti með tölvupósti."
+      },
+      {
+        "term": "Aldrei staðfest",
+        "meaning": "Ekki var ýtt á staðfestinguna í tæka tíð."
+      },
+      {
+        "term": "Einnota netfang",
+        "meaning": "Netfangið kemur frá tímabundinni tölvupóstþjónustu."
+      },
+      {
+        "term": "Sent óvenju hratt",
+        "meaning": "Eyðublaðið var fyllt út hraðar en manneskja gerir venjulega."
+      },
+      {
+        "term": "Sent margoft",
+        "meaning": "Sama netfang hefur áður skrifað í tengiliðaeyðublöð teymisins síðasta sólarhring."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Teymi getur haft allt að 50 tengiliðaeyðublöð.",
+      "Svar í einni línu getur verið allt að 500 stafir og skilaboð allt að 5.000.",
+      "Skilaboð eru eydd eftir eitt ár. CRM-skrár haldast.",
+      "Að eyða eyðublaði stöðvar það á vefsíðunni þinni og tengli þess, og eyðir skilaboðum þess. Fólk sem er þegar á listanum þess helst þar.",
+      "Til að safna áskriftum að fréttabréfi í staðinn skaltu nota áskriftareyðublað. Sjá <newsletters>Fréttabréf</newsletters>."
+    ]
+  }
+}

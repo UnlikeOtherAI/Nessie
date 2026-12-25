@@ -3,7 +3,6 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Devir bağlantısı, isteğin ulaştığı konuşmayı açar.",
       "Ekibinizi seçin, ardından <strong>Admin</strong> → <strong>Agents</strong> seçeneklerini açın. Özel ajanlarınız için <strong>Mine</strong>, görebildiğiniz ekip ajanları için <strong>Shared</strong> ve Nessie'ye dahil edilen ajanlar için <strong>Built-in</strong> seçeneğini kullanın.",
       "Bu listenin üstündeki <strong>Yeni ajan</strong> ya da <strong>Oluştur</strong> menüsü → <strong>Ajan</strong>, yeni bir ajan başlatır.",
       "Sayfasını açmak için listeden bir ajan seçin. <strong>Open conversation</strong> seçeneği sunuluyorsa ajanla konuşmak için bunu kullanın. Ekibinize ekleyebileceğiniz ajanları bulmak için aynı ekrandan <strong>Agent Store</strong>'a geçin.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Üç çeşit ajan",
     "items": [
-      "<strong>Kişisel Asistanınız.</strong> Herkesin bir tanesi vardır. Sohbeti yalnızca size özeldir ve orada sizin izinlerinizle çalışır: belgeleriniz, hesaplarınız, projeleriniz.",
+      "<strong>Kişisel Asistanınız.</strong> Herkesin bir tane vardır. Konuşması yalnızca size özeldir ve orada izinlerinizle çalışır: belgeleriniz, hesaplarınız, projeleriniz. Bkz. <assistant>Kişisel Asistanınız</assistant>.",
       "<strong>Yerleşik ajanlar.</strong> <strong>Nessie tarafından sağlanır</strong> olarak işaretlidirler ve her ekipte aynıdırlar. Her biri sizinle özel bir sohbete sahiptir, orada sizin izinlerinizle çalışır ve yalnızca Nessie güncellendiğinde değişir.",
       "<strong>Kendi ajanlarınız.</strong> Ekibinizin oluşturduğu ajanlar. Özel bir ajan <strong>Benim</strong> altında, paylaşılan bir ajan ise <strong>Paylaşılan</strong> altında görünür."
     ],
@@ -57,7 +56,7 @@
     "note": "Yerleşik araçlar siz kapatmadıkça açık başlar; bağlı uygulamalar ve korumalı araçlar ise kapalı başlar."
   },
   "hire": {
-    "advertising": "Ajan mağazasından reklam ajanını ekibinize alın ve sohbeti açın. UnlikeOtherAI oturumunuzla ekibin hangi müşterilere erişebildiğini sorun. Kampanya hakkında soru sormadan önce müşteriyi seçin. Değişikliği onaylamadan önce hesabı, tutarı ve tarihleri kontrol edin. Sonuç belirsizse tekrar denemeden önce ajandan kampanyayı kontrol etmesini isteyin. Yayınlamadan önce reklam içeriğini ve geçerli hedeflemeyi kontrol edin. Amazon için ürünü ve teklifi de kontrol edin. Amazon ve Microsoft’ta dönem için ayrılan tutar yerel bir rezervdir. Günlük harcama ortalamayı aşabilir ve sağlayıcının doğruladığı bir toplam üst sınır yoktur. Görsel veya video yüklemek için onaylanan istekten müşterinin reklam materyallerini açın. Ekibinizin uyarılarını ve denetim günlüğündeki kararları isteyin. Onay isteğinde platformun resmî bütçe politikasına bağlantı bulunur. İnceleme sırasında kampanya değişirse ajandan güncel sürümü göstermesini ve yeni bir öneri hazırlamasını isteyin. Ajandan taslak için ülke veya dil bulmasını, kampanya ayrıntılarını ya da kapak görselini düzenlemesini veya belirli bir dil ve platform için metni güncellemesini isteyin.",
+    "advertising": "<strong>Advertising Agent</strong>, AdGoes.live’da sahip olduğunuz müşterilerin kampanyalarını yönetir. Verilerinizi UnlikeOtherAI girişinizle okur; bu yüzden bir belirteç ya da satıcı parolası vermezsiniz. Her değişiklikten önce onayınızı ister.",
     "title": "Nessie’nin sağladığı bir ajanı işe alın",
     "intro": "Nessie, tek bir iş için hazırlanmış ajanlar sağlar. İlki <strong>Satış Direktörü</strong>: Nessie’nin satış yöntemini izleyerek işletme için iş bulur ve kazanmaya yardım eder. İşe alındığında ekibinize sahibi olduğunuz paylaşılan bir ajan olarak eklenir. Talimatlarını, modelini ve araçlarını kendi oluşturduğunuz bir ajanınki gibi değiştirirsiniz.",
     "steps": [
@@ -93,7 +92,31 @@
         "Her birinin, onu verebilen ya da geri alabilen kişi için <strong>Başlarken</strong> içinde kendi anahtarı vardır."
       ],
       "note": "Satış Direktörü bunların hiçbirini istemez."
-    }
+    },
+    "advertisingSteps": [
+      "<strong>Yönetici</strong> → <strong>Agent Store</strong>’u açın. <strong>Advertising Agent</strong> kartında <strong>İşe al</strong>’a basın, ardından onun konuşmasını açın.",
+      "Takımınızın hangi müşterilere erişebildiğini sorun. Bir kampanya hakkında sormadan önce birini seçin.",
+      "Bir soru ya da taslakla başlayın; örneğin o müşterinin kampanyaları ve bunların nasıl performans gösterdiği.",
+      "Bir değişiklik önerdiğinde kartı okuyun. Müşteriyi ve tam değişikliği kontrol edin. Değişiklik para harcayabiliyorsa reklam hesabını, günlük bütçeyi, para birimini ve saat dilimini kontrol edin.",
+      "Yalnızca o değişikliğe izin vermek için <strong>Onayla</strong>’ya, reddetmek için <strong>İptal</strong>’e basın. Her değişikliğin kendi onayı gerekir.",
+      "Sonuç belirsizse ya da zaman aşımına uğrarsa, yeniden denemeden önce ajandan kampanyayı kontrol etmesini isteyin."
+    ],
+    "advertisingTermsIntro": "Onay kartında görünenler:",
+    "advertisingTerms": [
+      "<strong>Müşteri</strong> ve <strong>Reklam hesabı</strong>: kampanyanın kimin olduğu ve hangi hesabın ödediği.",
+      "<strong>Günlük bütçe</strong> ve <strong>Ömür boyu üst sınır</strong>: günlük tutar ve sağlayıcının bir üst sınırı varsa, harcayabileceği en yüksek tutar.",
+      "<strong>Saat dilimi</strong>, <strong>Başlangıç</strong>, <strong>Bitiş</strong> veya <strong>Yayın tarihleri (dahil)</strong>: ne zaman çalışacağı; reklam hesabının zamanlama saat diliminde. <strong>Bitiş (hariç)</strong>, yayının o anda duracağı anlamına gelir.",
+      "<strong>Yerel rezervasyon</strong>: Amazon ve Microsoft’un yaptığı gibi, sağlayıcının ortalama günlük bütçe belirlediği durumlarda Nessie’nin tüm zamanlama için ayırdığı tutar. Bu bir ömür boyu sınır değildir; günlük harcama ortalamayı aşabilir.",
+      "<strong>İnceleme için kreatif</strong> ve <strong>Etkin hedefleme</strong>: duraklatılmış bir reklam yayınlanmadan önce kontrol edilecek kayıtlı reklam ve kitle. Amazon için ayrıca ilanı ve teklifi kontrol edin.",
+      "<strong>Sağlayıcının bütçe koşulları</strong>: sağlayıcının kendi kuralları ve resmi bütçe politikasına bağlantı."
+    ],
+    "advertisingNotes": [
+      "Bir görsel ya da video yüklemek için onaylanan istekte <strong>Müşteri varlıklarını aç</strong>’ı kullanın. Bir reklam hesabı bağlamak için kartındaki <strong>Sağlayıcıya devam et</strong>’i kullanın.",
+      "Bir müşteri seçmeden takımınızın uyarılarını ve denetim kararlarını isteyebilirsiniz. Bir uyarıyı kabul etmek için kartta onaylarsınız.",
+      "İncelerken kampanya değişirse, ajandan güncel sürümü göstermesini ve değişikliği yeniden önermesini isteyin.",
+      "Taslak ülkeleri ve dilleri bulabilir, kampanya ayrıntılarını ya da kapak görselini düzenleyebilir ve bir dil ile platform için kayıtlı metni güncelleyebilir.",
+      "Tek tek işlemleri açmak ya da kapatmak için, işe alınan ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> → <strong>Araçlar ve uygulamalar</strong> bölümünü açın ve <strong>AdGoes.live</strong> bölümünü kullanın."
+    ]
   },
   "store": {
     "title": "Agent Store'da kopyalar bulun ve paylaşın",
@@ -131,7 +154,7 @@
       "<strong>Yapılacaklar</strong> — yapılacaklar açıkken üzerinde çalıştığı yeniden kullanılabilir kontrol listeleri.",
       "<strong>Alt ajanlar</strong> — ona iş devredebileceği ajanlar.",
       "<strong>Tetikleyiciler</strong> — onu uyandıran her şey: zamanlamalar, olaylar, webhook’lar ve elle başlatmalar. Bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
-      "<strong>Gelişmiş</strong> — nadiren açtıklarınız: <strong>Belgeler</strong>, <strong>Hatıralar</strong>, <strong>Erişim</strong> (kullanabileceği ve kimin kullanabileceği) ve <strong>Etkinlik</strong> (sohbetler ve başarısız çalıştırmalar); ardından yapılacaklar anahtarı ve silme."
+      "<strong>Gelişmiş</strong>: nadiren açtığınız şeyler; <strong>Belgeler</strong>i, <strong>Hatıraları</strong>, <strong>Erişim</strong>i (neyi kullanabileceği ve kimin kullanabileceği) ve <strong>Etkinlik</strong>i (<strong>Konuşmalar</strong>, <strong>Başarısız görevler</strong> ve <strong>Başlattığı yardımcılar</strong>), ardından yapılacaklar anahtarını ve silme işlemini içerir."
     ],
     "header": "At top of sayfa, <strong>Açın konuşma</strong> olur kullanılabilir for ajanlar siz ebilir talk içiçinde directly. Eğer siz ebilir view bir paylaşılan ajan but cannot edit it, use <strong>Create bir kopya siz own</strong> içiçinde make sizin own kopya. Under ad, üzerinde every tab, siz ebilir gör what ajan olur doing ve who manages it. <strong>durdur</strong> appears while it works.",
     "figureAlt": "Bir ajanın Hakkında sekmesindeki sayfası; Hakkında’dan Gelişmiş’e kadar sekmeler sırasında",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Talimatlar</strong>, <strong>Hakkında</strong> sekmesinde, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler. Ajanın sohbet sırasında öğrendiği tercihler belleğinde kalır. Kalıcı talimatlarını değiştirmek için burada düzenleyin.",
       "Talimatlar işin gerektirdiği kadar uzun olabilir: ajan onları her zaman eksiksiz okur. Uzun olduklarında <strong>Hakkında</strong> bunu belirtir, çünkü daha kısa talimatlar işin kendisine daha fazla yer bırakır.",
-      "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: ajanın insanlarla nasıl konuşacağı (<strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, ardından sözcükleri düzenleyin) ve bir aramada kullanacağı ses. Çalışma biçimi <code>personality.md</code> dosyasında tutulur.",
+      "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tarz</strong>’ı içerir: <strong>Ajan sizinle nasıl konuşur</strong> altında <strong>Kısa ve doğrudan</strong> gibi bir tarz seçin, ardından metni düzenleyin. Çalışma tarzı <code>personality.md</code> dosyasında tutulur. Aramalarda kullandığı ses, <strong>Model</strong> altında ayarlanır.",
       "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
       "Eğer <strong>About</strong> shows <strong>Restore gerekli instructions</strong>, someone archived bir dosya ajan needs. The person who manages ajan ebilir choose <strong>Restore gerekli dosya</strong> içiçinde restore it ile its saved history.",
       "<strong>Hakkında</strong> sekmesinde daha yeni bir taslak varsa incelemek için <strong>Taslağı aç</strong> seçeneğini kullanın. <strong>Taslağı kullan (v…)</strong> veya <strong>Mevcut sürümü koru</strong> seçeneğini belirleyip onaylayın. Her iki sürüm de geçmişte kalır. Bir sürüm seçebilmek için ajanı düzenleme ve dosyanın tüm sürümlerini okuma izniniz olmalıdır.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Telefondaki sesi",
-    "text": "<strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Telefon sesi</strong>, ajanın bir telefon görüşmesinde konuşacağı modeli ve sesi seçer. Ekibin telefon numaralarının kendisi Clients’ta kurulur; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>. Misafir aramalarında ajan, özel talimatlarını kullanmadan arayan kişiyi selamlar."
+    "text": "<strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Telefon sesi</strong>, ajanın telefon görüşmesinde kullandığı modeli ve sesi seçer. Bu, aynı menüde, <strong>Diğer seçenekler</strong> altındaki <strong>Ses</strong>ten ayrıdır; Ses uygulamadan yaptığınız aramalar içindir. Takımın telefon numaraları Clients’ta ayarlanır; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>. Misafir aramalarında ajan, özel talimatlarını kullanmadan arayanı karşılar."
   },
   "model": {
     "title": "Modelini seçin",
@@ -223,11 +246,11 @@
       "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
       "<strong>Ne kadar yetenekli olmalı?</strong> altında, <strong>Düşük</strong>’den <strong>Ultra</strong>’ya kadar bir düzey seçin. Her düzey, çalıştığı modeli ve belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yüksek düzey aynı iş için daha pahalıya gelir. Seçemediğiniz bir düzey grileşir ve nedenini söyler; bkz. <levelAccess>Düzeyi kimler seçebilir</levelAccess>.",
       "<strong>Düşünme</strong> altında <strong>Standart</strong>’ı tutun ya da daha hızlı yanıtlar için <strong>Hızlı</strong>, daha özenli yanıtlar için <strong>Derin</strong>’i seçin; bkz. <thinking>Düşünme</thinking>.",
-      "Ajanı kendi modellerinizden biri üzerinde çalıştırmak için <strong>Diğer seçenekler</strong>’i açın; kendi modelinizde <strong>Çaba</strong> (modelin ne kadar zorlu düşündüğü) ayarlamak ve uzun görevlerde ajanın neyi akılda tutacağına karar verebildiği <strong>Çalışma bağlamı</strong> için de açın."
+      "<strong>Çalışma bağlamı</strong> ve arama <strong>Sesi</strong>’ni ayarlamak için <strong>Diğer seçenekler</strong>’i açın. Kendi modellerinizden birinde ayrıca, o modelin ne kadar düşüneceğini belirleyen <strong>Düşünme</strong> de görünür."
     ],
     "notes": [
       "Düzeyi seçersiniz, asla adıyla bir modeli değil. Nessie’yi işleten kişiler her düzeyin arkasındaki modeli ve ne kadar zorlu düşüneceğini belirler. Değiştirdiklerinde ajanınız bir sonraki çalıştırmasından itibaren yeni modeli kullanır.",
-      "Claude, akıl yürütme çabası en düşük düzeye ayarlandığında bile düşünebilir.",
+      "Kendi modelinizde <strong>Kapalı</strong>, düşünmeyi yalnızca model izin verdiği yerde kapatır. Bazı modeller en düşük ayarında yine de biraz düşünür.",
       "Düzeylerin arkasındaki model, ekibinizin modellerinin nerede çalıştığına da bağlıdır; bkz. <residency>Modeller nerede çalışır</residency>. Ekibiniz tek bir bölgede çalıştığında, düzeyin altındaki satır bunu söyler; örneğin “Avrupa Birliği’nde işlenir.”",
       "Zaten ödediğiniz bir yapay zekâ planı üzerinde bir ajanı çalıştırmak için onu <strong>Bağlı hesaplar</strong>’da bağlayın. Bir ajan, kendi bilgisayarınızdaki bir model üzerinde de çalışabilir; bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
       "Ekibinizin modellerinin çalışabileceği yer için bir model ayarlanmamışsa model alanı bunu ve yerin adını söyler. Kendi modellerinizden birini seçin ya da bir sahibi ya da yöneticiden başka bir yer seçmesini isteyin.",
@@ -246,7 +269,7 @@
         "Standart ve Derin’in her düzeyde ne anlama geldiğine Nessie’yi işleten kişiler karar verir. Seçiminiz ajanı başka bir düzeye taşıdığınızda da anlamını korur.",
         "Bir düzey ajanın seçimini sunmayı bırakırsa ajan Standart’ı kullanır ve model alanı bunu söyler.",
         "Hızlı ya da Derin, ajanın <strong>Hakkında</strong> sekmesinde ve bir kanalın ajan çekmecesinde düzeyin yanında görünür; örneğin <strong>Yüksek · Derin düşünme</strong>. Standart bir şey eklemez.",
-        "Kendi modellerinizde Düşünme denetimi yoktur: <strong>Diğer seçenekler</strong>’de <strong>Çaba</strong> kalır ve sağlayıcının kendi ölçeğinde gösterilir."
+        "Kendi modellerinizden birinde, seviyenin <strong>Düşünme</strong> seçenekleri yerine <strong>Diğer seçenekler</strong>, sağlayıcının kendi ölçeğinde <strong>Düşünme</strong> gösterir: <strong>Kapalı</strong>dan <strong>Ultra</strong>ya kadar."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Yalnızca bilgisayarın sahibi, kendi ajanları için onu seçebilir.",
         "Program araçları kendisi hiçbir zaman çalıştırmaz. Onları önerir ve Nessie, diğer her modelde olduğu gibi, ajanın kendi izinleriyle çalıştırır.",
         "Sizden bir bağlam penceresi istenmez: program kendi bağlam penceresini kendisi yönetir."
+      ]
+    },
+    "workingContext": {
+      "title": "Çalışma bağlamı",
+      "text": [
+        "<strong>Model</strong> → <strong>Diğer seçenekler</strong> altında <strong>Çalışma bağlamı</strong>, ajanın bir görev sırasında akılda tutması gerekenleri nasıl ele alacağını belirler. Bir görevin ne kadar harcayabileceğini sınırlamaz."
+      ],
+      "terms": [
+        {
+          "term": "Standart",
+          "meaning": "Olağan yol. Her ajan burada başlar."
+        },
+        {
+          "term": "Ajan yönetir",
+          "meaning": "Ajan çalışırken neyi tutacağına, neyi kısaltacağına veya yeniden getireceğine karar verir. Bu, uzun görevlere yardımcı olabilir. Maliyet ve kalite modele bağlıdır."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Özel</strong> / <strong>Paylaşılan</strong> — ajanı kimin görebileceği ve kullanabileceği.",
       "<strong>Size ait</strong> / <strong>Ekip sahipli</strong> — ajanı kimin değiştirebileceği.",
       "<strong>Yardımcı</strong> — başka bir ajanın işinin bir bölümü için başlattığı geçici ajan.",
-      "<strong>Dikkat gerekiyor</strong> — Hakkında sekmesinde: ajanın olması gerektiği gibi çalışmasını engelleyen bir şey var, örneğin artık sunulmayan bir model ya da durmuş bir tetikleyici. Düzeltmeye bağlanır."
+      "<strong>Dikkat gerekiyor</strong>: Hakkında sekmesinde, ajanın düzgün çalışmasını engelleyen bir şey vardır; örneğin artık sunulmayan bir model ya da durmuş bir tetikleyici. Düzeltmeye bağlantı verir; bkz. <attention>Dikkat gerekiyor bölümünün bildirdiklerini düzeltin</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Bir ajanın yazdığı her e-posta, birinin <strong>Gönder</strong>’e basmasını bekler.",
       "Ajanlarla konuşmak, işlerini yönlendirmek ve sorduklarına yanıt vermek için bkz. <conversations>bir ajanla çalışmak</conversations>.",
       "ChatGPT veya Claude gibi bağlı bir uygulama, <strong>Ajan oluşturma ve değiştirme</strong> iznini verdiğinizde sizin yerinize bir ajanı değiştirebilir; bkz. <connectAgents>Bağlı bir uygulamadan bir ajanı değiştirin</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Clients kanallarını izleyin",
+    "text": [
+      "Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> sayfasında <strong>Clients kanalları</strong>, üzerinde çalıştığı her müşteri kanalını listeler. Bir kanala basarak sayfasını açın; rolü ve talimatları orada değiştirilir."
+    ],
+    "items": [
+      "<strong>Bu kanalın bağlantısı kesildi.</strong> <strong>Kanalı aç</strong>’a basın ve yeniden bağlayın.",
+      "<strong>Bu kanal şu anda yalnızca mesajları okuyabiliyor.</strong> Kanalın sayfasında bu düzeltilene kadar ajan orada yanıt gönderemez.",
+      "<strong>Ajanın bu kanaldaki erişiminin yenilenmesi gerekiyor.</strong> <strong>Kanalı aç</strong>’a basın ve rolünü yenileyin.",
+      "Bir web sitesi sohbeti satırı ayrıca yanıt verdiği klasörleri, bugünkü otomatik yanıtları ve bunların duraklatılıp duraklatılmadığını da gösterir.",
+      "Ajanı başka bir kanala eklemek için <strong>Başka bir kanala ekle</strong>’ye basın."
+    ]
+  },
+  "memberChats": {
+    "title": "Takımın tamamının paylaşılan bir ajanla birebir sohbet etmesine izin verin",
+    "text": [
+      "Bir üye, paylaşılan bir ajanla normalde bir kanalda karşılaşır. Kuruluş sahibi veya yöneticisi, takımdaki her kişiye onunla özel bir sohbet de verebilir."
+    ],
+    "steps": [
+      "Ajanın <strong>Gelişmiş</strong> sekmesini açın, <strong>Erişim</strong>’i seçin ve <strong>Kimin kullanabileceği</strong>’ni bulun.",
+      "<strong>Takımdaki kişiler onunla birebir sohbet edebilir</strong> seçeneğini açın."
+    ],
+    "after": [
+      "Her kişi kendi sohbetini alır ve ajan orada, o kişinin görebildikleriyle çalışır. Takımdaki başkaları bu sohbeti görmez.",
+      "Bu seçenek, takımınızın oluşturduğu paylaşılan bir ajan içindir. Yerleşik ajanlar ya da alt ajanlar için sunulmaz. Ajanı birden çok kişiyle bir sohbete almak yine bir kuruluş sahibi veya yöneticisi gerektirir.",
+      "Kapalıyken, yalnızca ajanın sahibi ile kuruluşun sahipleri ve yöneticileri böyle bir sohbet başlatabilir. Denetim altındaki bir üye yine yalnızca yöneticilerinin izin verdiği ajanları kullanabilir."
+    ]
+  },
+  "needsAttention": {
+    "title": "Dikkat gerekiyor bölümünün bildirdiklerini düzeltin",
+    "text": [
+      "Bir şey ajanın düzgün çalışmasını engellediğinde, <strong>Hakkında</strong> sekmesi bir <strong>Dikkat gerekiyor</strong> listesi gösterir. Her satırda düzeltmeyi yapacağınız yere bir bağlantı vardır."
+    ],
+    "terms": [
+      {
+        "term": "Modeli artık kullanılamıyor, bu yüzden yeni iş başlatamaz.",
+        "meaning": "<strong>Başka bir model seç</strong>’e basın ve <strong>Model</strong> altında bir seviye ya da model seçin."
+      },
+      {
+        "term": "E-posta adresi askıya alındı",
+        "meaning": "Varsa neden aşağıda gelir. <strong>E-posta ayarlarını aç</strong>’a basın."
+      },
+      {
+        "term": "Bir tetikleyici çalışmayı durdurdu.",
+        "meaning": "Kuruluş sahipleri ve yöneticileri bunu görür; birden fazlaysa sayı ile birlikte. <strong>Tetikleyicileri aç</strong>’a basın, nedeni düzeltin, ardından <automations>tetikleyiciler ve otomasyonlar</automations> bölümüne bakın."
+      },
+      {
+        "term": "Kendiliğinden başlattığı bir görev başarısız oldu.",
+        "meaning": "<strong>Neyin ters gittiğine bak</strong>’a basın. Nedenini söyleyen <strong>Etkinlik</strong> açılır."
+      }
+    ],
+    "after": [
+      "Ajan sizin görebildiğiniz hiçbir kanalda değilse, bu <strong>Çalıştığı yer</strong> altında gösterilir. Kanaldan ekleyin."
+    ]
+  },
+  "memoryService": {
+    "title": "Bellek hizmetini bağlayın ve denetleyin",
+    "text": [
+      "Öğrenilen hatıralar, Nessie’nizi çalıştıran kişinin bağladığı ayrı bir bellek hizmetinde tutulur. Uygulamada ayarlayacağınız bir şey yoktur ve <strong>Hatıralar</strong> sayfası hizmetin bağlı olup olmadığını söylemez."
+    ],
+    "steps": [
+      "<strong>Apps</strong>’i açın, <strong>Verified by Nessie</strong>’yi seçin ve <strong>Bellek</strong>’i seçin.",
+      "<strong>Bağlantı</strong> altında <strong>Bağlantıyı denetle</strong>’ye basın. Nessie, sizin adınıza bir okuma ve bir kayıt dener; hiçbir hatıra yazmaz.",
+      "<strong>Hatıraları okuma</strong> ve <strong>Hatıraları kaydetme</strong> sonucunu okuyun."
+    ],
+    "terms": [
+      {
+        "term": "Çalışıyor",
+        "meaning": "Bu bölüm bağlı."
+      },
+      {
+        "term": "Bu Nessie’de kurulu değil",
+        "meaning": "Bunu çalıştıran kişiler bir bellek hizmeti bağlamamış."
+      },
+      {
+        "term": "Bu takımda UnlikeOtherAI girişinizi gerektiriyor",
+        "meaning": "Bu takımda UnlikeOtherAI ile giriş yapın, ardından yeniden denetleyin."
+      },
+      {
+        "term": "Bu Nessie ile eşleştirilmemiş: bellek hizmeti kapalı ya da farklı bir sır tutuyor",
+        "meaning": "Nessie’nizi çalıştıran kişilere sorun."
+      },
+      {
+        "term": "Bellek hizmeti bunu reddetti",
+        "meaning": "Nessie’nizi çalıştıran kişilere sorun."
+      },
+      {
+        "term": "Bellek hizmeti yanıt vermedi; kısa süre sonra yeniden deneyin",
+        "meaning": "Biraz bekleyin ve yeniden denetleyin."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Bir ajanın postasını okuyun",
+    "text": [
+      "Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> → <strong>E-posta</strong> bölümünü açın ve <strong>Gelen kutusunu aç</strong>’a basın. Postayı burada okuyabilirsiniz ama yazamazsınız. Adresi en üstte görünür."
+    ],
+    "items": [
+      "<strong>Gelen Kutusu</strong>, <strong>Gönderildi</strong>, <strong>Karantina</strong> ve <strong>Spam</strong> farklı postaları gösterir.",
+      "<strong>Gelen Kutusu</strong> ve <strong>Gönderildi</strong> bölümlerinde <strong>Mail ara</strong>’yı kullanın, ardından <strong>arama</strong>’ya basın. Bir sonuca basarak o iletideki konuşmayı açın.",
+      "Ajanı yönetiyorsanız, alınan her iletinin düğmeleri vardır: Gelen Kutusu’nda <strong>Spam olarak işaretle</strong> veya <strong>Gönderen’i engelle</strong>; karantinada <strong>Gelen Kutusu’na serbest bırak</strong>, <strong>Spam olarak işaretle</strong> veya <strong>Gönderen’i engelle</strong>; spam’de <strong>Gelen Kutusu’na geri yükle</strong> veya <strong>Gönderen’i engelle</strong>. İletiyi geri yüklemek, göndericisine de izin verir.",
+      "<strong>Spam</strong> veya <strong>Karantina</strong>daki posta, oraya ulaştıktan yedi gün sonra silinir. Tutulan bir ileti tarihini gösterir.",
+      "Sayfa ajanın e-postasını okuyamadığınızı söylüyorsa, <strong>Erişim’i aç</strong>’a basın."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Bir iletinin neden tutulduğu",
+    "items": [
+      "<strong>Posta hizmeti bu iletide kötü amaçlı yazılım buldu.</strong>",
+      "<strong>Göndericinin alan adı bunu gönderdiğini doğrulamadı.</strong>",
+      "<strong>Posta hizmeti bunu spam olarak işaretledi.</strong>",
+      "<strong>Biri bunu spam olarak işaretledi.</strong>",
+      "<strong>Gönderici bu takımda değil ya da izin verilenler listesinde yok.</strong>",
+      "<strong>Göndericinin adresi doğrulanamadı.</strong>",
+      "<strong>Gönderici engellendi.</strong>",
+      "<strong>Son bir saatte çok fazla ileti geldi.</strong>",
+      "<strong>Jev, ajana talimat vermeye ya da onu ele geçirmeye çalışan bir metin buldu.</strong>",
+      "<strong>Jev’in kontrol etmesi için çok uzun. Yalnızca güveniyorsanız serbest bırakın.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Bir ajanın yapılacaklarını sırayla yürütün",
+    "text": [
+      "Yapılacak iş, bir ajanın adım adım üzerinde çalıştığı bir kontrol listesidir. Şablon ise tekrar tekrar kullanıp yeniden başlattığınız bir kontrol listesidir.",
+      "Ajanın <strong>Yapılacaklar</strong> sekmesini açın. Yapılacaklar kapalıysa sekme <strong>Bu ajan için yapılacakları etkinleştir</strong> anahtarını gösterir. Aynı anahtar <strong>Gelişmiş</strong> sekmesinde de bulunur. Bunu yalnızca bir kuruluş sahibi veya yöneticisi açabilir ya da kapatabilir."
+    ],
+    "steps": [
+      "<strong>Yeni yapılacak</strong>’a basın. Bunun yerine bir şablon oluşturmak için <strong>Şablon olarak kaydet</strong>’i açın.",
+      "<strong>Görünürlüğünü</strong> sunulan yerde, <strong>Yalnızca siz</strong> ya da <strong>Takımla paylaşılan</strong> seçin.",
+      "Bir başlık verin; şablon için bir ad ve açıklama verin.",
+      "<strong>Sıralı adımlar</strong> altında her adıma bir <strong>Başlık</strong> ve <strong>Talimatları</strong> verin. Daha fazlası için <strong>Adım ekle</strong>’yi, sırayı değiştirmek için okları kullanın.",
+      "<strong>Yapılacak oluştur</strong> ya da <strong>Şablon oluştur</strong>’a basın. Liste içinde durumu ve ilerlemesiyle birlikte görünür."
+    ],
+    "after": [
+      "Ajanı görebilen herkes paylaşılan bir yapılacağın adımlarını okuyabilir; bu yüzden parola ve anahtarları buraya koymayın."
+    ]
+  },
+  "todoRun": {
+    "title": "Bir yapılacağı çalıştırın ve takip edin",
+    "steps": [
+      "Listede bir yapılacağa basarak açın.",
+      "<strong>Çalıştırılacak kanal</strong>ı seçin ve <strong>Şimdi çalıştır</strong>’a basın. Ajan o kanalda olmalıdır; özel bir yapılacak yalnızca ajanla olan kendi sohbetinizde çalışır.",
+      "Adımları izleyin. Her biri <strong>Bekliyor</strong>, <strong>Devam ediyor</strong>, <strong>Tamamlandı</strong>, <strong>Başarısız</strong> ya da <strong>Atlandı</strong> durumundadır. Yapılacağı siz oluşturduysanız, ajanın sahibiyseniz veya kuruluş sahibi ya da yöneticisiyseniz bir adımın durumunu kendiniz ayarlayabilirsiniz.",
+      "Sohbeti okumak için <strong>İleti dizisini aç</strong>’a basın, durdurmak için <strong>Yapılacağı iptal et</strong>’e basın."
+    ],
+    "after": [
+      "Bir yapılacak <strong>Açık</strong>, <strong>Devam ediyor</strong>, <strong>Tamamlandı</strong> veya <strong>İptal edildi</strong> durumunda olabilir. Açık bir yapılacakta <strong>Şablon yap</strong>, adımlarını bir dahaki sefere için kaydeder."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Bir şablonu kullanın ve tekrarlayın",
+    "items": [
+      "<strong>Şablondan yapılacak oluştur</strong>, <strong>Aktif</strong> bir şablondan yeni bir yapılacak başlatır. Şablon <strong>Taslak</strong> ya da <strong>Arşivlenmiş</strong> de olabilir.",
+      "<strong>Düzenle</strong>, şablonu değiştirir. Yazdıkça kaydedilir. <strong>Arşivle</strong>, şablonu kullanımdan kaldırır.",
+      "<strong>Bir zamanlamada tekrarla</strong>, şablonu her birkaç saatte bir çalıştırır. <strong>Kanal</strong> ve <strong>Her (saat)</strong> seçin, ardından <strong>Zamanlama oluştur</strong>’a basın. Bunu kuruluş sahipleri ve yöneticileri yapabilir.",
+      "Paylaşılan şablonları yalnızca kuruluş sahipleri ve yöneticileri yönetebilir. Kendi özel şablonlarınızı siz değiştirirsiniz.",
+      "Bir ajan paylaşılan bir şablon önerebilir. Bir yönetici konuşmadaki kartı yanıtlayana kadar <strong>ajan tarafından önerildi</strong> ve <strong>onay bekliyor</strong> yazar. Sizin özel işleriniz için önerdiği şablon hemen kullanılabilir."
+    ]
+  },
+  "phoneApps": {
+    "title": "Telefon uygulamalarında ajanlar",
+    "text": [
+      "iPhone, iPad ve Android uygulamalarının ajanlar için kendi ekranları vardır. Alt çubukta ya da <strong>Diğer</strong> altında <strong>Yönetici</strong>’yi, ardından <strong>Ajanlar</strong>’ı açın."
+    ],
+    "items": [
+      "<strong>Benim</strong>, <strong>Paylaşılan</strong> ve <strong>Yerleşik</strong> çiplerini kullanın; birini eklemek için <strong>Yeni ajan</strong>’ı kullanın. <strong>Agent Store</strong>, <strong>Ajanlar</strong>’ın yanındaki bir sekmedir.",
+      "Bir ajanın sayfasında webdeki ile aynı sekmeler bulunur. <strong>Belgeler</strong>, <strong>Hatıralar</strong>, <strong>Erişim</strong> ve <strong>Etkinlik</strong>, <strong>Gelişmiş</strong> altındaki satırlardır.",
+      "Bir ajanı değiştirme konusunda yardım, adının altındaki bir <strong>Design Assistant</strong> satırıdır; başlık çubuğundaki bir düğme değildir.",
+      "<strong>Agent Store’a yayımla</strong>, e-posta gelen kutusu ve <strong>Sohbeti aç</strong> da oradadır."
     ]
   }
 }

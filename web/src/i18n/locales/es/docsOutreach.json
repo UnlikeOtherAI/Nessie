@@ -69,7 +69,7 @@
       "Rellena <strong>Nombre</strong>, <strong>Para qué sirve</strong> y <strong>Redactada primero en</strong>, y luego pulsa <strong>Crear plantilla</strong>.",
       "Escribe la redacción para cada canal. Un texto puede tener hasta 1.600 caracteres; un correo tiene asunto y mensaje.",
       "Pulsa <strong>Añadir un idioma</strong>, o usa <strong>Traducir…</strong> en el primer idioma, para añadir los demás.",
-      "Para WhatsApp, abre el menú de la redacción y elige <strong>Enviar para aprobación</strong>. Meta revisa cada redacción de WhatsApp antes de que pueda abrir una conversación."
+      "Una redacción de WhatsApp tiene <strong>Enviar para aprobación</strong> en su menú. No funciona con un número de WhatsApp conectado en <channels>Canales de Clientes</channels>."
     ],
     "after": [
       "Una plantilla también puede insertarse en una respuesta de la Bandeja de entrada con <strong>Insertar plantilla</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Un lote llega como máximo a 500 personas, y nadie recibe más de un lote en 24 horas.",
       "Los SMS de marketing incluyen una línea para darse de baja, y los correos de marketing un enlace de baja, añadidos por ti.",
-      "Puedes configurar lotes de WhatsApp y obtener la aprobación de sus plantillas, pero los lotes de WhatsApp todavía no se entregan. Usa texto o correo por ahora.",
+      "Los lotes de WhatsApp todavía no se entregan, y un número de WhatsApp conectado en <channels>Canales de Clientes</channels> no puede tener plantillas aprobadas. Por ahora usa mensajes de texto o correo.",
       "La Bandeja de salida funciona para los canales de texto y de correo. El Personal Assistant no prepara mensajes de la Bandeja de salida; lo hace un agente del canal."
     ]
   }

@@ -59,6 +59,96 @@
         "Skrbništvo in Vaše nastavitve imajo enake strani kot spletna aplikacija; kaj vidite, je odvisno od vaše vloge. Povezave do strani v Nessie v odgovoru agenta ali na kartici se odprejo v aplikaciji. Deljene povezave in javni obrazci se odprejo v brskalniku.",
         "Če želite prijaviti težavo, stresite telefon ali tablico. Odprejo se povratne informacije s priloženo sliko zaslona, ki jo lahko pred pošiljanjem odstranite. Dokler je na zaslonu geslo ali ključ, se ne zgodi nič."
       ]
+    },
+    "searchCovers": {
+      "title": "Kaj zajema iskanje",
+      "text": [
+        "Celotna stran iskanja pregleda te skupine in prikaže samo tisto, kar smete odpreti: Agenti, Aplikacije, Table, Kanali, Računalniki, Povezani računi, Pogovori, Zapisi strank, Nadzorne plošče, Dokumenti, Pošta agentov, Povezana pošta, Spomin, Sporočila, Osebe, Projekti, Prostori dokumentov, Paketna opravila, Seje računalnikov, Vstopnice in Sprožilci.",
+        "<strong>Celotno besedilo</strong> najde besede, ki ste jih vpisali. <strong>Semantično</strong> obdrži ta ujemanja in doda ujemanja po pomenu med sporočili, vstopnicami, dokumenti in spomini."
+      ],
+      "after": [
+        "Vrstica nad rezultati pove, kdaj je skupina dala samo del rezultatov, je trajala predolgo, ni bila dosegljiva, še ni povezana ali ni prebrana, ker je njen razdelek za vas izklopljen."
+      ]
+    },
+    "alertKinds": {
+      "title": "Kaj pride v Opozorila",
+      "text": [
+        "Katere od teh vidite, je odvisno od vaše vloge in od tega, v čem sodelujete."
+      ],
+      "terms": [
+        {
+          "term": "Pogovori",
+          "meaning": "Nekdo vas omeni, objavi obvestilo ali vas kliče, vi pa zamudite. Glejte <calls>Klici</calls>."
+        },
+        {
+          "term": "Vabila",
+          "meaning": "Povabljeni ste v ekipo. Pritisnite <strong>Sprejmi</strong> v vrstici."
+        },
+        {
+          "term": "Odobritve",
+          "meaning": "Oseba ali agent potrebuje vašo odobritev."
+        },
+        {
+          "term": "Delo",
+          "meaning": "Delo vam je dodeljeno, opomnik za nalogo zapade ali se spremeni vstopnica, ki jo spremljate."
+        },
+        {
+          "term": "Dokumenti",
+          "meaning": "Znanje je objavljeno za vas, dokument je deljen z vami ali sinhronizirana datoteka potrebuje vašo odločitev."
+        },
+        {
+          "term": "Avtomatizacije",
+          "meaning": "Načrtovana naloga preneha teči, delovni tok ne uspe, paketno opravilo potrebuje pozornost, vir table preneha sinhronizirati ali sprožilec vstopnice potrebuje dostop do stroja."
+        },
+        {
+          "term": "Računalniki in kodiranje",
+          "meaning": "Seja kodiranja potrebuje vas ali je končana, ali pa sinhronizacija dokumentov ali lokalni model na vašem računalniku potrebuje pozornost."
+        },
+        {
+          "term": "Povezave",
+          "meaning": "Vaš e-poštni ali koledarski račun preneha delovati ali kanal Strank potrebuje pozornost."
+        },
+        {
+          "term": "Administracija",
+          "meaning": "Proračuni, obračun ekipe, samodejni dostop ekipe, prošnje za telefonske številke in skrbi glede osebe, ki jo nadzirate, za ljudi, ki so zanje odgovorni."
+        }
+      ],
+      "after": [
+        "Utišanje pogovora ustavi njegova potisna obvestila, ne pa njegovih opozoril. Če želite izbrati, kaj doseže vaše naprave, glejte <kinds>o čem vas lahko obvestimo</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Pošljite povratne informacije",
+      "steps": [
+        "Odprite meni računa in izberite <strong>Pošlji povratne informacije</strong>. Odpre se stran <strong>Povratne informacije</strong>.",
+        "Pritisnite <strong>Pošlji povratne informacije</strong>.",
+        "Izpolnite <strong>Naslov</strong> in <strong>Podrobnosti</strong>. Povejte, kaj se je zgodilo in kaj ste pričakovali.",
+        "Če želite dodati posnetek zaslona ali drugo datoteko, pritisnite <strong>Priloži datoteko</strong>.",
+        "Pritisnite <strong>Pošlji povratne informacije</strong>."
+      ],
+      "text": [
+        "Povratne informacije se shranijo kot težava na GitHubu, ki nosi vaše ime in e-poštni naslov. Privzeto gredo v javni repozitorij Nessie, zato vanje ne pišite ničesar zasebnega. Priložena datoteka sama se tja ne kopira, kopira se samo njeno ime."
+      ],
+      "after": [
+        "<strong>Vaše povratne informacije</strong> našteje, kar ste poslali. <strong>Poslano na GitHub</strong> ima povezavo <strong>Poglej težavo</strong>. <strong>Zabeleženo</strong> pomeni, da je Nessie shranila, ne da bi ustvarila težavo, <strong>Pošiljanje ni uspelo</strong> pa pomeni, da ustvarjanje ni uspelo, čeprav je Nessie ohranila vaše besedilo."
+      ]
+    },
+    "strip": {
+      "title": "Sporočilo nad aplikacijo",
+      "text": [
+        "Ljudje, ki vodijo Nessie, lahko prikažejo kratko sporočilo v traku nad aplikacijo. Če ima povezavo, izberite trak, da jo odprete. Pritisnite × za skrivanje na tej napravi. Nova različica sporočila se spet prikaže."
+      ]
+    },
+    "accounts": {
+      "title": "Uporabljajte več računov",
+      "steps": [
+        "Odprite meni računa.",
+        "Pritisnite <strong>+</strong> ob svojem imenu (<strong>Dodaj drug račun</strong>) in se prijavite.",
+        "Za zamenjavo računa znova odprite meni in izberite drugega."
+      ],
+      "after": [
+        "Ena naprava drži do šest računov. Če želite dodati še enega po tem, se odjavite iz enega. Če ste prijavljeni v več računov, vnos za odjavo navaja račun, iz katerega se odjavi."
+      ]
     }
   }
 }

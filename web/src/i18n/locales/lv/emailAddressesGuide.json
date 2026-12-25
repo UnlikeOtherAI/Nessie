@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Iestatiet e-pasta adreses, no kurām jūsu uzņēmums raksta, piemēram, pārdošanas vai atbalsta adresi, izvēlieties, kuri aģenti tās var izmantot, un pievienojiet izejošajam e-pastam uzņēmuma parakstu."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-pasta adreses</strong> parāda jūsu pašu savienotos kontus un, organizācijas īpašniekiem un administratoriem, izvēlētās komandas kopīgās adreses. Nospiediet adresi, lai atvērtu tās lapu.",
+      "Cilne <strong>E-pasta paraksti</strong> šajā pašā lapā glabā parakstus. Tā redzama organizācijas īpašniekiem un administratoriem un cilvēkiem, kas pārvalda komandas parakstus.",
+      "Jūsu paša paraksta dati un izvēle atrodas sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>.",
+      "Lai atbildētu klientiem no adreses, pievienojiet to sadaļā Klienti. Skatiet <channels>Klientu kanāli</channels>. Lai lasītu savu pastu, skatiet <inbox>E-pasta iesūtne</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Savienojiet savu adresi",
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>E-pasta adreses</strong> un nospiediet <strong>Savienot personisko e-pastu</strong>.",
+      "Ievadiet savu e-pasta adresi un nospiediet <strong>Turpināt</strong>. Nessie atrod servera iestatījumus un pajautā, kas nepieciešams, lai pieteiktos."
+    ],
+    "after": [
+      "Personiskā adrese paliek privāta, ja vien to nekopīgojat ar savu komandu."
+    ]
+  },
+  "team": {
+    "title": "Pievienojiet komandas adresi",
+    "text": [
+      "Jums jābūt organizācijas īpašniekam vai administratoram, ar izvēlētu komandu."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>E-pasta adreses</strong> un nospiediet <strong>Pievienot adresi</strong>.",
+      "Ievadiet adresi, nospiediet <strong>Turpināt</strong> un pieteikieties, kā tas tiks prasīts.",
+      "Sadaļā <strong>Kuri aģenti var to izmantot?</strong> ieslēdziet aģentus, kuri drīkst strādāt ar šo adresi, un nospiediet <strong>Turpināt</strong>. Katrs e-pasts, ko aģents nosūta no šīs adreses, gaida jūsu apstiprinājumu.",
+      "Sadaļā <strong>Vai atbildēt klientiem no tās?</strong> nospiediet <strong>Pievienot sadaļai Klienti</strong>, lai adrese nonāktu komandas kopīgajā iesūtnē, vai <strong>Ne tagad</strong>."
+    ],
+    "after": [
+      "Kad adrese ir savienota, dialoga aizvēršana to saglabā. Abus jautājumus varat atbildēt vēlāk, adreses lapā un sadaļā Klienti.",
+      "Atbildēšana no sadaļas Klienti iesūtnes sākas izslēgta. Ieslēdziet to ar <strong>Aktivizēt sūtīšanu</strong> kanāla lapā."
+    ]
+  },
+  "share": {
+    "title": "Kopīgojiet adresi ar savu komandu",
+    "text": [
+      "Lai adresi, kuru savienojāt pats, padarītu par komandas adresi, atveriet tās lapu un nospiediet <strong>Kopīgot ar</strong> un savas komandas nosaukumu. Kopīgošana darbojas tikai vienā virzienā. <share>Kopīgojiet kanālu ar savu komandu</share> skaidro, ko komanda saņem un kas paliek privāts."
+    ]
+  },
+  "page": {
+    "title": "Pārvaldiet adresi",
+    "text": [
+      "Adreses lapā redzams tās statuss un atkarībā no konta šādas daļas:"
+    ],
+    "items": [
+      "<strong>Ienākošā pasta darbības</strong>: kuri aģenti lasa jauno pastu, sadaļā <strong>Iesūtnes lasītāji</strong>.",
+      "Šīs adreses paraksta iestatījumi.",
+      "Aģenti, kuriem ir piekļuve tai.",
+      "Kur adrese tiek izmantota.",
+      "Vadība, lai rediģētu vai atvienotu pastkasti, lietotājiem, kuriem tā ir atļauta."
+    ]
+  },
+  "signature": {
+    "title": "Uzrakstiet uzņēmuma parakstu",
+    "text": [
+      "Organizācijai ir viens uzņēmuma noklusējuma paraksts. To raksta organizācijas īpašnieki un administratori. Izmaiņa attiecas uz katru adresi, kas to izmanto, sākot ar nākamo nosūtīto e-pastu."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>E-pasta paraksti</strong>.",
+      "Sadaļā <strong>Sāciet ar dizainu</strong> izvēlieties <strong>Vienkāršs</strong>, <strong>Logotips kreisajā pusē</strong>, <strong>Ar baneri</strong> vai <strong>Kompakts</strong>. <strong>Mainīt dizainu</strong> tos piedāvā vēlreiz.",
+      "Uzrakstiet noslēgumu. Izmantojiet <strong>Ievietot lauku</strong> datiem, kas atšķiras no cilvēka uz cilvēku.",
+      "Pievienojiet logotipu, baneri, saites, uzsvara krāsu, atdalītāju vai sīko tekstu. Attēls var būt līdz 500 KB.",
+      "Pārbaudiet priekšskatījumu, ieslēdziet vai izslēdziet <strong>Izmantot visās e-pasta adresēs</strong> un nospiediet <strong>Saglabāt parakstu</strong>."
+    ],
+    "after": [
+      "Zem slēdža Nessie norāda, uz cik adresēm paraksts ir ieslēgts."
+    ]
+  },
+  "fields": {
+    "title": "Izlemiet, kuras detaļas cilvēki aizpilda",
+    "text": [
+      "Sadaļā <strong>Paraksta lauki</strong> tajā pašā cilnē pievienojiet lauku, piemēram, mobilā tālruņa numuru, ar <strong>Pievienot lauku</strong>. <strong>Amats</strong> un <strong>Tālrunis</strong> ir jau iestatīti. Nosauciet lauku tā, kā to jautātu cilvēkiem, kas atbildēs.",
+      "Nessie aizpilda <code>{EMAIL}</code> ar adresi, no kuras e-pasts tiek nosūtīts. Katra persona pārējos laukus ievada sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>. Rindu, kuras lauki visi ir tukši, izlaiž.",
+      "Pašlaik <code>{FULL_NAME}</code> paliek tukšs, kad cilvēks paraksta savu e-pastu organizācijā, kas pieslēdzas ar vienoto pieteikšanos, tāpēc pievienojiet savu lauku vārdam."
+    ],
+    "after": [
+      "Lauka noņemšana dzēš arī visu atbildes uz to. To nevar atsaukt."
+    ]
+  },
+  "library": {
+    "title": "Glabājiet vairākus parakstus",
+    "text": [
+      "Saraksts <strong>E-pasta paraksti</strong> cilnes augšā satur <strong>Uzņēmuma noklusējums</strong>, <strong>Organizācijas paraksti</strong> un <strong>Komandas paraksti</strong>. Izvēlieties <strong>Pievienot parakstu</strong> zem vēlamās grupas, nosauciet to un saglabājiet. Dzēšot parakstu, cilvēki, kas to izmantoja, atgriežas pie uzņēmuma noklusējuma."
+    ]
+  },
+  "mine": {
+    "title": "Izvēlieties savu parakstu",
+    "steps": [
+      "Atveriet <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong> un atrodiet parakstu sadaļu.",
+      "Sadaļā <strong>Mans paraksts šai komandai</strong> izvēlieties parakstu. Tas parādās, kad ir citi paraksti, izņemot uzņēmuma noklusējumu.",
+      "Aizpildiet <strong>Jūsu dati</strong> un nospiediet <strong>Saglabāt datus</strong>."
+    ],
+    "after": [
+      "Rakstot e-pastu, vadība <strong>Uzņēmuma paraksts</strong> nosaka, vai šis konkrētais e-pasts satur parakstu."
+    ]
+  },
+  "address": {
+    "title": "Iestatiet vienas adreses parakstu",
+    "text": [
+      "Adreses lapā ieslēdziet vai izslēdziet <strong>Izmantot uzņēmuma parakstu</strong>. <strong>Sekot uzņēmuma iestatījumam</strong> atgriež uzņēmuma izvēli.",
+      "Sadaļā <strong>Kad aģents atbild pats</strong> izvēlieties <strong>Parakstīties kā persona</strong> un izvēlieties <strong>Kura kontaktinformācija</strong>, vai <strong>Parakstīties kā aģents</strong> un uzrakstiet <strong>Rinda zem aģenta vārda</strong>."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Komandas adreses var pievienot tikai organizācijas īpašnieki un administratori.",
+      "Komandas adrese pieder komandai, kura bija izvēlēta, kad to pievienojāt. Tā neparādās citās komandās.",
+      "Vēlāka paraksta izmaiņa nemaina jau nosūtītu pastu."
+    ]
+  }
+}

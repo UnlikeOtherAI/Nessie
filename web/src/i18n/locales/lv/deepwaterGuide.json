@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater pēta jautājumu publiskajā tīmeklī un raksta pārskatu ar saviem avotiem. Izmantojiet to, kad jautājumam vajag vairāk lasīšanas nekā ātra atbilde sarunā. Pirms izpētes sākuma vienojaties, ko tai vajadzētu pētīt, un pārskats tiek saglabāts dokumentos.",
+  "sections": {
+    "find": {
+      "title": "Kur to atrast",
+      "items": [
+        "Sarunā vai atbilžu pavedienā nospiediet pogu <strong>Izpēte ar DeepWater</strong> blakus ziņojumu laukam. Viss, ko esat ierakstījis, kļūst par jautājumu, un rezultāts atgriežas šajā sarunā.",
+        "Atveriet <strong>Dokumenti</strong> un izvēlieties <strong>Izpēte</strong>, lai redzētu katru pētījumu, ko drīkstat redzēt, jaunākos vispirms. <strong>Jauns pētījums</strong> tur nosūta tā rezultātu uz jūsu sarunu ar <assistant>personisko asistentu</assistant>. Ieraksts <strong>Izpēte</strong> parādās, kamēr DeepWater ir ieslēgts jūsu komandai.",
+        "Tālruņa lietotnēs atveriet izvēlni ar lietām, ko var pievienot ziņojumam, un izvēlieties <strong>Izpēte ar DeepWater</strong>, vai atveriet <strong>Dokumenti</strong> un izvēlieties <strong>Izpēte</strong>."
+      ],
+      "after": [
+        "Komandas viesiem nav pogas Izpēte."
+      ]
+    },
+    "before": {
+      "title": "Pirms sākat",
+      "text": [
+        "DeepWater ir izslēgts, kamēr komandas īpašnieks vai administrators to neieslēdz komandai. Ja tas ir izslēgts vai jāatjaunina, poga Izpēte joprojām atveras un to saka."
+      ],
+      "steps": [
+        "Atveriet <strong>Apps</strong> un izvēlieties <strong>DeepWater pētījums</strong>.",
+        "Nospiediet <strong>Ieslēgt DeepWater</strong>. Ja komandai jau ir vecāka versija, nospiediet <strong>Atjaunot DeepWater</strong>."
+      ],
+      "after": [
+        "Ja lapa saka, ka DeepWater šajā Nessie serverī nav iestatīts, to vispirms jāpabeidz cilvēkam, kas pārvalda serveri. Ja Nessie saka, ka jūsu pierakstīšanās nav saistīta, nospiediet <strong>Pieteikties vēlreiz</strong> un izmantojiet savu organizācijas kontu.",
+        "<strong>Izslēgt DeepWater</strong> aptur ikviena komandā izpēti un noņem aģentiem izpētes rīkus. Pabeigtie pārskati paliek dokumentos. Kamēr pētījums ir atvērts, DeepWater nevar izslēgt vai atjaunot: ļaujiet tam pabeigties vai atceliet to."
+      ]
+    },
+    "brief": {
+      "title": "Vienoties par uzdevumu",
+      "steps": [
+        "Nospiediet pogu Izpēte vai <strong>Jauns pētījums</strong>.",
+        "Sadaļā <strong>Ko vēlaties izpētīt?</strong> uzrakstiet savu jautājumu. Sadaļā <strong>Fons</strong> varat pievienot, kam pārskats paredzēts, ko jau zināt un ko izlaist.",
+        "Nospiediet <strong>Plānot ar DeepWater</strong>. Pētījuma plānotājs atbild ar jautājumiem un pirmo plānu.",
+        "Atbildiet atbilžu lodziņā un nospiediet <strong>Sūtīt</strong> vai nospiediet Ctrl+Enter (⌘+Enter Mac datorā). <strong>Ieteikt citu pieeju</strong> lūdz plānotājam citu plānu.",
+        "Pārbaudiet pīlārus un iestatījumus un pēc tam sāciet pētījumu."
+      ],
+      "after": [
+        "Nekas netiek pētīts, kamēr nesākat. Uzdevums, ko neesat sācis, ir redzams tikai jums. Jautājums ir no 3 līdz 20 000 rakstzīmēm, un fons līdz 50 000. Ja jūsu teksts šķiet satur paroli vai atslēgu, Nessie lūdz to noņemt."
+      ]
+    },
+    "pillars": {
+      "title": "Rediģēt pīlārus",
+      "text": [
+        "Pīlāri ir jautājuma daļas, ko pētījums aptver. Katrs no tiem kļūst par pārskata nodaļu."
+      ],
+      "items": [
+        "Noklikšķiniet uz pīlāra, lai to pārrakstītu.",
+        "Izmantojiet bultiņas, lai pārvietotu pīlāru augšup vai lejup, un krustiņu, lai to noņemtu.",
+        "Nospiediet <strong>Pievienot pīlāru</strong>, lai uzrakstītu savu. Uzdevumā var būt līdz 60 pīlāriem, katrs mazāk nekā 500 rakstzīmēm.",
+        "Jūsu izmaiņas tiek nosūtītas ar nākamo atbildi vai sākot. Līdz tam tās ir atzīmētas kā <strong>Vēl nav nosūtīts</strong>, un <strong>Atsaukt</strong> tās atceļ."
+      ],
+      "after": [
+        "<strong>Salīdzināt pētījuma plānus</strong> novieto <strong>Darba plānu</strong> blakus <strong>Viena sadaļas pētījums</strong> un <strong>Cits datumu periods</strong>. Izvēlieties vienu, lai to rediģētu."
+      ]
+    },
+    "settings": {
+      "title": "Izvēlieties dziļumu, garumu un valodu",
+      "text": [
+        "Plānotājs ieteic katru iestatījumu. Iestatījums, ko maināt, ir atzīmēts kā <strong>Jūsu izvēle</strong>; <strong>Ļaut DeepWater izvēlēties</strong> to atdod atpakaļ. Plānotājs joprojām var mainīt jūsu izvēli un paskaidro, kāpēc."
+      ],
+      "terms": [
+        {
+          "term": "Cik rūpīgi",
+          "meaning": "Cik daudz izpētes tiek veikts: <strong>Gaišs</strong> (ātra orientācija), <strong>Standarta</strong> (līdzsvarots pārklājums vairumam jautājumu), <strong>Dziļa</strong> (plašāka lasīšana un vairāk pārbaužu) vai <strong>Smagi</strong> (plašākā izpēte)."
+        },
+        {
+          "term": "Pārskata detalizētība",
+          "meaning": "Cik daudz saka katra nodaļa: <strong>Īss</strong>, <strong>Standarta</strong>, <strong>Detalizēts</strong>, <strong>Izsmeļošs</strong> vai <strong>Disertācija</strong>. Disertācija pievieno garāku kompozīciju un pierādījumu pārskatu, tāpēc tā var aizņemt ilgāk. Tai nav fiksēta garuma."
+        },
+        {
+          "term": "Pārskata valoda",
+          "meaning": "Valoda, kādā pārskats ir rakstīts."
+        },
+        {
+          "term": "Avotu valodas",
+          "meaning": "Sadaļā <strong>Papildu iestatījumi</strong>. Angļu valodas avoti vienmēr tiek meklēti; pievienojiet citas valodas, lai meklētu arī tajās. Tas nemaina pārskata valodu."
+        },
+        {
+          "term": "Avotu meklēšana",
+          "meaning": "Sadaļā <strong>Papildu iestatījumi</strong>. <strong>Standarta</strong> vai <strong>Premium</strong>, kas katrai meklēšanai nolasa vairāk rezultātu."
+        },
+        {
+          "term": "Avoti no",
+          "meaning": "Sadaļā <strong>Papildu iestatījumi</strong>. Cik jauniem jābūt avotiem: <strong>Jebkurā laikā</strong> vai pēdējās dienas, nedēļas, mēneša vai gada."
+        },
+        {
+          "term": "Rakstīšanas stils",
+          "meaning": "Sadaļā <strong>Papildu iestatījumi</strong>. <strong>Standarta</strong>, <strong>Zinātnisks</strong>, <strong>Literārs</strong>, <strong>Nedēļas ziņas</strong>, <strong>Vienkāršs teksts</strong>, <strong>Stāstījums</strong>, <strong>Skaidrojošs</strong> vai <strong>Executive</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Sākt pētījumu",
+      "steps": [
+        "Sadaļā <strong>Pārskata formāts</strong> izvēlieties <strong>Pilns pārskats</strong> vai <strong>Tikai kopsavilkums</strong>. Tikai kopsavilkums nerakstīs galīgo pārskatu.",
+        "Atstājiet <strong>Publicēt vietnē research.deepwater.live</strong> izslēgtu, ja vien pabeigtu pārskatu nevar lasīt ikviens, kam ir saite.",
+        "Nospiediet <strong>Sākt pilnu pārskatu</strong> vai <strong>Sākt kopsavilkumu</strong>."
+      ],
+      "after": [
+        "Sākt paliek nepieejams, kamēr plānotājs atbild vai uzdevumam nav neviena pīlāra; rindiņa zem pogas saka, kāpēc. Nessie neparāda izpētes cenu. Ja jūsu organizācijai nepietiek kredīta, ziņojums to norāda."
+      ]
+    },
+    "follow": {
+      "title": "Sekot progresam",
+      "text": [
+        "Pētījuma kartīte parādās sarunā un atjaunojas, kamēr darbs turpinās, tāpēc varat aizvērt lapu. Tā rāda posmus, līdz šim atrastos avotus un to, cik ilgi pētījums darbojas. Nospiediet <strong>Skatīt uzdevumu</strong>, lai redzētu, kas tika vienots.",
+        "Kad kopsavilkums ir gatavs pirms pilnā pārskata, nospiediet <strong>Atvērt kopsavilkumu</strong>, kamēr pārējais turpinās. Kad pētījums ir pabeigts, Nessie atbild zem kartītes un jūs brīdina."
+      ]
+    },
+    "read": {
+      "title": "Lasīt pārskatu un pārbaudīt tā avotus",
+      "steps": [
+        "Nospiediet <strong>Atvērt pilno pārskatu dokumentos</strong>. Pētījumam, kur ir tikai kopsavilkums, atveriet kopsavilkumu.",
+        "Datorā novietojiet rādītāju uz rindkopas, lai redzētu tās avotus blakus pārskatam, un noklikšķiniet, lai tie paliktu redzami. Tālrunī vai šaurā logā pieskarieties rindkopai vai atsauces numuram.",
+        "Atveriet avota adresi, lai pārbaudītu, ko tas saka. <strong>Meklē</strong> ar skaitu virs pārskata uzskaita tos visus."
+      ],
+      "after": [
+        "Pārskats, kas sākts projekta kanālā, tiek saglabāts šā projekta <documents>Dokumentos</documents>. Tas, kas sākts tiešajā ziņā, ar jūsu personisko asistentu vai no <strong>Dokumenti</strong> → <strong>Izpēte</strong>, tiek saglabāts <strong>Mani dokumenti</strong>."
+      ]
+    },
+    "download": {
+      "title": "Lejupielādēt vai kopēt pārskatu",
+      "text": [
+        "Pētījuma kartītē, tās rindā zem <strong>Izpēte</strong> un atbildē, kas paziņo rezultātu, ir tās pašas pogas."
+      ],
+      "items": [
+        "<strong>Lejupielādēt pārskatu (.md)</strong> vai <strong>Lejupielādēt kopsavilkumu (.md)</strong> saglabā tekstu tādu, kāds to uzrakstīja DeepWater.",
+        "<strong>Lejupielādēt avotus (.csv)</strong> saglabā avotu sarakstu kā izklājlapas failu.",
+        "<strong>Kopēt markdown</strong> kopē pārskatu. Ja jūsu pārlūkprogramma to neatļauj, teksts tiek parādīts atlasīts, lai jūs to varētu nokopēt.",
+        "<strong>Atvērt vietnē research.deepwater.live</strong> parādās, ja pārskatu publicējāt."
+      ]
+    },
+    "retry": {
+      "title": "Kad rezultāts nav saglabāts vai pētījums nepabeidzas",
+      "items": [
+        "Ja pārskats ir pabeigts, bet to nevarēja saglabāt dokumentos, kartīte saka, kāpēc. Nospiediet <strong>Mēģināt importu vēlreiz</strong>. Tas saglabā esošo rezultātu un neatkārto pētījumu. To var izdarīt tikai persona, kas pētījumu pieprasīja.",
+        "Ja atļauja pētījumam vairs nav derīga, nospiediet <strong>Jauns pētījums</strong> un vienojieties par jaunu īsinājumu.",
+        "Ja pētījumam ir statuss <strong>Nav pabeigts</strong>, nospiediet <strong>Sākt no jauna</strong>, lai atvērtu jaunu īsinājumu ar to pašu jautājumu."
+      ]
+    },
+    "cancel": {
+      "title": "Pētījuma atcelšana",
+      "steps": [
+        "Atveriet pētījumu ar <strong>Skatīt īsinājumu</strong> vai <strong>Turpināt īsinājumu</strong>.",
+        "Nospiediet <strong>Atmest īsinājumu</strong>, kamēr tas vēl nav sācies, vai <strong>Atcelt pētījumu</strong>, kad tas ir darbībā.",
+        "Apstipriniet ar <strong>Atmest</strong> vai <strong>Apturēt pētījumu</strong>."
+      ],
+      "after": [
+        "Apturēšana aizņem brīdi, un kartīte rāda <strong>Cancelled</strong>, kad tas ir noticis. Apturētu pētījumu nevar atsākt. Komandas īpašnieks vai administrators var atcelt arī atvērtu pētījumu no DeepWater lapas sadaļā <strong>Apps</strong>, ja tas traucē izmaiņām tur."
+      ]
+    },
+    "words": {
+      "title": "Ko nozīmē vārdi",
+      "terms": [
+        {
+          "term": "Īsinājuma saskaņošana",
+          "meaning": "Jūs vai aģents un plānotājs vēl vienojaties, ko pētīt."
+        },
+        {
+          "term": "Sākšana un Pētīšana",
+          "meaning": "Pētījums ir sākts un notiek. Kamēr tas darbojas, uzraksts var nosaukt pašreizējo posmu, piemēram, <strong>Meklēšana</strong>."
+        },
+        {
+          "term": "Sagatavošana, Meklēšana, Pētīšana, Kopsavilkuma sastādīšana, Gala pārskata sastādīšana",
+          "meaning": "Darbībā esoša pētījuma posmi. Katrs ir gaidīšanā, notiek, pabeigts, neizdevies, apturēts vai izlaists."
+        },
+        {
+          "term": "Pabeigta",
+          "meaning": "Rezultāts ir gatavs."
+        },
+        {
+          "term": "Nav pabeigts",
+          "meaning": "Pētījums beidzās, bet nebija pabeigts."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Kāds to apturēja."
+        }
+      ]
+    },
+    "good": {
+      "title": "Noderīgi zināt",
+      "items": [
+        "Aģents, kuram ir dots DeepWater, var vienoties par īsinājumu un sākt pētījumu jūsu vietā. Tā pētījums paliek privāts cilvēkiem, kuri var redzēt sarunu, un to nevar publicēt. Jūs varat izlasīt tā īsinājumu un atcelt to.",
+        "Kad pētījums ir sācies, citi sarunas dalībnieki var to sekot tikai tad, ja drīkst redzēt to, no kā tas veidots. Ja nedrīkst, viņi redz, ka tas ir paslēpts.",
+        "Katrai komandai ir savs pētījums. Pārslēdzoties uz citu komandu, redzams tās pētījums.",
+        "Pārskats ir sastādīts no tā, ko DeepWater atrada. Pirms rīcības pārbaudiet avotus."
+      ]
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Coinnigh taifid airgid do do fhoirne",
+    "text": [
+      "Is anseo a choinníonn foireann a leabhair: cuntais, admhálacha, ráitis bhainc, billí soláthraí, sonraisc agus pá. Tá a dtaifid féin ag gach foireann, agus ní roinntear rud ar bith idir foirne.",
+      "Taifeadann Airgeadas airgead. Ní bhogann idirbheart nó íocaíocht a thaifeadadh aon airgead ag do bhanc."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "text": [
+      "Roghnaigh do fhoireann, ansin oscail <strong>Airgeadas</strong> sa phríomhnascleanúint. Ní fheiceann tú ach iontrálacha an roghchláir a bhfuil rochtain agat orthu."
+    ],
+    "items": [
+      "<strong>Airgeadas</strong> (an forbhreathnú) agus <strong>Mo phá agus mo chaiteachais</strong>.",
+      "<strong>Airgead isteach agus amach</strong>: <strong>Admhálacha</strong>, <strong>Idirbhearta</strong>, <strong>Cuntais</strong>, <strong>Soláthraithe agus billí</strong> agus <strong>Comhthreomhairiú bainc</strong>.",
+      "<strong>Díolacháin</strong>: <strong>Sonraisc</strong>, <strong>Nótaí creidmheasa</strong>, <strong>Íocaíochtaí faighte</strong> agus <strong>Clients</strong>.",
+      "<strong>Daoine agus pá</strong> agus <strong>Cuireann in áirithe</strong>: pá, deireadh míosa, comhlíonadh, tuairiscí agus an Leabhar ginearálta.",
+      "<strong>Socruithe airgeadais</strong>: freisin faoi <strong>Admin</strong> › <strong>Socruithe airgeadais</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Glac le téarmaí Airgeadais",
+    "text": [
+      "Glacann gach duine leis na téarmaí uair amháin sula n-úsáideann sé Airgeadas, lena n-áirítear <strong>Mo phá agus mo chaiteachais</strong>, <strong>Socruithe airgeadais</strong> agus na huirlisí Airgeadais a úsáideann gníomhaire ar do shon."
+    ],
+    "steps": [
+      "Oscail <strong>Airgeadas</strong>. Osclaíonn an fhuinneog <strong>Téarmaí agus Séanadh Dlíthiúil Airgeadais & CFO Agent</strong>.",
+      "Léigh na téarmaí agus scrollaigh go bun. Bíonn na ceithre ráiteas faoi le fáil.",
+      "Cuir marc sna ceithre ráiteas go léir. Bíonn <strong>Glac leis & lean ar aghaidh</strong> ar fáil.",
+      "Roghnaigh <strong>Glac leis & lean ar aghaidh</strong>. Osclaíonn Airgeadas. Má roghnaíonn tú <strong>Diúltaigh & fág</strong>, filleann tú ar Cainéil."
+    ],
+    "after": [
+      "Deir na ceithre ráiteas gur uirlis bogearraí agus AI é Nessie agus nach firm údaraithe, comhairleoir cánach, iniúchóir ná cuideachta cuntasaíochta é; go seiceálann tusa agus do ghnó na figiúirí agus go bhfuil sibh freagrach as comhdú agus íoc; go bhféadfadh AI, ríomhanna agus sonraí tríú páirtí a bheith mícheart, agus gur gá duine inniúil iad a athbhreithniú; agus go nglacann tú leis an teorainn dhliteanais i Clásal 1.",
+      "Is iad na téacsanna Béarla agus Seice na téacsanna údarásacha. Nuair a fhoilsítear leagan nua de na téarmaí, iarrtar ort glacadh leis arís."
+    ]
+  },
+  "access": {
+    "title": "Roghnaigh cé a fhéadfaidh na leabhair a úsáid",
+    "text": [
+      "Ní oscailtear taifid Airgeadais leat mar gheall ar bheith ina úinéir nó ina riarthóir foirne amháin. Tugtar rochtain ar leabhar airgid agus rochtain ar phá ar leithligh."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Rochtain</strong>.",
+      "Roghnaigh duine faoi <strong>Ball foirne</strong>.",
+      "Faoi <strong>Ról leabhair airgid</strong>, roghnaigh <strong>Léitheoir an leabhair airgid</strong> nó <strong>Cuntasóir</strong>. Roghnaigh <strong>Gan ról sannta</strong> chun an ról a bhaint.",
+      "Roghnaigh <strong>Sábháil ról</strong>."
+    ],
+    "after": [
+      "Is féidir le <strong>Léitheoir an leabhair airgid</strong> an leabhar airgid a fheiceáil. Is féidir le <strong>Cuntasóir</strong> idirbhearta a thaifeadadh, admhálacha a chur in eagar agus iontrálacha bainc a chomhthreomhairiú freisin. Teastaíonn cead ar leith chun admháil a neamhniú agus banc a dhícheangal, nach bhfuil san ról Cuntasóir; cuireann riarthóir ardáin leis in Rialacha rochtana.",
+      "Ní thaispeántar foirm an róil ach do dhuine ina úinéir nó riarthóir foirne a cheadaigh riarthóir ardáin dó na cumais seo a thabhairt ar aghaidh. Ní féidir leat ról leabhair airgid a shannadh duit féin, agus ní liostáiltear aíonna.",
+      "Tá <strong>Róil phárolla</strong> ar an scáileán céanna: <strong>Bainisteoir párolla</strong>, <strong>Duine ceadaithe párolla</strong>, <strong>Socrú párolla</strong> agus <strong>Cuntasóir (léamh amháin)</strong>. Ní féidir ach leis an úinéir gníomhach nó an riarthóir amháin atá ag foireann <strong>Tú féin</strong> a roghnú don bhainisteoir, don cheadaitheoir agus don socrú. Féach <financePayroll>Pá</financePayroll>.",
+      "Bainistíonn riarthóir ardáin cearta do sonraisc, nótaí creidmheasa, dréacht, eisitheoirí agus socruithe i Rialacha rochtana. Teastaíonn cearta socruithe le haghaidh íocaíocht a thaifeadadh agus í a chur i bhfeidhm ar shonraisc."
+    ]
+  },
+  "overview": {
+    "title": "Léigh forbhreathnú Airgeadais",
+    "text": [
+      "<strong>Airgeadas</strong> › <strong>Airgeadas</strong> a thaispeánann cad atá ag fanacht agus cad atá agat. Tá cnaipí ann chun <strong>Cuir admháil leis</strong> a chur leis agus, más féidir leat sonraisc a chruthú, <strong>Sonraisc nua</strong>."
+    ],
+    "items": [
+      "Liostálann <strong>Le déanamh</strong> <strong>Admhálacha ag fanacht le hiontráil</strong> agus <strong>Línte bainc gan meaitseáil</strong>, gach ceann acu le comhaireamh. Nuair nach bhfuil rud ar bith ag fanacht, deir sé go bhfuil d’admhálacha agus do línte bainc cothrom le dáta.",
+      "Taispeánann <strong>Iarmhéideanna airgid</strong> iarmhéideanna tríd an dáta atá priontáilte os a gcionn, le cnaipe <strong>Tuairiscí</strong>.",
+      "Má fheiceann tú sonraisc, achoimrítear an forbhreathnú iarmhéideanna sonraisc freisin, agus an <strong>Sceideal conarthach</strong>. Féach <financeInvoicing>Sonrascadh</financeInvoicing>."
+    ],
+    "after": [
+      "Feiceann foireann nua céimeanna tosaigh ina ionad: <strong>Cuir leis an gcuntas a íocann tú as</strong>, <strong>Taifead do chéad admháil nó iompórtáil ráiteas bainc</strong>, agus <strong>Socraigh sonrasc nuair a bheidh tú réidh chun custaiméir a bhilleáil</strong>.",
+      "Gan rochtain ar na leabhair, is féidir leat fós admhálacha a sheoladh agus do phá féin a fheiceáil faoi <strong>Mo phá agus mo chaiteachais</strong>. Tá Airgeadas á thriail freisin le líon teoranta foirne, agus nuair nach bhfuil sé ar oscailt do do fhoireann, deir an forbhreathnú sin."
+    ]
+  },
+  "entities": {
+    "title": "Socraigh do aonáin ghnó",
+    "text": [
+      "Is cuideachta, tráidire aonair, comhpháirtíocht nó tacar leabhar pearsanta é aonán gnó. Cuir ceann leis do gach gnó a choinníonn do fhoireann taifid dó."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Aonáin ghnó</strong>.",
+      "Roghnaigh <strong>Cuir aonán gnó leis</strong>. Osclaíonn an fhoirm.",
+      "Cuir isteach <strong>Ainm an aonáin</strong>, <strong>Tír</strong> (tír de chuid an AE nó an Ríocht Aontaithe), <strong>Cineál an aonáin</strong> agus <strong>Airgeadra</strong>. Líontar an t-airgeadra ón tír.",
+      "Cuir leis na sonraí clárúcháin agus cánach a bhaineann leis. Cuir marc sa bhosca <strong>Socraigh mar aonán réamhshocraithe</strong> má tá an príomhghnó ann.",
+      "Roghnaigh <strong>Sábháil aonán</strong>. Léirítear an gnó sa liosta."
+    ],
+    "after": [
+      "Sa liosta is féidir leat <strong>Socruithe sonraisc</strong> a oscailt, féilire comhlíonta an ghnó a oscailt, <strong>Socraigh mar réamhshocrú</strong> nó <strong>Cartlannaigh</strong> a roghnú. Níl aon bealach chun gnó sábháilte a chur in eagar ar an scáileán seo. Tógann an chéad ghnó a chuireann tú leis na taifid a coinníodh roimhe.",
+      "<strong>Cuntais</strong>, <strong>Idirbhearta</strong>, <strong>Admhálacha</strong>, soláthraithe agus comhthreomhairiú bainc a thaispeáint leabhair an ghnó réamhshocraithe. Nuair a roghnaíonn tú gnó eile ar an bhforbhreathnú, athraíonn sé socruithe sonraisc agus radharcanna sonraisc agus comhlíonta, ní an leabhar airgid. Athraíonn <strong>Socraigh mar réamhshocrú</strong> an leabhar airgid a fheiceann an fhoireann ar fad."
+    ]
+  },
+  "phone": {
+    "title": "Úsáid Airgeadas ar do ghuthán",
+    "text": [
+      "Ar do ghuthán, oscail Airgeadas ón mbarra cluaisíní nó ó Clients."
+    ],
+    "items": [
+      "Oscail <strong>Scagairí</strong> in aice le teideal liosta chun cuardach a dhéanamh nó na torthaí a theorannú. Taispeánann an uimhir ar an deilbhín cé mhéad scagaire atá gníomhach.",
+      "Nuair a chuireann tú admháil leis ar ghuthán iPhone nó Android, úsáideann <strong>Tóg grianghraf admhála</strong> an ceamara.",
+      "Tá do ghnóthaí faoi <strong>Aonáin ghnó</strong> ar an bhforbhreathnú."
+    ]
+  },
+  "assistant": {
+    "title": "Faigh cabhair ar leathanach Airgeadais",
+    "text": [
+      "Tá painéal <strong>Cabhair</strong> ar gach leathanach Airgeadais a mhíníonn an leathanach. Is féidir leat é a thaispeáint nó a cheilt. Nuair a bhíonn comhrá an chúntóra casta air, is féidir leis na céimeanna a mhíniú agus leathanach a aimsiú duit. Ní féidir leis na hainmneacha, na suimeanna ná na comhaid atá ar do scáileán a léamh."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Leabhar airgid",
+        "meaning": "Cuntais do do fhoireann agus an t-airgead a taifeadadh isteach agus amach astu."
+      },
+      {
+        "term": "Aonán gnó",
+        "meaning": "Gnó amháin a bhfuil leabhair á gcoinneáil ag do fhoireann dó."
+      },
+      {
+        "term": "Gnó réamhshocraithe",
+        "meaning": "An gnó a bhfeiceann an fhoireann a leabhar airgid."
+      },
+      {
+        "term": "Comhthreomhairiú",
+        "meaning": "Seiceáil go n-aontaíonn ráiteas an bhainc agus do thaifid."
+      },
+      {
+        "term": "Postáilte",
+        "meaning": "Taifeadta sna leabhair. Ceartaítear taifead postáilte le hiontráil chontrártha, ní scriostar é."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Treoracha Airgeadais",
+    "items": [
+      "<financeCash>Leabhar airgid</financeCash>: cuntais, idirbhearta agus admhálacha.",
+      "<financeBank>Banc agus comhthreomhairiú</financeBank>: naisc bhainc agus ráitis.",
+      "<financeSuppliers>Soláthraithe agus billí</financeSuppliers>: cad atá tú i bhfiach dó.",
+      "<financeInvoicing>Sonrascadh</financeInvoicing>: sonraisc, nótaí creidmheasa agus íocaíochtaí faighte.",
+      "<financeLedger>Leabhar ginearálta agus tuairiscí</financeLedger>: dialanna, ráitis agus deireadh míosa.",
+      "<financePayroll>Pá</financePayroll>: daoine, rithanna pá agus páipéir phá.",
+      "<financeCompliance>Comhlíonadh</financeCompliance>: spriocdhátaí agus clárlanna.",
+      "<financeAgents>Xero, gníomhairí agus ceadanna</financeAgents>: athbhreithniú ar an rud a iarrann gníomhairí agus cláir naisctha a dhéanamh."
+    ]
+  }
+}

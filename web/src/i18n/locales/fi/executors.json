@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Kirjoitukset menevät kopioon, ja vain henkilö julkaisee ne",
       "draft": "Agentti ei koskaan kirjoita tiedostoihisi. <code>file.write</code> luo rajatun kopiointi-kirjoitus-puun Nessie Computerin omaan tilahakemistoon ajoon sidottuna, ja sen ajon myöhemmät luku- ja listauspyynnöt näkevät luonnoksen. Vierastyö, koodaussessiot mukaan lukien, käyttää samaa kopiointi-kirjoitus-väliaikaistilaa.",
-      "promote": "Luonnoksen soveltaminen oikeaan työtilaan on yksi toiminto — <code>workspace.promote</code> — ja se on järjestelmän ainoa isännän kirjoitus. Sillä ei ole lainkaan mallille näkyvää skeemaa: mikään agentti, avustaja eikä kutsujan antama polku ei voi muuttaa luonnosta isännän kirjoitukseksi. Sen sijaan henkilö avaa <strong>Tarkistetut luonnoksesi</strong> -kohdan, painaa <strong>Tarkista julkaisu</strong> ja vahvistaa nykyisellä salasanallaan. Palvelin tarkistaa sitten hyväksytyn tarkistustiivisteen, manifestin tiivisteen, alkuperäisen ajon, käyttäjän ja agentin, valtuutusrevision, toimintooikeuden ja voimassa olevan paikallisen käytännön, ennen kuin se luo komennon. Koneella Nessie Computer rakentaa manifestin itse uudelleen ja hylkää tiivisteen, joka on muuttunut — joten tarkistuksen jälkeen tehty muokkaus ei pääse mukaan tarkistuksen hyväksynnällä.",
+      "promote": "Luonnoksen soveltaminen todelliseen työtilaan on yksi toiminto, <code>workspace.promote</code>, ja se on järjestelmän ainoa isäntäkoneelle kirjoittava toiminto. Sillä ei ole lainkaan mallille näkyvää skeemaa: mikään agentti, avustaja tai pyynnön mukana tuleva polku ei voi muuttaa luonnosta isäntäkoneelle kirjoitukseksi. Sen sijaan henkilö avaa kohdan <strong>Tarkistetut luonnoksesi</strong>, painaa <strong>Tarkista ja sovella</strong> ja vahvistaa nykyisellä salasanallaan. Palvelin tarkistaa sitten hyväksytyn tarkistustiivisteen, manifestin tiivisteen, alkuperäisen ajon, käyttäjän ja agentin, käyttöoikeuden version, toiminnon oikeuden ja aktiivisen paikallisen käytännön, ennen kuin se luo komennon. Koneella Nessie Computer rakentaa manifestin itse uudelleen ja hylkää tiivisteen, joka on muuttunut. Tarkistuksen jälkeen tehty muokkaus ei siis pääse mukaan tarkistuksen hyväksynnän nojalla.",
       "apply": "Itse soveltaminen perustuu kuvaajiin ja on kirjattu. Natiivi apuohjelma saa työtilan juuren ja luonnoksen jo avattuina hakemistokuvaajina, ei polkuina; se validoi jokaisen osan operaatioilla, jotka eivät seuraa linkkejä, hylkää symboliset linkit, kovat linkit, erikoistiedostot ja liittymiset toisiin mountteihin, ja pitää yllä kaikki-tai-palauta-lokia, joten kaatuminen joko viimeistelee validoidun manifestin tai palauttaa alkuperäisen ennen kuin mitään muuta ajetaan."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Mitä operaattori myöntää ja miten hän perii sen takaisin",
       "exact": "Oikeus käyttää konetta ei ole yksi kytkin. Agentti voi kutsua toimintoa vain, kun sillä on oikeus <em>tarkalle</em> koneelle ja <em>tarkalle</em> toiminnolle, <em>ja</em> tavallinen looginen työkalukäytäntö sallii sen, <em>ja</em> ajon laajuus täsmää, <em>ja</em> koneen oma paikallinen käytäntö sallii sen. Toiminnon myöntäminen yhdelle koneelle ei siis valtuuta mitään toisella, eikä mikään ulotu pidemmälle kuin koneen omistaja sallii sillä.",
       "immediate": "Agentin pääsy ja jakaminen tulevat voimaan heti itse sivulla, ilman hyväksyntäjatkoa, salasanakehotetta tai uudelleentodennusvaihetta. Koneen <strong>Agentit</strong>-välilehdellä ylläpitäjä kytkee agentin pääsyn koneeseen päälle tai pois suoraan; <strong>Ihmiset</strong>-välilehdellä he antavat henkilölle Voi käyttää tai Ylläpitäjä -oikeuden tai laajentavat käytön projektiin tai kaikille nykyisen tiimin jäsenille samalla tavalla. Vain omassa henkilökohtaisessa avustajakeskustelussasi — ei koskaan jaetulla kanavalla, ajastetussa työssä tai toisen agentin ajossa — avustaja voi valmistella agentin pääsy- tai tehtävämuutoksen sen sijaan; se lähettää vahvistuskortin siihen keskusteluun, eikä mikään muutu, ennen kuin painat sen kohdalla Salli pääsy, eikä chat-teksti ole koskaan vahvistus.",
-      "password": "Kaksi muutosta vaatii yhä, että syötät nykyisen salasanasi uudelleen vahvistushetkellä: avustajan valmistelema tehtävä, joka antaa koneen henkilölle agentin sijaan; ja pysyvä käytäntö, joka antaa kollegoille oikeuden käynnistää komentoja sillä omistajana, valvomattoman tiketityön käytäntö. Koneen irrottaminen tai poistaminen ei tarkoituksella vaadi kumpaakaan, koska hätäkatkaisimen on oltava aina helpommin saavutettavissa kuin se, minkä se pysäyttää. Tarkistetun luonnoksen julkaisu vaatii sen aina. Tarkastuslokki kirjaa toimivan henkilön ja avustajan osallisuuden erikseen.",
+      "password": "Kaksi muutosta vaatii yhä, että syötät nykyisen salasanasi vahvistushetkellä: avustajan valmistelema määritys, joka antaa koneen henkilölle eikä agentille, ja tarkistetun luonnoksen julkaiseminen. Koneen katkaiseminen tai poistaminen ei vaadi kumpaakaan tarkoituksella, sillä hätäkatkaisimen ei pidä olla vaikeampi käyttää kuin sen pysäyttämä asia. Tarkastusloki tallentaa toimivan henkilön ja avustajan osuuden erikseen.",
       "states": "Kone siirtyy pieneen, selkeään tilojoukkoon:",
       "lifecycle": "Avaa <strong>Poista tai poista</strong> tietokoneen sivulla. Käytä <strong>Poista käytöstä toistaiseksi</strong> lopettaaksesi uuden työn ja <strong>Ota käyttöön</strong> jatkaaksesi. <strong>Katkaise yhteys</strong> lopettaa pariliitoksen. <strong>Poista Nessiestä</strong> poistaa myös tietokoneen luettelosta. Jos keskeytit sen tietokoneella, jatka sitä siellä."
     }
@@ -258,6 +258,46 @@
       "Avaa rivi <strong>Yleiskatsaus</strong>, tietokoneen yhteyden tila ja sen toiminnot. Käytä otsikon <strong>Istunnot</strong>-kohtaa löytääksesi istunnot eri tietokoneillasi.",
       "Jos kyseessä on projektin tietokone, avaa projektin <strong>Asetukset</strong> › <strong>Tietokonet</strong>. Jos paikallisen kansion muutos vaatii hyväksynnän, valitse luettelon yläpuolella oleva <strong>Tarkista muokkaukset</strong>.",
       "<strong>Online</strong> tarkoittaa, että laite on yhdistetty. Tarkista käyttöoikeudet tietokoneen sivulta <strong>Ihmiset</strong> ja <strong>Agentit</strong>. Jos laite on <strong>Offline</strong> tai <strong>Pois päältä</strong>, noudata ohjeita <recovery>Tietokoneen palauttaminen verkkoon</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Tarkista tietokone ja nimeä se uudelleen",
+    "text": [
+      "Jokaisella tietokoneella on oma sivunsa, jolla ovat välilehdet <strong>Yleiskatsaus</strong>, <strong>Agentit</strong>, <strong>Ihmiset</strong>, <strong>Istunnot</strong> ja <strong>Toiminta</strong>. Jos näet dokumenttien synkronoinnin, mukana on myös <strong>Synkronointi</strong>. Sivun yläosa näyttää, onko kone verkossa, sen käyttöjärjestelmän, milloin sitä viimeksi nähtiin ja miten voit käyttää sitä."
+    ],
+    "steps": [
+      "Avaa tietokone kohdasta <strong>Tietokoneet</strong>.",
+      "Nimeä se uudelleen painamalla sivun yläosassa olevaa nimeä, kirjoita uusi nimi ja vahvista. Vain tietokoneen ylläpitäjät voivat nimetä sitä uudelleen.",
+      "Lue <strong>Juuri nyt</strong> välilehdeltä <strong>Yleiskatsaus</strong>: koneen tila ja kuinka monta istuntoa on käynnissä. <strong>Näytä istunnot</strong> avaa ne.",
+      "Lue <strong>Asetettu Nessiessä</strong>, jotta näet nimen, <strong>Agentit, jotka saavat käyttää sitä</strong> ja <strong>Kuka voi käyttää sitä</strong>. Ylläpitäjät voivat muuttaa niitä painikkeilla <strong>Valitse agentit</strong> ja <strong>Muuta</strong>.",
+      "Lue kohta, jonka otsikko on <strong>Asetettu koneella</strong> ja sen perässä koneen nimi. Siinä näkyy, mitä itse koneella on sallittu: <strong>Kansiot, joita agentit saavat lukea</strong>, <strong>Ohjelmat, joita agentit saavat suorittaa (komentorivityökalut)</strong>, <strong>Sovellukset, joita agentit saavat käyttää</strong> ja <strong>Tekoäly, joka toimii tällä tietokoneella</strong>. Muutat näitä Nessie Computerissa siinä koneessa, et Nessiessä, ja vain koneen ylläpitäjät näkevät luettelot."
+    ],
+    "after": [
+      "Nessie Desktopissa käyttämäsi tietokone tarjoaa myös vaihtoehdon <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Katso, mitä tietokone on tehnyt",
+    "steps": [
+      "Avaa tietokone ja valitse <strong>Toiminta</strong>.",
+      "Kohdassa <strong>Odottaa hyväksyntääsi</strong> valitse <strong>Tarkista muutokset</strong> nähdäksesi muutokset, jotka agentti on tehnyt yhden kansiosi kopioon. Todelliset tiedostosi pysyvät ennallaan, kunnes hyväksyt muutokset.",
+      "Kohdassa <strong>Viimeksi</strong>, jonka tietokoneen ylläpitäjät näkevät, lue, mitä on ajettu: <strong>Selain Chromessasi</strong>, <strong>Koodaussessio</strong> tai <strong>Työ kansioiden kopioissa</strong>. Lue myös, onko ajo käynnistymässä, käynnissä, valmis, epäonnistunut, menettänyt yhteytensä vai tarvitseeko se tarkistusta.",
+      "Valitse <strong>Avaa keskustelu</strong> nähdäksesi, mistä työ pyydettiin."
+    ]
+  },
+  "localApps": {
+    "title": "Käytä paikallisia sovelluksia tietokoneella",
+    "text": [
+      "Paikalliset sovellukset ovat muita koneen ohjelmia, jotka tarjoavat agenteille työkaluja. Esimerkkeinä Kelpie, T3 Code ja työkalupalvelimet, jotka on jo määritetty Claude Codelle tai Codexille ja jotka toimivat itse koneella. Uudessa yhdistetyssä tiimissä jokainen asennettu paikallinen sovellus on päällä, kunnes joku kytkee sen pois. Aiemmin yhdistetty tiimi säilyttää vain sen, minkä omistaja nimesi. Tietokone tarjoaa enintään kahdeksan."
+    ],
+    "steps": [
+      "Avaa Nessie Computer koneella kohta <strong>Käyttöoikeudet</strong> › <strong>Paikalliset sovellukset</strong> ja kytke pois kaikki, mitä agentit eivät saa käyttää.",
+      "Nessiessä ylläpitäjät näkevät tietokoneen <strong>Yleiskatsaus</strong>-välilehdeltä, mitkä paikalliset sovellukset ovat käytettävissä ja mitkä eivät ole asennettuina tai eivät käynnistyneet.",
+      "Keskustelussa valitse <strong>Suorita tietokoneella</strong>. Valitse <strong>Agentti</strong>, aseta <strong>Mitä se saa tehdä</strong> -kohdaksi <strong>Paikalliset sovellukset tällä tietokoneella</strong>, valitse <strong>Tietokone</strong>, kirjoita <strong>Ohje</strong> ja valitse <strong>Aloita tietokoneajo</strong>.",
+      "Kun agentilla on paikalliset sovellukset, viestikentässä näkyy koneen nimi ja aika, jolloin ne päättyvät. Valitse <strong>Lopeta</strong>, jos haluat pysäyttää ne aiemmin."
+    ],
+    "after": [
+      "Agentti säilyttää paikalliset sovellukset myöhempiä viestejäsi varten samassa keskustelussa. Se loppuu, kun valitset <strong>Lopeta</strong>, kahden tunnin käyttämättömyyden jälkeen tai kaikkiaan kahdentoista tunnin jälkeen, tai kun tietokone sammutetaan tai sen yhteys katkaistaan tai käyttöoikeutesi peruutetaan. Vain ajon aloittanut henkilö näkee <strong>Lopeta</strong>-painikkeen. Ohjelman omat asetukset pysyvät koneella, ja Nessie saa vain sovelluksen nimen."
     ]
   }
 }

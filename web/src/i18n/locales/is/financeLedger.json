@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Höfuðbókin geymir bækur teymisins þíns: bókhaldsáætlunina, dagbækurnar sem bókaðar eru í hana og tímabilin sem þú hefur lokað. Skýrslurnar sýna sjóðstöðu þína og bókhaldsstöðu, og í lok mánaðar getur þú sótt pakka af færslum fyrir bókarann þinn.",
+      "Sjóðsfærslur, reikningar og reikningar birgja birtast í reikningsskilum fyrst eftir að þú hefur bókað þá í höfuðbókina."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Uppsetning höfuðbókar</strong>, til að setja upp bækurnar og reikningana.",
+      "<strong>Fjármál</strong> › <strong>Fjárhagsbók</strong>, með <strong>Bókhaldsáætlun</strong>, <strong>Dagbækur og virkni</strong>, <strong>Yfirferð uppruna</strong> og <strong>Tímabilslokun</strong>.",
+      "<strong>Fjármál</strong> › <strong>Skýrslur</strong>, með <strong>Sjóðskýrslur</strong> og <strong>Bókhaldsskýrslur</strong>. Yfirlit Fjármála er líka með hnappinn <strong>Skýrslur</strong>.",
+      "<strong>Fjármál</strong> › <strong>Mánaðarlok</strong>.",
+      "<strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Skýrslugerð</strong>, fyrir skýrslugjaldmiðilinn og gengi."
+    ],
+    "after": [
+      "Nessie-forritin fyrir iPhone, iPad og Android hafa sína eigin höfuðbók, yfirlit og mánaðarlokaskjái."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Samþykktu skilmála Fjármála og athugaðu aðgang þinn á <finance>Fjármál: byrjaðu hér</finance>. Hvað þú sérð og gerir í höfuðbókinni fer eftir Fjármálaaðgangi þínum í völdu teymi.",
+      "Skráðu peningana fyrst: sjá <financeCash>sjóðsbókina</financeCash>, <financeInvoicing>reikningagerð</financeInvoicing> og <financeSuppliers>birgja og reikninga</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Settu upp bækurnar",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Uppsetning höfuðbókar</strong>.",
+      "Veldu <strong>Bókargjaldmiðil</strong> og <strong>Fyrsta bókhaldsdag</strong>, og veldu síðan <strong>Setja upp bækur</strong>. Ekki er hægt að breyta þessu síðar.",
+      "Bættu við reikningunum þínum og bókaðu síðan upphafsstöðurnar með dagsetningu á fyrsta bókhaldsdag."
+    ]
+  },
+  "accounts": {
+    "title": "Byggðu upp bókhaldsáætlunina",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Fjárhagsbók</strong> › <strong>Bókhaldsáætlun</strong> og veldu <strong>Bæta við reikningi</strong>.",
+      "Sláðu inn <strong>Reikningsnúmer</strong> og <strong>Heiti reiknings</strong>, og veldu <strong>Tegund reiknings</strong>: <strong>Eign</strong>, <strong>Skuld</strong>, <strong>Eigið fé</strong>, <strong>Tekjur</strong> eða <strong>Útgjöld</strong>.",
+      "Veldu línu reiknings til að sjá dagbækurnar sem nota hann."
+    ]
+  },
+  "journals": {
+    "title": "Bóka og afturkalla dagbókarfærslur",
+    "steps": [
+      "Opnaðu <strong>Fjárhagsbók</strong> › <strong>Dagbækur og virkni</strong> og veldu <strong>Ný dagbókarfærsla</strong>. Þú þarft að minnsta kosti tvo reikninga.",
+      "Veldu <strong>Tegund dagbókarfærslu</strong>: <strong>Upphafsstöður</strong>, <strong>Handvirk færsla</strong>, <strong>Áfærsla</strong> eða <strong>Leiðrétting</strong>. Upphafsstöður verða að vera dagsettar á fyrsta bókhaldsdag.",
+      "Sláðu inn <strong>Bókhaldsdagsetning</strong> og lýsingu, fylltu síðan í hverja línu með reikningi, debet eða kredit og upphæð. Notaðu <strong>Bæta við línu</strong> fyrir fleiri. Samtölur debet og kredit verða að stemma.",
+      "Veldu <strong>Bóka dagbókarfærslu</strong>."
+    ],
+    "after": [
+      "Til að leiðrétta dagbókarfærslu sem búið er að bóka skaltu opna hana og velja <strong>Afturkalla dagbókarfærslu</strong>. Gefðu upp dagsetningu í opnu tímabili og ástæðuna. Afturköllunin bókar hverja línu öfugt og upprunalega færslan er áfram í sögunni."
+    ]
+  },
+  "sources": {
+    "title": "Bóka vistaðar færslur í höfuðbókina",
+    "text": [
+      "Yfirferð uppruna sýnir Fjármálafærslur sem þú hefur vistað: <strong>Sjóðsfærsla</strong>, <strong>Útgefinn reikningur eða kreditreikningur</strong>, <strong>Greiðsla viðskiptavinar</strong>, <strong>Endurgreiðsla til viðskiptavinar</strong>, <strong>Reikningur birgja</strong> og <strong>Leiðrétting á reikningi birgja</strong>. Breyttu <strong>Tegund færslu</strong> í síunum til að sjá hverja tegund."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjárhagsbók</strong> › <strong>Yfirferð uppruna</strong>.",
+      "Á færslu merktri <strong>Tilbúið til yfirferðar</strong> skaltu velja <strong>Yfirfara fyrir bókun</strong>.",
+      "Athugaðu lýsinguna, veldu reikning og hlið fyrir hverja línu, og gakktu úr skugga um að debet og kredit séu jöfn upphæð færslunnar.",
+      "Veldu <strong>Bóka dagbókarfærslu</strong>."
+    ],
+    "after": [
+      "Færsla í öðrum gjaldmiðli sýnir <strong>Þarfnast nákvæms gengis</strong> þar til þú vistar gengi fyrir dagsetningu hennar undir <strong>Fjármálastillingar</strong> › <strong>Skýrslugerð</strong>.",
+      "Fyrir sjóðsfærslu, greiðslu viðskiptavinar eða endurgreiðslu getur Nessie stungið upp á samsvarandi færslum. Ef tvær lýsa sama peningi skaltu velja samsvörunina undir <strong>Sama greiðsla eða endurgreiðsla</strong> svo að hún sé bókuð einu sinni. Til að bóka færsluna sér skaltu velja <strong>Bóka þessa færslu ein sér</strong> og gefa upp ástæðu.",
+      "Ef dagsetning færslunnar er í lokuðu tímabili skaltu gefa upp bókhaldsdagsetningu í opnu tímabili og <strong>Ástæða leiðréttingarinnar</strong>. Dagbókarfærslan geymir upprunalegu dagsetninguna og ástæðuna.",
+      "Breytingar á höfuðbókinni sem umboðsmaður eða tengt forrit leggur til bíða undir <strong>Samþykktir í höfuðbók</strong>. Sjá <financeAgents>Xero, CFO-umboðsmanninn og samþykktir fjármála</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Loka bókhaldstímabili",
+    "text": [
+      "Lokun læsir dagsetningunni sem þú velur og allar fyrri dagsetningar, varanlega. Yfirfarðu fyrst skýrslurnar og færslur sem ekki hafa verið bókaðar."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjárhagsbók</strong> › <strong>Tímabilslokun</strong>.",
+      "Sláðu inn <strong>Loka til og með (að meðtöldum)</strong>. Nessie sýnir hversu mörg upprunaskjöl eru enn óbókuð fram að þeirri dagsetningu.",
+      "Veldu <strong>Yfirferð uppruna</strong> til að athuga þau. Ef sum eru enn óbókuð og þú lokar samt skaltu haka við <strong>Ég hef yfirfarið óbókuð upprunaskjöl fyrir þessa lokun.</strong>",
+      "Sláðu inn ástæðuna og veldu <strong>Loka tímabili</strong>."
+    ],
+    "after": [
+      "Ef þú finnur færslu síðar skaltu bóka hana með dagsetningu í opnu tímabili sem leiðréttingu."
+    ]
+  },
+  "cashReports": {
+    "title": "Yfirfara sjóðstöður og sjóðstreymi",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Skýrslur</strong> › <strong>Sjóðskýrslur</strong>.",
+      "Í síunum skaltu stilla <strong>Frá</strong> og <strong>Til</strong>, velja skýrslugjaldmiðil ef þú vilt umreiknaðar samtölur, og velja <strong>Beita tímabili</strong>.",
+      "Athugaðu stöðurnar fram að lokadagsetningu, þar á meðal óvirka reikninga.",
+      "Veldu gjaldmiðil undir <strong>Sjóðstreymi</strong> til að sía <strong>Upprunafærslur</strong>, og opnaðu síðan færslu til að sjá skjalið hennar."
+    ],
+    "after": [
+      "<strong>Sjóðstreymi</strong> sýnir innborganir, útborganir og nettóhreyfingu í hverjum upprunalegum gjaldmiðli. Millifærslur birtast í upprunafærslunum og eru ekki með í samtölum sjóðstreymis. Leiðréttingar teljast á dagsetningu leiðréttingarinnar.",
+      "Umreiknaðar samtölur nota gengi sem er vistað fyrir bókunardag hverrar færslu og segja hversu margar færslur voru skildar eftir. Hnappurinn <strong>Stillingar</strong> við hliðina á þeim skilaboðum opnar <strong>Fjármálastillingar</strong> › <strong>Skýrslugerð</strong>, þar sem þú getur bætt við vantandi gengjum."
+    ]
+  },
+  "statements": {
+    "title": "Lesa bókhaldsskýrslurnar",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Skýrslur</strong> › <strong>Bókhaldsskýrslur</strong> og stilltu tímabilið í síunum.",
+      "Veldu <strong>Prófjöfnuð</strong>, <strong>Rekstrarreikning</strong> eða <strong>Efnahagsreikning</strong>.",
+      "Opnaðu línu reiknings til að sjá færslur hans, og opnaðu síðan færslu til að skoða dagbókarfærsluna. Veldu <strong>Aftur í skýrslur</strong> til að fara til baka.",
+      "Veldu <strong>Geyma þessa útgáfu í tenglinum</strong> til að festa dagsetningarnar og stöðu dagbókarinnar, svo að síðari færslur breyti ekki tölunum á þeim tengli.",
+      "Sæktu útgáfuna á skjánum sem <strong>CSV</strong> eða <strong>JSON</strong>."
+    ],
+    "after": [
+      "Skýrslurnar ná aðeins yfir bókaðar dagbókarfærslur, fram að þeirri stöðu dagbókar sem sýnd er. <strong>Yfirfara upprunaskjöl</strong> fer með þig í skjölin fyrir sömu dagsetningar."
+    ]
+  },
+  "monthEnd": {
+    "title": "Loka mánuðinum og senda bókaranum skjölin",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Mánaðarlok</strong> og veldu <strong>Mánuður</strong>. Síðasti mánuður er valinn í byrjun.",
+      "Afgreiddu athuganirnar: <strong>Kvittanir sem bíða skráningar</strong>, <strong>Ópöruðar bankalínur</strong> og <strong>Óbókuð gögn fram að mánaðarlokum</strong>. Veldu línu til að opna það sem eftir er.",
+      "Veldu <strong>Tímabilslokun</strong> ef þú vilt læsa mánuðinum í höfuðbókinni.",
+      "Til að hafa staðfestingu skilagagna eða annað sönnunargagn með skaltu festa það við beiðni í þessu teymi, velja <strong>Tengja skilagögn úr beiðni</strong> og velja skrána.",
+      "Ef val um land birtist undir <strong>Pakki fyrir</strong> skaltu velja land eða <strong>Innri yfirferð</strong>. Landapakkar ná yfir mánuði ársins 2026.",
+      "Ef þú mátt flytja út launagögn skaltu haka við <strong>Hafa með fullunna launaskrá</strong> til að setja hana í sömu ZIP-skrána.",
+      "Veldu <strong>Sækja mánaðarlega ZIP-skrá</strong>."
+    ],
+    "after": [
+      "Opnaðu <code>manifest.json</code> í ZIP-skránni áður en þú deilir henni. Hún telur upp það sem var með og þekkt göt, svo sem vantandi gildi eða frumskrár. Stór pakki kemur sem númeraðar skrár með efnisyfirliti: geymdu þær í einni möppu og opnaðu .001-skrána í 7-Zip.",
+      "Pakkinn geymir vinnugögn úr skjölum þessa teymis. Bókarinn þinn skilar öllum skilagögnum sem krafist er sérstaklega og Nessie skilar engu. Launafólk með heimild getur einnig sótt vinnugögn launa á eigin spýtur: sjá <financePayroll>Laun</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Frysta sjóðsútflutning fyrir bókarann þinn",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Skýrslur</strong> › <strong>Sjóðskýrslur</strong> skaltu beita tímabilinu.",
+      "Undir <strong>Útflutningur til bókara</strong> skaltu velja <strong>Frysta útflutning</strong>.",
+      "Veldu <strong>CSV</strong> eða <strong>JSON</strong> við hliðina á vistaða tímanum. Til að sækja sömu gögn síðar skaltu beita sama tímabili og nota vistaða útflutninginn."
+    ],
+    "after": [
+      "Frosinn útflutningur geymir upphafs- og lokastöður, sjóðsfærslur, gengi, upplýsingar af bankayfirliti og tengla á frumskjölin. Kröfur og reikningar birgja fram að lokadagsetningu eru með þegar þú mátt lesa þær, og skráin telur upp alla hluta sem hún sleppti. Til að sækja útflutning sem inniheldur kröfur þarftu aðgang að þeim.",
+      "Teymi sem hefur skráð kröfur getur fryst útflutning áður en það bætir við sjóðsreikningi, ef þú mátt skoða og búa til sjóðsfærslur og lesa kröfurnar."
+    ]
+  },
+  "reporting": {
+    "title": "Stilla skýrslustillingar og gengi",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Skýrslugerð</strong>.",
+      "Veldu <strong>Skýrslugjaldmiðil</strong>, <strong>Tímabelti skýrslna</strong> og mánuðinn og daginn sem fjárhagsárið þitt byrjar, og veldu síðan <strong>Vista stillingar skýrslna</strong>.",
+      "Til að vista umreikningsgengi skaltu velja <strong>Bæta við gengi</strong>. Sláðu inn gjaldmiðlana tvo, gengisdagsetninguna, gengið og uppruna þess, og veldu síðan <strong>Vista gengi</strong>.",
+      "Til að skipta út vistuðu gengi skaltu opna það og velja <strong>Leiðrétta gengi</strong>. Eldri útgáfur eru áfram í sögunni.",
+      "Notaðu <strong>Forskoða umreikning</strong> til að athuga gjaldmiðlapar, dagsetningu og upphæð."
+    ],
+    "after": [
+      "Nessie umreiknar aðeins þegar vistað gengi passar við stefnuna og nákvæma dagsetningu. Upphaflega upphæðin og gjaldmiðillinn haldast eins og þeir voru skráðir. Fjárhagsár getur ekki byrjað 29. febrúar."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Í bókunum",
+        "meaning": "Færslan hefur dagbókarfærslu í höfuðbókinni."
+      },
+      {
+        "term": "Tilbúið til yfirferðar",
+        "meaning": "Færslan er vistuð og bíður eftir að þú bókir hana."
+      },
+      {
+        "term": "Þarfnast nákvæms gengis",
+        "meaning": "Ekkert vistað umreikningsgengi passar við gjaldmiðil og dagsetningu færslunnar."
+      },
+      {
+        "term": "Fyrir upphafsdag",
+        "meaning": "Færslan er dagsett áður en fyrsti bókhaldsdagurinn þinn er."
+      },
+      {
+        "term": "Í lokuðu tímabili",
+        "meaning": "Dagsetning færslunnar er læst, svo hún er bókuð sem leiðrétting."
+      },
+      {
+        "term": "Bókað eftir þessa skýrslu",
+        "meaning": "Dagbókarfærslan var bókuð eftir þá útgáfu skýrslunnar sem þú ert að lesa."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Bækurnar tilheyra völdu teymi. Ekkert er deilt með öðru teymi.",
+      "Sjóðskýrslur eru byggðar á sjóðsfærslum og bókhaldsskýrslur á bókuðum dagbókarfærslum, þess vegna geta tölurnar verið ólíkar.",
+      "Sjóðskýrslur eru hvorki yfirlit yfir lögbundinn hagnað né yfir skatt sem er til greiðslu."
+    ]
+  }
+}

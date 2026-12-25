@@ -59,6 +59,96 @@
         "Amministrazione e Le tue impostazioni hanno le stesse pagine dell’app web; ciò che vedi dipende dal tuo ruolo. I link a pagine di Nessie nella risposta di un agente o su una scheda si aprono nell’app. I link condivisi e i moduli pubblici si aprono in un browser.",
         "Per segnalare un problema, scuoti il telefono o il tablet. Si apre il feedback con un’immagine dello schermo allegata, che puoi rimuovere prima dell’invio. Non succede nulla mentre sullo schermo c’è una password o una chiave."
       ]
+    },
+    "searchCovers": {
+      "title": "Cosa copre la ricerca",
+      "text": [
+        "La pagina di ricerca completa esamina questi gruppi e mostra solo ciò che ti è consentito aprire: Agenti, App, Board, Canali, Computer, Account collegati, Conversazioni, Record dei clienti, Dashboard, Documenti, Posta degli agenti, Posta collegata, Memoria, Messaggi, Persone, Progetti, Spazi documentali, Processi batch, Sessioni del computer, Ticket e Trigger.",
+        "<strong>Testo completo</strong> trova le parole che hai scritto. <strong>Semantica</strong> mantiene quelle corrispondenze e aggiunge le corrispondenze per significato tra messaggi, ticket, documenti e memorie."
+      ],
+      "after": [
+        "Una riga sopra i risultati ti dice quando un gruppo ha dato solo una parte dei suoi risultati, ha impiegato troppo tempo, non è stato raggiunto, non è ancora collegato, oppure non viene cercato perché la sua sezione è disattivata per te."
+      ]
+    },
+    "alertKinds": {
+      "title": "Cosa arriva in Avvisi",
+      "text": [
+        "Quali di questi vedi dipende dal tuo ruolo e da ciò a cui partecipi."
+      ],
+      "terms": [
+        {
+          "term": "Conversazioni",
+          "meaning": "Qualcuno ti menziona, pubblica un annuncio, oppure ti chiama e non rispondi. Vedi <calls>Chiamate</calls>."
+        },
+        {
+          "term": "Inviti",
+          "meaning": "Sei invitato a un team. Premi <strong>Accetta</strong> nella riga."
+        },
+        {
+          "term": "Approvazioni",
+          "meaning": "Una persona o un agente ha bisogno della tua approvazione."
+        },
+        {
+          "term": "Lavoro",
+          "meaning": "Ti viene assegnato un lavoro, scade un promemoria di attività, oppure cambia un ticket che segui."
+        },
+        {
+          "term": "Documenti",
+          "meaning": "Un contenuto viene pubblicato per te, un documento ti viene condiviso, oppure un file sincronizzato richiede la tua decisione."
+        },
+        {
+          "term": "Automazioni",
+          "meaning": "Un’attività pianificata si ferma, un’esecuzione di un flusso di lavoro non riesce, un processo batch richiede attenzione, una fonte di una board smette di sincronizzarsi oppure un trigger di ticket richiede l’accesso alla macchina."
+        },
+        {
+          "term": "Computer e programmazione",
+          "meaning": "Una sessione di programmazione richiede te o è terminata, oppure la sincronizzazione dei documenti o un modello locale sul tuo computer richiede attenzione."
+        },
+        {
+          "term": "Collegamenti",
+          "meaning": "Un tuo account di posta o di calendario smette di funzionare, oppure un canale Clienti richiede attenzione."
+        },
+        {
+          "term": "Amministrazione",
+          "meaning": "Budget, fatturazione del team, accesso automatico al team, richieste di numeri di telefono e preoccupazioni su una persona che supervisioni, per le persone responsabili di questi temi."
+        }
+      ],
+      "after": [
+        "Silenziare una conversazione blocca le sue notifiche push, non i suoi avvisi. Per scegliere cosa arriva ai tuoi dispositivi, vedi <kinds>di cosa puoi ricevere notifiche</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Invia un feedback",
+      "steps": [
+        "Apri il menu del tuo account e scegli <strong>Invia feedback</strong>. Si apre la pagina <strong>Feedback</strong>.",
+        "Premi <strong>Invia feedback</strong>.",
+        "Compila <strong>Titolo</strong> e <strong>Dettagli</strong>. Descrivi cosa è successo e cosa ti aspettavi.",
+        "Per aggiungere uno screenshot o un altro file, premi <strong>Allega file</strong>.",
+        "Premi <strong>Invia feedback</strong>."
+      ],
+      "text": [
+        "Il feedback viene registrato come issue su GitHub che riporta il tuo nome e il tuo indirizzo email. Per impostazione predefinita va al repository pubblico di Nessie, quindi non scrivere nulla di privato. Il file allegato non viene copiato lì, ne viene copiato solo il nome."
+      ],
+      "after": [
+        "<strong>Il tuo feedback</strong> elenca ciò che hai inviato. <strong>Inviato a GitHub</strong> ha un link <strong>Vedi issue</strong>. <strong>Registrato</strong> significa che Nessie l’ha salvato senza aprire un’issue, e <strong>Invio non riuscito</strong> significa che l’apertura non è riuscita, anche se Nessie ha conservato il tuo testo."
+      ]
+    },
+    "strip": {
+      "title": "Il messaggio sopra l’app",
+      "text": [
+        "Le persone che gestiscono Nessie possono mostrare un breve messaggio in una striscia sopra l’app. Se ha un link, seleziona la striscia per aprirlo. Premi × per chiuderla su quel dispositivo. Una nuova versione del messaggio ricompare."
+      ]
+    },
+    "accounts": {
+      "title": "Usa più account",
+      "steps": [
+        "Apri il menu del tuo account.",
+        "Premi il <strong>+</strong> accanto al tuo nome (<strong>Aggiungi un altro account</strong>) e accedi.",
+        "Per cambiare account, apri di nuovo il menu e seleziona l’altro."
+      ],
+      "after": [
+        "Un dispositivo contiene fino a sei account. Per aggiungerne un altro oltre questo limite, esci da uno. Con più di un account connesso, la voce di disconnessione indica l’account che disconnette."
+      ]
     }
   }
 }

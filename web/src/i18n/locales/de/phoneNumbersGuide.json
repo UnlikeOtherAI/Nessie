@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Ihr Unternehmen kann in Nessie eigene Telefonnummern haben, für SMS, Anrufe oder beides. SMS von Kunden können im Kundenposteingang landen oder an einen Agenten gehen. Ein Agent kann Anrufe annehmen."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefonnummern</strong> hat drei Reiter: <strong>Nummern</strong>, <strong>Anträge</strong> und <strong>Anrufe</strong>. Oben steht <strong>Nummer hinzufügen</strong>. Das ist für Organisations-Eigentümer und Admins.",
+      "<strong>Admin</strong> › <strong>Teams</strong> › Ihr Team › <strong>Telefonnummern</strong> listet die Nummern Ihres ausgewählten Teams und auf, wer jede davon annimmt.",
+      "Anrufe, an denen Sie beteiligt waren, finden Sie unter <strong>Meine Anrufe</strong> in <strong>Ihre Einstellungen</strong> › <strong>Profil</strong>.",
+      "Um die SMS in den Kunden zu lesen und zu beantworten, fügen Sie die Nummer als Kanal hinzu. Siehe <channels>Kundenkanäle</channels>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Wer eine Nummer hinzufügt, muss Organisations-Eigentümer oder Admin sein.",
+      "Ihr Nessie-Server braucht seine Verbindung zum SMS-Anbieter. Hat er keine, zeigt der Bildschirm das an. Wer den Server betreibt, kann sie einrichten.",
+      "Halten Sie den amtlichen Namen, die Registernummer und die Anschrift des Unternehmens bereit, dem die Nummer gehören wird, sowie die Dokumente, die das Land verlangt.",
+      "SMS und Anrufe über eine Teamnummer werden aus dem Prepaid-Guthaben des Teams bezahlt. Siehe <billing>Guthaben und Abrechnung</billing>."
+    ]
+  },
+  "add": {
+    "title": "Eine Nummer hinzufügen",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Telefonnummern</strong> und drücken Sie <strong>Nummer hinzufügen</strong>.",
+      "Wählen Sie unter <strong>Aus welchem Land soll die Nummer sein?</strong> das Land. Länder, die eine lokale Anschrift brauchen oder deren Regeln nicht bestätigt sind, erscheinen, wenn Sie <strong>Alle Länder anzeigen</strong> einschalten. Hat ein Unternehmen schon einmal beantragt, können Sie es unter <strong>Rechtsträger</strong> wählen.",
+      "Bietet das Land eine Auswahl, wählen Sie Anrufe, SMS oder beides und dann den <strong>Nummerntyp</strong>: <strong>Mobilfunk</strong>, <strong>Lokal</strong>, <strong>National</strong> oder <strong>Gebührenfrei</strong>. <strong>Nummernvorschau</strong> zeigt bis zu drei Beispiele. Sie sind nicht reserviert. Drücken Sie <strong>Weiter</strong>.",
+      "Füllen Sie die Angaben zum Unternehmen aus und laden Sie die Dokumente hoch, die das Land verlangt. Jede Datei ist eine PDF, JPEG oder PNG unter 5 MB. Ihre Antworten werden während des Ausfüllens gespeichert.",
+      "Wird eine Identitätsprüfung verlangt, führen Sie sie durch. Siehe den Abschnitt zur Identität unten.",
+      "Geben Sie eine <strong>Kontakt-E-Mail für den Antrag</strong> an und drücken Sie <strong>Antrag einreichen</strong>. Der Anbieter schickt Statusmeldungen an diese Adresse.",
+      "Sobald der Antrag genehmigt ist, wählen Sie Ihre Nummer oder Nummern. Benennen Sie jede, wenn Sie möchten, wählen Sie eine Geschäftsanschrift, wenn die Nummer eine braucht, und prüfen Sie den Preis pro Monat.",
+      "Drücken Sie die Schaltfläche, die zeigt, wie viele Nummern Sie hinzufügen, und den Preis pro Monat, und bezahlen Sie dann. Jede Nummer ist eine eigene monatliche Zahlung."
+    ],
+    "after": [
+      "Erscheinen keine Preise, wählen Sie die Abrechnungsregion Ihrer Organisation, wenn Nessie danach fragt."
+    ]
+  },
+  "status": {
+    "title": "Ihren Antrag verfolgen",
+    "text": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Anträge</strong> und drücken Sie auf einen Antrag. Sie können die Seite verlassen, während der Anbieter ihn prüft. Drücken Sie <strong>Status prüfen</strong>, um erneut nachzufragen. Um einen Antrag zu beenden, wählen Sie <strong>Antrag stornieren</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Noch nicht eingereicht. Sie können dort weitermachen, wo Sie aufgehört haben."
+      },
+      {
+        "term": "Eingereicht oder In Prüfung",
+        "meaning": "Der Anbieter prüft ihn."
+      },
+      {
+        "term": "Vorläufig genehmigt",
+        "meaning": "Die Prüfung ist nicht abgeschlossen. Warten Sie auf Genehmigt, bevor Sie eine Nummer wählen."
+      },
+      {
+        "term": "Handlung erforderlich",
+        "meaning": "Etwas muss korrigiert werden. Öffnen Sie den Antrag, ändern Sie, was verlangt wird, und reichen Sie ihn erneut ein."
+      },
+      {
+        "term": "Freigegeben",
+        "meaning": "Sie können eine Nummer wählen."
+      },
+      {
+        "term": "Abgelaufen",
+        "meaning": "Die Genehmigung ist abgelaufen. Fragen Sie die Person, die Ihren Nessie-Server betreibt."
+      },
+      {
+        "term": "Storniert",
+        "meaning": "Abgeschlossen. Sie können einen neuen Antrag für dasselbe Unternehmen und dasselbe Land starten."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Die Identität der Vertretung prüfen",
+    "text": [
+      "Manche Anträge verlangen, dass die Person, die das Unternehmen vertritt, ihre Identität nachweist, unter <strong>Identität der Vertretung prüfen</strong>. Diese Prüfung ist von der Genehmigung des Antrags getrennt."
+    ],
+    "steps": [
+      "Halten Sie das verlangte Original-Ausweisdokument bereit und nutzen Sie ein Gerät mit Kamera.",
+      "Drücken Sie <strong>Identitätsprüfung starten</strong>.",
+      "Drücken Sie <strong>Auf diesem Gerät öffnen</strong> oder scannen Sie den Code mit einem anderen Gerät.",
+      "Folgen Sie den Anweisungen des Anbieters und lesen Sie dessen Einwilligungshinweis, bevor Sie etwas teilen.",
+      "Kehren Sie zu Nessie zurück und drücken Sie <strong>Status prüfen</strong>. Das Schließen der Seite des Anbieters bedeutet nicht, dass Sie geprüft sind."
+    ],
+    "after": [
+      "Der Link läuft ab. Ist das der Fall, drücken Sie <strong>Neuen Prüfungslink anfordern</strong>. Geben Sie den Link an niemanden weiter."
+    ]
+  },
+  "team": {
+    "title": "Die Nummer einem Team geben und das Messaging einrichten",
+    "text": [
+      "Eine Nummer gehört zu einem Team. Öffnen Sie eine Nummer ohne Team, während Sie ein Team ausgewählt haben, weist Nessie sie diesem Team zu und richtet das Messaging danach selbst ein. Während das läuft, zeigt die Seite <strong>Ihre Nummer wird vorbereitet</strong>. Die Einrichtung läuft weiter, wenn Sie die Seite verlassen.",
+      "Bricht die Einrichtung mit einer Meldung ab, drücken Sie <strong>Einrichtung fortsetzen</strong>. Bis die Einrichtung abgeschlossen ist, zeigt die Nummer <strong>Einrichtung erforderlich</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Wählen, wem die Nummer gehört",
+    "text": [
+      "Wählen Sie das Team der Nummer aus, öffnen Sie die Nummer und wählen Sie unter <strong>Wem gehört diese Nummer?</strong>: <strong>Teamnummer</strong>, <strong>Meine persönliche Nummer</strong> oder <strong>Nummer eines anderen Teammitglieds</strong>. Um eine persönliche Nummer an jemand anderen zu geben, machen Sie sie zuerst wieder zu einer Teamnummer."
+    ]
+  },
+  "answering": {
+    "title": "Wählen, wer SMS und Anrufe annimmt",
+    "steps": [
+      "Wählen Sie das Team der Nummer aus und öffnen Sie die Nummer.",
+      "Wählen Sie unter <strong>Wohin sollen eingehende SMS gehen?</strong> den <strong>Kundenposteingang</strong> oder einen Agenten. Bei einer persönlichen Nummer wird statt des Kundenposteingangs der Persönliche Assistent dieser Person angeboten.",
+      "Wählen Sie unter <strong>Welcher Agent soll Anrufe annehmen?</strong> einen Agenten oder <strong>Nur Textnachrichten</strong> (<strong>Anrufe aus</strong> bei einer Nummer nur für Anrufe), um keine Anrufe anzunehmen."
+    ],
+    "after": [
+      "Nur Teammitglieder, die ihre eigene Telefonnummer bestätigt haben, können die Nummer per SMS anschreiben.",
+      "Wählen Sie einen Agenten für SMS, darf er selbstständig antworten. Außerdem darf er das Prepaid-Guthaben des Teams für diese Antworten ausgeben.",
+      "Anrufe sind zunächst ausgeschaltet. Sie einzuschalten kostet an sich nichts. Anrufe und Live-Audio werden pro Minute berechnet, die Nutzung des Modells nach Token."
+    ]
+  },
+  "countries": {
+    "title": "In welche Länder eine Nummer SMS senden kann",
+    "text": [
+      "Eine Nummer sendet SMS innerhalb ihres eigenen Landes. Um SMS in andere Länder zu senden, schreiben Sie an <email/>. Nachrichten von ausländischen Nummern können trotzdem eingehen, je nach Netzbetreiber. Eine erhaltene Nachricht erlaubt Ihnen aber keine Antwort."
+    ]
+  },
+  "calls": {
+    "title": "Anrufe sehen und tätigen",
+    "text": [
+      "Öffnen Sie die Nummer über <strong>Admin</strong> › <strong>Teams</strong> › Ihr Team › <strong>Telefonnummern</strong>. Personen, die die Nummer verwalten, sehen deren Liste <strong>Anrufe</strong>: die andere Nummer, <strong>Status</strong>, <strong>Uhrzeit</strong>, <strong>Anrufer</strong>, <strong>Dauer</strong> und <strong>Telefonguthaben</strong>."
+    ],
+    "items": [
+      "Wenn Anrufe eingeschaltet sind, geben Sie eine <strong>Zielrufnummer</strong> ein und drücken Sie <strong>Anrufen</strong>. Die angerufene Nummer muss im selben Land liegen wie Ihre.",
+      "Während ein Anruf klingelt oder verbunden ist, können Sie <strong>Anruf beenden</strong> drücken. Ein verbundener Anruf lässt sich mit <strong>Umbuchung</strong> weiterleiten.",
+      "Der <strong>Anrufverlauf</strong> zeigt, was der Agent gesagt hat, und ist nur für Personen sichtbar, die am Anruf beteiligt waren. Die Sprache des Anrufers wird nicht aufgezeichnet, und es gibt keine Wiedergabe.",
+      "<strong>Meine Anrufe</strong> in <strong>Ihre Einstellungen</strong> › <strong>Profil</strong> listet die Anrufe auf, an denen Sie beteiligt waren."
+    ]
+  },
+  "usage": {
+    "title": "Anrufnutzung und Guthaben prüfen",
+    "text": [
+      "Unter <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Anrufe</strong> wählen Sie einen <strong>Monat</strong>, um für jede Person die Anzahl der Anrufe, die verbundene Zeit, die abgerechneten Minuten und das Telefonguthaben zu sehen. Die Token des Modells werden getrennt berechnet."
+    ],
+    "items": [
+      "Es gibt keine Anrufbegrenzung, die Sie festlegen müssten. Ein Anruf dauert so lange, wie das Prepaid-Guthaben des Teams reicht, höchstens vier Stunden.",
+      "Geht das Guthaben aus, hört der Anrufer etwa eine Minute vor dem Ende drei kurze Töne. Der Agent verabschiedet sich, und die Liste zeigt <strong>Beendet: Guthaben aufgebraucht</strong>. Ein Anruf, der vier Stunden erreicht, zeigt <strong>Beendet: maximale Gesprächsdauer erreicht</strong>.",
+      "Unter <strong>Prepaid-SMS</strong> bei einer Teamnummer können Sie vorhandenes Guthaben des Teams für eingehende SMS zurücklegen. Geben Sie unter <strong>Zusätzliches Guthaben für eingehende SMS</strong> einen Betrag ein und drücken Sie <strong>Guthaben reservieren</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Eine Nummer pausieren oder freigeben",
+    "steps": [
+      "Öffnen Sie die Nummer über <strong>Admin</strong> › <strong>Telefonnummern</strong>.",
+      "Drücken Sie unter <strong>Pausieren oder freigeben</strong> <strong>Versand pausieren</strong> oder bei einer Nummer nur für Anrufe <strong>Anrufe pausieren</strong>. Die monatliche Miete läuft weiter.",
+      "Um die Nummer aufzugeben, drücken Sie <strong>Nummer freigeben</strong>. Künftige Anrufe und Nachrichten hören auf, und Sie bekommen womöglich nicht dieselbe Nummer zurück."
+    ],
+    "after": [
+      "<strong>Nummer bearbeiten</strong> unter <strong>Nummerndetails</strong> ändert ihren Namen und ihre Beschreibung. Änderungen werden automatisch gespeichert."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Eine Nummer wird jeden Monat berechnet. SMS und Anrufe kommen zusätzlich hinzu.",
+      "Eine lange SMS kann in mehrere berechnete Teile aufgeteilt werden.",
+      "Eine freigegebene Nummer kann keine Anrufe annehmen und keine SMS senden oder empfangen.",
+      "Notrufe und Anruferkennung sind Einstellungen des Anbieters. Nessie verwaltet sie nicht."
+    ]
+  }
+}

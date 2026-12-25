@@ -27,7 +27,7 @@
       "items": [
         "<strong>Iarr, agus aimsíonn sé an doiciméad.</strong> Cuardaíonn gníomhaire na doiciméid a bhfuil cead aige iad a léamh agus freagraíonn sé astu.",
         "<strong>Féach air ag scríobh.</strong> Nuair a scríobhann gníomhaire tuarascáil, feiceann tú an téacs ag teacht de réir mar a scríobhann sé. Cuir stad air am ar bith agus ní shábháiltear rud ar bith.",
-        "<strong>Cúntóir in aice le gach doiciméad.</strong> Brúigh <strong>Cúntóir</strong> ar aon doiciméad oscailte agus iarr athrú; cuireann an gníomhaire an leathanach a bhfuil tú ag féachaint air in eagar.",
+        "<strong>Cúntóir ar gach doiciméad.</strong> Brúigh <strong>Cúntóir an leathanaigh</strong> ar aon doiciméad oscailte agus iarr athrú; cuireann an gníomhaire in eagar an leathanaigh a bhfuil tú ag féachaint air.",
         "<strong>Spreadsheets beo.</strong> Líonann gníomhaire spreadsheet nó glanann sé suas é agus tú ag faire ar na cealla ag athrú, agus feiceann gach duine cé atá ann."
       ]
     },
@@ -61,7 +61,7 @@
         "Tarraing cúpla comhad isteach ann: liosta praghsanna, conradh, nótaí na míosa seo caite.",
         "I gcomhrá, iarr ar do Chúntóir Pearsanta iad a léamh agus achoimre aon leathanaigh a scríobh isteach sa fhillteán céanna. Féach air ag scríobh.",
         "Oscail an achoimre, brúigh <strong>Cuir in eagar</strong> agus athraigh líne amháin. Ansin oscail <strong>Stair na leaganacha</strong> chun an dá leagan a fheiceáil.",
-        "Cliceáil go deas ar an achoimre, roghnaigh <strong>Roinnt…</strong> agus roinn le comhghleacaí é."
+        "Cliceáil ar dheis ar an achoimre, roghnaigh <strong>Roinn</strong> agus roinn le comhghleacaí é."
       ],
       "after": [
         "Míneofar gach céim sna treoracha: <documents>Doiciméid</documents>, <spreadsheets>Spreadsheets</spreadsheets> agus <folderSync>Sioncrónaigh doiciméid le do ríomhaire</folderSync>."

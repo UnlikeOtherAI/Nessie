@@ -3,7 +3,7 @@
     "title": "Wer die Abrechnung sehen kann",
     "text": [
       "Öffnen Sie <strong>Admin</strong> → <strong>Guthaben und Abrechnung</strong> oder folgen Sie dem Abrechnungslink in einer Benachrichtigung oder einem Zugriffshinweis.",
-      "Organisationsinhaber und Administratoren können die Rechnung, Guthaben, Abonnements und den Zahlungsverlauf für alle Teams der Organisation sehen. Wenn Sie nur ein Team verwalten, wechseln Sie zu diesem Team und öffnen Sie <strong>Guthaben und Abrechnung</strong>, um dessen <strong>Teamnutzung</strong> zu sehen. Nur die für die Organisationsabrechnung zuständigen Personen können das gemeinsame Guthaben einsehen oder Zahlungen vornehmen."
+      "Organisationsinhaber und Administratoren sehen die Rechnung, Credits, Abos und den Zahlungsverlauf für alle Teams der Organisation. Wenn Sie nur ein Team verwalten, wechseln Sie zu diesem Team und öffnen <strong>Guthaben und Abrechnung</strong>, um dessen <strong>Teamnutzung</strong> zu sehen. Organisationsinhaber und Administratoren sind die Abrechnungsverantwortlichen der Organisation: Nur sie sehen das gemeinsame Guthaben oder leisten Zahlungen."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Wenn Sie eine App-Store-Version von Nessie verwenden, öffnen Sie Ihr Team in einem Webbrowser, um Zahlungen vorzunehmen."
     ]
   },
+  "trial": {
+    "title": "Die kostenlose Testphase nutzen",
+    "text": [
+      "Eine neue Organisation beginnt mit einer kostenlosen Testphase für die Person, die sie anlegt. Die Testphase deckt nur deren Platz ab: Bezahlte Arbeit wie KI und Cloud-Browser braucht weiterhin Credits.",
+      "Eine Erinnerung unter <strong>Benachrichtigungen</strong> nennt den Tag, an dem die Testphase endet, und bietet <strong>Abrechnung einrichten</strong> an. Nur Personen, die die Abrechnung verwalten, sehen sie. Sie können sie ausblenden; sie kommt am nächsten Tag wieder."
+    ],
+    "items": [
+      "Wer während der Testphase jemanden einlädt, beendet den kostenlosen Zeitraum. Bevor die Einladung wirkt, ist eine Zahlung für jeden aktuellen Platz und den neuen nötig. Sie werden beim Senden der Einladung gefragt, nicht erst, wenn sie angenommen wird.",
+      "Endet die Testphase ohne Zahlung, ersetzt ein Hinweis die Seiten Ihres Teams. Abrechnungsverantwortliche können von dort aus die Abrechnung einrichten; alle anderen werden gebeten, einen Organisationsinhaber oder Administrator zu fragen. Die Arbeit des Teams bleibt erhalten.",
+      "Die kostenlosen Tage werden später nicht berechnet."
+    ]
+  },
   "seats": {
     "title": "Plätze und Einladungen",
     "text": [
       "Die Anzahl benötigter Plätze hängt von Ihrem Tarif ab. Bei einem Tarif mit fester Platzanzahl kann für eine Einladung ein freier Platz erforderlich sein. Wenn Nessie meldet, dass keine Plätze verfügbar sind, brechen Sie eine nicht mehr benötigte Einladung ab oder wenden Sie sich an den Support, um weitere Plätze zu erhalten.",
-      "Wenn zum Senden oder erneuten Senden eine Zahlung erforderlich ist, folgen Sie dem nächsten Schritt in der Einladung. Ein Organisationsinhaber oder Administrator kann <strong>Guthaben und Abrechnung</strong> öffnen, die Zahlung abschließen und anschließend zurückkehren, um die Einladung erneut zu senden."
+      "Wenn zum Senden oder erneuten Senden eine Zahlung erforderlich ist, folgen Sie dem nächsten Schritt in der Einladung. Ein Organisationsinhaber oder Administrator kann <strong>Guthaben und Abrechnung</strong> öffnen, die Zahlung abschließen und anschließend zurückkehren, um die Einladung erneut zu senden.",
+      "Ob Sie die Anzahl der Plätze wählen, hängt vom Tarif ab. <strong>Zu kaufende Sitze</strong> erscheint nur bei einem Tarif mit festen Plätzen. Ein Abrechnungszeitraum führt die Plätze als <strong>Feste Platzzahl</strong> oder <strong>Automatische Platzzahl</strong> auf und zeigt, wie viele in jedem Teil des Monats galten. Ein <guests>Gast</guests> belegt einen bezahlten Platz wie jedes Mitglied."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Wenn das Guthaben aufgebraucht ist, wird Arbeit, für die Guthaben nötig ist, angehalten. Wählen Sie, sofern angeboten, <strong>Guthaben anfordern</strong>, um die Abrechnungsverantwortlichen zu benachrichtigen, oder wenden Sie sich an die Teamadministration. Sobald Guthaben verfügbar ist, wiederholen Sie die Aktion selbst."
     ]
   },
+  "usage": {
+    "title": "Sehen, was berechnet und genutzt wurde",
+    "text": [
+      "<strong>Guthaben und Abrechnung</strong> zeigt Personen, die die Abrechnung der Organisation verwalten, und den Administratoren eines Teams etwas anderes."
+    ],
+    "items": [
+      "Organisationsinhaber und Administratoren sehen <strong>Bisherige Kosten</strong> mit den Positionen und das <strong>Credit-Guthaben</strong> mit einem Betrag, der für laufende Arbeit reserviert ist. Jede Zahl zeigt, wann sie erfasst wurde.",
+      "Um einen Monat im Detail zu sehen, drücken Sie <strong>Rechnungszeiträume anzeigen</strong> und dann <strong>Zeitraum anzeigen</strong>. Es zeigt die Abo-Positionen, <strong>Nutzungsgebühren</strong> mit den Credits, die jede verbraucht hat, den Anfangs- und Endstand sowie alle Dokumente, dazu eine <strong>Nutzungsübersicht</strong>, wenn eine verfügbar ist.",
+      "Inhaber und Administratoren eines Teams, die die Abrechnung der Organisation nicht verwalten, sehen eine Seite mit dem Titel <strong>Teamnutzung</strong> für das Team, in dem sie sind, mit <strong>Erfasste Aktivität</strong>, <strong>Erfasster Credit-Verbrauch</strong> nach Quelle und <strong>Aufbewahrte Team-Credit-Historie</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Creditbudgets",
     "text": [
-      "Creditbudgets stoppen kostenpflichtige Arbeit nie; das tut nur aufgebrauchtes Guthaben. Ein Kreditziel für einen Lauf oder als Standard eines Agenten ist eine Empfehlung: Der Agent versucht, darin zu bleiben, und erledigt die Arbeit trotzdem.",
-      "Inhaber, Admins und Abrechnungsverantwortliche sehen jedes Budget und seinen Verbrauch unter <strong>Admin</strong> → <strong>Operative Nutzung</strong>. Wenn ein älteres Budget angibt, dass es kostenpflichtige Arbeit am Limit stoppt, wählen Sie in seiner Zeile eine andere Regel oder drücken Sie <strong>Löschen</strong>."
+      "Credit-Budgets stoppen bezahlte Arbeit nie; nur ein Leerlaufen der Credits tut das. Ein Agent kann für jeden Lauf ein Standard-Credit-Ziel haben. Das ist ein Hinweis: Der Agent versucht, darin zu bleiben, und schließt die Arbeit trotzdem ab. Die Web-App hat dafür kein Feld; bitten Sie daher Ihren Personal Assistant, es zu setzen, oder nutzen Sie eine verbundene App, die Agenten ändern darf.",
+      "Inhaber, Administratoren und Abrechnungsverantwortliche sehen jedes Budget und was es ausgegeben hat, unter <strong>Admin</strong> → <strong>Operative Nutzung</strong>, auf einer Seite mit dem Titel <strong>Nutzung und Limits</strong>. Sagt ein älteres Budget, dass es bezahlte Arbeit bei seinem Limit stoppt, kann ein Abrechnungsverantwortlicher in dessen Zeile <strong>Übernehmen</strong> oder <strong>Kein Limit in diesem Bereich</strong> wählen oder auf <strong>Löschen</strong> drücken."
+    ]
+  },
+  "storage": {
+    "title": "Gespeicherte Dateien begrenzen",
+    "text": [
+      "Gespeicherte Dateien haben ein eigenes Speicherlimit, getrennt von den Credits. Organisationsinhaber und Administratoren legen es fest."
+    ],
+    "steps": [
+      "Wechseln Sie zum gewünschten Team, öffnen Sie dann <strong>Admin</strong> → <strong>Operative Nutzung</strong> und suchen Sie <strong>Speicherkontingente</strong>.",
+      "Jede Zeile zeigt, wie viel gespeichert ist: für die Organisation, das gewählte Team und jedes Projekt dieses Teams.",
+      "Tippen Sie neben einer Zeile ein Limit in GB ein und verlassen Sie das Feld. Es wird von selbst gespeichert. Lassen Sie es leer für unbegrenzt."
+    ],
+    "after": [
+      "Für jede neue Datei gilt ein Limit: das des Teams, wenn es eines hat, sonst das des Projekts, sonst das der Organisation. Eine Datei, die den Speicher über dieses Limit hinaus belegen würde, wird abgelehnt. Credit-Budgets ändern Speicherlimits nicht."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Wenn sich ein Angebot ändert, wählen Sie <strong>Aktualisierte Optionen prüfen</strong> und treffen Sie Ihre Auswahl erneut. Wenn die automatische Aufladung stoppt, prüfen Sie die Zahlungsmethode und den nächsten Schritt in der Abrechnungsbenachrichtigung."
     ]
   },
+  "addOns": {
+    "title": "Abonnements und Zusatzleistungen verwalten",
+    "text": [
+      "Wenn unter <strong>Guthaben und Abrechnung</strong> die Option <strong>Abonnements und Zusatzleistungen</strong> erscheint, können Organisationsinhaber und Administratoren verfügbare Angebote und aktuelle Abonnements prüfen. Wenn Sie eine Zusatzleistung kündigen, prüfen Sie <strong>Endet am</strong> und wählen Sie dann <strong>Kündigung bestätigen</strong>."
+    ]
+  },
   "history": {
     "title": "Abrechnungszeitraum prüfen oder Rechnung herunterladen",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Wenn der Verlauf noch abgeglichen wird, wählen Sie <strong>Verlauf aktualisieren</strong>, um erneut zu prüfen. Wenn getrennte Verläufe für <strong>Live-Abrechnung</strong> und <strong>Sandbox · Testzahlungen</strong> angezeigt werden, wählen Sie den gewünschten Verlauf."
-    ]
-  },
-  "addOns": {
-    "title": "Abonnements und Zusatzleistungen verwalten",
-    "text": [
-      "Wenn unter <strong>Guthaben und Abrechnung</strong> die Option <strong>Abonnements und Zusatzleistungen</strong> erscheint, können Organisationsinhaber und Administratoren verfügbare Angebote und aktuelle Abonnements prüfen. Wenn Sie eine Zusatzleistung kündigen, prüfen Sie <strong>Endet am</strong> und wählen Sie dann <strong>Kündigung bestätigen</strong>."
     ]
   },
   "recovery": {

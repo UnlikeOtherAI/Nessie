@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du opsætter teamet i et opdigtet designstudie, Juniper Studio. Til sidst har dit team sit eget navn og billede, to kolleger er inviteret, en af dem er administrator, og din profil viser dit foto og det navn, agenter kalder dig."
+    ],
+    "items": [
+      "En Nessie Cloud-konto, der ejer organisationen, fx den du lige har oprettet. Se <signUp>Kom i gang med Nessie Cloud</signUp>.",
+      "Mailadresserne på to kolleger.",
+      "Et billede i kvadratisk format til teamet og et foto af dig selv, som PNG- eller JPEG-filer. Teambilledet må højst være 1 MB."
+    ]
+  },
+  "name": {
+    "title": "1. Giv teamet et navn",
+    "text": [
+      "Dit navn og billede fortæller kolleger, hvilket team de er kommet ind i. Kun organisationsejere og -administratorer kan ændre dem."
+    ],
+    "steps": [
+      "I den venstre kolonne vælger du <strong>Admin</strong> og derefter <strong>Personer</strong>. Under <strong>Personer og organisation</strong> vælger du <strong>Teams</strong> og trykker på dit team. Fanen <strong>Generelt</strong> åbner.",
+      "I <strong>Teamnavn</strong> skriver du <strong>Juniper Studio</strong> og trykker på Enter. Siden siger <strong>Gemt</strong>.",
+      "Under <strong>Teamavatar</strong> trykker du på <strong>Upload billede</strong> og vælger dit teambillede. Det nye billede vises ved siden af knappen."
+    ],
+    "after": [
+      "Teamskifteren viser nu Juniper Studio og dets billede."
+    ]
+  },
+  "invite": {
+    "title": "2. Inviter to kolleger",
+    "text": [
+      "Angiv, hvad nye medlemmer må åbne, før du inviterer nogen. Medlemmer kan altid bruge Docs og Kanaler."
+    ],
+    "steps": [
+      "Vælg <strong>Admin</strong>, og derefter <strong>Personer</strong>. På fanen <strong>Medlemmer</strong> åbner du <strong>Standardindstillinger for teamsektioner</strong> og sætter <strong>Dev</strong> til <strong>Nægt</strong>, fordi ingen i studiet skriver software. Lad de andre sektioner stå, som de er.",
+      "Tryk på <strong>Inviter personer</strong> og vælg <strong>Inviter via e-mail</strong>. Indtast <strong>sam@example.com</strong> i <strong>Mail</strong> med din kollegas rigtige adresse, skriv derefter <strong>Sam</strong> i <strong>Navn (valgfrit)</strong>, og tryk på <strong>Send invitation</strong>. En besked siger <strong>Invitation sendt</strong>.",
+      "Inviter din anden kollega på samme måde, med deres adresse og navnet <strong>Priya</strong>.",
+      "Åbn fanen <strong>Ventende invitationer</strong>. Begge invitationer står på listen, indtil dine kolleger accepterer dem i deres mail."
+    ]
+  },
+  "admin": {
+    "title": "3. Gør en kollega til administrator",
+    "text": [
+      "Personer, du inviterer, kommer ind som medlemmer. Sam skal hjælpe dig med at drive teamet, så Sam bliver administrator. Gør dette, når Sam har accepteret invitationen."
+    ],
+    "steps": [
+      "På fanen <strong>Medlemmer</strong> trykker du på Sam.",
+      "Under <strong>Rolle</strong> vælger du <strong>Admin</strong>. Ændringen gemmes, når du vælger den."
+    ],
+    "after": [
+      "Sams række under <strong>Medlemmer</strong> viser nu <strong>Admin</strong>. Priya er stadig <strong>Medlem</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Opsæt din profil",
+    "steps": [
+      "Åbn din kontomenu og vælg <strong>Dine indstillinger</strong>, og derefter <strong>Profil</strong>, hvis den ikke allerede er åben.",
+      "Under dit foto trykker du på <strong>Erstat foto</strong> (der står <strong>Upload foto</strong>, hvis der ikke er et), vælger din fil, placerer den og trykker på <strong>Gem foto</strong>. Dit nye foto vises.",
+      "Under <strong>Hvordan du vises</strong> skriver du, hvad agenter skal kalde dig, i <strong>Navn eller tiltaleform</strong>, fx <strong>Alex</strong>, og trykker på <strong>Gem</strong>. Siden siger <strong>Gemt.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Teamskifteren viser <strong>Juniper Studio</strong> med dit billede. <strong>Admin</strong> → <strong>Personer</strong> viser dig og viser Sam og Priya, når de har accepteret."
+    ],
+    "items": [
+      "En invitation blev ikke sendt, fordi Nessie beder om betaling eller siger, at alle pladser er i brug: se <seats>Pladser og invitationer</seats>.",
+      "En invitation viser <strong>Venter på en organisationsadministrator om at godkende den.</strong>: din loginudbyder skal godkende den først. Se <approval>Invitationer, der venter på godkendelse</approval>."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<firstChannel>Start en kanal, tal, svar i en tråd og ring</firstChannel>.",
+      "<roles>Vælg det rette adgangsniveau</roles> forklarer hver rolle og sektionsindstilling.",
+      "<teams>Teams og din organisation</teams> dækker organisationens navn, logo, farver og flere teams.",
+      "<yourSettings>Dine indstillinger</yourSettings> dækker notifikationer, udseende og tilsluttede konti."
+    ]
+  }
+}

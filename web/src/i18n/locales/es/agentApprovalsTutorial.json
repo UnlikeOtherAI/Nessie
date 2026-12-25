@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Qué vas a hacer",
+    "text": [
+      "Vas a dejar que el agente de una cafetería escriba un correo a un cliente, y ese correo solo sale cuando tú lo digas. Aprobarás uno, rechazarás otro y encontrarás ambas decisiones. Nessie te pregunta antes de cada correo que un agente escribe desde su propia dirección. Tú activas esa capacidad y no hay ningún ajuste aparte que elegir."
+    ],
+    "items": [
+      "Tener un agente que hayas creado. Este tutorial usa Menu writer, de <firstAgent>Crea tu primer agente</firstAgent>.",
+      "El correo debe estar configurado en tu Nessie. Si no lo está, los <email>ajustes de correo</email> del agente dicen <strong>El correo aún no está disponible aquí.</strong>",
+      "Ser propietario o administrador de la organización para leer el registro de auditoría en el último paso. Consulta los <roles>niveles de acceso</roles>.",
+      "Tener una dirección de correo propia que haga de cliente."
+    ]
+  },
+  "allow": {
+    "title": "1. Deja que el agente escriba correos",
+    "steps": [
+      "Abre <strong>Admin</strong>, luego <strong>Agentes</strong>, elige <strong>Compartidos</strong> y selecciona Menu writer. Pulsa <strong>Avanzado</strong>, luego <strong>Acceso</strong>, y ve a <strong>Correo</strong>. Verás la dirección de correo del agente.",
+      "Activa <strong>Recibir correo</strong>. Ahora las personas de tu equipo pueden escribir al agente, y el siguiente interruptor queda disponible.",
+      "Activa <strong>Puede escribir correos para que tú los envíes</strong>. Debajo leerás <strong>Tú pulsas Enviar en cada uno.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Pide un correo y apruébalo",
+    "steps": [
+      "En la parte superior de la página del agente, pulsa <strong>Abrir conversación</strong>. Envía esto, escribiendo tu propia dirección donde dice [tu dirección]: «Envía un correo a [tu dirección] con el asunto Tu pedido de catering. Di que entregaremos 20 almuerzos el viernes a las 12:00 y firma como la cafetería.»",
+      "Espera a la tarjeta titulada <strong>Correo que se enviará</strong>. Lee a quién va, el asunto y el mensaje. Todavía no se ha enviado nada.",
+      "Pulsa <strong>Enviar correo</strong>. La tarjeta se cierra, Menu writer sigue trabajando y el correo llega a tu dirección."
+    ],
+    "after": [
+      "Una tarjeta que nadie responde caduca a los 30 minutos, y entonces no se envía nada."
+    ]
+  },
+  "decline": {
+    "title": "3. Rechaza uno",
+    "steps": [
+      "En la misma conversación, envía: «Envía otra vez el correo a esa misma dirección para decir que, a partir de ahora, la entrega es gratis.» Aparece una nueva tarjeta <strong>Correo que se enviará</strong>.",
+      "Pulsa <strong>Cancelar</strong>. La tarjeta se cierra y el correo no se envía. Para obtener otro mensaje, dile a Menu writer qué debe cambiar."
+    ]
+  },
+  "history": {
+    "title": "4. Encuentra tus decisiones",
+    "text": [
+      "La tarjeta no se queda en la conversación cuando la respondes. El registro de auditoría guarda el historial."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong>, luego <strong>Seguridad</strong> y después <strong>Registro de auditoría</strong>. Esto requiere ser propietario o administrador de la organización.",
+      "Busca las entradas <strong>Aprobación aceptada</strong> y <strong>Aprobación rechazada</strong>. Puedes acotar la lista con <strong>Qué</strong>. Pulsa una entrada para ver quién decidió y cuándo."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que funcionó",
+    "text": [
+      "Has terminado cuando el primer correo está en tu bandeja de entrada, el segundo nunca llega y el registro de auditoría muestra ambas decisiones. Si no aparece ninguna tarjeta, revisa lo siguiente."
+    ],
+    "items": [
+      "El agente dice que no puede enviar correos. Comprueba que <strong>Recibir correo</strong> y <strong>Puede escribir correos para que tú los envíes</strong> estén activados. Consulta <email>su dirección de correo</email>.",
+      "No creaste tú el agente. La tarjeta es para que la responda su propietario. Consulta <ownership>quién puede cambiar un agente</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<cards>Responde a lo que pide un agente</cards>, incluidos otros tipos de tarjeta.",
+      "<audit>Busca en el registro de auditoría</audit>.",
+      "<customer>Responde a los clientes desde una sola bandeja de entrada</customer>."
+    ]
+  }
+}

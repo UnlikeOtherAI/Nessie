@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Što ćete raditi",
+    "text": [
+      "Postavit ćete balončić za chat na svoju web-stranicu, pustiti agenta da odgovara posjetiteljima iz vaših vlastitih bilješki, zatim preuzeti razgovor i sami odgovoriti. Imat ćete jedan radni kanal čije poruke stižu u pristiglu poštu odjeljka Clients. Primjer je kafić Juniper Café."
+    ],
+    "items": [
+      "Web-stranica koju možete uređivati ili netko tko može u nju zalijepiti jedan redak koda.",
+      "Prostor u Dokumentima s <strong>Vidljivost</strong> postavljenom na <strong>Organizacija</strong>, koji sadrži objavljenu stranicu s vašim radnim vremenom. Pogledajte <space>Stvorite prostor</space> i <publish>Pišite i objavite</publish>.",
+      "Svaki član tima može obaviti ostale korake."
+    ]
+  },
+  "create": {
+    "title": "1. Stvorite chat",
+    "steps": [
+      "Otvorite <strong>Clients</strong> i odaberite <strong>+</strong> pored <strong>Pristigla pošta</strong>. Otvara se dijaloški okvir <strong>Dodaj kanal</strong>.",
+      "Pod <strong>Chat na web-stranici</strong> odaberite <strong>Dodaj chat na web-stranici</strong>. Kratki obrazac zamjenjuje popis kanala.",
+      "Nazovite ga <strong>Juniper Café web-stranica</strong>, upišite adresu svoje web-stranice pod <strong>Za koju web-stranicu je?</strong> i odaberite <strong>Stvori</strong>. Upišite adresu točno kako je posjetitelji vide, bez https://, jer se www.juniper.example i juniper.example broje kao dvije stranice. Otvara se stranica dizajna chata s pregledom."
+    ]
+  },
+  "agent": {
+    "title": "2. Neka agent odgovara",
+    "text": [
+      "Nessie ima ugrađenog agenta Support. On odgovara samo iz mapa koje mu date i predaje chat vašem timu kad odgovora nema."
+    ],
+    "steps": [
+      "Pod <strong>Tko odgovara</strong> odaberite <strong>Neka Support automatski odgovara</strong>. Support se pojavljuje pod <strong>Agenti</strong> s ulogom <strong>Odgovara automatski</strong>.",
+      "Pod <strong>Odgovori iz ovih mapa</strong> odaberite svoj prostor pod <strong>Dodaj mapu</strong>. Njegov naziv pojavljuje se iznad popisa."
+    ]
+  },
+  "install": {
+    "title": "3. Postavite ga na svoju web-stranicu",
+    "steps": [
+      "Pod <strong>Postavite na svoju web-stranicu</strong> odaberite <strong>Kopiraj kôd</strong> i zalijepite redak na svoju stranicu neposredno prije zatvarajuće oznake body, zatim objavite stranicu. Tko upravlja stranicom, to može učiniti umjesto vas.",
+      "Otvorite svoju web-stranicu, kliknite balončić za chat i pošaljite <strong>Jeste li otvoreni u nedjelju?</strong>. Odgovor Supporta pojavljuje se u chatu, a status na stranici dizajna mijenja se i kaže da je chat aktivan na vašoj stranici."
+    ]
+  },
+  "answer": {
+    "title": "4. Odgovorite sami",
+    "steps": [
+      "Otvorite <strong>Clients</strong> › <strong>Pristigla pošta</strong> › <strong>Nedodijeljeno</strong> i otvorite razgovor. Na vrhu razgovora piše da su automatski odgovori uključeni.",
+      "Odaberite <strong>Preuzmi</strong>. Agent prestaje odgovarati u ovom razgovoru.",
+      "Pod <strong>Odgovori</strong> upišite <strong>Da, u nedjelju smo otvoreni od devet do dva.</strong> i odaberite <strong>Pošalji</strong>. Posjetitelj vidi vašu poruku u chatu na vašoj web-stranici."
+    ],
+    "after": [
+      "Da razgovor vratite Supportu, odaberite <strong>Nastavi automatske odgovore</strong>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite je li radilo",
+    "text": [
+      "Posjetiteljevo pitanje, odgovor agenta i vaš odgovor nalaze se u jednom razgovoru pod <strong>Pristigla pošta</strong>. Ako nešto nedostaje:"
+    ],
+    "items": [
+      "<strong>Nema balončića na vašoj web-stranici.</strong> Adresa pod <strong>Čuvajte ga na sigurnom</strong> mora se točno podudarati s vašom stranicom. Kad stranicu odbiju, stranica dizajna to navodi i nudi gumb za dodavanje. <website>Postavite chat na svoju web-stranicu</website> ima više.",
+      "<strong>Support ne odgovara.</strong> Status na stranici dizajna kaže kad nije odabrana nijedna mapa ili nijedan agent ne odgovara. Provjerite je li stranica u vašem prostoru objavljena, kako bi Nessie mogao pretraživati."
+    ]
+  },
+  "next": {
+    "title": "Što slijedi",
+    "items": [
+      "<services>Tko može odgovarati i što agenti smiju raditi</services>",
+      "<inbox>Dodjeljujte, rješavajte i pišite razgovore</inbox>",
+      "<crm>Vodite evidenciju o osobama koje pišu</crm>",
+      "<outreach>Pošaljite jednu poruku popisu kontakata</outreach>"
+    ]
+  }
+}

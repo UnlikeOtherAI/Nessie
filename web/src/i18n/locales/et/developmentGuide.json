@@ -75,7 +75,7 @@
       "Kirjelda ülesannet jaotises <strong>Mida Codex peaks tegema?</strong> ja vajuta <strong>Alusta</strong>.",
       "Dialoog näitab <strong>Codexi käivitamine kohas …</strong> ja avab seejärel seansi. Saada järelpäringuid, vajuta <strong>Katkesta</strong>, et peatada käik, ja <strong>Sulge</strong>, et seanss lõpetada, nagu iga teise seansi puhul."
     ],
-    "assistant": "Vali Personal Assistanti mudel selle <strong>Settings → Model</strong> alt. Kui mudel töötab kohalikus hostis, kontrolli, et host oleks võrgus. Käivitusdialoog kasutab valitud arvutis Codexit. Kui käivitamine vajab heakskiitu või Nessie ei tea, kas Codex käivitus, vali <strong>Open the conversation</strong> ja kontrolli enne uut katset assistendi vastust.",
+    "assistant": "Vali Personal Assistanti mudel jaotises <strong>Teave → Mudel</strong>. Kui see mudel töötab kohalikus serveris, kontrolli, et server on võrgus. Kui koodiseanss vajab kinnitust või Nessie ei saa aru, kas see alustas, vali <strong>Open the conversation</strong> ja vaata assistendi vastust enne uuesti alustamist.",
     "before": "Luba oma Personal Assistant arvutis jaotises <strong>Agents</strong>. Kui <strong>New session</strong> pole saadaval, järgi arvuti lehel kuvatud teadet. Too võrguühenduseta arvuti tagasi võrku, jätka Nessie Computeris pausil arvutiga või lisa puuduv lubatud kaust. Kui käivituspäring ei jõudnud Nessieni ja dialoog pakub valikut <strong>Try again</strong>, kasuta seda sama päringu kordamiseks. Kui arvuti ei saa kausta avada, paranda alamkausta nimi või vali teine kaust ja käivita seanss uuesti."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Arvuti vahekaart Inimesed Nessies: lüliti kõigile meeskonnas, omanik ja inimene õigusega Võib kasutada ning projekt.",
       "caption": "Inimesed otsustab, kes arvutit kasutada tohib; Agendid otsustab, millised agendid."
     }
+  },
+  "unattended": {
+    "title": "Lase agentidel tickete töödelda, kui sa pole kohal",
+    "text": [
+      "Agendi sisselülitamine arvutil on luba tickette seal töödelda. Eraldi luba andma ega uuendama ei pea."
+    ],
+    "steps": [
+      "Ava arvuti jaotises <strong>Admin</strong> › <strong>Arvutid</strong> ja vali <strong>Agendid</strong>.",
+      "Lülita sisse agent, mis töötleb sinu tickette.",
+      "Seadista ticketite töövoog projekti tahvlil nupuga <strong>Seadista projektijuhiga</strong>.",
+      "Agendi töö peatamiseks sellel arvutil lülita ta uuesti välja. Ta ei saada sinna enam käske ja sulgeb arvutis oma ticketiseansid."
+    ],
+    "after": [
+      "Ticketitöö käib arvuti konto all, selle konto Giti ja koodimise sisselogimistega. Insenerialased küsimused ja kinnitused tulevad ikka sulle, kui arvuti omanik pole lubanud ticketiagendil ise oma küsimustele vastata. Agendi saad peatada ainult selle välja lülitades: pärast mõnda tundi või kulutuse summat ta töö ei lõpe.",
+      "Arvuti vahekaardi <strong>Tegevus</strong> loend <strong>Standing access</strong> hoiab ainult varasemaid kirjeid. Seal pole vaja midagi seadistada."
+    ]
   }
 }

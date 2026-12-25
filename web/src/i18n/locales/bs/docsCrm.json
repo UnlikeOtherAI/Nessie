@@ -150,5 +150,89 @@
     "text": [
       "Ako dijalog za kreiranje kaže da zahtjev čeka rezultat, upotrijebite <strong>Pokušaj ponovo</strong> u tom dijalogu. Nessie provjerava isti zahtjev i drži njegove detalje zaključanim dok ne sazna rezultat. Sačekajte izvorni rezultat prije kreiranja novog zapisa."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Uvezite kontakte iz spreadsheeta",
+    "text": [
+      "Koristite ovo za listu koju već vodite u spreadsheetu. Potrebno je da su evidencije kupaca postavljene za izabrani tim."
+    ],
+    "steps": [
+      "Otvorite <strong>Dodajte kontakte</strong>, izaberite <strong>Uvezi</strong>, pa <strong>Datoteka</strong>. Otpremite CSV, XLSX, XLS ili ODS datoteku s redom zaglavlja, ili izaberite <strong>Koristi spreadsheet sačuvan u Dokumentima</strong>, pronađite ga i izaberite. Sačuvan spreadsheet se čita onakav kakav je bio kad je sačuvan; kasnije izmjene nisu uključene.",
+      "Ako Nessie ne može utvrditi šta kolone sadrže, traži da <strong>Recite šta sadrži svaka kolona.</strong> Za svaku kolonu izaberite polje, <strong>Izostavi</strong> ili <strong>Novi podatak…</strong>. Jedna kolona mora sadržavati naziv. Koristite <strong>Promijeni radni list ili red zaglavlja</strong> ako je pročitao pogrešan.",
+      "Pregledajte pronađene osobe. Odznačite svakoga koga ne želite, pretražite pomoću <strong>Traži među ovim osobama</strong> i otvorite <strong>Prikaži ih</strong> da vidite redove koji se ne mogu dodati, na primjer lošu adresu e-pošte ili broj telefona bez pozivnog broja države. <strong>Promijeni</strong> pored kolona vraća na povezivanje.",
+      "Ako želite, izaberite spisak pod <strong>Dodaj na spisak</strong>, pa pritisnite <strong>Dodaj … kontakata</strong>. Osobe koje su već u vašim kontaktima ne dodaju se dvaput, ali se ipak pridružuju spisku.",
+      "Kad se završi, <strong>Pogledaj koje</strong> prikazuje što se dogodilo sa svakim redom. <strong>Otvori osobu</strong> prikazuje evidenciju, <strong>Ponovi ovaj red</strong> pokušava nesiguran red ponovo, a <strong>Preuzmi CSV s problemima</strong> čuva redove koji su imali greške."
+    ],
+    "after": [
+      "Jedan uvoz prima datoteku do 8 MB, 10.000 redova, 100 kolona i 20 radnih listova.",
+      "Zatvaranje dijaloga dok se dodaje pauzira uvoz. Ponovo otvorite <strong>Dodajte kontakte</strong> da <strong>Nastavi uvoz</strong> ili <strong>Izostavi ostalo</strong>. Redovi koje ste pripremili brišu se kad se uvoz završi ili otkaže, ili poslije 24 sata.",
+      "Nesiguran red možda već ima evidenciju. Provjerite svoj CRM prije nego što ga ponovo uvezete.",
+      "Ako CRM prvo mora odobriti novi podatak, ništa se ne upisuje dok ga tamo ne odobrite i ne pokušate ponovo.",
+      "Uvozi se mogu slati i preko <api>API-ja</api>, koji radi u vaše ime, s vašim dozvolama i istim koracima i ograničenjima. <connect>Povezana AI aplikacija</connect> također ga može pokrenuti."
+    ]
+  },
+  "peopleList": {
+    "title": "Pronađite osobe na listi",
+    "text": [
+      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Ljudi</strong> prikazuje ime svake osobe: <strong>Naziv</strong>, <strong>Kanali</strong>, <strong>Faza životnog ciklusa</strong>, <strong>E-pošta</strong>, <strong>Telefon</strong> i koliko razgovora je <strong>Otvoreno</strong>."
+    ],
+    "items": [
+      "<strong>Pretraži ljude</strong> gleda imena, adrese e-pošte i brojeve telefona. Skriveno je dok filtrirate po fazi.",
+      "Ako imate više timova, izaberite tim ili <strong>Svi timovi</strong>. U jednom timu, <strong>Sve faze životnog ciklusa</strong> sužava listu na jednu fazu.",
+      "Kontakti koji još nisu u vašem CRM-u navode se prvi, zatim oni <strong>U vašem CRM-u</strong>. <strong>Prikaži sve</strong> otvara ostale.",
+      "Kad lista prikazuje samo jedan nalog, oznaka <strong>Dostupan preko</strong> ga imenuje.",
+      "Svaki red ima <strong>Dodaj na spisak</strong>. Stranica ima <strong>Dodajte kontakte</strong> i <strong>Obrisano</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Dodajte prilagođena polja",
+    "text": [
+      "Prilagođena polja čuvaju ono što standardna evidencija ne sadrži, na primjer broj članstva ili datum ugovora. Otvorite <strong>Polja</strong> pri vrhu <strong>Ljudi</strong>, <strong>Firme</strong> ili <strong>Lokacije</strong>. Samo vlasnici i administratori tima mogu ih dodavati ili mijenjati."
+    ],
+    "steps": [
+      "Pritisnite <strong>Dodaj polje</strong>, dajte mu <strong>Naziv</strong> i izaberite <strong>Tip</strong>, na primjer <strong>Tekst</strong>, <strong>Broj</strong>, <strong>Datum</strong>, <strong>Da / ne</strong>, <strong>Izbor s liste</strong> ili <strong>Veza s evidencijom</strong>.",
+      "Za listu izbora dodajte ih pomoću <strong>Dodaj izbor</strong>. Uključite <strong>Može sadržavati više vrijednosti</strong> ako jedna evidencija može trebati nekoliko.",
+      "Dodajte <strong>Tekst pomoći</strong> da objasnite polje onome ko ga popunjava, pa pritisnite <strong>Sačuvaj</strong>."
+    ],
+    "after": [
+      "Tip polja ne može se mijenjati nakon kreiranja, a postojeći izbori ne mogu se ukloniti. <strong>Arhiviraj</strong> sakriva polje; njegove vrijednosti ostaju u historiji CRM-a. Neka polja upravlja CRM i ona su samo za čitanje."
+    ]
+  },
+  "crmStages": {
+    "title": "Promijenite faze životnog ciklusa na evidencijama",
+    "text": [
+      "Faze na evidenciji osobe pripadaju vašem CRM-u. Odvojene su od prodajnih faza koje koriste Primljena pošta i Izlazno sanduče, opisanih u <clients>vodiču za Klijente</clients>."
+    ],
+    "steps": [
+      "Otvorite izbor <strong>Faza životnog ciklusa</strong> na evidenciji i izaberite <strong>Uredi te faze životnog ciklusa</strong>, ako vam je ponuđeno.",
+      "Preimenujte fazu, izaberite joj ikonu i boju, uklonite je ili pritisnite <strong>Dodaj fazu</strong>. Može ih biti najviše 30.",
+      "Vaše promjene se čuvaju čim ih napravite. Uklonjene faze ostaju na historijskim evidencijama."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Spojite kontakt koji još nije u CRM-u",
+    "text": [
+      "Kad je neko napisao s nove adrese ili broja, taj kontakt možete spojiti s onim koji već imate, prije nego što napravite evidenciju ili bez nje."
+    ],
+    "steps": [
+      "Otvorite <strong>Još nije u vašem CRM-u</strong> i pritisnite <strong>Poveži</strong> da otvorite kontakt. Tu također možete <strong>Poveži s osobom</strong> ili <strong>Napravi osobu</strong>.",
+      "Pod <strong>E-pošte i brojevi</strong> pritisnite <strong>Spoji u…</strong> i pretražite po imenu, adresi ili broju kontakt koji je ista osoba.",
+      "Izaberite <strong>Zadrži ovaj kontakt</strong> ili <strong>Zadrži ovaj zapis</strong>. Označite <strong>Spoji i zapise u DeepCRM-u</strong> ako oba imaju zapis koji želite spojiti, pa pritisnite <strong>Spoji</strong>."
+    ],
+    "after": [
+      "<strong>Razdvoji</strong> poništava spajanje. Historija kontakta pokazuje šta je spojeno. Spojiti ih može samo upravitelj svakog kanala kroz koji su kontakti stigli.",
+      "Da odvojite jednu adresu ili broj, otvorite njegov meni i izaberite <strong>Premjesti u novi kontakt</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Pregledajte druge vrste zapisa",
+    "text": [
+      "Vaš CRM može čuvati i druge vrste zapisa osim osoba, firmi i lokacija. Koje vrste postoje zavisi od CRM-a vašeg tima."
+    ],
+    "steps": [
+      "Otvorite zapis, idite na <strong>Detalji</strong> i pritisnite <strong>Otvori imenik zapisa</strong>. Administratori mogu otvoriti i <strong>Polja</strong>, zatim <strong>Prilagođeni podaci</strong> i <strong>Vrste zapisa</strong>, i izabrati vrstu.",
+      "Koristite <strong>Pretraži zapise</strong> da pronađete jedan, ili <strong>Napravi zapis</strong> da dodate.",
+      "Pod <strong>Prikaži zapise</strong> prebacujte se između zapisa <strong>Aktivno</strong> i <strong>Obrisano</strong>."
+    ]
   }
 }

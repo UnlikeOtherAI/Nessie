@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Vad lön används till",
+    "text": [
+      "Lönen håller reda på vilka du betalar och på vilka villkor, sätter ihop varje löneomgång, låter den kontrolleras och godkännas och utfärdar lönebesked. Du betalar från ditt bankkonto och lämnar dina deklarationer själv eller via din lönetjänstleverantör. Nessie gör ingetdera."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "Öppna <strong>Ekonomi</strong> i ditt team. Välj <strong>Lön</strong> för löneomgångar, <strong>Personer i löneunderlaget</strong> för personer och anställningsavtal och <strong>Tid och frånvaro</strong> för arbetstid och ledighet.",
+      "Dina egna lönebesked, uppgifter och timmar finns under <strong>Ekonomi</strong> › <strong>Min lön och utlägg</strong>.",
+      "Arbetsgivare, avdelningar, godkännanderegler och löneroller finns under <strong>Ekonomiinställningar</strong>, som du öppnar från Ekonomi-menyn eller under <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Godkänn villkoren för Ekonomi och kontrollera att Ekonomi är öppet för dig: se <finance>Ekonomi: börja här</finance>. En person som ser Ekonomi i menyn har ändå ingen åtkomst till löner förrän hen har en löneroll."
+    ]
+  },
+  "setup": {
+    "title": "Ställ in arbetsgivare och avdelningar",
+    "text": [
+      "Du behöver rollen <strong>Lönekonfiguration</strong>. Varje arbetsgivare är ett företag som betalar ut lön till personer."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomiinställningar</strong> › <strong>Ställ in arbetsgivare och avdelningar</strong> och välj <strong>Lägg till en arbetsgivare</strong>.",
+      "Välj <strong>Land</strong> (ett av de 27 EU-länderna eller Storbritannien) och välj sedan <strong>Fortsätt</strong>. En arbetsgivares land kan inte ändras senare. Lägg i stället till en ny arbetsgivare.",
+      "Ange <strong>Juridiskt namn</strong>, <strong>Arbetsgivarregistrering</strong> och <strong>Lönetjänstleverantör</strong> och välj sedan <strong>Fortsätt</strong>.",
+      "Ställ in <strong>Löneintervall</strong> (månatligt eller veckovis), utbetalningsdag, vad som händer <strong>När utbetalningsdagen infaller på en helg</strong> och datumet under <strong>Gäller från</strong> och välj sedan <strong>Spara</strong>.",
+      "Öppna arbetsgivaren igen för att lägga till avdelningar: ange ett <strong>Namn</strong> och en <strong>Kostnadskod</strong> och välj <strong>Lägg till avdelning</strong>. När du tar bort en avdelning som har personer frågar Nessie var de ska flyttas."
+    ],
+    "after": [
+      "Under <strong>Ekonomiinställningar</strong> › <strong>Lön</strong> slår du på eller av <strong>En andra person måste godkänna</strong>, anger <strong>Avvikelse från förra gången (%)</strong> och sparar <strong>Återkommande poster</strong> (intäkter, avdrag eller arbetsgivarkostnader som du lägger till i löneomgångar med namn). Varje löneomgång behåller den godkännanderegel den började med."
+    ]
+  },
+  "roles": {
+    "title": "Roller",
+    "text": [
+      "Löneroller skiljs från roller i kassaboken. För att ge en roll öppnar du <strong>Ekonomiinställningar</strong> › <strong>Åtkomst</strong>, hittar <strong>Löneroller</strong>, väljer en <strong>Teammedlem</strong>, markerar rollerna och väljer <strong>Spara roll</strong>. För en godkännare väljer du också de avdelningar hen ansvarar för, eller <strong>Alla avdelningar, inklusive personer utan avdelning</strong>. För att ta bort en roll avmarkerar du den och sparar.",
+      "En teamadministratör som har fått delegerad lönebehörighet, eller en plattformsadministratör, kan tilldela roller. Om du ger en löneroll kan personen se vad andra får i lön."
+    ],
+    "terms": [
+      {
+        "term": "Lönadministratör",
+        "meaning": "Förbereder lönen: personer, anställningsavtal och löneomgångar."
+      },
+      {
+        "term": "Lön godkännare",
+        "meaning": "Granskar och godkänner löneomgångar för de avdelningar som tilldelats hen."
+      },
+      {
+        "term": "Lönekonfiguration",
+        "meaning": "Ställer in arbetsgivare, avdelningar, godkännanderegler och återkommande poster."
+      },
+      {
+        "term": "Redovisningskonsult (endast läsning)",
+        "meaning": "Läser lönenposter utan att ändra dem."
+      }
+    ],
+    "after": [
+      "En person kan ha flera roller. För att ladda ner arbetsunderlag behövs en egen exportbehörighet."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Om du är den enda administratören",
+    "text": [
+      "Om du är teamets enda ägare eller administratör kan du ge dig själv löneroller."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomiinställningar</strong> › <strong>Åtkomst</strong> och välj <strong>Dig själv</strong> som teammedlem under <strong>Löneroller</strong>.",
+      "Markera <strong>Lönadministratör</strong> för att förbereda löneomgångar och <strong>Lönekonfiguration</strong> för att ställa in arbetsgivare. För att godkänna dina egna omgångar markerar du också <strong>Lön godkännare</strong>.",
+      "Välj <strong>Spara roll</strong>.",
+      "Innan du startar din första löneomgång öppnar du <strong>Ekonomiinställningar</strong> › <strong>Lön</strong> och stänger av <strong>En andra person måste godkänna</strong>."
+    ],
+    "after": [
+      "Med den inställningen på kan personen som förberedde en omgång inte godkänna den. Om du ändrar inställningen ändras inte omgångar som redan finns."
+    ]
+  },
+  "people": {
+    "title": "Lägg till personerna du betalar",
+    "steps": [
+      "Öppna <strong>Personer i löneunderlaget</strong> under <strong>Ekonomi</strong> och välj <strong>Lägg till en person</strong>.",
+      "Välj arbetsgivaren, ange <strong>Lönenummer</strong> och <strong>Namn på lönebesked</strong>. Om du vill använder du <strong>Koppla en teammedlem (valfritt)</strong> så att hen kan logga in och se sina egna uppgifter. Välj <strong>Lägg till en person</strong>.",
+      "På personens sida väljer du <strong>Ändra lön eller anställningsavtal</strong>. Ange datumet då villkorenträder i kraft, befattning, land, valuta, <strong>Lönefrekvens</strong>, <strong>Grundlön per löneperiod</strong> och ett skäl och välj sedan <strong>Spara avtalsvillkor</strong>."
+    ],
+    "after": [
+      "För att rätta namnet på lönebeskedet senare väljer du <strong>Redigera namn på lönebesked</strong> och anger ett skäl. Lönebesked som redan har utfärdats behåller namnet de utfärdades med.",
+      "En kopplad medlem kan se lönebesked som slutförts medan hen är kopplad. <strong>Byt teammedlem</strong> ändrar kopplingen, och om du tar bort den upphör hens åtkomst."
+    ]
+  },
+  "payRuns": {
+    "title": "Kör löner",
+    "steps": [
+      "Under <strong>Lön</strong> väljer du <strong>Starta en löneomgång</strong> och väljer arbetsgivaren. Kontrollera de föreslagna veckodatumen eller månadsdatumen, justera perioden och <strong>Utbetalningsdag</strong> vid behov och välj valuta. För brittisk lön kontrollerar du också <strong>Betalningsdatum för brittisk skatt</strong>, som används för PAYE.",
+      "Öppna varje person och registrera hens lön. Välj <strong>Ange belopp för hand</strong> och ange varifrån siffrorna kommer, använd <strong>Beräkna lön</strong> där Nessie kan räkna ut beloppet eller hämta in belopp från en fil. För att använda en återkommande post väljer du <strong>Lägg till en återkommande lönepost</strong> och anger dess belopp.",
+      "Öppna <strong>Vad som har ändrats</strong> för att jämföra utbetald lön med den senaste slutförda omgången för samma arbetsgivare och valuta, och <strong>Summor</strong> för avdelningarnas delsummor. Du ser bara de personer och summor du har åtkomst till.",
+      "Innan godkännandet tar du med alla som är berättigade eller utelämnar dem med ett skäl: <strong>Ingen lön att betala för den här perioden</strong> eller <strong>Betalas senare</strong>, plus en anteckning.",
+      "Välj <strong>Godkänn löneomgång</strong> och bekräfta att du har kontrollerat beloppen.",
+      "Välj <strong>Slutför och utfärda lönebesked</strong>. Det låser siffrorna och utfärdar lönebeskeden."
+    ],
+    "after": [
+      "Fliken <strong>Kräver åtgärd</strong> på sidan för Lön listar omgångar som väntar på ditt godkännande, godkända omgångar som är redo att slutföras och personer som behöver uppgifter.",
+      "För uppskjuten lön öppnar du uppföljningen för den ursprungliga perioden från <strong>Kräver åtgärd</strong>. Om ett lönebesked redan täcker överlappande datum granskar du det och väljer sedan <strong>Ange återstående lön</strong> eller <strong>Bekräfta att lönebesked täcker all lön</strong> och registrerar skälet."
+    ]
+  },
+  "time": {
+    "title": "Registrera arbetstid och frånvaro",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Tid och frånvaro</strong> och välj <strong>Löneperiod</strong> och en person.",
+      "Ange normal arbetstid, eventuella övertidstimmar eller en frånvaro för varje dag och välj <strong>Spara dag</strong>. Ange timlöner med <strong>Timlöner och tid</strong> i personens anställningsavtal.",
+      "Kontrollera posterna och välj <strong>Godkänn timmar för lön</strong>."
+    ],
+    "after": [
+      "För att registrera din egen tid öppnar du <strong>Ekonomi</strong> › <strong>Min lön och utlägg</strong> › <strong>Tid och frånvaro</strong> och väljer <strong>Bekräfta mina timmar</strong> när de är klara. Fliken visas när det finns en löneperiod för dig.",
+      "En löneperiod som en löneomgång har använt är låst.",
+      "För att läsa in timmar från en fil väljer du <strong>Hämta in timmar</strong> och följer <import>importstegen nedan</import>. Matcha lönenummer, datum och timmar och döp varje kolumn för övertidstimmar efter den överenskomna taxan."
+    ]
+  },
+  "import": {
+    "title": "Importera personer, timmar eller lönebelopp",
+    "text": [
+      "Klistra in celler eller välj en UTF-8-fil i formatet CSV, TSV eller XLSX med ett enda blad och kolumnrubriker. En fil kan innehålla upp till 200 rader, 32 kolumner och 256 KiB. Spara formler som värden först."
+    ],
+    "steps": [
+      "För personer och anställningsavtal öppnar du <strong>Personer i löneunderlaget</strong> och väljer <strong>Importera personer</strong>. För siffror från din lönetjänstleverantör öppnar du en omgång i utkast och väljer <strong>Hämta in belopp</strong>.",
+      "Välj filen eller klistra in cellerna, välj sedan <strong>Matcha kolumner</strong> och ange vad varje kolumn innehåller.",
+      "Välj <strong>Kontrollera</strong>, rätta eller hoppa över de rader Nessie flaggar och välj <strong>Importera</strong>. För en rad som skapar en ny person kan du koppla en medlem i det aktuella teamet."
+    ],
+    "after": [
+      "<strong>Tidigare importer</strong> behåller de ursprungliga filerna. Du kan ångra en personimport så länge ingenting använder dess poster. En omgångs historik listar dess import av belopp och timmar. Välj <strong>Ångra den här importen</strong> medan de importerade posterna är oförändrade och omgången fortfarande är ett utkast."
+    ]
+  },
+  "corrections": {
+    "title": "Rätta ett fel",
+    "text": [
+      "Välj efter vad som var fel: anställningsavtalets villkor eller siffrorna i en slutförd omgång."
+    ],
+    "steps": [
+      "Vid fel villkor öppnar du personen under <strong>Personer i löneunderlaget</strong> och väljer <strong>Rätta ett fel</strong>. Välj versionen, ange de korrekta uppgifterna och ange ett skäl. Nessie listar de låsta löneomgångar som använde de gamla villkoren. För en slutförd omgång väljer du <strong>Förbered rättelse</strong>.",
+      "För fel belopp öppnar du den slutförda omgången, väljer <strong>Rätta den här omgången</strong>, anger ett skäl och väljer <strong>Skapa rättelsen</strong>.",
+      "I utkastet till rättelsen anger du bara skillnaden, med ett negativt belopp för att minska en rad. Godkänn och slutför den sedan på samma sätt som vilken omgång som helst."
+    ],
+    "after": [
+      "De ursprungliga lönebeskeden behålls som de utfärdades. Välj <strong>Det ändrades från ett datum</strong> i stället för <strong>Rätta ett fel</strong> när villkoren har ändrats men inte var fel."
+    ]
+  },
+  "payments": {
+    "title": "Registrera vem som har betalats",
+    "text": [
+      "Betala först från ditt bankkonto. Nessie skickar inga pengar."
+    ],
+    "steps": [
+      "Öppna den slutförda omgången och fliken <strong>Betalningar</strong>. Välj <strong>Ladda ner betalningslista</strong> om du vill ha den för din bank.",
+      "Välj <strong>Markera som betald</strong> och avmarkera dem du ännu inte har betalat.",
+      "Ange datum, en etikett för kontot du använde och en betalningsreferens om du har en, och välj sedan <strong>Spara betalningspost</strong>. Skriv inte hela kontonummer i fälten."
+    ],
+    "after": [
+      "För att ångra en post väljer du <strong>Ångra ”markerad som betald”</strong> och anger ett skäl. Originalet finns kvar i <strong>Betalningshistorik</strong>. Betalningsdatumet använder rapporteringens tidszon för Ekonomiboken, som är UTC tills den har ställts in. Skatt och försäkringar som är skyldiga till myndigheterna registreras inte här."
+    ]
+  },
+  "payslips": {
+    "title": "Hitta dina lönespecifikationer",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Min lön och utlägg</strong> › <strong>Lönebesked</strong>.",
+      "Under <strong>Bekräfta att det är du</strong> väljer du <strong>Skicka en kod</strong> och anger den sexsiffriga koden från din inloggningstjänst, plus din autentiseringskod om den efterfrågas.",
+      "Öppna en löneperiod för att visa lönebeskedet, eller välj <strong>Ladda ner lönebesked</strong>."
+    ],
+    "after": [
+      "Fliken visas när du har lönebesked kopplade till din inloggning. Lönepersonal kan öppna andras lönebesked från en slutförd omgång. Sina egna öppnar de här."
+    ]
+  },
+  "myDetails": {
+    "title": "Kontrollera dina löneuppgifter",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Min lön och utlägg</strong> › <strong>Mina uppgifter</strong> och bekräfta din identitet.",
+      "För att anmäla en ändring väljer du <strong>Berätta för lönen att något har ändrats</strong>, väljer <strong>Namn på lönebesked</strong>, <strong>Skatt eller försäkring</strong> eller <strong>Något annat</strong>, anger vad det ska vara och lägger till ett datum om du vet det. Välj sedan <strong>Skicka till lönen</strong>.",
+      "Följ resultatet under <strong>Ändringsbegäranden</strong>. Du kan <strong>Dra tillbaka</strong> en begäran medan den väntar."
+    ],
+    "after": [
+      "Bara ditt lönteam kan läsa begäran. För bank- eller adressändringar kontaktar du lönen via din vanliga säkra kanal. Lönepersonal granskar begäranden under <strong>Personer i löneunderlaget</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Vad Nessie beräknar för varje land",
+    "text": [
+      "Du kan alltid ange din lönetjänstleverantörs siffror. Nessie har också beräkningsregler för alla 27 EU-länder och Storbritannien, men var och en täcker ett smalt, vanligt fall för 2026 (skatteåret 2026–27 i Storbritannien). Att ett land finns med betyder inte att din anställd passar in.",
+      "En beräkning kräver en hel kalendermånad, eller en hel vecka för Irland och Storbritannien, och en grundlön som är hela bruttolönen i kontanter för den utbetalningen. Flera länder kräver också att utbetalningsdagen infaller i den arbetade månaden. Reglerna för Storbritannien tar vanlig lön per vecka eller månad för personer som inte är styrelseledamöter och lämnar pensioner, lån och oregelbundna utbetalningar utanför. Tysklands regler gäller Bayern, skatteklass I och en sjukförsäkringsgivare."
+    ],
+    "steps": [
+      "På personens sida öppnar du <strong>Skatte- och försäkringsuppgifter</strong>, svarar på frågorna för deras land, anger varifrån uppgifterna kommer och väljer <strong>Spara uppgifter</strong>.",
+      "I ett utkast till omgång öppnar du personen och väljer <strong>Förhandsgranska beräkning</strong> under <strong>Beräkna lön</strong>.",
+      "Kontrollera siffrorna och välj <strong>Använd dessa belopp</strong>. Om Nessie inte kan beräkna säger den varför eller listar vad som saknas. Ange då leverantörens siffror för hand."
+    ],
+    "after": [
+      "Kontrollera beräknade siffror innan du godkänner dem. Vissa regler gäller bara en del av 2026. Beräkning erbjuds inte i en rättelseomgång. Nessie skickar inga deklarationer och betalar inte till skattemyndigheter."
+    ]
+  },
+  "papers": {
+    "title": "Ge din redovisningskonsult arbetsunderlagen",
+    "text": [
+      "En lönadministratör eller redovisningskonsult med obegränsad exportbehörighet för lön kan använda <strong>Ladda ner för redovisningskonsult</strong> eller <strong>Ladda ner omgångens ZIP-fil</strong> på en slutförd omgång. Om nedladdningen innehåller din egen lön bekräftar du din identitet först. För en hel månad använder du <strong>Ladda ner lönens arbetsunderlag</strong> på sidan för månadsslut. Se <ledger>Huvudbok, rapporter och månadsslut</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "Omgången förbereds och dess siffror kan ändras."
+      },
+      {
+        "term": "Godkänt",
+        "meaning": "En godkännare har signerat omgången. Den väntar på att slutföras."
+      },
+      {
+        "term": "Avslutad",
+        "meaning": "Lönebesked är utfärdade och siffrorna är låsta."
+      },
+      {
+        "term": "Behöver uppgifter",
+        "meaning": "Personen saknar villkor eller belopp."
+      },
+      {
+        "term": "Angivet för hand",
+        "meaning": "En person har skrivit in siffrorna."
+      },
+      {
+        "term": "Beräknat av Nessie",
+        "meaning": "Nessie har räknat ut siffrorna utifrån landets regler."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Lönen hör till det valda teamet. Varje team har sina egna arbetsgivare, personer och omgångar.",
+      "Nessie flyttar inga pengar, skickar inga deklarationer och lämnar inget till någon myndighet.",
+      "Det är ditt ansvar att behålla löneregistren så länge lagen kräver. Fråga din redovisningskonsult hur länge det är."
+    ]
+  }
+}

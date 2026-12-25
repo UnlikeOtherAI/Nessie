@@ -75,7 +75,7 @@
       "Describe la tarea en <strong>¿Qué debe hacer Codex?</strong> y pulsa <strong>Iniciar</strong>.",
       "El diálogo muestra <strong>Iniciando Codex en …</strong>, y luego abre la sesión. Envía seguimientos, pulsa <strong>Interrumpir</strong> para detener un turno y <strong>Cerrar</strong> para terminar la sesión, como con cualquier otra."
     ],
-    "assistant": "Elige el modelo del Asistente personal en <strong>Configuración → Modelo</strong>. Si ese modelo se ejecuta en un host local, comprueba que el host esté conectado. El cuadro de inicio usa Codex en el ordenador seleccionado. Si el inicio necesita aprobación o Nessie no puede saber si Codex se inició, selecciona <strong>Abrir la conversación</strong> y comprueba la respuesta del asistente antes de volver a iniciarlo.",
+    "assistant": "Elige el modelo del Asistente personal en <strong>Acerca de → Modelo</strong>. Si ese modelo se ejecuta en un equipo local, comprueba que el equipo esté en línea. Si la sesión de programación necesita aprobación o Nessie no puede saber si ha empezado, selecciona <strong>Abrir la conversación</strong> y revisa la respuesta del asistente antes de volver a empezar.",
     "before": "Permite que tu Asistente personal use el ordenador en <strong>Agentes</strong>. Si <strong>Nueva sesión</strong> no está disponible, sigue el mensaje de la página del ordenador. Vuelve a conectar un ordenador desconectado, reanuda un ordenador pausado en Nessie Computer o añade una carpeta permitida si falta. Si la solicitud de inicio no llegó a Nessie y el cuadro ofrece <strong>Volver a intentarlo</strong>, úsalo para reintentar la misma solicitud. Si el ordenador no puede abrir la carpeta, corrige la subcarpeta o elige otra carpeta y vuelve a iniciar la sesión."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "La pestaña Personas de un ordenador en Nessie: un interruptor para todos en el equipo, el propietario y una persona con Puede usar, y un proyecto.",
       "caption": "Personas decide quién puede usar el ordenador; Agentes decide qué agentes."
     }
+  },
+  "unattended": {
+    "title": "Deja que los agentes trabajen en tickets mientras no estás",
+    "text": [
+      "Activar un agente para un ordenador es el permiso para trabajar en tickets allí. No hay ningún permiso aparte que dar ni nada que renovar."
+    ],
+    "steps": [
+      "Abre el ordenador en <strong>Admin</strong> › <strong>Ordenadores</strong> y elige <strong>Agentes</strong>.",
+      "Activa el agente que trabaja tus tickets.",
+      "Configura el flujo de trabajo de tickets en el tablero del proyecto con <strong>Configurar con el gestor de proyectos</strong>.",
+      "Para que el agente deje de trabajar en ese ordenador, desactívalo de nuevo. Ya no envía más órdenes allí y cierra sus sesiones de tickets en el ordenador."
+    ],
+    "after": [
+      "El trabajo con tickets se ejecuta con la cuenta del ordenador, con sus inicios de sesión de Git y de programación. Las preguntas de ingeniería y las aprobaciones siguen llegándote a ti, a menos que el propietario del ordenador haya permitido que el agente de tickets responda sus propias preguntas. Desactivar el agente es la forma de detenerlo: nada termina el trabajo con tickets tras un número de horas o un importe de gasto.",
+      "La lista de <strong>Acceso permanente</strong> en la pestaña <strong>Actividad</strong> de un ordenador solo guarda registros anteriores. No tienes que configurar nada allí."
+    ]
   }
 }

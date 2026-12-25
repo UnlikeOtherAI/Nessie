@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Els administradors decideixen què ha connectat l’empresa per als seus agents, quines aplicacions poden connectar o han de connectar les persones, i quines eines connectades poden fer servir els agents. Aquesta pàgina tracta d’aquestes tasques. Per connectar un servei per a tu mateix, consulta <connectApp>Connecta un servei a Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Admin</strong> → <strong>Connexions de l’empresa</strong>: bústies compartides, la pàgina d’inici del navegador i les aplicacions bloquejades. Només propietaris i administradors de l’organització.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: bloqueja una aplicació o fes-la obligatòria.",
+      "<strong>Admin</strong> → <strong>Avançat</strong> → <strong>Registre d’eines</strong>: aprova o desactiva eines. Només propietaris i administradors de l’organització."
+    ]
+  },
+  "company": {
+    "title": "Consulta què ha connectat l’empresa",
+    "text": [
+      "Sota <strong>Comptes</strong>, <strong>Connexions de l’empresa</strong> enumera els comptes de l’equip en què treballes i els de tota l’organització. Cada fila indica de qui és."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Connexions de l’empresa</strong>.",
+      "Selecciona un compte per obrir-ne la pàgina.",
+      "Fes servir <strong>Agents amb accés</strong> per triar quins agents poden treballar-hi, <strong>Comprova els accessos</strong> per provar un agent pas a pas, i <strong>Utilitzat a</strong> per veure què deixaria de funcionar si el compte s’eliminés."
+    ],
+    "after": [
+      "Per veure les connexions d’un altre equip, canvia a aquest equip. Si una connexió deixa de funcionar, consulta <repair>Repara o desconnecta un servei</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Connecta una bústia compartida",
+    "text": [
+      "Una bústia compartida és una com support@ o hello@ que l’equip ja fa servir. Els agents la llegeixen i hi responen directament; no es copia res a Nessie."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Connexions de l’empresa</strong> i busca <strong>Bústies compartides per a</strong> el teu equip.",
+      "Escriu l’adreça de la bústia i continua. Nessie busca la configuració del servidor de correu. Inicia la sessió amb el proveïdor, o escriu la contrasenya o la contrasenya específica d’aplicació que et demani.",
+      "Obre la bústia nova a la llista i activa els agents que la poden fer servir."
+    ],
+    "after": [
+      "Un agent també necessita tenir activades les eines de correu a la seva pròpia llista d’eines. L’accés a una bústia indica quina bústia pot fer servir; l’interruptor d’eina indica si pot fer servir bústies en absolut.",
+      "Una adreça de correu de l’empresa que Nessie proporciona es configura en un altre lloc; consulta <emailAddresses>Adreces de correu de l’empresa</emailAddresses>. Per als comptes de Gmail i Drive, consulta <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Defineix la pàgina d’inici del navegador al núvol",
+    "text": [
+      "Nessie proporciona el navegador al núvol; no hi ha cap compte per connectar. La secció <strong>Navegador</strong> de <strong>Connexions de l’empresa</strong> indica si els navegadors al núvol estan connectats i, si hi ha un preu definit, què costa un minut."
+    ],
+    "steps": [
+      "A la secció <strong>Navegador</strong>, busca <strong>Pàgina d’inici per a tota l’organització</strong> o la pàgina d’inici del teu equip.",
+      "Escriu una adreça web pública. Un navegador s’obre allà abans que un agent vagi a cap altre lloc. Deixa el camp buit per seguir el nivell superior."
+    ],
+    "after": [
+      "El temps de navegador es paga amb crèdits prepagats; consulta <billing>Crèdits i facturació</billing>. Per fer servir un navegador amb un agent, consulta <browsers>Navegadors</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Bloqueja una aplicació",
+    "text": [
+      "Els membres no poden connectar tots sols una aplicació bloquejada. Els comptes que ja estan connectats continuen funcionant fins que algú els elimini."
+    ],
+    "steps": [
+      "Obre <strong>Apps</strong>, obre l’aplicació i ves a <strong>Gestiona</strong>.",
+      "Prem <strong>Bloqueja per a la teva organització</strong> i confirma."
+    ],
+    "after": [
+      "Les aplicacions que has bloquejat apareixen sota <strong>Apps bloquejades</strong> a <strong>Connexions de l’empresa</strong>, on les pots desbloquejar. Les persones que gestionen un Nessie també poden bloquejar una aplicació per a totes les organitzacions que hi siguin, i només elles poden aixecar aquest bloqueig.",
+      "Una aplicació que diu que està bloquejada per a la teva organització no es pot connectar de cap manera."
+    ]
+  },
+  "required": {
+    "title": "Fes obligatòria una aplicació",
+    "text": [
+      "Es demana a cada persona que connecti una aplicació obligatòria amb el seu propi compte. Els propietaris i administradors d’un equip poden fer obligatòria una aplicació per al seu equip. Els propietaris i administradors de l’organització també la poden fer obligatòria per a tota l’organització o per a un projecte."
+    ],
+    "steps": [
+      "Obre <strong>Apps</strong> i obre l’aplicació.",
+      "Si l’aplicació ja té un compte, obre <strong>Comptes</strong>. Si no, prem <strong>Connect for you</strong> i deixa <strong>Qui la pot fer servir</strong> a <strong>Només tu</strong>.",
+      "Activa <strong>Obligatori per a tot l’equip</strong>, <strong>Obligatori per a tota l’organització</strong> o <strong>Obligatori per a un projecte</strong>. Per a un projecte, tria’l primer.",
+      "Si vols, canvia la <strong>Prioritat</strong>. Els números més baixos apareixen primer a la llista."
+    ],
+    "after": [
+      "L’interruptor es desa a l’instant, tant si després connectes tu mateix l’aplicació com si no. Les aplicacions integrades a Nessie no es poden fer obligatòries.",
+      "Una persona que no ha connectat una aplicació obligatòria veu <strong>Accions obligatòries</strong> quan inicia la sessió o recarrega la pàgina, amb <strong>Connecta</strong> al costat de cada aplicació. Pot tancar-ho, i ho tornarà a veure. Un requisit de projecte arriba als membres d’aquell projecte. Els convidats no reben la petició."
+    ]
+  },
+  "registry": {
+    "title": "Revisa el registre d’eines",
+    "text": [
+      "El registre enumera totes les eines que es poden donar a un agent: les que Nessie inclou, les que vénen d’aplicacions connectades i les d’una sessió vinculada."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Avançat</strong> → <strong>Registre d’eines</strong>.",
+      "Redueix la llista amb les pestanyes <strong>Totes</strong>, <strong>Integrades</strong>, <strong>Personalitzades</strong>, <strong>Apps</strong> i <strong>Sessió</strong>, el filtre d’estat o <strong>Cerca eines</strong>.",
+      "Selecciona una eina per llegir què fa i quins agents la poden fer servir."
+    ]
+  },
+  "approve": {
+    "title": "Aprova o desactiva una eina connectada",
+    "text": [
+      "Una eina d’una aplicació connectada per a un equip, projecte o organització espera revisió abans que qualsevol agent la pugui cridar. Si més tard l’aplicació canvia què fa una eina, torna a esperar. Les eines integrades no es revisen aquí."
+    ],
+    "steps": [
+      "Al registre, tria <strong>Pendent de revisió</strong> al filtre d’estat.",
+      "Obre una eina, llegeix què fa i prem <strong>Aprova</strong> o <strong>Desactiva</strong>.",
+      "Per decidir-ne diverses alhora, marca-les a la llista, prem <strong>Revisa les eines seleccionades</strong>, i després <strong>Aprova les seleccionades</strong> o <strong>Desactiva les seleccionades</strong>."
+    ],
+    "after": [
+      "Comprova què fa cada eina abans d’aprovar-la. Algunes poden canviar o eliminar dades. Cap agent no pot cridar una eina desactivada. La pestanya <strong>Gestiona</strong> d’una aplicació també ofereix revisar-ne les capacitats noves."
+    ]
+  },
+  "agents": {
+    "title": "Tria quins agents tenen una eina",
+    "text": [
+      "Aprovar una eina no sempre la dona a un agent. El que fas després depèn del que diu la pàgina de l’eina sota <strong>Accés de l’agent</strong>."
+    ],
+    "items": [
+      "Si l’eina està desactivada per defecte, activa la fila de cada agent que l’hauria de tenir. Desactivar una fila només treu aquell permís.",
+      "En cas contrari, tria l’eina a la pàgina de cada agent, amb la resta de les seves eines. Consulta <agentAccess>Dona accés a un agent</agentAccess>."
+    ],
+    "after": [
+      "La pàgina d’una aplicació mostra qui la pot fer servir sota <strong>Agents amb accés</strong>. L’Assistent personal sempre té totes les eines integrades per a les quals és elegible."
+    ]
+  },
+  "overrides": {
+    "title": "Mira què defineix un equip per a si mateix",
+    "text": [
+      "Obre <strong>Admin</strong> → <strong>Equips</strong>, obre l’equip i tria <strong>Excepcions</strong>. Mostra els valors vigents per a l’equip, incloent-hi <strong>Bústies connectades</strong>, <strong>Accés al navegador</strong> i <strong>Pàgina d’inici</strong>. Cada fila obre la pàgina on es canvia la configuració. La pestanya només s’omple per a l’equip en què treballes. Consulta <teams>Equips i la teva organització</teams>."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Pendent de revisió",
+        "meaning": "L’eina espera un administrador. Cap agent no la pot cridar encara."
+      },
+      {
+        "term": "Activa",
+        "meaning": "L’eina està aprovada o ve integrada a Nessie. Un agent que la tingui la pot cridar."
+      },
+      {
+        "term": "Desactivada",
+        "meaning": "Cap agent no pot cridar l’eina."
+      },
+      {
+        "term": "Bloquejada",
+        "meaning": "Els membres no poden connectar l’aplicació tots sols. Els comptes existents continuen funcionant."
+      },
+      {
+        "term": "Obligatòria",
+        "meaning": "A cada persona a qui arriba el requisit se li demana que connecti el seu propi compte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Les connexions de l’empresa són les sessions que l’empresa ha iniciat. Apps és el catàleg de serveis que es poden connectar.",
+      "Les connexions d’un altre equip no es mostren fins que hi canvies.",
+      "Fer obligatòria una aplicació no la connecta per a ningú: cada persona inicia la sessió amb el seu propi compte."
+    ]
+  }
+}

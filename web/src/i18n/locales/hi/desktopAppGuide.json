@@ -1,0 +1,179 @@
+{
+  "title": "Mac या Windows PC पर Nessie Desktop इस्तेमाल करें",
+  "summary": "Nessie desktop ऐप इंस्टॉल करें, देखें कि वह ब्राउज़र से क्या ज़्यादा देता है, और उसे अपडेट, डिप्लॉय या हटाएँ।",
+  "navLabel": "Desktop ऐप",
+  "purpose": {
+    "title": "यह किसलिए है",
+    "text": [
+      "Nessie Desktop आपके कंप्यूटर पर अपनी अलग विंडो में Nessie है। आप उसी टीम में साइन इन करते हैं और वही बातचीत, एजेंट, दस्तावेज़ और बोर्ड देखते हैं जो ब्राउज़र में दिखते हैं।",
+      "इसमें कुछ ऐसी बातें जुड़ती हैं जो ब्राउज़र टैब नहीं कर सकता, और यह आपके एजेंटों को उसी कंप्यूटर पर काम करने दे सकता है जिस पर यह इंस्टॉल है।"
+    ]
+  },
+  "adds": {
+    "title": "ब्राउज़र से ज़्यादा क्या मिलता है",
+    "items": [
+      "<nessie>Nessie Computer इसके साथ आता है</nessie>, इसलिए इस कंप्यूटर को जोड़ने के लिए आपको कुछ और डाउनलोड नहीं करना होता।",
+      "आपके अकाउंट मेन्यू में <strong>इस डिवाइस पर ब्राउज़र खोलें</strong> से <browser>आपके कंप्यूटर पर एक ब्राउज़र खुलता है जिसे आपके एजेंट इस्तेमाल कर सकते हैं</browser>।",
+      "<dictation>Nessie Dictation</dictation> अंग्रेज़ी बोली को आपके कंप्यूटर पर टेक्स्ट में बदलता है।",
+      "दस्तावेज़ <documents>अपनी अलग विंडो में खुलते हैं</documents>।",
+      "Mac पर इसके अपने <menus>मेन्यू बार कमांड</menus> और <alerts>सूचनाएँ</alerts> हैं।"
+    ]
+  },
+  "where": {
+    "title": "शुरू करने से पहले",
+    "text": [
+      "<download>डाउनलोड पेज</download> से ऐप लें। यह इनके लिए बना है:"
+    ],
+    "items": [
+      "Apple silicon वाले Mac, जिन पर macOS 15 या उसके बाद का वर्ज़न चलता है।",
+      "64-bit Windows PC।"
+    ],
+    "after": [
+      "Intel Mac या Linux के लिए कोई desktop ऐप नहीं है। वहाँ Nessie आपके ब्राउज़र में चलता है।"
+    ]
+  },
+  "mac": {
+    "title": "Mac पर इंस्टॉल करें",
+    "steps": [
+      "<download>डाउनलोड पेज</download> पर Mac के लिए Nessie डाउनलोड करें।",
+      "डाउनलोड की हुई फ़ाइल खोलें और Nessie को Applications फ़ोल्डर में खींचें।",
+      "Applications से Nessie खोलें और साइन इन करें। साइन इन आपका सामान्य वेब ब्राउज़र खोलता है और आपको ऐप में वापस ले आता है।"
+    ],
+    "after": [
+      "अगर आपने ब्राउज़र बंद कर दिया या विचार बदल दिया, तो ऐप में <strong>साइन इन रद्द करें</strong> चुनें और फिर से शुरू करें।"
+    ]
+  },
+  "windows": {
+    "title": "Windows पर इंस्टॉल करें",
+    "steps": [
+      "<download>डाउनलोड पेज</download> पर Windows के लिए Nessie डाउनलोड करें।",
+      "डाउनलोड की हुई फ़ाइल चलाएँ। यह Nessie को आपके अपने Windows अकाउंट के लिए इंस्टॉल करता है, और इसके लिए administrator की ज़रूरत नहीं होती।",
+      "Nessie खोलें और साइन इन करें। साइन इन आपका सामान्य वेब ब्राउज़र खोलता है और आपको ऐप में वापस ले आता है।"
+    ]
+  },
+  "menus": {
+    "title": "Mac पर मेन्यू बार कमांड",
+    "text": [
+      "स्क्रीन के ऊपर के मेन्यू में ये कमांड हैं:"
+    ],
+    "items": [
+      "<strong>Nessie</strong> मेन्यू के अंदर <strong>Tools</strong>: <strong>Dictation</strong> और <strong>ब्राउज़र खोलें</strong>।",
+      "<strong>Window</strong>: <strong>ब्राउज़र खोलें</strong>।",
+      "<strong>Mail</strong>: <strong>New Email</strong>, <strong>Reply</strong>, <strong>Reply All</strong>, <strong>Forward</strong>, <strong>Archive</strong>, <strong>Mark Unread</strong> और <strong>Flag</strong>, हर एक के साथ उसका keyboard shortcut दिखता है। ये तब काम करते हैं जब मुख्य Nessie विंडो सबसे आगे हो।"
+    ],
+    "after": [
+      "Windows की घड़ी के पास या Mac के मेन्यू बार के दाईं ओर के आइकनों में Nessie Desktop का अपना आइकन नहीं है। वहाँ प्लस वाला आइकन <setup>Nessie Computer</setup> का है।"
+    ]
+  },
+  "companion": {
+    "title": "अपने एजेंटों के लिए यह कंप्यूटर जोड़ें",
+    "text": [
+      "एजेंटों का अपना कंप्यूटर नहीं होता। Nessie Desktop में वह सब है जिससे वे आपका कंप्यूटर इस्तेमाल कर सकें। आप तय करते हैं कि कौन सी टीमें और लोग इसे इस्तेमाल कर सकते हैं। Mac और Windows पर कदम अलग हैं।"
+    ]
+  },
+  "companionMac": {
+    "title": "Mac पर",
+    "steps": [
+      "Nessie Desktop में <strong>Computers</strong> खोलें और <strong>Add a computer</strong> चुनें।",
+      "<strong>Yes, it is installed</strong> चुनें, फिर <strong>इस मशीन को जोड़ें? Nessie Computer खोलें</strong>।",
+      "Nessie Computer में <strong>Add another team</strong> चुनें। वह आठ अंकों का कोड दिखाता है।",
+      "<strong>Copy</strong> दबाएँ, कोड Nessie में चिपकाएँ और <strong>Connect</strong> के कदम पूरे करें।"
+    ],
+    "after": [
+      "Nessie Computer में आप तय करते हैं कि एजेंट कौन से फ़ोल्डर, प्रोग्राम और वेबसाइटें इस्तेमाल कर सकते हैं। देखें <setup>टीम जोड़ना</setup>।"
+    ]
+  },
+  "companionWindows": {
+    "title": "Windows पर",
+    "steps": [
+      "Nessie Desktop में <strong>Computers</strong> खोलें और <strong>Add a computer</strong> चुनें।",
+      "<strong>Connect this computer</strong> चुनें।",
+      "वह फ़ोल्डर चुनें जिसे एजेंट पढ़ सकें।",
+      "जब Nessie कहे <strong>Computer connected</strong>, तो <strong>Continue</strong> चुनें और तय करें कि और कौन इसे इस्तेमाल कर सकता है।"
+    ],
+    "after": [
+      "इस तरह जुड़ा कंप्यूटर तभी काम करता है जब Nessie Desktop चल रहा हो। ऐप बंद करके फिर खोलने के बाद, <strong>Computers</strong> में कंप्यूटर खोलें, <strong>इस डिवाइस पर Nessie Computer शुरू या बंद करें</strong> चुनें, फिर <strong>Start computer</strong>।",
+      "जो कंप्यूटर हमेशा उपलब्ध रहे, या जिसे अधिक प्रोग्राम और फ़ोल्डर मिलें, उसके लिए <setup>Nessie Computer</setup> इंस्टॉल करें और वही जोड़ें।"
+    ]
+  },
+  "browser": {
+    "title": "एक ब्राउज़र खोलें जिसे आपके एजेंट इस्तेमाल कर सकें",
+    "steps": [
+      "अकाउंट मेन्यू खोलने के लिए अपनी तस्वीर चुनें।",
+      "<strong>इस डिवाइस पर ब्राउज़र खोलें</strong> चुनें।"
+    ],
+    "after": [
+      "<browser>Browsers</browser> बताता है कि किसी एजेंट के लिए ब्राउज़र कैसे चुनें और वहाँ वह क्या कर सकता है।"
+    ]
+  },
+  "dictation": {
+    "title": "इस कंप्यूटर पर डिक्टेट करें",
+    "text": [
+      "अकाउंट मेन्यू खोलें और <strong>Nessie Dictation</strong> चुनें। Mac पर आप <strong>Nessie</strong> मेन्यू में <strong>Tools</strong> से <strong>Dictation</strong> भी चुन सकते हैं। सेटअप, शॉर्टकट और गोपनीयता <dictation>अपने कंप्यूटर पर डिक्टेशन</dictation> में हैं।"
+    ]
+  },
+  "documents": {
+    "title": "दस्तावेज़ अपनी अलग विंडो में",
+    "text": [
+      "जब आप दस्तावेज़ ब्राउज़र से खोलते हैं, तो वह अलग विंडो में खुलता है, ताकि आप उसे किसी बातचीत या बोर्ड के साथ रख सकें। फ़ोल्डर अब भी मुख्य विंडो में खुलते हैं। वेब ब्राउज़र में दस्तावेज़ सूची के बगल में खुलता है।"
+    ]
+  },
+  "alerts": {
+    "title": "Mac पर सूचनाएँ",
+    "steps": [
+      "Nessie Desktop में <strong>आपकी सेटिंग्स</strong> खोलें, फिर <strong>Notifications</strong>।",
+      "<strong>Push enabled</strong> चालू करें और macOS से आए अनुरोध की अनुमति दें।",
+      "अगर कुछ न आए, तो अपने Mac पर <strong>System Settings</strong> → <strong>Notifications</strong> में जाँचें कि Nessie को अनुमति है।"
+    ],
+    "after": [
+      "Dock में Nessie आइकन पर दिखने वाली संख्या बिना पढ़े संदेश, सौंपे गए काम और प्रकाशित ज्ञान गिनती है। ऐप बंद करने के बाद सूचनाएँ और यह संख्या अपडेट होना रुक जाती हैं।"
+    ]
+  },
+  "updates": {
+    "title": "इसे अद्यतन रखिए",
+    "text": [
+      "Nessie में होने वाले बदलाव उसी तरह ऐप तक पहुँचते हैं जैसे ब्राउज़र तक पहुँचते हैं: जब ऐप रीलोड होता है।",
+      "ऐप के अपने वर्ज़न भी हैं। जब उसे नया वर्ज़न मिलता है, तो वह पूछता है <strong>Update Nessie?</strong> <strong>Update now</strong>, <strong>Remind me tomorrow</strong> या <strong>Skip this version</strong> चुनें। अपडेट करने से ऐप फिर शुरू होता है।",
+      "आप <download>डाउनलोड पेज</download> से नया वर्ज़न लेकर अपने मौजूदा वर्ज़न पर इंस्टॉल कर सकते हैं। MSI फ़ाइल से इंस्टॉल किया गया ऐप अपने आप अपडेट नहीं होता।"
+    ]
+  },
+  "deploy": {
+    "title": "पूरी कंपनी में इंस्टॉल करें",
+    "text": [
+      "Windows के लिए <download>डाउनलोड पेज</download> पर सॉफ़्टवेयर डिप्लॉय करने वाले टूल्स के लिए MSI फ़ाइल है, ताकि एडमिनिस्ट्रेटर कई PC पर Nessie इंस्टॉल कर सके।",
+      "आपके डिप्लॉयमेंट टूल को बाद के वर्ज़न भी पहुँचाने होंगे, क्योंकि MSI इंस्टॉलेशन अपने आप अपडेट नहीं होता।"
+    ]
+  },
+  "remove": {
+    "title": "हटाएँ",
+    "steps": [
+      "अगर आपने यह कंप्यूटर जोड़ा है, तो पहले उसे <strong>Computers</strong> में खोलें और <strong>Remove from Nessie</strong> चुनें। सिर्फ़ ऐप हटाने से कंप्यूटर Nessie से नहीं हटता।",
+      "Nessie बंद करें।",
+      "Mac पर Nessie को Applications से Trash में खींचें। Windows पर, Windows Settings में इंस्टॉल किए गए ऐप्स की सूची से Nessie हटाएँ।"
+    ]
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "वह ऐप जिसमें आप काम करते हैं, Mac या Windows PC पर इंस्टॉल किया हुआ।"
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "वह हिस्सा जो एजेंटों को कंप्यूटर इस्तेमाल करने देता है। यह Nessie Desktop के साथ आता है, और उन कंप्यूटरों के लिए अलग ऐप भी है जहाँ Nessie खुद ज़रूरी नहीं।"
+      },
+      {
+        "term": "MSI",
+        "meaning": "Windows इंस्टॉलर का एक प्रकार, जिसे कंपनी के डिप्लॉयमेंट टूल आपके लिए इंस्टॉल कर सकते हैं।"
+      }
+    ]
+  },
+  "good": {
+    "title": "जानने लायक बातें",
+    "items": [
+      "आपकी टीम का डेटा ब्राउज़र जैसा ही काम करता है। आपकी चुनी हुई टीम तय करती है कि आप क्या देखते हैं।",
+      "Mac और Windows के डाउनलोड UnlikeOtherAI s.r.o. द्वारा साइन किए गए हैं, और Mac ऐप Apple द्वारा जाँचा जाता है।"
+    ]
+  }
+}

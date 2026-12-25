@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "在对话中发起视频通话，Nessie 会呼叫其中的人。通话本身在你的团队所用的会议服务中进行：Google Meet、Jitsi 或 Microsoft Teams。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "text": [
+      "打开频道或私信，然后点按顶部栏中的<strong>发起通话</strong>。通话进行时，同一按钮会显示<strong>加入通话</strong>。你也可以让你的个人助理发起通话。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "你必须是该对话的成员，并且对话中至少还需要有另一个人。发给自己的备注没有通话按钮。",
+      "在与智能体的对话中，按钮为<strong>呼叫你的助理</strong>，即与该智能体进行语音通话。请参见<voice>语音通话</voice>。",
+      "你的团队需要一项通话服务，而某些服务需要连接你的账户。请参见下面的各节。"
+    ]
+  },
+  "start": {
+    "title": "发起通话",
+    "steps": [
+      "打开对话并点按<strong>发起通话</strong>。",
+      "<strong>通话已开始</strong>窗口会显示正在使用的服务；在其他人被呼叫期间，会显示<strong>等待回复</strong>。",
+      "点按<strong>加入通话</strong>以打开会议。<strong>复制链接</strong>会复制其地址。"
+    ],
+    "items": [
+      "<strong>回复情况</strong>会将每个人显示为<strong>等待回复</strong>、<strong>已接受</strong>、<strong>已拒绝</strong>、<strong>未接听</strong>或<strong>已取消</strong>。",
+      "<strong>取消通话</strong>会在任何人加入之前停止呼叫。<strong>结束通话</strong>用于结束正在进行的通话。",
+      "一个频道同一时间只能有一个通话。如果已有通话在进行，<strong>通话已在进行中</strong>会提供<strong>加入现有通话</strong>。"
+    ]
+  },
+  "answer": {
+    "title": "接听或拒绝通话",
+    "text": [
+      "对话中的其他人都会被呼叫。在他们打开的任何 Nessie 屏幕上会出现<strong>来电</strong>窗口并伴有铃声，他们的手机或浏览器也可能显示提醒。"
+    ],
+    "steps": [
+      "查看是谁发起的通话，以及在哪个频道。",
+      "点按<strong>接听</strong>以打开会议，或点按<strong>拒绝</strong>表示你不加入。"
+    ],
+    "after": [
+      "在专注模式和免打扰时段，铃声保持静音。如果通话已经打开，窗口会提示，你仍可通过链接加入。"
+    ]
+  },
+  "missed": {
+    "title": "查找未接来电",
+    "text": [
+      "除非你的安装设置不同，否则通话会响铃 45 秒。如果在此时间内无人接听，该通话会被标记为未接：频道中会出现<strong>未接来电</strong>消息，未回应的人会收到提醒。会议仍在进行时，链接仍然可用。"
+    ]
+  },
+  "provider": {
+    "title": "选择通话服务",
+    "text": [
+      "组织所有者或管理员为每个团队选择服务。新团队默认使用 Google Meet，因此在有人更改之前，发起通话的人需要连接一个 Google 账户。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong>，然后打开<strong>团队</strong>，并选择该团队。",
+      "在<strong>常规</strong>中找到<strong>通话</strong>。",
+      "选择服务。该团队的新通话将使用它。"
+    ],
+    "after": [
+      "Jitsi 无需账户。只有在你的 Nessie 安装已为 Google Meet 和 Microsoft Teams 完成设置时，才会提供这两项服务。"
+    ]
+  },
+  "connect": {
+    "title": "连接 Google 或 Microsoft",
+    "text": [
+      "当你的团队使用 Google Meet 或 Microsoft Teams 时，发起通话的人需要连接自己的账户，因为会议是在该账户下创建的。仅受邀的人只需要链接。"
+    ],
+    "items": [
+      "<strong>Google Meet。</strong>如果 Nessie 提示，请点按<strong>连接 Google</strong>，并允许其创建 Google Meet 链接。请参见<accounts>已连接的账户</accounts>。",
+      "<strong>Microsoft Teams。</strong>点按<strong>连接 Microsoft</strong>。Teams 会议需要工作或学校账户。每场会议会预订一小时，之后仍可加入。",
+      "如果你连接了多个 Microsoft 账户，请断开不想使用的那个。"
+    ]
+  },
+  "meetings": {
+    "title": "阅读会议卡片",
+    "text": [
+      "智能体在对话中发布的会议会显示为一张卡片，标记为<strong>在线</strong>或<strong>现场</strong>。卡片会统计回复数：<strong>已接受</strong>、<strong>已拒绝</strong>、<strong>可能</strong>和<strong>未回复</strong>。要自己安排会议，请使用<calendar>团队日历</calendar>。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "通话",
+        "meaning": "从对话中发起的实时视频会议。"
+      },
+      {
+        "term": "通话服务",
+        "meaning": "会议进行的地方：Google Meet、Jitsi 或 Microsoft Teams。"
+      },
+      {
+        "term": "响铃",
+        "meaning": "请其他人接听或拒绝的短暂时间。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "Nessie 生成链接并负责响铃。会议会在通话服务中打开，因此 Nessie 不会传输或录制其声音或画面。如有录制，那是该服务的功能。",
+      "Nessie 会记录谁被邀请参加通话，以及他们如何回应。",
+      "要与智能体进行语音交谈，请参见<voice>语音通话</voice>。"
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Mida agendid ja ühendatud programmid saavad Finance'iga teha",
+    "text": [
+      "Nessie agendid saavad valmistada rahandustöid sinu posti, failide ja arvestussüsteemi põhjal. Ühendatud programm, näiteks Claude või ChatGPT, saab lugeda sinu Finance'i kirjeid ja valmistada ette muudatusi. Kõik, mis kannab raha kanded sisse, ootab inimest, välja arvatud juhul, kui oled programmile andnud loa kinnitusi enda eest otsustada."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Kinnitamist ootavad taotlused asuvad selle kirje Finance'i lehel, mida need muudaksid: vaata <approvals>Ülevaata ja kinnita taotlus</approvals>.",
+      "Agent <strong>CFO</strong> asub jaotises <strong>Admin</strong> › <strong>Agendid</strong> › <strong>Sisseehitatud</strong>.",
+      "Xero asub jaotises <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Nõustu Finance'i tingimustega ja kontrolli oma Finance'i juurdepääsu: vaata <finance>Finance: alusta siit</finance>. Agent või programm ei saa kunagi rohkem juurdepääsu kui inimene, kelle nimel ta tegutseb."
+    ]
+  },
+  "approvals": {
+    "title": "Ülevaata ja kinnita taotlus",
+    "text": [
+      "Kui ühendatud programm valmistab ette rahakande, kinnituse või välja antud dokumendi, ei muutu midagi enne, kui inimene selle kinnitab. Programm annab tavaliselt lingi taotlusele."
+    ],
+    "items": [
+      "<strong>Kassaraamatu kinnitused</strong>: lehel <cash>Kontod, Tehingud, tehing, kviitung või ajastatud kanne</cash> ning <bank>panga sobitamisel</bank> väljavõtte ja vastavuse taotluste jaoks.",
+      "<strong>Tasumata arvete kinnitused</strong>: <suppliers>tarnija või arve</suppliers> lehel.",
+      "<strong>Pearaamatu kinnitused</strong>: <ledger>Pearaamatus</ledger>.",
+      "Arved, kreeditarved, tõendid, PDF-i saatmine e-postiga, laekunud maksed, jaotused, tagasimaksed, vaidlused, väljastaja ja numbrivahemikud: <invoicing>selle mustandi, dokumendi, makse või väljastaja seadistuse lehel</invoicing>.",
+      "Xero raamatute omandiõigus: jaotises <strong>Omandiõiguse taotlused</strong> lehel <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong>."
+    ],
+    "after": [
+      "Ava taotlus ja kontrolli summasid, kontosid, kuupäevi, tarnijat või klienti ja seal näidatud faile. Toimingu tegemiseks vali <strong>Kinnita</strong> või <strong>Keeldu</strong>. Taotlus näitab seejärel <strong>Kinnitatud</strong> või <strong>Tagasi lükatud</strong>; tagasi võetud või liiga kauaks jäetud taotlus näitab <strong>Cancelled</strong> või <strong>Aegunud</strong>.",
+      "Kinnitamiseks on vaja sama Finance'i luba, mis toimingu tegemiseks ise. Ülekande kinnitamine uuendab ainult kassaraamatut ega saada raha."
+    ]
+  },
+  "connectXero": {
+    "title": "Ühenda Xero",
+    "text": [
+      "Xero on valikuline: Finance Nessies töötab ka ilma selleta. Ühenda see siis, kui tahad, et agent töötaks sinu Xero raamatutes."
+    ],
+    "steps": [
+      "Ava <strong>Apps</strong> › <strong>Xero</strong> ja vali <strong>Ühenda</strong>.",
+      "Logi Xerosse ise sisse ja vali organisatsioon.",
+      "Ava agent, kes peaks Xerot kasutama, ja luba vahekaardil <strong>Tööriistad</strong> vajalikud Xero tööriistad."
+    ],
+    "after": [
+      "Xero tööriistad loevad organisatsiooni, kontoplaani, käibemaksumäärasid, kontakte ja tarnijaarveid. Need saavad luua kontakte, luua ja muuta tarnijaarvete mustandeid ning lisada arvele kuni 10 MB suuruse faili. Need tööriistad ei kinnita ega maksa arveid. Jagatud ühenduse korral logib igaüks sisse oma Xero kontoga."
+    ]
+  },
+  "books": {
+    "title": "Ütle, milline meeskond omab Xero raamatuid",
+    "text": [
+      "Omandiõiguse deklaratsioon seob Xero organisatsiooni müügikirjed ühe Nessie meeskonnaga. See ei anna kellelegi õigust neid kirjeid lugeda ega muuta ning agendid ei vaja seda Xero tööriistade kasutamiseks. Sul peab olema meeskonna jaoks Finance'i raamatute õigus Vaata ja Admin; kui sul neid pole, pakub leht <strong>Juurdepääsureeglid</strong>."
+    ],
+    "steps": [
+      "Ava <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong> ja vali jaotises <strong>Raamatute omandiõigus</strong> <strong>Ühendus</strong>.",
+      "Vali <strong>Vaata omandiõigus üle</strong> ja kontrolli meeskonda, Xero raamatuid ja ühendust.",
+      "Märgi <strong>Kinnitan, et kõik asjakohased müügikirjed nendes Xero raamatutes kuuluvad sellele Nessie meeskonnale.</strong> Vali <strong>Salvesta deklaratsioon</strong>, seejärel <strong>Kinnita omandiõigus</strong>."
+    ],
+    "after": [
+      "Ühes Nessie paigalduses saab sama Xero raamatut hoida ainult üks Nessie meeskond. <strong>Tühista deklaratsioon</strong> lõpetab selle; ajalugu säilib."
+    ]
+  },
+  "cfo": {
+    "title": "Pane CFO agent tööle",
+    "text": [
+      "<strong>CFO</strong> on sisseehitatud raamatupidamisagent. Ta koostab ja hoiab ettevõtte raamatuid päristest kirjetest, nagu post, poe tellimuste ajalugu ja sinu ühendatud arvestussüsteem. See ei ole raamatupidaja ega maksunõustaja."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Agendid</strong> › <strong>Sisseehitatud</strong>, vali <strong>CFO</strong> ja <strong>Ava vestlus</strong>.",
+      "Ütle, millise ettevõtte, perioodi, arvestussüsteemi ja riikide kohta töö käib.",
+      "Vasta, kas soovid ainult mustandeid, mis valmistavad kirjed ette sinu ülevaatuseks, või täielikku kirjete koostamist, mis teeb ka kokkulepitud arvestustoimingud.",
+      "Vasta tema küsimustele, kui need tulevad. Ta kirjutab sinu otsused reeglikogusse, et ei küsiks kaks korda, ning peab arvestust iga ostu kohta."
+    ],
+    "after": [
+      "CFO vaatab enne alustamist üle oma riigi kehtivad reeglid ja märgib üles allikad. Enne oma arvutuste kasutamist laseb ta need teisel agendil üle arvutada. Enne igat makset näitab ta sulle maksjat, summat, valuutat, kontot ja eesmärki ning ootab sinu vastust. See on juhis, mida ta järgib, mitte lukk tarkvaras, seega kontrolli, millele tal on ligipääs. Ta ei logi sisse sinu nimel ja ta ei esita maksudeklaratsioone; seda teed sina või su raamatupidaja.",
+      "Püsireeglite andmiseks avalda dokument nimega <strong>finance.md</strong> dokumentide ruumis, mida su meeskond näeb. Projekti <strong>finance.md</strong> tühistab meeskonna oma. Hoia see lühike: laaditakse ainult pikema faili algus."
+    ]
+  },
+  "files": {
+    "title": "Küsi agendilt oma Finance'i andmete kohta",
+    "text": [
+      "Nessie agendid, sealhulgas CFO, ei saa lugeda ega muuta Finance'i lehtede kirjeid. Anna neile fail."
+    ],
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Aruanded</strong>, vali periood ja <strong>Rakenda periood</strong>.",
+      "Jaotises <strong>Raamatupidaja eksport</strong> vali <strong>Külmuta eksport</strong> ja laadi alla <strong>CSV</strong>.",
+      "Lisa fail agendiga privaatsesse vestlusesse ja esita oma küsimus, näiteks millised arved on tähtaja ületanud või kokkuvõte tarnijate kaupa."
+    ],
+    "after": [
+      "Eksport katab valitud perioodi ja loetleb kõik jaod, mille see jättis välja, seega ütle, millist perioodi silmas pead. Igaüks, kes vestlust näeb, saab faili avada."
+    ]
+  },
+  "programs": {
+    "title": "Kasuta Financeit ühendatud programmist",
+    "text": [
+      "Ühenda Claude, ChatGPT või muu programm nii, nagu kirjeldatud jaotises <connect>Ühenda rakendus Nessiega</connect>. See töötab korraga ühes meeskonnas ja sinu nimel."
+    ],
+    "terms": [
+      {
+        "term": "Loe Financeit",
+        "meaning": "Programm saab lugeda kassaraamatut, kviitungeid, pangaväljavõtteid, aruandeid, arvete mustandeid, arveid, kreeditarveid ja makseid, mida su õigused lubavad. Kliendi andmete jaoks on vaja ka <strong>Loe Clientsi</strong>."
+      },
+      {
+        "term": "Valmista Finance'i kirjed ette",
+        "meaning": "See saab salvestada kviitungeid, tarnijaid, kategooriaid, ajastatud kandeid, sobitusi, aruande seadeid, eksporte ja arvete mustandeid ning valmistada ette taotlusi, mida sa kinnitad."
+      },
+      {
+        "term": "Otsusta kinnitused sinu eest",
+        "meaning": "See saab sinu nimel kinnitada või keelduda taotlustest, sealhulgas Finance'i taotlustest. Jäta see välja, kui tahad, et iga rahakirje kinnitaksid sina."
+      }
+    ],
+    "after": [
+      "Kui on lubatud ainult Loe Financeit ja Valmista Finance'i kirjed ette, jäävad need inimesele: raha kirjendamine, kviitungi postitamine või tühistamine, väljavõtte kinnitamine, tarnijaarved ja nende maksed, pearaamatu kanded ja perioodi sulgemine ning arvete väljastamine ja saatmine e-postiga. Programm avab nende jaoks taotluse.",
+      "Finance'i lehel olev brauseriassistent näeb ainult lehe pealkirja ja Financei navigeerimist, mitte sinu kirjeid."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Ootel",
+        "meaning": "Ootab inimese otsust."
+      },
+      {
+        "term": "Kinnitatud",
+        "meaning": "Inimene nõustus ja muudatus tehti."
+      },
+      {
+        "term": "Tagasi lükatud",
+        "meaning": "Taotlusest keelduti; midagi ei muutunud."
+      },
+      {
+        "term": "Aegunud",
+        "meaning": "Keegi ei otsustanud õigeks ajaks."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Finance'i kirjed kuuluvad valitud meeskonnale ja ükski taotlus ei lähe teise meeskonda.",
+      "Nessie ei liiguta raha. Makse kirjendamine või ülekande kinnitamine muudab ainult raamatuid.",
+      "Kontrolli agendi toodetud arve, enne kui neid usaldad või edasi saadad."
+    ]
+  }
+}

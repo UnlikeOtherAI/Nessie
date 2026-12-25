@@ -3,6 +3,7 @@ import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { RichItems, RichSteps } from './agent-docs'
 import { DocFigure, DocVideo } from './doc-media'
+import { GuideSection } from './guide-section'
 
 // /docs/browsers: working alongside an agent's browser — the miniature in the
 // conversation, a window of its own, and taking over. The behaviour it
@@ -25,6 +26,8 @@ export const BrowsersGuidePage = () => {
       <h2 id="desktop">{copy.desktop.title}</h2>
       <p>{copy.desktop.text}</p>
       <RichSteps items={copy.computer.steps} />
+
+      <GuideSection copy={copy.manage} id="manage-browsers" />
 
       <h2 id="before">{copy.before.title}</h2>
       <ol>
@@ -70,13 +73,19 @@ export const BrowsersGuidePage = () => {
       <h3 id="recover-browser-control">{copy.recovery.title}</h3>
       <RichItems items={copy.recovery.items} />
 
+      <GuideSection copy={copy.controls} id="browser-controls" level={3} />
+
       <h2 id="sign-in">{copy.signIn.title}</h2>
       <ul>
         {copy.signIn.items.map((item) => <li key={item}><Rich text={item} /></li>)}
       </ul>
 
+      <GuideSection copy={copy.which} id="which-browser" level={3} />
+
       <h3 id="sign-in-handoff">{copy.handoff.title}</h3>
       <RichSteps items={copy.handoff.steps} />
+
+      <GuideSection copy={copy.reset} id="reset-browser" />
 
       <h2 id="words">{copy.words.title}</h2>
       <p>{copy.words.note}</p>

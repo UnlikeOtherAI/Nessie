@@ -16,6 +16,7 @@
   "start": {
     "title": "Kom igång",
     "text": "Öppna Webbplatsagenter för det valda teamet i Nessie Admin, registrera webbplatsens exakta säkra origin och kopiera dess installationsskript. Lägg till det skriptet på webbplatsen för att visa chatten. Nessie använder samma integration i sin hjälppanel, där användare kan växla mellan sidhjälp och Chatt.",
-    "setUp": "Skapa en webbplatsagent"
+    "setUp": "Skapa en webbplatsagent",
+    "guide": "Läs <guide>hur du konfigurerar och kör en webbplatsagent</guide>."
   }
 }

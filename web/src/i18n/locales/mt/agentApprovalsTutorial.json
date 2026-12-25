@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "X’se tagħmel",
+    "text": [
+      "Se tħalli aġent ta’ kafè jikteb email lil klijent li titlaq biss wara li tgħid hekk: tapprova waħda, tiċħad oħra u ssib it-tnejn id-deċiżjonijiet. Nessie tistaqsi qabel kull email li aġent jikteb mill-indirizz tiegħu stess. Int tixgħel dik il-kapaċità, u m’hemm ebda setting separat ta’ approvazzjoni x’tagħżel."
+    ],
+    "items": [
+      "Ikollok aġent li ħloqt int. Dan it-tutorjal juża Menu writer minn <firstAgent>Oħloq l-ewwel aġent tiegħek</firstAgent>.",
+      "L-email irid ikun issettjat fuq Nessie tiegħek. Jekk le, l-<email>issettjar tal-email</email> tal-aġent jgħid <strong>L-email mhix disponibbli hawn għadhom.</strong>",
+      "Kun sid jew amministratur tal-organizzazzjoni biex taqra r-reġistru tal-awditu fl-aħħar pass. Ara <roles>livelli ta’ aċċess</roles>.",
+      "Ikollok indirizz email tiegħek stess biex tiħu post il-klijent."
+    ]
+  },
+  "allow": {
+    "title": "1. Ħalli l-aġent jikteb email",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong>, imbagħad <strong>Aġenti</strong>, agħżel <strong>Kondiviż</strong> u agħżel Menu writer. Agħżel <strong>Avvanzat</strong>, imbagħad <strong>Aċċess</strong>, u mur għall-<strong>Email</strong>. Tara l-indirizz email tal-aġent.",
+      "Ixgħel <strong>Ircievi email</strong>. In-nies fit-tim tiegħek issa jistgħu jikitbulu, u l-kmand li jmiss isir disponibbli.",
+      "Ixgħel <strong>Jista’ jikteb email għalik biex tibgħat</strong>. Taħtu taqra <strong>Int tagħfas Ibgħat fuq kull wieħed.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Itlob email u approvaha",
+    "steps": [
+      "Fuq nett tal-paġna tal-aġent, agħfas <strong>Iftaħ konversazzjoni</strong>. Ibgħat dan, u poġġi l-indirizz tiegħek fejn hemm [your address]: “Ibgħat email lil [your address] bis-suġġett L-ordni tal-katering tiegħek. Għid li se nwasslu 20 ikla tan-nofsinhar nhar il-Ġimgħa fil-12:00, u iffirmaha f’isem il-kafè.”",
+      "Stenna l-karta bl-intestatura <strong>Email biex tintbagħat</strong>. Aqra lil min se jintbagħat, is-suġġett u l-messaġġ. Għadu ma nbagħat xejn.",
+      "Agħfas <strong>Ibgħat email</strong>. Il-karta tingħalaq, Menu writer ikompli, u l-email jintbagħat lill-indirizz tiegħek."
+    ],
+    "after": [
+      "Karta li ħadd ma twieġeb tiskadi wara 30 minuta, u ma jintbagħat xejn."
+    ]
+  },
+  "decline": {
+    "title": "3. Iċħad waħda",
+    "steps": [
+      "Fl-istess konversazzjoni, ibgħat: “Ibgħat l-email lill-istess indirizz mill-ġdid biex tgħid li mill-issa l-kunsinna hija bla ħlas.” Tidher karta ġdida <strong>Email biex tintbagħat</strong>.",
+      "Agħfas <strong>Ikkanċella</strong>. Il-karta tingħalaq u l-email ma jintbagħatx. Biex tikseb messaġġ differenti, għid lil Menu writer x’irid jinbidel."
+    ]
+  },
+  "history": {
+    "title": "4. Sib id-deċiżjonijiet tiegħek",
+    "text": [
+      "Il-karta ma tibqax fil-konversazzjoni wara li twieġbha. Ir-reġistru tal-awditu jżomm ir-reġistrazzjoni."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong>, imbagħad <strong>Sigurtà</strong>, imbagħad <strong>Reġistru tal-awditu</strong>. Dan jeħtieġ sid jew amministratur tal-organizzazzjoni.",
+      "Sib id-dħliet <strong>Approvazzjoni approvata</strong> u <strong>Approvazzjoni miċħuda</strong>. Tista’ tiċċara l-lista bil-<strong>X’inhu</strong>. Agħfas dħul biex tara min iddeċieda u meta."
+    ]
+  },
+  "check": {
+    "title": "Ivverifika li ħadmet",
+    "text": [
+      "Tkun lest meta l-ewwel email ikun fil-kaxxa tad-dħul tiegħek, it-tieni qatt ma jasal, u r-reġistru tal-awditu juri t-tnejn id-deċiżjonijiet. Jekk ebda karta ma tidher, iċċekkja dan."
+    ],
+    "items": [
+      "L-aġent jgħid li ma jistax jibgħat email. Iċċekkja li <strong>Ircievi email</strong> u <strong>Jista’ jikteb email għalik biex tibgħat</strong> it-tnejn huma mixgħula. Ara <email>l-indirizz email tiegħu</email>.",
+      "Int ma ħloqtx l-aġent. Il-karta hija għas-sid tal-aġent biex iwieġeb. Ara <ownership>min jista’ jibdel aġent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<cards>Wieġeb dak li aġent jitlob</cards>, inkluż tipi oħra ta’ karti.",
+      "<audit>Fittex fir-reġistru tal-awditu</audit>.",
+      "<customer>Wieġeb lill-klijenti minn kaxxa tad-dħul waħda</customer>."
+    ]
+  }
+}

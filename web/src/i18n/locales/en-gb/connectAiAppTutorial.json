@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will connect Claude to Nessie, choose what it may do, ask it which projects your team has, and have it create one ticket. You will also find where to disconnect it."
+    ],
+    "items": [
+      "A Nessie account in a team that has at least one project whose board you may change. If you have none, do <project>your first project</project> first.",
+      "A Claude account that lets you add a connector. On a Team or Enterprise plan an Owner adds it for everybody; see <claude>connecting Claude</claude>.",
+      "An organisation that allows connected programs. Its administrators can <organisation>turn this off</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Add Nessie to Claude",
+    "steps": [
+      "In Claude on the web or in Claude Desktop, open Customize › Connectors, select Add and choose the custom web connector option. Claude shows a form for the new connector.",
+      "Name it Nessie, enter the address shown below these steps as its URL and select Continue. Claude shows the settings it found.",
+      "Choose Sign in now and Register automatically for the OAuth client, then finish adding the connector. Your browser opens Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Allow the connection in Nessie",
+    "steps": [
+      "If Nessie asks where to review the connection, choose <strong>Continue in browser</strong>, and sign in if asked.",
+      "If you see <strong>Which team do you want to connect?</strong>, choose the team that has your project. The <strong>Connect a program</strong> window opens.",
+      "Check the account, the team and the address you will return to, and that the permissions include <strong>Read boards</strong> and <strong>Change boards</strong>. Leave the other choices as they are.",
+      "Select <strong>Allow</strong>. You go back to Claude, which now has Nessie as a connector."
+    ],
+    "after": [
+      "Allow a connection only when you have just started it yourself. Claude can then do in this team what your own account can do, within the permissions on that screen."
+    ]
+  },
+  "ask": {
+    "title": "3. Ask about your team’s work",
+    "steps": [
+      "Start a new chat in Claude and send “List my Nessie projects”. If Claude asks before it uses a tool, allow it. The answer names the projects you can see in that team."
+    ]
+  },
+  "change": {
+    "title": "4. Have Claude create a ticket",
+    "steps": [
+      "In the same chat, send “Create a ticket called Book the window cleaner in the Shop refit project”, using the name of one of your own projects. Claude says which ticket it created.",
+      "In Nessie, open that project’s board. The new ticket is there, and your team sees it like any other."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Find where to disconnect it",
+    "steps": [
+      "In Nessie, open the account menu, choose <strong>Your settings</strong> › <strong>Security</strong> and select <strong>Nessie MCP</strong>. The list is headed <strong>Programs signed in as you</strong>.",
+      "Find Claude in the list. <strong>Revoke</strong> on its row ends its access at once, without asking again, so press it only when you want to disconnect."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The ticket is on the project’s board, and Claude appears under <strong>Programs signed in as you</strong> as <strong>Active</strong>.",
+      "If Nessie says <strong>This connection request has expired or was already answered.</strong>, the approval screen waited more than ten minutes or was already used. Start again from Claude. If Claude says a permission is missing, revoke the connection, connect again and tick that permission. See <trouble>if something goes wrong</trouble>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "See <can>what a connected app can do</can>.",
+      "Connect <chatgpt>ChatGPT</chatgpt> instead, or as well.",
+      "<teams>Add another team</teams> to the connection."
+    ]
+  }
+}

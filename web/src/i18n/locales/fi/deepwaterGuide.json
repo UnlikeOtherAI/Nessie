@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater selvittää kysymyksen julkisella webissä ja kirjoittaa raportin lähteineen. Käytä sitä, kun kysymys vaatii enemmän lukemista kuin pikavastaus keskustelussa. Sovit, mitä sen pitää tutkia, ennen kuin selvitys alkaa, ja raportti tallennetaan Dokumentteihin.",
+  "sections": {
+    "find": {
+      "title": "Mistä sen löytää",
+      "items": [
+        "Keskustelussa tai vastausketjussa paina viestikentän vieressä <strong>Tutkimus DeepWaterilla</strong> -painiketta. Kaikki, mitä olet kirjoittanut, muuttuu kysymykseksi, ja tulos palaa siihen keskusteluun.",
+        "Avaa <strong>Dokumentit</strong> ja valitse <strong>Selvitystyö</strong> nähdäksesi kaikki selvitykset, jotka saat nähdä, uusimmat ensin. Siellä <strong>Uusi tutkimus</strong> lähettää tuloksen <assistant>Henkilökohtainen avustaja</assistant> -keskusteluun. <strong>Selvitystyö</strong>-kohta näkyy, kun DeepWater on päällä tiimissäsi.",
+        "Puhelinsovelluksissa avaa viestiin lisättävien asioiden valikko ja valitse <strong>Tutkimus DeepWaterilla</strong>, tai avaa <strong>Dokumentit</strong> ja valitse <strong>Selvitystyö</strong>."
+      ],
+      "after": [
+        "Tiimin vierailijoilla ei ole Tutkimus-painiketta."
+      ]
+    },
+    "before": {
+      "title": "Ennen kuin aloitat",
+      "text": [
+        "DeepWater on pois päältä, kunnes tiimin omistaja tai ylläpitäjä kytkee sen päälle tiimille. Jos se on pois päältä tai tarvitsee päivityksen, Tutkimus-painike avautuu silti ja kertoo sen."
+      ],
+      "steps": [
+        "Avaa <strong>Apps</strong> ja valitse <strong>DeepWater-tutkimus</strong>.",
+        "Paina <strong>Ota DeepWater käyttöön</strong>. Jos tiimillä on jo vanhempi versio, paina <strong>Päivitä DeepWater</strong>."
+      ],
+      "after": [
+        "Jos sivu sanoo, että DeepWater ei ole määritetty tälle Nessie-palvelimelle, palvelimen ylläpitäjän täytyy viedä se loppuun ensin. Jos Nessie sanoo, ettei kirjautumisesi ole linkitetty, paina <strong>Kirjaudu uudelleen</strong> ja käytä organisaatiosi tiliä.",
+        "<strong>Poista DeepWater käytöstä</strong> estää kaikkia tiimissä aloittamasta tutkimusta ja poistaa agenttien tutkimustyökalut. Valmiit raportit jäävät Dokumentteihin. Kun selvitys on yhä auki, DeepWateria ei voi poistaa käytöstä tai päivittää: anna sen valmistua tai peruuta se."
+      ]
+    },
+    "brief": {
+      "title": "Sovi toimeksianto",
+      "steps": [
+        "Paina Tutkimus DeepWaterilla -painiketta tai <strong>Uusi tutkimus</strong>.",
+        "Kirjoita kohtaan <strong>Mitä haluat selvittää?</strong> kysymyksesi. Kohdassa <strong>Taustatiedot</strong> voit lisätä, kenelle raportti on, mitä tiedät jo ja mitä jättää pois.",
+        "Paina <strong>Suunnittele DeepWaterilla</strong>. Suunnittelija vastaa kysymyksillä ja ensimmäisellä suunnitelmalla.",
+        "Vastaa vastauskentässä ja paina <strong>Lähetä</strong>, tai paina Ctrl+Enter (Macissa ⌘+Enter). <strong>Ehdota toista lähestymistapaa</strong> pyytää suunnittelijaa tekemään toisen suunnitelman.",
+        "Tarkista pilarit ja asetukset ja aloita selvitys."
+      ],
+      "after": [
+        "Mitään ei selvitetä ennen kuin aloitat. Aloittamaton toimeksianto on vain sinun nähtävissäsi. Kysymys on 3–20,000 merkkiä ja taustatiedot enintään 50,000. Jos tekstisi näyttää sisältävän salasanan tai avaimen, Nessie pyytää poistamaan sen."
+      ]
+    },
+    "pillars": {
+      "title": "Muokkaa pilareita",
+      "text": [
+        "Pilarit ovat kysymyksen osia, joita selvitys käsittelee. Jokaisesta tulee raportin luku."
+      ],
+      "items": [
+        "Napsauta pilaria kirjoittaaksesi sen uudelleen.",
+        "Siirrä pilaria ylös tai alas nuolilla ja poista se rastilla.",
+        "Paina <strong>Lisää pilari</strong> kirjoittaaksesi oman. Toimeksiannossa voi olla enintään 60 pilaria, joista kukin alle 500 merkkiä.",
+        "Muutoksesi lähetetään seuraavan vastauksesi mukana tai kun aloitat. Siihen asti ne ovat merkitty <strong>Ei vielä lähetetty</strong>, ja <strong>Kumoa</strong> palauttaa ne."
+      ],
+      "after": [
+        "<strong>Vertaa tutkimussuunnitelmia</strong> asettaa <strong>Työsuunnitelman</strong> rinnalle <strong>Yksiosainen selvitys</strong> ja <strong>Vaihtoehtoinen aikaväli</strong>. Valitse yksi muokataksesi sitä."
+      ]
+    },
+    "settings": {
+      "title": "Valitse syvyys, pituus ja kieli",
+      "text": [
+        "Suunnittelija ehdottaa jokaista asetusta. Asetus, jonka muutat, on merkitty <strong>Sinä valitset</strong>; <strong>Anna DeepWaterin valita</strong> palauttaa sen. Suunnittelija saattaa silti muuttaa valintaasi ja selittää, miksi."
+      ],
+      "terms": [
+        {
+          "term": "Kattavuus",
+          "meaning": "Kuinka paljon selvitystä tehdään: <strong>Vaalea</strong> (nopea suuntaus), <strong>Vakio</strong> (tasapainoinen kattavuus useimmille kysymyksille), <strong>Perusteellinen</strong> (laajempi lukeminen ja enemmän tarkistusta) tai <strong>Raskas</strong> (laajin selvitys)."
+        },
+        {
+          "term": "Raportin yksityiskohtaisuus",
+          "meaning": "Kuinka paljon kukin luku kertoo: <strong>Lyhyt</strong>, <strong>Vakio</strong>, <strong>Yksityiskohtainen</strong>, <strong>Kattava</strong> tai <strong>Väitöskirja</strong>. Väitöskirja lisää pidempää muotoilua ja todisteiden arvioinnin, joten se voi kestää kauemmin. Sillä ei ole kiinteää pituutta."
+        },
+        {
+          "term": "Raportin kieli",
+          "meaning": "Kieli, jolla raportti kirjoitetaan."
+        },
+        {
+          "term": "Lähdekielet",
+          "meaning": "Kohdassa <strong>Lisäasetukset</strong>. Englanninkieliset lähteet haetaan aina; lisää muita kieliä, joista haetaan myös. Tämä ei muuta raportin kieltä."
+        },
+        {
+          "term": "Lähdehaku",
+          "meaning": "Kohdassa <strong>Lisäasetukset</strong>. <strong>Vakio</strong> tai <strong>Premium</strong>, joka lukee jokaisesta hausta enemmän tuloksia."
+        },
+        {
+          "term": "Lähteet ajalta",
+          "meaning": "Kohdassa <strong>Lisäasetukset</strong>. Kuinka tuoreiden lähteiden pitää olla: <strong>Milloin tahansa</strong>, tai viimeisen päivän, viikon, kuukauden tai vuoden ajalta."
+        },
+        {
+          "term": "Kirjoitustyyli",
+          "meaning": "Kohdassa <strong>Lisäasetukset</strong>. <strong>Vakio</strong>, <strong>Tieteellinen</strong>, <strong>Kirjallinen</strong>, <strong>Viikkouutiset</strong>, <strong>Pelkkä teksti</strong>, <strong>Kertova</strong>, <strong>Selittävä</strong> tai <strong>Executive</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Aloita selvitys",
+      "steps": [
+        "Kohdassa <strong>Raportin muoto</strong> valitse <strong>Koko raportti</strong> tai <strong>Vain yhteenveto</strong>. Vain yhteenveto ei kirjoita lopullista raporttia.",
+        "Jätä <strong>Julkaise osoitteessa research.deepwater.live</strong> pois päältä, ellei kenen tahansa linkin kanssa pitäisi voida lukea valmista raporttia.",
+        "Paina <strong>Aloita koko raportti</strong> tai <strong>Aloita yhteenveto</strong>."
+      ],
+      "after": [
+        "Aloitus ei ole käytettävissä, kun suunnittelija vastaa tai toimeksiannossa ei ole pilaria; painikkeen alla oleva rivi kertoo syyn. Nessie ei näytä selvitykselle hintaa. Jos organisaatiollasi ei ole tarpeeksi hyvityksiä, viesti kertoo siitä."
+      ]
+    },
+    "follow": {
+      "title": "Seuraa edistymistä",
+      "text": [
+        "Keskusteluun ilmestyy selvityskortti, ja se päivittyy työn edetessä, joten voit poistua sivulta. Se näyttää vaiheet, tähän mennessä löydetyt lähteet ja sen, kuinka kauan selvitys on ollut käynnissä. Paina <strong>Näytä tiivistelmä</strong> nähdäksesi, mistä sovittiin.",
+        "Kun yhteenveto on valmis ennen koko raporttia, paina <strong>Avaa yhteenveto</strong>, kun muu jatkuu. Kun selvitys valmistuu, Nessie vastaa kortin alle ja lähettää sinulle hälytyksen."
+      ]
+    },
+    "read": {
+      "title": "Lue raportti ja tarkista sen lähteet",
+      "steps": [
+        "Paina <strong>Avaa koko raportti Dokumenteissa</strong>. Vain yhteenvedon sisältävän selvityksen kohdalla avaa yhteenveto.",
+        "Tietokoneella vie hiiri kappaleen päälle nähdäksesi sen lähteet raportin vieressä, ja napsauta pitääksesi ne siinä. Puhelimella tai kapealla ikkunalla napauta kappaletta tai viitenumeroa.",
+        "Avaa lähteen osoite tarkistaaksesi, mitä se sanoo. Raportin yläpuolella oleva <strong>Hankinta</strong> ja sen määrä listaa ne kaikki."
+      ],
+      "after": [
+        "Projektin kanavassa aloitettu raportti tallennetaan kyseisen projektin <documents>Dokumentteihin</documents>. Yksityisviestissä, henkilökohtaisen avustajasi kanssa tai kohdasta <strong>Dokumentit</strong> → <strong>Selvitystyö</strong> aloitettu tallennetaan kohtaan <strong>Omat dokumentit</strong>."
+      ]
+    },
+    "download": {
+      "title": "Lataa tai kopioi raportti",
+      "text": [
+        "Selvityskortissa, sen rivillä kohdassa <strong>Selvitystyö</strong> ja tuloksen ilmoittavassa vastauksessa on samat painikkeet."
+      ],
+      "items": [
+        "<strong>Lataa raportti (.md)</strong> tai <strong>Lataa yhteenveto (.md)</strong> tallentaa tekstin sellaisena kuin DeepWater kirjoitti sen.",
+        "<strong>Lataa lähteet (.csv)</strong> tallentaa lähteiden luettelon spreadsheet-tiedostona.",
+        "<strong>Kopioi markdown</strong> kopioi raportin. Jos selaimesi ei salli sitä, teksti näytetään valittuna, jotta voit kopioida sen.",
+        "<strong>Avaa osoitteessa research.deepwater.live</strong> näkyy, jos julkaisit raportin."
+      ]
+    },
+    "retry": {
+      "title": "Kun tulosta ei tallennettu tai selvitys ei valmistu",
+      "items": [
+        "Jos raportti on valmis, mutta sitä ei voitu tallentaa Dokumentteihin, kortti kertoo syyn. Paina <strong>Yritä tuonti uudelleen</strong>. Se tallentaa olemassa olevan tuloksen eikä toista selvitystä. Vain selvityksen pyytänyt henkilö voi tehdä tämän.",
+        "Jos tutkimuksen lupa ei ole enää voimassa, paina <strong>Uusi tutkimus</strong> ja sovi uusi tiivistelmä.",
+        "Jos tutkimuksessa lukee <strong>Ei valmistunut</strong>, paina <strong>Aloita alusta</strong> avataksesi uuden tiivistelmän samalla kysymyksellä."
+      ]
+    },
+    "cancel": {
+      "title": "Peruuta tutkimus",
+      "steps": [
+        "Avaa tutkimus painikkeella <strong>Näytä tiivistelmä</strong> tai <strong>Jatka tiivistelmää</strong>.",
+        "Paina <strong>Hylkää tiivistelmä</strong>, ennen kuin se on alkanut, tai <strong>Peruuta tutkimus</strong>, kun se on käynnissä.",
+        "Vahvista painikkeella <strong>Hylkää</strong> tai <strong>Pysäytä tutkimus</strong>."
+      ],
+      "after": [
+        "Pysäyttäminen vie hetken, ja kortti näyttää <strong>Peruttu</strong>, kun se on tapahtunut. Pysäytettyä tutkimusta ei voi jatkaa. Tiimin omistaja tai ylläpitäjä voi myös peruuttaa avoimen tutkimuksen DeepWater-sivulta kohdasta <strong>Apps</strong>, jos se estää muutoksen siellä."
+      ]
+    },
+    "words": {
+      "title": "Mitä sanat tarkoittavat",
+      "terms": [
+        {
+          "term": "Tiivistelmästä sopiminen",
+          "meaning": "Sinä tai agentti ja suunnittelija sovitte vielä, mitä tutkitaan."
+        },
+        {
+          "term": "Aloitus ja tutkiminen",
+          "meaning": "Tutkimus on aloitettu ja käynnissä. Kun se on käynnissä, tila voi näyttää nykyisen vaiheen, kuten <strong>Etsii</strong>."
+        },
+        {
+          "term": "Valmistelu, Haku, Tutkimus, Yhteenvedon koostaminen, Lopullisen raportin koostaminen",
+          "meaning": "Käynnissä olevan tutkimuksen vaiheet. Jokainen on odottava, käynnissä, valmis, epäonnistunut, pysäytetty tai ohitettu."
+        },
+        {
+          "term": "Päättynyt",
+          "meaning": "Tulos on valmis."
+        },
+        {
+          "term": "Ei valmistunut",
+          "meaning": "Tutkimus päättyi ilman valmistumista."
+        },
+        {
+          "term": "Peruttu",
+          "meaning": "Joku pysäytti sen."
+        }
+      ]
+    },
+    "good": {
+      "title": "Hyvä tietää",
+      "items": [
+        "Agentti, jolle on annettu DeepWater, voi sopia tiivistelmän ja aloittaa tutkimuksen puolestasi. Sen tutkimus pysyy yksityisenä niille, jotka näkevät keskustelun, eikä sitä voi julkaista. Voit lukea sen tiivistelmän ja peruuttaa sen.",
+        "Kun tutkimus on aloitettu, keskustelun muut osallistujat voivat seurata sitä vain, jos saavat nähdä sen lähdemateriaalin. Jos eivät saa, he näkevät, että se on pidätetty.",
+        "Jokaisella tiimillä on oma tutkimuksensa. Tiimin vaihtaminen näyttää sen tiimin tutkimukset.",
+        "Raportti kirjoitetaan sen perusteella, mitä DeepWater löysi. Tarkista lähteet ennen kuin toimit sen perusteella."
+      ]
+    }
+  }
+}

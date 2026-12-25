@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Kontrolli oma raamatuid panga vastu",
+    "text": [
+      "Pangavõrdlus näitab, et su kassaraamat ja pank klapivad. Impordid väljavõtte, seod iga rea salvestatud kandega ja sulged perioodi. Samuti saad ühendada panga, et näha selle saldosid ja viimaseid tehinguid."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Finance</strong> › <strong>Pangavõrdlus</strong>, vahekaartidega <strong>Sobitamata read</strong>, <strong>Sobitatud read</strong> ja <strong>Väljavõtted</strong>.",
+      "Kontolt jaotises <strong>Finance</strong> › <strong>Kontod</strong> vali <strong>Pangavõrdlus</strong>.",
+      "<strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Pangaühendused</strong> või nupp <strong>Pangaühendused</strong> lehtedel <strong>Kontod</strong> ja <strong>Pangavõrdlus</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Lisa konto <financeCash>kassaraamatusse</financeCash>. Sobitamiseks, importimiseks ja panga ühendamiseks on vaja rolli <strong>Raamatupidaja</strong>; lugeja saab ainult vaadata. Kui su meeskonnal on mitu ettevõtet, näitavad need lehed vaikimisi ettevõtet."
+    ]
+  },
+  "connect": {
+    "title": "Ühenda pank saldode vaatamiseks",
+    "text": [
+      "Ühendus on ainult lugemiseks. See ei lisa kassaraamatusse kandeid ega väljavõttesse ridu, seega sobitad ikka imporditud failiga."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Pangaühendused</strong>.",
+      "Vali <strong>Lisa oma esimene pangaühendus</strong> või <strong>Lisa pangaühendus</strong>.",
+      "Kasuta <strong>Otsi riike või panku</strong>, või vali riik või <strong>Kõik pangad</strong> ja vali oma pank.",
+      "Kinnita finAPI-s ainult lugemisõigus. Kui tuled tagasi, näitab tabel veerge <strong>Pank</strong>, <strong>Ühendatud kontod</strong> ja <strong>Olek</strong>.",
+      "Ava ühendus, et näha viimaseid tehinguid, kuni 100 viimase 30 päeva kohta. Vali <strong>Värskenda pangaandmeid</strong>, et neid uuendada."
+    ],
+    "after": [
+      "Olekud on <strong>Ootab panga nõusolekut</strong>, <strong>Nõusoleku link aegus</strong>, <strong>Kontrollin panga nõusolekut</strong>, <strong>Connected</strong> ja <strong>Katkestamisel</strong>. Ühenduse alustanud inimene saab selle lõpetada nupuga <strong>Jätka pangas</strong> või <strong>Kontrolli ühendust</strong>.",
+      "<strong>Disconnect</strong> lõpetab ligipääsu ja eemaldab salvestatud saldod ja tehingud su meeskonnast. Selleks on vaja eraldi luba, mida roll Raamatupidaja ei hõlma.",
+      "Kui panga ühendused pole sinu paigalduses seadistatud, ütleb Finance, et teenusepakkuja pole saadaval."
+    ]
+  },
+  "import": {
+    "title": "Impordi väljavõte",
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Pangavõrdlus</strong> ja vali <strong>Impordi väljavõte</strong>.",
+      "Vali <strong>Konto</strong> ning sisesta <strong>Väljavõtte lõppkuupäev</strong> ja <strong>Panga lõppsaldo</strong>.",
+      "Lisa <strong>Väljavõtte CSV-fail</strong> või vali <strong>Kleebi hoopis CSV</strong>. Fail võib olla kuni 512 KB ja 1000 rida, salvestatud UTF-8 kodeeringus.",
+      "Vali <strong>Vaata impordi üle</strong>. Iga rida on märgitud <strong>Uus rida</strong> või <strong>Juba salvestatud</strong> ja vead on loetletud. Vajadusel paranda fail ja vaata see uuesti üle.",
+      "Vali <strong>Impordi väljavõte</strong>. Uued read ilmuvad jaotisse <strong>Sobitamata read</strong>."
+    ],
+    "after": [
+      "Veerud on <code>reference,date,description,amount</code>, kuupäevad kujul <code>YYYY-MM-DD</code> ja summades on kümnendkohaks punkt. Sissetulev raha on positiivne ja väljaminev raha negatiivne.",
+      "Perioodi jaoks, kus tegevust polnud, laadi fail, kus on ainult veerupealkirjad. Kasuta lõppkuupäevana avatud perioodi, mille kohta sel kontol veel väljavõtet pole, ja eelmise väljavõtte lõppsaldot või konto algsaldot esimese väljavõtte puhul.",
+      "Kui sama fail on juba salvestatud, vali <strong>Vaata väljavõtet</strong>."
+    ]
+  },
+  "match": {
+    "title": "Sobita väljavõtte read",
+    "steps": [
+      "Jaotises <strong>Sobitamata read</strong> ava rida. <strong>Sobivad tehingud</strong> on sama konto kanded sama märgitud summaga.",
+      "Vali kanne ja vali avanevas aknas <strong>Seosta tehing</strong>.",
+      "Kui üks rida hõlmab mitut kannet, näiteks ülekannet ja selle tasu, vali <strong>Ühenda tehingud</strong>. Vali kaks või enam sobitamata kannet, mille summa on täpselt võrdne rea summaga.",
+      "Vali <strong>Seosta valitud tehingud</strong> ja kinnita. Rida liigub jaotisse <strong>Sobitatud read</strong>."
+    ],
+    "after": [
+      "Kui midagi ei sobi, vali <strong>Ava tehingud</strong> ja kirjenda kõigepealt kanne. Sobituse tühistamiseks ava rida ja vali <strong>Eemalda seos</strong>. Suletud väljavõttes pead selle enne uuesti avama."
+    ]
+  },
+  "close": {
+    "title": "Sulge väljavõte",
+    "steps": [
+      "Ava vahekaart <strong>Väljavõtted</strong> ja vali väljavõte. Seal näed <strong>Raamatu saldo</strong>, <strong>Erinevus</strong> ja seda, mis on veel sobitamata.",
+      "Kasuta <strong>Vaata sobitamata read üle</strong>, et tegeleda ülejäänuga.",
+      "Kui iga rida ja iga tehing kuni lõppkuupäevani on sobitatud ja erinevus on null, vali <strong>Sulge väljavõte</strong>. Olek muutub väärtuselt <strong>Open</strong> väärtusele <strong>Closed</strong>."
+    ],
+    "after": [
+      "Kui lõppkuupäev või lõppsaldo on vale, vali <strong>Paranda väljavõtte andmed</strong> ja anna <strong>Põhjus</strong>. <strong>Laadi algne CSV alla</strong> annab imporditud faili."
+    ]
+  },
+  "reopen": {
+    "title": "Ava suletud väljavõte uuesti",
+    "steps": [
+      "Ava konto viimane suletud väljavõte. Ava enne uuesti kõik hilisemad.",
+      "Vali <strong>Ava väljavõte uuesti</strong>, sisesta <strong>Põhjus</strong> ja kinnita. Nüüd saad selle perioodi seoseid ja kandeid muuta.",
+      "Sulge väljavõte uuesti, kui see klapib."
+    ],
+    "after": [
+      "<strong>Väljavõtte ajalugu</strong> hoiab alles, mis muutus."
+    ]
+  },
+  "history": {
+    "title": "Vaata, kes seose muutis",
+    "steps": [
+      "Ava väljavõtte rida.",
+      "Ava <strong>Seose ajalugu</strong>. Seal on iga muudatuse kohta <strong>Enne</strong> ja <strong>Pärast</strong>, kasutaja ID ja aeg.",
+      "Vali <strong>Vaata tehingut</strong>, et kanne avada."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Väljavõtte rida",
+        "meaning": "Üks rida panga failist."
+      },
+      {
+        "term": "Sobitatud",
+        "meaning": "Rida on seotud ühe või mitme kassaraamatu kandega."
+      },
+      {
+        "term": "Raamatu saldo",
+        "meaning": "Saldo, mida su kassaraamat näitab väljavõtte lõppkuupäeval."
+      },
+      {
+        "term": "Erinevus",
+        "meaning": "Vahe panga lõppsaldo ja raamatu saldo vahel."
+      },
+      {
+        "term": "Closed",
+        "meaning": "Periood on lõppenud. Seosed on lukus, kuni väljavõte uuesti avatakse."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Kui programm või agent soovib seost või väljavõtet muuta, kinnitab selle inimene: vaata <financeAgents>Xero, agendid ja kinnitused</financeAgents>."
+    ]
+  }
+}

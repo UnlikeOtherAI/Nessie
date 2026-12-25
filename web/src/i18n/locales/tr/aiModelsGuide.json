@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Ajanlar yanıtlarını yapay zekâ modelleriyle yazar. Kuruluşunuzun modellerinden birini adıyla hiç seçmezsiniz: bir düzey seçersiniz; düzey, modeli ve ne kadar düşüneceğini belirler. Bu sayfa her düzeyin neyle çalıştığını, isteklerin nerede işlendiğini, her düzeyi kimin seçebileceğini ve başka neleri kullanabileceğinizi anlatır."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>. Herkes açabilir. Kuruluş sahipleri ve yöneticileri oradaki ayarları değiştirir; bir takımın kendi sahipleri ve yöneticileri takımın kısmını değiştirir; herkes geçerli olanı okur ve kime soracağını öğrenir.",
+      "Sayfanın iki sekmesi vardır: düzeyler ve yerler için <strong>Modeller</strong>, kullandığınız cihazdaki sesle yazma için <strong>Voice ve audio</strong>.",
+      "Tek bir ajan için düzey seçmek için ajanı açın ve <strong>Model</strong>’e gidin. Bkz. <agentModel>Modelini seçin</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Model düzeyleri",
+    "text": [
+      "<strong>İnsanların seçtiği düzeyler</strong> altında her satır bir düzeydir. Düzeyin ne için olduğunu, o düzeyde bir kredi miktarının kaç yanıt ya da daha uzun görev satın aldığını ve çalıştığınız takım için hangi modeli kullandığını söyler."
+    ],
+    "terms": [
+      {
+        "term": "Düşük",
+        "meaning": "Hızlı, rutin işler en düşük maliyetle."
+      },
+      {
+        "term": "Orta",
+        "meaning": "Çoğu iş için maliyet ve kalite arasında iyi bir denge."
+      },
+      {
+        "term": "Yüksek",
+        "meaning": "Daha zor sorular için daha güçlü akıl yürütme, daha yüksek maliyetle."
+      },
+      {
+        "term": "Extra high",
+        "meaning": "Birçok adımda dikkatli düşünce gerektiren karmaşık işler."
+      },
+      {
+        "term": "Max",
+        "meaning": "En zor sorunlar. Daha yavaş ve daha pahalı."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "En yetenekli model, en yüksek çabayla. En yavaş ve en pahalısı."
+      }
+    ],
+    "after": [
+      "Nessie’yi çalıştıran kişiler her düzeyin arkasındaki modeli ve ne kadar düşüneceğini seçer. Değiştirdiklerinde ajanlar bir sonraki çalışmalarından itibaren yeni modeli kullanır.",
+      "Bir ajan, düzeyinin düşündüğünden daha çok ya da daha az düşünecek şekilde ayarlanabilir. Bkz. <thinking>Düşünme</thinking>.",
+      "<strong>Burada sunulmuyor.</strong> gösteren bir düzey seçilemez: takımınızın modellerinin çalıştığı yerde bunun için bir model kurulu değildir ya da bir yönetici onu kapatmıştır."
+    ]
+  },
+  "prices": {
+    "title": "Bir düzey ne kadara mal olur",
+    "text": [
+      "Kuruluşunuzun modellerindeki iş, kredilerle ödenir. Daha yüksek bir düzey, aynı iş için daha fazla maliyet getirir.",
+      "Düzeyleri, her satırdaki tahmine göre karşılaştırın: belirli sayıda kredinin kaç yanıt ya da daha uzun görev satın aldığı. Bu, güncel model fiyatlarından hesaplanır; bu yüzden bir rehber niteliğindedir, teklif değildir. Yayımlanmış fiyatı olmayan bir düzey tahmin göstermez.",
+      "Sayfa her model için fiyat listelemez. Kredi satın almak, bakiyeyi denetlemek ya da neyin ücretlendirildiğini görmek için <strong>Yönetici</strong> → <strong>Credits ve billing</strong>’i açın; bkz. <billing>Credits ve billing</billing>."
+    ],
+    "after": [
+      "Tek bir bölgede çalıştırmak fiyata ekler; bunu sonraki bölüm açıklar. Kendi yapay zekâ planınız ya da kendi bilgisayarınızdaki bir model, kuruluşunuzun kredilerini kullanmaz."
+    ]
+  },
+  "residency": {
+    "title": "Modeller nerede çalışır",
+    "text": [
+      "Kuruluş sahipleri ve yöneticileri, yapay zekâ modellerine yapılan isteklerin nerede işleneceğini seçer. Bu, Nessie’nin belgelerinizi ya da konuşmalarınızı nerede sakladığını değiştirmez."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>’ni açın.",
+      "<strong>Modeller nerede çalışır</strong> altında <strong>Herhangi bir yer</strong>, <strong>Yalnızca Amerika Birleşik Devletleri</strong> veya <strong>Yalnızca Avrupa Birliği</strong>’ni seçin. Her kart fiyatını ve çalıştırdığı modelleri gösterir.",
+      "Neyin değiştiğini listeleyen iletişim kutusunu okuyun, ardından yeri adlandıran düğmeyle onaylayın."
+    ],
+    "items": [
+      "<strong>Herhangi bir yer</strong>: her sağlayıcı, isteği kendi seçtiği bölgelerinden herhangi birinde, <strong>Standart fiyat</strong> ile işler. Biri başka bir şey seçene kadar geçerlidir. Çin’i içermez: Nessie Çinli sağlayıcılardan model sunmaz.",
+      "<strong>Yalnızca Amerika Birleşik Devletleri</strong> ya da <strong>Yalnızca Avrupa Birliği</strong>: her istek orada işlenir. Tek bir bölgede çalışan bir takım, Herhangi bir yer seçeneğine göre %10 daha fazla öder. Bu tutarı model sağlayıcıları alır; Nessie’ye gitmez.",
+      "<strong>Kullanılamıyor</strong>: Nessie’nizde o yer için model kurulu değildir, bu yüzden seçilemez. Bunu çalıştıran kişilere sorun."
+    ],
+    "after": [
+      "Her ajan bir sonraki çalışmasında değişir. Zaten süren çalıştırmalar başladıkları yerde biter. Bir düzey, bir yerde bir modelde, başka bir yerde farklı bir modelde çalışabilir; çünkü bir model yalnızca sağlayıcısının işleyebildiği yerde sunulur."
+    ]
+  },
+  "require": {
+    "title": "Her takım için zorunlu kılın",
+    "text": [
+      "Kuruluşun yeri, siz zorunlu kılmadıkça yalnızca bir varsayılandır."
+    ],
+    "steps": [
+      "<strong>Bu ayarları her ekip için zorunlu kıl</strong>’ı açın. İletişim kutusu kaç takımın değişeceğini söyler.",
+      "Onaylayın. Artık her takım kuruluşun yerinde ve kuruluşun düzey ayarlarıyla çalışır; hiçbir takım bunları değiştiremez."
+    ],
+    "after": [
+      "Anahtar kapalıyken bir takım başka bir yerde çalışabilir ve düzeyleri daha katı yapabilir. Tek bir takım için seçmek üzere o takıma geçin ve <strong>Modellerin nerede çalışacağı</strong> ile takımın adı altında <strong>Kuruluşu izle</strong> ya da üç yerden birini seçin. Kuruluş sahipleri ve yöneticileri ile takımın kendi sahipleri ve yöneticileri bunu yapabilir. Anahtarı yeniden kapatmak, her takıma daha önce seçtiğini geri verir."
+    ]
+  },
+  "access": {
+    "title": "Düzeyi kimler seçebilir",
+    "text": [
+      "Her düzey <strong>Herkes</strong>, <strong>Yalnızca yöneticiler</strong> ya da <strong>Hiç kimse</strong> için açıktır. Bu, bir ajan için düzeyi kimin seçebileceğini belirler; ajanla kimin konuşabileceğini değil."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>’ni açın ve <strong>İnsanların seçtiği düzeyler</strong>’e gidin.",
+      "Bir düzeyin satırının sonunda, onu kimin kullanabileceğini seçin. <strong>Kuruluş</strong> sütunu her takımı kapsar. Takımınızın adının olduğu sütun yalnızca o takımı kapsar.",
+      "Ajanlar zaten <strong>Hiç kimse</strong> olarak ayarladığınız bir düzeyi kullanıyorsa, kaç ajanın ve hangi düzeyde çalışacağını söyleyen iletişim kutusunu okuyup onaylayın."
+    ],
+    "after": [
+      "Bir takım, düzeyi kuruluştan daha katı yapabilir, asla daha gevşek yapamaz. En az bir düzey kullanılabilir kalmalıdır. Buradaki yöneticiler, kuruluşun sahipleri ve yöneticileri ile takımın kendi sahipleri ve yöneticileridir.",
+      "<strong>Yalnızca yöneticiler</strong> olan bir düzeydeki ajan onu korur. <strong>Hiç kimse</strong> olan bir düzeydeki ajan, hâlâ sunulan en yakın alttaki düzeyde ya da en düşük üstteki düzeyde çalışır ve düzey yeniden sunulursa kayıtlı düzeyine döner."
+    ]
+  },
+  "ownComputers": {
+    "title": "İnsanların kendi bilgisayarlarında yapay zekâ",
+    "text": [
+      "İnsanlar ajanları, kendi bilgisayarlarında barındırılan bir modelde ya da orada kurulu Codex veya Claude Code üzerinde çalıştırabilir. Buna izin verilip verilmeyeceğine kuruluş sahipleri ve yöneticileri karar verir: <strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong> bölümünde, <strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong> altında.",
+      "Buna izin vermek kimse için bir bilgisayar ya da model seçmez. Nasıl açılacağı, herkes için kilitlenmesi ve bir bilgisayarın nasıl bağlanacağı için bkz. <localModels>Kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>."
+    ]
+  },
+  "personalPlan": {
+    "title": "Kendi yapay zekâ planınızı kullanın",
+    "steps": [
+      "<strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> → <strong>Yapay zekâ çıkarım sağlayıcısı</strong>’nı açın.",
+      "<strong>Kişisel model abonelikleri</strong> altında, sağlayıcınız için <strong>Bağla</strong> düğmesine basın, anahtarı <strong>Abonelik anahtarı</strong> alanına yapıştırın ve <strong>Aboneliği bağla</strong>’ya basın.",
+      "Ajanı açın, <strong>Model</strong>’e gidin ve <strong>Diğer seçenekler</strong> altında onu kendi modelinizde çalıştırın."
+    ],
+    "after": [
+      "Bağlantınız özel kalır. Başkaları size atanmış bir ajanı kullanabilir ya da o ajanın modelini değiştirebilir; ama sizin bağlantınızı yönetemez ya da yeniden kullanamazlar. Bir aboneliğin bağlantısını keserseniz, üzerinde çalışmak için ayarlanmış ajanlar, siz yeniden bağlayana ya da başka bir model seçene kadar durur.",
+      "ChatGPT planı bunun yerine Nessie Computer üzerinden bağlanır; bkz. <chatgpt>ChatGPT planı bağlayın</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Cihazınızdaki bir modelle dikte edin",
+    "text": [
+      "<strong>Voice ve audio</strong> sekmesinde, <strong>Cihazda İngilizce dikte</strong>, konuşmayı kendi cihazınızda metne çevirir; kullanım ücreti yoktur. Bu ayarlar o cihaza aittir ve takımınızın modellerini değiştirmez."
+    ],
+    "steps": [
+      "Cihazda Nessie uygulamasını açın, ardından <strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong> → <strong>Voice ve audio</strong>’yu açın.",
+      "<strong>Ücretsiz modeli indir</strong>’e basın. İndirme 663 MB’tır ve en az 2 GB boş alan gerektirir.",
+      "Sayfa İngilizce dikte hazır dediğinde, bir konuşmada mikrofona basın, konuşun ve göndermeden önce metni kontrol edin."
+    ],
+    "after": [
+      "Yerel dikte, en az 8 GB belleğe sahip 64 bit bir cihaz gerektirir. Bir tarayıcı modeli indiremez. Masaüstü ve telefon uygulamalarıyla ilgili daha fazlası için bkz. <dictation>Cihazda İngilizce dikte</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Düzey",
+        "meaning": "Bir ajan için model yerine seçtiğiniz şey. En fazla altı tane vardır: Düşük’ten Ultra’ya kadar."
+      },
+      {
+        "term": "Çalıştığı model",
+        "meaning": "Takımınızdaki bir düzeye yanıt veren model."
+      },
+      {
+        "term": "Kuruluşu izle",
+        "meaning": "Takım, kuruluşun yerini kullanır ve kuruluş değiştirdiğinde o da değişir."
+      },
+      {
+        "term": "Kuruluş tarafından zorunlu kılındı",
+        "meaning": "Bir kuruluş sahibi ya da yöneticisi, her takım için yeri ayarlamıştır."
+      },
+      {
+        "term": "Bir kişinin kendi modeli",
+        "meaning": "Birinin bilgisayarındaki bir model ya da ödediği bir yapay zekâ planı. Kuruluş onu seçmez ve ödemez."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Modellerin nerede çalıştığı, kuruluşunuzun ödediği modelleri kapsar. Bir kişinin kendi bilgisayarındaki bir modeli durdurmaz.",
+      "Başka bir takımın ayarlarını değiştirmek için önce o takıma geçin."
+    ]
+  }
+}

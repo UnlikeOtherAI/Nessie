@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Rithfidh tú samhail bheag ar do Mac nó ar do ríomhaire Windows féin le Ollama, roghnóidh tú í do ghníomhaire príobháideach amháin, agus seiceálfaidh tú gur scríobh do ríomhaire an freagra. Seolann Nessie an iarratas fós, mar sin taistealaíonn an méid a theastaíonn ón ngníomhaire a léamh chuig do ríomhaire."
+    ],
+    "items": [
+      "Ríomhaire atá nasctha le do fhoireann cheana le Nessie Computer, agus é ar siúl. Féach <firstComputer>Nasc Nessie Computer</firstComputer>.",
+      "Go leor spáis diosca saor in aisce agus cuimhne don tsamhail. Is íoslódáil de thart ar 5 GB í an sampla, <code>qwen3:8b</code>.",
+      "Gníomhaire príobháideach duit féin. Glaonn an tutorial seo <strong>Cúntóir an chaifé</strong> air. Chun ceann a dhéanamh, féach <firstAgent>Cruthaigh do chéad ghníomhaire</firstAgent>.",
+      "AI ar ríomhairí daoine féin ceadaithe ina heagraíocht. Casann úinéir nó riarthóir na heagraíochta air uair amháin: féach <allow>Ceadaigh AI ar ríomhairí daoine féin</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Cuir an tsamhail ar siúl",
+    "steps": [
+      "Ar do ríomhaire nasctha, suiteáil Ollama ón <ollama>leathanach íoslódála Ollama</ollama> agus oscail é. Ritheann Ollama sa cúlra ansin.",
+      "Oscail Terminal ar Mac nó PowerShell ar Windows, clóscríobh <code>ollama pull qwen3:8b</code> agus brúigh Enter. Íoslódálann an tsamhail, agus tuairiscíonn an t-ordú rath nuair a bhíonn sé críochnaithe."
+    ]
+  },
+  "offer": {
+    "title": "2. Seiceáil go bhfeiceann Nessie Computer é",
+    "steps": [
+      "Oscail Nessie Computer, roghnaigh do fhoireann ag barr an scáileáin agus oscail an cluaisín <strong>AI</strong>.",
+      "Faoi <strong>Model servers</strong>, lorg <strong>Ollama</strong>. Taispeánann sé <strong>Online</strong>, an seoladh ar an ríomhaire seo agus <code>qwen3:8b</code>. Ní gá duit é a chur leis: aimsíonn Nessie Computer Ollama ar a phort ghnáthach."
+    ],
+    "after": [
+      "Mura bhfuil an tsamhail ann, brúigh <strong>Check connections</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Roghnaigh í do ghníomhaire amháin",
+    "steps": [
+      "I Nessie, oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Mine</strong> agus roghnaigh <strong>Cúntóir an chaifé</strong>. Osclaítear leathanach an ghníomhaire ar a chluaisín <strong>Faoi</strong>.",
+      "Faoi <strong>Samhail</strong>, oscail an réimse samhla agus clóscríobh <code>qwen3</code>. Taispeántar an tsamhail faoi <strong>Do ríomhairí</strong>.",
+      "Roghnaigh í. Sábhálann an rogha ar an bpointe, agus athraíonn an gníomhaire seo amháin."
+    ]
+  },
+  "talk": {
+    "title": "4. Labhair leis an ngníomhaire",
+    "steps": [
+      "Brúigh <strong>Oscail comhrá</strong> ar leathanach an ghníomhaire. Deir ponc glas in aice le hainm an ghníomhaire ag barr an scáileáin <strong>Múnla áitiúil ar líne</strong> nuair a chuireann tú do mheabhair air.",
+      "Clóscríobh “Write a short chalkboard line for today’s carrot cake, £3 a slice.” agus seol é. Freagraíonn an gníomhaire. Is féidir leis an gcéad fhreagra níos faide a thógáil agus an tsamhail á lódáil."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Díreach tar éis an fhreagra, clóscríobh <code>ollama ps</code> sa fhuinneog terminal chéanna. Liostaíonn sé <code>qwen3:8b</code> mar lódáilte, mar go díreach rith do ríomhaire é. Ní théann gníomhaire a bhfuil samhail ar a ríomhaire féin socraithe aige siar chuig samhail scamall riamh, mar sin tháinig an freagra as sin."
+    ],
+    "items": [
+      "Níl an tsamhail faoi <strong>Do ríomhairí</strong>. Seiceáil go bhfuil an ríomhaire ar siúl le Nessie Computer agus Ollama ar oscailte, agus go bhfuil AI ar ríomhairí daoine féin ceadaithe. Ansin brúigh <strong>Check connections</strong> ar an gcluaisín <strong>AI</strong> agus athlódáil leathanach an ghníomhaire.",
+      "Ní théann freagra ar aghaidh, agus casann an ponc in aice le hainm an ghníomhaire dearg, le <strong>Local model offline</strong> nuair a chuireann tú do mheabhair air. Oscail Ollama agus Nessie Computer ar an ríomhaire sin, agus féach <words>Cad atá i gciall na bhfocal</words>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<share>Lig do fhoireann an tsamhail a úsáid</share>.",
+      "<server>Nasc freastalaí samhla eile</server>.",
+      "<models>Déan comparáid idir samhlacha agus coinnigh súil ar an gcostas</models>."
+    ]
+  }
+}

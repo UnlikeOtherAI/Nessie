@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Siapkan alamat email tempat bisnis Anda mengirim pesan, seperti alamat penjualan atau dukungan, pilih agen mana yang boleh memakainya, dan beri email keluar tanda tangan perusahaan."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> › <strong>Alamat email</strong> mencantumkan akun Anda sendiri yang terhubung dan, untuk pemilik dan admin organisasi, alamat bersama tim yang dipilih. Tekan alamat untuk membuka halamannya.",
+      "Tab <strong>Tanda tangan email</strong> di halaman yang sama menyimpan tanda tangan. Tab ini muncul untuk pemilik dan admin organisasi serta untuk orang yang mengelola tanda tangan tim.",
+      "Detail dan pilihan tanda tangan Anda sendiri ada di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
+      "Untuk menjawab pelanggan dari sebuah alamat, tambahkan alamat itu ke Klien. Lihat <channels>Saluran klien</channels>. Untuk membaca email Anda sendiri, lihat <inbox>Kotak masuk email</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Hubungkan alamat Anda sendiri",
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Alamat email</strong> lalu tekan <strong>Hubungkan email pribadi</strong>.",
+      "Masukkan alamat email Anda lalu tekan <strong>Lanjutkan</strong>. Nessie mencari pengaturan server dan meminta data yang dibutuhkan untuk masuk."
+    ],
+    "after": [
+      "Alamat pribadi tetap privat kecuali Anda membagikannya kepada tim."
+    ]
+  },
+  "team": {
+    "title": "Tambahkan alamat tim",
+    "text": [
+      "Anda harus menjadi pemilik atau admin organisasi, dengan tim yang dipilih."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Alamat email</strong> lalu tekan <strong>Tambah alamat</strong>.",
+      "Masukkan alamatnya, tekan <strong>Lanjutkan</strong>, dan masuk seperti yang diminta.",
+      "Di bawah <strong>Agen mana yang boleh memakainya?</strong>, aktifkan agen yang boleh bekerja di alamat itu, lalu tekan <strong>Lanjutkan</strong>. Setiap email yang dikirim agen dari alamat ini menunggu persetujuan Anda.",
+      "Di bawah <strong>Jawab pelanggan dari alamat ini?</strong>, tekan <strong>Tambahkan ke Klien</strong> untuk memasukkannya ke kotak masuk bersama tim, atau <strong>Nanti saja</strong>."
+    ],
+    "after": [
+      "Setelah alamat terhubung, menutup dialog tetap menyimpannya. Anda dapat menjawab kedua pertanyaan itu nanti, di halaman alamat dan di Klien.",
+      "Balasan dari kotak masuk Klien dimulai dalam keadaan nonaktif. Aktifkan dengan <strong>Aktifkan pengiriman</strong> di halaman saluran."
+    ]
+  },
+  "share": {
+    "title": "Bagikan alamat dengan tim Anda",
+    "text": [
+      "Untuk menjadikan alamat yang Anda hubungkan sendiri milik tim, buka halamannya lalu tekan <strong>Bagikan dengan</strong> dan nama tim Anda. Pembagian hanya berjalan satu arah. <share>Bagikan saluran dengan tim Anda</share> menjelaskan apa yang didapat tim dan apa yang tetap privat."
+    ]
+  },
+  "page": {
+    "title": "Kelola alamat",
+    "text": [
+      "Halaman alamat menampilkan statusnya dan, tergantung akunnya, bagian-bagian berikut:"
+    ],
+    "items": [
+      "<strong>Tindakan untuk email masuk</strong>: agen mana yang membaca email baru, di bawah <strong>Pembaca kotak masuk</strong>.",
+      "Pengaturan tanda tangan untuk alamat ini.",
+      "Agen yang memiliki akses ke alamat ini.",
+      "Tempat alamat ini dipakai.",
+      "Kontrol untuk mengubah atau memutus kotak surat, bagi orang yang boleh memakainya."
+    ]
+  },
+  "signature": {
+    "title": "Tulis tanda tangan perusahaan",
+    "text": [
+      "Ada satu tanda tangan default perusahaan untuk organisasi. Pemilik dan admin organisasi yang menulisnya. Perubahan berlaku untuk setiap alamat yang memakainya, mulai dari email berikutnya yang dikirim."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan email</strong>.",
+      "Di bawah <strong>Mulai dari desain</strong>, pilih <strong>Sederhana</strong>, <strong>Logo di kiri</strong>, <strong>Dengan spanduk</strong>, atau <strong>Ringkas</strong>. <strong>Ubah desain</strong> menampilkan pilihan itu lagi.",
+      "Tulis penutup. Gunakan <strong>Sisipkan bidang</strong> untuk detail yang berbeda untuk setiap orang.",
+      "Tambahkan logo, spanduk, tautan, warna aksen, garis pemisah, atau tulisan kecil. Gambar bisa berukuran hingga 500 KB.",
+      "Periksa pratinjau, nyalakan atau matikan <strong>Gunakan di setiap alamat email</strong>, lalu tekan <strong>Simpan tanda tangan</strong>."
+    ],
+    "after": [
+      "Di bawah sakelar, Nessie memberi tahu tanda tangan ini dipakai di berapa alamat."
+    ]
+  },
+  "fields": {
+    "title": "Tentukan detail yang harus diisi orang",
+    "text": [
+      "Di bawah <strong>Bidang tanda tangan</strong> pada tab yang sama, tambahkan bidang seperti nomor ponsel dengan <strong>Tambah bidang</strong>. <strong>Jabatan</strong> dan <strong>Telepon</strong> sudah tersedia sejak awal. Beri nama bidang sesuai pertanyaan yang akan dijawab orang.",
+      "Nessie mengisi <code>{EMAIL}</code> dengan alamat tempat email dikirim. Setiap orang mengetik bidang lainnya di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>. Baris yang semua bidangnya kosong tidak ditampilkan.",
+      "Saat ini, <code>{FULL_NAME}</code> dibiarkan kosong ketika seseorang menandatangani emailnya sendiri di organisasi yang masuk melalui single sign-on, jadi tambahkan bidang sendiri untuk nama."
+    ],
+    "after": [
+      "Menghapus bidang juga menghapus semua jawaban orang untuk bidang itu. Ini tidak dapat dibatalkan."
+    ]
+  },
+  "library": {
+    "title": "Simpan lebih dari satu tanda tangan",
+    "text": [
+      "Daftar <strong>Tanda tangan email</strong> di bagian atas tab memuat <strong>Default perusahaan</strong>, <strong>Tanda tangan organisasi</strong>, dan <strong>Tanda tangan tim</strong>. Pilih <strong>Tambah tanda tangan</strong> di bawah grup yang Anda inginkan, beri nama, lalu simpan. Jika satu tanda tangan dihapus, orang yang memakainya kembali ke default perusahaan."
+    ]
+  },
+  "mine": {
+    "title": "Pilih tanda tangan Anda sendiri",
+    "steps": [
+      "Buka <strong>Pengaturan Anda</strong> › <strong>Profil</strong> lalu cari bagian tanda tangan.",
+      "Di bawah <strong>Tanda tangan saya untuk tim ini</strong>, pilih satu tanda tangan. Pilihan ini muncul jika ada tanda tangan selain default perusahaan.",
+      "Isi <strong>Detail Anda</strong> lalu tekan <strong>Simpan detail</strong>."
+    ],
+    "after": [
+      "Saat Anda menulis email, kontrol <strong>Tanda tangan perusahaan</strong> menentukan apakah email itu memakai tanda tangan."
+    ]
+  },
+  "address": {
+    "title": "Atur tanda tangan satu alamat",
+    "text": [
+      "Di halaman alamat, nyalakan atau matikan <strong>Gunakan tanda tangan perusahaan</strong>. <strong>Ikuti pengaturan perusahaan</strong> mengembalikan ke pilihan perusahaan.",
+      "Di bawah <strong>Saat agen membalas sendiri</strong>, pilih <strong>Tanda tangan sebagai orang</strong> lalu pilih <strong>Detail kontak siapa</strong>, atau <strong>Tanda tangan sebagai agen</strong> lalu tulis <strong>Baris di bawah nama agen</strong>."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Hanya pemilik dan admin organisasi yang dapat menambahkan alamat tim.",
+      "Alamat tim menjadi milik tim yang dipilih saat Anda menambahkannya. Alamat itu tidak muncul di tim lain.",
+      "Perubahan tanda tangan setelahnya tidak mengubah email yang sudah terkirim."
+    ]
+  }
+}

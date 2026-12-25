@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Per a què serveix la nòmina",
+    "text": [
+      "La nòmina guarda a qui pagues i en quines condicions, prepara cada procés de nòmina, el fa revisar i aprovar, i emet les nòmines. Tu pagues des del teu banc i presentes les teves declaracions tu mateix o a través del teu proveïdor de nòmina; Nessie no fa ni una cosa ni l’altra."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "A l’equip, obre <strong>Finances</strong>. Tria <strong>Nòmina</strong> per als processos de nòmina, <strong>Persones a la nòmina</strong> per a les persones i els contractes, i <strong>Temps i absències</strong> per a les hores i les absències.",
+      "Les teves pròpies nòmines, dades i hores són a <strong>Finances</strong> › <strong>La meva nòmina i despeses</strong>.",
+      "Les entitats patronals, els departaments, les regles d’aprovació i els rols de nòmina són a <strong>Configuració de finances</strong>, que obres des del menú de Finances o sota <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Accepta les condicions de Finances i comprova que tens accés a Finances: consulta <finance>Finances: comença aquí</finance>. Una persona que veu Finances al menú encara no té accés als salaris fins que no té un rol de nòmina."
+    ]
+  },
+  "setup": {
+    "title": "Configureu les entitats patronals i els departaments",
+    "text": [
+      "Necessites el rol <strong>Configuració de nòmina</strong>. Cada entitat patronal és una empresa que paga persones."
+    ],
+    "steps": [
+      "Obre <strong>Configuració de finances</strong> › <strong>Configureu les entitats patronals i els departaments</strong> i tria <strong>Afegeix una entitat patronal</strong>.",
+      "Tria el <strong>País</strong> (un dels 27 països de la UE o el Regne Unit) i després <strong>Continua</strong>. El país d’una entitat patronal no es pot canviar més tard; afegeix-ne una altra.",
+      "Introdueix el <strong>Nom legal</strong>, el <strong>Registre de nòmina</strong> i el <strong>Proveïdor de nòmina</strong>, i després tria <strong>Continua</strong>.",
+      "Indica el <strong>Cicle de pagament</strong> (mensual o setmanal), el dia de pagament, què passa <strong>Quan el dia de pagament cau en cap de setmana</strong> i la data a <strong>S’aplica des de</strong>, i després tria <strong>Desa</strong>.",
+      "Torna a obrir l’entitat patronal per afegir departaments: introdueix un <strong>Nom</strong> i un <strong>Codi de centre de cost</strong> i tria <strong>Afegeix departament</strong>. Si esborres un departament que té persones, et demana on les vols moure."
+    ],
+    "after": [
+      "Sota <strong>Configuració de finances</strong> › <strong>Nòmina</strong>, activa o desactiva <strong>Una segona persona ha d’aprovar</strong>, indica <strong>Diferent de l’última vegada (%)</strong> i desa els <strong>Conceptes periòdics</strong> (ingressos, deduccions o costos de l’empresa que afegeixes als processos de nòmina pel nom). Cada procés de nòmina manté la regla d’aprovació amb què va començar."
+    ]
+  },
+  "roles": {
+    "title": "Rols",
+    "text": [
+      "Els rols de nòmina són separats dels rols del llibre de caixa. Per donar-ne un, obre <strong>Configuració de finances</strong> › <strong>Accés</strong>, troba <strong>Rols de nòmina</strong>, tria un <strong>Membre de l’equip</strong>, marca els rols i tria <strong>Desa el rol</strong>. Per a un aprovador, tria també els departaments que cobreix, o <strong>Tots els departaments, incloses les persones sense departament</strong>. Per treure un rol, desmarca’l i desa.",
+      "Un administrador de l’equip a qui s’ha delegat la nòmina, o un administrador de la plataforma, pot assignar rols. Donar un rol de nòmina pot permetre que aquella persona vegi què cobren les altres."
+    ],
+    "terms": [
+      {
+        "term": "gestor de nòmines",
+        "meaning": "Prepara la nòmina: persones, contractes i processos de nòmina."
+      },
+      {
+        "term": "aprovador de nòmines",
+        "meaning": "Revisa i aprova els processos de nòmina dels departaments que se li han assignat."
+      },
+      {
+        "term": "Configuració de nòmina",
+        "meaning": "Configura les entitats patronals, els departaments, les regles d’aprovació i els conceptes periòdics."
+      },
+      {
+        "term": "Comptable (només lectura)",
+        "meaning": "Llegeix els registres de nòmina sense canviar-los."
+      }
+    ],
+    "after": [
+      "Una persona pot tenir diversos rols. Descarregar els papers de treball necessita el seu propi permís d’exportació."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Si ets l’únic administrador",
+    "text": [
+      "Si ets l’únic propietari o administrador de l’equip, pots donar-te rols de nòmina a tu mateix."
+    ],
+    "steps": [
+      "Obre <strong>Configuració de finances</strong> › <strong>Accés</strong> i, sota <strong>Rols de nòmina</strong>, tria <strong>Tu mateix</strong> com a membre de l’equip.",
+      "Marca <strong>gestor de nòmines</strong> per preparar processos de nòmina i <strong>Configuració de nòmina</strong> per configurar les entitats patronals. Per aprovar els teus propis processos, marca també <strong>aprovador de nòmines</strong>.",
+      "Tria <strong>Desa el rol</strong>.",
+      "Abans de començar el primer procés de nòmina, obre <strong>Configuració de finances</strong> › <strong>Nòmina</strong> i desactiva <strong>Una segona persona ha d’aprovar</strong>."
+    ],
+    "after": [
+      "Amb aquesta opció activada, la persona que ha preparat un procés no el pot aprovar. Canviar l’opció no canvia els processos que ja existeixen."
+    ]
+  },
+  "people": {
+    "title": "Afegeix les persones a qui pagues",
+    "steps": [
+      "A <strong>Finances</strong>, obre <strong>Persones a la nòmina</strong> i tria <strong>Afegeix una persona</strong>.",
+      "Tria l’entitat patronal, introdueix el <strong>Número de nòmina</strong> i el <strong>Nom a les nòmines</strong>, i si vols, usa <strong>Enllaça un membre de l’equip (opcional)</strong> perquè pugui entrar i veure els seus propis registres. Tria <strong>Afegeix una persona</strong>.",
+      "A la pàgina de la persona, tria <strong>Canvia el sou o el contracte</strong>. Introdueix la data en què entren en vigor les condicions, el càrrec, el país, la moneda, la <strong>Freqüència de pagament</strong>, el <strong>Sou base per període de pagament</strong> i un motiu, i després tria <strong>Desa les condicions del contracte</strong>."
+    ],
+    "after": [
+      "Per corregir més tard el nom de la nòmina, tria <strong>Edita el nom de la nòmina</strong> i indica un motiu. Les nòmines ja emeses mantenen el nom amb què es van emetre.",
+      "Un membre enllaçat pot veure les nòmines finalitzades mentre està enllaçat. <strong>Canvia el membre de l’equip</strong> canvia l’enllaç, i treure’l acaba el seu accés."
+    ]
+  },
+  "payRuns": {
+    "title": "Preparar la nòmina",
+    "steps": [
+      "A <strong>Nòmina</strong>, tria <strong>Inicia un procés de nòmina</strong> i selecciona l’entitat patronal. Revisa les dates setmanals o mensuals suggerides, ajusta el període i el <strong>Dia de pagament</strong> si cal, i tria la moneda. Per a la nòmina del Regne Unit, revisa també la <strong>Data de pagament per a l’impost britànic</strong>, que s’usa per a PAYE.",
+      "Obre cada persona i registra el seu sou. Tria <strong>Introdueix els imports a mà</strong> i indica d’on venen les xifres, usa <strong>Calcula el sou</strong> quan Nessie ho pugui calcular, o importa quantitats d’un fitxer. Per usar un concepte periòdic, tria <strong>Afegeix un concepte retributiu periòdic</strong> i introdueix-ne l’import.",
+      "Obre <strong>Què ha canviat</strong> per comparar el sou rebut amb l’últim procés finalitzat per a la mateixa entitat patronal i moneda, i <strong>Totals</strong> per als subtotals per departament. Només veus les persones i els totals als quals tens accés.",
+      "Abans de l’aprovació, inclou totes les persones elegibles o deixa’n fora alguna amb un motiu: <strong>No se’n deu el sou d’aquest període</strong> o <strong>Es pagarà més tard</strong>, i una nota.",
+      "Tria <strong>Aprova el procés de nòmina</strong> i confirma que has revisat els imports.",
+      "Tria <strong>Finalitza i emet les nòmines</strong>. Això bloqueja les xifres i emet les nòmines."
+    ],
+    "after": [
+      "La pestanya <strong>Cal atenció</strong> de la pàgina de Nòmina enumera els processos que esperen la teva aprovació, els processos aprovats preparats per finalitzar i les persones que necessiten dades.",
+      "Per al sou diferit, obre el seguiment del període original des de <strong>Cal atenció</strong>. Si una nòmina ja cobreix dates que se solapen, revisa-la i després tria <strong>Introdueix el sou restant</strong> o <strong>Confirma que les nòmines cobreixen tot el sou</strong>, i registra el motiu."
+    ]
+  },
+  "time": {
+    "title": "Registreu hores i absències",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Temps i absències</strong> i selecciona el <strong>Període de pagament</strong> i una persona.",
+      "Introdueix les hores normals, les hores extra o una absència per a cada dia i tria <strong>Desa el dia</strong>. Defineix les tarifes horàries amb <strong>Tarifes horàries i temps</strong> al contracte de la persona.",
+      "Comprova les entrades i tria <strong>Aprova les hores per al sou</strong>."
+    ],
+    "after": [
+      "Per registrar el teu propi temps, obre <strong>Finances</strong> › <strong>La meva nòmina i despeses</strong> › <strong>Temps i absències</strong> i tria <strong>Confirma les meves hores</strong> quan estiguin completes. La pestanya apareix quan hi ha un període de pagament per a tu.",
+      "Un període de pagament que un procés de nòmina ha usat està bloquejat.",
+      "Per carregar hores d’un fitxer, tria <strong>Importa hores</strong> i segueix <import>els passos d’importació següents</import>. Fes coincidir el número de nòmina, la data i les hores, i anomena cada columna d’hores extra segons la tarifa acordada."
+    ]
+  },
+  "import": {
+    "title": "Importa persones, hores o imports de sou",
+    "text": [
+      "Enganxa cel·les o tria un fitxer CSV o TSV en UTF-8, o un XLSX d’un sol full, amb encapçalaments de columna. Un fitxer pot tenir fins a 200 files, 32 columnes i 256 KiB. Desa abans les fórmules com a valors."
+    ],
+    "steps": [
+      "Per a persones i contractes, obre <strong>Persones a la nòmina</strong> i tria <strong>Importa persones</strong>. Per a les xifres del teu proveïdor de nòmina, obre un procés de nòmina en esborrany i tria <strong>Importa quantitats</strong>.",
+      "Tria el fitxer o enganxa les cel·les, després tria <strong>Fes coincidir les columnes</strong> i indica què conté cada columna.",
+      "Tria <strong>Comprova</strong>, corregeix o salta les files que Nessie marca, i tria <strong>Importa</strong>. Per a una fila que crea una persona nova, pots enllaçar un membre de l’equip actual."
+    ],
+    "after": [
+      "<strong>Importacions anteriors</strong> guarda els fitxers originals. Pots desfer una importació de persones mentre cap cosa no usi els seus registres. L’historial d’un procés enumera les seves importacions d’imports i d’hores; tria <strong>Desfés aquesta importació</strong> mentre les entrades importades no hagin canviat i el procés continuï en esborrany."
+    ]
+  },
+  "corrections": {
+    "title": "Corregeix un error",
+    "text": [
+      "Tria segons què estava malament: les condicions del contracte, o les xifres d’un procés finalitzat."
+    ],
+    "steps": [
+      "Per a unes condicions incorrectes, obre la persona sota <strong>Persones a la nòmina</strong> i tria <strong>Corregeix un error</strong>. Selecciona la versió, introdueix les dades correctes i indica un motiu. Nessie enumera els processos de nòmina bloquejats que van usar les condicions antigues; per a un procés finalitzat, tria <strong>Prepara una correcció</strong>.",
+      "Per a xifres incorrectes, obre el procés finalitzat, tria <strong>Corregeix aquest procés</strong>, indica un motiu i tria <strong>Crea la correcció</strong>.",
+      "Al esborrany de la correcció, introdueix només la diferència, amb un import negatiu per reduir una línia, i després aprova’l i finalitza’l com qualsevol altre procés."
+    ],
+    "after": [
+      "Les nòmines originals es mantenen tal com es van emetre. Tria <strong>Ha canviat a partir d’una data</strong> en lloc de <strong>Corregeix un error</strong> quan les condicions han canviat i no eren incorrectes."
+    ]
+  },
+  "payments": {
+    "title": "Registra qui ha cobrat",
+    "text": [
+      "Paga primer des del teu banc. Nessie no envia diners."
+    ],
+    "steps": [
+      "Obre el procés finalitzat i la pestanya <strong>Pagaments</strong>. Tria <strong>Descarrega la llista de pagaments</strong> si la vols per al teu banc.",
+      "Tria <strong>Marca com a pagat</strong> i desmarca les persones a qui encara no has pagat.",
+      "Introdueix la data, una etiqueta per al compte que has usat i una referència de pagament si en tens, i després tria <strong>Desa el registre de pagament</strong>. No posis números de compte complets en aquests camps."
+    ],
+    "after": [
+      "Per desfer un registre, tria <strong>Desfés «marcat com a pagat»</strong> i indica un motiu. L’original es manté a <strong>Historial de pagaments</strong>. La data de pagament usa la zona horària d’informes del llibre de Finances, que és UTC fins que se n’estableixi una altra. Els impostos i les assegurances que es deuen a les autoritats no es registren aquí."
+    ]
+  },
+  "payslips": {
+    "title": "Consulteu els vostres rebuts de nòmina",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>La meva nòmina i despeses</strong> › <strong>Nòmines</strong>.",
+      "Sota <strong>Confirma que ets tu</strong>, tria <strong>Envia un codi</strong> i introdueix el codi de sis dígits del teu servei d’inici de sessió, més el codi del teu autenticador si et ho demanen.",
+      "Obre un període de pagament per veure la nòmina, o tria <strong>Descarrega la nòmina</strong>."
+    ],
+    "after": [
+      "La pestanya apareix quan has rebut nòmines emeses enllaçades al teu inici de sessió. El personal de nòmina pot obrir les nòmines d’altres persones des d’un procés finalitzat; les seves pròpies les obren aquí."
+    ]
+  },
+  "myDetails": {
+    "title": "Revisa les teves dades de nòmina",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>La meva nòmina i despeses</strong> › <strong>Les meves dades</strong> i confirma la teva identitat.",
+      "Per informar d’un canvi, tria <strong>Explica a nòmina que alguna cosa ha canviat</strong>, selecciona <strong>Nom a les nòmines</strong>, <strong>Impostos o assegurança</strong> o <strong>Una altra cosa</strong>, indica com ha de ser i afegeix una data si la coneixes, i després tria <strong>Envia a nòmina</strong>.",
+      "Segueix el resultat sota <strong>Sol·licituds de canvi</strong>. Pots <strong>Retirar</strong> una sol·licitud mentre espera."
+    ],
+    "after": [
+      "Només l’equip de nòmina pot llegir la sol·licitud. Per a canvis de compte bancari o d’adreça, contacta amb nòmina pel canal segur habitual. El personal de nòmina revisa les sol·licituds a <strong>Persones a la nòmina</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Què calcula Nessie per a cada país",
+    "text": [
+      "Sempre pots introduir les xifres del teu proveïdor de nòmina. Nessie també té regles de càlcul per als 27 països de la UE i el Regne Unit, però cadascuna cobreix un cas concret i habitual per al 2026 (l’exercici fiscal 2026–27 al Regne Unit). Que un país aparegui a la llista no vol dir que el teu empleat hi encaixi.",
+      "Un càlcul necessita un mes natural complet, o una setmana completa per a Irlanda i el Regne Unit, i un sou base que sigui tot el sou brut en efectiu d’aquell pagament. Diversos països també necessiten que el dia de pagament caigui dins del mes treballat. Les regles del Regne Unit prenen el sou ordinari setmanal o mensual per a les persones que no són directores, i deixen fora les pensions, els préstecs i els pagaments irregulars. Les d’Alemanya cobreixen Baviera, la classe fiscal I i una asseguradora de salut."
+    ],
+    "steps": [
+      "A la pàgina de la persona, obre <strong>Dades d’impostos i assegurances</strong>, respon les preguntes del seu país, indica d’on venia la informació i tria <strong>Desa les dades</strong>.",
+      "En un procés en esborrany, obre la persona i tria <strong>Previsualitza el càlcul</strong> sota <strong>Calcula el sou</strong>.",
+      "Comprova les xifres i tria <strong>Usa aquests imports</strong>. Si Nessie no pot calcular, diu per què o enumera el que falta; introdueix a mà les xifres del proveïdor."
+    ],
+    "after": [
+      "Comprova les xifres calculades abans d’aprovar-les. Algunes regles només s’apliquen a una part del 2026. El càlcul no s’ofereix en un procés de correcció. Nessie no presenta declaracions ni paga res a les autoritats fiscals."
+    ]
+  },
+  "papers": {
+    "title": "Dona al teu comptable els papers de treball",
+    "text": [
+      "Un gestor de nòmines o un comptable amb accés d’exportació de nòmina sense restriccions pot usar <strong>Descarrega per al comptable</strong> o <strong>Descarrega el ZIP del procés</strong> en un procés finalitzat. Si la descàrrega inclou la teva pròpia nòmina, primer confirmes la teva identitat. Per a un mes sencer, usa <strong>Descarrega els papers de treball de nòmina</strong> a la pàgina de tancament de mes: consulta <ledger>Llibre major, informes i tancament de mes</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Esborrany",
+        "meaning": "El procés s’està preparant i les seves xifres poden canviar."
+      },
+      {
+        "term": "Aprovat",
+        "meaning": "Un aprovador ha signat el procés; espera que se’n finalitzi."
+      },
+      {
+        "term": "Acabada",
+        "meaning": "Les nòmines estan emeses i les xifres bloquejades."
+      },
+      {
+        "term": "Cal detalls",
+        "meaning": "A la persona li falten condicions o imports."
+      },
+      {
+        "term": "Introduït a mà",
+        "meaning": "Una persona ha escrit les xifres."
+      },
+      {
+        "term": "Calculat per Nessie",
+        "meaning": "Nessie ha calculat les xifres a partir de les regles del país."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "La nòmina pertany a l’equip seleccionat. Cada equip té les seves pròpies entitats patronals, persones i processos.",
+      "Nessie no mou diners, no envia declaracions i no presenta res a cap autoritat.",
+      "Conservar els registres de nòmina durant el temps que exigeix la llei és responsabilitat teva; pregunta al teu comptable quant és."
+    ]
+  }
+}

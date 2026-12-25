@@ -1,0 +1,179 @@
+{
+  "title": "Uża Nessie Desktop fuq Mac jew PC Windows",
+  "summary": "Installa l-app Nessie Desktop, ara x’iżżid mal-browser, u aġġornaha, installaha f’kumpanija jew neħħiha.",
+  "navLabel": "App desktop",
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Nessie Desktop huwa Nessie f’tieqa tiegħu fuq il-kompjuter tiegħek. Tidħol fl-istess tim u tara l-istess konversazzjonijiet, aġenti, dokumenti u bordijiet bħal fil-browser.",
+      "Iżid xi affarijiet li tab tal-browser ma tistax tagħmel, u jista’ jħalli l-aġenti tiegħek jaħdmu fuq il-kompjuter fejn hu installat."
+    ]
+  },
+  "adds": {
+    "title": "X’iżid mal-browser",
+    "items": [
+      "<nessie>Nessie Computer jiġi miegħu</nessie>, allura m’għandekx xi tniżżel ieħor biex tqabbad dan il-kompjuter.",
+      "<strong>Iftaħ browser fuq dan l-apparat</strong> fil-menu tal-kont tiegħek jiftaħ <browser>browser fuq il-kompjuter tiegħek li l-aġenti tiegħek jistgħu jużaw</browser>.",
+      "<dictation>Nessie Dictation</dictation> iqalleb id-diskors bl-Ingliż f’test fuq il-kompjuter tiegħek.",
+      "Dokumenti <documents>jinfetħu fi tieqa tagħhom</documents>.",
+      "Fuq Mac, għandu <menus>kmandi fil-bar tal-menu</menus> tiegħu u <alerts>notifiki</alerts> tiegħu."
+    ]
+  },
+  "where": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Ikseb l-app mill-<download>paġna tat-tniżżil</download>. Hija magħmula għal:"
+    ],
+    "items": [
+      "Mac b’Apple silicon, b’macOS 15 jew aktar ġdid.",
+      "PC Windows 64-bit."
+    ],
+    "after": [
+      "M’hemm l-ebda app desktop għal Mac Intel jew Linux. Hemmhekk Nessie jaħdem fil-browser tiegħek."
+    ]
+  },
+  "mac": {
+    "title": "Installaha fuq Mac",
+    "steps": [
+      "Fuq il-<download>paġna tat-tniżżil</download>, niżżel Nessie għal Mac.",
+      "Iftaħ il-fajl li niżżilt u ġibed Nessie fil-folder Applications.",
+      "Iftaħ Nessie mill-Applications u idħol. Id-dħul jiftaħ fil-browser normali tiegħek u jerġa’ jġibek fl-app."
+    ],
+    "after": [
+      "Jekk għalqet il-browser jew bidilt fehmek, agħżel <strong>Ikkanċella d-dħul</strong> fl-app u erġa’ ibda."
+    ]
+  },
+  "windows": {
+    "title": "Installaha fuq Windows",
+    "steps": [
+      "Fuq il-<download>paġna tat-tniżżil</download>, niżżel Nessie għal Windows.",
+      "Ħaddem il-fajl li niżżilt. Jinstalla Nessie għall-kont Windows tiegħek stess u ma jeħtieġx amministratur.",
+      "Iftaħ Nessie u idħol. Id-dħul jiftaħ fil-browser normali tiegħek u jerġa’ jġibek fl-app."
+    ]
+  },
+  "menus": {
+    "title": "Kmandi fil-bar tal-menu fuq Mac",
+    "text": [
+      "Il-menus fuq nett tal-iskrin fihom dawn il-kmandi:"
+    ],
+    "items": [
+      "<strong>Għodda</strong>, ġewwa l-menu <strong>Nessie</strong>: <strong>Dictation</strong> u <strong>Iftaħ Browser</strong>.",
+      "<strong>Tieqa</strong>: <strong>Iftaħ Browser</strong>.",
+      "<strong>Mail</strong>: <strong>Email ġdid</strong>, <strong>Wieġeb</strong>, <strong>Wieġeb lil kulħadd</strong>, <strong>Ibgħat ’il quddiem</strong>, <strong>Arkivja</strong>, <strong>Immarka bħala bla qari</strong> u <strong>Immarka</strong>, kull wieħed bil-qasir tal-keyboard murija warajh. Jaħdmu waqt li t-tieqa prinċipali ta’ Nessie tkun quddiem."
+    ],
+    "after": [
+      "Nessie Desktop m’għandux ikona tiegħu qrib l-arloġġ ta’ Windows jew fost l-ikoni fuq il-lemin tal-bar tal-menu tal-Mac. Ikona b’sinjal + hemmhekk tappartjeni għal <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Qabbad dan il-kompjuter għall-aġenti tiegħek",
+    "text": [
+      "L-aġenti m’għandhomx kompjuter tagħhom. Nessie Desktop fih dak li hu meħtieġ biex jippermettilhom jużaw tiegħek. Int tiddeċiedi liema timijiet u nies jistgħu jużawh. Il-passi jvarjaw bejn Mac u Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Fuq Mac",
+    "steps": [
+      "F’Nessie Desktop, iftaħ <strong>Kompjuters</strong> u agħżel <strong>Żid kompjuter</strong>.",
+      "Agħżel <strong>Iva, installat</strong>, imbagħad <strong>Iżżid din il-magna? Iftaħ Nessie Computer</strong>.",
+      "F’Nessie Computer, agħżel <strong>Żid tim ieħor</strong>. Juri kodiċi ta’ tmien ċifri.",
+      "Ikklikkja <strong>Kopja</strong>, ittella’ l-kodiċi f’Nessie u segwi l-passi biex tagħmel <strong>Qabbad</strong>."
+    ],
+    "after": [
+      "Nessie Computer huwa fejn tagħżel il-folders, il-programmi u l-websajts li l-aġenti jistgħu jużaw. Ara <setup>il-qabbid ta’ tim</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Fuq Windows",
+    "steps": [
+      "F’Nessie Desktop, iftaħ <strong>Kompjuters</strong> u agħżel <strong>Żid kompjuter</strong>.",
+      "Agħżel <strong>Qabbad dan il-kompjuter</strong>.",
+      "Agħżel il-folder li l-aġenti jistgħu jaqraw.",
+      "Meta Nessie jgħid <strong>Kompjuter konness</strong>, agħżel <strong>Kompli</strong> u iddeċiedi min ieħor jista’ jużah."
+    ],
+    "after": [
+      "Kompjuter konness b’dan il-mod jaħdem biss waqt li Nessie Desktop ikun qed jaħdem. Wara li tagħlaq u terġa’ tiftaħ l-app, iftaħ il-kompjuter f’<strong>Kompjuters</strong>, agħżel <strong>Ibda jew waqqaf Nessie Computer fuq dan l-apparat</strong>, imbagħad <strong>Ibda l-kompjuter</strong>.",
+      "Għal kompjuter li għandu jibqa’ disponibbli, jew biex tagħti permess għal aktar programmi jew folders, installa <setup>Nessie Computer</setup> u qabbad dak minflok."
+    ]
+  },
+  "browser": {
+    "title": "Iftaħ browser li l-aġenti tiegħek jistgħu jużaw",
+    "steps": [
+      "Agħżel ir-ritratt tiegħek biex tiftaħ il-menu tal-kont.",
+      "Agħżel <strong>Iftaħ browser fuq dan l-apparat</strong>."
+    ],
+    "after": [
+      "<browser>Browsers</browser> jispjega kif tagħżel browser għal aġent u x’jista’ jagħmel hemmhekk."
+    ]
+  },
+  "dictation": {
+    "title": "Agħmel dictation fuq dan il-kompjuter",
+    "text": [
+      "Iftaħ il-menu tal-kont u agħżel <strong>Nessie Dictation</strong>. Fuq Mac tista’ wkoll tagħżel <strong>Dictation</strong> minn <strong>Għodda</strong> fil-menu <strong>Nessie</strong>. L-issettjar, il-qasir u l-privatezza jinsabu f’<dictation>dictation fuq il-kompjuter tiegħek</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumenti fi tieqat tagħhom",
+    "text": [
+      "Meta tiftaħ dokument mill-browser tad-dokumenti, jinfetaħ f’tieqa separata, biex tkun tista’ żżommu ħdejn konversazzjoni jew bord. Il-folders jibqgħu jinfetħu fit-tieqa prinċipali. Fil-browser tal-web, id-dokument jinfetaħ ħdejn il-lista minflok."
+    ]
+  },
+  "alerts": {
+    "title": "Notifiki fuq Mac",
+    "steps": [
+      "F’Nessie Desktop, iftaħ <strong>L-impostazzjonijiet tiegħek</strong>, imbagħad <strong>Notifiki</strong>.",
+      "Ixgħel <strong>Push attivat</strong> u ħalli t-talba minn macOS.",
+      "Jekk xejn ma jasal, iċċekkja li Nessie huwa permess taħt <strong>System Settings</strong> → <strong>Notifiki</strong> fuq il-Mac tiegħek."
+    ],
+    "after": [
+      "In-numru fuq l-ikona ta’ Nessie fil-Dock jgħodd messaġġi mhux maqrija, xogħol assenjat u għarfien ippubblikat. Notifiki u dan in-numru jieqfu jaġġornaw ladarba tagħlaq l-app."
+    ]
+  },
+  "updates": {
+    "title": "Żommu aġġornat",
+    "text": [
+      "Bidliet f’Nessie innifsu jaslu għall-app bl-istess mod kif jaslu għall-browser: meta l-app titgħabba mill-ġdid.",
+      "L-app għandha wkoll verżjonijiet tagħha. Meta ssib waħda aktar ġdida, tistaqsi <strong>Taġġorna Nessie?</strong> Agħżel <strong>Aġġorna issa</strong>, <strong>Tfakkarni għada</strong> jew <strong>Aqbeż din il-verżjoni</strong>. L-aġġornament jerġa’ jibda l-app.",
+      "Tista’ wkoll tniżżel l-aħħar verżjoni mill-<download>paġna tat-tniżżil</download> u tinstallaha fuq dik li għandek. App installata mill-fajl MSI ma taġġornax lilha nnifisha."
+    ]
+  },
+  "deploy": {
+    "title": "Installaha f’kumpanija kollha",
+    "text": [
+      "Għal Windows, il-<download>paġna tat-tniżżil</download> toffri fajl MSI għal għodod ta’ tqassim tas-softwer, sabiex amministratur ikun jista’ jinstalla Nessie fuq ħafna PCs.",
+      "L-għodda tat-tqassim tiegħek trid ukoll twassal il-verżjonijiet ta’ wara, għax l-installazzjoni MSI ma taġġornax lilha nnifisha."
+    ]
+  },
+  "remove": {
+    "title": "Neħħiha",
+    "steps": [
+      "Jekk qabbadt dan il-kompjuter, iftaħ f’<strong>Kompjuters</strong> u agħżel <strong>Neħħi minn Nessie</strong> l-ewwel. Jekk tneħħi l-app waħedha ma tneħħix il-kompjuter minn Nessie.",
+      "Agħlaq Nessie.",
+      "Fuq Mac, ġibed Nessie mill-Applications għall-Trash. Fuq Windows, ħassar Nessie mil-lista tal-applikazzjonijiet installati fl-Issettjar ta’ Windows."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "L-app li taħdem fiha, installata fuq Mac jew PC Windows."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Il-parti li tħalli l-aġenti jużaw kompjuter. Tiġi ma’ Nessie Desktop u hija wkoll app separata għal kompjuters fejn ma jkollokx bżonn Nessie innifsu."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Tip ta’ installatur ta’ Windows li l-għodod ta’ tqassim tal-kumpaniji jistgħu jinstallaw għalik."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Id-dejta tat-tim tiegħek taħdem bl-istess mod bħal fil-browser. It-tim li tkun agħżilt jiddeċiedi x’tara.",
+      "It-tniżżil għal Mac u Windows huwa ffirmat minn UnlikeOtherAI s.r.o., u l-app għal Mac ġiet iċċekkjata minn Apple."
+    ]
+  }
+}

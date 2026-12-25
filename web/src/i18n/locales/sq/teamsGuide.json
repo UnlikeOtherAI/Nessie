@@ -1,0 +1,207 @@
+{
+  "intro": "Organizata juaj mban ekipet tuaja, dhe çdo ekip mban punën e vet. Pronarët dhe administratorët e organizatës përdorin këtë faqe për të krijuar ekipe, për t’u vënë emra dhe adresa, për të caktuar pamjen e organizatës dhe për të arkivuar një ekip që nuk nevojitet më.",
+  "how": {
+    "title": "Si lidhen organizata, ekipet dhe projektet",
+    "text": [
+      "Organizata juaj ka një ose më shumë ekipe. Çdo ekip ka projektet, bisedat, agjentët, dokumentet dhe lidhjet e veta. Një projekt jeton brenda një ekipi.",
+      "Ekipet janë të ndara. Ajo që krijon një ekip nuk shfaqet në një tjetër, edhe për pronarin ose administratorin e organizatës. Për të punuar në një ekip tjetër, kaloni te ai. Organizata ndan personat e saj, pronarët dhe administratorët e saj, cilësimet dhe faturimin."
+    ],
+    "items": [
+      "Një <strong>Pronar</strong> ose <strong>Admin</strong> i organizatës menaxhon organizatën dhe ekipet e saj. Të dy kanë të njëjtat leje menaxhimi. Vetëm pronari mund ta kalojë pronësinë.",
+      "Një pronar ose admin i një ekipi menaxhon personat e atij ekipi: anëtarët, mysafirët dhe anëtarët e mbikëqyrur. Shihni <people>Personat dhe hyrja</people>.",
+      "Një <strong>menaxher faturimi</strong> mund të shohë bilancin e kredisë së përbashkët të organizatës dhe të bëjë pagesa. Shihni <billing>Faturimi</billing>."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "Hapni <strong>Admin</strong> → <strong>Personat</strong>, pastaj <strong>Përmbledhja</strong>, <strong>Ekipet</strong> ose <strong>Organizata</strong> nën <strong>Personat dhe organizata</strong>.",
+      "Për të krijuar një ekip, hapni emrin ose foton e ekipit aktual për të hapur <strong>Ekipet</strong>, pastaj zgjidhni <strong>Shto një ekip ose familje</strong>."
+    ],
+    "after": [
+      "<strong>Përmbledhja</strong> dhe <strong>Organizata</strong> janë për pronarët dhe administratorët e organizatës. Të tjerët mund ta shohin listën e ekipeve, por nuk mund ta ndryshojnë atë."
+    ]
+  },
+  "overview": {
+    "title": "Kontrolloni çfarë pret një vendim",
+    "text": [
+      "<strong>Përmbledhja</strong> liston vetëm atë që pret një vendim. Klikoni një rresht për të hapur faqen ku e vendosni."
+    ],
+    "items": [
+      "Ftesa që askush nuk i ka pranuar, përfshi ato që presin miratim te ofruesi juaj i hyrjes.",
+      "Orare që kanë ndaluar së ekzekutuari.",
+      "Bileta që presin një kompjuter jashtë linje.",
+      "Llogari kompanie ose ekipi që kanë nevojë për vëmendje.",
+      "Rregulla automatike të qasjes së ekipit që duhet autorizuar përsëri.",
+      "DeepCRM nuk e mban më të përditësuara veglat e agjentit të një ekipi.",
+      "Agjentë që ende përdorin një model që është fikur.",
+      "Kredi që kanë mbaruar, ose një rimbushje automatike që kërkon vëmendje."
+    ],
+    "after": [
+      "Kur asgjë nuk pret, faqja thotë <strong>Asgjë nuk pret vendim</strong>. Nëse nuk mund të kontrollojë diçka, e thotë, që një listë boshe të mos merret si gjithçka në rregull."
+    ]
+  },
+  "create": {
+    "title": "Krijoni një ekip",
+    "text": [
+      "Pronarët dhe administratorët e organizatës mund të shtojnë një ekip te organizata ku janë. Kjo kërkon një Nessie që i hyn personave me UnlikeOtherAI."
+    ],
+    "steps": [
+      "Hapni emrin ose foton e ekipit aktual, pastaj zgjidhni <strong>Shto një ekip ose familje</strong>.",
+      "Zgjidhni skedën <strong>Në</strong> emrin e organizatës suaj.",
+      "Shkruani një <strong>Emër</strong>. Kontrolloni <strong>Address</strong>, ose shkruani të tuajën.",
+      "Shtypni <strong>Krijo ekipin</strong>."
+    ],
+    "after": [
+      "Nessie hap ekipin e ri. Për të krijuar në vend të tij një organizatë të veçantë, shihni <install>Filloni me Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Riemëroni një ekip dhe ndryshoni adresën e tij",
+    "text": [
+      "Hapni <strong>Ekipet</strong> te Admin dhe klikoni ekipin. Skeda <strong>Të përgjithshme</strong> mban emrin, adresën, foton dhe ofruesin e telefonatave."
+    ],
+    "steps": [
+      "Kaloni te ekipi që doni ta ndryshoni. Me UnlikeOtherAI, një ekip mund të riemërohet vetëm nga brenda.",
+      "Shkruani <strong>Emri i ekipit</strong> të ri, pastaj shtypni Enter ose kaloni në një fushë tjetër. Emri ruhet.",
+      "Për të ndryshuar adresën, shkruani një <strong>Address</strong> të ri për ekipin. Lexoni rreshtin që tregon adresat e vjetra dhe të reja, pastaj shtypni <strong>Ndrysho adresën</strong>."
+    ],
+    "items": [
+      "Adresa e vjetër pushon së funksionuari sapo e ndryshoni.",
+      "Një adresë ka 2 deri në 63 karaktere: shkronja, numra dhe vija lidhëse. Fillon dhe mbaron me një shkronjë ose numër, nuk ka dy vija lidhëse rresht dhe nuk është vetëm numra. Disa fjalë janë të rezervuara.",
+      "Emri i takon ekipit tuaj UnlikeOtherAI, kështu që riemërimi këtu e riemëron edhe në produktet e tjera të UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Vendosni një foto për ekipin",
+    "steps": [
+      "Kaloni te ekipi, hapeni nga <strong>Ekipet</strong> te Admin dhe gjeni <strong>Avatari i ekipit</strong> te skeda <strong>Të përgjithshme</strong>.",
+      "Shtypni <strong>Ngarko imazhin</strong> dhe zgjidhni një imazh PNG, JPEG ose WebP deri në 1 MB. Imazhet katrore funksionojnë më mirë.",
+      "Për t’u kthyer te një foto e gjeneruar, shtypni <strong>Hiq</strong>."
+    ],
+    "after": [
+      "Vetëm pronarët dhe administratorët e organizatës mund ta ndryshojnë. UnlikeOtherAI e mban foton, kështu që shfaqet edhe për këtë ekip në produktet e tjera të UnlikeOtherAI. Është e ndarë nga logoja e organizatës."
+    ]
+  },
+  "calls": {
+    "title": "Zgjidhni ku hapen telefonatat e një ekipi",
+    "text": [
+      "Nën <strong>Telefonatat</strong> te skeda <strong>Të përgjithshme</strong> e ekipit, zgjidhni <strong>Google Meet</strong>, <strong>Jitsi</strong> ose <strong>Microsoft Teams</strong>. Një ofrues që nuk është konfiguruar për Nessie-n tuaj nuk mund të zgjidhet. Shihni <calls>Telefonatat</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Kontrolloni çfarë mbivendos një ekip",
+    "text": [
+      "Skeda <strong>Mbivendosjet</strong> tregon cilësimet në fuqi për një ekip, nga vjen secili dhe nëse është i kyçur. Klikoni një rresht për të hapur faqen ku ndryshohet ai cilësim."
+    ],
+    "steps": [
+      "Kaloni te ekipi. Skeda e një ekipi tjetër ju kërkon ta ndërroni së pari.",
+      "Hapeni ekipin nga <strong>Ekipet</strong> dhe zgjidhni <strong>Mbivendosjet</strong>."
+    ],
+    "items": [
+      "<strong>Modelet</strong>: <strong>Ku ekzekutohen modelet</strong> dhe <strong>Kompjuterat lokalë</strong>.",
+      "<strong>Agjentët</strong>: <strong>Stili i portretit të agjentit</strong> dhe <strong>Zona kohore</strong>.",
+      "<strong>Lidhjet</strong>: <strong>Kutitë e lidhura postare</strong>, <strong>Qasja te shfletuesi</strong> dhe <strong>Faqja kryesore</strong>.",
+      "<strong>Dokumentet</strong>: <strong>Ndarja e dokumenteve</strong>.",
+      "<strong>Sekretet</strong>: <strong>Çelësat e disponueshëm</strong>."
+    ],
+    "after": [
+      "Një rresht i hirtë thotë kush mund ta hapë atë cilësim."
+    ]
+  },
+  "profile": {
+    "title": "Vendosni emrin, logon dhe zonën kohore të organizatës",
+    "steps": [
+      "Hapni <strong>Organizata</strong> te Admin. Jeni te skeda <strong>Profili</strong>.",
+      "Ndryshoni <strong>Emri i organizatës</strong>, pastaj shtypni Enter ose kaloni në një fushë tjetër.",
+      "Te <strong>Logoja</strong>, shtypni <strong>Ngarko logon</strong> ose <strong>Zëvendëso logon</strong>, vendosni imazhin dhe shtypni <strong>Ruaj logon</strong>. Një katror PNG ose JPG funksionon më mirë.",
+      "Te <strong>Zona kohore</strong>, zgjidhni një parazgjedhje për organizatën, dhe nëse dëshironi, një për ekipin ku jeni."
+    ],
+    "after": [
+      "Logoja shfaqet te shiriti anësor dhe në ekranin e hyrjes. Me UnlikeOtherAI, riemërimi i organizatës këtu e riemëron atë kudo ku përdoret ajo llogari.",
+      "Zona kohore e parazgjedhur zbatohet për personat që nuk e kanë caktuar të tyren dhe për punën e agjentëve që askush nuk e nisi, si një orar. Nuk e ndryshon zonën kohore të askujt."
+    ]
+  },
+  "theme": {
+    "title": "Jepini organizatës ngjyrat e veta",
+    "text": [
+      "Një temë organizate i ofrohet të gjithëve në organizatë, dhe është parazgjedhja për këdo që nuk ka zgjedhur një temë. Personat mund të zgjedhin çdo temë tjetër te <yourSettings>Cilësimet tuaja</yourSettings>."
+    ],
+    "steps": [
+      "Hapni <strong>Organizata</strong> te Admin dhe zgjidhni skedën <strong>Pamja</strong>.",
+      "Te <strong>Pamja</strong>, zgjidhni <strong>Të çelur</strong> ose <strong>Të errët</strong>.",
+      "Zgjidhni ngjyrën <strong>Theksi</strong>, pastaj <strong>Sfondin</strong>. Fikni <strong>Nxirr nga theksi</strong> nëse doni të zgjidhni vetë ngjyrën e <strong>Shiritit anësor</strong>.",
+      "Lexoni <strong>Kontrollon</strong> pranë fushave."
+    ],
+    "after": [
+      "Aplikacioni shfaq ngjyrat tuaja ndërsa jeni në këtë faqe, dhe tema juaj kthehet kur largoheni. Për ta mbajtur temën e organizatës, zgjidheni te Pamja te <yourSettings>Cilësimet tuaja</yourSettings>.",
+      "Ndryshimet ruhen ndërsa bëni. Një kombinim që dështon një kontroll bllokues, si një theks që nuk dallon në sfond, nuk ruhet derisa ta rregulloni. <strong>Kontrollon</strong> paralajmëron edhe për gjëra që lejohen por janë të vështira për t’u lexuar.",
+      "Për t’u kthyer te temat standarde, shtypni <strong>Hiq temën</strong>. Të gjithë ata që nuk kanë zgjedhur temë kthehen te Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Përdorni adresën tuaj për ekipin",
+    "text": [
+      "Mund ta drejtoni një domen që e zotëroni drejt një ekipi. Hapja e tij i çon personat te adresa e zakonshme e ekipit, që vazhdon të funksionojë."
+    ],
+    "steps": [
+      "Kaloni te ekipi. Hapni <strong>Admin</strong> → <strong>Enterprise</strong>, ose <strong>Organizata</strong> → <strong>Profili</strong> → <strong>Domen i personalizuar për këtë ekip</strong>.",
+      "Shkruani domenin pa protokoll, port ose shteg, dhe shtypni <strong>Ruaj domenin</strong>.",
+      "Te ofruesi i domenit tuaj, shtoni regjistrimet CNAME dhe TXT që shfaq Nessie. Përdorni modalitetin vetëm DNS. Për një domen rrënjë, përdorni një CNAME të sheshtuar ose ALIAS.",
+      "Shtypni <strong>Testo DNS</strong>. Kur të dy regjistrimet janë të sakta, faqja thotë <strong>Të dy regjistrimet DNS janë të sakta.</strong> dhe shfaq adresën e lidhur."
+    ],
+    "after": [
+      "Ndryshimet e DNS mund të kenë nevojë kohë për të arritur çdo zgjidhës. Nëse një test dështon, faqja thotë cilin regjistrim duhet rregulluar. Për të mos e përdorur më domenin tuaj, shtypni <strong>Shkëput domenin</strong>.",
+      "Vetëm pronarët dhe administratorët e organizatës, në një Nessie me hyrje UnlikeOtherAI, e shohin këtë faqe. Nëse thotë se domenet e personalizuara nuk janë konfiguruar, Nessie juaj nuk i ofron ato."
+    ]
+  },
+  "delete": {
+    "title": "Fshi një ekip",
+    "text": [
+      "Fshirja e një ekipi e arkivon atë dhe ndalon faturimin e tij. Të gjithë humbin qasjen, përfshi kompjuterat e lidhur dhe programet e hyra me emrin e personave. Arkivon gjithashtu ekipin në UnlikeOtherAI dhe çdo produkt të lidhur me të.",
+      "Asgjë nuk fshihet. Ekipi shënohet për fshirje të përhershme, dhe kjo fshirje është e pezulluar."
+    ],
+    "steps": [
+      "Kaloni te ekipi që doni ta fshini.",
+      "Hapni <strong>Admin</strong> → <strong>Të avancuara</strong> dhe zgjidhni <strong>Rrezik</strong>.",
+      "Shtypni <strong>Fshi ekipin</strong>, pastaj <strong>Po, vazhdo</strong>.",
+      "Lexoni pyetjen e dytë dhe shtypni <strong>Po, fshi ekipin</strong>. Për të ndaluar te cilado nga pyetjet, shtypni <strong>Mbaje ekipin</strong>."
+    ],
+    "after": [
+      "Vetëm një pronar ose administrator i organizatës i hyrë me UnlikeOtherAI mund ta bëjë këtë. Administratorët e vetë ekipit mund ta hapin <strong>Rrezik</strong>, por nuk mund ta fshijnë ekipin."
+    ]
+  },
+  "archived": {
+    "title": "Pasi një ekip arkivohet",
+    "text": [
+      "Nessie shfaq <strong>Duke arkivuar</strong> pasuar nga emri i ekipit, ndërsa ndalon faturimin. Kjo mund të zgjasë disa minuta. Pastaj konfirmon që ekipi është arkivuar, që të gjithë janë dalë nga llogaria dhe që faturimi është ndaluar. Shtypni <strong>Vazhdo te hyrja</strong>.",
+      "Nëse shihni <strong>Arkivimi nuk u konfirmua</strong>, faturimi dhe qasja mund të jenë ende aktive. Kontrolloni lidhjen tuaj dhe shtypni <strong>Provo përsëri</strong>. <strong>Dil pa konfirmuar</strong> ju çon te hyrja pa atë konfirmim.",
+      "Ekipet e tjera dhe abonimet e gjithë organizatës nuk preken. Pagesat e bëra tashmë, bilancet dhe regjistrat ligjorë ruhen."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Organizata",
+        "meaning": "Kompania ose grupi juaj. Mban ekipet, personat dhe faturimin."
+      },
+      {
+        "term": "Ekipi",
+        "meaning": "Një hapësirë e veçantë për punë, me projektet, bisedat dhe agjentët e veta."
+      },
+      {
+        "term": "Projekti",
+        "meaning": "Një pjesë pune brenda një ekipi."
+      },
+      {
+        "term": "Për gjithë organizatën",
+        "meaning": "Një ekip ku janë të gjithë në organizatë, përfshi personat që bashkohen më vonë."
+      },
+      {
+        "term": "Vendosur nga organizata, Kyçur nga organizata",
+        "meaning": "Te <strong>Mbivendosjet</strong>: nga vjen një vlerë, dhe nëse ekipi mund ta ndryshojë."
+      }
+    ]
+  }
+}

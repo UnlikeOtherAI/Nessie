@@ -2,7 +2,7 @@
   "purpose": {
     "title": "它的用途",
     "text": [
-      "渠道是客户写信所用的地址：你网站上的聊天气泡、你的 Facebook 主页或 Instagram 账户、电子邮箱地址、手机号码，或 WhatsApp Business 号码。只需连接一次，无论是为你自己还是为团队，它的消息都会进入“客户”收件箱，由你、你的团队以及你安排在该渠道上的智能体进行回复。"
+      "渠道是客户写信所用的地址：你网站上的聊天气泡、你的 Facebook 主页或 Instagram 账户、电子邮件地址、手机号码、WhatsApp Business 号码，或者在已为其设置的服务器上使用的 Apple Messages for Business。连接一次，其消息即会进入客户收件箱，由你、你的团队以及你安排在该渠道上的智能体进行回复。"
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>管理后台</strong> › <strong>客户</strong> › <strong>渠道</strong>列出所有渠道，顶部有<strong>添加渠道</strong>。",
       "在“客户”菜单中，每个渠道在<strong>收件箱</strong> › <strong>账户</strong>下都有自己的一行，你的个人渠道标有<strong>只有你</strong>。<strong>收件箱</strong>旁边的 + 也可以打开<strong>添加渠道</strong>。",
-      "手机号码位于<strong>管理后台</strong> › <strong>电话号码</strong>下，共享电子邮箱地址位于<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下。 打开电子邮件地址列表中的个人地址，即可管理其设置。只有组织所有者和管理员可以管理团队电子邮件地址和电话号码。"
+      "手机号码位于<strong>管理后台</strong> › <strong>电话号码</strong>下，共享电子邮件地址位于<strong>管理后台</strong> › <strong>Email addresses</strong>下。在电子邮件地址列表中打开你自己的地址，即可管理其设置。只有组织所有者和管理员可以管理团队的电子邮件地址和电话号码。参见<phoneNumbers>电话号码</phoneNumbers>和<emailAddresses>电子邮件地址与签名</emailAddresses>。"
     ]
   },
   "before": {
     "title": "开始之前",
     "items": [
-      "团队中的任何人都可以添加网站聊天、电子邮箱地址、手机号码或 WhatsApp 号码。Facebook 和 Instagram 需要组织所有者或管理员来添加。",
+      "团队中的任何人都可以添加网站聊天、电子邮件地址或 WhatsApp 号码。Facebook、Instagram 和 Apple Messages for Business 需要组织所有者或管理员才能添加。",
       "对于 Facebook 和 Instagram：你需要管理一个 Facebook 主页并具有“消息”任务权限；若要使用 Instagram，则需要一个关联到该主页的专业账户。",
       "电子邮箱：你可以登录的地址。组织所有者和管理员还可以添加在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接的团队邮箱。",
-      "手机号码：组织所有者或管理员在<strong>管理后台</strong> › <strong>电话号码</strong>下为你或团队添加的号码。",
-      "WhatsApp：你在使用 Meta 登录时可以验证的 WhatsApp Business 号码。"
+      "对于手机号码：组织所有者或管理员需先在<strong>管理后台</strong> › <strong>电话号码</strong>下添加该号码。你可以添加自己的个人号码。团队号码可由管理该团队或该号码所在渠道的人添加。",
+      "WhatsApp：你在使用 Meta 登录时可以验证的 WhatsApp Business 号码。",
+      "对于 Apple Messages for Business：需要一个经 Apple 批准的品牌，并由运行你 Nessie 服务器的人为你的团队完成设置。"
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "添加电话号码",
     "text": [
-      "组织所有者或管理员可在<strong>管理后台</strong> › <strong>电话号码</strong> › <strong>添加号码</strong>下添加号码。选择要申请号码的国家和提出申请的企业。",
-      "按国家名称搜索。每项结果都列出国旗和提供的号码类型，并用带文字说明的图标标明是否支持通话或短信。默认只显示至少有一种号码类型接受企业当前地址的国家。打开列表上方的<strong>显示所有国家</strong>，即可查看要求当地地址或规则尚未确认的国家。",
-      "如果有同时支持通话和短信的号码，系统会默认选中这一用途。你也可以按供应情况选择仅通话或仅短信，再从可用的手机号码、本地号码、全国号码和免费拨打号码中选择类型。",
-      "查看该国家对这类号码的企业地址和证明文件要求。填写企业实际经营地址。如需提供地址证明，请单独上传证明文件。如果所选国家接受，可以重复使用同一企业已有的注册文件。",
-      "审批前，<strong>号码预览</strong>最多显示三个示例。预览不会预留号码。完成所需审批后，购买时可从当时符合条件的全部可用号码中选择，并在确认前核对月费。",
-      "通话最初处于关闭状态。要使用通话，请另行选择接听者并授权收取通话费用。如果号码支持接收短信，请选择团队，然后在<strong>来信应发送到哪里？</strong>下选择<strong>客户收件箱</strong>或智能体。"
+      "组织所有者或管理员在<strong>管理后台</strong> › <strong>电话号码</strong> › <strong>添加号码</strong>下添加号码。<phoneNumbers>电话号码</phoneNumbers>说明了申请流程、身份验证、谁接听来电以及通话费用。要在客户中读取并回复某个号码的短信，请将其添加为渠道："
     ],
     "steps": [
       "在<strong>添加渠道</strong>中，点击<strong>短信</strong>下的<strong>连接</strong>。",
@@ -183,7 +179,7 @@
     "after": [
       "每当此渠道上收到客户的消息，智能体都会收到这些指令，并与客户所写的内容分开。在其他任何地方它都收不到。",
       "最多 4,000 个字符。清空这个框即可删除。",
-      "智能体的<strong>权限</strong>中的<strong>客户渠道</strong>列出它参与的每个渠道，以及它在那里是否有指令。"
+      "智能体的<strong>高级</strong> → <strong>访问权限</strong>下的<strong>客户渠道</strong>列出了它所在的每个渠道，以及它在该渠道上是否有指令。"
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "值得了解的事项",
     "items": [
-      "你在此连接的 WhatsApp 号码用于对话。它不会出现在<strong>提交审批</strong>下的 Outreach 模板中。",
+      "你在此连接的 WhatsApp 号码仅用于对话。它不能提交外展文案供批准，也不能发送 WhatsApp 批量消息。",
       "客户最后一条消息后的 24 小时内可回复 WhatsApp。对于 Facebook 和 Instagram，请在频道页面查看 <strong>Replies</strong>，它会显示团队成员最多可回复七天的时间。",
       "网站聊天智能体只读取你选定的文件夹，无论它在其他地方还可能看到什么。",
       "一个智能体对同一段对话每小时最多发送 8 条自动回复，每天最多 30 条。",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> 如果设置被中断，请打开该号码并选择 <strong>Finish setup</strong>。如果现有频道显示 <strong>Needs reconnecting</strong>，请选择 <strong>Reconnect</strong>，并在 Meta 中选择相同号码以保留频道历史记录。",
       "<strong>SMS.</strong> 在 <strong>Admin</strong> › <strong>Phone numbers</strong> 中打开号码并查看其 <strong>Details</strong>。如果消息设置被中断，出现 <strong>Continue setup</strong> 时使用它。如果提供方尚未确认结果，请在重试前使用 <strong>Check status</strong>。如果团队短信因预付余额不足而失败，请先为指定团队充值。",
       "<strong>Website chat.</strong> 打开聊天设计页面，在 <strong>Put it on your website</strong> 下检查 <strong>Show on your website</strong>。如果已开启但访客仍看不到聊天，请使用 <strong>Copy code</strong> 检查网站是否嵌入了此聊天。打开已发布页面发送测试消息，并在该聊天账户下的 <strong>Clients</strong> › <strong>Inbox</strong> 中确认消息出现。"
+    ]
+  },
+  "apple": {
+    "title": "连接 Apple Messages for Business",
+    "text": [
+      "回复通过 Apple 信息 App 写信给你品牌的客户。仅当 Nessie 服务器已为你的品牌完成设置时，组织所有者和管理员才会在<strong>添加渠道</strong>中看到它的卡片。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>客户</strong> › <strong>频道</strong>，然后按<strong>添加渠道</strong>。",
+      "在<strong>Apple Messages for Business</strong>上，按<strong>Connect</strong>。"
+    ],
+    "after": [
+      "客户必须先写信，可以通过你的网站、你的应用，或你在 Apple 地图上的列表。回复为文本。若客户关闭了对话，在其再次写信之前你无法回复。向客户提及此功能前，请先用真实的 Apple 设备发送一条测试消息。"
+    ]
+  },
+  "manage": {
+    "title": "重新排序、重命名和断开渠道",
+    "items": [
+      "<strong>重新排序。</strong>在客户菜单的<strong>收件箱</strong> › <strong>Accounts</strong>下，将已连接的邮箱拖到新位置。使用键盘时，按空格键拾起，用方向键移动，再按空格键放下；或按 Escape 键取消。连接多个邮箱时才会出现此功能。",
+      "<strong>重命名。</strong>打开一个电子邮件渠道，然后按<strong>编辑</strong>。名称是你的团队在客户中看到的内容，地址不会改变。",
+      "<strong>断开连接。</strong>打开该渠道，按<strong>Disconnect channel</strong>并确认。Nessie 将停止为其接收和发送消息。收件箱中已有的对话会保留。该按钮只提供给有权断开该渠道的人。",
+      "若要停止显示网站聊天，请在其设计页面上关闭<strong>Show on your website</strong>。"
     ]
   }
 }

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Lidhni llogarinë tuaj Google, dhe agjentët me të cilët flisni mund të punojnë me Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets dhe Slides në emrin tuaj: të gjejnë një email dhe të përgatisin një përgjigje, të kontrollojnë kur jeni të lirë, të lexojnë një skedar në Drive ose të shtojnë rreshta në një spreadsheet. Ju zgjidhni çdo leje. Dërgimi i një emaili, dhe ndryshimi i një dokumenti ose spreadsheet-i, pret miratimin tuaj."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Cilësimet tuaja</strong> → <strong>Google</strong>: lidhni një llogari, zgjidhni çfarë mund të bëjnë agjentët dhe hapni secilën llogari.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> ose <strong>Google Slides</strong> → <strong>Lidh</strong>, më pas <strong>Menaxho shërbimet e Google</strong>. Hapet e njëjta faqe.",
+      "Në një bisedë: kur një agjent ka nevojë për një llogari ose leje që nuk e keni dhënë, një kartelë me titullin <strong>Nevojitet llogaria Google</strong> ose <strong>Nevojitet leje</strong> ju çon atje me <strong>Lidh Google</strong> ose <strong>Menaxho shërbimet e Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Hyrja në Google duhet të jetë konfiguruar në Nessie juaj. Nëse faqja thotë se Google nuk është e disponueshme, pyesni atë që e administron.",
+      "Përdorni llogarinë tuaj Google. Në një organizatë Google Workspace, administratori juaj mund të kufizojë cilat leje mund të jepni.",
+      "Një leje e shënuar <strong>Not available yet</strong> nuk është aktivizuar ende në Nessie juaj. Kush e administron duhet ta aktivizojë përpara se dikush ta japë. Drive, Docs, Sheets dhe Slides nuk janë aktivizuar si parazgjedhje.",
+      "Asistenti juaj personal mund të përdorë Google sapo të keni dhënë një leje. Çdo agjent tjetër ka nevojë gjithashtu që mjetet e tij Google të jenë të ndezura, te <strong>Qasja</strong> në faqen e tij."
+    ]
+  },
+  "connect": {
+    "title": "Lidh llogarinë tënde",
+    "steps": [
+      "Hapni <strong>Cilësimet tuaja</strong> → <strong>Google</strong>. Nëse keni tashmë një llogari të listuar dhe dëshironi një tjetër, zgjidhni <strong>Lidh Google</strong>.",
+      "Çdo leje fillon e ndezur. Fikni ato që nuk dëshironi.",
+      "Zgjidhni <strong>Jep lejet e zgjedhura</strong>, ose <strong>Jep të gjitha lejet</strong> për të gjitha ato që janë të disponueshme.",
+      "Pranoni te ekrani i pëlqimit të Google. Ktheheni në Nessie, dhe llogaria juaj është e listuar."
+    ],
+    "after": [
+      "Për të ndryshuar qasjen më vonë, hapni llogarinë. Te <strong>Lejet</strong>, zgjidhni <strong>Jep</strong> për t’i kërkuar Google një leje, ose <strong>Blloko</strong> për ta fikur një leje në Nessie pa e shkëputur llogarinë."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Zgjidhni cilët agjentë mund ta përdorin Gmail-in tuaj",
+    "text": [
+      "Gmail ka listën e vet të agjentëve, përveç lejeve tuaja. Asistenti juaj personal lejohet kur lidheni."
+    ],
+    "steps": [
+      "Hapni <strong>Cilësimet tuaja</strong> → <strong>Google</strong>, më pas hapni llogarinë tuaj.",
+      "Nën <strong>Agjentët me qasje</strong>, ndizni secilin agjent që mund ta përdorë këtë kuti postare. Agjenti ka nevojë gjithashtu që mjetet e tij Gmail të jenë të ndezura."
+    ],
+    "after": [
+      "Calendar, Meet, Contacts, Drive, Docs, Sheets dhe Slides nuk kanë listë: një agjent me mjetet e tij Google të ndezura mund t’i përdorë në bisedat tuaja."
+    ]
+  },
+  "products": {
+    "title": "Çfarë mund të bëjnë agjentët në çdo produkt",
+    "items": [
+      "<strong>Gmail</strong>: kërkoni emailin tuaj, lexoni mesazhet, fijet dhe bashkëngjitjet, ruani një bashkëngjitje në Nessie, shkruani dhe rishikoni drafte, dërgojini pasi t’i miratoni, dhe vendosni etiketa, arkivoni, shënoni si të lexuar ose zhvendosni një fije në koshin e plehrave.",
+      "<strong>Google Calendar</strong>: listoni kalendarët tuaj, lexoni ngjarjet, shihni kur jeni të zënë, krijoni, ndryshoni dhe anuloni ngjarje, dhe u përgjigjeni ftesave.",
+      "<strong>Google Meet</strong>: krijoni një lidhje Meet, për një telefonatë ose për një ngjarje në kalendar. Shihni <calls>Telefonatat</calls>.",
+      "<strong>Kontaktet</strong>: kërkoni një emër që përmendni, te kontaktet tuaja dhe në katalogun e organizatës suaj, për të marrë adresën email.",
+      "<strong>Google Drive</strong>: kërkoni skedarët tuaj, shihni detajet e tyre, lexoni tekstin e tyre dhe ruani një kopje të një skedari në Nessie. Asgjë në Drive nuk ndryshohet, zhvendoset, ndahet ose fshihet.",
+      "<strong>Google Docs</strong>: lexoni një dokument, krijoni një të ri dhe shtoni tekst në të.",
+      "<strong>Google Sheets</strong>: lexoni qelizat dhe fletët, shtoni rreshta dhe zëvendësoni vlerat në një interval.",
+      "<strong>Google Slides</strong>: lexoni tekstin dhe shënimet e folësit të një prezantimi."
+    ],
+    "after": [
+      "Me <strong>Lexo emailin tënd</strong> të dhënë, mund të lexoni edhe vetë Gmail-in tuaj në Nessie: zgjidhni <strong>Hap postën</strong> në faqen e llogarisë."
+    ]
+  },
+  "approvals": {
+    "title": "Çfarë pret miratimin tuaj",
+    "items": [
+      "Dërgimi i një emaili gjithmonë pret ju. Asnjë cilësim nuk e fik këtë.",
+      "Krijimi i një dokumenti, shtimi i tekstit në të, shtimi i rreshtave dhe zëvendësimi i qelizave presin secili ju. Kartela tregon tekstin ose qelizat e sakta, dhe miratimi shkruan saktësisht atë.",
+      "Krijimi i një ngjarjeje kalendarike me të ftuar, ndryshimi i listës së të ftuarve të një ngjarjeje dhe anulimi i një ngjarjeje presin ju.",
+      "Një ngjarje pa të ftuar, një ndryshim i një ngjarjeje që nuk prek listën e të ftuarve dhe përgjigja juaj ndaj një ftese nuk presin. Google mund t’i njoftojë ende të ftuarit për ndryshimin.",
+      "Përgatitja dhe organizimi i emailit, krijimi i një lidhjeje Meet dhe ruajtja e një skedari në Nessie nuk presin."
+    ],
+    "after": [
+      "Për të lejuar një agjent të bëjë ndryshime në kalendar për ju pa pyetur, hapni llogarinë tuaj dhe përdorni <strong>Ndihma e kalendarit</strong> → <strong>Lëre një agjent të trajtojë veprimet e kalendarit…</strong>. Zgjidhni <strong>Vepro sa herë që kërkoj, pa konfirmuar</strong>, ose <strong>Vendos brenda një shënimi që shkruaj</strong> dhe përshkruani çfarë mund të vendosë. Kjo mbulon kërkesat që bëni ju, kurrë orarët ose automatizimet, dhe kurrë dërgimin e emailit."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Lejuar",
+        "meaning": "Google e lejon, dhe agjentët mund ta përdorin."
+      },
+      {
+        "term": "E bllokuar këtu",
+        "meaning": "Google e lejon, por ju e fikët në Nessie. Google nuk mund të heqë mbrapsht asnjë leje të vetme, prandaj shkëputni llogarinë për ta hequr te Google."
+      },
+      {
+        "term": "Refuzuar te Google",
+        "meaning": "Nessie e kërkoi dhe ju nuk e lejuat te ekrani i Google. Zgjidhni <strong>Pyet përsëri</strong>."
+      },
+      {
+        "term": "Nuk është e disponueshme ende",
+        "meaning": "Kush e administron Nessie-n tuaj nuk e ka aktivizuar, prandaj nuk mund të jepet."
+      },
+      {
+        "term": "Kërkon riautorizim",
+        "meaning": "Google nuk e pranon më hyrjen e ruajtur. Hyni përsëri."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Rikthejeni qasjen ose ndryshoni llogaritë Google",
+    "items": [
+      "Nëse llogaria juaj thotë <strong>Kërkon riautorizim</strong>, hapeni dhe zgjidhni <strong>Hyr përsëri në Google</strong> nën <strong>Statusi dhe të dhënat</strong>.",
+      "Një leje e shënuar <strong>E bllokuar këtu</strong> mbetet e bllokuar pas një hyrjeje tjetër në Google. Zgjidhni <strong>Zhblloko</strong> për t’i lejuar agjentët ta përdorin përsëri.",
+      "Për të shtuar një llogari tjetër, hapni <strong>Cilësimet tuaja</strong> → <strong>Google</strong> dhe zgjidhni <strong>Lidh Google</strong>. Me më shumë se një, i thoni agjentit cilën adresë të përdorë nëse e pyet.",
+      "Për të ndaluar Nessie të përdorë një llogari, hapeni dhe zgjidhni <strong>Shkëput</strong> nën <strong>Statusi dhe të dhënat</strong>. <strong>Fshi të dhënat e importuara (Delete imported data)</strong> është një veprim i veçantë që heq ato që u importuan."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Agjentët shohin vetëm atë që mund të hapë llogaria juaj Google. Ata e përdorin kur ua kërkoni, ose sipas një orari që vendosni vetë, dhe ajo që lexojnë u shfaqet vetëm juve.",
+      "Lidhja i përket juve në ekipin ku e keni bërë. Në një ekip tjetër, lidheni përsëri.",
+      "Një agjent lexon skedarët deri në 20 MB si tekst. Një skedar më i madh, ose një imazh, jep vetëm detajet e tij. Një kopje e ruajtur në Nessie mund të jetë deri në 25 MB, dhe po kështu një bashkëngjitje emaili e ruajtur.",
+      "Një ndryshim i vetëm në një spreadsheet kufizohet në 500 rreshta, 2,000 qeliza dhe 20,000 karaktere. Një shtim i vetëm në një dokument kufizohet në 20,000 karaktere.",
+      "Agjentët që punojnë me një biletë nuk mund të përdorin Drive, Docs, Sheets ose Slides tuaj."
+    ]
+  }
+}

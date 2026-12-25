@@ -1,0 +1,207 @@
+{
+  "intro": "La teva organització conté els teus equips, i cada equip conté la seva pròpia feina. Els propietaris i administradors de l’organització fan servir aquesta pàgina per crear equips, posar-los noms i adreces, definir com es veu l’organització i arxivar un equip que ja no fa falta.",
+  "how": {
+    "title": "Com encaixen l’organització, els equips i els projectes",
+    "text": [
+      "La teva organització té un o més equips. Cada equip té els seus propis projectes, converses, agents, documents i connexions. Un projecte viu dins d’un sol equip.",
+      "Els equips són separats. El que crea un equip no es mostra en un altre, ni tan sols a un propietari o administrador de l’organització. Per treballar en un altre equip, canvia-hi. L’organització comparteix les seves persones, els seus propietaris i administradors, la seva configuració i la seva facturació."
+    ],
+    "items": [
+      "Un <strong>Propietari</strong> o <strong>Admin</strong> de l’organització gestiona l’organització i els seus equips. Tots dos tenen els mateixos permisos de gestió. Només el propietari pot transferir la propietat.",
+      "Un propietari o administrador d’un equip gestiona les persones d’aquest equip: els seus membres, convidats i membres supervisats. Mira <people>Persones i inici de sessió</people>.",
+      "Un <strong>gestor de facturació</strong> pot veure el saldo de crèdit compartit de l’organització i fer pagaments. Mira <billing>Facturació</billing>."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "Obre <strong>Admin</strong> → <strong>Persones</strong>, i després <strong>Visió general</strong>, <strong>Equips</strong> o <strong>Organització</strong> a <strong>Persones i organització</strong>.",
+      "Per crear un equip, obre el nom o la imatge de l’equip actual per obrir <strong>Equips</strong>, i després tria <strong>Afegeix un equip o una família</strong>."
+    ],
+    "after": [
+      "<strong>Visió general</strong> i <strong>Organització</strong> són per als propietaris i administradors de l’organització. Les altres persones poden veure la llista d’equips però no la poden canviar."
+    ]
+  },
+  "overview": {
+    "title": "Revisa què necessita una decisió",
+    "text": [
+      "<strong>Visió general</strong> enumera només el que espera una decisió. Prem una fila per obrir la pàgina on es decideix."
+    ],
+    "items": [
+      "Invitacions que ningú no ha acceptat, incloses les que esperen aprovació al proveïdor d’inici de sessió.",
+      "Programacions que han deixat d’executar-se.",
+      "Tiquets que esperen un ordinador que està fora de línia.",
+      "Comptes d’empresa o d’equip que necessiten atenció.",
+      "Regles d’accés automàtic als equips que necessiten una nova autorització.",
+      "DeepCRM ja no manté al dia les eines dels agents d’un equip.",
+      "Agents que encara fan servir un model que s’ha desactivat.",
+      "Crèdits que s’han esgotat, o una recàrrega automàtica que necessita atenció."
+    ],
+    "after": [
+      "Quan no hi ha res esperant, la pàgina diu <strong>Res no necessita una decisió</strong>. Si no pot comprovar alguna cosa, t’ho diu, perquè una llista buida no es confongui amb que tot està bé."
+    ]
+  },
+  "create": {
+    "title": "Crea un equip",
+    "text": [
+      "Els propietaris i administradors de l’organització poden afegir un equip a l’organització en què són. Això requereix un Nessie que inicia sessió amb UnlikeOtherAI."
+    ],
+    "steps": [
+      "Obre el nom o la imatge de l’equip actual i després tria <strong>Afegeix un equip o una família</strong>.",
+      "Tria la pestanya <strong>A</strong> el nom de la teva organització.",
+      "Introdueix un <strong>Nom</strong>. Revisa la <strong>Adreça</strong>, o escriu la teva.",
+      "Prem <strong>Crea l’equip</strong>."
+    ],
+    "after": [
+      "Nessie obre el nou equip. Per crear una organització separada, mira <install>Comença amb Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Canvia el nom d’un equip i la seva adreça",
+    "text": [
+      "Obre <strong>Equips</strong> a Admin i prem l’equip. La pestanya <strong>General</strong> conté el seu nom, la seva adreça, la imatge i el proveïdor de trucades."
+    ],
+    "steps": [
+      "Canvia a l’equip que vols modificar. Amb UnlikeOtherAI, un equip només es pot renombrar des de dins.",
+      "Escriu el nou <strong>Nom de l’equip</strong>, i després prem Intro o passa a un altre camp. El nom es desa.",
+      "Per canviar l’adreça, escriu una nova <strong>Adreça de l’equip</strong>. Llegeix la línia que mostra l’adreça antiga i la nova, i després prem <strong>Canvia l’adreça</strong>."
+    ],
+    "items": [
+      "L’adreça antiga deixa de funcionar en el moment que la canvies.",
+      "Una adreça té de 2 a 63 caràcters: lletres, números i guions. Comença i acaba amb una lletra o un número, no té dos guions seguits i no són només números. Algunes paraules estan reservades.",
+      "El nom pertany al teu equip d’UnlikeOtherAI, de manera que canviar-lo aquí també el canvia en altres productes d’UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Posa una imatge a l’equip",
+    "steps": [
+      "Canvia a l’equip, obre’l des de <strong>Equips</strong> a Admin i busca <strong>Avatar de l’equip</strong> a la pestanya <strong>General</strong>.",
+      "Prem <strong>Puja una imatge</strong> i tria una imatge PNG, JPEG o WebP de fins a 1 MB. Les imatges quadrades funcionen millor.",
+      "Per tornar a una imatge generada, prem <strong>Elimina</strong>."
+    ],
+    "after": [
+      "Només els propietaris i administradors de l’organització la poden canviar. UnlikeOtherAI guarda la imatge, de manera que també apareix per a aquest equip en altres productes d’UnlikeOtherAI. És independent del logotip de l’organització."
+    ]
+  },
+  "calls": {
+    "title": "Tria on s’obren les trucades d’un equip",
+    "text": [
+      "A <strong>Trucades</strong>, a la pestanya <strong>General</strong> de l’equip, tria <strong>Google Meet</strong>, <strong>Jitsi</strong> o <strong>Microsoft Teams</strong>. No es pot triar un proveïdor que no estigui configurat per al teu Nessie. Mira <calls>Trucades</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Revisa què substitueix un equip",
+    "text": [
+      "La pestanya <strong>Substitucions</strong> mostra la configuració vigent per a un equip, d’on ve cadascuna i si està bloquejada. Prem una fila per obrir la pàgina on es canvia aquella configuració."
+    ],
+    "steps": [
+      "Canvia a l’equip. La pestanya d’un altre equip et demana que hi canviïs primer.",
+      "Obre l’equip des de <strong>Equips</strong> i tria <strong>Substitucions</strong>."
+    ],
+    "items": [
+      "<strong>Models</strong>: <strong>On s’executen els models</strong> i <strong>Ordinadors locals</strong>.",
+      "<strong>Agents</strong>: <strong>Estil del retrat de l’agent</strong> i <strong>Zona horària</strong>.",
+      "<strong>Connexions</strong>: <strong>Bústies connectades</strong>, <strong>Accés al navegador</strong> i <strong>Pàgina d’inici</strong>.",
+      "<strong>Documents</strong>: <strong>Compartició de documents</strong>.",
+      "<strong>Secrets</strong>: <strong>Claus disponibles</strong>."
+    ],
+    "after": [
+      "Una fila en gris indica qui pot obrir aquella configuració."
+    ]
+  },
+  "profile": {
+    "title": "Posa el nom, el logotip i la zona horària de l’organització",
+    "steps": [
+      "Obre <strong>Organització</strong> a Admin. Estàs a la pestanya <strong>Perfil</strong>.",
+      "Canvia el <strong>Nom de l’organització</strong>, i després prem Intro o passa a un altre camp.",
+      "A <strong>Logotip</strong>, prem <strong>Puja el logotip</strong> o <strong>Substitueix el logotip</strong>, col·loca la imatge i prem <strong>Desa el logotip</strong>. Funciona millor un quadrat PNG o JPG.",
+      "A <strong>Zona horària</strong>, tria una per defecte per a l’organització, i si vols una per a l’equip en què ets."
+    ],
+    "after": [
+      "El logotip es mostra a la barra lateral i a la pantalla d’inici de sessió. Amb UnlikeOtherAI, canviar aquí el nom de l’organització el canvia a tot arreu on s’usa aquest compte.",
+      "La zona horària per defecte s’aplica a les persones que no n’han definit una de pròpia i al treball dels agents que ningú no ha iniciat, com una programació. No canvia la zona horària de ningú."
+    ]
+  },
+  "theme": {
+    "title": "Dona a la teva organització els seus propis colors",
+    "text": [
+      "Un tema de l’organització s’ofereix a tothom de l’organització, i és el predeterminat per a qui no n’ha triat cap. Les persones encara poden triar qualsevol altre tema a <yourSettings>La teva configuració</yourSettings>."
+    ],
+    "steps": [
+      "Obre <strong>Organització</strong> a Admin i tria la pestanya <strong>Aparença</strong>.",
+      "A <strong>Aparença</strong>, tria <strong>Clar</strong> o <strong>Fosc</strong>.",
+      "Tria el color d’<strong>Accent</strong> i després el <strong>Fons</strong>. Desactiva <strong>Deriva de l’accent</strong> si vols triar tu el color de la <strong>Barra lateral</strong>.",
+      "Llegeix les <strong>Revisions</strong> al costat dels camps."
+    ],
+    "after": [
+      "L’aplicació mostra els teus colors mentre ets en aquesta pàgina, i el teu propi tema torna quan en surts. Per mantenir el tema de l’organització, tria’l a Aparença a <yourSettings>La teva configuració</yourSettings>.",
+      "Els canvis es desen a mesura que els fas. Una combinació que no passa una revisió bloquejant, com un accent que no destaca sobre el fons, no es desa fins que la corregeixes. <strong>Revisa</strong> també avisa de les coses que estan permeses però són difícils de llegir.",
+      "Per tornar als temes estàndard, prem <strong>Elimina el tema</strong>. Tothom que no ha triat cap tema torna a Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Utilitza una adreça pròpia per a l’equip",
+    "text": [
+      "Pots apuntar un domini que tinguis a un equip. En obrir-lo, les persones van a l’adreça habitual de l’equip, que continua funcionant."
+    ],
+    "steps": [
+      "Canvia a l’equip. Obre <strong>Admin</strong> → <strong>Empresa</strong>, o <strong>Organització</strong> → <strong>Perfil</strong> → <strong>Domini propi per a aquest equip</strong>.",
+      "Introdueix el domini sense protocol, port ni camí, i prem <strong>Desa el domini</strong>.",
+      "Al proveïdor del domini, afegeix els registres CNAME i TXT que mostra Nessie. Fes servir el mode només DNS. Per a un domini arrel, fes servir un CNAME aplanat o ALIAS.",
+      "Prem <strong>Prova el DNS</strong>. Quan els dos registres són correctes, la pàgina diu <strong>Els dos registres DNS són correctes.</strong> i mostra l’adreça connectada."
+    ],
+    "after": [
+      "Els canvis de DNS poden trigar a arribar a tots els resolutors. Si una prova falla, la pàgina diu quin registre cal corregir. Per deixar de fer servir el teu domini, prem <strong>Desconnecta el domini</strong>.",
+      "Només els propietaris i administradors de l’organització, en un Nessie amb inici de sessió d’UnlikeOtherAI, veuen aquesta pàgina. Si diu que els dominis propis no estan configurats, el teu Nessie no els ofereix."
+    ]
+  },
+  "delete": {
+    "title": "Suprimeix un equip",
+    "text": [
+      "Suprimir un equip l’arxiva i atura la seva facturació. Tothom perd l’accés, incloses les programes i els ordinadors connectats amb sessió iniciada com a persones. També arxiva l’equip a UnlikeOtherAI i a cada producte connectat.",
+      "No s’esborra res. L’equip queda marcat per a la supressió definitiva, i aquesta supressió queda en espera."
+    ],
+    "steps": [
+      "Canvia a l’equip que vols suprimir.",
+      "Obre <strong>Admin</strong> → <strong>Avançat</strong> i tria <strong>Perill</strong>.",
+      "Prem <strong>Suprimeix l’equip</strong>, i després <strong>Sí, continua</strong>.",
+      "Llegeix la segona pregunta i prem <strong>Sí, suprimeix l’equip</strong>. Per aturar-te en qualsevol de les dues preguntes, prem <strong>Mantén l’equip</strong>."
+    ],
+    "after": [
+      "Només un propietari o administrador de l’organització amb sessió iniciada amb UnlikeOtherAI ho pot fer. Els administradors del propi equip poden obrir <strong>Perill</strong>, però no poden suprimir l’equip."
+    ]
+  },
+  "archived": {
+    "title": "Després d’arxivar un equip",
+    "text": [
+      "Nessie mostra <strong>Arxivant</strong> seguit del nom de l’equip mentre n’atura la facturació. Pot trigar uns minuts. Després confirma que l’equip està arxivat, que s’ha tancat la sessió de tothom i que la facturació s’ha aturat. Prem <strong>Continua per iniciar sessió</strong>.",
+      "Si veus <strong>Arxivat no confirmat</strong>, la facturació i l’accés poden continuar actius. Revisa la connexió i prem <strong>Ho torna a provar</strong>. <strong>Surt sense confirmar</strong> et porta a l’inici de sessió sense aquesta confirmació.",
+      "Els altres equips i les subscripcions de tota l’organització no es veuen afectats. Els pagaments ja fets, els saldos i els registres legals es conserven."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Organització",
+        "meaning": "La teva empresa o grup. Conté els equips, les persones i la facturació."
+      },
+      {
+        "term": "Equip",
+        "meaning": "Un espai separat per a la feina, amb els seus propis projectes, converses i agents."
+      },
+      {
+        "term": "Projecte",
+        "meaning": "Una part de la feina dins d’un sol equip."
+      },
+      {
+        "term": "Per a tota l’organització",
+        "meaning": "Un equip al qual pertany tothom de l’organització, inclosa la gent que s’hi uneix més tard."
+      },
+      {
+        "term": "Definit per l’organització, Bloquejat per l’organització",
+        "meaning": "A <strong>Substitucions</strong>: d’on ve un valor, i si l’equip el pot canviar."
+      }
+    ]
+  }
+}

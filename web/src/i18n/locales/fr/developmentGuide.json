@@ -75,7 +75,7 @@
       "Décrivez la tâche sous <strong>Que doit faire Codex ?</strong> et appuyez sur <strong>Démarrer</strong>.",
       "La fenêtre affiche <strong>Démarrage de Codex sur …</strong>, puis ouvre la session. Envoyez des messages de suivi, appuyez sur <strong>Interrompre</strong> pour arrêter un tour, et sur <strong>Fermer</strong> pour terminer la session, comme pour toute autre session."
     ],
-    "assistant": "Choisissez le modèle de l'Assistant personnel sous ses <strong>Settings → Model</strong>. Si ce modèle s'exécute sur un hôte local, vérifiez que l'hôte est en ligne. La boîte de dialogue de démarrage utilise Codex sur l'ordinateur sélectionné. Si le démarrage nécessite une approbation ou si Nessie ne peut pas dire si Codex a démarré, sélectionnez <strong>Open the conversation</strong> et vérifiez la réponse de l'assistant avant de démarrer à nouveau.",
+    "assistant": "Choisissez le modèle de l’assistant personnel sous <strong>À propos → Modèle</strong>. Si ce modèle tourne sur un hôte local, vérifiez que l’hôte est en ligne. Si la session de programmation demande une approbation ou si Nessie ne peut pas dire si elle a démarré, sélectionnez <strong>Ouvrir la conversation</strong> et lisez la réponse de l’assistant avant de recommencer.",
     "before": "Autorisez votre Assistant personnel sur l'ordinateur sous <strong>Agents</strong>. Si <strong>New session</strong> est indisponible, suivez le message sur la page de l'ordinateur. Ramenez un ordinateur hors ligne en ligne, reprenez un ordinateur en pause dans Nessie Computer, ou ajoutez un dossier autorisé s'il manque. Si la demande de démarrage n'a pas atteint Nessie et que la boîte de dialogue propose <strong>Try again</strong>, utilisez-la pour réessayer la même demande. Si l’ordinateur ne peut pas ouvrir le dossier, corrigez le sous-dossier ou choisissez un autre dossier, puis relancez la session."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "L’onglet Personnes d’un ordinateur dans Nessie : un interrupteur pour tous les membres de l’équipe, le propriétaire et une personne avec Peut utiliser, ainsi qu’un projet.",
       "caption": "Personnes décide qui peut utiliser l’ordinateur ; Agents décide quels agents."
     }
+  },
+  "unattended": {
+    "title": "Laisser les agents traiter des tickets pendant votre absence",
+    "text": [
+      "Activer un agent pour un ordinateur donne l’autorisation de traiter des tickets sur cet ordinateur. Il n’y a pas d’autorisation distincte à accorder et rien d’autre à renouveler."
+    ],
+    "steps": [
+      "Ouvrez l’ordinateur dans <strong>Admin</strong> › <strong>Ordinateurs</strong> et choisissez <strong>Agents</strong>.",
+      "Activez l’agent qui traite vos tickets.",
+      "Configurez le circuit des tickets sur le tableau du projet avec <strong>Configurer avec le chef de projet</strong>.",
+      "Pour que l’agent cesse de travailler sur cet ordinateur, désactivez-le. Il n’envoie plus de commandes à cet ordinateur et ferme ses sessions de tickets sur celui-ci."
+    ],
+    "after": [
+      "Le travail sur les tickets s’exécute sous le compte de l’ordinateur, avec les connexions Git et de programmation de ce compte. Les questions techniques et les approbations vous arrivent toujours, sauf si le propriétaire de l’ordinateur a permis à l’agent de tickets de répondre à ses propres questions. Pour l’arrêter, désactivez-le : rien ne met fin au travail sur les tickets après un certain nombre d’heures ou un certain montant de dépense.",
+      "La liste <strong>Accès permanent</strong> dans l’onglet <strong>Activité</strong> d’un ordinateur ne contient que d’anciens enregistrements. Vous n’avez rien à régler ici."
+    ]
   }
 }

@@ -75,7 +75,7 @@
       "Describe the task under <strong>What should the coding agent do?</strong> and press <strong>Start</strong>.",
       "The dialog shows <strong>Starting the session on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it."
     ],
-    "assistant": "Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. If the coding session needs approval or Nessie cannot tell whether it started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
+    "assistant": "Choose the Personal Assistant’s model under its <strong>About → Model</strong>. If that model runs on a local host, check that the host is online. If the coding session needs approval or Nessie cannot tell whether it started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
     "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request. If the computer can’t open the folder, correct the subfolder or choose another folder and start again."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "A computer’s People tab in Nessie: a switch for everyone in the team, the owner and a person with Can use, and a project.",
       "caption": "People decides who may use the computer; Agents decides which agents."
     }
+  },
+  "unattended": {
+    "title": "Let agents work tickets while you are away",
+    "text": [
+      "Switching an agent on for a computer is the permission to work tickets there. There is no separate permission to give and nothing else to renew."
+    ],
+    "steps": [
+      "Open the computer in <strong>Admin</strong> › <strong>Computers</strong> and choose <strong>Agents</strong>.",
+      "Switch on the agent that works your tickets.",
+      "Set up the ticket workflow on the project’s board with <strong>Set up with Project Manager</strong>.",
+      "To stop the agent working on that computer, switch it off again. It sends no further commands there and closes its ticket sessions on the computer."
+    ],
+    "after": [
+      "Ticket work runs under the computer’s account, with that account’s Git and coding sign-ins. Engineering questions and approvals still come to you unless the computer’s owner has let the ticket agent answer its own questions. Switching the agent off is how you stop it: nothing ends ticket work after a number of hours or an amount of spend.",
+      "A <strong>Standing access</strong> list on a computer’s <strong>Activity</strong> tab only holds earlier records. You do not need to set anything there."
+    ]
   }
 }

@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Fylgstu með innkaupareikningum birgja og því sem þú skuldar",
+    "text": [
+      "Haltu utan um birgja þína og reikninga þeirra á einum stað, sjáðu hvað er á gjalddaga og skráðu það sem hefur verið greitt. Nessie skráir greiðslur; það sendir ekki pening."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "text": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Birgjar og reikningar</strong>. Síðan heitir <strong>Birgjar</strong> og hefur flipana <strong>Birgjar</strong> og <strong>Innkaupareikningar</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Til að bæta við birgjum og skrá innkaupareikninga þarf hlutverkið <strong>Bókari</strong>. Til að skrá greiðslu þarftu reikning í gjaldmiðli reikningsins: sjá <financeCash>sjóðsbókina</financeCash>. Ef teymið þitt er með fleiri en eitt fyrirtæki sérðu sjálfgefna fyrirtækið."
+    ]
+  },
+  "suppliers": {
+    "title": "Bættu við birgja",
+    "steps": [
+      "Á <strong>Birgjar</strong> skaltu velja <strong>Bæta við birgja</strong>.",
+      "Sláðu inn <strong>Heiti</strong> og, ef þú vilt, <strong>Tilvísun</strong>. Notaðu einstaka tilvísun til að greina birgja sem heita það sama í sundur.",
+      "Veldu <strong>Bæta við birgja</strong>. Ef hann er þegar til skaltu velja <strong>Opna núverandi birgja</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Skráðu innkaupareikning",
+    "steps": [
+      "Opnaðu birgjann.",
+      "Undir <strong>Vista innkaupareikning</strong> skaltu slá inn <strong>Tilvísun</strong> sem er einstök fyrir birgjann, <strong>Útgáfudagur reiknings</strong>, <strong>Gjalddagi</strong>, <strong>Gjaldmiðill</strong> og <strong>Fjárhæð</strong>.",
+      "Til að geyma frumritið með honum skaltu velja <strong>Upprunakvittun</strong>: eina sem er ekki enn skráð, með sömu upphæð og gjaldmiðli, og sem nefnir þann birgja eða engan.",
+      "Veldu <strong>Vista innkaupareikning</strong>. Reikningurinn birtist með ógreiddri upphæð sinni. Opnaðu upprunakvittunina til að sækja frumritið."
+    ]
+  },
+  "payments": {
+    "title": "Skráðu greiðslu eða inneign birgja",
+    "steps": [
+      "Opnaðu reikninginn og veldu <strong>Skrá greiðslu sem þegar hefur verið innt af hendi</strong>.",
+      "Undir <strong>Uppruni greiðslu</strong> skaltu velja <strong>Skrá nýja útborgun</strong> og slá inn tilvísun, dagsetningu, reikning og upphæð. Þetta bætir útgreiddri upphæð við sjóðsbókina þína. Eða veldu <strong>Tengja skráða útborgun</strong>, og síðan <strong>Finna útborgun</strong>, ef greiðslan er þegar til.",
+      "Vistaðu hana. Ógreidda upphæðin lækkar. Þú getur greitt í hlutum.",
+      "Ef birgirinn veitti þér inneign skaltu velja <strong>Skrá inneign birgis</strong> og slá inn tilvísun, dagsetningu og upphæð upp að því sem er ógreitt."
+    ],
+    "after": [
+      "Til að leiðrétta greiðslu sem þú skráðir hér skaltu fjarlægja bankasamsvörun úr sjóðsfærslunni, velja síðan <strong>Mótfæra greiðsluskráningu</strong> undir <strong>Virkni reiknings</strong> og gefa upp <strong>Ástæða fyrir mótfærslu</strong> og dagsetningu í opnu tímabili. Reikningurinn má ekki vera í geymslu. <strong>Mótfæra inneign birgis</strong> leiðréttir inneign.",
+      "<strong>Aftengja greiðslutengil</strong> fjarlægir tengda útborgun af reikningnum. Staða reikningsins fer til baka en sjóðsfærslan helst. <strong>Opna sjóðsfærslu</strong> fer með þig í hana."
+    ]
+  },
+  "void": {
+    "title": "Ógilda innkaupareikning",
+    "steps": [
+      "Fyrst skaltu mótfæra eða aftengja allar greiðslur og mótfæra allar inneignir á reikningnum.",
+      "Veldu <strong>Ógilda innkaupareikning</strong>, sláðu inn <strong>Ástæða ógildingar</strong> og <strong>Dagsetning</strong>, og staðfestu."
+    ],
+    "after": [
+      "Reikningurinn, upprunakvittun hans og saga haldast skráð."
+    ]
+  },
+  "unpaid": {
+    "title": "Sjáðu hvað er á gjalddaga",
+    "steps": [
+      "Opnaðu flipann <strong>Innkaupareikningar</strong>. <strong>Ógreiddir reikningar</strong> eru birtir í röð eftir gjalddaga.",
+      "Síaðu eftir <strong>Gjalddagi</strong> með <strong>Frá</strong> og <strong>Til</strong>. <strong>Ógreitt</strong> sýnir samtöluna fyrir hvern gjaldmiðil á tímabilinu.",
+      "Veldu reikning til að opna hann."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Ógreitt",
+        "meaning": "Það sem er eftir að greiða af reikningi."
+      },
+      {
+        "term": "Inneign birgis",
+        "meaning": "Upphæð sem birgirinn dregur frá því sem þú skuldar."
+      },
+      {
+        "term": "Skráð útborgun",
+        "meaning": "Peningar út sem eru þegar í sjóðsbókinni þinni."
+      },
+      {
+        "term": "Upprunakvittun",
+        "meaning": "Skjalfest frumrit skjalsins fyrir reikninginn."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Þegar forrit eða umboðsmaður biður um breytingu á birgja eða reikningi samþykkir einstaklingur hana: sjá <financeAgents>Xero, umboðsmenn og samþykktir</financeAgents>."
+    ]
+  }
+}

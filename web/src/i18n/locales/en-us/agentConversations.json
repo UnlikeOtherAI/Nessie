@@ -12,7 +12,7 @@
       "In a message’s menu, copy its link to open it in the right team and conversation, or mark it as unread for yourself.",
       "Open <strong>Inbox</strong> at the top of <strong>Channels</strong> to see unread messages by project, <strong>Direct</strong> and <strong>Shared</strong>. Tap a message to open it in the conversation. Only channels you belong to count towards your unread total. Each time you join a channel, its unread count starts at zero.",
       "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
-      "In the phone apps, open <strong>Channels</strong> and tap the floating <strong>+</strong> above the bottom tabs. Choose <strong>Message</strong>, <strong>Project</strong>, <strong>Channel</strong>, or <strong>Agent</strong>. <strong>Ticket</strong> appears when you have a project where you can create one.",
+      "In the phone apps, open <strong>Channels</strong> and tap the floating <strong>+</strong> above the bottom tabs. Choose <strong>Message</strong> or <strong>Channel</strong>. <strong>Project</strong>, <strong>Agent</strong>, and <strong>Ticket</strong> appear if you may create them.",
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Follow work that takes several steps",
     "items": [
-      "For work the agent should keep pursuing across runs, choose <strong>Set goal</strong> in the message box. Describe what would count as finished and send the message. The goal card shows its state and offers <strong>Pause</strong>, <strong>Resume</strong> or <strong>Stop</strong> as available. Send a follow-up in the same conversation if the requirements change.",
+      "A goal is work you want the agent to keep pursuing across several runs until it is finished.",
       "When the agent posts a to-do card, read its completed step count and expand the remaining steps to see what is left. The card updates as the agent works through the to-do."
+    ],
+    "steps": [
+      "In a conversation with an agent, write what you want and what would count as finished.",
+      "Press <strong>Set goal</strong> in the message box instead of Send. This sends your message as a goal.",
+      "Watch the goal card. It shows the state, any blocker, and what has to be true for the goal to count as finished.",
+      "Press <strong>Pause</strong> to hold it, <strong>Resume</strong> to carry on, or <strong>Stop</strong> to end it. The card offers only what applies.",
+      "To change the goal, ask in the same conversation."
+    ],
+    "ticket": "For work on a ticket, open the ticket and press <strong>Run as goal</strong> on the agent’s work. You need permission to edit the ticket’s board.",
+    "states": [
+      "<strong>Active</strong>: the agent is working towards it.",
+      "<strong>Waiting</strong>: it is waiting for something, such as an answer or an approval.",
+      "<strong>Paused</strong>: somebody held it. Press <strong>Resume</strong>.",
+      "<strong>Blocked</strong>: it cannot go on. The card says why.",
+      "<strong>Complete</strong> or <strong>Canceled</strong>: it has ended."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Before an action that needs a person, the agent stops and posts a card in the conversation it is working in. The card says what it wants to do and why.",
     "steps": [
       "Read the card. Use <strong>Show the details</strong> where offered to inspect what the agent wants to do. If it is asking to post a ticket comment with screenshots, check the comment and the images before approving.",
-      "Press <strong>Approve</strong>, or <strong>Send</strong> for an email, to let it go ahead. The agent continues where it stopped.",
+      "Press <strong>Approve</strong> to let it go ahead. For an email the button is <strong>Send</strong>, or <strong>Send email</strong> when the agent wrote it from its own address. The agent continues where it stopped.",
       "Press <strong>Cancel</strong> to refuse the proposed action. If you want a different change, explain it in the conversation so the agent can prepare a new proposal."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Some cards offer more than one answer. The Agent Designer’s proposal, for example, has <strong>Accept</strong>, <strong>Edit</strong> and <strong>Decline</strong>.",
       "If you are the person who must approve but cannot see that conversation, the card also comes to your Personal Assistant conversation.",
       "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation.",
-      "There is no separate list of approvals. They are always in the conversation they came from.",
+      "In Nessie there is no separate list of approvals. They are in the conversation they came from. The card for an email from the agent’s own address closes once you answer it, and the audit log keeps the decision. A program you connected can list and decide the ones waiting for you, if you allowed it; see <connect>Connect an app</connect>.",
       "Answer an approval or permission card with the controls on the card itself. If a card asks you to sign in to a provider, do that from the card.",
       "You can open the page or to-do list from the publication card even after you decide."
     ],
@@ -276,7 +291,7 @@
     "title": "When something goes wrong",
     "items": [
       "If a run fails, the agent says why in the conversation, in words: a model that is busy, a credential that needs updating, a conversation too long for its model.",
-      "The agent’s page lists them under <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "The agent’s page lists them under <strong>Activity</strong> → <strong>Tasks that failed</strong>.",
       "Most failures say who can fix them. Ask again once it is fixed."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Voice calls with an agent",
     "intro": "Start a live voice conversation with an agent directly from its conversation header. Audio flows straight between your device and Fish Audio, OpenAI or Google, while text transcripts stream into the conversation.",
     "steps": [
-      "Open a conversation with the agent you want to call and press the call button in the header. In the phone apps, allow microphone access when asked.",
-      "About → Model → More options → Voice — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Use Back to chat during the call to view approvals, cards, or replies in the main conversation without ending audio."
+      "Open your conversation with the agent and press the call button in the header. In the phone apps, allow microphone access when asked.",
+      "Speak. What you and the agent say appears in the conversation as text while you talk.",
+      "Press <strong>Back to chat</strong> to see approvals, cards, or replies without ending the call. Press <strong>End call</strong> to hang up."
     ],
     "notes": [
       "Raw microphone and speaker audio is sent directly to Fish Audio, OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
@@ -333,6 +348,13 @@
       "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial.",
       "A call lasts as long as there are credits to pay for it. If they run out during a call, you hear three short beeps about a minute before it ends, the agent says goodbye, and the call record says that the credits ran out.",
       "The iPhone, iPad and Android apps call with the same voice as the web: Fish Audio, OpenAI or Google, whichever the agent is set to."
+    ],
+    "voice": "To choose the voice, open the agent’s page, <strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Voice</strong>. The list is grouped as <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong>, and <strong>Google voice (gemini-4-live)</strong>; <strong>Deployment default</strong> leaves the choice to your Nessie. Calls on a telephone number use a separate setting, <agentPhone>Telephone voice</agentPhone>."
+  },
+  "respond": {
+    "title": "When agents reply",
+    "text": [
+      "Each channel decides when its agents reply without being mentioned, under <strong>Details</strong> → <strong>How agents respond</strong>. See <channels>Channels and direct messages</channels> for how to set it up."
     ]
   }
 }

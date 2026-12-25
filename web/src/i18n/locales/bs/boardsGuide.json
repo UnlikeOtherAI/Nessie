@@ -9,7 +9,7 @@
     "title": "Gdje ih pronaći",
     "items": [
       "U <strong>Projektima</strong> proširite projekat i izaberite <strong>Table</strong>. Svaka tabla je navedena ispod; zadana tabla projekta otvara se prva.",
-      "Na telefonu otvorite projekat; table su traka pri vrhu table.",
+      "Na telefonu otvorite projekat; table su traka na vrhu table. Pogledajte <phone>Table i projekti na telefonu</phone>.",
       "<strong>Kreiraj novo</strong> → <strong>Tiket</strong> dodaje tiket u bilo koji projekat i tablu s bilo kojeg mjesta u aplikaciji.",
       "Pretraga tiketa po naslovu otvara ga na njegovoj tabli."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Postavke table",
     "text": [
-      "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Postavke table…</strong>. Njene kartice su <strong>Opšte</strong>, <strong>Kolone</strong>, <strong>Pratioci</strong>, <strong>Oznake</strong>, <strong>Tipovi</strong> i <strong>Povezani izvori</strong>. Na <strong>Opšte</strong> preimenujete tablu, mijenjate joj ikonu i birate <strong>Postavi kao zadanu</strong> da bude tabla na kojoj se projekat otvara.",
-      "U postavkama ploče otvorite Dijeljenje i odaberite tim i dozvolu. Tim može pregledati, pregledati i komentarisati, kreirati zadatke i uređivati one dodijeljene toj osobi ili uređivati sve zadatke koji se mogu mijenjati. Uz dozvolu za vlastite zadatke novi zadatak se dodjeljuje autoru. Nakon promjene ili uklanjanja dodjele autor i dalje može čitati i komentarisati. Promijenite ili uklonite pristup u redu tima. Dijeljena ploča je u pregledu projekata."
+      "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Postavke table…</strong>. Kartice su <strong>Opšte</strong>, <strong>Kolone</strong>, <strong>Pratioci</strong>, <strong>Oznake</strong>, <strong>Tipovi</strong>, <strong>Povezani izvori</strong> i <strong>Dijeljenje</strong>. Na <strong>Opšte</strong> preimenujete tablu, mijenjate njenu ikonu i birate <strong>Postavi kao zadani</strong> da bude tabla koju projekat otvara.",
+      "Gost ne vidi karticu <strong>Dijeljenje</strong>. Pogledajte <share>Podijelite tablu s drugim timom</share> za to šta ta kartica radi."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Provjere nikad ne pomjeraju tiket: možete ga pomjeriti u Završeno s neoznačenim provjerama. Izbor linka na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; link nikome ne daje pristup dokumentu koji nije mogao otvoriti ranije.",
-      "Tok rada je stroži. Ne može pomjeriti tiket u Završeno dok je neka provjera neoznačena, osim ako je to u toku rada dozvoljeno uz razlog, koji se objavljuje na tiketu. Provjere sajta uživo drže tiket van Završeno za sve dok ne prođu."
+      "Tok rada je strožiji. Ne može premjestiti tiket u Završeno dok je Evaluacija odštiklirana, osim ako je to dozvoljeno u toku rada s razlogom, koji se objavljuje na tiketu. Evaluacije koje provjeravaju živi sajt drže tiket van Završeno za sve dok ne prođu. <live>Provjera uživo</live> objašnjava kako ih podesiti."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Kartica Opšte postavki table s nazivom table, ikonom, napomenom da je ovo zadana tabla, odjeljkom Menadžer projekta s dugmetom Podesi s Menadžerom projekta, i Obriši tablu.",
       "caption": "Postavke table → Opšte, gdje je Menadžer projekta."
     }
+  },
+  "shareBoard": {
+    "title": "Podijelite tablu s drugim timom",
+    "text": [
+      "Timovi su odvojeni: drugi tim ne vidi ništa vaše osim ako neko to ne podijeli. Dijelite jednu tablu u isto vrijeme, namjerno, s drugim timom kojem pripadate. Taj tim dobija samo ovu tablu, a ne projekat ni njegove druge table."
+    ],
+    "steps": [
+      "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Postavke table…</strong> → <strong>Dijeljenje</strong>. Ako vidite tablu ali ne možete mijenjati njene postavke, izaberite <strong>Podesi</strong> → <strong>Dijeljenje</strong>.",
+      "Izaberite <strong>Podijeli s prvim timom</strong>, ili <strong>Podijeli tablu</strong> ako je tabla već podijeljena.",
+      "Pod <strong>Tim</strong> izaberite tim. Spisak sadrži druge timove kojima pripadate, uključujući timove u drugim organizacijama.",
+      "Pod <strong>Pristup</strong> izaberite šta taj tim smije raditi.",
+      "Izaberite <strong>Podijeli tablu</strong>. Tim se pojavljuje pod <strong>Timovi s pristupom</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Može pregledati",
+        "meaning": "Čita tablu, njene tikete i njihove komentare."
+      },
+      {
+        "term": "Može pregledati i komentarisati",
+        "meaning": "Također dodaje komentare na tikete."
+      },
+      {
+        "term": "Može praviti i uređivati svoje tikete",
+        "meaning": "Također pravi tikete, koji se dodjeljuju onome ko ih napravi, i uređuje naslov, opis, kolonu i prioritet tiketa koji su njima dodijeljeni. Na drugim tiketima, uključujući one koji su prebačeni ili im je dodjela skinuta, mogu pregledati i komentarisati."
+      },
+      {
+        "term": "Može uređivati",
+        "meaning": "Također pravi tikete i uređuje naslov, opis, kolonu i prioritet svakog tiketa koji se može uređivati s podijeljene table."
+      }
+    ],
+    "after": [
+      "Da promijenite ili ukinete pristup, izaberite <strong>Uredi pristup</strong> pored tima, odaberite drugi nivo ili <strong>Bez pristupa</strong>, i izaberite <strong>Sačuvaj</strong>.",
+      "Samo tim koji posjeduje tablu može mijenjati dijeljenje, a vi morate biti njegov puni član, a ne gost. Svako ko može otvoriti projekat može dati <strong>Može pregledati</strong>. Ostala tri nivoa traže dozvolu za mijenjanje tabli projekta."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Otvorite tablu podijeljenu s vašim timom",
+    "steps": [
+      "Pređite na tim s kojim je tabla podijeljena, zatim izaberite <strong>Projekti</strong> → <strong>Pregledaj sve projekte</strong>.",
+      "Pod <strong>Table podijeljene s ovim timom</strong> izaberite tablu. Odjeljak se pojavljuje samo kad je nešto podijeljeno.",
+      "Provjerite oznaku pored imena table, što je vaš nivo pristupa. Mala slika pokazuje tim iz kojeg tabla dolazi.",
+      "Izaberite tiket da ga pročitate. S odgovarajućim pristupom možete komentarisati, uređivati ga ili izabrati <strong>New task</strong>."
+    ],
+    "after": [
+      "Podijeljena tabla prikazuje se kao spisak, uključujući arhivirane tikete. Tiket pokazuje naslov, opis, kolonu, prioritet i komentare. Dodijeljeni, oznake, tipovi, prilozi i povezani dokumenti se ne prikazuju.",
+      "Neki tiketi se mogu samo čitati: arhivirani, koji također ne primaju komentare, tiketi povezani s GitHub-om, Jirom, Linear-om ili Trello-om, i tiketi koji su imali odobrenje ili korak toka rada. Tiket kojem treba <live>provjera uživo</live> ne može se premjestiti u Završeno dok provjera ne prođe.",
+      "Sam projekat ostaje zatvoren za vaš tim. Gosti vašeg tima ne dobijaju podijeljene table."
+    ]
+  },
+  "clientTicket": {
+    "title": "Tiket iz razgovora u Klijentima",
+    "text": [
+      "Tiket koji je napravljen iz razgovora s kupcem kaže <strong>Napravljeno iz razgovora u Klijentima</strong>. Pored njega, <strong>Otvori razgovor</strong> vas odvodi tamo, ako smijete čitati taj razgovor."
+    ],
+    "after": [
+      "Da napravite jedan, pogledajte <clients>Pretvorite razgovor u tiket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Table i projekti na telefonu",
+    "text": [
+      "Aplikacije za iPhone i Android imaju vlastite ekrane za projekte i table."
+    ],
+    "items": [
+      "Izbor projekta u <strong>Projekti</strong> na telefonu otvara njegovu tablu, a na tabletu njegov <strong>Pregled</strong>. Kartice na vrhu prelaze između odjeljaka projekta, uključujući <strong>Pregled</strong>, <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Kontrolne table</strong> i <strong>Postavke</strong>.",
+      "Kad projekat ima više od jedne table, njihova imena stoje iznad tiketa. U prikazima kartica i redova izaberite <strong>Sve</strong> ili ime kolone ispod njih da suzite spisak na tu kolonu.",
+      "Dugme plus dodaje tiket. Na vrhu table možete je filtrirati, otvoriti <strong>Postavke table…</strong>, i otvoriti meni za sinhronizaciju povezanih izvora, arhiviranje završenih tiketa, članove projekta i <strong>Nova tabla…</strong>. Koji se unosi pojavljuju zavisi od table i vašeg pristupa.",
+      "Tiket se otvara kao list. Nakon uređivanja naslova ili opisa izaberite <strong>Sačuvaj</strong>.",
+      "Postavke table imaju iste kartice kao na webu. Postavke projekta nude <strong>Opšte</strong>, <strong>Ljudi</strong>, <strong>Table</strong>, <strong>Polja</strong>, <strong>Računari</strong> i <strong>Provjera uživo</strong>.",
+      "Table podijeljene s vašim timom navedene su pod <strong>Table podijeljene s ovim timom</strong> na ekranu <strong>Svi projekti</strong>."
+    ]
   }
 }

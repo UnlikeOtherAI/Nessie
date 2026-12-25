@@ -15,24 +15,29 @@
         "Ar iOS agus Android, roghnaigh d’fhoireann sula n-osclaíonn tú <strong>Admin</strong>. Mura bhfeiceann tú an rogha sin, féach faoi <strong>Tuilleadh</strong>. Braitheann na socruithe is féidir leat a athrú ar na ceadanna atá agat san fhoireann sin."
       ],
       "items": [
-        "<strong>Próifíl</strong> — an chuma atá ort.",
-        "<strong>Cuntais nasctha</strong> → <strong>Ríomhphost</strong> — do chuntais ríomhphoist agus féilire, agus cad a fheiceann d’fhoireann de d’fhéilire.",
-        "<strong>Appearance</strong> — dathanna, nascleanúint, méid téacs agus socruithe taispeána eile.",
-        "<strong>Notifications</strong> — cé na fógraí a sheachadtar agus cathain.",
-        "<strong>Slándáil</strong> → <strong>Eochracha rochtana</strong> — eochracha agus sonraí síniú isteach a sábháladh do chomhtháthuithe."
+        "<strong>Próifíl</strong>: do ghrianghraf, do stádas, an chaoi a n-fheictear tú, do uimhir ghutháin agus do rogha fógraí.",
+        "<strong>Notifications</strong>: cad a seoltar agus cathain.",
+        "<strong>Appearance</strong>: téamaí, nascleanúint, méid téacs agus portraidí gníomhairí.",
+        "<strong>Stádas</strong>: cad atá tú ag déanamh, le feiceáil in aice le d’ainm, agus a sceidil.",
+        "<strong>Google</strong>: do chuntais Google agus cad is féidir le Nessie rochtain a fháil orthu.",
+        "<strong>Cuntais nasctha</strong>: do chuntais ríomhphoist, comhrá, uirlis tionscadail, brabhsálaí, AI agus aipe.",
+        "<strong>Do ríomhairí</strong>: na ríomhairí a nasc tú. Féach <computers>Nessie Computer</computers>.",
+        "<strong>Slándáil</strong>: do eochracha rochtana, do sheisiúin agus na cláir atá logáilte isteach mar thú féin."
+      ],
+      "after": [
+        "Ní fheiceann aoi foirne <strong>Google</strong>, <strong>Cuntais nasctha</strong> nó <strong>Do ríomhairí</strong>."
       ]
     },
     "appearance": {
       "title": "Athraigh cuma Nessie",
       "items": [
-        "Oscail <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> chun <strong>Theme</strong> a roghnú do do chuntas.",
-        "Leanann an téama <strong>Classic</strong> socrú taispeána do ghutháin: cúlra dúliath sa mhód dorcha agus cúlra bán sa mhód geal.",
+        "Oscail <strong>Do shocruithe</strong> → <strong>Appearance</strong> → <strong>Dathanna</strong> chun <strong>Téama</strong> a roghnú do do chuntas. Féach <themes>Roghnaigh téama</themes>.",
         "Faoi <strong>Styles</strong>, roghnaigh do <strong>Text size</strong> nó <strong>Navigation style</strong>. Liostaíonn <strong>Classic</strong> comhráite gníomhaire taobh leis an gcomhrá. Liostaíonn <strong>Tree</strong> iad faoin ngníomhaire sa roghchlár clé agus osclaíonn sé doiciméid mar chrann.",
         "Nuair a thacaíonn an aip leis, athraigh <strong>App icon</strong> faoi <strong>Styles</strong>.",
         "Chun teanga Nessie a athrú, oscail roghchlár do chuntais agus roghnaigh <strong>Language</strong>."
       ],
       "after": [
-        "Taispeánann <strong>Agent portraits</strong> socruithe portráid na foirne. Is féidir le húinéirí agus riarthóirí na heagraíochta iad a athrú don fhoireann."
+        "<strong>Agent portraits</strong> socraíonn conas a tharraingítear gníomhairí do fhoirne. Féach <portraits>portraidí gníomhairí</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Oscail <strong>Your settings</strong> → <strong>Notifications</strong>. Tá na rialuithe céanna ar <strong>Profile</strong>. Sábháiltear athruithe agus tú á ndéanamh."
       ],
       "items": [
-        "Faoi <strong>Push</strong>, úsáid <strong>Push enabled</strong> chun seachadadh a rialú. Faoi <strong>Notify me about</strong>, roghnaigh na cineálacha atá uait, amhail <strong>Channel messages</strong> nó <strong>Mentions</strong>. Múch <strong>Show message text</strong> chun téacs teachtaireachta a choinneáil amach as fógraí brú. I bhfógraí faoi theachtaireachtaí díreacha, ní thaispeántar ainm an chomhrá ach amháin má tá sé éagsúil le hainm an tseoltóra.",
+        "Faoi <strong>Push</strong>, úsáid <strong>Push ar siúl</strong> chun an seachadadh a rialú, agus roghnaigh cineálacha faoi <strong>Cuir in iúl dom faoi</strong>. Féach <kinds>cad a sheolann gach cineál</kinds>.",
+        "Cas as <strong>Taispeáin téacs teachtaireachta</strong> chun téacs na dteachtaireachtaí a choinneáil as fógraí push. Taispeánann fógraí teachtaireachtaí díreacha ainm an chomhrá amháin nuair a bhíonn sé difriúil ó ainm an seoltóra.",
         "Nuair a thaispeántar téacs na dteachtaireachtaí, is féidir le fógraí faoi fhreagraí atá níos faide ná 20 focal achoimre aonlíne ón ngníomhaire a thaispeáint. Taispeántar téacs na teachtaireachta i gcás freagraí níos giorra.",
         "Cas <strong>Quiet hours</strong> air agus roghnaigh <strong>Start</strong>, <strong>End</strong> agus <strong>Time zone</strong> chun seachadadh a chiúnú de réir sceidil.",
         "Le haghaidh sos trasna do ghléasanna Nessie, úsáid <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Cuireann sé fógraí brú, suaitheantais aipe agus béim neamh-léite ar sos go dtí go múchann tú é.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Nasc féilire Microsoft",
       "text": [
-        "Is féidir le d’fhéilire a bheith ó Google nó ó Microsoft. Nasctar féilire Google in <strong>Féilire agus Meet</strong>. Do Microsoft:"
+        "Is féidir le do fhéilire a bheith Google nó Microsoft. Nasctar féilire Google ar <googleGuide>Do shocruithe → Google</googleGuide>. Le haghaidh Microsoft:"
       ],
       "steps": [
         "In <strong>Ríomhphost</strong>, brúigh <strong>Nasc bosca poist</strong>, roghnaigh <strong>Microsoft</strong> agus sínigh isteach. Nasctar an cuntas don ríomhphost.",
@@ -150,6 +156,9 @@
       "title": "Eochracha rochtana",
       "text": [
         "Liostaíonn <strong>Slándáil</strong> → <strong>Eochracha rochtana</strong> na heochracha agus na sonraí síniú isteach a sábháladh do chomhtháthuithe: do chuid féin agus cinn na heagraíochta, na foirne ina n-oibríonn tú agus a tionscadal. Fanann a luachanna sa chruinneachán."
+      ],
+      "after": [
+        "Chun eochair a chur leis, a chúlghairm nó a theorannú, féach <security>Slándáil agus sínigh isteach</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Baineann do dhath, an t-ainm a thugann gníomhairí ort agus cad a fheiceann d’fhoireann de d’fhéilire le heagraíocht amháin. In eagraíocht eile roghnaíonn tú arís.",
         "Baineann cuntas Google nó Microsoft leis an bhfoireann inar nasc tú é."
+      ]
+    },
+    "photo": {
+      "title": "Athraigh do ghrianghraf próifíle",
+      "steps": [
+        "Oscail <strong>Do shocruithe</strong> → <strong>Próifíl</strong>.",
+        "Faoi <strong>Grianghraf próifíle</strong>, brúigh <strong>Uaslódáil grianghraf</strong> nó <strong>Ionadaigh grianghraf</strong> agus roghnaigh comhad PNG, JPG nó WebP suas le 5 MB.",
+        "Tarraing an pictiúr chun é a bhogadh agus úsáid an sleamhnán chun zúmáil. Brúigh <strong>Sábháil grianghraf</strong>."
+      ],
+      "after": [
+        "Brúigh <strong>Bain</strong> chun do ghrianghraf a bhaint.",
+        "Má logálann tú isteach le UnlikeOtherAI, coinníonn sé do ghrianghraf, mar sin baineann athrú anseo le gach áit a úsáideann tú an cuntas sin."
+      ]
+    },
+    "telephone": {
+      "title": "Cuir d’uimhir ghutháin leat",
+      "text": [
+        "Tá <strong>Uimhir ghutháin</strong> ar <strong>Próifíl</strong> nuair a logálann tú isteach le UnlikeOtherAI. Níl sí ag aoi."
+      ],
+      "steps": [
+        "Scríobh d’uimhir lena cód tíre, mar shampla +44, agus brúigh <strong>Sábháil uimhir</strong>.",
+        "Má tá uimhir théacs ag do fhoireann sa tír chéanna, seolann Nessie cód téacs chugat. Mura dtagann aon cheann, brúigh <strong>Fíoraigh m’uimhir</strong>.",
+        "Scríobh an <strong>Cód sé dhigit</strong> agus brúigh <strong>Deimhnigh cód</strong>. Taispeánfar an uimhir ansin mar <strong>Fíoraithe</strong>."
+      ],
+      "after": [
+        "Cinneann <strong>Infheicthe do chomhoibrithe</strong> an bhfeiceann do fhoireann an uimhir. Nuair a athraíonn tú uimhir fíoraithe, fanann an sean-uimhir gníomhach go dtí go bhfíoraíonn tú an nua."
+      ]
+    },
+    "status": {
+      "title": "Socraigh do stádas",
+      "text": [
+        "Léiríonn stádas cad a dhéanann tú. Feictear a phictiúr in aice le d’ainm, agus is leatsa é ar fud foirne d’eagraíochta amháin."
+      ],
+      "steps": [
+        "Oscail roghchlár do chuntais agus roghnaigh <strong>Socraigh stádas</strong>, nó <strong>Cuir stádais in eagar</strong> nuair a bheidh ceann agat. Is féidir leat <strong>Do shocruithe</strong> → <strong>Stádas</strong> a oscailt freisin.",
+        "Le haghaidh stádais choitianta, brúigh <strong>I gcruinniú</strong>, <strong>Tinn</strong> nó <strong>Saoire</strong> in aice le <strong>Cuir leis go tapa</strong>. Cruthaítear é agus cuirtear ar siúl é.",
+        "Le do stádas féin, brúigh <strong>Stádas nua</strong>, roghnaigh <strong>Deilbhín</strong>, scríobh <strong>Lipéad</strong> agus brúigh <strong>Cuir stádas leis</strong>.",
+        "Ar leathanach an stádais, roghnaigh <strong>Glan go huathoibríoch</strong>: <strong>Riamh</strong>, nó am ó 15 nóiméad go 24 uair an chloig. Socraítear stádas nua go nglanfar é tar éis 1 uair an chloig.",
+        "Cas air <strong>Gníomhach</strong> chun é a thaispeáint."
+      ],
+      "after": [
+        "Ní féidir ach stádas amháin a bheith ar siúl ag an am. Liostáiltear do stádais freisin i roghchlár do chuntais: roghnaigh ceann chun é a thaispeáint, nó úsáid <strong>Glan an stádas</strong> chun é a bhaint."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Cas stádas air de réir sceidil",
+      "steps": [
+        "Oscail an stádas agus brúigh <strong>Cuir sceideal leis</strong>.",
+        "Roghnaigh <strong>Cineál</strong>. Le haghaidh <strong>Seachtainiúil</strong>, roghnaigh na laethanta, <strong>Am tosaigh</strong>, <strong>Am deiridh</strong> agus <strong>Crios ama</strong>. Le haghaidh <strong>Raon dátaí</strong>, cuir isteach nuair a <strong>Thosaíonn</strong> sé agus nuair a <strong>Críochnaíonn</strong> sé.",
+        "Brúigh <strong>Cuir sceideal leis</strong>."
+      ],
+      "after": [
+        "Casann an stádas air féin ag an am sceidealta. Má mhúchann tú de láimh é, ní stopann sé sceideal atá ag rith."
+      ]
+    },
+    "availability": {
+      "title": "Taispeáin an bhfuil tú ar fáil",
+      "text": [
+        "Taispeánann roghchlár do chuntais do infhaighteacht: <strong>Gníomhach</strong>, <strong>Ar shiúl</strong> nó <strong>As líne</strong>. Roghnaigh ceann de thrí shocrú faoi."
+      ],
+      "terms": [
+        {
+          "term": "Uathoibríoch",
+          "meaning": "Socraíonn Nessie. Taispeántar tú mar ar shiúl tar éis cúig nóiméad gan ghníomhaíocht, nó nuair a bhíonn Nessie folaithe sa chúlra."
+        },
+        {
+          "term": "Gníomhach",
+          "meaning": "Taispeántar tú mar ghníomhach fad a bhíonn Nessie ceangailte, cibé an úsáideann tú é nó nach úsáideann."
+        },
+        {
+          "term": "Ar shiúl",
+          "meaning": "Taispeántar tú mar ar shiúl go dtí go roghnaíonn tú rud eile."
+        }
+      ],
+      "after": [
+        "Nuair a bhíonn Nessie dúnta nó nuair a chaill sé a nasc, taispeántar tú mar as líne is cuma cad a roghnaigh tú."
+      ]
+    },
+    "themes": {
+      "title": "Roghnaigh téama",
+      "text": [
+        "Faoi <strong>Appearance</strong> → <strong>Dathanna</strong>, roghnaigh téama. Leanann <strong>Úsáid réamhshocrú na foirne</strong> cibé rud atá socraithe ag do fhoireann nó d’eagraíocht; tá tosaíocht ag téama a roghnaíonn tú féin thar an réamhshocrú sin."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Nascleanúint gorm dhorcha timpeall ar dhromchla bán oibre."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Dromchlaí gainimh te le rialuithe teracóta."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Nascleanúint pluma in aice le leathanach beagnach bán. Ar ghutháin leanann sé cuma an ghutháin: cúlra gualach i modh dorcha agus cúlra bán i modh solais."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Dromchlaí slate neodracha le haiceann gorm soiléir."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Dromchlaí éadroma, téacs dorcha agus aicenní gorma."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Dromchlaí bána le rialuithe dubha agus liath."
+        },
+        {
+          "term": "Foraois, Aigéan, Luí na gréine, Rós, Grafait",
+          "meaning": "Téamaí dorcha i nglas, i nglas-ghorm, i ndath oráiste, i bpluma agus i liath."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "An scaradh is mó do théacs, rialuithe agus dromchlaí."
+        },
+        {
+          "term": "System",
+          "meaning": "Leanann sé socrú solais nó dorcha do ghléis."
+        }
+      ],
+      "after": [
+        "Má tá dathanna ag d’eagraíocht féin, nó má uaslódáil duine téama, feictear iad sin sa liosta céanna. Socraítear dathanna na heagraíochta ar <teams>Foirne agus d’eagraíocht</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Uaslódáil do théama féin",
+      "text": [
+        "Is féidir le riarthóirí foirne téamaí a chur lena bhfoireann. Is féidir le riarthóirí eagraíochta iad a chur le foireann nó leis an eagraíocht ar fad."
+      ],
+      "steps": [
+        "Ar <strong>Dathanna</strong>, brúigh <strong>Uaslódáil téama saincheaptha</strong>.",
+        "Má theastaíonn pointe tosaigh uait, brúigh <strong>Íoslódáil sampla</strong> agus cuir an comhad ina bhfuil in eagar.",
+        "Roghnaigh do <strong>comhad ZIP</strong>. Is féidir leis a bheith ar a mhéad 128 KiB. Taispeánann Nessie ainm agus dathanna an téama, nó deir sé cad atá mícheart leis an gcomhad.",
+        "Faoi <strong>Ar fáil do</strong>, roghnaigh <strong>An fhoireann seo</strong> nó <strong>Eagraíocht</strong>. Cas air <strong>Déan réamhshocrú de</strong> más mian leat go bhfaigheann daoine nár roghnaigh téama é.",
+        "Brúigh <strong>Uaslódáil</strong>."
+      ],
+      "after": [
+        "Chun an réamhshocrú a athrú ina dhiaidh sin, roghnaigh é faoi <strong>Téama réamhshocraithe</strong>. Má bhainistíonn tú an dá leibhéal, roghnaíonn <strong>Réamhshocrú do</strong> an ceann a bhfuil tú ag socrú, agus tá tosaíocht ag réamhshocrú na foirne ar cheann na heagraíochta.",
+        "Chun téama uaslódáilte a bhaint, brúigh cnaipe na scriosta ar a sraith agus deimhnigh. Faigheann aon duine ag úsáid é réamhshocrú a fhoirne."
+      ]
+    },
+    "portraits": {
+      "title": "Roghnaigh conas a fhéachann portraidí gníomhairí",
+      "text": [
+        "Faoi <strong>Appearance</strong> → <strong>Agent portraits</strong>, roghnaíonn úinéirí agus riarthóirí eagraíochta an <strong>Stíl phortráid</strong> do fhoireann. Feiceann gach duine eile cén stíl atá in úsáid."
+      ],
+      "items": [
+        "Is iad na stíleanna <strong>Gairmithe cairdiúla</strong>, <strong>Gairmithe fótaréalacha</strong>, <strong>Treoirí coille</strong>, <strong>Cúntóirí retro</strong>, <strong>Deasc draíochta</strong>, <strong>Nessies beaga</strong> agus <strong>Iomlán saincheaptha</strong>.",
+        "Maidir le <strong>Iomlán saincheaptha</strong>, déan cur síos ar do stíl i suas le 200 carachtar.",
+        "Feiceann úinéirí agus riarthóirí stíl <strong>Don eagraíocht ar fad</strong> freisin. Tá tosaíocht ag rogha na foirne féin mura bhfuil <strong>Stíl chéanna do gach foireann</strong> ar siúl.",
+        "Nuair a athraíonn tú an stíl, tairgtear portráidí atá ann cheana a aththarraingt. Is saor in aisce é aistriú go portráid réamhdhéanta, tá muirear ar gach tarraingt nua ar do fhoireann, agus fanann pictiúir uaslódáilte mar atá siad."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Cad a gcaithfear fógra a fháil faoi",
+      "text": [
+        "Tosaíonn gach cineál casta air."
+      ],
+      "terms": [
+        {
+          "term": "Teachtaireachtaí cainéil",
+          "meaning": "Postálacha nua i gcainéil a bhaineann leat."
+        },
+        {
+          "term": "Tagairtí",
+          "meaning": "Teachtaireachtaí a luann thú le @."
+        },
+        {
+          "term": "Foláireamh buiséid",
+          "meaning": "Buiséad a shroicheann a leibhéal rabhaidh. Ní fheiceann ach úinéirí agus riarthóirí na heagraíochta an lasc seo."
+        },
+        {
+          "term": "Teipeanna tasc sceidealta",
+          "meaning": "Tasc sceidealta a stop ag rith agus a theastaíonn aird uaidh."
+        },
+        {
+          "term": "Obair sannta",
+          "meaning": "Obair tionscadail a sann duine eile duit."
+        },
+        {
+          "term": "Eolas foilsithe",
+          "meaning": "Leathanaigh eolais nua foilsithe san áit a bhfuil rochtain agat."
+        },
+        {
+          "term": "Clients a theastaíonn aird uathu",
+          "meaning": "Teastaíonn athnasc ó chainéal Clients, teastaíonn cabhair ó ghníomhaire le custaiméir, nó tá freagraí uathoibríocha curtha ar sos."
+        },
+        {
+          "term": "Seisiúin chódaithe",
+          "meaning": "Fanann seisiún códaithe ar do ríomhaire féin ar do fhreagra, críochnaíonn sé a chuid, teipeann air nó dúnann sé."
+        }
+      ],
+      "after": [
+        "Ní scipeáiltear fógra ach nuair a bhíonn an aip sa fhócas agus an comhrá nó an leathanach céanna á thaispeáint cheana aici. In áiteanna eile in Nessie faigheann tú bratach, agus faigheann do ghléasanna cláraithe fógra an chórais.",
+        "Ní sheoltar push ar bith chuig comhrá múchta, fiú nuair a luaitear thú. Fanann an foláireamh i do chloig. Tagann fógraí a mharcálann riarthóirí mar éigeantach fiú ó chomhrá múchta; féach <channels>Cainéil agus teachtaireachtaí díreacha</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Foláireamh faoi dhaoine a mhaoirsíonn tú",
+      "text": [
+        "Feiceann riarthóirí foirne <strong>Baill faoi mhaoirseacht</strong> ar <strong>Notifications</strong> freisin. Roghnaigh cé acu <strong>Anró</strong>, <strong>Do threoir</strong> agus <strong>Riail a sheachaint</strong> a thugann foláireamh duit. Bíonn foláirimh <strong>Sábháilteacht</strong> ar siúl i gcónaí.",
+        "Féach <supervision>cad a chiallaíonn gach foláireamh</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Do chuntais nasctha",
+      "text": [
+        "Liostaíonn <strong>Cuntais nasctha</strong> na logáil isteach atá agat le seirbhísí eile, cluaisín amháin do gach cuspóir. Tá leathanach dá chuid féin ag Google, <strong>Google</strong>; féach <googleGuide>Nasc Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Ríomhphost",
+          "meaning": "Do chuntais ríomhphoist agus féilire seachas Google, agus cad a fheiceann do fhoireann de do fhéilire."
+        },
+        {
+          "term": "Comhrá",
+          "meaning": "Do nasc Slack."
+        },
+        {
+          "term": "Uirlisí tionscadail",
+          "meaning": "Cuntais a logálann uirlisí ticéad agus cóid do thionscadal isteach leo."
+        },
+        {
+          "term": "Brabhsálaithe",
+          "meaning": "An <browsers>brabhsálaí scamaill</browsers> a úsáideann do ghníomhairí agus na suíomhanna ar logáil tú isteach iontu dóibh."
+        },
+        {
+          "term": "Soláthraí infheistíochta AI",
+          "meaning": "Plean AI atá íoctha agat cheana, nó <localModels>múnla ar do ríomhaire féin</localModels>, le go rithfidh na gníomhairí a bhfuil úinéireacht agat orthu."
+        },
+        {
+          "term": "Aipeanna",
+          "meaning": "Aipeanna a nasc tú duit féin, ar féidir le gach gníomhaire a labhraíonn tú leis iad a úsáid duit."
+        }
+      ],
+      "after": [
+        "Oscail cuntas chun <strong>Agents with access</strong>, <strong>Check access</strong> agus <strong>Úsáidte i</strong> a fheiceáil; taispeánann an ceann deireanach cad a stopann ag obair má théann an cuntas as. Le haghaidh cuntas Slack, Microsoft agus Google is féidir leat freisin <strong>Athshioncronaigh</strong>, <strong>Disconnect</strong> nó <strong>Scrios sonraí allmhairithe (Delete imported data)</strong> a dhéanamh. Fanann an rud a allmhairíodh go dtí go scriosann tú é."
+      ]
+    },
+    "accountStatus": {
+      "title": "Cad a chiallaíonn stádas cuntais",
+      "terms": [
+        {
+          "term": "Nasctha",
+          "meaning": "Ag obair."
+        },
+        {
+          "term": "Teastaíonn aird",
+          "meaning": "Tá rud éigin stoptha, mar shampla logáil isteach a d’imigh in éag nó plean as acmhainn. Deir an abairt in aice leis cad is gá a dhéanamh."
+        },
+        {
+          "term": "Níl críochnaithe",
+          "meaning": "Thosaigh tú ag nascadh aip agus níor chríochnaigh tú an logáil isteach."
+        },
+        {
+          "term": "Casta as",
+          "meaning": "Díchónaiscthe nó múchta. Ní úsáidtear é go dtí go gcasfar air nó go nascfar arís é."
+        },
+        {
+          "term": "Earráid",
+          "meaning": "Theip air. Lean an abairt in aice leis, de ghnáth trí athshioncronú nó athnascadh."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Cabhraigh le Nessie a fheabhsú",
+      "text": [
+        "Ag bun <strong>Próifíl</strong>, áit a mbailíonn do Nessie comhaireamh táirge, tá lasc amháin ag <strong>Help improve Nessie</strong>: <strong>Roinn comhaireamh táirge</strong>. Tá sé ar siúl de réir réamhshocraithe agus baineann sé leis an mbrabhsálaí nó leis an aip a úsáideann tú."
+      ],
+      "items": [
+        "Comhairítear: limistéir oscailte, am gníomhach, seoltaí teachtaireachtaí críochnaithe nó theipthe, cruthú tascanna agus doiciméad, ardán agus tír mheasta.",
+        "Níl san áireamh: ainmneacha, aitheantóirí cuntais nó gléis, téacs teachtaireachtaí, teidil doiciméad, seoltaí leathanach nó suíomh beacht.",
+        "Má chuireann tú as é, glanfar na comhairimh nach ndearnadh a sheoladh fós. Ní féidir suimeanna laethúla atá cumaisc cheana a bhaint do dhuine amháin."
       ]
     }
   }

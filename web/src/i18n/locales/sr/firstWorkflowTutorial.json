@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Napravićete tok rada u dva koraka za kafe: Nessie čita javnu veb stranicu dobavljača, zatim agent objavi kratak sažetak u kanalu. Probaćete ga, pokrenuti jednom i pročitati izvršavanje."
+    ],
+    "items": [
+      "Morate biti vlasnik ili administrator organizacije, jer samo oni prave i pokreću tokove rada. Pogledajte <roles>Nivoi pristupa</roles>.",
+      "Zajednički agent, a ne privatni, koji je dodat u kanal. Pogledajte <firstAgent>Napravite prvog agenta</firstAgent> i <sharing>Ko može da ga koristi i ko može da ga menja</sharing>.",
+      "Kanal za sažetak. Pogledajte <firstChannel>Pokrenite kanal i razgovarajte sa svojim timom</firstChannel>.",
+      "Adresa javne veb stranice koju pratite, na primer stranica sa vestima dobavljača."
+    ]
+  },
+  "draw": {
+    "title": "1. Nacrtajte tok rada",
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Tokovi rada</strong> i izaberite <strong>Novi tok rada</strong>. Dizajner se otvara sa praznim platnom.",
+      "U polje za naziv na vrhu ukucajte <strong>Vesti od dobavljača</strong>.",
+      "Na levoj strani platna izaberite <strong>Alati</strong>, zatim <strong>Veb preuzimanje</strong>. Izaberite novi korak i u <strong>Podešavanja koraka</strong> ukucajte adresu svoje stranice, počevši sa https://, u <strong>URL</strong>.",
+      "Izaberite <strong>+</strong> na izlazu koraka Veb preuzimanje, zatim <strong>Agenti</strong> i svog agenta. Korak agenta se pojavljuje posle njega, već povezan.",
+      "Izaberite korak agenta. Izaberite svoj kanal pod <strong>Kanal</strong>. U <strong>Uputstvo</strong> napišite <em>Sažmi ovu stranicu u tri kratka reda za tim kafea:</em> i zatim na kraj dopišite žeton koji se pokazuje pod <strong>Koristi izlaz ranijeg koraka</strong> za Veb preuzimanje.",
+      "Izaberite <strong>Napravi tok rada</strong>. Dugme nestaje, a tok rada se od sada čuva sam."
+    ],
+    "after": [
+      "Žeton je ono što agentu predaje tekst stranice. Pogledajte <draw>Nacrtajte tok rada</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Probajte ga",
+    "text": [
+      "Probno izvršavanje je pravo izvršavanje: vaš agent radi i objavljuje u kanalu."
+    ],
+    "steps": [
+      "Izaberite <strong>Probno pokretanje</strong>. Nessie čuva tok rada, instalira ga i pokreće izvršavanje.",
+      "Kada se izvršavanje završi, izaberite svaki korak i pogledajte pod <strong>Poslednje probno pokretanje</strong>. Oba pokazuju <strong>Završeno</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Pokrenite ga i pročitajte izvršavanje",
+    "text": [
+      "Probno izvršavanje je već instaliralo tok rada, pa ništa ne treba ručno instalirati. Instalacija je kopija koja se izvršava."
+    ],
+    "steps": [
+      "Vratite se na <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Tokovi rada</strong>, otvorite <strong>Vesti od dobavljača</strong>, zatim njegovu instalaciju. Izaberite <strong>Pokreni izvršavanje</strong>.",
+      "Pod <strong>Izvršavanja</strong> otvorite najnovije izvršavanje. Vidite <strong>Izlaz izvršavanja</strong> i šta je svaki korak uradio."
+    ]
+  },
+  "check": {
+    "title": "Proverite da je uspelo",
+    "text": [
+      "Izvršavanje je <strong>Završeno</strong>, a tri reda agenta o stranici se pojavljuju u vašem kanalu. Ako je izvršavanje palo:"
+    ],
+    "items": [
+      "Ako korak agenta kaže <strong>Cilj zadatka agenta nije dostupan za ovo izvršavanje toka rada.</strong>, agent nije u tom kanalu. Dodajte ga iz <strong>Detalji</strong> → <strong>Agenti</strong> kanala, zatim ponovo pokrenite.",
+      "Ako je korak Veb preuzimanje pao, proverite da se adresa u <strong>URL</strong> otvara bez prijave. Greška je na koraku; pogledajte <failed>Popravite neuspešno ili blokirano izvršavanje</failed>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<triggers>Pokrenite ga automatski</triggers>: dodajte raspored da se pokreće svakog jutra.",
+      "<install>Instalirajte i pokrenite ga</install>: pauzirajte ili isključite instalaciju.",
+      "<batch>Serijski poslovi</batch> za obradu liste jednu po jednu stavku.",
+      "<scheduled>Neka agent nešto radi po rasporedu</scheduled>."
+    ]
+  }
+}

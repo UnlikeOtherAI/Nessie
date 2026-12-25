@@ -75,7 +75,7 @@
       "Opišite nalogo pod <strong>Kaj naj naredi Codex?</strong> in pritisnite <strong>Začni</strong>.",
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
-    "assistant": "Model osebnega pomočnika izberite pod njegovimi <strong>Nastavitve → Model</strong>. Če model teče na lokalnem gostitelju, preverite, ali je gostitelj povezan. Pogovorno okno za začetek uporablja Codex v izbranem računalniku. Če začetek potrebuje odobritev ali Nessie ne more povedati, ali se je Codex zagnal, izberite <strong>Odpri pogovor</strong> in preverite odgovor pomočnika, preden začnete znova.",
+    "assistant": "Model osebnega asistenta izberete pod <strong>O agentu → Model</strong>. Če ta model teče na lokalnem gostitelju, preverite, ali je gostitelj na spletu. Če programerska seja potrebuje odobritev ali Nessie ne more ugotoviti, ali se je začela, izberite <strong>Odpri pogovor</strong> in preverite odgovor asistenta, preden začnete znova.",
     "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če začetna zahteva ni dosegla Nessie in pogovorno okno ponuja <strong>Poskusi znova</strong>, jo uporabite za ponovitev iste zahteve. Če računalnik ne more odpreti mape, popravite podmapo ali izberite drugo mapo in znova zaženite sejo."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Zavihek Osebe računalnika v Nessie: stikalo za vse v ekipi, lastnik in oseba z Lahko uporablja ter projekt.",
       "caption": "Osebe odločajo, kdo sme uporabljati računalnik; Agenti odločajo, kateri agenti."
     }
+  },
+  "unattended": {
+    "title": "Naj agenti delajo naloge, medtem ko vas ni",
+    "text": [
+      "Vklop agenta za računalnik je dovoljenje za delo na nalogah tam. Ni ločenega dovoljenja, ki bi ga bilo treba dati, in ničesar drugega ni treba obnoviti."
+    ],
+    "steps": [
+      "Odprite računalnik pod <strong>Admin</strong> › <strong>Računalniki</strong> in izberite <strong>Agenti</strong>.",
+      "Vklopite agenta, ki dela vaše naloge.",
+      "Nastavite potek nalog na plošči projekta z <strong>Nastavi z Vodjo projekta</strong>.",
+      "Če želite, da agent na tem računalniku preneha delati, ga znova izklopite. Na računalnik ne pošilja več ukazov in zapre svoje seje nalog na njem."
+    ],
+    "after": [
+      "Delo na nalogah teče pod računom računalnika, z njegovimi prijavami za Git in programiranje. Vprašanja in odobritve o inženiringu še vedno pridejo k vam, razen če je lastnik računalnika dovolil, da agent za naloge odgovori na svoja vprašanja sam. Agenta izklopite, da ga ustavite: po nekaj urah ali določenem znesku porabe nič ne konča dela na nalogah.",
+      "Seznam <strong>Stalni dostop</strong> na zavihku <strong>Dejavnost</strong> računalnika vsebuje samo starejše zapise. Tam ni treba nič nastavljati."
+    ]
   }
 }

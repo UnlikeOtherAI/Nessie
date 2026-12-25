@@ -4,6 +4,7 @@ import { LocalLink } from '../i18n/paths'
 import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
 import { DocFigure } from './doc-media'
 import { FactoryLink } from './factory-link'
+import { GuideSection } from './guide-section'
 
 // /docs/agent-automations: what wakes an agent without anybody asking — the
 // trigger types in the editor (admin triggers catalog), scheduling from a
@@ -11,7 +12,16 @@ import { FactoryLink } from './factory-link'
 // messages for every agent"), arrival watches (docs/standards/arrival-watches.md),
 // and running, pausing and reauthorising.
 
-const tags = linkTags({ conversations: '/docs/agent-conversations' })
+const tags = linkTags({
+  batchJobs: '/docs/task-sets',
+  boards: '/docs/boards#set-up-a-workflow-with-the-project-manager',
+  computers: '/docs/executors',
+  conversations: '/docs/agent-conversations',
+  documents: '/docs/documents',
+  tickets: '/docs/agent-automations#start-work-from-a-ticket',
+  untrusted: '/docs/agent-automations#untrusted-input',
+  workflows: '/docs/workflows',
+})
 
 export const AgentAutomationsPage = () => {
   const copy = useCopy('agentAutomations')
@@ -21,13 +31,15 @@ export const AgentAutomationsPage = () => {
       <p>{copy.intro}</p>
 
       <h2 id="where">{copy.where.title}</h2>
-      <RichItems items={copy.where.items} />
+      <RichItems items={copy.where.items} tags={tags} />
 
       <h2 id="before">{copy.before.title}</h2>
       <RichItems items={copy.before.items} />
 
       <h2 id="types">{copy.types.title}</h2>
-      <RichItems items={copy.types.items} />
+      <RichItems items={copy.types.items} tags={tags} />
+
+      <GuideSection copy={copy.events} id="pick-the-event" level={3} tags={tags} />
 
       <h3 id="ticket-trigger-status">{copy.ticketTriggerStatus.title}</h3>
       <p>{copy.ticketTriggerStatus.text}</p>
@@ -43,6 +55,12 @@ export const AgentAutomationsPage = () => {
       </Narrow>
       <p>{copy.schedule.instructions}</p>
 
+      <GuideSection copy={copy.documentChange} id="wake-on-document-change" tags={tags} />
+      <GuideSection copy={copy.ticketWork} id="start-work-from-a-ticket" tags={tags} />
+      <GuideSection copy={copy.ticketMachine} id="computer-for-ticket-work" level={3} tags={tags} />
+      <GuideSection copy={copy.workflowStart} id="start-a-workflow" tags={tags} />
+      <GuideSection copy={copy.untrusted} id="untrusted-input" tags={tags} />
+
       <h2 id="private-or-team-wide">{copy.visibility.title}</h2>
       <RichItems items={copy.visibility.items} />
 
@@ -57,8 +75,7 @@ export const AgentAutomationsPage = () => {
       <RichSteps items={copy.watches.steps} />
       <RichItems items={copy.watches.items} />
 
-      <h2 id="repository">GitHub / Forgejo</h2>
-      <p>{copy.repository}</p>
+      <GuideSection copy={copy.repositoryGuide} id="repository" tags={tags} />
 
       <h2 id="sentry">{copy.sentry.title}</h2>
       <RichSteps items={copy.sentry.steps} />
@@ -67,6 +84,8 @@ export const AgentAutomationsPage = () => {
 
       <h2 id="manage">{copy.manage.title}</h2>
       <RichItems items={copy.manage.items} />
+
+      <GuideSection copy={copy.takeOver} id="take-over-a-trigger" level={3} tags={tags} />
 
       <h3 id="pause-after-failures">{copy.failurePause.title}</h3>
       <p>{copy.failurePause.text}</p>

@@ -1,0 +1,179 @@
+{
+  "title": "Naudokite Nessie Desktop Mac arba Windows kompiuteryje",
+  "summary": "Įdiekite Nessie darbalaukio programą, sužinokite, ką ji prideda prie naršyklės, ir atnaujinkite, įdiekite ar pašalinkite ją.",
+  "navLabel": "Darbalaukio programa",
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Nessie Desktop – tai Nessie jūsų kompiuteryje, savame lange. Prisijungiate prie tos pačios komandos ir matote tuos pačius pokalbius, agentus, dokumentus ir lentas kaip naršyklėje.",
+      "Ji prideda kelis dalykus, kurių naršyklės skirtukas negali, ir gali leisti jūsų agentams dirbti tame kompiuteryje, kuriame ji įdiegta."
+    ]
+  },
+  "adds": {
+    "title": "Ką ji prideda prie naršyklės",
+    "items": [
+      "<nessie>Nessie Computer įeina kartu</nessie>, todėl nieko kito atsisiųsti, kad prijungtumėte šį kompiuterį, nereikia.",
+      "<strong>Atidaryti naršyklę šiame įrenginyje</strong> paskyros meniu atveria <browser>naršyklę jūsų kompiuteryje, kuria gali naudotis jūsų agentai</browser>.",
+      "<dictation>Nessie Dictation</dictation> jūsų kompiuteryje paverčia angliškai kalbą tekstu.",
+      "Dokumentai <documents>atsiveria savo languose</documents>.",
+      "Mac kompiuteryje turi savo <menus>meniu juostos komandas</menus> ir <alerts>pranešimus</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Programą atsisiųskite iš <download>atsisiuntimo puslapio</download>. Ji skirta:"
+    ],
+    "items": [
+      "Mac kompiuteriams su Apple silicon procesoriais, veikiantiems macOS 15 ar naujesne versija.",
+      "64 bitų Windows kompiuteriams."
+    ],
+    "after": [
+      "Darbalaukio programos Intel Mac kompiuteriams ar Linux nėra. Ten Nessie veikia naršyklėje."
+    ]
+  },
+  "mac": {
+    "title": "Įdiegimas Mac kompiuteryje",
+    "steps": [
+      "<download>Atsisiuntimo puslapyje</download> atsisiųskite Nessie Mac kompiuteriui.",
+      "Atidarykite atsisiųstą failą ir įtempkite Nessie į aplanką Applications.",
+      "Atidarykite Nessie iš Applications ir prisijunkite. Prisijungimas atsidaro jūsų įprastoje žiniatinklio naršyklėje ir grąžina jus į programą."
+    ],
+    "after": [
+      "Jei uždarėte naršyklę arba persigalvojote, programoje pasirinkite <strong>Atšaukti prisijungimą</strong> ir pradėkite iš naujo."
+    ]
+  },
+  "windows": {
+    "title": "Įdiegimas Windows kompiuteryje",
+    "steps": [
+      "<download>Atsisiuntimo puslapyje</download> atsisiųskite Nessie Windows kompiuteriui.",
+      "Paleiskite atsisiųstą failą. Programa įdiegiama jūsų Windows paskyrai ir administratoriaus teisių nereikia.",
+      "Atidarykite Nessie ir prisijunkite. Prisijungimas atsidaro jūsų įprastoje žiniatinklio naršyklėje ir grąžina jus į programą."
+    ]
+  },
+  "menus": {
+    "title": "Meniu juostos komandos Mac kompiuteryje",
+    "text": [
+      "Meniu ekrano viršuje turi šias komandas:"
+    ],
+    "items": [
+      "<strong>Tools</strong>, meniu <strong>Nessie</strong> viduje: <strong>Nessie Dictation</strong> ir <strong>Atidaryti naršyklę</strong>.",
+      "<strong>Window</strong>: <strong>Atidaryti naršyklę</strong>.",
+      "<strong>Mail</strong>: <strong>New Email</strong>, <strong>Reply</strong>, <strong>Reply All</strong>, <strong>Forward</strong>, <strong>Archive</strong>, <strong>Mark Unread</strong> ir <strong>Flag</strong>, kiekviena su šalia rodomu klaviatūros spartos klavišu. Jie veikia, kai pagrindinis Nessie langas yra priekyje."
+    ],
+    "after": [
+      "Nessie Desktop neturi savo piktogramos Windows laikrodžio srityje ar Mac meniu juostos dešinėje. Ten esanti piktograma su pliuso ženklu priklauso <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Prijunkite šį kompiuterį savo agentams",
+    "text": [
+      "Agentai neturi savo kompiuterio. Nessie Desktop turi viską, ko reikia, kad jie galėtų naudoti jūsų kompiuterį. Jūs nusprendžiate, kurios komandos ir kurie asmenys gali juo naudotis. Veiksmai Mac ir Windows kompiuteriuose skiriasi."
+    ]
+  },
+  "companionMac": {
+    "title": "Mac kompiuteryje",
+    "steps": [
+      "Nessie Desktop atidarykite <strong>Kompiuteriai</strong> ir pasirinkite <strong>Pridėti kompiuterį</strong>.",
+      "Pasirinkite <strong>Taip, jis įdiegtas</strong>, tada <strong>Pridedama ši mašina? Atidaryti Nessie Computer</strong>.",
+      "Nessie Computer pasirinkite <strong>Pridėti kitą komandą</strong>. Ji parodys aštuonių skaitmenų kodą.",
+      "Paspauskite <strong>Kopijuoti</strong>, įklijuokite kodą į Nessie ir vykdykite žingsnius, kad <strong>Prijungtumėte</strong>."
+    ],
+    "after": [
+      "Nessie Computer čia pasirenkate aplankus, programas ir svetaines, kurias agentai gali naudoti. Žr. <setup>komandos prijungimą</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Windows kompiuteryje",
+    "steps": [
+      "Nessie Desktop atidarykite <strong>Kompiuteriai</strong> ir pasirinkite <strong>Pridėti kompiuterį</strong>.",
+      "Pasirinkite <strong>Prijungti šį kompiuterį</strong>.",
+      "Pasirinkite aplanką, kurį agentai gali skaityti.",
+      "Kai Nessie parodys <strong>Kompiuteris prijungtas</strong>, pasirinkite <strong>Tęsti</strong> ir nuspręskite, kas dar gali juo naudotis."
+    ],
+    "after": [
+      "Kompiuteris, prijungtas tokiu būdu, veikia tik tol, kol veikia Nessie Desktop. Uždarius ir vėl atidarius programą, atidarykite kompiuterį <strong>Kompiuteriai</strong> skiltyje, pasirinkite <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>, tada <strong>Paleisti kompiuterį</strong>.",
+      "Kompiuteriui, kuris turi likti pasiekiamas, arba norint leisti programas ir daugiau aplankų, įdiekite <setup>Nessie Computer</setup> ir prijunkite jį."
+    ]
+  },
+  "browser": {
+    "title": "Atidarykite naršyklę, kuria gali naudotis jūsų agentai",
+    "steps": [
+      "Paspauskite savo nuotrauką, kad atidarytumėte paskyros meniu.",
+      "Pasirinkite <strong>Atidaryti naršyklę šiame įrenginyje</strong>."
+    ],
+    "after": [
+      "<browser>Naršyklės</browser> paaiškina, kaip agentui pasirinkti naršyklę ir ką ji ten gali daryti."
+    ]
+  },
+  "dictation": {
+    "title": "Diktuokite šiame kompiuteryje",
+    "text": [
+      "Atidarykite paskyros meniu ir pasirinkite <strong>Nessie Dictation</strong>. Mac kompiuteryje taip pat galite pasirinkti <strong>Dictation</strong> iš <strong>Tools</strong> meniu <strong>Nessie</strong>. Nustatymai, spartieji klavišai ir privatumas aprašyti <dictation>diktavime jūsų kompiuteryje</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumentai savo languose",
+    "text": [
+      "Kai atidarote dokumentą iš dokumentų naršyklės, jis atsidaro atskirame lange, todėl galite jį laikyti šalia pokalbio ar lentos. Aplankai ir toliau atsidaro pagrindiniame lange. Žiniatinklio naršyklėje dokumentas vietoj to atsidaro šalia sąrašo."
+    ]
+  },
+  "alerts": {
+    "title": "Pranešimai Mac kompiuteryje",
+    "steps": [
+      "Nessie Desktop atidarykite <strong>Jūsų nustatymai</strong>, tada <strong>Pranešimai</strong>.",
+      "Įjunkite <strong>Push enabled</strong> ir leiskite užklausą iš macOS.",
+      "Jei nieko neateina, patikrinkite, ar Nessie leidžiama Mac kompiuteryje, <strong>Sistemos nustatymai</strong> → <strong>Pranešimai</strong>."
+    ],
+    "after": [
+      "Skaičius ant Nessie piktogramos Dock juostoje rodo neskaitytas žinutes, jums priskirtus darbus ir paskelbtas žinias. Pranešimai ir skaičius nustoja atsinaujinti, kai išjungiate programą."
+    ]
+  },
+  "updates": {
+    "title": "Laikykite atnaujintą",
+    "text": [
+      "Pakeitimai pačiame Nessie pasiekia programą tuo pačiu būdu, kaip pasiekia naršyklę: kai programa persikrauna.",
+      "Programa taip pat turi savo versijas. Kai ji randa naujesnę, paklausia <strong>Atnaujinti Nessie?</strong> Pasirinkite <strong>Atnaujinti dabar</strong>, <strong>Priminti rytoj</strong> arba <strong>Praleisti šią versiją</strong>. Atnaujinimas paleidžia programą iš naujo.",
+      "Naujausią versiją taip pat galite atsisiųsti iš <download>atsisiuntimo puslapio</download> ir įdiegti ją vietoj turimos. Programa, įdiegta iš MSI failo, savęs neatnaujina."
+    ]
+  },
+  "deploy": {
+    "title": "Įdiegimas visoje įmonėje",
+    "text": [
+      "Windows kompiuteriams <download>atsisiuntimo puslapyje</download> pateikiamas MSI failas programinės įrangos diegimo įrankiams, todėl administratorius gali įdiegti Nessie daugelyje kompiuterių.",
+      "Jūsų diegimo įrankis turi pristatyti ir vėlesnes versijas, nes MSI įdiegimas savęs neatnaujina."
+    ]
+  },
+  "remove": {
+    "title": "Pašalinimas",
+    "steps": [
+      "Jei prijungėte šį kompiuterį, pirmiausia atidarykite jį <strong>Kompiuteriai</strong> skiltyje ir pasirinkite <strong>Pašalinti iš Nessie</strong>. Vien programos pašalinimas kompiuterio iš Nessie neišima.",
+      "Išjunkite Nessie.",
+      "Mac kompiuteryje įtempkite Nessie iš Applications į šiukšlinę. Windows kompiuteryje pašalinkite Nessie iš įdiegtų programų sąrašo Windows nustatymuose."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Programa, kurioje dirbate, įdiegta Mac ar Windows kompiuteryje."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Dalis, leidžianti agentams naudoti kompiuterį. Ji ateina kartu su Nessie Desktop ir taip pat yra atskira programa kompiuteriams, kuriems pats Nessie nereikalingas."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Windows diegimo failo tipas, kurį įmonių diegimo įrankiai gali įdiegti už jus."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Jūsų komandos duomenys veikia taip pat kaip naršyklėje. Jūsų pasirinkta komanda nusprendžia, ką matote.",
+      "Mac ir Windows atsisiuntimus pasirašo UnlikeOtherAI s.r.o., o Mac programą tikrina Apple."
+    ]
+  }
+}

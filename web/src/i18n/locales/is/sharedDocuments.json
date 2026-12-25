@@ -27,7 +27,7 @@
       "items": [
         "<strong>Biddu um skjal og það finnur það.</strong> Umboðsmaður leitar í skjölunum sem honum er heimilt að lesa og svarar út frá þeim.",
         "<strong>Fylgstu með þegar hann skrifar.</strong> Þegar umboðsmaður skrifar skýrslu sérðu textann birtast jafnóðum. Stöðvaðu hann hvenær sem er og þá er ekkert vistað.",
-        "<strong>Aðstoðarmaður við hvert skjal.</strong> Ýttu á <strong>Aðstoðarmaður</strong> í hvaða opna skjali sem er og biddu um breytingu; umboðsmaðurinn breytir síðunni sem þú ert að skoða.",
+        "<strong>Aðstoðarmaður við hlið hvers skjals.</strong> Ýttu á <strong>Síðuaðstoðarmaður</strong> á hvaða opna skjali sem er og biddu um breytingu; umboðsmaðurinn breytir síðunni sem þú ert að skoða.",
         "<strong>Spreadsheet í beinni.</strong> Umboðsmaður fyllir út eða snyrtir spreadsheet meðan þú fylgist með reitunum breytast, og allir sjá hverjir eru inni."
       ]
     },
@@ -61,7 +61,7 @@
         "Dragðu nokkrar skrár inn í möppuna: verðlista, samning og minnispunkta frá síðasta mánuði.",
         "Biddu Personal Assistant í samtali um að lesa skrárnar og skrifa eins blaðsíðu samantekt í sömu möppu. Fylgstu með þegar hún skrifar.",
         "Opnaðu samantektina, ýttu á <strong>Breyta</strong> og breyttu einni línu. Opnaðu síðan <strong>Útgáfusögu</strong> til að sjá báðar útgáfurnar.",
-        "Hægrismelltu á samantektina, veldu <strong>Deiling…</strong> og deildu henni með samstarfsfélaga."
+        "Hægrismelltu á samantektina, veldu <strong>Deila</strong> og deildu henni með samstarfsfélaga."
       ],
       "after": [
         "Leiðbeiningarnar fara yfir hvert skref: <documents>Skjöl</documents>, <spreadsheets>Spreadsheet</spreadsheets> og <folderSync>Samstilla skjöl við tölvuna</folderSync>."

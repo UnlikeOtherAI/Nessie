@@ -21,7 +21,7 @@
       "Wspólną skrzynkę zespołu, z której wysyłasz, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Odpowiedzi wracają do niej.",
       "Lista kontaktów w wybranym zespole. Zobacz <lists>Kontakty i CRM</lists>. Sprawdź, że możesz odczytać odbiorców i wysyłać z skrzynki pocztowej przed zaplanowaniem kampanii.",
       "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila.",
-      "Adresami nadawców możesz też zarządzać bezpośrednio w ustawieniach newslettera.",
+      "Adresy nadawcy możesz też zarządzać w <strong>Newsletter</strong> › <strong>Ustawienia</strong>, w sekcji <strong>Wysyłanie</strong>.",
       "Jeśli nie ma dostępnego nadawcy, połącz skrzynkę pocztową w wersji roboczej lub w formularzu zapisu."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Przejdź do <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampanie</strong> i naciśnij <strong>Nowa kampania</strong>.",
       "Nadaj jej <strong>Nazwę</strong> dla twojego zespołu, wybierz, do kogo ją <strong>Wysłać</strong>, a w sekcji <strong>Zacznij od</strong> wybierz projekt, układ, jeden z twoich szablonów albo wcześniejszą kampanię. Naciśnij <strong>Utwórz kampanię</strong>.",
-      "Strona kampanii wymienia w sekcji <strong>Sprawdź przed wysłaniem</strong>, czego jeszcze brakuje. Wybierz adres <strong>Od</strong> i napisz <strong>Temat</strong> oraz <strong>Tekst podglądu</strong>.",
+      "Strona kampanii wymienia, czego jeszcze brakuje, w sekcji <strong>Sprawdź przed wysłaniem</strong>. Wybierz adres <strong>Od</strong>, obok uzupełnij <strong>Nazwę</strong> nadawcy, a potem napisz <strong>Temat</strong> i <strong>Tekst podglądu</strong>. <strong>Wyślij…</strong> pozostaje niedostępne, dopóki nie uzupełnisz nazwy.",
       "Naciśnij <strong>Napisz e-mail</strong>. Otworzy się kreator.",
       "Dodawaj bloki z listy po lewej i ustaw czcionki oraz kolory w sekcji <strong>Styl e-maila</strong>. Zapisuje się w trakcie pracy. Naciśnij <strong>Gotowe</strong>, by wrócić.",
       "Naciśnij <strong>Wyślij test do mojej skrzynki</strong> i przeczytaj go tak, jak zrobi to odbiorca.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Przyjmuj wiadomości przez formularz kontaktowy",
-    "steps": [
-      "Przejdź do <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong> i naciśnij <strong>Nowy formularz kontaktowy</strong>.",
-      "Wybierz listę, do której ludzie dołączają, oraz <strong>Język</strong>, a potem naciśnij <strong>Utwórz formularz</strong>.",
-      "Na karcie <strong>Formularz</strong> ustaw <strong>Pola</strong> — e-mail, imię, telefon, wiadomość, wybory, pola wyboru — a w sekcji <strong>Powiadom tę skrzynkę</strong> wybierz, kto dostaje e-mail przy każdej wiadomości.",
-      "Skopiuj kod z sekcji <strong>Dodaj do swojej strony</strong> albo udostępnij link."
-    ],
-    "after": [
-      "Każda wiadomość jest zachowywana na karcie <strong>Wiadomości</strong>, a osoba zostaje dopasowana do rekordu w twoim CRM albo dodana jako nowa. Pole zgody marketingowej nigdy nie jest wymagane. Ktoś, kto je zaznaczy, dostaje e-mail potwierdzający, a kampanie docierają do niego dopiero po potwierdzeniu."
+    "text": [
+      "Formularz kontaktowy umieszcza się na stronie internetowej albo używa jako linku. Każda wiadomość jest zachowywana, jej nadawca trafia do twojego CRM i na listę formularza, a skrzynka zespołu może dostać powiadomienie. Formularze znajdziesz w <strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong>. <contactForms>Formularze kontaktowe</contactForms> wyjaśniają, jak zbudować formularz, dodać go do strony i czytać jego wiadomości."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Każdy w zespole może pisać i wysyłać do list zespołu z adresu, z którego ma prawo wysyłać.",
       "Twoje własne obrazy pochodzą z jednego folderu w Dokumentach, który wybierasz w <strong>Ustawienia</strong> › <strong>Obrazy</strong>. Zdjęcia stockowe Nessie nie wymagają folderu.",
       "Przyciski, linki, stopka i tekst na kolorowym pasie lub karcie mają kolor, który da się odczytać na tle za nimi, chyba że sam wybierzesz kolor.",
-      "Aby zatrzymać boty na formularzach, dodaj Cloudflare Turnstile albo hCaptcha w <strong>Ustawienia</strong> › <strong>Ochrona przed spamem</strong>."
+      "Aby dodać do formularzy sprawdzenie botów od własnego dostawcy, zobacz <strong>Ochrona przed spamem</strong> w sekcji <strong>Ustawienia</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Ustaw ustawienia newslettera",
+    "text": [
+      "Otwórz <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Ustawienia</strong>. Ustawienia dotyczą wybranego zespołu. Powiadomienia o nowych subskrybentach wybierasz sam."
+    ],
+    "items": [
+      "<strong>Wysyłanie</strong>: w sekcji <strong>Adresy nadawcy</strong> zobacz skrzynki zespołu, z których możesz wysyłać, albo podłącz jedną. Wpisz swój <strong>Adres pocztowy</strong>. Jest drukowany w stopce każdego e-maila, zgodnie z wymogiem prawa.",
+      "<strong>Obrazy</strong>: naciśnij <strong>Wybierz folder</strong>, wskaż folder w Dokumentach i naciśnij <strong>Użyj tego folderu</strong>. Pliki wgrywane z kreatora też tam trafiają.",
+      "<strong>Ochrona przed spamem</strong>: formularze mają już wbudowaną ochronę. Aby dodać Cloudflare Turnstile albo hCaptcha, wybierz <strong>Dostawca weryfikacji</strong>, wpisz <strong>Klucz witryny</strong> i <strong>Klucz sekretu</strong> z własnego konta i naciśnij <strong>Zapisz ochronę</strong>. Klucz sekretu nie jest już nigdy pokazywany. W przypadku Turnstile dodaj do nazw hostów widżetu każdą stronę, na której jest formularz. Potem włącz <strong>Zarządzana weryfikacja</strong> w sekcji <strong>Ochrona</strong> przy każdym formularzu zapisów, który ma o nią pytać."
+    ],
+    "after": [
+      "Link do rezygnacji w e-mailu otwiera stronę, na której czytelnik wybiera <strong>Ta lista mailingowa</strong> albo każdy newsletter twojego zespołu, może podać powód i naciska <strong>Wypisz się</strong>. Działa od razu. Strona oferuje potem <strong>Zapisz się ponownie</strong> na wypadek pomyłki."
     ]
   }
 }

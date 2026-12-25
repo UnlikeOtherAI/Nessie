@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Küçük bir kafe için tahta menü açıklamalarını yazan bir ajan oluşturacak, onu bir kanala ekleyecek ve ilk yanıtını alacaksınız. Sonunda, ekibinizin yarın da sorabileceği paylaşılan bir ajanınız olacak."
+    ],
+    "items": [
+      "Ekibinizde oturum açmış olun. Bkz. <signIn>ekibinize oturum açın</signIn>.",
+      "Bir kuruluş sahibi ya da yöneticisi olun, çünkü bir ajanı yalnızca onlar bir kanala ekleyebilir. Bkz. <roles>erişim düzeyleri</roles>.",
+      "Ajanların çalışacağı krediye ya da kendi modelinize sahip olun. Ajan Tasarımcısı ile ajan oluşturmak kredi kullanır. Bkz. <billing>faturalandırma</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Ajanı oluşturun",
+    "steps": [
+      "<strong>Oluştur</strong> düğmesine basın ve <strong>Ajan</strong> seçeneğini seçin. Yeni ajan sayfası <strong>Oluştur</strong> sekmesinde açılır; yanında Ajan Tasarımcısı'nın sohbeti ve boş bir <strong>Taslak</strong> bulunur.",
+      "Sohbete aşağıdakini yazın ve <strong>Gönder</strong> düğmesine basın: “Adını Menü yazarı koy. Kafemizdeki yiyecekler için tahta açıklamaları yazar. En fazla iki samimi cümle olsun, asla malzeme uydurmasın. Ekiple paylaş.” Ajan Tasarımcısı <strong>Taslak</strong> bölümünü doldurur. Size bir soru sorarsa yanıtlayın.",
+      "<strong>Taslak</strong> bölümünü okuyun. Adın Menü yazarı olduğunu ve <strong>Ekiple paylaşılan</strong> yazdığını görmelisiniz. <strong>Yalnızca siz</strong> yazıyorsa, Ajan Tasarımcısı'ndan ajanı ekiple paylaşmasını isteyin.",
+      "<strong>Ajan oluştur</strong> düğmesine basın. Menü yazarı ile kendi sohbetiniz açılır."
+    ]
+  },
+  "add": {
+    "title": "2. Bir kanala ekleyin",
+    "steps": [
+      "<strong>Oluştur</strong> düğmesine basın ve <strong>Kanal</strong> seçeneğini seçin. <strong>Ad</strong> alanına <code>kitchen</code> yazın, <strong>Görünürlüğünü</strong> <strong>herkese açık</strong> bırakın ve <strong>Kanal oluştur</strong> düğmesine basın. Yeni kanal açılır.",
+      "Kanal başlığında <strong>Ayrıntılar</strong> düğmesine basın ve <strong>Ajanlar</strong> seçeneğini seçin. <strong>Bu kanala ekle</strong> altında, Menü yazarı'nın yanındaki <strong>Ekle</strong> düğmesine basın. Bunun için bir kuruluş sahibi ya da yöneticisi olmak gerekir. Menü yazarı artık kanaldaki ajanlar arasında görünür."
+    ]
+  },
+  "ask": {
+    "title": "3. Ondan bir şey isteyin",
+    "steps": [
+      "#kitchen sohbetine geri dönün. Mesaj kutusuna @ yazın, listeden Menü yazarı'nı seçin ve şunu ekleyin: “Bugünkü çorba fesleğenli fırın domates. Lütfen tahta satırını yazın.” <strong>Mesajı gönder</strong> düğmesine basın. Mesajınız, içinde Menü yazarı'nın adıyla görünür.",
+      "Yanıtı bekleyin. Mesajınızın altında görünür; kanalda ya da bir yanıt dizisi olarak. Bir yanıt dizisiyse, mesajınızın altındaki yanıtları açın. Çorba hakkında bir ya da iki cümle görmelisiniz."
+    ],
+    "after": [
+      "Metni değiştirmek için yanıtın altına yanıt yazın ve Menü yazarı'nı yeniden anın, örneğin: “@Menü yazarı daha kısa olsun lütfen.”"
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "Menü yazarı #kitchen kanalında yanıt verdiğinde işiniz bitmiştir. Hiçbir şey gelmezse bu iki noktayı kontrol edin."
+    ],
+    "items": [
+      "Menü yazarı kanalda değil. <strong>Ayrıntılar</strong> ve ardından <strong>Ajanlar</strong> bölümünü açın ve onu ekleyin. <strong>Ekle</strong> düğmesine basılamıyorsa bir kuruluş sahibi ya da yöneticiye sorun. Bkz. <settings>bir kanalın ayarları</settings>.",
+      "Ad listeden seçilmeden elle yazıldı, bu yüzden düz metin olarak kaldı. @ yazıp yeniden Menü yazarı'nı seçin ve mesajı yeniden gönderin. Bkz. <respond>ajanların nasıl yanıt verdiği</respond>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<scheduled>Bir ajanın bir zamanlamaya göre iş yapmasını sağlayın</scheduled>.",
+      "<instructions>Ajana ne yapması söylendiğini değiştirin</instructions>.",
+      "<access>Neleri kullanabileceğini seçin</access>, örneğin web araması ya da belgeleriniz.",
+      "<conversations>Sohbetlerde ve kanallarda ajanlarla çalışın</conversations>."
+    ]
+  }
+}

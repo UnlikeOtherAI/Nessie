@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Komandrinda no pirmkoda",
     "heading": "macOS",
-    "body": "Nepieciešams Apple silicon un macOS 15 vai jaunāka versija. Atveriet DMG, ievelciet Nessie Computer mapē Applications un atveriet to. Pēc pieprasījuma sistēmas iestatījumos atļaujiet fona palīgpakalpojumu."
+    "body": "Nepieciešams Apple silicon un macOS 15 vai jaunāka versija. Atveriet DMG, pavelciet Nessie Computer uz mapi Lietojumprogrammas un atveriet to. Kad tiek prasīts, atļaujiet tā fona palīgprogrammu sadaļā Sistēmas iestatījumi. Lietotne neatbalsta Intel Mac datorus. Intel Mac datorā ar macOS 12 vai jaunāku versiju komandrindu var izveidot no pirmkoda, izmantojot zemāk esošo saiti; darbs, kam nepieciešama smilšu kastes virtuālā mašīna, jāveic citā datorā."
   },
   "windows": {
     "heading": "Nessie Computer operētājsistēmai Windows",
@@ -27,7 +27,7 @@
       "Ievadiet kodu un izvēlieties <strong>Continue</strong>. Pārbaudiet datora nosaukumu un atlasīto komandu, pēc tam izvēlieties <strong>Connect</strong>. Kods darbojas vienreiz un beidzas pēc desmit minūtēm. Ja tas beidzas, Nessie Computer izvēlieties <strong>Get a new code</strong>.",
       "Kamēr Nessie pārbauda savienojumu, atstājiet Nessie Computer atvērtu un mašīnu aktīvu. Kad redzat <strong>Computer connected</strong>, pārskatiet parādītās mapes un programmas."
     ],
-    "desktop": "Nessie Desktop operētājsistēmā Windows vai Linux, ja instalēšanas cilnē tiek piedāvāts <strong>Connect this computer</strong>, izvēlieties to, lai pievienotu izmantoto mašīnu."
+    "desktop": "Nessie Desktop operētājsistēmā Windows, ja instalēšanas cilnē tiek piedāvāts <strong>Connect this computer</strong>, izvēlieties to, lai savienotu datoru, ar kuru strādājat."
   },
   "startupHeading": "Palaišana, statuss un atjauninājumi",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problēma",
         "meaning": "Atveriet Nessie Computer ietekmētajā mašīnā un izlasiet šai komandai paredzēto ziņu. Ja lokālo iestatījumu maiņa neizdevās, kad tiek piedāvāts, izmantojiet <strong>Try again</strong>."
+      },
+      {
+        "term": "Pabeidz",
+        "meaning": "Tas pabeidz darbu, kas tam ir, un neņem neko jaunu."
+      },
+      {
+        "term": "Nav pabeigts",
+        "meaning": "Nessie Computer tajā datorā nav sazinājies kopš tā pievienošanas. Atstājiet lietotni tur atvērtu; šī lapa atjaunojas automātiski."
       }
     ],
     "after": [
       "Ja pievienojat komandu, kas jau ir savienota, Nessie Computer atver tās esošo savienojumu un saglabā atļaujas. Ja pārī savienošanu atceļat bezsaistē, dialogu varat aizvērt. Atcelšana tiek pabeigta, kad savienojums atjaunojas."
     ]
   },
-  "startup": "Mac un Windows datorā izmantojiet <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, ja vēlaties to palaist pēc pieteikšanās. <strong>Restart a team if it stops</strong> restartē pārtrauktu savienojumu. Apturēta komanda paliek apturēta, līdz to atsākat."
+  "startup": "Mac un Windows datorā izmantojiet <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, ja vēlaties to palaist pēc pieteikšanās. <strong>Restart a team if it stops</strong> restartē pārtrauktu savienojumu. Apturēta komanda paliek apturēta, līdz to atsākat.",
+  "share": {
+    "title": "Kopīgojiet datoru, to savienojot",
+    "text": [
+      "Pēc <strong>Computer connected</strong> izvēlieties <strong>Turpināt</strong>. Nākamajā solī jautā, vai kopīgot datoru ar komandu. Pagaidām to var izmantot tikai jūs."
+    ],
+    "steps": [
+      "Lai visa komanda to varētu izmantot, ieslēdziet <strong>Visi jūsu komandā</strong> un pēc tam savas komandas nosaukumu.",
+      "Vai arī sadaļā <strong>Vai norādiet cilvēkus</strong> pievienojiet cilvēkus, kuriem to vajadzētu izmantot. Katrs no viņiem saņem <strong>Var izmantot</strong>.",
+      "Izvēlieties <strong>Saglabāt un izvēlēties aģentus</strong>. Nessie saglabā kopīgošanu un atver datora cilni <strong>Aģenti</strong>, kur izvēlaties, kuri aģenti drīkst to izmantot.",
+      "Lai to paturētu tikai sev, izvēlieties <strong>Tikai es pagaidām</strong>. Atveras datora lapa."
+    ],
+    "after": [
+      "To varat mainīt vēlāk datora cilnē <strong>Cilvēki</strong>. Ja kopīgojumu nevar saglabāt, solis to pateiks, un jūs varat mēģināt vēlreiz vai kopīgot vēlāk no datora lapas."
+    ]
+  }
 }

@@ -11,21 +11,54 @@
       "Biex tibdel il-kompjuters, iftaħ mill-ġdid il-picker u agħżel ieħor. <strong>Neħħi l-għażla tal-browser</strong> tneħħi l-għażla għall-messaġġi futuri. Uża <strong>Attività f’din il-konverżazzjoni</strong> biex tiċċekkja xogħol tal-browser jew agħfas <strong>Waqqaf</strong> waqt li jkun qed jaħdem."
     ]
   },
+  "manage": {
+    "title": "Immaniġġja l-browsers konnessi tiegħek",
+    "text": [
+      "Kull Mac jew PC Windows fejn int diġà sinjat fi Nessie, u kull browser Kelpie sinjat bil-kont tiegħek, jidher fil-lista tiegħek. Int biss tista' tara l-lista."
+    ],
+    "steps": [
+      "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Browsers</strong>. Minn <strong>Agħżel browser</strong>, tista' wkoll tagħfas <strong>Immaniġġja l-browsers tiegħek</strong>.",
+      "Taħt <strong>Il-browsers tiegħek</strong>, agħfas <strong>Skonnettja</strong> ħdejn browser li ma tridx tuża aktar għal Nessie, u ikkonferma. Ma jibqax jaċċetta xogħol minn Nessie, u x-xogħol li diġà qed jaħdem hemmhekk jitwaqqaf.",
+      "Biex terġa' tuża l-browser, agħfas <strong>Ħalli l-konnessjoni</strong>. Jidher offline sakemm il-kompjuter ikun konness mill-ġdid.",
+      "Taħt <strong>L-attività tal-browsers tiegħek</strong>, ara x'għamlu l-browsers tiegħek fit-tim li qiegħed fih, u agħfas <strong>Waqqaf</strong> ħdejn ix-xogħol li għadu qed jaħdem."
+    ],
+    "terms": [
+      {
+        "term": "Lest",
+        "meaning": "Il-browser huwa konness u jista' jaċċetta xogħol."
+      },
+      {
+        "term": "Disponibbli biex jinfetaħ",
+        "meaning": "Il-kompjuter huwa sinjat u Nessie jista' jiftaħ it-tieqa tal-browser tiegħu meta jkun meħtieġ."
+      },
+      {
+        "term": "Mwaqqaf, Ma għadux sinjat, Offline",
+        "meaning": "Il-browser ma jistax jaċċetta xogħol issa. Erġa' ibdih, sinjat, jew iftaħ l-app fuq dak il-kompjuter."
+      },
+      {
+        "term": "Skonnettjat",
+        "meaning": "Int skonnettjħ. Agħfas <strong>Ħalli l-konnessjoni</strong> biex tużah mill-ġdid."
+      }
+    ],
+    "after": [
+      "Li twaqqaf ix-xogħol ma jħassarx dak li diġà sar fuq paġna tal-web."
+    ]
+  },
   "where": {
     "title": "Fejn issibu",
     "items": [
       "<strong>Fil-konversazzjoni.</strong> Waqt li l-aġent juża l-browser tiegħu, stampa ħajja tiegħu tinsab fil-kantuniera tal-lemin ta’ isfel tal-konversazzjoni, fuq il-kaxxa tal-messaġġ.",
       "<strong>Il-kolonna Browser.</strong> Agħfas <strong>Browser</strong> fil-kolonna fuq il-lemin ta’ konversazzjoni ma’ l-aġent. Fuq it-telefon, <strong>Browser</strong> tinsab fl-intestatura tal-konversazzjoni.",
       "<strong>Il-browser tiegħek stess.</strong> Iftaħ il-konversazzjoni tiegħek ma’ tiegħek innifsek u agħfas <strong>Browser</strong>. Hawn tidħol fil-kontijiet li l-aġenti tiegħek jużaw.",
-      "<strong>Min jista’ juża browser.</strong> Iftaħ l-aġent, imbagħad <strong>Aċċess</strong>, u sib l-iswitch <strong>Browser</strong> taħt <strong>Browser fuq il-cloud</strong>."
+      "<strong>Min jista' juża browser.</strong> Iftaħ l-aġent, imbagħad <strong>Avvanzat</strong> → <strong>Aċċess</strong>, u sib l-iswiċċ <strong>Browser</strong> taħt <strong>Browser fuq il-cloud</strong>."
     ]
   },
   "before": {
     "title": "Qabel tuża l-brawżer fil-cloud",
     "steps": [
-      "Superutent tal-istanza kollha ta’ Nessie jistabbilixxi l-kont kondiviż ta’ Browserbase taħt <strong>Superutenti → Browsers fil-cloud</strong>. M’għandekx bżonn ċavetta API. Iċċekkja l-bilanċ imħallas minn qabel taħt <strong>Kontijiet</strong>. Il-ħin tal-browser jiġi ċċarġjat għal kull minuta mibdija bil-prezz muri fis-settings tal-browser. Nessie tħallas l-abbonament fiss ta’ kull xahar.",
+      "Superuser tal-istanza ta' Nessie jistabbilixxi l-kont tal-browser kondiviż ta' Browserbase taħt <strong>Super users → Browsers fuq il-cloud</strong>. Nessie jipprovdi dak il-kont, allura ma tgħaqqadx wieħed tiegħek u m'għandekx bżonn API key. Iċċekkja l-bilanċ bil-quddiem tiegħek taħt <strong>Krediti u kontijiet</strong>. Il-ħin tal-browser jinħallas għal kull minuta mibdija, bil-prezz li jidher fl-impostazzjonijiet tal-browser. Nessie iħallas is-sottoskrizzjoni fissa ta' kull xahar.",
       "Jekk il-brawżer jgħid li l-kontijiet jeħtieġu attenzjoni, agħżel <strong>Iftaħ il-kontijiet</strong> jew ikkuntattja lill-amministratur tal-organizzazzjoni tiegħek.",
-      "Ixgħel <strong>Browser</strong> fit-tab <strong>Aċċess</strong> tal-aġent. Aġent li m’għandux dak qatt ma jiftaħ browser.",
+      "Iswitch <strong>Browser</strong> taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent biex tippermetti tfittxija bl-ħlas fuq il-cloud.",
       "Idħol darba fil-kontijiet li l-aġent għandu juża, kif jinġieb fuq <signIn>Dħul u passwords</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Jekk il-kontroll skada, agħfas <strong>Ħu l-kontroll</strong> mill-ġdid. Jekk tieqa oħra tiegħek għandha l-kontroll, agħfas <strong>Ħu l-kontroll hawn</strong> biex tmexxih."
     ]
   },
+  "controls": {
+    "title": "Uża l-kontrolli tal-browser",
+    "text": [
+      "Il-kolonna Browser turi t-tabs li l-browser ħalla fihom u meta kienu l-aħħar ivvistati. Agħfas <strong>Iftaħ browser</strong> biex terġa' tiftaħhom. Biex tmexxi l-paġna, agħfas <strong>Full screen</strong> u ħu l-kontroll. Il-barra hemmhekk fiha:"
+    ],
+    "items": [
+      "<strong>Lura</strong>, <strong>Quddiem</strong> u <strong>Erġa' tagħba</strong>.",
+      "Lista ta' tabs, meta jkun hemm aktar minn wieħed miftuħ.",
+      "Il-kamp tal-indirizz. Jaċċetta biss indirizzi <code>https</code>; agħfas Enter biex tmur.",
+      "<strong>Daqs tat-tieqa</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Wide</strong>, <strong>Tablet</strong> jew <strong>Phone</strong>. Jekk persuna oħra qed tuża l-browser, id-daqs jista' jinbidel meta tibqa' int biss fih.",
+      "<strong>Dar</strong>, li tmur għall-paġna ewlenija."
+    ],
+    "after": [
+      "Browser ġdid jinfetaħ fuq il-paġna ewlenija. Biex tagħżel waħda tiegħek, iftaħ <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Browsers</strong> u imla <strong>Paġna ewlenija</strong>. Is-sidien u l-amministraturi tal-organizzazzjoni jistabbilixxu l-paġni ewlenin tal-organizzazzjoni u tat-tim taħt <strong>Konnessjonijiet tal-kumpanija</strong>, u jistgħu jillokkjawhom. Ħalli l-kamp vojt biex tuża l-livell ta' fuq."
+    ]
+  },
   "handoff": {
     "title": "Idħol meta l-aġent jgħaddilek il-browser",
     "steps": [
@@ -85,12 +134,52 @@
       "Agħżel il-buttuna <strong>Erġa’ għaddi lil</strong> bl-isem tal-aġent tiegħek. Dan iwieġeb il-karta biex l-aġent ikun jista’ jkompli."
     ]
   },
+  "reset": {
+    "title": "Oħroġ u erġa' tpoġġi browser lura",
+    "text": [
+      "Reset inaddaf kull sinjar fil-browser u jerġa' jibda mingħajr tabs salvati. Ma tistax tneħħi sit wieħed waħdu."
+    ],
+    "steps": [
+      "Għall-browser personali tiegħek jew il-browser tat-tim, iftaħ il-konverżazzjoni tiegħek ma' lilek innifsek, agħfas <strong>Browser</strong> u agħżel <strong>Personali</strong> jew <strong>Tat-tim</strong>. Għall-browser ta' aġent, tista' wkoll tiftaħ l-aġent, imbagħad <strong>Avvanzat</strong> → <strong>Aċċess</strong>.",
+      "Agħlaq il-browser jekk ikun miftuħ.",
+      "Agħfas <strong>Oħroġ u erġa' tpoġġi lura</strong> u ikkonferma."
+    ],
+    "items": [
+      "Int biss tista' tpoġġi lura l-browser personali tiegħek.",
+      "Il-browser tat-tim jista' jitpoġġa lura minn kull min sinjat fi kwalunkwe sit fih, jew minn sid jew amministratur tal-organizzazzjoni. Ir-reset jaffettwa kull aġent tat-tim.",
+      "Reset ma joħroġekx mis-servizzi nfushom. Biex tagħmel dan, uża l-paġna tas-sigurtà ta' kull servizz.",
+      "<strong>Is-sinjar tal-browser tiegħek</strong>, taħt <strong>Kontijiet konnessi</strong> › <strong>Browsers</strong>, jelenka s-servizzi li sinjajt fihom u liema browser iżomm kull wieħed."
+    ]
+  },
   "signIn": {
     "title": "Dħul u passwords",
     "items": [
       "<strong>Idħol darba.</strong> Iftaħ il-konversazzjoni tiegħek ma’ tiegħek innifsek, agħfas <strong>Browser</strong>, agħżel <strong>Tim</strong> u idħol fil-kont bil-mod kif dejjem tagħmel. Nessie jistaqsik tikkonferma li d-dħul qed jinqasam mat-tim kollu. Minn hemm ’il quddiem, l-aġenti b’aċċess għall-browser jaħdmu f’dak il-kont.",
       "<strong>Il-personali jibqa’ personali.</strong> Agħżel <strong>Personali</strong> għall-kontijiet tiegħek stess. Jintużaw biss fil-konversazzjonijiet privati tiegħek mal-aġenti tiegħek.",
       "<strong>Il-passwords jibqgħu man-nies.</strong> Meta paġna titlob password jew kodiċi, l-aġent jitolbok bih b’kartuna fil-konversazzjoni. Dak li tiktieb imur direttament fil-kamp ta’ dik il-paġna; l-aġent qatt ma jarah, u ma jinżammx fil-konversazzjoni."
+    ]
+  },
+  "which": {
+    "title": "Agħżel il-browser personali tiegħek, il-browser tat-tim jew tieqa privata",
+    "text": [
+      "Fil-konverżazzjoni tiegħek ma' lilek innifsek, agħfas <strong>Browser</strong> u agħżel wieħed qabel ma tagħfas <strong>Iftaħ browser</strong>. <strong>Personali</strong> hija magħżula fil-bidu."
+    ],
+    "terms": [
+      {
+        "term": "Personali",
+        "meaning": "Il-browser tiegħek f'dan it-tim. Is-siti li tissinja fihom jibqgħu sinjati għall-Assistent Personali tiegħek u l-aġenti personali tiegħek fil-konverżazzjonijiet privati tiegħek, u għal ħadd ieħor."
+      },
+      {
+        "term": "Tat-tim",
+        "meaning": "Il-browser tat-tim. Kull aġent ta' dan it-tim jista' juża s-siti li tissinja fihom. Qabel ma tieħu l-kontroll, Nessie jistaqsi <strong>Taqsam is-sinjar tiegħek mat-tim kollu?</strong> Agħfas <strong>Aqsam mat-tim</strong> biex tkompli."
+      },
+      {
+        "term": "Privata",
+        "meaning": "Tieqa għal sit li ma tafdahx. Xejn ma jinħażen: l-ebda sinjar u l-ebda tabs."
+      }
+    ],
+    "after": [
+      "Meta tkun lest f'browser li ftaħt int stess, agħfas <strong>Lest</strong>."
     ]
   },
   "words": {

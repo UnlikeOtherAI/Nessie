@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Beállítja egy kitalált tervezőstúdió, a Juniper Studio csapatát. A végére a csapatnak saját neve és képe lesz, két munkatársat meghívott, közülük az egyik adminisztrátor, a profilján pedig látszik a fényképe és az a név, amelyen az ügynökök szólítják."
+    ],
+    "items": [
+      "Nessie Cloud-fiók, amely birtokolja a szervezetet, például az, amellyel most regisztrált. Lásd: <signUp>Kezdés a Nessie Cloud használatával</signUp>.",
+      "Két munkatársa e-mail-címe.",
+      "Egy négyzet alakú kép a csapatnak, és egy saját fénykép, PNG vagy JPEG fájlként. A csapatkép legfeljebb 1 MB lehet."
+    ]
+  },
+  "name": {
+    "title": "1. Nevezze el a csapatot",
+    "text": [
+      "A neve és a képe megmutatja a munkatársainak, melyik csapathoz csatlakoztak. Ezeket csak a szervezettulajdonosok és -adminisztrátorok módosíthatják."
+    ],
+    "steps": [
+      "A bal oldali sávban válassza az <strong>Admin</strong>, majd a <strong>Személyek</strong> menüpontot. A <strong>Személyek és szervezet</strong> alatt válassza a <strong>Csapatok</strong> menüpontot, és nyomja meg a csapatát. Megnyílik az <strong>Általános</strong> fül.",
+      "A <strong>Csapat neve</strong> mezőbe írja be: <strong>Juniper Studio</strong>, majd nyomja meg az Entert. Az oldalon megjelenik a <strong>Mentve</strong> felirat.",
+      "A <strong>Csapat profilképe</strong> alatt nyomja meg a <strong>Kép feltöltése</strong> gombot, és válassza ki a csapat képét. Az új kép a gomb mellett jelenik meg."
+    ],
+    "after": [
+      "A csapatváltó most a Juniper Studio nevet és a képét mutatja."
+    ]
+  },
+  "invite": {
+    "title": "2. Hívjon meg két munkatársat",
+    "text": [
+      "Mielőtt bárkit meghív, állítsa be, mit nyithatnak meg az új tagok. A tagok mindig használhatják a Dokumentumokat és a Csatornákat."
+    ],
+    "steps": [
+      "Válassza az <strong>Admin</strong>, majd a <strong>Személyek</strong> menüpontot. A <strong>Tagok</strong> fülön nyissa meg a <strong>Csapatszakaszok alapértelmezései</strong> részt, és a <strong>Dev</strong> szakaszt állítsa <strong>Tiltás</strong> értékre, mert a stúdióban senki nem ír szoftvert. A többi szakaszt hagyja úgy, ahogy van.",
+      "Nyomja meg a <strong>Személyek meghívása</strong> gombot, és válassza a <strong>Meghívás e-mailben</strong> lehetőséget. Az <strong>E-mail</strong> mezőbe írja be a munkatársa valódi címét, például: <strong>sam@example.com</strong>, majd a <strong>Név (nem kötelező)</strong> mezőbe írja be: <strong>Sam</strong>, és nyomja meg a <strong>Meghívó küldése</strong> gombot. Üzenet jelzi: <strong>Meghívó elküldve</strong>.",
+      "A második munkatársat ugyanígy hívja meg, az ő címével és a <strong>Priya</strong> névvel.",
+      "Nyissa meg a <strong>Függőben lévő meghívók</strong> fület. Mindkét meghívó látszik, amíg a munkatársai e-mailben el nem fogadják őket."
+    ]
+  },
+  "admin": {
+    "title": "3. Tegyen egy munkatársat adminisztrátorrá",
+    "text": [
+      "A meghívott személyek tagként csatlakoznak. Sam segíteni fog a csapat vezetésében, ezért Sam adminisztrátor lesz. Ezt akkor tegye meg, miután Sam elfogadta a meghívót."
+    ],
+    "steps": [
+      "A <strong>Tagok</strong> fülön nyomja meg Sam nevét.",
+      "A <strong>Szerep</strong> alatt válassza az <strong>Admin</strong> lehetőséget. A változtatás a kiválasztáskor mentődik."
+    ],
+    "after": [
+      "Sam sora a <strong>Tagok</strong> listában most már <strong>Admin</strong>-t mutat. Priya továbbra is <strong>Tag</strong> marad."
+    ]
+  },
+  "profile": {
+    "title": "4. Állítsa be a profilját",
+    "steps": [
+      "Nyissa meg a fiókmenüjét, és válassza a <strong>Az Ön beállításai</strong> lehetőséget, majd a <strong>Profil</strong> részt, ha még nincs megnyitva.",
+      "A fényképe alatt nyomja meg a <strong>Fénykép cseréje</strong> gombot (ha nincs fénykép, a <strong>Fénykép feltöltése</strong> felirat látszik), válassza ki a fájlt, igazítsa be, majd nyomja meg a <strong>Fénykép mentése</strong> gombot. Megjelenik az új fénykép.",
+      "A <strong>Hogyan jelenik meg</strong> alatt a <strong>Név vagy megszólítás</strong> mezőbe írja be, ahogy az ügynököknek szólítania kell, például: <strong>Alex</strong>, majd nyomja meg a <strong>Mentés</strong> gombot. Az oldalon megjelenik a <strong>Mentve.</strong> felirat."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működött",
+    "text": [
+      "A csapatváltó a <strong>Juniper Studio</strong> nevet mutatja az Ön képével. Az <strong>Admin</strong> → <strong>Személyek</strong> listában Ön szerepel, Sam és Priya pedig, amint elfogadták a meghívást."
+    ],
+    "items": [
+      "Egy meghívót nem küldtek el, mert a Nessie fizetést kér, vagy azt írja, hogy minden hely foglalt: lásd: <seats>Helyek és meghívók</seats>.",
+      "Egy meghívónál ez áll: <strong>A szervezet adminisztrátorának jóváhagyására vár.</strong> Ezt előbb a bejelentkezési szolgáltatójának kell jóváhagynia. Lásd: <approval>Jóváhagyásra váró meghívók</approval>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<firstChannel>Csatorna indítása, beszélgetés, válasz szálban és hívás</firstChannel>.",
+      "A <roles>Válassza ki a megfelelő hozzáférési szintet</roles> minden szerepet és szakaszbeállítást leír.",
+      "A <teams>Csapatok és a szervezete</teams> a szervezet nevét, logóját, színeit és további csapatait tárgyalja.",
+      "Az <yourSettings>Az Ön beállításai</yourSettings> az értesítéseket, a megjelenést és a csatlakoztatott fiókokat tárgyalja."
+    ]
+  }
+}

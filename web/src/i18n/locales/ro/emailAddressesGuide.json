@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Configurați adresele de e-mail de pe care scrie compania dvs., cum ar fi o adresă pentru vânzări sau pentru asistență, alegeți ce agenți le pot folosi și adăugați o semnătură a companiei la e-mailurile trimise."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Admin</strong> › <strong>Adrese de e-mail</strong> listează conturile dvs. conectate și, pentru proprietarii și administratorii organizației, adresele partajate ale echipei selectate. Apăsați pe o adresă ca să deschideți pagina ei.",
+      "Fila <strong>Semnături de e-mail</strong> de pe aceeași pagină conține semnăturile. Apare pentru proprietarii și administratorii organizației și pentru persoanele care gestionează semnăturile echipei.",
+      "Detaliile semnăturii dvs. și alegerea dvs. se găsesc la <strong>Setările dvs.</strong> › <strong>Profil</strong>.",
+      "Ca să răspundeți clienților dintr-o adresă, adăugați-o în Clients. Vezi <channels>Canale pentru clienți</channels>. Ca să citiți propriul e-mail, vezi <inbox>Căsuța de e-mail</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Conectați propria adresă",
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Adrese de e-mail</strong> și apăsați <strong>Conectați e-mailul personal</strong>.",
+      "Introduceți adresa dvs. de e-mail și apăsați <strong>Continuă</strong>. Nessie caută setările serverului și cere ce are nevoie ca să vă autentifice."
+    ],
+    "after": [
+      "O adresă personală rămâne privată, dacă nu o partajați cu echipa."
+    ]
+  },
+  "team": {
+    "title": "Adăugați o adresă a echipei",
+    "text": [
+      "Trebuie să fiți proprietar sau administrator al organizației, cu echipa selectată."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Adrese de e-mail</strong> și apăsați <strong>Adaugă adresă</strong>.",
+      "Introduceți adresa, apăsați <strong>Continuă</strong> și autentificați-vă atunci când vi se cere.",
+      "Sub <strong>Ce agenți o pot folosi?</strong>, activați agenții care pot lucra din ea, apoi apăsați <strong>Continuă</strong>. Fiecare e-mail pe care un agent îl trimite din ea așteaptă aprobarea dvs.",
+      "Sub <strong>Răspundeți clienților din ea?</strong>, apăsați <strong>Adaugă în Clients</strong> ca s-o puneți în căsuța partajată a echipei, sau <strong>Nu acum</strong>."
+    ],
+    "after": [
+      "Odată ce adresa este conectată, închiderea dialogului o păstrează. Puteți răspunde la cele două întrebări mai târziu, pe pagina adresei și în Clients.",
+      "Răspunsul din căsuța Clients pornește dezactivat. Activați-l cu <strong>Activați trimiterea</strong> de pe pagina canalului."
+    ]
+  },
+  "share": {
+    "title": "Partajați o adresă cu echipa",
+    "text": [
+      "Ca să faceți adresa pe care ați conectat-o singur a echipei, deschideți pagina ei și apăsați <strong>Partajați cu</strong> și numele echipei dvs. Partajarea merge într-un singur sens. <share>Partajați un canal cu echipa</share> explică ce primește echipa și ce rămâne privat."
+    ]
+  },
+  "page": {
+    "title": "Gestionați o adresă",
+    "text": [
+      "Pagina unei adrese arată starea ei și, în funcție de cont, aceste părți:"
+    ],
+    "items": [
+      "<strong>Acțiuni pentru e-mailurile primite</strong>: ce agenți citesc mesajele noi, sub <strong>Cititori ai mesajelor primite</strong>.",
+      "Setările de semnătură pentru această adresă.",
+      "Agenții care au acces la ea.",
+      "Unde este folosită adresa.",
+      "Comenzile pentru a edita sau a deconecta o căsuță, pentru persoanele care au voie să le folosească."
+    ]
+  },
+  "signature": {
+    "title": "Scrieți semnătura companiei",
+    "text": [
+      "Organizația are o semnătură implicită a companiei. O scriu proprietarii și administratorii organizației. Orice modificare ajunge la fiecare adresă care o folosește, de la următorul e-mail trimis."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnături de e-mail</strong>.",
+      "Sub <strong>Porniți de la un design</strong>, alegeți <strong>Simplu</strong>, <strong>Logo în stânga</strong>, <strong>Cu banner</strong> sau <strong>Compact</strong>. <strong>Schimbați designul</strong> le oferă din nou.",
+      "Scrieți formula de încheiere. Folosiți <strong>Inserați câmp</strong> pentru datele care diferă de la o persoană la alta.",
+      "Adăugați un logo, un banner, linkuri, o culoare de accent, o linie de separare sau text mărunt. O imagine poate avea până la 500 KB.",
+      "Verificați previzualizarea, activați sau dezactivați <strong>Folosiți pe fiecare adresă de e-mail</strong> și apăsați <strong>Salvați semnătura</strong>."
+    ],
+    "after": [
+      "Sub comutator, Nessie vă spune pe câte adrese este folosită semnătura."
+    ]
+  },
+  "fields": {
+    "title": "Decideți ce detalii completează oamenii",
+    "text": [
+      "Sub <strong>Câmpurile semnăturii</strong>, din aceeași filă, adăugați un câmp, de exemplu un număr de telefon mobil, cu <strong>Adaugă câmp</strong>. <strong>Funcția</strong> și <strong>Telefonul</strong> există deja, ca punct de plecare. Dați câmpului numele întrebării la care vor răspunde oamenii.",
+      "Nessie completează <code>{EMAIL}</code> cu adresa de pe care este trimis e-mailul. Fiecare persoană completează celelalte câmpuri la <strong>Setările dvs.</strong> › <strong>Profil</strong>. Un rând în care toate câmpurile sunt goale nu apare.",
+      "Deocamdată, <code>{FULL_NAME}</code> rămâne gol atunci când o persoană își semnează propriul e-mail într-o organizație care se autentifică prin single sign-on, așa că adăugați un câmp propriu pentru nume."
+    ],
+    "after": [
+      "Ștergerea unui câmp șterge și răspunsurile tuturor la el. Acest lucru nu poate fi anulat."
+    ]
+  },
+  "library": {
+    "title": "Păstrați mai multe semnături",
+    "text": [
+      "Lista <strong>Semnături de e-mail</strong> din partea de sus a filei conține <strong>Semnătura implicită a companiei</strong>, <strong>Semnăturile organizației</strong> și <strong>Semnăturile echipei</strong>. Alegeți <strong>Adaugă o semnătură</strong> sub grupul dorit, dați-i un nume și salvați-o. Dacă ștergeți una, persoanele care o foloseau revin la semnătura implicită a companiei."
+    ]
+  },
+  "mine": {
+    "title": "Alegeți propria semnătură",
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong> › <strong>Profil</strong> și găsiți secțiunea de semnătură.",
+      "Sub <strong>Semnătura mea pentru această echipă</strong>, alegeți o semnătură. Aceasta apare atunci când există și alte semnături în afară de cea implicită a companiei.",
+      "Completați <strong>Detaliile dvs.</strong> și apăsați <strong>Salvați detaliile</strong>."
+    ],
+    "after": [
+      "Când scrieți un e-mail, comanda <strong>Semnătura companiei</strong> decide dacă acel e-mail poartă semnătura."
+    ]
+  },
+  "address": {
+    "title": "Setați semnătura unei adrese",
+    "text": [
+      "Pe pagina adresei, activați sau dezactivați <strong>Folosiți semnătura companiei</strong>. <strong>Urmați setarea companiei</strong> revine la alegerea companiei.",
+      "Sub <strong>Când un agent răspunde singur</strong>, alegeți <strong>Semnează ca persoană</strong> și selectați <strong>Datele de contact ale cui</strong>, sau <strong>Semnează ca agent</strong> și scrieți <strong>Linia de sub numele agentului</strong>."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Doar proprietarii și administratorii organizației pot adăuga adrese ale echipei.",
+      "O adresă a echipei aparține echipei selectate la adăugare. Nu apare în alte echipe.",
+      "O modificare ulterioară a unei semnături nu schimbă e-mailurile deja trimise."
+    ]
+  }
+}

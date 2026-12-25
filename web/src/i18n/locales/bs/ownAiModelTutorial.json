@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Pokrenut ćete mali model na svom Mac ili Windows računaru pomoću Ollame, izabrati ga za jednog privatnog agenta i provjeriti da je vaš računar napisao odgovor. Nessie i dalje šalje zahtjev, pa ono što agent treba da pročita za njega putuje do vašeg računara."
+    ],
+    "items": [
+      "Računar već povezan s vašim timom preko Nessie Computera, uključen. Pogledajte <firstComputer>Povežite Nessie Computer</firstComputer>.",
+      "Dovoljno slobodnog prostora na disku i memorije za model. Primjer, <code>qwen3:8b</code>, je preuzimanje od oko 5 GB.",
+      "Privatni agent za vas. Ovaj vodič ga zove <strong>Pomoćnik kafića</strong>. Da napravite jednog, pogledajte <firstAgent>Napravite prvog agenta</firstAgent>.",
+      "AI na sopstvenim računarima ljudi dozvoljen u vašoj organizaciji. Vlasnik ili administrator organizacije to uključuje jednom: pogledajte <allow>Dozvolite AI na sopstvenim računarima ljudi</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Pokrenite model",
+    "steps": [
+      "Na povezanom računaru instalirajte Ollamu sa <ollama>stranice za preuzimanje Ollame</ollama> i otvorite je. Ollama tada radi u pozadini.",
+      "Otvorite Terminal na Macu ili PowerShell na Windowsu, upišite <code>ollama pull qwen3:8b</code> i pritisnite Enter. Model se preuzima, a naredba javi uspjeh kad završi."
+    ]
+  },
+  "offer": {
+    "title": "2. Provjerite da ga Nessie Computer vidi",
+    "steps": [
+      "Otvorite Nessie Computer, izaberite svoj tim na vrhu i otvorite karticu <strong>AI</strong>.",
+      "Pod <strong>Serveri modela</strong>, potražite <strong>Ollama</strong>. Piše <strong>Na mreži</strong>, adresu na ovom računaru i <code>qwen3:8b</code>. Ne morate je dodavati: Nessie Computer pronalazi Ollamu na njenom uobičajenom portu."
+    ],
+    "after": [
+      "Ako model nedostaje, pritisnite <strong>Provjeri veze</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Izaberite ga za jednog agenta",
+    "steps": [
+      "U Nessieju otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moje</strong> i izaberite <strong>Pomoćnik kafića</strong>. Stranica agenta se otvara na kartici <strong>O agentu</strong>.",
+      "Pod <strong>Model</strong>, otvorite polje za model i upišite <code>qwen3</code>. Model se pojavi pod <strong>Vaši računari</strong>.",
+      "Izaberite ga. Izbor se odmah sačuva, i mijenja se samo ovaj agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Razgovarajte s agentom",
+    "steps": [
+      "Pritisnite <strong>Otvori razgovor</strong> na stranici agenta. Zelena tačka pored imena agenta na vrhu kaže <strong>Lokalni model na mreži</strong> kad je pokažete mišem.",
+      "Upišite „Napiši kratku poruku za kredu za danas, tortu od mrkve, 3 £ parče.“ i pošaljite. Agent odgovara. Prvi odgovor može trajati duže dok se model učitava."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Odmah nakon odgovora, u istom prozoru terminala upišite <code>ollama ps</code>. Navodi <code>qwen3:8b</code> kao učitan, jer je vaš računar upravo pokrenuo. Agent podešen na model na vašem računaru nikad ne prelazi na model u oblaku, pa je odgovor došao odatle."
+    ],
+    "items": [
+      "Model nije pod <strong>Vaši računari</strong>. Provjerite je li računar uključen, s pokrenutim Nessie Computerom i Ollamom, i je li AI na sopstvenim računarima ljudi dozvoljen. Zatim pritisnite <strong>Provjeri veze</strong> na kartici <strong>AI</strong> i ponovo učitajte stranicu agenta.",
+      "Odgovor ne stiže, a tačka pored imena agenta postane crvena, uz <strong>Lokalni model van mreže</strong> kad je pokažete mišem. Otvorite Ollamu i Nessie Computer na tom računaru, i pogledajte <words>Šta znače riječi</words>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<share>Dozvolite svom timu da koristi model</share>.",
+      "<server>Povežite drugi server modela</server>.",
+      "<models>Uporedite modele i pazite na trošak</models>."
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Pošlete jeden e-mail krátkemu zoznamu kontaktov, pred odoslaním skontrolujete, kto ho dostane, a uvidíte, čo bolo odoslané. Príklad je kaviareň Juniper Café, ktorá tromi stálym zákazníkom oznamuje, že v pondelok je zatvorené."
+    ],
+    "items": [
+      "E-mailový kanál vo vybranom tíme, ktorý dokáže odosielať. Ak ho chcete vytvoriť, <share>zdieľajte e-mailovú adresu s tímom</share> alebo <email>pripojte jednu</email>.",
+      "Na vytvorenie a odoslanie dávky potrebujete spravovať tento kanál alebo byť vlastník alebo správca organizácie.",
+      "Záznamy zákazníkov nastavené pre váš tím, čo sa deje automaticky. Ak stránka hovorí niečo iné, pozri <crm>Kontakty a CRM</crm>.",
+      "Tri e-mailové adresy, ktoré môžete otvoriť, aby ste videli, že správa prišla."
+    ]
+  },
+  "contacts": {
+    "title": "1. Pridajte kontakty do zoznamu",
+    "steps": [
+      "Otvorte <strong>Clients</strong>, stlačte <strong>+</strong> vedľa <strong>Kontakty</strong> a vyberte <strong>Pridajte kontakty</strong>. Pod <strong>Ako</strong> vyberte <strong>Vložiť text</strong>.",
+      "Do poľa <strong>Text s ľuďmi</strong> napíšte tri riadky, každý s menom a jednou z vašich adries: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> a <strong>Tom Reed</strong>. Stlačte <strong>Nájsť kontakty</strong>. Nessie zobrazí ľudí, ktorých prečítal, a pri každom je fajka.",
+      "Pod <strong>Pridať do zoznamu</strong> vyberte <strong>Nový zoznam…</strong> a do poľa <strong>Názov zoznamu</strong> zadajte <strong>Stálí zákazníci kaviarne</strong>. Stlačte <strong>Pridať 3 do zoznamu Stálí zákazníci kaviarne</strong> a potom <strong>Hotovo</strong>."
+    ],
+    "after": [
+      "Zoznam sa zobrazí pod <strong>Kontakty</strong>. Pridanie ľudí nikomu nič neposiela."
+    ]
+  },
+  "write": {
+    "title": "2. Napíšte správu",
+    "text": [
+      "Zatvorenie je niečo, čo ľudia potrebujú vedieť, preto táto dávka používa účel <strong>Služby</strong>. Účel <strong>Marketing</strong> používajte na ponuky a novinky; dostane sa len k ľuďom, ktorých súhlas s marketingom je potvrdený."
+    ],
+    "steps": [
+      "Otvorte <strong>Clients</strong> › <strong>Oslovovanie</strong> › <strong>Dávky</strong> a stlačte <strong>Nová dávka</strong>.",
+      "Do poľa <strong>Názov</strong> zadajte <strong>Uzavretie v pondelok</strong>, pri <strong>Odoslať z</strong> vyberte svoj e-mailový kanál, pri <strong>Komu</strong> vyberte <strong>Stálí zákazníci kaviarne</strong> a nastavte <strong>Účel</strong> na <strong>Služby</strong>.",
+      "Nechajte <strong>Šablóna</strong> na <strong>Napísať vlastnú správu</strong>. Ako <strong>Predmet</strong> zadajte <strong>V pondelok zatvorené</strong> a do správy napíšte <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Stlačte <strong>Vytvoriť koncept</strong>. Otvorí sa stránka dávky a vaše zmeny sa ukladajú hneď, ako ich urobíte."
+    ]
+  },
+  "send": {
+    "title": "3. Skontrolujte a odošlite",
+    "steps": [
+      "Stlačte <strong>Skontrolovať…</strong>. Nessie prečíta zoznam a potom ukáže, kto správu dostane, kto nie a prečo, vzorku so skutočným krstným menom a odhadovanú cenu.",
+      "Prečítajte si vzorku a potom stlačte <strong>Odoslať 3 osobám</strong>. Odoslanú správu nie je možné vziať späť."
+    ],
+    "after": [
+      "Správy odchádzajú niekoľko za minútu a stránku môžete opustiť."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Stránka dávky počíta, čo bolo odoslané, a <strong>Príjemcovia</strong> uvádza každú osobu s tým, čo sa stalo. Keď všetci traja majú <strong>Odoslané</strong>, pozrite sa do svojich troch schránok. Odoslané znamená, že správa bola odovzdaná vášmu poskytovateľovi e-mailu; e-mail nepotvrdzuje doručenie."
+    ],
+    "items": [
+      "<strong>Váš kanál nie je uvedený pod Odoslať z.</strong> Zatiaľ nemôže odosielať alebo na ňom nemôžete odpovedať. <channel>Pripojte e-mailovú adresu</channel> vysvetľuje, ako tímová adresa začne odosielať.",
+      "<strong>Niekto má Neodoslané.</strong> Dôvod je vedľa jeho mena, napríklad chýbajúce číslo alebo adresa, alebo že dostal inú dávku za posledných 24 hodín. <follow>Sledujte dávku počas odosielania</follow> má viac informácií."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<templates>Uchovávajte znenie v šablónach</templates>",
+      "<outbox>Kontrolujte správy, ktoré pripravil agent, jednu po druhej</outbox>",
+      "<inbox>Odpovedajte na odpovede v doručenej pošte Clients</inbox>",
+      "<newsletter>Odošlite svoj prvý newsletter</newsletter>"
+    ]
+  }
+}

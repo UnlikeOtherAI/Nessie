@@ -6,12 +6,11 @@
       "<strong>Fråga i konversationen.</strong> Berätta för en agent vad den ska göra och när, till exempel ”varje måndag kl. 8.00, sammanfatta förra veckans ärenden”, så sparar den schemat själv.",
       "Agentens sida → <strong>Utlösare</strong>: vad som väcker den här agenten. En ägare eller administratör i organisationen ser dess teamutlösare och sina egna privata; alla andra ser de utlösare de har lagt in i sina egna konversationer med agenten. Engångsscheman som redan körts listas under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv. En ägare eller administratör i organisationen får också <strong>Lägg till en utlösare själv</strong>, som öppnar formuläret för alla slags utlösare.",
       "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Scheman och utlösare</strong> — utlösare som du har åtkomst till, med filter för agent, projekt, typ och status.",
-      "Öppna Arbetsflöden på telefonen eller surfplattan och tryck på Importera. Välj en .workflow.json-fil, kontrollera namnet och tryck på Importera igen. Arbetsflödet öppnas som ett utkast.",
-      "Öppna ett arbetsflöde i redigeraren på mobilen eller surfplattan. Dra ett steg för att flytta det. För att koppla ihop två steg trycker du på det första stegets utgång och väljer nästa steg i listan.",
+      "<workflows>Arbetsflöden</workflows> och <batchJobs>batchjobb</batchJobs> har egna flikar bredvid utlösarna under <strong>Automatiseringar</strong>.",
       "En annan konversation med <strong>Din personliga assistent</strong> än huvudkonversationen → <strong>Utlösare</strong>: de utlösare du har satt upp som postar där. Bara du ser dem.",
       "När det bara är du och en agent kan du öppna vilken konversation som helst utom huvudkonversationen och välja <strong>Utlösare</strong> för att se utlösarna som postar där. Allt annat som postar där listas under <strong>Postar även här</strong>.",
       "I en kanal öppnar du <strong>Detaljer</strong> → <strong>Automatiseringar</strong> för att se vad som har ställts in för kanalen.",
-      "En projekttavlas kolumninställningar, en dokumentmapp och en postlådas e-postinställningar erbjuder de utlösare som hör dit: ärendeändring, dokumentändring och e-post mottagen."
+      "En dokumentmapp och en brevlådas e-postinställningar erbjuder de utlösare som hör dit: dokumentändring och e-post mottagen. En projekttavla erbjuder <strong>Sätt upp med Project Manager</strong> för <tickets>ärendearbete</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Schema</strong> — en gång vid en angiven tid, eller enligt ett återkommande schema som <strong>Vardagar 9:00</strong>, i den tidszon du väljer.",
       "<strong>Intervall</strong> — var så många minuter, från en första körning du väljer, eventuellt till en tidpunkt för <strong>Stoppa efter</strong>.",
       "<strong>Händelse</strong> — när något händer i Nessie, till exempel att en uppgift ändrar status, att ett arbetsflöde blir klart, en ny kommentar på teamets Facebook-sida eller Instagram-konto, eller att mottagare öppnar ett nyhetsbrev.",
-      "<strong>Webhook</strong> — när en annan tjänst anropar Nessie med utlösarens egen nyckel. Välj ej betrodd indata för att sortera utan att starta agenten. Misstänkta indata väntar på granskning. Om du sparar kategorin och referensen i DeepCRM kan dina automatiseringar starta.",
+      "<strong>Webhook</strong>: när en annan tjänst anropar Nessie med den här utlösarens egna nyckel. För data från personer eller tjänster du inte litar på, se <untrusted>Sortera opålitlig indata</untrusted>.",
       "<strong>Ärendeändring</strong> — när en person tilldelar ett ärende till agenten eller flyttar det till en kolumn som startar arbetet. Varje ärende får sin egen arbetstråd. Kortet <strong>Arbete påbörjat</strong> och nyheterna om ärendet kommer i en konversation per projekt: ägarens för en privat agent, eller den som startade arbetet för en delad agent.",
       "<strong>Dokumentändring</strong> — efter att en person sparat ett projektdokument som agenten bevakar. Den granskar ändringen i en tråd.",
       "<strong>E-post mottagen</strong> — när post kommer in i en postlåda: <strong>Granska e-post</strong>, <strong>Förbered ett svar</strong> eller <strong>Svara automatiskt</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Få en agents uppdateringar via e-post",
     "steps": [
-      "På en delad agents sida öppnar du <strong>Åtkomst</strong> och aktiverar <strong>Skicka det den skickar till mig via e-post</strong>. Växeln är tillgänglig för agenter som får skicka e-post till prenumeranter.",
+      "På en delad agents sida öppnar du <strong>Avancerat</strong> → <strong>Åtkomst</strong> och slår på <strong>Maila mig vad den skickar</strong>. Reglaget finns för agenter som får maila prenumeranter.",
       "När agenten skickar en uppdatering till prenumeranter kommer den från agentens egen e-postadress. Om uppdateringen använder material som inte alla prenumeranter kan läsa ber agenten om en granskning i konversationen innan den skickas.",
-      "Gå tillbaka till <strong>Åtkomst</strong> och stäng av växeln för att sluta få uppdateringar. Varje teammedlem hanterar sin egen prenumeration."
+      "Gå tillbaka till <strong>Avancerat</strong> → <strong>Åtkomst</strong> och stäng av reglaget för att sluta få uppdateringar. Varje teammedlem hanterar sin egen prenumeration."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Utlösare på din personliga assistent är bara dina. De postar i din egen konversation med assistenten, om du inte ber den schemalägga ett arbete eller ett meddelande för en kanal du är med i.",
       "En utlösares sida länkar under <strong>Destination</strong> till konversationen den postar i, utom när det är agentens huvudkonversation eller en konversation du inte kan öppna. Om den konversationen listas under <strong>Pågående</strong>, använd <strong>Flytta uppdateringar till en ny konversation</strong> i dess meny; vill du flytta en enskild rutin eller en engångspåminnelse, säg det till agenten. Se <conversations>arbeta med en agent</conversations>.",
       "Förutom din personliga assistent tar inbyggda agenter inte emot utlösare från formuläret. Du kan ändå be en inbyggd agent i en konversation att schemalägga arbete: be till exempel Dashboard Designer att uppdatera en instrumentpanel enligt schema. För en webhook, en händelse eller en annan sorts utlösare, använd din personliga assistent eller en av dina egna agenter.",
-      "Arbetsflöden och batchjobb finns bredvid utlösare under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Kör arbetsflödet i redigeraren för att uppdatera exemplen på stegens resultat för det valda teamet. Öppna batchjobbet i det team där du skapade det. Arbetsflödeskatalogen räknar de installationer som du kan se i det valda teamet.",
+      "Öppna ett batchjobb i det team där du skapade det. Arbetsflödeslistan räknar bara installationer du kan se i det valda teamet.",
       "När ett arbetsflöde når ett blockerat steg väntar det. En administratör kan öppna körningen och häva blockeringen eller hoppa över steget. Om körningen avbryts startar inte de väntande stegen.",
       "Om en händelse startar ett arbetsflöde med ett agentsteg som måste startas av en person misslyckas körningen. Öppna körningen för att se orsaken. Starta en ny körning manuellt med dina egna behörigheter.",
       "För konversationer, godkännanden och att stoppa en körning, se <conversations>arbeta med en agent</conversations>."
     ]
   },
-  "repository": "Välj först en projektkanal. Om tidsgränsen för konfigurationen går ut väntar du 90 sekunder och ber teknikchefen att ansluta igen innan avsändaren repareras eller den hemliga nyckeln byts ut. Välj GitHub eller Forgejo under Utlösare och starta lokala appar på din Nessie Computer. När teknikchefen svarar, svara själv på startmeddelandet med kodförråd, pull request och ärende. För Forgejo sparar du en programtoken lokalt med fj auth add-token. Använd en Nessie Computer med appen för kodförråd och behörighet att hantera webhooks. Öppna utlösaren och återuppta den efter det signerade testet. Testet startar inget arbete. Be teknikchefen reparera anslutningen eller byta den hemliga nyckeln. När utlösaren är aktiverad kontrollerar Nessie kodarkivet och skickar gransknings- och kontrolluppdateringar till den ursprungliga T3 Code-sessionen. Regelbundna kontroller hittar missade uppdateringar. Se resultaten i utlösarens historik. Utlösaren tar emot händelser för alla pull requests i kodarkivet. Den valda PR:en används bara för verifiering. När du har tagit bort utlösaren behöver du ta bort den angivna webhooken separat i kodarkivet.",
   "sentry": {
     "title": "Gör Sentry-fel till felärenden",
     "steps": [
@@ -164,7 +162,7 @@
       "Välj <strong>Nessie-projekt</strong>, <strong>Tavla</strong> och ärendetypen Bugg under <strong>Ärendetyp</strong>. Under <strong>Dirigera Sentry-projekt till epics</strong> anger du varje Sentry-projekts slug och väljer dess epic.",
       "Behåll <strong>Nya och återkommande fel</strong> för att begränsa trafiken. <strong>Varje felhändelse</strong> kräver Sentry Business eller Enterprise och en prenumeration på felwebhooken.",
       "I Sentry skapar du en intern integration. Klistra in dess klienthemlighet i <strong>Sentrys klienthemlighet</strong> och tryck sedan på <strong>Skapa utlösare</strong>. Kopiera den resulterande <strong>Webhook-URL:en</strong> till Sentry och prenumerera på webhooks för ärenden.",
-      "Under <strong>Appar</strong> i Nessie kopplar du en läsbehörig Sentry-token som projektet delar och ger agenten dess granskade läsverktyg. På agentens flik <strong>Åtkomst</strong> slår du på <strong>Läs ärende</strong> och <strong>Uppdatera ärende</strong>. Använd en kanal i målprojektet och säg åt agenten att behålla den befintliga beskrivningen när den lägger till fynd."
+      "I Nessie <strong>Apps</strong> ansluter du en skrivskyddad Sentry-token för projektet och ger agenten dess granskade läsverktyg. Under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> slår du på <strong>Read Ticket</strong> och <strong>Update Ticket</strong>. Använd en kanal i målprojektet och säg åt agenten att behålla den befintliga beskrivningen när den lägger till fynd."
     ],
     "limits": "Varje Sentry-fel får ett ärende och en första analys. Upprepade händelser uppdaterar dess kvitto utan en ny modellkörning; återkommande fel tillåter en uppföljning per fel och UTC-dygn. Mänskliga ändringar i ärendet behålls. Många olika fel kan ändå ge många analyser, så använd agentens och teamets kostnadsgränser vid behov.",
     "recovery": "Kontrollera leveranshistoriken på utlösaren om ett ärende inte dyker upp. Återställ åtkomsten eller reparera målet, så kan den sparade leveransen försökas igen. Testa från Sentry; Kör nu är inte tillgänglig. För att byta hemligheten klistrar du in den nya och trycker på Spara klienthemlighet. Den sparade hemligheten visas aldrig igen."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Paus efter fel",
     "text": "En schemalagd utlösare pausas efter tre fel i följd. Läs felet under Utlösare och återuppta efter rättningen."
+  },
+  "events": {
+    "title": "Välj händelsen",
+    "text": [
+      "En händelseutlösare väcker en agent när något händer. I formuläret för din egen eller en delad agent väljer du den under <strong>Vad händer</strong>. Din Personal Assistant och <workflows>arbetsflöden</workflows> har kortare formulär."
+    ],
+    "terms": [
+      {
+        "term": "E-post mottagen",
+        "meaning": "Post kommer till en brevlåda. Den visas när det finns en brevlåda du kan använda."
+      },
+      {
+        "term": "Någon kommenterar ett inlägg",
+        "meaning": "Varje ny offentlig kommentar på en Facebook-sida eller ett Instagram-konto, i inläggets egen tråd. Anslut kontot under <strong>Clients</strong> → <strong>Kanaler</strong>, välj det under <strong>Kanal</strong> och välj sedan <strong>Föreslå svar för godkännande</strong> eller <strong>Svara automatiskt</strong>."
+      },
+      {
+        "term": "Mottagare öppnar, klickar på eller avregistrerar sig från ett nyhetsbrev",
+        "meaning": "Vad mottagarna gjort sedan agenten senast fick veta, med en tråd för varje kampanj. Nyhetsbreven den följer väljs under <strong>Clients</strong> → <strong>Nyhetsbrev</strong>."
+      },
+      {
+        "term": "Nytt GitHub-ärende",
+        "meaning": "Välj <strong>Projekt</strong> och <strong>GitHub-källa</strong> och skriv <strong>Instruktioner</strong>. Förrådet måste vara anslutet under <strong>Anslutna källor</strong> i tavlans inställningar med <strong>Läsa och skriva</strong>, och agenten måste redan finnas i en offentlig kanal i projektet. Befintliga ärenden hoppas över. Etiketter, kommentarer och stängning skrivs tillbaka till GitHub. Prioritet stannar i Nessie."
+      },
+      {
+        "term": "Teknisk triage för Support",
+        "meaning": "Agenten bedömer ärenden som Support kopplar till ett ärende, medan Support svarar kunden. Välj <strong>Kanal</strong>, <strong>Projekt</strong> och <strong>Tavla</strong>."
+      },
+      {
+        "term": "Annan händelse (avancerat)",
+        "meaning": "Skriv <strong>Instruktioner</strong>, öppna sedan <strong>Avancerat</strong> och lista <strong>Händelsenamn</strong>, ett per rad. <strong>Händelsefilter JSON</strong> är valfritt."
+      }
+    ],
+    "after": [
+      "Dessa händelser gäller alltid för hela teamet och har ingen <strong>Kör nu</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Väck en agent när ett dokument ändras",
+    "steps": [
+      "I <documents>Dokument</documents> öppnar du menyn för en mapp, ett dokument eller en fil och väljer <strong>Låt en agent veta när den här ändras…</strong>. Du kan också öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong> → <strong>Dokumentändring</strong>.",
+      "Välj den offentliga projektkanalen och <strong>Blanksteg</strong>. Smalna av med <strong>Mapp</strong>, <strong>Sidor</strong> (upp till 50) eller <strong>Etiketter</strong>.",
+      "Under <strong>Väck agenten vid</strong> väljer du <strong>Dokument</strong>, <strong>Filer</strong> eller båda.",
+      "Under <strong>Väck den vid</strong> väljer du <strong>Varje sparning</strong> eller <strong>En publicering</strong>. Slå på <strong>Väck även vid en annan agents sparningar</strong> om du vill ha de också.",
+      "Ställ in <strong>Vilotid (sekunder)</strong>. Den är 180 om du inte ändrar den, och du kan välja från 10 till 3600. Alla sparningar inom vilotiden väcker agenten en gång.",
+      "Skriv <strong>Instruktioner</strong> och skapa utlösaren."
+    ],
+    "items": [
+      "Menyposten visas i ett blanksteg som alla i kanalen kan läsa, för personer som får skapa utlösare.",
+      "Kalkylblad väcker aldrig agenten, och agentens egna sparningar gör det inte heller.",
+      "Agenten granskar varje dokument i en egen tråd. Dokumentet visar att det skickats för granskning och senare att det granskats.",
+      "Om agenten förlorar åtkomst, eller blanksteget blir smalare än kanalen, slutar utlösaren. Åtgärda åtkomsten och välj <strong>Återuppta</strong>. Den har ingen <strong>Kör nu</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Starta arbete från ett ärende",
+    "steps": [
+      "På tavlan väljer du <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong> → <strong>Allmänt</strong> → <strong>Sätt upp med Project Manager</strong>. Vill du fylla i formuläret själv öppnar du agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong> → <strong>Ärendeändring</strong>.",
+      "Välj <strong>Tavla</strong> och, om du vill, <strong>Ärendetyper</strong>.",
+      "Slå på <strong>Starta när ett ärende tilldelas den här agenten</strong>, bocka i kolumner under <strong>Starta arbetet när ett ärende kommer till</strong>, eller båda.",
+      "Under <strong>Arbetet slutar när ett ärende kommer till</strong> väljer du de kolumner som avslutar arbetet.",
+      "Skriv <strong>Arbetsflödesinstruktioner</strong> och skapa utlösaren."
+    ],
+    "items": [
+      "Bara en person som kan redigera tavlan startar arbete genom att flytta ett ärende. En flytt av en agent, en API-token eller en ansluten tavla gör det inte.",
+      "<strong>Tilldela ärendet till agenten när arbetet startar</strong> tar ett ärende som ingen har.",
+      "För att bara starta för hand väljer du <strong>Endast när jag bekräftar Kör nu</strong>. Öppna sedan ärendet, välj <strong>Kör nu</strong> bredvid regeln och bekräfta med <strong>Starta det här ärendet</strong>.",
+      "För en privat agent väljer du ett <strong>Arbetsprojekt</strong>, och arbetet startar bara när en person tilldelar agenten ett ärende.",
+      "En kolumn som en regel använder visar en <strong>Agentarbetsflöde</strong>-märke. Se <boards>så sätter du upp ett arbetsflöde med Project Manager</boards>.",
+      "Agenten behöver ärendeverktyg för att arbeta med ärendet, och de är avstängda tills de beviljas. Öppna agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> och kontrollera att <strong>Read Ticket</strong>, <strong>Kommentera ärende</strong> och <strong>Flytta ärende</strong> är påslagna."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Ge ärendearbete en dator",
+    "text": [
+      "Ärendearbete som kräver kod eller en terminal körs på en <computers>Nessie Computer</computers>. Agenten måste läggas till på en privat dator."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Datorer</strong> och öppna datorn.",
+      "På fliken <strong>Agenter</strong> lägger du till agenten."
+    ],
+    "after": [
+      "Om du tar bort agenten stoppas fler kommandon och agentens ärendesessioner på den datorn avslutas. Är datorn offline avslutas de när den ansluter igen. Det finns ingen gräns för timmar eller kostnad som stoppar arbetet."
+    ]
+  },
+  "workflowStart": {
+    "title": "Starta ett arbetsflöde från en utlösare",
+    "steps": [
+      "Öppna <workflows>arbetsflödet</workflows> och sedan dess installation.",
+      "Under <strong>Utlösare</strong> väljer du <strong>Lägg till utlösare</strong>. Du kan också skapa en ny utlösare på annat håll och sätta <strong>Måltyp</strong> till <strong>Arbetsflöde</strong>.",
+      "Välj <strong>Schema</strong>, <strong>Intervall</strong>, <strong>Webhook</strong>, <strong>Händelse</strong> eller <strong>Manuell</strong> och fyll i den."
+    ],
+    "after": [
+      "En arbetsflödesutlösare gäller hela teamet. En körning som startar automatiskt kan inte köra ett agentsteg som kräver en person. Starta det arbetsflödet själv."
+    ]
+  },
+  "untrusted": {
+    "title": "Sortera opålitlig indata",
+    "text": [
+      "Använd detta för en webhook som tar emot text från okända personer, till exempel ett öppet formulär. Jev kontrollerar och sorterar varje leverans utan att starta agenten, öppna länkar eller läsa dina filer."
+    ],
+    "steps": [
+      "Öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong> och välj <strong>Webhook</strong>.",
+      "Under <strong>Webhook-källa</strong> väljer du <strong>Ej betrodd indata</strong>.",
+      "Skriv 2 till 8 kategorier, åtskilda med kommatecken.",
+      "Om du vill spara en post för tydlig indata bockar du i <strong>Skapa en DeepCRM-post för tydlig indata</strong> och fyller i <strong>Objektslug</strong>, <strong>Slug för titelfält</strong> och <strong>Slug för kategorifält</strong>. Dina CRM-automatiseringar kan då köras.",
+      "Skapa utlösaren och ge dess adress till avsändaren. Läs det som kommer in i utlösarens leveranshistorik."
+    ],
+    "terms": [
+      {
+        "term": "Sorterad",
+        "meaning": "Indatan var tydlig och har en kategori."
+      },
+      {
+        "term": "Möjlig manipulation och Behöver granskas",
+        "meaning": "Den stannar i leveranshistoriken så att du kan titta på den."
+      },
+      {
+        "term": "Visa original indata · sparas i 7 dagar",
+        "meaning": "Öppnar det som skickades. Efter det finns originalet inte längre."
+      }
+    ],
+    "after": [
+      "Utlösaren är alltid privat och startar aldrig en körning. Kategorierna och CRM-fälten är låsta när den har skapats.",
+      "Den tar emot JSON upp till 16 KiB och 30 nya leveranser per minut. Identiska leveranser räknas en gång."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Skicka tillbaka GitHub- eller Forgejo-granskningar till en kodningssession",
+    "text": [
+      "Den här utlösaren skickar granskningar och CI-uppdateringar för en pull request tillbaka till T3 Code-sessionen som arbetar med den."
+    ],
+    "steps": [
+      "Kontrollera att du äger Nessie Computer, har åtkomst till projektet och är ägare eller administratör för organisationen. Agenten behöver behörigheten Projektoperatör och åtkomst till datorn, och måste finnas i kanalen.",
+      "Logga in på den datorn med GitHub eller Forgejo från kommandoraden, med ett konto som får hantera förrådets webhooks. För Forgejo lagrar du en applikationstoken.",
+      "Öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>, välj <strong>Webhook</strong> och sedan <strong>GitHub / Forgejo</strong> under <strong>Webhook-källa</strong>.",
+      "Välj en projektkanal och starta <strong>Lokala appar</strong> på din Nessie Computer.",
+      "När CTO:n svarar svarar du själv på startmeddelandet med förrådet, pull requesten och ärendet.",
+      "Vänta tills det signerade testet har verifierats, öppna sedan utlösaren och välj <strong>Återuppta</strong>. Testet startar inget arbete."
+    ],
+    "items": [
+      "Om konfigurationen går ut i tid väntar du 90 sekunder och ber CTO:n ansluta igen innan du åtgärdar avsändaren eller byter dess hemlighet.",
+      "Utlösaren tar emot händelser för varje pull request i förrådet. Den du angav används för att verifiera anslutningen.",
+      "Nessie kontrollerar också förrådet regelbundet för att hämta uppdateringar som missats.",
+      "Utlösarens leveranshistorik visar vad som kom in och om datorn kunde verifiera det.",
+      "När du tar bort utlösaren tar du själv bort webhooken den anger från förrådet."
+    ]
+  },
+  "takeOver": {
+    "title": "Auktorisera om eller ta över en utlösare",
+    "steps": [
+      "Öppna en utlösare märkt <strong>Behöver auktoriseras om</strong> och läs varför den stoppade.",
+      "Åtgärda orsaken och välj sedan <strong>Auktorisera om</strong>.",
+      "Om någon annan auktoriserade en utlösare för hela teamet säger Nessie det. Välj <strong>Ta över och auktorisera om</strong> för att starta den igen med agentens åtkomst. För en Sentry-webhook använder övertagandet din åtkomst till målprojektet."
+    ],
+    "after": [
+      "Bara en ägare eller administratör för organisationen kan göra det, i teamet där utlösaren skapades."
+    ]
   }
 }

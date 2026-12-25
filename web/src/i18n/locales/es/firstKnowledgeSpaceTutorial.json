@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Lo que vas a hacer",
+    "text": [
+      "Vas a crear una carpeta compartida para los documentos de sala de una cafetería, meter en ella una página escrita y un archivo subido, dar acceso a un compañero y a un agente, y hacer que el agente responda a una pregunta con ellos."
+    ],
+    "items": [
+      "Un compañero que ya está en tu equipo. Consulta <firstTeam>Configura tu equipo e invita a personas</firstTeam>.",
+      "Un agente propio con el que puedas hablar, con un modelo elegido. Consulta <firstAgent>Crea tu primer agente</firstAgent>.",
+      "Un archivo de texto corto en tu ordenador llamado <strong>price-list.txt</strong> con dos líneas: <em>Café con leche 3.20</em> y <em>Leche de avena 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Crea el espacio",
+    "text": [
+      "Un espacio es una carpeta compartida con su propio acceso. Lo creas para que estos documentos pertenezcan a un grupo y no solo a ti."
+    ],
+    "steps": [
+      "Elige <strong>Documentos</strong> en la barra de la izquierda. Documentos se abre para el equipo en el que estás.",
+      "Elige <strong>Nuevo</strong> → <strong>Espacio…</strong>. Se abre el diálogo <strong>Crear un espacio</strong>.",
+      "Escribe <strong>Sala</strong> en <strong>Nombre</strong>, deja <strong>Visibilidad</strong> en <strong>Privado</strong>, marca tu agente en <strong>Agentes</strong> y elige <strong>Crear espacio</strong>. <strong>Sala</strong> aparece en <strong>Espacios</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Añade los documentos",
+    "steps": [
+      "Abre <strong>Sala</strong> y elige <strong>Nuevo</strong> → <strong>Documento</strong>. Se abre un editor.",
+      "Escribe <strong>Horario de apertura</strong> como título y, en el texto, <em>Abrimos de 8 a 17 todos los días. Los jueves y los viernes cerramos a las 21.</em> Después elige <strong>Publicar</strong>. La página aparece en la carpeta; un borrador no lo encontraría la búsqueda.",
+      "De vuelta en la carpeta, elige <strong>Nuevo</strong> → <strong>Subir…</strong> y selecciona <strong>price-list.txt</strong>. El progreso aparece en la parte inferior de la carpeta y después el archivo se muestra junto a tu página."
+    ]
+  },
+  "share": {
+    "title": "3. Deja entrar a tu compañero",
+    "steps": [
+      "Con <strong>Sala</strong> abierta, elige <strong>Compartir y configuración</strong>, el botón de los controles deslizantes de la barra de herramientas. Se abre el diálogo <strong>Configuración del espacio</strong>. Tu agente ya está marcado en <strong>Agentes con acceso</strong>.",
+      "Marca a tu compañero en <strong>Personas con acceso</strong> y elige <strong>Cerrar</strong>. El cambio se guarda en cuanto lo haces, y tu compañero ya encuentra <strong>Sala</strong> en su propio <strong>Documentos</strong>."
+    ],
+    "after": [
+      "Un espacio <strong>Privado</strong> está abierto para ti y para las personas y agentes que añadas. Consulta <spaceSettings>Cambiar quién está en un espacio</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Pregunta a tu agente",
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Agentes</strong>, elige tu agente y después <strong>Abrir conversación</strong>.",
+      "Envía: <em>Con los documentos de Sala, ¿a qué hora cerramos un viernes y cuánto cuesta un café con leche con leche de avena?</em> El agente busca en el espacio y responde."
+    ],
+    "after": [
+      "La respuesta debe ser <strong>21:00</strong> y <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que ha funcionado",
+    "text": [
+      "El agente da las dos cifras de tus dos documentos. Si dice que no puede encontrarlas:"
+    ],
+    "items": [
+      "Abre <strong>Sala</strong> → <strong>Compartir y configuración</strong> y comprueba que tu agente está marcado en <strong>Agentes con acceso</strong>.",
+      "Si la página aparece marcada como <strong>Borrador</strong>, ábrela y elige <strong>Publicar</strong>. Un archivo que acabas de subir puede tardar un momento en poder buscarse, así que pregunta de nuevo. Consulta <files>Subir archivos y abrirlos</files>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<write>Escribe y publica un documento</write>: borradores, etiquetas y enlaces entre páginas.",
+      "<visibility>Quién puede ver qué</visibility> y <ask>pide a un agente que lea o escriba</ask>.",
+      "<channel>Abre un canal y habla con tu equipo</channel>.",
+      "<scheduled>Haz que un agente haga algo según un horario</scheduled>."
+    ]
+  }
+}

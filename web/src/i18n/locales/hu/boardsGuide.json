@@ -9,7 +9,7 @@
     "title": "Hol találja őket",
     "items": [
       "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza a <strong>Táblák</strong> menüpontot. Minden tábla alatta sorakozik; a projekt alapértelmezett táblája nyílik meg először.",
-      "Telefonon nyissa meg a projektet; a táblák a tábla tetején lévő sávban vannak.",
+      "Telefonon nyissa meg a projektet; a táblák a tábla tetején lévő sávban vannak. Lásd: <phone>Táblák és projektek telefonon</phone>.",
       "A <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpont bármely projekthez és táblához jegyet ad az alkalmazás bármely pontjáról.",
       "A jegy címére keresve az a táblájánál nyílik meg."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Tábla beállításai",
     "text": [
-      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> menüpontot. A lapjai: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong> és <strong>Csatlakoztatott források</strong>. Az <strong>Általános</strong> lapon átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> gombbal azt állíthatja be, amelyen a projekt megnyílik.",
-      "A tábla beállításaiban nyisd meg a megosztást, és válassz csapatot és jogosultságot. A csapat megtekintheti a jegyeket, megtekintheti és kommentálhatja őket, létrehozhat jegyeket és mindenki szerkesztheti a hozzá rendelteket, vagy szerkesztheti az összes szerkeszthető jegyet. Saját jegyekre szóló jogosultságnál az új jegy a létrehozójához kerül. Más felelős kijelölése vagy a hozzárendelés törlése után továbbra is olvashat és hozzászólhat. A csapat sorában módosíthatod vagy visszavonhatod a hozzáférést. A megosztott tábla a projektlistában található."
+      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> lehetőséget. Fülei: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong>, <strong>Csatlakoztatott források</strong> és <strong>Megosztás</strong>. Az <strong>Általános</strong> fülön átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> beállítással azt a táblát jelölheti ki, amelyet a projekt megnyit.",
+      "Egy vendég nem látja a <strong>Megosztás</strong> fület. Lásd: <share>Tábla megosztása másik csapattal</share>, hogy mit csinál ez a fül."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Az ellenőrzések soha nem mozgatnak jegyet: a jegy áthelyezhető a Kész oszlopba úgy is, hogy az ellenőrzések még nincsenek kipipálva. A dokumentumlinkre kattintva a dokumentum a Dokumentumokban nyílik meg, ahol a fájl letölthető; a link nem ad hozzáférést olyan dokumentumhoz, amelyet korábban sem nyithatott meg.",
-      "A munkafolyamat szigorúbb. Nem viheti a jegyet Kész állapotba, amíg egy ellenőrzés nincs bepipálva, kivéve, ha a munkafolyamatban ezt indokkal engedélyezték, és az indok a jegyre kerül. Az élő oldalt vizsgáló ellenőrzések kivétel nélkül mindenkinél kint tartják a jegyet a Kész állapotból, amíg át nem mennek."
+      "A munkafolyamat szigorúbb. Nem mozgathat jegyet a Kész oszlopba, amíg valamelyik Értékelés nincs bejelölve, kivéve ha ezt a munkafolyamatban indokkal engedélyezték, és az indok a jegyen megjelenik. Az élő oldalt ellenőrző értékelések mindenki számára kizárják a jegyet a Kész oszlopból, amíg meg nem felelnek. Az <live>Élő ellenőrzés</live> leírja, hogyan állítsa be őket."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "A tábla beállításainak Általános lapja a tábla nevével, ikonjával, egy megjegyzéssel, hogy ez az alapértelmezett tábla, a Projektvezető résszel a Beállítás a Projektvezetővel gombbal, és a Tábla törlése gombbal.",
       "caption": "Tábla beállításai → Általános, itt található a Projektvezető."
     }
+  },
+  "shareBoard": {
+    "title": "Tábla megosztása másik csapattal",
+    "text": [
+      "A csapatok elkülönülnek: egy másik csapat nem lát semmit az Öné közül, hacsak valaki meg nem osztja. Egyszerre egy táblát oszt meg, szándékosan, egy olyan másik csapattal, amelynek tagja. Az a csapat csak ezt a táblát kapja meg, nem a projektet vagy annak más tábláit."
+    ],
+    "steps": [
+      "Nyissa meg a táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> → <strong>Megosztás</strong> lehetőséget. Ha látja a táblát, de nem módosíthatja a beállításait, válassza a <strong>Konfigurálás</strong> → <strong>Megosztás</strong> lehetőséget.",
+      "Válassza a <strong>Megosztás az első csapattal</strong> lehetőséget, vagy a <strong>Tábla megosztása</strong> gombot, ha a tábla már meg van osztva.",
+      "A <strong>Csapat</strong> alatt válasszon csapatot. A lista azokat a többi csapatot tartalmazza, amelyeknek tagja, beleértve a más szervezetekben lévő csapatokat is.",
+      "A <strong>Hozzáférés</strong> alatt válassza ki, mit tehet az a csapat.",
+      "Válassza a <strong>Tábla megosztása</strong> lehetőséget. A csapat a <strong>Hozzáféréssel rendelkező csapatok</strong> alatt jelenik meg."
+    ],
+    "terms": [
+      {
+        "term": "Megtekintheti",
+        "meaning": "Olvassa a táblát, a jegyeit és azok hozzászólásait."
+      },
+      {
+        "term": "Megtekintheti és hozzászólhat",
+        "meaning": "Hozzászólásokat is fűzhet a jegyekhez."
+      },
+      {
+        "term": "Létrehozhatja és szerkesztheti a saját jegyeit",
+        "meaning": "Jegyeket is létrehozhat, amelyek annak lesznek hozzárendelve, aki létrehozza, és szerkesztheti a hozzá rendelt jegyek címét, leírását, oszlopát és prioritását. Más jegyeken, beleértve azokat is, amelyeket újra hozzárendeltek vagy hozzárendelés nélkül maradtak, megtekintheti és hozzászólhat."
+      },
+      {
+        "term": "Szerkesztheti",
+        "meaning": "Jegyeket is létrehozhat, és szerkesztheti bármely olyan jegy címét, leírását, oszlopát és prioritását, amely megosztott tábláról szerkeszthető."
+      }
+    ],
+    "after": [
+      "Hozzáférés módosításához vagy megszüntetéséhez válassza a csapat melletti <strong>Hozzáférés szerkesztése</strong> lehetőséget, válasszon másik szintet vagy a <strong>Nincs hozzáférés</strong> lehetőséget, majd nyomja meg a <strong>Mentés</strong> gombot.",
+      "Csak a tábla tulajdonos csapata módosíthatja a megosztást, és Önnek annak teljes jogú tagjának kell lennie, nem vendégnek. Bárki, aki megnyithatja a projektet, adhat <strong>Megtekintheti</strong> jogot. A másik három szinthez a projekt tábláinak módosítási jogosultsága kell."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Nyisson meg a csapatával megosztott táblát",
+    "steps": [
+      "Váltson arra a csapatra, amellyel a táblát megosztották, majd válassza a <strong>Projektek</strong> → <strong>Összes projekt böngészése</strong> lehetőséget.",
+      "A <strong>csapattal megosztott táblák</strong> részben válassza ki a táblát. A szakasz csak akkor jelenik meg, ha valami meg van osztva.",
+      "Ellenőrizze a tábla neve melletti címkét, amely az Ön hozzáférési szintje. A kis kép mutatja, melyik csapattól származik a tábla.",
+      "Válasszon egy jegyet az olvasáshoz. A megfelelő hozzáféréssel hozzászólhat, szerkesztheti, vagy kiválaszthatja az <strong>Új feladat</strong> lehetőséget."
+    ],
+    "after": [
+      "A megosztott tábla listaként jelenik meg, az archivált jegyekkel együtt. A jegy megmutatja a címét, leírását, oszlopát, prioritását és hozzászólásait. A felelősök, címkék, típusok, mellékletek és csatolt dokumentumok nem láthatók.",
+      "Néhány jegy csak olvasható: az archiváltak, amelyek hozzászólást sem fogadnak, a GitHubhoz, Jirához, Linearhoz vagy Trellóhoz kapcsolt jegyek, és azok, amelyeken volt jóváhagyás vagy munkafolyamat-lépés. Az a jegy, amely <live>élő ellenőrzést</live> igényel, nem mozgatható a Kész oszlopba, amíg az ellenőrzés meg nem felel.",
+      "A projekt maga zárt marad a csapata előtt. A csapata vendégei nem kapnak megosztott táblákat."
+    ]
+  },
+  "clientTicket": {
+    "title": "Egy jegy a Clients beszélgetéséből",
+    "text": [
+      "Az ügyféllel folytatott beszélgetésből készült jegy ezt írja: <strong>Clients-beszélgetésből létrehozva</strong>. A mellette lévő <strong>Beszélgetés megnyitása</strong> odavisz, ha olvashatja azt a beszélgetést."
+    ],
+    "after": [
+      "Ilyen létrehozásához lásd: <clients>Beszélgetés átalakítása jeggyé</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Táblák és projektek telefonon",
+    "text": [
+      "Az iPhone és Android alkalmazásoknak saját képernyőik vannak a projektekhez és táblákhoz."
+    ],
+    "items": [
+      "A <strong>Projektek</strong>ben kiválasztott projekt telefonon a táblát nyitja meg, táblagépen pedig az <strong>Áttekintés</strong> részt. A felső fülek a projekt szakaszai között váltanak, beleértve az <strong>Áttekintés</strong>, a <strong>Táblák</strong>, a <strong>Dokumentumok</strong>, az <strong>Irányítópultok</strong> és a <strong>Beállítások</strong> részt.",
+      "Ha egy projektnek több tábla van, a nevük a jegyek felett áll. A kártya- és sornézetben válassza az <strong>Összes</strong> vagy az alatta lévő oszlopnevet, hogy a listát arra az oszlopra szűkítse.",
+      "A plusz gomb jegyet ad hozzá. A tábla tetején szűrheti, megnyithatja a <strong>Tábla beállításai…</strong> részt, és megnyithat egy menüt a csatlakoztatott források szinkronizálásához, a kész jegyek archiválásához, a projekt tagjaihoz és az <strong>Új tábla…</strong> lehetőséghez. Az látszó bejegyzések a tábla és az Ön hozzáférése szerint változnak.",
+      "A jegy lapként nyílik meg. A címének vagy leírásának szerkesztése után válassza a <strong>Mentés</strong> lehetőséget.",
+      "A tábla beállításai ugyanazokat a füleket tartalmazzák, mint a weben. A projektbeállítások ezeket kínálják: <strong>Általános</strong>, <strong>Személyek</strong>, <strong>Táblák</strong>, <strong>Mezők</strong>, <strong>Számítógépek</strong> és <strong>Élő ellenőrzés</strong>.",
+      "A csapattal megosztott táblák az <strong>Összes projekt</strong> képernyőn, a <strong>csapattal megosztott táblák</strong> részben láthatók."
+    ]
   }
 }

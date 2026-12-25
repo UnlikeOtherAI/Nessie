@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Sekojiet piegādātāju rēķiniem un tam, ko esat parādā",
+    "text": [
+      "Glabājiet savus piegādātājus un viņu rēķinus vienuviet, redziet, kas jāmaksā, un reģistrējiet, kas ir samaksāts. Nessie reģistrē maksājumus; tā nesūta naudu."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "text": [
+      "Atveriet <strong>Finanses</strong> › <strong>Piegādātāji un rēķini</strong>. Lapas virsraksts ir <strong>Piegādātāji</strong>, un tajā ir cilnes <strong>Piegādātāji</strong> un <strong>Rēķini</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Piegādātāju pievienošanai un rēķinu reģistrēšanai vajadzīga loma <strong>Grāmatvedis</strong>. Lai reģistrētu maksājumu, jums vajadzīgs konts rēķina valūtā: skatiet <financeCash>naudas grāmatu</financeCash>. Ja jūsu komandai ir vairāki uzņēmumi, redzat noklusējuma uzņēmumu."
+    ]
+  },
+  "suppliers": {
+    "title": "Pievienot piegādātāju",
+    "steps": [
+      "Cilnē <strong>Piegādātāji</strong> izvēlieties <strong>Pievienot piegādātāju</strong>.",
+      "Ievadiet <strong>Nosaukumu</strong> un, ja vēlaties, <strong>Atsauci</strong>. Lai atšķirtu piegādātājus ar vienādu nosaukumu, izmantojiet atšķirīgu atsauci.",
+      "Izvēlieties <strong>Pievienot piegādātāju</strong>. Ja tāds jau ir, izvēlieties <strong>Atvērt esošo piegādātāju</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Reģistrēt rēķinu",
+    "steps": [
+      "Atveriet piegādātāju.",
+      "Sadaļā <strong>Saglabāt rēķinu</strong> ievadiet šim piegādātājam unikālu <strong>Atsauci</strong>, <strong>Rēķina datumu</strong>, <strong>Apmaksas termiņu</strong>, <strong>Valūtu</strong> un <strong>Summu</strong>.",
+      "Lai pie rēķina glabātu oriģinālu, izvēlieties <strong>Avota kvīti</strong>: tādu, kas vēl nav reģistrēta, ar tādu pašu summu un valūtu un kas nosauc šo piegādātāju vai nevienu.",
+      "Izvēlieties <strong>Saglabāt rēķinu</strong>. Rēķins parādās ar neapmaksāto summu. Atveriet avota kvīti, lai lejupielādētu oriģinālu."
+    ]
+  },
+  "payments": {
+    "title": "Reģistrēt maksājumu vai piegādātāja kredītu",
+    "steps": [
+      "Atveriet rēķinu un izvēlieties <strong>Reģistrēt jau veikto maksājumu</strong>.",
+      "Sadaļā <strong>Maksājuma avots</strong> izvēlieties <strong>Reģistrēt jaunu debetu</strong> un ievadiet atsauci, datumu, kontu un summu. Tas pievieno naudas izejošo summu jūsu naudas grāmatai. Vai, ja maksājums jau ir ierakstīts, izvēlieties <strong>Piesaistīt reģistrētu debetu</strong>, pēc tam <strong>Atrast debetu</strong>.",
+      "Saglabājiet. Neapmaksātā summa samazinās. Var maksāt daļās.",
+      "Ja piegādātājs jums piešķīra kredītu, izvēlieties <strong>Reģistrēt piegādātāja kredītu</strong> un ievadiet atsauci, datumu un summu līdz neapmaksātajai summai."
+    ],
+    "after": [
+      "Lai labotu šeit reģistrētu maksājumu, noņemiet jebkuru bankas sakritību no tā naudas ieraksta, pēc tam sadaļā <strong>Rēķina aktivitāte</strong> izvēlieties <strong>Atcelt maksājuma ierakstu</strong> un norādiet <strong>Atcelšanas iemeslu</strong> un datumu atvērtā periodā. Konts nedrīkst būt arhivēts. <strong>Atcelt piegādātāja kredītu</strong> labo kredītu.",
+      "<strong>Atvienot maksājuma saiti</strong> noņem piesaistīto debetu no rēķina. Rēķina atlikums atgriežas, un naudas ieraksts paliek. <strong>Atvērt naudas ierakstu</strong> ved uz to."
+    ]
+  },
+  "void": {
+    "title": "Atcelt rēķinu",
+    "steps": [
+      "Vispirms atceliet vai atvienojiet katru maksājumu un atceliet katru kredītu rēķinā.",
+      "Izvēlieties <strong>Anulēt rēķinu</strong>, ievadiet <strong>Anulēšanas iemeslu</strong> un <strong>Datumu</strong> un apstipriniet."
+    ],
+    "after": [
+      "Rēķins, tā avota kvīts un vēsture paliek ierakstā."
+    ]
+  },
+  "unpaid": {
+    "title": "Skatīt, kas jāmaksā",
+    "steps": [
+      "Atveriet cilni <strong>Rēķini</strong>. <strong>Neapmaksātie rēķini</strong> ir uzskaitīti pēc apmaksas termiņa.",
+      "Filtrējiet pēc <strong>Apmaksas termiņa</strong> ar <strong>No</strong> un <strong>Līdz</strong>. <strong>Neapmaksāts</strong> rāda kopsummu katrā valūtā šajā periodā.",
+      "Izvēlieties rēķinu, lai to atvērtu."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Neapmaksāts",
+        "meaning": "Tas, kas vēl jāsamaksā par rēķinu."
+      },
+      {
+        "term": "Piegādātāja kredīts",
+        "meaning": "Summa, ko piegādātājs atskaita no tā, ko esat parādā."
+      },
+      {
+        "term": "Reģistrēts debets",
+        "meaning": "Naudas izejošā summa, kas jau ir jūsu naudas grāmatā."
+      },
+      {
+        "term": "Avota kvīts",
+        "meaning": "Rēķina arhivētais oriģinālais dokuments."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Kad programma vai aģents lūdz mainīt piegādātāju vai rēķinu, to apstiprina persona: skatiet <financeAgents>Xero, aģentus un apstiprinājumus</financeAgents>."
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Každý má osobného asistenta. Je to agent, ktorý pracuje iba pre vás, s vašimi oprávneniami, takže ho môžete požiadať, aby niečo našiel, napísal, naplánoval alebo sledoval, bez toho, aby ste najprv nastavovali agenta.",
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Osobným asistentom</strong> v ľavej ponuke otvoríte svoju konverzáciu s ním.",
+      "Tlačidlo hovoru v tejto konverzácii začne s ním hlasový hovor.",
+      "<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moje</strong> otvorí jeho stránku. Nessie ho spravuje, takže jeho nastavenie sa tam nedá zmeniť. Model, ktorý používa vo vašich vlastných konverzáciách, si môžete vybrať."
+    ]
+  },
+  "holds": {
+    "title": "Čo dokáže",
+    "items": [
+      "Vždy má všetky vstavané nástroje vrátane tých, ktoré sa pridajú neskôr, takže nie je čo zapínať. Číta a zapisuje dokumenty, pracuje s úlohami a projektmi, vyhľadáva ľudí a vytvára kanály.",
+      "Dokáže naplánovať prácu na neskôr, vytvoriť odkaz na stretnutie a začať hovor.",
+      "Pracuje s vašimi oprávneniami. Môže čítať, čo môžete čítať vy, a nič viac.",
+      "Agentov nenavrhuje ani nemaže. Ak o jedného požiadate, odkáže vás na Návrhára agentov, s odkazom <strong>Pokračovať tam</strong>.",
+      "Ak chcete použiť jeden z vašich počítačov, pridajte ho na karte <strong>Agenti</strong> na tomto počítači."
+    ],
+    "after": [
+      "Akcie, ktoré potrebujú človeka, napríklad odoslanie e-mailu, stále čakajú, kým ich schválite na karte. Pozrite si <conversations>prácu s agentom</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Vaša súkromná konverzácia",
+    "items": [
+      "Môžete ju čítať iba vy. Asistent v nej môže používať všetko, čo môžete čítať vy, a to, čo napíše, zostáva vaše, kým to nezdieľate.",
+      "Veci, ktoré sa opakujú, napríklad pravidelný plán, dostanú vlastnú konverzáciu pod <strong>Prebiehajúce</strong>.",
+      "Ak ste osoba, ktorá musí niečo schváliť, ale nevidíte túto konverzáciu, karta sa zobrazí aj tu.",
+      "Ak chcete zmeniť jeho portrét, požiadajte ho. Váš portrét vidíte iba vy."
+    ]
+  },
+  "later": {
+    "title": "Plány, spúšťače a sledovanie",
+    "items": [
+      "Požiadajte ho, aby niečo urobil neskôr alebo opakovane. Opýtajte sa, čo máte naplánované, alebo ho požiadajte, aby plán zmenil alebo zastavil. Pozrite si <schedules>plán z konverzácie</schedules>.",
+      "Jeho spúšťače sú vždy súkromné. Otvorte s ním konverzáciu inú ako jeho hlavnú a vyberte <strong>Spúšťače</strong>, aby ste videli, čo sa tam zobrazuje.",
+      "Požiadajte ho, aby vám povedal, keď niečo príde, napríklad e-mail alebo odpoveď v Slacku, na ktorú čakáte. Sleduje to a ozve sa, iba keď príde zodpovedajúca správa. Pozrite si <watches>dostať správu, keď niečo príde</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Pridajte svojho asistenta do kanála",
+    "steps": [
+      "Otvorte kanál, ktorého ste členom, a vyberte <strong>Podrobnosti</strong> → <strong>Agenti</strong>.",
+      "Stlačte <strong>Pridať môjho asistenta</strong>. Ľudia v kanáli mu teraz môžu zadať úlohu.",
+      "Ak ho chcete odstrániť, stlačte vedľa neho <strong>Odstrániť z kanála</strong>."
+    ],
+    "after": [
+      "Ostatní sa ho môžu pýtať na spoločnú konverzáciu. Vaše súkromné dokumenty zostávajú súkromné a tam môže urobiť menej než vo vašej vlastnej konverzácii s ním. Ak potrebuje nové povolenie, odstráňte ho a pridajte znova."
+    ]
+  },
+  "accounts": {
+    "title": "Pripojené účty a prihlásenia",
+    "text": [
+      "Otvorte ponuku svojho účtu → <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong>, aby ste pripojili svoju poštu, kalendár, Slack a plány AI. Schránka, ktorú pripojíte, je dostupná vášmu asistentovi, pokiaľ to nevypnete v časti <strong>Agenti s prístupom</strong>."
+    ],
+    "items": [
+      "<strong>Uložené prihlásenia v prehliadači.</strong> Weby, do ktorých sa prihlásite vo svojom <strong>Osobnom</strong> prehliadači, zostávajú prihlásené pre vášho asistenta a vašich vlastných agentov v súkromných konverzáciách. Pozrite si <signIns>prihlásenia a heslá</signIns>.",
+      "<strong>Bezpečný vstup.</strong> Keď stránka potrebuje heslo alebo kód, zobrazí kartu. To, čo napíšete, ide na stránku; asistent to nikdy nevidí a nie je to uložené v konverzácii.",
+      "Opýtajte sa ho, ktoré účty v prehliadači a plány AI ste pripojili. Dokáže vám povedať, ktoré existujú, nikdy nie ich kľúče."
+    ]
+  },
+  "people": {
+    "title": "Nájdite niekoho",
+    "text": [
+      "Požiadajte svojho asistenta, aby našiel niekoho v aktuálnom zozname členov vášho tímu, napríklad koho meno patrí, skôr než mu napíšete. Pozrie sa iba na tím, v ktorom pracujete."
+    ]
+  },
+  "supervised": {
+    "title": "Ak ste sledovaný člen",
+    "items": [
+      "Váš vlastný asistent je vám vždy k dispozícii a správcovia vášho tímu nemôžu čítať vaše konverzácie s ním.",
+      "Riadi sa pokynmi a hodinami, ktoré nastavia vaši správcovia.",
+      "Nemôže používať e-mail, hovory, sociálne siete, Klientov, newslettery, prehliadač ani pripojené aplikácie a nemôže navrhovať agentov. Stále môže čítať váš vlastný kalendár a týždeň tímu."
+    ],
+    "after": [
+      "Pozrite si <supervision>sledovaných členov</supervision>. Správca tímu môže tiež požiadať vlastného asistenta, aby členovi pridal jeden riadok pokynu."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Asistent patrí vám v tíme, v ktorom pracujete. Iný tím má s ním vlastnú konverzáciu.",
+      "Ak chcete vytvoriť agenta, ktorého používajú iní ľudia, pozrite si <agents>agentov</agents>."
+    ]
+  }
+}

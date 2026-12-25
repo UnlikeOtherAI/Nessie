@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Apa yang dapat dilakukan agen dan program terhubung dengan Keuangan",
+    "text": [
+      "Agen di Nessie dapat menyiapkan pekerjaan keuangan dari email, berkas, dan sistem akuntansi Anda. Program yang Anda hubungkan, seperti Claude atau ChatGPT, dapat membaca catatan Keuangan Anda dan menyiapkan perubahan. Apa pun yang mencatat uang menunggu seseorang, kecuali Anda memberi program izin untuk memutuskan persetujuan atas nama Anda."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Permintaan persetujuan berada di halaman Keuangan dari catatan yang akan diubahnya: lihat <approvals>Tinjau dan setujui permintaan</approvals>.",
+      "Agen <strong>CFO</strong> ada di <strong>Admin</strong> › <strong>Agen</strong> › <strong>Bawaan</strong>.",
+      "Xero ada di <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Terima syarat Keuangan dan periksa akses Keuangan Anda: lihat <finance>Keuangan: mulai di sini</finance>. Agen atau program tidak pernah mendapat akses lebih dari orang yang mereka wakili."
+    ]
+  },
+  "approvals": {
+    "title": "Tinjau dan setujui permintaan",
+    "text": [
+      "Ketika program terhubung menyiapkan catatan uang, persetujuan, atau dokumen yang diterbitkan, tidak ada yang berubah sampai seseorang menyetujuinya. Program biasanya memberi Anda tautan ke permintaan itu."
+    ],
+    "items": [
+      "<strong>Persetujuan buku kas</strong>: pada <cash>Akun, Transaksi, transaksi, kwitansi, atau catatan terjadwal</cash>, dan pada <bank>rekonsiliasi bank</bank> untuk permintaan rekening koran dan pencocokan.",
+      "<strong>Persetujuan utang</strong>: pada <suppliers>pemasok atau tagihan</suppliers>.",
+      "<strong>Persetujuan buku besar</strong>: pada <ledger>Buku besar umum</ledger>.",
+      "Faktur, nota kredit, bukti, pengiriman PDF lewat email, pembayaran yang diterima, alokasi, pengembalian dana, sengketa, penerbit, dan rangkaian nomor: pada <invoicing>halaman draf, dokumen, pembayaran, atau pengaturan penerbit itu</invoicing>.",
+      "Kepemilikan buku Xero: di bawah <strong>Permintaan kepemilikan</strong> pada <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ikhtisar</strong>."
+    ],
+    "after": [
+      "Buka permintaan dan periksa jumlah, rekening, tanggal, pemasok atau klien, serta berkas yang ditampilkannya. Pilih <strong>Setujui</strong> untuk menjalankannya, atau <strong>Tolak</strong>. Permintaan kemudian bertuliskan <strong>Disetujui</strong> atau <strong>Ditolak</strong>; permintaan yang ditarik atau dibiarkan terlalu lama bertuliskan <strong>Dibatalkan</strong> atau <strong>Kedaluwarsa</strong>.",
+      "Menyetujui membutuhkan izin Keuangan yang sama dengan melakukan tindakan itu sendiri. Menyetujui transfer hanya memperbarui buku kas dan tidak mengirim uang."
+    ]
+  },
+  "connectXero": {
+    "title": "Hubungkan Xero",
+    "text": [
+      "Xero bersifat opsional: Keuangan di Nessie berfungsi tanpa Xero. Hubungkan saat Anda ingin agen bekerja di buku Xero Anda."
+    ],
+    "steps": [
+      "Buka <strong>Apps</strong> › <strong>Xero</strong> lalu pilih <strong>Hubungkan</strong>.",
+      "Masuk ke Xero sendiri dan pilih organisasinya.",
+      "Buka agen yang harus memakai Xero lalu, di tab <strong>Alat</strong>-nya, izinkan alat Xero yang dibutuhkannya."
+    ],
+    "after": [
+      "Alat Xero membaca organisasi, bagan akun, tarif pajak, kontak, dan tagihan pemasok. Alat ini dapat membuat kontak, membuat dan mengubah draf tagihan pemasok, serta melampirkan berkas hingga 10 MB ke tagihan. Alat ini tidak menyetujui atau membayar tagihan. Pada koneksi bersama, setiap orang masuk dengan akun Xero miliknya sendiri."
+    ]
+  },
+  "books": {
+    "title": "Nyatakan tim yang memiliki buku Xero",
+    "text": [
+      "Deklarasi kepemilikan memesan catatan penjualan sebuah organisasi Xero untuk satu tim Nessie. Deklarasi ini tidak memungkinkan siapa pun membaca atau mengubah catatan itu, dan agen tidak memerlukannya untuk memakai alat Xero. Anda memerlukan izin Keuangan buku Lihat dan Admin untuk tim tersebut; jika tidak memilikinya, halaman menawarkan <strong>Aturan akses</strong>."
+    ],
+    "steps": [
+      "Buka <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ikhtisar</strong> lalu, di bawah <strong>Kepemilikan buku</strong>, pilih <strong>Koneksi</strong>.",
+      "Pilih <strong>Tinjau kepemilikan</strong> dan periksa tim, buku Xero, serta koneksinya.",
+      "Centang <strong>Saya memastikan bahwa semua catatan penjualan yang relevan di buku Xero ini milik tim Nessie ini.</strong> Pilih <strong>Simpan deklarasi</strong>, lalu <strong>Konfirmasi kepemilikan</strong>."
+    ],
+    "after": [
+      "Di satu instalasi, hanya satu tim Nessie yang dapat memegang buku Xero yang sama. <strong>Akhiri deklarasi</strong> menghentikannya; riwayatnya tetap disimpan."
+    ]
+  },
+  "cfo": {
+    "title": "Jalankan agen CFO",
+    "text": [
+      "<strong>CFO</strong> adalah agen bawaan untuk pembukuan. Agen ini menyusun ulang dan menyimpan buku perusahaan dari catatan nyata seperti email, riwayat pesanan toko, dan sistem akuntansi yang Anda hubungkan. Agen ini bukan akuntan atau konsultan pajak."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Agen</strong> › <strong>Bawaan</strong>, pilih <strong>CFO</strong> lalu <strong>Buka percakapan</strong>.",
+      "Sebutkan perusahaan, periode, sistem akuntansi, dan negara yang tercakup dalam pekerjaan ini.",
+      "Jawab apakah Anda hanya menginginkan draf, yang menyiapkan catatan untuk Anda tinjau, atau penyiapan catatan penuh, yang juga menjalankan langkah akuntansi yang Anda setujui.",
+      "Jawab pertanyaannya saat muncul. Agen ini menuliskan keputusan Anda ke dalam buku aturan agar tidak bertanya dua kali, dan menyimpan register untuk setiap pembelian."
+    ],
+    "after": [
+      "CFO mencari aturan terkini untuk negara Anda sebelum mulai dan mencatat sumbernya. Agen ini memiliki agen kedua yang menghitung ulang angkanya sebelum digunakan. Sebelum pembayaran apa pun, agen ini menampilkan penerima, jumlah, mata uang, rekening, dan tujuannya, lalu menunggu jawaban Anda; ini adalah instruksi yang diikuti agen, bukan kunci di dalam perangkat lunak, jadi periksa apa yang dapat diaksesnya. Agen ini tidak masuk atas nama Anda, dan tidak mengajukan SPT pajak: Anda atau akuntan Anda yang melakukannya.",
+      "Untuk memberinya aturan tetap, terbitkan dokumen bernama <strong>finance.md</strong> di ruang Dokumen yang dapat dilihat tim Anda. <strong>finance.md</strong> di dalam proyek menggantikan yang ada di tingkat tim. Buat singkat: hanya bagian awal dari dokumen panjang yang dimuat."
+    ]
+  },
+  "files": {
+    "title": "Tanyakan kepada agen tentang angka Keuangan Anda",
+    "text": [
+      "Agen di Nessie, termasuk CFO, tidak dapat membaca atau mengubah catatan di halaman Keuangan. Berikan mereka sebuah berkas."
+    ],
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Laporan</strong>, pilih periode lalu <strong>Terapkan periode</strong>.",
+      "Di bawah <strong>Ekspor untuk akuntan</strong>, pilih <strong>Bekukan ekspor</strong>, lalu unduh <strong>CSV</strong>.",
+      "Lampirkan berkas dalam percakapan pribadi dengan agen dan ajukan pertanyaan Anda, misalnya tagihan mana yang sudah jatuh tempo atau ringkasan per pemasok."
+    ],
+    "after": [
+      "Ekspor mencakup periode yang Anda pilih dan mencantumkan bagian mana pun yang ditinggalkan, jadi sebutkan periode yang Anda maksud. Siapa pun yang dapat membaca percakapan itu dapat membuka berkasnya."
+    ]
+  },
+  "programs": {
+    "title": "Gunakan Keuangan dari program terhubung",
+    "text": [
+      "Hubungkan Claude, ChatGPT, atau program lain seperti dijelaskan di <connect>Hubungkan aplikasi ke Nessie</connect>. Program bekerja di satu tim pada satu waktu, atas nama Anda."
+    ],
+    "terms": [
+      {
+        "term": "Baca Keuangan",
+        "meaning": "Program dapat membaca buku kas, kwitansi, rekening koran, laporan, draf faktur, faktur, nota kredit, dan pembayaran yang diizinkan oleh izin Anda. Detail klien juga memerlukan <strong>Baca Klien</strong>."
+      },
+      {
+        "term": "Siapkan catatan Keuangan",
+        "meaning": "Program dapat menyimpan kwitansi, pemasok, kategori, entri terjadwal, pencocokan, pengaturan laporan, ekspor, dan draf faktur, serta menyiapkan permintaan untuk Anda setujui."
+      },
+      {
+        "term": "Putuskan persetujuan untuk Anda",
+        "meaning": "Program dapat menyetujui atau menolak permintaan atas nama Anda, termasuk permintaan Keuangan. Biarkan ini mati jika Anda ingin setiap catatan uang disetujui oleh Anda."
+      }
+    ],
+    "after": [
+      "Jika hanya Baca Keuangan dan Siapkan catatan Keuangan yang aktif, hal-hal berikut tetap dilakukan oleh seseorang: mencatat uang, memposting atau membatalkan kwitansi, menyetujui rekening koran, tagihan pemasok beserta pembayarannya, entri buku besar dan penutupan periode, serta menerbitkan dan mengirim faktur lewat email. Program membuka permintaan untuk hal-hal tersebut.",
+      "Asisten browser di halaman Keuangan hanya dapat melihat judul halaman dan navigasi Keuangan, bukan catatan Anda."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Menunggu",
+        "meaning": "Menunggu keputusan seseorang."
+      },
+      {
+        "term": "Disetujui",
+        "meaning": "Seseorang menyetujui dan perubahan dilakukan."
+      },
+      {
+        "term": "Ditolak",
+        "meaning": "Permintaan ditolak; tidak ada yang berubah."
+      },
+      {
+        "term": "Kedaluwarsa",
+        "meaning": "Tidak ada yang memutuskan tepat waktu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Catatan Keuangan milik tim yang dipilih, dan tidak ada permintaan yang berpindah ke tim lain.",
+      "Nessie tidak memindahkan uang. Mencatat pembayaran atau menyetujui transfer hanya mengubah buku.",
+      "Periksa angka yang dihasilkan agen sebelum Anda mengandalkannya atau meneruskannya."
+    ]
+  }
+}

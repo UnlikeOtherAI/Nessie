@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Posaràs una bombolla de xat al teu web, deixaràs que un agent respongui a un visitant amb les teves pròpies notes, i després prendràs tu la conversa i respondràs. Tindràs un canal que funciona i els missatges del qual arriben a la safata de Clients. L’exemple és una cafeteria anomenada Juniper Café."
+    ],
+    "items": [
+      "Un web que puguis editar, o algú que pugui enganxar-hi una línia de codi.",
+      "Un espai a Documents amb la <strong>Visibilitat</strong> posada a <strong>Organització</strong>, que contingui una pàgina publicada amb el teu horari d’obertura. Consulta <space>Crea un espai</space> i <publish>Escriu i publica</publish>.",
+      "Qualsevol membre de l’equip pot fer la resta de passos."
+    ]
+  },
+  "create": {
+    "title": "1. Crea el xat",
+    "steps": [
+      "Obre <strong>Clients</strong> i prem <strong>+</strong> al costat de <strong>Safata d’entrada</strong>. S’obre el diàleg <strong>Afegeix un canal</strong>.",
+      "A <strong>Xat del web</strong>, prem <strong>Afegeix un xat del web</strong>. Un formulari curt substitueix la llista de canals.",
+      "Anomena’l <strong>Juniper Café website</strong>, introdueix l’adreça del teu web a <strong>Per a quin web és?</strong> i prem <strong>Crea</strong>. Escriu l’adreça exactament com la veuen els visitants, sense https://, perquè www.juniper.example i juniper.example compten com a dos webs. S’obre la pàgina de disseny del xat amb una vista prèvia."
+    ]
+  },
+  "agent": {
+    "title": "2. Deixa que un agent respongui",
+    "text": [
+      "Nessie té un agent de Suport integrat. Només respon a partir de les carpetes que li dones, i passa el xat a l’equip quan la resposta no hi és."
+    ],
+    "steps": [
+      "Sota <strong>Qui respon</strong>, prem <strong>Deixa que Suport respongui automàticament</strong>. Suport apareix sota <strong>Agents</strong> amb el rol <strong>Respon automàticament</strong>.",
+      "Sota <strong>Respostes d’aquestes carpetes</strong>, tria el teu espai sota <strong>Afegeix una carpeta</strong>. El seu nom apareix a sobre de la llista."
+    ]
+  },
+  "install": {
+    "title": "3. Posa-ho al teu web",
+    "steps": [
+      "Sota <strong>Posa-ho a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa la línia al teu web just abans de l’etiqueta de tancament del body, i després publica el web. Qui gestiona el web pot fer-ho per tu.",
+      "Obre el teu web, fes clic a la bombolla del xat i envia <strong>Esteu obert el diumenge?</strong>. La resposta de Suport apareix al xat, i l’estat de la pàgina de disseny canvia i indica que el xat és en directe al teu web."
+    ]
+  },
+  "answer": {
+    "title": "4. Respon tu mateix",
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Safata d’entrada</strong> › <strong>Sense assignar</strong> i obre la conversa. Una línia a dalt de la conversa indica que les respostes automàtiques estan activades.",
+      "Prem <strong>Pren el control</strong>. L’agent deixa de respondre en aquesta conversa.",
+      "Sota <strong>Respon</strong>, escriu <strong>Sí, estem oberts el diumenge de nou a dues.</strong> i prem <strong>Envia</strong>. El visitant veu el teu missatge al xat del teu web."
+    ],
+    "after": [
+      "Per tornar la conversa a Suport, prem <strong>Reprèn les respostes automàtiques</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "La pregunta del visitant, la resposta de l’agent i la teva són tot en una mateixa conversa a <strong>Safata d’entrada</strong>. Si falta alguna cosa:"
+    ],
+    "items": [
+      "<strong>No hi ha bombolla al teu web.</strong> L’adreça sota <strong>Guarda-ho bé</strong> ha de coincidir exactament amb el web. Quan una pàgina és rebutjada, la pàgina de disseny la indica i ofereix un botó per afegir-la. <website>Posa un xat al teu web</website> té més informació.",
+      "<strong>Suport no respon.</strong> L’estat de la pàgina de disseny indica quan no s’ha triat cap carpeta o cap agent respon. Comprova que la pàgina del teu espai està publicada, perquè Nessie la pugui cercar."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "<services>Qui pot respondre i què poden fer els agents</services>",
+      "<inbox>Assigna, resol i escriu converses</inbox>",
+      "<crm>Guarda un registre de les persones que escriuen</crm>",
+      "<outreach>Envia un missatge a una llista de contactes</outreach>"
+    ]
+  }
+}

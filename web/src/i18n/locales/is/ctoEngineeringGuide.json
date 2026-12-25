@@ -43,20 +43,76 @@
       "useWhen": "Notaðu þegar þú vilt að umboðsmaðurinn"
     },
     "rows": [
-      ["<strong>Innleiðing CTO</strong><br/><code>cto-onboarding</code>", "Uppsetning", "Kanni geymslur, borð og skjöl verkefnis, spyrji aðeins þeirra spurninga sem vantar og semji eða uppfæri <code>development.md</code> handbækur teymis og verkefnis."],
-      ["<strong>Yfirheyrðu mig</strong><br/><code>grill-me</code>", "Skipulagning", "Taka viðtal við þig um nýtt verkefni á spurningaspjöldum og skrifa síðan verkefnalýsingu, ákvörðunarskrá og arkitektúr í Skjölum þess."],
-      ["<strong>Yfirheyrsla með skjölum</strong><br/><code>grill-with-docs</code>", "Skipulagning", "Taki ítarlegt viðtal við þig til að leysa óskýrleika í hönnun fyrir forritun, byggt á núverandi skjölum og kóðagrunni."],
-      ["<strong>Í lýsingu</strong><br/><code>to-spec</code>", "Skipulagning", "Breyti samræmdri umræðu í hnitmiðaða, prófanlega vörulýsingu með skýrum mörkum og dæmum."],
-      ["<strong>Í verkmiða</strong><br/><code>to-tickets</code>", "Skipulagning", "Skipti samþykktri lýsingu í litla, sjálfstætt sannprófanlega verkmiða á verkefnisborði."],
-      ["<strong>Hönnun kóðagrunns</strong><br/><code>codebase-design</code>", "Arkitektúr", "Hanni hrein einingamörk og endurnýti núverandi skjái og hjálparföll áður en nýr kóði er skrifaður."],
-      ["<strong>Útfærsla</strong><br/><code>implement</code>", "Bygging", "Byggi samþykktan verkmiða frá upphafi til enda með prófunardrifinni þróun, raunverulegri sannprófun og hreinni pull request á Nessie Computer eða í T3 Code."],
-      ["<strong>Villugreining</strong><br/><code>diagnosing-bugs</code>", "Villuleit", "Endurskapi hrun eða bakslag með fallandi prófi fyrst, einangri rótarorsökina og lagfæri hana varanlega."],
-      ["<strong>Kóðayfirferð</strong><br/><code>code-review</code>", "Yfirferð", "Keyri skarpa gagnrýna yfirferð með stilltum yfirferðaraðilum, líkönum úr ólíkum fjölskyldum og vistuðum reglum fyrir samruna."],
-      ["<strong>Verkfræðiendurlit</strong><br/><code>retro</code>", "Lærdómur", "Skoði nýlega keyrsluferla, PR-athugasemdir og vistaðar reglur til að fjarlægja núning, sannprófa fyrri lærdóm og leggja niður úreltar reglur."],
-      ["<strong>Tengja Sentry</strong><br/><code>connect-sentry</code>", "Vöktun", "Leiðbeini þér í gegnum það að tengja Sentry hrun-vefkróka og lesaðgang að málum beint inn í verkefni."],
-      ["<strong>Tengja Viðskiptavini við vöru</strong><br/><code>connect-clients-to-product</code>", "Endurgjöf", "Tengi samtöl viðskiptavina úr Nessie Clients við verkefnabankann og varðveiti persónuverndarmörk viðskiptavina."],
-      ["<strong>Tengja merki</strong><br/><code>connect-signals</code>", "Vöktun", "Tengi villurakningu, hrunskýrslur, netþjónavöktun, vörugreiningu og lifandi sannprófun til að fylla í rakningargöt á Yfirliti."],
-      ["<strong>Loforðavörður</strong><br/><code>promise-keeper</code>", "Gæði", "Skilgreini mælanleg loforð um áreiðanleika, hraða eða kostnað með hlutlægum athugunum og setji upp reglubundnar athuganir til að halda þeim."]
+      [
+        "<strong>Innleiðing CTO</strong><br/><code>cto-onboarding</code>",
+        "Uppsetning",
+        "Kanni geymslur, borð og skjöl verkefnis, spyrji aðeins þeirra spurninga sem vantar og semji eða uppfæri <code>development.md</code> handbækur teymis og verkefnis."
+      ],
+      [
+        "<strong>Yfirheyrðu mig</strong><br/><code>grill-me</code>",
+        "Skipulagning",
+        "Taka viðtal við þig um nýtt verkefni á spurningaspjöldum og skrifa síðan verkefnalýsingu, ákvörðunarskrá og arkitektúr í Skjölum þess."
+      ],
+      [
+        "<strong>Yfirheyrsla með skjölum</strong><br/><code>grill-with-docs</code>",
+        "Skipulagning",
+        "Taki ítarlegt viðtal við þig til að leysa óskýrleika í hönnun fyrir forritun, byggt á núverandi skjölum og kóðagrunni."
+      ],
+      [
+        "<strong>Í lýsingu</strong><br/><code>to-spec</code>",
+        "Skipulagning",
+        "Breyti samræmdri umræðu í hnitmiðaða, prófanlega vörulýsingu með skýrum mörkum og dæmum."
+      ],
+      [
+        "<strong>Í verkmiða</strong><br/><code>to-tickets</code>",
+        "Skipulagning",
+        "Skipti samþykktri lýsingu í litla, sjálfstætt sannprófanlega verkmiða á verkefnisborði."
+      ],
+      [
+        "<strong>Hönnun kóðagrunns</strong><br/><code>codebase-design</code>",
+        "Arkitektúr",
+        "Hanni hrein einingamörk og endurnýti núverandi skjái og hjálparföll áður en nýr kóði er skrifaður."
+      ],
+      [
+        "<strong>Útfærsla</strong><br/><code>implement</code>",
+        "Bygging",
+        "Byggi samþykktan verkmiða frá upphafi til enda með prófunardrifinni þróun, raunverulegri sannprófun og hreinni pull request á Nessie Computer eða í T3 Code."
+      ],
+      [
+        "<strong>Villugreining</strong><br/><code>diagnosing-bugs</code>",
+        "Villuleit",
+        "Endurskapi hrun eða bakslag með fallandi prófi fyrst, einangri rótarorsökina og lagfæri hana varanlega."
+      ],
+      [
+        "<strong>Kóðayfirferð</strong><br/><code>code-review</code>",
+        "Yfirferð",
+        "Keyri skarpa gagnrýna yfirferð með stilltum yfirferðaraðilum, líkönum úr ólíkum fjölskyldum og vistuðum reglum fyrir samruna."
+      ],
+      [
+        "<strong>Verkfræðiendurlit</strong><br/><code>retro</code>",
+        "Lærdómur",
+        "Skoði nýlega keyrsluferla, PR-athugasemdir og vistaðar reglur til að fjarlægja núning, sannprófa fyrri lærdóm og leggja niður úreltar reglur."
+      ],
+      [
+        "<strong>Tengja Sentry</strong><br/><code>connect-sentry</code>",
+        "Vöktun",
+        "Leiðbeini þér í gegnum það að tengja Sentry hrun-vefkróka og lesaðgang að málum beint inn í verkefni."
+      ],
+      [
+        "<strong>Tengja Viðskiptavini við vöru</strong><br/><code>connect-clients-to-product</code>",
+        "Endurgjöf",
+        "Tengi samtöl viðskiptavina úr Nessie Clients við verkefnabankann og varðveiti persónuverndarmörk viðskiptavina."
+      ],
+      [
+        "<strong>Tengja merki</strong><br/><code>connect-signals</code>",
+        "Vöktun",
+        "Tengi villurakningu, hrunskýrslur, netþjónavöktun, vörugreiningu og lifandi sannprófun til að fylla í rakningargöt á Yfirliti."
+      ],
+      [
+        "<strong>Loforðavörður</strong><br/><code>promise-keeper</code>",
+        "Gæði",
+        "Skilgreini mælanleg loforð um áreiðanleika, hraða eða kostnað með hlutlægum athugunum og setji upp reglubundnar athuganir til að halda þeim."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "Áhrif og heimild"
     },
     "rows": [
-      ["<strong>Færni umboðsmanns</strong><br/>Skoðaðu listann og stilltu Í boði, Alltaf eða Útilokað fyrir hverja færni", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lesa / Skrifa<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Verkfræðihandbækur</strong><br/>Lestu, semdu drög og óskaðu eftir birtingu á teymis- eða verkefnis-<code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lesa / Skrifa<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev-líkanastillingar</strong><br/>Lestu fundin líkön og uppfærðu sjálfgefin forritunar- og yfirferðarlíkön", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lesa / Skrifa<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Heilsa og athuganir á Verkefnisyfirliti</strong><br/>Lestu öll 4 rekstrarmerkjakortin, rakningargöt, feldu/endurheimtu athuganir, leystu reglur með bakslag", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lesa / Skrifa<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Munaðar verkfræðireglur</strong><br/>Listaðu, skráðu, sannprófaðu (haldið eða endurtekið) og leggðu niður verkefnis- eða teymisreglur", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lesa / Skrifa / Eyða<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Endurlitsgreining byggð á keyrsluferlum</strong><br/>Skoðaðu nýlegustu villupunkta tóla, endurteknar endurtilraunalykkjur og áhrif reglna fyrir/eftir", "<code>nessie_retro_run_traces</code>", "Lesa<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Færni umboðsmanns</strong><br/>Skoðaðu listann og stilltu Í boði, Alltaf eða Útilokað fyrir hverja færni",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lesa / Skrifa<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Verkfræðihandbækur</strong><br/>Lestu, semdu drög og óskaðu eftir birtingu á teymis- eða verkefnis-<code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lesa / Skrifa<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev-líkanastillingar</strong><br/>Lestu fundin líkön og uppfærðu sjálfgefin forritunar- og yfirferðarlíkön",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lesa / Skrifa<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Heilsa og athuganir á Verkefnisyfirliti</strong><br/>Lestu öll 4 rekstrarmerkjakortin, rakningargöt, feldu/endurheimtu athuganir, leystu reglur með bakslag",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lesa / Skrifa<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Munaðar verkfræðireglur</strong><br/>Listaðu, skráðu, sannprófaðu (haldið eða endurtekið) og leggðu niður verkefnis- eða teymisreglur",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lesa / Skrifa / Eyða<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Endurlitsgreining byggð á keyrsluferlum</strong><br/>Skoðaðu nýlegustu villupunkta tóla, endurteknar endurtilraunalykkjur og áhrif reglna fyrir/eftir",
+        "<code>nessie_retro_run_traces</code>",
+        "Lesa<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kóðunarlotur</strong><br/>Lestu T3-lotur, ræstu og skipuleggðu þræði, og biddu um innflutning á eldri T3-sögu. Samþykki, skráning og staðfesting á tölvunni er áfram hjá þér",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Lesa / Skrifa<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Byggingar</strong><br/>Listaðu byggingar teymisins og lestu eina þeirra. Aðeins sá sem hefur stjórn getur stöðvað byggingu, á síðu hennar í Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Lesa<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Dæmi: farðu yfir og stilltu verkefni úr Claude Code eða Codex",
     "recipeSteps": [

@@ -5,9 +5,15 @@ import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { DocFigure } from './doc-media'
 import { FactoryLink } from './factory-link'
+import { GuideSection } from './guide-section'
 
 const tags = {
-  ...linkTags({ computers: '/docs/executors', development: '/docs/development', setup: '/docs/executor-setup' }),
+  ...linkTags({
+    computers: '/docs/executors',
+    deepTest: '/docs/deeptest',
+    development: '/docs/development',
+    setup: '/docs/executor-setup',
+  }),
   // A section further down this page: an anchor, not a page address.
   connect: (children: ReactNode) => <a href="#connect-t3-code">{children}</a>,
 }
@@ -71,6 +77,8 @@ export const DevGuidePage = () => {
       <Para text={machines.columns} />
       <Para text={machines.t3} />
 
+      <GuideSection copy={copy.dashboard} id="watch-load-and-quotas" tags={tags} />
+
       <h2 id="builderella">{copy.builds.title}</h2>
       <p>{copy.builds.intro}</p>
       <p>{copy.builds.dashboard}</p>
@@ -78,6 +86,10 @@ export const DevGuidePage = () => {
       <p>{copy.builds.caching}</p>
       <p>{copy.builds.text}</p>
       <p>{copy.builds.revision}</p>
+      <GuideSection copy={copy.buildStates} id="build-states" level={3} tags={tags} />
+      <GuideSection copy={copy.stopBuild} id="stop-a-build" level={3} tags={tags} />
+
+      <GuideSection copy={copy.failingCi} id="failing-ci" tags={tags} />
 
       <h2 id="availability">{availability.title}</h2>
       <Para text={availability.intro} />
@@ -100,6 +112,8 @@ export const DevGuidePage = () => {
       <p>{connect.agentPicks}</p>
       <Para text={connect.states} />
       <p>{connect.who}</p>
+
+      <GuideSection copy={copy.t3Permissions} id="t3-permissions" tags={tags} />
 
       <h2 id="model-preferences">{modelPreferences.title}</h2>
       <Para text={modelPreferences.intro} />

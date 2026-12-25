@@ -48,7 +48,7 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "Az ügynök: <strong>Admin</strong> › <strong>Ügynökök</strong> › <strong>Megosztott</strong>, majd a <strong>Hozzáférés</strong> és a <strong>Beállítások</strong> lapja.",
+      "Az ügynök helye: <strong>Admin</strong> › <strong>Ügynökök</strong> › <strong>Megosztott</strong>, majd a <strong>Névjegy</strong> fülön, és a <strong>Speciális</strong> → <strong>Hozzáférés</strong> menüpont.",
       "A forrás: <strong>Dokumentumok</strong>, a mappa a listával, majd a <strong>Megosztás és beállítások</strong>.",
       "A csatorna: <strong>Admin</strong> › <strong>Clients</strong>, majd a csatorna oldala.",
       "Az eredmény: <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> › <strong>Átnézésre vár</strong>, valamint a nyilvántartások a <strong>Clients</strong> › <strong>Kapcsolatok</strong> és a <strong>Vállalkozások</strong> alatt."
@@ -95,7 +95,7 @@
     "steps": [
       "Nyissa meg a <strong>Dokumentumok</strong> részt, és azt a mappát, amely a listát és az ajánlati dokumentumát tartalmazza.",
       "Nyissa meg a <strong>Megosztás és beállítások</strong> részt. A <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt válassza ki az ügynököt, és várja meg, amíg a <strong>Mentés…</strong> felirat eltűnik.",
-      "Az ügynök <strong>Hozzáférés</strong> lapján ellenőrizze, hogy a <strong>Tudásbázis</strong> és a <strong>Spreadsheetek</strong> eszközök be vannak-e kapcsolva. Nélkülük az ügynök nem nyithatja meg az általa kapott mappát."
+      "Az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> részében ellenőrizze, hogy a <strong>Tudásbázis</strong> és a <strong>Spreadsheetek</strong> eszközök be vannak-e kapcsolva. Nélkülük az ügynök nem tudja megnyitni a kapott mappát."
     ],
     "after": [
       "Csak azt a mappát ossza meg, amelyre a munkának szüksége van, ne az egész teret. Az ügynök csak azt látja, amit Ön megoszt vele."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Engedje kutatni",
     "text": [
-      "Az ügynök <strong>Hozzáférés</strong> lapján keressen az eszközök között a <strong>web</strong> szóra, és kapcsolja be a <strong>Webes keresés</strong> és a <strong>Webes lekérés</strong> eszközöket. Ez elég ahhoz, hogy el tudja olvasni a cégek weboldalait, címtárait és a nyilvános cégnyilvántartásokat."
+      "Az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> részében keressen rá az eszközökre a <strong>web</strong> szóval, és kapcsolja be a <strong>Webes keresés</strong> és a <strong>Webes lekérés</strong> eszközt. Ez elég ahhoz, hogy cégek weboldalait, címtárakat és nyilvános cégnyilvántartásokat olvasson."
     ],
     "after": [
       "Egy weboldal, amely bejelentkezést kér, vagy amely egyszerű lekérésre nem mutatja a tartalmát, böngészőt igényel. Ez egy külön engedély, amelyet egy tulajdonos vagy adminisztrátor ad meg: lásd: <browsers>Böngészőt használó ügynökök</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Engedje, hogy megtartsa, amit talál",
     "steps": [
-      "Az ügynök <strong>Hozzáférés</strong> lapján keresse meg a <strong>DeepCRM</strong> részt.",
+      "Az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> részében keresse meg a <strong>DeepCRM</strong> szakaszt.",
       "Kapcsolja be a nyilvántartások olvasására, valamint a nyilvántartások és jegyzetek létrehozására és frissítésére vonatkozó csoportokat. A törlést hagyja kikapcsolva.",
       "Az az eszköz, amelyen ez áll: <strong>Kikapcsolva, amíg egy tulajdonos vagy adminisztrátor nem engedélyezi</strong>, ahhoz, hogy bekapcsolják, az egyik ilyen személy szükséges."
     ],

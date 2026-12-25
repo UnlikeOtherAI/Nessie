@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Finanzas guarda tus facturas y notas de abono, y registra lo que los clientes han pagado. Escribes un borrador, reservas un número con un PDF fijo, lo envías, confirmas que está emitido y después aplicas cada pago a las facturas que cubre. Lo que debe cada cliente se deduce de esos registros.",
+      "Finanzas registra dinero que ya se ha movido. No cobra a un cliente ni saca dinero de una cuenta bancaria."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Finanzas</strong> › <strong>Facturas</strong>, con las vistas <strong>Todas las emitidas</strong>, <strong>Borradores</strong> y <strong>Listas para emitir</strong>.",
+      "<strong>Finanzas</strong> › <strong>Notas de abono</strong> y <strong>Finanzas</strong> › <strong>Pagos recibidos</strong>.",
+      "<strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong>, para tus datos de empresa y las series de numeración.",
+      "La ficha de un cliente en <strong>Clientes</strong> › <strong>Finanzas</strong>, para lo que debe ese cliente."
+    ],
+    "after": [
+      "Las aplicaciones de Nessie para iPhone, iPad y Android tienen sus propias pantallas para facturas, notas de abono y pagos recibidos."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Acepta las condiciones de Finanzas y comprueba tu acceso. <finance>Finanzas: empieza aquí</finance> explica ambas cosas.",
+      "Añade cada empresa, autónomo u otro negocio al que factures como <finance>entidad empresarial</finance>.",
+      "Configura los <crm>registros de clientes</crm> del equipo. Una factura se factura a un cliente a partir de esos registros."
+    ]
+  },
+  "issuer": {
+    "title": "Configura el emisor, el logotipo y las series de numeración",
+    "text": [
+      "Cada entidad empresarial guarda sus propios datos de empresa, logotipo, diseño, datos bancarios, series de numeración, borradores y facturas emitidas. Para abrir la configuración de una entidad, elige <strong>Configuración de facturas</strong> en el resumen de Finanzas o en <strong>Ajustes de finanzas</strong> › <strong>Entidades</strong>."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong>. Si el equipo tiene más de un negocio, elige en <strong>Entidad empresarial</strong> el que estás configurando.",
+      "Si todavía no hay nada guardado, puedes elegir <strong>Rellenar desde la entidad empresarial</strong> para partir de la ficha de la entidad.",
+      "En <strong>Datos de la empresa</strong>, introduce el nombre legal, la forma jurídica, la dirección, los registros y los datos de contacto y de registro que deben aparecer en tus documentos.",
+      "En <strong>Impuestos y reglas</strong>, comprueba el país, elige la moneda y registra el registro de IVA con las fechas en que es válido. Introduce solo fechas que puedas demostrar. Una fecha de fin desconocida y la falta de fecha de fin son respuestas distintas.",
+      "En <strong>Apariencia y logotipo</strong>, sube un logotipo en PNG o JPEG de hasta 2 MiB, de entre 16 y 4.096 píxeles por lado. Elige su posición y tamaño, la <strong>Plantilla de factura</strong> (<strong>Clásico</strong>, <strong>Moderna</strong>, <strong>Mínimo</strong> o <strong>Ejecutivo</strong>), el tamaño del papel, el color de acento, el idioma de la factura y las columnas que se muestran.",
+      "En <strong>Datos bancarios y de pago</strong>, introduce la cuenta, las instrucciones de pago, los días de vencimiento predeterminados y las condiciones de pago predeterminadas.",
+      "Elige <strong>Descargar PDF de muestra</strong> para revisar el diseño y después <strong>Guardar datos del emisor</strong>.",
+      "En <strong>Numeración</strong>, elige el tipo de documento, un prefijo formado por las letras de la A a la Z, los números del 0 al 9, / o -, y el primer número sin usar. Elige <strong>Crear serie de numeración</strong>. Las facturas y las notas de abono necesitan series separadas."
+    ],
+    "after": [
+      "Puedes guardar datos incompletos, pero guardarlos no te permite emitir un documento. Los cambios en el logotipo y el diseño se aplican a las facturas emitidas después. Los documentos ya emitidos siguen igual. Los números nunca se usan dos veces.",
+      "Editar estos datos y crear una serie necesitan permiso cada uno. Pregunta a un administrador del equipo por <strong>Ajustes de finanzas</strong> › <strong>Acceso</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Qué cubren las reglas del país",
+    "text": [
+      "El país emisor depende de la entidad empresarial. Nessie tiene reglas de facturación para los 27 países de la UE y el Reino Unido. Las fechas de emisión y de suministro de un documento deben caer en 2026 o 2027, o en 2026 si usas uno de los dos conjuntos de reglas anteriores del Reino Unido o de la República Checa marcados como 2026. Al elegir un país, una tarjeta en <strong>Impuestos y reglas</strong> muestra su moneda, los tipos de IVA general y reducido, el formato del número de IVA, el registro mercantil, durante cuánto tiempo hay que conservar los registros y su situación de facturación electrónica en 2026."
+    ],
+    "items": [
+      "Las reglas cubren facturas con tipo general, reducido, tipo cero y exentas, facturas de un negocio no registrado a efectos de IVA, la autoliquidación del IVA entre empresas de la UE, las exportaciones fuera del ámbito del IVA y la conversión local del IVA en una factura en moneda extranjera.",
+      "Las opciones marcadas como <strong>(no compatible)</strong>, como la contabilidad de caja, el régimen de tipo fijo, los regímenes de margen, los grupos de IVA, la autofacturación e Irlanda del Norte, no se pueden usar para emitir un documento.",
+      "Reino Unido: el IVA con tipo general también necesita una política de punto impositivo fechada con pruebas. Esta página indica si hay una registrada y no puede añadirla. Sin ella, no se puede emitir una factura del Reino Unido con tipo general.",
+      "República Checa: las personas responsables de la operación y del asiento contable registran cada una una declaración antes de que se pueda emitir un documento.",
+      "Cuando un país exige facturas electrónicas estructuradas, la tarjeta lo indica. Compruébalo antes de confiar en un PDF en ese país."
+    ]
+  },
+  "drafts": {
+    "title": "Escribe un borrador de factura",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Facturas</strong> y elige <strong>Nueva factura</strong>. El mismo botón está en el resumen de Finanzas. Los valores predeterminados del emisor pueden rellenar la moneda, la fecha de emisión, la fecha de vencimiento y las condiciones de pago.",
+      "En <strong>Partes</strong>, elige <strong>Elegir a quién facturar</strong>. Añade un pagador si otra persona paga, y un contacto de entrega si vas a enviar el PDF por correo. El contacto de entrega necesita una dirección de correo.",
+      "Para el nombre que aparece en el documento, escríbelo o elige <strong>Copiar el nombre actual a este borrador</strong>.",
+      "En <strong>Documento</strong>, comprueba la moneda, las fechas previstas de emisión y vencimiento, las condiciones de pago y los datos del emisor.",
+      "En <strong>Líneas</strong>, elige <strong>Añadir línea</strong>. Indica en cada línea una descripción, la cantidad, el precio unitario, el descuento (0 si no hay) y el cálculo del impuesto: <strong>Sin cálculo de impuestos</strong>, <strong>Impuesto añadido al neto</strong> o <strong>Impuesto incluido en el precio</strong>.",
+      "Para guardar con el borrador un archivo de respaldo, abre <strong>Documentos vinculados</strong>, elige un archivo existente que puedas leer, previsualízalo y elige <strong>Vincular este archivo</strong>."
+    ],
+    "after": [
+      "No hay botón de guardar. Los cambios se guardan cuando todos los campos obligatorios son válidos, y el mensaje encima del borrador indica si están guardados. Si un guardado anterior tiene un resultado desconocido, elige <strong>Comprobar el estado de guardado</strong>. Si otra persona guardó otra versión, elige <strong>Continuar desde la versión guardada</strong> y copia de nuevo los cambios que aún quieras de las que se conservan abajo.",
+      "Un borrador no crea ninguna factura ni ningún importe adeudado. Para eliminarlo, elige <strong>Eliminar borrador</strong> en <strong>Acciones</strong>. Un borrador eliminado no se puede recuperar.",
+      "Los agentes y los programas conectados pueden preparar trabajo de Finanzas para que lo revises. Consulta <financeAgents>Xero, el agente CFO y las aprobaciones de Finanzas</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Prepara una factura numerada y confirma la emisión",
+    "steps": [
+      "Abre el borrador guardado y elige <strong>Revisar la factura guardada</strong>. Responde a las preguntas sobre el destinatario, la operación, el impuesto y las fechas, y elige la serie de numeración. Elige <strong>Comprobar estos datos</strong>.",
+      "Elige <strong>Preparar documento numerado</strong>. Esto reserva el número y fija los datos que revisaste. La factura todavía no está emitida.",
+      "Elige <strong>Abrir preparación numerada</strong>, o búscala más tarde en <strong>Listas para emitir</strong>. Elige <strong>Descargar PDF definitivo</strong>.",
+      "Envía el PDF o da acceso a él al cliente en la fecha de emisión que figura en el documento (UTC). Puedes enviarlo por correo desde Nessie, como se describe más abajo.",
+      "Si lo enviaste de otra forma, elige <strong>Vincular evidencia original</strong> y selecciona una declaración JSON adjunta a un ticket de este equipo. Registra cuándo y cómo se envió al destinatario el PDF exacto o cuándo pudo acceder a él. <strong>Descargar plantilla de evidencia vacía</strong> te da la estructura que hay que rellenar. Después elige <strong>Registrar esta evidencia</strong>.",
+      "En un documento checo que exige declaraciones, cada persona responsable usa <strong>Descargar mi declaración</strong>, adjunta su archivo JSON a un ticket del equipo y registra su propia aceptación.",
+      "Elige <strong>Finalizar emisión</strong> y después <strong>Confirmar emisión</strong>. Usa <strong>Abrir documento emitido</strong> para comprobar el resultado."
+    ],
+    "after": [
+      "Finanzas cuenta la factura como emitida solo cuando confirmas. Confirmar no envía nada. La emisión necesita un envío registrado o acceso del destinatario en la fecha de emisión, así que planifica enviar el PDF ese día.",
+      "Una factura emitida aparece en <strong>Todas las emitidas</strong>. Ábrela para ver los importes, sus disputas y <strong>Descargar PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Enviar el PDF por correo",
+    "text": [
+      "Necesitas un buzón en <strong>Mail</strong> compartido con el equipo, un contacto de entrega con una dirección de correo en el borrador, y hoy tiene que ser la fecha de emisión del PDF (UTC)."
+    ],
+    "steps": [
+      "En la preparación numerada, descarga el PDF fijado y elige <strong>Enviar el PDF por correo</strong>.",
+      "Elige un buzón del equipo y comprueba el destinatario, el asunto, el adjunto y el mensaje.",
+      "Elige <strong>Revisar correo</strong> y, después, <strong>Enviar correo</strong>.",
+      "Si el servidor de correo aceptó el email pero Finanzas todavía no lo ha guardado, elige <strong>Registrar el envío</strong>. Después vuelve a la preparación y confirma la emisión."
+    ],
+    "after": [
+      "Si el resultado no está claro, elige <strong>Comprobar estado de envío</strong> antes de enviar otra copia. Es posible que el servidor de correo ya lo haya aceptado."
+    ]
+  },
+  "credits": {
+    "title": "Abonar o anular una factura",
+    "text": [
+      "Una factura emitida se corrige con una nota de crédito. Para anular una factura, abona todo el importe pendiente. La factura original y los pagos se mantienen en el historial."
+    ],
+    "steps": [
+      "Abre la factura emitida y elige <strong>Revisar la nota de crédito</strong>.",
+      "Indica el motivo, selecciona las líneas que vas a reducir e introduce cada reducción. Elige <strong>Comprobar estos datos</strong>.",
+      "Elige <strong>Preparar documento numerado</strong> y, después, descárgalo, envíalo y finalízalo igual que una factura.",
+      "Abre la nota de crédito emitida desde <strong>Finanzas</strong> › <strong>Notas de abono</strong>. Elige <strong>Asignar a una factura</strong> para usar el abono, o <strong>Registrar un reembolso observado</strong> para el dinero que ya has devuelto."
+    ],
+    "after": [
+      "Emitir una nota de crédito, aplicarla y devolver dinero son pasos distintos. El abono que no has asignado no paga una factura, y el registro de un reembolso no envía ningún dinero."
+    ]
+  },
+  "payments": {
+    "title": "Registrar un pago y aplicarlo a facturas",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Pagos recibidos</strong> y elige <strong>Registrar dinero recibido</strong>.",
+      "Elige el deudor original, es decir, el cliente que debe el dinero. Si pagó otra persona, indica quién pagó realmente.",
+      "Introduce el importe, la moneda y la fecha de la transacción. Elige <strong>Elegir prueba</strong>, escribe la referencia del extracto bancario o del recibo en efectivo y elige <strong>Usar esta referencia</strong>.",
+      "Elige <strong>Revisar registro</strong> y, después, <strong>Confirmar registro</strong>.",
+      "Abre el pago y elige <strong>Asignar a una factura</strong>. Elige la factura, introduce todo o parte del dinero y la fecha, revisa y confirma. Si sabes cuánto de esta asignación está en disputa, indícalo. Deja el campo vacío si no lo sabes."
+    ],
+    "after": [
+      "Nada se asigna automáticamente. El dinero que no has asignado sigue disponible, y solo puedes aplicarlo a facturas del mismo deudor, emisor y moneda.",
+      "Para corregir una asignación, elige <strong>Revertir asignación completa</strong>, indica el motivo y asigna de nuevo. Para registrar el dinero que ya has devuelto de la cantidad no usada, elige <strong>Registrar un reembolso observado</strong>.",
+      "Si Nessie no puede confirmar el resultado de un registro, elige <strong>Comprobar el resultado original</strong> antes de volver a intentarlo, para no registrar nada dos veces."
+    ]
+  },
+  "disputes": {
+    "title": "Registrar y resolver una disputa",
+    "steps": [
+      "Abre la factura emitida desde <strong>Finanzas</strong> › <strong>Facturas</strong> y elige <strong>Registrar disputa</strong>.",
+      "Introduce los importes en disputa por línea, la fecha de efecto, el motivo y dónde se comunicó, por ejemplo un correo o una llamada.",
+      "Cuando se resuelva, elige <strong>Resolver disputa</strong> y registra la fecha, el motivo y el origen."
+    ]
+  },
+  "balance": {
+    "title": "Consulta el saldo de un cliente",
+    "text": [
+      "Abre el cliente en <strong>Clientes</strong> y elige <strong>Finanzas</strong>.",
+      "<strong>Saldo de facturas</strong> es el importe que aún se debe en facturas emitidas. <strong>Saldo neto</strong> descuenta los pagos y abonos registrados para el mismo deudor que todavía no has aplicado. Un saldo neto negativo significa que el cliente tiene crédito a favor. Cada moneda aparece en su propia línea. Si no están disponibles todos los registros necesarios, Nessie indica que el saldo neto no está disponible.",
+      "Por ejemplo, una factura abierta de 120 £ y un pago de 50 £ que aún no has aplicado dan un saldo de facturas de 120 £ y un saldo neto de 70 £."
+    ]
+  },
+  "schedule": {
+    "title": "Ver qué vence y qué está vencido",
+    "text": [
+      "El <strong>Vencimientos contractuales</strong>, en la vista general de Finanzas y en la vista Finanzas de un cliente, agrupa lo que se debe según las fechas acordadas en tus facturas. Usa las fechas de vencimiento registradas, las asignaciones y las disputas. Los importes aparecen marcados como <strong>Vencidas</strong>, <strong>En disputa</strong> o <strong>Sin fecha de vencimiento</strong>.",
+      "Un importe no disputado que ha pasado su fecha de vencimiento cuenta como vencido cuando los registros permiten una única forma de repartir el saldo entre lo disputado y lo no disputado. Si son posibles varios repartos, el reparto queda sin resolver."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Borrador",
+        "meaning": "Una factura que estás redactando. No tiene número y no se debe nada."
+      },
+      {
+        "term": "Pendiente de emisión",
+        "meaning": "El número está reservado y el PDF está fijado, pero la emisión todavía no está registrada."
+      },
+      {
+        "term": "Emitida",
+        "meaning": "Finanzas ha registrado el documento como emitido."
+      },
+      {
+        "term": "Pendiente de cobro",
+        "meaning": "Lo que queda de una factura después de los pagos y abonos asignados a ella."
+      },
+      {
+        "term": "Disponible para asignar o reembolsar",
+        "meaning": "La parte de un pago o abono que todavía no has aplicado ni devuelto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Finanzas no crea enlaces de pago ni envía recordatorios de pago automáticamente.",
+      "Los saldos incluyen solo lo que está registrado en Nessie. Los libros llevados en otro lugar y los pagos que nadie ha registrado no se incluyen.",
+      "Una página de lista es una página de registros, así que no la leas como un total.",
+      "Finanzas muestra solo los registros del equipo seleccionado a los que tu acceso permite llegar. Los registros de cada entidad de negocio se mantienen separados."
+    ]
+  }
+}

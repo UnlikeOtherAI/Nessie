@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Wyślesz jedną wiadomość e-mail do krótkiej listy kontaktów, sprawdzisz, kto ją dostanie, zanim wyjdzie, i zobaczysz, co zostało wysłane. Przykład: kawiarnia Juniper Café informuje trzech stałych klientów, że w poniedziałek jest zamknięta."
+    ],
+    "items": [
+      "Kanał e-mail w wybranym zespole, który może wysyłać. Aby go utworzyć, <share>udostępnij adres e-mail swojemu zespołowi</share> albo <email>podłącz go</email>.",
+      "Aby utworzyć i wysłać partię, musisz zarządzać tym kanałem albo być właścicielem lub administratorem organizacji.",
+      "Karty klientów ustawione dla twojego zespołu. Dzieje się to automatycznie. Jeśli strona mówi inaczej, zobacz <crm>Kontakty i CRM</crm>.",
+      "Trzy adresy e-mail, które możesz otworzyć, żeby zobaczyć, jak wiadomość przychodzi."
+    ]
+  },
+  "contacts": {
+    "title": "1. Dodaj kontakty do listy",
+    "steps": [
+      "Otwórz <strong>Clients</strong>, naciśnij <strong>+</strong> obok <strong>Kontakty</strong> i wybierz <strong>Dodaj kontakty</strong>. W sekcji <strong>Sposób</strong> wybierz <strong>Wklej tekst</strong>.",
+      "W polu <strong>Text with people in it</strong> wpisz trzy wiersze, każdy z imieniem i jednym z twoich adresów: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> i <strong>Tom Reed</strong>. Naciśnij <strong>Znajdź kontakty</strong>. Nessie pokaże odczytane osoby, a przy każdej będzie znacznik.",
+      "W sekcji <strong>Dodaj do listy</strong> wybierz <strong>New list…</strong> i wpisz <strong>Stali klienci kawiarni</strong> w polu <strong>List name</strong>. Naciśnij <strong>Dodaj 3 do: Stali klienci kawiarni</strong>, a potem <strong>Gotowe</strong>."
+    ],
+    "after": [
+      "Lista pojawia się pod <strong>Kontakty</strong>. Samo dodanie osób nikomu nie wysyła wiadomości."
+    ]
+  },
+  "write": {
+    "title": "2. Napisz wiadomość",
+    "text": [
+      "Zamknięcie to coś, o czym ludzie muszą wiedzieć, dlatego ta partia używa celu <strong>Obsługa</strong>. Użyj <strong>Marketing</strong> do ofert i nowości; trafia ona tylko do osób, których zgoda na marketing jest potwierdzona."
+    ],
+    "steps": [
+      "Otwórz <strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Partie</strong> i naciśnij <strong>Nowa partia</strong>.",
+      "Wpisz <strong>Monday closure</strong> w polu <strong>Nazwę</strong>, wybierz swój kanał e-mail w polu <strong>Wyślij z</strong>, wybierz <strong>Stali klienci kawiarni</strong> w polu <strong>Do</strong> i ustaw <strong>Cel</strong> na <strong>Obsługa</strong>.",
+      "Zostaw <strong>Szablon</strong> na <strong>Napisz własną wiadomość</strong>. Wpisz <strong>Closed on Monday</strong> jako <strong>Temat</strong> i w treści wiadomości wpisz <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Naciśnij <strong>Utwórz szkic</strong>. Otworzy się strona partii i będzie zapisywać twoje zmiany na bieżąco."
+    ]
+  },
+  "send": {
+    "title": "3. Sprawdź i wyślij",
+    "steps": [
+      "Naciśnij <strong>Przejrzyj…</strong>. Nessie odczyta listę, a potem pokaże, kto dostanie wiadomość, kto nie i dlaczego, przykład z prawdziwym imieniem oraz szacunkowy koszt.",
+      "Przeczytaj przykład, a potem naciśnij <strong>Wyślij do 3 osób</strong>. Wysłanej wiadomości nie da się cofnąć."
+    ],
+    "after": [
+      "Wiadomości wychodzą po kilka na minutę. Możesz opuścić stronę."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Strona partii liczy wysłane wiadomości, a <strong>Odbiorcy</strong> pokazuje każdą osobę i to, co się z nią stało. Gdy wszystkie trzy będą miały status <strong>Wysłane</strong>, zajrzyj do swoich trzech skrzynek. Wysłane znaczy, że wiadomość została przekazana dostawcy poczty; e-mail nie potwierdza doręczenia."
+    ],
+    "items": [
+      "<strong>Twojego kanału nie ma na liście w polu Wyślij z.</strong> Nie może jeszcze wysyłać albo nie możesz na nim odpowiadać. <channel>Podłącz adres e-mail</channel> wyjaśnia, jak adres zespołu zaczyna wysyłać.",
+      "<strong>Ktoś ma status Nie wysłano.</strong> Powód stoi obok jego nazwiska, na przykład brak numeru lub adresu albo to, że w ciągu ostatnich 24 godzin dostał inną partię. Więcej w <follow>Śledź partię podczas wysyłania</follow>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<templates>Przechowuj treści w szablonach</templates>",
+      "<outbox>Sprawdzaj wiadomości przygotowane przez agenta, jedną po drugiej</outbox>",
+      "<inbox>Odpowiadaj na wiadomości w skrzynce Clients</inbox>",
+      "<newsletter>Wyślij swój pierwszy newsletter</newsletter>"
+    ]
+  }
+}

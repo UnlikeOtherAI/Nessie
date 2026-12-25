@@ -69,7 +69,7 @@
       "Omple el <strong>Nom</strong>, <strong>Per a què serveix</strong> i <strong>Escrita primer en</strong>, i després prem <strong>Crea la plantilla</strong>.",
       "Escriu el text per a cada canal. Un SMS pot tenir fins a 1.600 caràcters; un correu té un assumpte i un missatge.",
       "Prem <strong>Afegeix una llengua</strong>, o fes servir <strong>Tradueix…</strong> a la primera llengua, per afegir les altres.",
-      "Per a WhatsApp, obre el menú del text i tria <strong>Envia per a aprovació</strong>. Meta comprova cada text de WhatsApp abans que pugui obrir una conversa."
+      "Un text de WhatsApp té <strong>Envia per aprovar</strong> al seu menú. No funciona amb un número de WhatsApp connectat sota <channels>Canals de clients</channels>."
     ],
     "after": [
       "Una plantilla també es pot posar en una resposta de la safata d'entrada amb <strong>Insereix una plantilla</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Un lot arriba com a màxim a 500 persones, i ningú no rep més d'un lot en 24 hores.",
       "Els SMS de màrqueting porten una línia per donar-se de baixa, i els correus de màrqueting un enllaç de baixa, afegits per a tu.",
-      "Pots configurar lots de WhatsApp i aconseguir que s'aproven les seves plantilles, però els lots de WhatsApp encara no s'entreguen. Fes servir de moment SMS o correu.",
+      "Els lots de WhatsApp encara no s’envien, i un número de WhatsApp connectat sota <channels>Canals de clients</channels> no pot obtenir textos aprovats. De moment, fes servir text o correu electrònic.",
       "La Safata de sortida funciona per als canals de SMS i de correu. L'Assistent personal no prepara missatges de la Safata de sortida; ho fa un agent del canal."
     ]
   }

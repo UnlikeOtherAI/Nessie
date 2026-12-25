@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Ibda sejħa tal-video minn konverżazzjoni u Nessie jsejjaħ lin-nies fiha. Is-sejħa nnifisha tiġri fis-servizz tal-laqgħat li t-tim tiegħek juża: Google Meet, Jitsi jew Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "text": [
+      "Iftaħ kanal jew messaġġ dirett u agħfas <strong>Ibda sejħa</strong> fil-header. Waqt li sejħa tkun qed tiġri, l-istess buttuna taqra <strong>Ingħaqad mas-sejħa</strong>. Tista' wkoll titlob lill-Assistent Personali tiegħek biex jibda sejħa."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Trid tkun membru tal-konverżazzjoni, u jeħtieġ mill-inqas persuna oħra. Nota lilek innifsek ma għandhiex buttuna tas-sejħa.",
+      "F'konverżazzjoni ma' aġent il-buttuna hija <strong>Sejjaħ lill-assistent tiegħek</strong>, li hija sejħa bil-vuċi ma' l-aġent. Ara <voice>sejħiet bil-vuċi</voice>.",
+      "It-tim tiegħek jeħtieġ servizz tas-sejħiet, u xi servizzi jeħtieġu li l-kont tiegħek ikun konness. Ara t-taqsimiet hawn taħt."
+    ]
+  },
+  "start": {
+    "title": "Ibda sejħa",
+    "steps": [
+      "Iftaħ il-konverżazzjoni u agħfas <strong>Ibda sejħa</strong>.",
+      "It-tieqa <strong>Sejħa bdiet</strong> turi s-servizz li qed jintuża u <strong>Qed nistennew tweġibiet</strong> filwaqt li l-oħrajn qed jiġu msejjħa.",
+      "Agħfas <strong>Ingħaqad mas-sejħa</strong> biex tiftaħ il-laqgħa. <strong>Ikkopja l-link</strong> tikkopja l-indirizz tagħha."
+    ],
+    "items": [
+      "<strong>Tweġibiet</strong> juri lil kull persuna bħala <strong>Qed nistennew tweġiba</strong>, <strong>Aċċettata</strong>, <strong>Miċħuda</strong>, <strong>Ma wieġbitx</strong> jew <strong>Ikkanċellat</strong>.",
+      "<strong>Ikkanċella s-sejħa</strong> twaqqaf is-sejħa qabel ma jkun hemm min daħal. <strong>Ttemm is-sejħa</strong> ttemm sejħa li tkun għadha qed issir.",
+      "Kanal għandu sejħa waħda fil-ħin. Jekk diġà qed tiġri waħda, <strong>Hemm sejħa diġà għaddejja</strong> toffri <strong>Ingħaqad mas-sejħa eżistenti</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Wieġeb jew ċaħad sejħa",
+    "text": [
+      "Kull persuna oħra fil-konverżazzjoni tiġi msejħa. Tidher tieqa <strong>Sejħa li tidħol</strong> fuq kull skrin ta' Nessie li jkollhom miftuħ, bil-ringtone, u t-telefon jew il-browser tagħhom jistgħu juru allert."
+    ],
+    "steps": [
+      "Aqra min beda s-sejħa u f'liema kanal.",
+      "Agħfas <strong>Aċċetta</strong> biex tiftaħ il-laqgħa, jew <strong>Ċaħad</strong> biex tgħid li m'intix se tingħaqad."
+    ],
+    "after": [
+      "Ir-ringtone jibqa' skut matul il-modalità Focus u s-sigħat ta' kwiet. Jekk is-sejħa diġà tkun miftuħa, it-tieqa tgħid dan u tista' xorta tingħaqad mill-link."
+    ]
+  },
+  "missed": {
+    "title": "Sib sejħa mitlufa",
+    "text": [
+      "Sejħa tirrinja għal 45 sekonda, sakemm l-installazzjoni tiegħek ma tkunx issettjata b'mod ieħor. Jekk ħadd ma jaċċetta f'dak iż-żmien, is-sejħa titqies bħala mitlufa: messaġġ <strong>Sejħa mitlufa</strong> jidher fil-kanal u n-nies li ma wieġbux jirċievu allert. Il-link jibqa' disponibbli sakemm il-laqgħa tkun għadha qed tiġri."
+    ]
+  },
+  "provider": {
+    "title": "Agħżel is-servizz tas-sejħiet",
+    "text": [
+      "Sid jew amministratur tal-organizzazzjoni jagħżel is-servizz għal kull tim. Tim ġdid jibda b'Google Meet, allura sakemm xi ħadd ma jbiddel dan, il-persuna li tibda sejħa teħtieġ kont Google konness."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong>, imbagħad <strong>Timijiet</strong>, u agħżel it-tim.",
+      "Fuq <strong>Ġenerali</strong>, sib <strong>Sejħiet</strong>.",
+      "Agħżel is-servizz. Is-sejħiet il-ġodda f'dak it-tim jużawh."
+    ],
+    "after": [
+      "Jitsi ma jeħtieġ l-ebda kont. Google Meet u Microsoft Teams jiġu offruti biss meta l-installazzjoni tiegħek ta' Nessie tkun issettjata għalihom."
+    ]
+  },
+  "connect": {
+    "title": "Ikkonnetti Google jew Microsoft",
+    "text": [
+      "Meta t-tim tiegħek juża Google Meet jew Microsoft Teams, il-persuna li tibda s-sejħa teħtieġ il-kont tagħha konness, għax il-laqgħa tinħoloq f'dak il-kont. In-nies li huma mistiedna biss jeħtieġu l-link."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Jekk Nessie jistaqsi, agħfas <strong>Ikkonnetti Google</strong> u ippermetti li joħloq links ta' Google Meet. Ara <accounts>kontijiet konnessi</accounts>.",
+      "<strong>Microsoft Teams.</strong> Agħfas <strong>Ikkonnetti Microsoft</strong>. Laqgħat ta' Teams jeħtieġu kont tax-xogħol jew tal-iskola. Kull laqgħa tiġi bookjata għal siegħa, u tista' tingħaqad wara dak iż-żmien.",
+      "Jekk tkun konnettejt aktar minn kont Microsoft wieħed, iskonnettja dak li ma tridx jintuża."
+    ]
+  },
+  "meetings": {
+    "title": "Aqra karta ta' laqgħa",
+    "text": [
+      "Laqgħa li aġent jippubblika f'konverżazzjoni tidher bħala karta mmarkata <strong>Online</strong> jew <strong>Fil-persuna</strong>. Tgħodd it-tweġibiet bħala <strong>Aċċettata</strong>, <strong>Miċħuda</strong>, <strong>Forsi</strong> u <strong>Ma wieġbitx</strong>. Biex torganizza laqgħa int stess, uża l-<calendar>kalendarju tat-tim</calendar>."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Sejħa",
+        "meaning": "Laqgħa tal-video f'ħin reali mibdija minn konverżazzjoni."
+      },
+      {
+        "term": "Servizz tas-sejħiet",
+        "meaning": "Google Meet, Jitsi jew Microsoft Teams, fejn issir il-laqgħa."
+      },
+      {
+        "term": "Irrinjar",
+        "meaning": "Il-ħin qasir li fih in-nies l-oħra jiġu mitluba jaċċettaw jew jiċħdu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Nessie joħloq il-link u jagħmel l-irrinjar. Il-laqgħa tinfetaħ fis-servizz tas-sejħiet, allura Nessie ma jgħaddix jew jirrekordjax il-ħoss jew l-istampa tagħha. Ir-rekordjar, jekk ikun hemm, huwa karatteristika ta' dak is-servizz.",
+      "Nessie iżomm nota ta' min kien mistieden għal sejħa u kif wieġeb.",
+      "Biex titkellem ma' aġent bil-vuċi, ara <voice>sejħiet bil-vuċi</voice>."
+    ]
+  }
+}

@@ -173,5 +173,30 @@
     "after": [
       "Alleen mensen met toestemming om het dashboard te verwijderen zien deze actie. Verwijderen haalt het dashboard, het gedeelde gesprek en de geplande updates permanent weg."
     ]
+  },
+  "dataSources": {
+    "title": "Waar de gegevens van een dashboard vandaan komen",
+    "text": [
+      "Een widget leest uit een bron. Een dashboard kan drie soorten gegevens gebruiken."
+    ],
+    "items": [
+      "De eigen tickets van het project. Vraag het aan Dashboardontwerper; er is geen koppeling of token nodig.",
+      "Een gekoppelde dienst, gelezen via HTTPS. Die kan volgens een schema worden ververst.",
+      "Een bestand dat je in het gesprek bijvoegt. Het is een statische import: het toont het bestand zoals het was en wordt niet ververst."
+    ],
+    "after": [
+      "Voeg je zelf een widget toe en is er niets om uit te kiezen, dan zegt het paneel <strong>Nog geen gegevensbronnen gekoppeld</strong>. Vraag Dashboardontwerper om een bron aan te maken, of kies <strong>Apps en koppelingen openen</strong> om eerst <connections>een app te koppelen</connections>.",
+      "Als een dashboard naast een gesprek openstaat, toont <strong>Bronnotities</strong> eronder elke bron die je mag zien en markeert die als <strong>HTTPS-bron</strong> of <strong>statische import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Een dashboard hernoemen",
+    "steps": [
+      "Open het dashboard en kies de naam bovenaan.",
+      "Typ de nieuwe naam en druk op Enter. Escape behoudt de oude naam. In de apps voor telefoon en tablet kies je <strong>Dashboard hernoemen</strong> in het menu rechtsboven."
+    ],
+    "after": [
+      "Hernoemen kan de persoon die het dashboard heeft gemaakt, en eigenaars en beheerders van de organisatie. Dashboards van een gearchiveerd project kunnen niet worden hernoemd."
+    ]
   }
 }

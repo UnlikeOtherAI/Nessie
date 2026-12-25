@@ -43,20 +43,76 @@
       "useWhen": "Fes-la servir quan vulguis que l'agent"
     },
     "rows": [
-      ["<strong>Incorporació de CTO</strong><br/><code>cto-onboarding</code>", "Configuració", "Explori els repositoris, taulers i documents del projecte, faci només les preguntes que falten i redacti o actualitzi els manuals <code>development.md</code> d'equip i de projecte."],
-      ["<strong>Pregunta’m</strong><br/><code>grill-me</code>", "Planificació", "Et fa una entrevista completa sobre un projecte nou amb targetes de preguntes, i després escriu un resum del projecte, un registre de decisions i una arquitectura als seus Documents."],
-      ["<strong>Qüestionament amb documents</strong><br/><code>grill-with-docs</code>", "Planificació", "T'entrevisti a fons per resoldre ambigüitats de disseny abans de programar, basant-se en els documents i el codi existents."],
-      ["<strong>A especificació</strong><br/><code>to-spec</code>", "Planificació", "Converteixi una conversa alineada en una especificació de producte concisa i comprovable amb límits i exemples clars."],
-      ["<strong>A tiquets</strong><br/><code>to-tickets</code>", "Planificació", "Divideixi una especificació aprovada en tiquets petits i verificables de manera independent en un tauler de projecte."],
-      ["<strong>Disseny de la base de codi</strong><br/><code>codebase-design</code>", "Arquitectura", "Disseny límits de mòduls nets i reutilitzi pantalles i utilitats existents abans d'escriure codi nou."],
-      ["<strong>Implementació</strong><br/><code>implement</code>", "Construcció", "Construeixi un tiquet acordat de principi a fi amb desenvolupament guiat per proves, verificació real i un pull request net a Nessie Computer o T3 Code."],
-      ["<strong>Diagnòstic d'errors</strong><br/><code>diagnosing-bugs</code>", "Depuració", "Reprodueixi una fallada o regressió primer amb una prova que falli, aïlli la causa arrel i la corregeixi definitivament."],
-      ["<strong>Revisió de codi</strong><br/><code>code-review</code>", "Revisió", "Executi una revisió crítica d'alt senyal fent servir els revisors configurats, models de diferents famílies i regles desades abans de fusionar."],
-      ["<strong>Retrospectiva d'enginyeria</strong><br/><code>retro</code>", "Aprenentatge", "Inspeccioni les traces d'execucions recents, el feedback dels PR i les regles desades per eliminar friccions, verificar lliçons i retirar regles obsoletes."],
-      ["<strong>Connectar Sentry</strong><br/><code>connect-sentry</code>", "Observabilitat", "Et guiï per connectar els webhooks de fallades de Sentry i les consultes d'incidències només de lectura directament a un projecte."],
-      ["<strong>Connectar Clients amb el producte</strong><br/><code>connect-clients-to-product</code>", "Comentaris", "Enllaci converses de clients de Nessie Clients amb el backlog d'enginyeria respectant els límits de privadesa."],
-      ["<strong>Connectar senyals</strong><br/><code>connect-signals</code>", "Observabilitat", "Connecti el seguiment d'errors, els informes de fallades, la supervisió de servidors, l'analítica de producte i la verificació en directe per cobrir les mancances del Resum."],
-      ["<strong>Guardià de promeses</strong><br/><code>promise-keeper</code>", "Qualitat", "Defineixi promeses mesurables de fiabilitat, velocitat o cost amb comprovacions objectives i configuri revisions periòdiques per mantenir-les."]
+      [
+        "<strong>Incorporació de CTO</strong><br/><code>cto-onboarding</code>",
+        "Configuració",
+        "Explori els repositoris, taulers i documents del projecte, faci només les preguntes que falten i redacti o actualitzi els manuals <code>development.md</code> d'equip i de projecte."
+      ],
+      [
+        "<strong>Pregunta’m</strong><br/><code>grill-me</code>",
+        "Planificació",
+        "Et fa una entrevista completa sobre un projecte nou amb targetes de preguntes, i després escriu un resum del projecte, un registre de decisions i una arquitectura als seus Documents."
+      ],
+      [
+        "<strong>Qüestionament amb documents</strong><br/><code>grill-with-docs</code>",
+        "Planificació",
+        "T'entrevisti a fons per resoldre ambigüitats de disseny abans de programar, basant-se en els documents i el codi existents."
+      ],
+      [
+        "<strong>A especificació</strong><br/><code>to-spec</code>",
+        "Planificació",
+        "Converteixi una conversa alineada en una especificació de producte concisa i comprovable amb límits i exemples clars."
+      ],
+      [
+        "<strong>A tiquets</strong><br/><code>to-tickets</code>",
+        "Planificació",
+        "Divideixi una especificació aprovada en tiquets petits i verificables de manera independent en un tauler de projecte."
+      ],
+      [
+        "<strong>Disseny de la base de codi</strong><br/><code>codebase-design</code>",
+        "Arquitectura",
+        "Disseny límits de mòduls nets i reutilitzi pantalles i utilitats existents abans d'escriure codi nou."
+      ],
+      [
+        "<strong>Implementació</strong><br/><code>implement</code>",
+        "Construcció",
+        "Construeixi un tiquet acordat de principi a fi amb desenvolupament guiat per proves, verificació real i un pull request net a Nessie Computer o T3 Code."
+      ],
+      [
+        "<strong>Diagnòstic d'errors</strong><br/><code>diagnosing-bugs</code>",
+        "Depuració",
+        "Reprodueixi una fallada o regressió primer amb una prova que falli, aïlli la causa arrel i la corregeixi definitivament."
+      ],
+      [
+        "<strong>Revisió de codi</strong><br/><code>code-review</code>",
+        "Revisió",
+        "Executi una revisió crítica d'alt senyal fent servir els revisors configurats, models de diferents famílies i regles desades abans de fusionar."
+      ],
+      [
+        "<strong>Retrospectiva d'enginyeria</strong><br/><code>retro</code>",
+        "Aprenentatge",
+        "Inspeccioni les traces d'execucions recents, el feedback dels PR i les regles desades per eliminar friccions, verificar lliçons i retirar regles obsoletes."
+      ],
+      [
+        "<strong>Connectar Sentry</strong><br/><code>connect-sentry</code>",
+        "Observabilitat",
+        "Et guiï per connectar els webhooks de fallades de Sentry i les consultes d'incidències només de lectura directament a un projecte."
+      ],
+      [
+        "<strong>Connectar Clients amb el producte</strong><br/><code>connect-clients-to-product</code>",
+        "Comentaris",
+        "Enllaci converses de clients de Nessie Clients amb el backlog d'enginyeria respectant els límits de privadesa."
+      ],
+      [
+        "<strong>Connectar senyals</strong><br/><code>connect-signals</code>",
+        "Observabilitat",
+        "Connecti el seguiment d'errors, els informes de fallades, la supervisió de servidors, l'analítica de producte i la verificació en directe per cobrir les mancances del Resum."
+      ],
+      [
+        "<strong>Guardià de promeses</strong><br/><code>promise-keeper</code>",
+        "Qualitat",
+        "Defineixi promeses mesurables de fiabilitat, velocitat o cost amb comprovacions objectives i configuri revisions periòdiques per mantenir-les."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "Efecte i àmbit"
     },
     "rows": [
-      ["<strong>Habilitats de l'agent</strong><br/>Explora el catàleg i defineix Disponible, Sempre o Exclosa per habilitat", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lectura / Escriptura<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Manuals d'enginyeria</strong><br/>Llegeix, redacta i sol·licita la publicació de <code>development.md</code> d'equip o de projecte", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lectura / Escriptura<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Preferències de models de Dev</strong><br/>Llegeix els models descoberts i actualitza els models predeterminats de codificació i revisió", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lectura / Escriptura<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Estat i comprovacions del Resum del projecte</strong><br/>Llegeix les 4 targetes de senyals i mancances de traçabilitat, descarta/restaura comprovacions i resol regles amb regressió", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lectura / Escriptura<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Regles d'enginyeria recordades</strong><br/>Llista, registra, verifica (mantinguda o repetida) i retira regles de projecte o d'equip", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lectura / Escriptura / Eliminació<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Diagnòstics de retrospectiva amb traces</strong><br/>Inspecciona punts calents d'errors d'eines, bucles de reintents i impacte abans/després de les regles", "<code>nessie_retro_run_traces</code>", "Lectura<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Habilitats de l'agent</strong><br/>Explora el catàleg i defineix Disponible, Sempre o Exclosa per habilitat",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lectura / Escriptura<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Manuals d'enginyeria</strong><br/>Llegeix, redacta i sol·licita la publicació de <code>development.md</code> d'equip o de projecte",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lectura / Escriptura<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Preferències de models de Dev</strong><br/>Llegeix els models descoberts i actualitza els models predeterminats de codificació i revisió",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lectura / Escriptura<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Estat i comprovacions del Resum del projecte</strong><br/>Llegeix les 4 targetes de senyals i mancances de traçabilitat, descarta/restaura comprovacions i resol regles amb regressió",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lectura / Escriptura<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Regles d'enginyeria recordades</strong><br/>Llista, registra, verifica (mantinguda o repetida) i retira regles de projecte o d'equip",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lectura / Escriptura / Eliminació<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnòstics de retrospectiva amb traces</strong><br/>Inspecciona punts calents d'errors d'eines, bucles de reintents i impacte abans/després de les regles",
+        "<code>nessie_retro_run_traces</code>",
+        "Lectura<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sessions de programació</strong><br/>Llegeix les sessions de T3, inicia i organitza fils, i demana d’importar l’historial anterior de T3. L’aprovació, la inscripció i la confirmació a l’ordinador es mantenen a tu",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Lectura / Escriptura<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Enumera els builds de l’equip i llegeix-ne un. Només algú amb control pot aturar un build, a la seva pàgina de Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Lectura<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Exemple: audita i ajusta un projecte des de Claude Code o Codex",
     "recipeSteps": [

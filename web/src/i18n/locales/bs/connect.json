@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Prijavite se svojim uobičajenim Nessie računom, odaberite tim i pregledajte dozvole koje dajete ChatGPT-u. U tom timu možete zatražiti da pronađe projekt, ažurira tiket, prikaže popis dokumenata i pročita ih, izradi ili uredi nacrt dokumenta, uredi proračunsku tabelu, pronađe podatke o klijentu, pročita dolazne poruke klijenata ili pripremi nacrt biltena. Možete pripremiti i naknadnu poruku u odlaznoj pošti ili pronaći kanal ili postojeći telefonski broj tima.",
     "dev": "Ako aplikaciji ChatGPT date dozvolu za čitanje u odjeljku Dev, možete provjeriti status sesije programiranja ili pitati „Koji računar radi na kojem tiketu?“ Za pokretanje ili izmjenu sesije otvorite Nessie.",
-    "limits": "Aplikacija za ChatGPT ne može slati poruke potencijalnim klijentima, kupovati telefonske brojeve, vršiti plaćanja ni pokretati sesije programiranja ili agente. Da biste je sami povezali, dodajte novi prilagođeni server u ChatGPT.",
+    "limits": "Koraci ispod koriste adresu Nessie aplikacije za ChatGPT, koja završava na <code>/mcp/chatgpt</code> i nudi kraći skup alata: ne može slati slanje poruka, kupovati telefonske brojeve, vršiti plaćanja niti pokretati sesije kodiranja ili agente. Opšta adresa pod <address>Adresa</address> je druga, za prilagođene konektore, sa svim odjeljcima alata. Da sami povežete ChatGPT aplikaciju, dodajte novi prilagođeni server u ChatGPT.",
     "steps": [
       "Otvorite <plugins>ChatGPT dodatke</plugins>, izaberite dugme plus, zatim <strong>Dodaj prilagođeni MCP server</strong>.",
       "Nazovite ga <strong>Nessie</strong>, i pod <strong>Veza</strong> unesite <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Šta odlučujete kad se povezujete",
     "intro": "U pregledniku odaberite tim prema nazivu organizacije i slici ili inicijalima tima. Na <strong>Poveži program</strong> provjerite nalog, tim i adresu povratka. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
     "items": [
-      "<strong>Šta sme raditi.</strong> U početku su označene sve tražene dozvole. Uklonite kvačicu da ih odaberete pojedinačno ili označite sve pa uklonite one koje ne želite dati. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo tražiti, a vi odobravate svaki pojedinačno.",
+      "<strong>Šta sme raditi.</strong> Ako aplikacija ne traži dozvole za odobrenje, <strong>Sve tražene dozvole</strong> je označeno. Odznačite ga da birate dozvole jednu po jednu, počevši od prazne liste. Ako aplikacija traži i dozvole za odobrenje, to polje se ne prikazuje: svaka dozvola je navedena, s odobrenjima odznačenim, a ostale označene. <strong>Označi sve</strong> i <strong>Poništi sve</strong> mijenjaju svaku dozvolu osim onih za odobrenje. Objavljivanje dokumenta nikada nije dozvola: aplikacija može samo tražiti, a vi odobravate svaki zahtjev.",
       "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutnim timom ili izaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se kasnije pridružite. Aplikacija radi u jednom timu odjednom i pravila svakog tima se primjenjuju."
     ],
     "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija ne ostane 90 dana bez korištenja. Svako korištenje aplikacije ponovo pokreće 90 dana."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Šta može raditi",
     "items": [
-      "<strong>Tiketi:</strong> pronaći projekte i table, kreirati, uređivati i pomjerati tikete, komentarisati, prilagati datoteke, povezivati dokumente koje možete čitati i upravljati oznakama, tipovima tiketa i spiskovima zadataka.",
+      "<strong>Projekti i tiketi:</strong> pronalaze projekte i table, kreiraju, uređuju i premještaju tikete, komentarišu, prilažu datoteke, povezuju dokumente koje možete čitati, i upravljaju oznakama, tipovima tiketa i kontrolnim listama.",
       "<strong>Dokumenti:</strong> čitati vaše prostore znanja, pisati i uređivati dokumente i spreadsheets, i tražiti od vas da objavite jedan.",
-      "<strong>Klijenti:</strong> čitajte dozvoljene razgovore i kontakte korisnika, upravljajte razgovorima i listama te pripremajte biltene ili obraćanja. Odgovori korisnika i slanje obraćanja zahtijevaju <strong>Pošalji poruku korisnicima</strong>. Slanje biltena ostaje osobi.",
-      "<strong>Agenti:</strong> čitajte agente koje vidite i kako su postavljeni. Sa <strong>Kreiranje i izmjena agenata</strong> možete i kreirati agente i mijenjati one koje smijete uređivati."
+      "<strong>Tabele:</strong> čitaju i mijenjaju tabele vašeg tima i uvoze ili izvoze CSV ili Excel datoteke, tamo gdje su timske baze podataka uključene.",
+      "<strong>Pošta:</strong> pretražuju i čitaju sandučiće koje označite, a organizuju, pišu nacrte ili šalju samo tamo gdje to također dozvolite.",
+      "<strong>Kanali:</strong> čitaju i pretražuju vaše nepročitane poruke, niti i direktne poruke, označavaju ih kao pročitane i objavljuju poruke u vaše ime.",
+      "<strong>Kalendar:</strong> vide kada su ljudi slobodni, koliko to dijele, mijenjaju vaše radno vrijeme i odsustva, i zakazuju sastanke i događaje Nessie kalendara.",
+      "<strong>Klijenti:</strong> čitaju i upravljaju dozvoljenim razgovorima, kontaktima, listama i kanalima, a s <strong>Pošalji poruke kupcima</strong> šalju odgovore, slanje poruka i newslettere, uključujući pripremljene nacrte u Outbox-u, iako e-poruku iz privatnog sandučeta ili s dokumentom koji još nije podijeljen šaljete sami.",
+      "<strong>Finansije:</strong> čitaju zapise i izvještaje koje dozvoljavaju vaše finansijske dozvole i pripremaju zapise i nacrte faktura, dok osoba i dalje uvozi izvode i odobrava finansijske radnje.",
+      "<strong>Odobrenja:</strong> vide zahtjeve koji čekaju vas i, ako to dozvolite, odobravaju ih ili odbijaju u vaše ime.",
+      "<strong>Agenti:</strong> čitaju agente koje možete vidjeti i kako je svaki podešen, a s <strong>Kreiranje i izmjena agenata</strong> također kreiraju agente i mijenjaju one koje smijete uređivati.",
+      "<strong>Sesije kodiranja:</strong> čitaju razgovore o kodiranju na povezanim računarima i, ako to dozvolite, pokreću i kontrolišu rad na kodu.",
+      "<strong>Web stranica:</strong> koriste stranice registrovane web stranice vašeg tima u hostovanom pregledaču."
     ],
     "phoneVerification": "Da potvrdite svoj broj telefona, otvorite link koji vam aplikacija da i unesite SMS kod u Nessie.",
-    "start": "Započnite razgovor nečim poput „spisak mojih Nessie projekata“."
+    "start": "Započnite razgovor nečim poput „spisak mojih Nessie projekata“.",
+    "sections": "Do čega aplikacija može doći zavisi i od vašeg pristupa i dijelova Nessiea koje imate u timu. <sections>Oblasti alata i odjeljci</sections> navodi svaki odjeljak i dozvolu koju treba."
   },
   "tools": {
     "heading": "Kako aplikacija pronalazi alate",

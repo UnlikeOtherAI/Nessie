@@ -6,12 +6,11 @@
       "<strong>Fragen Sie in der Unterhaltung.</strong> Sagen Sie einem Agenten, was er wann tun soll – „jeden Montag um 8:00 Uhr die Tickets der letzten Woche zusammenfassen“ –, und er legt den Zeitplan selbst an.",
       "Seite eines Agenten → <strong>Auslöser</strong>: was diesen Agenten weckt. Ein Organisationsinhaber oder Administrator sieht die teamweiten Auslöser des Agenten und die eigenen privaten; alle anderen sehen die Auslöser, die sie in ihren eigenen Gesprächen mit ihm eingerichtet haben. Einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… um einen neuen Zeitplan bitten</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann. Ein Organisationsinhaber oder Administrator hat außerdem <strong>Auslöser selbst hinzufügen</strong>, das das Formular für jede Art von Auslöser öffnet.",
       "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Auslöser</strong> — die Auslöser, auf die Sie Zugriff haben, filterbar nach Agent, Projekt, Typ und Status.",
-      "Öffnen Sie auf dem Smartphone oder Tablet den Tab „Workflows“ und tippen Sie auf „Importieren“. Wählen Sie eine Datei mit der Endung .workflow.json, prüfen Sie den Namen und tippen Sie erneut auf „Importieren“. Der Workflow öffnet sich als Entwurf.",
-      "Öffnen Sie auf dem Smartphone oder Tablet einen Workflow im Designer. Ziehen Sie einen Schritt an die gewünschte Stelle. Um Schritte zu verbinden, tippen Sie auf den Ausgang des ersten Schritts und wählen Sie den nächsten aus der Liste.",
+      "<workflows>Workflows</workflows> und <batchJobs>Batch-Jobs</batchJobs> haben eigene Reiter neben den Auslösern unter <strong>Automatisierungen</strong>.",
       "Eine Unterhaltung mit Ihrem Assistenten (<strong>Persönlicher Assistent</strong>) außer seiner Hauptunterhaltung → <strong>Auslöser</strong>: die Auslöser, die Sie eingerichtet haben und die dort posten. Nur Sie sehen sie.",
       "Wenn nur Sie und ein Agent beteiligt sind, öffnen Sie eine beliebige Unterhaltung außer seiner Hauptunterhaltung und wählen Sie <strong>Auslöser</strong>, um die Auslöser zu sehen, die dort posten. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>.",
       "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Automatisierungen</strong>, um zu sehen, was für diesen Kanal eingerichtet ist.",
-      "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Auslöser an, die dorthin gehören: Ticketänderung, Dokumentänderung und eingegangene E-Mail."
+      "Ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Auslöser an, die dorthin gehören: Dokumentänderung und E-Mail empfangen. Ein Projekt-Board bietet <strong>Mit dem Projektmanager einrichten</strong> für <tickets>Ticketarbeit</tickets> an."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Zeitplan</strong> – einmal zu einer festgelegten Zeit oder nach einem wiederkehrenden Plan wie <strong>Werktags 9:00</strong>, in der Zeitzone Ihrer Wahl.",
       "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Stoppen nach</strong>.",
       "<strong>Ereignis</strong> – wenn in Nessie etwas geschieht, etwa wenn eine Aufgabe ihren Status ändert, ein Workflow abgeschlossen wird, ein neuer Kommentar auf der Facebook-Seite oder dem Instagram-Konto des Teams erscheint oder Empfänger einen Newsletter öffnen.",
-      "<strong>Webhook</strong> – wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Auslösers aufruft. Wählen Sie „Nicht vertrauenswürdige Eingaben“ und geben Sie 2–8 Kategorien an. Jev sortiert, ohne den Agenten zu starten. Verdächtige oder unklare Eingaben bleiben zur Prüfung im Verlauf. Das Original ist 7 Tage verfügbar. Wenn Sie Kategorie und Referenz in DeepCRM speichern, können Ihre Automatisierungen starten.",
+      "<strong>Webhook</strong>: wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Auslösers aufruft. Für Daten von Personen oder Diensten, denen Sie nicht trauen, siehe <untrusted>Unsichere Eingaben sortieren</untrusted>.",
       "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread. Seine Karte <strong>Arbeit begonnen</strong> und seine Neuigkeiten kommen in eine Unterhaltung für das Projekt: bei einem privaten Agenten in die des Besitzers, bei einem geteilten Agenten in die der Person, die die Arbeit gestartet hat.",
       "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument gespeichert hat, das der Agent beobachtet. Er prüft die Änderung in einem Faden.",
       "<strong>E-Mail eingegangen</strong> – wenn in einem Postfach Post eintrifft: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "E-Mail-Updates von einem Agent erhalten",
     "steps": [
-      "Öffnen Sie auf der Seite eines gemeinsam genutzten Agents <strong>Zugriff</strong> und aktivieren Sie <strong>Mir seine E-Mails senden</strong>. Die Option ist für Agents verfügbar, die E-Mails an Abonnenten senden dürfen.",
+      "Öffnen Sie auf der Seite eines geteilten Agenten <strong>Erweitert</strong> → <strong>Zugriff</strong> und schalten Sie <strong>Mir seine E-Mails senden</strong> ein. Der Schalter ist für Agenten verfügbar, die E-Mails an Abonnenten senden dürfen.",
       "Wenn der Agent ein Update an Abonnenten sendet, stammt es von seiner eigenen E-Mail-Adresse. Enthält das Update Material, das nicht alle Abonnenten lesen dürfen, bittet der Agent vor dem Versand in der Unterhaltung um eine Prüfung.",
-      "Kehren Sie zu <strong>Zugriff</strong> zurück und deaktivieren Sie die Option, um keine Updates mehr zu erhalten. Jede Person im Team verwaltet ihr eigenes Abonnement."
+      "Kehren Sie zu <strong>Erweitert</strong> → <strong>Zugriff</strong> zurück und schalten Sie den Schalter aus, um Ihre Updates zu beenden. Jede Kollegin und jeder Kollege verwaltet das eigene Abo."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Auslöser für Ihren Persönlichen Assistenten gehören nur Ihnen. Sie schreiben in Ihre eigene Unterhaltung mit ihm, es sei denn, Sie lassen ihn eine Aufgabe oder eine Nachricht für einen Kanal planen, in dem Sie Mitglied sind.",
       "Die Seite eines Auslösers verlinkt unter <strong>Ziel</strong> die Unterhaltung, in die er postet, außer es ist die Hauptunterhaltung des Agenten oder eine, die Sie nicht öffnen können. Steht diese Unterhaltung unter <strong>Laufend</strong>, nutzen Sie in ihrem Menü <strong>Updates in eine neue Unterhaltung verschieben</strong>; um eine einzelne Routine oder eine einmalige Erinnerung zu verschieben, sagen Sie es dem Agenten. Siehe <conversations>mit einem Agenten arbeiten</conversations>.",
       "Außer Ihrem Persönlichen Assistenten nehmen eingebaute Agenten keine Auslöser über das Formular an. Sie können einen eingebauten Agenten aber in der Unterhaltung bitten, Arbeit einzuplanen: Bitten Sie zum Beispiel den Dashboard-Designer, ein Dashboard nach Zeitplan zu aktualisieren. Für einen Webhook, ein Ereignis oder eine andere Art von Auslöser nutzen Sie Ihren Persönlichen Assistenten oder einen Ihrer eigenen Agenten.",
-      "Workflows und Stapelaufträge stehen neben den Auslösern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Führen Sie den Workflow im Editor aus, um die Beispielausgaben der Schritte für das ausgewählte Team zu aktualisieren. Öffnen Sie einen Stapelauftrag in dem Team, in dem Sie ihn erstellt haben. Der Workflow-Katalog zählt die Installationen, die Sie im ausgewählten Team sehen können.",
+      "Öffnen Sie einen Batch-Job in dem Team, in dem Sie ihn angelegt haben. Die Workflow-Liste zählt nur die Installationen, die Sie im ausgewählten Team sehen können.",
       "Erreicht ein Workflow einen blockierten Schritt, wartet er. Ein Administrator kann den Lauf öffnen und den Schritt freigeben oder überspringen. Wird der Lauf abgebrochen, starten ausstehende Schritte nicht mehr.",
       "Startet ein Ereignis einen Workflow mit einem Agentenschritt, der einen Start durch eine Person erfordert, schlägt der Lauf fehl. Öffnen Sie den Lauf, um den Grund zu sehen. Starten Sie einen neuen Lauf manuell mit Ihren eigenen Berechtigungen.",
       "Zu Unterhaltungen, Freigaben und zum Stoppen eines Laufs lesen Sie <conversations>Mit einem Agenten arbeiten</conversations>."
     ]
   },
-  "repository": "Wählen Sie zuerst einen Projektkanal. Bei einer Zeitüberschreitung warten Sie 90 Sekunden und bitten den CTO, die Verbindung vor einer Reparatur oder einem Schlüsselwechsel erneut herzustellen. Wählen Sie unter „Auslöser“ GitHub oder Forgejo und starten Sie die lokalen Apps auf Ihrem Nessie Computer. Sobald der CTO antwortet, antworten Sie selbst auf die Startnachricht mit Repository, Pull Request und Ticket. Speichern Sie für Forgejo ein Anwendungstoken lokal mit fj auth add-token. Verwenden Sie einen Nessie Computer mit der Repository-App und Webhook-Rechten. Öffnen Sie den Auslöser und setzen Sie ihn nach dem signierten Test fort. Der Test startet keine Arbeit. Bitten Sie den CTO bei Bedarf, die Verbindung zu reparieren oder den geheimen Schlüssel zu wechseln. Nach der Aktivierung prüft Nessie das Repository und sendet neue Reviews und Prüfergebnisse an die ursprüngliche T3 Code-Sitzung. Regelmäßige Prüfungen erfassen verpasste Updates. Die Ergebnisse stehen im Auslöser-Verlauf. Der Auslöser empfängt Ereignisse für alle Pull Requests im Repository. Der gewählte PR dient nur zur Überprüfung. Entfernen Sie nach dem Löschen des Auslösers den angegebenen Webhook separat im Repository.",
   "sentry": {
     "title": "Sentry-Probleme in Fehlertickets verwandeln",
     "steps": [
@@ -164,7 +162,7 @@
       "Wählen Sie das <strong>Nessie-Projekt</strong>, das <strong>Board</strong> und den <strong>Tickettyp</strong> Bug. Tragen Sie unter <strong>Sentry-Projekte Epics zuordnen</strong> für jedes Sentry-Projekt den Slug ein und wählen Sie das passende Epic.",
       "Belassen Sie <strong>Neue und erneut aufgetretene Fehler</strong>, um das Aufkommen zu begrenzen. <strong>Jedes Fehlerereignis</strong> setzt Sentry Business oder Enterprise und ein Abonnement für Fehler-Webhooks voraus.",
       "Legen Sie in Sentry eine interne Integration an. Fügen Sie ihr Client-Secret unter <strong>Sentry-Client-Secret</strong> ein und drücken Sie <strong>Auslöser erstellen</strong>. Kopieren Sie die entstandene <strong>Webhook-URL</strong> in Sentry und abonnieren Sie die Webhooks für Probleme.",
-      "Verbinden Sie unter <strong>Apps</strong> in Nessie ein projektweit geteiltes, nur lesendes Sentry-Integrationstoken und gewähren Sie dem Agenten seine geprüften Lesewerkzeuge. Aktivieren Sie im Tab <strong>Zugriff</strong> des Agenten <strong>Ticket lesen</strong> und <strong>Ticket aktualisieren</strong>. Nutzen Sie einen Kanal des Zielprojekts und weisen Sie den Agenten an, die bestehende Beschreibung beim Anhängen von Ergebnissen beizubehalten."
+      "Verbinden Sie unter Nessie-<strong>Apps</strong> ein projektweit geteiltes, nur lesendes Sentry-Integrationstoken und erteilen Sie dem Agenten die geprüften Lesewerkzeuge. Aktivieren Sie unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten <strong>Ticket lesen</strong> und <strong>Ticket aktualisieren</strong>. Verwenden Sie einen Kanal des Zielprojekts und weisen Sie den Agenten an, die bestehende Beschreibung beim Anhängen der Ergebnisse zu erhalten."
     ],
     "limits": "Jedes Sentry-Problem erhält genau ein Ticket und eine erste Analyse. Wiederholte Ereignisse aktualisieren seinen Eingang, ohne einen weiteren Modelllauf auszulösen; bei wieder aufgetretenen Problemen ist pro Problem und UTC-Tag ein Nachfassen erlaubt. Menschliche Änderungen am Ticket bleiben erhalten. Viele verschiedene Probleme können dennoch viele Analysen auslösen; nutzen Sie daher bei Bedarf die Ausgabenkontrollen Ihres Agenten und Teams.",
     "recovery": "Prüfen Sie den Zustellungsverlauf des Auslösers, wenn ein Ticket nicht erscheint. Stellen Sie den Zugriff wieder her oder reparieren Sie das Ziel, dann kann die gespeicherte Zustellung erneut versucht werden. Testen Sie aus Sentry heraus; „Jetzt starten“ ist nicht verfügbar. Um das Secret zu erneuern, fügen Sie das neue ein und drücken Sie „Client-Secret speichern“. Das gespeicherte Secret wird nie erneut angezeigt."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Pause nach Fehlern",
     "text": "Ein geplanter Auslöser pausiert nach drei Fehlern in Folge. Öffnen Sie den Auslöser über seine Benachrichtigung, lesen Sie den Fehler und wählen Sie nach der Korrektur Fortsetzen. Ein erfolgreicher Lauf oder Fortsetzen setzt den Zähler zurück."
+  },
+  "events": {
+    "title": "Das Ereignis wählen",
+    "text": [
+      "Ein Ereignisauslöser weckt einen Agenten, wenn etwas passiert. Wählen Sie es im Formular für einen eigenen oder geteilten Agenten unter <strong>Was passiert</strong>. Ihr persönlicher Assistent und <workflows>Workflows</workflows> haben kürzere Formulare."
+    ],
+    "terms": [
+      {
+        "term": "E-Mail empfangen",
+        "meaning": "Eine E-Mail kommt in einem Postfach an. Das Ereignis erscheint, wenn es ein Postfach gibt, das Sie nutzen können."
+      },
+      {
+        "term": "Jemand kommentiert einen Beitrag",
+        "meaning": "Jeder neue öffentliche Kommentar zu einer Facebook-Seite oder einem Instagram-Konto, im Verlauf des jeweiligen Beitrags. Verbinden Sie das Konto unter <strong>Clients</strong> → <strong>Kanäle</strong>, wählen Sie es unter <strong>Kanal</strong> aus und wählen Sie dann <strong>Antworten zur Freigabe vorschlagen</strong> oder <strong>Automatisch antworten</strong>."
+      },
+      {
+        "term": "Empfänger öffnen, klicken oder melden einen Newsletter ab",
+        "meaning": "Was Empfänger getan haben, seit der Agent zuletzt informiert wurde, mit einem Verlauf für jede Kampagne. Die Newsletter, denen er folgt, wählen Sie unter <strong>Clients</strong> → <strong>Newsletter</strong>."
+      },
+      {
+        "term": "Neues GitHub-Issue",
+        "meaning": "Wählen Sie das <strong>Projekt</strong> und die <strong>GitHub-Quelle</strong> und schreiben Sie die <strong>Anweisungen</strong>. Das Repository muss unter <strong>Verbundene Quellen</strong> in den Board-Einstellungen mit <strong>Lesen und Schreiben</strong> verbunden sein, und der Agent muss bereits in einem öffentlichen Kanal dieses Projekts sein. Vorhandene Issues werden übersprungen. Labels, Kommentare und das Schließen werden zurück an GitHub geschrieben; die Priorität bleibt in Nessie."
+      },
+      {
+        "term": "Technische Triage für Support",
+        "meaning": "Der Agent prüft Fehler, die Support mit einem Ticket verknüpft, während Support den Kunden antwortet. Wählen Sie den <strong>Kanal</strong>, das <strong>Projekt</strong> und das <strong>Board</strong>."
+      },
+      {
+        "term": "Anderes Ereignis (erweitert)",
+        "meaning": "Schreiben Sie die <strong>Anweisungen</strong>, öffnen Sie dann <strong>Erweitert</strong> und listen Sie die <strong>Ereignisnamen</strong> auf, einen pro Zeile. Der <strong>Ereignisfilter als JSON</strong> ist optional."
+      }
+    ],
+    "after": [
+      "Diese Ereignisse gelten immer teamweit und haben kein <strong>Jetzt starten</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Einen Agenten wecken, wenn sich ein Dokument ändert",
+    "steps": [
+      "Öffnen Sie in <documents>Dokumente</documents> das Menü eines Ordners, Dokuments oder einer Datei und wählen Sie <strong>Agent bei Änderungen benachrichtigen…</strong>. Sie können auch die Seite des Agenten öffnen → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong> → <strong>Dokumentänderung</strong>.",
+      "Wählen Sie den öffentlichen Projektkanal und den <strong>Abstand</strong>. Engen Sie es mit <strong>Ordner</strong>, <strong>Seiten</strong> (bis zu 50) oder <strong>Labels</strong> ein.",
+      "Wählen Sie unter <strong>Agenten auslösen bei</strong> <strong>Dokumente</strong>, <strong>Dateien</strong> oder beides.",
+      "Wählen Sie unter <strong>Auslösen bei</strong> <strong>Jeder Speicherung</strong> oder <strong>Veröffentlichung</strong>. Schalten Sie <strong>Auch bei Speicherungen anderer Agenten auslösen</strong> ein, wenn Sie auch diese wollen.",
+      "Legen Sie das <strong>Ruhefenster (Sekunden)</strong> fest. Es ist 180, wenn Sie nichts ändern, und kann von 10 bis 3600 reichen. Alle Speicherungen innerhalb dieses Fensters wecken den Agenten einmal.",
+      "Schreiben Sie die <strong>Anweisungen</strong> und legen Sie den Auslöser an."
+    ],
+    "items": [
+      "Der Menüeintrag erscheint in einem Bereich, den alle im Kanal lesen können, und zwar für Personen, die Auslöser anlegen dürfen.",
+      "Spreadsheets lösen ihn nie aus, und ebenso wenig die eigenen Speicherungen des Agenten.",
+      "Der Agent prüft jedes Dokument in einem eigenen Verlauf. Das Dokument zeigt an, dass es zur Prüfung geschickt wurde und später, dass es geprüft wurde.",
+      "Verliert der Agent den Zugriff oder wird der Bereich enger als der Kanal, stoppt der Auslöser. Beheben Sie den Zugriff und wählen Sie <strong>Fortsetzen</strong>. Es gibt kein <strong>Jetzt starten</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Arbeit an einem Ticket beginnen",
+    "steps": [
+      "Wählen Sie auf dem Board <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong> → <strong>Allgemein</strong> → <strong>Mit dem Projektmanager einrichten</strong>. Um das Formular selbst auszufüllen, öffnen Sie die Seite des Agenten → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong> → <strong>Ticketänderung</strong>.",
+      "Wählen Sie das <strong>Board</strong> und, falls gewünscht, die <strong>Tickettypen</strong>.",
+      "Schalten Sie <strong>Starten, wenn diesem Agenten ein Ticket zugewiesen wird</strong> ein, setzen Sie Häkchen bei Spalten unter <strong>Arbeit starten, wenn ein Ticket hierher verschoben wird</strong>, oder beides.",
+      "Wählen Sie unter <strong>Arbeit beenden, wenn ein Ticket hierher verschoben wird</strong> die Spalten, die die Arbeit abschließen.",
+      "Schreiben Sie die <strong>Arbeitsanweisungen</strong> und legen Sie den Auslöser an."
+    ],
+    "items": [
+      "Nur wer das Board bearbeiten darf, startet die Arbeit durch Verschieben eines Tickets. Ein Verschieben durch einen Agenten, ein API-Token oder ein verbundenes Board tut das nicht.",
+      "<strong>Ticket beim Arbeitsbeginn dem Agenten zuweisen</strong> übernimmt ein Ticket, das niemand hat.",
+      "Um nur von Hand zu starten, wählen Sie <strong>Nur wenn ich „Jetzt starten“ bestätige</strong>. Öffnen Sie dann das Ticket, wählen Sie neben der Regel <strong>Jetzt starten</strong> und bestätigen Sie mit <strong>Dieses Ticket starten</strong>.",
+      "Für einen privaten Agenten wählen Sie ein <strong>Arbeitsprojekt</strong>. Die Arbeit beginnt erst, wenn eine Person den Agenten einem Ticket zuweist.",
+      "Eine Spalte, die eine Regel verwendet, zeigt das Kennzeichen <strong>Agenten-Workflow</strong>. Siehe <boards>einen Workflow mit dem Projektmanager einrichten</boards>.",
+      "Der Agent braucht Ticket-Werkzeuge, um am Ticket zu arbeiten. Sie sind ausgeschaltet, bis sie erteilt werden. Öffnen Sie <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten und prüfen Sie, dass <strong>Ticket lesen</strong>, <strong>Zu Ticket kommentieren</strong> und <strong>Ticket verschieben</strong> eingeschaltet sind."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Der Ticket-Arbeit einen Computer geben",
+    "text": [
+      "Ticketarbeit, die Code oder ein Terminal braucht, läuft auf einem <computers>Nessie Computer</computers>. Der Agent muss einem privaten Computer hinzugefügt werden."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Computer</strong> und öffnen Sie den Computer.",
+      "Fügen Sie den Agenten auf dem Reiter <strong>Agenten</strong> hinzu."
+    ],
+    "after": [
+      "Wenn Sie den Agenten entfernen, stoppt er weitere Befehle und schließt seine Ticket-Sitzungen auf diesem Computer. Ist der Computer offline, schließen sie sich, sobald er sich wieder verbindet. Es gibt keine Stunden- oder Kostengrenze, die die Arbeit stoppt."
+    ]
+  },
+  "workflowStart": {
+    "title": "Einen Workflow über einen Auslöser starten",
+    "steps": [
+      "Öffnen Sie den <workflows>Workflow</workflows> und dann seine Installation.",
+      "Wählen Sie unter <strong>Auslöser</strong> die Option <strong>Auslöser hinzufügen</strong>. Sie können einen neuen Auslöser auch an anderer Stelle anlegen und <strong>Zielart</strong> auf <strong>Workflow</strong> setzen.",
+      "Wählen Sie <strong>Zeitplan</strong>, <strong>Intervall</strong>, <strong>Webhook</strong>, <strong>Ereignis</strong> oder <strong>Manuell</strong> und füllen Sie ihn aus."
+    ],
+    "after": [
+      "Ein Workflow-Auslöser gilt teamweit. Ein automatisch gestarteter Lauf kann keinen Agentenschritt ausführen, der eine Person braucht: Starten Sie diesen Workflow selbst."
+    ]
+  },
+  "untrusted": {
+    "title": "Nicht vertrauenswürdige Eingaben sortieren",
+    "text": [
+      "Verwenden Sie dies für einen Webhook, der Text von Fremden empfängt, etwa ein öffentliches Formular. Jev prüft und sortiert jede Zustellung, ohne den Agenten zu starten, Links zu öffnen oder Ihre Dateien zu lesen."
+    ],
+    "steps": [
+      "Öffnen Sie die Seite des Agenten → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong> und wählen Sie <strong>Webhook</strong>.",
+      "Wählen Sie unter <strong>Webhook-Quelle</strong> die Option <strong>Nicht vertrauenswürdige Eingaben</strong>.",
+      "Geben Sie 2 bis 8 Kategorien ein, durch Kommas getrennt.",
+      "Um unbedenkliche Eingaben festzuhalten, setzen Sie ein Häkchen bei <strong>Für unbedenkliche Eingaben einen DeepCRM-Eintrag erstellen</strong> und füllen Sie <strong>Objektkennung</strong>, <strong>Kennung des Titelfelds</strong> und <strong>Kennung des Kategoriefelds</strong> aus. Ihre CRM-Automatisierungen können dann laufen.",
+      "Legen Sie den Auslöser an und geben Sie dem Absender seine Adresse. Lesen Sie, was ankommt, im Zustellungsverlauf des Auslösers."
+    ],
+    "terms": [
+      {
+        "term": "Sortiert",
+        "meaning": "Die Eingabe war klar und hat eine Kategorie."
+      },
+      {
+        "term": "Mögliche Manipulation und Prüfung nötig",
+        "meaning": "Sie bleibt im Zustellungsverlauf, damit Sie sie ansehen können."
+      },
+      {
+        "term": "Originaleingabe ansehen · wird 7 Tage aufbewahrt",
+        "meaning": "Öffnet, was gesendet wurde. Danach ist das Original nicht mehr verfügbar."
+      }
+    ],
+    "after": [
+      "Der Auslöser ist immer privat und startet nie einen Lauf. Die Kategorien und die CRM-Felder stehen fest, sobald er angelegt ist.",
+      "Er nimmt JSON bis 16 KiB an und 30 neue Zustellungen pro Minute. Identische Zustellungen werden nur einmal gezählt."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "GitHub- oder Forgejo-Reviews an eine Coding-Sitzung zurückschicken",
+    "text": [
+      "Dieser Auslöser schickt Review- und CI-Meldungen zu einem Pull Request zurück an die T3-Code-Sitzung, die daran arbeitet."
+    ],
+    "steps": [
+      "Prüfen Sie, dass Ihnen der Nessie Computer gehört, Sie Zugriff auf das Projekt haben und Organisationsinhaber oder Administrator sind. Der Agent braucht die Berechtigung Projektbediener und Zugriff auf den Computer und muss im Kanal sein.",
+      "Melden Sie sich auf diesem Computer über die Kommandozeile bei GitHub oder Forgejo an, mit einem Konto, das die Webhooks des Repositorys verwalten darf. Bei Forgejo speichern Sie ein Anwendungstoken.",
+      "Öffnen Sie die Seite des Agenten → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong>, wählen Sie <strong>Webhook</strong> und dann unter <strong>Webhook-Quelle</strong> <strong>GitHub / Forgejo</strong>.",
+      "Wählen Sie einen Projektkanal und starten Sie <strong>Lokale Apps</strong> auf Ihrem Nessie Computer.",
+      "Wenn der CTO antwortet, antworten Sie selbst auf die Startnachricht mit dem Repository, dem Pull Request und dem Ticket.",
+      "Warten Sie, bis der signierte Test geprüft ist, öffnen Sie dann den Auslöser und wählen Sie <strong>Fortsetzen</strong>. Der Test startet keine Arbeit."
+    ],
+    "items": [
+      "Läuft die Einrichtung ab, warten Sie 90 Sekunden und bitten Sie den CTO, die Verbindung neu aufzubauen, bevor Sie den Absender reparieren oder sein Geheimnis erneuern.",
+      "Der Auslöser empfängt Ereignisse für jeden Pull Request im Repository. Der Pull Request, den Sie nennen, dient nur dazu, die Verbindung zu prüfen.",
+      "Nessie prüft das Repository außerdem regelmäßig, um Aktualisierungen nachzuholen, die verpasst wurden.",
+      "Der Zustellungsverlauf des Auslösers zeigt, was angekommen ist und ob der Computer es prüfen konnte.",
+      "Nachdem Sie den Auslöser gelöscht haben, entfernen Sie den Webhook, den er nennt, selbst aus dem Repository."
+    ]
+  },
+  "takeOver": {
+    "title": "Einen Auslöser erneut autorisieren oder übernehmen",
+    "steps": [
+      "Öffnen Sie einen Auslöser mit der Markierung <strong>Erneute Autorisierung nötig</strong> und lesen Sie, warum er angehalten wurde.",
+      "Beheben Sie die Ursache und wählen Sie dann <strong>Erneut autorisieren</strong>.",
+      "Hat jemand anders einen teamweiten Auslöser autorisiert, sagt Nessie das. Wählen Sie <strong>Übernehmen und erneut autorisieren</strong>, um ihn mit dem Zugriff des Agenten neu zu starten. Bei einem Sentry-Webhook nutzt das Übernehmen Ihren Zugriff auf das Zielprojekt."
+    ],
+    "after": [
+      "Das kann nur ein Organisationsinhaber oder Administrator tun, und zwar in dem Team, in dem der Auslöser eingerichtet wurde."
+    ]
   }
 }

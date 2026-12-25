@@ -9,7 +9,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Projeler</strong> bölümünde bir projeyi genişletin ve <strong>Panolar</strong>’ı seçin. Her pano altında listelenir; projenin varsayılan panosu ilk açılır.",
-      "Telefonda projeyi açın; panolar, panonun üstünde bir şerit olarak görünür.",
+      "Telefonda projeyi açın; paneller, panonun üstündeki bir şeritte yer alır. Bkz. <phone>Telefonda panolar ve projeler</phone>.",
       "<strong>Yeni oluştur</strong> → <strong>Görev</strong>, uygulamanın her yerinden herhangi bir projeye ve panoya bir görev ekler.",
       "Bir görevi başlığıyla aramak, onu panosunda açar."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Pano ayarları",
     "text": [
-      "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong>’nı seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong> ve <strong>Bağlı kaynaklar</strong>’dır. <strong>Genel</strong> sekmesinde panoyu yeniden adlandırır, simgesini değiştirir ve projenin açıldığı pano olması için <strong>Varsayılan yap</strong>’ı seçersiniz.",
-      "Pano ayarlarında Paylaşım bölümünü açıp ekibi ve izni seçin. Ekip görüntüleyebilir, görüntüleyip yorum yapabilir, kayıt oluşturup kişiye atanmış kayıtları düzenleyebilir veya düzenlenebilir tüm kayıtları düzenleyebilir. Kendi kayıtları izninde yeni kayıt, onu oluşturan kişiye atanır. Atama değiştirildiğinde veya kaldırıldığında kişi okumaya ve yorum yapmaya devam edebilir. Ekip satırından erişimi değiştirin veya kaldırın. Paylaşılan pano proje listesinde bulunur."
+      "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> seçeneğini seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong>, <strong>Bağlı kaynaklar</strong> ve <strong>Paylaşım</strong>’dır. <strong>Genel</strong> sekmesinde panonun adını değiştirir, simgesini değiştirir ve proje açıldığında gösterilecek pano olması için <strong>Varsayılan yap</strong> seçeneğini seçersiniz.",
+      "Konuk, <strong>Paylaşım</strong> sekmesini görmez. Bu sekmenin ne yaptığı için bkz. <share>Bir panoyu başka bir takımla paylaşın</share>."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Kontroller bir görevi asla taşımaz: işaretlenmemiş kontrollerle de Tamamlandı’ya taşıyabilirsiniz. Bir belge bağlantısını seçtiğinizde belge Belgeler’de açılır ve burada dosya indirilebilir. Bir bağlantı, daha önce açamadığı bir belgeye kimseye erişim vermez.",
-      "İş akışı daha katıdır. İşaretlenmemiş bir kontrol varken görevi Tamamlandı’ya taşıyamaz; ancak iş akışında bir gerekçeyle buna izin verilmişse taşıyabilir. Gerekçe göreve yazılır. Canlı siteyi denetleyen kontroller, geçene kadar görevi herkes için Tamamlandı’nın dışında tutar."
+      "Bir iş akışı daha katıdır. Bir Eval işaretsiz kalmışken bir görevi Done’a taşıyamaz; iş akışında bir nedenle izin verilmediyse. Bu neden göreve yazılır. Canlı siteyi denetleyen Eval’ler, geçene kadar görevi herkes için Done dışında tutar. <live>Live verification</live> bunların nasıl kurulacağını açıklar."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Pano adı, simgesi, bunun varsayılan pano olduğuna dair bir not, Project Manager ile kur düğmesi içeren Project Manager bölümü ve Panoyu sil ile pano ayarlarının Genel sekmesi.",
       "caption": "Pano ayarları → Genel; Project Manager burada."
     }
+  },
+  "shareBoard": {
+    "title": "Bir panoyu başka bir takımla paylaşın",
+    "text": [
+      "Takımlar ayrıdır: biri paylaşmadıkça başka bir takım sizin hiçbir şeyinizi görmez. Her seferinde tek bir panoyu, bilerek, üyesi olduğunuz başka bir takımla paylaşırsınız. O takım yalnızca bu panoyu alır; projeyi ya da diğer panolarını değil."
+    ],
+    "steps": [
+      "Panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> → <strong>Paylaşım</strong> seçeneğini seçin. Panoyu görebilip ayarlarını değiştiremiyorsanız, <strong>Yapılandır</strong> → <strong>Paylaşım</strong> seçeneğini seçin.",
+      "<strong>İlk ekibinizle paylaşın</strong>’ı seçin ya da pano zaten paylaşılmışsa <strong>Panoyu paylaş</strong>’ı seçin.",
+      "<strong>Ekip</strong> altında bir ekip seçin. Listede üyesi olduğunuz diğer takımlar, diğer kuruluşlardaki takımlar dahil, bulunur.",
+      "<strong>Erişim</strong> altında o takımın neler yapabileceğini seçin.",
+      "<strong>Panoyu paylaş</strong>’u seçin. Takım, <strong>Erişimi olan takımlar</strong> altında görünür."
+    ],
+    "terms": [
+      {
+        "term": "Görüntüleyebilir",
+        "meaning": "Panoyu, görevlerini ve yorumlarını okur."
+      },
+      {
+        "term": "Görüntüleyebilir ve yorum yapabilir",
+        "meaning": "Görevlere yorum da ekler."
+      },
+      {
+        "term": "Kendi görevlerini oluşturabilir ve düzenleyebilir",
+        "meaning": "Ayrıca görev oluşturur; bunlar, oluşturan kişiye atanır. Kendisine atanan görevlerin başlığını, açıklamasını, sütununu ve önceliğini düzenler. Başka görevlerde, yeniden atanmış ya da atanmamış olanlar dahil, yalnızca görüntüleyebilir ve yorum yapabilir."
+      },
+      {
+        "term": "Düzenleyebilir",
+        "meaning": "Ayrıca görev oluşturur; paylaşılan bir panodan düzenlenebilen herhangi bir görevin başlığını, açıklamasını, sütununu ve önceliğini düzenler."
+      }
+    ],
+    "after": [
+      "Erişimi değiştirmek ya da sonlandırmak için takımın yanındaki <strong>Erişimi düzenle</strong>’yi seçin, başka bir düzey ya da <strong>Erişim yok</strong>’u seçin ve <strong>Save</strong>’i seçin.",
+      "Paylaşımı yalnızca panoya sahip olan takım değiştirebilir ve bunu yapmak için konuk değil, tam üye olmanız gerekir. Projeyi açabilen herkes <strong>Görüntüleyebilir</strong> verebilir. Diğer üç düzey, projenin panolarını değiştirme izni gerektirir."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Takımınızla paylaşılan bir panoyu açın",
+    "steps": [
+      "Panonun paylaşıldığı takıma geçin, ardından <strong>Projeler</strong> → <strong>Tüm projelere göz atın</strong> seçeneğini seçin.",
+      "<strong>Bu ekiple paylaşılan panolar</strong> altında panoyu seçin. Bu bölüm yalnızca bir şey paylaşıldığında görünür.",
+      "Panonun adının yanındaki etiketi, yani erişim düzeyinizi kontrol edin. Küçük resim panonun geldiği takımı gösterir.",
+      "Okumak için bir göreve basın. Doğru erişimle yorum yapabilir, düzenleyebilir ya da <strong>Yeni görev</strong>’i seçebilirsiniz."
+    ],
+    "after": [
+      "Paylaşılan pano bir liste olarak gösterilir; arşivlenmiş görevler dahil. Bir görev başlığını, açıklamasını, sütununu, önceliğini ve yorumlarını gösterir. Atananlar, etiketler, türler, ekler ve bağlı belgeler gösterilmez.",
+      "Bazı görevler yalnızca okunabilir: arşivlenmiş olanlar (bunlar yorum da almaz), GitHub, Jira, Linear ya da Trello’ya bağlı görevler ve bir onay ya da iş akışı adımı almış görevler. <live>Live verification</live> gerektiren bir görev, denetim geçene kadar Done’a taşınamaz.",
+      "Projenin kendisi takımınıza kapalı kalır. Takımınızın konukları paylaşılan panoları almaz."
+    ]
+  },
+  "clientTicket": {
+    "title": "Clients konuşmasından bir görev",
+    "text": [
+      "Bir müşteriyle yapılan konuşmadan oluşturulan bir görev, <strong>Created from a Clients conversation</strong> yazar. Yanındaki <strong>Sohbeti aç</strong>, o konuşmayı okumanıza izin veriliyorsa sizi oraya götürür."
+    ],
+    "after": [
+      "Bir tane oluşturmak için bkz. <clients>Bir konuşmayı göreve çevirin</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Telefonda panolar ve projeler",
+    "text": [
+      "iPhone ve Android uygulamalarının projeler ve paneller için kendi ekranları vardır."
+    ],
+    "items": [
+      "<strong>Projeler</strong> içinde bir proje seçmek, telefonda panosunu açar; tablette ise <strong>Genel bakış</strong>unu açar. Üstteki sekmeler proje bölümleri arasında geçiş yapar; bunlar <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong> ve <strong>Ayarlar</strong>’dır.",
+      "Bir projede birden çok pano varsa, adları görevlerin üstünde durur. Kart ve satır görünümlerinde, listeyi o sütuna daraltmak için bunların altındaki <strong>Tümü</strong> ya da bir sütun adını seçin.",
+      "Artı düğmesi bir görev ekler. Panonun üstünde filtreleyebilir, <strong>Pano ayarları…</strong> seçeneğini açabilir ve bağlı kaynakları eşitlemek, bitmiş görevleri arşivlemek, projenin üyeleri ve <strong>New board…</strong> için bir menü açabilirsiniz. Hangi girdilerin görüneceği panoya ve erişiminize bağlıdır.",
+      "Bir görev bir sayfa olarak açılır. Başlığını ya da açıklamasını düzenledikten sonra <strong>Save</strong>’i seçin.",
+      "Pano ayarları, web’dekiyle aynı sekmelere sahiptir. Proje ayarları <strong>Genel</strong>, <strong>Kişiler</strong>, <strong>Panolar</strong>, <strong>Alanlar</strong>, <strong>Computers</strong> ve <strong>Live verification</strong> sunar.",
+      "Ekibinizle paylaşılan panolar, <strong>Tüm projeler</strong> ekranında <strong>Bu ekiple paylaşılan panolar</strong> altında listelenir."
+    ]
   }
 }

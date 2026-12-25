@@ -69,7 +69,7 @@
       "Täida <strong>Nimi</strong>, <strong>Milleks see on</strong> ja <strong>Kirjutatakse esmalt</strong>, seejärel vajuta <strong>Loo mall</strong>.",
       "Kirjuta sõnastus iga kanali jaoks. Tekst võib olla kuni 1600 tähemärki; e-kirjal on teema ja sõnum.",
       "Vajuta <strong>Lisa keel</strong> või kasuta esimesel keelel nuppu <strong>Tõlgi…</strong>, et lisada teised.",
-      "WhatsAppi puhul ava sõnastuse menüü ja vali <strong>Esita kinnitamiseks</strong>. Meta kontrollib iga WhatsAppi sõnastust enne, kui see saab vestluse avada."
+      "WhatsAppi sõnastuse menüüs on <strong>Esita kinnitamiseks</strong>. See ei tööta WhatsAppi numbriga, mis on ühendatud jaotises <channels>Customer channels</channels>."
     ],
     "after": [
       "Malli saab panna ka vastusesse postkastis nupuga <strong>Lisa mall</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Partii jõuab kuni 500 inimeseni ja keegi ei saa rohkem kui ühe partii 24 tunni jooksul.",
       "Turunduse tekstsõnumitele lisatakse loobumise rida ja turunduse e-kirjadele loobumise link sinu eest.",
-      "Saad seadistada WhatsAppi partiid ja saada nende mallid kinnitatud, kuid WhatsAppi partiid ei ole veel kohale toimetatud. Praegu kasuta teksti või e-kirja.",
+      "WhatsAppi massisõnumeid veel ei saadeta ja WhatsAppi numbrile, mis on ühendatud jaotises <channels>Customer channels</channels>, ei saa malle kinnitada. Kasuta praegu tekstisõnumeid või e-kirja.",
       "Väljuv kast töötab tekst- ja e-kanalitel. Isiklik assistent ei valmista ette väljuva kasti sõnumeid; seda teeb kanali agent."
     ]
   }

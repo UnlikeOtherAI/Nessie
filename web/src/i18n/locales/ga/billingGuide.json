@@ -3,7 +3,7 @@
     "title": "Cé atá in ann billeáil a fheiceáil",
     "text": [
       "Oscail <strong>Admin</strong> → <strong>Credits and billing</strong>, nó lean an nasc billeála i bhfoláireamh nó i bhfógra rochtana.",
-      "Is féidir le húinéirí agus riarthóirí na heagraíochta an bille, creidmheasanna, síntiúis agus stair íocaíochtaí a fheiceáil do gach foireann san eagraíocht. Mura ndéanann tú ach foireann a riar, athraigh go dtí an fhoireann sin agus oscail <strong>Credits and billing</strong> chun a <strong>Team usage</strong> a fheiceáil. Ní féidir ach le bainisteoirí billeála na heagraíochta an t-iarmhéid comhroinnte a fheiceáil nó íocaíochtaí a dhéanamh."
+      "Is féidir le húinéirí agus riarthóirí eagraíochta an bille, na creidmheasa, na síntiúis agus stair na n-íocaíochtaí do gach foireann san eagraíocht a fheiceáil. Má tá tú ag riaradh foirne amháin, athraigh go dtí an fhoireann sin agus oscail <strong>Credits and billing</strong> chun a <strong>Úsáid na foirne</strong> a fheiceáil. Is iad úinéirí agus riarthóirí eagraíochta bainisteoirí billeála na heagraíochta: is iadsan amháin a fheiceann an iarmhéid roinnte nó a dhéanann íocaíochtaí."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Má tá leagan App Store de Nessie á úsáid agat, oscail d’fhoireann i mbrabhsálaí gréasáin chun íocaíochtaí a dhéanamh."
     ]
   },
+  "trial": {
+    "title": "Úsáid an triail saor in aisce",
+    "text": [
+      "Tosaíonn eagraíocht nua le triail saor in aisce don duine a chruthaíonn í. Ní chlúdaíonn an triail ach a suíochán féin: teastaíonn creidmheasa fós le haghaidh obair íoctha cosúil le AI agus brabhsálaithe scamall.",
+      "Ainmníonn meabhrúchán i <strong>Alerts</strong> an lá a chríochnaíonn an triail agus tairgeann sé <strong>Billeáil a shocrú</strong>. Ní fheiceann ach na daoine a bhainistíonn billeáil é. Is féidir leo é a dhíbirt, agus filleann sé an lá dar gcionn."
+    ],
+    "items": [
+      "Nuair a thugann tú cuireadh d'aon duine le linn na triala, críochnaíonn an tréimhse saor in aisce. Sula n-oibríonn an cuireadh, teastaíonn íocaíocht le haghaidh gach suíochán reatha agus an suíochán nua. Iarrtar ort nuair a sheolann tú an cuireadh, ní nuair a ghlactar leis.",
+      "Nuair a chríochnaíonn an triail gan íocaíocht, cuireann fógra ina ionad leathanaigh do fhoirne. Is féidir le bainisteoirí billéala billeáil a shocrú uaidh; cuirtear in iúl do chách eile an t-iarratas a dhéanamh ar úinéir nó riarthóir eagraíochta. Sábhálfar obair na foirne.",
+      "Ní ghearrtar na laethanta saor in aisce ar ball."
+    ]
+  },
   "seats": {
     "title": "Suíocháin agus cuirí",
     "text": [
       "Braitheann riachtanais suíochán ar do phlean. Ar phlean suíochán seasta, d’fhéadfadh cuireadh suíochán atá ar fáil a éileamh. Má deir Nessie nach bhfuil aon cheann ann, cealaigh cuireadh nár úsáideadh nó déan teagmháil le tacaíocht le haghaidh tuilleadh suíochán.",
-      "Má theastaíonn íocaíocht chun seoladh nó athsheoladh, lean an chéad chéim eile a thaispeántar sa chuireadh. Is féidir le húinéir nó riarthóir na heagraíochta <strong>Credits and billing</strong> a oscailt, an íocaíocht a chríochnú, ansin filleadh agus an cuireadh a sheoladh arís."
+      "Má theastaíonn íocaíocht chun seoladh nó athsheoladh, lean an chéad chéim eile a thaispeántar sa chuireadh. Is féidir le húinéir nó riarthóir na heagraíochta <strong>Credits and billing</strong> a oscailt, an íocaíocht a chríochnú, ansin filleadh agus an cuireadh a sheoladh arís.",
+      "Braitheann an bhfuil tú in ann líon na suíochán a roghnú ar an bplean. Ní thaispeántar <strong>Suíocháin le ceannach</strong> ach do phlean a bhfuil suíocháin sheasta aige. Ainmníonn timthriall billéala na suíocháin mar <strong>Suíocháin sheasta</strong> nó <strong>Suíocháin uathoibríocha</strong> agus taispeánann sé cé mhéad a bhí i bhfeidhm thar gach cuid den mhí. Úsáideann <guests>aoi</guests> suíochán íoctha, mar aon ball eile."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Nuair a ritheann creidmheasanna amach, cuirtear obair a dteastaíonn creidmheasanna uaithi ar sos. Úsáid <strong>Ask for credits</strong> nuair a thairgtear é chun bainisteoir billeála a chur ar an eolas, nó déan teagmháil le riarthóir na foirne. Nuair atá creidmheasanna ar fáil, bain triail eile as an ngníomh tú féin."
     ]
   },
+  "usage": {
+    "title": "Féach cad a gearradh agus a úsáideadh",
+    "text": [
+      "Taispeánann <strong>Credits and billing</strong> rud difriúil do dhaoine a bhainistíonn billeáil na heagraíochta agus do riarthóirí féin na foirne."
+    ],
+    "items": [
+      "Feiceann úinéirí agus riarthóirí eagraíochta <strong>Bille go dtí seo</strong> lena línte, agus an <strong>Credit balance</strong> le haon méid a coinníodh don obair atá fós ar siúl. Deir gach figiúr cathain a tógadh é.",
+      "Chun mí amháin a fheiceáil go mion, brúigh <strong>View billing cycles</strong> agus ansin <strong>Féach ar an timthriall</strong>. Taispeánann sé línte síntiúis, <strong>Muirir úsáide</strong> leis na creidmheasa a chaith gach ceann, an iarmhéid tosaigh agus deiridh, agus aon doiciméid, lena n-áirítear <strong>Briseadh síos úsáide</strong> nuair a bhíonn sé ar fáil.",
+      "Feiceann úinéirí agus riarthóirí foirne nach bainistíonn billeáil na heagraíochta leathanach dar teideal <strong>Úsáid na foirne</strong> don fhoireann a bhfuil siad inti, le <strong>Gníomhaíocht taifeadta</strong>, <strong>Úsáid creidmheas taifeadta</strong> de réir foinse agus <strong>Stair chreidmheasa na foirne a coinníodh</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Buiséid chreidmheasa",
     "text": [
-      "Ní stopann buiséid chreidmheasa obair íoctha riamh; ní stopann ach rith as creidmheas í. Is comhairle í sprioc chreidmheasa a shocraítear do rith amháin, nó mar réamhshocrú gníomhaire: déanann an gníomhaire iarracht fanacht laistigh di agus críochnaíonn sé an obair mar sin féin.",
-      "Feiceann úinéirí, riarthóirí agus bainisteoirí billeála gach buiséad agus a bhfuil caite aige faoi <strong>Admin</strong> → <strong>Operations usage</strong>. Má deir buiséad níos sine go stopann sé obair íoctha ag a theorainn, roghnaigh riail eile ina ró nó brúigh <strong>Delete</strong>."
+      "Ní stopann buiséid chreidmheas obair íoctha riamh; ní stopann ach creidmheasa a bheith ídithe. Is féidir le gníomhaire spriocchreidmheas réamhshocraithe a bheith aige do gach rith. Is comhairle é: déanann an gníomhaire iarracht fanacht laistigh de, agus críochnaíonn sé an obair fós. Níl aon réimse don rud seo san aip ghréasáin, mar sin iarr ar do Chúntóir Pearsanta é a shocrú, nó úsáid aip nasctha a bhfuil cead aici gníomhaithe a athrú.",
+      "Feiceann úinéirí, riarthóirí agus bainisteoirí billéala gach buiséad agus cad a chaith sé faoi <strong>Admin</strong> → <strong>Operations usage</strong>, ar leathanach dar teideal <strong>Usage and limits</strong>. Má deir buiséad níos sine go stopann sé obair íoctha ag a uasteorainn, is féidir le bainisteoir billéala <strong>Inherit</strong> nó <strong>No cap at this scope</strong> a roghnú ina líne, nó brúigh <strong>Scrios</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Teorainn a chur le comhaid stóráilte",
+    "text": [
+      "Tá teorainn spáis ar leith ag comhaid stóráilte, ar leith ó chreidmheasa. Socraíonn úinéirí agus riarthóirí eagraíochta é."
+    ],
+    "steps": [
+      "Athraigh go dtí an fhoireann ar mian leat, ansin oscail <strong>Admin</strong> → <strong>Operations usage</strong> agus aimsigh <strong>Cuótaí stórála</strong>.",
+      "Taispeánann gach líne cé mhéad atá stóráilte: don eagraíocht, don fhoireann roghnaithe agus do gach tionscadal de chuid na foirne sin.",
+      "Clóscríobh teorainn i GB in aice le líne agus fág an réimse. Sábhálann sé féin é. Fág folamh é le haghaidh gan teorainn."
+    ],
+    "after": [
+      "Baineann teorainn amháin le gach comhad nua: teorainn na foirne más ann di, ansin teorainn an tionscadail, ansin teorainn na heagraíochta. Diúltaítear do chomhad a sháródh an teorainn sin ag stóráil. Ní athraíonn buiséid chreidmheas teorainneacha stórála."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Má athraíonn tairiscint, brúigh <strong>Review updated options</strong> agus roghnaigh arís. Má stopann an breisiú uathoibríoch, seiceáil an modh íocaíochta agus an foláireamh billeála don chéad chéim eile."
     ]
   },
+  "addOns": {
+    "title": "Bainistigh síntiúis agus breiseáin",
+    "text": [
+      "Nuair a thaispeántar <strong>Subscriptions & add-ons</strong> in <strong>Credits and billing</strong>, is féidir le húinéirí agus riarthóirí na heagraíochta na tairiscintí atá ar fáil agus na síntiúis reatha a athbhreithniú. Má roghnaíonn tú breiseán a chealú, seiceáil <strong>Ends</strong>, ansin brúigh <strong>Confirm cancellation</strong>."
+    ]
+  },
   "history": {
     "title": "Déan athbhreithniú ar thimthriall billeála nó íoslódáil sonrasc",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Má tá an stair fós á réiteach, brúigh <strong>Refresh history</strong> chun seiceáil arís. Má fheiceann tú stair ar leith <strong>Live billing</strong> agus <strong>Sandbox · test payments</strong>, roghnaigh an ceann atá uait."
-    ]
-  },
-  "addOns": {
-    "title": "Bainistigh síntiúis agus breiseáin",
-    "text": [
-      "Nuair a thaispeántar <strong>Subscriptions & add-ons</strong> in <strong>Credits and billing</strong>, is féidir le húinéirí agus riarthóirí na heagraíochta na tairiscintí atá ar fáil agus na síntiúis reatha a athbhreithniú. Má roghnaíonn tú breiseán a chealú, seiceáil <strong>Ends</strong>, ansin brúigh <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {

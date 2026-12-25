@@ -9,9 +9,9 @@
     "title": "Dónde encontrarlos",
     "items": [
       "<strong>Proyectos</strong> en la navegación principal enumera los proyectos de tu equipo. Despliega uno para llegar a su <strong>Vista general</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong> y <strong>Ajustes</strong>.",
-      "<strong>Explorar todos los proyectos</strong>, debajo de la lista, muestra los proyectos de tu equipo actual, incluidos los proyectos públicos a los que no te has unido.",
+      "<strong>Explorar todos los proyectos</strong>, debajo de la lista, abre la página <strong>Todos los proyectos</strong>. Muestra los proyectos públicos de tu equipo actual, incluidos los que no te has unido, y los proyectos en los que estás. Los proyectos protegidos en los que no estás no aparecen, salvo que seas propietario o administrador de la organización.",
       "<strong>Nuevo proyecto</strong>, debajo de la lista, y <strong>Crear nuevo</strong> → <strong>Proyecto</strong> inician uno nuevo.",
-      "En un teléfono, usa el proyecto expandido en <strong>Proyectos</strong> para elegir su sección."
+      "En un teléfono, usa el proyecto desplegado en <strong>Proyectos</strong> para elegir su sección; consulta <phone>Tableros y proyectos en un teléfono</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Proyectos compartidos con otro equipo",
     "text": [
-      "Cuando un tablero de un proyecto se comparte con otro equipo, la pequeña imagen de ese equipo aparece junto al nombre del proyecto en las listas y en la parte superior del proyecto. Un tablero recibido muestra la imagen del equipo del que procede."
+      "Cuando un tablero de un proyecto se comparte con otro equipo, la imagen pequeña de ese equipo aparece junto al nombre del proyecto en las listas y arriba del proyecto. Un tablero que recibiste muestra la imagen del equipo del que viene. Compartir es algo que una persona hace a propósito; consulta <share>Comparte un tablero con otro equipo</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nombre, descripción e imagen",
     "text": [
-      "En <strong>Configuración</strong> → <strong>General</strong>, cambia el <strong>Nombre</strong>, la <strong>Descripción</strong> o la <strong>Imagen del proyecto</strong>. Elige un emoji o sube una imagen. Los cambios se guardan al realizarlos."
+      "Cambia el <strong>Nombre</strong>, la <strong>Descripción</strong> o la <strong>Imagen del proyecto</strong> en <strong>Ajustes</strong> → <strong>General</strong>. El menú de la fila del proyecto en <strong>Proyectos</strong> abre la misma página con <strong>Ajustes del proyecto</strong>. Los cambios se guardan a medida que los haces."
+    ],
+    "steps": [
+      "Abre los <strong>Ajustes</strong> → <strong>General</strong> del proyecto.",
+      "Para cambiarle el nombre, escribe el nuevo <strong>Nombre</strong>.",
+      "Para una imagen de emoji, elige <strong>Elegir emoji</strong>, o <strong>Cambiar emoji</strong> si ya tiene uno, y selecciona uno.",
+      "Para una foto, elige <strong>Subir foto</strong>, o <strong>Sustituir foto</strong>. Arrastra la imagen para colocarla, haz zoom con el control deslizante y elige <strong>Usar foto</strong>."
+    ],
+    "after": [
+      "Un proyecto tiene un emoji o una foto, no ambos: elegir uno sustituye al otro. Las fotos pueden ser archivos PNG o JPG, y las imágenes cuadradas funcionan mejor."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Verificación en vivo",
-    "text": "En la configuración del proyecto, elige el sitio HTTPS desplegado y, si hace falta, un tablero de pruebas del equipo. El ticket sigue abierto hasta que pasan las verificaciones."
+    "text": [
+      "La verificación en vivo mantiene un ticket fuera de Hecho hasta que pasa una comprobación contra el sitio desplegado, así que un cambio fusionado solo cuenta como terminado cuando funciona donde lo usan las personas."
+    ],
+    "steps": [
+      "Abre la <strong>Configuración</strong> del proyecto → <strong>Verificación en vivo</strong>.",
+      "En <strong>Sitio desplegado</strong>, escribe la dirección HTTPS de la API desplegada. Tiene que indicar qué revisión está ejecutando.",
+      "Si las comprobaciones van a crear tickets, elige un <strong>Proyecto de prueba (opcional)</strong> y un <strong>Tablero de prueba</strong>.",
+      "Rellena <strong>Repositorio de Forgejo</strong> solo si quieres registrar a mano las fusiones de Forgejo.",
+      "Elige <strong>Guardar</strong>."
+    ],
+    "after": [
+      "Para guardar estos ajustes necesitas ser propietario o administrador del equipo que además pueda cambiar el proyecto. Cuando se guarda el primer sitio, el proyecto exige verificación en vivo. <strong>Quitar destino</strong> elimina el sitio, y los tickets que requieren una comprobación esperan hasta que vuelvas a definir uno."
+    ]
   },
   "qualityReadiness": {
     "title": "Seguimiento de calidad de software incompleto y señales de ingeniería",
     "text": [
       "En los proyectos de software, <strong>Resumen</strong> muestra cuatro tarjetas operativas tranquilas cuando algo necesita atención —<strong>Requiere tu acción</strong>, <strong>Pulso de ingeniería en vivo</strong>, <strong>Presión de clientes y producción</strong> y <strong>Errores repetidos del agente</strong> (con acciones de un clic <strong>Marcar cumplida</strong> y <strong>Retirar</strong>)— además de las comprobaciones de trazabilidad faltantes de seguimiento de errores, reportes de fallos (como Sentry), monitorización de servidores, analítica de producto o comentarios de clientes, un objetivo de verificación en vivo y <code>development.md</code>. Cada fila abre directamente la pantalla de configuración.",
       "Elige <strong>No es necesario</strong> en cualquier elemento que no aplique u oculta las comprobaciones en proyectos que no sean de software. Restaura elementos descartados o activa las comprobaciones en un nuevo proyecto en <strong>Configuración</strong> → <strong>General</strong>. Consulta <cto>CTO e ingeniería</cto> para la guía completa de manuales, retrospectivas y MCP."
+    ]
+  },
+  "star": {
+    "title": "Destaca un proyecto",
+    "text": [
+      "Destacar mantiene arriba de <strong>Proyectos</strong> los proyectos que más usas. Los destacados son tuyos; no cambian lo que ve nadie más."
+    ],
+    "steps": [
+      "En <strong>Proyectos</strong>, elige la estrella de la fila del proyecto. En las aplicaciones de teléfono y tableta, abre el menú de la fila y añádelo a <strong>Destacados</strong> desde ahí.",
+      "El proyecto pasa a <strong>Destacados</strong>, por encima de los demás proyectos.",
+      "Para quitar la estrella, abre el menú de la fila del proyecto en <strong>Destacados</strong> y elige quitarlo de <strong>Destacados</strong>."
+    ],
+    "after": [
+      "Un proyecto archivado no tiene estrella."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Invita a un invitado a un proyecto",
+    "text": [
+      "Un invitado es alguien de fuera del equipo que trabaja solo en los proyectos que elijas. Los propietarios y administradores del equipo pueden invitar a uno desde el proyecto; <guests>Invita a un invitado a proyectos elegidos</guests> explica lo que puede ver un invitado."
+    ],
+    "steps": [
+      "Abre <strong>Ajustes</strong> → <strong>Personas</strong> del proyecto y elige <strong>Invitar a un invitado</strong>.",
+      "Escribe su dirección de correo, comprueba que estén marcados los proyectos correctos y elige <strong>Enviar invitación</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Comparte un ordenador con un proyecto",
+    "text": [
+      "Un ordenador conectado con Nessie Computer se puede compartir con un proyecto, para que sus miembros lo usen en el trabajo de ese proyecto. <computers>Nessie Computer</computers> explica cómo conectar uno."
+    ],
+    "steps": [
+      "Abre <strong>Ajustes</strong> → <strong>Ordenadores</strong> del proyecto y elige <strong>Compartir un ordenador</strong>.",
+      "Elige uno de los ordenadores que conectaste. Se abre en su pestaña <strong>Personas</strong>. Para un ordenador que otra persona te compartió como administrador, elige <strong>Todos los ordenadores</strong> y ábrelo desde ahí.",
+      "En <strong>Proyectos</strong>, elige el proyecto en <strong>Elige un proyecto</strong> y después <strong>Añadir proyecto</strong>."
+    ],
+    "after": [
+      "Compartir un ordenador con un proyecto también permite a los administradores del equipo gestionarlo. Para dejar de compartirlo, elige <strong>Quitar</strong> junto al proyecto en la misma pestaña."
+    ]
+  },
+  "liveEvals": {
+    "title": "Añade una comprobación en vivo a un ticket",
+    "steps": [
+      "Abre el ticket y busca <strong>Comprobaciones</strong>.",
+      "Escribe la comprobación en <strong>Nueva comprobación</strong>.",
+      "Elige un <strong>Método de evaluación</strong>.",
+      "Elige <strong>Añadir comprobación</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Lista de comprobación",
+        "meaning": "Una comprobación normal que una persona o un agente marca. No es una comprobación en vivo."
+      },
+      {
+        "term": "Respuesta HTTPS",
+        "meaning": "Nessie pide la <strong>Ruta de la solicitud</strong> en el sitio desplegado y busca el <strong>Texto esperado de la respuesta</strong> en una respuesta correcta."
+      },
+      {
+        "term": "Crear y archivar un ticket de prueba",
+        "meaning": "Nessie crea un ticket de borrador en el tablero de prueba a través del sitio desplegado, lo lee y lo archiva. Esto solo funciona cuando el sitio desplegado es el mismo Nessie en el que estás trabajando."
+      },
+      {
+        "term": "Flujo observado",
+        "meaning": "Alguien distinto de quien escribió el cambio lo prueba y registra lo que ocurrió. En <strong>Posible bloqueo</strong> puedes indicar que puede <strong>Requiere que alguien haga clic</strong>, <strong>Requiere un dispositivo</strong> o <strong>Requiere una cuenta o clave externa</strong>."
+      }
+    ],
+    "after": [
+      "Cualquiera que pueda cambiar el proyecto puede añadir una comprobación en vivo. Cambiarla o quitarla es cosa de los propietarios y administradores del equipo. Un ticket que ya está en Hecho hay que reabrirlo primero. Una comprobación en vivo hace que el ticket requiera verificación incluso antes de que el proyecto tenga un sitio desplegado."
+    ]
+  },
+  "liveResults": {
+    "title": "Ejecuta la comprobación y lee el resultado",
+    "text": [
+      "El recuadro <strong>Verificación en vivo</strong> del ticket muestra el estado, el sitio desplegado, las confirmaciones fusionadas y desplegadas, y el resultado de cada comprobación."
+    ],
+    "steps": [
+      "Espera hasta que el sitio desplegado sirva el cambio fusionado y elige <strong>Comprobar de nuevo</strong>. Cualquiera que pueda editar el ticket puede hacerlo.",
+      "Para un flujo observado, elige el resultado, escribe el <strong>Resultado observado</strong> y elige <strong>Registrar resultado</strong>. Los propietarios y administradores del equipo, y el agente de pruebas asignado, pueden registrarlo.",
+      "Si un paso está bloqueado, haz ese paso tú mismo, elige <strong>Comprobar de nuevo</strong> y registra el nuevo resultado."
+    ],
+    "terms": [
+      {
+        "term": "Configurar la verificación",
+        "meaning": "El proyecto todavía no tiene un sitio desplegado. El ticket no pasa a Hecho."
+      },
+      {
+        "term": "Esperando el despliegue",
+        "meaning": "El sitio todavía no sirve el cambio fusionado."
+      },
+      {
+        "term": "Esperando la verificación en vivo",
+        "meaning": "La revisión desplegada está confirmada. Las comprobaciones en vivo todavía tienen que superarse."
+      },
+      {
+        "term": "La comprobación en vivo ha fallado",
+        "meaning": "El ticket vuelve a En progreso. Lee el fallo antes de preparar una corrección."
+      },
+      {
+        "term": "Bloqueado en vivo",
+        "meaning": "Alguien tiene que completar un paso. El ticket no pasa a Hecho."
+      },
+      {
+        "term": "Verificado en vivo",
+        "meaning": "Las comprobaciones se han superado y el ticket puede pasar a Hecho."
+      }
+    ],
+    "after": [
+      "Los propietarios y administradores del equipo también ven <strong>Registro de fusión y pruebas</strong> en el ticket. Allí eligen el <strong>Agente autor</strong> y un <strong>Agente de pruebas independiente</strong>, y después <strong>Asignar agente de pruebas</strong>. Un agente que escribió el cambio no puede probarlo.",
+      "Para un ticket cuyo trabajo no se entregó a través de un repositorio conectado, y en un proyecto con un repositorio de Forgejo configurado, también pueden escribir la <strong>Solicitud de cambios fusionada en Forgejo</strong> y el <strong>Commit integrado</strong> completo, y después elegir <strong>Registrar fusión</strong>. El ticket muestra quién lo registró y dice <strong>El servidor no ha confirmado la fusión</strong>."
     ]
   }
 }

@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Nastavíte tým vymyšleného designového studia Juniper Studio. Na konci bude mít váš tým vlastní název a obrázek, budou pozváni dva kolegové, jeden z nich bude správce a váš profil ukáže vaši fotku a jméno, kterým vás agenti oslovují."
+    ],
+    "items": [
+      "Účet Nessie Cloud, který vlastní organizaci, například ten, se kterým jste se právě zaregistrovali. Viz <signUp>Začínáme s Nessie Cloud</signUp>.",
+      "E-mailové adresy dvou kolegů.",
+      "Čtvercový obrázek pro tým a vaše fotografie, jako soubory PNG nebo JPEG. Obrázek týmu musí mít 1 MB nebo méně."
+    ]
+  },
+  "name": {
+    "title": "1. Pojmenujte tým",
+    "text": [
+      "Název a obrázek říkají kolegům, do kterého týmu se připojili. Změnit je mohou jen vlastníci a správci organizace."
+    ],
+    "steps": [
+      "V levém panelu zvolte <strong>Správa</strong>, pak <strong>Lidé</strong>. Pod <strong>Lidé a organizace</strong> zvolte <strong>Týmy</strong> a klikněte na svůj tým. Otevře se záložka <strong>Obecné</strong>.",
+      "Do pole <strong>Název týmu</strong> napište <strong>Juniper Studio</strong> a stiskněte Enter. Stránka ukáže <strong>Uloženo</strong>.",
+      "Pod <strong>Avatar týmu</strong> stiskněte <strong>Nahrát obrázek</strong> a vyberte obrázek týmu. Nový obrázek se objeví vedle tlačítka."
+    ],
+    "after": [
+      "Přepínač týmů nyní ukazuje Juniper Studio a jeho obrázek."
+    ]
+  },
+  "invite": {
+    "title": "2. Pozvěte dva kolegy",
+    "text": [
+      "Než někoho pozvete, nastavte, co mohou noví členové otevřít. Členové mohou vždy používat Dokumenty a Kanály."
+    ],
+    "steps": [
+      "Zvolte <strong>Správa</strong>, pak <strong>Lidé</strong>. Na záložce <strong>Členové</strong> otevřete <strong>Výchozí přístup týmu k sekcím</strong> a u <strong>Vývoj</strong> nastavte <strong>Odepřít</strong>, protože nikdo ve studiu nepíše software. Ostatní sekce ponechte, jak jsou.",
+      "Stiskněte <strong>Pozvat lidi</strong> a zvolte <strong>Pozvat e-mailem</strong>. Do pole <strong>E-mail</strong> zadejte <strong>sam@example.com</strong>, ale použijte skutečnou adresu svého kolegy, pak do pole <strong>Jméno (nepovinné)</strong> napište <strong>Sam</strong> a stiskněte <strong>Odeslat pozvání</strong>. Zpráva říká <strong>Pozvání odesláno</strong>.",
+      "Druhého kolegu pozvěte stejně, s jeho adresou a jménem <strong>Priya</strong>.",
+      "Otevřete záložku <strong>Nevyřízená pozvání</strong>. Obě pozvání jsou tam uvedena, dokud je kolegové e-mailem nepřijmou."
+    ]
+  },
+  "admin": {
+    "title": "3. Jednoho kolegu udělejte správcem",
+    "text": [
+      "Lidé, které pozvete, se připojí jako členové. Sam vám bude pomáhat s během týmu, proto se Sam stane správcem. Udělejte to, až Sam pozvání přijme."
+    ],
+    "steps": [
+      "Na záložce <strong>Členové</strong> klikněte na Sam.",
+      "U <strong>Role</strong> zvolte <strong>Správce</strong>. Změna se uloží hned, jak ji zvolíte."
+    ],
+    "after": [
+      "Samův řádek na <strong>Členové</strong> nyní ukazuje <strong>Správce</strong>. Priya zůstává <strong>Člen</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Nastavte svůj profil",
+    "steps": [
+      "Otevřete nabídku svého účtu a zvolte <strong>Vaše nastavení</strong>, pak <strong>Profil</strong>, pokud už není otevřený.",
+      "Pod svou fotografií stiskněte <strong>Nahradit fotografii</strong> (pokud žádná není, je tam <strong>Nahrát fotografii</strong>), zvolte soubor, upravte jeho polohu a stiskněte <strong>Uložit fotku</strong>. Vaše nová fotografie se objeví.",
+      "Pod <strong>Jak vás vidí ostatní</strong> napište do pole <strong>Jméno nebo oslovení</strong>, jak vás mají agenti oslovovat, například <strong>Alex</strong>, a stiskněte <strong>Uložit</strong>. Stránka ukáže <strong>Uloženo.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Přepínač týmů ukazuje <strong>Juniper Studio</strong> s vaší fotkou. <strong>Správa</strong> → <strong>Lidé</strong> vás uvádí a jakmile pozvání přijmou, uvádí i Sama a Priyu."
+    ],
+    "items": [
+      "Pozvání se neodeslalo, protože Nessie žádá platbu nebo hlásí, že jsou obsazena všechna místa: viz <seats>Místa a pozvánky</seats>.",
+      "Pozvání ukazuje <strong>Čeká se na schválení správcem organizace.</strong>: nejdřív ho musí schválit váš poskytovatel přihlášení. Viz <approval>Pozvánky čekající na schválení</approval>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<firstChannel>Založte kanál, mluvte, odpovídejte ve vláknu a volejte</firstChannel>.",
+      "<roles>Zvolte správnou úroveň přístupu</roles> vysvětluje každou roli a nastavení sekcí.",
+      "<teams>Týmy a vaše organizace</teams> popisuje název organizace, logo, barvy a další týmy.",
+      "<yourSettings>Vaše nastavení</yourSettings> popisuje oznámení, vzhled a připojené účty."
+    ]
+  }
+}

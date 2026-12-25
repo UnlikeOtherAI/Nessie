@@ -12,7 +12,7 @@
       "Az üzenet menüjéből kimásolhatod a hivatkozást, amely a megfelelő csapat beszélgetésében nyitja meg az üzenetet, vagy olvasatlanként jelölheted meg magadnak.",
       "Nyissa meg a <strong>Beérkezett</strong> részt a <strong>Csatornák</strong> tetején, hogy projektenként, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csoportban lássa az olvasatlanokat. Koppintson egy üzenetre a beszélgetésben való megnyitáshoz. Csak azok a csatornák számítanak, amelyeknek tagja. Minden csatlakozáskor a számláló nulláról indul.",
       "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
-      "A telefonos alkalmazásokban nyissa meg a(z) <strong>Csatornák</strong> lapot, és koppintson az alsó lapok fölött lebegő <strong>+</strong> gombra. Válassza az <strong>Üzenet</strong>, <strong>Projekt</strong>, <strong>Csatorna</strong> vagy <strong>Ügynök</strong> lehetőséget. A <strong>Jegy</strong> akkor jelenik meg, ha van olyan projektje, amelyben létrehozhat jegyet.",
+      "A telefonos alkalmazásokban nyissa meg a <strong>Csatornák</strong> menüt, és koppintson a lebegő <strong>+</strong> gombra az alsó fülek felett. Válassza az <strong>Üzenet</strong> vagy a <strong>Csatornát</strong> lehetőséget. A <strong>Projekt</strong>, az <strong>Ügynök</strong> és a <strong>Jegy</strong> lehetőség akkor jelenik meg, ha létrehozhatja őket.",
       "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
       "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése. Kérje meg az asszisztensét, hogy keressen meg valakit a csapat aktuális taglistáján.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Kövesd a több lépésből álló munkát",
     "items": [
-      "Ha azt szeretnéd, hogy az ügynök a futások között is folytassa a munkát, válaszd az üzenetmezőben a <strong>Cél beállítása</strong> lehetőséget. Írd le, mi számít befejezettnek, majd küldd el az üzenetet. A célkártyán látható az állapot, és elérhető rajta a <strong>Szüneteltetés</strong>, <strong>Folytatás</strong> vagy <strong>Leállítás</strong>, ha használható. Ha változnak a követelmények, ugyanabban a beszélgetésben küldj utánkövetést.",
+      "A cél olyan munka, amelyet azt szeretné, hogy az ügynök több futáson át folytasson, amíg be nem fejezi.",
       "Amikor az ügynök teendőkártyát tesz közzé, olvasd el a befejezett lépések számát, és nyisd ki a fennmaradó lépéseket, hogy lásd, mi van még hátra. A kártya frissül, ahogy az ügynök végighalad a teendőkön."
+    ],
+    "steps": [
+      "Az ügynökkel folytatott beszélgetésben írja le, mit szeretne, és mi számítana befejezettnek.",
+      "Az üzenetmezőben a Küldés helyett nyomja meg a <strong>Cél beállítása</strong> gombot. Ez az üzenetet célként küldi el.",
+      "Figyelje a célkártyát. Megmutatja az állapotot, az esetleges akadályt, és azt, aminek igaznak kell lennie ahhoz, hogy a cél befejezettnek számítson.",
+      "A <strong>Szüneteltetés</strong> gombbal tartsa vissza, a <strong>Folytatás</strong> gombbal folytassa, vagy a <strong>Leállítás</strong> gombbal fejezze be. A kártya csak az alkalmazandó műveleteket kínálja.",
+      "A cél módosításához kérdezzen ugyanabban a beszélgetésben."
+    ],
+    "ticket": "Jegyen végzett munkához nyissa meg a jegyet, és nyomja meg az ügynök munkáján a <strong>Futtatás célként</strong> gombot. Ehhez szerkesztési jog kell a jegy tábláján.",
+    "states": [
+      "<strong>Aktív</strong>: az ügynök ez felé dolgozik.",
+      "<strong>Várakozik</strong>: valamire vár, például válaszra vagy jóváhagyásra.",
+      "<strong>Szüneteltetve</strong>: valaki visszatartotta. Nyomja meg a <strong>Folytatás</strong> gombot.",
+      "<strong>Elakadt</strong>: nem tud tovább menni. A kártya megmondja, miért.",
+      "<strong>Befejezve</strong> vagy <strong>Visszavonva</strong>: véget ért."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Olyan művelet előtt, amely egy személy döntését igényli, az ügynök megáll, és kártyát tesz közzé abban a beszélgetésben, amelyben dolgozik. A kártya megmondja, mit szeretne tenni, és miért.",
     "steps": [
       "Olvasd el a kártyát. Ha felajánlja, használd a <strong>Részletek megjelenítése</strong> lehetőséget annak ellenőrzéséhez, mit szeretne tenni az ügynök. Ha képernyőképekkel ellátott hibajegy-komment közzétételét kéri, jóváhagyás előtt ellenőrizd a kommentet és a képeket.",
-      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, e-mail esetén a <strong>Küldés</strong> gombot, hogy az ügynök továbbmehessen. Az ügynök ott folytatja, ahol megállt.",
+      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, hogy továbbmehessen. E-mail esetén a gomb a <strong>Küldés</strong>, vagy az <strong>E-mail küldése</strong>, ha az ügynök a saját címéről írta. Az ügynök ott folytatja, ahol abbahagyta.",
       "A javasolt művelet elutasításához nyomd meg a <strong>Mégse</strong> gombot. Ha más módosítást szeretnél, írd le a beszélgetésben, hogy az ügynök új javaslatot készíthessen."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Egyes kártyák több válaszlehetőséget kínálnak. Az Ügynöktervező javaslatánál például az <strong>Elfogadás</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
       "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
       "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
-      "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak.",
+      "A Nessie-ban nincs külön jóváhagyási lista. Ezek abban a beszélgetésben vannak, ahonnan érkeztek. Az ügynök saját címéről érkező e-mail kártyája az Ön válasza után bezárul, az auditnapló pedig megőrzi a döntést. Egy csatlakoztatott program, ha engedélyezte, listázhatja és eldöntheti az Önre váró jóváhagyásokat; lásd: <connect>Alkalmazás csatlakoztatása</connect>.",
       "A jóváhagyási vagy engedélykártyára a kártyán lévő vezérlőkkel válaszolhat. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg.",
       "A közzétételi kártyáról a döntés után is megnyithatod az oldalt vagy a teendőlistát."
     ],
@@ -276,7 +291,7 @@
     "title": "Ha valami hibásan működik",
     "items": [
       "Ha egy futtatás sikertelen, az ügynök a beszélgetésben szövegesen megmondja, miért: például egy modell foglalt, egy hitelesítő adatot frissíteni kell, vagy a beszélgetés túl hosszú a modelljéhez.",
-      "Az ügynök oldala ezeket az <strong>Aktivitás</strong> → <strong>Sikertelen futtatások</strong> alatt sorolja fel.",
+      "Az ügynök oldala ezeket a <strong>Tevékenység</strong> → <strong>Sikertelen feladatok</strong> alatt sorolja fel.",
       "A legtöbb hibánál megjelenik, ki javíthatja. Javítás után kérje újra."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Hanghívások egy ügynökkel",
     "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és a Fish Audio, az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
     "steps": [
-      "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot. A telefonos alkalmazásokban kérésre engedélyezze a mikrofon használatát.",
-      "Névjegy → Modell → További lehetőségek → Hang — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Hívás közben a Vissza a chathez gombbal megtekintheted a jóváhagyásokat, kártyákat vagy válaszokat a hívás bontása nélkül."
+      "Nyissa meg a beszélgetést az ügynökkel, és nyomja meg a hívás gombot a fejlécben. A telefonos alkalmazásokban engedélyezze a mikrofonhozzáférést, ha kérik.",
+      "Beszéljen. Ön és az ügynök szavai szövegként jelennek meg a beszélgetésben, amíg beszél.",
+      "Nyomja meg a <strong>Vissza a csevegéshez</strong> gombot, hogy a jóváhagyásokat, kártyákat vagy válaszokat a hívás befejezése nélkül lássa. A <strong>Hívás befejezése</strong> gombbal bontsa a vonalat."
     ],
     "notes": [
       "A mikrofon és a hangszóró nyers hangja közvetlenül a Fish Audio, az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
@@ -333,6 +348,13 @@
       "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt.",
       "Egy hívás addig tart, amíg van kredit a kifizetésére. Ha a hívás közben elfogy, körülbelül egy perccel a vége előtt három rövid sípszót hall, az ügynök elköszön, és a hívásrekord jelzi, hogy elfogyott a kredit.",
       "Az iPhone-, iPad- és Android-alkalmazások ugyanazzal a hanggal telefonálnak, mint a web: Fish Audio, OpenAI vagy Google, az ügynök beállításától függően."
+    ],
+    "voice": "A hang kiválasztásához nyissa meg az ügynök oldalát: <strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Hang</strong>. A lista így csoportosított: <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> és <strong>Google voice (gemini-4-live)</strong>; a <strong>Telepítési alapértelmezés</strong> a választást a Nessie-ra bízza. Telefonszámon folytatott hívásokhoz külön beállítás tartozik: <agentPhone>Telefonos hang</agentPhone>."
+  },
+  "respond": {
+    "title": "Amikor az ügynökök válaszolnak",
+    "text": [
+      "Minden csatorna maga dönti el, mikor válaszolnak az ügynökei megemlítés nélkül, a <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> alatt. A beállításhoz lásd: <channels>Csatornák és közvetlen üzenetek</channels>."
     ]
   }
 }

@@ -1,0 +1,87 @@
+{
+  "intro": "Kulħadd għandu Assistent Personali. Huwa aġent li jaħdem għalik waħdek, bil-permessi tiegħek, sabiex tista’ titolbu jsib, jikteb, jippjana jew isegwi affarijiet mingħajr ma tissettja aġent qabel.",
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Assistent Personali</strong> fil-menu tax-xellug jiftaħ il-konversazzjoni tiegħek miegħu.",
+      "Il-buttuna tas-sejħa f’dik il-konversazzjoni tibda sejħa bil-vuċi miegħu.",
+      "<strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Tiegħi</strong> tiftaħ il-paġna tiegħu. Nessie iżommu, għalhekk l-issettjar tiegħu ma jistax jinbidel hemm. Tista’ tagħżel il-mudell li juża fil-konversazzjonijiet tiegħek stess."
+    ]
+  },
+  "holds": {
+    "title": "X’jista’ jagħmel",
+    "items": [
+      "Dejjem għandu l-għodod kollha integrati, inklużi dawk miżjuda aktar tard, u għalhekk m’hemm xejn x’tixgħel. Jaqra u jikteb dokumenti, jaħdem ma’ tickets u proġetti, ifittex nies u joħloq channels.",
+      "Jista’ jippjana xogħol għal aktar tard, joħloq link għal laqgħa u jibda sejħa.",
+      "Jaħdem bil-permessi tiegħek. Jista’ jaqra dak li tista’ taqra int, u mhux aktar.",
+      "Ma jfassalx jew ma jitħassarx aġenti. Itlobu wieħed, u jgħaddik lill-Aġent Designer, b’link <strong>Kompli hemm</strong>.",
+      "Biex tuża wieħed mill-kompjuters tiegħek, żidu fit-tab <strong>Aġenti</strong> ta’ dak il-kompjuter."
+    ],
+    "after": [
+      "L-azzjonijiet li jeħtieġu persuna, bħal tibgħat email, jibqgħu jistennew li tapprovahom fuq kartuna. Ara <conversations>taħdem ma’ aġent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Il-konversazzjoni privata tiegħek",
+    "items": [
+      "Int biss tistgħa taqraha. Hemm l-assistent jista’ juża kull ma tista’ taqra int, u dak li jikteb jibqa’ tiegħek sakemm taqsmu.",
+      "Affarijiet li jerġgħu jiġu, bħal skeda li tirrepeti, jingħataw konversazzjoni tagħhom taħt <strong>Għaddej</strong>.",
+      "Jekk int il-persuna li trid tapprova xi ħaġa iżda ma tarax dik il-konversazzjoni, il-kartuna tasal ukoll hawn.",
+      "Biex tibdel il-ritratt tiegħu, itlobu. Int biss tara l-ritratt tiegħu."
+    ]
+  },
+  "later": {
+    "title": "Skedi, triggers u sorveljanza",
+    "items": [
+      "Itlobu jagħmel xi ħaġa aktar tard jew f’perjodu li jerġa’ jiġi. Staqsih x’ippjanajt, jew itlobu jbiddel jew iwaqqaf skeda. Ara <schedules>iskeda minn konversazzjoni</schedules>.",
+      "It-triggers tiegħu huma dejjem privati. Iftaħ konversazzjoni miegħu għajr dik ewlenija tiegħu u agħżel <strong>Triggers</strong> biex tara x’jitpoġġa hemm.",
+      "Itlobu jgħidlek meta jasal xi ħaġa, bħal email jew tweġiba fuq Slack li qed tistenna. Huwa jsegwi, u jitkellem biss meta jasal messaġġ li jaqbel. Ara <watches>iġi infurmat meta jasal xi ħaġa</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Żid l-assistent tiegħek f’channel",
+    "steps": [
+      "Iftaħ channel li inti membru tiegħu u agħżel <strong>Dettalji</strong> → <strong>Aġenti</strong>.",
+      "Agħfas <strong>Żid l-assistent tiegħi</strong>. In-nies fil-channel issa jistgħu jagħtuh xogħol.",
+      "Biex tneħħih, agħfas <strong>Neħħi mill-kanal</strong> ħdejh."
+    ],
+    "after": [
+      "Oħrajn jistgħu jistaqsuh dwar il-konversazzjoni kondiviża. Id-dokumenti privati tiegħek jibqgħu privati, u hemm jista’ jagħmel inqas milli fil-konversazzjoni tiegħek stess miegħu. Jekk iħtieġ awtorizzazzjoni ġdida, neħħih u żidu mill-ġdid."
+    ]
+  },
+  "accounts": {
+    "title": "Kontijiet konnessi u dħul",
+    "text": [
+      "Iftaħ il-menu tal-kont tiegħek → <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Kontijiet konnessi</strong> biex tgħaqqad il-posta, il-kalendarju, Slack u l-pjanijiet tal-IA tiegħek. Mailbox li tgħaqqad tkun disponibbli għall-assistent tiegħek sakemm titfi dan taħt <strong>Aġenti b’aċċess</strong>."
+    ],
+    "items": [
+      "<strong>Dħul tal-browser salvat.</strong> Siti li tidħol fihom fil-browser <strong>Personali</strong> tiegħek jibqgħu miftuħa għall-assistent tiegħek u l-aġenti tiegħek stess fil-konversazzjonijiet privati tiegħek. Ara <signIns>dħul u passwords</signIns>.",
+      "<strong>Dħul sigur.</strong> Meta paġna titlob password jew kodiċi, titella’ kartuna. Dak li tikteb jmur fil-paġna; l-assistent qatt ma jarah u ma jinżammx fil-konversazzjoni.",
+      "Staqsih liema kontijiet tal-browser u pjanijiet tal-IA konnettejt. Jista’ jgħidlek liema jeżistu, qatt iċ-ċwievet tagħhom."
+    ]
+  },
+  "people": {
+    "title": "Sib lil xi ħadd",
+    "text": [
+      "Itlob lill-assistent tiegħek isib xi ħadd fil-lista attwali tal-membri tat-tim tiegħek, per eżempju min huwa dak l-isem qabel ma tibgħatlu messaġġ. Jara biss it-tim li qed taħdem fih."
+    ]
+  },
+  "supervised": {
+    "title": "Jekk int membru sorveljat",
+    "items": [
+      "L-assistent tiegħek stess dejjem disponibbli għalik, u l-amministraturi tat-tim tiegħek ma jistgħux jaqraw il-konversazzjonijiet tiegħek miegħu.",
+      "Jsegwi l-gwida u s-sigħat li jissettjaw l-amministraturi tiegħek.",
+      "Ma jistax juża l-email, is-sejħiet, il-midja soċjali, il-Clients, in-newsletters, browser jew apps konnessi, u ma jistax ifassal aġenti. Jista’ jaqra l-Calendar tiegħek stess u l-ġimgħa tat-tim."
+    ],
+    "after": [
+      "Ara <supervision>membri sorveljati</supervision>. Amministratur tat-tim jista’ wkoll jitlob lill-assistent tiegħu stess iżid linja ta’ gwida għal membru."
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Assistent jappartjeni lilek fit-tim li qed taħdem fih. Tim ieħor għandu l-konversazzjoni tiegħu stess miegħu.",
+      "Biex tagħmel aġent li jużaw nies oħra, ara <agents>aġenti</agents>."
+    ]
+  }
+}

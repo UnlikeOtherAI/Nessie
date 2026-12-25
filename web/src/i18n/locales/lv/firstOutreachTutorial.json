@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs nosūtīsiet vienu e-pastu nelielam kontaktu sarakstam, pārbaudīsiet, kas to saņems, pirms tas aizies, un redzēsiet, kas tika nosūtīts. Piemērs ir kafejnīca Juniper Café, kas paziņo trim pastāvīgajiem klientiem, ka pirmdienās tā ir slēgta."
+    ],
+    "items": [
+      "E-pasta kanāls jūsu izvēlētajā komandā, kas spēj sūtīt. Lai to izveidotu, <share>kopīgojiet e-pasta adresi ar savu komandu</share> vai <email>pievienojiet to</email>.",
+      "Lai izveidotu un nosūtītu izsūtni, jums jāpārvalda šis kanāls vai jābūt organizācijas īpašniekam vai administratoram.",
+      "Klientu ieraksti jūsu komandai, kas notiek automātiski. Skatiet <crm>Kontaktpersonas un CRM</crm>, ja lapa rāda ko citu.",
+      "Trīs e-pasta adreses, kuras varat atvērt, lai redzētu, kā ziņa ienāk."
+    ]
+  },
+  "contacts": {
+    "title": "1. Pievienojiet kontaktus sarakstam",
+    "steps": [
+      "Atveriet <strong>Klienti</strong>, blakus <strong>Kontakti</strong> nospiediet <strong>+</strong> un izvēlieties <strong>Pievienojiet kontaktus</strong>. Zem <strong>Kā</strong> izvēlieties <strong>Ielīmēt tekstu</strong>.",
+      "Laukā <strong>Teksts ar cilvēkiem</strong> ierakstiet trīs rindas, katrā vārdu un vienu no savām adresēm: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> un <strong>Tom Reed</strong>. Nospiediet <strong>Atrast kontaktus</strong>. Nessie parāda cilvēkus, ko tas nolasīja, ar atzīmi blakus katram.",
+      "Zem <strong>Pievienot sarakstam</strong> izvēlieties <strong>Jauns saraksts…</strong> un laukā <strong>Saraksta nosaukums</strong> ierakstiet <strong>Kafejnīcas pastāvīgie</strong>. Nospiediet <strong>Pievienot 3 sarakstam Kafejnīcas pastāvīgie</strong>, tad <strong>Gatavs</strong>."
+    ],
+    "after": [
+      "Saraksts parādās zem <strong>Kontakti</strong>. Cilvēku pievienošana nevienam ziņu nesūta."
+    ]
+  },
+  "write": {
+    "title": "2. Uzrakstiet ziņu",
+    "text": [
+      "Slēgšana ir kaut kas, kas cilvēkiem jāzina, tāpēc šī izsūtne izmanto mērķi <strong>Serviss</strong>. Izmantojiet <strong>Mārketings</strong> piedāvājumiem un jaunumiem; tas sasniedz tikai cilvēkus, kuru piekrišana mārketingam ir apstiprināta."
+    ],
+    "steps": [
+      "Atveriet <strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Izsūtnes</strong> un nospiediet <strong>Jauna izsūtne</strong>.",
+      "Laukā <strong>Nosaukumu</strong> ierakstiet <strong>Pirmdienas slēgšana</strong>, zem <strong>Sūtīt no</strong> izvēlieties savu e-pasta kanālu, zem <strong>Kam</strong> izvēlieties <strong>Kafejnīcas pastāvīgie</strong> un iestatiet <strong>Mērķis</strong> uz <strong>Serviss</strong>.",
+      "Atstājiet <strong>Veidne</strong> uz <strong>Rakstīt savu ziņu</strong>. Kā <strong>Tēmu</strong> ierakstiet <strong>Pirmdienās slēgts</strong>, bet ziņā ierakstiet <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Nospiediet <strong>Izveidot melnrakstu</strong>. Izsūtnes lapa atveras un saglabā izmaiņas, kamēr strādājat."
+    ]
+  },
+  "send": {
+    "title": "3. Pārskatiet un nosūtiet",
+    "steps": [
+      "Nospiediet <strong>Pārskatīt…</strong>. Nessie nolasa sarakstu un parāda, kas saņems ziņu, kas nesaņems un kāpēc, paraugu ar īstu vārdu tekstā un aptuveno cenu.",
+      "Izlasiet paraugu un nospiediet <strong>Sūtīt 3 personām</strong>. Nosūtītu ziņu nevar atsaukt."
+    ],
+    "after": [
+      "Ziņas aiziet pa dažām minūtē, un lapu var aizvērt."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai viss izdevās",
+    "text": [
+      "Izsūtnes lapā skaitīts, cik nosūtīts, un <strong>Saņēmēji</strong> uzskaita katru personu ar to, kas notika. Kad visi trīs ir <strong>Nosūtīts</strong>, paskatieties savās trijās iesūtnēs. Nosūtīts nozīmē, ka ziņa nodota jūsu e-pasta pakalpojumu sniedzējam; e-pasts nepatiesi apliecina piegādi."
+    ],
+    "items": [
+      "<strong>Jūsu kanāla nav sarakstā zem Sūtīt no.</strong> Tas vēl nevar sūtīt vai jūs uz to nevarat atbildēt. <channel>Pievienojiet e-pasta adresi</channel> izskaidro, kā komandas adrese sāk sūtīt.",
+      "<strong>Kāds saka Nav nosūtīts.</strong> Iemesls ir blakus viņa vārdam, piemēram, nav numura vai adreses, vai ka viņš saņēma citu izsūtni pēdējo 24 stundu laikā. <follow>Sekojiet izsūtnei, kamēr tā sūta</follow> ir vairāk."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<templates>Glabājiet formulējumus veidnēs</templates>",
+      "<outbox>Pārbaudiet aģenta sagatavotās ziņas pa vienai</outbox>",
+      "<inbox>Atbildiet uz atbildēm Klientu iesūtnē</inbox>",
+      "<newsletter>Nosūtiet savu pirmo jaunumu vēstuli</newsletter>"
+    ]
+  }
+}

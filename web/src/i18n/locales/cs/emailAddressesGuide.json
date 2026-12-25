@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Nastavte e-mailové adresy, ze kterých vaše firma píše, například adresu pro prodej nebo podporu, vyberte, které agenty je smějí používat, a přidejte odchozím e-mailům firemní podpis."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Správa</strong> › <strong>E-mailové adresy</strong> zobrazuje vaše připojené účty a pro vlastníky a správce organizace také sdílené adresy vybraného týmu. Klepnutím na adresu otevřete její stránku.",
+      "Karta <strong>E-mailové podpisy</strong> na téže stránce obsahuje podpisy. Zobrazuje se vlastníkům a správcům organizace a lidem, kteří spravují podpisy týmu.",
+      "Vaše vlastní údaje k podpisu a jeho volba jsou v <strong>Vaše nastavení</strong> › <strong>Profil</strong>.",
+      "Chcete-li odpovídat zákazníkům z adresy, přidejte ji do Klientů. Viz <channels>Zákaznické kanály</channels>. Chcete-li číst svou vlastní poštu, viz <inbox>Doručená pošta e-mailu</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Připojte svou adresu",
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>E-mailové adresy</strong> a klepněte na <strong>Připojit osobní e-mail</strong>.",
+      "Zadejte svou e-mailovou adresu a klepněte na <strong>Pokračovat</strong>. Nessie vyhledá nastavení serveru a zeptá se na to, co potřebuje k přihlášení."
+    ],
+    "after": [
+      "Osobní adresa zůstane soukromá, dokud ji nesdílíte s týmem."
+    ]
+  },
+  "team": {
+    "title": "Přidejte adresu týmu",
+    "text": [
+      "Musíte být vlastník nebo správce organizace a mít vybraný tým."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>E-mailové adresy</strong> a klepněte na <strong>Přidat adresu</strong>.",
+      "Zadejte adresu, klepněte na <strong>Pokračovat</strong> a přihlaste se, jak budete vyzváni.",
+      "Pod <strong>Kteří agenti ji mohou používat?</strong> zapněte agenty, kteří v ní smějí pracovat, a klepněte na <strong>Pokračovat</strong>. Každý e-mail, který agent odešle z této adresy, počká na vaše schválení.",
+      "Pod <strong>Odpovídat z ní zákazníkům?</strong> klepněte na <strong>Přidat do Klientů</strong>, aby byla ve sdílené schránce týmu, nebo na <strong>Teď ne</strong>."
+    ],
+    "after": [
+      "Jakmile je adresa připojena, zavření dialogu ji nezruší. Obě otázky můžete zodpovědět později na stránce adresy a v Klientech.",
+      "Odpovídání z doručené pošty Klientů je zpočátku vypnuté. Zapněte je tlačítkem <strong>Aktivovat odesílání</strong> na stránce kanálu."
+    ]
+  },
+  "share": {
+    "title": "Sdílejte adresu s týmem",
+    "text": [
+      "Chcete-li adresu, kterou jste připojili sami, udělat adresou týmu, otevřete její stránku, klepněte na <strong>Sdílet s týmem</strong> a vyberte název týmu. Sdílení funguje jen jedním směrem. <share>Jak sdílet kanál s týmem</share> vysvětluje, co tým získá a co zůstane soukromé."
+    ]
+  },
+  "page": {
+    "title": "Správa adresy",
+    "text": [
+      "Stránka adresy ukazuje její stav a podle účtu tyto části:"
+    ],
+    "items": [
+      "<strong>Akce pro příchozí poštu</strong>: které agenty čtou novou poštu, pod <strong>Agenti pro doručenou poštu</strong>.",
+      "Nastavení podpisu pro tuto adresu.",
+      "Agenti, kteří k ní mají přístup.",
+      "Kde se adresa používá.",
+      "Ovládací prvky pro úpravu nebo odpojení schránky pro lidi, kteří ji smějí používat."
+    ]
+  },
+  "signature": {
+    "title": "Napište firemní podpis",
+    "text": [
+      "Organizace má jeden výchozí firemní podpis. Píšou ho vlastníci a správci organizace. Změna se dostane ke každé adrese, která ho používá, od příštího odeslaného e-mailu."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>E-mailové adresy</strong> › <strong>E-mailové podpisy</strong>.",
+      "Pod <strong>Začít podle návrhu</strong> vyberte <strong>Jednoduchý</strong>, <strong>Logo vlevo</strong>, <strong>S bannerem</strong> nebo <strong>Kompaktní</strong>. <strong>Změnit návrh</strong> je znovu nabídne.",
+      "Napište závěrečné pozdravení. Pro údaje, které se liší od člověka k člověku, použijte <strong>Vložit pole</strong>.",
+      "Přidejte logo, banner, odkazy, barvu zdůraznění, oddělovač nebo drobný text. Obrázek může mít až 500 KB.",
+      "Zkontrolujte náhled, zapněte nebo vypněte <strong>Používat u všech e-mailových adres</strong> a klepněte na <strong>Uložit podpis</strong>."
+    ],
+    "after": [
+      "Pod přepínačem Nessie uvádí, u kolika adres je podpis zapnutý."
+    ]
+  },
+  "fields": {
+    "title": "Určete, které údaje lidé vyplní",
+    "text": [
+      "Pod <strong>Pole podpisu</strong> na téže kartě přidejte pole, například mobilní číslo, tlačítkem <strong>Přidat pole</strong>. <strong>Pořadí</strong> a <strong>Telefon</strong> tam jsou od začátku. Pole pojmenujte tak, jak zní otázka, na kterou lidé odpovídají.",
+      "Nessie doplní <code>{EMAIL}</code> adresou, ze které e-mail odchází. Každý člověk vyplní ostatní pole v <strong>Vaše nastavení</strong> › <strong>Profil</strong>. Řádek, jehož pole jsou všechna prázdná, se vynechá.",
+      "Zatím zůstává <code>{FULL_NAME}</code> prázdné, když člověk podepisuje vlastní e-mail v organizaci, která se přihlašuje přes jednotné přihlášení, proto přidejte vlastní pole pro jméno."
+    ],
+    "after": [
+      "Odebrání pole smaže i všechny odpovědi na něj. Nelze to vzít zpět."
+    ]
+  },
+  "library": {
+    "title": "Mějte více podpisů",
+    "text": [
+      "Seznam <strong>E-mailové podpisy</strong> nahoře na kartě obsahuje <strong>Výchozí podpis organizace</strong>, <strong>Podpisy organizace</strong> a <strong>Podpisy týmu</strong>. Pod skupinou, kterou chcete, zvolte <strong>Přidat podpis</strong>, pojmenujte ho a uložte. Když ho smažete, lidé, kteří ho používali, se vrátí k výchozímu podpisu organizace."
+    ]
+  },
+  "mine": {
+    "title": "Vyberte si svůj podpis",
+    "steps": [
+      "Otevřete <strong>Vaše nastavení</strong> › <strong>Profil</strong> a najděte část o podpisu.",
+      "Pod <strong>Můj podpis pro tento tým</strong> vyberte podpis. Zobrazí se, když existují podpisy kromě výchozího podpisu organizace.",
+      "Vyplňte <strong>Vaše údaje</strong> a klepněte na <strong>Uložit údaje</strong>."
+    ],
+    "after": [
+      "Když napíšete e-mail, ovládací prvek <strong>Firemní podpis</strong> rozhodne, zda ten jeden e-mail podpis ponese."
+    ]
+  },
+  "address": {
+    "title": "Nastavte podpis jedné adresy",
+    "text": [
+      "Na stránce adresy zapněte nebo vypněte <strong>Používat firemní podpis</strong>. <strong>Řídit se nastavením firmy</strong> vrátí volbu firmy.",
+      "Pod <strong>Když agent odpovídá sám</strong> vyberte <strong>Podepsat člověkem</strong> a zvolte <strong>Čí kontaktní údaje</strong>, nebo <strong>Podepsat agentem</strong> a napište <strong>Řádek pod jménem agenta</strong>."
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Přidávat adresy týmu mohou jen vlastníci a správci organizace.",
+      "Adresa týmu patří týmu, který jste měli vybraný při přidání. V jiných týmech se neobjeví.",
+      "Pozdější změna podpisu nemění poštu, která už byla odeslána."
+    ]
+  }
+}

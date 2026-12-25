@@ -59,6 +59,96 @@
         "Администрација и Ваша подешавања имају исте странице као веб-апликација; шта видите зависи од ваше улоге. Линкови ка страницама у апликацији Nessie из одговора агента или са картице отварају се у апликацији. Дељени линкови и јавни обрасци отварају се у прегледачу.",
         "Да бисте пријавили проблем, протресите телефон или таблет. Отварају се повратне информације са приложеном сликом екрана, коју можете уклонити пре слања. Ништа се не дешава док је на екрану лозинка или кључ."
       ]
+    },
+    "searchCovers": {
+      "title": "Šta pretraga obuhvata",
+      "text": [
+        "Puna stranica pretrage pregleda ove grupe i prikazuje samo ono što smete da otvorite: Agenti, Aplikacije, Serijski poslovi, Kanali, Računari, Povezani nalozi, Razgovori, Zapisi klijenata, Kontrolne table, Dokumenti, Pošta agenata, Povezana pošta, Memorija, Poruke, Osobe, Projekti, Prostori dokumenata, Serijski poslovi, Sesije računara, Tiketi i Okidači.",
+        "<strong>Puni tekst</strong> pronalazi reči koje ste upisali. <strong>Semantički</strong> zadržava te podudarnosti i dodaje podudarnosti po značenju među porukama, tiketima, dokumentima i memorijama."
+      ],
+      "after": [
+        "Red iznad rezultata kaže kada je grupa dala samo deo rezultata, kada je trajala predugo, kada nije mogla da se dohvati, kada još nije povezana ili kada se ne pretražuje jer je njen odeljak za vas isključen."
+      ]
+    },
+    "alertKinds": {
+      "title": "Šta stiže u Upozorenja",
+      "text": [
+        "Šta od ovoga vidite zavisi od vaše uloge i od toga šta učestvujete."
+      ],
+      "terms": [
+        {
+          "term": "Razgovori",
+          "meaning": "Neko vas pomene, objavi obaveštenje ili vas pozove, a vi to propustite. Pogledajte <calls>Pozive</calls>."
+        },
+        {
+          "term": "Pozivnice",
+          "meaning": "Pozvani ste u tim. Pritisnite <strong>Prihvati</strong> u redu."
+        },
+        {
+          "term": "Odobrenja",
+          "meaning": "Osoba ili agent treba vaše odobrenje."
+        },
+        {
+          "term": "Rad",
+          "meaning": "Posao vam je dodeljen, dospeo je podsetnik za zadatak ili se tiket koji pratite menja."
+        },
+        {
+          "term": "Dokumenti",
+          "meaning": "Znanje je objavljeno za vas, dokument je podeljen sa vama ili sinhronizovani fajl treba vašu odluku."
+        },
+        {
+          "term": "Automatizacije",
+          "meaning": "Zakazani zadatak staje, izvršavanje toka rada ne uspe, serijski posao treba pažnju, izvor table prestaje da se sinhronizuje ili okidač tiketa treba pristup mašine."
+        },
+        {
+          "term": "Računari i kodiranje",
+          "meaning": "Sesija kodiranja treba vas ili je završena, ili sinhronizacija dokumenata ili lokalni model na vašem računaru treba pažnju."
+        },
+        {
+          "term": "Veze",
+          "meaning": "Vaš nalog za e-poštu ili kalendar prestaje da radi, ili kanal Klijenata treba pažnju."
+        },
+        {
+          "term": "Administracija",
+          "meaning": "Budžeti, naplata tima, automatski pristup timu, zahtevi za telefonske brojeve i zabrinutost zbog osobe koju nadzirete, za ljude koji su za to odgovorni."
+        }
+      ],
+      "after": [
+        "Utišavanje razgovora zaustavlja njegova obaveštenja na telefonu, ali ne i upozorenja. Da biste izabrali šta stiže na vaše uređaje, pogledajte <kinds>o čemu možete dobijati obaveštenja</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Pošaljite povratne informacije",
+      "steps": [
+        "Otvorite meni svog naloga i izaberite <strong>Pošalji povratne informacije</strong>. Otvara se stranica <strong>Povratne informacije</strong>.",
+        "Pritisnite <strong>Pošalji povratne informacije</strong>.",
+        "Popunite <strong>Naslov</strong> i <strong>Detalje</strong>. Opišite šta se desilo i šta ste očekivali.",
+        "Da dodate snimak ekrana ili drugi fajl, pritisnite <strong>Priloži fajl</strong>.",
+        "Pritisnite <strong>Pošalji povratne informacije</strong>."
+      ],
+      "text": [
+        "Povratne informacije se šalju kao GitHub problem koji nosi vaše ime i adresu e-pošte. Podrazumevano idu u javni repozitorijum Nessiea, pa tamo ne pišite ništa privatno. Priloženi fajl sam po sebi se ne kopira tamo, samo njegov naziv."
+      ],
+      "after": [
+        "<strong>Vaše povratne informacije</strong> navodi ono što ste poslali. <strong>Poslato na GitHub</strong> ima link <strong>Pogledaj problem</strong>. <strong>Evidentirano</strong> znači da je Nessie sačuvao povratnu informaciju bez otvaranja problema, a <strong>Slanje nije uspelo</strong> znači da otvaranje nije uspelo, iako je Nessie sačuvao vaš tekst."
+      ]
+    },
+    "strip": {
+      "title": "Poruka iznad aplikacije",
+      "text": [
+        "Ljudi koji vode Nessie mogu da prikažu kratku poruku u traci iznad aplikacije. Ako ima link, izaberite traku da je otvorite. Pritisnite × da je sklonite na tom uređaju. Nova verzija poruke se ponovo pojavljuje."
+      ]
+    },
+    "accounts": {
+      "title": "Koristite više naloga",
+      "steps": [
+        "Otvorite meni svog naloga.",
+        "Pritisnite <strong>+</strong> pored svog imena (<strong>Dodaj drugi račun</strong>) i prijavite se.",
+        "Da promenite nalog, ponovo otvorite meni i izaberite drugi."
+      ],
+      "after": [
+        "Jedan uređaj može da drži do šest naloga. Da biste dodali još jedan posle toga, odjavite se sa jednog. Kada je prijavljeno više naloga, stavka za odjavu kaže koji nalog odjavljuje."
+      ]
     }
   }
 }

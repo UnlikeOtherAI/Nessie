@@ -1,0 +1,202 @@
+{
+  "intro": "Käytä tätä sivua nähdäksesi, miten ihmiset ja ohjelmat pääsevät Nessieen, säilytät salaisia avaimia, lopetat tuntemasi istunnon ja tarkistat, mitä tiimissä on tehty.",
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Suojaus</strong>.",
+      "Omia avaimiasi, ohjelmiasi ja istuntojasi varten avaa tilivalikko → <strong>Asetuksesi</strong> → <strong>Suojaus</strong>."
+    ],
+    "after": [
+      "Kaikki näkevät <strong>pääsyavaimet</strong>, <strong>Nessie MCP</strong> ja <strong>Aktiiviset istunnot</strong>. <strong>Kertakirjautuminen</strong>, <strong>Tarkastusloki</strong> ja <strong>Dokumenttien jakaminen</strong> ovat niitä varten, jotka hallinnoivat organisaatiota."
+    ]
+  },
+  "signIn": {
+    "title": "Miten kirjautuminen toimii",
+    "text": [
+      "Kun Nessie kirjaa ihmiset sisään UnlikeOtherAI:n kautta, tämä palvelu hallinnoi salasanaasi ja kaksivaiheista vahvistusta, ja muutat niitä siellä. Asennus ilman sitä pitää omat tilinsä, ja Nessie säilyttää salasanat.",
+      "Nessie voi pyytää koodia todennussovelluksestasi, kun näytät tallennetun avaimen. Katso <showKey>Näytä tai kopioi avain</showKey>. Jos et pääse kirjautumaan, katso <problems>Kirjautumisongelmat</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Tarkista kertakirjautuminen",
+    "text": [
+      "Omistajat ja ylläpitäjät näkevät, kirjaako organisaatiosi ihmiset sisään omalla henkilöllisyyspalvelullaan. Yhteys määritetään ja muutetaan UnlikeOtherAI:ssa, ei Nessiessä."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Suojaus</strong> → <strong>Kertakirjautuminen</strong>.",
+      "Lue kunkin yhteyden tila kohdassa <strong>Henkilöllisyyspalvelut</strong> ja sääntö kohdassa <strong>Pakollinen kirjautuminen</strong>.",
+      "Jos haluat muuttaa jompaakumpaa, organisaation UnlikeOtherAI-omistaja painaa <strong>Hallinnoi UnlikeOtherAI:ssa</strong>."
+    ],
+    "after": [
+      "Pakollinen kirjautuminen on yksi kolmesta säännöstä: ihmiset voivat yhä käyttää muita sallittuja tapoja, ihmisten, joilla on vahvistettu organisaation sähköpostidomain, on käytettävä kertakirjautumista, tai kaikkien organisaatiossa on. Asennuksella, joka ei käytä UnlikeOtherAI:ta, ei ole organisaation kertakirjautumista."
+    ]
+  },
+  "sessions": {
+    "title": "Kirjaa laite ulos",
+    "steps": [
+      "Avaa <strong>Suojaus</strong> ja valitse <strong>Aktiiviset istunnot</strong>. Lista näyttää tilillesi kirjautuneet laitteet ja sen, milloin kukin oli viimeksi aktiivinen.",
+      "Etsi laite, jota et käytä tai tunnista, ja paina <strong>Kirjaudu ulos</strong>.",
+      "Vahvista <strong>Kirjaudutaanko tämä laite ulos?</strong> Se laite kirjataan heti ulos."
+    ],
+    "after": [
+      "Laitteesi, jota käytät, on merkitty <strong>Tämä laite</strong>. Kirjautuaksesi ulos tästä käytä kohtaa <strong>Kirjaudu ulos</strong> tilivalikosta."
+    ]
+  },
+  "password": {
+    "title": "Vaihda salasanasi",
+    "text": [
+      "Tämä koskee asennuksia, jotka pitävät omat tilinsä. Jos sinut kirjataan sisään henkilöllisyyspalvelun kautta, vaihda salasana sen palvelun kautta."
+    ],
+    "steps": [
+      "Avaa <strong>Suojaus</strong> → <strong>Aktiiviset istunnot</strong> ja etsi <strong>Salasana</strong>.",
+      "Kirjoita nykyinen salasanasi kohtaan <strong>Nykyinen salasana</strong>, sitten uusi salasana, vähintään 8 merkkiä, kohtaan <strong>Uusi salasana</strong> ja sama uudelleen kohtaan <strong>Vahvista uusi salasana</strong>.",
+      "Paina <strong>Vaihda salasana</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Lisää avain",
+    "text": [
+      "Pääsyavain on tallennettu salaisuus, kuten palvelun tunnus, jota agentit voivat käyttää liittämättä sitä itse keskusteluun."
+    ],
+    "steps": [
+      "Avaa <strong>Suojaus</strong> → <strong>pääsyavaimet</strong> ja paina <strong>Lisää avain</strong>.",
+      "Kirjoita <strong>Salaisuuden avain</strong>, eli salaisuuden nimi: isot kirjaimet, numerot ja alaviivat, alkaen kirjaimella. Kirjoita sitten sen <strong>Arvo</strong>.",
+      "Jos se auttaa, lisää <strong>Käyttäjätunnus</strong>, <strong>Verkko-osoite</strong> ja <strong>Muistiinpano</strong>.",
+      "Kohdassa <strong>Saatavilla</strong> valitse <strong>Vain minä</strong>, <strong>Projekti</strong>, <strong>Tämä tiimi</strong> tai <strong>Koko organisaatio</strong>.",
+      "Paina <strong>Tallenna salaisuus</strong>."
+    ],
+    "after": [
+      "Vain organisaation omistaja tai ylläpitäjä voi tallentaa avaimen projektille, tiimille tai organisaatiolle. Muiden avain tallentuu heidän omakseen.",
+      "Avaimen näyttämiseen, kopioimiseen tai muokkaamiseen katso <showKey>Näytä tai kopioi avain</showKey> ja <editKey>Muokkaa avainta</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Tiedä, mitä avainta käytetään",
+    "text": [
+      "Sama salaisuuden avain voi olla tallennettuna useammalle tasolle. Järjestys on organisaatio, tiimi, projekti ja sitten oma. Tarkin voittaa.",
+      "Tämän estämiseksi omistaja tai ylläpitäjä kytkee jaettua avainta tallentaessa päälle <strong>Estä ohitukset</strong>. Laajempi avain voittaa silloin, eikä sen alle voi lisätä uutta avainta samalla nimellä."
+    ],
+    "items": [
+      "<strong>Mistä se tulee</strong> näyttää <strong>Käytössä</strong> käytössä olevalle avaimelle ja <strong>Lukittu</strong> avaimelle, joka estää ohitukset.",
+      "Himmennetty avain ei ole käytössä oleva. Sarake kertoo, mikä ohittaa tai lukitsee sen."
+    ]
+  },
+  "revoke": {
+    "title": "Peru avain",
+    "steps": [
+      "Etsi avain kohdasta <strong>pääsyavaimet</strong> ja paina <strong>Peru</strong>.",
+      "Vahvista <strong>Perutaanko tämä avain?</strong> painamalla <strong>Peru salaisuus</strong>. Avain lakkaa toimimasta kaikkialla, missä sitä käytettiin."
+    ],
+    "after": [
+      "Voit perua omat avaimesi. Organisaation omistajat ja ylläpitäjät voivat perua jaetut avaimet. Kytke päälle <strong>Näytä perutut</strong> nähdäksesi perutut ja vanhentuneet avaimet."
+    ]
+  },
+  "programs": {
+    "title": "Hallinnoi ohjelmia, jotka kirjautuvat sinuna",
+    "text": [
+      "Ohjelma, kuten ChatGPT, Claude tai koodausagentti, voi kirjautua sinuna Nessie MCP:n kautta. Se toimii sinun oikeuksillasi. Katso <connect>Yhdistä agenttisi Nessieen</connect>."
+    ],
+    "steps": [
+      "Avaa <strong>Suojaus</strong> → <strong>Nessie MCP</strong>.",
+      "Lue <strong>Ohjelmat, joihin olet kirjautunut</strong>: jokainen ohjelma, onko se <strong>Aktiivinen</strong>, <strong>Vanhentunut</strong> vai <strong>Peruutettu</strong>, ja milloin se vanhenee.",
+      "Paina ohjelmaa nähdäksesi, mitä se voi tehdä, mihin tiimeihin ja postilaatikoihin sillä on pääsy ja milloin sitä käytettiin viimeksi.",
+      "Lopettaaksesi sen pääsyn paina <strong>Peruuta</strong>."
+    ],
+    "after": [
+      "Pääsy on voimassa näytettyyn päivään asti, tai kunnes se peruutetaan tai sitä ei käytetä 90 päivään.",
+      "Yhdistääksesi komentorivi-agentin paina <strong>Yhdistä agentti</strong>, kirjoita työkalun näyttämä <strong>Yhdistämiskoodi</strong>, lue, mitä se voi tehdä, ja paina <strong>Salli</strong>. Salli vain, jos juuri ajoit kyseisen työkalun itse."
+    ]
+  },
+  "codingSessions": {
+    "title": "Anna ohjelman aloittaa koodaustyösessioita",
+    "text": [
+      "Tämä on tarjolla omalle aktiiviselle ohjelmallesi, jolla on oikeus <strong>Hallitse koodaustyötä</strong>."
+    ],
+    "steps": [
+      "Avaa ohjelma kohdasta <strong>Ohjelmat, joihin olet kirjautunut</strong>.",
+      "Valitse kohdassa <strong>Aloita koodaustyösessioita</strong> <strong>T3-ympäristö</strong> ja <strong>Nessie-agentti</strong>.",
+      "Paina <strong>Salli aloitukset</strong>. Voit peruuttaa sen myöhemmin painamalla <strong>Peruuta</strong> kyseisessä osiossa."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Hallitse organisaation yhdistettyjä ohjelmia",
+    "text": [
+      "Organisaation ylläpitäjät näkevät <strong>Organisaation yhdistetyt agentit</strong> Ylläpidon välilehdellä <strong>Nessie MCP</strong>. Jokainen merkintä kertoo, kenenä se <strong>Toimii nimellä</strong>, ja sen voi peruuttaa.",
+      "Kun <strong>Salli agentin yhdistäminen</strong> on pois päältä, uusia ohjelmia ei hyväksytä. Jo yhdistetyt ohjelmat eivät myöskään voi toimia organisaation tiimeissä, kun asetus on pois päältä."
+    ]
+  },
+  "audit": {
+    "title": "Hae tarkastuslokista",
+    "text": [
+      "Omistajat ja ylläpitäjät näkevät, kuka teki mitä. Loki näyttää tiimin, jossa työskentelet, sekä koko organisaatiota koskevat merkinnät. Nähdäksesi toisen tiimin vaihda siihen."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Turvallisuus</strong> → <strong>Tarkastusloki</strong>.",
+      "Rajaa lokia kentillä <strong>Kuka</strong>, <strong>Mitä</strong>, <strong>Missä</strong>, <strong>Lähettäjä</strong> ja <strong>Vastaanottaja</strong>, ja valitse <strong>Kaikki</strong>, <strong>Onnistui</strong>, <strong>Evätty</strong> tai <strong>Epäonnistui</strong>.",
+      "Avaa merkintä painamalla sitä. <strong>Tyhjennä suodattimet</strong> näyttää kaiken uudelleen."
+    ],
+    "after": [
+      "<strong>Kuka</strong>-luettelossa on enintään 100 aktiivisinta henkilöä ja ohjelmaa."
+    ]
+  },
+  "entry": {
+    "title": "Lue tarkastusmerkintä",
+    "items": [
+      "<strong>Mitä tapahtui</strong>: milloin, kuka, mitä, tulos ja syy sekä mukana ollut tietue, tiimi, projekti tai keskustelu.",
+      "<strong>Tiedot</strong>: kaikki muu, mikä tallennettiin toimenpiteen yhteydessä.",
+      "<strong>Tietue</strong>: toimintokoodi, tekijä, pyyntö, IP-osoite, selain tai sovellus ja merkinnän numero.",
+      "<strong>Liittyvät</strong>: muut saman henkilön merkinnät tai saman toimenpiteen merkinnät."
+    ]
+  },
+  "verify": {
+    "title": "Tarkista ja vie tarkastusloki",
+    "steps": [
+      "Paina <strong>Tarkista eheys</strong>. Se vertaa jokaista organisaation merkintää edeltävään merkintään.",
+      "Lue tulos. Se kertoo, että kaikki merkinnät on tarkistettu, kuinka monta vanhempaa merkintää ei voida tarkistaa, koska ne ovat ennen tarkistuksen käyttöönottoa, tai missä jäljitys ei täsmää. Nähdäksesi merkinnän paina <strong>Avaa tämä merkintä</strong>.",
+      "Ottaaksesi kopion aseta suodattimet ja paina <strong>Vienti</strong>. Saat CSV-tiedoston, jossa on jokainen vastaava merkintä, tai kaikki merkinnät, jos suodatinta ei ole asetettu."
+    ],
+    "after": [
+      "Jäljitys, joka ei täsmää, tarkoittaa, että merkintä on muutettu, poistettu, lisätty tai siirretty. Jokainen vienti kirjautuu itsessään lokiin."
+    ]
+  },
+  "sharing": {
+    "title": "Hallitse asiakirjojen jakamista linkillä",
+    "text": [
+      "Linkin avulla joku voi avata asiakirjan kirjautumatta sisään. Se on sallittu, ellet kytke sitä pois. Asiakirjan jakamisesta lisää kohdassa <shareDocument>Jaa asiakirja linkillä</shareDocument>."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Turvallisuus</strong> → <strong>Asiakirjojen jakaminen</strong>.",
+      "Aseta organisaatiolle <strong>Salli jakaminen linkillä</strong>. Tiimit noudattavat sitä, ellei niillä ole toisin. Kytke <strong>Sama kaikille tiimeille</strong> päälle, jotta tiimit eivät voi valita toisin.",
+      "Aseta tiimille, jossa olet, <strong>Salli jakaminen linkillä tiimissä</strong>.",
+      "Tarkista luettelo linkillä jaetusta sisällöstä. Lopettaaksesi linkin kaikilta paina <strong>Lopeta jakaminen</strong>."
+    ],
+    "after": [
+      "Kun jakaminen on pois päältä, olemassa olevat linkit eivät avaudu."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Istunto",
+        "meaning": "Yksi kirjautunut laite tai selain."
+      },
+      {
+        "term": "Käyttöavain",
+        "meaning": "Tallennettu salainen avain, jota Nessie ja sen agentit voivat käyttää."
+      },
+      {
+        "term": "Avaimen nimi",
+        "meaning": "Käyttöavaimen nimi, jonka perusteella päätetään, kumpi avain on voimassa."
+      },
+      {
+        "term": "Yhdistetty ohjelma",
+        "meaning": "Ohjelma, jonka sallit toimia Nessiessä nimissäsi."
+      },
+      {
+        "term": "Evätty",
+        "meaning": "Tarkastuslokissa: jotakin yritettiin, mutta sitä ei sallittu."
+      }
+    ]
+  }
+}

@@ -150,5 +150,89 @@
     "text": [
       "Eğer bir create dialog says istek olur awaiting bir sonuç, use <strong>Retry</strong> içinde that dialog. Nessie checks same istek ve keeps its ayrıntılar locked until it knows sonuç. Bekleyin for original sonuç before starting bir yeni record."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Kişileri bir spreadsheet'ten içe aktarın",
+    "text": [
+      "Bunu zaten bir spreadsheet'te tuttuğunuz bir liste için kullanın. Seçili takım için müşteri kayıtlarının kurulmuş olması gerekir."
+    ],
+    "steps": [
+      "<strong>Kişi ekleyin</strong> bölümünü açın, <strong>İçe aktar</strong> ve ardından <strong>Dosya</strong> seçeneğini seçin. Başlık satırı olan bir CSV, XLSX, XLS ya da ODS dosyası yükleyin ya da <strong>Belgelerde kayıtlı bir spreadsheet kullan</strong> seçeneğini seçin, bulun ve seçin. Kayıtlı bir spreadsheet, kaydedildiği hâliyle okunur; sonraki düzenlemeler dahil edilmez.",
+      "Nessie sütunların neyi tuttuğunu anlayamazsa, sizden <strong>Her sütunun neyi tuttuğunu söyleyin.</strong> ister. Her sütun için bir alan seçin, <strong>Dışarıda bırak</strong> ya da <strong>Yeni bir ayrıntı…</strong> seçin. Bir sütun ad içermelidir. Yanlış sayfayı ya da başlık satırını okuduysa <strong>Çalışma sayfasını ya da başlık satırını değiştir</strong> seçeneğini kullanın.",
+      "Bulunan kişileri gözden geçirin. İstemediklerinizin işaretini kaldırın, <strong>Bu kişilerde bul</strong> ile arayın ve eklenemeyecek satırları görmek için <strong>Onları göster</strong> seçeneğini açın; örneğin hatalı bir e-posta adresi ya da ülke kodu olmayan bir telefon numarası. Sütunların yanındaki <strong>Değiştirin</strong> düğmesi eşleştirmeye geri döndürür.",
+      "İsterseniz <strong>Listeye ekle</strong> altından bir liste seçin, ardından <strong>… kişi ekleyin</strong> düğmesine basın. Kişiler zaten kişilerinizin arasındaysa iki kez eklenmez, ama yine de listeye katılırlar.",
+      "Tamamlandığında, <strong>Ne olduğunu gör</strong> her satırda neyin olduğunu listeler. <strong>Kişiyi aç</strong> kaydı gösterir, <strong>Bu satırı yeniden dene</strong> belirsiz olanı bir daha dener ve <strong>Sorunları CSV olarak indir</strong> sorun çıkan satırları kaydeder."
+    ],
+    "after": [
+      "Tek bir içe aktarma en fazla 8 MB, 10,000 satır, 100 sütun ve 20 çalışma sayfası içeren bir dosyayı alır.",
+      "Ekleme sırasında iletişim kutusunu kapatmak içe aktarmayı duraklatır. <strong>Kişi ekleyin</strong> bölümünü yeniden açıp <strong>İçe aktarmaya devam et</strong> ya da <strong>Kalanları dahil etme</strong> seçeneğini seçin. Hazırladığınız satırlar, içe aktarma bittiğinde ya da iptal edildiğinde ya da 24 saat sonra silinir.",
+      "Belirsiz bir satırın zaten bir kaydı olabilir. Onu yeniden içe aktarmadan önce CRM'inizi kontrol edin.",
+      "CRM yeni bir ayrıntıyı önce onaylamak zorundaysa, orada onaylayıp yeniden deneyene kadar hiçbir şey yazılmaz.",
+      "İçe aktarmalar, sizin adınıza çalışan, sizin izinlerinizle ve aynı adımlar ve sınırlarla çalışan <api>API</api> üzerinden de gönderilebilir. <connect>Bağlı bir yapay zekâ uygulaması</connect> da bir tane çalıştırabilir."
+    ]
+  },
+  "peopleList": {
+    "title": "Listede kişileri bulun",
+    "text": [
+      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>Kişiler</strong>, her kişinin <strong>Ad</strong>, <strong>Kanallar</strong>, <strong>Yaşam döngüsü aşaması</strong>, <strong>E-posta</strong>, <strong>Telefon</strong> bilgilerini ve kaç sohbetinin <strong>Açın</strong> durumunda olduğunu gösterir."
+    ],
+    "items": [
+      "<strong>Kişilerde ara</strong> adları, e-posta adreslerini ve telefon numaralarını arar. Aşamaya göre filtrelerken gizlenir.",
+      "Birden fazla takım varsa bir takım ya da <strong>Tüm ekipler</strong> seçeneğini seçin. Tek bir takımda, <strong>Tüm yaşam döngüsü aşamaları</strong> listeyi bir aşamaya indirir.",
+      "CRM'inizde henüz olmayan kişiler önce, ardından <strong>CRM'inizde</strong> olanlar listelenir. <strong>Tümünü göster</strong> kalanları açar.",
+      "Liste yalnızca bir hesap gösterdiğinde, <strong>Şunun üzerinden ulaşıldı</strong> çipi onu adlandırır.",
+      "Her satırda <strong>Listeye ekle</strong> vardır. Sayfada <strong>Kişi ekleyin</strong> ve <strong>Silinenler</strong> bulunur."
+    ]
+  },
+  "customFields": {
+    "title": "Özel alanlar ekleyin",
+    "text": [
+      "Özel alanlar, standart kaydın tutmadığı bilgileri tutar; örneğin bir üyelik numarası ya da bir sözleşme tarihi. <strong>Kişiler</strong>, <strong>İşletmeler</strong> ya da <strong>Konumlar</strong>'ın en üstündeki <strong>Alanlar</strong>'ı açın. Yalnızca takım sahipleri ve yöneticileri bunları ekleyebilir ya da değiştirebilir."
+    ],
+    "steps": [
+      "<strong>Alan ekle</strong> düğmesine basın, ona bir <strong>Ad</strong> verin ve bir <strong>Tür</strong> seçin; örneğin <strong>Metin</strong>, <strong>Sayı</strong>, <strong>Tarih</strong>, <strong>Evet / hayır</strong>, <strong>Listeden seçim</strong> ya da <strong>Bir kayda bağlantı</strong>.",
+      "Seçenekler listesi için, <strong>Seçenek ekle</strong> ile ekleyin. Bir kaydın birden fazla değer gerekebiliyorsa <strong>Birden fazla değer tutabilir</strong> seçeneğini açın.",
+      "Alanı dolduracak kişiye açıklamak için <strong>Yardım metni</strong> ekleyin, ardından <strong>Save</strong> düğmesine basın."
+    ],
+    "after": [
+      "Bir alanın türü oluşturulduktan sonra değişemez ve mevcut seçenekler kaldırılamaz. <strong>Arşivle</strong> bir alanı gizler; değerleri CRM'in geçmişinde kalır. Bazı alanları CRM yönetir ve yalnızca okunabilir."
+    ]
+  },
+  "crmStages": {
+    "title": "Kayıtlardaki yaşam döngüsü aşamalarını değiştirin",
+    "text": [
+      "Bir kişinin kaydındaki aşamalar sizin CRM'inize özgüdür. Bunlar, Gelen Kutusu ve Outbox'ın kullandığı ve <clients>Clients kılavuzunda</clients> anlatılan satış aşamalarından ayrıdır."
+    ],
+    "steps": [
+      "Bir kaydın <strong>Yaşam döngüsü aşaması</strong> seçeneğini açın ve size sunuluyorsa <strong>Bu yaşam döngüsü aşamalarını düzenle</strong> seçeneğini seçin.",
+      "Bir aşamayı yeniden adlandırın, simgesini ve rengini seçin, kaldırın ya da <strong>Aşama ekle</strong> düğmesine basın. En fazla 30 olabilir.",
+      "Değişiklikleriniz yaptığınız anda kaydedilir. Kaldırılan aşamalar geçmiş kayıtlarda kalır."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "CRM'de henüz olmayan bir kişiyi birleştirin",
+    "text": [
+      "Biri yeni bir adresten ya da numaradan yazdığında, kaydı oluşturmadan önce ya da oluşturmadan, bu kişiyi zaten sahip olduğunuz kişiyle birleştirebilirsiniz."
+    ],
+    "steps": [
+      "<strong>CRM’inizde henüz yok</strong> bölümünü açın ve kişiyi açmak için <strong>Bağla</strong>'ya basın. Orada ayrıca <strong>Bir kişiye bağla</strong> ya da <strong>Kişi oluştur</strong> seçeneklerini de seçebilirsiniz.",
+      "<strong>E-postalar ve numaralar</strong> altında <strong>Birleştir…</strong> düğmesine basın ve aynı kişi olan kişiyi ad, adres ya da numarayla arayın.",
+      "<strong>Bu kişiyi tut</strong> ya da <strong>Bu kaydı tut</strong> seçeneğini seçin. Her ikisinde de birleştirilmesini istediğiniz bir kayıt varsa <strong>DeepCRM'deki kayıtları da birleştir</strong> kutusunu işaretleyin, ardından <strong>Birleştir</strong> düğmesine basın."
+    ],
+    "after": [
+      "<strong>Birleştirmeyi geri al</strong> bir birleştirmeyi geri alır. Kişinin geçmişi neyin birleştirildiğini gösterir. Yalnızca kişilerin geldiği her kanalın yöneticisi onları birleştirebilir.",
+      "Bir adresi ya da numarayı ayırmak için menüsünü açın ve <strong>Yeni bir kişiye taşı</strong> seçeneğini seçin."
+    ]
+  },
+  "directories": {
+    "title": "Diğer kayıt türlerine göz atın",
+    "text": [
+      "CRM'iniz kişiler, işletmeler ve konumların yanında başka kayıt türlerini de tutabilir. Hangi türlerin var olduğu takımınızın CRM'ine bağlıdır."
+    ],
+    "steps": [
+      "Bir kayıt açın, <strong>Ayrıntılar</strong>'a gidin ve <strong>Kayıt dizinini aç</strong> düğmesine basın. Yöneticiler ayrıca <strong>Alanlar</strong>, ardından <strong>Özel veriler</strong> ve <strong>Kayıt türleri</strong> bölümlerini açabilir ve bir tür seçebilir.",
+      "Birini bulmak için <strong>Kayıtlarda ara</strong> kullanın ya da bir tane eklemek için <strong>Kayıt oluştur</strong> seçeneğini seçin.",
+      "<strong>Kayıtları göster</strong> altında, <strong>Aktif</strong> ve <strong>Silinenler</strong> kayıtlar arasında geçiş yapın."
+    ]
   }
 }

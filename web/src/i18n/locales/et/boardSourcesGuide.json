@@ -127,5 +127,29 @@
     "after": [
       "Need liigutused vajavad õigust <strong>Read & write</strong>. Kui keegi sulgeb ülesande GitHubis, ilmub see olekusse <strong>Closed</strong> olenemata sulgemisviisist või sellest, kas sellel on endiselt edenemissilt."
     ]
+  },
+  "providers": {
+    "title": "Mida iga pakkuja vajab",
+    "text": [
+      "Milliseid nuppe näed jaotises <strong>Konto</strong>, sõltub sellest, kuidas sinu Nessie on seadistatud. Jira ja Trello ilmuvad ainult siis, kui nende jaoks on sisselogimine seadistatud."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Logi sisse või kleebi isiklik juurdepääsutõend, millel on <before>Enne alustamist</before> loetletud õigused. Jaotises <strong>Mida tuua</strong> vali hoidla või projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Logi Jirasse sisse. Jaotises <strong>Mida tuua</strong> vali projekt; loend näitab iga nime kõrval saidi ja projekti võtit."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Logi Trellosse sisse. Jaotises <strong>Mida tuua</strong> vali üks oma avatud tahvlitest."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Kleebi <strong>Isiklik API võti</strong> või logi sisse seal, kus see on pakutud. Loo võti Linearis jaotises Seaded → Turvalisus ja juurdepääs. Meeskonna kopeerimiseks tahvlile anna õigus Lugemine, või Lugemine ja kirjutamine, kui siia kaardi teisaldamine peaks liigutama probleemi. Jaotises <strong>Mida tuua</strong> vali meeskond."
+      }
+    ]
   }
 }

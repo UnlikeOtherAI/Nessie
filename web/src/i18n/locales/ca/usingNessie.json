@@ -59,6 +59,96 @@
         "L’Administració i la vostra configuració tenen les mateixes pàgines que l’aplicació web; el que veieu depèn del vostre rol. Els enllaços a pàgines de Nessie en la resposta d’un agent o en una targeta s’obren a l’aplicació. Els enllaços compartits i els formularis públics s’obren en un navegador.",
         "Per informar d’un problema, sacseja el telèfon o la tauleta. S’obre la pàgina de comentaris amb una imatge de la pantalla adjunta, que pots treure abans d’enviar. No passa res mentre hi ha una contrasenya o una clau a la pantalla."
       ]
+    },
+    "searchCovers": {
+      "title": "Què cobreix la cerca",
+      "text": [
+        "La pàgina de cerca completa mira en aquests grups, i només mostra el que tens permís per obrir: Agents, Aplicacions, Taulers, Canals, Ordinadors, Comptes connectats, Converses, Registres de clients, Panells, Documents, Correu dels agents, Correu connectat, Memòria, Missatges, Persones, Projectes, Espais de documents, Tasques per lots, Sessions d’ordinador, Tiquets i Disparadors.",
+        "<strong>Text complet</strong> troba les paraules que has escrit. <strong>Semàntica</strong> manté aquestes coincidències i en afegeix d’altres pel significat, entre missatges, tiquets, documents i memòries."
+      ],
+      "after": [
+        "Una línia sobre els resultats t’indica quan un grup només ha donat part dels seus resultats, ha trigat massa, no s’ha pogut arribar a ell, encara no està connectat, o no es busca perquè la seva secció està desactivada per a tu."
+      ]
+    },
+    "alertKinds": {
+      "title": "Què arriba a Avisos",
+      "text": [
+        "Quins d’aquests veus depèn del teu rol i de les coses en què participes."
+      ],
+      "terms": [
+        {
+          "term": "Converses",
+          "meaning": "Algú et menciona, publica un anunci, o et truca i no la contestes. Mira <calls>Trucades</calls>."
+        },
+        {
+          "term": "Invitacions",
+          "meaning": "Et conviden a un equip. Prem <strong>Accepta</strong> a la fila."
+        },
+        {
+          "term": "Aprovacions",
+          "meaning": "Una persona o un agent necessita la teva aprovació."
+        },
+        {
+          "term": "Feina",
+          "meaning": "T’assignen feina, toca un recordatori de tasca, o canvia un tiquet que segueixes."
+        },
+        {
+          "term": "Documents",
+          "meaning": "Es publica coneixement per a tu, es comparteix amb tu un document, o un fitxer sincronitzat necessita la teva decisió."
+        },
+        {
+          "term": "Automatitzacions",
+          "meaning": "Una tasca programada s’atura, una execució d’un flux de treball falla, una tasca per lots necessita atenció, una font del tauler deixa de sincronitzar-se o un disparador de tiquets necessita accés de màquina."
+        },
+        {
+          "term": "Ordinadors i programació",
+          "meaning": "Una sessió de programació et necessita o ha acabat, o la sincronització de documents o un model local del teu ordinador necessita atenció."
+        },
+        {
+          "term": "Connexions",
+          "meaning": "Un compte de correu o de calendari teu deixa de funcionar, o un canal de Clients necessita atenció."
+        },
+        {
+          "term": "Administració",
+          "meaning": "Pressupostos, facturació de l’equip, accés automàtic als equips, sol·licituds de números de telèfon i inquietuds sobre una persona que supervisis, per a les persones responsables."
+        }
+      ],
+      "after": [
+        "Silenciar una conversa atura les seves notificacions push, però no els seus avisos. Per triar què arriba als teus dispositius, mira <kinds>sobre què pots rebre notificacions</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Envia comentaris",
+      "steps": [
+        "Obre el menú del teu compte i tria <strong>Envia comentaris</strong>. S’obre la pàgina <strong>Comentaris</strong>.",
+        "Prem <strong>Envia comentaris</strong>.",
+        "Omple el <strong>Títol</strong> i els <strong>Detalls</strong>. Explica què ha passat i què esperaves.",
+        "Per afegir una captura de pantalla o un altre fitxer, prem <strong>Adjunta un fitxer</strong>.",
+        "Prem <strong>Envia comentaris</strong>."
+      ],
+      "text": [
+        "Els comentaris es registren com una incidència de GitHub que porta el teu nom i la teva adreça de correu. Per defecte van al repositori públic de Nessie, així que no hi escriguis res de privat. El fitxer adjunt no es copia allà, només el seu nom."
+      ],
+      "after": [
+        "<strong>Els teus comentaris</strong> enumera el que has enviat. <strong>Enviat a GitHub</strong> té un enllaç <strong>Mostra la incidència</strong>. <strong>Registrat</strong> vol dir que Nessie l’ha desat sense crear una incidència, i <strong>Error en l’enviament</strong> vol dir que no s’ha pogut crear, tot i que Nessie ha conservat el teu text."
+      ]
+    },
+    "strip": {
+      "title": "El missatge sobre l’aplicació",
+      "text": [
+        "Les persones que gestionen Nessie poden mostrar un missatge curt en una franja sobre l’aplicació. Si té un enllaç, selecciona la franja per obrir-lo. Prem × per amagar-lo en aquest dispositiu. Una versió nova del missatge torna a aparèixer."
+      ]
+    },
+    "accounts": {
+      "title": "Fes servir diversos comptes",
+      "steps": [
+        "Obre el menú del teu compte.",
+        "Prem el <strong>+</strong> al costat del teu nom (<strong>Afegeix un altre compte</strong>) i inicia sessió.",
+        "Per canviar de compte, torna a obrir el menú i selecciona l’altre."
+      ],
+      "after": [
+        "Un dispositiu pot tenir fins a sis comptes. Per afegir-ne un altre després, tanca la sessió d’un. Amb més d’un compte amb sessió iniciada, l’entrada per tancar la sessió indica quin compte tanca."
+      ]
     }
   }
 }

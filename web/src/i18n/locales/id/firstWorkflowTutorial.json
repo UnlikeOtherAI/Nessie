@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan membuat alur kerja dua langkah untuk sebuah kafe: Nessie membaca halaman web publik milik pemasok, lalu seorang agen memposting ringkasan singkatnya di sebuah saluran. Anda akan mengujinya, menjalankannya sekali, dan membaca eksekusinya."
+    ],
+    "items": [
+      "Anda harus menjadi pemilik atau admin organisasi, karena hanya mereka yang membuat dan menjalankan alur kerja. Lihat <roles>Tingkat akses</roles>.",
+      "Agen bersama, bukan agen pribadi, yang sudah ditambahkan ke sebuah saluran. Lihat <firstAgent>Buat agen pertama Anda</firstAgent> dan <sharing>Siapa yang bisa memakainya dan siapa yang bisa mengubahnya</sharing>.",
+      "Sebuah saluran untuk ringkasannya. Lihat <firstChannel>Mulai saluran dan bicara dengan tim Anda</firstChannel>.",
+      "Alamat halaman web publik yang akan dipantau, misalnya halaman berita pemasok."
+    ]
+  },
+  "draw": {
+    "title": "1. Gambar alur kerjanya",
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Alur kerja</strong> dan pilih <strong>Alur kerja baru</strong>. Perancang terbuka dengan kanvas kosong.",
+      "Di kolom nama di bagian atas, ketik <strong>Berita pemasok</strong>.",
+      "Di sisi kiri kanvas pilih <strong>Alat</strong>, lalu <strong>Web Fetch</strong>. Pilih langkah baru itu, dan di <strong>Pengaturan langkah</strong> ketik alamat halaman Anda, dimulai dengan https://, di <strong>URL</strong>.",
+      "Pilih <strong>+</strong> pada output langkah Web Fetch, lalu <strong>Agen</strong> dan agen Anda. Langkah agen muncul setelahnya, sudah tersambung.",
+      "Pilih langkah agen. Pilih saluran Anda di bawah <strong>Saluran</strong>. Di <strong>Instruksi</strong>, tulis <em>Ringkas halaman ini dalam tiga baris pendek untuk tim kafe:</em> lalu salin token yang tertera di bawah <strong>Gunakan output langkah sebelumnya</strong> untuk Web Fetch ke bagian akhir teks itu.",
+      "Pilih <strong>Buat alur kerja</strong>. Tombol itu hilang, dan alur kerja tersimpan sendiri mulai sekarang."
+    ],
+    "after": [
+      "Token itulah yang menyerahkan teks halaman ke agen. Lihat <draw>Gambar alur kerja</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Uji",
+    "text": [
+      "Uji coba adalah eksekusi sungguhan: agen Anda bekerja dan memposting di saluran."
+    ],
+    "steps": [
+      "Pilih <strong>Uji coba</strong>. Nessie menyimpan alur kerja, memasangnya, dan memulai eksekusi.",
+      "Saat eksekusi selesai, pilih setiap langkah dan lihat di bawah <strong>Uji coba terakhir</strong>. Keduanya menampilkan <strong>Selesai</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Jalankan dan baca eksekusinya",
+    "text": [
+      "Uji coba sudah memasang alur kerja, jadi tidak ada yang perlu dipasang manual. Pemasangan adalah salinan yang dijalankan."
+    ],
+    "steps": [
+      "Kembali ke <strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Alur kerja</strong>, buka <strong>Berita pemasok</strong>, lalu pemasangannya. Pilih <strong>Mulai eksekusi</strong>.",
+      "Di bawah <strong>Eksekusi</strong>, buka eksekusi terbaru. Anda melihat <strong>Output eksekusi</strong> dan apa yang dilakukan setiap langkah."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Eksekusi berstatus <strong>Selesai</strong>, dan tiga baris agen tentang halaman itu muncul di saluran Anda. Jika eksekusi gagal:"
+    ],
+    "items": [
+      "Jika langkah agen menyatakan <strong>Target tugas agen tidak tersedia untuk eksekusi alur kerja ini.</strong>, agen tidak ada di saluran itu. Tambahkan dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran, lalu jalankan lagi.",
+      "Jika langkah Web Fetch gagal, periksa bahwa alamat di <strong>URL</strong> terbuka tanpa masuk. Kesalahannya ada di langkah itu; lihat <failed>Perbaiki eksekusi yang gagal atau diblokir</failed>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<triggers>Mulai secara otomatis</triggers>: tambahkan jadwal agar berjalan setiap pagi.",
+      "<install>Pasang dan jalankan</install>: jeda atau nonaktifkan sebuah pemasangan.",
+      "<batch>Tugas kelompok</batch> untuk memproses daftar satu item per satu.",
+      "<scheduled>Minta agen melakukan sesuatu sesuai jadwal</scheduled>."
+    ]
+  }
+}

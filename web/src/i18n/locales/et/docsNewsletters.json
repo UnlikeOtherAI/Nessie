@@ -21,7 +21,7 @@
       "Meeskonna postkast, millelt saata, ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Vastused tulevad sinna tagasi.",
       "Kontaktide loend sinu valitud meeskonnas. Vaata <lists>Kontakte ja CRM-i</lists>. Enne kampaania ajastamist kontrolli, et saad adressaate lugeda ja postkastist saata.",
       "Sinu postiaadress jaotises <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Saatmine</strong>. See trükitakse iga e-kirja jalusesse.",
-      "Saatja aadresse saad hallata ka otse uudiskirja seadetest.",
+      "Saatjate aadresse saad hallata ka jaotises <strong>Newsletter</strong> › <strong>Settings</strong>, alajaotises <strong>Saadetakse</strong>.",
       "Kui ühtegi saatjat pole saadaval, ühenda postkast mustandis või liitumisvormil."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Mine <strong>Kliendid</strong> › <strong>Uudiskiri</strong> › <strong>Kampaaniad</strong> ja vajuta <strong>Uus kampaania</strong>.",
       "Anna sellele meeskonnale <strong>Nimi</strong>, vali, kellele <strong>Saada</strong>, ja vali jaotises <strong>Alusta</strong> kujundus, paigutus, üks oma mallidest või varasem kampaania. Vajuta <strong>Loo kampaania</strong>.",
-      "Kampaania lehel loetletakse jaotises <strong>Kontrolli enne saatmist</strong>, mis on veel vaja. Vali aadress <strong>Saatja</strong> ning kirjuta <strong>Teema</strong> ja <strong>Eelvaatetekst</strong>.",
+      "Kampaanialeht loetleb jaotises <strong>Kontrolli enne saatmist</strong>, mis on veel vaja. Vali aadress <strong>From</strong>, täida selle kõrval saatja <strong>Nimi</strong> ning kirjuta <strong>Teema</strong> ja <strong>Eelvaate tekst</strong>. <strong>Saada…</strong> jääb kättesaamatuks, kuni nimi on täidetud.",
       "Vajuta <strong>Kirjuta e-kiri</strong>. Koostaja avaneb.",
       "Lisa plokke vasakpoolsest loendist ja määra fondid ning värvid jaotises <strong>E-kirja stiil</strong>. See salvestub töö käigus. Tagasi minemiseks vajuta <strong>Valmis</strong>.",
       "Vajuta <strong>Saada katsetuskiri minu postkasti</strong> ja loe seda nii, nagu adressaat seda loeb.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Võta vastu sõnumeid kontaktivormi kaudu",
-    "steps": [
-      "Mine <strong>Kontaktid</strong> › <strong>Kontaktivormid</strong> ja vajuta <strong>Uus kontaktivorm</strong>.",
-      "Vali loend, millega inimesed liituvad, ja <strong>Keel</strong>, seejärel vajuta <strong>Loo vorm</strong>.",
-      "Vahekaardil <strong>Vorm</strong> seadista <strong>Väljad</strong> — e-post, nimi, telefon, sõnum, valikud, linnukastid — ning jaotises <strong>Teavita seda postkasti</strong> vali, kes saab iga sõnumi kohta e-kirja.",
-      "Kopeeri kood jaotisest <strong>Lisa oma veebilehele</strong> või jaga linki."
-    ],
-    "after": [
-      "Iga sõnum hoitakse vahekaardil <strong>Sõnumid</strong> ja inimene seotakse sinu CRM-i kirjega või lisatakse uue kirjena. Turunduse linnukast ei ole kunagi kohustuslik. Kes selle märgib, saab kinnituskirja ja kampaaniad jõuavad neile alles pärast kinnitamist."
+    "text": [
+      "Kontaktivorm paigutatakse sinu veebisaidile või töötab lingina. Iga sõnum salvestatakse, selle saatja lisatakse sinu CRM-i ja vormi loendisse ning meeskonna postkasti võib teavitada. Vormid leiad jaotisest <strong>Kliendid</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong>. <contactForms>Kontaktivormid</contactForms> selgitab, kuidas vormi luua, lisada see oma saidile ja lugeda selle sõnumeid."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Iga meeskonnaliige saab kirjutada ja saata meeskonna loenditele postkastist, millelt tal on lubatud saata.",
       "Sinu pildid tulevad ühest dokumentide kaustast, mille valid jaotises <strong>Seaded</strong> › <strong>Pildid</strong>. Nessie varupildid ei vaja kausta.",
       "Nupud, lingid, jalus ja värvilisel ribal või kaardil olev tekst saavad värvi, mis on loetav selle taustal, kui sa ise värvi ei vali.",
-      "Robotite peatamiseks oma vormidel lisa jaotises <strong>Seaded</strong> › <strong>Rämpsposti kaitse</strong> Cloudflare Turnstile või hCaptcha."
+      "Oma teenusepakkuja robotikontrolli lisamiseks oma vormidele vaata jaotist <strong>Spam protection</strong> alajaotises <strong>Settings</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Seadista uudiskirja seaded",
+    "text": [
+      "Ava <strong>Kliendid</strong> › <strong>Newsletter</strong> › <strong>Settings</strong>. Seaded kehtivad valitud meeskonnale. Teavitused uutest tellijatest valid sa ise."
+    ],
+    "items": [
+      "<strong>Saadetakse</strong>: jaotises <strong>Aadressid, millest saata</strong> näed meeskonna postkaste, millest saad saata, või ühenda uus. Sisesta oma <strong>Postiaadress</strong>. See trükitakse iga e-kirja jalusse, nagu seadus nõuab.",
+      "<strong>Pictures</strong>: vajuta <strong>Vali kaust</strong>, vali kaust dokumentides ja vajuta <strong>Kasuta seda kausta</strong>. Ehitajast tehtud üleslaadimised lähevad sinna samuti.",
+      "<strong>Spam protection</strong>: vormidel on juba sisseehitatud kaitse. Cloudflare Turnstile'i või hCaptcha lisamiseks vali <strong>Kontrollteenuse pakkuja</strong>, sisesta oma kontolt <strong>Site key</strong> ja <strong>Saladuse nimi</strong> ning vajuta <strong>Salvesta kaitse</strong>. Saladust ei näidata enam kunagi. Turnstile'i puhul lisa vidinale kõik saidid, kuhu vorm paigutatakse, hostinimedena. Seejärel lülita iga registreerimisvormi jaotises <strong>Kaitse</strong> sisse <strong>Hallatud kontroll</strong>, kui see peaks seda küsima."
+    ],
+    "after": [
+      "E-kirja tellimusest loobumise link avab lehe, kus lugeja valib <strong>This mailing list</strong> või kõik sinu meeskonna uudiskirjad, võib öelda põhjuse ja vajutab <strong>Tellimusest loobu</strong>. See jõustub kohe. Leht pakub seejärel <strong>Telli uuesti</strong>, juhuks kui see oli eksitus."
     ]
   }
 }

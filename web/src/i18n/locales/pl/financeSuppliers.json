@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Śledź faktury dostawców i to, co jesteś winien",
+    "text": [
+      "Trzymaj dostawców i ich faktury w jednym miejscu, zobacz, co jest do zapłaty, i zapisz, co już zapłacono. Nessie rejestruje płatności; nie wysyła pieniędzy."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "text": [
+      "Otwórz <strong>Finanse</strong> › <strong>Dostawcy i faktury</strong>. Strona ma nagłówek <strong>Dostawcy</strong> i zakładki <strong>Dostawcy</strong> oraz <strong>Faktury dostawców</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Dodawanie dostawców i zapisywanie faktur wymaga roli <strong>Księgowy</strong>. Aby zarejestrować płatność, potrzebujesz konta w walucie faktury: zob. <financeCash>księga kasowa</financeCash>. Jeśli twój zespół ma więcej niż jedną firmę, widzisz firmę domyślną."
+    ]
+  },
+  "suppliers": {
+    "title": "Dodaj dostawcę",
+    "steps": [
+      "Na zakładce <strong>Dostawcy</strong> wybierz <strong>Dodaj dostawcę</strong>.",
+      "Wpisz <strong>Nazwę</strong> i, jeśli chcesz, <strong>Odniesienie</strong>. Użyj różnych odniesień, aby odróżnić dostawców o tej samej nazwie.",
+      "Wybierz <strong>Dodaj dostawcę</strong>. Jeśli dostawca już istnieje, wybierz <strong>Otwórz istniejącego dostawcę</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Zapisz fakturę",
+    "steps": [
+      "Otwórz dostawcę.",
+      "W sekcji <strong>Zapisz fakturę</strong> wpisz <strong>Odniesienie</strong>, które jest unikalne dla tego dostawcy, <strong>Datę faktury</strong>, <strong>Termin płatności</strong>, <strong>Walutę</strong> i <strong>Kwotę</strong>.",
+      "Aby zachować oryginał, wybierz <strong>Rachunek źródłowy</strong>: taki, który nie jest jeszcze zapisany, z tą samą kwotą i walutą, wskazujący tego dostawcę albo żadnego.",
+      "Wybierz <strong>Zapisz fakturę</strong>. Faktura pojawi się z kwotą do zapłaty. Otwórz rachunek źródłowy, aby pobrać oryginał."
+    ]
+  },
+  "payments": {
+    "title": "Zapisz płatność lub kredyt dostawcy",
+    "steps": [
+      "Otwórz fakturę i wybierz <strong>Zarejestruj dokonaną płatność</strong>.",
+      "W sekcji <strong>Źródło płatności</strong> wybierz <strong>Zarejestruj nowe obciążenie</strong> i wpisz odniesienie, datę, konto i kwotę. To dodaje wypływ pieniędzy do księgi kasowej. Możesz też wybrać <strong>Połącz zarejestrowane obciążenie</strong>, a potem <strong>Znajdź obciążenie</strong>, jeśli płatność już tam jest.",
+      "Zapisz. Kwota do zapłaty spada. Możesz płacić w częściach.",
+      "Jeśli dostawca udzielił ci kredytu, wybierz <strong>Zarejestruj kredyt dostawcy</strong> i wpisz odniesienie, datę oraz kwotę nie większą niż kwota do zapłaty."
+    ],
+    "after": [
+      "Aby poprawić płatność zarejestrowaną tutaj, usuń dopasowanie z banku z jej wpisu w księdze kasowej. Następnie w sekcji <strong>Aktywność faktury</strong> wybierz <strong>Storno wpisu płatności</strong> i podaj <strong>Powód storno</strong> oraz datę w otwartym okresie. Konto nie może być zarchiwizowane. <strong>Storno kredytu dostawcy</strong> koryguje kredyt.",
+      "<strong>Odłącz powiązanie płatności</strong> usuwa połączone obciążenie z faktury. Saldo faktury wraca, a wpis w księdze kasowej zostaje. <strong>Otwórz wpis kasowy</strong> przenosi do niego."
+    ]
+  },
+  "void": {
+    "title": "Anuluj fakturę",
+    "steps": [
+      "Najpierw wycofaj lub odłącz każdą płatność i zrób storno każdego kredytu na fakturze.",
+      "Wybierz <strong>Anuluj fakturę</strong>, wpisz <strong>Powód anulowania</strong> i <strong>Datę</strong>, a następnie potwierdź."
+    ],
+    "after": [
+      "Faktura, jej rachunek źródłowy i historia pozostają w zapisach."
+    ]
+  },
+  "unpaid": {
+    "title": "Zobacz, co jest do zapłaty",
+    "steps": [
+      "Otwórz zakładkę <strong>Faktury dostawców</strong>. <strong>Nieopłacone faktury</strong> są wymienione według terminu płatności.",
+      "Filtruj według <strong>Termin płatności</strong> za pomocą pól <strong>Od</strong> i <strong>Do dnia</strong>. <strong>Do zapłaty</strong> pokazuje sumę dla każdej waluty w tym okresie.",
+      "Wybierz fakturę, aby ją otworzyć."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Do zapłaty",
+        "meaning": "Kwota, która jeszcze pozostała do zapłaty na fakturze."
+      },
+      {
+        "term": "Kredyt dostawcy",
+        "meaning": "Kwota, którą dostawca odejmuje od tego, co jesteś winien."
+      },
+      {
+        "term": "Zarejestrowane obciążenie",
+        "meaning": "Wypływ pieniędzy, który już jest w twojej księdze kasowej."
+      },
+      {
+        "term": "Rachunek źródłowy",
+        "meaning": "Zarchiwizowany oryginalny dokument faktury."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Gdy program albo agent chce zmienić dostawcę lub fakturę, zatwierdza to osoba: zob. <financeAgents>Xero, agenci i zatwierdzenia</financeAgents>."
+    ]
+  }
+}

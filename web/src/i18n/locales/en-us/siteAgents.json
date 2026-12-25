@@ -16,6 +16,7 @@
   "start": {
     "title": "Getting started",
     "text": "In Nessie Admin, open Site agents for the selected team, register the site’s exact secure origin and copy its installation script. Add that one script to the site to show the chat. Nessie uses the same integration in its Help drawer, where people can switch between page help and Chat.",
-    "setUp": "Set up a site agent"
+    "setUp": "Set up a site agent",
+    "guide": "Read <guide>how to set up and run a site agent</guide>."
   }
 }

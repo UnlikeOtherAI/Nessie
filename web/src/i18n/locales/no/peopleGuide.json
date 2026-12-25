@@ -48,7 +48,7 @@
       "title": "Slik finner du det",
       "items": [
         "<strong>Admin</strong> i den venstre menyen → <strong>Personer</strong>.",
-        "<strong>Admin</strong> → <strong>Oversikt</strong>: Når invitasjoner venter, åpner raden deres Personer på <strong>Ventende invitasjoner</strong>."
+        "<strong>Admin</strong> → <strong>Personer</strong> → <strong>Oversikt</strong> under <strong>Personer og organisasjon</strong>: når invitasjoner venter, åpner raden deres Personer på <strong>Ventende invitasjoner</strong>."
       ],
       "after": [
         "Siden viser alltid teamet du jobber i. For å se en annen teams personer bytter du til det teamet med team-bytteren og åpner Personer igjen."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Eier</strong> og <strong>Admin</strong> er administrasjonsroller. Organisasjonseiere og administratorer kan administrere organisasjonen og, for driftet fakturering, administrere betalingene. En teamadministrasjonsrolle gjelder for det teamet.",
         "<strong>Medlem</strong> er den vanlige rollen for noen som arbeider i teamet. <strong>Leser</strong>, når det tilbys, gir mer begrenset tilgang.",
+        "Eiere og administratorer i organisasjonen har de samme administrasjonsrettighetene. Bare eieren kan <handOver>overføre eierskapet</handOver>. Eieren kan ikke fjernes, deaktiveres eller få en annen rolle på vanlig måte.",
+        "En <strong>Gjest</strong> er noen utenfor teamet som bare jobber i valgte prosjekter. Se <guests>Inviter en gjest</guests>.",
         "<strong>Hele organisasjonen</strong>-team inkluderer alle i organisasjonen, også fremtidige medlemmer. Eierne og administratorene deres kommer fra organisasjonen, så Personer har ingen separat medlemsliste for det teamet."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Bruk teamets eget domene",
+      "text": [
+        "Eiere og administratorer i organisasjonen kan peke et domene de eier, mot ett team, på en Nessie som logger folk inn med UnlikeOtherAI. Se <ownAddress>Bruk din egen teamadresse</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemer med innlogging",
+      "text": [
+        "Når Nessie logger deg ut eller ikke slipper deg inn, forklarer meldingen hvorfor."
+      ],
+      "terms": [
+        {
+          "term": "Denne enheten ble logget ut",
+          "meaning": "Noen avsluttet denne økten, kanskje du fra en annen enhet. Logg inn på nytt. Se <sessions>Logg ut en enhet</sessions>."
+        },
+        {
+          "term": "Kunne ikke bekrefte tilgangen din til dette teamet",
+          "meaning": "Innloggingstjenesten kunne ikke bekrefte tilgangen din. Logg inn på nytt."
+        },
+        {
+          "term": "Tilgangen din til denne organisasjonen er slått av",
+          "meaning": "Be en av eierne eller administratorene om å slå den på igjen, eller logg inn med en annen konto."
+        },
+        {
+          "term": "Du er ikke lenger medlem av denne organisasjonen",
+          "meaning": "Innloggingstjenesten din lister deg ikke lenger som medlem. Spør en eier eller administrator i organisasjonen."
+        },
+        {
+          "term": "Innloggingen ble avbrutt, eller Innloggingen utløp",
+          "meaning": "Start innloggingen på nytt."
+        },
+        {
+          "term": "Tilgang til dette teamet ble ikke gitt",
+          "meaning": "Spør teamadministratoren."
+        },
+        {
+          "term": "Vi kan ikke sjekke teamtilgang akkurat nå, eller innloggingstjenesten svarte ikke",
+          "meaning": "Vent litt og prøv igjen."
+        },
+        {
+          "term": "Dette teamet krever ny innloggingsbekreftelse",
+          "meaning": "Logg inn på nytt for det teamet."
+        },
+        {
+          "term": "Ikke lenger innlogget på denne enheten",
+          "meaning": "Legg til kontoen på nytt med <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Hvis meldingen sier at appen ikke kan fullføre organisasjonens innlogging, åpner du organisasjonens innloggingslenke i en nettleser."
+      ]
+    },
+    "approval": {
+      "title": "Invitasjoner som venter på godkjenning",
+      "text": [
+        "Noen organisasjoner krever at en administrator godkjenner en invitasjon. Den viser da <strong>Venter på at en organisasjonsadministrator godkjenner den.</strong> og kan ikke sendes på nytt eller avbrytes fra Nessie.",
+        "Godkjenning gis hos innloggingsleverandøren din, ikke i Nessie. Siden <strong>Oversikt</strong> viser hvor mange invitasjoner som venter på det."
+      ]
+    },
+    "handOver": {
+      "title": "Overfør eierskap",
+      "text": [
+        "Bare eieren kan gjøre dette, og bare til en aktiv person."
+      ],
       "steps": [
-        "Lagre domenet under Admin → Enterprise, legg til DNS-postene som vises, og test DNS. Den opprinnelige teamadressen fungerer fortsatt."
+        "Åpne <strong>Admin</strong> → <strong>Personer</strong> → <strong>Alle i organisasjonen</strong>.",
+        "Åpne personen som skal bli eier, og trykk på <strong>Overfør eierskap</strong>.",
+        "Les spørsmålet, og trykk på <strong>Overfør eierskap</strong> igjen."
+      ],
+      "after": [
+        "Personen blir eier av organisasjonen. Du blir <strong>Admin</strong> og beholder de samme administrasjonsrettighetene."
+      ]
+    },
+    "notConnected": {
+      "title": "Et team som ikke er koblet til",
+      "text": [
+        "Hvis et team ikke lenger er koblet til innloggingsleverandøren din, kan medlemmene ikke listes, og teamet kan ikke åpnes. Å logge inn på nytt hjelper ikke.",
+        "Det finnes ingen knapp i Nessie for å koble det til igjen. En administrator må opprette teamet på nytt hos innloggingsleverandøren din."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Administrer automatisk tilgang",
+      "items": [
+        "Slå av <strong>Legg til folk automatisk</strong> for å sette alle domener på pause samtidig. Bekreft med <strong>Pause tillegging av folk</strong>.",
+        "Et domene viser <strong>Venter på DNS</strong>, <strong>Bekreftet — ikke på ennå</strong>, <strong>Aktiv</strong>, <strong>Pauset</strong> eller <strong>Frigitt</strong>. Private e-postleverandører kan ikke brukes, og hvert underdomene bekreftes for seg.",
+        "Hvis en DNS-post ikke fungerer lenger, trykk på <strong>Utsted en ny post</strong>.",
+        "Trykk på <strong>Legg til folk som allerede er her</strong> for å legge til personer som passer og som ble med tidligere. Kjøringen viser hvor mange som ble sjekket, passet, lagt til, allerede hadde tilgang eller mislyktes. <strong>Stopp tillegging</strong> avslutter den, og <strong>Kjør på nytt</strong> gjentar den.",
+        "Hvis innloggingsleverandøren din ikke lenger godtar administratoren som satte opp et domene, trykk på <strong>Autoriser på nytt</strong>, etterfulgt av teamnavnet.",
+        "<strong>Fjern domene</strong> stopper regelen. Folk beholder tilgangen sin, og du kan legge til domenet igjen.",
+        "En administrator for ett team kan slå på <strong>Legg til folk fra dette domenet i dette teamet</strong>."
       ]
     }
   }

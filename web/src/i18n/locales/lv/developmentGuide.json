@@ -75,7 +75,7 @@
       "Aprakstiet uzdevumu sadaļā <strong>Ko Codex vajadzētu darīt?</strong> un nospiediet <strong>Sākt</strong>.",
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
     ],
-    "assistant": "Sadaļā <strong>Settings → Model</strong> izvēlieties Personal Assistant modeli. Ja modelis darbojas vietējā resursdatorā, pārbaudiet, vai resursdators ir tiešsaistē. Sākšanas dialogā atlasītajā datorā tiek izmantots Codex. Ja sākšanai nepieciešams apstiprinājums vai Nessie nevar noteikt, vai Codex tika sākts, izvēlieties <strong>Open the conversation</strong> un pirms atkārtotas sākšanas pārbaudiet asistenta atbildi.",
+    "assistant": "Izvēlieties Personal Assistant modeli sadaļā <strong>Par → Modelis</strong>. Ja šis modelis darbojas vietējā serverī, pārbaudiet, vai serveris ir tiešsaistē. Ja koda sesijai nepieciešams apstiprinājums vai Nessie nevar noteikt, vai tā sākās, izvēlieties <strong>Open the conversation</strong> un pārbaudiet asistenta atbildi, pirms sākat vēlreiz.",
     "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai. Ja dators nevar atvērt mapi, izlabojiet apakšmapi vai izvēlieties citu mapi un sāciet sesiju no jauna."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Datora cilne Cilvēki Nessie: slēdzis visiem komandā, īpašnieks un persona ar Var izmantot, un projekts.",
       "caption": "Cilvēki izlemj, kas var izmantot datoru; Aģenti izlemj, kuri aģenti."
     }
+  },
+  "unattended": {
+    "title": "Ļaujiet aģentiem strādāt ar ticket, kamēr neesat klāt",
+    "text": [
+      "Aģenta ieslēgšana datoram ir atļauja strādāt tajā ar ticket. Atsevišķas atļaujas nav jādod un nav nekas cits, kas jāatjauno."
+    ],
+    "steps": [
+      "Atveriet datoru sadaļā <strong>Admin</strong> › <strong>Computers</strong> un izvēlieties <strong>Aģenti</strong>.",
+      "Ieslēdziet aģentu, kas strādā ar jūsu ticket.",
+      "Iestatiet ticket darbplūsmu projekta dēlī ar <strong>Iestatīt ar Projektu vadītāju</strong>.",
+      "Lai aģents pārtrauktu strādāt ar šo datoru, izslēdziet to. Tas tur vairs nenosūta komandas un aizver savas ticket sesijas datorā."
+    ],
+    "after": [
+      "Ticket darbs notiek zem datora konta, ar tā Git un kodēšanas pierakstīšanos. Inženierijas jautājumi un apstiprinājumi joprojām nonāk pie jums, ja datora īpašnieks nav ļāvis ticket aģentam atbildēt uz saviem jautājumiem. Aģentu apturat to izslēdzat: neviens ticket darbu nebeidz pēc noteikta stundu skaita vai tēriņu summas.",
+      "Sadaļas <strong>Activity</strong> saraksts <strong>Pastāvīgā piekļuve</strong> datora cilnē satur tikai iepriekšējos ierakstus. Tur nekas nav jāiestata."
+    ]
   }
 }

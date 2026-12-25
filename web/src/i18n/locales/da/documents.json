@@ -36,10 +36,25 @@
       "steps": [
         "Åbn <strong>Søg</strong> i den øverste bjælke, og skriv mindst to tegn.",
         "Vælg <strong>Fuld tekst</strong> for at lede efter de ord, du skrev, eller <strong>Semantisk</strong> for også at medtage betydningsbaserede match, når det er muligt.",
-        "Åbn et dokument fra resultaterne i <strong>Viden</strong>. Søgning bruger det valgte team og din adgang."
+        "Åbn et dokument fra resultaterne under <strong>Dokumenter</strong>. Søgningen bruger det valgte team og din adgang."
       ],
       "after": [
-        "Hvis en uploadet fil mangler i resultaterne, skal du højreklikke på dens række og åbne <strong>Hent info</strong>. <strong>Søgbar</strong> viser, om Nessie har indekseret den, eller hvorfor det ikke kunne lade sig gøre."
+        "Hvis en uploadet fil mangler i resultaterne, åbnes <getInfo>Vis oplysninger</getInfo> for at se, om Nessie har indekseret den, eller hvorfor den ikke kunne."
+      ]
+    },
+    "getInfo": {
+      "title": "Se, hvem der kan se en fil, og om søgningen finder den",
+      "steps": [
+        "Højreklik på et dokument, en fil, en mappe eller et område og vælg <strong>Vis oplysninger</strong>, eller vælg det og tryk Ctrl+I (Cmd+I på en Mac).",
+        "Læs detaljerne. Tryk på stien ved siden af <strong>Hvor</strong> for at gå til mappen, eller tryk på <strong>Del</strong> for at ændre, hvem der har adgang."
+      ],
+      "items": [
+        "<strong>Type</strong>, <strong>Størrelse</strong>, <strong>Oprettet</strong> og <strong>Ændret</strong> beskriver elementet. En mappe viser også, hvad den <strong>Indeholder</strong>.",
+        "<strong>På disken</strong> vises, når elementet fylder mere lagerplads end sin størrelse, for eksempel fordi tidligere versioner gemmes.",
+        "<strong>Deling</strong> siger med almindelige ord, hvem der kan se det.",
+        "<strong>Søg</strong> siger <strong>Søgbar</strong>, <strong>Indekserer…</strong> eller <strong>Forbereder søgning…</strong>. For en mappe tælles, hvad der kan søges i, hvad der stadig indekseres, og hvad der ikke er indekseret.",
+        "<strong>Indeksering mislykkedes</strong> betyder, at Nessie ikke kunne læse det. Tryk på <strong>Prøv igen</strong>, eller vælg <strong>Prøv indeksering igen</strong> i elementets menu, hvis du kan redigere det.",
+        "<strong>Ikke indekseret</strong> giver årsagen: dokumentet er stadig et udkast, filen er en type, der ikke kan søges i, den er over 128 MiB, der blev ikke fundet nogen tekst i den, eller et regneark har endnu ingen gemt version."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Skriv og publicér et dokument",
       "steps": [
         "Åbn dokumentet, og tryk på <strong>Redigér</strong>.",
-        "Skriv. Overskrifter, lister, tabeller, links og billeder virker alle, og dine ændringer gemmes, mens du skriver.",
+        "Skriv. I et dokument, der allerede findes, gemmes dine ændringer, mens du skriver.",
         "Tryk på <strong>Publicér</strong>, når det er klar til andre, eller behold det som kladde. Tryk på <strong>Færdig</strong> for at stoppe redigeringen."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Kladder.</strong> Et dokument markeret <strong>Kladde</strong> er ikke publiceret endnu. Søgning finder det først, når det er. Ændringer gemmes i den samme kladde, indtil den udgives.",
         "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellemrum gør hver til et mærke, du kan finde dokumenter med.",
         "<strong>Links mellem dokumenter.</strong> Skriv <strong>[[</strong> og begyndelsen af en titel for at linke til et andet dokument. Findes det ikke endnu, tilbyder Nessie at oprette det. Et dokument lister de dokumenter, der linker til det, under <strong>Linket fra</strong>.",
-        "<strong>Vedhæftninger.</strong> <strong>Tilføj vedhæftning</strong> nederst i et dokument tilføjer en fil til det uden at lægge den i mappen.",
-        "<strong>Assistent.</strong> Knappen <strong>Assistent</strong> øverst til højre åbner en agent ved siden af dokumentet. Den læser det dokument, du er på, og kan redigere det for dig, gennem den samme Redigér og gem, du bruger."
+        "<strong>Sideassistent.</strong> Knappen <strong>Sideassistent</strong> øverst til højre åbner en agent ved siden af dokumentet. Den læser det dokument, du er i, og kan redigere det for dig, gennem den samme Rediger og gem, du bruger."
+      ]
+    },
+    "format": {
+      "title": "Formatér tekst",
+      "text": [
+        "Linjen over teksten har <strong>Fed</strong>, <strong>Kursiv</strong>, <strong>Overskrift 1</strong>, <strong>Overskrift 2</strong>, <strong>Punktliste</strong>, <strong>Nummereret liste</strong>, <strong>Citat</strong>, <strong>Inline-kode</strong>, <strong>Kodeblok</strong>, <strong>Link</strong> og <strong>Link til dokument</strong>."
+      ],
+      "items": [
+        "For at tilføje et weblink markeres ordene, <strong>Link</strong> trykkes, adressen skrives, og Enter trykkes. En tom adresse fjerner linket.",
+        "Linjen har ingen knap til tabeller eller billeder. Tabeller og billeder, der allerede findes i et dokument, vises med den.",
+        "Et nyt dokument gemmes ikke, før du trykker på <strong>Publicér</strong> eller <strong>Gem som udkast</strong>. Du kan tilføje en kommentar til ændringen for at sige, hvad den er.",
+        "I et gemt dokument giver <strong>Flere dokumenthandlinger</strong> → <strong>Navngiv denne version…</strong> den aktuelle tekst et navn."
+      ]
+    },
+    "attachments": {
+      "title": "Vedhæft en fil til et dokument",
+      "steps": [
+        "Åbn dokumentet.",
+        "Tryk på <strong>Tilføj vedhæftning</strong>, og vælg én fil.",
+        "Filen står under <strong>Vedhæftninger</strong> under teksten, med antallet af vedhæftede filer."
+      ],
+      "items": [
+        "Skift mellem <strong>Listevisning</strong> og <strong>Gittervisning</strong>. Åbn en forhåndsvisning, download en fil eller slet den fra listen. Sletning spørger først.",
+        "Når et dokument har en vedhæftning, kan du også trække en anden fil hen på listen.",
+        "En vedhæftning hører til dokumentet. Den vises ikke i mappen. Tilføjelse og sletning kræver tilladelse til at redigere."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Forhåndsvisninger.</strong> PDF-filer, billeder, video, lyd og tekstfiler åbnes i Dokumenter. Andre Office-filer, bøger og lange filer åbnes som en læsbar tekstforhåndsvisning, du kan søge i; download filen for dens oprindelige layout.",
         "<strong>Word-dokumenter.</strong> Upload en .docx-fil for at importere dens tekst og grundlæggende struktur til et redigerbart Nessie-dokument. Formateringen kan variere. Den oprindelige fil kan stadig downloades, også efter du har redigeret dokumentet.",
         "<strong>Spreadsheet-filer.</strong> En uploadet .xlsx-, .csv- eller .tsv-fil bliver et spreadsheet, du kan redigere her. Se <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Tekstfiler.</strong> Markdown-, HTML- og almindelige tekstfiler kan redigeres på stedet med <strong>Redigér Markdown</strong>, <strong>Redigér HTML</strong> eller <strong>Redigér tekstfil</strong>.",
+        "<strong>Tekstfiler.</strong> Åbn en Markdown-fil, og tryk på <strong>Rediger</strong> for at ændre den. En HTML-fil åbnes med sin kode og siden, beskrevet under <websiteCode>sidens kode</websiteCode>.",
         "<strong>En ny version af en fil.</strong> Hvis du redigerer en fil i en anden app, skal du vælge <strong>Upload ny version…</strong> fra filens menu og vælge den reviderede fil. Dens link og versionshistorik følger med.",
         "<strong>Arkiver.</strong> En .zip eller anden arkivfil viser sit indhold med <strong>View archive contents</strong>. <strong>Unarchive</strong> lægger dem i en ny mappe ved siden af. Du kan beholde ZIP-filen til senere download. Det oprindelige arkiv bliver liggende efter udpakningen."
+      ]
+    },
+    "longFile": {
+      "title": "Søg i en lang fil",
+      "text": [
+        "Bøger, lange filer og Office-filer, der ikke er importeret, åbnes som en <strong>Læsbar forhåndsvisning</strong>: filens tekst, opdelt i dele."
+      ],
+      "steps": [
+        "Skriv i <strong>Søg i denne fil</strong>, og tryk på <strong>Søg</strong>.",
+        "Tryk på <strong>Læs del</strong> ved siden af et match for at åbne den del, eller skriv et nummer i <strong>Del</strong>, og tryk på <strong>Gå</strong>."
+      ],
+      "after": [
+        "Hvis Nessie ikke kunne blive færdig med at klargøre forhåndsvisningen, tryk på <strong>Prøv klargøring igen</strong>. En fil over 128 MiB har ingen forhåndsvisning: download den i stedet."
+      ]
+    },
+    "workbooks": {
+      "title": "Følg research på en Excel-fil række for række",
+      "text": [
+        "Upload af en .xlsx-fil med <strong>Upload…</strong> gør den til et regneark. En Excel-fil, der stadig er en fil, for eksempel en gemt fra en samtale, åbnes som en <strong>Forhåndsvisning af regneark</strong>. Vælg et <strong>Ark</strong>, eller skriv et tal i <strong>Gå til række</strong>, og tryk på <strong>Gå</strong>. Den oprindelige fil forbliver uændret."
+      ],
+      "steps": [
+        "Tryk på <strong>Behandl rækker</strong> for at opsætte et batchjob, der arbejder sig gennem filen. Se <taskSets>batchjobs</taskSets>.",
+        "Tryk på <strong>Forbind fremskridtsregneark</strong>, og vælg det regneark, hvor dine agenter noterer deres research. Dets første ark skal have kolonnerne <strong>Kilderække</strong> og <strong>Research-status</strong>, og det skal have en gemt version. Du skal have tilladelse til at redigere filen.",
+        "Tryk på <strong>Opdatér fremskridt</strong> for at læse den seneste gemte version. Forhåndsvisningen viser status ved siden af hver række."
+      ],
+      "items": [
+        "<strong>Kilderække</strong> er rækkenummeret i den oprindelige Excel-fil, hvor overskriftsrækken tæller som række 1.",
+        "<strong>Research-status</strong> accepterer Not started, Researching, Completed, Duplicate, Retry, Blocked eller Skipped.",
+        "<strong>Download kommenteret kopi</strong> gemmer arkets værdier med fremskridtet tilføjet. Formatering, formler og andre ark forbliver i den oprindelige download.",
+        "En CSV-, TSV-, SQLite-, JSON- eller JSONL-fil har <strong>Behandl med batchjob</strong> under <strong>Flere filhandlinger</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Hvad du gør, når lageret er fuldt",
+      "text": [
+        "Stripen nederst i Dokumenter viser, hvor meget lager din organisation har brugt, og hvis en grænse er sat, grænsen."
+      ],
+      "items": [
+        "Når lageret næsten er fuldt, advarer en upload <strong>Dette kan overskride dit lager</strong> og siger, hvor meget der er tilbage.",
+        "En fil, der ikke passer, viser <strong>Ikke uploadet — lageret er fuldt</strong>, og filer, der venter bag den, kan vise <strong>Sprunget over — lageret er fuldt</strong>. En kopi viser <strong>Ikke kopieret — lageret er fuldt</strong>.",
+        "For at skabe plads slettes uploadede filer, du ikke længere har brug for. Deres versioner fjernes fra lageret sammen med dem. Arkivering af et dokument beholder det, det gemmer.",
+        "En virksomhedsejer eller administrator kan hæve grænsen under <strong>Admin</strong> → <strong>Driftsforbrug</strong>, under <strong>Lagerkvoter</strong>. En tom grænse betyder ubegrænset."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframes",
       "text": [
         "En wireframe er en enkel skitse af et website eller en app: hvad der står på hver side, og hvordan siderne hænger sammen, før nogen vælger farver. Vælg <strong>Ny</strong> → <strong>Wireframe</strong>, og beskriv den, som du ville beskrive et website. Siderne vises én efter én, mens de bliver tegnet.",
-        "Følg links i forhåndsvisningen, eller vælg en side på listen ved siden af. <strong>Point & ask</strong>, <strong>Undo</strong> og <strong>Redo</strong> virker som på et website. <strong>Cards</strong> og <strong>Lines</strong> ændrer, hvordan wireframen tegnes for alle, der åbner den, og <strong>Fullscreen</strong> viser en side for sig selv.",
+        "Følg links i forhåndsvisningen, eller vælg en side fra listen ved siden af den. <strong>Point & ask</strong>, <strong>Fortryd</strong> og <strong>Redo</strong> virker som på et website. <strong>Cards</strong> og <strong>Lines</strong> ændrer, hvordan wireframen tegnes for alle, der åbner den, og <strong>Fuld skærm</strong> viser en side alene. På en smal skærm trykkes på <strong>Filer</strong> for at åbne listen over sider.",
         "Samtalen er privat for dig. Gemte ændringer vises for alle, der kan åbne wireframen."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Hvem der kan se hvad",
       "text": [
-        "Hvor et dokument ligger, afgør, hvem der kan se det. Åbn <strong>Få info</strong>, eller <strong>Deling…</strong> i dens menu, for at se svaret for ethvert dokument med almindelige ord."
+        "Hvor et dokument ligger, afgør, hvem der kan se det. Åbn <strong>Vis oplysninger</strong>, eller <strong>Del</strong> i dens menu, for at se svaret for ethvert dokument med almindelige ord."
       ],
       "items": [
         "<strong>Mine dokumenter</strong> — kun dig, og alle du deler et dokument med.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Del et dokument fra Mine dokumenter",
       "steps": [
-        "Højreklik på dokumentet, filen eller mappen, og vælg <strong>Deling…</strong>.",
+        "Højreklik på dokumentet, filen eller mappen, og vælg <strong>Del</strong>.",
         "Vælg en person under <strong>Tilføj en person…</strong>.",
         "Vælg <strong>Kan se</strong> for at lade dem læse og downloade det, eller <strong>Kan redigere</strong> for at lade dem ændre det også.",
         "Tryk på <strong>Udført</strong>. De ser det med det samme under <strong>Delt med mig</strong>; ingen skal godkende det."
@@ -216,6 +297,31 @@
       "after": [
         "Nogen, der kan redigere dit dokument, kan stadig ikke dele, flytte, publicere eller slette det. Deres ændringer gemmes som versioner under deres navn, og du publicerer dem. Når du deler en mappe, omfatter delingen også senere tilføjelser. Administrer delingen i det team, som dokumentet tilhører. Modtagerne ser kun de dokumenter og mappenavne, de har adgang til. Delte dokumenter vises ikke i den anden persons søgning.",
         "Hvis du deler et dokument direkte med en person, kan et mål, der kører på personens vegne, læse teksten, så længe dokumentet er delt. Modtageren kan læse det gemte svar i samtalen om målet, så længe dokumentet stadig er delt, og modtageren har adgang til de øvrige kilder."
+      ]
+    },
+    "removeShared": {
+      "title": "Fjern noget fra Delt med mig",
+      "steps": [
+        "Åbn <strong>Delt med mig</strong>, og højreklik på elementet.",
+        "Vælg <strong>Fjern fra Delt med mig</strong>."
+      ],
+      "after": [
+        "Det afslutter delingen for dig med det samme, uden at spørge igen. For at få elementet tilbage skal du bede personen, der delte det, om at dele det med dig igen."
+      ]
+    },
+    "projectRead": {
+      "title": "Lad projektet læse en publiceret version",
+      "text": [
+        "Et publiceret dokument i et projekt kan begrænses til personer, der må læse det, det blev lavet ud fra, for eksempel en privat samtale, som en agent brugte. Publicering alene åbner det ikke for alle i projektet."
+      ],
+      "steps": [
+        "Åbn det publicerede dokument.",
+        "Under titlen trykkes på <strong>Lad … læse dette</strong>, som indeholder projektets navn.",
+        "Læs teksten, der vises; det er præcis det, projektet vil se, og tryk på <strong>Del</strong>."
+      ],
+      "after": [
+        "Alle i projektet kan derefter læse den publicerede tekst, og svar på e-mail, du har tilladt, kan citere den. Udkast og de filer, den er kommet fra, forbliver private. En ny publiceret version kræver en ny gennemgang.",
+        "Tryk på <strong>Stop deling</strong> i den samme dialog for at tage den tilbage. Du skal kunne administrere dokumentet og læse alt, det er lavet ud fra."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Del et dokument eller en fil med en person, der ikke har en Nessie-konto. Du kan dele et team- eller projektdokument, som du kan åbne og redigere, eller et dokument, du ejer under <strong>Mine dokumenter</strong>, hvis dit team tillader deling med link. Følsomme dokumenter og dokumenter, der er private for en agent, kan ikke deles på denne måde."
       ],
       "steps": [
-        "Højreklik på filen i Dokumenter eller i en agents filer, og vælg Del.",
+        "I Documents eller en agents filer højreklikkes på filen, og <strong>Del</strong> vælges.",
         "Begræns antallet af downloads (tre som standard), vælg et udløbstidspunkt, eller giv adgang til alle med linket eller én modtager. Den valgte modtager skal indtaste en kode fra sin e-mail. Linket udløber en time efter første download.",
-        "Opret linket, og kopiér det eller send det via e-mail. Modtageren åbner siden og vælger Download. Du kan stoppe delingen i samme vindue."
+        "Opret linket, og kopiér det eller send det via e-mail fra dialogen. Modtageren åbner siden og vælger <strong>Download</strong>. Du kan stoppe delingen fra samme dialog."
       ],
       "after": [
         "Et link kan vise senere versioner af dokumentet. Det holder op med at åbne, hvis dokumentet arkiveres, slettes eller gøres følsomt. Hvis du flytter dokumentet til et andet team, tilbagekaldes linket.",
-        "En organisationsejer eller administrator kan åbne <strong>Sikkerhed</strong> → <strong>Dokumentdeling</strong> i det valgte team. Hvis du slår linkdeling fra dér, blokeres eksisterende links, mens indstillingen er slået fra. Hvis du vil udfase en bestemt URL permanent, skal du vælge <strong>Stop deling</strong> for linket. Hvis du deler dokumentet igen, oprettes en ny URL."
+        "En organisationsejer eller administrator kan åbne <strong>Sikkerhed</strong> → <strong>Dokumentdeling</strong> i det valgte team. Hvis du slår linkdeling fra dér, blokeres eksisterende links, mens indstillingen er slået fra. Hvis du vil udfase en bestemt URL permanent, skal du vælge <strong>Stop deling</strong> for linket. Hvis du deler dokumentet igen, oprettes en ny URL.",
+        "Under <strong>Dokumentdeling</strong> forhindrer <strong>Samme for alle teams</strong>, at teams vælger anderledes end organisationen. Listen over dokumenter, der deles via link i det valgte team, findes der også, hver med <strong>Stop deling</strong>."
+      ],
+      "items": [
+        "Et skrevet dokument har også kontakten <strong>Alle med linket kan se</strong>, som viser det for enhver, der har adressen, uden at logge ind. For en webside kommer kontakten først, og downloadmulighederne findes under <strong>Send filen til download i stedet</strong>.",
+        "Regneark, mapper og wireframes kan ikke deles via link endnu. Dialogen siger det, og den siger, når din organisation har slået deling via link fra.",
+        "Et element med et link er markeret <strong>Delt via link</strong> i sin mappe og under <strong>Vis oplysninger</strong>.",
+        "Hvis et link findes, men ikke længere kan åbnes, står kontakten på <strong>Behold dette link</strong>. Slå den fra for at lukke adressen.",
+        "Modtageren behøver ingen konto. For et link begrænset til én adresse trykker de på <strong>Send mig en kode</strong>, indtaster <strong>Downloadkoden</strong> fra deres indbakke og trykker på <strong>Download</strong>. Et skrevet dokument med billeder downloades som en ZIP-fil."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Omdøb</strong> (F2) ændrer dets navn på stedet.",
         "<strong>Flyt til…</strong> åbner en mappevælger. Du kan også trække elementer over på en mappe. Hvis flytningen ville ændre, hvem der kan se det, fortæller Nessie dig, hvem der vil se det bagefter, og spørger først.",
         "<strong>Slet</strong> spørger én gang for et enkelt dokument eller en lille mappe. Sletning af en mappe med mere i den, eller flere elementer på én gang, spørger en gang til, fordi den sletter alt indeni for alle. Sletning kan ikke fortrydes."
+      ]
+    },
+    "copyItems": {
+      "title": "Kopiér dokumenter til en anden mappe",
+      "text": [
+        "Du kan kopiere mellem mapper på øverste niveau: Mine dokumenter, projektmapper, områder og agenters dokumenter. Inden for én af dem kan du flytte elementer, men ikke kopiere dem."
+      ],
+      "steps": [
+        "Højreklik på et element, og vælg <strong>Flyt til…</strong>, eller vælg flere først.",
+        "Åbn en anden mappe på øverste niveau, og vælg, hvor elementerne skal hen.",
+        "Læs, hvem der vil se dem dér, og tryk derefter på <strong>Kopiér hertil</strong>. <strong>Flyt hertil</strong> flytter dem i stedet."
+      ],
+      "items": [
+        "Du kan også trække elementer over i den anden mappe, hvilket spørger <strong>Flyt hertil</strong> eller <strong>Kopiér hertil</strong>. Hold Alt (Option på en Mac) nede, når du slipper, for at kopiere med det samme. Hvis du kun kan læse originalerne, er træk den måde at kopiere dem på.",
+        "En kopi er et nyt dokument med den aktuelle tekst, dets etiketter og vedhæftninger. Den har ingen versionshistorik, kommentarer, noter eller deling. Fra et publiceret dokument kopieres den publicerede tekst.",
+        "Nessie afviser en overførsel, der ville vise begrænset indhold for flere personer, og den siger <strong>Ikke kopieret — lageret er fuldt</strong>, når der ikke er plads."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Arkivér et dokument",
+      "steps": [
+        "Åbn dokumentet.",
+        "Tryk på <strong>Flere dokumenthandlinger</strong>, og vælg <strong>Arkivér dokument</strong>.",
+        "Bekræft med <strong>Arkivér dokument</strong>."
+      ],
+      "after": [
+        "Dokumentet forlader sin mappe, og dets versionshistorik bevares. Documents har ingen knap, der henter det tilbage, så arkivér kun det, du er færdig med. Menuen vises, hvis du kan administrere dokumentet."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "En ZIP indeholder op til 500 elementer og 60 MiB. Den indeholder indholdet af valgte mapper, som du kan læse. Dokumenter kommer som Markdown eller HTML, regneark som .xlsx, wireframes som .wf.zip og filer i deres oprindelige format. Hvis udvalget er for stort, skal du downloade det i mindre batches."
       ]
     },
+    "keyboard": {
+      "title": "Arbejd med tastaturet",
+      "text": [
+        "I visningerne <strong>Kolonner</strong> og <strong>Liste</strong> vælges et element, og disse taster bruges. Hvor der står Ctrl, bruges Cmd på en Mac."
+      ],
+      "items": [
+        "Op og Ned flytter markeringen, med Shift for at vælge et område. Home og End hopper til det første og sidste element.",
+        "Enter åbner elementet. Højre åbner en mappe, og venstre går tilbage.",
+        "Skriv begyndelsen af et navn for at hoppe til det.",
+        "F2 omdøber, Delete sletter efter at have spurgt, og Escape fjerner markeringen.",
+        "Ctrl+A vælger alt, Ctrl+I åbner <strong>Vis oplysninger</strong>, og Ctrl+Shift+N laver en ny mappe. En browser kan beholde Ctrl+Shift+N for sig selv.",
+        "Shift+F10 eller menutasten åbner elementets menu."
+      ]
+    },
     "phone": {
       "title": "På din telefon",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Brug knappen + til et nyt dokument. Menuen opretter mapper, regneark, tabeller og wireframes, importerer et regneark og uploader filer.",
-        "Tryk på en linje for at skrive i den. Knapperne over den formaterer de ord, du markerer, eller det, du skriver som det næste. Du kan udgive dokumenter og navngive versioner. Ord, der ikke er gemt, bliver på telefonen. Et dokument med indhold, appen ikke kan redigere, åbnes skrivebeskyttet.",
+        "Tryk på en linje for at skrive i den. Knapperne over den formaterer de ord, du markerer, eller det, du skriver næst, og editoren tilbyder også <strong>Opgaveliste</strong>, <strong>Skillelinje</strong>, <strong>Tabel</strong>, <strong>Understreget</strong> og <strong>Gennemstreget</strong>. Du kan publicere dokumenter og navngive versioner.",
         "Regneark kan oprettes, importeres og redigeres i apps. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "Tekstfiler kan redigeres. Lyd og video afspilles på filens egen side. PDF-filer og billeder åbnes i telefonens fremviser. En HTML-fil har <strong>Preview</strong> og <strong>Code</strong>, og det, du ændrer i Code, gemmes af sig selv. Appen tegner selv siden og kører aldrig dens scripts, så den kan se anderledes ud i en browser; tryk på <strong>Download</strong> for at gemme filen og åbne den dér. SVG-filer tegnes også, og wireframes åbner med sider og links, der virker. Tryk på en SVG-fil for at zoome ind.",
         "<strong>Rediger med agent</strong> på en wireframe eller en HTML-fil åbner en chat med en agent, der kan ændre den. Chatten er privat for dig. Alle, der kan åbne filen, ser det, der er gemt. Alt andet ligger i menuen <strong>Mere</strong> under <strong>Detaljer</strong>: versioner, kommentarer, deling og for en wireframe <strong>Cards</strong> eller <strong>Lines</strong>.",
         "For at tilføje en note skal du trykke og holde for at markere ord i et afsnit og derefter trykke på <strong>Tilføj note</strong>. Tryk på en markeret passage for at læse noten og svare. Går markeringen hen over et linjeskift, får noten ordene før det. Du kan ikke markere ord i en kodeblok til en note.",
-        "<strong>Versionshistorik</strong> viser én tekst i stedet for to kolonner. Fjernede ord har et minustegn og er streget over. Tilføjede ord har et plustegn og er understreget."
+        "<strong>Versionshistorik</strong> viser én tekst i stedet for to kolonner. Fjernede ord har et minustegn og er streget over. Tilføjede ord har et plustegn og er understreget.",
+        "Et dokument med indhold, appen ikke kan bevare, åbnes til læsning. <strong>Rediger alligevel</strong> spørger først, fordi lagring fjerner det, editoren ikke kan bevare.",
+        "Ord, der ikke er gemt, bliver på telefonen. De vises som <strong>Ugemte ord på denne enhed</strong>, hvor <strong>Gendan mine ord</strong> henter dem tilbage.",
+        "Et elements menu har <strong>Flyt eller kopiér</strong>. <strong>Del</strong> omfatter offentlige links og downloadlinks, og et publiceret projektdokument tilbyder <strong>Lad projektet læse dette</strong>.",
+        "En Excel-fil har <strong>Forhåndsvisning af regneark</strong>, <strong>Behandl rækker</strong> og det forbundne fremskridtsregneark."
+      ]
+    },
+    "ownWindow": {
+      "title": "Åbn et dokument i sit eget vindue",
+      "text": [
+        "I <desktop>Nessie Desktop-appen</desktop> får et dokument eller en fil, der åbnes, sit eget vindue med sit navn som titel. Det har de samme vedhæftninger, versionshistorik, kommentarer og editor, uden sidepanelet. I en browser åbnes dokumenter ved siden af dine mapper."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Gemte versioner og oprettelsen bevares, så længe dokumentet findes. Omdøbning, flytning, arkivering og udgivelse gemmes i 31 dage, og listen siger fra hvilken dato den kan svare. En afkortet liste siger det; den ser aldrig komplet ud."
       ]
     },
+    "research": {
+      "title": "Research med DeepWater",
+      "text": [
+        "DeepWater researcher et spørgsmål og skriver en rapport, som du kan åbne i Documents. Start den med <strong>Research</strong> ved siden af beskedfeltet i en samtale, eller under <strong>Docs</strong>. Se <deepwater>Research med DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agenter og dokumenter",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Se hvem der er i et dokument",
       "text": [
         "Når andre — personer eller agenter — har det samme dokument eller spreadsheet åbent, vises deres billeder øverst, og deres plads i teksten er markeret. Hold musen over et billede for at se, hvor de er."
+      ]
+    },
+    "connected": {
+      "title": "Hvad ChatGPT eller Claude kan gøre med dine dokumenter",
+      "text": [
+        "Et program, du forbinder, arbejder som dig inden for de tilladelser, du giver det. Se <connect>Forbind ChatGPT og Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT og Claude kan liste og læse dokumenter, oprette og redigere udkast og ændre regneark.",
+        "Claude og andre programmer, der er forbundet til Nessies fulde connector, kan også søge i dokumenter, bede om at publicere et udkast til din godkendelse, uploade filer, redigere wireframes og arbejde med tabeller.",
+        "De kan se, hvordan dokumenter deles via link, og stoppe et link, hvis du må. De kan ikke oprette et."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Godt at vide",
       "items": [
         "Dokumenter hører til ét team. Intet fra et andet team vises her, heller ikke for organisationsejere og administratorer.",
-        "Et slettet dokument kan ikke gendannes. Et arkiveret er væk fra sin mappe, men dets versioner gemmes.",
+        "Et slettet dokument kan ikke gendannes. Et <archive>arkiveret</archive> dokument beholder sine versioner, men Documents har ingen knap, der henter det tilbage.",
         "Agenter følger den samme adgang som personer. En agent, der ikke må komme ind i et område, kan ikke læse det, der er i det, uanset hvem der spørger.",
         "Forbundne AI-apps som ChatGPT og Claude kan læse og redigere dine dokumenter som dig. Se <connect>Forbind ChatGPT og Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Research med DeepWater",
-      "text": [
-        "Åbn <strong>Research</strong> ved siden af beskedfeltet i en samtale eller svartråd eller under <strong>Dokumenter</strong>. Hvis funktionen ikke er tilgængelig, skal du følge opsætningsvejledningen; en organisationsejer eller administrator kan aktivere den for teamet."
-      ],
-      "steps": [
-        "Indtast dit spørgsmål og baggrunden, og planlæg med DeepWater. Svar planlæggeren for at præcisere kapitlerne. Gennemgå forslagene, før du starter.",
-        "Vælg researchdybde, kapitlernes detaljegrad og rapportsprog. Avancerede indstillinger omfatter søgekvalitet, kildesprog, aktualitet og skrivestil. Dybden bestemmer researchindsatsen; kapitlernes detaljegrad er ikke et præcist antal ord. Ændringer sendes med dit næste svar eller ved start.",
-        "Vælg en fuld rapport eller kun et resumé, og start. Researchkortet opdateres i samtalen. Du kan åbne et gemt resumé, mens den fulde rapport bliver udarbejdet. Åbn resultatet i Dokumenter for at se kildehenvisninger, eller download rapporten og kilderne."
-      ],
-      "items": [
-        "Annullering anmoder om et stop; vent på bekræftelsen. Stoppet research kan ikke genoptages. Et nyt importforsøg gemmer et eksisterende resultat igen uden at gentage researchen. Hvis din adgang er ændret, skal du følge beskeden for at starte ny research.",
-        "Dit endnu ikke startede researchoplæg er privat. Offentliggørelse på research.deepwater.live er slået fra som standard; hvis du slår den til, bliver den færdige rapport offentlig.",
-        "Under rapportdetaljer vælger Afhandling udtømmende kapitler med mere omfattende udarbejdelse og gennemgang af belæg. Det kan tage længere tid uden en fast længde. Undersøgelsens dybde er uafhængig. Kun resumé springer den endelige rapport over, også afhandlingen. Lad DeepWater vælge overlader begge detaljevalg til planlæggeren igen."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Menuen Ny: Mappe, Dokument, Spreadsheet, Website, Wireframe og Upload.",
-      "caption": "Ny tilføjer en mappe, et dokument, et spreadsheet, et website eller en wireframe, eller uploader filer."
+      "caption": "Ny tilføjer en mappe, et dokument, et regneark, en tabel, et website eller en wireframe, eller uploader filer."
     },
     "website": {
       "alt": "Et cafés website ved siden af chatten med Web Designer. Sidens overskrift er valgt, og beskeden “Gør det kortere, og centrer det” er ved at blive sendt.",
@@ -442,7 +608,7 @@
       "caption": "Del fra Mine dokumenter: vælg en person, og om de kan se eller redigere."
     },
     "menu": {
-      "alt": "Menuen for et dokument: Åbn, Redigér, Få info, Deling, Versionshistorik, Omdøb, Flyt til, Kopiér link og Slet.",
+      "alt": "Menuen for et dokument: Åbn, Rediger, Vis oplysninger, Del, Versionshistorik, Omdøb, Flyt til, Kopiér link og Slet.",
       "caption": "Højreklik på ethvert dokument eller enhver mappe for dens menu."
     },
     "select": {

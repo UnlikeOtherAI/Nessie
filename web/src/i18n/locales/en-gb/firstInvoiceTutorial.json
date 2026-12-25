@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will set up a plumbing business, Kettle Lane Plumbing, invoice Marigold Café £120 for replacing a tap, email the PDF and record the payment. At the end you have an issued invoice with its money allocated to it.",
+      "The example is a UK sole trader that is not VAT registered and a client in the UK. If your business is registered for VAT or your client is abroad, read <countryRules>what the country rules cover</countryRules> before you start. UK standard-rated VAT needs a tax-point policy that Finance cannot yet record. Finance checks what you enter; it does not give tax advice, so answer with what is true for your business."
+    ],
+    "items": [
+      "A team that has Finance, with no business entity yet. Finance is being tried out with a limited number of teams.",
+      "Permission from a platform administrator, given in Access rules, to manage business entities, issuers, invoice drafts, invoices and payments received. A team owner or administrator does not have these by default. See <access>who can use the books</access>.",
+      "A <businesses>business record</businesses> for Marigold Café and a <contacts>person record</contacts> for your contact there, with an email address, in <strong>Clients</strong>.",
+      "A <mailboxes>mailbox shared with the team</mailboxes> in <strong>Mail</strong>.",
+      "A client who has agreed to receive invoices by email. Finance asks, and will not issue this invoice otherwise.",
+      "Time to send the invoice on the day you date it. Finance counts that day in UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Set up your business",
+    "steps": [
+      "Open <strong>Finance</strong>. Read the <terms>Finance terms</terms> to the bottom, tick all four statements and choose <strong>Accept & continue</strong>. If you have accepted them before, Finance opens straight away.",
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Business entities</strong> and choose <strong>Add business entity</strong>. Enter <strong>Kettle Lane Plumbing</strong> as the <strong>Entity name</strong>, choose <strong>United Kingdom</strong> under <strong>Country</strong> and <strong>Sole trader</strong> under <strong>Entity type</strong>, then choose <strong>Save entity</strong>. The business appears in the list.",
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Issuer and numbering</strong> and choose <strong>Prefill from business entity</strong>. Under <strong>Business details</strong>, add <strong>Address line 1</strong>, <strong>Town or city</strong>, <strong>Postal code</strong> and <strong>Issuer contact details</strong>. Under <strong>Tax and rules</strong>, check that <strong>VAT registration</strong> says <strong>Not VAT registered</strong>, enter the date that has been true from in <strong>VAT status valid from</strong> and choose <strong>No end date</strong>. Under <strong>Appearance & logo</strong>, enter your account under <strong>Bank and payment details</strong>, then <strong>14</strong> in <strong>Default due days</strong> and <strong>Payment due within 14 days</strong> in <strong>Default payment terms</strong>. Choose <strong>Save issuer details</strong>. Nessie shows <strong>Recorded by Finance.</strong>",
+      "On the <strong>Numbering</strong> tab, choose <strong>Invoice</strong> as the <strong>Document type</strong>, enter <strong>INV-</strong> in <strong>Number prefix</strong> and <strong>1</strong> in <strong>First number</strong>, then choose <strong>Create numbering series</strong>. The series appears in the list."
+    ]
+  },
+  "draft": {
+    "title": "2. Draft the invoice",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Invoices</strong> and choose <strong>New invoice</strong>. On the <strong>Parties</strong> tab, choose <strong>Choose who to bill</strong>, pick Marigold Café and choose <strong>Copy current name to this draft</strong>. Fill in its <strong>Address line 1</strong>, <strong>Town or city</strong>, <strong>Postal code</strong> and <strong>Country code</strong> (<strong>GB</strong>). Then choose <strong>Choose delivery contact</strong>, pick your contact and choose the <strong>Use</strong> button that shows their email address.",
+      "On the <strong>Document</strong> tab, check that the currency is <strong>GBP</strong>, the intended issue date is today, the due date is 14 days later and the payment terms are filled in. On the <strong>Lines</strong> tab, choose <strong>Add line</strong> and enter <strong>Replace kitchen tap</strong>, quantity <strong>1</strong>, unit price <strong>120.00</strong> and discount <strong>0</strong>. Choose <strong>No tax calculation</strong>."
+    ],
+    "after": [
+      "There is no Save button. The draft saves by itself once the required fields are valid, and the message above it then says <strong>Saved to Finance.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Issue and send it",
+    "text": [
+      "Issuing has its own checks. The number is reserved first, and the invoice counts as issued once Finance has a record that you sent it on its issue date."
+    ],
+    "steps": [
+      "Choose <strong>Review saved invoice</strong>. Pick your <strong>Numbering series</strong> and answer the questions, leaving the optional ones blank: both countries <strong>United Kingdom (GB)</strong>, recipient type <strong>Business</strong>, type of supply <strong>Services</strong>, supply status <strong>Completed</strong>, discount treatment <strong>None</strong>, earlier payment <strong>No</strong> and today as the <strong>Supply date</strong>. Choose <strong>Next</strong>: tax treatment <strong>Domestic, not VAT registered</strong>, tax identifier status <strong>Not allocated</strong> (the café in this example has none), basis for the due date <strong>Agreed date</strong>, electronic-document agreement <strong>Yes</strong> and today as the <strong>Planned customer availability date</strong>. Choose <strong>Next</strong>, enter the <strong>Accounting period end</strong> for your current period and <strong>No</strong> for a legal hold, then choose <strong>Check these facts</strong>.",
+      "Choose <strong>Prepare numbered document</strong>, then <strong>Open numbered preparation</strong>. Choose <strong>Download fixed PDF</strong> and check it. The page says the number is reserved and issuance is pending.",
+      "Choose <strong>Email the PDF</strong>, pick your team mailbox, choose <strong>Review email</strong> and then <strong>Send email</strong>. Nessie says the mail server accepted the email and Finance saved the transmission. If it offers <strong>Record transmission</strong> instead, choose it.",
+      "Choose <strong>Finalise issuance</strong>, then <strong>Confirm issuance</strong>. Choose <strong>Open issued document</strong>. The invoice now appears under <strong>All issued</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Record the payment",
+    "text": [
+      "Do this when the £120 reaches your bank. Recording it does not move any money."
+    ],
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Payments received</strong> and choose <strong>Record received money</strong>. Choose Marigold Café with <strong>Choose debtor</strong>, enter <strong>Marigold Café</strong> under <strong>Who actually paid</strong>, then <strong>120.00</strong>, <strong>GBP</strong> and the date the money arrived. Choose <strong>Choose evidence</strong>, type the reference from your bank statement, choose <strong>Use this reference</strong>, then <strong>Review record</strong> and <strong>Confirm record</strong>.",
+      "Choose <strong>Open payment</strong>, then <strong>Allocate to an invoice</strong>. Choose your invoice, enter <strong>120.00</strong> and the date, leave the disputed part empty, then choose <strong>Review record</strong> and <strong>Confirm record</strong>."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The payment shows nothing left under <strong>Available to allocate or refund</strong>, and your invoice is listed under <strong>Finance</strong> › <strong>Invoices</strong> › <strong>All issued</strong>."
+    ],
+    "items": [
+      "If the facts are refused or issuance is unavailable, check that the issue date, supply date and planned availability date are today, that both addresses are complete and that the VAT status dates are filled in. Then check your <access>permissions</access>. More in <issue>preparing and issuing</issue>.",
+      "If <strong>Email the PDF</strong> is missing or blocked, download the fixed PDF first, check that the draft had a delivery contact with an email address and that the team has a shared mailbox, and send on the issue date. See <email>emailing the PDF</email>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<credits>Credit or cancel an invoice</credits> if something on it was wrong.",
+      "<overdue>See what is due and overdue</overdue>.",
+      "<booksTutorial>Keep a cash book and check it against the bank</booksTutorial>."
+    ]
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "intro": "Organisasi Anda menyimpan tim-tim Anda, dan setiap tim menyimpan pekerjaannya sendiri. Pemilik dan admin organisasi memakai halaman ini untuk membuat tim, memberi nama dan alamat, mengatur tampilan organisasi, dan mengarsipkan tim yang tidak lagi diperlukan.",
+  "how": {
+    "title": "Bagaimana organisasi, tim, dan proyek saling berkaitan",
+    "text": [
+      "Organisasi Anda memiliki satu atau lebih tim. Setiap tim memiliki proyek, percakapan, agen, dokumen, dan koneksinya sendiri. Sebuah proyek berada di dalam satu tim.",
+      "Tim-tim terpisah. Apa yang dibuat satu tim tidak tampil di tim lain, bahkan bagi pemilik atau admin organisasi. Untuk bekerja di tim lain, beralihlah ke tim itu. Organisasi berbagi orangnya, pemilik dan adminnya, pengaturannya, dan penagihannya."
+    ],
+    "items": [
+      "<strong>Pemilik</strong> atau <strong>Admin</strong> organisasi mengelola organisasi dan timnya. Keduanya memiliki izin pengelolaan yang sama. Hanya pemilik yang dapat menyerahkan kepemilikan.",
+      "Pemilik atau admin satu tim mengelola orang di tim itu: anggotanya, tamunya, dan anggota yang diawasi. Lihat <people>Orang dan masuk</people>.",
+      "<strong>Manajer penagihan</strong> dapat melihat saldo kredit bersama organisasi dan melakukan pembayaran. Lihat <billing>Penagihan</billing>."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Buka <strong>Admin</strong> → <strong>Orang</strong>, lalu <strong>Ikhtisar</strong>, <strong>Tim</strong>, atau <strong>Organisasi</strong> di bawah <strong>Orang dan organisasi</strong>.",
+      "Untuk membuat tim, buka nama atau gambar tim yang sedang Anda gunakan untuk membuka <strong>Tim</strong>, lalu pilih <strong>Tambah tim atau keluarga</strong>."
+    ],
+    "after": [
+      "<strong>Ikhtisar</strong> dan <strong>Organisasi</strong> diperuntukkan bagi pemilik dan admin organisasi. Orang lain dapat melihat daftar tim tetapi tidak dapat mengubahnya."
+    ]
+  },
+  "overview": {
+    "title": "Periksa apa yang perlu diputuskan",
+    "text": [
+      "<strong>Ikhtisar</strong> hanya mencantumkan hal yang menunggu keputusan. Tekan sebuah baris untuk membuka halaman tempat Anda memutuskannya."
+    ],
+    "items": [
+      "Undangan yang belum diterima siapa pun, termasuk yang menunggu persetujuan di penyedia masuk Anda.",
+      "Jadwal yang sudah berhenti berjalan.",
+      "Tiket yang menunggu komputer yang luring.",
+      "Akun perusahaan atau tim yang perlu perhatian.",
+      "Aturan akses tim otomatis yang perlu diotorisasi ulang.",
+      "DeepCRM tidak lagi menjaga alat agen sebuah tim tetap mutakhir.",
+      "Agen yang masih memakai model yang sudah dimatikan.",
+      "Kredit yang habis, atau isi ulang otomatis yang perlu perhatian."
+    ],
+    "after": [
+      "Jika tidak ada yang menunggu, halaman menampilkan <strong>Tidak ada yang perlu diputuskan</strong>. Jika tidak dapat memeriksa sesuatu, halaman memberi tahu Anda, sehingga daftar kosong tidak disangka berarti semuanya beres."
+    ]
+  },
+  "create": {
+    "title": "Buat tim",
+    "text": [
+      "Pemilik dan admin organisasi dapat menambahkan tim ke organisasi tempat mereka berada. Ini memerlukan Nessie yang memasukkan orang dengan UnlikeOtherAI."
+    ],
+    "steps": [
+      "Buka nama atau gambar tim yang sedang Anda gunakan, lalu pilih <strong>Tambah tim atau keluarga</strong>.",
+      "Pilih tab <strong>Di</strong> nama organisasi Anda.",
+      "Masukkan <strong>Nama</strong>. Periksa <strong>Address</strong>, atau ketik alamat Anda sendiri.",
+      "Tekan <strong>Buat tim</strong>."
+    ],
+    "after": [
+      "Nessie membuka tim baru. Untuk membuat organisasi terpisah, lihat <install>Mulai menggunakan Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Ganti nama tim dan ubah alamatnya",
+    "text": [
+      "Buka <strong>Tim</strong> di Admin dan tekan timnya. Tab <strong>Umum</strong> berisi nama, alamat, gambar, dan penyedia panggilannya."
+    ],
+    "steps": [
+      "Beralihlah ke tim yang ingin Anda ubah. Dengan UnlikeOtherAI, nama tim hanya dapat diganti dari dalam tim itu.",
+      "Ketik <strong>Nama tim</strong> yang baru, lalu tekan Enter atau pindah ke kolom lain. Nama tersimpan.",
+      "Untuk mengubah alamat, ketik <strong>Alamat tim</strong> yang baru. Baca baris yang menampilkan alamat lama dan baru, lalu tekan <strong>Ubah alamat</strong>."
+    ],
+    "items": [
+      "Alamat lama berhenti berfungsi segera setelah Anda mengubahnya.",
+      "Alamat terdiri dari 2 sampai 63 karakter: huruf, angka, dan tanda hubung. Alamat dimulai dan diakhiri dengan huruf atau angka, tidak memiliki dua tanda hubung berurutan, dan tidak hanya berisi angka. Beberapa kata dicadangkan.",
+      "Nama itu milik tim UnlikeOtherAI Anda, jadi mengubahnya di sini juga mengubahnya di produk UnlikeOtherAI lain."
+    ]
+  },
+  "picture": {
+    "title": "Atur gambar tim",
+    "steps": [
+      "Beralihlah ke tim, buka dari <strong>Tim</strong> di Admin, lalu temukan <strong>Avatar tim</strong> di tab <strong>Umum</strong>.",
+      "Tekan <strong>Unggah gambar</strong> dan pilih gambar PNG, JPEG, atau WebP hingga 1 MB. Gambar persegi paling cocok.",
+      "Untuk kembali ke gambar yang dibuat otomatis, tekan <strong>Hapus</strong>."
+    ],
+    "after": [
+      "Hanya pemilik dan admin organisasi yang dapat mengubahnya. UnlikeOtherAI menyimpan gambarnya, sehingga gambar itu juga tampil untuk tim ini di produk UnlikeOtherAI lain. Gambar ini terpisah dari logo organisasi."
+    ]
+  },
+  "calls": {
+    "title": "Pilih tempat panggilan tim dibuka",
+    "text": [
+      "Di bawah <strong>Panggilan</strong> pada tab <strong>Umum</strong> tim, pilih <strong>Google Meet</strong>, <strong>Jitsi</strong>, atau <strong>Microsoft Teams</strong>. Penyedia yang belum disiapkan untuk Nessie Anda tidak dapat dipilih. Lihat <calls>Panggilan</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Periksa apa yang diganti oleh sebuah tim",
+    "text": [
+      "Tab <strong>Penimpaan</strong> menampilkan pengaturan yang berlaku untuk satu tim, dari mana asalnya, dan apakah terkunci. Tekan sebuah baris untuk membuka halaman tempat pengaturan itu diubah."
+    ],
+    "steps": [
+      "Beralihlah ke tim itu. Tab milik tim lain meminta Anda beralih lebih dulu.",
+      "Buka tim dari <strong>Tim</strong> lalu pilih <strong>Penimpaan</strong>."
+    ],
+    "items": [
+      "<strong>Model</strong>: <strong>Tempat model berjalan</strong> dan <strong>Komputer lokal</strong>.",
+      "<strong>Agen</strong>: <strong>Gaya potret agen</strong> dan <strong>Zona waktu</strong>.",
+      "<strong>Koneksi</strong>: <strong>Kotak surat terhubung</strong>, <strong>Akses browser</strong>, dan <strong>Beranda</strong>.",
+      "<strong>Dokumen</strong>: <strong>Pembagian dokumen</strong>.",
+      "<strong>Rahasia</strong>: <strong>Kunci yang tersedia</strong>."
+    ],
+    "after": [
+      "Baris yang abu-abu menyebutkan siapa yang dapat membuka pengaturan itu."
+    ]
+  },
+  "profile": {
+    "title": "Atur nama, logo, dan zona waktu organisasi",
+    "steps": [
+      "Buka <strong>Organisasi</strong> di Admin. Anda berada di tab <strong>Profil</strong>.",
+      "Ubah <strong>Nama organisasi</strong>, lalu tekan Enter atau pindah ke kolom lain.",
+      "Di bawah <strong>Logo</strong>, tekan <strong>Unggah logo</strong> atau <strong>Ganti logo</strong>, atur posisi gambar, lalu tekan <strong>Simpan logo</strong>. Gambar PNG atau JPG persegi paling cocok.",
+      "Di bawah <strong>Zona waktu</strong>, pilih standar untuk organisasi, dan jika Anda mau, juga untuk tim yang sedang Anda gunakan."
+    ],
+    "after": [
+      "Logo ditampilkan di bilah samping dan di layar masuk. Dengan UnlikeOtherAI, mengganti nama organisasi di sini juga menggantinya di setiap tempat akun itu dipakai.",
+      "Zona waktu standar berlaku bagi orang yang belum mengatur zona waktunya sendiri dan bagi pekerjaan agen yang tidak dimulai siapa pun, misalnya jadwal. Ini tidak mengubah zona waktu milik siapa pun."
+    ]
+  },
+  "theme": {
+    "title": "Beri organisasi Anda warna sendiri",
+    "text": [
+      "Tema organisasi ditawarkan kepada semua orang dalam organisasi, dan menjadi standar bagi siapa pun yang belum memilih tema. Orang tetap dapat memilih tema lain di <yourSettings>Pengaturan Anda</yourSettings>."
+    ],
+    "steps": [
+      "Buka <strong>Organisasi</strong> di Admin dan pilih tab <strong>Tampilan</strong>.",
+      "Di bawah <strong>Tampilan</strong>, pilih <strong>Terang</strong> atau <strong>Gelap</strong>.",
+      "Pilih warna <strong>Aksen</strong>, lalu <strong>Latar belakang</strong>. Matikan <strong>Turunkan dari aksen</strong> jika Anda ingin memilih warna <strong>Bilah samping</strong> sendiri.",
+      "Baca <strong>Memeriksa</strong> di samping kolom."
+    ],
+    "after": [
+      "Aplikasi menampilkan warna Anda selama Anda berada di halaman ini, dan tema Anda sendiri kembali saat Anda pergi. Untuk tetap memakai tema organisasi, pilih tema itu di bagian Tampilan pada <yourSettings>Pengaturan Anda</yourSettings>.",
+      "Perubahan disimpan saat Anda membuatnya. Kombinasi yang gagal pemeriksaan yang menghalangi, misalnya aksen yang tidak menonjol di atas latar belakang, tidak disimpan sampai Anda memperbaikinya. <strong>Memeriksa</strong> juga memberi peringatan tentang hal-hal yang diperbolehkan tetapi sulit dibaca.",
+      "Untuk kembali ke tema standar, tekan <strong>Hapus tema</strong>. Semua orang yang belum memilih tema kembali ke Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Gunakan alamat tim sendiri",
+    "text": [
+      "Anda dapat mengarahkan domain milik Anda ke satu tim. Saat dibuka, orang diarahkan ke alamat biasa tim itu, yang tetap berfungsi."
+    ],
+    "steps": [
+      "Beralihlah ke tim. Buka <strong>Admin</strong> → <strong>Enterprise</strong>, atau <strong>Organisasi</strong> → <strong>Profil</strong> → <strong>Domain kustom untuk tim ini</strong>.",
+      "Masukkan domain tanpa protokol, port, atau path, lalu tekan <strong>Simpan domain</strong>.",
+      "Di penyedia domain Anda, tambahkan rekaman CNAME dan TXT yang ditampilkan Nessie. Gunakan mode khusus DNS. Untuk domain utama, gunakan CNAME yang diratakan atau ALIAS.",
+      "Tekan <strong>Uji DNS</strong>. Jika kedua rekaman benar, halaman menampilkan <strong>Kedua rekaman DNS sudah benar.</strong> dan alamat yang terhubung."
+    ],
+    "after": [
+      "Perubahan DNS dapat memerlukan waktu untuk sampai ke setiap resolver. Jika uji gagal, halaman menyebutkan rekaman mana yang harus diperbaiki. Untuk berhenti memakai domain Anda, tekan <strong>Putuskan domain</strong>.",
+      "Hanya pemilik dan admin organisasi pada Nessie dengan masuk UnlikeOtherAI yang melihat halaman ini. Jika tertulis bahwa domain kustom belum dikonfigurasi, Nessie Anda tidak menyediakannya."
+    ]
+  },
+  "delete": {
+    "title": "Hapus tim",
+    "text": [
+      "Menghapus tim mengarsipkannya dan menghentikan penagihannya. Semua orang kehilangan akses, termasuk komputer dan program yang terhubung yang masuk sebagai orang. Tim juga diarsipkan di UnlikeOtherAI dan setiap produk yang terhubung dengannya.",
+      "Tidak ada yang dihapus permanen. Tim ditandai untuk dihapus permanen, dan penghapusan itu ditahan."
+    ],
+    "steps": [
+      "Beralihlah ke tim yang ingin Anda hapus.",
+      "Buka <strong>Admin</strong> → <strong>Lanjutan</strong> lalu pilih <strong>Bahaya</strong>.",
+      "Tekan <strong>Hapus tim</strong>, lalu <strong>Ya, lanjutkan</strong>.",
+      "Baca pertanyaan kedua dan tekan <strong>Ya, hapus tim</strong>. Untuk berhenti di salah satu pertanyaan, tekan <strong>Pertahankan tim</strong>."
+    ],
+    "after": [
+      "Hanya pemilik atau admin organisasi yang masuk dengan UnlikeOtherAI yang dapat melakukan ini. Admin tim itu dapat membuka <strong>Bahaya</strong> tetapi tidak dapat menghapus tim."
+    ]
+  },
+  "archived": {
+    "title": "Setelah tim diarsipkan",
+    "text": [
+      "Nessie menampilkan <strong>Mengarsipkan</strong> diikuti nama tim selagi penagihannya dihentikan. Ini bisa memakan waktu beberapa menit. Setelah itu Nessie mengonfirmasi bahwa tim sudah diarsipkan, semua orang sudah keluar, dan penagihan sudah berhenti. Tekan <strong>Lanjutkan ke masuk</strong>.",
+      "Jika Anda melihat <strong>Pengarsipan belum dikonfirmasi</strong>, penagihan dan akses mungkin masih aktif. Periksa koneksi Anda lalu tekan <strong>Coba lagi</strong>. <strong>Keluar tanpa konfirmasi</strong> membawa Anda ke halaman masuk tanpa konfirmasi itu.",
+      "Tim lain dan langganan untuk seluruh organisasi tidak terpengaruh. Pembayaran yang sudah dilakukan, saldo, dan catatan hukum tetap disimpan."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Organisasi",
+        "meaning": "Perusahaan atau kelompok Anda. Organisasi menyimpan tim-tim, orang-orangnya, dan penagihannya."
+      },
+      {
+        "term": "Tim",
+        "meaning": "Ruang terpisah untuk bekerja, dengan proyek, percakapan, dan agennya sendiri."
+      },
+      {
+        "term": "Proyek",
+        "meaning": "Sebagian pekerjaan di dalam satu tim."
+      },
+      {
+        "term": "Untuk seluruh organisasi",
+        "meaning": "Tim yang diikuti semua orang di organisasi, termasuk orang yang bergabung kemudian."
+      },
+      {
+        "term": "Diatur oleh organisasi, Dikunci oleh organisasi",
+        "meaning": "Pada <strong>Penimpaan</strong>: dari mana sebuah nilai berasal, dan apakah tim dapat mengubahnya."
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Vad du ska göra",
+    "text": [
+      "Du ska köra en liten modell på din egen Mac eller Windows-dator med Ollama, välja den för en privat agent och kontrollera att din dator skrev svaret. Nessie skickar fortfarande förfrågan, så det agenten behöver läsa för den går till din dator."
+    ],
+    "items": [
+      "En dator som redan är ansluten till ditt team med Nessie Computer, och påslagen. Se <firstComputer>Anslut en Nessie Computer</firstComputer>.",
+      "Tillräckligt med ledigt diskutrymme och minne för modellen. Exemplet, <code>qwen3:8b</code>, är en nedladdning på ungefär 5 GB.",
+      "En egen privat agent. Den här guiden kallar den <strong>Café-hjälpen</strong>. För att skapa en, se <firstAgent>Skapa din första agent</firstAgent>.",
+      "AI på människors egna datorer tillåtet i din organisation. En organisationsägare eller administratör slår på det en gång: se <allow>Tillåt AI på människors egna datorer</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Starta modellen",
+    "steps": [
+      "Installera Ollama på din anslutna dator från <ollama>Ollamas nedladdningssida</ollama> och öppna det. Ollama körs då i bakgrunden.",
+      "Öppna Terminal på en Mac eller PowerShell på Windows, skriv <code>ollama pull qwen3:8b</code> och tryck på Enter. Modellen laddas ned, och kommandot visar att det lyckats när det är klart."
+    ]
+  },
+  "offer": {
+    "title": "2. Kontrollera att Nessie Computer ser den",
+    "steps": [
+      "Öppna Nessie Computer, välj ditt team överst och öppna fliken <strong>AI</strong>.",
+      "Under <strong>Modellservrar</strong> letar du efter <strong>Ollama</strong>. Där visas <strong>Online</strong>, adressen på den här datorn och <code>qwen3:8b</code>. Du behöver inte lägga till den: Nessie Computer hittar Ollama på dess vanliga port."
+    ],
+    "after": [
+      "Om modellen saknas trycker du på <strong>Kontrollera anslutningar</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Välj den för en agent",
+    "steps": [
+      "Öppna i Nessie <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mina</strong> och välj <strong>Café-hjälpen</strong>. Agentens sida öppnas på fliken <strong>Om</strong>.",
+      "Under <strong>Modell</strong> öppnar du modellfältet och skriver <code>qwen3</code>. Modellen visas under <strong>Dina datorer</strong>.",
+      "Välj den. Valet sparas direkt, och bara den här agenten ändras."
+    ]
+  },
+  "talk": {
+    "title": "4. Prata med agenten",
+    "steps": [
+      "Tryck på <strong>Öppna konversation</strong> på agentens sida. En grön prick bredvid agentens namn högst upp säger <strong>Lokal modell online</strong> när du pekar på den.",
+      "Skriv “Skriv en kort krittavlerad för dagens morotskaka, 3 pund per bit.” och skicka. Agenten svarar. Det första svaret kan ta längre tid medan modellen laddas."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Direkt efter svaret skriver du <code>ollama ps</code> i samma terminalfönster. Där visas <code>qwen3:8b</code> som inläst, eftersom din dator just har kört den. En agent som är inställd på en modell på din dator faller aldrig tillbaka till en molnmodell, så svaret kom därifrån."
+    ],
+    "items": [
+      "Modellen finns inte under <strong>Dina datorer</strong>. Kontrollera att datorn är påslagen med Nessie Computer och Ollama öppet, och att AI på människors egna datorer är tillåtet. Tryck sedan på <strong>Kontrollera anslutningar</strong> på fliken <strong>AI</strong> och ladda om agentens sida.",
+      "Inget svar kommer och pricken bredvid agentens namn blir röd, med <strong>Lokal modell offline</strong> när du pekar på den. Öppna Ollama och Nessie Computer på den datorn, och se <words>Vad orden betyder</words>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer härnäst",
+    "items": [
+      "<share>Låt ditt team använda modellen</share>.",
+      "<server>Anslut en annan modellserver</server>.",
+      "<models>Jämför modeller och håll koll på kostnaden</models>."
+    ]
+  }
+}

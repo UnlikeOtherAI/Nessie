@@ -15,24 +15,29 @@
         "No iOS e no Android, escolha sua equipe antes de abrir <strong>Admin</strong>. Se não vir essa opção, procure em <strong>Mais</strong>. Suas permissões nessa equipe determinam quais configurações você pode alterar."
       ],
       "items": [
-        "<strong>Perfil</strong> — como aparece.",
-        "<strong>Contas ligadas</strong> → <strong>Email</strong> — as suas contas de email e calendário, e o que a sua equipa vê do seu calendário.",
-        "<strong>Aparência</strong> — cores, navegação, tamanho do texto e outras configurações de exibição.",
-        "<strong>Notificações</strong> — quais notificações são entregues e quando.",
-        "<strong>Segurança</strong> → <strong>Chaves de acesso</strong> — chaves e credenciais guardadas para integrações."
+        "<strong>Perfil</strong>: a sua foto, estado, a forma como aparece, o seu número de telefone e as suas escolhas de notificações.",
+        "<strong>Notificações</strong>: quais notificações são entregues e quando.",
+        "<strong>Aparência</strong>: temas, navegação, tamanho do texto e retratos dos agentes.",
+        "<strong>Estado</strong>: o que está a fazer, mostrado ao lado do seu nome, e os seus agendamentos.",
+        "<strong>Google</strong>: as suas contas Google e o que o Nessie pode aceder nelas.",
+        "<strong>Contas ligadas</strong>: as suas contas de correio, chat, ferramenta de projetos, navegador, IA e aplicações.",
+        "<strong>Os seus computadores</strong>: os computadores que ligou. Veja <computers>Nessie Computer</computers>.",
+        "<strong>Segurança</strong>: as suas chaves de acesso, sessões e os programas com a sua sessão iniciada."
+      ],
+      "after": [
+        "Um convidado de uma equipa não vê <strong>Google</strong>, <strong>Contas ligadas</strong> nem <strong>Os seus computadores</strong>."
       ]
     },
     "appearance": {
       "title": "Altere a aparência do Nessie",
       "items": [
-        "Abra <strong>Suas configurações</strong> → <strong>Aparência</strong> → <strong>Cores</strong> para escolher um <strong>Tema</strong> para sua conta.",
-        "O tema <strong>Classic</strong> segue a definição de aparência do telemóvel: fundo cinzento-carvão no modo escuro e branco no modo claro.",
+        "Abra <strong>As suas definições</strong> → <strong>Aparência</strong> → <strong>Cores</strong> para escolher um <strong>Tema</strong> para a sua conta. Veja <themes>Escolher um tema</themes>.",
         "Em <strong>Estilos</strong>, escolha o <strong>Tamanho do texto</strong> ou o <strong>Estilo de navegação</strong>. <strong>Clássico</strong> lista as conversas de um agente ao lado do chat. <strong>Árvore</strong> lista-as abaixo do agente no menu esquerdo e abre documentos como uma árvore.",
         "Quando o aplicativo oferecer suporte, altere o <strong>Ícone do aplicativo</strong> em <strong>Estilos</strong>.",
         "Para mudar o idioma do Nessie, abra o menu da sua conta e escolha <strong>Idioma</strong>."
       ],
       "after": [
-        "<strong>Retratos dos agentes</strong> mostra as configurações de retrato da equipe. Proprietários e administradores da organização podem alterá-las para a equipe."
+        "<strong>Retratos dos agentes</strong> define a forma como os agentes da sua equipa são desenhados. Veja <portraits>retratos dos agentes</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Abra <strong>Suas configurações</strong> → <strong>Notificações</strong>. Os mesmos controles estão em <strong>Perfil</strong>. As alterações são salvas conforme você as faz."
       ],
       "items": [
-        "Em <strong>Push</strong>, use <strong>Push ativado</strong> para controlar a entrega. Em <strong>Avise-me sobre</strong>, escolha os tipos desejados, como <strong>Mensagens de canal</strong> ou <strong>Menções</strong>. Desative <strong>Mostrar texto da mensagem</strong> para manter o texto fora das notificações push. Nas notificações de mensagens diretas, o nome da conversa só aparece se for diferente do nome do remetente.",
+        "Em <strong>Push</strong>, use <strong>Push ativado</strong> para controlar a entrega, e escolha os tipos em <strong>Notificar-me sobre</strong>. Veja <kinds>o que cada tipo envia</kinds>.",
+        "Desligue <strong>Mostrar texto da mensagem</strong> para manter o texto das mensagens fora das notificações push. As notificações de mensagens diretas mostram o nome da conversa apenas quando é diferente do nome do remetente.",
         "Quando o texto das mensagens é apresentado, as notificações de respostas com mais de 20 palavras podem apresentar um resumo de uma linha escrito pelo agente. Para respostas mais curtas, é apresentado o texto da mensagem.",
         "Ative <strong>Horário silencioso</strong> e escolha <strong>Início</strong>, <strong>Fim</strong> e <strong>Fuso horário</strong> para silenciar a entrega conforme uma programação.",
         "Para uma pausa em todos os seus dispositivos Nessie, use <strong>Modo de foco</strong> → <strong>Pausar distrações</strong>. Isso pausa notificações push, selos do aplicativo e destaque de não lidos até que você desative.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Ligar um calendário Microsoft",
       "text": [
-        "O seu calendário pode ser Google ou Microsoft. Um calendário Google liga-se em <strong>Calendário e Meet</strong>. Para Microsoft:"
+        "O seu calendário pode ser da Google ou da Microsoft. Um calendário Google é ligado em <googleGuide>As suas definições → Google</googleGuide>. Para a Microsoft:"
       ],
       "steps": [
         "Em <strong>Email</strong>, prima <strong>Ligar caixa de correio</strong>, escolha <strong>Microsoft</strong> e inicie sessão. A conta fica ligada para o email.",
@@ -150,6 +156,9 @@
       "title": "Chaves de acesso",
       "text": [
         "<strong>Segurança</strong> → <strong>Chaves de acesso</strong> lista as chaves e credenciais guardadas para integrações: as suas e as da organização, da equipa em que trabalha e dos seus projetos. Os valores ficam no cofre."
+      ],
+      "after": [
+        "Para acrescentar, revogar ou limitar uma chave, veja <security>Segurança e início de sessão</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "A sua cor, como os agentes o tratam e o que a sua equipa vê do seu calendário valem numa organização. Noutra organização, volta a escolher.",
         "Uma conta Google ou Microsoft pertence à equipa em que a ligou."
+      ]
+    },
+    "photo": {
+      "title": "Alterar a sua foto de perfil",
+      "steps": [
+        "Abra <strong>As suas definições</strong> → <strong>Perfil</strong>.",
+        "Em <strong>Foto de perfil</strong>, carregue em <strong>Carregar foto</strong> ou <strong>Substituir foto</strong> e escolha um ficheiro PNG, JPG ou WebP até 5 MB.",
+        "Arraste a imagem para a deslocar e use o controlo deslizante para ampliar. Carregue em <strong>Guardar foto</strong>."
+      ],
+      "after": [
+        "Carregue em <strong>Remover</strong> para retirar a sua foto.",
+        "Se inicia sessão com a UnlikeOtherAI, é ela que guarda a sua foto, por isso uma alteração aqui aplica-se em todo o lado onde usa essa conta."
+      ]
+    },
+    "telephone": {
+      "title": "Acrescentar o seu número de telefone",
+      "text": [
+        "O <strong>Número de telefone</strong> está em <strong>Perfil</strong> quando inicia sessão com a UnlikeOtherAI. Os convidados não o têm."
+      ],
+      "steps": [
+        "Escreva o seu número com o indicativo do país, como +44, e carregue em <strong>Guardar número</strong>.",
+        "Se a sua equipa tiver um número para SMS no mesmo país, o Nessie envia-lhe um código por SMS. Se não chegar nenhum, carregue em <strong>Verificar o meu número</strong>.",
+        "Escreva o <strong>Código de seis dígitos</strong> e carregue em <strong>Confirmar código</strong>. O número passa então a aparecer como <strong>Verificada</strong>."
+      ],
+      "after": [
+        "<strong>Visível para colegas</strong> decide se a sua equipa vê o número. Quando altera um número verificado, o antigo continua ativo até verificar o novo."
+      ]
+    },
+    "status": {
+      "title": "Definir o seu estado",
+      "text": [
+        "Um estado diz o que está a fazer. A sua imagem aparece ao lado do seu nome, e é seu em todas as equipas de uma organização."
+      ],
+      "steps": [
+        "Abra o menu da sua conta e escolha <strong>Definir um estado</strong>, ou <strong>Editar estados</strong> quando tiver um. Também pode abrir <strong>As suas definições</strong> → <strong>Estado</strong>.",
+        "Para um estado comum, carregue em <strong>Em reunião</strong>, <strong>Doente</strong> ou <strong>Férias</strong>, ao lado de <strong>Adição rápida</strong>. É criado e ativado.",
+        "Para um estado seu, carregue em <strong>Novo estado</strong>, escolha um <strong>Ícone</strong>, escreva uma <strong>Etiqueta</strong> e carregue em <strong>Acrescentar estado</strong>.",
+        "Na página do estado, escolha <strong>Limpar automaticamente</strong>: <strong>Nunca</strong>, ou uma hora entre 15 minutos e 24 horas. Um novo estado fica definido para ser limpo ao fim de 1 hora.",
+        "Ative <strong>Ativa</strong> para o mostrar."
+      ],
+      "after": [
+        "Só pode estar ativo um estado de cada vez. Os seus estados também aparecem na lista do menu da conta: selecione um para o mostrar, ou use <strong>Limpar estado</strong> para o remover."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Ativar um estado por agendamento",
+      "steps": [
+        "Abra o estado e carregue em <strong>Adicionar agendamento</strong>.",
+        "Escolha um <strong>Tipo</strong>. Para <strong>Semanal</strong>, escolha os dias, uma <strong>Hora de início</strong>, uma <strong>Hora de fim</strong> e um <strong>Fuso horário</strong>. Para <strong>Intervalo de datas</strong>, indique quando <strong>Começa</strong> e <strong>Termina</strong>.",
+        "Carregue em <strong>Adicionar agendamento</strong>."
+      ],
+      "after": [
+        "O estado ativa-se sozinho à hora agendada. Desativá-lo à mão não para um agendamento que esteja a decorrer."
+      ]
+    },
+    "availability": {
+      "title": "Mostrar se está disponível",
+      "text": [
+        "O menu da sua conta mostra a sua disponibilidade: <strong>Ativa</strong>, <strong>Ausente</strong> ou <strong>Offline</strong>. Escolha uma de três definições por baixo dela."
+      ],
+      "terms": [
+        {
+          "term": "Automático",
+          "meaning": "O Nessie decide. Aparece como ausente após cinco minutos sem atividade ou enquanto o Nessie estiver oculto em segundo plano."
+        },
+        {
+          "term": "Ativa",
+          "meaning": "Aparece como ativa enquanto o Nessie estiver ligado, esteja ou não a usá-lo."
+        },
+        {
+          "term": "Ausente",
+          "meaning": "Aparece como ausente até escolher outra coisa."
+        }
+      ],
+      "after": [
+        "Quando o Nessie está fechado ou perdeu a ligação, aparece como offline, seja qual for a opção escolhida."
+      ]
+    },
+    "themes": {
+      "title": "Escolher um tema",
+      "text": [
+        "Em <strong>Aparência</strong> → <strong>Cores</strong>, selecione um tema. <strong>Usar o predefinido da equipa</strong> segue o que a sua equipa ou organização definiu; um tema que escolher por si tem prioridade sobre esse predefinido."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Navegação azul-marinho sobre uma superfície de trabalho branca."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Superfícies em areia quente com controlos terracota."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Navegação em ameixa ao lado de uma página quase branca. No telemóvel segue antes a aparência do telemóvel: um fundo cinzento-carvão no modo escuro e um branco no modo claro."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Superfícies neutras em ardósia com um destaque azul bem visível."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Superfícies claras, texto escuro e destaques azuis."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Superfícies brancas com controlos pretos e cinzentos."
+        },
+        {
+          "term": "Floresta, Oceano, Pôr do sol, Rosa, Grafite",
+          "meaning": "Temas escuros em verde, azul-petróleo, laranja, ameixa e cinzento."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Separação máxima entre texto, controlos e superfícies."
+        },
+        {
+          "term": "System",
+          "meaning": "Segue a definição de claro ou escuro do seu dispositivo."
+        }
+      ],
+      "after": [
+        "Se a sua organização tiver cores próprias, ou alguém tiver carregado um tema, esses aparecem na mesma lista. As cores da organização definem-se em <teams>Equipes e a sua organização</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Carregar o seu próprio tema",
+      "text": [
+        "Os administradores de equipa podem acrescentar temas para a sua equipa. Os administradores da organização podem acrescentá-los para uma equipa ou para toda a organização."
+      ],
+      "steps": [
+        "Em <strong>Cores</strong>, carregue em <strong>Carregar tema personalizado</strong>.",
+        "Se precisar de um ponto de partida, carregue em <strong>Transferir exemplo</strong> e edite o ficheiro que lá está.",
+        "Escolha o seu <strong>ficheiro ZIP</strong>. Pode ter no máximo 128 KiB. O Nessie mostra o nome e as cores do tema, ou diz o que está errado no ficheiro.",
+        "Em <strong>Disponível para</strong>, escolha <strong>Esta equipa</strong> ou <strong>Organização</strong>. Ative <strong>Definir como predefinido</strong> se as pessoas que não escolheram um tema o devem receber.",
+        "Carregue em <strong>Carregar</strong>."
+      ],
+      "after": [
+        "Para mudar o predefinido mais tarde, escolha-o em <strong>Tema predefinido</strong>. Se gere os dois níveis, <strong>Predefinido para</strong> escolhe qual deles está a definir, e o predefinido de uma equipa tem prioridade sobre o da organização.",
+        "Para remover um tema carregado, carregue no botão de eliminar na sua linha e confirme. Quem o estiver a usar passa a ter o predefinido da equipa."
+      ]
+    },
+    "portraits": {
+      "title": "Escolher o aspeto dos retratos dos agentes",
+      "text": [
+        "Em <strong>Aparência</strong> → <strong>Retratos dos agentes</strong>, os proprietários e administradores da organização escolhem o <strong>Estilo do retrato</strong> para uma equipa. Todos os outros podem ver que estilo está em uso."
+      ],
+      "items": [
+        "Os estilos são <strong>Profissionais amigáveis</strong>, <strong>Profissionais fotorrealistas</strong>, <strong>Guias da floresta</strong>, <strong>Ajudantes retro</strong>, <strong>Secretária encantada</strong>, <strong>Pequenos Nessies</strong> e <strong>Totalmente personalizado</strong>.",
+        "Para <strong>Totalmente personalizado</strong>, descreva o seu estilo em até 200 caracteres.",
+        "Os proprietários e administradores também veem um estilo <strong>Para toda a organização</strong>. A escolha própria de uma equipa tem prioridade, a menos que <strong>Mesmo estilo para todas as equipas</strong> esteja ativo.",
+        "Ao mudar o estilo, é oferecido refazer os retratos existentes. Mudar para um retrato pronto é gratuito, cada novo desenho é debitado à sua equipa, e as imagens carregadas mantêm-se como estão."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Sobre o que pode ser notificado",
+      "text": [
+        "Cada tipo começa ativado."
+      ],
+      "terms": [
+        {
+          "term": "Mensagens de canais",
+          "meaning": "Novas publicações nos canais a que pertence."
+        },
+        {
+          "term": "Menções",
+          "meaning": "Mensagens que o mencionam com @."
+        },
+        {
+          "term": "Alertas de orçamento",
+          "meaning": "Um orçamento que atinge o seu nível de aviso. Só os proprietários e administradores da organização veem este interruptor."
+        },
+        {
+          "term": "Falhas de tarefas agendadas",
+          "meaning": "Uma tarefa agendada que deixou de correr e precisa de atenção."
+        },
+        {
+          "term": "Trabalho atribuído",
+          "meaning": "Trabalho de projeto que outra pessoa lhe atribuiu."
+        },
+        {
+          "term": "Conhecimento publicado",
+          "meaning": "Páginas de conhecimento publicadas há pouco onde tem acesso."
+        },
+        {
+          "term": "Clientes que precisam de atenção",
+          "meaning": "Um canal de Clientes precisa de ser ligado de novo, um agente precisa de ajuda com um cliente, ou as respostas automáticas estão em pausa."
+        },
+        {
+          "term": "Sessões de programação",
+          "meaning": "Uma sessão de programação no seu próprio computador espera pela sua resposta, termina a sua vez, falha ou fecha."
+        }
+      ],
+      "after": [
+        "O Nessie só salta uma notificação quando a aplicação está em foco e já mostra exatamente essa conversa ou página. Noutras partes do Nessie recebe um banner, e os seus dispositivos registados recebem a notificação do sistema.",
+        "Uma conversa silenciada não envia push, mesmo quando o mencionam. O alerta continua a aparecer no seu sino. Os anúncios que os administradores marcam como obrigatórios chegam-lhe mesmo de uma conversa silenciada; veja <channels>Canais e mensagens diretas</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Alertas sobre pessoas que supervisiona",
+      "text": [
+        "Os administradores de equipa também veem <strong>Membros supervisionados</strong> em <strong>Notificações</strong>. Escolha quais de <strong>Angústia</strong>, <strong>As suas orientações</strong> e <strong>Contornar uma regra</strong> o avisam. Os alertas de <strong>Segurança</strong> estão sempre ativos.",
+        "Veja <supervision>o que significa cada alerta</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "As suas contas ligadas",
+      "text": [
+        "As <strong>Contas ligadas</strong> listam os inícios de sessão que tem noutros serviços, com um separador para cada fim. A Google tem página própria, <strong>Google</strong>; veja <googleGuide>Ligar o Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Email",
+          "meaning": "As suas contas de correio e calendário que não sejam da Google, e o que a sua equipa vê do seu calendário."
+        },
+        {
+          "term": "Chat",
+          "meaning": "A sua ligação ao Slack."
+        },
+        {
+          "term": "Ferramentas de projetos",
+          "meaning": "Contas com que as ferramentas de tickets e código dos seus projetos iniciam sessão."
+        },
+        {
+          "term": "Navegadores",
+          "meaning": "O <browsers>navegador na nuvem</browsers> que os seus agentes usam e os sites em que os iniciou sessão."
+        },
+        {
+          "term": "Fornecedor de inferência de IA",
+          "meaning": "Um plano de IA que já paga, ou um <localModels>modelo no seu próprio computador</localModels>, para os agentes que possui executarem."
+        },
+        {
+          "term": "Apps",
+          "meaning": "Aplicações que ligou para si, que qualquer agente com quem fala pode usar em seu nome."
+        }
+      ],
+      "after": [
+        "Abra uma conta para ver <strong>Agentes com acesso</strong>, <strong>Verificar acesso</strong> e <strong>Utilizado em</strong>, que mostra o que deixa de funcionar se a conta sair. Para contas Slack, Microsoft e Google também pode <strong>Sincronizar de novo</strong>, <strong>Desligar</strong> ou <strong>Eliminar dados importados</strong>. O que foi importado mantém-se até o eliminar."
+      ]
+    },
+    "accountStatus": {
+      "title": "O que significa o estado de uma conta",
+      "terms": [
+        {
+          "term": "Ligada",
+          "meaning": "A funcionar."
+        },
+        {
+          "term": "Requer atenção",
+          "meaning": "Algo parou, como um início de sessão expirado ou um plano sem quota. A frase ao lado diz o que fazer."
+        },
+        {
+          "term": "Não concluída",
+          "meaning": "Começou a ligar uma aplicação e não terminou o início de sessão."
+        },
+        {
+          "term": "Desligado",
+          "meaning": "Desligada ou desativada. Nada a usa até ser ativada ou ligada de novo."
+        },
+        {
+          "term": "Erro",
+          "meaning": "Falhou. Siga a frase ao lado, normalmente sincronizando de novo ou voltando a ligar."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Ajude a melhorar o Nessie",
+      "text": [
+        "No fundo do <strong>Perfil</strong>, onde o seu Nessie recolhe contagens de produto, <strong>Ajude a melhorar o Nessie</strong> tem um único interruptor: <strong>Partilhar contagens do produto</strong>. Está ativo por predefinição e aplica-se ao navegador ou à aplicação que está a usar."
+      ],
+      "items": [
+        "Contado: áreas abertas, tempo ativo, envios de mensagens concluídos ou falhados, criação de tarefas e documentos, plataforma e país aproximado.",
+        "Não incluído: nomes, identificadores de conta ou de dispositivo, texto das mensagens, títulos de documentos, endereços de páginas ou localização precisa.",
+        "Desligá-lo apaga as contagens ainda não enviadas. Os totais diários já combinados não podem ser removidos para uma só pessoa."
       ]
     }
   }

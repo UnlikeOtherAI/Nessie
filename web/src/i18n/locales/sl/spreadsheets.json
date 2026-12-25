@@ -30,15 +30,44 @@
         "Če želite preglednico uporabiti kot seznam z vnesenimi stolpci, izberite <strong>Iz tega naredi tabelo</strong>. <tables>Uvozite jo v Tabele</tables>, da delate z ločeno kopijo zadnje shranjene različice."
       ]
     },
+    "openFile": {
+      "title": "Odprite datoteko, ki je že v Dokumentih",
+      "text": [
+        "Datoteka .xlsx, .csv ali .tsv je lahko v Dokumentih kot datoteka, ne kot preglednica, na primer shranjena iz pogovora. Tam jo lahko preberete, za spreminjanje pa jo spremenite v preglednico."
+      ],
+      "steps": [
+        "Odprite meni datoteke ali odprite datoteko.",
+        "Izberite <strong>Odpri kot preglednico</strong>. Nessie prebere datoteko in v isti mapi odpre novo preglednico."
+      ],
+      "after": [
+        "Prvotna datoteka ostane, kjer je, nespremenjena. To je drugače kot uvoz datoteke z vašega računalnika: ta takoj ustvari preglednico. Če želite izbrati datoteko za eno mapo, z desno tipko kliknite prazen del mape in izberite <strong>Iz .xlsx, .csv ali .tsv</strong>.",
+        "Potrebujete pravico urejanja mape. Stara datoteka .xls ima možnost zatemnjeno: shranite jo kot .xlsx in naložite to."
+      ]
+    },
     "edit": {
       "title": "Delo v mreži",
       "items": [
         "<strong>Formule in oblikovanje.</strong> Formule, oblike števil, pisave, barve, obrobe, zamrznjene vrstice in stolpci ter več listov v enem spreadsheetu delujejo. <strong>Oblikovanje</strong> prikaže ali skrije orodno vrstico za oblikovanje.",
         "<strong>Razvrščanje.</strong> Izberite območje in pritisnite <strong>Razvrsti…</strong>. Razvrstite po enem ali več stolpcih in označite <strong>Podatki imajo vrstico z glavo</strong>, da glave ostanejo na vrhu.",
-        "<strong>Filter.</strong> <strong>Filter</strong> doda filter vsakemu stolpcu. Filtrirajte po vrednostih, ki jih označite, ali po pogoju, kot je <strong>Večje od</strong> ali <strong>Besedilo vsebuje</strong>. Vrstica nad mrežo našteje uporabljene filtre; <strong>Počisti vse</strong> jih odstrani.",
+        "<strong>Filter.</strong> <strong>Filter</strong> doda filter vsakemu stolpcu. Filtrirajte po vrednostih, ki jih označite, ali po pogoju, kot sta <strong>Večje od</strong> ali <strong>Besedilo vsebuje</strong>. Vrstica nad mrežo našteje uporabljene filtre; <strong>Počisti vse</strong> jih odstrani. Ko se vrednosti spremenijo, <strong>Ponovno uporabi</strong> znova preveri vrstice glede na filtre.",
         "<strong>Poišči in zamenjaj.</strong> Iščite v tem listu, v vseh listih ali v območju, z možnostmi za ujemanje velikosti črk, ujemanje celih celic, iskanje znotraj formul ali uporabo regularnih izrazov.",
         "<strong>Celozaslonski način.</strong> Mreža zapolni okno.",
         "<strong>V telefonu ali tablici.</strong> V aplikacijah tapnite celico, da jo izberete, in jo tapnite znova, da jo uredite. Povlecite okrogli ročici, da izberete obseg, ali tapnite glavo za celo vrstico ali stolpec. Med pisanjem formule dotik celice vstavi njen naslov. Širino stolpca spremenite tako, da stolpec izberete in povlečete ročico na njegovi glavi."
+      ]
+    },
+    "formulas": {
+      "title": "Uporabite formule in več listov",
+      "text": [
+        "Vpišite formulo v celico ali v vrstico s formulo nad mrežo, ki se začne z =. Lahko se sklicuje na celice na drugih listih."
+      ],
+      "items": [
+        "<strong>V brskalniku.</strong> Zavihki na dnu so listi. Z gumbom plus dodate novega, z dvoklikom na zavihek pa ga preimenujete.",
+        "Z desno tipko kliknite zavihek ali pritisnite njegovo puščico, da list premaknete levo ali desno, preimenujete, spremenite njegovo barvo, podvojite, skrijete ali izbrišete. Zadnjega vidnega lista ni mogoče skriti ali izbrisati.",
+        "Gumb seznama listov poleg plusa našteje vse liste. Izberite skrit list, da se spet prikaže.",
+        "<strong>V aplikacijah.</strong> <strong>Listi</strong> pod mrežo vsebujejo <strong>Dodaj list</strong>, <strong>Preimenuj…</strong>, <strong>Podvoji</strong>, <strong>Barva zavihka</strong>, <strong>Premakni levo</strong>, <strong>Premakni desno</strong>, <strong>Skrij</strong>, <strong>Prikaži</strong> in <strong>Izbriši</strong>."
+      ],
+      "after": [
+        "Aplikacije same ne izračunajo formul. Formula, ki jo tam vpišete, je prikazana tako, kot ste jo vpisali, dokler Nessie ne pošlje rezultata, zato tako ostane, medtem ko ste brez povezave."
       ]
     },
     "together": {

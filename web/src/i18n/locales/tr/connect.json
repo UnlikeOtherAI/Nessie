@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Her zamanki Nessie hesabınızla oturum açın, bir ekip seçin ve ChatGPT’ye verdiğiniz izinleri gözden geçirin. Seçtiğiniz ekipte bir projeyi bulmasını, bir destek kaydını güncellemesini, belgeleri listeleyip okumasını, belge taslağı oluşturmasını veya düzenlemesini, elektronik tabloyu düzenlemesini, müşteri kaydını bulmasını, müşteri gelen kutusunu okumasını veya bülten taslağı hazırlamasını isteyebilirsiniz. Giden kutusunda bir takip mesajı hazırlayabilir, bir kanalı veya ekibin zaten kullandığı bir telefon numarasını da arayabilirsiniz.",
     "dev": "ChatGPT’ye Dev bölümünde okuma izni verirseniz bir kodlama oturumunun durumunu kontrol edebilir veya “Hangi makine hangi destek kaydı üzerinde çalışıyor?” diye sorabilirsiniz. Bir oturumu başlatmak veya değiştirmek için Nessie’yi açın.",
-    "limits": "ChatGPT uygulaması potansiyel müşterilere mesaj gönderemez, telefon numarası satın alamaz, ödeme yapamaz, kodlama oturumu veya aracı çalıştıramaz. Uygulamayı kendiniz bağlamak için ChatGPT’ye yeni bir özel sunucu ekleyin.",
+    "limits": "Aşağıdaki adımlar, <code>/mcp/chatgpt</code> ile biten ve daha kısa bir araç kümesi sunan ChatGPT için Nessie uygulamasının adresini kullanır: gönderim yapamaz, telefon numarası satın alamaz, ödeme yapamaz ya da kodlama oturumları veya ajanları çalıştıramaz. <address>Adres</address> altındaki genel adres farklıdır; her araç bölümünü içeren özel bağlayıcılar içindir. ChatGPT uygulamasını kendiniz bağlamak için ChatGPT’de yeni bir özel sunucu ekleyin.",
     "steps": [
       "<plugins>ChatGPT Eklentileri</plugins>’ni açın, artı düğmesini seçin, ardından <strong>Özel MCP sunucusu ekle</strong>.",
       "Adını <strong>Nessie</strong> koyun ve <strong>Bağlantı</strong> altına <code>{{endpoint}}</code> girin.",
@@ -44,7 +44,7 @@
     "heading": "Bağlanırken neye karar verirsiniz",
     "intro": "Tarayıcıda kuruluş adına ve takımın resmine veya baş harflerine bakarak takımınızı seçin. On <strong>Connect bir program</strong>, check hesap, ekip ve return address. Continue only if siz just başladı connection içinde that app.",
     "items": [
-      "<strong>Neler yapabilir.</strong> Başlangıçta istenen tüm izinler seçilidir. İzinleri tek tek seçmek için işareti kaldırın veya tümünü seçip vermek istemediklerinizin işaretini kaldırın. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
+      "<strong>Neler yapabilir.</strong> Uygulama onay izinleri istemiyorsa <strong>İstenen tüm izinler</strong> işaretlidir. Tek tek izin seçmek için kutuyu kaldırın; liste boş başlar. Uygulama onay izinleri de istiyorsa bu kutu gösterilmez: her izin listelenir, onay izinleri işaretsiz, diğerleri işaretli olur. <strong>Tümünü işaretle</strong> ve <strong>Tümünü temizle</strong>, onay izinleri dışındaki her izni değiştirir. Bir belgeyi yayımlamak asla bir izin değildir: uygulama yalnızca isteyebilir ve siz her birini onaylarsınız.",
       "<strong>Hangi teams.</strong> İçiçinde connections that offer bir choice, başlat ile sizin geçerli ekip veya select <strong>Tümü my teams</strong>. Şu includes teams siz join later. The app works içinde one ekip at bir saat ve each ekip’s rules apply."
     ],
     "lifetime": "Bir bağlantı, siz iptal edene kadar ya da uygulama onu 90 gün kullanmazsa sona erene kadar geçerlidir. Uygulama her kullandığında 90 gün yeniden başlar."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Neler yapabilir",
     "items": [
-      "<strong>Görevler:</strong> projeleri ve panoları bulmak, görev oluşturmak, düzenlemek ve taşımak, yorum yazmak, dosya eklemek, okuyabildiğiniz belgeleri bağlamak ve etiketleri, görev türlerini ve kontrol listelerini yönetmek.",
+      "<strong>Projeler ve biletler:</strong> projeleri ve panoları bulun, biletler oluşturun, düzenleyin ve taşıyın, yorum yazın, dosya ekleyin, okuyabildiğiniz belgeleri bağlayın ve etiketleri, bilet türlerini ve kontrol listelerini yönetin.",
       "<strong>Belgeler:</strong> bilgi alanlarınızı okumak, belge ve spreadsheet’leri taslak olarak yazıp düzenlemek ve birini yayınlamanızı istemek.",
-      "<strong>Clients:</strong> read permitted customer konuşmalar ve contacts, yönet konuşmalar ve lists, ve prepare newsletters veya outreach. Customer replies ve outreach sends need <strong>mesaj customers</strong>. Newsletter sending stays ile bir person.",
-      "<strong>Ajanlar:</strong> görebildiğiniz ajanları ve her birinin nasıl kurulduğunu okuyun. <strong>Ajan oluşturma ve değiştirme</strong> izniyle ajan oluşturabilir ve düzenleyebileceğiniz ajanları değiştirebilirsiniz."
+      "<strong>Tablolar:</strong> ekibinizin tablolarını okuyun ve değiştirin; ekip veritabanları açıksa CSV veya Excel dosyalarını içe ya da dışa aktarın.",
+      "<strong>Posta:</strong> işaretlediğiniz posta kutularını arayın ve okuyun; yalnızca bunu da izin verdiğinizde düzenleyin, taslak yazın ya da gönderin.",
+      "<strong>Kanallar:</strong> okunmamışlarınızı, ileti dizilerinizi ve doğrudan mesajlarınızı okuyun ve arayın, bunları okundu olarak işaretleyin ve sizin adınıza mesaj gönderin.",
+      "<strong>Takvim:</strong> insanların paylaştığı ölçüde ne zaman boş olduklarını görün, kendi çalışma saatlerinizi ve izinlerinizi değiştirin ve toplantılar ile Nessie takvim etkinlikleri planlayın.",
+      "<strong>Müşteriler:</strong> izin verilen sohbetleri, kişileri, listeleri ve kanalları okuyun ve yönetin; <strong>Müşterilere mesaj gönder</strong> ile yanıtlar, duyurular ve bültenler gönderin; hazır Outbox taslakları dahil. Ancak özel bir posta kutusundan ya da henüz paylaşılmamış bir belgeyle gönderilen e-posta, sizin kendiniz göndermeniz gereken bir e-postadır.",
+      "<strong>Finans:</strong> Finans izinlerinizin izin verdiği kayıtları ve raporları okuyun, kayıt ve fatura taslakları hazırlayın; ekstreleri içe aktarmak ve finansal işlemleri onaylamak yine bir kişinin işidir.",
+      "<strong>Onaylar:</strong> sizi bekleyen istekleri görün ve izin verdiyseniz bunları sizin adınıza onaylayın ya da reddedin.",
+      "<strong>Ajanlar:</strong> görebildiğiniz ajanları ve her birinin nasıl kurulduğunu okuyun; <strong>Ajan oluşturma ve değiştirme</strong> ile ajan oluşturun ve düzenlemenize izin verilen ajanları değiştirin.",
+      "<strong>Kodlama oturumları:</strong> bağlı bilgisayarlardaki kodlama konuşmalarını okuyun ve izin verdiyseniz kodlama işi başlatın ve yönetin.",
+      "<strong>Web sitesi:</strong> ekibinizin kayıtlı web sitesinin sayfalarını barındırılan bir tarayıcıda kullanın."
     ],
     "phoneVerification": "Telefon numaranızı doğrulamak için bağlı uygulamanın verdiği bağlantıyı açın ve SMS kodunu Nessie’ye girin.",
-    "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın."
+    "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın.",
+    "sections": "Bir uygulamanın erişebildikleri, kendi erişiminize ve ekipte sahip olduğunuz Nessie bölümlerine de bağlıdır. <sections>Araç alanları ve bölümleri</sections>, her bölümü ve ihtiyaç duyduğu izni listeler."
   },
   "tools": {
     "heading": "Bir uygulama araçları nasıl bulur",
