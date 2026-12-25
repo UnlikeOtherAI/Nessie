@@ -2,6 +2,7 @@
 // registry spreads this list into the site's pages; the docs tree
 // (`docs-tree.ts`) keeps the order written here inside each category.
 
+import { AgentApprovalsTutorialPage } from './agent-approvals-tutorial'
 import { AgentAutomationsPage } from './agent-automations'
 import { AgentConversationsPage } from './agent-conversations'
 import { AgentsGuidePage } from './agents-guide'
@@ -39,6 +40,7 @@ import { FinanceInvoicingGuidePage } from './finance-invoicing-guide'
 import { FinanceLedgerGuidePage } from './finance-ledger-guide'
 import { FinancePayrollGuidePage } from './finance-payroll-guide'
 import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
+import { FirstAgentTutorialPage } from './first-agent-tutorial'
 import { FirstCustomerTutorialPage } from './first-customer-tutorial'
 import { FirstNewsletterTutorialPage } from './first-newsletter-tutorial'
 import { FirstOutreachTutorialPage } from './first-outreach-tutorial'
@@ -55,6 +57,7 @@ import { PersonalAssistantGuidePage } from './personal-assistant-guide'
 import { PhoneNumbersGuidePage } from './phone-numbers-guide'
 import { ProjectsGuidePage } from './projects-guide'
 import { SalesAgentGuidePage } from './sales-agent-guide'
+import { ScheduledAgentTutorialPage } from './scheduled-agent-tutorial'
 import { SecurityGuidePage } from './security-guide'
 import { SoftwareFactoryGuidePage } from './software-factory-guide'
 import { SpreadsheetsPage } from './spreadsheets'
@@ -67,6 +70,9 @@ import { YourSettingsPage } from './your-settings'
 
 export const docsGuides: Page[] = [
   // Tutorials
+  docsGuide('/docs/first-agent', 'firstAgentTutorial', FirstAgentTutorialPage, 'tutorials'),
+  docsGuide('/docs/scheduled-agent', 'scheduledAgentTutorial', ScheduledAgentTutorialPage, 'tutorials'),
+  docsGuide('/docs/agent-approvals', 'agentApprovalsTutorial', AgentApprovalsTutorialPage, 'tutorials'),
   docsGuide('/docs/first-customer', 'firstCustomerTutorial', FirstCustomerTutorialPage, 'tutorials'),
   docsGuide('/docs/first-outreach', 'firstOutreachTutorial', FirstOutreachTutorialPage, 'tutorials'),
   docsGuide('/docs/first-newsletter', 'firstNewsletterTutorial', FirstNewsletterTutorialPage, 'tutorials'),

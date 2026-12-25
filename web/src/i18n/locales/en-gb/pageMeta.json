@@ -452,6 +452,21 @@
       "navLabel": "Send a newsletter",
       "title": "Send your first newsletter",
       "summary": "Set up a sender and a signup form, design an email, test it, send it and read the results."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Create your first agent",
+      "title": "Create your first agent and give it a job",
+      "summary": "Create an agent, add it to a channel, ask it for one thing and read its answer."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Schedule an agent",
+      "title": "Have an agent do something on a schedule",
+      "summary": "Have an agent post a summary every weekday morning, test it once and find its runs."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Approve an agent’s work",
+      "title": "Make an agent ask before it acts",
+      "summary": "Let an agent write email that leaves only when you approve it, and find your past decisions."
     }
   }
 }

@@ -13,6 +13,7 @@
 
 import { use } from 'react'
 
+import type agentApprovalsTutorial from './locales/en-gb/agentApprovalsTutorial.json'
 import type agentAutomations from './locales/en-gb/agentAutomations.json'
 import type agentConversations from './locales/en-gb/agentConversations.json'
 import type agents from './locales/en-gb/agents.json'
@@ -47,12 +48,14 @@ import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
 import type financeLedger from './locales/en-gb/financeLedger.json'
 import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
+import type firstAgentTutorial from './locales/en-gb/firstAgentTutorial.json'
 import type firstCustomerTutorial from './locales/en-gb/firstCustomerTutorial.json'
 import type firstNewsletterTutorial from './locales/en-gb/firstNewsletterTutorial.json'
 import type firstOutreachTutorial from './locales/en-gb/firstOutreachTutorial.json'
 import type googleWorkspaceGuide from './locales/en-gb/googleWorkspaceGuide.json'
 import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
+import type scheduledAgentTutorial from './locales/en-gb/scheduledAgentTutorial.json'
 import type securityGuide from './locales/en-gb/securityGuide.json'
 import type taskSetsGuide from './locales/en-gb/taskSetsGuide.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
@@ -113,6 +116,7 @@ import { useCopyLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
+  agentApprovalsTutorial: typeof agentApprovalsTutorial
   agentAutomations: typeof agentAutomations
   agentConversations: typeof agentConversations
   agents: typeof agents
@@ -147,12 +151,14 @@ export type Catalogs = {
   financeLedger: typeof financeLedger
   financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
+  firstAgentTutorial: typeof firstAgentTutorial
   firstCustomerTutorial: typeof firstCustomerTutorial
   firstNewsletterTutorial: typeof firstNewsletterTutorial
   firstOutreachTutorial: typeof firstOutreachTutorial
   googleWorkspaceGuide: typeof googleWorkspaceGuide
   personalAssistant: typeof personalAssistant
   phoneNumbersGuide: typeof phoneNumbersGuide
+  scheduledAgentTutorial: typeof scheduledAgentTutorial
   securityGuide: typeof securityGuide
   taskSetsGuide: typeof taskSetsGuide
   teamFinance: typeof teamFinance

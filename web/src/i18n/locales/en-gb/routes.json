@@ -88,5 +88,8 @@
   "google-workspace": "google-workspace",
   "first-customer": "first-customer",
   "first-outreach": "first-outreach",
-  "first-newsletter": "first-newsletter"
+  "first-newsletter": "first-newsletter",
+  "first-agent": "first-agent",
+  "scheduled-agent": "scheduled-agent",
+  "agent-approvals": "agent-approvals"
 }
