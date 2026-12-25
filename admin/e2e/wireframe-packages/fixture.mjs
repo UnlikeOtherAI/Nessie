@@ -1,4 +1,5 @@
-import { applyPackageDelta, ChannelDirectoryEntrySchema, parseDocumentPackage, starterWireframe } from '@nessie/schemas'
+import { applyPackageDelta, ChannelDirectoryEntrySchema, parseDocumentPackage } from '@nessie/schemas'
+import { linkedWireframe } from '../../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import { installPresenceFixture, documentId, feed } from '../collab-presence/fixture.mjs'
 import { documentListing, projectId, spaceId } from '../document-reader/fixtures.mjs'
 
@@ -28,7 +29,7 @@ const siblingContent = () => {
 export const createWireframeFixture = () => ({
   page: null, sibling: null, pages: [], listings: [], posts: [], messages: [], conflictNext: false,
   siblingBodyReads: 0, siblingRouteReads: 0,
-  content: starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' }),
+  content: linkedWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' }),
 })
 
 export const publishPackage = async state => {

@@ -59,7 +59,7 @@ export const useFinderMenus = ({
   onUnarchive,
   onConvertToSpreadsheet,
   onCreateRootFolder,
-  onCreateWireframe,
+  onCreateWebsite, onCreateWireframe,
   onCreateSpreadsheet, onCreateTable,
   onImportSpreadsheet,
   onNewFolderIn, onOpenRoot,
@@ -220,6 +220,7 @@ export const useFinderMenus = ({
       },
       newFileTypeContext: {
         openCreate: (folderTarget) => knowledge.openCreate(folderTarget),
+        openWebsiteCreate: onCreateWebsite,
         openWireframeCreate: onCreateWireframe,
         openSpreadsheetCreate: onCreateSpreadsheet,
         openSpreadsheetImport: onImportSpreadsheet, openTableCreate: onCreateTable,
@@ -307,7 +308,7 @@ export const useFinderMenus = ({
     }
   }, [
     documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
-    onCreateRootFolder, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
+    onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,
     openDocument, openSharingFor, ownPersonal, pushToast, t,
     queryClient, reindex, removeShare, renderMoveTo, space, onUnarchive, pageActions,

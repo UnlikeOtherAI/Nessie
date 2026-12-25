@@ -37,6 +37,7 @@
     "sharedDocuments": "In {{team}} per Link freigegeben",
     "sharedOn": "Freigabedatum",
     "sharing": "Freigabe…",
+    "share": "Teilen",
     "stop": "Freigabe beenden",
     "thisTeam": "Dieses Team",
     "unavailable": "Dieser Link ist nicht verfügbar.",
@@ -86,7 +87,13 @@
     "notOpeningUnspecified": "Funktioniert nicht",
     "sharedMetadata": "{{name}} · {{date}}",
     "stopQuestion": "Freigabe von „{{title}}“ beenden?",
-    "stopConsequence": "Der Link funktioniert für niemanden mehr, der ihn hat."
+    "stopConsequence": "Der Link funktioniert für niemanden mehr, der ihn hat.",
+    "webPage": {
+      "anyoneDescription": "Alle mit dem Link können diese Seite ohne Anmeldung ansehen, auch Personen außerhalb von {{organization}}. Sie sehen immer die neueste Version.",
+      "open": "Öffnen",
+      "download": "Stattdessen die Datei zum Herunterladen senden",
+      "note": "Entwurfsvorschau. Formulare auf dieser Seite senden nichts."
+    }
   },
   "documentBody": "Dokumentinhalt",
   "agent": "Agent",
@@ -154,8 +161,7 @@
   "uploadNewVersion": "Neue Version hochladen",
   "openAsSpreadsheet": "Als Spreadsheet öffnen",
   "editTextFile": "Textdatei bearbeiten",
-  "htmlPreview": "HTML-Vorschau",
-  "interactiveHtml": "Interaktive Vorschau",
+  "htmlPreview": "Vorschau in voller Größe",
   "htmlLoadError": "Die HTML-Datei konnte nicht geladen werden. Laden Sie sie herunter, um sie vollständig anzusehen.",
   "htmlWorkbench": {
     "view": "Ansicht",
@@ -163,10 +169,13 @@
     "sideBySide": "Nebeneinander",
     "width": "Vorschaubreite",
     "fullWidth": "Volle Breite",
+    "tablet": "Tablet",
     "phone": "Smartphone",
-    "interactive": "Interaktiv",
-    "interactiveHint": "Führt die eigenen Skripte der Seite aus, damit ihre Schaltflächen und Menüs funktionieren. Stile und Bilder aus anderen Dateien werden nicht geladen.",
-    "interactiveNote": "Solange sie eingeschaltet ist, werden Stile und Bilder aus anderen Dateien nicht angezeigt.",
+    "try": "Ausprobieren",
+    "tryHint": "Nutze die Seite wie ein Besucher: Schaltflächen, Menüs und Formulare funktionieren.",
+    "tryNote": "Du nutzt die Seite wie ein Besucher. Was du dort eingibst, wird nicht gesendet.",
+    "linkAway": "Dieser Link führt von der Seite weg und öffnet sich hier nicht.",
+    "formHeld": "Das Formular ist ausgefüllt. Eine Vorschau sendet nichts.",
     "source": "HTML-Quelltext",
     "loadingCode": "Code wird geladen…",
     "editText": "Text bearbeiten",
@@ -179,7 +188,11 @@
       "resize": "Chatbreite ändern",
       "privacy": "Dein Chat ist privat. Gespeicherte Änderungen sehen alle, die diese Datei öffnen können.",
       "placeholder": "Beschreibe, was sich ändern soll",
-      "empty": "Beschreibe, was sich ändern soll, und der Agent bearbeitet die Seite. Jede Änderung speichert er als neue Version."
+      "placeholderTarget": "Was soll sich daran ändern?",
+      "placeholderBlank": "Beschreibe die gewünschte Seite",
+      "placeholderWorking": "Noch etwas ergänzen",
+      "empty": "Sag, was sich ändern soll. Die Seite ändert sich vor deinen Augen, und Rückgängig nimmt jede Änderung zurück.",
+      "emptyPage": "Sag, wofür die Seite ist und was darauf stehen soll. Sie entsteht vor deinen Augen, und danach kannst du alles ändern."
     },
     "find": {
       "find": "Suchen",
@@ -201,6 +214,76 @@
       "go": "Los",
       "completions": "Vorschläge",
       "controlCharacter": "Steuerzeichen"
+    },
+    "live": {
+      "starting": "Seite wird begonnen",
+      "writing": "In Arbeit: {{heading}}",
+      "writingPage": "Seite wird geschrieben…",
+      "thinking": "Denkt nach…",
+      "finishing": "Wird fertiggestellt…",
+      "follow": "Folgen"
+    },
+    "steps": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "named": "{{step}}: {{note}}",
+      "failed": "Die Seite hat sich gerade geändert. Versuche es erneut."
+    },
+    "pick": {
+      "start": "Zeigen & fragen",
+      "title": "Wähle einen Teil der Seite und sag, was sich daran ändern soll",
+      "hint": "Klicke auf den Teil der Seite, den du ändern möchtest.",
+      "named": "{{kind}}: „{{words}}“",
+      "kinds": {
+        "button": "Schaltfläche",
+        "field": "Feld",
+        "form": "Formular",
+        "heading": "Überschrift",
+        "link": "Link",
+        "list": "Liste",
+        "menu": "Menü",
+        "picture": "Bild",
+        "section": "Abschnitt",
+        "text": "Text"
+      }
+    },
+    "subject": {
+      "add": "Bilder für die Seite hinzufügen",
+      "remove": "{{name}} entfernen",
+      "widen": "Größeren Teil darum wählen",
+      "saving": "Wird gespeichert…",
+      "failed": "Nicht gespeichert. Füge es erneut hinzu."
+    },
+    "blank": {
+      "title": "Auf dieser Seite ist noch nichts",
+      "hint": "Sag im Chat, wofür sie ist, und sie erscheint hier, während sie entsteht.",
+      "ask": "Seite beschreiben",
+      "working": "Denke über deine Seite nach",
+      "workingHint": "Sie erscheint hier, während sie entsteht."
+    },
+    "starters": {
+      "label": "Zum Beispiel",
+      "ideas": {
+        "cafe": "Ein Café",
+        "portfolio": "Meine Arbeiten",
+        "event": "Eine Veranstaltung",
+        "product": "Ein neues Produkt"
+      },
+      "briefs": {
+        "cafe": "Eine Website für ein kleines Café: wie es dort ist, die Karte mit Preisen, Öffnungszeiten, Anfahrt und ein Formular zum Reservieren. Warm und ruhig, mit Fotos.",
+        "portfolio": "Eine einseitige Website mit meinen Arbeiten: eine kurze Vorstellung, sechs Projekte mit Bild und je einem Satz und wie man mich erreicht. Schlicht und selbstbewusst.",
+        "event": "Eine Seite für eine eintägige Veranstaltung: worum es geht, Datum und Ort, das Programm Stunde für Stunde, die Vortragenden und ein Anmeldeformular. Kräftig und lebendig.",
+        "product": "Eine Seite für ein neues Produkt: was es kann in einem Satz, drei Gründe dafür, wie es Schritt für Schritt funktioniert, der Preis, häufige Fragen und ein Bestellknopf. Klar und modern."
+      },
+      "changes": {
+        "modern": "Lass sie moderner aussehen",
+        "form": "Füge ein Kontaktformular hinzu",
+        "colours": "Schlage wärmere Farben vor",
+        "phone": "Mach sie auf dem Smartphone besser lesbar",
+        "questions": "Füge eine Seite mit häufigen Fragen hinzu",
+        "menu": "Füge ein Menü hinzu, das zu jeder Seite führt",
+        "app": "Zeichne es als Smartphone-App"
+      }
     }
   },
   "processWithTaskSet": "Mit Aufgabensatz verarbeiten",
@@ -430,12 +513,9 @@
     "partPosition": "Teil {{number}} von {{count}}"
   },
   "wireframe": {
-    "chat": "Wireframe-Chat",
     "back": "Zurück zum Wireframe",
-    "privacy": "Dein Chat ist privat. Gespeicherte Änderungen sehen alle, die dieses Wireframe öffnen können.",
     "openingChat": "Chat wird geöffnet…",
     "chatError": "Dein Chat konnte nicht geöffnet werden. Versuche es erneut.",
-    "edit": "Mit Agent bearbeiten",
     "download": ".wf.zip herunterladen",
     "opening": "Wireframe wird geöffnet…",
     "loadError": "Dieses Wireframe konnte nicht geladen werden. Versuche es erneut.",
@@ -449,14 +529,7 @@
     "preview": "Anklickbares Wireframe",
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
-    "new": "Neues Wireframe",
     "home": "Startseite",
-    "about": "Über uns",
-    "footer": "Gemeinsame Fußzeile",
-    "title": "Titel",
-    "createError": "Das Wireframe konnte nicht erstellt werden. Versuche es erneut.",
-    "cancel": "Abbrechen",
-    "create": "Erstellen",
     "files": "Dateien",
     "components": "Komponenten",
     "pages": "Seiten",
@@ -497,5 +570,27 @@
     "started": "Download gestartet.",
     "codeFailed": "Prüfen Sie den Code oder fordern Sie einen neuen an. Der Link ist möglicherweise abgelaufen.",
     "privateFile": "Privater Download"
+  },
+  "newDesign": {
+    "website": {
+      "title": "Neue Website",
+      "name": "Website",
+      "example": "Eine Website für meinen Hundesalon in Köln: Leistungen mit Preisen, ein paar Fotos, Öffnungszeiten und ein Formular für Terminanfragen."
+    },
+    "wireframe": {
+      "title": "Neues Wireframe",
+      "name": "Wireframe",
+      "example": "Eine App zum Reservieren: eine Liste von Restaurants, ein Restaurant mit freien Zeiten und eine Bestätigung."
+    },
+    "brief": "Wofür ist sie?",
+    "briefHelp": "Du siehst zu, wie sie entsteht, und kannst danach alles ändern.",
+    "ideas": "Oder beginne mit einer Idee",
+    "name": "Name",
+    "start": "Gestalten",
+    "starting": "Wird gestartet…",
+    "empty": "Leer beginnen",
+    "failed": "Das konnte nicht erstellt werden. Versuche es erneut.",
+    "made": "{{name}} kann gestaltet werden",
+    "notAsked": "Deine Beschreibung konnte nicht gesendet werden. Schreib sie in den Chat der Seite."
   }
 }

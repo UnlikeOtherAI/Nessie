@@ -37,6 +37,7 @@
     "sharedDocuments": "Sdíleno pomocí odkazu v týmu {{team}}",
     "sharedOn": "Datum sdílení",
     "sharing": "Sdílení…",
+    "share": "Sdílet",
     "stop": "Ukončit sdílení",
     "thisTeam": "Tento tým",
     "unavailable": "Tento odkaz není dostupný.",
@@ -86,7 +87,13 @@
     "notOpeningUnspecified": "Nefunguje",
     "sharedMetadata": "{{name}} · {{date}}",
     "stopQuestion": "Ukončit sdílení „{{title}}“?",
-    "stopConsequence": "Odkaz přestane fungovat všem, kdo ho mají."
+    "stopConsequence": "Odkaz přestane fungovat všem, kdo ho mají.",
+    "webPage": {
+      "anyoneDescription": "Kdokoli s odkazem si může stránku prohlédnout bez přihlášení, i lidé mimo {{organization}}. Vždy uvidí nejnovější verzi.",
+      "open": "Otevřít",
+      "download": "Místo toho poslat soubor ke stažení",
+      "note": "Náhled návrhu. Formuláře na této stránce nic neodesílají."
+    }
   },
   "documentBody": "Obsah dokumentu",
   "agent": "agent",
@@ -154,8 +161,7 @@
   "uploadNewVersion": "Nahrát novou verzi",
   "openAsSpreadsheet": "Otevřít jako spreadsheet",
   "editTextFile": "Upravit textový soubor",
-  "htmlPreview": "Náhled HTML",
-  "interactiveHtml": "Interaktivní náhled",
+  "htmlPreview": "Náhled přes celé okno",
   "htmlLoadError": "Soubor HTML se nepodařilo načíst. Stáhněte si jej a zobrazte celý soubor.",
   "htmlWorkbench": {
     "view": "Zobrazení",
@@ -163,10 +169,13 @@
     "sideBySide": "Vedle sebe",
     "width": "Šířka náhledu",
     "fullWidth": "Celá šířka",
+    "tablet": "Tablet",
     "phone": "Telefon",
-    "interactive": "Interaktivní",
-    "interactiveHint": "Spustí vlastní skripty stránky, takže její tlačítka a nabídky fungují. Styly a obrázky uložené v jiných souborech se nenačtou.",
-    "interactiveNote": "Dokud je zapnutý, styly a obrázky uložené v jiných souborech se nezobrazují.",
+    "try": "Vyzkoušet",
+    "tryHint": "Použijte stránku jako návštěvník: její tlačítka, nabídky a formuláře fungují.",
+    "tryNote": "Používáte stránku jako návštěvník. Nic, co do ní napíšete, se neodešle.",
+    "linkAway": "Tento odkaz vede mimo stránku, proto se tu neotevře.",
+    "formHeld": "Formulář je vyplněný. Náhled nic neodesílá.",
     "source": "Zdrojový kód HTML",
     "loadingCode": "Načítání kódu…",
     "editText": "Upravit text",
@@ -179,7 +188,11 @@
       "resize": "Změnit šířku chatu",
       "privacy": "Váš chat je soukromý. Uložené úpravy uvidí všichni, kdo mohou tento soubor otevřít.",
       "placeholder": "Popište, co se má změnit",
-      "empty": "Napište, co se má změnit, a agent stránku upraví. Každou změnu uloží jako novou verzi."
+      "placeholderTarget": "Co se na tom má změnit?",
+      "placeholderBlank": "Popište stránku, kterou chcete",
+      "placeholderWorking": "Doplňte něco během práce",
+      "empty": "Napište, co se má změnit. Stránka se vám mění před očima a každou změnu vrátíte tlačítkem Zpět.",
+      "emptyPage": "Napište, k čemu stránka je a co na ní má být. Vznikne vám před očima a potom na ní můžete cokoli změnit."
     },
     "find": {
       "find": "Najít",
@@ -201,6 +214,76 @@
       "go": "Přejít",
       "completions": "Návrhy",
       "controlCharacter": "Řídicí znak"
+    },
+    "live": {
+      "starting": "Začínám stránku",
+      "writing": "Píšu: {{heading}}",
+      "writingPage": "Píšu stránku…",
+      "thinking": "Přemýšlím…",
+      "finishing": "Dokončuji…",
+      "follow": "Sledovat"
+    },
+    "steps": {
+      "undo": "Zpět",
+      "redo": "Znovu",
+      "named": "{{step}}: {{note}}",
+      "failed": "Stránka se právě změnila. Zkuste to znovu."
+    },
+    "pick": {
+      "start": "Ukázat a změnit",
+      "title": "Vyberte část stránky a napište, co se na ní má změnit",
+      "hint": "Klikněte na část stránky, kterou chcete změnit.",
+      "named": "{{kind}}: „{{words}}“",
+      "kinds": {
+        "button": "Tlačítko",
+        "field": "Pole",
+        "form": "Formulář",
+        "heading": "Nadpis",
+        "link": "Odkaz",
+        "list": "Seznam",
+        "menu": "Nabídka",
+        "picture": "Obrázek",
+        "section": "Část stránky",
+        "text": "Text"
+      }
+    },
+    "subject": {
+      "add": "Přidat obrázky na stránku",
+      "remove": "Odebrat {{name}}",
+      "widen": "Vybrat větší část kolem",
+      "saving": "Ukládám…",
+      "failed": "Neuloženo. Přidejte ho znovu."
+    },
+    "blank": {
+      "title": "Na stránce zatím nic není",
+      "hint": "Napište do chatu, k čemu má sloužit, a bude se tu objevovat tak, jak vzniká.",
+      "ask": "Popsat stránku",
+      "working": "Přemýšlím nad vaší stránkou",
+      "workingHint": "Bude se tu objevovat tak, jak vzniká."
+    },
+    "starters": {
+      "label": "Zkuste třeba",
+      "ideas": {
+        "cafe": "Kavárna",
+        "portfolio": "Moje práce",
+        "event": "Akce",
+        "product": "Nový produkt"
+      },
+      "briefs": {
+        "cafe": "Web pro malou kavárnu: jaká je, nabídka s cenami, otevírací doba, jak ji najít a formulář na rezervaci stolu. Teplý a klidný, s fotkami.",
+        "portfolio": "Jednostránkový web s mojí prací: krátké představení, šest projektů s obrázkem a větou ke každému a jak se mi ozvat. Jednoduchý a sebevědomý.",
+        "event": "Stránka pro jednodenní akci: o co jde, datum a místo, program po hodinách, řečníci a přihlašovací formulář. Výrazná a živá.",
+        "product": "Stránka, která představí nový produkt: co umí jednou větou, tři důvody, proč ho chtít, jak funguje krok za krokem, cena, časté otázky a tlačítko k objednání. Čistá a moderní."
+      },
+      "changes": {
+        "modern": "Udělej ji modernější",
+        "form": "Přidej kontaktní formulář",
+        "colours": "Navrhni teplejší barvy",
+        "phone": "Uprav ji, ať se lépe čte na telefonu",
+        "questions": "Přidej stránku s častými dotazy",
+        "menu": "Přidej menu, které vede na všechny stránky",
+        "app": "Nakresli to jako mobilní aplikaci"
+      }
     }
   },
   "processWithTaskSet": "Zpracovat pomocí sady úloh",
@@ -430,12 +513,9 @@
     "partPosition": "Část {{number}} z {{count}}"
   },
   "wireframe": {
-    "chat": "Chat k drátěnému modelu",
     "back": "Zpět k modelu",
-    "privacy": "Váš chat je soukromý. Uložené úpravy uvidí všichni, kdo mohou tento model otevřít.",
     "openingChat": "Otevírání chatu…",
     "chatError": "Chat se nepodařilo otevřít. Zkuste to znovu.",
-    "edit": "Upravit s agentem",
     "download": "Stáhnout .wf.zip",
     "opening": "Otevírání modelu…",
     "loadError": "Model se nepodařilo načíst. Zkuste to znovu.",
@@ -449,14 +529,7 @@
     "preview": "Klikatelný drátěný model",
     "fullscreen": "Celá obrazovka",
     "exitFullscreen": "Ukončit celou obrazovku",
-    "new": "Nový drátěný model",
     "home": "Domů",
-    "about": "O nás",
-    "footer": "Společné zápatí",
-    "title": "Název",
-    "createError": "Model se nepodařilo vytvořit. Zkuste to znovu.",
-    "cancel": "Zrušit",
-    "create": "Vytvořit",
     "files": "Soubory",
     "components": "Komponenty",
     "pages": "Stránky",
@@ -497,5 +570,27 @@
     "started": "Stahování bylo zahájeno.",
     "codeFailed": "Zkontrolujte kód nebo si vyžádejte nový. Platnost odkazu možná vypršela.",
     "privateFile": "Soukromé stažení"
+  },
+  "newDesign": {
+    "website": {
+      "title": "Nový web",
+      "name": "Web",
+      "example": "Web pro můj psí salon v Brně: služby s cenami, pár fotek, otevírací doba a formulář, kterým se lidé objednají."
+    },
+    "wireframe": {
+      "title": "Nový wireframe",
+      "name": "Wireframe",
+      "example": "Aplikace na rezervaci stolu: seznam restaurací, jedna restaurace s volnými časy a potvrzení."
+    },
+    "brief": "K čemu má být?",
+    "briefHelp": "Uvidíte, jak vzniká, a potom můžete cokoli změnit.",
+    "ideas": "Nebo začněte nápadem",
+    "name": "Název",
+    "start": "Navrhnout",
+    "starting": "Začínám…",
+    "empty": "Začít s prázdnou",
+    "failed": "Nepodařilo se to vytvořit. Zkuste to znovu.",
+    "made": "{{name}} můžete začít navrhovat",
+    "notAsked": "Popis se nepodařilo odeslat. Napište ho do chatu ke stránce."
   }
 }

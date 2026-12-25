@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 
 import type { AgentRecord } from '../../../lib/api-client'
 
@@ -17,6 +17,20 @@ export type ComposerPolicy = {
   plain: boolean
   /** Whether the `@` typeahead offers this agent; absent offers every agent the room's list holds. */
   offersAgent?: (agent: Pick<AgentRecord, 'agentKind' | 'systemManaged'>) => boolean
+  /** What the next message is about, over the box: the owning surface sends it with the message. */
+  subject?: ReactNode
+  /** The owning surface's own buttons, in the box's toolbar. */
+  tools?: ReactNode
+  /** Files pasted into the box or dropped on the conversation, where the surface keeps them itself. */
+  takeFiles?: (files: File[]) => void
+  /** Something the message is about is still being saved: it cannot go yet. */
+  holdSend?: boolean
+  /** The message has gone out. */
+  onSent?: () => void
+  /** Whether an agent is answering in this conversation now. */
+  onWorking?: (working: boolean) => void
+  /** The box's words while an agent works and would read a message at its next step. */
+  workingPlaceholder?: string
 }
 
 export const ComposerPolicyContext = createContext<ComposerPolicy>({ plain: false })

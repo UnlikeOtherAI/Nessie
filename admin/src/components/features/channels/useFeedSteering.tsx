@@ -3,6 +3,7 @@ import type { AgentRecord, ChannelRecord, ThreadMessageRecord, UserRecord } from
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { useLocateThreadMessage } from '../../../facades/threads/hooks'
 import { notifyMutationError } from '../../../providers/ToastProvider'
+import { useComposerPolicy } from './composer-policy'
 import type { FeedSteering, ThoughtSteerHandlers } from './feed-steering'
 import { steeringReach, steeringSubLineMessage, steersFromThoughtProcess } from './steering-reach'
 import { ThoughtProcessComposer } from './ThoughtProcessComposer'
@@ -42,6 +43,7 @@ const inExchange = (message: ThreadMessageRecord, rootId: string | null): boolea
 export const useFeedSteering = (input: FeedSteeringInput) => {
   const { t } = useTranslation('channels')
   const locate = useLocateThreadMessage()
+  const { workingPlaceholder } = useComposerPolicy()
   const { activeChannel, activeThreadId, currentUserId, exchangeRootId, openThread } = input
   const room = { agents: input.agents, channel: activeChannel, currentUserId, users: input.users }
   const reach = steeringReach({ ...room, pending: input.pending, rootMessageId: exchangeRootId })
@@ -52,7 +54,7 @@ export const useFeedSteering = (input: FeedSteeringInput) => {
   const runThread = reach?.reach === 'after_finish' && exchangeRootId === null ? reach.runRoot : null
   const agent = reach?.agent.name ?? ''
   const placeholder = !reach ? input.idlePlaceholder
-    : reach.reach === 'next_step' ? t('channels.messageWorkingAgent', { recipient: agent })
+    : reach.reach === 'next_step' ? workingPlaceholder ?? t('channels.messageWorkingAgent', { recipient: agent })
       : runThread ? t('compose.messagePlaceholder') : t('steering.composer.afterFinish', { agent })
 
   const onJumpToMessage = (messageId: string) => {

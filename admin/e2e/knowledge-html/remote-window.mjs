@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { starterWireframe } from '@nessie/schemas'
+import { linkedWireframe } from '../../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import { API_URL } from '../navigation/lib/config.mjs'
 import { interactiveSwitch, readHtmlDraft } from './workbench.mjs'
 
@@ -117,7 +117,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     }
     await prototype.getByText('Saved while disconnected', { exact: true }).waitFor()
 
-    const content = starterWireframe({ title: 'Live package', home: 'Home', about: 'About', footer: 'Shared footer' })
+    const content = linkedWireframe({ title: 'Live package', home: 'Home', about: 'About', footer: 'Shared footer' })
     const wireframe = await call(`/api/v1/knowledge/spaces/${space.id}/pages`, { method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: 'Live package', kind: 'package', body: JSON.stringify(content) }) })

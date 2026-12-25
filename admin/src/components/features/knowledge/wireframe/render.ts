@@ -1,13 +1,16 @@
 import { extractAppStateDefaults, extractPageStateDefaults, parseProject, parseYaml, renderProject } from '@nessie/wireframes'
 import wireframeRuntimeUrl from '@nessie/wireframes/runtime.js?url'
-import { parseDocumentPackage } from '@nessie/schemas'
+import { parseDocumentPackage, type DocumentPackage } from '@nessie/schemas'
 import { STUB, withExternalRoutes } from './external-routes'
+import { drawWireframeIcons, type WireframeIcons } from './wireframe-icons'
 
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
-export const renderWireframePackage = (body: string, siblingRoutes: readonly string[] = []) => {
-  const content = parseDocumentPackage(body)
+export const renderWireframePackage = (body: string, siblingRoutes: readonly string[] = []) =>
+  renderWireframe(parseDocumentPackage(body), siblingRoutes)
+
+export const renderWireframe = (content: DocumentPackage, siblingRoutes: readonly string[] = []) => {
   const files = Object.fromEntries(Object.entries(content.files).map(([path, source]) => [path.slice(8), source]))
   const parsed = parseProject(files)
   const stands = withExternalRoutes(files, parsed, siblingRoutes)
@@ -34,10 +37,19 @@ export const renderWireframePackage = (body: string, siblingRoutes: readonly str
   return { content, parsed, rendered, routePages, paths, defaultPage, siblingRoutes: new Set(stands.ids) }
 }
 
-export type RenderedWireframe = ReturnType<typeof renderWireframePackage>
+export type RenderedWireframe = ReturnType<typeof renderWireframe>
+
+/**
+ * The engine draws every website page 1280 pixels wide. Here it takes the
+ * width there is, as a browser window would, down to a width its columns can
+ * still stand in; a phone shows that smaller rather than cut off.
+ */
+const FLUID_PAGE = `html,body{min-height:100%;margin:0}body{overflow:auto}
+.wf-page[style*="width:1280px"]{width:100%!important;min-width:600px;min-height:100vh!important}
+@media(max-width:599px){.wf-page[style*="width:1280px"]{min-height:154vh!important}html:has(.wf-page[style*="width:1280px"]){zoom:.65}}`
 
 /** No package-supplied executable code or network access crosses into the preview. */
-export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string): string => {
+export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string, icons: WireframeIcons = {}): string => {
   const source = project.rendered.pages.get(pageId)
   if (!source) throw new Error('The selected wireframe page is unavailable')
   const document = new DOMParser().parseFromString(source, 'text/html')
@@ -54,13 +66,14 @@ export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string)
     const target = link.getAttribute('data-wf-route-target') ?? ''
     if (project.routePages.has(target) || project.siblingRoutes.has(target)) link.setAttribute('href', '#')
   }
+  drawWireframeIcons(document, icons)
   const runtimeUrl = new URL(wireframeRuntimeUrl, window.location.href).href
   const policy = document.createElement('meta')
   policy.httpEquiv = 'Content-Security-Policy'
   policy.content = `default-src 'none'; script-src ${runtimeUrl}; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`
   document.head.prepend(policy)
   const style = document.createElement('style')
-  style.textContent = project.rendered.css + '\nhtml,body{min-height:100%;margin:0}body{overflow:auto}'
+  style.textContent = `${project.rendered.css}\n${FLUID_PAGE}`
   document.head.append(style)
   const script = document.createElement('script')
   const routeId = [...project.routePages].find(([, page]) => page === pageId)?.[0] ?? pageId
@@ -73,3 +86,7 @@ export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string)
   document.body.append(script)
   return '<!doctype html>\n' + document.documentElement.outerHTML
 }
+
+/** The same preview, opened this far down. The runtime reads it (`packages/wireframes/build.mjs`). */
+export const startPreviewAt = (html: string, top: number): string =>
+  top > 0 ? html.replace('<html', `<html data-wireframe-scroll="${Math.round(top)}"`) : html

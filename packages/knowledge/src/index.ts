@@ -46,6 +46,7 @@ export {
 } from './document-primitives.js'
 export { documentImageArchive } from './document-image-archive.js'
 export { editDocumentPackage } from './package-edits.js'
+export { validateWireframePackage } from './wireframe-validation.js'
 export {
   CORE_DOCUMENT_ROLES,
   CoreDocumentIntegrityError,
@@ -354,6 +355,7 @@ export {
   projectReadableKnowledgePage,
 } from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
+export { readPageSteps, stepsFrom } from './page-steps.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
 export type { ListPageSummariesInput } from './native-page-summaries.js'
 export { readableKnowledgePageVersionsWhere, readableKnowledgeVersionWhere } from './version-disclosure-where.js'

@@ -9,7 +9,8 @@ import { DocumentWindowPage } from '../../src/pages/DocumentWindowPage'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../src/facades/knowledge/hooks'
-import { applyPackageDelta, PackageDeltaSchema, starterWireframe, type MeResponse } from '@nessie/schemas'
+import { applyPackageDelta, PackageDeltaSchema, type MeResponse } from '@nessie/schemas'
+import { linkedWireframe } from '../../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import { createPageTools, siteAgentHostRoots } from '@nessie/site-agent-browser'
 import '../../src/styles.css'
 
@@ -48,7 +49,7 @@ if (documentKind === 'file') {
 }
 if (documentKind === 'package') {
   page.kind = 'package'
-  page.latestVersion = { ...version, body: JSON.stringify(starterWireframe({
+  page.latestVersion = { ...version, body: JSON.stringify(linkedWireframe({
     title: 'Window website', home: 'Home', about: 'About', footer: 'Footer',
   })) }
   page.publishedVersion = page.latestVersion

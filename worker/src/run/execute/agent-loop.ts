@@ -36,6 +36,7 @@ import { buildClientsBatchApprovalHook } from './clients-batch-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { holdStartupTools, offerConversationMove } from './startup-tools.js'
+import { openDesignTurn } from './design-turn.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
 import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
 import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
@@ -89,7 +90,8 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
-  holdStartupTools(catalog, { liveRequester: input.liveRequester })
+  const design = await openDesignTurn(deps.prisma, payload, context)
+  holdStartupTools(catalog, { liveRequester: input.liveRequester, first: design?.toolIds })
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
@@ -372,7 +374,7 @@ export const runExecutionAgentLoop = async (
   }
   // A resumed pending card call keeps its durable claim even when the loop
   // does not inject a second prepared batch.
-  const prepared = await claimPreparedCardCall(deps.prisma, payload, context)
+  const prepared = await claimPreparedCardCall(deps.prisma, payload, context) ?? design?.read ?? null
   const mainDispatch = createCatalogDispatch({ authorize: authorizeMainTool, catalog,
     canonical: localPrograms.canonical, dispatchArgs: localPrograms.dispatchArgs,
     executeAuthorized: executeAuthorizedTool, normalizeToolName,

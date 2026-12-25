@@ -10,6 +10,7 @@ export type FinderFolderWelcomeProps = {
   onUpload?: () => void
   onCreateFolder?: () => void
   onCreateDocument?: () => void
+  onCreateWebsite?: () => void
   onCreateWireframe?: () => void
   onCreateSpreadsheet?: () => void
   dropActive?: boolean
@@ -18,7 +19,7 @@ export type FinderFolderWelcomeProps = {
 
 /** The selected folder's next steps, shared by the reading pane and empty phone folders. */
 export const FinderFolderWelcome = ({
-  onCreateWireframe, folderName, empty = false, onUpload, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
+  onCreateWebsite, onCreateWireframe, folderName, empty = false, onUpload, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
   dropActive = false, dropCount,
 }: FinderFolderWelcomeProps) => {
   const { t } = useTranslation('knowledgeFinder')
@@ -42,6 +43,7 @@ export const FinderFolderWelcome = ({
             {([
               { label: 'newFolder', icon: KNOWLEDGE_ICONS.folderPlus, onClick: onCreateFolder },
               { label: 'newDocument', icon: KNOWLEDGE_ICONS.fileText, onClick: onCreateDocument },
+              { label: 'newWebsite', icon: KNOWLEDGE_ICONS.penTool, onClick: onCreateWebsite },
               { label: 'newWireframe', icon: KNOWLEDGE_ICONS.fileText, onClick: onCreateWireframe },
               { label: 'newSpreadsheet', icon: KNOWLEDGE_ICONS.spreadsheet, onClick: onCreateSpreadsheet },
             ] as const).filter((action) => action.onClick).map((action) => (

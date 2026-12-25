@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { applyPackageDelta, starterWireframe, type PackageDelta } from '@nessie/schemas'
+import type { PageDraftRecorder } from '../execute/page-draft.js'
+import { changeToSave } from './wireframe-change.js'
+
+const content = starterWireframe({ title: 'Bakery', home: 'Home' })
+const page = (id: string, text: string) => `documentType: page
+specVersion: "1.1"
+id: ${id}
+page:
+  id: ${id}
+  template: main
+  viewport: {device: web}
+  slots:
+    - slotId: main
+      content:
+        - {id: title, component: heading, props: {text: ${text}, level: 1}}
+`
+const SITEMAP = `documentType: sitemap
+specVersion: "1.1"
+id: sitemap
+defaultTemplate: main
+routes:
+  - {id: home, path: /, page: home}
+  - {id: order, path: /order, page: order}
+`
+const files = (order: string) => `=== content/pages/home.yaml\n${page('home', '"Fresh bread"')}`
+  + `=== content/pages/order.yaml\n${page('order', order)}=== content/sitemap.yaml\n${SITEMAP}`
+
+const run = () => {
+  let kept: PackageDelta | null = null
+  const pageDrafts = {
+    keep: (_call: string | null, _page: string, delta: PackageDelta) => { kept = delta },
+    kept: (_page: string, revision: number | undefined) => kept?.revision === revision ? kept!.operations : null,
+  } as unknown as PageDraftRecorder
+  const save = (edit: { files?: string; operations?: PackageDelta['operations']; revision?: number }, revision = 3) =>
+    changeToSave({ pageDrafts, toolCallId: 'call' }, { id: 'p1', revision }, content,
+      { files: edit.files ?? '', operations: edit.operations ?? [], revision: edit.revision ?? 3 })
+  return { keptNow: () => kept, save }
+}
+
+test('whole files are saved first and changes within files after them', () => {
+  const delta = run().save({ files: files('"Order"'), operations: [
+    { type: 'edit_file', path: 'content/pages/home.yaml', find: 'Fresh', replace: 'Warm' }] })
+  const next = applyPackageDelta(content, delta)
+  assert.match(next.files['content/pages/home.yaml']!, /Warm bread/)
+  assert.ok(next.files['content/pages/order.yaml'])
+})
+
+test('one slip refuses the save, and the next call needs only the correction', () => {
+  const { save } = run()
+  assert.throws(() => save({ files: files('"Order "now""') }),
+    /pages\/order\.yaml[\s\S]*Nothing is saved yet, and everything you wrote is kept/)
+  const next = applyPackageDelta(content, save({ operations: [
+    { type: 'edit_file', path: 'content/pages/order.yaml', find: '"Order "now""', replace: '"Order now"' }] }))
+  assert.match(next.files['content/pages/home.yaml']!, /Fresh bread/)
+  assert.match(next.files['content/pages/order.yaml']!, /"Order now"/)
+  assert.equal(next.files['content/sitemap.yaml'], SITEMAP)
+})
+
+test('the correction may also be the one file, or everything again', () => {
+  const one = run()
+  assert.throws(() => one.save({ files: files('"broken') }))
+  const fixed = applyPackageDelta(content, one.save({ files: `=== content/pages/order.yaml\n${page('order', '"Order"')}` }))
+  assert.match(fixed.files['content/pages/home.yaml']!, /Fresh bread/)
+  const all = run()
+  assert.throws(() => all.save({ operations: [
+    { type: 'edit_file', path: 'content/pages/home.yaml', find: 'content: []', replace: 'content: [' }] }))
+  assert.match(applyPackageDelta(content, all.save({ operations: [
+    { type: 'edit_file', path: 'content/pages/home.yaml', find: 'content: []', replace: 'content: [{id: a, component: divider}]' }] }))
+    .files['content/pages/home.yaml']!, /divider/)
+})
+
+test('a change that does not fit the files is not kept, and one for another revision is left to the save', () => {
+  const { keptNow, save } = run()
+  assert.throws(() => save({ operations: [
+    { type: 'edit_file', path: 'content/pages/home.yaml', find: 'not there', replace: 'x' }] }), /exactly once/)
+  assert.equal(keptNow(), null)
+  assert.equal(save({ files: files('"broken'), revision: 2 }).revision, 2)
+  assert.throws(() => save({}), /files, operations, or both/)
+  assert.throws(() => save({ files: `Here it is:\n${files('"Order"')}` }), /=== content\/pages\/home\.yaml/)
+})

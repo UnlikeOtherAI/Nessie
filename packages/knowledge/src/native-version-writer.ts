@@ -190,7 +190,8 @@ export const addFileVersionInTransaction = async (
   const replaced = activeDraft(page, latest)
   const version = await writeDraft(tx, page, latest, {
     body: projection?.body ?? input.body ?? null,
-    ...(input.retainForRun ? { draftPinned: true } : {}),
+    ...(input.retainForRun || input.keepStep ? { draftPinned: true } : {}),
+    keepReplaced: input.keepStep,
     bodyRef: null,
     attachmentId: input.attachmentId,
     sourceContentHash: contentHash,

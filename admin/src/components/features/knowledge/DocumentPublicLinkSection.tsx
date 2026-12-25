@@ -12,6 +12,7 @@ import { formatDateTime } from '../../../i18n/formatters'
 import { claimError } from '../../../lib/claimed-errors'
 import { Notice } from '../../primitives/Notice'
 import { AdministratorContact } from '../../shared/AdministratorContact'
+import { Disclosure } from '../../shared/Disclosure'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
 import { SwitchRow } from '../../shared/SwitchRow'
@@ -33,9 +34,12 @@ export const DocumentPublicLinkControls = ({
   const { link, blockedBy, canManage } = read
   const opens = Boolean(link && !blockedBy && link.download?.available !== false)
   const organizationName = organization ?? t('publicLinks.yourOrganization')
-  const description = t('publicLinks.anyoneDescription', { organization: organizationName })
+  const description = t(read.webPage ? 'publicLinks.webPage.anyoneDescription' : 'publicLinks.anyoneDescription',
+    { organization: organizationName })
   const headline = t('publicLinks.blockedHeadline')
-  const onlyDownloadOptions = !link && onCreate && (read.downloadOnly || kind === 'file') && !blockedBy && canManage
+  const mayDownload = !link && !blockedBy && canManage && onCreate
+  // A web page is there to be looked at, so its link comes first. Any other file is sent to be kept.
+  const onlyDownloadOptions = mayDownload && !read.webPage && (read.downloadOnly || kind === 'file')
   const showSwitch = canManage && (!blockedBy || link)
   const blockedKind = kind === 'spreadsheet' ? 'publicLinks.blockedSpreadsheet'
     : kind === 'folder' ? 'publicLinks.blockedFolder' : kind === 'package' ? 'publicLinks.blockedPackage'
@@ -49,7 +53,7 @@ export const DocumentPublicLinkControls = ({
     }
   }
   return <div className="grid gap-3">
-    {!link && !blockedBy && canManage && onCreate && <DownloadLinkOptions pending={pending} create={onCreate} />}
+    {mayDownload && !read.webPage && <DownloadLinkOptions pending={pending} create={onCreate} />}
     {link?.download ? <div className="grid gap-1 text-sm">
         <strong>{t(`downloads.${link.download.mode}`)}</strong>
         {link.download.remaining !== null && <p>{t('downloads.remaining', { total: link.download.remaining })}</p>}
@@ -83,6 +87,8 @@ export const DocumentPublicLinkControls = ({
             readOnly value={link.url} />
           <button className="admin-button admin-button-secondary min-h-11" disabled={pending}
             onClick={() => void copyLink(link.url)} type="button">{t('publicLinks.copy')}</button>
+          {read.webPage && !link.download ? <a className="admin-button admin-button-secondary min-h-11" href={link.url}
+            rel="noreferrer" target="_blank">{t('publicLinks.webPage.open')}</a> : null}
         </div>
         {link.download ? canManage && <EmailDownloadLink key={link.url} link={link} />
           : <p className="text-xs text-[color:var(--tx3)]">{t('publicLinks.revocationDescription')}</p>}
@@ -95,6 +101,9 @@ export const DocumentPublicLinkControls = ({
         {t(copy.failed ? 'publicLinks.copyFailed' : 'publicLinks.copied')}
       </p> : null}
     </div> : null}
+    {mayDownload && read.webPage ? <Disclosure label={t('publicLinks.webPage.download')}>
+      <DownloadLinkOptions pending={pending} create={onCreate} />
+    </Disclosure> : null}
     {!canManage ? <p className="text-xs text-[color:var(--tx3)]">{t('publicLinks.askEditor')}</p> : null}
     <FormError>{error ? t('publicLinks.saveFailed') : null}</FormError>
   </div>
