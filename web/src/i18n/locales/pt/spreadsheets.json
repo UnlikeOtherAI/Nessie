@@ -30,15 +30,44 @@
         "Para usar a planilha como uma lista com colunas tipadas, escolha <strong>Criar uma tabela a partir disto</strong>. <tables>Importe-a para Tabelas</tables> para trabalhar com uma cópia separada da última versão salva."
       ]
     },
+    "openFile": {
+      "title": "Abrir um ficheiro que já está em Documentos",
+      "text": [
+        "Um .xlsx, .csv ou .tsv pode estar em Documentos como ficheiro e não como spreadsheet, por exemplo um guardado a partir de uma conversa. Pode lê-lo ali e transformá-lo numa spreadsheet para o alterar."
+      ],
+      "steps": [
+        "Abra o menu do ficheiro, ou abra o ficheiro.",
+        "Escolha <strong>Abrir como spreadsheet</strong>. O Nessie lê o ficheiro e abre uma nova spreadsheet na mesma pasta."
+      ],
+      "after": [
+        "O ficheiro original fica onde está, sem alterações. Isto é diferente de trazer um ficheiro do seu computador: essa ação cria logo uma spreadsheet. Para escolher um ficheiro para uma pasta, clique com o botão direito numa zona vazia da pasta e escolha <strong>A partir de um .xlsx, .csv ou .tsv</strong>.",
+        "Precisa de poder editar a pasta. Um ficheiro .xls antigo tem a opção desativada: guarde-o como .xlsx e carregue esse."
+      ]
+    },
     "edit": {
       "title": "Trabalhe na grelha",
       "items": [
         "<strong>Fórmulas e formatação.</strong> Fórmulas, formatos de número, tipos de letra, cores, bordas, linhas e colunas fixas, e várias folhas num mesmo spreadsheet funcionam todas. <strong>Formato</strong> mostra ou oculta a barra de formatação.",
         "<strong>Ordenar.</strong> Selecione um intervalo e carregue em <strong>Ordenar…</strong>. Ordene por uma ou mais colunas, e marque <strong>Os dados têm linha de cabeçalho</strong> para manter os títulos no topo.",
-        "<strong>Filtrar.</strong> <strong>Filtrar</strong> acrescenta um filtro a cada coluna. Filtre pelos valores que marcar, ou por uma condição como <strong>Maior do que</strong> ou <strong>Texto contém</strong>. A faixa por cima da grelha lista os filtros em uso; <strong>Limpar tudo</strong> remove-os.",
+        "<strong>Filtrar.</strong> <strong>Filtrar</strong> acrescenta um filtro a cada coluna. Filtre pelos valores que marcar, ou por uma condição como <strong>Maior que</strong> ou <strong>Texto contém</strong>. A faixa acima da grelha lista os filtros em uso; <strong>Limpar tudo</strong> remove-os. Depois de os valores mudarem, <strong>Aplicar de novo</strong> volta a verificar as linhas contra os filtros.",
         "<strong>Procurar &amp; substituir.</strong> Pesquise nesta folha, em todas as folhas ou num intervalo, com opções para distinguir maiúsculas, corresponder células inteiras, pesquisar dentro de fórmulas ou usar expressões regulares.",
         "<strong>Ecrã inteiro.</strong> Preenche a janela com a grelha.",
         "<strong>No telemóvel ou tablet.</strong> Nas apps, toque numa célula para a selecionar e toque novamente para a editar. Arraste as pegas redondas para selecionar um intervalo, ou toque num cabeçalho para selecionar toda a linha ou coluna. Enquanto escreve uma fórmula, tocar numa célula insere o respetivo endereço. Para alterar a largura de uma coluna, selecione-a e arraste a pega no cabeçalho."
+      ]
+    },
+    "formulas": {
+      "title": "Usar fórmulas e várias folhas",
+      "text": [
+        "Escreva uma fórmula numa célula ou na barra de fórmulas acima da grelha, começando por =. Pode referir células de outras folhas."
+      ],
+      "items": [
+        "<strong>No navegador.</strong> Os separadores em baixo são as folhas. Use o botão de mais para acrescentar uma, e faça duplo clique num separador para lhe mudar o nome.",
+        "Clique com o botão direito num separador, ou carregue na sua seta, para mover a folha para a esquerda ou para a direita, mudar-lhe o nome, mudar a cor, duplicá-la, ocultá-la ou eliminá-la. A última folha visível não pode ser ocultada nem eliminada.",
+        "O botão da lista de folhas, ao lado do de mais, lista todas as folhas. Escolha ali uma folha oculta para a voltar a mostrar.",
+        "<strong>Nas aplicações.</strong> <strong>Folhas</strong> por baixo da grelha tem <strong>Adicionar folha</strong>, <strong>Mudar o nome…</strong>, <strong>Duplicar</strong>, <strong>Cor do separador</strong>, <strong>Mover para a esquerda</strong>, <strong>Mover para a direita</strong>, <strong>Ocultar</strong>, <strong>Mostrar</strong> e <strong>Eliminar</strong>."
+      ],
+      "after": [
+        "As aplicações não calculam as fórmulas por si. Uma fórmula que escreva lá aparece como a escreveu até o Nessie enviar o resultado, por isso, enquanto estiver offline, continua assim."
       ]
     },
     "together": {

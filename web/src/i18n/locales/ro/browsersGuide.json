@@ -48,9 +48,9 @@
     "title": "Unde îl găsiți",
     "items": [
       "<strong>În conversație.</strong> Cât timp agentul folosește browserul, o imagine live a acestuia se află în colțul din dreapta jos al conversației, deasupra casetei de mesaje.",
-      "<strong>Coloana Răsfoițir.</strong> Apăsați <strong>Răsfoițir</strong> din bara din dreapta unei conversații cu agentul. Pe telefon, <strong>Răsfoițir</strong> se află în antetul conversației.",
-      "<strong>Propriul dvs. browser.</strong> Deschideți conversația cu dvs. înșivă și apăsați <strong>Răsfoițir</strong>. Aici vă autentificați în conturile pe care le folosesc agenții.",
-      "<strong>Cine poate folosi un browser.</strong> Deschideți agentul, apoi <strong>Avansat</strong> → <strong>Acces</strong> și căutați comutatorul <strong>Răsfoițir</strong> sub <strong>Cloud browser</strong>."
+      "<strong>Coloana Browser.</strong> Apăsați <strong>Browser</strong> din bara din dreapta unei conversații cu agentul. Pe telefon, <strong>Browser</strong> se află în antetul conversației.",
+      "<strong>Propriul dvs. browser.</strong> Deschideți conversația cu dvs. înșivă și apăsați <strong>Browser</strong>. Aici vă autentificați în conturile pe care le folosesc agenții.",
+      "<strong>Cine poate folosi un browser.</strong> Deschideți agentul, apoi <strong>Avansat</strong> → <strong>Acces</strong> și căutați comutatorul <strong>Browser</strong> sub <strong>Cloud browser</strong>."
     ]
   },
   "before": {
@@ -58,13 +58,13 @@
     "steps": [
       "Un superutilizator al instanței Nessie configurează contul comun Browserbase la <strong>Superutilizatori → Browsere în cloud</strong>. Nessie furnizează acest cont, deci nu conectați unul și nu aveți nevoie de o cheie API. Verificați soldul prepaid la <strong>Credite și facturare</strong>. Timpul de browser se facturează pe minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix.",
       "Dacă browserul indică faptul că facturarea necesită atenție, alegeți <strong>Deschide facturarea</strong> sau contactați administratorul organizației.",
-      "Activați <strong>Răsfoițir</strong> din <strong>Avansat</strong> → <strong>Acces</strong> al agentului, ca să permiteți navigarea cloud cu plată.",
+      "Activați <strong>Browser</strong> din <strong>Avansat</strong> → <strong>Acces</strong> al agentului, ca să permiteți navigarea cloud cu plată.",
       "Autentificați-vă o dată în conturile pe care trebuie să le folosească agentul, cum este descris la <signIn>Autentificări și parole</signIn>."
     ]
   },
   "watch": {
     "title": "Urmăriți-l cum lucrează",
-    "text": "Imaginea din colț este browserul agentului, în direct. Sub ea, o linie spune cine are controlul — <strong>Ada are controlul</strong> cât timp lucrează agentul — și alături are un buton <strong>Preiați controlul</strong>. Apăsați imaginea ca să deschideți browserul în coloana Răsfoițir, unde este mai mare.",
+    "text": "Imaginea din colț este browserul agentului, în direct. Sub ea, o linie spune cine are controlul — <strong>Ada are controlul</strong> cât timp lucrează agentul — și alături are un buton <strong>Preiați controlul</strong>. Apăsați imaginea ca să deschideți browserul în coloana Browser, unde este mai mare.",
     "alt": "O conversație cu agentul Ada. În colțul din dreapta jos, o imagine live mică a browserului ei, pe site-ul unei companii aeriene, cu „Ada are controlul” și un buton Preiați controlul dedesubt.",
     "caption": "Ada rezervă un zbor; conversația arată browserul ei în colț."
   },
@@ -72,7 +72,7 @@
     "title": "Ascundeți-l, micșorați-l sau scoateți-l în fereastră",
     "text": "Treceți cursorul peste punctul mic din colțul de sus al imaginii și el se deschide în trei butoane:",
     "items": [
-      "<strong>Roșu — ascunde previzualizarea.</strong> Ascunde imaginea pentru acest browser. Agentul continuă, iar următorul browser pe care îl deschide reapare. Apăsați <strong>Răsfoițir</strong> din bară ca să vedeți acest browser.",
+      "<strong>Roșu — ascunde previzualizarea.</strong> Ascunde imaginea pentru acest browser. Agentul continuă, iar următorul browser pe care îl deschide reapare. Apăsați <strong>Browser</strong> din bară ca să vedeți acest browser.",
       "<strong>Chihlimbariu — minimizează previzualizarea.</strong> Strânge imaginea într-o pastilă mică, în același colț. Apăsați pastila ca să readuceți imaginea.",
       "<strong>Verde — deschide în propria fereastră.</strong> Mută browserul într-o fereastră pe care o puteți plasa oriunde pe ecran."
     ],
@@ -81,7 +81,7 @@
   },
   "window": {
     "title": "Țineți-l într-o fereastră proprie",
-    "text": "Fereastra rămâne deasupra celorlalte ferestre, așa că puteți continua să urmăriți în timp ce lucrați într-o altă aplicație. În Nessie Desktop este o fereastră a aplicației; în Chrome și Edge este fereastra picture-in-picture a browserului. Safari și Firefox nu pot crea una, deci acolo folosiți coloana Răsfoițir. Cât timp fereastra este deschisă, imaginea din colț se retrage; revine când închideți fereastra.",
+    "text": "Fereastra rămâne deasupra celorlalte ferestre, așa că puteți continua să urmăriți în timp ce lucrați într-o altă aplicație. În Nessie Desktop este o fereastră a aplicației; în Chrome și Edge este fereastra picture-in-picture a browserului. Safari și Firefox nu pot crea una, deci acolo folosiți coloana Browser. Cât timp fereastra este deschisă, imaginea din colț se retrage; revine când închideți fereastra.",
     "videoLabel": "O persoană urmărește cum agentul Ada rezervă un zbor, mută browserul ei într-o fereastră proprie, mărește fereastra, preia controlul ca să aleagă un loc și îl predă înapoi.",
     "videoCaption": "Acțiunile agentului din acest videoclip sunt scenarizate, pe site-ul unei companii aeriene fictive.",
     "sizesTitle": "Ce apare la fiecare dimensiune",
@@ -95,7 +95,7 @@
   "take": {
     "title": "Preluați controlul și predați-l înapoi",
     "steps": [
-      "Apăsați <strong>Preiați controlul</strong> — pe imaginea din colț, în coloana Răsfoițir sau în fereastră. Din colț, browserul se deschide pe tot ecranul.",
+      "Apăsați <strong>Preiați controlul</strong> — pe imaginea din colț, în coloana Browser sau în fereastră. Din colț, browserul se deschide pe tot ecranul.",
       "Linia spune acum <strong>Aveți controlul</strong>, iar un contur verde în jurul ferestrei arată că pagina este a dvs. Faceți clic, derulați și scrieți ca în propriul browser; o fereastră mai mare vă dă și adresa, filele și Înapoi, Înainte și Reîncarcă.",
       "Agentul așteaptă: orice încearcă să facă în browser este refuzat până îi predați controlul înapoi. Continuă să citească conversația, așa că spuneți-i ce ați schimbat.",
       "Apăsați <strong>Predați înapoi către Ada</strong>. Agentul continuă de pe pagina așa cum ați lăsat-o."
@@ -140,7 +140,7 @@
       "Resetarea șterge toate conectările din browser și îl pornește din nou, fără file salvate. Nu puteți șterge un singur site separat."
     ],
     "steps": [
-      "Pentru browserul personal sau browserul echipei, deschideți conversația cu dvs. înșivă, apăsați <strong>Răsfoițir</strong> și alegeți <strong>Personal</strong> sau <strong>Echipă</strong>. Pentru browserul unui agent, puteți deschide și agentul, apoi <strong>Avansat</strong> → <strong>Acces</strong>.",
+      "Pentru browserul personal sau browserul echipei, deschideți conversația cu dvs. înșivă, apăsați <strong>Browser</strong> și alegeți <strong>Personal</strong> sau <strong>Echipă</strong>. Pentru browserul unui agent, puteți deschide și agentul, apoi <strong>Avansat</strong> → <strong>Acces</strong>.",
       "Închideți browserul dacă este deschis.",
       "Apăsați <strong>Deconectare și resetare</strong> și confirmați."
     ],
@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Autentificări și parole",
     "items": [
-      "<strong>Autentificați-vă o dată.</strong> Deschideți conversația cu dvs. înșivă, apăsați <strong>Răsfoițir</strong>, alegeți <strong>Echipă</strong> și autentificați-vă în contul respectiv, așa cum faceți întotdeauna. Nessie vă cere să confirmați că autentificarea este partajată cu toată echipa. De atunci, agenții cu acces la browser lucrează în acel cont.",
+      "<strong>Autentificați-vă o dată.</strong> Deschideți conversația cu dvs. înșivă, apăsați <strong>Browser</strong>, alegeți <strong>Echipă</strong> și autentificați-vă în contul respectiv, așa cum faceți întotdeauna. Nessie vă cere să confirmați că autentificarea este partajată cu toată echipa. De atunci, agenții cu acces la browser lucrează în acel cont.",
       "<strong>Personalul rămâne personal.</strong> Alegeți <strong>Personal</strong> pentru conturile dvs. proprii. Ele sunt folosite doar în conversațiile dvs. private cu propriii agenți.",
       "<strong>Parolele rămân la oameni.</strong> Când o pagină cere o parolă sau un cod, agentul vi le cere printr-un card în conversație. Ce tastați ajunge direct în câmpul din pagina respectivă; agentul nu îl vede niciodată, iar acesta nu este păstrat în conversație."
     ]
@@ -162,7 +162,7 @@
   "which": {
     "title": "Alegeți browserul personal, browserul echipei sau o fereastră privată",
     "text": [
-      "În conversația cu dvs. înșivă, apăsați <strong>Răsfoițir</strong> și alegeți unul înainte de a apăsa <strong>Deschideți browserul</strong>. <strong>Personal</strong> este selectat implicit."
+      "În conversația cu dvs. înșivă, apăsați <strong>Browser</strong> și alegeți unul înainte de a apăsa <strong>Deschideți browserul</strong>. <strong>Personal</strong> este selectat implicit."
     ],
     "terms": [
       {
@@ -204,14 +204,14 @@
       },
       {
         "term": "Nimeni nu are controlul",
-        "meaning": "Răsfoițirul este deschis, iar nimeni nu îl folosește."
+        "meaning": "Browserul este deschis, iar nimeni nu îl folosește."
       },
       {
         "term": "Vizualizare only",
         "meaning": "Puteți urmări acest browser, dar nu îl puteți folosi; doar proprietarul lui privat îl poate folosi."
       },
       {
-        "term": "Răsfoițir closed",
+        "term": "Browser closed",
         "meaning": "Agentul a terminat cu browserul. O fereastră proprie se închide singură puțin mai târziu."
       }
     ]
@@ -219,11 +219,11 @@
   "good": {
     "title": "Bine de știut",
     "items": [
-      "Imaginea din colț se actualizează la fiecare o secundă și jumătate; coloana Răsfoițir și o fereastră proprie se actualizează mai des.",
+      "Imaginea din colț se actualizează la fiecare o secundă și jumătate; coloana Browser și o fereastră proprie se actualizează mai des.",
       "Imaginea din colț doar urmărește. Dacă închideți fereastra în care lucrați, controlul dvs. se încheie singur, iar agentul poate continua.",
-      "Pe telefon, sau când conversația este foarte îngustă, nu există imagine în colț; folosiți <strong>Răsfoițir</strong> din antetul conversației.",
+      "Pe telefon, sau când conversația este foarte îngustă, nu există imagine în colț; folosiți <strong>Browser</strong> din antetul conversației.",
       "Capturile de ecran și fișierele pe care le descarcă agentul sunt salvate în Documente, unde le poate vedea echipa dvs.",
-      "Nessie Răsfoițir, browserul încorporat în Nessie de pe propriul dvs. computer, se deschide deja ca o fereastră proprie. Încă nu afișează o imagine în conversație."
+      "Nessie Browser, browserul încorporat în Nessie de pe propriul dvs. computer, se deschide deja ca o fereastră proprie. Încă nu afișează o imagine în conversație."
     ]
   }
 }

@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Mire valók a kötegelt feladatok",
+    "text": [
+      "A kötegelt feladat egy listát dolgoz fel tételenként: minden céget kikeres egy spreadsheetben, vagy minden rekordot összefoglal egy fájlban. Egy modell ugyanazt a munkát végzi el minden tételnél, a Nessie pedig minden eredményt megőriz.",
+      "A menüben a funkció neve <strong>Kötegelt feladatok</strong>. Az oldalakon minden egyes feladat egy feladatsor. Ez ugyanaz a dolog."
+    ]
+  },
+  "where": {
+    "title": "Hol találja őket",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Kötegelt feladatok</strong> → <strong>Új feladatsor</strong>.",
+      "A Dokumentumokban nyisson meg egy CSV, TSV, SQLite, JSON vagy JSON Lines fájlt, majd a <strong>További fájlműveletek</strong> → <strong>Feldolgozás kötegelt feladattal</strong> lehetőséget. Egy feltöltött Excel-munkafüzeten válassza a <strong>Sorok feldolgozása</strong> lehetőséget.",
+      "A listában nyisson meg egy feladatsort, hogy lássa az előrehaladását és a tételeit.",
+      "A telefonos és táblagépes alkalmazásokban a Kötegelt feladatok szintén az Automatizálás alatt található."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "Szükséges egy modell a munka elvégzéséhez: a szervezete egyik modellje, a saját modellcsomagja egyike, vagy a Nessie-hez csatlakoztatott számítógépen futó helyi modell. Lásd: <models>Helyi modellek</models>.",
+      "Ha bemeneti fájlként használ egy fájlt, előbb töltse fel a <documents>Dokumentumok</documents> közé.",
+      "A feladatsor az Öné. A kiválasztott csapathoz tartozik, és csak Ön láthatja és futtathatja."
+    ]
+  },
+  "create": {
+    "title": "Feladatsor létrehozása",
+    "steps": [
+      "Válassza az <strong>Új feladatsor</strong> lehetőséget.",
+      "Adjon neki <strong>Nevet</strong> és <strong>Célt</strong>.",
+      "A <strong>Közös utasítások</strong> alatt írja le, mit kell tenni minden tétellel, milyen legyen az eredmény, és hogyan rögzítse, ha nincs találat.",
+      "Válassza ki a feldolgozót, a bemenetet, a kimenetet, és ha szeretné, azt az ügynököt, amely utána átveszi a munkát.",
+      "Válassza a <strong>Feladatsor létrehozása</strong> lehetőséget. A rendszer <strong>Piszkozatként</strong> menti; semmi nem fut, amíg el nem indítja."
+    ],
+    "after": [
+      "Amíg a feladatsor nincs kész, az oldalán nyissa meg a <strong>Feladatsor szerkesztése</strong> lehetőséget a módosításhoz. A változások a szerkesztéskor mentődnek. Tétel futása közben nem szerkeszthet, a bemeneti fájl pedig a feladatsor tételeinek létrejötte után rögzített."
+    ]
+  },
+  "processor": {
+    "title": "Válassza ki, ki dolgozza fel az egyes tételeket",
+    "terms": [
+      {
+        "term": "Feldolgozó modell",
+        "meaning": "Az a modell, amely a tételeken dolgozik. A helyi modell soha nem vált felhőalapú modellre."
+      },
+      {
+        "term": "Kutatóeszközök",
+        "meaning": "<strong>Nincs webes kutatás</strong>, vagy a <strong>Feldolgozó beállított keresése</strong>. A helyi modellhez az Ollama keresést be kell állítani a számítógépén; enélkül a feladat leáll, és ezt jelzi."
+      },
+      {
+        "term": "Párhuzamos kérések a feladatsorok között",
+        "meaning": "Minden feladatsor egyszerre egy tételt futtat. Ez korlátozza, hány feladatsor használhatja egyszerre ugyanazt a feldolgozót. Az alapérték 1."
+      },
+      {
+        "term": "Maximális próbálkozások tételenként",
+        "meaning": "Hányszor próbálják meg újra a hibás tételt, mielőtt a feladatsor leáll. Az alapérték 3, a legnagyobb 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Válassza ki a bemenetet",
+    "text": [
+      "Válasszon fájlt a <strong>Bemeneti fájl</strong> alatt, vagy hagyja ki, és vegyen fel tételeket kézzel. A feladatsor azt a verziót használja, amelyet kiválasztott, még akkor is, ha a fájlt később szerkesztik."
+    ],
+    "terms": [
+      {
+        "term": "Fájlformátum",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON vagy JSON Lines. A Nessie a fájlból tölti ki; ha rosszul tippelt, módosítsa."
+      },
+      {
+        "term": "Munkalap, Táblázat és Rekordútvonal",
+        "meaning": "Hol vannak a rekordok: a <strong>Munkalap</strong> a munkafüzetben, a <strong>Táblázat</strong> az SQLite-ban (kötelező), vagy a <strong>Rekordútvonal</strong> JSON-ban. Hagyja üresen a rekordútvonalat, ha a fájl a legfelső szinten egy lista."
+      },
+      {
+        "term": "Fejlécsor, Első sor és Utolsó sor",
+        "meaning": "A mezőneveket tartalmazó sor, általában 1, és a feldolgozandó tartomány. Az első és az utolsó sort hagyja üresen, ha mindent fel akar dolgozni."
+      },
+      {
+        "term": "Kulcsmező",
+        "meaning": "Opcionális. Olyan mező, amely minden rekordot azonosít, például company_id."
+      },
+      {
+        "term": "Bemeneti mezők",
+        "meaning": "Hogy melyik mezőt kapja meg minden tétel, soronként egy, <code>név = forrásmező vagy oszlopszám</code> alakban. Ha üresen hagyja, minden mező bekerül."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Tételek kézi felvétele",
+    "steps": [
+      "Hozza létre a feladatsort bemeneti fájl nélkül.",
+      "Az oldalán, amíg még piszkozat, válassza a <strong>Tétel hozzáadása</strong> lehetőséget.",
+      "Írja meg a <strong>Tételutasításokat</strong>. Állítsa a <strong>Bemenet típusát</strong> Szöveg vagy JSON értékre, és töltse ki a <strong>Bemeneti adatokat</strong>, ha a tételnek szüksége van rájuk.",
+      "Ha a tétel korábbi tételekre épül, válassza ki őket az <strong>Előfeltétel hozzáadása</strong> alatt. Az eredményeik ebbe a tételbe kerülnek.",
+      "Válassza a <strong>Tétel hozzáadása</strong> lehetőséget. A tételek a megjelenített sorrendben futnak."
+    ]
+  },
+  "output": {
+    "title": "Válassza ki, hova kerüljenek az eredmények",
+    "text": [
+      "Minden eredmény megmarad a feladatsorban. A <strong>Eredmények mentése ide</strong> mező dönti el, hogy a Nessie ír-e fájlt is."
+    ],
+    "terms": [
+      {
+        "term": "Eredmények ebben a feladatsorban",
+        "meaning": "Nincs fájl. Nyissa meg az egyes tételeket az eredményük olvasásához."
+      },
+      {
+        "term": "Fájlok a Dokumentumokban",
+        "meaning": "Egy <strong>Szöveg</strong> vagy <strong>JSON Lines</strong> fájl a kiválasztott <strong>Kimeneti mappában</strong>."
+      },
+      {
+        "term": "Új Excel-spreadsheet",
+        "meaning": "Új munkafüzet a kimeneti mappában. Az <strong>Eredményoszlopok</strong> alatt soronként egy oszlopot írjon <code>oszlopnév = eredménymező</code> alakban; a modellnek ezeket a mezőket kell visszaadnia."
+      },
+      {
+        "term": "Eredeti oszlopok megtartása",
+        "meaning": "Az Excel-bemenet minden sorát átmásolja az új munkafüzetbe, és hozzáad egy Kutatási állapot oszlopot és az eredményoszlopait. Munkalap és fejlécsor kell hozzá. Más munkalapok, formázás és képletek nem másolódnak, és az eredeti fájl nem változik."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Adja át az eredményeket egy ügynöknek",
+    "steps": [
+      "A <strong>Fogadó (nem kötelező)</strong> alatt válasszon <strong>Fogadó ügynököt</strong>.",
+      "Válassza ki a <strong>Fogadó beszélgetését</strong>, ahol a munkát folytatnia kell.",
+      "Írja meg a <strong>Fogadó utasításait</strong>. Amikor a feladatsor befejeződik, az ügynök ezekkel együtt kapja meg az eredményeket."
+    ],
+    "after": [
+      "A feladatsor oldalán a kézbesítés <strong>Nem ment ki</strong>, <strong>Függőben</strong>, <strong>Kézbesítve</strong> vagy <strong>Elakadt</strong> állapotban látszik. Ha elakadt, nézze meg a beszélgetést, és válassza a <strong>Kézbesítés újrapróbálása</strong> lehetőséget. A kész tételek nem futnak újra. Attól, hogy valaki egy beszélgetésben van, az ügynök nem oszthat meg ott olyan adatot, amelyet a többiek nem látnak."
+    ]
+  },
+  "run": {
+    "title": "Indítás, szüneteltetés és visszavonás",
+    "steps": [
+      "Válassza a <strong>Feldolgozás indítása</strong> lehetőséget. Előbb a fájl importálódik, majd a tételek egyenként futnak.",
+      "Kövesse a kész tételek számát. Az <strong>Aktuális tétel megnyitása</strong> megmutatja azt, amely most fut, a <strong>Frissítés</strong> pedig a legfrissebb állapotot tölti be.",
+      "Ha egy időre le akar állni, válassza a <strong>Feladatsor szüneteltetése</strong> lehetőséget. Az aktuális tétel leáll, majd a feladatsor vár. A <strong>Feladatsor folytatása</strong> lehetőség továbbviszi, és megtartja a kész eredményeket.",
+      "Ha véglegesen le akar állni, válassza a <strong>Feladatsor visszavonása</strong> lehetőséget. Egy visszavont feladatsor nem folytatható."
+    ],
+    "after": [
+      "Befejezéskor az <strong>Mentett kimenet megnyitása</strong> megnyitja a fájlt, az <strong>Bemeneti fájl megnyitása</strong> és a <strong>Fogadó beszélgetésének megnyitása</strong> pedig a másik két végére visz."
+    ]
+  },
+  "items": {
+    "title": "Tétel újrapróbálása vagy kihagyása",
+    "steps": [
+      "Nyissa meg a tételt a <strong>Tételek</strong> táblázatában. Itt látszik az állapot, az ok, a próbálkozások száma, a bemenet és az eredmény.",
+      "Ha hibázott vagy előfeltételre vár, válassza a <strong>Tétel újrapróbálása</strong> vagy a <strong>Tétel kihagyása</strong> lehetőséget. Csak a következő, be nem fejezett tétel próbálható újra vagy hagyható ki.",
+      "Kihagyás után a feladatsor szünetel. Válassza a <strong>Feladatsor folytatása</strong> lehetőséget."
+    ],
+    "after": [
+      "Egy be nem fejezett tétel utasításait, bemenetét és előfeltételeit módosíthatja. Az a tétel, amelynek előfeltételét kihagyták, addig elakadt marad, amíg nem módosítja az előfeltételeit."
+    ]
+  },
+  "attention": {
+    "title": "Amikor egy feladatsor figyelmet igényel",
+    "text": [
+      "A feladatsor oldala megmutatja az okot. Javítsa ki, majd folytassa a feladatsort, vagy próbálja újra a tételt."
+    ],
+    "terms": [
+      {
+        "term": "A feldolgozó",
+        "meaning": "Offline, szüneteltetett vagy elfogytak a szabad helyek; a kapcsolata vagy engedélye megváltozott; vagy nem tudta befejezni a tételt. Indítsa el vagy folytassa a számítógépet, csatlakoztassa újra a modellt vagy az előfizetést, vagy válassza újra a feldolgozót. A 30 percnél tovább offline helyi feldolgozó riasztást küld."
+      },
+      {
+        "term": "Az eszköz nem tudja megerősíteni, hogy a generálás leállt",
+        "meaning": "Oldja fel a foglalt helyet azon a számítógépen, mielőtt bármi más ott futna."
+      },
+      {
+        "term": "Ez a tétel nem fér bele a kiválasztott modell kontextusába",
+        "meaning": "Válasszon kevesebb mezőt, vagy nagyobb kontextusú modellt. A Nessie nem vágja le a bemenetet."
+      },
+      {
+        "term": "A modell ugyanazokat a lépéseket ismételte, vagy olyan eszközt kért, amelyet nem használhat",
+        "meaning": "Nézze át az utasításokat és a kutatási beállítást, majd próbálja újra vagy hagyja ki a tételt."
+      },
+      {
+        "term": "Az utolsó kérés eredménye elveszett",
+        "meaning": "A modell lehet, hogy már elvégezte a munkát. Csak akkor próbálja újra, ha a tétel újrafuttatása biztonságos."
+      },
+      {
+        "term": "Ez a tétel elérte az újrapróbálási korlátot",
+        "meaning": "Olvassa el a tételt, majd próbálja újra vagy hagyja ki."
+      },
+      {
+        "term": "Ollama keresés",
+        "meaning": "Állítsa be a számítógépen, vagy cserélje le az elutasított hitelesítő adatot. Ha a kvóta elfogyott, várja meg, amíg visszaáll. Ha a válasz túl nagy, tegyen fel szűkebb kérdést."
+      },
+      {
+        "term": "Az eredmény nem egyezik a spreadsheettel",
+        "meaning": "Az eredmény nem érvényes JSON, egy megfeleltetett mező hiányzik, vagy egy érték túl hosszú egy Excel-cellához. Módosítsa az utasításokat vagy a megfeleltetést, vagy mentse JSON Lines formátumban, majd próbálja újra."
+      },
+      {
+        "term": "A bemenet vagy a kimenet nem érhető el, vagy megváltozott",
+        "meaning": "Állítsa vissza a hozzáférését vagy a fájlt. Ha maga a fájl változott, hozzon létre új feladatsort a kívánt verzióból. Ha a kimeneti mappa eltűnt, válasszon másikat."
+      },
+      {
+        "term": "A fogadót nem sikerült elérni",
+        "meaning": "Az eredmények mentve vannak. Nézze meg az ügynök beszélgetését és azt, hogy jogosult-e olvasni őket, majd próbálja újra a kézbesítést."
+      },
+      {
+        "term": "A hozzáférésének újra engedélyezésre van szüksége",
+        "meaning": "Állítsa vissza a hozzáférését a szervezethez és a bemenethez, majd próbálja újra."
+      },
+      {
+        "term": "Kérjen rendszergazdát, hogy nézze át ezt a feladatsort",
+        "meaning": "Egy rekordot vagy engedélyt nem lehetett ellenőrizni. A szervezet rendszergazdájának meg kell néznie."
+      }
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Feladatsor állapota",
+        "meaning": "<strong>Piszkozat</strong>, <strong>Importálás</strong>, <strong>Kész</strong>, <strong>Feldolgozás alatt</strong>, <strong>Várakozik</strong> (kapacitásra vagy számítógépre), <strong>Szüneteltetve</strong>, <strong>Figyelmet igényel</strong>, <strong>Befejezve</strong> vagy <strong>Visszavonva</strong>."
+      },
+      {
+        "term": "Tétel állapota",
+        "meaning": "<strong>Függőben</strong>, <strong>Feldolgozás alatt</strong>, <strong>Befejezve</strong>, <strong>Sikertelen</strong>, <strong>Kihagyva</strong> vagy <strong>Előfeltételre vár</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Az ideiglenes várakozás számítógépre vagy szabad helyre nem használja fel a próbálkozásokat.",
+      "A költségkeretek soha nem állítják meg a következő tételt, és nem cserélik le a modellt. A használat továbbra is rögzül, és az a szolgáltató, amelynek már nincs kreditje, nem tud válaszolni.",
+      "Rögzített sorozatnyi különböző lépéshez használjon <workflows>munkafolyamatot</workflows>."
+    ]
+  }
+}

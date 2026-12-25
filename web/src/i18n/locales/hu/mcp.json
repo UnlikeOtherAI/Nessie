@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Eszköz adása egy ügynöknek",
-      "projection": "Egy kiszolgáló csatlakoztatása nem adja át az eszközeit senkinek. Amikor egy példányt telepítenek, a Nessie megvizsgálja, és minden általa hirdetett eszközt az eszközregiszterbe vetít, amelyet az adminisztráció a <code>/admin/advanced/tools</code> oldalon mutat — beépített eszközök, MCP-eszközök, csomageszközök és számítógép-eszközök egy listában, mindegyik a forrásával és állapotával.",
+      "projection": "A szerver csatlakoztatása nem adja át az eszközeit senkinek. Ha egy példány telepítve van, a Nessie megvizsgálja, és minden általa meghirdetett eszközt bevesz az eszközregiszterbe. A tulajdonosok és a rendszergazdák ezt az <strong>Admin</strong>, <strong>Speciális</strong>, <strong>Eszközregiszter</strong> alatt látják: a beépített eszközöket, az MCP-eszközöket, a csomageszközöket és a számítógépes eszközöket egy listában, mindegyiknél a forrással és az állapottal.",
       "status": "Egy vetített eszköz három állapot egyikében lehet: <code>active</code>, <code>pending_review</code> vagy <code>disabled</code>. A megosztott hatókörű telepítés eszközei <code>pending_review</code> állapotban érkeznek, és ezt az oldalt használva kell jóváhagyni, mielőtt egy ügynök látná őket; a saját <code>user</code> hatókörű telepítésének eszközei azonnal aktív állapotúak, mert az egyetlen érintett személy Ön. Az átnézés nem egyszeri formalitás: ha egy későbbi vizsgálat azt találja, hogy egy eszköz leírása vagy sémája eltért, az vissza kerül a <code>pending_review</code> állapotba, és addig nem kínálják, amíg valaki meg nem nézi a változást.",
       "whoMayCall": "Hogy mely ügynökök hívhatnak meg egy aktív eszközt, kétféleképpen dől el:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Egyébként az eszköz alapértelmezetten be van kapcsolva a hatókörének elérhető ügynökei számára, az egyes ügynökök pedig az eszköz részletező paneljén kapcsolhatók ki."
       ],
       "grants": "Egy jogosultság pontosan egy szereplőt nevez meg — egy szerepkört vagy egy ügynököt, soha nem mindkettőt —, és a tiltás felülírja az engedélyezést. Egy <code>user</code> hatókörű kapcsolatnál a kérdés fel sem merül: bármely ügynök, amellyel az a személy beszél, használhatja, és csak a kifejezett kikapcsolás tartja vissza.",
-      "wrongPlace": "Egy dolog, amelyet könnyű rossz helyen keresni: az adminban a <code>/settings/accounts</code> a <em>csatlakoztatott fiókok</em> — a Slack, a postafiókok, a modellelőfizetések és a Linearhez, a Jirához, a GitHubhoz és a Trellóhoz vezető OAuth-kapcsolatok, amelyek a külső táblákat szolgálják ki. Az MCP-összekötők a <code>/admin/apps</code> alatt vannak, az általuk létrehozott eszközök pedig a <code>/admin/advanced/tools</code> alatt."
+      "wrongPlace": "A csatlakozókat könnyű rossz helyen keresni. A beállításokban a <strong>Csatlakoztatott fiókok</strong> alatt van a Slack, a postafiókok, a modellelőfizetések, valamint a Linear, Jira, GitHub és Trello bejelentkezései, amelyek a külső munkatáblákat szolgálják ki. Az MCP-csatlakozók az <strong>Apps</strong> alatt vannak, az általuk létrehozott eszközök pedig az <strong>Eszközregiszterben</strong>."
     },
     "approvals": {
       "heading": "Jóváhagyási kapuk az eszközhívásoknál",
@@ -79,9 +79,8 @@
       "intro": "Két külön kapu van, és különbözőképpen állíthatók be.",
       "items": [
         "A <strong>szerkezeti kapuk</strong> bizonyos beépített eszközök tulajdonsága, és nem állíthatók be. E módon kapuzott: e-mail küldése egy ügynök saját postafiókjából vagy egy csatlakoztatottból, Gmail-piszkozat küldése, egy postafiók-fiók lecsatlakoztatása, naptáresemény létrehozása, módosítása vagy lemondása, valamint olyan böngészőművelet, amely olyan oldalra írna, ahová a böngésző nincs bejelentkezve. Ezeknek 24 órás válaszidő jut a megszokott 30 perc helyett.",
-        "A <strong>szabályzati kapuk</strong> a <code>tool</code>/<code>invoke</code> párra vonatkozó szabályzati szabályokból jönnek. Egy engedélyező szabály hordozhatja a <code>requiresApproval</code> jelzést, és ellenőrzött jóváhagyás nélkül a kiértékelés <code>APPROVAL_REQUIRED</code> értéket ad vissza, nem fut le. A szabályokat tiltás-első sorrendben, hatókör szerint rendezve értékelik ki."
-      ],
-      "gap": "Melyik adminképernyő hozza létre egy eszközre vonatkozó <code>requiresApproval</code> szabályzati szabályt — az adatmodell és az érvényesítés is készen van, de nem tudtuk megerősíteni azt a képernyőt, amely ilyen szabályt ír."
+        "A <strong>szabályzati kapuk</strong> a <code>tool</code>/<code>invoke</code> párra vonatkozó szabályzati szabályokból származnak. Az invokációt engedélyező szabály tartalmazhat <code>requiresApproval</code> beállítást, és jóváhagyás nélkül az értékelés <code>APPROVAL_REQUIRED</code> értéket ad vissza, nem fut le. A szabályokat előbb a tiltás szerint értékelik ki, és hatókör szerint rendezik. A Nessie egyetlen képernyője sem írja ezt a beállítást: ilyen szabályt a platform üzemeltetője ad hozzá az API-n keresztül."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki.",
       "audience": "Az alkalmazás csatlakoztatásakor válaszd ki, ki használhatja a fiókot. Az egyéni beállítással személyeket, projekteket vagy az összes projektet hozzáadhatod. A hozzáférést később az alkalmazás Fiókok lapján módosíthatod.",
       "accounts": "Bármely alkalmazás annyi csatlakoztatott fiókot tarthat, amennyire szükséged van, akár ugyanazon közönségen belül is. Csatlakoztatáskor adj meg egy választható fiókcímkét — például Teszt vagy Éles —, vagy módosítsd később a Közönség szerkesztése lehetőséggel. Az Odoo, a Google Analytics, a Stripe és a Fermentea esetében minden fióknál az <strong>Accounts</strong> alatt egy kapcsoló is van a <strong>Basic tools</strong> és a <strong>Full toolset</strong> között: a Basic a mindennapi eszközöket adja az ügynököknek, a Full pedig hozzáadja a szolgáltatás minden dokumentált műveletét.",
-      "required": "Minden tag a saját fiókját csatlakoztatja minden kötelező alkalmazáshoz. A csapatadminisztrátorok a csapatnak, a szervezeti adminisztrátorok a teljes szervezetnek vagy egy projektnek is kötelezővé tehetik az alkalmazást. Bejelentkezéskor vagy az oldal frissítése után válaszd a Csatlakozás gombot minden kötelező alkalmazás mellett. A kisebb prioritási számú elemek jelennek meg először."
+      "required": "Minden tag minden szükséges alkalmazáshoz saját személyes fiókot csatlakoztat. A csapat rendszergazdái megkövetelhetnek egy alkalmazást a csapatnak. A szervezet rendszergazdái ezt a szervezetnek vagy egy projektnek is előírhatják. Bejelentkezéskor vagy frissítés után válassza a Csatlakoztatás gombot minden szükséges alkalmazás mellett. A kisebb sorszámok jelennek meg előbb. Hogy ki mit csatlakoztat és hol, lásd: <connections>Kapcsolatok</connections>."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets és Slides",
       "purpose": "Csatlakoztasd a Google-fiókodat, hogy az ügynökök, akikkel beszélsz, dolgozhassanak a Gmaileddel, a Google Calendarral, a Meettel, a névjegyeiddel, a Drive-val, a Docsszal, a Sheetsszel és a Slidesszal. Minden engedélyt te választasz ki, és az ügynökök csak a saját beszélgetéseidben használják a fiókodat.",
       "where": "A beállításaidban válaszd a <strong>Google</strong> lehetőséget. Az <strong>Apps</strong> részben a Gmail, a Google Drive, a Google Docs, a Google Sheets és a Google Slides is ide vezet: válaszd a <strong>Connect</strong>, majd a <strong>Manage Google services</strong> lehetőséget.",
-      "before": "A saját Google-fiókodat használd. Google Workspace-szervezetben a rendszergazda dönti el, milyen engedélyeket adhatnak meg az emberek.",
-      "steps": [
-        "A <strong>Permissions</strong> részben kapcsold be, mit tehetnek az ügynökök, például <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> vagy <strong>Add and change rows in your Google Sheets</strong>.",
-        "Válaszd a <strong>Grant selected permissions</strong> lehetőséget, vagy a teljes listához a <strong>Grant all permissions</strong> lehetőséget.",
-        "Hagyd jóvá az engedélyeket a Google hozzájárulási képernyőjén. Visszakerülsz a Nessie-be, ahol megjelenik a fiókod.",
-        "Ha később engedélyt adnál hozzá, nyisd meg a fiókot, és válaszd mellette a <strong>Grant</strong> lehetőséget. Ha egyet a kapcsolat bontása nélkül állítanál le, válaszd a <strong>Block</strong> lehetőséget."
-      ],
-      "goodToKnow": "Az ügynökök a nevedben dolgoznak, és csak azt látják, amit a Google-fiókod meg tud nyitni. Mielőtt egy ügynök Google-dokumentumot hoz létre, szöveget ad hozzá, vagy módosít egy Google-táblázatot, a Nessie megmutatja a pontos szöveget vagy minden cellát, és megvárja a jóváhagyásodat. Az ügynökök nem módosítanak, nem helyeznek át, nem osztanak meg és nem törölnek fájlokat a Drive-on. Ha egy ügynöknek olyan engedélyre van szüksége, amelyet nem adtál meg, gombot tesz a Google-beállításaidhoz a személyes asszisztenseddel folytatott beszélgetésbe. A <strong>Not available yet</strong> jelölésű engedély még nincs bekapcsolva a Nessie-telepítésedben; aki üzemelteti, engedélyezheti."
+      "more": "Minden jogosultságot Ön ad meg, és a Nessie megkérdezi, mielőtt egy ügynök írna Google Dokumentumba vagy Google Táblázatba. Az ügynökök nem módosítanak, nem helyeznek át, nem osztanak meg és nem törölnek fájlokat a Drive-ban. A lépésekért, a jogosultságokért és azért, hogy mit tegyen, ha egy hiányzik, olvassa el: <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Kétféle csatlakozás",
-      "browser": "Egy böngészőt megnyitni képes alkalmazás — ChatGPT, Claude, Claude Code, Codex — az MCP-hitelesítési profilt használja: OAuth 2.1 PKCE-vel (S256), dinamikus kliensregisztráció a <code>POST /mcp/oauth/register</code> címen, megújító tokenek és erőforrás-mutatók. Az alkalmazás a személyt a <code>/settings/security</code> oldalra küldi, ő kiválasztja, mit tehet és melyik csapatai érhetők el, a böngésző pedig egy kóddal visszaviszi az alkalmazáshoz. A hozzáférési tokene egy óráig érvényes, minden megújító token egyszer használható; a kapcsolat addig marad érvényben, amíg vissza nem vonják, vagy 90 napig nem használják.",
+      "browser": "Az az alkalmazás, amely meg tud nyitni böngészőt (ChatGPT, Claude, Claude Code, Codex), az MCP-engedélyezési profilt használja: OAuth 2.1 PKCE (S256) eljárással, dinamikus kliensregisztrációval a <code>POST /mcp/oauth/register</code> címen, frissítő tokenekkel és erőforrás-mutatókkal. Az alkalmazás a személyt a <strong>Biztonság</strong> beállításaihoz küldi, ott kiválasztja, mit tehet és mely csapataihoz férhet hozzá, a böngésző pedig kóddal visszaviszi az alkalmazásba. A hozzáférési token egy óráig érvényes, és minden frissítő token egyszer használható. A kapcsolat addig marad meg, amíg vissza nem vonják, vagy 90 napig nem használják.",
       "device": "Egy parancssori ügynök nem vezérel böngészőt, és visszahívási URL-t sem tud fogadni, ezért helyette az eszközös engedélyezési megadással (RFC 8628) párosít.",
       "steps": [
         "Az ügynök meghívja a <code>POST /mcp/auth/device</code> végpontot egy <code>clientName</code>-mel és a kért <code>scopes</code>-okkal. Kap egy <code>device_code</code>-ot, egy rövid <code>user_code</code>-ot, egy <code>verification_uri</code>-t és egy <code>verification_uri_complete</code>-et, amelynek lekérdezésében már benne van a kód, valamint a lekérdezési <code>interval</code>-t és egy <code>expires_in</code>-t. Kiírja az URI-t.",
-        "A személy bejelentkezve megnyitja ezt az URI-t a <code>/settings/security</code> oldalon. Látja, melyik ügynök kéri, kinek a fiókjával dolgozna, meddig, és pontosan mit tehetne — majd kiválasztja az <strong>Engedélyezés</strong> vagy a <strong>Nem engedélyezem</strong> lehetőséget.",
+        "Bejelentkezve nyissa meg ezt az URI-t a <strong>Biztonság</strong> beállításaiban. Látja, melyik ügynök kéri, kinek a fiókjával dolgozna, meddig, és pontosan mit tehetne. Ezután a <strong>Engedélyezés</strong> vagy a <strong>Tiltás</strong> gombot választja.",
         "Az ügynök lekérdezi a <code>POST /mcp/auth/token</code> végpontot a <code>deviceCode</code>-dal, figyelembe véve az <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> és <code>access_denied</code> válaszokat. Sikeresen a <code>{ access_token, token_type, scope, expires_at }</code> objektumot kapja. Az ügynök, amely a <code>\"refresh\": true</code> beállítással indult, <code>refresh_token</code> és <code>expires_in</code> értéket is kap, ugyanezen az útvonalon frissít, és amíg használják, megtartja a kapcsolatát."
       ],
-      "humanStep": "Kezdetben minden kért engedély ki van jelölve. Törölje a jelölést az egyenkénti kiválasztáshoz, vagy jelölje ki az összeset, majd törölje a nem kívánt engedélyek jelölését. Egyenkénti kiválasztáskor kezdetben nincs bejelölve egyetlen engedély sem. Mindkét esetben van emberi lépés, mert a hitelesítő adat a személy jogosultságait örökli, így egy személynek kell úgy döntenie, hogy kölcsönadja. Itt semmi sem ad hozzáférést a semmiből. A csatlakozás szervezet egészére is kikapcsolható a <code>/admin/security?tab=programs</code> oldalon, és ezt a választ akkor ellenőrzik, amikor valaki engedélyez egy kapcsolatot, nem akkor, amikor egy ügynök elindít egyet."
+      "humanStep": "Ha az alkalmazás nem kér jóváhagyási jogosultságot, az <strong>Az összes kért engedély</strong> jelölőnégyzet be van jelölve. Vegye ki a jelölést, ha egyenként szeretné kiválasztani a jogosultságokat, az üres listától kezdve. Ha az alkalmazás jóváhagyási jogosultságot is kér, ez a jelölőnégyzet nem látszik: minden jogosultság külön szerepel, a jóváhagyásiak nincsenek bejelölve, a többiek be vannak jelölve. A <strong>Mind bejelölése</strong> és a <strong>Mind törlése</strong> a jóváhagyásiak kivételével minden jogosultságot megváltoztat. Mindkét esetben emberi lépés szükséges, mert a hitelesítő adatok a személy jogosultságait örökölik, ezért valakinek kell döntenie, hogy kölcsönadja-e azokat. Itt semmi nem hoz létre hozzáférést a semmiből. A csatlakozás egy egész szervezetre is kikapcsolható az <strong>Admin › Biztonság › Nessie MCP</strong> alatt, és ezt a választ akkor ellenőrzik, amikor valaki engedélyez egy kapcsolatot, nem akkor, amikor egy ügynök elindít egyet."
     },
     "discovery": {
       "heading": "Felfedezés",
@@ -406,7 +398,9 @@
         "mailWrite": "Levelek rendezése ezekben a postafiókokban, piszkozatok és e-mailhez kötött műveletek",
         "mailSend": "Küldés ezekből a postafiókokból kérdés nélkül. Minden e-mail 15 másodpercig visszavonható",
         "channelsRead": "Az olvasatlanok összesítője, szálak, csatornák és közvetlen üzenetek",
-        "channelsWrite": "Beszélgetések olvasottnak jelölése és üzenetek közzététele az Ön nevében"
+        "channelsWrite": "Beszélgetések olvasottnak jelölése és üzenetek közzététele az Ön nevében",
+        "approvalsRead": "A csapatban az Ön döntésére váró kérelmek",
+        "approvalsWrite": "Ezeknek a kérelmeknek a jóváhagyása vagy elutasítása Ön nevében"
       },
       "missingScope": "Egy hívás, amelyhez nincs meg a szükséges hatókör, eszközeredményként érkezik vissza, amely megnevezi a kérendő hatókört, nem átviteli hibaként, így a modell hasznos dolgot jelenthet ahelyett, hogy egy falba ütközve újrapróbálkozna.",
       "trackers": "Külső követőkhöz nincs külön eszközcsalád. Egy tábla akkor is tábla, ha a feladatai a Nessie-ben keletkeztek, vagy a Linearből, a Jiráról, a GitHubról vagy a Trellóról tükröződnek, így egy eszközkészlet mindkettőt lefedi, és minden feladat megmondja, melyik. Az írás az, ami különbözik: egy csak olvasható forrásból tükrözött tábla szavakban elutasít egy írást, megmondva az ügynöknek, hogy a jegyet a másik rendszer birtokolja, és az újrapróbálkozás nem segít."
@@ -436,6 +430,186 @@
         "A hírlevél-jelentések csak olvashatók. Az újraküldés előtt oldja meg az új célközönséget.",
         "Dokumentumok Nessie-ben történő közzétételének jóváhagyása. A Pénzügyi műveletek, mint a pénz könyvelése, kimutatások jóváhagyása, valamint számlák kiállítása vagy elküldése, továbbra is személyt igényelnek."
       ]
+    },
+    "sections": {
+      "heading": "Eszköztartományok és szakaszok",
+      "intro": "A Nessie az MCP-eszközeit tartományokba, a tartományokat pedig szakaszokba rendezi, hogy egy alkalmazás csak azt töltse be, amire szüksége van. Az alkalmazás felsorolja a szakaszokat, beolvas egyet, majd futtat egy eszközt belőle. Eszköz futtatásához az alábbi jogosultság kell, a megnevezett csapatrész abban a csapatban, ahol ez szükséges, és az Ön saját hozzáférése a rekordhoz.",
+      "discovery": [
+        "A <code>nessie_tool_section_list</code> felsorolja a tartományokat, a szakaszokat, a hosszabb feladatok útmutatóit és a még meg nem adott jogosultságokat. Keresni is lehet vele.",
+        "A <code>nessie_tool_section_get</code> egy szakasz útmutatóját és eszközneveit olvassa be, vagy a megnevezett eszközök bemeneti formátumait.",
+        "A <code>nessie_skill_get</code> egy szakasz útmutatóját vagy egy hosszabb feladat útmutatóját olvassa be, a benne említett eszközök formátumaival együtt.",
+        "A <code>nessie_tool_run_read</code>, a <code>nessie_tool_run_write</code> és a <code>nessie_tool_run_delete</code> futtat egy eszközt, attól függően, hogy olvas, módosít vagy töröl.",
+        "A <code>nessie_team_list</code> felsorolja a csatlakoztatott csapatokat, a <code>nessie_team_target</code> pedig megadja az egyik csapat címét."
+      ],
+      "columns": {
+        "section": "Szakasz",
+        "covers": "Mit fed le",
+        "read": "Olvasás",
+        "change": "Módosítás",
+        "needs": "Szükséges csapatrész"
+      },
+      "none": "Nincs",
+      "areas": {
+        "projects": "Projektek",
+        "clients": "Ügyfelek",
+        "admin": "Admin",
+        "computers": "Számítógépek",
+        "finance": "Pénzügy"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projektek és jegyek",
+          "covers": "Projektek, munkatáblák, jegyek, ellenőrzőlisták, értékelések, címkék, típusok, függőségek, minőségi készenlét és mérnöki javítások."
+        },
+        "documents": {
+          "title": "Dokumentumok",
+          "covers": "Tudásterek, dokumentumok, fájlok, wireframe-ek, nyilvános linkmegosztás és közzétételi kérelmek."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheetek",
+          "covers": "Spreadsheetek, tartományok, képletek, cellakeresés, sorok, oszlopok és formázás."
+        },
+        "tables": {
+          "title": "Adattáblák",
+          "covers": "Csapat-adattáblák: sorok, oszlopok, mentett nézetek, valamint CSV- vagy Excel-import és -export. Csak ott jelenik meg, ahol a csapat adattáblái be vannak kapcsolva."
+        },
+        "mail": {
+          "title": "Levelezés",
+          "covers": "Csatlakoztatott postafiókok: keresés, olvasás, rendezés, vázlatírás, küldés visszavonási lehetőséggel, és levelek áthelyezése a Nessie-be."
+        },
+        "channelsInbox": {
+          "title": "Csatornák beérkezett üzenetei",
+          "covers": "Olvasatlan üzenetek, szobák, közvetlen üzenetek, szálak és keresés; megjelölés olvasottként, és válasz."
+        },
+        "calendar": {
+          "title": "Naptár",
+          "covers": "Ki elfoglalt, távol van vagy szabad, az Ön munkaideje és szabadsága, megbeszélések és a Nessie-naptárak."
+        },
+        "clientsInbox": {
+          "title": "Ügyfelek: Beérkezett üzenetek",
+          "covers": "Ügyfélbeszélgetések e-mailen, SMS-ben, Facebookon, Instagramon és chaten: válasz, fordítás és értékesítési szakaszok beállítása."
+        },
+        "clientsOutbox": {
+          "title": "Ügyfelek: Kimenő üzenetek",
+          "covers": "Előkészített e-mailek és SMS-ek átnézése, szerkesztése, ütemezése és küldése. Azt az e-mailt, amelyben még meg nem osztott dokumentum van, vagy amely privát postafiókból megy, egy személy küldi el."
+        },
+        "clientsSignatures": {
+          "title": "Ügyfelek: E-mail-aláírások",
+          "covers": "A céges aláírás, a mezői, a tagok értékei és a postafiókok alapértelmezései."
+        },
+        "clientsContacts": {
+          "title": "Ügyfelek: Névjegyek",
+          "covers": "Ügyfelek, kapcsolattartólisták, személyazonossági összekapcsolások és duplikátumok egyesítése."
+        },
+        "clientsCrm": {
+          "title": "Ügyfelek: CRM",
+          "covers": "CRM-rekordok, mezők, kapcsolatok, naplók, profilok, döntések és javaslatok."
+        },
+        "clientsImports": {
+          "title": "Ügyfelek: Importálás",
+          "covers": "Importforrások, valamint a névjegy-importok előkészítése, leképezése és futtatása."
+        },
+        "clientsFollowups": {
+          "title": "Ügyfelek: Utánkövetések",
+          "covers": "Utánkövetési feladatok az ügyfeleken."
+        },
+        "clientsOutreach": {
+          "title": "Ügyfelek: Megkeresések",
+          "covers": "Megkeresési csomagok és újrahasznosítható üzenetsablonok, beleértve a küldést és a visszavonást."
+        },
+        "clientsNewsletters": {
+          "title": "Ügyfelek: Hírlevelek",
+          "covers": "Hírlevelek tervezése, küldése és ütemezése, valamint a címzettek, az eszközök és a beállítások."
+        },
+        "clientsForms": {
+          "title": "Ügyfelek: Űrlapok",
+          "covers": "Hírlevél-feliratkozási űrlapok, weboldali kapcsolatfelvételi űrlapok, feliratkozások és beküldések."
+        },
+        "clientsChannels": {
+          "title": "Ügyfelek: Csatornák",
+          "covers": "Ügyféloldali e-mail-fiókok, Facebook és Instagram, weboldali chatek, hozzáférés, ügynökök és szolgáltatások."
+        },
+        "clientsPhone": {
+          "title": "Ügyfelek: Telefon",
+          "covers": "Számok igénylése és vásárlása, annak kezelése, ki veszi fel őket, valamint hívások indítása és átadása."
+        },
+        "financeCash": {
+          "title": "Pénzügy: Készpénz és nyugták",
+          "covers": "Pénzmozgások, nyugták, bankszámlakivonatok és kategóriák."
+        },
+        "financeBilling": {
+          "title": "Pénzügy: Számlázás és számlakiállítás",
+          "covers": "Pénzügyi ügyfelek, számlák, jóváírások, PDF-ek, elszámolások és viták. Egyes adatokhoz munkatábla, Ügyfelek vagy levelezés olvasási jogosultsága is kell."
+        },
+        "financePayables": {
+          "title": "Pénzügy: Szállítói számlák",
+          "covers": "Szállítói számlák és az azokra tett javasolt módosítások."
+        },
+        "financeLedger": {
+          "title": "Pénzügy: Főkönyv és könyvek",
+          "covers": "Főkönyvi események és kimutatások, valamint javasolt könyvelések és zárások."
+        },
+        "financeReports": {
+          "title": "Pénzügy: Jelentések és devizák",
+          "covers": "Pénzforgalmi jelentések, exportok, követelés-ütemezések, beszámolási beállítások és árfolyamok."
+        },
+        "approvals": {
+          "title": "Jóváhagyások",
+          "covers": "Döntésre váró kérelmek, beleértve a dokumentumok közzétételét és az ügynökutasítás-tervezeteket. Az ügynöktervezetekhez az <code>agents_write</code> jogosultság is kell."
+        },
+        "agents": {
+          "title": "Ügynökök",
+          "covers": "Ügynökök és beállításaik, hozzáférésük, számítógépeik, készségeik, memóriájuk, szobáik, eseményindítóik, al-ügynökeik és sablonjaik."
+        },
+        "builds": {
+          "title": "Fejlesztés: Buildek",
+          "covers": "Buildelő kapacitás, sorbanállási késések és a buildek előrehaladása."
+        },
+        "codingSessions": {
+          "title": "Kódolási munkamenetek",
+          "covers": "Kódolási munkamenetek a csatlakoztatott számítógépeken, indításuk és rendezésük, modellbeállítások és visszakövethető nyomok."
+        },
+        "website": {
+          "title": "Weboldal",
+          "covers": "Egy üzemeltetett böngésző a csapata regisztrált weboldalán."
+        },
+        "team": {
+          "title": "Csapat",
+          "covers": "A csapat profilképének cseréje. Nem kell hozzá hatókör, csak a <strong>A csapat profilképének cseréje</strong> jelölőnégyzet a jóváhagyási képernyőn."
+        }
+      },
+      "filing": "Egyes módosítások más területbe is nyúlnak, és ahhoz is kell a jogosultság: levelek áthelyezése munkatáblába, dokumentumtérbe vagy a Pénzügybe, valamint jegy létrehozása egy ügyfélbeszélgetésből.",
+      "teamAddress": "Egy program, amelynek csak egy csapatban kell dolgoznia, használhatja annak a csapatnak a saját címét: <code>/mcp/teams/</code>, utána a csapat azonosítója, ugyanazon a kiszolgálón. A <code>nessie_team_target</code> ezt adja vissza, más csapat azonosítóját pedig itt elutasítja. A csapatnak olyannak kell lennie, amelyet a kapcsolat megkapott.",
+      "chatgpt": "A <code>/mcp/chatgpt</code> egy rövidebb katalógust szolgál ki a Nessie ChatGPT-alkalmazáshoz. Ezek a címek mind csak <code>POST</code> kérést fogadnak el."
     }
+  },
+  "agentRequest": {
+    "title": "Egy ügynök által kért alkalmazás csatlakoztatása",
+    "text": [
+      "Ha egy ügynök, akivel beszél, alkalmazást igényel, a beszélgetésbe egy <strong>Alkalmazás csatlakoztatása</strong> kártyát tehet."
+    ],
+    "steps": [
+      "Ellenőrizze, melyik ügynök kéri, és mit mond a kártya, hogy fog használni. Ezután válassza a <strong>Csatlakoztatás</strong> gombot és az alkalmazás nevét.",
+      "Fejezze be a szolgáltató bejelentkezését. Ha a böngésző letiltotta az ablakot, válassza a <strong>Bejelentkezés megnyitása ↗</strong> lehetőséget. Ha az alkalmazásnak kulcs kell, adja meg, és válassza a <strong>Kulcs mentése és ellenőrzése</strong> lehetőséget.",
+      "Ha a kártya a <strong>Válassza ki, mit csatlakoztasson</strong> szöveget mutatja, válassza ki, melyik szervezetben dolgozzon az ügynök."
+    ],
+    "after": [
+      "A kapcsolat csak az Ön saját használatára szolgál, és a kártyát csak az használhatja, aki kérte. A kérés 30 perc múlva lejár. Új kártyáért kérje meg újra az ügynököt. Ha a kártyán a <strong>Nem sikerült csatlakozni</strong> felirat áll, a kártya <strong>Újrapróbálás</strong> gombot kínál."
+    ]
+  },
+  "customApp": {
+    "title": "Olyan alkalmazás hozzáadása, amely nincs az áruházban",
+    "text": [
+      "Ha a szolgáltató megadja egy távoli MCP-szerver címét, ezt Ön maga is hozzáadhatja."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Apps</strong> menüt, és válassza az <strong>Egyedi alkalmazás hozzáadása</strong> lehetőséget.",
+      "Illessze be a biztonságos címet az <strong>Alkalmazáscím</strong> mezőbe, ha szeretné, adjon neki <strong>Nevet</strong>, majd válassza az <strong>Alkalmazás hozzáadása</strong> lehetőséget.",
+      "A Nessie megvizsgálja, hogyan csatlakozik az alkalmazás, és a fiók létrehozása előtt megmutatja a bejelentkezési adatokat.",
+      "Válassza a <strong>Connect for you</strong> lehetőséget, vagy a <strong>Connect for a project or channel</strong> lehetőséget, ha megosztott közönségnek állítja be, majd fejezze be a bejelentkezést."
+    ],
+    "after": [
+      "Csak olyan szolgáltató címét adja meg, akiben megbízik: az ügynökök, amelyeknek az alkalmazást átadja, információt küldhetnek neki. Megosztott kapcsolat esetén az új képességek nem használhatók addig, amíg egy szervezettulajdonos vagy rendszergazda át nem nézi őket az alkalmazás <strong>Kezelés</strong> fülén, az <strong>Új képességek áttekintése</strong> lehetőséggel."
+    ]
   }
 }

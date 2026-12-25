@@ -11,21 +11,54 @@
       "Para trocar de computador, reabra o seletor e escolha outro. <strong>Limpar escolha do navegador</strong> remove a seleção das mensagens futuras. Use <strong>Atividade nesta conversa</strong> para verificar um trabalho do navegador ou pressione <strong>Parar</strong> enquanto ele estiver trabalhando."
     ]
   },
+  "manage": {
+    "title": "Faça a gestão dos seus navegadores ligados",
+    "text": [
+      "Cada Mac ou PC com Windows onde tem sessão iniciada no Nessie, e cada navegador Kelpie com sessão iniciada com a sua conta, aparece listado para si. Só você pode ver a lista."
+    ],
+    "steps": [
+      "Abra <strong>As suas definições</strong> › <strong>Contas ligadas</strong> › <strong>Navegadores</strong>. Em <strong>Escolher um navegador</strong>, pode também carregar em <strong>Gerir os seus navegadores</strong>.",
+      "Em <strong>Os seus navegadores</strong>, carregue em <strong>Desconectar</strong> ao lado de um navegador que já não quer que o Nessie use, e confirme. Deixa de aceitar trabalho do Nessie, e o trabalho que já está em curso nesse navegador é parado.",
+      "Para o deixar trabalhar outra vez, carregue em <strong>Permitir ligação</strong>. Aparece como offline até esse computador se voltar a ligar.",
+      "Em <strong>A atividade dos seus navegadores</strong>, veja o que os seus navegadores fizeram na equipa em que está, e carregue em <strong>Parar</strong> ao lado do trabalho que ainda está em curso."
+    ],
+    "terms": [
+      {
+        "term": "Pronto",
+        "meaning": "O navegador está ligado e pode receber trabalho."
+      },
+      {
+        "term": "Disponível para abrir",
+        "meaning": "O computador tem sessão iniciada e o Nessie pode abrir a janela do navegador quando for preciso."
+      },
+      {
+        "term": "Em pausa, Sessão terminada, Offline",
+        "meaning": "O navegador não pode receber trabalho neste momento. Retome-o, inicie sessão ou abra a aplicação nesse computador."
+      },
+      {
+        "term": "Desconectado",
+        "meaning": "Desconectou-o. Carregue em <strong>Permitir ligação</strong> para o voltar a usar."
+      }
+    ],
+    "after": [
+      "Parar o trabalho não desfaz o que já aconteceu numa página web."
+    ]
+  },
   "where": {
     "title": "Onde o encontrar",
     "items": [
       "<strong>Na conversa.</strong> Enquanto o agente usa o seu navegador, uma imagem em direto dele fica no canto inferior direito da conversa, acima da caixa de mensagens.",
       "<strong>A coluna do Navegador.</strong> Carregue em <strong>Navegador</strong> na barra à direita de uma conversa com o agente. Num telemóvel, <strong>Navegador</strong> está no cabeçalho da conversa.",
       "<strong>O seu próprio navegador.</strong> Abra a sua conversa consigo mesmo e carregue em <strong>Navegador</strong>. É aqui que inicia sessão nas contas que os seus agentes usam.",
-      "<strong>Quem pode usar um navegador.</strong> Abra o agente, depois <strong>Acesso</strong>, e encontre o interruptor <strong>Navegador</strong> em <strong>Navegador na cloud</strong>."
+      "<strong>Quem pode usar um navegador.</strong> Abra o agente, depois <strong>Avançado</strong> → <strong>Acesso</strong>, e encontre o interruptor <strong>Navegador</strong> em <strong>Navegador na cloud</strong>."
     ]
   },
   "before": {
     "title": "Antes de usar o navegador na nuvem",
     "steps": [
-      "Um superutilizador de toda a instância Nessie configura a conta Browserbase partilhada em <strong>Superutilizadores → Navegadores na nuvem</strong>. Não precisa de uma chave API. Consulte o saldo pré-pago em <strong>Faturação</strong>. O tempo do navegador é cobrado por cada minuto iniciado ao preço apresentado nas definições do navegador. A Nessie paga a mensalidade fixa.",
+      "Um superutilizador da instância do Nessie configura a conta Browserbase partilhada em <strong>Superutilizadores → Navegadores na cloud</strong>. O Nessie fornece essa conta, por isso não liga nenhuma e não precisa de uma chave API. Verifique o seu saldo pré-pago em <strong>Créditos e faturamento</strong>. O tempo de navegador é faturado por minuto iniciado, ao preço indicado nas definições do navegador. O Nessie paga a subscrição mensal fixa.",
       "Se o navegador indicar que a faturação precisa de atenção, escolha <strong>Abrir faturação</strong> ou contacte o administrador da sua organização.",
-      "Ative o <strong>Navegador</strong> no separador <strong>Acesso</strong> do agente. Um agente sem ele nunca abre um navegador.",
+      "Ative <strong>Navegador</strong> em <strong>Avançado</strong> → <strong>Acesso</strong> do agente para permitir a navegação paga na cloud.",
       "Inicie sessão uma vez nas contas que o agente deve usar, como descrito em <signIn>Inícios de sessão e palavras-passe</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Se o controle expirar, pressione <strong>Assumir controle</strong> novamente. Se outra janela sua estiver com o controle, pressione <strong>Assumir controle aqui</strong> para movê-lo."
     ]
   },
+  "controls": {
+    "title": "Use os controlos do navegador",
+    "text": [
+      "A coluna Navegador mostra os separadores que o navegador deixou abertos e quando foram vistos pela última vez. Carregue em <strong>Abrir navegador</strong> para os repor. Para controlar a página, carregue em <strong>Ecrã inteiro</strong> e assuma o controlo. A barra aí tem:"
+    ],
+    "items": [
+      "<strong>Voltar</strong>, <strong>Avançar</strong> e <strong>Recarregar</strong>.",
+      "Uma lista de separadores, quando há mais do que um aberto.",
+      "O campo do endereço. Aceita apenas endereços <code>https</code>; carregue em Enter para ir.",
+      "<strong>Tamanho da janela</strong>: <strong>Portátil</strong>, <strong>Computador</strong>, <strong>Largo</strong>, <strong>Tablet</strong> ou <strong>Telemóvel</strong>. Se outra pessoa estiver a usar o navegador, o tamanho pode mudar quando for a única pessoa nele.",
+      "<strong>Início</strong>, que vai para a página inicial."
+    ],
+    "after": [
+      "Um navegador novo abre na página inicial. Para definir a sua, abra <strong>As suas definições</strong> › <strong>Contas ligadas</strong> › <strong>Navegadores</strong> e preencha <strong>Página inicial</strong>. Os proprietários e administradores da organização definem as páginas iniciais da organização e da equipa em <strong>Ligações da empresa</strong>, e podem bloqueá-las. Deixe o campo vazio para usar o nível acima."
+    ]
+  },
   "handoff": {
     "title": "Inicie sessão quando o agente devolver o navegador para você",
     "steps": [
@@ -85,12 +134,52 @@
       "Escolha o botão <strong>Devolver para</strong> com o nome do seu agente. Isso responde ao cartão para que o agente possa continuar."
     ]
   },
+  "reset": {
+    "title": "Terminar sessão e repor um navegador",
+    "text": [
+      "Uma reposição apaga todas as sessões iniciadas no navegador e volta a arrancá-lo sem separadores guardados. Não é possível remover um só site."
+    ],
+    "steps": [
+      "Para o seu navegador pessoal ou o navegador da equipa, abra a sua conversa consigo próprio, carregue em <strong>Navegador</strong> e escolha <strong>Pessoal</strong> ou <strong>Equipa</strong>. Para o navegador de um agente, também pode abrir o agente e depois <strong>Avançado</strong> → <strong>Acesso</strong>.",
+      "Feche o navegador, se estiver aberto.",
+      "Carregue em <strong>Terminar sessão e repor</strong> e confirme."
+    ],
+    "items": [
+      "Só você pode repor o seu navegador pessoal.",
+      "O navegador da equipa pode ser reposto por qualquer pessoa que tenha iniciado sessão num site nele, ou por um proprietário ou administrador da organização. A reposição afeta todos os agentes da equipa.",
+      "Uma reposição não termina a sua sessão nos próprios serviços. Para isso, use a página de segurança de cada serviço.",
+      "<strong>As suas sessões no navegador</strong>, em <strong>Contas ligadas</strong> › <strong>Navegadores</strong>, lista os serviços em que iniciou sessão e o navegador que guarda cada um."
+    ]
+  },
   "signIn": {
     "title": "Inícios de sessão e palavras-passe",
     "items": [
       "<strong>Inicie sessão uma vez.</strong> Abra a sua conversa consigo mesmo, carregue em <strong>Navegador</strong>, escolha <strong>Equipa</strong> e inicie sessão na conta da forma habitual. O Nessie pede-lhe que confirme que o início de sessão é partilhado com a equipa inteira. A partir daí, os agentes com acesso ao navegador trabalham nessa conta.",
       "<strong>O pessoal continua pessoal.</strong> Escolha <strong>Pessoal</strong> para as suas próprias contas. São usadas apenas nas suas conversas privadas com os seus próprios agentes.",
       "<strong>As palavras-passe ficam com as pessoas.</strong> Quando uma página precisa de uma palavra-passe ou de um código, o agente pede-lho com um cartão na conversa. O que escrever segue diretamente para o campo dessa página; o agente nunca o vê, e não fica guardado na conversa."
+    ]
+  },
+  "which": {
+    "title": "Escolha o seu navegador pessoal, o navegador da equipa ou uma janela privada",
+    "text": [
+      "Na sua conversa consigo próprio, carregue em <strong>Navegador</strong> e escolha um antes de carregar em <strong>Abrir navegador</strong>. <strong>Pessoal</strong> vem selecionado desde o início."
+    ],
+    "terms": [
+      {
+        "term": "Pessoal",
+        "meaning": "O seu próprio navegador nesta equipa. Os sites em que inicia sessão ficam com sessão iniciada para o seu Assistente Pessoal e para os seus agentes pessoais, nas suas conversas privadas, e para mais ninguém."
+      },
+      {
+        "term": "Equipa",
+        "meaning": "O navegador da equipa. Todos os agentes desta equipa podem usar os sites em que inicia sessão. Antes de assumir o controlo, o Nessie pergunta <strong>Partilhar as suas sessões com toda a equipa?</strong> Carregue em <strong>Partilhar com a equipa</strong> para continuar."
+      },
+      {
+        "term": "Privada",
+        "meaning": "Uma janela para um site em que não confia. Nada fica guardado: nem sessões nem separadores."
+      }
+    ],
+    "after": [
+      "Quando terminar num navegador que abriu por si, carregue em <strong>Concluído</strong>."
     ]
   },
   "words": {

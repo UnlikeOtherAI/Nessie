@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Documentazione",
     "categories": {
+      "tutorials": {
+        "label": "Esercitazioni",
+        "summary": "Percorsi guidati, passo dopo passo, dei primi lavori che un nuovo team svolge in Nessie."
+      },
+      "chat": {
+        "label": "Chat del team",
+        "summary": "Parla nei canali e nei messaggi diretti, chiamatevi a vicenda e tieni il passo con la posta e le conversazioni non lette."
+      },
       "agents": {
         "label": "Agenti",
         "summary": "Crea agenti, parla con loro e falli lavorare con pianificazioni ed eventi."
@@ -18,13 +26,21 @@
         "label": "Clienti e vendite",
         "summary": "Rispondi ai clienti su ogni canale, tieni il CRM e contatta le liste."
       },
+      "finance": {
+        "label": "Finanza",
+        "summary": "Tieni il libro di cassa, invia fatture, paga i fornitori, esegui le buste paga e chiudi il mese."
+      },
       "computers": {
         "label": "Computer",
         "summary": "Dai agli agenti un computer vero e falli girare sui modelli IA che già hai."
       },
+      "admin": {
+        "label": "Amministrazione",
+        "summary": "Gestisci persone, team, sicurezza, modelli IA e fatturazione della tua organizzazione."
+      },
       "connect": {
         "label": "Installa e collega",
-        "summary": "Installa Nessie, usa la sua API e collega ChatGPT, Claude e gli strumenti MCP."
+        "summary": "Installa Nessie, impara a orientarti, usa la sua API e collega ChatGPT, Claude e gli strumenti MCP."
       }
     },
     "menu": {
@@ -296,6 +312,226 @@
       "navLabel": "Posta in arrivo",
       "title": "Email e non letti in Posta in arrivo",
       "summary": "Collega le caselle, ordina e rispondi alle email, recupera le risposte e trasforma i messaggi in lavoro."
+    },
+    "financeGuide": {
+      "navLabel": "Finanza",
+      "title": "Tieni i registri del denaro del tuo team",
+      "summary": "Apri Finanza, accetta i termini, scegli chi può usare i libri e configura le tue attività."
+    },
+    "financeCash": {
+      "navLabel": "Libro di cassa",
+      "title": "Registra il denaro e conserva le ricevute",
+      "summary": "Aggiungi conti, registra le operazioni, archivia le ricevute, usa modelli e pianificazioni e correggi gli errori."
+    },
+    "financeBank": {
+      "navLabel": "Banca e riconciliazione",
+      "title": "Confronta i tuoi libri con la banca",
+      "summary": "Collega una banca per vedere i saldi, importa gli estratti conto, abbina le righe e chiudi il periodo."
+    },
+    "financeSuppliers": {
+      "navLabel": "Fornitori e fatture",
+      "title": "Tieni traccia delle fatture dei fornitori e di quanto devi",
+      "summary": "Aggiungi fornitori, registra fatture, pagamenti e note di credito, e vedi cosa è in scadenza."
+    },
+    "financeInvoicing": {
+      "navLabel": "Fatture e pagamenti",
+      "title": "Fattura i clienti e registra cosa pagano",
+      "summary": "Configura i dati del tuo emittente, emetti fatture e note di credito numerate, registra i pagamenti e vedi cosa deve ciascun cliente."
+    },
+    "financeLedger": {
+      "navLabel": "Libro mastro e report",
+      "title": "Tieni i libri, genera i report e chiudi il mese",
+      "summary": "Configura il libro mastro generale, registra le operazioni, leggi i report di cassa e contabili e invia al tuo commercialista i registri del mese."
+    },
+    "financePayroll": {
+      "navLabel": "Buste paga",
+      "title": "Elaborare le paghe",
+      "summary": "Configura datori di lavoro e ruoli per le buste paga, esegui e approva i pagamenti, emetti i cedolini e registra chi è stato pagato."
+    },
+    "financeCompliance": {
+      "navLabel": "Adempimenti e registri",
+      "title": "Tieni traccia delle scadenze e dei cambi nei registri",
+      "summary": "Tieni le scadenze di adempimento di ogni attività con promemoria, controlla i registri nazionali e scopri cosa chiede ciascun paese."
+    },
+    "financeAgents": {
+      "navLabel": "Agenti e approvazioni",
+      "title": "Usa agenti e programmi collegati con Finanza",
+      "summary": "Approva ciò che un programma propone, collega Xero, fai lavorare l’agente CFO e usa Finanza da Claude o ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Canali e messaggi",
+      "title": "Parla con il tuo team nei canali e nei messaggi diretti",
+      "summary": "Crea e unisciti ai canali, invia messaggi diretti, rispondi nei thread e scegli come rispondono gli agenti."
+    },
+    "callsGuide": {
+      "navLabel": "Chiamate",
+      "title": "Avvia e rispondi alle chiamate",
+      "summary": "Chiama le persone di una conversazione, rispondi o rifiuta le chiamate, e scegli Google Meet, Jitsi o Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Flussi di lavoro",
+      "title": "Esegui una serie fissa di passaggi con un flusso di lavoro",
+      "summary": "Disegna, prova, installa ed esegui flussi di lavoro in Nessie, avviali automaticamente e correggi un’esecuzione fallita."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Elaborazioni in serie",
+      "title": "Scorri un elenco con un’elaborazione in serie",
+      "summary": "Dai a un modello un file o un elenco di voci, fallo lavorare una alla volta e conserva ogni risultato."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Email e firme",
+      "title": "Configura gli indirizzi email aziendali e le firme",
+      "summary": "Aggiungi gli indirizzi email del team, scegli chi li usa e dai alle email in uscita una firma aziendale."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Numeri di telefono",
+      "title": "Gestisci numeri di telefono, SMS e chiamate",
+      "summary": "Aggiungi un numero di telefono aziendale, scegli chi risponde ai suoi SMS e alle sue chiamate, e controlla quanto costano le chiamate."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Moduli di contatto",
+      "title": "Ricevere messaggi con un modulo di contatto",
+      "summary": "Crea un modulo di contatto per il tuo sito web e leggi i messaggi che le persone inviano attraverso di esso."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Fare ricerca con DeepWater",
+      "title": "Fai una ricerca su una domanda con DeepWater",
+      "summary": "Concorda con DeepWater cosa ricercare, segui i suoi progressi, poi leggi il rapporto e controlla le sue fonti nei Documenti."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Modelli IA e costi",
+      "title": "Scegli i modelli IA e vedi quanto costano",
+      "summary": "Su cosa girano e quanto costano i livelli di ciascun modello, dove girano i modelli, chi può scegliere un livello, e come usare il tuo piano IA o il tuo computer."
+    },
+    "connectionsGuide": {
+      "navLabel": "Connessioni e strumenti",
+      "title": "Gestisci connessioni, app e strumenti aziendali",
+      "summary": "Per gli amministratori: vedi cosa ha collegato l’azienda, blocca o richiedi app, e scegli quali strumenti possono usare gli agenti."
+    },
+    "personalAssistant": {
+      "navLabel": "Assistente personale",
+      "title": "Lavora con il tuo Assistente personale",
+      "summary": "Chiedi al tuo assistente di trovare, scrivere, pianificare e seguire le cose, con i tuoi permessi."
+    },
+    "teamsGuide": {
+      "navLabel": "Team e organizzazione",
+      "title": "Gestisci la tua organizzazione e i suoi team",
+      "summary": "Crea e rinomina i team, imposta logo, fuso orario e tema dell’organizzazione, usa un indirizzo tuo per il team ed elimina un team."
+    },
+    "securityGuide": {
+      "navLabel": "Sicurezza",
+      "title": "Proteggi il tuo account e il tuo team",
+      "summary": "Gestisci le sessioni, le chiavi di accesso e i programmi abbinati, controlla il registro delle attività e regola la condivisione dei documenti tramite link."
+    },
+    "deepTestGuide": {
+      "navLabel": "Revisioni di sicurezza DeepTest",
+      "title": "Esegui una revisione di sicurezza di un repository",
+      "summary": "Verifica la tua identità, firma l’accordo, fai rivedere un repository a DeepTest e leggi ciò che trova."
+    },
+    "desktopAppGuide": {
+      "navLabel": "App desktop",
+      "title": "Usa Nessie Desktop su Mac o PC Windows",
+      "summary": "Installa l’app desktop di Nessie, vedi cosa aggiunge rispetto al browser, e aggiornala, distribuiscila o rimuovila."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Collega Google Workspace",
+      "summary": "Collega il tuo account Google e scegli cosa possono fare gli agenti in Gmail, Calendar, Meet, Contatti, Drive, Docs, Sheets e Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Rispondi ai clienti",
+      "title": "Rispondi ai clienti da un’unica casella",
+      "summary": "Metti una bolla di chat sul tuo sito web, lascia che un agente risponda dalle tue note, poi prendi in carico la conversazione e rispondi nella posta in arrivo di Clienti."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Scrivi a un elenco di contatti",
+      "title": "Invia un messaggio a un elenco di contatti",
+      "summary": "Aggiungi contatti a un elenco, scrivi un’email, controlla chi la riceverà, inviala e verifica cosa è stato inviato."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Invia una newsletter",
+      "title": "Invia la tua prima newsletter",
+      "summary": "Configura un mittente e un modulo di iscrizione, progetta un’email, provala, inviala e leggi i risultati."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Crea il tuo primo agente",
+      "title": "Crea il tuo primo agente e assegnagli un compito",
+      "summary": "Crea un agente, aggiungilo a un canale, chiedigli una cosa e leggi la sua risposta."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Pianifica un agente",
+      "title": "Fai fare a un agente qualcosa secondo una pianificazione",
+      "summary": "Fai pubblicare a un agente un riepilogo ogni mattina feriale, provalo una volta e trova le sue esecuzioni."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Approva il lavoro di un agente",
+      "title": "Fai chiedere a un agente prima di agire",
+      "summary": "Fai scrivere a un agente email che partono solo quando le approvi, e trova le tue decisioni passate."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Agenti del sito",
+      "title": "Aggiungi un agente del sito al tuo sito web",
+      "summary": "Configura un assistente chat per il tuo sito, installa il suo script, controlla chi può usarlo e insegnagli le procedure."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Invia una fattura",
+      "title": "Invia la tua prima fattura e registra il suo pagamento",
+      "summary": "Configura la tua attività, emetti e invia via email una fattura, e registra il denaro quando arriva."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Tieni un libro di cassa",
+      "title": "Tieni un libro di cassa e confrontalo con la banca",
+      "summary": "Aggiungi un conto, registra due operazioni con una ricevuta, poi importa, abbina e chiudi un estratto conto bancario."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Usa Nessie da Claude",
+      "title": "Usa Nessie da Claude",
+      "summary": "Collega Claude a Nessie, scegli cosa può fare, chiedigli del lavoro del tuo team e fagli creare un ticket."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Pianifica il lavoro su una bacheca",
+      "title": "Pianifica il lavoro su una bacheca e affida un ticket a un agente",
+      "summary": "Crea un progetto e una bacheca, aggiungi tre ticket, spostane uno e fai lavorare un agente su un altro."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Condividi i tuoi documenti",
+      "title": "Metti i tuoi documenti dove il team e gli agenti possono usarli",
+      "summary": "Crea uno spazio condiviso, aggiungi una pagina e un file, fai entrare un collega e un agente, e fai una domanda."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatizza con un flusso di lavoro",
+      "title": "Automatizza una routine con un flusso di lavoro",
+      "summary": "Disegna un flusso di lavoro in due passaggi che legge una pagina web e fa riassumere da un agente, poi provalo ed eseguilo."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Configura il tuo team",
+      "title": "Configura il tuo team e invita le persone",
+      "summary": "Dai un nome al tuo team, dagli un’immagine, invita due colleghi e imposta il tuo profilo."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Avvia un canale",
+      "title": "Avvia un canale, parla e chiama",
+      "summary": "Crea un canale, aggiungi persone, rispondi in un thread, invia un messaggio diretto e avvia una chiamata."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modelli e costo",
+      "title": "Scegli i livelli dei modelli IA e controlla il costo",
+      "summary": "Confronta i livelli dei modelli, limita quelli costosi, imposta il livello di un agente e vedi cosa è stato usato."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Collega un computer",
+      "title": "Collega un Nessie Computer e lascia che un agente lo usi",
+      "summary": "Installa Nessie Computer su un Mac o PC Windows, lascia che un agente lo usi e vedi lì il file che l’agente prepara."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Scrivi codice per un ticket con un agente",
+      "title": "Fai scrivere codice a un agente per un ticket",
+      "summary": "Scrivi un ticket, fai avviare a un agente una sessione di coding sul tuo computer, seguila e rivedi la pull request."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Usa un tuo modello IA",
+      "title": "Fai girare un agente su un modello sul tuo computer",
+      "summary": "Fai girare un piccolo modello con Ollama sul tuo computer, sceglilo per un agente e verifica che sia il tuo computer a scrivere la risposta."
     }
   }
 }

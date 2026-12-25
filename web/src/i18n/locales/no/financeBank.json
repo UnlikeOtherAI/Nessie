@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Sjekk regnskapet mot banken",
+    "text": [
+      "Avstemming viser at kassaboken og banken stemmer overens. Du importerer en kontoutskrift, matcher hver linje mot en registrert post og avslutter perioden. Du kan også koble til en bank for å se saldoene og de siste transaksjonene."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Økonomi</strong> › <strong>Bankavstemming</strong>, med fanene <strong>Ikke-matchede linjer</strong>, <strong>Matchede linjer</strong> og <strong>Kontoutskrifter</strong>.",
+      "Fra en konto under <strong>Økonomi</strong> › <strong>Kontoer</strong> velger du <strong>Bankavstemming</strong>.",
+      "<strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Bankforbindelser</strong>, eller knappen <strong>Bankforbindelser</strong> på <strong>Kontoer</strong> og <strong>Bankavstemming</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "text": [
+      "Legg til kontoen i <financeCash>kassaboken</financeCash>. Matching, import og tilkobling av en bank krever rollen <strong>Regnskapsfører</strong>; en leser kan bare se. Hvis teamet ditt har mer enn én virksomhet, viser disse sidene standardvirksomheten."
+    ]
+  },
+  "connect": {
+    "title": "Koble til en bank for å se saldoene",
+    "text": [
+      "En tilkobling er skrivebeskyttet. Den legger ikke til poster i kassaboken din eller linjer i en kontoutskrift, så du må fortsatt avstemme med en importert fil."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Bankforbindelser</strong>.",
+      "Velg <strong>Legg til den første bankforbindelsen</strong> eller <strong>Legg til bankforbindelse</strong>.",
+      "Bruk <strong>Søk land eller banker</strong>, eller velg et land eller <strong>Alle banker</strong>, og velg banken din.",
+      "Godkjenn skrivebeskyttet tilgang i finAPI. Når du kommer tilbake, viser tabellen <strong>Bank</strong>, <strong>Tilkoblede kontoer</strong> og <strong>Status</strong>.",
+      "Åpne tilkoblingen for å se de siste transaksjonene, opptil 100 fra de siste 30 dagene. Velg <strong>Oppdater bankdata</strong> for å oppdatere dem."
+    ],
+    "after": [
+      "Statusene er <strong>Venter på bankens samtykke</strong>, <strong>Samtykkelenken er utløpt</strong>, <strong>Sjekker bankens samtykke</strong>, <strong>Tilkoblet</strong> og <strong>Kobler fra</strong>. Personen som startet en tilkobling kan bruke <strong>Fortsett i banken</strong> eller <strong>Kontroller tilkobling</strong> for å fullføre den.",
+      "<strong>Koble fra</strong> stopper tilgangen og fjerner de lagrede saldoene og transaksjonene fra teamet ditt. Det krever en egen tillatelse som rollen Regnskapsfører ikke har.",
+      "Der bankforbindelser ikke er satt opp i installasjonen din, sier Økonomi at leverandøren ikke er tilgjengelig."
+    ]
+  },
+  "import": {
+    "title": "Importer en kontoutskrift",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Bankavstemming</strong> og velg <strong>Importer kontoutskrift</strong>.",
+      "Velg <strong>Konto</strong> og skriv inn <strong>Sluttdato for kontoutskrift</strong> og <strong>Bankens sluttsaldo</strong>.",
+      "Legg til <strong>CSV-fil for kontoutskrift</strong>, eller velg <strong>Lim inn CSV i stedet</strong>. Filen kan være opptil 512 KB og 1 000 rader, lagret som UTF-8.",
+      "Velg <strong>Gjennomgå import</strong>. Hver rad merkes <strong>Ny linje</strong> eller <strong>Allerede lagret</strong>, og feil listes. Rett filen og gjennomgå den på nytt ved behov.",
+      "Velg <strong>Importer kontoutskrift</strong>. De nye linjene vises under <strong>Ikke-matchede linjer</strong>."
+    ],
+    "after": [
+      "Kolonnene er <code>reference,date,description,amount</code>, med datoer som <code>YYYY-MM-DD</code> og desimalpunktum i beløp. Penger inn er positive, og penger ut er negative.",
+      "For en periode uten aktivitet laster du opp en fil med bare kolonneoverskriftene. Bruk en sluttdato i den åpne perioden som ennå ikke har en kontoutskrift for den kontoen, og sluttsaldoen fra forrige kontoutskrift, eller kontoens åpningssaldo for den første kontoutskriften.",
+      "Hvis den samme filen allerede er lagret, velg <strong>Vis kontoutskrift</strong>."
+    ]
+  },
+  "match": {
+    "title": "Match linjer i kontoutskriften",
+    "steps": [
+      "Under <strong>Ikke-matchede linjer</strong> åpner du en linje. <strong>Kvalifiserte transaksjoner</strong> er poster på samme konto med samme beløp med fortegn.",
+      "Velg posten og velg <strong>Match transaksjon</strong> i vinduet som åpnes.",
+      "Hvis én linje dekker flere poster, for eksempel en overføring og gebyret for den, velger du <strong>Kombiner transaksjoner</strong>. Velg to eller flere ikke-matchede poster som summerer nøyaktig til linjen.",
+      "Velg <strong>Match valgte transaksjoner</strong> og bekreft. Linjen flyttes til <strong>Matchede linjer</strong>."
+    ],
+    "after": [
+      "Hvis ingenting passer, velg <strong>Åpne Transaksjoner</strong> og registrer posten først. For å angre en matching, åpne linjen og velg <strong>Fjern matching</strong>. I en lukket kontoutskrift må du åpne den igjen først."
+    ]
+  },
+  "close": {
+    "title": "Lukk en kontoutskrift",
+    "steps": [
+      "Åpne fanen <strong>Kontoutskrifter</strong> og velg kontoutskriften. Den viser <strong>Bokført saldo</strong>, <strong>Differanse</strong> og det som fortsatt ikke er matchet.",
+      "Bruk <strong>Gjennomgå ikke-matchede linjer</strong> for å håndtere det som er igjen.",
+      "Når hver linje og hver transaksjon fram til sluttdatoen er matchet og differansen er null, velg <strong>Lukk kontoutskrift</strong>. Den endres fra <strong>Åpen</strong> til <strong>Lukket</strong>."
+    ],
+    "after": [
+      "Hvis sluttdatoen eller sluttsaldoen er feil, velg <strong>Rett opplysninger for kontoutskrift</strong> og oppgi en <strong>Årsak</strong>. <strong>Last ned original CSV</strong> gir deg filen du importerte."
+    ]
+  },
+  "reopen": {
+    "title": "Åpne en lukket kontoutskrift igjen",
+    "steps": [
+      "Åpne den siste lukkede kontoutskriften for kontoen. Åpne eventuelle senere først.",
+      "Velg <strong>Åpne kontoutskrift igjen</strong>, skriv inn en <strong>Årsak</strong> og bekreft. Du kan nå endre matcher og poster i perioden.",
+      "Lukk kontoutskriften igjen når den stemmer."
+    ],
+    "after": [
+      "<strong>Kontoutskriftshistorikk</strong> beholder det som ble endret."
+    ]
+  },
+  "history": {
+    "title": "Se hvem som endret en matching",
+    "steps": [
+      "Åpne kontoutskriftslinjen.",
+      "Åpne <strong>Matchhistorikk</strong>. Den viser <strong>Før</strong> og <strong>Etter</strong> for hver endring, bruker-ID-en og tidspunktet.",
+      "Velg <strong>Vis transaksjon</strong> for å åpne en post."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Kontoutskriftslinje",
+        "meaning": "En rad fra bankens fil."
+      },
+      {
+        "term": "Matchet",
+        "meaning": "Linjen er knyttet til én eller flere poster i kassaboken."
+      },
+      {
+        "term": "Bokført saldo",
+        "meaning": "Saldoen kassaboken din viser på kontoutskriftens sluttdato."
+      },
+      {
+        "term": "Differanse",
+        "meaning": "Forskjellen mellom bankens sluttsaldo og den bokførte saldoen."
+      },
+      {
+        "term": "Lukket",
+        "meaning": "Perioden er ferdig. Matchingene er låst til kontoutskriften åpnes igjen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Når et program eller en agent ber om å endre en matching eller en kontoutskrift, godkjenner en person det. Se <financeAgents>Xero, agenter og godkjenninger</financeAgents>."
+    ]
+  }
+}

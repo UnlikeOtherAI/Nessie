@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "X’se tagħmel",
+    "text": [
+      "Int se tikseb aġent li jippubblika sommarju qasir fil-channel #kitchen tal-kafè kull filgħodu ta’ ġurnata tax-xogħol. Fl-aħħar ikollok skeda li ttestjajt darba, u tkun taf fejn huma elenkati t-tmexxijiet tagħha."
+    ],
+    "items": [
+      "Aġent li diġà jinsab f’channel. Dan it-tutorjal juża Kittieb tal-menu f’#kitchen minn <firstAgent>Oħloq l-ewwel aġent tiegħek</firstAgent>.",
+      "Kun sid jew amministratur tal-organizzazzjoni. Dan hu meħtieġ biex timxi l-iskeda b’idejk mill-paġna tal-aġent. Ara <roles>livelli ta’ aċċess</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Itlob l-iskeda",
+    "steps": [
+      "Iftaħ il-channel #kitchen u ibgħat messaġġ ordinarju, per eżempju: “Ftit ħabaq għadu fadal. Min jista’ jordna aktar?” Issa s-sommarju għandu xi ħaġa x’jirrapporta.",
+      "Ikteb @, agħżel Kittieb tal-menu mil-lista u żid: “Kull ġurnata tax-xogħol fis-8:00, ippubblika hawn sommarju qasir ta’ dak li nkiteb f’dan il-channel mill-aħħar ġurnata tax-xogħol, u elenka kull mistoqsija li ma wieġbitx ħadd. Semmi l-iskeda Sommarju tal-kcina.” Agħfas <strong>Ibgħat il-messaġġ</strong>.",
+      "Aqra t-tweġiba. Kittieb tal-menu jgħid li l-iskeda ġiet salvata u meta tmexxi l-ewwel darba. Jekk jistaqsi xi ħaġa, bħaż-zona taż-żmien tiegħek, wieġbu."
+    ],
+    "after": [
+      "Għax int talbitha, l-iskeda hija privata għalik: titmexxa bl-aċċess tiegħek, u int biss tarha u tista’ tibdilha."
+    ]
+  },
+  "review": {
+    "title": "2. Iċċekkja x’inħażen",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong>, imbagħad <strong>Aġenti</strong>, agħżel <strong>Kondiviż</strong> u agħżel Kittieb tal-menu. Il-paġna tiegħu tinfetaħ.",
+      "Agħżel <strong>Triggers</strong>. Trigger msejjaħ Sommarju tal-kcina jidher fil-lista.",
+      "Agħfas l-isem tiegħu. Il-paġna tat-trigger turi meta jitmexxa u l-<strong>Il-ħin li jmiss</strong>, li għandu jkun 8:00 fl-ewwel ġurnata tax-xogħol li jmiss."
+    ]
+  },
+  "test": {
+    "title": "3. Immexxih darba",
+    "steps": [
+      "Fuq il-paġna tat-trigger, agħfas <strong>Mexxi issa</strong>. Linja taħt <strong>Konsenji reċenti</strong> turi t-tentattiv, u <strong>Kkonsenjat</strong> ifisser li Kittieb tal-menu beda x-xogħol.",
+      "Mur lura għal #kitchen u stenna l-post. Għandu jsemmi l-mistoqsija dwar il-ħabaq bħala mhux imwieġba."
+    ],
+    "after": [
+      "Kull tmexxija ta’ wara titżied f’<strong>Konsenji reċenti</strong> fl-istess paġna."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "L-iskeda taħdem meta <strong>Konsenji reċenti</strong> turi t-tmexxija tat-test tiegħek u s-sommarju jinsab f’#kitchen. Jekk le, iċċekkja dan."
+    ],
+    "items": [
+      "Il-konsenja tgħid <strong>Falla</strong> jew <strong>Imqabbeż</strong>. Aqra r-raġuni ħdejha. Ara <history>għaliex trigger ġera jew ma ġarax</history>.",
+      "M’hemm ebda trigger Sommarju tal-kcina. Kittieb tal-menu ma salvax l-iskeda. Ibgħat it-talba mill-ġdid bil-jum, il-ħin u dak li għandu jippubblika. Ara <conversation>skeda minn konversazzjoni</conversation>."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<manage>Ipawża, ibdel jew ħassar it-trigger</manage>. Ipawżah issa jekk għamiltu biss biex tipprova dan.",
+      "<types>Ara x’iħalli aġent iqum</types>.",
+      "<approvals>Agħmel lil aġent jistaqsi qabel ma jaġixxi</approvals>."
+    ]
+  }
+}

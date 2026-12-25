@@ -2,7 +2,7 @@
   "what": {
     "heading": "Šta je API",
     "oneApi": "Nessie HTTP API vraća JSON. Koristite ovdje opisane rute i formate zahtjeva za integracije koje se prijavljuju kao osoba.",
-    "versioning": "Ovdje opisane HTTP rute koriste <code>/api</code> bez segmenta verzije. Udaljeni MCP klijenti koriste <code>POST /mcp</code> i njegove dokumente za otkrivanje."
+    "versioning": "Većina ruta nalazi se pod <code>/api/v1/</code>, iza kojeg slijedi naziv odjeljka, na primjer <code>tasks</code> ili <code>knowledge</code>. Prijava, provjere zdravlja i prijemnici za vanjske servise nalaze se pod <code>/api</code> bez segmenta verzije. Udaljeni MCP klijenti koriste <code>POST /mcp</code> i njegove dokumente za otkrivanje."
   },
   "baseUrl": {
     "heading": "Osnovni URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autentifikacija",
     "intro": "Svaki zahtjev izvan malog skupa namjerno javnih ruta nosi pristupni token u standardnom zaglavlju:",
-    "token": "API izdaje kratkotrajni token sesije nakon prijave. Koristite taj token kao bearer akreditiv i po potrebi obnovite sesiju. <strong>Pristupni ključevi</strong> u Nessieju čuvaju tajne za alate i integracije. Za pristup HTTP API-ju koristite tok prijave u nastavku.",
+    "token": "API izdaje kratkotrajni token sesije nakon prijave. Koristite taj token kao svoje bearer vjerodajnice i obnavljajte sesiju po potrebi. Nema ličnog API ključa: program koji djeluje kao vi prijavljuje se kao vi. Ekran <strong>Pristupni ključevi</strong> u Nessie-ju čuva vjerodajnice koje agenti i alati koriste za pristup drugim servisima. Ne pravi ključeve za ovaj API. Slanje događaja preko webhooka koristi vlastite ključeve, opisane pod <hooks>Slanje događaja u Nessie</hooks>.",
     "getting": {
       "heading": "Dobijanje tokena",
       "session": "<code>POST /api/auth/session</code> kreira sesiju. Odgovara pristupnim tokenom i identitetom pozivaoca, a obnavljajući token postavlja kao zasebni HTTP-only kolačić.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Vjerodajnice koje nisu tokeni sesije",
-      "body": "Postoje još dvije vjerodajnice tipa nosioca, i nijedna nije ključ opšte namjene. Vjerodajnica glasovnog uređaja prihvata se samo na rutama glasovnog poziva; vjerodajnica pristupa agenta prihvata se samo na MCP endpointu. Predstavljanje bilo koje od njih bilo gdje drugdje odbija se sa <code>403</code> koji imenuje vjerodajnicu, a ne ponavlja se kao slabija sesija — pogledajte <mcp>MCP i povezani alati</mcp> za način izdavanja vjerodajnice agenta."
+      "body": "Vjerodajnice glasovnog uređaja i vjerodajnice za pristup agenta su također bearer vjerodajnice, i nijedna nije ključ opće namjene. Vjerodajnica glasovnog uređaja prihvata se samo na rutama za glasovne pozive; vjerodajnica pristupa agenta prihvata se samo na MCP krajnjoj tački. Ako se bilo koja pošalje bilo gdje drugdje, odbija se s <code>403</code> koji navodi vjerodajnicu, a ne pokušava ponovo kao slabija sesija. Pogledajte <mcp>MCP i povezani alati</mcp> za to kako se izdaje vjerodajnica agenta. Webhookovi imaju vlastite ključeve, koji rade samo na <hooks>njihovim adresama za primanje</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Porodica",
       "prefix": "Prefiks",
-      "covers": "Šta obuhvata"
+      "covers": "Šta obuhvata",
+      "who": "Ko je može pozvati"
     },
     "rows": {
       "agents": {
         "covers": "Definicije agenata, njihova vezivanja za kanale, razgovori, obaveze i status.",
-        "family": "Agenti"
+        "family": "Agenti",
+        "who": "Članovi, za agente koje mogu vidjeti. Izmjene zavise od vaših prava nad agentom."
       },
       "approvals": {
         "covers": "Red radnji koje agent ne smije preduzeti samostalno, i jedan poziv koji ih razrješava.",
-        "family": "Odobrenja"
+        "family": "Odobrenja",
+        "who": "Članovi koji smiju odlučivati o zahtjevu."
       },
       "audit": {
-        "covers": "Revizijski trag organizacije s heš-lancem, s krajnjom tačkom za provjeru. Vlasnici i administratori.",
-        "family": "Revizija"
+        "covers": "Revizijski trag organizacije povezan heš lancem, s krajnjom tačkom za provjeru.",
+        "family": "Revizija",
+        "who": "Vlasnici i administratori organizacije."
       },
       "auth": {
         "covers": "Prijava, obnavljanje, odjava, trenutni identitet, sesije same osobe.",
-        "family": "Autentifikacija"
+        "family": "Autentifikacija",
+        "who": "Rute za prijavu su otvorene. Ostale djeluju na vašu vlastitu prijavu."
       },
       "calls": {
         "covers": "Pozivi unutar kanala, i sesija glasovnog asistenta, transkript i tokeni uređaja.",
-        "family": "Pozivi i glas"
+        "family": "Pozivi i glas",
+        "who": "Članovi, za kanale u kojima su."
       },
       "channels": {
         "covers": "Model razgovora: kanali sadrže niti, niti sadrže poruke, odgovori se gnijezde pod korijenom.",
-        "family": "Kanali i niti"
+        "family": "Kanali i niti",
+        "who": "Članovi, za kanale koje mogu vidjeti."
       },
       "connectedTools": {
         "covers": "MCP serveri kojima ova instanca šalje zahtjeve. Pogledajte <mcp>MCP i povezani alati</mcp>.",
-        "family": "Povezani alati"
+        "family": "Povezani alati",
+        "who": "Članovi, u okviru onoga čime mogu upravljati."
       },
       "cost": {
-        "covers": "Obračun tokena i troškova, budžeti i trajanja pokretanja; zasebno, krediti i dopune. Vlasnici i administratori.",
-        "family": "Troškovi i upotreba"
+        "covers": "Obračun tokena i troškova, budžeti i trajanja pokretanja; posebno, planovi, krediti i dopune.",
+        "family": "Troškovi i upotreba",
+        "who": "Glavna knjiga: samo operateri platforme. Naplata: prijavljene osobe, u okviru onoga što servis naplate dozvoljava."
       },
       "executors": {
         "covers": "Računari na kojima agenti rade, njihova okruženja i kanal preko kojeg se Nessie Computer povezuje.",
-        "family": "Računari"
+        "family": "Računari",
+        "who": "Osobe s kojima je računar podijeljen. Nessie Computer se povezuje sa vlastitom vjerodajnicom."
       },
       "health": {
-        "covers": "Živost i spremnost, obje javne. <code>/api/health/ready</code> provjerava i bazu podataka.",
-        "family": "Zdravlje"
+        "covers": "Živost i spremnost. <code>/api/health/ready</code> također provjerava bazu podataka.",
+        "family": "Zdravlje",
+        "who": "Svako."
       },
       "knowledge": {
         "covers": "Prostori verzionisanih stranica i datoteka, s komentarima, povratnim vezama i pretragom.",
-        "family": "Znanje"
+        "family": "Znanje",
+        "who": "Članovi, za ono što je podijeljeno s njima."
       },
       "mail": {
         "covers": "Povezana sandučad, sandučad agenata i nacrti koje je agent napisao da ih osoba odobri.",
-        "family": "Pošta"
+        "family": "Pošta",
+        "who": "Vlasnik sandučeta i osobe s kojima je podijeljeno."
       },
       "organisation": {
-        "covers": "Administracija zakupca, tima i članstva, uključujući pozivnice.",
-        "family": "Organizacija i timovi"
+        "covers": "Administracija organizacije, tima i članstva, uključujući pozivnice.",
+        "family": "Organizacija i timovi",
+        "who": "Članovi mogu čitati dijelove. Vlasnici i administratori ga upravljaju."
       },
       "projects": {
-        "covers": "Praćenje rada: table i kolone pod projektom, zadaci na njima, iteracije nad njima.",
-        "family": "Projekti i table"
+        "covers": "Praćenje rada: table i kolone pod projektom, i zadaci na njima.",
+        "family": "Projekti i table",
+        "who": "Članovi, za projekte koje mogu otvoriti."
       },
       "runs": {
         "covers": "Aktivna pokretanja agenata: otkaži, nastavi, ponovo pokreni, veži za računar.",
-        "family": "Pokretanja"
+        "family": "Pokretanja",
+        "who": "Članovi koji mogu vidjeti pokretanje. Zaustavljanje ili promjena traži prava nad njim."
       },
       "search": {
         "covers": "Jedna pretraga u odabranom timu koja vraća samo ono što smijete čitati i navodi šta je pretražila.",
-        "family": "Pretraga"
+        "family": "Pretraga",
+        "who": "Članovi."
       },
       "secrets": {
         "covers": "Pohrana vjerodajnica samo za upis, s eksplicitnim dodjelama, i slojevite vrijednosti konfiguracije.",
-        "family": "Tajne i postavke"
+        "family": "Tajne i postavke",
+        "who": "Članovi za vlastite stavke. Zajedničke traže prava nad tim timom ili agentom."
       },
       "triggers": {
         "covers": "Rasporedi i webhook-ovi koji pokreću rad agenata, s njihovom historijom aktiviranja.",
-        "family": "Okidači"
+        "family": "Okidači",
+        "who": "Članovi, za okidače koje mogu vidjeti. Izmjene traže prava nad okidačem."
       },
       "uploads": {
         "covers": "Prvo otpremite datoteku, zatim vežite vraćeni ID za poruku.",
-        "family": "Otpremanja"
+        "family": "Otpremanja",
+        "who": "Članovi."
+      },
+      "agentLibrary": {
+        "covers": "Prodavnica agenata, šabloni agenata i vještine koje agenti mogu koristiti.",
+        "family": "Biblioteka agenata",
+        "who": "Članovi. Neke izmjene traže administratore ili operatere platforme."
+      },
+      "workPlanning": {
+        "covers": "Povezane spoljne table, ciljevi, grupni skupovi zadataka i zajedničke table.",
+        "family": "Planiranje rada",
+        "who": "Članovi, za projekte koje mogu otvoriti."
+      },
+      "workflows": {
+        "covers": "Definicije tokova rada, instalacije i pokretanja.",
+        "family": "Tokovi rada",
+        "who": "Članovi. Neke izmjene traže prava za upravljanje tokovima rada."
+      },
+      "events": {
+        "covers": "Objavljivanje imenovanog događaja. Pogledajte <hooks>Slanje događaja u Nessie</hooks>.",
+        "family": "Događaji",
+        "who": "Vlasnici i administratori organizacije."
+      },
+      "policy": {
+        "covers": "Pravila i provjere onoga što je dozvoljeno.",
+        "family": "Pravila pristupa",
+        "who": "Pravila: operateri platforme. Provjera vlastitog pristupa: članovi."
+      },
+      "receivers": {
+        "covers": "Adrese koje primaju isporuke iz drugih sistema. Pogledajte <hooks>Slanje događaja u Nessie</hooks>.",
+        "family": "Dolazni webhookovi",
+        "who": "Svako ko ima webhookov ključ, potpis ili tajnu adresu."
+      },
+      "people": {
+        "covers": "Profili, statusi, nadzor i zaštita.",
+        "family": "Osobe",
+        "who": "Članovi. Neki dijelovi ograničeni su na osobu, njenog nadzornika ili recenzenta."
+      },
+      "clientWork": {
+        "covers": "Razgovori s kupcima, kontakti, kupci, uvozi i Outbox.",
+        "family": "Kupci",
+        "who": "Članovi s pristupom Klijentima, za ono što im dozvoljavaju pravila pristupa."
+      },
+      "clientChannels": {
+        "covers": "Povezani kanali kupaca, website chat, agenti sajta i podešavanje dobavljača.",
+        "family": "Kanali klijenata",
+        "who": "Članovi s pravima nad kanalom. Neka podešavanja traže vlasnike ili administratore."
+      },
+      "crm": {
+        "covers": "CRM zapisi, profili, prijedlozi i sinhronizacija s HubSpot-om.",
+        "family": "CRM sinhronizacija",
+        "who": "Članovi s pristupom zapisima."
+      },
+      "calendars": {
+        "covers": "Nessie kalendari i povezani Google nalozi.",
+        "family": "Kalendari i Google",
+        "who": "Osoba koja je povezala nalog i osobe s kojima je kalendar podijeljen."
+      },
+      "phone": {
+        "covers": "Brojevi, podešavanje tekstualnih poruka i glas.",
+        "family": "Telefon i poruke",
+        "who": "Članovi s pravima nad brojem. Kupovina i podešavanje dodatno su ograničeni."
+      },
+      "finance": {
+        "covers": "Gotovina, fakturisanje, dobavljačke fakture, glavna knjiga, plate i porez.",
+        "family": "Finansije",
+        "who": "Osobe kojima je dat pristup Finansijama. Svaka radnja se provjerava prema njihovim dozvolama."
+      },
+      "tables": {
+        "covers": "Šeme, redovi, sačuvani prikazi i uvozi za timske baze podataka, gdje je uključeno.",
+        "family": "Tabele tima",
+        "who": "Članovi, za tabele koje mogu čitati ili mijenjati."
+      },
+      "models": {
+        "covers": "Dobavljači, modeli, usmjeravanje, nivoi, lične pretplate na modele i lokalni modeli.",
+        "family": "AI modeli",
+        "who": "Dobavljači, modeli i usmjeravanje: vlasnici i administratori organizacije. Pretplate: svaka osoba za sebe."
+      },
+      "apps": {
+        "covers": "Prodavnica aplikacija, veze s aplikacijama, proizvodi i alati.",
+        "family": "Aplikacije i alati",
+        "who": "Članovi za vlastite veze. Zajednički alati i odobrenja traže vlasnike ili administratore."
+      },
+      "dashboards": {
+        "covers": "Kontrolne table, vidžeti i njihovi izvori podataka.",
+        "family": "Kontrolne ploče",
+        "who": "Članovi, za kontrolne table podijeljene s njima."
+      },
+      "devSessions": {
+        "covers": "Sesije kodiranja i sesije pregledača koje rade na računaru.",
+        "family": "Kodiranje i pregledači",
+        "who": "Vlasnik računara i osobe s kojima je računar podijeljen."
+      },
+      "platform": {
+        "covers": "Operacije na nivou cijele instalacije, objave i podešavanje push obavještenja.",
+        "family": "Rad platforme",
+        "who": "Operateri platforme."
+      },
+      "publicForms": {
+        "covers": "Skripta agenta sajta, prijava na newsletter, kontakt obrasci i website chat.",
+        "family": "Javni sajt",
+        "who": "Posjetioci sajta, u okviru provjera svake rute."
       }
     },
-    "rights": "Prava se provode po ruti, a ne po porodici. Uopšteno: dnevnik revizije, knjiga troškova, pravila politike i kontrolna ravan zaključivanja su površine za vlasnike i administratore organizacije, dok su razgovori, projekti, znanje i odobrenja otvoreni svakom članu i sužavaju se prema onome što taj član zaista može vidjeti."
+    "rights": "Prava se provjeravaju po ruti, a ne po porodici, pa je posljednja kolona sažetak. Izabrani tim je granica podataka: zahtjev s prijavom radi unutar jednog tima, a biti vlasnik organizacije ne otvara sadržaj drugog tima. Operater platforme je osoba koja vodi instalaciju, što nije isto što i vlasnik organizacije."
   },
   "examples": {
     "heading": "Primjeri",
@@ -208,6 +328,32 @@
       "created": "Nova poruka je <code>201</code>:",
       "replay": "Ponavljanje istog ključa za idempotentnost odgovara sa <code>200</code> i originalnom porukom i praznim <code>pendingAgentInvites</code>, jer je prvi pokušaj već obavio obavještavanje i slanje koje niz opisuje.",
       "refusals": "Dva odbijanja na ovoj ruti vrijedi posebno obraditi. Sadržaj iznad granice dužine poruke je <code>413 MESSAGE_TOO_LARGE</code>, a ispravan odgovor je otpremiti tekst kao datoteku. Sadržaj koji po strukturi liči na vjerodajnicu je <code>422 SECRET_INTERCEPTED</code> — server odbija prije nego što se poruka sačuva, pošalje ili zabilježi, a vjerodajnica pripada u <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Slanje događaja u Nessie",
+    "intro": "Postoje tri načina da drugi sistem kaže Nessie-ju da se nešto dogodilo. Birajte prema tome što treba da se desi dalje: poslati poruku u kanal, pokrenuti agenta, ili podići imenovani događaj na koji može reagovati svaki odgovarajući okidač.",
+    "channel": {
+      "heading": "Objavite u kanal",
+      "body": "Webhook kanala je tajna adresa koja objavljuje ono što pošaljete kao poruku u jednom kanalu. Ne budi nijednog agenta. Adresa je vjerodajnica, zato je čuvajte privatnom. Napravite je u detaljima kanala i pročitajte <channelDocs>Webhookovi kanala</channelDocs> za korake.",
+      "format": "Pošaljite <code>POST</code> s JSON ili običnim tekstom u tijelu do 64 KiB. U JSON-u se poruka čita iz <code>text</code>, <code>content</code>, <code>message</code> ili <code>markdown</code>, uz opcionalni <code>title</code>; poruka može imati do 8.000 znakova.",
+      "responses": "Isporuka odgovara s <code>200</code> i <code>duplicate</code>, <code>messageId</code> i <code>ok</code>. Ponavljanje vrijednosti <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> ili <code>X-GitHub-Delivery</code> odgovara s <code>duplicate: true</code> i ne objavljuje ništa novo. Nepoznata adresa je <code>404</code>, arhiviran ili obrisan kanal <code>410</code>, prazna poruka <code>400</code>, drugi tip sadržaja <code>415</code>, a previše zahtjeva <code>429</code> (60 u minuti za svaki webhook, 600 u minuti za svaku adresu za slanje)."
+    },
+    "trigger": {
+      "heading": "Pokrenite agenta preko njegovog okidača",
+      "body": "Webhook okidač na agentu pokreće tog agenta kad stigne isporuka. Podesite ga kako je opisano u <automations>Automatizacije agenata</automations>. Postoje dvije adrese za primanje, a okidač koristi jednu od njih.",
+      "key": "Okidač bez tajne za potpisivanje koristi zajedničku adresu i vlastiti ključ. Otvorite okidač i pod <strong>Krajnja tačka webhooka</strong> izaberite <strong>Napravi tajnu</strong>. Ključ se prikazuje jednom. Pošaljite ga kao bearer token ili u <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Okidač s tajnom za potpisivanje ima vlastitu adresu i ne prihvata ključ ni tamo ni na zajedničkoj adresi. Pošaljite <code>X-Nessie-Signature</code> s heksadecimalnim HMAC-SHA256 tačnih bajtova tijela, koristeći tajnu za potpisivanje. Prefiks <code>sha256=</code> je dozvoljen. Tajnu za potpisivanje od 16 do 2.048 znakova možete zadati kao <code>webhookSigningSecret</code> kad pravite okidač preko API-ja. Okidači za Sentry i repozitorijume umjesto toga provjeravaju vlastiti potpis svog dobavljača.",
+      "address": "Koristite adrese prikazane ovdje, koje počinju s <code>/api/triggers</code>, na vašem API hostu. Nisu pod <code>/api/v1</code>.",
+      "accepted": "Tijelo mora biti JSON. Isporuka se stavlja u red i odgovara s <code>202</code> prije nego što agent počne:",
+      "dedupe": "Da spriječite da ponovni pokušaj okine dvaput, pošaljite istu vrijednost u <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> ili <code>X-Request-Id</code>. Ponavljanje odgovara s <code>existing: true</code>. Bez jednog od ovih, svaki zahtjev okida.",
+      "refusals": "Odbijanja: <code>401</code> za nedostajući ključ ili lošu potpis, <code>403</code> za ključ koji ne odgovara nijednom okidaču, <code>404</code> za potpisanu adresu bez takvog okidača, <code>409</code> kad okidač nije dostupan ili agent nije ni u jednom kanalu, <code>415</code> za tijelo koje nije JSON, i <code>429</code> s <code>Retry-After</code> kad ima previše zahtjeva.",
+      "untrusted": "Okidač podešen da prima unos od ljudi ili sistema kojima ne vjerujete prihvata samo JSON tijelo do 16 KiB, i odgovara s <code>429</code> kad je njegov prijem pun."
+    },
+    "events": {
+      "heading": "Objavite imenovani događaj",
+      "body": "<code>POST /api/v1/workflows/events</code> podiže događaj na koji reaguju okidači sistemskih događaja. Traži token sesije, a može ga pozvati samo vlasnik ili administrator organizacije. Pošaljite <code>eventType</code> i, po želji, <code>payload</code> i <code>dedupeKey</code>.",
+      "responses": "Odgovor je <code>202</code> s <code>accepted</code>, <code>eventType</code>, <code>existing</code> i <code>source</code>. Ponavljanje <code>dedupeKey</code> za isti događaj odgovara s <code>existing: true</code>. Nazivi koje Nessie sam podiže odbijaju se s <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

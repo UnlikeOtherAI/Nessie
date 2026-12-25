@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Loood agendi, mis kirjutab väikese kohvikuga seotud tahvlikirjeldused, paned selle kanalisse ja saad selle esimese vastuse. Lõpuks on sul jagatud agent, mida sinu meeskond saab homme uuesti küsida."
+    ],
+    "items": [
+      "Logi sisse oma meeskonda. Vaata <signIn>sisselogimist meeskonda</signIn>.",
+      "Ole organisatsiooni omanik või administraator, sest ainult nemad saavad agendi kanalisse lisada. Vaata <roles>juurdepääsutasemeid</roles>.",
+      "Sul peavad olema krediidid või oma mudel, millel agendid töötavad. Agendi loomine agendi disaineriga kulutab krediite. Vaata <billing>arveldust</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Loo agent",
+    "steps": [
+      "Vajuta <strong>Loo</strong> ja vali <strong>Agent</strong>. Uus agendi leht avaneb vahekaardil <strong>Loo</strong>, kus on agendi disaineri vestlus ja tühi <strong>Mustand</strong>.",
+      "Kirjuta vestlusesse järgmine tekst ja vajuta <strong>Saada</strong>: „Nimeta see Menüü kirjutaja. See kirjutab kohvikus pakutava toidu tahvlikirjeldused. Kõige rohkem kaks sõbralikku lauset ja ta ei leiuta kunagi koostisosi. Jaga seda meeskonnaga.” Agendi disainer täidab <strong>Mustandi</strong>. Kui ta esitab küsimuse, vasta sellele.",
+      "Vaata <strong>Mustandit</strong> üle. Seal peaks olema nimi Menüü kirjutaja ja <strong>Jagatud meeskonnaga</strong>. Kui seal on <strong>Ainult sina</strong>, palu agendi disaineril agent meeskonnaga jagada.",
+      "Vajuta <strong>Loo agent</strong>. Avaneb sinu enda vestlus agendiga Menüü kirjutaja."
+    ]
+  },
+  "add": {
+    "title": "2. Pane agent kanalisse",
+    "steps": [
+      "Vajuta <strong>Loo</strong> ja vali <strong>Kanal</strong>. Väljale <strong>Nimi</strong> kirjuta <code>kitchen</code>, jäta <strong>Nähtavus</strong> väärtusele <strong>Public</strong> ja vajuta <strong>Loo kanal</strong>. Uus kanal avaneb.",
+      "Vajuta kanali päises <strong>Üksikasjad</strong> ja vali <strong>Agendid</strong>. Jaotises <strong>Lisa sellele kanalile</strong> vajuta Menüü kirjutaja kõrval <strong>Lisa</strong>. See nõuab organisatsiooni omanikku või administraatorit. Menüü kirjutaja ilmub nüüd kanali agentide hulka."
+    ]
+  },
+  "ask": {
+    "title": "3. Palu tal midagi teha",
+    "steps": [
+      "Mine tagasi vestlusse #kitchen. Sõnumikastis kirjuta @, vali nimekirjast Menüü kirjutaja ja lisa: „Tänane supp on ahjutomati basiiliku-maitseline. Palun kirjuta tahvlirida.” Vajuta <strong>Saada sõnum</strong>. Sinu sõnum ilmub koos Menüü kirjutaja nimega.",
+      "Oota vastust. See ilmub sinu sõnumi alla, kas kanalisse või lõimena. Kui see on lõim, ava vastused oma sõnumi all. Peaksid nägema ühte või kahte lauset supi kohta."
+    ],
+    "after": [
+      "Sõnastuse muutmiseks vasta vastuse alla ja maini uuesti Menüü kirjutajat, näiteks: „@Menüü kirjutaja palun lühemalt.”"
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, kas see töötas",
+    "text": [
+      "Oled lõpetanud, kui Menüü kirjutaja on vastanud kanalis #kitchen. Kui midagi ei tule, kontrolli neid kahte asja."
+    ],
+    "items": [
+      "Menüü kirjutaja ei ole kanalis. Ava <strong>Üksikasjad</strong>, seejärel <strong>Agendid</strong> ja lisa ta. Kui nuppu <strong>Lisa</strong> ei saa vajutada, palu organisatsiooni omanikul või administraatoril. Vaata <settings>kanali seadeid</settings>.",
+      "Nime kirjutati käsitsi ja seda ei valitud nimekirjast, seega on see tavaline tekst. Kirjuta @ uuesti, vali Menüü kirjutaja ja saada sõnum uuesti. Vaata <respond>kuidas agendid vastavad</respond>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<scheduled>Lase agendil teha midagi ajastatult</scheduled>.",
+      "<instructions>Muuda, mida talle öeldakse</instructions>.",
+      "<access>Vali, mida ta tohib kasutada</access>, näiteks veebiotsingut või sinu dokumente.",
+      "<conversations>Tööta agentidega vestlustes ja kanalites</conversations>."
+    ]
+  }
+}

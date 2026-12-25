@@ -100,7 +100,7 @@
     "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events pentru tot ce poate vedea persoana autentificată.",
     "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events pentru un singur fir. Respectă <code>Last-Eveniment-ID</code>, deci o reconectare reia, nu începe de la capăt.",
     "activity": "<code>GET /api/v1/messaging/activity</code> — un WebSocket care transportă fluxul de activitate.",
-    "token": "Răsfoițirele nu pot seta antete la handshake-ul WebSocket, așa că ruta WebSocket acceptă și tokenul de acces ca parametru de interogare <code>?token=</code>. Acesta este singurul loc în care un token aparține unui URL; toate celelalte rute îl primesc în antet."
+    "token": "Browserele nu pot seta antete la handshake-ul WebSocket, așa că ruta WebSocket acceptă și tokenul de acces ca parametru de interogare <code>?token=</code>. Acesta este singurul loc în care un token aparține unui URL; toate celelalte rute îl primesc în antet."
   },
   "families": {
     "heading": "Familiile de resurse",

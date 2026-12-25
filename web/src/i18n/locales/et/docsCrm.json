@@ -150,5 +150,89 @@
     "text": [
       "Kui loomisdialoog ütleb, et päring ootab tulemust, kasuta selles dialoogis <strong>Retry</strong>. Nessie kontrollib sama päringut ja hoiab selle andmed lukus, kuni tulemus on teada. Enne uue kirje alustamist oota algset tulemust."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Impordi kontaktid spreadsheet'ist",
+    "text": [
+      "Kasuta seda loendi jaoks, mida hoiad juba spreadsheet'is. Valitud meeskonnale peavad olema seadistatud kliendikirjed."
+    ],
+    "steps": [
+      "Ava <strong>Add contacts</strong>, vali <strong>Import</strong> ja seejärel <strong>File</strong>. Laadi üles CSV-, XLSX-, XLS- või ODS-fail, mille esimene rida on päis, või vali <strong>Kasuta dokumentides salvestatud spreadsheet'i</strong>, leia see ja vali. Salvestatud spreadsheet'i loetakse nii, nagu see salvestamise hetkel oli; hilisemad muudatused ei ole kaasatud.",
+      "Kui Nessie ei saa aru, mida veerud sisaldavad, palub see sul <strong>Ütle, mida iga veerg sisaldab.</strong> Vali iga veeru jaoks väli, <strong>Jäta välja</strong> või <strong>Uus andmeväli…</strong> Üks veerg peab sisaldama nime. Kui loeti vale tööleht või päiserida, kasuta <strong>Muuda töölehte või päisereaga</strong>.",
+      "Vaata üle leitud inimesed. Tühista linnuke nende juurest, keda ei soovi, otsi nupuga <strong>Otsi neist inimestest</strong> ja ava <strong>Näita neid</strong>, et näha ridu, mida ei saa lisada, näiteks vigase e-posti aadressi või telefoninumbri ilma riigikoodita. <strong>Muuda</strong> veergude juures viib tagasi seostamise juurde.",
+      "Kui soovid, vali loend jaotises <strong>Lisa loendisse</strong> ja vajuta <strong>Lisa … kontakti</strong>. Kontakte, mis on juba sinu kontaktides, ei lisata kaks korda, kuid nad lisatakse loendisse.",
+      "Kui import lõpeb, loetleb <strong>See which</strong> iga rea tulemuse. <strong>Open person</strong> näitab kirjet, <strong>Käivita see rida uuesti</strong> proovib ebakindlat rida uuesti ja <strong>Laadi probleemide CSV alla</strong> salvestab probleemsed read."
+    ],
+    "after": [
+      "Üks import võtab faili, mis on kuni 8 MB, 10 000 rida, 100 veergu ja 20 töölehte.",
+      "Kui sulged lisamise ajal dialoogi, import peatub. Et <strong>Jätka importi</strong> või <strong>Jäta ülejäänud välja</strong>, ava uuesti <strong>Add contacts</strong>. Vahepeal kirjutatud read kustutatakse, kui import lõpeb või tühistatakse, või 24 tunni pärast.",
+      "Ebakindlal real võib juba olla kirje. Kontrolli oma CRM-i, enne kui impordid uuesti.",
+      "Kui CRM peab uue andmevälja enne kinnitama, ei kirjutata midagi, enne kui kinnitad selle seal ja proovid uuesti.",
+      "Importe saab saata ka <api>API</api> kaudu, mis töötab sinu nimel, sinu õiguste ja samade sammude ning piirangutega. Ka <connect>ühendatud AI rakendus</connect> saab seda käivitada."
+    ]
+  },
+  "peopleList": {
+    "title": "Leia inimesi loendist",
+    "text": [
+      "<strong>Kliendid</strong> › <strong>Contacts</strong> › <strong>Inimesed</strong> näitab iga inimese <strong>Nimi</strong>, <strong>Channels</strong>, <strong>Lifecycle stage</strong>, <strong>E-post</strong> ja <strong>Telefon</strong> ning mitu vestlust on <strong>Open</strong>."
+    ],
+    "items": [
+      "<strong>Search people</strong> otsib nimesid, e-posti aadresse ja telefoninumbreid. Etapi järgi filtreerides see peidetakse.",
+      "Kui kuulud rohkem kui ühte meeskonda, vali meeskond või <strong>Kõik meeskonnad</strong>. Ühes meeskonnas kitsendab <strong>All lifecycle stages</strong> loendi etapi järgi.",
+      "Kontaktid, mis pole veel sinu CRM-is, on loetletud esimesena, seejärel need, mis on <strong>Sinu CRM-is</strong>. <strong>Show all</strong> avab ülejäänud.",
+      "Kui loend näitab ainult ühte kontot, nimetab selle <strong>Jõutud kaudu</strong> kiip.",
+      "Igal real on <strong>Add to list</strong>. Lehel on <strong>Add contacts</strong> ja <strong>Kustutatud</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Lisa kohandatud väljad",
+    "text": [
+      "Kohandatud väljad hoiavad seda, mida standardne kirje ei hoia, näiteks liikmenumbrit või lepingu kuupäeva. Ava <strong>Fields</strong> jaotise <strong>Inimesed</strong>, <strong>Businesses</strong> või <strong>Asukohad</strong> ülaosas. Neid saavad lisada ja muuta ainult meeskonna omanikud ja administraatorid."
+    ],
+    "steps": [
+      "Vajuta <strong>Lisa väli</strong>, anna sellele <strong>Nimi</strong> ja vali <strong>Type</strong>, näiteks <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Jah / ei</strong>, <strong>Valik loendist</strong> või <strong>Link kirjele</strong>.",
+      "Valikute loendi jaoks lisa valikud nupuga <strong>Lisa valik</strong>. Lülita sisse <strong>Võib hoida mitut väärtust</strong>, kui ühel kirjel võib olla vaja mitut.",
+      "Lisa <strong>Abitekst</strong>, et selgitada väli sellele, kes seda täidab, ja vajuta <strong>Save</strong>."
+    ],
+    "after": [
+      "Välja tüüpi ei saa pärast loomist muuta ja olemasolevaid valikuid ei saa eemaldada. <strong>Arhiveeri</strong> peidab välja; selle väärtused jäävad CRM-i ajalukku. Osa välju haldab CRM ja need on ainult lugemiseks."
+    ]
+  },
+  "crmStages": {
+    "title": "Muuda kirjete elutsükli etappe",
+    "text": [
+      "Inimese kirje etapid kuuluvad sinu CRM-ile. Need on eraldi müügietappidest, mida kasutavad Postkast ja Väljuv kast ning mida kirjeldab <clients>Klientide juhend</clients>."
+    ],
+    "steps": [
+      "Ava kirjel valik <strong>Lifecycle stage</strong> ja vali <strong>Muuda neid elutsükli etappe</strong>, kui seda pakutakse.",
+      "Nimeta etapp ümber, vali selle ikoon ja värv, eemalda see või vajuta <strong>Lisa etapp</strong>. Etappe võib olla kuni 30.",
+      "Muudatused salvestatakse, kui neid teed. Eemaldatud etapid jäävad ajaloolistele kirjetele alles."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Ühenda kontakt, mis pole veel CRM-is",
+    "text": [
+      "Kui keegi kirjutas uuelt aadressilt või numbrilt, saad selle kontakti ühendada juba olemasolevaga, enne kirje loomist või ilma selleta."
+    ],
+    "steps": [
+      "Ava <strong>Not in your CRM yet</strong> ja vajuta kontakti avamiseks <strong>Link</strong>. Seal saad valida ka <strong>Link to a person</strong> või <strong>Create a person</strong>.",
+      "Jaotises <strong>Emails and numbers</strong> vajuta <strong>Ühenda…</strong> ja otsi nime, aadressi või numbri järgi kontakti, mis on sama inimene.",
+      "Vali <strong>Jäta see kontakt alles</strong> või <strong>Jäta see kirje alles</strong>. Kui mõlemal on kirje, mida soovid ühendada, märgi <strong>Also merge the records in DeepCRM</strong> ja vajuta <strong>Ühenda</strong>."
+    ],
+    "after": [
+      "<strong>Tühista ühendamine</strong> võtab ühendamise tagasi. Kontakti ajalugu näitab, mis ühendati. Neid saab ühendada ainult iga kanali haldaja, kust kontaktid tulid.",
+      "Ühe aadressi või numbri eraldamiseks ava selle menüü ja vali <strong>Teisalda uude kontakti</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Sirvi teisi kirjete tüüpe",
+    "text": [
+      "Sinu CRM võib hoida lisaks inimestele, ettevõtetele ja asukohtadele ka muid kirjete tüüpe. Millised tüübid on olemas, sõltub sinu meeskonna CRM-ist."
+    ],
+    "steps": [
+      "Ava kirje, mine jaotisse <strong>Details</strong> ja vajuta <strong>Ava kirjeteloend</strong>. Administraatorid saavad avada ka <strong>Fields</strong>, seejärel <strong>Kohandatud andmed</strong> ja <strong>Kirjete tüübid</strong> ning valida tüübi.",
+      "Leidmiseks kasuta <strong>Otsi kirjeid</strong> või lisamiseks <strong>Create record</strong>.",
+      "Jaotises <strong>Näita kirjeid</strong> vaheta <strong>Aktiivne</strong> ja <strong>Kustutatud</strong> kirjete vahel."
+    ]
   }
 }

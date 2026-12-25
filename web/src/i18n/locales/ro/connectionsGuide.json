@@ -45,10 +45,10 @@
   "browser": {
     "title": "Setați pagina de pornire a browserului în cloud",
     "text": [
-      "Nessie oferă browserul în cloud; nu există un cont de conectat. Secțiunea <strong>Răsfoițir</strong> din <strong>Conexiuni cu companiile</strong> spune dacă browserele în cloud sunt conectate și, dacă este stabilit un preț, cât costă un minut."
+      "Nessie oferă browserul în cloud; nu există un cont de conectat. Secțiunea <strong>Browser</strong> din <strong>Conexiuni cu companiile</strong> spune dacă browserele în cloud sunt conectate și, dacă este stabilit un preț, cât costă un minut."
     ],
     "steps": [
-      "În secțiunea <strong>Răsfoițir</strong>, găsiți <strong>Pagina de pornire pentru întreaga organizație</strong> sau pagina de pornire a echipei dvs.",
+      "În secțiunea <strong>Browser</strong>, găsiți <strong>Pagina de pornire pentru întreaga organizație</strong> sau pagina de pornire a echipei dvs.",
       "Introduceți o adresă web publică. Un browser se deschide acolo înainte ca un agent să meargă altundeva. Lăsați câmpul gol ca să urmați nivelul de deasupra."
     ],
     "after": [

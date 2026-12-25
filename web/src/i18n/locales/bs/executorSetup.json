@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Komandna linija iz izvornog koda",
     "heading": "macOS",
-    "body": "Potreban je Apple silicon i macOS 15 ili noviji. Otvorite DMG, prevucite Nessie Computer u Aplikacije i otvorite ga. Kada se zatraži, dozvolite pomoćnu uslugu u pozadini u sistemskim postavkama."
+    "body": "Potrebni su Apple silicijum i macOS 15 ili noviji. Otvorite DMG, prevucite Nessie Computer u Aplikacije, pa ga otvorite. Dozvolite njegov pozadinski pomoćni program u Postavkama sistema kada se to traži. Aplikacija ne podržava Intel Mac računare. Na Intel Mac računaru sa macOS 12 ili novijim, komandnu liniju možete sami izgraditi iz izvornog koda preko veze ispod; rad koji zahtijeva virtuelnu mašinu u sandboxu mora se izvršavati na drugom računaru."
   },
   "windows": {
     "heading": "Nessie Computer za Windows",
@@ -27,7 +27,7 @@
       "Unesite kod i izaberite <strong>Nastavi</strong>. Provjerite ime računara i odabrani tim, zatim izaberite <strong>Poveži</strong>. Kod radi jednom i ističe nakon deset minuta. Ako istekne, izaberite <strong>Dobij novi kod</strong> u Nessie Computeru.",
       "Ostavite Nessie Computer otvoren i mašinu budnom dok Nessie testira vezu. Kada vidite <strong>Računar povezan</strong>, pregledajte prikazane fascikle i programe."
     ],
-    "desktop": "U Nessie Desktopu na Windowsu ili Linuxu, ako kartica za instalaciju nudi <strong>Poveži ovaj računar</strong>, izaberite je da povežete mašinu koju koristite."
+    "desktop": "U Nessie Desktop na Windowsu, ako kartica za instalaciju nudi <strong>Poveži ovaj računar</strong>, izaberite je da povežete računar koji koristite."
   },
   "startupHeading": "Pokretanje, status i ažuriranja",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problem",
         "meaning": "Otvorite Nessie Computer na pogođenoj mašini i pročitajte poruku za taj tim. Ako promjena lokalnih postavki nije uspjela, upotrijebite <strong>Pokušaj ponovo</strong> kada se zatraži."
+      },
+      {
+        "term": "Završava",
+        "meaning": "Završava posao koji ima i ništa novo ne preuzima."
+      },
+      {
+        "term": "Nije završeno",
+        "meaning": "Nessie Computer na njemu se nije javio otkad je dodat. Ostavite aplikaciju otvorenu tamo; ova stranica se ažurira sama."
       }
     ],
     "after": [
       "Ako dodate tim koji je već povezan, Nessie Computer otvara postojeću vezu i zadržava njene dozvole. Ako otkažete uparivanje dok ste van mreže, možete zatvoriti dijalog. Otkazivanje se dovršava kada se veza vrati."
     ]
   },
-  "startup": "Na Macu i Windowsu koristite <strong>Postavke</strong> › <strong>Otvori Nessie Computer pri prijavi</strong> ako želite da se pokrene pri prijavi. <strong>Ponovo pokreni tim ako se zaustavi</strong> ponovo pokreće prekinutu vezu. Tim koji pauzirate ostaje pauziran dok ga ne nastavite."
+  "startup": "Na Macu i Windowsu koristite <strong>Postavke</strong> › <strong>Otvori Nessie Computer pri prijavi</strong> ako želite da se pokrene pri prijavi. <strong>Ponovo pokreni tim ako se zaustavi</strong> ponovo pokreće prekinutu vezu. Tim koji pauzirate ostaje pauziran dok ga ne nastavite.",
+  "share": {
+    "title": "Podijelite računar dok ga povezujete",
+    "text": [
+      "Nakon <strong>Računar povezan</strong>, izaberite <strong>Nastavi</strong>. Sljedeći korak pita da li želite da podijelite računar sa timom. Zasad ga samo vi možete koristiti."
+    ],
+    "steps": [
+      "Ako želite da ga cijeli tim koristi, uključite <strong>Svi u</strong> pa ime vašeg tima.",
+      "Ili pod <strong>Ili navedite ljude</strong>, dodajte ljude koji ga smiju koristiti. Svaki od njih dobija <strong>Može koristiti</strong>.",
+      "Izaberite <strong>Sačuvaj i izaberi agente</strong>. Nessie sprema dijeljenje i otvara karticu <strong>Agenti</strong> računara, gdje birate koji agenti ga smiju koristiti.",
+      "Ako ga želite zadržati samo za sebe, izaberite <strong>Samo ja za sada</strong>. Otvara se stranica računara."
+    ],
+    "after": [
+      "Ovo kasnije možete promijeniti na kartici <strong>Ljudi</strong> računara. Ako dijeljenje ne može biti sačuvano, korak to kaže i možete pokušati ponovo ili podijeliti kasnije sa stranice računara."
+    ]
+  }
 }

@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se twaqqaf folder kondiviż għad-dokumenti tal-kafè ta’ Is-sala, tpoġġi fih paġna miktuba u fajl imtella’, tgħaddi kollega wieħed u aġent wieħed, u l-aġent iwieġeb mistoqsija mid-dokumenti."
+    ],
+    "items": [
+      "Kollega li diġà hu fit-tim tiegħek. Ara <firstTeam>Waqqaf it-tim tiegħek u sejjaħ nies</firstTeam>.",
+      "Aġent tiegħek li tista’ titkellem miegħu, b’mudell magħżul. Ara <firstAgent>Oħloq l-ewwel aġent tiegħek</firstAgent>.",
+      "Fajl tat-test qasir fuq il-kompjuter tiegħek jismu <strong>price-list.txt</strong> b’żewġ linji: <em>Flat white 3.20</em> u <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Oħloq l-ispazju",
+    "text": [
+      "Spazju huwa folder kondiviż b’aċċess tiegħu stess. Tagħmel wieħed biex dawn id-dokumenti jappartjenu lil grupp u mhux lilek biss."
+    ],
+    "steps": [
+      "Agħżel <strong>Dokumenti</strong> fil-kolonna tax-xellug. Dokumenti jinfetħu għat-tim li int fih.",
+      "Agħżel <strong>Ġdid</strong> → <strong>Spazju…</strong>. Jinfetaħ id-dialogu <strong>Oħloq spazju</strong>.",
+      "Ikteb <strong>Is-sala</strong> f’<strong>Isem</strong>, ħalli <strong>Viżibilità</strong> fuq <strong>Privat</strong>, immarka l-aġent tiegħek taħt <strong>Aġenti</strong> u agħżel <strong>Oħloq spazju</strong>. <strong>Is-sala</strong> jidher taħt <strong>Spazji</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Żid id-dokumenti",
+    "steps": [
+      "Iftaħ <strong>Is-sala</strong> u agħżel <strong>Ġdid</strong> → <strong>Dokument</strong>. Jinfetaħ editur.",
+      "Ikteb <strong>Sigħat tal-ftuħ</strong> bħala t-titlu u, fit-test, <em>Niftħu mit-8 sas-17 kuljum. Nhar il-Ħamis u l-Ġimgħa nibqgħu miftuħin sal-21.</em> Imbagħad agħżel <strong>Ippubblika</strong>. Il-paġna tidher fil-folder; abbozz ma jinstabx mit-tfittxija.",
+      "Lura fil-folder, agħżel <strong>Ġdid</strong> → <strong>Tella’ fajl…</strong> u agħżel <strong>price-list.txt</strong>. Il-progress jidher isfel fil-folder, imbagħad il-fajl jidher ħdejn il-paġna tiegħek."
+    ]
+  },
+  "share": {
+    "title": "3. Daħħal lill-kollega tiegħek",
+    "steps": [
+      "Bl-<strong>Is-sala</strong> miftuħa, agħżel <strong>Kondiviżjoni u impostazzjonijiet</strong>, il-buttuna bis-slajders fuq it-toolbar. Jinfetaħ id-dialogu <strong>Impostazzjonijiet tal-ispazju</strong>. L-aġent tiegħek diġà mmarkat taħt <strong>Aġenti b’aċċess</strong>.",
+      "Immarka l-kollega tiegħek taħt <strong>Nies b’aċċess</strong>, imbagħad agħżel <strong>Agħlaq</strong>. Il-bidla tiġi salvata hekk kif tagħmilha, u l-kollega tiegħek issa ssib <strong>Is-sala</strong> fil-<strong>Dokumenti</strong> tagħha stess."
+    ],
+    "after": [
+      "Spazju <strong>Privat</strong> huwa miftuħ għalik u għan-nies u l-aġenti li tiżid. Ara <spaceSettings>Ibdel min hu fi spazju</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Staqsi lill-aġent tiegħek",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong>, agħżel l-aġent tiegħek u mbagħad <strong>Iftaħ konversazzjoni</strong>.",
+      "Ibgħat: <em>Bid-dokumenti ta’ Is-sala, x’ħin nagħalqu nhar il-Ġimgħa u kemm jiswa flat white b’oat milk?</em> L-aġent ifittex fl-ispazju u jwieġeb."
+    ],
+    "after": [
+      "It-tweġiba għandha tkun <strong>21:00</strong> u <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "L-aġent jagħti ż-żewġ ċifri mid-żewġ dokumenti tiegħek. Jekk jgħid li ma jistax isibhom:"
+    ],
+    "items": [
+      "Iftaħ <strong>Is-sala</strong> → <strong>Kondiviżjoni u impostazzjonijiet</strong> u iċċekkja li l-aġent tiegħek huwa mmarkat taħt <strong>Aġenti b’aċċess</strong>.",
+      "Jekk il-paġna mmarkata <strong>Abbozz</strong>, iftaħha u agħżel <strong>Ippubblika</strong>. Fajl li għadek kif tellajt jista’ jieħu ftit ħin qabel ma jsir jinstab bit-tfittxija, mela staqsi mill-ġdid. Ara <files>Tella’ fajls u iftaħhom</files>."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<write>Ikteb u ippubblika dokument</write>: abbozzi, tikketti u links bejn il-paġni.",
+      "<visibility>Min jista’ jara x’</visibility> u <ask>Itlob lil aġent jaqra jew jikteb</ask>.",
+      "<channel>Ibda kanal u tkellem mat-tim tiegħek</channel>.",
+      "<scheduled>Ħalli aġent jagħmel xi ħaġa fuq skeda</scheduled>."
+    ]
+  }
+}

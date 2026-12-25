@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Mire valók a webhelyügynökök",
+    "text": [
+      "A webhelyügynök egy csevegőasszisztens, amelyet weboldalhoz vagy webes termékhez adhat. Segít a személynek az aktuális oldallal: elmagyarázhatja, kitöltheti a mezőket, és használhatja a vezérlőit, miközben az illető figyeli.",
+      "Minden webhelynek saját ügynöke és beállítása van, a webhelyhez pedig egy szkriptsort ad hozzá."
+    ]
+  },
+  "where": {
+    "title": "Hol találja őket",
+    "text": [
+      "Váltson arra a csapatra, amelyé a webhelyügynök lesz, nyissa meg az <strong>Admin</strong> menüt, és válassza a <strong>Webhelyügynökök</strong> lehetőséget. Az ügynökei mellett is fülként megtalálja. A listában minden <strong>Terméknév</strong>, <strong>Webhely címe</strong> és <strong>Állapot</strong> látszik."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "Szervezeti tulajdonosnak vagy rendszergazdának kell lennie. Minden webhelyügynök a kiválasztott csapathoz tartozik.",
+      "HTTPS-en elérhető webhelyre van szüksége, amelynek oldalait és tartalombiztonsági szabályzatát megváltoztathatja.",
+      "A csevegést használó személyeknek Nessie-fiók és csapat kell, kivéve ha a terméke maga igazolja látogatóit. Ezt lentebb írjuk le."
+    ]
+  },
+  "add": {
+    "title": "Webhelyügynök hozzáadása",
+    "steps": [
+      "A <strong>Webhelyügynökök</strong> részben válassza az <strong>Webhelyügynök hozzáadása</strong> lehetőséget.",
+      "Adja meg a <strong>Terméknév</strong> mezőt, 2–80 karakter. A látogatók csevegése ezen a néven ismeri az ügynököt.",
+      "Adja meg a <strong>Webhely címe</strong> mezőt: a webhelye pontos forrását, ahogy a Mely címek működnek részben le van írva.",
+      "Kapcsolja be az <strong>Elérhető a Nessie-ben</strong> opciót, ha a csapatának a Nessie-ben is csevegnie kell ezzel az ügynökkel, és eszközöket vagy ütemezéseket szeretne adni neki. Az <strong>Ügynök megnyitása</strong> gomb ezután a beállításaihoz visz.",
+      "Ha megjegyzéseket szeretne tartani a webhelyről a rendszergazdáknak, adja meg a <strong>Beállítási megjegyzések</strong> mezőt. A webhelyén lévő csevegés nem olvassa el ezeket.",
+      "Válassza a <strong>Beállítás mentése</strong> gombot. A későbbi módosításhoz nyissa meg az ügynököt, szerkessze a <strong>Termékbeállítás</strong> részt, és válassza a <strong>Módosítások mentése</strong> gombot."
+    ],
+    "after": [
+      "A mentés nem indít próbaidőszakot vagy előfizetést."
+    ]
+  },
+  "install": {
+    "title": "Szkript elhelyezése a webhelyen",
+    "steps": [
+      "Nyissa meg a webhelyügynököt, és keresse meg az <strong>Telepítés a webhelyére</strong> részt.",
+      "Másolja a <strong>Telepítési szkriptet</strong>. Az alábbi sorhoz hasonló, a helyőrző helyett az Ön saját telepítési azonosítójával.",
+      "Adja hozzá azokhoz az oldalakhoz, ahol az embereknek segítséget kell tudniuk kérni, majd töltse be az egyik ilyen oldalt."
+    ],
+    "after": [
+      "Alapértelmezés szerint a szkript saját gombot jelenít meg, amely megnyitja a csevegést. Ha a csevegést egy saját elemen belül szeretné elhelyezni, adja hozzá a <code>data-mount</code> attribútumot az elem azonosítójával, és a <code>data-launcher=\"false\"</code> értéket. A szkript tetszőleges számú oldalon betölthető; egy új, teljes oldalbetöltés új csevegést indít."
+    ]
+  },
+  "address": {
+    "title": "Mely címek működnek",
+    "items": [
+      "Pontos forrást használjon: <code>https://</code>, a gépnevet, és csak akkor a portot, ha nem a szokásos.",
+      "Ne írjon útvonalat, lekérdezési paramétert vagy helyettesítő karaktert. A záró perjel elfogadott.",
+      "Minden aldomain külön cím. Az egyikre regisztrált szkript a másikon nem működik.",
+      "A címnek HTTPS-t kell használnia."
+    ]
+  },
+  "policy": {
+    "title": "Engedélyezze a tartalombiztonsági szabályzatában",
+    "text": [
+      "Ha webhelye tartalombiztonsági szabályzatot küld, engedélyeznie kell a szkriptet, az API-hoz való kapcsolatot és a csevegési keretet. A Nessie felhőben ez az alábbi bejegyzéseket jelenti:"
+    ],
+    "after": [
+      "A csevegés gombja beágyazott stíluselemeket is használ, ezért ha a szabályzat tiltja ezeket, engedélyeznie kell, hogy a gomb helyesen jelenjen meg. Ha a Nessie-t saját maga üzemelteti, használja a saját API- és webalkalmazás-címeit."
+    ]
+  },
+  "signIn": {
+    "title": "Hogyan jelentkezik be a látogató",
+    "steps": [
+      "A látogató megnyitja a csevegést, és ezt látja: <strong>Jelentkezzen be a csevegés használatához.</strong> Választja a <strong>Bejelentkezés</strong> lehetőséget.",
+      "A <strong>Nessie-csevegés csatlakoztatása</strong> ablakban az UnlikeOtherAI-val jelentkezik be, kiválasztja a <strong>Csapat</strong> mezőt, és a <strong>Folytatás</strong> gombot nyomja meg.",
+      "Visszatér a webhelyre, és feltehet a kérdését."
+    ],
+    "after": [
+      "A webhelye soha nem kapja meg a bejelentkezési adataikat vagy profiljukat. Ha a webhelye saját bejelentkezése a Nessie-vel működik, átadhatja a személy által már kiválasztott csapatot, így ezek a lépések kimaradnak. Ehhez a fejlesztőinek kell kapcsolatot építeniük."
+    ]
+  },
+  "visitors": {
+    "title": "Engedje be a terméke saját látogatóit",
+    "text": [
+      "Nessie-fiók nélküli látogatók is kaphatnak oldalsúgót, ha a terméke már ellenőrizte őket. Ez munkát jelent a fejlesztőinek: a termék szerverének rövid életű tokeneket kell aláírnia olyan privát kulccsal, amely megfelel az itt regisztrált nyilvános kulcsnak."
+    ],
+    "steps": [
+      "Jelentkezzen be a Nessie-be UnlikeOtherAI-val rendszergazdaként, és nyissa meg a webhelyügynököt.",
+      "A <strong>Hitelesített terméklátogatók</strong> részben adja meg az <strong>Átlátszatlan termékbérlő-azonosítót</strong>: 16–128 betű, szám, kötőjel vagy aláhúzás, amely a terméke ügyfelét jelöli.",
+      "Illessze be a <strong>Nyilvános aláírókulcs (JWK)</strong> mezőbe a nyilvános RSA-kulcsot.",
+      "Válassza az <strong>Engedélyezze a terméklátogatókat</strong> lehetőséget."
+    ],
+    "after": [
+      "A csapata AI-kreditjei fizetik ezeket a látogatókat. Segítséget kapnak az oldallal kapcsolatban, a beszélgetéseiket pedig a Nessie menti. Újítsa meg az engedélyezést, amikor a Nessie jelzi, hogy megújításra szorul. A <strong>Terméklátogatók letiltása</strong> gomb ezt megszünteti."
+    ]
+  },
+  "abilities": {
+    "title": "Mit tehet az ügynök egy oldalon",
+    "items": [
+      "Elolvassa, ami az aktuális oldalon látszik, és követi a látható hivatkozásokat ugyanazon a webhelyen.",
+      "Kitölti a mezőket, és lépésenként használja a gombokat és más vezérlőket.",
+      "Használja azokat a műveleteket, amelyeket a fejlesztői regisztráltak az oldalhoz.",
+      "Képet mutat a személynek az aktuális nézetről. Maga az asszisztens nem látja a képet."
+    ],
+    "after": [
+      "A látogató saját webhelyhozzáférésével működik. Kihagyja a rejtett, privát, jelszó- és bankkártya-mezőket. Nem olvashat olyan oldalakat, amelyeken a személy nincs, és nem hívhatja közvetlenül a szerverét. Az, hogy valamit az oldalon elvégzett, nem bizonyítja, hogy a terméke elmentette, ezért kérje meg az embereket, hogy ellenőrizzék a fontos módosításokat."
+    ]
+  },
+  "teaching": {
+    "title": "Tanítsa meg egy eljárásra",
+    "text": [
+      "A webhelyügynököt birtokló csapat szervezeti tulajdonosa vagy rendszergazdája megtaníthatja neki, hogyan végezzen el egy feladatot a webhelyen. A többi személy csevegése ezután a mentett eljárást használja."
+    ],
+    "steps": [
+      "Nyissa meg a csevegést a webhelyén, a birtokló csapattal bejelentkezve. Ezt látja: <strong>A tanítás be van kapcsolva. Az eljárásokat mentés előtt ellenőrizzük a személyes adatok miatt.</strong>",
+      "Magyarázza el a feladatot, és kérje meg az asszisztenst, hogy jegyezze meg, hogyan kell elvégezni.",
+      "Olvassa el a javasolt lépéseket, majd válassza az <strong>Eljárás mentése</strong> lehetőséget."
+    ],
+    "after": [
+      "A Nessie előbb ellenőrzi a szöveget személyes adatok szempontjából. Ha nem tudja biztonságossá tenni, ezt írja: <strong>Ezt az eljárást nem lehetett menteni. Távolítsa el a személyes adatokat, és próbálja újra.</strong> A mentett eljárás vezérlőket és lépéseket ír le, nem ügyfeleket vagy rekordokat. Ha az oldal műveletei változnak, tanítsa meg újra."
+    ]
+  },
+  "pays": {
+    "title": "Ki fizeti az AI-használatot",
+    "items": [
+      "A bejelentkezett Nessie-felhasználó esetében a választott csapat fizet, a saját modell- és kreditszabályai szerint.",
+      "A terméke saját látogatói esetében azt a csapatot terheli, amely engedélyezte őket.",
+      "Az eljárás mentés előtti ellenőrzése is fizetett AI-kéréseket használ, akkor is, ha elutasítják.",
+      "Ha elfogynak a kreditek, a csevegés egy számlázási üzenetet mutat. A számlázást kezelő személy kreditet adhat hozzá, a többi tag pedig kérhet."
+    ],
+    "after": [
+      "Egy munkamenet egy webhelyügynökön tíz perc alatt legfeljebb 60 kérést és eljárás-ellenőrzést indíthat. Egy kérés legfeljebb 24 lépésig tarthat."
+    ]
+  },
+  "remove": {
+    "title": "Webhelyügynök törlése",
+    "steps": [
+      "Nyissa meg a webhelyügynököt, és válassza a <strong>Beállítás törlése</strong> lehetőséget.",
+      "Erősítse meg a <strong>Beállítás törlése</strong> gombbal."
+    ],
+    "after": [
+      "Ez törli a webhelyügynököt és a beállítását, a telepítési szkript pedig nem csatlakozik tovább. A szkriptet a webhelyéről is távolítsa el."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Webhelyügynök",
+        "meaning": "Egy ügynök és a beállítása egyetlen webhelyhez."
+      },
+      {
+        "term": "Telepítési szkript",
+        "meaning": "Az a kódsor, amely a csevegést a webhelyére teszi. Az benne lévő azonosító a beállítást jelöli, de önmagában nem ad hozzáférést."
+      },
+      {
+        "term": "Forrás",
+        "meaning": "A webcím eleje: a protokoll, a gépnév és a port, útvonal nélkül."
+      },
+      {
+        "term": "Eljárás",
+        "meaning": "Mentett, általános lépések egy feladat elvégzéséhez a webhelyén."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Nessie-be bejelentkezett személyek csevegése a böngészőmunkamenetig tart, a Nessie pedig nem tárolja a beszélgetés átiratát.",
+      "A webhelyén lévő csevegés nem használja az ügynök dokumentumait, emlékeit, eszközeit vagy privát utasításait, még akkor sem, ha az ügynök elérhető a Nessie-ben.",
+      "Minden terméknek külön webhelyügynöke van, így a beállításuk és a hozzáférésük elkülönül."
+    ]
+  }
+}

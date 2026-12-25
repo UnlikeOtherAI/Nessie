@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Gi en agent et verktøy",
-      "projection": "Å koble til en server gir ikke verktøyene dens til noen. Når en instans installeres, undersøker Nessie den og legger hvert verktøy den annonserer, inn i verktøyregisteret, som er det administrasjonen viser på <code>/admin/advanced/tools</code> – innebygde verktøy, MCP-verktøy, pakkeverktøy og maskinverktøy i én liste, hver med sin kilde og status.",
+      "projection": "Å koble til en server gir ikke verktøyene videre til noen. Når en installasjon er satt opp, undersøker Nessie den og legger hvert verktøy den annonserer inn i verktøyregisteret. Eiere og administratorer ser dem under <strong>Admin</strong>, <strong>Avansert</strong>, <strong>Verktøyregister</strong>: innebygde verktøy, MCP-verktøy, pakkeverktøy og datamaskinverktøy i én liste, hvert med kilde og status.",
       "status": "Et projisert verktøy har én av tre statuser: <code>active</code>, <code>pending_review</code> eller <code>disabled</code>. Verktøy fra en installasjon med delt omfang kommer som <code>pending_review</code> og må godkjennes på den siden før en agent ser dem; verktøy fra din egen installasjon i <code>user</code>-omfang er aktive med en gang, fordi den eneste som eksponeres, er du. Gjennomgang er løpende, ikke en engangsseremoni: hvis en senere undersøkelse finner at et verktøys beskrivelse eller skjema har endret seg, går det tilbake til <code>pending_review</code> og tilbys ikke før noen har sett på endringen.",
       "whoMayCall": "Hvilke agenter som da kan kalle et aktivt verktøy, avgjøres på to måter:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Ellers er verktøyet på som standard for agentene innenfor rekkevidde av omfanget, og enkeltagenter slås av i verktøyets detaljpanel."
       ],
       "grants": "En tillatelse navngir nøyaktig ett prinsipal – en rolle eller en agent, aldri begge – og et nekt slår en tillatelse. For en tilkobling i <code>user</code>-omfang oppstår ikke spørsmålet: enhver agent personen snakker med, kan bruke den, og en eksplisitt avslåing er det eneste som holder den tilbake.",
-      "wrongPlace": "Én ting er lett å lete etter på feil sted: <code>/settings/accounts</code> i administrasjonen er <em>tilkoblede kontoer</em> – Slack, postbokser, modellabonnementer og OAuth-koblingene til Linear, Jira, GitHub og Trello som ligger bak eksterne tavler. MCP-koblinger finnes på <code>/admin/apps</code>, og verktøyene de produserer, finnes på <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Tilkoblinger er lett å lete etter på feil sted. <strong>Tilkoblede kontoer</strong> i innstillingene dine inneholder Slack, postkasser, modellabonnementer og innloggingene til Linear, Jira, GitHub og Trello som eksterne tavler bruker. MCP-tilkoblinger finner du under <strong>Apps</strong>, og verktøyene de lager finner du i <strong>Verktøyregister</strong>."
     },
     "approvals": {
       "heading": "Godkjenningsporter for verktøykall",
@@ -79,9 +79,8 @@
       "intro": "Det finnes to ulike porter, og de konfigureres ulikt.",
       "items": [
         "<strong>Strukturelle porter</strong> er en egenskap ved visse innebygde verktøy og kan ikke konfigureres. Å sende e-post fra en agents egen postboks eller en tilkoblet, å sende et Gmail-utkast, å koble fra en postkonto, å opprette, endre eller avbryte en kalenderhendelse, og en nettleserhandling som ville skrive til et nettsted nettleseren ikke er innlogget på, er alle portet på denne måten. De får et 24-timers vindu til å besvares, i stedet for de vanlige 30 minuttene.",
-        "<strong>Regelporter</strong> kommer fra regler i <code>tool</code>/<code>invoke</code>-paret. En regel som tillater et kall, kan ha <code>requiresApproval</code>, og uten en verifisert godkjenning returnerer evalueringen <code>APPROVAL_REQUIRED</code> i stedet for å kjøre. Regler evalueres avslag først og sorteres etter omfang."
-      ],
-      "gap": "Hvilket administrasjonsbilde som skriver en <code>requiresApproval</code>-regel for et verktøy – datamodellen og håndhevelsen er begge på plass, men vi kunne ikke bekrefte skjermen som skriver en slik regel."
+        "<strong>Regelporter</strong> kommer fra regler for <code>tool</code>/<code>invoke</code>-paret. En regel som tillater et kall, kan ha <code>requiresApproval</code>. Uten en gyldig godkjenning gir vurderingen <code>APPROVAL_REQUIRED</code> i stedet for å kjøre. Reglene vurderes med avslag først og sorteres etter omfang. Ingen skjerm i Nessie skriver denne innstillingen. En plattformoperatør legger til en slik regel gjennom API-et."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Åpne <strong>Apps</strong> og velg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søke i alle tjenester Nessie kobler til; <strong>Load more</strong> viser resten av listen. <strong>Made by Nessie</strong> markerer en app Nessie kjører selv, <strong>Built into Nessie</strong> en av Nessies egne koblinger, og <strong>Reviewed by Nessie</strong> en leverandørs egen kobling: Nessie har sjekket at leverandøren publiserer den og hvordan du logger inn, men har ikke prøvd den med en ekte konto.",
       "audience": "Når du kobler til en app, velger du hvem som kan bruke kontoen. Med et egendefinert valg kan du legge til personer, prosjekter eller alle prosjekter. Du kan endre tilgangen senere på appens kontofane.",
       "accounts": "Enhver app kan ha så mange tilkoblede kontoer du trenger, også innenfor samme målgruppe. Skriv inn en valgfri kontoetikett når du kobler til — for eksempel Sandkasse eller Live — eller rediger den senere via Rediger målgruppe. For Odoo, Google Analytics, Stripe og Fermentea har hver konto i tillegg en bryter mellom <strong>Basic tools</strong> og <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic gir agentene de daglige verktøyene, og Full legger til alle operasjoner tjenesten dokumenterer.",
-      "required": "Hvert medlem kobler sin egen konto til hver obligatoriske app. Teamadministratorer kan kreve en app for teamet. Organisasjonsadministratorer kan også kreve den for organisasjonen eller et prosjekt. Etter innlogging eller oppdatering av siden velger du Koble til ved hver obligatoriske app. De laveste prioritetstallene vises først."
+      "required": "Hvert medlem kobler til en personlig konto for hver påkrevd app. Teamadministratorer kan kreve en app for teamet. Organisasjonsadministratorer kan også kreve den for organisasjonen eller et prosjekt. Ved innlogging eller etter en oppdatering velger du Koble til ved siden av hver påkrevd app. Lavere prioritetsnumre vises først. Se <connections>Tilkoblinger</connections> for hva hver person kobler til og hvor."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets og Slides",
       "purpose": "Koble til Google-kontoen din, så agentene du snakker med kan jobbe med Gmail, Google Calendar, Meet, kontaktene, Drive, Docs, Sheets og Slides. Du velger hver tillatelse selv, og agenter bruker kontoen din bare i dine egne samtaler.",
       "where": "Velg <strong>Google</strong> i innstillingene. I <strong>Apps</strong> fører Gmail, Google Drive, Google Docs, Google Sheets og Google Slides også dit: velg <strong>Connect</strong> og deretter <strong>Manage Google services</strong>.",
-      "before": "Bruk din egen Google-konto. I en Google Workspace-organisasjon bestemmer administratoren hvilke tillatelser folk kan gi.",
-      "steps": [
-        "Under <strong>Permissions</strong> slår du på det agenter kan gjøre, for eksempel <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> eller <strong>Add and change rows in your Google Sheets</strong>.",
-        "Velg <strong>Grant selected permissions</strong>, eller <strong>Grant all permissions</strong> for hele listen.",
-        "Godkjenn tillatelsene på Googles samtykkeskjerm. Du kommer tilbake til Nessie, der kontoen din står i listen.",
-        "For å legge til en tillatelse senere åpner du kontoen og velger <strong>Grant</strong> ved siden av den. For å stoppe én uten å koble fra velger du <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agenter jobber som deg og ser bare det Google-kontoen din kan åpne. Før en agent oppretter et Google-dokument, legger til tekst i et eller endrer et Google-regneark, viser Nessie deg den nøyaktige teksten eller hver celle og venter på godkjenningen din. Agenter endrer, flytter, deler eller sletter ikke filer i Drive. Trenger en agent en tillatelse du ikke har gitt, legger den en knapp til Google-innstillingene dine i samtalen din med den personlige assistenten. En tillatelse merket <strong>Not available yet</strong> er ennå ikke slått på i Nessie-installasjonen din; den som driver den, kan slå den på."
+      "more": "Du gir hver tillatelse selv, og Nessie spør før en agent skriver til et Google-dokument eller -regneark. Agenter endrer, flytter, deler eller sletter ikke filer i Drive. Se <google>Google Workspace</google> for fremgangsmåten, tillatelsene og hva du gjør når en mangler."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "To måter å koble til på",
-      "browser": "En app som kan åpne en nettleser – ChatGPT, Claude, Claude Code, Codex – bruker MCP-autorisasjonsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, fornyelsestokener og ressursindikatorer. Appen sender personen til <code>/settings/security</code>, de velger hva den får gjøre og hvilke av teamene deres den når, og nettleseren går tilbake til appen med en kode. Tilgangstokenet varer en time og fornyes, og hvert fornyelsestoken virker én gang; tilkoblingen varer til den tilbakekalles eller ikke brukes på 90 dager.",
+      "browser": "En app som kan åpne en nettleser (ChatGPT, Claude, Claude Code, Codex) bruker MCP-autorisasjonsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, oppdateringstokener og ressursindikatorer. Appen sender personen til innstillingene for <strong>Sikkerhet</strong>. Der velger personen hva appen får lov til, og hvilke av teamene sine den får nå. Nettleseren sender deretter brukeren tilbake til appen med en kode. Tilgangstokenet varer én time, og hvert oppdateringstoken fungerer bare én gang. Tilkoblingen varer til den blir opphevet, eller til den har stått ubrukt i 90 dager.",
       "device": "En kommandolinjeagent kontrollerer ingen nettleser og kan ikke være vert for en tilbakekalls-URL, så den parer seg i stedet med enhetsautorisasjonsgrant (RFC 8628).",
       "steps": [
         "Agenten kaller <code>POST /mcp/auth/device</code> med en <code>clientName</code> og de <code>scopes</code> den vil ha. Den får tilbake en <code>device_code</code>, en kort <code>user_code</code>, en <code>verification_uri</code> og en <code>verification_uri_complete</code> med koden allerede i spørringen, pluss polling-<code>interval</code> og en <code>expires_in</code>. Den skriver ut URI-en.",
-        "En person åpner den URI-en mens de er innlogget, på <code>/settings/security</code>. De ser hvilken agent som spør, hvis konto den ville jobbet som, til når, og nøyaktig hva den ville kunne gjøre – og de velger <strong>Tillat</strong> eller <strong>Ikke tillat</strong>.",
+        "Personen åpner den adressen mens hun er logget inn, i innstillingene for <strong>Sikkerhet</strong>. Hun ser hvilken agent som spør, på hvis konto den vil arbeide, til når, og nøyaktig hva den kan gjøre. Så velger hun <strong>Tillat</strong> eller <strong>Ikke tillat</strong>.",
         "Agenten poller <code>POST /mcp/auth/token</code> med <code>deviceCode</code>, og respekterer <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Ved suksess mottar den <code>{ access_token, token_type, scope, expires_at }</code>. En agent som startet med <code>\"refresh\": true</code> mottar også <code>refresh_token</code> og <code>expires_in</code>, fornyer på samme rute og beholder tilkoblingen så lenge den brukes."
       ],
-      "humanStep": "Alle de forespurte tillatelsene er valgt. Fjern avmerkingen for å velge dem enkeltvis, eller merk alle og fjern dem du ikke vil gi. Når du velger enkeltvis, er ingen tillatelser merket til å begynne med. Uansett er det et menneskelig steg, fordi legitimasjonen arver en persons rettigheter, så en person må velge å låne dem ut. Ingenting her skaper tilgang fra ingenting. Tilkobling kan også slås av for en hel organisasjon på <code>/admin/security?tab=programs</code>, og det svaret sjekkes når noen tillater en tilkobling, ikke når en agent starter en."
+      "humanStep": "Hvis appen ikke ber om godkjenningstillatelser, er <strong>Alle forespurte tillatelser</strong> krysset av. Fjern krysset for å velge tillatelsene én for én, fra en tom liste. Hvis appen også ber om godkjenningstillatelser, vises ikke den boksen. Hver tillatelse står da i listen, med godkjenningstillatelsene uten kryss og de andre med kryss. <strong>Kryss av alle</strong> og <strong>Fjern alle</strong> endrer alle tillatelser unntatt godkjenningstillatelsene. I begge tilfeller er det et steg for mennesket, fordi legitimasjonen arver en persons rettigheter. Personen må derfor velge å gi dem fra seg. Her blir ingen tilgang til noe laget fra ingenting. Tilkobling kan også slås av for en hel organisasjon under <strong>Admin › Sikkerhet › Nessie MCP</strong>. Svaret sjekkes når noen tillater en tilkobling, ikke når en agent starter en."
     },
     "discovery": {
       "heading": "Oppdagelse",
@@ -406,7 +398,9 @@
         "mailWrite": "Sortering av e-post i postboksene, utkast og handlinger på en e-post",
         "mailSend": "Sending fra postboksene uten å spørre hver gang. Hver e-post kan angres i 15 sekunder",
         "channelsRead": "Oversikten over uleste, tråder, kanaler og direktemeldinger",
-        "channelsWrite": "Merking av samtaler som lest og publisering av meldinger i ditt navn"
+        "channelsWrite": "Merking av samtaler som lest og publisering av meldinger i ditt navn",
+        "approvalsRead": "Forespørsler som venter på din avgjørelse i teamet",
+        "approvalsWrite": "Godkjenne eller avslå disse forespørslene på dine vegne"
       },
       "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som navngir omfanget å be om, ikke som en transportfeil, slik at modellen kan rapportere noe nyttig i stedet for å prøve igjen mot en vegg.",
       "trackers": "Det finnes ingen egen familie av verktøy for eksterne sporingssystemer. En tavle er en tavle enten oppgavene har opphav i Nessie eller er speilet fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller seg, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord, og forteller agenten at det andre systemet eier saken, og at et nytt forsøk ikke hjelper."
@@ -436,6 +430,186 @@
         "Nyhetsbrevrapporter er skrivebeskyttede. Løs det nye målgruppen før distribusjon.",
         "Godkjenn publisering av dokumenter i Nessie. Økonomihandlinger som registrering av penger, signering av erklæringer og utstedelse eller sending av fakturaer krever fortsatt et menneske."
       ]
+    },
+    "sections": {
+      "heading": "Verktøydomener og -seksjoner",
+      "intro": "Nessie grupperer MCP-verktøyene sine i domener, og hvert domene i seksjoner, slik at en app bare laster det den trenger. Appen lister seksjonene, leser én og kjører et verktøy fra den. Å kjøre et verktøy krever tillatelsen under, den tilsvarende delen av Nessie i teamet der det er nevnt, og din egen tilgang til posten.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> lister domener, seksjoner, veiledninger for lengre oppgaver og tillatelsene som ikke er gitt ennå. Den kan også søke.",
+        "<code>nessie_tool_section_get</code> leser veiledningen og verktøynavnene for én seksjon, eller inndataformatene for navngitte verktøy.",
+        "<code>nessie_skill_get</code> leser en seksjonsveiledning eller en veiledning for en lengre oppgave, med formatene for verktøyene den nevner.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> og <code>nessie_tool_run_delete</code> kjører et verktøy, etter om det leser, endrer eller sletter.",
+        "<code>nessie_team_list</code> lister de tilkoblede teamene, og <code>nessie_team_target</code> gir adressen til ett av dem."
+      ],
+      "columns": {
+        "section": "Seksjon",
+        "covers": "Hva den dekker",
+        "read": "Å lese",
+        "change": "Å endre",
+        "needs": "Nødvendig teamdel"
+      },
+      "none": "Ingen",
+      "areas": {
+        "projects": "Prosjekter",
+        "clients": "Kunder",
+        "admin": "Admin",
+        "computers": "Datamaskiner",
+        "finance": "Økonomi"
+      },
+      "rows": {
+        "projects": {
+          "title": "Prosjekter og oppgaver",
+          "covers": "Prosjekter, tavler, oppgaver, sjekklister, evalueringer, etiketter, typer, avhengigheter, kvalitetsberedskap og rettelser i utviklingen."
+        },
+        "documents": {
+          "title": "Dokumenter",
+          "covers": "Kunnskapsområder, dokumenter, filer, wireframes, deling med offentlige lenker og forespørsler om publisering."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Regneark, områder, formler, cellesøk, rader, kolonner og formatering."
+        },
+        "tables": {
+          "title": "Tabeller",
+          "covers": "Teamtabeller: rader, kolonner, lagrede visninger og import og eksport av CSV eller Excel. Vises bare der teamdatabaser er slått på."
+        },
+        "mail": {
+          "title": "E-post",
+          "covers": "Tilkoblede postkasser: søk, les, organiser, skriv utkast, send med angre, og arkiver e-post i Nessie."
+        },
+        "channelsInbox": {
+          "title": "Innboks for kanaler",
+          "covers": "Uleste, rom, direktemeldinger, tråder og søk. Merk som lest og svar."
+        },
+        "calendar": {
+          "title": "Kalender",
+          "covers": "Hvem som er opptatt, borte eller ledig, arbeidstidene dine og fri, møter og Nessie-kalendere."
+        },
+        "clientsInbox": {
+          "title": "Kunder: Innboks",
+          "covers": "Kundesamtaler på e-post, tekst, Facebook, Instagram og chat: svar, oversett og sett salgsfaser."
+        },
+        "clientsOutbox": {
+          "title": "Kunder: Utboks",
+          "covers": "Gjennomgå, rediger, planlegg og send klargjorte e-poster og tekster. En e-post med et dokument som ikke er delt ennå, eller som sendes fra en privat postkasse, sendes av en person."
+        },
+        "clientsSignatures": {
+          "title": "Kunder: E-postsignaturer",
+          "covers": "Firmasignaturen, feltene i den, medlemmenes verdier og standardinnstillingene for postkassene."
+        },
+        "clientsContacts": {
+          "title": "Kunder: Kontakter",
+          "covers": "Kunder, kontaktlister, koblinger til identitet og sammenslåing av dubletter."
+        },
+        "clientsCrm": {
+          "title": "Kunder: CRM",
+          "covers": "CRM-poster, felt, relasjoner, journaler, profiler, avgjørelser og forslag."
+        },
+        "clientsImports": {
+          "title": "Kunder: Importer",
+          "covers": "Importkilder, og mellomlagring, kartlegging og kjøring av kontaktimporter."
+        },
+        "clientsFollowups": {
+          "title": "Kunder: Oppfølginger",
+          "covers": "Oppfølgingsoppgaver for kunder."
+        },
+        "clientsOutreach": {
+          "title": "Kunder: Utsendelser",
+          "covers": "Utsendelsesbatcher og gjenbrukbare meldingsmaler, inkludert sending og avbryting."
+        },
+        "clientsNewsletters": {
+          "title": "Kunder: Nyhetsbrev",
+          "covers": "Utforming, sending og planlegging av nyhetsbrev, og mottakerlistene, ressursene og innstillingene for dem."
+        },
+        "clientsForms": {
+          "title": "Kunder: Skjema",
+          "covers": "Påmeldingsskjema for nyhetsbrev, kontaktskjema på nettsiden, påmeldinger og innsendinger."
+        },
+        "clientsChannels": {
+          "title": "Kunder: Kanaler",
+          "covers": "Kunders e-postkontoer, Facebook og Instagram, chatter på nettsiden, tilgang, agenter og tjenester."
+        },
+        "clientsPhone": {
+          "title": "Kunder: Telefon",
+          "covers": "Søke om og kjøpe nummer, hvem som svarer på dem, og å ringe og overføre samtaler."
+        },
+        "financeCash": {
+          "title": "Økonomi: Kontanter og kvitteringer",
+          "covers": "Kontantbevegelser, kvitteringer, kontoutskrifter og kategorier."
+        },
+        "financeBilling": {
+          "title": "Økonomi: Fakturering og fakturaer",
+          "covers": "Økonomikunder, fakturaer, kreditnotaer, PDF-filer, oppgjør og tvister. Noen opplysninger krever også lesetillatelse for tavle, kunder eller e-post."
+        },
+        "financePayables": {
+          "title": "Økonomi: Leverandørfakturaer",
+          "covers": "Leverandørfakturaer og foreslåtte endringer i dem."
+        },
+        "financeLedger": {
+          "title": "Økonomi: Hovedbok og regnskap",
+          "covers": "Hovedbokhendelser og kontoutskrifter, og foreslåtte bilag og avslutninger."
+        },
+        "financeReports": {
+          "title": "Økonomi: Rapporter og valuta",
+          "covers": "Kontantrapporter, eksporter, timeplaner for fordringer, rapportinnstillinger og valutakurser."
+        },
+        "approvals": {
+          "title": "Godkjenninger",
+          "covers": "Forespørsler som venter på en avgjørelse, inkludert publisering av dokumenter og utkast til agentinstruksjoner. Agentutkast krever også <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agenter",
+          "covers": "Agenter og innstillingene deres, tilgang, datamaskiner, ferdigheter, minne, rom, utløsere, underagenter og maler."
+        },
+        "builds": {
+          "title": "Utvikling: Bygg",
+          "covers": "Kapasiteten til byggarbeidere, forsinkelser i køen og byggframdriften."
+        },
+        "codingSessions": {
+          "title": "Kodeøkter",
+          "covers": "Kodeøkter på tilkoblede datamaskiner, starte og organisere dem, modellvalg og sporing av tidligere økter."
+        },
+        "website": {
+          "title": "Nettsted",
+          "covers": "En nettleser på teamets registrerte nettsted."
+        },
+        "team": {
+          "title": "Team",
+          "covers": "Bytte teamets avatar. Den trenger ingen omfang, bare krysset for <strong>Bytt teamavatar</strong> på godkjenningsskjermen."
+        }
+      },
+      "filing": "Noen endringer går inn i et annet område og trenger den tillatelsen også: arkivering av e-post på en tavle, et dokumentområde eller i Økonomi, og å lage en oppgave fra en kundesamtale.",
+      "teamAddress": "Et program som bare skal arbeide i ett team, kan bruke teamets egen adresse: <code>/mcp/teams/</code> etterfulgt av teamets id, på samme vert. <code>nessie_team_target</code> gir den tilbake, og et annet teams id avvises der. Teamet må være et av dem tilkoblingen fikk tilgang til.",
+      "chatgpt": "<code>/mcp/chatgpt</code> leverer en kortere katalog for Nessie-appen i ChatGPT. Alle disse adressene tar bare imot <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Koble til en app en agent ber om",
+    "text": [
+      "Når en agent du snakker med trenger en app, kan den legge et kort <strong>Koble til en app</strong> i samtalen."
+    ],
+    "steps": [
+      "Sjekk hvilken agent som spør, og hva kortet sier at den skal bruke. Velg deretter knappen som sier <strong>Koble til</strong>, og appens navn.",
+      "Fullfør leverandørens innlogging. Hvis nettleseren blokkerte vinduet, velg <strong>Åpne innlogging ↗</strong>. Hvis appen trenger en nøkkel, skriv den inn og velg <strong>Lagre og bekreft nøkkel</strong>.",
+      "Hvis kortet sier <strong>Velg hva som skal kobles til</strong>, velg hvilken organisasjon agenten skal arbeide i."
+    ],
+    "after": [
+      "Tilkoblingen er til din egen bruk, og bare personen som spurte, kan bruke kortet. En forespørsel utløper etter 30 minutter. Be agenten om et nytt kort for å få et nytt. Et kort som sier <strong>Kunne ikke koble til</strong>, tilbyr <strong>Prøv igjen</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Legg til en app som ikke er i butikken",
+    "text": [
+      "Hvis en leverandør gir deg adressen til en ekstern MCP-server, kan du legge den til selv."
+    ],
+    "steps": [
+      "Åpne <strong>Apps</strong> og velg <strong>Legg til en egen app</strong>.",
+      "Lim den sikre adressen inn i <strong>App-adresse</strong>, gi den et <strong>Navn</strong> hvis du vil, og velg <strong>Legg til app</strong>.",
+      "Nessie sjekker hvordan appen kobler seg til, og viser deg innloggingsopplysningene før den oppretter en konto.",
+      "Velg <strong>Koble til for deg</strong>, eller <strong>Koble til for et prosjekt eller en kanal</strong> for å sette den opp for et felles publikum, og fullfør innloggingen."
+    ],
+    "after": [
+      "Legg bare til adresser fra en leverandør du stoler på. Agenter du gir appen til, kan sende den opplysninger. På en felles tilkobling kan nye funksjoner ikke brukes før en eier eller administrator i organisasjonen har gjennomgått dem med <strong>Gjennomgå nye funksjoner</strong> på appens fane <strong>Administrer</strong>."
+    ]
   }
 }

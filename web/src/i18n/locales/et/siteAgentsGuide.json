@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Milleks saidi agendid on",
+    "text": [
+      "Saidi agent on vestlusassistent, mille lisad veebisaidile või veebitootele. See aitab inimest tema lehel: ta saab seda selgitada, väljad täita ja juhtnuppe kasutada, kui inimene jälgib.",
+      "Igal saidil on oma agent ja seadistus ning saidile lisad ühe skriptirea."
+    ]
+  },
+  "where": {
+    "title": "Kust neid leida",
+    "text": [
+      "Lülitu meeskonda, kes saidi agenti omab, ava <strong>Admin</strong> ja vali <strong>Saidi agendid</strong>. See on ka vahekaart agentide kõrval. Loendis on igal agendil <strong>Toote nimi</strong>, <strong>Saidi aadress</strong> ja <strong>Olek</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Pead olema organisatsiooni omanik või administraator. Iga saidi agent kuulub sinu valitud meeskonda.",
+      "Vajad saiti, mida pakutakse HTTPS-i kaudu ja mille lehti ning sisu turvapoliitikat saad muuta.",
+      "Vestluse kasutajatel peab olema Nessie konto ja meeskond, välja arvatud juhul, kui sinu toode kinnitab oma külastajad ise. Sellest kirjeldatakse allpool."
+    ]
+  },
+  "add": {
+    "title": "Lisa saidi agent",
+    "steps": [
+      "Jaotises <strong>Saidi agendid</strong> vali <strong>Lisa saidi agent</strong>.",
+      "Sisesta <strong>Toote nimi</strong>, 2 kuni 80 tähemärki. Külastajate vestlus tunneb agenti selle nime järgi.",
+      "Sisesta <strong>Saidi aadress</strong>: sinu saidi täpne päritolu, nagu on kirjeldatud jaotises Millised aadressid töötavad.",
+      "Lülita sisse <strong>Saadaval Nessies</strong>, kui sinu meeskond peaks selle agendiga ka Nessies vestlema ning talle tööriistu või ajakavasid andma. <strong>Ava agent</strong> viib seejärel selle seadistusse.",
+      "Lisa <strong>Seadistuse märkmed</strong>, kui soovid administraatoritele saidi kohta märkmeid hoida. Sinu saidi vestlus neid ei loe.",
+      "Vali <strong>Salvesta seadistus</strong>. Et seda hiljem muuta, ava agent, muuda <strong>Toote seadistust</strong> ja vali <strong>Salvesta muudatused</strong>."
+    ],
+    "after": [
+      "Salvestamine ei alusta prooviperioodi ega tellimust."
+    ]
+  },
+  "install": {
+    "title": "Pane skript oma saidile",
+    "steps": [
+      "Ava saidi agent ja leia <strong>Paigalda oma saidile</strong>.",
+      "Kopeeri <strong>Paigaldusskript</strong>. See näeb välja nagu allpool, aga kohal on sinu enda paigalduse ID kohatäite asemel.",
+      "Lisa see lehtedele, kus inimesed peaksid saama abi paluda, ja laadi seejärel üks neist lehtedest."
+    ],
+    "after": [
+      "Vaikimisi näitab skript oma nuppu, mis avab vestluse. Et paigutada vestlus hoopis mõnda sinu enda elementi, lisa <code>data-mount</code> selle elemendi id-ga ja <code>data-launcher=\"false\"</code>. Skripti võib laadida mitmel lehel; iga uus täielik lehelaadimine alustab uut vestlust."
+    ]
+  },
+  "address": {
+    "title": "Millised aadressid töötavad",
+    "items": [
+      "Kasuta täpset päritolu: <code>https://</code>, hostinimi ja port ainult siis, kui see ei ole tavaline.",
+      "Jäta välja teed, päringu stringid ja metamärgid. Lõpus olev kaldkriips on lubatud.",
+      "Iga alamdomeen on eraldi aadress. Ühe jaoks registreeritud skript teisel ei tööta.",
+      "Aadress peab kasutama HTTPS-i."
+    ]
+  },
+  "policy": {
+    "title": "Luba see oma sisuturvapoliitikas",
+    "text": [
+      "Kui sinu sait saadab sisuturvapoliitikat, peab see lubama skripti, ühenduse API-ga ja vestluse raami. Nessie pilvelahenduses tähendavad need kirjed järgmist:"
+    ],
+    "after": [
+      "Vestlusnupp kasutab ka sisestatud stiile, seega peab poliitika, mis neid keelab, need selle jaoks lubama, et nupp õigesti kuvaks. Kui hostid Nessie ise, kasuta oma API ja veebirakenduse aadresse."
+    ]
+  },
+  "signIn": {
+    "title": "Kuidas külastaja sisse logib",
+    "steps": [
+      "Külastaja avab vestluse ja näeb tekstit <strong>Sisene vestluse kasutamiseks.</strong> Ta valib <strong>Logi sisse</strong>.",
+      "Aknas <strong>Ühenda Nessie vestlus</strong> logib ta UnlikeOtherAI-ga sisse, valib <strong>Meeskonna</strong> ja valib <strong>Jätka</strong>.",
+      "Ta naaseb saidile ja saab oma küsimuse esitada."
+    ],
+    "after": [
+      "Sinu sait ei saa kunagi nende sisselogimisandmeid ega profiili. Sait, mille enda sisselogimine töötab Nessie omaga, võib üle anda inimese juba valitud meeskonna, nii et nad jäetakse need sammud vahele. Selle ühenduse peavad sinu arendajad ehitama."
+    ]
+  },
+  "visitors": {
+    "title": "Lase oma toote enda külastajad sisse",
+    "text": [
+      "Külastajad ilma Nessie kontota saavad lehel abi, kui sinu toode on nad juba kontrollinud. See nõuab tööd sinu arendajatelt: toote server peab allkirjastama lühiajalisi märke privaatvõtmega, mis sobib siin registreeritud avaliku võtmega."
+    ],
+    "steps": [
+      "Logi Nessiesse UnlikeOtherAI-ga sisse administraatorina ja ava saidi agent.",
+      "Jaotises <strong>Autenditud toote külastajad</strong> sisesta <strong>Läbipaistmatu toote kliendiviide</strong>: 16 kuni 128 tähte, numbrit, kriipsu või alakriipsu, mis tähistavad kliendi sinu tootes.",
+      "Kleebi <strong>Avalik allkirjastamisvõti (JWK)</strong>, avalik RSA-võti.",
+      "Vali <strong>Luba toote külastajad</strong>."
+    ],
+    "after": [
+      "Sinu meeskonna AI-krediidid maksavad nende külastajate eest. Nad saavad abi lehe kasutamisel ja Nessie salvestab nende vestlused. Uuenda luba, kui Nessie ütleb, et see vajab uuendamist. <strong>Keela toote külastajad</strong> lõpetab selle."
+    ]
+  },
+  "abilities": {
+    "title": "Mida agent saab lehel teha",
+    "items": [
+      "Lugeda, mis on praegusel lehel nähtav, ja järgida nähtavaid linke samal saidil.",
+      "Täita väljad ning kasutada nuppe ja muid juhtnuppe, üks samm korraga.",
+      "Kasutada toiminguid, mille sinu arendajad on lehe jaoks registreerinud.",
+      "Näidata inimesele pilti praegusest vaatest. Assistent ise pilti ei näe."
+    ],
+    "after": [
+      "See töötab külastaja enda juurdepääsuga sinu saidile. Jätab välja peidetud, privaatsed, parooli- ja maksekaardivälja. Ei saa lugeda lehti, millel inimene pole, ega kutsuda otse sinu serverit. Toimingu tegemine lehel ei tõenda, et sinu toode selle salvestas, seega palu inimestel olulised muudatused üle kontrollida."
+    ]
+  },
+  "teaching": {
+    "title": "Õpeta sellele protseduur",
+    "text": [
+      "Saidi agenti omava meeskonna organisatsiooni omanik või administraator saab õpetada sellele, kuidas saidil tööd teha. Teiste inimeste vestlused kasutavad siis salvestatut."
+    ],
+    "steps": [
+      "Ava oma saidi vestlus, sisse logituna omava meeskonnaga. Näed teksti <strong>Õpetamine on sisse lülitatud. Protseduure kontrollitakse enne salvestamist privaatse teabe suhtes.</strong>",
+      "Selgita tööd ja palu assistendil meeles pidada, kuidas seda teha.",
+      "Loe läbi sammud, mida ta pakub, ja vali <strong>Salvesta protseduur</strong>."
+    ],
+    "after": [
+      "Nessie kontrollib tekstis kõigepealt privaatset teavet. Kui ta ei suuda seda ohutuks teha, ütleb ta <strong>Seda protseduuri ei saanud salvestada. Eemalda privaatsed andmed ja proovi uuesti.</strong> Salvestatud protseduur kirjeldab juhtnuppe ja samme, mitte kliente ega kirjeid. Kui lehe toimingud muutuvad, õpeta uuesti."
+    ]
+  },
+  "pays": {
+    "title": "Kes maksab AI kasutuse eest",
+    "items": [
+      "Sisselogitud Nessie kasutaja puhul maksab meeskond, mille ta valis, oma mudeli- ja krediidireeglite järgi.",
+      "Sinu toote enda külastajate puhul maksab meeskond, mis nad lubas.",
+      "Protseduuri kontrollimine enne salvestamist kasutab samuti tasulisi AI-päringuid, isegi kui see keeldutakse.",
+      "Kui krediidid otsa lõpevad, näitab vestlus arveldusteadet. Arveldust haldav inimene saab krediite lisada ja teised liikmed saavad neid paluda."
+    ],
+    "after": [
+      "Üks seanss võib ühe saidi agendi puhul kümne minuti jooksul teha 60 päringut ja protseduurikontrolli. Üks päring võib võtta kuni 24 sammu."
+    ]
+  },
+  "remove": {
+    "title": "Kustuta saidi agent",
+    "steps": [
+      "Ava saidi agent ja vali <strong>Kustuta seadistus</strong>.",
+      "Kinnita nupuga <strong>Kustuta seadistus</strong>."
+    ],
+    "after": [
+      "See eemaldab saidi agendi ja selle seadistuse ning paigalduskirjeldus lõpetab ühenduse. Eemalda skript ka oma saidilt."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Saidi agent",
+        "meaning": "Üks agent ja selle seadistus ühe saidi jaoks."
+      },
+      {
+        "term": "Paigalduskirjeldus",
+        "meaning": "Koodirida, mis paneb vestluse sinu saidile. Selles olev id tuvastab seadistuse ega anna ise juurdepääsu."
+      },
+      {
+        "term": "Päritolu",
+        "meaning": "Veebiaadressi algus: protokoll, hostinimi ja port, ilma teeta."
+      },
+      {
+        "term": "Protseduur",
+        "meaning": "Salvestatud üldised sammud, kuidas teha tööd sinu saidil."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Nessies sisselogitud inimeste puhul kestab vestlus brauseri seanssi ja Nessie ei hoia vestlusest salvestust.",
+      "Sinu saidi vestlus ei kasuta agendi dokumente, mälestusi, tööriistu ega privaatseid juhiseid, isegi kui agent on Nessies saadaval.",
+      "Iga toote jaoks eraldi saidi agent hoiab nende seadistuse ja juurdepääsu lahus."
+    ]
+  }
+}

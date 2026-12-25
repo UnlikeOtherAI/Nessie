@@ -173,5 +173,30 @@
     "after": [
       "Solo le persone con permesso di eliminare il dashboard vedono questa azione. Eliminarlo rimuove in modo permanente il dashboard, la sua conversazione condivisa e gli aggiornamenti pianificati."
     ]
+  },
+  "dataSources": {
+    "title": "Da dove arrivano i dati della dashboard",
+    "text": [
+      "Un widget legge da una origine. Una dashboard può usare tre tipi di dati."
+    ],
+    "items": [
+      "I ticket propri del progetto. Chiedilo a Dashboard Designer; non serve alcun collegamento né token.",
+      "Un servizio collegato, letto tramite HTTPS. Può essere aggiornato secondo una pianificazione.",
+      "Un file che alleghi nella conversazione. È un’importazione statica: mostra il file com’era e non si aggiorna."
+    ],
+    "after": [
+      "Se aggiungi un widget da solo e non c’è nulla da scegliere, il pannello dice <strong>Nessuna origine dati ancora collegata</strong>. Chiedi a Dashboard Designer di creare un’origine, oppure scegli <strong>Apri App e connessioni</strong> per <connections>collegare prima un’app</connections>.",
+      "Quando una dashboard è aperta accanto a una conversazione, <strong>Note alla fonte</strong> sotto di essa elenca ogni origine che puoi vedere e la contrassegna come <strong>Sorgente HTTPS</strong> o <strong>importazione statica</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Rinomina una dashboard",
+    "steps": [
+      "Apri la dashboard e scegli il suo nome in alto.",
+      "Scrivi il nuovo nome e premi Invio. Esc mantiene il vecchio nome. Nelle app per telefono e tablet, scegli <strong>Rinomina dashboard</strong> nel menu in alto a destra."
+    ],
+    "after": [
+      "Rinominare è riservato a chi ha creato la dashboard e a proprietari e amministratori dell’organizzazione. Le dashboard di un progetto archiviato non possono essere rinominate."
+    ]
   }
 }

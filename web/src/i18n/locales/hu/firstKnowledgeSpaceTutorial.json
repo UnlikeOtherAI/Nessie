@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Beállít egy megosztott mappát egy kávézó vendégtéri dokumentumainak, elhelyez benne egy írott oldalt és egy feltöltött fájlt, beenged egy munkatársat és egy ügynököt, majd az ügynök ezekből válaszol egy kérdésre."
+    ],
+    "items": [
+      "Egy munkatárs, aki már benne van a csapatában. Lásd: <firstTeam>Csapat beállítása és emberek meghívása</firstTeam>.",
+      "Saját ügynök, akivel beszélgethet, kiválasztott modellel. Lásd: <firstAgent>Első ügynök létrehozása</firstAgent>.",
+      "Egy rövid szöveges fájl a számítógépén, <strong>price-list.txt</strong> néven, két sorral: <em>Flat white 3.20</em> és <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Hozza létre a teret",
+    "text": [
+      "A tér saját hozzáféréssel rendelkező megosztott mappa. Azért hozzon létre egyet, hogy ezek a dokumentumok egy csoporthoz tartozzanak, ne csak Önhöz."
+    ],
+    "steps": [
+      "Válassza a <strong>Dokumentumok</strong> menüpontot a bal oldali sávban. A Dokumentumok megnyílik a csapatához.",
+      "Válassza az <strong>Új</strong> → <strong>Tér…</strong> lehetőséget. Megnyílik a <strong>Tér létrehozása</strong> párbeszédablak.",
+      "Írja be a <strong>Nevet</strong> mezőbe: <strong>Vendégtér</strong>, a <strong>Láthatóságát</strong> hagyja <strong>Privát</strong> értéken, jelölje be az ügynökét az <strong>Ügynökök</strong> alatt, majd válassza a <strong>Tér létrehozása</strong> gombot. A <strong>Vendégtér</strong> megjelenik a <strong>Terek</strong> alatt."
+    ]
+  },
+  "documents": {
+    "title": "2. Adja hozzá a dokumentumokat",
+    "steps": [
+      "Nyissa meg a <strong>Vendégteret</strong>, és válassza az <strong>Új</strong> → <strong>Dokumentum</strong> lehetőséget. Megnyílik a szerkesztő.",
+      "Címként írja be: <strong>Nyitvatartás</strong>, a szövegbe pedig: <em>Minden nap 8-tól 17-ig vagyunk nyitva. Csütörtökön és pénteken 21-ig maradunk nyitva.</em> Ezután válassza a <strong>Közzététel</strong> gombot. Az oldal megjelenik a mappában; a piszkozatot a keresés nem találná meg.",
+      "Térjen vissza a mappába, válassza az <strong>Új</strong> → <strong>Feltöltés…</strong> lehetőséget, és válassza ki a <strong>price-list.txt</strong> fájlt. A folyamat állapota a mappa alján látszik, majd a fájl megjelenik az oldala mellett."
+    ]
+  },
+  "share": {
+    "title": "3. Engedje be a munkatársát",
+    "steps": [
+      "A <strong>Vendégtér</strong> megnyitása után válassza a <strong>Megosztás és beállítások</strong> gombot, az eszköztáron lévő csúszkás gombot. Megnyílik a <strong>Tér beállításai</strong> párbeszédablak. Az ügynöke már be van jelölve a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt.",
+      "Jelölje be a munkatársát a <strong>Hozzáféréssel rendelkező személyek</strong> alatt, majd válassza a <strong>Bezárás</strong> gombot. A változtatás mentődik, amint elvégzi, és a munkatársa most megtalálja a <strong>Vendégteret</strong> a saját <strong>Dokumentumok</strong> részében."
+    ],
+    "after": [
+      "A <strong>Privát</strong> tér megnyitható Ön és az Ön által hozzáadott személyek és ügynökök számára. Lásd: <spaceSettings>Ki van benne a térben, megváltoztatása</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Kérdezze meg az ügynökét",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> menüpontot, válassza ki az ügynökét, majd a <strong>Beszélgetés megnyitása</strong> gombot.",
+      "Küldje el: <em>A Vendégtér dokumentumai alapján mikor zárunk pénteken, és mennyibe kerül egy flat white zabtejjel?</em> Az ügynök átkeresi a teret, és válaszol."
+    ],
+    "after": [
+      "A válasznak <strong>21:00</strong>-nak és <strong>3.60</strong>-nak kell lennie."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működött",
+    "text": [
+      "Az ügynök mindkét adatot megadja a két dokumentumából. Ha azt írja, hogy nem találja őket:"
+    ],
+    "items": [
+      "Nyissa meg a <strong>Vendégteret</strong> → <strong>Megosztás és beállítások</strong> menüpontot, és ellenőrizze, hogy az ügynöke be van-e jelölve a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt.",
+      "Ha az oldal <strong>Piszkozat</strong> jelölést kapott, nyissa meg, és válassza a <strong>Közzététel</strong> gombot. Az éppen feltöltött fájl egy pillanatig nem kereshető, ezért kérdezzen újra. Lásd: <files>Fájlok feltöltése és megnyitása</files>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<write>Dokumentum írása és közzététele</write>: piszkozatok, címkék és oldalak közötti hivatkozások.",
+      "<visibility>Ki mit láthat</visibility>, és <ask>Ügynök megkérése olvasásra vagy írásra</ask>.",
+      "<channel>Csatorna indítása, és beszélgetés a csapatával</channel>.",
+      "<scheduled>Ügynök ütemezett feladatának beállítása</scheduled>."
+    ]
+  }
+}

@@ -69,7 +69,7 @@
       "Imla <strong>Isem</strong>, <strong>X’inhu għalih</strong> u <strong>Miktub l-ewwel f’</strong>, imbagħad agħfas <strong>Oħloq mudell</strong>.",
       "Ikteb il-kliem għal kull kanal. Test jista’ jkun sa 1,600 karattru; email għandu subject u messaġġ.",
       "Agħfas <strong>Żid lingwa</strong>, jew uża <strong>Ittraduċi…</strong> fuq l-ewwel lingwa, biex iżżid l-oħrajn.",
-      "Għal WhatsApp, iftaħ il-menu tal-kliem u agħżel <strong>Ibgħat għall-approvazzjoni</strong>. Meta jiċċekkja kull kliem tal-WhatsApp qabel ma jista’ jiftaħ konversazzjoni."
+      "Test ta’ WhatsApp għandu <strong>Ibgħat għall-approvazzjoni</strong> fil-menu tiegħu. Ma jaħdimx ma’ numru WhatsApp konness taħt <channels>Kanali tal-klijenti</channels>."
     ],
     "after": [
       "Mudell jista’ wkoll jitqiegħed f’tweġiba fl-Inbox b’<strong>Daħħal mudell</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Batch jilħaq sa 500 persuna, u ħadd ma jirċievi aktar minn batch wieħed fi 24 siegħa.",
       "Messaġġi tat-test tal-marketing jirċievu linja ta’ opt-out, u emails tal-marketing link ta’ unsubscribe, miżjudin għalik.",
-      "Tista’ tissettja batches tal-WhatsApp u tikseb l-approvazzjoni tal-mudelli tagħhom, imma batches tal-WhatsApp għadhom ma jintbagħtux. Uża t-test jew l-email għalissa.",
+      "Batches ta’ WhatsApp għadhom ma jintbagħtux, u numru WhatsApp konness taħt <channels>Kanali tal-klijenti</channels> ma jistax jikseb approvazzjoni tat-template. Uża test jew email għalissa.",
       "L-Outbox jaħdem għal kanali tat-test u tal-email. Il-Personal Assistant ma jħejji messaġġi tal-Outbox; aġent fuq il-kanal jagħmel dan."
     ]
   }

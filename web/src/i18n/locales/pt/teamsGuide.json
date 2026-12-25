@@ -1,0 +1,207 @@
+{
+  "intro": "A sua organização tem as suas equipas, e cada equipa tem o seu próprio trabalho. Os proprietários e administradores da organização usam esta página para criar equipas, dar-lhes nomes e endereços, definir o aspeto da organização e arquivar uma equipa que já não é necessária.",
+  "how": {
+    "title": "Como se relacionam a organização, as equipas e os projetos",
+    "text": [
+      "A sua organização tem uma ou mais equipas. Cada equipa tem os seus próprios projetos, conversas, agentes, documentos e ligações. Um projeto vive dentro de uma só equipa.",
+      "As equipas são separadas. O que uma equipa cria não aparece noutra, nem mesmo para um proprietário ou administrador da organização. Para trabalhar noutra equipa, mude para ela. A organização partilha as suas pessoas, os seus proprietários e administradores, as suas definições e a sua faturação."
+    ],
+    "items": [
+      "Um <strong>Proprietário</strong> ou <strong>Administrador</strong> da organização gere a organização e as suas equipas. Ambos têm as mesmas permissões de gestão. Só o proprietário pode transmitir a propriedade.",
+      "Um proprietário ou administrador de uma equipa gere as pessoas dessa equipa: os seus membros, convidados e membros supervisionados. Veja <people>Pessoas e início de sessão</people>.",
+      "Um <strong>gestor de faturação</strong> pode ver o saldo de créditos partilhado da organização e fazer pagamentos. Veja <billing>Faturação</billing>."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "Abra <strong>Admin</strong> → <strong>Pessoas</strong> e depois <strong>Visão geral</strong>, <strong>Equipes</strong> ou <strong>Organização</strong> em <strong>Pessoas e organização</strong>.",
+      "Para criar uma equipa, carregue no nome ou na imagem da equipa atual para abrir <strong>Equipes</strong> e escolha <strong>Adicionar uma equipa ou uma família</strong>."
+    ],
+    "after": [
+      "<strong>Visão geral</strong> e <strong>Organização</strong> são para os proprietários e administradores da organização. As outras pessoas podem ver a lista de equipas, mas não a podem alterar."
+    ]
+  },
+  "overview": {
+    "title": "Ver o que precisa de uma decisão",
+    "text": [
+      "A <strong>Visão geral</strong> lista apenas o que aguarda uma decisão. Carregue numa linha para abrir a página onde a decide."
+    ],
+    "items": [
+      "Convites que ninguém aceitou, incluindo os que aguardam aprovação no seu fornecedor de início de sessão.",
+      "Agendamentos que deixaram de correr.",
+      "Tickets à espera de um computador que está offline.",
+      "Contas de empresa ou de equipa que precisam de atenção.",
+      "Regras de acesso automático às equipas que precisam de nova autorização.",
+      "O DeepCRM deixou de manter atualizadas as ferramentas do agente de uma equipa.",
+      "Agentes que ainda usam um modelo que foi desligado.",
+      "Créditos esgotados, ou um reabastecimento automático que precisa de atenção."
+    ],
+    "after": [
+      "Quando não há nada à espera, a página diz <strong>Nada precisa de uma decisão</strong>. Se não conseguir verificar algo, diz-lho, para que uma lista vazia não seja confundida com tudo em ordem."
+    ]
+  },
+  "create": {
+    "title": "Criar uma equipa",
+    "text": [
+      "Os proprietários e administradores da organização podem acrescentar uma equipa à organização em que estão. Isto exige um Nessie que autentique as pessoas com a UnlikeOtherAI."
+    ],
+    "steps": [
+      "Carregue no nome ou na imagem da equipa atual e depois escolha <strong>Adicionar uma equipa ou uma família</strong>.",
+      "Escolha o separador <strong>Em</strong> seguido do nome da sua organização.",
+      "Introduza um <strong>Nome</strong>. Verifique o <strong>Endereço</strong>, ou escreva o seu próprio.",
+      "Carregue em <strong>Criar equipa</strong>."
+    ],
+    "after": [
+      "O Nessie abre a nova equipa. Para criar uma organização separada, veja <install>Começar com o Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Mudar o nome de uma equipa e o seu endereço",
+    "text": [
+      "Abra <strong>Equipes</strong> no Admin e carregue na equipa. O separador <strong>Geral</strong> tem o seu nome, endereço, imagem e fornecedor de chamadas."
+    ],
+    "steps": [
+      "Mude para a equipa que quer alterar. Com a UnlikeOtherAI, a equipa só pode ser renomeada a partir de dentro dela.",
+      "Escreva o novo <strong>Nome da equipa</strong> e carregue em Enter ou passe para outro campo. O nome fica guardado.",
+      "Para mudar o endereço, escreva um novo <strong>Endereço da equipa</strong>. Leia a linha que mostra o endereço antigo e o novo e depois carregue em <strong>Alterar endereço</strong>."
+    ],
+    "items": [
+      "O endereço antigo deixa de funcionar assim que o alterar.",
+      "Um endereço tem entre 2 e 63 caracteres: letras, números e hífenes. Começa e termina com uma letra ou número, não tem dois hífenes seguidos e não é só números. Algumas palavras estão reservadas.",
+      "O nome pertence à sua equipa da UnlikeOtherAI, por isso renomeá-la aqui renomeia-a noutros produtos da UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Definir uma imagem da equipa",
+    "steps": [
+      "Mude para a equipa, abra-a em <strong>Equipes</strong> no Admin e encontre o <strong>Avatar da equipa</strong> no separador <strong>Geral</strong>.",
+      "Carregue em <strong>Carregar imagem</strong> e escolha uma imagem PNG, JPEG ou WebP até 1 MB. As imagens quadradas funcionam melhor.",
+      "Para voltar a uma imagem gerada, carregue em <strong>Remover</strong>."
+    ],
+    "after": [
+      "Só os proprietários e administradores da organização a podem alterar. A UnlikeOtherAI guarda a imagem, por isso também aparece para esta equipa noutros produtos da UnlikeOtherAI. É separada do logótipo da organização."
+    ]
+  },
+  "calls": {
+    "title": "Escolher onde abrem as chamadas de uma equipa",
+    "text": [
+      "Em <strong>Chamadas</strong>, no separador <strong>Geral</strong> da equipa, escolha <strong>Google Meet</strong>, <strong>Jitsi</strong> ou <strong>Microsoft Teams</strong>. Não pode escolher um fornecedor que não esteja configurado para o seu Nessie. Veja <calls>Chamadas</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Verificar o que uma equipa substitui",
+    "text": [
+      "O separador <strong>Substituições</strong> mostra as definições em vigor numa equipa, de onde vem cada uma e se está bloqueada. Carregue numa linha para abrir a página onde essa definição é alterada."
+    ],
+    "steps": [
+      "Mude para a equipa. O separador de outra equipa pede-lhe que mude primeiro para ela.",
+      "Abra a equipa em <strong>Equipes</strong> e escolha <strong>Substituições</strong>."
+    ],
+    "items": [
+      "<strong>Modelos</strong>: <strong>Onde os modelos são executados</strong> e <strong>Computadores locais</strong>.",
+      "<strong>Agentes</strong>: <strong>Estilo do retrato do agente</strong> e <strong>Fuso horário</strong>.",
+      "<strong>Ligações</strong>: <strong>Caixas de correio ligadas</strong>, <strong>Acesso ao navegador</strong> e <strong>Página inicial</strong>.",
+      "<strong>Documentos</strong>: <strong>Partilha de documentos</strong>.",
+      "<strong>Segredos</strong>: <strong>Chaves disponíveis</strong>."
+    ],
+    "after": [
+      "Uma linha a cinzento indica quem pode abrir essa definição."
+    ]
+  },
+  "profile": {
+    "title": "Definir o nome, o logótipo e o fuso horário da organização",
+    "steps": [
+      "Abra <strong>Organização</strong> no Admin. Está no separador <strong>Perfil</strong>.",
+      "Altere o <strong>Nome da organização</strong> e carregue em Enter ou passe para outro campo.",
+      "Em <strong>Logótipo</strong>, carregue em <strong>Carregar logótipo</strong> ou <strong>Substituir logótipo</strong>, posicione a imagem e carregue em <strong>Guardar logótipo</strong>. Um quadrado em PNG ou JPG funciona melhor.",
+      "Em <strong>Fuso horário</strong>, escolha um predefinido para a organização e, se quiser, outro para a equipa em que está."
+    ],
+    "after": [
+      "O logótipo aparece na barra lateral e no ecrã de início de sessão. Com a UnlikeOtherAI, mudar o nome da organização aqui muda-o em todo o lado onde essa conta é usada.",
+      "O fuso horário predefinido aplica-se às pessoas que não definiram o seu, e ao trabalho de agentes que ninguém iniciou, como um agendamento. Não altera o fuso horário de ninguém."
+    ]
+  },
+  "theme": {
+    "title": "Dar à sua organização cores próprias",
+    "text": [
+      "Um tema da organização é oferecido a todos na organização e é o predefinido para quem não escolheu um tema. As pessoas podem continuar a escolher qualquer outro tema em <yourSettings>As suas definições</yourSettings>."
+    ],
+    "steps": [
+      "Abra <strong>Organização</strong> no Admin e escolha o separador <strong>Aparência</strong>.",
+      "Em <strong>Aparência</strong>, escolha <strong>Claro</strong> ou <strong>Escuro</strong>.",
+      "Escolha a cor de <strong>Destaque</strong> e depois o <strong>Fundo</strong>. Desligue <strong>Derivar do destaque</strong> se quiser escolher a cor da <strong>Barra lateral</strong> você mesmo.",
+      "Leia as <strong>Verificações</strong> ao lado dos campos."
+    ],
+    "after": [
+      "A aplicação mostra as suas cores enquanto está nesta página, e o seu próprio tema volta quando sair. Para manter o tema da organização, escolha-o em Aparência em <yourSettings>As suas definições</yourSettings>.",
+      "As alterações são guardadas à medida que as faz. Uma combinação que falha uma verificação bloqueante, como um destaque que não se distingue do fundo, não é guardada até a corrigir. <strong>Verificações</strong> também avisa sobre coisas que são permitidas mas difíceis de ler.",
+      "Para voltar aos temas padrão, carregue em <strong>Remover tema</strong>. Todos os que não escolheram um tema voltam ao Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Usar um endereço próprio para a equipa",
+    "text": [
+      "Pode apontar um domínio seu para uma equipa. Ao abri-lo, as pessoas vão para o endereço habitual da equipa, que continua a funcionar."
+    ],
+    "steps": [
+      "Mude para a equipa. Abra <strong>Admin</strong> → <strong>Empresarial</strong>, ou <strong>Organização</strong> → <strong>Perfil</strong> → <strong>Domínio personalizado desta equipa</strong>.",
+      "Introduza o domínio sem protocolo, porta ou caminho, e carregue em <strong>Guardar domínio</strong>.",
+      "No seu fornecedor de domínio, acrescente os registos CNAME e TXT que o Nessie mostra. Use o modo apenas DNS. Para um domínio raiz, use um CNAME achatado ou ALIAS.",
+      "Carregue em <strong>Testar DNS</strong>. Quando os dois registos estiverem corretos, a página diz <strong>Ambos os registos DNS estão corretos.</strong> e mostra o endereço ligado."
+    ],
+    "after": [
+      "As alterações de DNS podem demorar a chegar a todos os resolvedores. Se um teste falhar, a página diz qual registo corrigir. Para deixar de usar o seu domínio, carregue em <strong>Desligar domínio</strong>.",
+      "Só os proprietários e administradores da organização, num Nessie com início de sessão da UnlikeOtherAI, veem esta página. Se disser que os domínios personalizados não estão configurados, o seu Nessie não os oferece."
+    ]
+  },
+  "delete": {
+    "title": "Eliminar uma equipa",
+    "text": [
+      "Eliminar uma equipa arquiva-a e interrompe a sua faturação. Todos perdem o acesso, incluindo os computadores ligados e os programas com sessão iniciada em nome de pessoas. Também arquiva a equipa na UnlikeOtherAI e em cada produto ligado a ela.",
+      "Nada é apagado. A equipa fica marcada para eliminação definitiva, e essa eliminação fica em suspenso."
+    ],
+    "steps": [
+      "Mude para a equipa que quer eliminar.",
+      "Abra <strong>Admin</strong> → <strong>Avançado</strong> e escolha <strong>Perigo</strong>.",
+      "Carregue em <strong>Eliminar equipa</strong> e depois em <strong>Sim, continuar</strong>.",
+      "Leia a segunda pergunta e carregue em <strong>Sim, eliminar equipa</strong>. Para parar em qualquer uma das perguntas, carregue em <strong>Manter equipa</strong>."
+    ],
+    "after": [
+      "Só um proprietário ou administrador da organização, com sessão iniciada com a UnlikeOtherAI, pode fazer isto. Os próprios administradores da equipa podem abrir <strong>Perigo</strong>, mas não podem eliminar a equipa."
+    ]
+  },
+  "archived": {
+    "title": "Depois de uma equipa ser arquivada",
+    "text": [
+      "O Nessie mostra <strong>A arquivar</strong> seguido do nome da equipa enquanto interrompe a faturação. Isto pode demorar alguns minutos. Depois confirma que a equipa está arquivada, que todos terminaram a sessão e que a faturação parou. Carregue em <strong>Continuar para iniciar sessão</strong>.",
+      "Se vir <strong>Arquivo não confirmado</strong>, a faturação e o acesso podem ainda estar ativos. Verifique a sua ligação e carregue em <strong>Tentar novamente</strong>. <strong>Sair sem confirmar</strong> leva-o ao início de sessão sem essa confirmação.",
+      "As outras equipas e as subscrições de toda a organização não são afetadas. Os pagamentos já feitos, os saldos e os registos legais são mantidos."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Organização",
+        "meaning": "A sua empresa ou grupo. Contém as equipas, as pessoas e a faturação."
+      },
+      {
+        "term": "Equipa",
+        "meaning": "Um espaço separado para o trabalho, com os seus próprios projetos, conversas e agentes."
+      },
+      {
+        "term": "Projeto",
+        "meaning": "Uma parte do trabalho dentro de uma só equipa."
+      },
+      {
+        "term": "Para toda a organização",
+        "meaning": "Uma equipa em que estão todas as pessoas da organização, incluindo as que entram mais tarde."
+      },
+      {
+        "term": "Definido pela organização, Bloqueado pela organização",
+        "meaning": "Em <strong>Substituições</strong>: de onde vem um valor, e se a equipa o pode alterar."
+      }
+    ]
+  }
+}

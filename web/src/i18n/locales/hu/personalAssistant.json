@@ -1,0 +1,87 @@
+{
+  "intro": "Mindenkinek van személyi asszisztense. Ez egy ügynök, amely csak Önnek dolgozik, az Ön jogosultságaival, így ügynök beállítása nélkül is kérheti, hogy keressen, írjon, ütemezzen vagy kövessen nyomon dolgokat.",
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A bal oldali menüben a <strong>Személyi asszisztens</strong> megnyitja az vele folytatott beszélgetését.",
+      "Az adott beszélgetés hívás gombja hanghívást indít vele.",
+      "Az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Saját</strong> megnyitja az oldalát. A Nessie karbantartja, ezért a beállítását ott nem lehet módosítani. Az Ön saját beszélgetéseiben kiválaszthatja, melyik modellt használja."
+    ]
+  },
+  "holds": {
+    "title": "Mit tud csinálni",
+    "items": [
+      "Mindig minden beépített eszköze megvan, beleértve a később hozzáadottakat is, így nincs mit bekapcsolni. Olvassa és írja a dokumentumokat, dolgozik jegyekkel és projektekkel, keres személyeket, és csatornákat hoz létre.",
+      "Később végzendő munkát ütemezhet, megbeszélési linket hozhat létre, és hívást indíthat.",
+      "Az Ön jogosultságaival dolgozik. Azt olvashatja, amit Ön is olvashat, többet nem.",
+      "Nem tervez és nem töröl ügynököket. Ha kéri, átadja az Ügynöktervezőnek, egy <strong>Folytatás ott</strong> hivatkozással.",
+      "Ha az egyik számítógépét szeretné használni, azt annak a számítógépnek az <strong>Ügynökök</strong> fülén adja hozzá."
+    ],
+    "after": [
+      "Azok a műveletek, amelyekhez személy kell, például e-mail küldése, továbbra is az Ön jóváhagyására várnak egy kártyán. Lásd: <conversations>munka egy ügynökkel</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Az Ön privát beszélgetése",
+    "items": [
+      "Csak Ön olvashatja. Ott az asszisztens bármit használhat, amit Ön is olvashat, és amit ír, az Öné marad, amíg meg nem osztja.",
+      "Az ismétlődő dolgok, például az ismétlődő ütemezés, saját beszélgetést kapnak a <strong>Folyamatban</strong> alatt.",
+      "Ha Ön az a személy, akinek jóvá kell hagynia valamit, de nem látja azt a beszélgetést, a kártya ide is megérkezik.",
+      "Portréjának megváltoztatásához kérje meg. Csak Ön látja a portréját."
+    ]
+  },
+  "later": {
+    "title": "Ütemezések, triggerek és figyelések",
+    "items": [
+      "Kérje meg, hogy később vagy ismétlődően tegyen valamit. Kérdezze meg, mit ütemezett, vagy kérje meg, hogy módosítsa vagy állítsa le az ütemezést. Lásd: <schedules>ütemezés egy beszélgetésből</schedules>.",
+      "Triggerei mindig privátok. Nyisson meg vele a főbeszélgetésétől eltérő beszélgetést, és válassza a <strong>Triggerek</strong> lehetőséget, hogy lássa, mi érkezik oda.",
+      "Kérje meg, hogy szóljon, ha valami megérkezik, például egy e-mail vagy Slack-válasz, amelyre vár. Figyel, és csak akkor szólal meg, ha egy megfelelő üzenet érkezik. Lásd: <watches>értesítés kérése, amikor valami megérkezik</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Adja hozzá asszisztensét egy csatornához",
+    "steps": [
+      "Nyisson meg egy csatornát, amelynek tagja, és válassza a <strong>Részletek</strong> → <strong>Ügynökök</strong> lehetőséget.",
+      "Nyomja meg a <strong>Saját asszisztens hozzáadása</strong> gombot. A csatorna tagjai mostantól feladatot adhatnak neki.",
+      "Ha ki szeretné venni, nyomja meg mellette az <strong>Eltávolítás a csatornáról</strong> gombot."
+    ],
+    "after": [
+      "Mások megkérdezhetik a közös beszélgetésről. Az Ön privát dokumentumai privátok maradnak, és ott kevesebbet tehet, mint az Ön saját beszélgetésében vele. Ha új engedélyre van szüksége, távolítsa el, majd adja hozzá újra."
+    ]
+  },
+  "accounts": {
+    "title": "Csatlakoztatott fiókok és bejelentkezések",
+    "text": [
+      "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong> → <strong>Csatlakoztatott fiókok</strong> részt, és csatlakoztassa a levelezését, naptárát, Slackjét és MI-csomagjait. Az Ön által csatlakoztatott postafiók elérhető az asszisztense számára, hacsak ezt ki nem kapcsolja a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt."
+    ],
+    "items": [
+      "<strong>Mentett böngészős bejelentkezések.</strong> Azok az oldalak, amelyekbe a <strong>Személyes</strong> böngészőjében jelentkezik be, bejelentkezve maradnak az asszisztense és saját ügynökei számára a privát beszélgetéseiben. Lásd: <signIns>bejelentkezések és jelszavak</signIns>.",
+      "<strong>Biztonságos bevitel.</strong> Ha egy oldal jelszót vagy kódot kér, kártyát tesz közzé. Amit beír, az az oldalra kerül; az asszisztens soha nem látja, és nem tárolódik a beszélgetésben.",
+      "Kérdezze meg tőle, mely böngészős fiókok és MI-csomagok vannak csatlakoztatva. Meg tudja mondani, melyek léteznek, de a kulcsaikat soha."
+    ]
+  },
+  "people": {
+    "title": "Keressen valakit",
+    "text": [
+      "Kérje meg asszisztensét, hogy keressen valakit a csapata aktuális tagjainak listájában, például azt, hogy egy név kihez tartozik, mielőtt üzenne neki. Csak azt a csapatot nézi, amelyben éppen dolgozik."
+    ]
+  },
+  "supervised": {
+    "title": "Ha felügyelt tag",
+    "items": [
+      "Saját asszisztense mindig elérhető az Ön számára, és a csapat rendszergazdái nem olvashatják az vele folytatott beszélgetéseit.",
+      "A rendszergazdái által megadott irányelveket és időpontokat követi.",
+      "Nem használhat e-mailt, hívásokat, közösségi médiát, Ügyfeleket, hírleveleket, böngészőt vagy csatlakoztatott alkalmazásokat, és nem tervezhet ügynököket. Továbbra is olvashatja az Ön naptárát és a csapat heti naptárát."
+    ],
+    "after": [
+      "Lásd: <supervision>felügyelt tagok</supervision>. Egy csapatrendszergazda is kérheti a saját asszisztensétől, hogy adjon egy irányelvsort egy tagnak."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Az asszisztens az Önhöz tartozik abban a csapatban, amelyben dolgozik. Egy másik csapatnak saját beszélgetése van vele.",
+      "Olyan ügynökhöz, amelyet mások is használnak, lásd: <agents>ügynökök</agents>."
+    ]
+  }
+}

@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM u kanali tal-klijenti"
         },
+        "teamFinance": {
+          "label": "Finanzi tat-tim"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Setturi",
           "summary": "Kmamar tal-ħarba, ristoranti, arkitetti, bennejja, birreriji u oħrajn."
-        },
-        "teamFinance": {
-          "label": "Finanzi tat-tim"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Soluzzjonijiet",
       "sales": "Dipartiment tal-bejgħ",
       "crm": "CRM u kanali tal-klijenti",
+      "teamFinance": "Finanzi tat-tim",
       "softwareFactory": "Software Factory",
       "projectManagement": "Ġestjoni tal-proġetti",
       "localAi": "Il-mudelli tal-IA tiegħek",
@@ -161,8 +162,7 @@
       "support": "Appoġġ tal-klijenti",
       "sharedDocuments": "Dokumenti kondiviżi",
       "employees": "Impjegati diġitali",
-      "industries": "Setturi",
-      "teamFinance": "Finanzi tat-tim"
+      "industries": "Setturi"
     },
     "documentation": {
       "title": "Dokumentazzjoni"

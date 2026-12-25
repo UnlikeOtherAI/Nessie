@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Collegherai Claude a Nessie, sceglierai che cosa può fare, gli chiederai quali progetti ha il tuo team e gli farai creare un ticket. Troverai anche dove scollegarlo."
+    ],
+    "items": [
+      "Un account Nessie in un team che ha almeno un progetto la cui bacheca puoi modificare. Se non ne hai, prima crea <project>il tuo primo progetto</project>.",
+      "Un account Claude che ti permette di aggiungere un connettore. Con un piano Team o Enterprise lo aggiunge un proprietario per tutti; vedi <claude>collegare Claude</claude>.",
+      "Un’organizzazione che consente i programmi collegati. I suoi amministratori possono <organisation>disattivarlo</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Aggiungi Nessie a Claude",
+    "steps": [
+      "In Claude sul web o in Claude Desktop, apri Personalizza › Connettori, seleziona Aggiungi e scegli l’opzione di connettore web personalizzato. Claude mostra un modulo per il nuovo connettore.",
+      "Chiamalo Nessie, inserisci l’indirizzo mostrato sotto questi passaggi come URL e seleziona Continua. Claude mostra le impostazioni che ha trovato.",
+      "Scegli Accedi ora e Registra automaticamente per il client OAuth, poi completa l’aggiunta del connettore. Il tuo browser apre Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Consenti il collegamento in Nessie",
+    "steps": [
+      "Se Nessie chiede dove esaminare il collegamento, scegli <strong>Continua nel browser</strong> e accedi se richiesto.",
+      "Se vedi <strong>Quale team vuoi collegare?</strong>, scegli il team che ha il tuo progetto. Si apre la finestra <strong>Collega un programma</strong>.",
+      "Controlla l’account, il team e l’indirizzo a cui tornerai, e che i permessi includano <strong>Leggere le bacheche</strong> e <strong>Modificare le board</strong>. Lascia le altre scelte come sono.",
+      "Seleziona <strong>Consenti</strong>. Torni a Claude, che ora ha Nessie come connettore."
+    ],
+    "after": [
+      "Consenti un collegamento solo quando lo hai avviato tu. Claude può allora fare in questo team ciò che può fare il tuo account, entro i permessi di quella schermata."
+    ]
+  },
+  "ask": {
+    "title": "3. Chiedi del lavoro del tuo team",
+    "steps": [
+      "Avvia una nuova chat in Claude e invia «Elenca i miei progetti Nessie». Se Claude chiede prima di usare uno strumento, consentilo. La risposta indica i progetti che vedi in quel team."
+    ]
+  },
+  "change": {
+    "title": "4. Fai creare un ticket a Claude",
+    "steps": [
+      "Nella stessa chat, invia «Crea un ticket chiamato Prenota la pulizia dei vetri nel progetto Ristrutturazione negozio», usando il nome di uno dei tuoi progetti. Claude dice quale ticket ha creato.",
+      "In Nessie, apri la bacheca di quel progetto. Il nuovo ticket è lì, e il tuo team lo vede come qualsiasi altro."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Trova dove scollegarlo",
+    "steps": [
+      "In Nessie, apri il menu dell’account, scegli <strong>Le tue impostazioni</strong> › <strong>Sicurezza</strong> e seleziona <strong>Nessie MCP</strong>. L’elenco ha come titolo <strong>Programmi connessi come te</strong>.",
+      "Trova Claude nell’elenco. <strong>Revoca</strong> nella sua riga ne interrompe l’accesso subito, senza chiedere di nuovo, quindi premilo solo quando vuoi scollegarlo."
+    ]
+  },
+  "check": {
+    "title": "Verifica che abbia funzionato",
+    "text": [
+      "Il ticket è nella bacheca del progetto, e Claude compare sotto <strong>Programmi connessi come te</strong> come <strong>Attiva</strong>.",
+      "Se Nessie dice <strong>Questa richiesta di collegamento è scaduta o è già stata risposta.</strong>, la schermata di approvazione ha atteso più di dieci minuti oppure è già stata usata. Ricomincia da Claude. Se Claude dice che manca un permesso, revoca il collegamento, collegalo di nuovo e spunta quel permesso. Vedi <trouble>se qualcosa va storto</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "Vedi <can>cosa può fare un’app collegata</can>.",
+      "Collega invece <chatgpt>ChatGPT</chatgpt>, o anche quello.",
+      "<teams>Aggiungi un altro team</teams> al collegamento."
+    ]
+  }
+}

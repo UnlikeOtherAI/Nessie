@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Čemu služe agenti sajta",
+    "text": [
+      "Agent sajta je asistent za ćaskanje koji dodajete na veb-sajt ili veb-proizvod. Pomaže osobi sa stranicom na kojoj se nalazi: može da je objasni, popuni polja i koristi kontrole dok ona gleda.",
+      "Svaki sajt ima sopstvenog agenta i sopstveno podešavanje, a na sajt dodajete jedan red skripte."
+    ]
+  },
+  "where": {
+    "title": "Gde ih pronaći",
+    "text": [
+      "Prebacite se na tim koji će posedovati agenta sajta, otvorite <strong>Admin</strong> i izaberite <strong>Agenti sajta</strong>. To je i kartica pored vaših agenata. Spisak prikazuje <strong>Naziv proizvoda</strong>, <strong>Adresu sajta</strong> i <strong>Status</strong> za svakog."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Morate biti vlasnik ili administrator organizacije. Svaki agent sajta pripada timu koji ste izabrali.",
+      "Potreban vam je sajt koji se služi preko HTTPS-a, čije stranice i politiku bezbednog sadržaja smete da menjate.",
+      "Ljudi koji koriste ćaskanje moraju imati Nessie nalog i tim, osim ako vaš proizvod sam potvrđuje svoje posetioce. To je opisano u nastavku."
+    ]
+  },
+  "add": {
+    "title": "Dodajte agenta sajta",
+    "steps": [
+      "U <strong>Agenti sajta</strong>, izaberite <strong>Dodaj agenta sajta</strong>.",
+      "Unesite <strong>Naziv proizvoda</strong>, od 2 do 80 znakova. Ćaskanje za posetioce poznaje agenta po ovom nazivu.",
+      "Unesite <strong>Adresu sajta</strong>: tačan izvor vašeg sajta, kako je opisano pod Koje adrese rade.",
+      "Uključite <strong>Dostupno u Nessieju</strong> ako vaš tim treba i da ćaska sa ovim agentom u Nessieju i da mu dodeli alate ili rasporede. Zatim <strong>Otvori agenta</strong> vas vodi na njegova podešavanja.",
+      "Dodajte <strong>Beleške o podešavanju</strong> ako želite da čuvate beleške o sajtu za administratore. Ćaskanje na vašem sajtu ih ne čita.",
+      "Izaberite <strong>Sačuvaj podešavanje</strong>. Da biste ga kasnije promenili, otvorite agenta, izmenite <strong>Podešavanje proizvoda</strong> i izaberite <strong>Sačuvaj promene</strong>."
+    ],
+    "after": [
+      "Čuvanje ne pokreće probni period niti pretplatu."
+    ]
+  },
+  "install": {
+    "title": "Postavite skriptu na svoj sajt",
+    "steps": [
+      "Otvorite agenta sajta i pronađite <strong>Instalacija na sajtu</strong>.",
+      "Kopirajte <strong>Skriptu za instalaciju</strong>. Izgleda kao red ispod, uz vaš sopstveni identifikator instalacije umesto mesta za upis.",
+      "Dodajte je na stranice na kojima ljudi treba da mogu da traže pomoć, pa učitajte jednu od tih stranica."
+    ],
+    "after": [
+      "Skripta podrazumevano prikazuje sopstveno dugme koje otvara ćaskanje. Ako želite da ćaskanje postavite unutar nekog vašeg elementa, dodajte <code>data-mount</code> sa identifikatorom tog elementa i <code>data-launcher=\"false\"</code>. Skripta se može učitati na bilo kom broju stranica; svako novo potpuno učitavanje stranice počinje novo ćaskanje."
+    ]
+  },
+  "address": {
+    "title": "Koje adrese rade",
+    "items": [
+      "Koristite tačan izvor: <code>https://</code>, ime hosta i, samo ako nije uobičajen, broj porta.",
+      "Izostavite putanje, upite i džokere. Završna kosa crta je prihvaćena.",
+      "Svaki poddomen je posebna adresa. Skripta registrovana za jedan ne radi na drugom.",
+      "Adresa mora koristiti HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Dozvolite je u politici bezbednog sadržaja",
+    "text": [
+      "Ako vaš sajt šalje politiku bezbednog sadržaja, ona mora da dozvoli skriptu, njenu vezu sa API-jem i okvir ćaskanja. Na Nessie Cloud-u to znači sledeće unose:"
+    ],
+    "after": [
+      "Dugme za ćaskanje takođe koristi ugrađene stilove, pa politika koja ih zabranjuje mora da ih dozvoli da bi se dugme ispravno prikazalo. Kada Nessie hostujete sami, koristite sopstvene adrese API-ja i veb-aplikacije."
+    ]
+  },
+  "signIn": {
+    "title": "Kako se posetilac prijavljuje",
+    "steps": [
+      "Posetilac otvara ćaskanje i vidi <strong>Prijavite se da biste koristili ćaskanje.</strong> Izabere <strong>Prijavi se</strong>.",
+      "U prozoru <strong>Poveži Nessie ćaskanje</strong> prijavljuje se preko UnlikeOtherAI, bira <strong>Timski</strong> i izabere <strong>Nastavi</strong>.",
+      "Vraća se na sajt i može da postavi svoje pitanje."
+    ],
+    "after": [
+      "Vaš sajt nikada ne dobija njihove podatke za prijavu ni profil. Sajt čija prijava već radi sa Nessiejem može da preda tim koji je osoba već izabrala, pa ona preskače ove korake. Vaši programeri moraju da izgrade tu vezu."
+    ]
+  },
+  "visitors": {
+    "title": "Pustite posetioce vašeg proizvoda",
+    "text": [
+      "Posetioci bez Nessie naloga mogu da dobiju pomoć na stranici kada ih vaš proizvod već potvrdi. Ovo zahteva rad vaših programera: serverski deo proizvoda mora da potpisuje kratkotrajne tokene privatnim ključem koji odgovara javnom ključu koji ovde registrujete."
+    ],
+    "steps": [
+      "Prijavite se u Nessie preko UnlikeOtherAI kao administrator i otvorite agenta sajta.",
+      "Pod <strong>Potvrđeni posetioci proizvoda</strong>, unesite <strong>Neprozirnu referencu zakupca proizvoda</strong>: od 16 do 128 slova, brojeva, crtica ili donjih crta koje predstavljaju kupca u vašem proizvodu.",
+      "Nalepite <strong>Javni potpisni ključ (JWK)</strong>, javni RSA ključ.",
+      "Izaberite <strong>Ovlasti posetioce proizvoda</strong>."
+    ],
+    "after": [
+      "AI krediti vašeg tima plaćaju ove posetioce. Dobijaju pomoć oko stranice, a Nessie čuva njihove razgovore. Obnovite ovlašćenje kada Nessie kaže da treba obnoviti. <strong>Isključi posetioce proizvoda</strong> to prekida."
+    ]
+  },
+  "abilities": {
+    "title": "Šta agent može da radi na stranici",
+    "items": [
+      "Čita ono što je vidljivo na tekućoj stranici i prati vidljive linkove na istom sajtu.",
+      "Popunjava polja i koristi dugmad i druge kontrole, korak po korak.",
+      "Koristi radnje koje su vaši programeri registrovali za stranicu.",
+      "Prikazuje osobi sliku tekućeg prikaza. Sam asistent ne može da vidi sliku."
+    ],
+    "after": [
+      "Radi sa pristupom koji posetilac već ima vašem sajtu. Izostavlja skrivena, privatna, lozinka i polja za platnu karticu. Ne može da čita stranice na kojima osoba nije i ne može direktno da poziva vaš server. Radnja na stranici nije dokaz da ju je vaš proizvod sačuvao, zato zamolite ljude da proveravaju važne izmene."
+    ]
+  },
+  "teaching": {
+    "title": "Naučite ga postupku",
+    "text": [
+      "Vlasnik ili administrator organizacije, ili administrator tima koji poseduje agenta sajta, može da ga nauči kako da uradi posao na sajtu. Tuđa ćaskanja tada koriste ono što je sačuvano."
+    ],
+    "steps": [
+      "Otvorite ćaskanje na svom sajtu, prijavljeni sa timom koji ga poseduje. Vidite <strong>Učenje je uključeno. Postupci se proveravaju na privatne podatke pre čuvanja.</strong>",
+      "Objasnite posao i zamolite asistenta da zapamti kako se radi.",
+      "Pročitajte korake koje predlaže, pa izaberite <strong>Sačuvaj postupak</strong>."
+    ],
+    "after": [
+      "Nessie prvo proverava tekst na privatne podatke. Ako ga ne može učiniti bezbednim, kaže <strong>Ovaj postupak nije mogao da se sačuva. Uklonite privatne podatke i pokušajte ponovo.</strong> Sačuvani postupak opisuje kontrole i korake, a ne klijente ili zapise. Kada se radnje na stranici promene, ponovo ga naučite."
+    ]
+  },
+  "pays": {
+    "title": "Ko plaća korišćenje AI-ja",
+    "items": [
+      "Za prijavljenog korisnika Nessiea plaća tim koji je izabrao, po sopstvenom modelu i pravilima kredita.",
+      "Za posetioce vašeg sopstvenog proizvoda plaća tim koji ih je ovlastio.",
+      "Provera postupka pre čuvanja takođe troši plaćene AI zahteve, čak i kada bude odbijen.",
+      "Kada krediti ponestanu, ćaskanje prikazuje poruku o naplati. Neko ko upravlja naplatom može da doda kredite, a ostali članovi mogu da ih zatraže."
+    ],
+    "after": [
+      "Jedna sesija može za deset minuta na jednom agentu sajta da napravi 60 zahteva i provera postupaka. Jedan zahtev može da ima do 24 koraka."
+    ]
+  },
+  "remove": {
+    "title": "Obrišite agenta sajta",
+    "steps": [
+      "Otvorite agenta sajta i izaberite <strong>Obriši podešavanje</strong>.",
+      "Potvrdite sa <strong>Obriši podešavanje</strong>."
+    ],
+    "after": [
+      "Ovo uklanja agenta sajta i njegovo podešavanje, a skripta za instalaciju prestaje da se povezuje. Uklonite skriptu i sa svog sajta."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Agent sajta",
+        "meaning": "Jedan agent i njegovo podešavanje za jedan sajt."
+      },
+      {
+        "term": "Skripta za instalaciju",
+        "meaning": "Red koda koji postavlja ćaskanje na vaš sajt. Identifikator u njoj označava podešavanje i sam po sebi ne daje pristup."
+      },
+      {
+        "term": "Izvor",
+        "meaning": "Početak veb-adrese: protokol, ime hosta i port, bez putanje."
+      },
+      {
+        "term": "Postupak",
+        "meaning": "Sačuvani, opšti koraci za obavljanje posla na vašem sajtu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Za ljude prijavljene u Nessie, ćaskanje traje koliko i sesija pregledača, a Nessie ne čuva zapis razgovora.",
+      "Ćaskanje na vašem sajtu ne koristi dokumente, memoriju, alate ni privatna uputstva agenta, čak ni kada je agent dostupan u Nessieju.",
+      "Poseban agent sajta za svaki proizvod drži njegovo podešavanje i pristup odvojeno."
+    ]
+  }
+}

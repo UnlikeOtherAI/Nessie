@@ -1,0 +1,202 @@
+{
+  "intro": "Ezen az oldalon láthatja, hogyan jutnak be emberek és programok a Nessie-ba, tarthat titkos kulcsokat, lezárhat egy ismeretlen munkamenetet, és ellenőrizheti, mi történt egy csapatban.",
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Biztonság</strong> részt.",
+      "Saját kulcsaihoz, programjaihoz és munkameneteihez nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong> → <strong>Biztonság</strong>."
+    ],
+    "after": [
+      "Mindenki látja a <strong>Hozzáférési kulcsok</strong>, a <strong>Nessie MCP</strong> és az <strong>Aktív munkamenetek</strong> részt. Az <strong>Egyszeri bejelentkezés</strong>, az <strong>Auditnapló</strong> és a <strong>Dokumentummegosztás</strong> a szervezetet kezelő személyeknek szól."
+    ]
+  },
+  "signIn": {
+    "title": "Hogyan működik a bejelentkezés",
+    "text": [
+      "Ha a Nessie az emberek bejelentkezését az UnlikeOtherAI-n keresztül végzi, ez a szolgáltatás kezeli a jelszavát és a kétlépcsős ellenőrzést, és ezeket ott módosíthatja. Az olyan telepítés, amely nem használja ezt, saját fiókokat tart fenn, a jelszavakat pedig a Nessie őrzi.",
+      "A Nessie kérhet egy kódot a hitelesítő alkalmazásából, amikor megjelenít egy mentett kulcsot. Lásd: <showKey>Kulcs megjelenítése vagy másolása</showKey>. Ha nem tud bejelentkezni, lásd: <problems>Bejelentkezési problémák</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Egyszeri bejelentkezés ellenőrzése",
+    "text": [
+      "A tulajdonosok és rendszergazdák láthatják, hogy a szervezetük a saját azonosítószolgáltatóján keresztül jelentkezteti-e be az embereket. A kapcsolatot az UnlikeOtherAI-ban állítják be és módosítják, nem a Nessie-ban."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Biztonság</strong> → <strong>Egyszeri bejelentkezés</strong> részt.",
+      "Az <strong>Azonosítószolgáltatók</strong> alatt olvassa el minden kapcsolat állapotát, a <strong>Kötelező bejelentkezés</strong> alatt pedig a szabályt.",
+      "Bármelyik módosításához a szervezet UnlikeOtherAI-tulajdonosa nyomja meg a <strong>Kezelés az UnlikeOtherAI-ban</strong> gombot."
+    ],
+    "after": [
+      "A kötelező bejelentkezés három szabály egyike: az emberek továbbra is használhatják a többi engedélyezett módot, az ellenőrzött szervezeti e-mail-tartománnyal rendelkezőknek egyszeri bejelentkezést kell használniuk, vagy a szervezet minden tagjának ezt kell használnia. Az a telepítés, amely nem használja az UnlikeOtherAI-t, nem rendelkezik szervezeti egyszeri bejelentkezéssel."
+    ]
+  },
+  "sessions": {
+    "title": "Eszköz kijelentkeztetése",
+    "steps": [
+      "Nyissa meg a <strong>Biztonság</strong> részt, és válassza az <strong>Aktív munkamenetek</strong> lehetőséget. Felsorolja a fiókjába bejelentkezett eszközöket, és azt, hogy mikor voltak utoljára aktívak.",
+      "Keressen egy olyan eszközt, amelyet nem használ vagy nem ismer fel, és nyomja meg a <strong>Kijelentkezés</strong> gombot.",
+      "Erősítse meg a <strong>Kijelentkezteti ezt az eszközt?</strong> kérdést. Az az eszköz azonnal kijelentkezik."
+    ],
+    "after": [
+      "A használt eszköz <strong>Ez az eszköz</strong> megjelöléssel szerepel. Ennek kijelentkezéséhez használja a fiókmenü <strong>Kijelentkezés</strong> gombját."
+    ]
+  },
+  "password": {
+    "title": "Jelszó módosítása",
+    "text": [
+      "Ez azokra a telepítésekre vonatkozik, amelyek saját fiókokat tartanak fenn. Ha az Ön fiókja azonosítószolgáltatón keresztül jelentkezteti be, a jelszót annál a szolgáltatónál módosítsa."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Biztonság</strong> → <strong>Aktív munkamenetek</strong> részt, és keresse meg a <strong>Jelszó</strong> részt.",
+      "Írja be a <strong>Jelenlegi jelszó</strong> mezőt, majd az <strong>Új jelszó</strong> mezőt legalább 8 karakterrel, és ugyanezt az <strong>Új jelszó megerősítése</strong> alatt.",
+      "Nyomja meg a <strong>Jelszó módosítása</strong> gombot."
+    ]
+  },
+  "keys": {
+    "title": "Kulcs hozzáadása",
+    "text": [
+      "A hozzáférési kulcs mentett titok, például egy szolgáltatás tokenje, amelyet az ügynökök anélkül használhatnak, hogy Ön beillesztené egy beszélgetésbe."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Biztonság</strong> → <strong>Hozzáférési kulcsok</strong> részt, és nyomja meg a <strong>Kulcs hozzáadása</strong> gombot.",
+      "Írja be a <strong>Titok kulcsa</strong> mezőt, vagyis a titok nevét: nagybetűk, számok és aláhúzások, betűvel kezdve. Ezután írja be az <strong>Érték</strong> mezőt.",
+      "Ha segít, adjon meg <strong>Felhasználónevet</strong>, <strong>Webcímet</strong> és <strong>Megjegyzést</strong>.",
+      "Az <strong>Elérhető ennek</strong> alatt válassza ezek egyikét: <strong>Csak nekem</strong>, <strong>Egy projekt</strong>, <strong>Ez a csapat</strong> vagy <strong>A teljes szervezet</strong>.",
+      "Nyomja meg a <strong>Titok mentése</strong> gombot."
+    ],
+    "after": [
+      "Csak szervezettulajdonos vagy rendszergazda menthet kulcsot projektnek, csapatnak vagy a szervezetnek. Bárki más kulcsa a saját nevén mentődik.",
+      "A kulcs megjelenítéséhez, másolásához vagy szerkesztéséhez lásd: <showKey>Kulcs megjelenítése vagy másolása</showKey> és <editKey>Kulcs szerkesztése</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Tudja meg, melyik kulcs van használatban",
+    "text": [
+      "Ugyanazt a titkos kulcsot több szinten is el lehet menteni. A sorrend: szervezet, csapat, projekt, majd az Ön saját kulcsa. A legspecifikusabb nyer.",
+      "Ennek megakadályozásához egy tulajdonos vagy rendszergazda a megosztott kulcs mentésekor bekapcsolja a <strong>Felülírás megakadályozása</strong> lehetőséget. Ilyenkor a szélesebb kulcs nyer, és ugyanazzal a névvel új kulcsot nem lehet alatta hozzáadni."
+    ],
+    "items": [
+      "A <strong>Honnan származik</strong> oszlop a használatban lévő kulcsnál <strong>Érvényes</strong>, a felülírást megakadályozó kulcsnál pedig <strong>Zárolt</strong> értéket mutat.",
+      "A halványított kulcs nincs használatban. Az oszlop megmondja, mi írja felül vagy zárolja."
+    ]
+  },
+  "revoke": {
+    "title": "Kulcs visszavonása",
+    "steps": [
+      "Keresse meg a kulcsot a <strong>Hozzáférési kulcsok</strong> alatt, és nyomja meg a <strong>Visszavonás</strong> gombot.",
+      "Erősítse meg a <strong>Visszavonja ezt a kulcsot?</strong> kérdést a <strong>Titok visszavonása</strong> gombbal. A kulcs mindenhol leáll, ahol használták."
+    ],
+    "after": [
+      "Saját kulcsait visszavonhatja. A szervezet tulajdonosai és rendszergazdái a megosztott kulcsokat vonhatják vissza. A visszavont és lejárt kulcsok megtekintéséhez kapcsolja be a <strong>Visszavontak megjelenítése</strong> lehetőséget."
+    ]
+  },
+  "programs": {
+    "title": "Programok kezelése, amelyek az Ön nevében jelentkeznek be",
+    "text": [
+      "Egy program, például a ChatGPT, a Claude vagy egy kódoló ügynök, a Nessie MCP-n keresztül jelentkezhet be az Ön nevében. Az Ön hozzáférésével dolgozik. Lásd: <connect>Ügynök csatlakoztatása a Nessie-hez</connect>."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Biztonság</strong> → <strong>Nessie MCP</strong> részt.",
+      "Olvassa el az <strong>Az Ön nevében bejelentkezett programok</strong> részt: minden programot, hogy <strong>Aktív</strong>, <strong>Lejárt</strong> vagy <strong>Visszavonva</strong>, és mikor jár le.",
+      "Nyomja meg a programot, hogy lássa, mit tehet, mely csapatokat és postafiókokat éri el, és mikor használták utoljára.",
+      "A hozzáférés megszüntetéséhez nyomja meg a <strong>Visszavonás</strong> gombot."
+    ],
+    "after": [
+      "A hozzáférés a megjelenített dátumig tart, vagy amíg vissza nem vonják, illetve 90 napig nem használják.",
+      "Parancssori ügynök párosításához nyomja meg az <strong>Ügynök párosítása</strong> gombot, adja meg az eszköz által mutatott <strong>Párosítókódot</strong>, olvassa el, mit fog tudni, majd nyomja meg az <strong>Engedélyezés</strong> gombot. Csak akkor engedélyezze, ha éppen maga futtatta az adott eszközt."
+    ]
+  },
+  "codingSessions": {
+    "title": "Programok kezdeményezhetnek kódolási munkameneteket",
+    "text": [
+      "Ez az Ön saját aktív programjának kínálják, amelynek van <strong>Kódolási munka vezérlése</strong> engedélye."
+    ],
+    "steps": [
+      "Nyissa meg a programot a <strong>Az Ön nevében bejelentkezett programok</strong> részből.",
+      "A <strong>Kódolási munkamenetek indítása</strong> alatt válasszon <strong>T3 környezetet</strong> és <strong>Nessie ügynököt</strong>.",
+      "Nyomja meg az <strong>Indítások engedélyezése</strong> gombot. A későbbi visszavonáshoz nyomja meg a <strong>Visszavonás</strong> gombot abban a részben."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Párosított programok vezérlése a szervezet számára",
+    "text": [
+      "A szervezet rendszergazdái az Admin <strong>Nessie MCP</strong> fülén látják a <strong>Szervezeti párosított ügynökök</strong> listáját. Minden bejegyzés megmutatja, ki nevében <strong>Dolgozik</strong>, és visszavonható.",
+      "Az <strong>Ügynök-párosítás engedélyezése</strong> kikapcsolása megállítja az új programok jóváhagyását. A már párosított programok sem tehetnek semmit a szervezet csapatain belül, amíg ki van kapcsolva."
+    ]
+  },
+  "audit": {
+    "title": "Auditnapló keresése",
+    "text": [
+      "A tulajdonosok és rendszergazdák láthatják, ki mit tett. A napló az Ön által használt csapat bejegyzéseit mutatja, valamint a szervezet egészére vonatkozó bejegyzéseket. Másik csapat megtekintéséhez váltson csapatot."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Biztonság</strong> → <strong>Auditnapló</strong> menüpontot.",
+      "Szűkítse a listát a <strong>Ki</strong>, <strong>Mi</strong>, <strong>Hol</strong>, <strong>Feladó</strong> és <strong>Címzett</strong> mezőkkel, és válassza az <strong>Összes</strong>, <strong>Sikeres</strong>, <strong>Elutasítva</strong> vagy <strong>Sikertelen</strong> lehetőséget.",
+      "Nyomja meg a bejegyzést a megnyitásához. A <strong>Szűrők törlése</strong> gombbal újra mindent megjelenít."
+    ],
+    "after": [
+      "A <strong>Ki</strong> legfeljebb a 100 legaktívabb személyt és programot sorolja fel."
+    ]
+  },
+  "entry": {
+    "title": "Auditbejegyzés olvasása",
+    "items": [
+      "<strong>Mi történt</strong>: mikor, ki, mit, az eredmény és az oka, valamint az érintett rekord, csapat, projekt vagy beszélgetés.",
+      "<strong>Részletek</strong>: minden egyéb, amit a művelettel együtt rögzítettek.",
+      "<strong>A rekord</strong>: a művelet kódja, a végrehajtó, a kérés, az IP-cím, a böngésző vagy alkalmazás és a bejegyzés száma.",
+      "<strong>Kapcsolódó</strong>: ugyanattól a személytől származó vagy ugyanarra a műveletre vonatkozó további bejegyzések."
+    ]
+  },
+  "verify": {
+    "title": "Auditnapló ellenőrzése és exportálása",
+    "steps": [
+      "Nyomja meg az <strong>Integritás ellenőrzése</strong> gombot. Ez a szervezet minden bejegyzését ellenőrzi az azt megelőző bejegyzéshez képest.",
+      "Olvassa el az eredményt. Megmondja, hogy minden bejegyzés ellenőrzött-e, hány régebbi bejegyzés nem ellenőrizhető, mert a ellenőrzés előtt készült, vagy hol nem egyezik a nyomvonal. A bejegyzés megtekintéséhez nyomja meg a <strong>Bejegyzés megnyitása</strong> gombot.",
+      "Másolat készítéséhez állítsa be a szűrőket, és nyomja meg az <strong>Exportálás</strong> gombot. Egy CSV-fájlt kap az összes megfelelő bejegyzésről, vagy mindegyikről, ha nincs szűrő."
+    ],
+    "after": [
+      "A nem egyező nyomvonal azt jelenti, hogy egy bejegyzést megváltoztattak, eltávolítottak, hozzáadtak vagy áthelyeztek. Minden exportálás maga is rögzítésre kerül a naplóban."
+    ]
+  },
+  "sharing": {
+    "title": "Dokumentumok hivatkozással való megosztásának vezérlése",
+    "text": [
+      "A hivatkozás lehetővé teszi, hogy valaki bejelentkezés nélkül nyisson meg egy dokumentumot. Alapértelmezés szerint engedélyezett, hacsak ki nem kapcsolja. Dokumentum megosztásához lásd: <shareDocument>Dokumentum megosztása hivatkozással</shareDocument>."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Biztonság</strong> → <strong>Dokumentummegosztás</strong> menüpontot.",
+      "A szervezetnél állítsa be a <strong>Hivatkozással való megosztás engedélyezése</strong> opciót. A csapatok ezt követik, hacsak mást nem választanak. Kapcsolja be a <strong>Minden csapatnak ugyanaz</strong> opciót, hogy ne választhassanak.",
+      "Az Ön által használt csapatnál állítsa be a <strong>Hivatkozással való megosztás engedélyezése</strong> opciót abban a csapatban.",
+      "Ellenőrizze a hivatkozással megosztott elemek listáját. A <strong>Megosztás leállítása</strong> gombbal mindenki számára megszünteti a hivatkozást."
+    ],
+    "after": [
+      "Amíg a megosztás ki van kapcsolva, a meglévő hivatkozások nem nyílnak meg."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Munkamenet",
+        "meaning": "Egy bejelentkezett eszköz vagy böngésző."
+      },
+      {
+        "term": "Hozzáférési kulcs",
+        "meaning": "Mentett titkos adat, amelyet a Nessie és az ügynökei használhatnak."
+      },
+      {
+        "term": "Titkos kulcs",
+        "meaning": "Egy hozzáférési kulcs neve, amely alapján eldől, melyik érvényesül."
+      },
+      {
+        "term": "Párosított program",
+        "meaning": "Olyan program, amelynek engedélyezte, hogy Ön nevében dolgozzon a Nessie-ben."
+      },
+      {
+        "term": "Elutasítva",
+        "meaning": "Az auditnaplóban: valamit megkíséreltek, de nem engedélyezett."
+      }
+    ]
+  }
+}

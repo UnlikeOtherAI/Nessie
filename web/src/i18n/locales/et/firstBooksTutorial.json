@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Pead väikest kassaraamatut ettevõttele Juniper Corner Café: üks pangakonto, £240.00 sisse, £86.40 välja koos kviitungiga, ning pangaväljavõte on sobitatud ja suletud. Lõpuks on raamatu saldo ja panga saldo võrdsed, £653.60.",
+      "Need on sinu meeskonna raamatute tegelikud kanded. Harjutamiseks kasuta meeskonda, mis on mõeldud katsetamiseks."
+    ],
+    "items": [
+      "Meeskond, millel on Rahandus. Rahandust katsetatakse piiratud arvu meeskondadega.",
+      "Roll <strong>Raamatupidaja</strong>. Vaata <access>kes saavad raamatuid kasutada</access>.",
+      "Kviitungi fail £86.40 ostu kohta: PDF, JPEG või PNG, kuni 10 MiB. Harjutamiseks sobib iga selge pilt.",
+      "Kui meeskonnal on juba kassaraamat, kasuta ainult uut kontot ja jäta teised puutumata."
+    ]
+  },
+  "record": {
+    "title": "1. Lisa konto ja registreeri kaks tehingut",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Kontod</strong>. Kui ilmuvad Rahanduse tingimused, loe need läbi, märgi neli kinnitust ja vali <strong>Nõustu ja jätka</strong>. Vali <strong>Lisa konto</strong>, sisesta väljale <strong>Nimi</strong> <strong>Arveldusarve</strong>, vali väljal <strong>Valuuta</strong> <strong>GBP</strong>, jäta <strong>Kuupäev</strong> tänaseks, sisesta väljale <strong>Algsaldo</strong> <strong>500.00</strong> ja vali <strong>Lisa konto</strong>. Konto ilmub koos oma saldoga.",
+      "Ava <strong>Rahandus</strong> › <strong>Tehingud</strong> ja vali <strong>Kanna tehing</strong>. Vali jaotises <strong>Konto</strong> <strong>Arveldusarve</strong>, jäta <strong>Kuupäev</strong> tänaseks, sisesta <strong>Kirjeldus</strong> väärtusega <strong>Cateringi tellimus</strong> ja <strong>Summa</strong> väärtusega <strong>240.00</strong>, seejärel vali <strong>Kanna tehing</strong>. Nessie ütleb, et see on salvestatud meeskonna kassaraamatusse.",
+      "Registreeri teine tehing samamoodi: <strong>Kohvioad</strong>, summa <strong>-86.40</strong>. Miinusmärk muudab selle väljaminevaks rahaks."
+    ],
+    "after": [
+      "Kontol on nüüd £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Lisa kviitung",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Kviitungid</strong> ja vali <strong>Lisa kviitung</strong>. Jaotises <strong>Originaalfail</strong> vali <strong>Vali fail</strong> ja vali oma kviitung. Sisesta väljale <strong>Kirjeldus</strong> <strong>Kohvioad</strong>, väljale <strong>Kuupäev</strong> tänane kuupäev, <strong>GBP</strong> ja <strong>86.40</strong>, seejärel vali <strong>Lisa kviitung</strong>. Kviitung salvestatakse olekuga <strong>Ootab sisestamist</strong>.",
+      "Ava kviitung, vali <strong>Leia olemasolev kulu</strong>, vali kirje <strong>Kohvioad</strong> ja vali <strong>Seo kuitt</strong>. Kviitung liigub olekusse <strong>Kantud</strong>. Ükski saldo ei muutu."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Impordi pangaväljavõte",
+    "text": [
+      "Tavaliselt laadid selle faili alla oma pangast. Õppe jaoks kasuta allolevaid kahte rida ja asenda <code>YYYY-MM-DD</code> tänase kuupäevaga."
+    ],
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> ja vali <strong>Impordi väljavõte</strong>. Vali <strong>Arveldusarve</strong>, sisesta väljale <strong>Väljavõtte lõppkuupäev</strong> tänane kuupäev ja väljale <strong>Panga lõppsaldo</strong> <strong>653.60</strong>. Vali <strong>Kleebi hoopis CSV</strong>, kleebi read väljale <strong>CSV tekst</strong> ja vali <strong>Vaata impordi üle</strong>. Mõlemad read on märgitud <strong>Uus rida</strong>. Vali <strong>Impordi väljavõte</strong>. Väljavõte avaneb."
+    ]
+  },
+  "close": {
+    "title": "4. Sobita read ja sulge väljavõte",
+    "steps": [
+      "Väljavõttel vali <strong>Vaata sobitamata read üle</strong>. Ava rida <strong>Cateringi tellimus</strong>, vali jaotises <strong>Sobivad tehingud</strong> kanne ja vali <strong>Sobita tehing</strong>. Rida on nüüd sobitatud.",
+      "Mine tagasi ja tee sama reaga <strong>Kohvioad</strong>. <strong>Sobitamata read</strong> on tühi.",
+      "Ava vahekaart <strong>Väljavõtted</strong> ja vali väljavõte. <strong>Erinevus</strong> on null. Vali <strong>Sulge väljavõte</strong> ja kinnita. Väljavõte muutub olekust <strong>Open</strong> olekusse <strong>Closed</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, kas see töötas",
+    "text": [
+      "Väljavõte on märgitud <strong>Closed</strong>, selle <strong>Raamatu saldo</strong> on £653.60 ja <strong>Erinevus</strong> on null."
+    ],
+    "items": [
+      "Kui <strong>Vaata impordi üle</strong> teatab reast, kontrolli, et iga kuupäev on tänane ja kirjutatud aasta, kuu, päev kriipsudega ning summades on kümnendkoma. Vaata <statements>väljavõtte importimist</statements>.",
+      "Kui <strong>Sulge väljavõte</strong> puudub, on lõppkuupäevani midagi veel sobitamata või erinevus pole null. Iga selle konto tehing kuni selle kuupäevani vajab ka oma väljavõtte rida. Vaata <closing>väljavõtte sulgemist</closing>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<categories>Liigita ja märgi tehinguid</categories>.",
+      "<receipts>Salvesta kviitung ja kanna selle põhjal kulu</receipts>, kui raha pole veel sisestatud.",
+      "<schedules>Aja kordus kanne ajastatult</schedules> või <reopen>ava väljavõte uuesti</reopen>, et seda parandada.",
+      "<invoiceTutorial>Saada esimene arve ja registreeri selle makse</invoiceTutorial>."
+    ]
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Evidentirajte novac i čuvajte priznanice",
+    "text": [
+      "Blagajnička knjiga sadrži račune vašeg tima, novac evidentiran koji ulazi i izlazi iz njih, i priznanice iza svakog troška. Daje vam saldo koji možete provjeriti u odnosu na banku."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "text": [
+      "Otvorite <strong>Finansije</strong>, pa pod <strong>Novac koji ulazi i izlazi</strong>:"
+    ],
+    "items": [
+      "<strong>Računi</strong> za račune i salda.",
+      "<strong>Transakcije</strong> za novac koji ulazi, izlazi i prelazi između računa. Njena dugmad <strong>Šabloni transakcija</strong> i <strong>Zakazani unosi</strong> otvaraju te spiskove.",
+      "<strong>Priznanice</strong> za priznanice.",
+      "<strong>Moja plata i troškovi</strong> da predate vlastitu priznanicu za trošak."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Prihvatite uslove Finansija i imajte ulogu za blagajničku knjigu: pogledajte <finance>Finansije</finance>. Čitalac može gledati; knjigovođa može evidentirati i uređivati.",
+      "Ako vaš tim ima više poslova, blagajnička knjiga prikazuje zadani posao."
+    ]
+  },
+  "accounts": {
+    "title": "Dodajte i upravljajte računima",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Računi</strong> i izaberite <strong>Dodaj račun</strong>.",
+      "Unesite <strong>Naziv</strong>, <strong>Valuta</strong>, <strong>Datum</strong> i <strong>Početno stanje</strong>. Valuta se kasnije ne može promijeniti.",
+      "Izaberite <strong>Dodaj račun</strong>. Račun se pojavljuje sa svojim saldom.",
+      "Otvorite račun da vidite njegov <strong>Status</strong>, <strong>Početno stanje</strong>, <strong>Saldo</strong> i transakcije. Da vidite saldo na raniji dan, u filterima postavite <strong>Do</strong> i primijenite. Prikazuje se kao <strong>Saldo do izabranog datuma</strong>.",
+      "Izaberite <strong>Upravljaj računom</strong> da <strong>Preimenujete račun</strong>, <strong>Arhivirate račun</strong> ili <strong>Ponovo aktivirate račun</strong>. Prije arhiviranja završite predstojeće zakazane unose računa."
+    ],
+    "after": [
+      "Arhivirani račun zadržava svoju historiju i saldo. Ponovo ga aktivirajte da ponovo evidentirate na njemu."
+    ]
+  },
+  "record": {
+    "title": "Evidentirajte novac koji ulazi, izlazi ili prelazi između računa",
+    "text": [
+      "Transakcija evidentira novac koji se već pomjerio."
+    ],
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Transakcije</strong> i izaberite <strong>Evidentiraj transakciju</strong>. Možete početi i sa računa.",
+      "Izaberite <strong>Račun</strong> i unesite <strong>Datum</strong>, <strong>Opis</strong> i <strong>Iznos</strong>. Koristite pozitivan iznos za novac koji ulazi, a negativan za novac koji izlazi.",
+      "Ako želite, izaberite <strong>Dobavljača</strong> ili <strong>Priznanicu troška</strong>.",
+      "Izaberite <strong>Evidentiraj transakciju</strong>. Finansije potvrđuju da je sačuvana u blagajničkoj knjizi tima."
+    ],
+    "after": [
+      "Za novac prenesen između vaših računa, izaberite <strong>Evidentiraj prenos</strong>. Izaberite <strong>Račun</strong> i <strong>Odredišni račun</strong>, zatim unesite <strong>Datum</strong>, <strong>Opis</strong> i <strong>Iznos</strong>. Ako se valute razlikuju, unesite i <strong>Primljeni iznos</strong>. Neobavezna <strong>Naknada za prenos</strong> evidentira se odvojeno kao trošak. Prenos samo evidentira kretanje; izvršite ga u svojoj banci."
+    ]
+  },
+  "reverse": {
+    "title": "Ispravite transakciju",
+    "steps": [
+      "Otvorite unos iz <strong>Transakcije</strong> ili sa njegovog računa.",
+      "Izaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prenos</strong>.",
+      "Unesite <strong>Datum</strong> i <strong>Razlog storniranja</strong> i potvrdite. Finansije dodaju suprotan unos i čuvaju original."
+    ],
+    "after": [
+      "Storniranje prenosa poništava oba računa i svaku evidentiranu naknadu.",
+      "Prvo uklonite podudaranje sa izvodom banke, provjeravajući oba računa za prenos. U zatvorenom periodu prvo ponovo otvorite izvod. Ako je unos nastao iz priznanice, otvorite priznanicu i poništite je umjesto toga."
+    ]
+  },
+  "categories": {
+    "title": "Kategorizacija i označavanje transakcija",
+    "text": [
+      "Kategorije kažu čemu je novac služio. Oznake dodaju vlastite natpise."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Postavke finansija</strong> › <strong>Kategorije i oznake</strong>. Izaberite <strong>Dodaj kategoriju</strong> i unesite <strong>Naziv</strong> i <strong>Vrstu</strong> (<strong>Rashod</strong>, <strong>Prihod</strong> ili <strong>Naknada za prenos</strong>), ili izaberite <strong>Dodaj oznaku</strong>.",
+      "Otvorite transakciju i pod <strong>Kategorije i oznake</strong> izaberite <strong>Uredi kategorije i oznake</strong>.",
+      "Izaberite kategoriju i dodajte oznake. Da podijelite iznos između kategorija, izaberite <strong>Dodaj podjelu</strong>. Dijelovi imaju isti znak, a zbir im je iznos transakcije u njenoj valuti.",
+      "Izaberite <strong>Sačuvaj klasifikaciju</strong>. <strong>Historija klasifikacije</strong> prikazuje ranije vrijednosti i ko ih je promijenio, kada je to ime dostupno."
+    ],
+    "after": [
+      "Prenosi između vaših računa mogu imati oznake, ali ne mogu biti kategorisani.",
+      "U postavkama možete <strong>Preimenovati</strong>, <strong>Arhivirati</strong> ili <strong>Vratiti</strong> kategoriju ili oznaku. Arhivirane ostaju na ranijim transakcijama, ali se ne mogu ponovo dodijeliti. Izaberite naziv da vidite transakcije koje odgovaraju."
+    ]
+  },
+  "templates": {
+    "title": "Ponovo upotrijebite transakciju sa šablonom",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Transakcije</strong>, izaberite <strong>Šabloni transakcija</strong>, zatim <strong>Novi šablon</strong>.",
+      "Izaberite <strong>Vrstu transakcije</strong>: <strong>Prihod</strong>, <strong>Rashod</strong> ili <strong>Prenos</strong>. Unesite <strong>Naziv</strong>, <strong>Račun</strong> i zadane vrijednosti koje želite ponovo koristiti. Prenos takođe ima <strong>Odredišni račun</strong>.",
+      "Sačuvajte ga. Šablon se pojavljuje na spisku.",
+      "Otvorite ga i izaberite <strong>Koristi šablon</strong>. Otvara se novi unos sa tim vrijednostima. Provjerite datum i iznose, zatim ga evidentirajte."
+    ],
+    "after": [
+      "Otvorite šablon i izaberite <strong>Uredi šablon</strong> da ga promijenite, ili <strong>Arhiviraj šablon</strong> da ga uklonite sa spiska. Već evidentirane transakcije ostaju."
+    ]
+  },
+  "schedules": {
+    "title": "Zakažite ponavljajući unos",
+    "text": [
+      "Raspored vas podsjeća kada unos dospijeva. Ništa se ne evidentira dok ga ne potvrdite."
+    ],
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Transakcije</strong>, izaberite <strong>Zakazani unosi</strong>, zatim <strong>Novi raspored</strong>.",
+      "Izaberite <strong>Vrstu zakazane transakcije</strong> (<strong>Unos</strong> ili <strong>Prenos</strong>), <strong>Račun</strong>, <strong>Opis</strong> i <strong>Iznos</strong>. Za unos, negativan iznos je novac koji izlazi.",
+      "Postavite prvi <strong>Datum</strong>, <strong>Učestalost</strong> (<strong>Dani</strong>, <strong>Sedmice</strong>, <strong>Mjeseci</strong> ili <strong>Godine</strong>) i <strong>Ponavljaj svakih</strong>.",
+      "Pod <strong>Završava se</strong> izaberite <strong>Bez datuma završetka</strong>, <strong>Na datum završetka</strong> ili <strong>Nakon broja ponavljanja</strong>.",
+      "Provjerite <strong>Sljedeća ponavljanja</strong> i sačuvajte.",
+      "Kada unos dospije, otvorite raspored i izaberite <strong>Evidentiraj unos</strong>, pa potvrdite opis i iznos. Ili izaberite <strong>Preskoči unos</strong>."
+    ],
+    "after": [
+      "Za mjesečne i godišnje rasporede, <strong>Kada dan nedostaje</strong> nudi <strong>Koristi posljednji dan mjeseca</strong> ili <strong>Preskoči taj mjesec</strong>. <strong>Vremenska zona</strong> je zadana kao UTC; unesite svoju, na primjer Europe/London.",
+      "Možete izabrati <strong>Uredi raspored</strong> da promijenite predstojeće datume, <strong>Pauziraj raspored</strong>, <strong>Nastavi raspored</strong> ili <strong>Otkaži raspored</strong>. Kada nastavite, izaberite <strong>Zadrži propuštene datume za pregled</strong> ili <strong>Preskoči ranije datume</strong>. <strong>Historija pojavljivanja</strong> prikazuje šta se dogodilo sa svakim datumom."
+    ]
+  },
+  "receipts": {
+    "title": "Arhivirajte priznanicu i evidentirajte trošak",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong> i izaberite <strong>Dodaj priznanicu</strong>.",
+      "Priložite <strong>Originalnu datoteku</strong> sa <strong>Izaberi datoteku</strong>: XML, PDF, JPEG ili PNG, do 10 MiB. Na telefonu možete koristiti <strong>Fotografiši priznanicu</strong>. Provjerite da su datum i ukupan iznos čitljivi.",
+      "Ako želite, izaberite <strong>Pročitaj podatke priznanice</strong> da popunite trgovca, datum, valutu, ukupan iznos i odštampani PDV. Koristi model vašeg tima, može donijeti troškove i ne radi za XML. Provjerite svaku vrijednost.",
+      "Unesite <strong>Opis</strong>, <strong>Datum</strong>, <strong>Valutu</strong> i <strong>Iznos</strong> sa priznanice, plus <strong>Sačuvanog dobavljača</strong> i ostale podatke, zatim sačuvajte. Ako je datoteka već arhivirana, izaberite <strong>Otvori sačuvanu priznanicu</strong>.",
+      "Otvorite sačuvanu priznanicu i izaberite <strong>Evidentiraj trošak</strong>. Izaberite <strong>Račun</strong> u valuti priznanice i <strong>Datum plaćanja</strong>. Trošak se evidentira, a priznanica prelazi na <strong>Evidentirano</strong>."
+    ],
+    "after": [
+      "Kartice <strong>Čeka unos</strong>, <strong>Evidentirano</strong>, <strong>Poništeno</strong> i <strong>Svi unosi</strong> filtriraju spisak. Izaberite originalnu datoteku da je pogledate ili preuzmete. <strong>Uredi priznanicu</strong> mijenja priznanicu koja još nije evidentirana.",
+      "Da poništite priznanicu, uklonite svako bankovno podudaranje, otvorite je i izaberite <strong>Poništi priznanicu</strong>. Unesite <strong>Razlog</strong> i <strong>Datum ispravke</strong> ako je trošak bio evidentiran. Originalna ostaje u <strong>Historija priznanica</strong>. Poništavanje traži svoju dozvolu.",
+      "Priznanicom priloženom uz račun dobavljača upravlja se sa računa. Pogledajte <financeSuppliers>Dobavljači i računi</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Razdvojite priznanicu po stavkama",
+    "steps": [
+      "Otvorite priznanicu koja još nije evidentirana i idite na <strong>Stavke</strong>.",
+      "Izaberite <strong>Dodaj stavku priznanice</strong> ili <strong>Uredi stavke</strong>.",
+      "Za svaku stavku unesite količinu i jediničnu cijenu, izaberite da li je <strong>Cijena na priznanici</strong> <strong>Bez PDV-a</strong> ili <strong>Sa PDV-om</strong>, i postavite <strong>Poreski tretman</strong> i <strong>Poreska stopa (%)</strong>.",
+      "Sačuvajte. Stavke moraju davati zbir iznosa priznanice prije nego što možete evidentirati ili povezati trošak."
+    ]
+  },
+  "suggest": {
+    "title": "Izaberite kategoriju troška",
+    "steps": [
+      "Na priznanici idite na <strong>Kategorija troška</strong>.",
+      "Izaberite <strong>Predloži kategoriju</strong> da pitate model vašeg tima, pa prihvatite prijedlog nakon provjere sa originalom. Ili izaberite <strong>Izaberi kategoriju</strong>, pa <strong>Sačuvaj kategoriju</strong>."
+    ],
+    "after": [
+      "Kategorija se primjenjuje na trošak kada ga evidentirate ili povežete. Prvo dodajte kategorije u <strong>Admin</strong> › <strong>Postavke finansija</strong> › <strong>Kategorije i oznake</strong>. Ako datoteka ne može da se pročita ili model nije dostupan, izaberite kategoriju sami."
+    ]
+  },
+  "matching": {
+    "title": "Povežite priznanicu sa troškom koji ste već evidentirali",
+    "steps": [
+      "Otvorite neevidentiranu priznanicu i izaberite <strong>Pronađi postojeći trošak</strong>. Ili otvorite odlazni trošak u <strong>Transakcije</strong> i izaberite <strong>Pronađi priznanicu</strong>.",
+      "Izaberite odgovarajući zapis i izaberite <strong>Poveži priznanicu</strong>. Iznos i valuta moraju se slagati, a ako oba navode dobavljača, mora biti isti."
+    ],
+    "after": [
+      "Stavke priznanice moraju davati zbir, a period gotovine mora biti otvoren. Povezivanje ne mijenja nijedan saldo ni bankovno podudaranje, a originalna ostaje na priznanici.",
+      "Da to poništite, otvorite priznanicu, izaberite <strong>Odspoji priznanicu</strong> i unesite <strong>Razlog</strong>. Za zatvoreni period, prvo ponovo otvorite izvod pod <strong>Bankovno usklađivanje</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Predajte vlastitu priznanicu",
+    "text": [
+      "Svako sa pristupom <strong>Moja plata i troškovi</strong> može poslati priznanicu knjigovodstvu."
+    ],
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Moja plata i troškovi</strong> i na <strong>Priznanice</strong> izaberite <strong>Dodaj priznanicu</strong>.",
+      "Priložite datoteku i popunite podatke. Pod <strong>Ko je platio?</strong> izaberite <strong>Platio sam ja</strong> ili <strong>Firma (kartica ili račun)</strong>.",
+      "Izaberite <strong>Pošalji knjigovođi</strong>. Priznanica prikazuje <strong>Poslato knjigovođi</strong>, zatim <strong>Prihvaćeno</strong> ili <strong>Vraćeno vama</strong>.",
+      "Ako je vraćena, ispravite je i ponovo izaberite <strong>Pošalji knjigovođi</strong>. <strong>Prethodna slanja</strong> prikazuju ranije podatke i razlog. Originalna datoteka ostaje priložena."
+    ],
+    "after": [
+      "Ako Finansije ne mogu potvrditi da je vaša priznanica sačuvana, izaberite <strong>Provjeri</strong> prije ponovnog slanja.",
+      "Knjigovođa otvara <strong>Finansije</strong> › <strong>Priznanice</strong> › <strong>Priznanice za provjeru</strong>, zatim bira <strong>Prihvati priznanicu</strong> ili <strong>Vrati na ispravku</strong> i upisuje <strong>Šta treba ispraviti?</strong> Prihvaćena priznanica se pojavljuje pod <strong>Priznanice</strong>; <strong>Otvori priznanicu</strong> je otvara.",
+      "Za platne liste pogledajte <financePayroll>Plate</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Provjerite da li je sačuvavanje bez potvrde prošlo",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Kraj mjeseca</strong> i izaberite <strong>Potraži operaciju u Finansijama</strong>.",
+      "Unesite <strong>Ključ operacije</strong>, ili izaberite jedan od navedenih ključeva sačuvanja bez potvrde.",
+      "Izaberite <strong>Pretraži zapise</strong>. Finansije pokazuju kada je zapis evidentiran, uz <strong>Otvori zapis</strong>, ili kažu da operacija nije dostupna."
+    ],
+    "after": [
+      "Dugme se pojavljuje samo ako imate dozvolu za oporavak operacija vašeg tima. Potrebna vam je i dozvola da vidite zapis."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Podudarno",
+        "meaning": "Unos je vezan za red na bankovnom izvodu."
+      },
+      {
+        "term": "Nepodudarno",
+        "meaning": "Unos još nije vezan za red bankovnog izvoda."
+      },
+      {
+        "term": "Čeka unos",
+        "meaning": "Priznanica je arhivirana, ali nema evidentiran ili povezan trošak."
+      },
+      {
+        "term": "Poništeno",
+        "meaning": "Priznanica je otkazana. Ostaje u evidenciji."
+      },
+      {
+        "term": "Dospijeva",
+        "meaning": "Zakazani unos koji čeka da ga evidentirate ili preskočite."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Administrator može zasebno dodijeliti pristup za dodavanje i uređivanje priznanica, evidentiranje troškova i poništavanje priznanica.",
+      "Kada program ili agent traži promjenu blagajničke knjige, osoba je odobrava: pogledajte <financeAgents>Xero, agenti i odobrenja</financeAgents>.",
+      "Da provjerite knjige u odnosu na banku, pogledajte <financeBank>Banka i usklađivanje</financeBank>."
+    ]
+  }
+}

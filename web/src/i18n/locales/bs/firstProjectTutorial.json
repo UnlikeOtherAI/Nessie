@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Planirat ćete proljetni meni kafića na tabli: projekat, tablu, tri tiketa i jedan od tih tiketa koji završava agent."
+    ],
+    "items": [
+      "Morate biti vlasnik ili administrator organizacije (pogledajte <roles>Nivoi pristupa</roles>), jer samo oni mogu dati agentu alate za tikete i pravilo koje ga pokreće.",
+      "Potreban je privatni agent koji posjedujete, s izabranim modelom. Pogledajte <firstAgent>Napravite prvog agenta</firstAgent> i, za razliku između privatnog i zajedničkog, <sharing>Ko ga može koristiti i ko ga može mijenjati</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Napravite projekat i njegovu tablu",
+    "steps": [
+      "U <strong>Projekti</strong> izaberite <strong>Novi projekat</strong>. Otvara se dijalog <strong>Kreirajte projekat</strong>.",
+      "Upišite <strong>Proljetni meni</strong> u <strong>Naziv</strong> i izaberite <strong>Kreiraj projekat</strong>. Projekat se otvara s jednom tablom već na njemu, <strong>Glavna tabla</strong>.",
+      "Na listi <strong>Projekti</strong>, pod <strong>Proljetni meni</strong>, izaberite <strong>Nova tabla</strong>, dugme plus pored <strong>Table</strong>. Otvara se dijalog <strong>Nova tabla</strong>.",
+      "Upišite <strong>Pokretanje menija</strong> u <strong>Naziv</strong>, ostavite <strong>Počni sa podrazumijevanim kolonama</strong> i izaberite <strong>Kreiraj tablu</strong>. Nova tabla se otvara s kolonama <strong>Za uraditi</strong>, <strong>U toku</strong>, <strong>Review</strong> i <strong>Završeno</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Dodajte tri tiketa i pomjerite jedan",
+    "steps": [
+      "Na <strong>Pokretanje menija</strong> izaberite <strong>New task</strong>, upišite <strong>Predloži tri proljetna jela</strong> u <strong>Naslov</strong> i izaberite <strong>Kreiraj zadatak</strong>. Tiket se pojavljuje u <strong>Za uraditi</strong>.",
+      "Dodajte još dva na isti način, s naslovima <strong>Odredi cijene novih jela</strong> i <strong>Odštampaj kartice menija</strong>. <strong>Za uraditi</strong> sada sadrži tri kartice.",
+      "Prevucite karticu <strong>Odredi cijene novih jela</strong> u <strong>U toku</strong>. Ona ostaje tamo, a njen status je sada onaj te kolone."
+    ],
+    "after": [
+      "Pogledajte <columns>Kolone</columns> za ono što kolona predstavlja."
+    ]
+  },
+  "agent": {
+    "title": "3. Podesite agenta da radi na tiketima",
+    "text": [
+      "Agent ne počinje s tiketom dok nema alate da ga koristi i pravilo koje kaže da počne."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moji</strong>, izaberite svog agenta, zatim <strong>Napredno</strong> → <strong>Pristup</strong>. Pod <strong>Alati i aplikacije</strong>, u <strong>Projekti i tiketi</strong>, uključite <strong>Čitaj tiket</strong>, <strong>Komentiraj tiket</strong> i <strong>Premjesti tiket</strong>. Svaki prekidač se čuva čim ga pritisnete.",
+      "Izaberite karticu <strong>Okidači</strong>, zatim <strong>Dodaj okidač sam</strong>. U <strong>Naziv okidača</strong> upišite <strong>Proljetni meni tiketi</strong> i izaberite vrstu okidača <strong>Promjena tiketa</strong>. Forma prikazuje postavke tiketa.",
+      "Izaberite <strong>Proljetni meni</strong> pod <strong>Radni projekat</strong> i <strong>Pokretanje menija</strong> pod <strong>Tabla</strong>. U <strong>Uputstva za tok rada</strong> napišite: <em>Pročitaj tiket. Dodaj komentar s tri ideje za proljetna jela, jedna po redu. Zatim premjesti tiket u Review.</em> Izaberite <strong>Kreiraj okidač</strong>. Okidač se navodi na kartici <strong>Okidači</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Predajte tiket agentu",
+    "steps": [
+      "Vratite se na <strong>Projekti</strong> → <strong>Proljetni meni</strong> → <strong>Pokretanje menija</strong> i otvorite <strong>Predloži tri proljetna jela</strong>. Pod <strong>Dodijeljeno</strong> izaberite svog agenta. Izbor se odmah čuva i pokreće rad.",
+      "U istom tiketu izaberite <strong>Otvori nit rada</strong>. Vidite agenta kako radi, a on tamo objavljuje svoj napredak."
+    ],
+    "after": [
+      "Kartica <strong>Rad je započet</strong> se takođe pojavljuje u vašem razgovoru s agentom, pod <strong>U toku</strong>. Pogledajte <started>Kada agent počne na vašem tiketu</started>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Tiket ima novi komentar s tri ideje za jela, a njegova kartica je u <strong>Review</strong>. Ako nije:"
+    ],
+    "items": [
+      "Tiket kaže <strong>No trigger was configured for this assignment.</strong> Pravilo nedostaje ili navodi drugu tablu. Provjerite <strong>Radni projekat</strong> i <strong>Tabla</strong> na okidaču, zatim ponovo izaberite agenta pod <strong>Dodijeljeno</strong>. Pogledajte <trigger>Pokrenite rad iz tiketa</trigger>.",
+      "Agent je radio, ali nije dodao komentar niti pomjerio karticu. Provjerite tri prekidača alata u koraku 3; pogledajte <access>Izaberite šta smije koristiti</access>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<trigger>Pokrenite rad iz tiketa</trigger>: započnite rad kada tiket uđe u kolonu i izaberite šta ga završava.",
+      "<projectCreate>Napravite projekat</projectCreate>: vidljivost, članovi i postavke.",
+      "<knowledge>Stavite svoje dokumente tamo gdje ih tim i agenti mogu koristiti</knowledge>.",
+      "<coding>Neka agent napiše kod za tiket</coding>."
+    ]
+  }
+}

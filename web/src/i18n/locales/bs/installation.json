@@ -10,17 +10,22 @@
     "access": "UOA mora moći pristupiti potpisanoj konfiguraciji i javnim ključevima API-ja putem HTTPS-a na javnoj adresi. Ako API ima samo privatnu adresu, zasebno testiraj servise i reci mi šta sprečava prijavu."
   },
   "needs": {
-    "heading": "Pokrenite Nessie na vlastitom računaru",
-    "intro": "Da povežete računar s postojećim timom, <computers>instalirajte Nessie Computer</computers>. Da pokrenete cijelu platformu, slijedite korake u nastavku.",
-    "open": "Kada usluge budu spremne, otvorite <app>Nessie</app> na ovom računaru. Pomoću privatne veze za postavljanje iz API-ja kreirajte prvi vlasnički nalog. Ne izlažite ovu lokalnu instalaciju javnom internetu.",
+    "heading": "Instalirajte Nessie na svoj računar",
+    "intro": "Ovo pokreće cijelu platformu na jednoj mašini, za vas da je koristite na toj mašini. Da umjesto toga povežete računar s postojećim timom, <computers>instalirajte Nessie Computer</computers>. Potrebno vam je:",
+    "open": "Otvorite <app>Nessie</app> na ovoj mašini. Da napravite prvi nalog, otvorite jednokratni link za postavljanje zapisan u privatnom logu. Držite ovu instalaciju van javnog interneta. Log se nalazi na:",
     "production": "Postavljanje na server",
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Obavezan je i ne može se zamijeniti drugim rješenjem — migracije pokreću <code>CREATE EXTENSION vector</code> i kreiraju kolone tipa <code>vector(1024)</code>. Produkcija koristi <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 i pnpm.</strong> Svaki Dockerfile u <code>infrastructure/docker/</code> zasniva se na <code>node:22-slim</code>, a repozitorij u korijenskom <code>package.json</code> navodi verziju upravitelja paketa (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 ili 24 i pnpm.</strong> Svaki Dockerfile u <code>infrastructure/docker/</code> gradi se na <code>node:22-slim</code>, a repozitorij u korijenskom <code>package.json</code> fiksira svoj menadžer paketa (<code>pnpm@10.22.0</code>).",
       "<strong>Krajnja tačka modela kompatibilna s OpenAI-jem i ključ za nju.</strong> I agenti i ugradnje koriste tu krajnju tačku. Pogledajte „Konfigurisanje zaključivanja“ u nastavku.",
       "<strong>Skladište objekata kompatibilno sa S3</strong>, za svako postavljanje osim lokalnog razvojnog okruženja. Otpremanje na lokalni disk nije dozvoljeno izvan režima <code>local</code>, a to uzrokuje grešku pri pokretanju umjesto umanjenog rada — pogledajte „Jedna mašina ili upravljani oblak“."
     ],
-    "tooling": "Docker i obrnuti proxy potrebni su za putanju s kontejnerima opisanu u nastavku, a domen i TLS za sve što je dostupno s interneta."
+    "tooling": "Docker i obrnuti proxy potrebni su za putanju s kontejnerima opisanu u nastavku, a domen i TLS za sve što je dostupno s interneta.",
+    "ports": "Portovi 5454 i 5455 moraju biti slobodni, ili postavite <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code> na dva druga slobodna porta i koristite adresu koju skripta ispiše. Pokrenite je kao običan korisnik, a ne kao root, i uvijek kao isti korisnik. Koristite svjež checkout i terminal koji ne sadrži vjerodajnice iz drugog postavljanja. Ne treba vam GitHub nalog ni Remember nalog.",
+    "run": "Klonirajte repozitorij i pokrenite skriptu za instalaciju. Ona instalira fiksirane pakete, gradi Nessie, pokreće PostgreSQL u Dockeru, priprema bazu podataka i pokreće aplikaciju. Ostavite terminal otvoren:",
+    "ready": "Sačekajte poruku da je Nessie spreman. Zatim provjerite iz drugog terminala. Ispravna instalacija odgovara s <code>\"ready\":true</code>. Ovo provjerava Nessie i njegovu bazu, a ne neki model ili drugu uslugu koju povežete:",
+    "owner": "Napravite vlasnički nalog sa svojom e-mail adresom i lozinkom koju ne koristite nigdje drugdje. Nikada ne dijelite link ni log. Ako je link istekao, zaustavite aplikaciju i pokrenite je ponovo da dobijete novi.",
+    "failed": "Ako skripta stane prije nego što Nessie bude spreman, pročitajte isti log."
   },
   "components": {
     "heading": "Komponente i njihova međusobna povezanost",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Konfigurisanje zaključivanja",
     "chat": "Chat je kompatibilan s OpenAI-jem. <code>NESSIE_MODEL_BASE_URL</code> je krajnja tačka, <code>NESSIE_MODEL_API_KEY</code> je bearer ključ, a <code>NESSIE_MODEL_PROVIDER</code> navodi adapter — Nessie uključuje adaptere za <code>openai</code>, <code>kimi</code> i <code>deepseek</code>, a do svih ostalih dolazi preko generičkog konektora kompatibilnog s OpenAI-jem. <code>NESSIE_MODEL_NAME</code> postavlja podrazumijevani model za postavljanje, ali izbor modela pojedinačnog agenta ima prednost.",
-    "embeddings": "<strong>Ugradnje se usmjeravaju zasebno</strong>, jer ih pružalac usluge za chat možda uopće ne podržava — DeepSeek, na primjer, nema krajnju tačku za ugradnje. Svako polje <code>NESSIE_EMBEDDING_*</code> koje nije postavljeno nasljeđuje vrijednost pružaoca za chat, pa postavljanje koje ne navede nijedno od tih polja kreira ugradnje preko krajnje tačke za chat. Postavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i segment usluge ako proxy usmjerava prema usluzi, kada pružalac za chat ne može kreirati ugradnje. Greška se ovdje ne prikazuje jasno: pronalaženje informacija u memoriji i pretraga baze znanja prelaze na leksičko podudaranje i nastavljaju s radom, uz zapisivanje poruke <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Ugradnje se usmjeravaju zasebno</strong>, jer ih pružalac usluge za chat možda uopće ne podržava — DeepSeek, na primjer, nema krajnju tačku za ugradnje. Svako polje <code>NESSIE_EMBEDDING_*</code> koje nije postavljeno nasljeđuje vrijednost pružaoca za chat, pa postavljanje koje ne navede nijedno od tih polja kreira ugradnje preko krajnje tačke za chat. Postavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i segment usluge ako proxy usmjerava prema usluzi, kada pružalac za chat ne može kreirati ugradnje. Greška se ovdje ne prikazuje jasno: pronalaženje informacija u memoriji i pretraga baze znanja prelaze na leksičko podudaranje i nastavljaju s radom, uz zapisivanje poruke <code>kb_search: query embedding failed</code>.",
+    "local": "Instalacija na jednom računaru koristi Ollama na istoj mašini, osim ako ovo ne postavite. Pogledajte <local>Dajte agentima model</local>."
   },
   "signIn": {
     "mobileLaunch": "Ako se morate ponovo prijaviti, aplikacija otvara ekran za prijavu. U izborniku na vrhu promijenite tim za cijelu aplikaciju. Kada promijenite temu ili način rada za fokusiranje na jednom uređaju, promjena se prikazuje i na drugim uređajima na kojima ste prijavljeni.",
@@ -150,6 +156,52 @@
     "title": "Pronađite tim u koji ste pozvani",
     "text": [
       "Ako tim ne vidite nakon prijave, provjerite da ste koristili pozvani nalog i ponovo otvorite izvorni poziv. Ako i dalje ne možete ući, zamolite osobu koja vas je pozvala da provjeri adresu i vaš pristup timu."
+    ]
+  },
+  "choose": {
+    "title": "Izaberite kako ćete pokretati Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Mi ga pokrećemo, a vi se prijavljujete iz svog pregledača. Počnite s <cloud>Počnite s Nessie Cloudom</cloud>."
+      },
+      {
+        "term": "Jedan vlastiti računar",
+        "meaning": "Cijela platforma na Linux ili macOS mašini, za korištenje na toj mašini. Pogledajte <local>Instalirajte Nessie na svoj računar</local>."
+      },
+      {
+        "term": "Server za vaš tim",
+        "meaning": "Pokrećete ga na svojoj infrastrukturi uz jedinstvenu prijavu, domen i objektnu pohranu. Pogledajte <server>Postavljanje na server</server>."
+      },
+      {
+        "term": "Samo povežite računar",
+        "meaning": "Vaš tim već ima Nessie i želite da njegovi agenti rade na vašoj mašini. <computers>Instalirajte Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Ako sami pokrećete Nessie, <licence>Nessie Source License</licence> određuje uslove: dobijate sve funkcije s bilo kojim brojem ljudi i agenata, plaćate sopstveni hosting i usluge koje povežete, a neke organizacije trebaju plaćenu licencu."
+    ]
+  },
+  "localModel": {
+    "title": "Dajte agentima model",
+    "text": [
+      "Nessie se pokreće i možete napraviti vlasnički nalog bez modela, ali agentima je potreban model da bi odgovarali. Podrazumijevano, lokalna instalacija koristi <ollama>Ollama</ollama> na istoj mašini, na ovoj adresi:"
+    ],
+    "steps": [
+      "Instalirajte i pokrenite Ollama.",
+      "U drugom terminalu povucite model za razgovor i model za ugradnju. Skripta za instalaciju ih ne preuzima."
+    ],
+    "after": [
+      "Da koristite drugog pružaoca, postavite <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> i <code>NESSIE_MODEL_API_KEY</code> prije nego što pokrenete Nessie. Model za ugradnju mora vratiti 1.024 broja. Pogledajte <inference>Podešavanje zaključivanja</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Zaustavite, ponovo pokrenite i napravite sigurnosnu kopiju",
+    "text": [
+      "Pritisnite Ctrl+C u prvom terminalu da zaustavite Nessie. Da ga ponovo pokrenete, pokrenite ovo iz checkouta:"
+    ],
+    "after": [
+      "Prije ažuriranja napravite sigurnosnu kopiju dvije stvari zajedno: baze podataka, koja je u svom Docker volumenu, i cijele fascikle <code>~/.nessie/self-host</code>, koja sadrži vaše otpremljene datoteke i ključeve koji otključavaju zaštićene podatke. Čuvajte kopije privatno. Ako obrišete volumen ili izgubite ključeve, podaci možda neće biti moguće vratiti."
     ]
   }
 }

@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du skal bestemme hva KI koster hos Juniper Studio, et oppdiktet designstudio. Til slutt er de to dyreste modellnivåene åpne bare for administratorer, én agent kjører på et nivå du har valgt, du vet hva som begrenser forbruket, og du vet hvor du leser hva som er brukt.",
+      "Nessie har ingen budsjettgrense som stopper arbeidet ved et beløp du setter. Kreditter betales på forhånd, og arbeid som trenger dem, settes på pause når de er brukt opp."
+    ],
+    "items": [
+      "Du eier organisasjonen eller er en av administratorene, og du administrerer faktureringen. Se <whoBills>Hvem kan se fakturering</whoBills>.",
+      "Fakturering er satt opp for organisasjonen. Se <setUp>Sett opp fakturering</setUp>.",
+      "Én agent til å prøve et nivå på. Se <firstAgent>Opprett din første agent og gi den en oppgave</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Sammenlign hva nivåene koster",
+    "steps": [
+      "Velg <strong>Admin</strong> i venstre kolonne, og deretter <strong>KI-modeller</strong>. Finn <strong>Nivåer folk kan velge mellom</strong>, som lister nivåene fra <strong>Lav</strong> til <strong>Ultra</strong>.",
+      "Les linjen på hver rad som viser hvor mange svar eller lengre oppgaver et antall kreditter gir. Et høyere nivå gir færre av dem."
+    ],
+    "after": [
+      "Tallene er anslag basert på dagens modellpriser, ikke et tilbud. Et nivå som viser <strong>Ikke tilbudt her.</strong> kan ikke velges, og du kan se bort fra det nedenfor."
+    ]
+  },
+  "limit": {
+    "title": "2. Hold de dyre nivåene for administratorer",
+    "steps": [
+      "Helt til slutt på raden <strong>Max</strong>, under <strong>Organisasjon</strong>, velg <strong>Bare administratorer</strong>.",
+      "Gjør det samme på raden <strong>Ultra</strong>. Hver endring lagres når du velger den."
+    ],
+    "after": [
+      "Nå kan bare administratorer velge <strong>Max</strong> eller <strong>Ultra</strong> for en agent. Alle som kunne snakke med en agent før, kan fortsatt det."
+    ]
+  },
+  "agent": {
+    "title": "3. Velg et nivå for én agent",
+    "steps": [
+      "Velg <strong>Admin</strong>, deretter <strong>Agenter</strong>, og trykk på agenten din. Den åpnes på fanen <strong>Om</strong>.",
+      "Under <strong>Modell</strong> velger du <strong>Middels</strong>, som passer til de fleste oppgaver. Valget lagres, og agenten bruker det fra neste kjøring."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Bestem hva som begrenser forbruket",
+    "steps": [
+      "Velg <strong>Admin</strong>, deretter <strong>Bruk + fakturering</strong>. <strong>Kreditter og betaling</strong> åpnes. Les <strong>Kredittsaldo</strong>: dette er det arbeidet kan bruke før det settes på pause.",
+      "Les linjen under <strong>Kjøp kreditter</strong> og <strong>Automatisk påfyll</strong>, som sier om automatisk påfyll er på. La det være av, slik at ingenting legger til kreditter uten at du vet om det."
+    ],
+    "after": [
+      "Hvis du senere slår på automatisk påfyll, sier hvert alternativ du kan velge, hvor mye det høyeste det legger til i løpet av en måned."
+    ]
+  },
+  "usage": {
+    "title": "5. Finn hva som er brukt",
+    "steps": [
+      "Under <strong>Kreditter og betaling</strong> leser du <strong>Så langt fakturert</strong> for kostnadene i denne perioden.",
+      "Trykk på <strong>Vis faktureringsperioder</strong>, og deretter <strong>Vis periode</strong> for en måned. <strong>Bruksavgifter</strong> lister det som brukte kreditter."
+    ],
+    "after": [
+      "En ny organisasjon har kanskje ingen periode ennå. Siden sier da <strong>Ingen faktureringsperioder er tilgjengelige ennå.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Sjekk at det virket",
+    "text": [
+      "Under <strong>KI-modeller</strong> viser radene <strong>Max</strong> og <strong>Ultra</strong> <strong>Bare administratorer</strong>, og agentens <strong>Modell</strong> viser <strong>Middels</strong>."
+    ],
+    "items": [
+      "Du kan ikke endre hvem som kan velge et nivå: bare eiere og administratorer i organisasjonen kan sette kolonnen <strong>Organisasjon</strong>. Se <access>Hvem kan velge et nivå</access>.",
+      "<strong>Kjøp kreditter</strong> og <strong>Automatisk påfyll</strong> kan ikke trykkes, eller siden vises ikke for deg. Spør personen som administrerer fakturering. Se <whoBills>Hvem kan se fakturering</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Hva kommer etterpå",
+    "items": [
+      "<budgets>Kredittbudsjetter</budgets> forklarer hva et eldre budsjett viser, og hvorfor det ikke stopper arbeidet.",
+      "<topUp>Kjøp kreditter eller sett opp automatisk påfyll</topUp>.",
+      "<levels>Modellnivåer</levels> og <thinking>Tenkning</thinking> forklarer hva hvert valg endrer.",
+      "<ownModel>Kjør en agent på en modell på din egen datamaskin</ownModel>, som ikke bruker organisasjonens kreditter."
+    ]
+  }
+}

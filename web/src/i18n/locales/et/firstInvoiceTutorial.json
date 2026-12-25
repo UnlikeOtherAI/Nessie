@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Seadistad santehnikaettevõtte Kettle Lane Plumbing, esitad Marigold Café'le arve £120 eest kraani vahetuse eest, saadad arve PDF-ina e-kirjaga ja registreerid makse. Lõpuks on sul väljastatud arve, millele on makse seotud.",
+      "Näide on Ühendkuningriigis tegutsev füüsilisest isikust ettevõtja, kes ei ole käibemaksukohustuslane, ja klient Ühendkuningriigis. Kui sinu ettevõte on käibemaksukohustuslane või klient asub välismaal, loe enne alustamist <countryRules>mida riigi reeglid hõlmavad</countryRules>. Ühendkuningriigi standardmäärast käibemaksu jaoks on vaja maksupunkti reeglit, mida Rahandus veel salvestada ei saa. Rahandus kontrollib, mida sisestad; maksunõu see ei anna. Vasta seega sellele, mis sinu ettevõtte puhul on tõene."
+    ],
+    "items": [
+      "Meeskond, millel on Rahandus, ja äriüksust veel pole. Rahandust katsetab praegu piiratud arv meeskondi.",
+      "Platvormi administraatori luba, mis on antud juurdepääsureeglites, et hallata äriüksusi, väljastajaid, arvemustandeid, arveid ja laekunud makseid. Meeskonna omanik või administraator neid vaikimisi ei oma. Vaata <access>kes saavad raamatuid kasutada</access>.",
+      "<businesses>Ettevõtte kirje</businesses> Marigold Café jaoks ja <contacts>isikukirje</contacts> sinu kontaktisiku jaoks, koos e-posti aadressiga, jaotises <strong>Kliendid</strong>.",
+      "<mailboxes>Meeskonnaga jagatud postkast</mailboxes> jaotises <strong>Mail</strong>.",
+      "Klient, kes on nõustunud arveid e-posti teel saama. Rahandus seda küsib ja ilma selleta seda arvet ei väljasta.",
+      "Aeg saata arve sel päeval, mille arve kuupäevaks märgid. Rahandus loeb selle päeva UTC järgi."
+    ]
+  },
+  "setUp": {
+    "title": "1. Seadista oma ettevõte",
+    "steps": [
+      "Ava <strong>Rahandus</strong>. Loe <terms>Rahanduse tingimused</terms> lõpuni, märgi kõik neli kinnitust ja vali <strong>Nõustu ja jätka</strong>. Kui oled need varem kinnitanud, avaneb Rahandus kohe.",
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Äriüksused</strong> ja vali <strong>Lisa äriüksus</strong>. Sisesta väljale <strong>Üksuse nimi</strong> <strong>Kettle Lane Plumbing</strong>, vali väljal <strong>Riik</strong> <strong>Ühendkuningriik</strong> ja väljal <strong>Üksuse tüüp</strong> <strong>Füüsilisest isikust ettevõtja</strong>, seejärel vali <strong>Salvesta üksus</strong>. Ettevõte ilmub loendisse.",
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Väljastaja ja numeratsioon</strong> ja vali <strong>Täida äriüksuse andmetega</strong>. Jaotises <strong>Ettevõtte andmed</strong> lisa <strong>Aadressirida 1</strong>, <strong>Linn</strong>, <strong>Postiindeks</strong> ja <strong>Väljastaja kontaktandmed</strong>. Jaotises <strong>Maks ja reeglid</strong> kontrolli, et <strong>Käibemaksu registreering</strong> ütleb <strong>Ei ole käibemaksukohustuslane</strong>, sisesta väljale <strong>Käibemaksu staatus kehtib alates</strong> kuupäev, millest see on tõene, ja vali <strong>Lõppkuupäev puudub</strong>. Jaotises <strong>Välimus ja logo</strong> sisesta jaotises <strong>Pank ja makseandmed</strong> oma konto, seejärel väljale <strong>Vaikimisi tasumistähtaeg päevades</strong> <strong>14</strong> ja väljale <strong>Vaikimisi makse tingimused</strong> <strong>Tasuda 14 päeva jooksul</strong>. Vali <strong>Salvesta väljastaja andmed</strong>. Nessie näitab: <strong>Kirjendas Rahandus.</strong>",
+      "Vahekaardil <strong>Numeratsioon</strong> vali väljal <strong>Dokumendi tüüp</strong> <strong>Arve</strong>, sisesta väljale <strong>Numbri eesliide</strong> <strong>INV-</strong> ja väljale <strong>Esimene number</strong> <strong>1</strong>, seejärel vali <strong>Loo numbriseeria</strong>. Seeria ilmub loendisse."
+    ]
+  },
+  "draft": {
+    "title": "2. Koosta arve mustand",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Arved</strong> ja vali <strong>Uus arve</strong>. Vahekaardil <strong>Osapooled</strong> vali <strong>Vali arve adressaat</strong>, vali Marigold Café ja vali <strong>Kopeeri praegune nimi sellesse mustandisse</strong>. Täida selle <strong>Aadressirida 1</strong>, <strong>Linn</strong>, <strong>Postiindeks</strong> ja <strong>Riigikood</strong> (<strong>GB</strong>). Seejärel vali <strong>Vali tarneväljakontakt</strong>, vali oma kontaktisik ja vali nupp <strong>Use</strong>, mis näitab tema e-posti aadressi.",
+      "Vahekaardil <strong>Dokument</strong> kontrolli, et valuuta on <strong>GBP</strong>, kavandatud väljastamise kuupäev on täna, tähtaeg on 14 päeva hiljem ja makse tingimused on täidetud. Vahekaardil <strong>Lines</strong> vali <strong>Lisa rida</strong> ja sisesta <strong>Replace kitchen tap</strong> (köögikraani vahetus), kogus <strong>1</strong>, ühikuhind <strong>120.00</strong> ja allahindlus <strong>0</strong>. Vali <strong>Maksu ei arvutata</strong>."
+    ],
+    "after": [
+      "Salvestusnuppu ei ole. Mustand salvestub iseenesest, kui kohustuslikud väljad on korras, ja selle kohal olev teade ütleb siis <strong>Salvestatud Rahandusse.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Väljasta ja saada",
+    "text": [
+      "Väljastamisel on oma kontrollid. Number broneeritakse esimesena ja arve loetakse väljastatuks, kui Rahandusel on kirje, et saatsid arve selle väljastamise kuupäeval."
+    ],
+    "steps": [
+      "Vali <strong>Vaata salvestatud arvet üle</strong>. Vali oma <strong>Numeratsiooniseeria</strong> ja vasta küsimustele, jättes valikulised tühjaks: mõlemad riigid <strong>Ühendkuningriik (GB)</strong>, saaja tüüp <strong>Ettevõte</strong>, tarnetüüp <strong>Teenused</strong>, tarne staatus <strong>Lõpetatud</strong>, allahindluse käsitlus <strong>Puudub</strong>, varasem makse <strong>Ei</strong> ning <strong>Tarnekuupäevaks</strong> tänane päev. Vali <strong>Järgmine</strong>: maksukohtlemine <strong>Siseriiklik, ei ole käibemaksukohustuslane</strong>, maksutunnuse staatus <strong>Ei ole määratud</strong> (selle näite kohvikul seda pole), tasumistähtaja alus <strong>Kokkulepitud kuupäev</strong>, elektroonilise dokumendi kokkulepe <strong>Jah</strong> ja <strong>Planeeritud kliendi kättesaadavuse kuupäevaks</strong> tänane päev. Vali <strong>Järgmine</strong>, sisesta oma praeguse perioodi <strong>Raamatupidamisperioodi lõpp</strong> ja õiguslikuks hoiuks <strong>Ei</strong>, seejärel vali <strong>Kontrolli neid andmeid</strong>.",
+      "Vali <strong>Koosta nummerdatud dokument</strong> ja seejärel <strong>Ava nummerdatud ettevalmistus</strong>. Vali <strong>Laadi fikseeritud PDF alla</strong> ja kontrolli seda. Lehel on öeldud, et number on broneeritud ja väljastamine on ootel.",
+      "Vali <strong>Saada PDF e-kirjaga</strong>, vali oma meeskonna postkast, vali <strong>Vaata e-kiri üle</strong> ja seejärel <strong>Saada e-kiri</strong>. Nessie ütleb, et postiserver võttis e-kirja vastu ja Rahandus salvestas saatmise. Kui selle asemel pakutakse <strong>Kanna saatmine</strong>, vali see.",
+      "Vali <strong>Lõpeta väljastamine</strong> ja seejärel <strong>Kinnita väljastamine</strong>. Vali <strong>Ava väljastatud dokument</strong>. Arve ilmub nüüd jaotisse <strong>Kõik väljastatud</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Registreeri makse",
+    "text": [
+      "Tee see siis, kui £120 jõuab sinu pangakontole. Kirje tegemine raha ei liiguta."
+    ],
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Laekunud maksed</strong> ja vali <strong>Registreeri laekunud raha</strong>. Vali <strong>Vali võlgnik</strong> ja vali Marigold Café, sisesta väljale <strong>Kes tegelikult maksis</strong> <strong>Marigold Café</strong>, seejärel <strong>120.00</strong>, <strong>GBP</strong> ja kuupäev, mil raha saabus. Vali <strong>Vali tõend</strong>, kirjuta viide oma pangakonto väljavõttelt, vali <strong>Kasuta seda viidet</strong>, seejärel <strong>Vaata kanne üle</strong> ja <strong>Kinnita kanne</strong>.",
+      "Vali <strong>Ava makse</strong> ja seejärel <strong>Määra arvele</strong>. Vali oma arve, sisesta <strong>120.00</strong> ja kuupäev, jäta vaidlustatud osa tühjaks ning vali <strong>Vaata kanne üle</strong> ja <strong>Kinnita kanne</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see õnnestus",
+    "text": [
+      "Maksel ei ole jaotises <strong>Saadaval jaotamiseks või tagasimaksmiseks</strong> midagi alles ja sinu arve on loetletud jaotises <strong>Rahandus</strong> › <strong>Arved</strong> › <strong>Kõik väljastatud</strong>."
+    ],
+    "items": [
+      "Kui andmed lükatakse tagasi või väljastamine ei ole saadaval, kontrolli, et väljastamise kuupäev, tarnekuupäev ja planeeritud kättesaadavuse kuupäev on täna, et mõlemad aadressid on täielikud ja et käibemaksu staatuse kuupäevad on täidetud. Seejärel kontrolli oma <access>õigusi</access>. Lisateave jaotises <issue>ettevalmistamine ja väljastamine</issue>.",
+      "Kui <strong>Saada PDF e-kirjaga</strong> puudub või on blokeeritud, laadi esmalt fikseeritud PDF alla, kontrolli, et mustandil oli tarneväljakontakt koos e-posti aadressiga ja et meeskonnal on jagatud postkast, ning saada arve väljastamise kuupäeval. Vaata <email>PDF-i saatmine e-kirjaga</email>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<credits>Arve krediteerimine või tühistamine</credits>, kui selles oli midagi valesti.",
+      "<overdue>Vaata, mis on tasumisel ja mis on tähtaega ületanud</overdue>.",
+      "<booksTutorial>Pea kassaraamatut ja kontrolli seda panga väljavõttega</booksTutorial>."
+    ]
+  }
+}

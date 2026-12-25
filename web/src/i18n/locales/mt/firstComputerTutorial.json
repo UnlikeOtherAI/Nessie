@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se tgħaqqad il-Mac jew il-PC Windows tiegħek mat-tim tiegħek f’Nessie, tħalli aġent wieħed jużah, u titlob mill-aġent li jikteb fajl fuqu. L-aġent jikteb f’kopja separata, għalhekk il-fajls tiegħek jibqgħu kif inhuma sakemm tapprovahom."
+    ],
+    "items": [
+      "Mac b’chip Apple (M1 jew aktar ġdid) li jaħdem b’macOS 15 jew aktar ġdid, jew PC Windows 10 jew 11 ta’ 64-bit. Il-gwida tal-installazzjoni fiha d-dettalji għal <mac>Mac</mac> u <windows>Windows</windows>.",
+      "Kont Nessie fit-tim li għalih se jaħdem il-kompjuter, miftuħ fil-browser tal-websajt tiegħek bit-tim magħżul. Ma teħtieġ ebda rwol speċjali biex tgħaqqad il-kompjuter tiegħek stess.",
+      "Aġent privat tiegħek stess. Dan it-tutorjal isejħlu <strong>Għajnuna tal-kafè</strong>. Biex toħloq wieħed, ara <agent>Oħloq l-ewwel aġent tiegħek</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Installa u għaqqad Nessie Computer",
+    "steps": [
+      "Fuq il-kompjuter li qed tgħaqqad, iftaħ <strong>Amministrazzjoni</strong> → <strong>Kompjuters</strong> u agħfas <strong>Niżżel għal Mac</strong> jew <strong>Niżżel għal Windows</strong>. L-installatur jinżel.",
+      "Installah. Fuq Mac, iftaħ il-fajl, iġbed <strong>Nessie Computer</strong> fl-Applications, iftaħha u agħti permess lill-helper tagħha ta’ wara fis-System Settings jekk macOS jistaqsi. Fuq Windows, mexxi l-installatur, iċċekkja li l-publisher hu UnlikeOtherAI s.r.o., imbagħad iftaħ <strong>Nessie Computer</strong> mill-Start. L-app turi kodiċi ta’ tmien numri.",
+      "F’Nessie Computer, agħfas <strong>Iftaħ Nessie biex tlesti</strong>. Nessie tiftaħ fil-browser tiegħek bit-tieqa <strong>Żid kompjuter</strong> li turi l-kompjuter li għalih hu l-kodiċi.",
+      "Iċċekkja l-isem tal-kompjuter u t-tim, imbagħad agħfas <strong>Għaqqad</strong>. Nessie tittestja l-konnessjoni u mbagħad turi <strong>Kompjuter konness</strong>, bil-folder li l-aġenti jistgħu jużaw: folder bl-isem Nessie fil-folder tad-dar tiegħek.",
+      "Agħfas <strong>Kompli</strong>, tqassamx ma’ ħadd, u agħfas <strong>Issejvja u agħżel l-aġenti</strong>. Il-paġna tal-kompjuter tiftaħ fuq it-tab tagħha <strong>Aġenti</strong>."
+    ],
+    "after": [
+      "Il-kodiċi jaħdem darba waħda u jdum għaxar minuti. Jekk skada, ikseb wieħed ġdid f’Nessie Computer. Il-<connect>passi tal-konnessjoni</connect> jkopru l-każijiet l-oħra."
+    ]
+  },
+  "allow": {
+    "title": "2. Ħalli aġent wieħed jużah",
+    "steps": [
+      "Ixgħel is-swiċċ ħdejn <strong>Għajnuna tal-kafè</strong>. Jissejvja minnufih, u l-aġent issa jista’ juża dan il-kompjuter fil-limiti li jippermetti Nessie Computer hemm.",
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Tiegħi</strong>, agħżel <strong>Għajnuna tal-kafè</strong> u agħfas <strong>Iftaħ konversazzjoni</strong>. Il-konversazzjoni privata tiegħek mal-aġent tiftaħ."
+    ]
+  },
+  "ask": {
+    "title": "3. Itlob lill-aġent jagħmel xi ħaġa",
+    "text": [
+      "Tibda x-xogħol fuq kompjuter mill-konversazzjoni. Tagħżel x’jista’ jagħmel l-aġent hemm għal din it-talba waħda."
+    ],
+    "steps": [
+      "Agħfas il-buttuna <strong>Mexxi fuq kompjuter</strong> fil-kaxxa tal-messaġġi. Tieqa bl-istess isem tiftaħ, bi <strong>Għajnuna tal-kafè</strong> taħt <strong>Aġent</strong>.",
+      "Taħt <strong>X’jista’ jagħmel</strong>, agħżel <strong>Ikteb u irrevedi abbozz</strong>. Il-kompjuter tiegħek jidher taħt <strong>Kompjuter</strong> bħala <strong>Kompjuter privat</strong>; agħżlu jekk ma jkunx diġà magħżul.",
+      "F’<strong>Istruzzjoni</strong>, ikteb: “Ikteb fajl imsejjaħ specials.txt bl-ispeċjali tal-lum: cake tal-karrotta £3 u soppa tat-tadam £4.50. Imbagħad elenka dak li bdilt.”",
+      "Agħfas <strong>Ibda run tal-kompjuter</strong>. L-istruzzjoni tiegħek tidher fil-konversazzjoni, u l-aġent jaħdem u jwieġeb li ħoloq <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Ara x’għamel",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Kompjuters</strong>, agħżel il-kompjuter tiegħek u agħżel <strong>Attività</strong>. Taħt <strong>Qed tistenna l-approvazzjoni tiegħek</strong> tara <strong>Modifiki f’fajl wieħed</strong>.",
+      "Iftaħ il-folder Nessie fil-folder tad-dar tiegħek. Ma fihx <code>specials.txt</code>, għax l-aġent kiteb f’kopja u int ma approvajtx."
+    ],
+    "after": [
+      "Ħalli l-modifika fejn hi għalissa. L-approvazzjoni tagħha titlob li tikkonferma min int; is-<activity>sezzjoni tal-attività tal-kompjuter</activity> tkopri r-reviżjoni tal-modifiki."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Ħadmet jekk it-tweġiba tal-aġent issemmi <code>specials.txt</code> u t-tab <strong>Attività</strong> tal-kompjuter jelenka <strong>Modifiki f’fajl wieħed</strong>."
+    ],
+    "items": [
+      "<strong>Ebda kompjuter mhu lest</strong>, imbagħad raġuni, fit-tieqa <strong>Mexxi fuq kompjuter</strong>. Jekk tgħid li ma hemm ebda kompjuter maqsum ma’ dan l-aġent hawn, ixgħel is-swiċċ tal-aġent fuq it-tab <strong>Aġenti</strong> tal-kompjuter. Jekk tgħid li l-kompjuters li setgħu jintużaw huma offline, qajjem il-kompjuter u iftaħ Nessie Computer: ara <offline>Erġa’ tqiegħed kompjuter online</offline>.",
+      "L-aġent wieġeb iżda ebda ħaġa ma tistenna l-approvazzjoni. Erġa’ itlob bl-<strong>Ikteb u irrevedi abbozz</strong> u żomm “elenka dak li bdilt” fl-istruzzjoni, sabiex l-aġent jirrevedi l-kopja tiegħu."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<whoCanUse>Iddeċiedi min ieħor jista’ juża l-kompjuter</whoCanUse>.",
+      "<operations>Ara x ieħor jista’ jagħmel aġent b’kompjuter</operations>.",
+      "<codingTicket>Ħalli aġent jikteb kodiċi għal ticket</codingTicket>.",
+      "<ownModel>Mexxi aġent fuq mudell fuq il-kompjuter tiegħek stess</ownModel>."
+    ]
+  }
+}

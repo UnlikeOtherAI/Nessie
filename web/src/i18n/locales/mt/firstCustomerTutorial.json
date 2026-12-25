@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Poġġi bużżiqa ta’ chat fuq il-websajt tiegħek, ħalli aġent iwieġeb lil viżitatur mill-avviżi tiegħek stess, imbagħad ħu l-konverżazzjoni f’idejk u wieġeb int stess. Ikollok kanal wieħed li jaħdem li l-messaġġi tiegħu jaslu fil-kaxxa tad-dħul ta’ Clients. L-eżempju hu kafetterija msejħa Juniper Café."
+    ],
+    "items": [
+      "Websajt li tista’ teditja, jew xi ħadd li jista’ jpoġġi linja waħda ta’ kodiċi fiha.",
+      "Spazju f’Dokumenti bil-<strong>Viżibilità</strong> imwaħħla fuq <strong>Organizzazzjoni</strong>, li fih paġna ppubblikata bil-ħinijiet tal-ftuħ tiegħek. Ara <space>Oħloq spazju</space> u <publish>Ikteb u ppubblika</publish>.",
+      "Kwalunkwe membru tat-tim jista’ jagħmel il-passi l-oħra kollha."
+    ]
+  },
+  "create": {
+    "title": "1. Oħloq il-chat",
+    "steps": [
+      "Iftaħ <strong>Clients</strong> u agħfas <strong>+</strong> ħdejn <strong>Kaxxa tad-dħul</strong>. Il-kaxxa tad-djalogu <strong>Żid kanal</strong> tiftaħ.",
+      "Fuq <strong>Chat tal-websajt</strong>, agħfas <strong>Żid chat tal-websajt</strong>. Formola qasira tieħu post il-lista tal-kanali.",
+      "Semmiha <strong>Juniper Café websajt</strong>, daħħal l-indirizz tal-websajt tiegħek taħt <strong>Għal liema websajt hi?</strong> u agħfas <strong>Oħloq</strong>. Ikteb l-indirizz eżattament kif jarah il-viżitaturi, mingħajr https://, għax www.juniper.example u juniper.example jitqiesu bħala żewġ websajts. Il-paġna tad-disinn tal-chat tiftaħ bi preview."
+    ]
+  },
+  "agent": {
+    "title": "2. Ħalli aġent iwieġeb",
+    "text": [
+      "Nessie għandha aġent Appoġġ inkorporat. Iwieġeb biss mill-folders li tagħtih, u jgħaddi l-chat lit-tim tiegħek meta t-tweġiba ma tkunx hemm."
+    ],
+    "steps": [
+      "Taħt <strong>Min iwieġeb</strong>, agħfas <strong>Ħalli Appoġġ iwieġeb awtomatikament</strong>. Appoġġ jidher taħt <strong>Aġenti</strong> bir-rwol <strong>Iwieġeb awtomatikament</strong>.",
+      "Taħt <strong>Tweġibiet minn dawn il-folders</strong>, agħżel l-ispazju tiegħek taħt <strong>Żid folder</strong>. Ismu jidher fuq il-lista."
+    ]
+  },
+  "install": {
+    "title": "3. Poġġiha fuq il-websajt tiegħek",
+    "steps": [
+      "Taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipppejst il-linja fis-sit tiegħek ftit qabel it-tag tal-għeluq tal-body, imbagħad ippubblika s-sit. Min iħaddem is-sit jista’ jagħmel dan għalik.",
+      "Iftaħ il-websajt tiegħek, ikklikkja l-bużżiqa tal-chat u ibgħat <strong>Intom miftuħin il-Ħadd?</strong>. It-tweġiba minn Appoġġ tidher fil-chat, u l-istatus tal-paġna tad-disinn jinbidel biex jgħid li l-chat hi ħajja fuq is-sit tiegħek."
+    ]
+  },
+  "answer": {
+    "title": "4. Wieġeb int stess",
+    "steps": [
+      "Iftaħ <strong>Clients</strong> › <strong>Kaxxa tad-dħul</strong> › <strong>Mhux assenjat</strong> u iftaħ il-konverżazzjoni. Linja fil-quċċata tal-konverżazzjoni tgħid li t-tweġibiet awtomatiċi huma mixgħula.",
+      "Agħfas <strong>Ħu f’idejk</strong>. L-aġent jieqaf iwieġeb f’din il-konverżazzjoni.",
+      "Taħt <strong>Wieġeb</strong>, ikteb <strong>Iva, aħna miftuħin il-Ħadd mid-disgħa sat-tnejn.</strong> u agħfas <strong>Ibgħat</strong>. Il-viżitatur jara l-messaġġ tiegħek fil-chat fuq il-websajt tiegħek."
+    ],
+    "after": [
+      "Biex terġa’ tgħaddi l-konverżazzjoni lil Appoġġ, agħfas <strong>Erġa’ ibda t-tweġibiet awtomatiċi</strong>."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Il-mistoqsija tal-viżitatur, it-tweġiba tal-aġent u t-tweġiba tiegħek kollha jinsabu f’konverżazzjoni waħda taħt <strong>Kaxxa tad-dħul</strong>. Jekk xi ħaġa tonqos:"
+    ],
+    "items": [
+      "<strong>Ebda bużżiqa fuq il-websajt tiegħek.</strong> L-indirizz taħt <strong>Żommha sigura</strong> irid jaqbel mas-sit eżattament. Meta paġna tiġi rrifjutata, il-paġna tad-disinn tismihha u toffri buttuna biex iżżidha. <website>Poġġi chat fuq il-websajt tiegħek</website> fih aktar.",
+      "<strong>Ebda tweġiba minn Appoġġ.</strong> L-istatus tal-paġna tad-disinn jgħid meta ma jkunx magħżul ebda folder jew meta ma jwieġeb ebda aġent. Iċċekkja li l-paġna fl-ispazju tiegħek hi ppubblikata, sabiex Nessie tkun tista’ tfittixha."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<services>Min jista’ jwieġeb u x’jistgħu jagħmlu l-aġenti</services>",
+      "<inbox>Assenja, issolvi u ikteb il-konverżazzjonijiet</inbox>",
+      "<crm>Żomm rekord tan-nies li jiktbu</crm>",
+      "<outreach>Ibgħat messaġġ wieħed lil lista ta’ kuntatti</outreach>"
+    ]
+  }
+}

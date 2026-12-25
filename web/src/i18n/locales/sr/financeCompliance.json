@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Čemu služe usklađenost i registri",
+    "text": [
+      "<strong>Usklađenost i registri</strong> čuvaju rokove za podnošenje prijava vaših poslovanja na jednom spisku, podsećaju tim pre nego što rok istekne i beleže promene u zvaničnim poslovnim registrima. Ne priprema niti šalje nijedan izveštaj."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "U <strong>Finansije</strong> izaberite <strong>Usklađenost i registri</strong> u meniju Finansija.",
+      "Sa spiska poslovnih subjekata u <strong>Podešavanja finansija</strong> › <strong>Poslovni subjekti</strong>, kao i sa izbornika poslovanja na pregledu Finansija, možete je otvoriti za jedno poslovanje."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "text": [
+      "Prvo dodajte svoja poslovanja, sa zemljom, matičnim brojem i registracijom PDV-a: pogledajte <finance>Finansije: počnite ovde</finance>. Svako sa pristupom blagajni može da pročita ovu stranicu. Dodavanje, generisanje ili menjanje bilo čega traži ulogu <strong>Knjigovođa</strong> ili jednaku dozvolu."
+    ]
+  },
+  "deadlines": {
+    "title": "Generišite rokove za poslovanje",
+    "steps": [
+      "Na kartici <strong>Rokovi</strong> izaberite jedno poslovanje pod <strong>Filtriraj po subjektu</strong>.",
+      "Izaberite <strong>Poreska godina</strong> (2025, 2026 ili 2027).",
+      "Izaberite <strong>Generiši kalendar za 2026.</strong>, sa vašom godinom umesto 2026."
+    ],
+    "after": [
+      "Nessie pravi rokove prema zemlji poslovanja, vrsti, registraciji PDV-a i finansijskoj godini, i počinje da prati njegov glavni nacionalni registar. Proverite datume sa svojim računovođom: dolaze sa Nessie-jevog spiska pravila, a vaš slučaj može biti drugačiji, na primer zbog produženja.",
+      "Ponovno generisanje iste godine zadržava datume koje ste prilagodili."
+    ]
+  },
+  "add": {
+    "title": "Dodajte sopstveni rok",
+    "steps": [
+      "Izaberite <strong>Dodaj podsetnik / rok</strong>.",
+      "Unesite <strong>Poslovni subjekat</strong>, <strong>Naslov</strong>, <strong>Organ</strong> i <strong>Datum dospeća</strong>. Izaberite <strong>Kategoriju</strong>, <strong>Format izvoza</strong> i <strong>Učestalost</strong>, i dodajte beleške ako želite.",
+      "U polju <strong>Dani podsetnika pre (odvojeno zarezom)</strong> ostavite 30, 14, 7, 3, 1 ili unesite najviše 12 brojeva od 0 do 365.",
+      "Izaberite <strong>Sačuvaj rok</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Promenite datum ili označite prijavu kao podnetu",
+    "steps": [
+      "Da pomerite datum ili promenite njegove podsetnike, izaberite <strong>Prilagodi datum i podsetnike</strong>, unesite novi <strong>Datum dospeća</strong> i <strong>Razlog prilagođavanja</strong>, zatim izaberite <strong>Sačuvaj promene</strong>.",
+      "Kada je prijava podneta, izaberite <strong>Označi kao podneto</strong>."
+    ],
+    "after": [
+      "Prilagođeni rok prikazuje i svoj novi datum i zakonski datum. <strong>Označi kao podneto</strong> samo beleži to u Nessie, zaustavlja njegove podsetnike i ne može se poništiti na ovoj stranici. Da biste samu prijavu sačuvali kao dokaz, povežite je iz zadatka na stranici kraja meseca: pogledajte <ledger>Glavna knjiga, izveštaji i kraj meseca</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Podsetnici",
+    "text": [
+      "Na dane podsetnika Nessie šalje upozorenje članovima tima koji mogu da koriste Finansije. Izaberite upozorenje da otvorite rokove tog poslovanja."
+    ]
+  },
+  "registers": {
+    "title": "Pratite nacionalni registar",
+    "steps": [
+      "Otvorite <strong>Nacionalni registri</strong> i izaberite <strong>Prati registar</strong>.",
+      "Izaberite <strong>Poslovni subjekat</strong> i unesite njegov <strong>Spoljni ID kompanije</strong>, odnosno njegov broj u tom registru.",
+      "Izaberite <strong>Režim praćenja</strong>, pa <strong>Sačuvaj praćenje</strong>."
+    ],
+    "after": [
+      "Nessie sam može da proverava češki registar ARES, britanski Companies House, francuski Annuaire des Entreprises i finski PRH (<strong>Automatski API</strong>), otprilike svakih šest sati; <strong>Proveri sada</strong> proverava odmah. Za ostale zemlje koristite <strong>Otvori portal</strong>, pronađite poslovanje i izaberite <strong>Evidentiraj proveru registra</strong> da unesete pravni naziv, status, status PDV-a i sledeće rokove. Ako automatska provera ne uspe, evidentirajte je ručno na isti način."
+    ]
+  },
+  "changes": {
+    "title": "Pregledajte promene u registru",
+    "text": [
+      "Kada se provera razlikuje od prethodne, pojavljuje se pod <strong>Nedavne promene u registru</strong> označena sa <strong>Potrebno pregledati</strong>, sa starim i novim vrednostima. Prva provera poslovanja navodi svaku pronađenu vrednost.",
+      "Nessie odmah primenjuje promenu: ažurira pravni naziv poslovanja i PDV podatke, kao i datume dospeća računa ili izjava o potvrdi. <strong>Potvrdi prijem</strong> samo beleži da ste to videli, zato proverite poslovanje i njegove rokove, i ispravite sve što nije tačno."
+    ]
+  },
+  "catalogue": {
+    "title": "Proverite šta svaka zemlja traži",
+    "text": [
+      "Kartica <strong>Izvozi za 28 zemalja</strong> navodi, za 27 zemalja EU i Ujedinjeno Kraljevstvo, poreski organ, prijave sa njihovim formatom, učestalošću i pravilom roka, i zvanične registre sa vezom ka svakom portalu. Izaberite zemlju pod <strong>Država</strong> da vidite samo jednu. Nazivi i pravila su na engleskom.",
+      "Spisak je referenca. Ne pravi i ne preuzima fajlove prijava. To radi vaš računovođa ili vaš softver za prijave."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Rokovi kojima je istekao datum",
+        "meaning": "Otvoreni rokovi čiji je datum prošao."
+      },
+      {
+        "term": "Dospeva u roku od 30 dana",
+        "meaning": "Otvoreni rokovi koji dolaze u narednom mesecu."
+      },
+      {
+        "term": "Nepregledane promene",
+        "meaning": "Promene u registru koje niko nije potvrdio."
+      },
+      {
+        "term": "Aktivni monitori",
+        "meaning": "Registri koji se prate."
+      },
+      {
+        "term": "Podneto",
+        "meaning": "Neko je označio prijavu kao podnetu."
+      },
+      {
+        "term": "Sinhronizovano iz registra",
+        "meaning": "Datum je došao iz provere registra."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Rokovi i registri pripadaju izabranom timu i po jednom poslovanju.",
+      "Nessie ne podnosi prijave, a podsetnik nije garancija da je spisak rokova potpun."
+    ]
+  }
+}

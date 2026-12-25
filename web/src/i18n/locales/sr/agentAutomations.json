@@ -6,12 +6,11 @@
       "<strong>Pitajte u razgovoru.</strong> Recite agentu šta treba da uradi i kada — „svakog ponedeljka u 8:00 sažmi zadatke iz prošle nedelje“ — i on sam sačuva raspored.",
       "Stranica agenta → <strong>Okidači</strong>: šta budi ovog agenta. Vlasnik ili administrator organizacije vidi njegove timske okidače i svoje privatne; svi ostali vide okidače koje su podesili u svojim razgovorima sa njim. Jednokratni rasporedi koji su već izvršeni vide se pod <strong>Završeno</strong>. <strong>Zamoli … za novi raspored</strong> otvara vaš razgovor sa agentom, koji sam može da podesi raspored. Vlasnik ili administrator organizacije ima i <strong>Dodaj okidač sam</strong>, koji otvara formu za bilo koju vrstu okidača.",
       "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong> — okidači kojima imate pristup, sa filterima po agentu, projektu, vrsti i statusu.",
-      "Na telefonu ili tabletu otvorite tokove rada i dodirnite Uvezi. Izaberite datoteku sa nastavkom .workflow.json, proverite naziv i ponovo dodirnite Uvezi. Tok rada se otvara kao nacrt.",
-      "Na telefonu ili tabletu otvorite tok rada u uređivaču. Prevucite korak da biste ga premestili. Da biste povezali dva koraka, dodirnite izlaz prvog i izaberite sledeći sa liste.",
+      "<workflows>Tokovi rada</workflows> i <batchJobs>skupni poslovi</batchJobs> imaju svoje kartice pored okidača u <strong>Automatizacije</strong>.",
       "Razgovor sa vašim <strong>Ličnim asistentom</strong> koji nije njegov glavni → <strong>Okidači</strong>: okidači koje ste podesili, a koji tu pišu. Vidite ih samo vi.",
       "Kada ste samo vi i agent, otvorite bilo koji razgovor osim glavnog i izaberite <strong>Okidači</strong> da vidite okidače koji tu pišu. Sve ostalo što tu piše navedeno je pod <strong>Ovde piše i</strong>.",
       "Otvorite <strong>Detalje</strong> → <strong>Automatizacije</strong> u kanalu da biste videli šta je postavljeno za taj kanal.",
-      "Podešavanja kolone na tabli projekta, fascikla dokumenata i podešavanja imejla sandučeta nude okidače koji tamo pripadaju: promena zadatka, promena dokumenta i primljen imejl."
+      "Fascikla dokumenata i podešavanja imejla sandučeta nude okidače koji tu pripadaju: promena dokumenta i primljen imejl. Tabla projekta nudi <strong>Podesi sa Menadžerom projekta</strong> za <tickets>rad na zadacima</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Raspored</strong> — jednom u zadatom trenutku, ili po ponavljajućem rasporedu kao što je <strong>Radni dani 9:00</strong>, u vremenskoj zoni koju izaberete.",
       "<strong>Interval</strong> — na svakih određeni broj minuta, od prvog izvršavanja koje izaberete, po želji do vremena <strong>Zaustavi posle</strong>.",
       "<strong>Događaj</strong> — kada se nešto desi u Nessie-ju, poput promene stanja zadatka, završetka toka rada ili novog komentara na Facebook stranici ili Instagram nalogu tima, ili kada primaoci otvore bilten.",
-      "<strong>Webhook</strong> — kada neka druga usluga pozove Nessie sa sopstvenim ključem ovog okidača. Izaberite nepouzdan unos za razvrstavanje bez pokretanja agenta. Sumnjivi unosi čekaju proveru. Čuvanje kategorije i reference u DeepCRM-u može pokrenuti vaše automatizacije.",
+      "<strong>Webhook</strong>: kada drugi servis pozove Nessie sa sopstvenim ključem ovog okidača. Za podatke od ljudi ili servisa kojima ne verujete, pogledajte <untrusted>Obradu nepouzdanog unosa</untrusted>.",
       "<strong>Promena zadatka</strong> — kada osoba dodeli zadatak agentu ili ga prebaci u kolonu za početak rada. Svaki zadatak dobija sopstvenu nit rada. Njegova kartica <strong>Rad je započet</strong> i novosti idu u razgovor projekta: vlasniku kod privatnog agenta ili osobi koja je pokrenula rad kod deljenog agenta.",
       "<strong>Promena dokumenta</strong> — kada osoba sačuva projektni dokument koji agent prati. Promenu pregleda u niti.",
       "<strong>Primljen imejl</strong> — kada imejl stigne u sanduče: <strong>Pregledaj imejl</strong>, <strong>Pripremi odgovor</strong> ili <strong>Odgovori automatski</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Primajte agentove novosti e-poštam",
     "steps": [
-      "Na stranici deljenog agenta otvorite <strong>Pristup</strong> i uključite <strong>Pošalji mi ono šta šalje</strong>. Prekidač je dostupan za agente kojima je dopušteno slati e-poštu pretplatnicima.",
+      "Na stranici deljenog agenta otvorite <strong>Napredno</strong> → <strong>Pristup</strong> i uključite <strong>Pošalji mi šta šalje</strong>. Prekidač je dostupan za agente kojima je dozvoljeno da šalju imejl pretplatnicima.",
       "Kada agent pošalje novost pretplatnicima, ona dolazi s vlastite adrese e-pošte agenta. Ako novost koristi materijal koji ne mogu svi pretplatnici pročitati, agent će prije slanja zatražiti provjeru u razgovoru.",
-      "Vratite se na <strong>Pristup</strong> i isključite prekidač da biste prestali primati novosti. Svaki član tima upravlja vlastitom pretplatom."
+      "Vratite se na <strong>Napredno</strong> → <strong>Pristup</strong> i isključite prekidač da zaustavite svoja ažuriranja. Svaki član tima upravlja svojom pretplatom."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Okidači na vašem Ličnom asistentu samo su vaši. Objavljuju u vašem razgovoru sa njim, osim ako ga ne zamolite da zakaže posao ili poruku za kanal čiji ste član.",
       "Stranica okidača pod <strong>Cilj</strong> povezuje razgovor u koji piše, osim ako je to glavni razgovor agenta ili razgovor koji ne možete da otvorite. Ako je taj razgovor naveden pod <strong>U toku</strong>, upotrebite <strong>Premesti novosti u novi razgovor</strong> u njegovom meniju; da biste premestili jednu rutinu ili jednokratni podsetnik, recite to agentu. Pogledajte <conversations>rad sa agentom</conversations>.",
       "Osim vašeg Ličnog asistenta, ugrađenim agentima ne možete da dodate okidače preko obrasca. I dalje možete u razgovoru da zamolite ugrađenog agenta da zakaže rad: na primer, zamolite Dashboard Designer da ažurira tablu po rasporedu. Za webhook, događaj ili drugu vrstu okidača koristite svog Ličnog asistenta ili nekog od svojih agenata.",
-      "Tokovi rada i grupni poslovi nalaze se uz okidače u <strong>Admin</strong> → <strong>Automatizacije</strong>. Покрените ток рада у уређивачу да бисте освежили примере резултата корака за изабрани тим. Отворите пакетни задатак у тиму у којем сте га направили. Каталог токова рада броји инсталације које можете да видите у изабраном тиму.",
+      "Otvorite skupni posao u timu u kom ste ga napravili. Lista tokova rada broji samo instalacije koje možete da vidite u izabranom timu.",
       "Kada tok rada stigne do blokiranog koraka, čeka. Administrator može da otvori izvršavanje i odblokira ili preskoči taj korak. Ako se izvršavanje otkaže, koraci na čekanju se neće pokrenuti.",
       "Ako događaj pokrene tok rada sa korakom agenta koji mora da pokrene osoba, izvršavanje neće uspeti. Otvorite izvršavanje da vidite razlog. Ručno pokrenite novo izvršavanje sa svojim ovlašćenjima.",
       "Za razgovore, odobrenja i zaustavljanje izvršavanja pogledajte <conversations>rad sa agentom</conversations>."
     ]
   },
-  "repository": "Прво изаберите канал пројекта. Ако истекне време за подешавање, сачекајте 90 секунди и замолите техничког директора да поново успостави везу пре поправке или промене тајног кључа. U okidačima izaberite GitHub ili Forgejo i pokrenite lokalne aplikacije na svom Nessie Computeru. Kada tehnički direktor odgovori, sami odgovorite na početnu poruku i navedite repozitorijum, zahtev za spajanje i zadatak. Za Forgejo sačuvajte token aplikacije lokalno pomoću komande fj auth add-token. Koristite Nessie Computer sa aplikacijom za repozitorijume i pravima za upravljanje webhookovima. Otvorite okidač i nastavite nakon potpisanog testa. Test ne pokreće rad. Zatražite od tehničkog direktora popravku veze ili zamenu tajnog ključa. Nakon aktiviranja Nessie proverava repozitorijum i šalje novosti iz pregleda i provera izvornoj sesiji T3 Code. Redovne provere pronalaze propuštene novosti. Rezultati su u istoriji okidača. Окидач прима догађаје за све захтеве за спајање у репозиторијуму. Изабрани захтев служи само за проверу. Након брисања окидача засебно уклоните наведени веб-хук из репозиторијума.",
   "sentry": {
     "title": "Pretvorite Sentry probleme u zadatke za greške",
     "steps": [
@@ -164,7 +162,7 @@
       "Izaberite <strong>Nessie projekat</strong>, <strong>Tablu</strong> i <strong>Vrstu zadatka</strong> Greška. Pod <strong>Usmeri Sentry projekte u epike</strong> unesite skraćenicu svakog Sentry projekta i izaberite njegov epik.",
       "Držite <strong>Nove i ponovljene probleme</strong> da ograničite saobraćaj. <strong>Svaki događaj greške</strong> zahteva Sentry Business ili Enterprise i pretplatu na webhook za greške.",
       "U Sentry-ju napravite internu integraciju. Nalepite njenu klijentsku tajnu u <strong>Sentry klijentska tajna</strong>, pa pritisnite <strong>Napravi okidač</strong>. Kopirajte dobijenu <strong>Webhook adresu</strong> u Sentry i pretplatite se na webhook-ove za probleme.",
-      "U Nessie-jevim <strong>Aplikacijama</strong> povežite token za Sentry integraciju samo za čitanje, deljen na nivou projekta, i dodelite agentu njegove pregledane alate za čitanje. Na kartici <strong>Pristup</strong> agenta uključite <strong>Čitaj zadatak</strong> i <strong>Ažuriraj zadatak</strong>. Koristite kanal odredišnog projekta i recite agentu da sačuva postojeći opis kada dodaje nalaze."
+      "U Nessie <strong>Apps</strong>, povežite Sentry token za integraciju samo za čitanje koji deli projekat i dodelite agentu njegove pregledane alate za čitanje. U <strong>Napredno</strong> → <strong>Pristup</strong> agenta uključite <strong>Read Ticket</strong> i <strong>Update Ticket</strong>. Koristite kanal odredišnog projekta i recite agentu da sačuva postojeći opis kada dodaje nalaze."
     ],
     "limits": "Svaki Sentry problem dobija jedan zadatak i početnu analizu. Ponovljeni događaji ažuriraju njegov zapis bez novog izvršavanja modela; ponovna pojava dozvoljava jedno dodatno praćenje po problemu dnevno po UTC-u. Ljudske izmene zadatka ostaju na mestu. Mnogo različitih problema i dalje može da izazove mnogo analiza, pa po potrebi koristite kontrole troškova agenta i tima.",
     "recovery": "Proverite istoriju isporuka na okidaču ako se zadatak ne pojavi. Vratite pristup ili popravite odredište, pa sačuvana isporuka može da se pokuša ponovo. Testirajte iz Sentry-ja; Pokreni odmah nije dostupno. Da biste promenili tajnu, nalepite zamenu i pritisnite Sačuvaj klijentsku tajnu. Sačuvana tajna se nikada ne prikazuje ponovo."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Пауза после грешака",
     "text": "Заказани окидач паузира се после три узастопна неуспеха. Погледајте грешку у Окидачима и наставите после исправке."
+  },
+  "events": {
+    "title": "Izaberite događaj",
+    "text": [
+      "Okidač događaja budi agenta kada se nešto dogodi. U obrascu za vašeg ili deljenog agenta izaberite ga pod <strong>Šta se dešava</strong>. Vaš lični asistent i <workflows>tokovi rada</workflows> imaju kraće obrasce."
+    ],
+    "terms": [
+      {
+        "term": "Primljen imejl",
+        "meaning": "Imejl stiže u sanduče. Prikazan je kada postoji sanduče koje možete da koristite."
+      },
+      {
+        "term": "Neko komentariše objavu",
+        "meaning": "Svaki novi javni komentar na jednoj Facebook stranici ili Instagram nalogu, u niti te objave. Povežite nalog pod <strong>Klijenti</strong> → <strong>Kanali</strong>, izaberite ga pod <strong>Kanal</strong>, pa izaberite <strong>Predloži odgovore za odobrenje</strong> ili <strong>Odgovaraj automatski</strong>."
+      },
+      {
+        "term": "Primaoci otvore, kliknu ili se odjave sa biltena",
+        "meaning": "Šta su primaoci uradili od poslednjeg javljanja agentu, sa nitom za svaku kampanju. Biltene koje agent prati birate pod <strong>Klijenti</strong> → <strong>Bilten</strong>."
+      },
+      {
+        "term": "Novi GitHub issue",
+        "meaning": "Izaberite <strong>Projekat</strong> i <strong>GitHub izvor</strong> i napišite <strong>Uputstva</strong>. Repozitorijum mora biti povezan pod <strong>Povezani izvori</strong> u podešavanjima table sa <strong>Čitanje i pisanje</strong>, a agent već mora biti u javnom kanalu tog projekta. Postojeći issue-i se preskaču. Oznake, komentari i zatvaranje se upisuju nazad na GitHub; prioritet ostaje u Nessie-ju."
+      },
+      {
+        "term": "Tehnička trijaža za Podršku",
+        "meaning": "Agent procenjuje probleme koje Podrška poveže sa zadatkom, dok Podrška odgovara kupcu. Izaberite <strong>Kanal</strong>, <strong>Projekat</strong> i <strong>Tablu</strong>."
+      },
+      {
+        "term": "Drugi događaj (napredno)",
+        "meaning": "Napišite <strong>Uputstva</strong>, zatim otvorite <strong>Napredno</strong> i navedite <strong>Nazive događaja</strong>, jedan po redu. <strong>Filter događaja u JSON-u</strong> je opcion."
+      }
+    ],
+    "after": [
+      "Ovi događaji su uvek za ceo tim i nemaju <strong>Pokreni sada</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Probudite agenta kada se dokument promeni",
+    "steps": [
+      "U <documents>Dokumentima</documents> otvorite meni fascikle, dokumenta ili fajla i izaberite <strong>Javi agentu kada se ovo promeni…</strong>. Možete i da otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong> → <strong>Promena dokumenta</strong>.",
+      "Izaberite javni kanal projekta i <strong>Razmaknicu</strong>. Suzite pomoću <strong>Fascikle</strong>, <strong>Stranica</strong> (do 50) ili <strong>Oznaka</strong>.",
+      "Pod <strong>Probudi agenta na</strong> izaberite <strong>Dokumenti</strong>, <strong>Fajlovi</strong> ili oba.",
+      "Pod <strong>Probudi ga na</strong> izaberite <strong>Svako čuvanje</strong> ili <strong>Objavljivanje</strong>. Uključite <strong>Probudi i na čuvanja drugog agenta</strong> ako želite i njih.",
+      "Podesite <strong>Period mirovanja (sekunde)</strong>. Podrazumevano je 180 osim ako ga ne promenite, od 10 do 3600. Sva čuvanja unutar tog perioda bude agenta jednom.",
+      "Napišite <strong>Uputstva</strong> i napravite okidač."
+    ],
+    "items": [
+      "Stavka menija se pojavljuje u razmaknici koju svi u kanalu mogu da čitaju, za ljude koji mogu da prave okidače.",
+      "Spreadsheet dokumenti nikada ne bude agenta, kao ni sopstvena čuvanja agenta.",
+      "Agent pregleda svaki dokument u svojoj niti. Dokument pokazuje da je poslat na pregled, a kasnije da je pregledan.",
+      "Ako agent izgubi pristup ili se razmaknica suzi u odnosu na kanal, okidač prestaje. Ispravite pristup i izaberite <strong>Nastavi</strong>. Nema <strong>Pokreni sada</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Počnite rad iz zadatka",
+    "steps": [
+      "Na tabli izaberite <strong>Podesi</strong> → <strong>Podešavanja table…</strong> → <strong>Opšte</strong> → <strong>Podesi sa Menadžerom projekta</strong>. Da sami popunite obrazac, otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong> → <strong>Promena zadatka</strong>.",
+      "Izaberite <strong>Tabla</strong> i, ako želite, <strong>Tipove zadataka</strong>.",
+      "Uključite <strong>Počni kada se zadatak dodeli ovom agentu</strong>, označite kolone pod <strong>Počni rad kada zadatak uđe u</strong>, ili oba.",
+      "Pod <strong>Rad se završava kada zadatak uđe u</strong> izaberite kolone koje završavaju rad.",
+      "Napišite <strong>Uputstva za tok rada</strong> i napravite okidač."
+    ],
+    "items": [
+      "Samo osoba koja može da menja tablu pokreće rad pomeranjem zadatka. Pomeranje od strane agenta, API tokena ili povezane table ga ne pokreće.",
+      "<strong>Dodeli zadatak agentu kada rad počne</strong> preuzima zadatak koji niko nema.",
+      "Da biste pokrenuli samo ručno, izaberite <strong>Samo kada potvrdim Pokreni sada</strong>. Zatim otvorite zadatak, izaberite <strong>Pokreni sada</strong> pored pravila i potvrdite sa <strong>Pokreni ovaj zadatak</strong>.",
+      "Za privatnog agenta birate <strong>Radni projekat</strong>, a rad počinje tek kada osoba dodeli agenta zadatku.",
+      "Kolona koju koristi pravilo prikazuje oznaku <strong>Tok rada agenta</strong>. Pogledajte <boards>podešavanje toka rada sa Menadžerom projekta</boards>.",
+      "Agentu su potrebni alati za zadatke da bi radio na zadatku, a oni su isključeni dok se ne dodele. Otvorite <strong>Napredno</strong> → <strong>Pristup</strong> agenta i proverite da su <strong>Read Ticket</strong>, <strong>Komentariši zadatak</strong> i <strong>Pomeri zadatak</strong> uključeni."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Dodelite računar za rad na zadacima",
+    "text": [
+      "Rad na zadacima koji traži kod ili terminal radi na <computers>Nessie Computer</computers>-u. Agent mora biti dodat na privatni računar."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Računari</strong> i otvorite računar.",
+      "Na njegovoj kartici <strong>Agenti</strong> dodajte agenta."
+    ],
+    "after": [
+      "Uklanjanjem agenta zaustavljaju se dalje komande i zatvaraju njegove sesije zadataka na tom računaru. Ako je računar isključen, sesije se zatvaraju kada se ponovo poveže. Nema ograničenja sati ili troška koje bi zaustavilo rad."
+    ]
+  },
+  "workflowStart": {
+    "title": "Pokrenite tok rada iz okidača",
+    "steps": [
+      "Otvorite <workflows>tok rada</workflows>, a zatim njegovu instalaciju.",
+      "Pod <strong>Okidači</strong> izaberite <strong>Dodaj okidač</strong>. Novi okidač možete napraviti i drugde i postaviti <strong>Vrsta cilja</strong> na <strong>Tok rada</strong>.",
+      "Izaberite <strong>Raspored</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Događaj</strong> ili <strong>Ručno</strong> i popunite ga."
+    ],
+    "after": [
+      "Okidač toka rada važi za ceo tim. Tok rada pokrenut automatski ne može da izvrši korak agenta koji traži osobu: pokrenite taj tok sami."
+    ]
+  },
+  "untrusted": {
+    "title": "Razvrstajte nepouzdan unos",
+    "text": [
+      "Koristite ovo za webhook koji prima tekst od nepoznatih ljudi, na primer javni obrazac. Jev proverava i razvrstava svaku isporuku bez pokretanja agenta, otvaranja linkova ili čitanja vaših fajlova."
+    ],
+    "steps": [
+      "Otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong> i izaberite <strong>Webhook</strong>.",
+      "Pod <strong>Izvor webhooka</strong> izaberite <strong>Nepouzdan unos</strong>.",
+      "Unesite od 2 do 8 kategorija, odvojenih zarezima.",
+      "Da biste sačuvali zapis o jasnom unosu, označite <strong>Napravi DeepCRM zapis za jasan unos</strong> i popunite <strong>Slug objekta</strong>, <strong>Slug polja naslova</strong> i <strong>Slug polja kategorije</strong>. Vaše CRM automatizacije tada mogu da se pokrenu.",
+      "Napravite okidač i dajte njegovu adresu pošiljaocu. Pročitajte šta stiže u istoriji isporuka okidača."
+    ],
+    "terms": [
+      {
+        "term": "Razvrstano",
+        "meaning": "Unos je bio jasan i ima kategoriju."
+      },
+      {
+        "term": "Moguća manipulacija i Treba pregled",
+        "meaning": "Ostaje u istoriji isporuka da biste ga pogledali."
+      },
+      {
+        "term": "Pogledaj originalni unos · čuva se 7 dana",
+        "meaning": "Otvara ono što je poslato. Posle toga original više nije dostupan."
+      }
+    ],
+    "after": [
+      "Okidač je uvek privatan i nikada ne pokreće rad. Kategorije i CRM polja su fiksni kada se okidač napravi.",
+      "Prihvata JSON do 16 KiB i 30 novih isporuka u minuti. Identične isporuke se broje jednom."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Vratite GitHub ili Forgejo recenzije u sesiju za kodiranje",
+    "text": [
+      "Ovaj okidač šalje ažuriranja recenzija i CI provera za pull request nazad T3 Code sesiji koja na njemu radi."
+    ],
+    "steps": [
+      "Proverite da posedujete Nessie Computer, da imate pristup projektu i da ste vlasnik ili administrator organizacije. Agentu su potrebni dozvola Project operator i pristup računaru, a mora biti i u kanalu.",
+      "Na tom računaru se prijavite na GitHub ili Forgejo iz komandne linije, nalogom koji može da upravlja webhook-ovima repozitorijuma. Za Forgejo sačuvajte token aplikacije.",
+      "Otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong>, izaberite <strong>Webhook</strong>, zatim <strong>GitHub / Forgejo</strong> pod <strong>Izvor webhooka</strong>.",
+      "Izaberite kanal projekta i pokrenite <strong>Lokalne aplikacije</strong> na svom Nessie Computer-u.",
+      "Kada CTO odgovori, sami odgovorite na poruku pokretanja i navedite repozitorijum, pull request i zadatak.",
+      "Sačekajte da se potpisani test potvrdi, zatim otvorite okidač i izaberite <strong>Nastavi</strong>. Test ne pokreće nikakav rad."
+    ],
+    "items": [
+      "Ako podešavanje istekne, sačekajte 90 sekundi i zamolite CTO-a da se ponovo poveže, pa tek onda popravljajte pošiljaoca ili menjajte njegovu tajnu.",
+      "Okidač prima događaje za svaki pull request u repozitorijumu. Onaj koji navedete koristi se za proveru veze.",
+      "Nessie takođe povremeno proverava repozitorijum da bi nadoknadio ažuriranja koja je propustio.",
+      "Istorija isporuka okidača pokazuje šta je stiglo i da li ga je računar mogao potvrditi.",
+      "Kada obrišete okidač, sami uklonite webhook koji on navodi iz repozitorijuma."
+    ]
+  },
+  "takeOver": {
+    "title": "Ponovo autorizujte ili preuzmite okidač",
+    "steps": [
+      "Otvorite okidač označen sa <strong>Treba ponovo autorizovati</strong> i pročitajte zašto je stao.",
+      "Otklonite uzrok, zatim izaberite <strong>Ponovo autorizuj</strong>.",
+      "Ako je neko drugi autorizovao okidač za ceo tim, Nessie to kaže. Izaberite <strong>Preuzmi i ponovo autorizuj</strong> da ga ponovo pokrenete sa pristupom agenta. Za Sentry webhook, preuzimanje koristi vaš pristup odredišnom projektu."
+    ],
+    "after": [
+      "Ovo može da uradi samo vlasnik ili administrator organizacije, u timu u kom je okidač podešen."
+    ]
   }
 }

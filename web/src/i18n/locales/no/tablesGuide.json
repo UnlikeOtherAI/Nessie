@@ -63,6 +63,22 @@
         "<strong>Noen andre endret raden først.</strong> Cellen viser den siste verdien, og en melding sier hvem som endret den. <strong>Bruk min</strong> setter verdien din tilbake."
       ]
     },
+    "column": {
+      "title": "Sett opp en kolonne",
+      "steps": [
+        "Trykk <strong>+</strong> på slutten av overskriften for å legge til en kolonne. For å endre en, åpne menyen og velg <strong>Rediger kolonne</strong>. <strong>Sett inn en kolonne til venstre</strong> og <strong>Sett inn en kolonne til høyre</strong> legger til en ved siden av den.",
+        "Skriv inn <strong>Navn</strong> og velg <strong>Type</strong>.",
+        "For et tall eller et heltall kan du gi en <strong>Enhet</strong>, for eksempel £ eller kg, og for et tall <strong>Desimaler</strong>, fra 0 til 10. For et valg lister du opp <strong>Valgene</strong> med <strong>Legg til et valg</strong>, og bruker pilene for å sortere dem.",
+        "Under <strong>Hva den inneholder</strong> skriver du hva som skal stå i kolonnen.",
+        "Slå på <strong>Kan ikke være tom</strong> eller <strong>Ingen duplikater</strong> hvis du trenger dem.",
+        "Trykk <strong>Legg til kolonne</strong> eller <strong>Lagre</strong>."
+      ],
+      "after": [
+        "Hvis eksisterende rader står i veien, sier Nessie hvor mange, og tilbyr <strong>Vis disse radene</strong>. En endring av type som ville tømme verdier, sier det på knappen før du trykker. Et valg som rader fortsatt bruker, kan ikke fjernes før du endrer disse radene.",
+        "<strong>For agenter</strong> viser nøkkelen agentene bruker når de kaller kolonnen, når du redigerer en kolonne.",
+        "<strong>Skjul</strong> i kolonnens meny tar den ut av rutenettet uten å slette den; knappen <strong>Kolonner</strong> henter den tilbake."
+      ]
+    },
     "filter": {
       "title": "Filtrer, sorter og oppsummer",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolonner</strong> viser og skjuler kolonner.",
         "<strong>Oppsummer</strong> grupperer radene på én til tre kolonner og viser for hver gruppe <strong>Antall rader</strong> og, hvis du vil, summer, gjennomsnitt, laveste eller høyeste verdi, eller hvor mange ulike verdier en kolonne har. Klikk på en gruppe for å se radene.",
         "<strong>Søk i denne tabellen</strong> finner rader der en tekstkolonne inneholder det du skriver.",
-        "Linjen under rutenettet kan vise en sum for hver kolonne: <strong>Legg til en sum</strong>, og velg deretter Utfylt, Tom, Ulike verdier, Sum, Gjennomsnitt, Laveste eller Høyeste. Den teller radene filteret og søket viser."
+        "Linjen under rutenettet kan vise en sum for hver kolonne: <strong>Legg til en sum</strong>, og velg deretter Utfylt, Tom, Ulike verdier, Sum, Gjennomsnitt, Laveste eller Høyeste. Den teller radene filteret og søket viser.",
+        "<strong>Datoer i et filter.</strong> En datokolonne kan også være <strong>denne uken</strong>, <strong>denne måneden</strong>, <strong>forrige måned</strong> eller <strong>de siste … dagene</strong>.",
+        "<strong>Datoer i en oppsummering.</strong> Når du grupperer etter en datokolonne, velger du <strong>etter dag</strong>, <strong>etter uke</strong>, <strong>etter måned</strong> eller <strong>etter år</strong>. Den starter med måned."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Hvis setningen ikke er det du mente, trykker du på <strong>Endre det</strong> og justerer betingelsene ved å klikke. <strong>Bygg selv</strong> åpner den samme byggeren uten å spørre om noe. Et spørsmål leser bare tabellen, så det endrer aldri en rad.",
         "Nessie bruker teamets KI-modell til å gjøre spørsmålet om til et søk. Modellen får kolonnene i denne tabellen og i dine andre tabeller, aldri radene."
+      ]
+    },
+    "askCode": {
+      "title": "Rediger et spørsmål som kode",
+      "text": [
+        "Kodeeditoren skriver spørsmålet ut i sin helhet. Den kan uttrykke betingelser som byggeren ikke kan tegne, for eksempel en gruppe inne i en gruppe."
+      ],
+      "steps": [
+        "Under <strong>Still et spørsmål</strong> trykker du ⋯-knappen øverst i panelet og velger <strong>Rediger som kode (avansert)</strong>.",
+        "Endre teksten under <strong>Som kode</strong>. Kolonner har navn etter nøklene agentene bruker, vist under <strong>For agenter</strong> når du redigerer en kolonne.",
+        "Trykk <strong>Bruk</strong>. Hvis noe er galt, sier setningene under editoren hva og hvor, og ingenting endres.",
+        "Trykk <strong>Kjør</strong>."
+      ],
+      "after": [
+        "Hvis byggeren kan vise spørsmålet ditt, åpnes den med det. Hvis ikke, blir spørsmålet som kode, og <strong>Kjør</strong> bruker det slik det er skrevet. <strong>Lukk koden</strong> lukker editoren, og <strong>Bygg det manuelt</strong> åpner byggeren i stedet."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Alle som kan se en tabell, kan endre radene og kolonnene. Historikk og angre er sikkerhetsnettet.",
         "For å endre hvem som kan se en tabell, åpner du menyen <strong>Mer</strong>, velger <strong>Tabellinnstillinger</strong> og endrer <strong>Hvem kan se og endre den</strong>. Å åpne en prosjekttabell for hele teamet tilbys bare den som kan endre prosjektet, og bare en person, aldri en agent.",
         "En tabell noen ikke kan se, vises ikke i listen deres. Team ser aldri andre teams' tabeller."
+      ]
+    },
+    "manage": {
+      "title": "Finn, gi nytt navn til, lenke til eller slett en tabell",
+      "steps": [
+        "I <strong>Dokumenter</strong> åpner du <strong>Tabeller</strong>, skriver i <strong>Finn en tabell etter navn</strong> og åpner tabellen.",
+        "For å gi den nytt navn, trykk på navnet øverst, skriv det nye og trykk Enter. Navnet kan også endres under <strong>Mer</strong> → <strong>Tabellinnstillinger</strong>.",
+        "For å sende noen dit, velg <strong>Mer</strong> → <strong>Kopier lenke</strong>. De trenger fortsatt tilgang til tabellen for å åpne den.",
+        "For å slette den, velg <strong>Mer</strong> → <strong>Slett tabell</strong> og bekreft."
+      ],
+      "after": [
+        "En slettet tabell kan gjenopprettes i 30 dager fra <strong>Nylig slettet</strong>."
       ]
     },
     "agents": {

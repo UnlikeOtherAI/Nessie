@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM és ügyfélcsatornák"
         },
+        "teamFinance": {
+          "label": "Csapatpénzügyek"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Megosztott dokumentumok"
-        },
-        "teamFinance": {
-          "label": "Csapatpénzügyek"
         },
         "employees": {
           "label": "Digitális munkatársak"
@@ -151,6 +151,7 @@
       "title": "Megoldások",
       "sales": "Értékesítési osztály",
       "crm": "CRM és ügyfélcsatornák",
+      "teamFinance": "Csapatpénzügyek",
       "softwareFactory": "Software Factory",
       "projectManagement": "Projektmenedzsment",
       "localAi": "Saját MI-modellek",
@@ -160,7 +161,6 @@
       "agents": "MI-ügynökök",
       "support": "Ügyfélszolgálat",
       "sharedDocuments": "Megosztott dokumentumok",
-      "teamFinance": "Csapatpénzügyek",
       "employees": "Digitális munkatársak",
       "industries": "Iparágak"
     },

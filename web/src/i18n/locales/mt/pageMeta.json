@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentazzjoni",
     "categories": {
+      "tutorials": {
+        "label": "Tutorjals",
+        "summary": "Gwidi pass pass tal-ewwel xogħlijiet li tagħmel tim ġdid f’Nessie."
+      },
+      "chat": {
+        "label": "Chat tat-tim",
+        "summary": "Itkellmu fil-channels u messaġġi diretti, sejħu lil xulxin, u żommu l-passi mal-posta u l-konversazzjonijiet li ma nqrewx."
+      },
       "agents": {
         "label": "Aġenti",
         "summary": "Oħloq aġenti, kellem magħhom, u poġġihom jaħdmu fuq skedi u avvenimenti."
@@ -18,13 +26,21 @@
         "label": "Klijenti u bejgħ",
         "summary": "Wieġeb lill-klijenti fuq kull kanal, żomm is-CRM, u ikkuntattja listi."
       },
+      "finance": {
+        "label": "Finanzi",
+        "summary": "Żomm il-cash book, ibgħat fatturi, ħallas il-fornituri, mexxi l-payroll u agħlaq ix-xahar."
+      },
       "computers": {
         "label": "Kompjuters",
         "summary": "Agħti lill-aġenti kompjuter reali, u ħaddimhom fuq mudelli tal-IA li diġà għandek."
       },
+      "admin": {
+        "label": "Amministrazzjoni",
+        "summary": "Immaniġġja n-nies, it-timijiet, is-sigurtà, il-mudelli tal-IA u l-billing tal-organizzazzjoni tiegħek."
+      },
       "connect": {
         "label": "Installa u qabbad",
-        "summary": "Installa Nessie, uża l-API tiegħu, u qabbad ChatGPT, Claude u għodod MCP."
+        "summary": "Installa Nessie, itgħallem kif tinsab fiha, uża l-API tagħha, u konnetti ChatGPT, Claude u għodod MCP."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM u kanali tal-klijenti",
       "title": "CRM u l-kanali kollha tal-klijenti, kondiviżi mal-aġenti tiegħek",
       "summary": "CRM wieħed għan-nies u l-aġenti, biċ-chat tas-sit, messaġġi, Facebook, Instagram, kaxxi tal-posta kondiviżi, newsletters u midja soċjali."
+    },
+    "teamFinance": {
+      "navLabel": "Finanzi tat-tim",
+      "title": "Żomm il-kotba tat-tim ma’ Nessie Finance",
+      "summary": "Ara kemm għadu jiddovu klijent, sib ir-riċevuta wara spiża u iċċekkja l-kotba kontra l-istqarija bankarja."
     },
     "employees": {
       "navLabel": "Impjegati diġitali",
@@ -222,6 +243,11 @@
       "title": "Dev: biljetti, sessjonijiet ta’ kodifikazzjoni u magni",
       "summary": "Segwi l-biljetti li l-aġenti qed jiżviluppaw, aqra x’għamlet kull sessjoni ta’ kodifikazzjoni, u ddeċiedi fejn jaħdem ix-xogħol u kemm tieħu kull magna."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO u inġinerija",
+      "title": "Ħiliet tas-CTO, playbooks, retros u kontroll MCP",
+      "summary": "Ixgħel ħiliet tal-inġinerija, ikteb playbooks development.md għat-tim u l-proġett, irvedi s-sinjali tas-saħħa f’Ħarsa ġenerali tal-proġett, ftakar korrezzjonijiet u kkontrolla kollox permezz ta’ Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Il-mudelli tal-AI tiegħek",
       "title": "Ħaddem l-aġenti tiegħek bl-AI li diġà għandek",
@@ -282,20 +308,230 @@
       "title": "Appoġġ tal-klijenti li jwieġeb minn dak li taf",
       "summary": "Kull kanal tal-klijenti f’inbox wieħed. Aġent iwieġeb mid-dokumenti li agħżilt, bil-lingwa tal-klijent, u jgħaddi l-konversazzjoni lil persuna meta ma jkunx ċert."
     },
-    "teamFinance": {
-      "navLabel": "Finanzi tat-tim",
-      "title": "Żomm il-kotba tat-tim ma’ Nessie Finance",
-      "summary": "Ara kemm għadu jiddovu klijent, sib ir-riċevuta wara spiża u iċċekkja l-kotba kontra l-istqarija bankarja."
-    },
     "inboxGuide": {
       "navLabel": "Kaxxa tad-dħul",
       "title": "Email u mhux moqrija fil-Kaxxa tad-dħul",
       "summary": "Qabbad il-kaxex, irranġa u wieġeb l-email, ilħaq it-tweġibiet u ibdel messaġġi f’xogħol."
     },
-    "ctoEngineeringGuide": {
-      "navLabel": "CTO u inġinerija",
-      "title": "Ħiliet tas-CTO, playbooks, retros u kontroll MCP",
-      "summary": "Ixgħel ħiliet tal-inġinerija, ikteb playbooks development.md għat-tim u l-proġett, irvedi s-sinjali tas-saħħa f’Ħarsa ġenerali tal-proġett, ftakar korrezzjonijiet u kkontrolla kollox permezz ta’ Nessie MCP."
+    "financeGuide": {
+      "navLabel": "Finanzi",
+      "title": "Żomm ir-rekords tal-flus tat-tim tiegħek",
+      "summary": "Iftaħ Finance, aċċetta t-termini, agħżel min jista’ juża l-kotba u stabbilixxi n-negozji tiegħek."
+    },
+    "financeCash": {
+      "navLabel": "Cash book",
+      "title": "Irreġistra l-flus u żomm ir-riċevuti",
+      "summary": "Żid kontijiet, irreġistra tranżazzjonijiet, poġġi r-riċevuti, uża templates u skedi, u korrġi l-iżbalji."
+    },
+    "financeBank": {
+      "navLabel": "Bank u rikonċiljazzjoni",
+      "title": "Iċċekkja l-kotba tiegħek mal-bank",
+      "summary": "Konnetti bank biex tara l-bilanċi, timporta statements, taqbel il-linji u tagħlaq il-perjodu."
+    },
+    "financeSuppliers": {
+      "navLabel": "Fornituri u fatturi",
+      "title": "Segwi l-fatturi tal-fornituri u x’inti ġġib",
+      "summary": "Żid fornituri, irreġistra fatturi, ħlasijiet u krediti, u ara x’hu dovut."
+    },
+    "financeInvoicing": {
+      "navLabel": "Fatturi u ħlasijiet",
+      "title": "Ifattura lill-klijenti u irreġistra dak li jħallsu",
+      "summary": "Issettja d-dettalji tal-ħruġ tiegħek, oħroġ fatturi u noti ta’ kreditu numerati, irreġistra l-ħlasijiet u ara kemm jiddovrilhom kull klijent."
+    },
+    "financeLedger": {
+      "navLabel": "Ledger u rapporti",
+      "title": "Żomm il-kotba, ħejji r-rapporti u agħlaq ix-xahar",
+      "summary": "Issettja l-ledger ġenerali, poġġi r-rekords, aqra r-rapporti tal-flus u tal-kontabilità u ibgħat lill-kontabilista tiegħek ir-rekords tax-xahar."
+    },
+    "financePayroll": {
+      "navLabel": "Payroll",
+      "title": "Ipproċessa l-pagi",
+      "summary": "Issettja min iħaddem u r-rwoli tal-payroll, imexxi u approva l-pagi, oħroġ slips tal-pagi u irreġistra min tħallas."
+    },
+    "financeCompliance": {
+      "navLabel": "Konformità u reġistri",
+      "title": "Segwi d-dati tal-iskadenzi u l-bidliet fir-reġistri",
+      "summary": "Żomm l-iskadenzi tal-filings ta’ kull negozju bi tfakkiriet, ara r-reġistri nazzjonali u ara x’titlob kull pajjiż."
+    },
+    "financeAgents": {
+      "navLabel": "Aġenti u approvazzjonijiet",
+      "title": "Uża aġenti u programmi konnessi ma’ Finance",
+      "summary": "Approva dak li programm jipproponi, konnetti Xero, ħeġġeġ l-aġent CFO biex jaħdem u uża Finance minn Claude jew ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Channels u messaġġi",
+      "title": "Ikellem mat-tim tiegħek fil-channels u messaġġi diretti",
+      "summary": "Oħloq u ingħaqad ma’ channels, ibgħat messaġġi diretti, wieġeb fil-threads u agħżel kif jirrispondu l-aġenti."
+    },
+    "callsGuide": {
+      "navLabel": "Sejħiet",
+      "title": "Ibda u wieġeb sejħiet",
+      "summary": "Ċempel lin-nies f’konversazzjoni, wieġeb jew iċħad sejħiet, u agħżel Google Meet, Jitsi jew Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Workflows",
+      "title": "Mexxi sensiela fissa ta’ passi b’workflow",
+      "summary": "Fassal, ittestja, installa u mexxi workflows f’Nessie, ibdiehom awtomatikament u aggiusta tmexxija li falliet."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Batch jobs",
+      "title": "Ħallas lista b’batch job",
+      "summary": "Agħti lil mudell fajl jew lista ta’ oġġetti, ħallih jaħdem fuqhom wieħed wieħed u żomm kull riżultat."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Email u firem",
+      "title": "Issettja indirizzi tal-email tal-kumpanija u firem",
+      "summary": "Żid indirizzi tal-email tat-tim, agħżel min jużahom u agħti lill-email li tibgħat firma tal-kumpanija."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Numri tat-telefon",
+      "title": "Immaniġġja numri tat-telefon, SMS u sejħiet",
+      "summary": "Żid numru tat-telefon tan-negozju, agħżel min iwieġeb l-SMS u s-sejħiet tiegħu, u ara kemm jiswew is-sejħiet."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Formoli ta’ kuntatt",
+      "title": "Ħu messaġġi b’formola tal-kuntatt",
+      "summary": "Ibni formola ta’ kuntatt għall-websajt tiegħek u aqra l-messaġġi li n-nies jibagħtu permezz tagħha."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Riċerka ma’ DeepWater",
+      "title": "Ħu mistoqsija għal riċerka b’DeepWater",
+      "summary": "Aqbel ma’ DeepWater x’għandha tirriċerka, segwi l-progress tagħha, imbagħad aqra r-rapport u iċċekkja s-sorsi tiegħu f’Documents."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Mudelli tal-IA u spiża",
+      "title": "Agħżel mudelli tal-IA u ara kemm jiswew",
+      "summary": "Fuq xiex jaħdem kull livell ta’ mudell u kemm jiswa, fejn jaħdmu l-mudelli, min jista’ jagħżel livell, u l-użu tal-pjan tal-IA jew tal-kompjuter tiegħek stess."
+    },
+    "connectionsGuide": {
+      "navLabel": "Konnessjonijiet u għodod",
+      "title": "Immaniġġja konnessjonijiet, apps u għodod tal-kumpanija",
+      "summary": "Għall-amministraturi: ara x’konnettiet il-kumpanija, tiffissa jew teħtieġ apps, u agħżel liema għodod jistgħu jużaw l-aġenti."
+    },
+    "personalAssistant": {
+      "navLabel": "Assistent Personali",
+      "title": "Ħdem mal-Assistent Personali tiegħek",
+      "summary": "Itlob lill-assistent tiegħek stess isib, jikteb, jippjana u jsegwi affarijiet, bil-permessi tiegħek."
+    },
+    "teamsGuide": {
+      "navLabel": "Timijiet u organizzazzjoni",
+      "title": "Immaniġġja l-organizzazzjoni tiegħek u t-timijiet tagħha",
+      "summary": "Oħloq u ssemmi mill-ġdid it-timijiet, issettja l-logo, iż-żona taż-żmien u t-tema tal-organizzazzjoni tiegħek, uża l-indirizz tat-tim tiegħek stess u ħassar tim."
+    },
+    "securityGuide": {
+      "navLabel": "Sigurtà",
+      "title": "Żomm il-kont u t-tim tiegħek siguri",
+      "summary": "Immaniġġja s-sessjonijiet, iċ-ċwievet tal-aċċess u l-programmi mqabbda, iċċekkja l-audit log u ikkontrolla l-kondiviżjoni tad-dokumenti b’link."
+    },
+    "deepTestGuide": {
+      "navLabel": "Reviżjonijiet tas-sigurtà DeepTest",
+      "title": "Mexxi reviżjoni tas-sigurtà ta’ repository",
+      "summary": "Ivverifika l-identità tiegħek, iffirma l-ftehim, ħalli DeepTest jirrevedi repository u aqra dak li jsib."
+    },
+    "desktopAppGuide": {
+      "navLabel": "App tad-desktop",
+      "title": "Uża Nessie Desktop fuq Mac jew PC Windows",
+      "summary": "Installa l-app tad-desktop ta’ Nessie, ara x’iżżid fuq il-browser, u aġġornaha, iddeployjaha jew neħħiha."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Konnetti Google Workspace",
+      "summary": "Konnetti l-kont tal-Google tiegħek u agħżel x’jistgħu jagħmlu l-aġenti f’Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets u Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Wieġeb lill-klijenti",
+      "title": "Wieġeb lill-klijenti minn inbox waħda",
+      "summary": "Poġġi bużża tal-chat fuq il-websajt tiegħek, ħalli aġent iwieġeb mill-knisiet tiegħek, imbagħad ħu l-konversazzjoni f’idejk u wieġeb fl-inbox tal-Clients."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Ibgħat messaġġ lil lista ta’ kuntatti",
+      "title": "Ibgħat messaġġ wieħed lil lista ta’ kuntatti",
+      "summary": "Żid kuntatti f’lista, ikteb email waħda, irrevedi min se jirċevieha, ibgħatha u iċċekkja x’intbagħat."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Ibgħat newsletter",
+      "title": "Ibgħat l-ewwel newsletter tiegħek",
+      "summary": "Issettja bidu u formola ta’ registrazzjoni, fassal email, ittestjaha, ibgħatha u aqra r-riżultati."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Oħloq l-ewwel aġent tiegħek",
+      "title": "Oħloq l-ewwel aġent tiegħek u agħtih xogħol",
+      "summary": "Oħloq aġent, żidu ma’ channel, staqsih għal ħaġa waħda u aqra t-tweġiba tiegħu."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Ippjana aġent",
+      "title": "Ħalli aġent jagħmel xi ħaġa skont skeda",
+      "summary": "Ħalli aġent jippubblika sommarju kull filgħodu ta’ ġurnata ta’ xogħol, ittestjah darba u sib it-tmexxijiet tiegħu."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Approva x-xogħol ta’ aġent",
+      "title": "Agħmel lil aġent jistaqsi qabel ma jaġixxi",
+      "summary": "Ħalli aġent jikteb email li titlaq biss meta tapprovaha, u sib id-deċiżjonijiet tiegħek ta’ qabel."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Aġenti tal-websajt",
+      "title": "Żid aġent tal-websajt mal-websajt tiegħek",
+      "summary": "Issettja assistent tal-chat għall-websajt tiegħek, installa l-iscript tiegħu, ikkontrolla min jista’ juża u għallmu proċeduri."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Ibgħat fattura",
+      "title": "Ibgħat l-ewwel fattura tiegħek u irreġistra l-ħlas tagħha",
+      "summary": "Issettja n-negozju tiegħek, oħroġ u ibgħat fattura waħda b’email, u irreġistra l-flus meta jaslu."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Żomm cash book",
+      "title": "Żomm cash book u iċċekkjah mal-bank",
+      "summary": "Żid kont, irreġistra żewġ tranżazzjonijiet b’riċevuta, imbagħad importa, taqbel u agħlaq statement tal-bank."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Uża Nessie minn Claude",
+      "title": "Uża Nessie minn Claude",
+      "summary": "Konnetti Claude ma’ Nessie, agħżel x’jista’ jagħmel, staqsih dwar xogħol it-tim tiegħek u ħallih joħloq ticket."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Ippjana x-xogħol fuq bord",
+      "title": "Ippjana x-xogħol fuq bord u agħti ticket lil aġent",
+      "summary": "Oħloq proġett u bord, żid tliet tickets, mexxi wieħed, u ħalli aġent jaħdem fuq ieħor."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Qsem id-dokumenti tiegħek",
+      "title": "Poġġi d-dokumenti tiegħek fejn it-tim u l-aġenti jistgħu jużawhom",
+      "summary": "Oħloq spazju kondiviż, żid paġna u fajl, ħalli kollega u aġent jidħlu, u staqsi mistoqsija."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Awtomatizza b’workflow",
+      "title": "Awtomatizza rutina b’workflow",
+      "summary": "Fassal workflow ta’ żewġ passi li jaqra paġna tal-web u jħalli aġent jagħmel sommarju tagħha, imbagħad ittestjaha u mexxiha."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Issettja t-tim tiegħek",
+      "title": "Issettja t-tim tiegħek u sejjaħ nies",
+      "summary": "Ssemmi t-tim tiegħek, agħtih stampa, sejjaħ żewġ kollegi u issettja l-profil tiegħek stess."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Ibda channel",
+      "title": "Ibda channel, itkellem u ċempel",
+      "summary": "Oħloq channel, żid nies, wieġeb f’thread, ibgħat messaġġ dirett u ibda sejħa."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Mudelli u spiża",
+      "title": "Agħżel livelli tal-mudelli tal-IA u kkontrolla l-ispiża",
+      "summary": "Qabbel il-livelli tal-mudelli, illimita dawk għalja, issettja l-livell ta’ aġent u ara x’intuża."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Konnetti kompjuter",
+      "title": "Konnetti Nessie Computer u ħalli aġent jużah",
+      "summary": "Installa Nessie Computer fuq Mac jew PC Windows, ħalli aġent wieħed jużah, u ara l-fajl li l-aġent ibda hemm."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Ikkodifika ticket ma’ aġent",
+      "title": "Ħalli aġent jikteb kodiċi għal ticket",
+      "summary": "Ikteb ticket, ħalli aġent jibda sessjoni tal-kodifikazzjoni fuq il-kompjuter tiegħek, segwiha u irrevedi l-pull request."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Mexxi l-mudell tal-IA tiegħek",
+      "title": "Mexxi aġent fuq mudell fuq il-kompjuter tiegħek stess",
+      "summary": "Mexxi mudell żgħir b’Ollama fuq il-kompjuter tiegħek, agħżlu għal aġent wieħed, u iċċekkja li l-kompjuter tiegħek kiteb it-tweġiba."
     }
   }
 }

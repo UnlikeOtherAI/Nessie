@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Il libro mastro contiene i conti del tuo team: il piano dei conti, le registrazioni contabilizzate e i periodi che hai chiuso. I report mostrano la tua cassa e la posizione contabile, e a fine mese puoi scaricare un pacchetto di documenti per il tuo commercialista.",
+      "Movimenti di cassa, fatture e fatture fornitori entrano nei prospetti contabili solo dopo che li contabilizzi nel libro mastro."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Configurazione della contabilità</strong>, per impostare i libri e i conti.",
+      "<strong>Finanze</strong> › <strong>Libro mastro</strong>, con <strong>Piano dei conti</strong>, <strong>Registrazioni e attività</strong>, <strong>Controllo documenti</strong> e <strong>Chiusura del periodo</strong>.",
+      "<strong>Finanze</strong> › <strong>Report</strong>, con <strong>Report di cassa</strong> e <strong>Prospetti contabili</strong>. La panoramica Finanze ha anche un pulsante <strong>Report</strong>.",
+      "<strong>Finanze</strong> › <strong>Chiusura mensile</strong>.",
+      "<strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Report</strong>, per la valuta di reporting e i tassi di cambio."
+    ],
+    "after": [
+      "Le app Nessie per iPhone, iPad e Android hanno schermate proprie per libro mastro, prospetti e chiusura mensile."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Accetta i termini Finanze e controlla il tuo accesso in <finance>Finanze: inizia qui</finance>. Cosa puoi vedere e fare nel libro mastro dipende dal tuo accesso a Finanze nel team selezionato.",
+      "Registra prima il denaro: vedi <financeCash>libro di cassa</financeCash>, <financeInvoicing>fatturazione</financeInvoicing> e <financeSuppliers>fornitori e fatture</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Imposta i libri",
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Configurazione della contabilità</strong>.",
+      "Scegli la <strong>Valuta contabile</strong> e la <strong>Prima data contabile</strong>, poi scegli <strong>Configurare la contabilità</strong>. Non potrai cambiarle in seguito.",
+      "Aggiungi i tuoi conti, poi registra i saldi di apertura datati alla prima data contabile."
+    ]
+  },
+  "accounts": {
+    "title": "Crea il piano dei conti",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Libro mastro</strong> › <strong>Piano dei conti</strong> e scegli <strong>Aggiungi conto</strong>.",
+      "Inserisci il <strong>Codice conto</strong> e il <strong>Nome del conto</strong>, e scegli il <strong>Tipo di conto</strong>: <strong>Attività</strong>, <strong>Passività</strong>, <strong>Patrimonio netto</strong>, <strong>Ricavo</strong> o <strong>Costo</strong>.",
+      "Scegli la riga di un conto per vedere le registrazioni che lo usano."
+    ]
+  },
+  "journals": {
+    "title": "Contabilizza e storna registrazioni",
+    "steps": [
+      "Apri <strong>Libro mastro</strong> › <strong>Registrazioni e attività</strong> e scegli <strong>Nuova registrazione</strong>. Ti servono almeno due conti.",
+      "Scegli il <strong>Tipo di registrazione</strong>: <strong>Saldi di apertura</strong>, <strong>Registrazione manuale</strong>, <strong>Scrittura di competenza</strong> o <strong>Rettifica</strong>. I saldi di apertura devono essere datati alla prima data contabile.",
+      "Inserisci la <strong>Data contabile</strong> e una descrizione, poi compila ogni riga con un conto, dare o avere e un importo. Usa <strong>Aggiungi riga</strong> per altre righe. I totali di dare e avere devono coincidere.",
+      "Scegli <strong>Contabilizza registrazione</strong>."
+    ],
+    "after": [
+      "Per correggere una registrazione contabilizzata, aprila e scegli <strong>Storna registrazione</strong>. Indica una data in un periodo aperto e il motivo. Lo storno registra ogni riga sul lato opposto e l’originale resta nello storico."
+    ]
+  },
+  "sources": {
+    "title": "Contabilizza nel libro mastro i record salvati",
+    "text": [
+      "Controllo documenti elenca i record Finanze che hai salvato: <strong>Movimento di cassa</strong>, <strong>Fattura o nota di credito emessa</strong>, <strong>Pagamento cliente</strong>, <strong>Rimborso al cliente</strong>, <strong>Fattura fornitore</strong> e <strong>Rettifica fattura fornitore</strong>. Cambia <strong>Tipo di record</strong> nei filtri per vedere ogni tipo."
+    ],
+    "steps": [
+      "Apri <strong>Libro mastro</strong> › <strong>Controllo documenti</strong>.",
+      "Su un record contrassegnato <strong>Da controllare</strong>, scegli <strong>Controlla prima di contabilizzare</strong>.",
+      "Controlla la descrizione, scegli un conto e un lato per ogni riga, e fai in modo che dare e avere corrispondano all’importo del record.",
+      "Scegli <strong>Contabilizza registrazione</strong>."
+    ],
+    "after": [
+      "Un record in un’altra valuta mostra <strong>Serve il tasso di cambio esatto</strong> finché non salvi un tasso per la sua data in <strong>Impostazioni finanziarie</strong> › <strong>Report</strong>.",
+      "Per un movimento di cassa, un pagamento cliente o un rimborso, Nessie può proporre record corrispondenti. Se due descrivono lo stesso denaro, scegli la corrispondenza sotto <strong>Stesso pagamento o rimborso</strong> così viene contabilizzato una sola volta. Per contabilizzare il record separatamente, scegli <strong>Contabilizza questo documento separatamente</strong> e indica il motivo.",
+      "Se la data del record è in un periodo chiuso, indica una data contabile in un periodo aperto e il <strong>Motivo della rettifica</strong>. La registrazione conserva la data e il motivo originali.",
+      "Le modifiche al libro mastro proposte da un agente o da un programma collegato attendono sotto <strong>Approvazioni del libro mastro</strong>. Vedi <financeAgents>Xero, l’agente CFO e le approvazioni finanziarie</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Chiudi un periodo contabile",
+    "text": [
+      "La chiusura blocca in modo permanente la data che scegli e tutte le date precedenti. Prima controlla i report e i record non contabilizzati."
+    ],
+    "steps": [
+      "Apri <strong>Libro mastro</strong> › <strong>Chiusura del periodo</strong>.",
+      "Inserisci <strong>Chiudi fino al (incluso)</strong>. Nessie mostra quanti record di origine restano non contabilizzati fino a quella data.",
+      "Scegli <strong>Controllo documenti</strong> per verificarli. Se ne restano alcuni non contabilizzati e chiudi comunque, spunta <strong>Ho esaminato i documenti non contabilizzati per questa chiusura.</strong>",
+      "Inserisci il motivo e scegli <strong>Chiudi periodo</strong>."
+    ],
+    "after": [
+      "Se trovi un record in seguito, contabilizzalo con una data in un periodo aperto, come rettifica."
+    ]
+  },
+  "cashReports": {
+    "title": "Controlla i saldi di cassa e il flusso di cassa",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Report</strong> › <strong>Report di cassa</strong>.",
+      "Nei filtri, imposta <strong>Da</strong> e <strong>Al</strong>, scegli una valuta di report se vuoi i totali convertiti, e scegli <strong>Applica periodo</strong>.",
+      "Controlla i saldi fino alla data finale, inclusi i conti archiviati.",
+      "Scegli una valuta sotto <strong>Flusso di cassa</strong> per filtrare i <strong>Movimenti di origine</strong>, poi apri un movimento per vedere il suo record."
+    ],
+    "after": [
+      "<strong>Flusso di cassa</strong> mostra incassi, pagamenti e movimento netto in ogni valuta originale. I trasferimenti compaiono tra i movimenti di origine e restano fuori dai totali del flusso di cassa. Le correzioni contano nella data della correzione.",
+      "I totali convertiti usano il tasso salvato per la data di registrazione di ogni movimento e indicano quanti movimenti sono stati esclusi. Il pulsante <strong>Preferenze</strong> accanto a questo messaggio apre <strong>Impostazioni finanziarie</strong> › <strong>Report</strong>, dove puoi aggiungere i tassi mancanti."
+    ]
+  },
+  "statements": {
+    "title": "Leggi i prospetti contabili",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Report</strong> › <strong>Prospetti contabili</strong> e imposta il periodo nei filtri.",
+      "Scegli <strong>Bilancio di verifica</strong>, <strong>Conto economico</strong> o <strong>Stato patrimoniale</strong>.",
+      "Apri una riga di conto per vedere le sue registrazioni, poi apri una registrazione per vederne la registrazione contabile. Scegli <strong>Torna ai prospetti</strong> per tornare indietro.",
+      "Scegli <strong>Mantieni questa versione nel link</strong> per fissare le date e la posizione delle registrazioni, così le registrazioni future non cambiano i numeri di quel link.",
+      "Scarica la versione a schermo in formato <strong>CSV</strong> o <strong>JSON</strong>."
+    ],
+    "after": [
+      "I prospetti includono solo le registrazioni contabilizzate, fino alla posizione indicata. <strong>Esamina i documenti di origine</strong> ti porta ai record delle stesse date."
+    ]
+  },
+  "monthEnd": {
+    "title": "Chiudi il mese e invia i documenti al tuo commercialista",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Chiusura mensile</strong> e scegli il <strong>Mese</strong>. Inizialmente è selezionato il mese scorso.",
+      "Completa i controlli: <strong>Ricevute da registrare</strong>, <strong>Movimenti bancari da riconciliare</strong> e <strong>Documenti non contabilizzati a fine mese</strong>. Scegli una riga per aprire ciò che resta.",
+      "Scegli <strong>Chiusura del periodo</strong> se vuoi bloccare il mese nel libro mastro.",
+      "Per includere una ricevuta di presentazione o un’altra prova, allegala a un ticket di questo team, scegli <strong>Collega una ricevuta di presentazione da un ticket</strong> e seleziona il file.",
+      "Se sotto <strong>Pacchetto per</strong> compare una scelta di paese, scegli un paese o <strong>Verifica interna</strong>. I pacchetti per paese coprono i mesi del 2026.",
+      "Se potresti esportare le paghe, spunta <strong>Includi le paghe chiuse</strong> per inserirle nello stesso ZIP.",
+      "Scegli <strong>Scarica lo ZIP mensile</strong>."
+    ],
+    "after": [
+      "Apri <code>manifest.json</code> nello ZIP prima di condividerlo. Elenca cosa è stato incluso e le lacune note, come valori mancanti o file originali. Un pacchetto grande arriva come file numerati con un indice: tienili in un’unica cartella e apri il file .001 con 7-Zip.",
+      "Il pacchetto contiene carte di lavoro tratte dai record di questo team. Il tuo commercialista presenta separatamente le dichiarazioni richieste, e Nessie non presenta nulla. Anche il personale autorizzato alle paghe può scaricare le carte di lavoro delle paghe: vedi <financePayroll>Paghe</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Congela un’esportazione di cassa per il tuo commercialista",
+    "steps": [
+      "In <strong>Finanze</strong> › <strong>Report</strong> › <strong>Report di cassa</strong>, applica il periodo.",
+      "Sotto <strong>Esportazione per la contabilità</strong>, scegli <strong>Salva copia fissa</strong>.",
+      "Scegli <strong>CSV</strong> o <strong>JSON</strong> accanto all’ora di salvataggio. Per scaricare gli stessi dati più tardi, applica lo stesso periodo e usa l’esportazione salvata."
+    ],
+    "after": [
+      "Un’esportazione congelata conserva i saldi iniziali e finali, i movimenti di cassa, i tassi, i dettagli degli estratti conto bancari e i link agli originali. Crediti e fatture fornitori fino alla data finale sono inclusi quando puoi leggerli, e il file elenca ogni sezione che ha lasciato fuori. Per scaricare un’esportazione che contiene crediti, ti serve l’accesso a questi ultimi.",
+      "Un team che ha registrato dei crediti può congelare un’esportazione prima di aggiungere un conto di cassa, se puoi vedere e creare movimenti di cassa e leggere i crediti."
+    ]
+  },
+  "reporting": {
+    "title": "Impostare le preferenze dei report e i tassi di cambio",
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Report</strong>.",
+      "Scegli la <strong>Valuta del report</strong>, il <strong>Fuso orario dei report</strong> e il mese e il giorno in cui inizia il tuo esercizio finanziario, poi scegli <strong>Salva le preferenze dei report</strong>.",
+      "Per salvare un tasso di conversione, scegli <strong>Aggiungi tasso di cambio</strong>. Inserisci le due valute, la data del tasso, il tasso e la sua fonte, poi scegli <strong>Salva tasso di cambio</strong>.",
+      "Per sostituire un tasso salvato, aprilo e scegli <strong>Correggi tasso</strong>. Le versioni precedenti restano nello storico.",
+      "Usa <strong>Mostra anteprima della conversione</strong> per controllare una coppia di valute, la data e l’importo."
+    ],
+    "after": [
+      "Nessie converte solo quando un tasso salvato corrisponde alla direzione e alla data esatta. L’importo e la valuta originali restano come registrati. Un esercizio finanziario non può iniziare il 29 febbraio."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Nei libri",
+        "meaning": "Il record ha una registrazione nel libro mastro."
+      },
+      {
+        "term": "Da controllare",
+        "meaning": "Il record è salvato e attende che tu lo contabilizzi."
+      },
+      {
+        "term": "Serve il tasso di cambio esatto",
+        "meaning": "Nessun tasso di cambio salvato corrisponde alla valuta e alla data del record."
+      },
+      {
+        "term": "Prima della data di apertura",
+        "meaning": "Il record è datato prima della tua prima data contabile."
+      },
+      {
+        "term": "In un periodo chiuso",
+        "meaning": "La data del record è bloccata, quindi viene contabilizzato come rettifica."
+      },
+      {
+        "term": "Contabilizzata dopo questo report",
+        "meaning": "La registrazione è stata contabilizzata dopo la versione del report che stai leggendo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "I libri appartengono al team selezionato. Nulla viene condiviso con un altro team.",
+      "I report di cassa sono costruiti dai movimenti di cassa e i prospetti contabili dalle registrazioni contabilizzate, quindi i loro numeri possono differire.",
+      "I report di cassa non sono un prospetto dell’utile fiscale né delle imposte dovute."
+    ]
+  }
+}

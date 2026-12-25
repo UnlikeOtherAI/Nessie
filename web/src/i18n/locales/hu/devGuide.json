@@ -8,7 +8,7 @@
     "items": [
       "A Dev területen nyissa meg a Munka nézetet, majd válassza a Munkafolyamatokat. Kezdjen sablonnal vagy üres vászonnal. A szerkesztéshez koppintson egy lépésre. Mentse a piszkozatot, majd tegye közzé a verziót. A jegy tervét a függőségeinél módosíthatja.",
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
-      "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek alatt találhatók a T3 Code-munkamenetei a <strong>T3 Sessions</strong> alatt; a lista megnyitásához vagy bezárásához kattints rá.",
+      "A Dev menüje hat oldalt tartalmaz: <strong>Munka</strong>, <strong>Gépek</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> és <strong>Model preferences</strong>. Utána következnek a <strong>Needs you</strong> és a <strong>Tickets in progress</strong> pontok, feladatonként egy sorral. A T3 Code munkamenetei ezek után, a <strong>T3 Sessions</strong> alatt találhatók. A lista megnyitásához vagy bezárásához nyomja meg ezt.",
       "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",
       "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>. A <strong>Megfigyelés</strong> diagramon mutatja a processzor és a grafikus kártya terhelését az elmúlt 60 másodpercben; a telefonos és táblagépes alkalmazásokban érintse meg a diagramot egy adott pillanat leolvasásához."
     ]
@@ -89,7 +89,7 @@
       "<strong>Az Ön számítógépei:</strong> a saját munkája az első. Csapatjegyeket csak akkor vállalnak, ha kölcsönadja őket.",
       "<strong>Önnel megosztva:</strong> mások számítógépei, amelyeket használhat."
     ],
-    "columns": "A zöld ikon azt jelzi, hogy a számítógép online van. Minden sor mutatja, hány <strong>Kódolási munkamenet</strong> fut a gép által engedélyezettből (<strong>6-ból 4 foglalt</strong>), alatta pedig, hogy <strong>Vállal munkát</strong>, vagy miért nem; futhatnak-e <strong>Buildek</strong>; valamint a <strong>Terhelést</strong>, a processzort és a memóriát. A terhelést az oldal nyitva tartása alatt olvassa; a <strong>Nincs adat</strong> azt jelenti, hogy a gép az elmúlt 30 másodpercben nem jelentkezett, gyakran azért, mert offline. Az <strong>Élő terhelés</strong> választásával minden gép élő adatait látja.",
+    "columns": "A zöld ikon azt jelzi, hogy a számítógép online. Minden sor megmutatja, hány <strong>Coding sessions</strong> fut a gépen a megengedett számból (<strong>4 of 6 in use</strong>), alatta pedig a <strong>Taking work</strong> feliratot vagy azt, miért nem vállal munkát. Megmutatja azt is, hogy a <strong>Builds</strong> futhatnak-e, valamint a <strong>Load</strong>, a CPU és a memória értékét. A terhelést a rendszer az oldal nyitva tartása alatt olvassa. A <strong>No reading</strong> azt jelenti, hogy a gép az elmúlt 30 másodpercben nem jelentkezett, gyakran azért, mert offline. Az összes gép élő értékeihez válassza a <strong>Live load</strong> lehetőséget, a csapat buildjeihez a <strong>Builds</strong> lehetőséget.",
     "t3": "Alul a <strong>T3 Code</strong> rész felsorolja a Dev által használt T3 Code-kapcsolatokat, hogy <strong>Csatlakozva</strong> van-e mindegyik, és melyik számítógépen <strong>Fut</strong>.",
     "figure": {
       "alt": "A Dev Gépek oldala: csapatgépek, az Ön számítógépei és az Önnel megosztott számítógépek, mindegyiknél a foglalt kódolási munkamenetek, a buildek és a terhelés, majd a T3 Code-kapcsolatok.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev a telefonos alkalmazásokban",
-    "intro": "A telefonos alkalmazásokban nyissa meg a(z) <strong>Továbbiak</strong> lapot, és válassza a(z) <strong>Dev</strong> elemet. A menüjével indul (<strong>Munka</strong>, <strong>Gépek</strong> és <strong>Hibás CI</strong>, majd az Önre váró és a folyamatban lévő jegyek), és bármelyik képernyőn lehúzással újra beolvashatja.",
+    "intro": "A telefonos alkalmazásokban nyissa meg a <strong>Továbbiak</strong> pontot, és válassza a <strong>Dev</strong> lehetőséget. A menüje nyílik meg (<strong>Munka</strong>, <strong>Gépek</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> és <strong>Model preferences</strong>, majd az Önre váró és a folyamatban lévő feladatok). Bármelyik képernyőn lehúzhatja az ujját, hogy újra betöltse.",
     "items": [
       "<strong>Munka</strong>: váltson a <strong>Folyamatban</strong> és a <strong>Kész</strong> között, és nyisson meg egy jegyet.",
       "Egy jegy: olvassa el a szakaszát, a kódolási munkameneteit és a <strong>Mi történt</strong> részt, a <strong>Hol fut</strong> alatt pedig válassza ki a platformot vagy a gépet. Ha egy munkamenet Önre vár, nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Nyisd meg a <strong>Dev → DeepTest</strong> menüpontot, ahol elolvashatsz egy mintajelentést, és mintaadatokkal kipróbálhatod a személyazonosság ellenőrzését és a megállapodást.",
-    "access": "Ezután nyisd meg a <strong>Hozzáférés</strong> lapot a mintamegállapodás és a személyazonosság-ellenőrzés szimulált állapotának megtekintéséhez. A személyek listája akkor jelenik meg, ha ezen a lapon van biztonsági projekt."
+    "preview": "Nyissa meg a <strong>Dev → DeepTest</strong> részt, ha egy tárolóban lévő kódot biztonsági hibákra szeretne átnézetni. Az első átvizsgálás előtt igazolnia kell a személyazonosságát, a szervezete pedig el kell fogadja a DeepTest szerződést.",
+    "access": "A <deepTest>Biztonsági átvizsgálás futtatása egy tárolóban</deepTest> című rész leírja minden lépést, megmutatja, hogyan olvassa a megállapításokat, és azt is, ki láthatja őket."
+  },
+  "dashboard": {
+    "title": "Egy számítógép terhelésének és fiókkvótáinak figyelése",
+    "steps": [
+      "Nyissa meg a <strong>Dev → Machines</strong> részt, és válassza a <strong>Live load</strong> lehetőséget minden gépre, vagy nyisson meg egy gépet, és válassza a <strong>Monitor</strong> lehetőséget.",
+      "Válasszon elrendezést: <strong>Gauges</strong>, <strong>Bars</strong> vagy <strong>Előzmények</strong>. A választását az eszköz megjegyzi.",
+      "Olvassa le a <strong>CPU</strong>, <strong>GPU</strong>, <strong>Memória</strong>, <strong>Disk</strong> és <strong>VRAM</strong> értékeit az utolsó 60 másodperc előzményeivel. A <strong>Top processes</strong> listázza, mi terheli a gépet. A teljes táblázat a gép saját oldalán található.",
+      "Olvassa el az <strong>Account quotas</strong> részt, amely a számítógépeken bejelentkezett kódolóalkalmazások előfizetési korlátait mutatja: a Claude Code-ot, a Codexet, a Kimit, a Grok webhelyet, a Grok Buildet, a Cursort, az Antigravityt és az OpenCode Go-t. Az heti keret jelenik meg először, a visszaállás idejével együtt."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Az értékek érkeznek."
+      },
+      {
+        "term": "Kapcsolódás…",
+        "meaning": "A Nessie az értékek lekérésén dolgozik."
+      },
+      {
+        "term": "Nem válaszol",
+        "meaning": "A számítógép nem válaszol."
+      },
+      {
+        "term": "Rendszeradatokra várás",
+        "meaning": "A számítógép csatlakozik, de még nem küldött értékeket."
+      },
+      {
+        "term": "Utolsó érték",
+        "meaning": "A számok régiek. Az utolsó beérkezett jelentésből származnak."
+      },
+      {
+        "term": "Az értékeket nem sikerült betölteni",
+        "meaning": "A Nessie nem tudta lekérni az értékeket."
+      }
+    ],
+    "after": [
+      "Egy számítógép fiókkvótáit csak az láthatja, aki a számítógépet csatlakoztatta. Több számítógépen bejelentkezett fiókot egyszer mutatunk meg, és nem adjuk össze. Az értékek csak akkor gyűlnek, amikor valaki nézi őket. A Grok webhely korlátaihoz nyissa meg azon a számítógépen a SysMon alkalmazást, és jelentkezzen be a Grokba."
+    ]
+  },
+  "buildStates": {
+    "title": "Egy build állapotának olvasása",
+    "text": [
+      "Minden build megmutatja az <strong>Elapsed</strong>, a <strong>Reserved</strong>, a <strong>Steps</strong> és a <strong>Last activity</strong> értékeit, valamint az alábbi szavak egyikét. Az <strong>Ask your assistant</strong> gomb megnyit egy beszélgetést a Személyi asszisztensével a buildről, a beszélgetés pedig fut tovább."
+    ],
+    "terms": [
+      {
+        "term": "Várakozás",
+        "meaning": "A build nem indult el."
+      },
+      {
+        "term": "Nem indítható",
+        "meaning": "Minden hozzá jelentett akadály állandó, ezért a várakozás nem segít."
+      },
+      {
+        "term": "Fut",
+        "meaning": "A build dolgozik."
+      },
+      {
+        "term": "Csendes",
+        "meaning": "A build fut, de egy ideje nem írt ki semmit."
+      },
+      {
+        "term": "Úgy tűnik, megakadt",
+        "meaning": "A Builderella nem kap kimenetet, és legalább egy percig a processzor és a memória alig változik."
+      },
+      {
+        "term": "Ismeretlen használat",
+        "meaning": "Nincs adat arról, mennyit használ a build."
+      },
+      {
+        "term": "A részesedésén felül",
+        "meaning": "A build többet használ, mint amennyit lefoglalt. A korlátok tanácsadó jellegűek, ezért a buildek ezt megtehetik."
+      },
+      {
+        "term": "Nincs jelentés",
+        "meaning": "A futtató gép abbahagyta a jelentést. A build még futhat."
+      },
+      {
+        "term": "Leállítás",
+        "meaning": "A Nessie arra vár, hogy a Builderella megerősítse a takarítást, és felszabadítsa, amit a build lefoglalt."
+      },
+      {
+        "term": "Leállítva",
+        "meaning": "A buildet leállították."
+      },
+      {
+        "term": "Befejezett",
+        "meaning": "A build véget ért."
+      },
+      {
+        "term": "Takarítás ellenőrzése",
+        "meaning": "A build véget ért, és a takarítását ellenőrzik."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Build leállítása vagy közös build elhagyása",
+    "text": [
+      "A gombok csak akkor jelennek meg, ha Ön irányítja a buildet."
+    ],
+    "steps": [
+      "Nyissa meg a buildet.",
+      "Egy futó buildnél válassza a <strong>Stop build</strong> lehetőséget, egy várakozónál a <strong>Remove from queue</strong> lehetőséget, egy olyan buildnél pedig, amelyre mások is várnak, a <strong>Leave shared build</strong> lehetőséget.",
+      "Olvassa el a megerősítést. Egy már elindult buildnél jelölje be: <strong>I understand that work may still be in progress.</strong>",
+      "Erősítse meg, vagy válassza a <strong>Keep running</strong> lehetőséget, ha meggondolta magát."
+    ],
+    "after": [
+      "Az erőforrások foglaltak maradnak, amíg a takarítást meg nem erősítik. Közös build elhagyása azt eredményezheti, hogy tovább fut: mások továbbra is használhatják, a Builderella pedig csak akkor állítja le, ha Ön volt az utolsó. Ha a Nessie azt mondja, hogy a leállítás nincs megerősítve, a Builderellában ellenőrizze, mielőtt újra próbálkozik."
+    ]
+  },
+  "failingCi": {
+    "title": "Hibás ellenőrzések követése a tárolóiban",
+    "text": [
+      "A <strong>Failing CI</strong> listázza azokat a pull requesteket a kiválasztott tárolókban, amelyeknél hibás az ellenőrzés. Ezeket a csapat GitHub-kapcsolatán keresztül olvassa, nem a számítógépein keresztül."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Dev → Failing CI</strong> részt. Ha a GitHub nincs csatlakoztatva, válassza a <strong>Manage GitHub connection</strong> lehetőséget.",
+      "Válassza a <strong>Choose repositories</strong> lehetőséget, keresse meg az egyes tárolókat a <strong>Search GitHub repositories</strong> mezővel, jelölje ki őket, majd válassza a <strong>Kész</strong> lehetőséget. Csak a kiválasztott tárolók ellenőrződnek.",
+      "Állítsa be a <strong>Pull requests per repository</strong> értékét (kezdetnek 3, 1 és 20 között).",
+      "Válassza ki a <strong>Sort by</strong> szerinti rendezést: <strong>Recently updated first</strong>, <strong>Oldest updates first</strong> vagy <strong>Repository name</strong>.",
+      "Válassza a <strong>Frissítés</strong> lehetőséget, hogy újra beolvassa az ellenőrzéseket."
+    ],
+    "after": [
+      "A tárolók kiválasztása, a korlát és a rendezési sorrend abban az eszközben mentődik, amelyet használ. Ha egyes eredményeket nem sikerült beolvasni, az oldal jelzi, hogy a lista hiányos lehet, és nem tünteti fel őket sikeresnek."
+    ]
+  },
+  "t3Permissions": {
+    "title": "T3 futtatásának engedélyezése egy számítógépen, és a T3 előzmények importálása",
+    "text": [
+      "Ezek a lépések Windows-számítógépekre vonatkoznak, a számítógép <strong>Sessions</strong> lapjáról. A kérések a gépen futó Nessie Computertől érkeznek, ezért addig nincs lista, amíg az nem kínál kérést."
+    ],
+    "steps": [
+      "Nyissa meg a számítógépet, válassza a <strong>Sessions</strong> lehetőséget, majd a <strong>T3 execution permission</strong> lehetőséget.",
+      "A <strong>Allow T3 to run on this computer</strong> alatt, egy elérhető kérésnél válassza a <strong>Review request</strong> lehetőséget.",
+      "Erősítse meg a kérést a számítógépen a védett Nessie Computer párbeszédablakban, majd frissítse az oldalt.",
+      "Adja meg a bejelentkezési kódot, és válassza az <strong>Approve for this team</strong> lehetőséget. Az engedély legfeljebb 24 óráig érvényes. A <strong>Revoke permission</strong> megszünteti, de nem vonja vissza a már lefutott munkát.",
+      "A korábbi T3 munkamenetek átvételéhez a számítógép tulajdonosa válassza az <strong>Import T3 history</strong>, majd a számítógép által kínált forrásnál a <strong>Request permission</strong> lehetőséget, azután a <strong>Review permission</strong> lehetőséget, és hagyja jóvá a bejelentkezési kóddal. Ezután küldje el az <strong>Import retained T3 history</strong> kérést, és erősítse meg a Nessie Computerben."
+    ],
+    "after": [
+      "Ha az oldal azt mondja, hogy nincs elérhető aktuális kérés, nyissa meg a Nessie Computert a számítógépen, és ellenőrizze, hogy a védett szolgáltatása csatlakozik-e. Ha azt mondja, hogy a számítógép nem kínált megőrzött T3 forrást, nincs importálható előzmény. Egy importálási engedély visszavonása nem törli a már átmásolt előzményeket."
+    ]
   }
 }

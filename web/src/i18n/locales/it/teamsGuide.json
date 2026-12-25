@@ -1,0 +1,207 @@
+{
+  "intro": "La tua organizzazione contiene i tuoi team, e ogni team contiene il proprio lavoro. I proprietari e gli amministratori dell’organizzazione usano questa pagina per creare i team, dare loro un nome e un indirizzo, impostare l’aspetto dell’organizzazione e archiviare un team che non serve più.",
+  "how": {
+    "title": "Come si collegano organizzazione, team e progetti",
+    "text": [
+      "La tua organizzazione ha uno o più team. Ogni team ha i propri progetti, conversazioni, agenti, documenti e collegamenti. Un progetto vive dentro un solo team.",
+      "I team sono separati. Ciò che crea un team non compare in un altro, nemmeno per un proprietario o un amministratore dell’organizzazione. Per lavorare in un altro team, passa a quello. L’organizzazione condivide le sue persone, i suoi proprietari e amministratori, le sue impostazioni e la sua fatturazione."
+    ],
+    "items": [
+      "Un <strong>Owner</strong> o un <strong>Admin</strong> dell’organizzazione gestisce l’organizzazione e i suoi team. Hanno gli stessi permessi di gestione. Solo il proprietario può cedere la proprietà.",
+      "Un proprietario o un amministratore di un team gestisce le persone di quel team: i suoi membri, gli ospiti e i membri supervisionati. Vedi <people>Persone e accesso</people>.",
+      "Un <strong>responsabile della fatturazione</strong> può vedere il saldo crediti condiviso dell’organizzazione e fare pagamenti. Vedi <billing>Fatturazione</billing>."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "Apri <strong>Admin</strong> → <strong>Persone</strong>, poi <strong>Panoramica</strong>, <strong>Team</strong> oppure <strong>Organizzazione</strong> sotto <strong>Persone e organizzazione</strong>.",
+      "Per creare un team, apri il nome o l’immagine del team corrente per aprire <strong>Team</strong>, poi scegli <strong>Aggiungi un team o una famiglia</strong>."
+    ],
+    "after": [
+      "<strong>Panoramica</strong> e <strong>Organizzazione</strong> sono per i proprietari e gli amministratori dell’organizzazione. Gli altri possono vedere l’elenco dei team ma non possono modificarli."
+    ]
+  },
+  "overview": {
+    "title": "Controlla cosa richiede una decisione",
+    "text": [
+      "<strong>Panoramica</strong> elenca solo ciò che attende una decisione. Premi una riga per aprire la pagina in cui la decidi."
+    ],
+    "items": [
+      "Inviti che nessuno ha accettato, compresi quelli in attesa di approvazione nel tuo fornitore di accesso.",
+      "Pianificazioni che hanno smesso di funzionare.",
+      "Ticket in attesa di un computer offline.",
+      "Account aziendali o di team che richiedono attenzione.",
+      "Regole di accesso automatico al team che devono essere autorizzate di nuovo.",
+      "DeepCRM non tiene più aggiornati gli strumenti dell’agente di un team.",
+      "Agenti che usano ancora un modello disattivato.",
+      "Crediti esauriti, oppure una ricarica automatica che richiede attenzione."
+    ],
+    "after": [
+      "Quando non c’è nulla in attesa, la pagina dice <strong>Nessuna decisione da prendere</strong>. Se non riesce a controllare qualcosa, lo dice, così un elenco vuoto non viene scambiato per tutto a posto."
+    ]
+  },
+  "create": {
+    "title": "Crea un team",
+    "text": [
+      "I proprietari e gli amministratori dell’organizzazione possono aggiungere un team all’organizzazione in cui si trovano. Questo richiede una installazione di Nessie che fa accedere le persone con UnlikeOtherAI."
+    ],
+    "steps": [
+      "Apri il nome o l’immagine del team corrente, poi scegli <strong>Aggiungi un team o una famiglia</strong>.",
+      "Scegli la scheda <strong>In</strong> seguita dal nome della tua organizzazione.",
+      "Inserisci un <strong>Nome</strong>. Controlla l’<strong>Indirizzo</strong>, oppure scrivi il tuo.",
+      "Premi <strong>Crea team</strong>."
+    ],
+    "after": [
+      "Nessie apre il nuovo team. Per creare invece un’organizzazione separata, vedi <install>Inizia con Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Rinomina un team e cambia il suo indirizzo",
+    "text": [
+      "Apri <strong>Team</strong> in Admin e premi il team. La scheda <strong>Generale</strong> contiene il suo nome, l’indirizzo, l’immagine e il fornitore di chiamate."
+    ],
+    "steps": [
+      "Passa al team che vuoi cambiare. Con UnlikeOtherAI, un team può essere rinominato solo dall’interno.",
+      "Scrivi il nuovo <strong>Nome del team</strong>, poi premi Invio o passa a un altro campo. Il nome viene salvato.",
+      "Per cambiare l’indirizzo, scrivi un nuovo <strong>Indirizzo team</strong>. Leggi la riga che mostra il vecchio e il nuovo indirizzo, poi premi <strong>Cambia indirizzo</strong>."
+    ],
+    "items": [
+      "Il vecchio indirizzo smette di funzionare non appena lo cambi.",
+      "Un indirizzo ha da 2 a 63 caratteri: lettere, numeri e trattini. Inizia e finisce con una lettera o un numero, non ha due trattini di seguito e non è solo numeri. Alcune parole sono riservate.",
+      "Il nome appartiene al tuo team di UnlikeOtherAI, quindi rinominarlo qui lo rinomina anche in altri prodotti UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Imposta un’immagine per il team",
+    "steps": [
+      "Passa al team, aprilo da <strong>Team</strong> in Admin e trova <strong>Avatar del team</strong> nella scheda <strong>Generale</strong>.",
+      "Premi <strong>Carica immagine</strong> e scegli un’immagine PNG, JPEG o WebP fino a 1 MB. Le immagini quadrate funzionano meglio.",
+      "Per tornare a un’immagine generata, premi <strong>Rimuovi</strong>."
+    ],
+    "after": [
+      "Solo i proprietari e gli amministratori dell’organizzazione possono cambiarla. UnlikeOtherAI conserva l’immagine, quindi compare anche per questo team in altri prodotti UnlikeOtherAI. È separata dal logo dell’organizzazione."
+    ]
+  },
+  "calls": {
+    "title": "Scegli dove si aprono le chiamate di un team",
+    "text": [
+      "Sotto <strong>Chiamate</strong> nella scheda <strong>Generale</strong> del team, scegli <strong>Google Meet</strong>, <strong>Jitsi</strong> o <strong>Microsoft Teams</strong>. Non si può scegliere un fornitore che non è configurato per la tua installazione di Nessie. Vedi <calls>Chiamate</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Controlla cosa personalizza un team",
+    "text": [
+      "La scheda <strong>Personalizzazioni</strong> mostra le impostazioni in vigore per un team, da dove arriva ciascuna e se è bloccata. Premi una riga per aprire la pagina in cui si cambia quell’impostazione."
+    ],
+    "steps": [
+      "Passa al team. La scheda di un altro team ti chiede prima di passare a quello.",
+      "Apri il team da <strong>Team</strong> e scegli <strong>Personalizzazioni</strong>."
+    ],
+    "items": [
+      "<strong>Modelli</strong>: <strong>Dove funzionano i modelli</strong> e <strong>Computer locali</strong>.",
+      "<strong>Agenti</strong>: <strong>Stile dei ritratti degli agenti</strong> e <strong>Fuso orario</strong>.",
+      "<strong>Connessioni</strong>: <strong>Caselle collegate</strong>, <strong>Accesso browser</strong> e <strong>Pagina iniziale</strong>.",
+      "<strong>Documenti</strong>: <strong>Condivisione dei documenti</strong>.",
+      "<strong>Segreti</strong>: <strong>Chiavi disponibili</strong>."
+    ],
+    "after": [
+      "Una riga in grigio indica chi può aprire quell’impostazione."
+    ]
+  },
+  "profile": {
+    "title": "Imposta il nome, il logo e il fuso orario dell’organizzazione",
+    "steps": [
+      "Apri <strong>Organizzazione</strong> in Admin. Sei nella scheda <strong>Profilo</strong>.",
+      "Cambia il <strong>Nome dell’organizzazione</strong>, poi premi Invio o passa a un altro campo.",
+      "Sotto <strong>Logo</strong>, premi <strong>Carica logo</strong> o <strong>Sostituisci logo</strong>, posiziona l’immagine e premi <strong>Salva logo</strong>. Un’immagine quadrata in PNG o JPG funziona meglio.",
+      "Sotto <strong>Fuso orario</strong>, scegli un valore predefinito per l’organizzazione e, se vuoi, uno per il team in cui ti trovi."
+    ],
+    "after": [
+      "Il logo compare nella barra laterale e nella schermata di accesso. Con UnlikeOtherAI, rinominare qui l’organizzazione la rinomina ovunque venga usato quell’account.",
+      "Il fuso orario predefinito vale per le persone che non ne hanno impostato uno proprio e per il lavoro degli agenti che nessuno ha avviato, come una pianificazione. Non cambia il fuso orario di nessuno."
+    ]
+  },
+  "theme": {
+    "title": "Dai alla tua organizzazione colori propri",
+    "text": [
+      "Un tema dell’organizzazione viene offerto a tutti nell’organizzazione ed è il predefinito per chi non ha scelto un tema. Le persone possono comunque scegliere un altro tema in <yourSettings>Le tue impostazioni</yourSettings>."
+    ],
+    "steps": [
+      "Apri <strong>Organizzazione</strong> in Admin e scegli la scheda <strong>Aspetto</strong>.",
+      "Sotto <strong>Aspetto</strong>, scegli <strong>Chiaro</strong> o <strong>Scuro</strong>.",
+      "Scegli il colore <strong>Accento</strong>, poi lo <strong>Sfondo</strong>. Disattiva <strong>Deriva dall’accento</strong> se vuoi scegliere tu il colore della <strong>Barra laterale</strong>.",
+      "Leggi i <strong>Controlli</strong> accanto ai campi."
+    ],
+    "after": [
+      "L’app mostra i tuoi colori mentre sei su questa pagina, e il tuo tema personale torna quando esci. Per mantenere il tema dell’organizzazione, sceglilo sotto Aspetto in <yourSettings>Le tue impostazioni</yourSettings>.",
+      "Le modifiche si salvano man mano che le fai. Una combinazione che non supera un controllo bloccante, come un accento che non risalta sullo sfondo, non viene salvata finché non la correggi. <strong>Controlli</strong> avvisa anche delle cose consentite ma difficili da leggere.",
+      "Per tornare ai temi standard, premi <strong>Rimuovi tema</strong>. Chiunque non abbia scelto un tema torna a Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Usare un indirizzo personalizzato per il team",
+    "text": [
+      "Puoi far puntare un dominio di tua proprietà a un solo team. Aprendolo, le persone arrivano all’indirizzo abituale del team, che continua a funzionare."
+    ],
+    "steps": [
+      "Passa al team. Apri <strong>Admin</strong> → <strong>Enterprise</strong>, oppure <strong>Organizzazione</strong> → <strong>Profilo</strong> → <strong>Dominio personalizzato per questo team</strong>.",
+      "Inserisci il dominio senza protocollo, porta o percorso, e premi <strong>Salva dominio</strong>.",
+      "Presso il tuo fornitore di dominio, aggiungi i record CNAME e TXT che mostra Nessie. Usa la modalità solo DNS. Per un dominio radice, usa un CNAME appiattito o ALIAS.",
+      "Premi <strong>Verifica DNS</strong>. Quando entrambi i record sono corretti, la pagina dice <strong>Entrambi i record DNS sono corretti.</strong> e mostra l’indirizzo collegato."
+    ],
+    "after": [
+      "Le modifiche DNS possono impiegare tempo a raggiungere ogni resolver. Se una verifica fallisce, la pagina dice quale record correggere. Per smettere di usare il tuo dominio, premi <strong>Scollega dominio</strong>.",
+      "Solo i proprietari e gli amministratori dell’organizzazione, con un’installazione di Nessie che accede tramite UnlikeOtherAI, vedono questa pagina. Se dice che i domini personalizzati non sono configurati, la tua installazione di Nessie non li offre."
+    ]
+  },
+  "delete": {
+    "title": "Elimina un team",
+    "text": [
+      "Eliminare un team lo archivia e ne interrompe la fatturazione. Tutti perdono l’accesso, compresi i computer collegati e i programmi con accesso come persone. Archivia anche il team in UnlikeOtherAI e in ogni prodotto collegato.",
+      "Non viene cancellato nulla. Il team viene contrassegnato per l’eliminazione definitiva, e tale eliminazione resta sospesa."
+    ],
+    "steps": [
+      "Passa al team che vuoi eliminare.",
+      "Apri <strong>Admin</strong> → <strong>Avanzate</strong> e scegli <strong>Pericolo</strong>.",
+      "Premi <strong>Elimina team</strong>, poi <strong>Sì, continua</strong>.",
+      "Leggi la seconda domanda e premi <strong>Sì, elimina team</strong>. Per fermarti a una delle due domande, premi <strong>Mantieni team</strong>."
+    ],
+    "after": [
+      "Può farlo solo un proprietario o un amministratore dell’organizzazione che ha effettuato l’accesso con UnlikeOtherAI. Gli amministratori del team possono aprire <strong>Pericolo</strong>, ma non possono eliminare il team."
+    ]
+  },
+  "archived": {
+    "title": "Dopo che un team è stato archiviato",
+    "text": [
+      "Nessie mostra <strong>Archiviazione</strong> seguito dal nome del team mentre ne interrompe la fatturazione. Può richiedere alcuni minuti. Poi conferma che il team è archiviato, che tutti sono stati disconnessi e che la fatturazione è stata interrotta. Premi <strong>Continua per accedere</strong>.",
+      "Se vedi <strong>Archiviazione non confermata</strong>, fatturazione e accesso potrebbero essere ancora attivi. Controlla la connessione e premi <strong>Riprova</strong>. <strong>Esci senza confermare</strong> ti porta alla schermata di accesso senza quella conferma.",
+      "Gli altri team e gli abbonamenti per tutta l’organizzazione non sono interessati. I pagamenti già effettuati, i saldi e i documenti legali vengono conservati."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Organizzazione",
+        "meaning": "La tua azienda o il tuo gruppo. Contiene i team, le persone e la fatturazione."
+      },
+      {
+        "term": "Team",
+        "meaning": "Uno spazio separato per il lavoro, con i propri progetti, conversazioni e agenti."
+      },
+      {
+        "term": "Progetto",
+        "meaning": "Una parte di lavoro dentro un solo team."
+      },
+      {
+        "term": "Per tutta l’organizzazione",
+        "meaning": "Un team di cui fanno parte tutti nell’organizzazione, comprese le persone che entrano più tardi."
+      },
+      {
+        "term": "Impostato dall’organizzazione, Bloccato dall’organizzazione",
+        "meaning": "In <strong>Personalizzazioni</strong>: da dove arriva un valore, e se il team può cambiarlo."
+      }
+    ]
+  }
+}

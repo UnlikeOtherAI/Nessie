@@ -16,6 +16,7 @@
   "start": {
     "title": "Alustamine",
     "text": "Avage Nessie Adminis valitud meeskonna jaoks Saidiagendid, registreerige saidi täpne turvaline päritolu ja kopeerige selle paigaldusskript. Lisage see üks skript saidile, et vestlus kuvataks. Nessie kasutab sama integratsiooni oma Abi sahtlis, kus inimesed saavad lülituda lehe abi ja Vestluse vahel.",
-    "setUp": "Seadistage saidiagent"
+    "setUp": "Seadistage saidiagent",
+    "guide": "Loe <guide>kuidas seadistada ja käivitada saidi agenti</guide>."
   }
 }

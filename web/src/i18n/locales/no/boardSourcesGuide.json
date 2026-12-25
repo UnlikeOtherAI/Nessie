@@ -127,5 +127,29 @@
     "after": [
       "Disse flyttingene trenger <strong>Lesing og skriving</strong>. Når noen lukker en sak i GitHub, vises den i <strong>Lukket</strong>, uansett hvordan den ble lukket eller om den fortsatt har fremdriftsetiketten."
     ]
+  },
+  "providers": {
+    "title": "Hva hver leverandør krever",
+    "text": [
+      "Hvilke knapper du ser under <strong>Konto</strong>, avhenger av hvordan din Nessie er satt opp. Jira og Trello vises bare når innlogging for dem er satt opp."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Logg inn, eller lim inn en personlig tilgangstoken med tillatelsene som er oppført under <before>Før du begynner</before>. Under <strong>Hva som skal hentes inn</strong> velger du et repositorium eller et prosjekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Logg inn i Jira. Under <strong>Hva som skal hentes inn</strong> velger du et prosjekt; listen viser nettstedet og prosjektnøkkelen ved siden av hvert navn."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Logg inn i Trello. Under <strong>Hva som skal hentes inn</strong> velger du en av dine åpne tavler."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Lim inn en <strong>Personlig API-nøkkel</strong>, eller logg inn der det tilbys. Lag nøkkelen i Linear under Innstillinger → Security & access. Gi den Lesing for å kopiere et team over til en tavle, eller Lesing og skriving hvis flytting av et kort hit skal flytte saken. Under <strong>Hva som skal hentes inn</strong> velger du et team."
+      }
+    ]
   }
 }

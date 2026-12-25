@@ -173,5 +173,30 @@
     "after": [
       "Ovu radnju vide samo osobe s dopuštenjem za brisanje nadzorne ploče. Brisanje trajno uklanja nadzornu ploču, njezin deljeni razgovor i zakazana ažuriranja."
     ]
+  },
+  "dataSources": {
+    "title": "Odakle dolaze podaci kontrolne table",
+    "text": [
+      "Vidžet čita iz izvora. Kontrolna tabla može koristiti tri vrste podataka."
+    ],
+    "items": [
+      "Sopstveni zadaci projekta. Zamolite Dashboard Designer; nije potrebna veza ni token.",
+      "Povezana usluga, čita se preko HTTPS-a. Može se osvežavati po rasporedu.",
+      "Fajl koji priložite u razgovoru. To je statički uvoz: prikazuje fajl onakav kakav je bio i ne osvežava se."
+    ],
+    "after": [
+      "Ako sami dodajete vidžet i nema šta da se izabere, panel kaže <strong>Još nema povezanih izvora podataka</strong>. Zamolite Dashboard Designer da napravi izvor, ili izaberite <strong>Otvori Apps & veze</strong> da prvo <connections>povežete aplikaciju</connections>.",
+      "Kada je kontrolna tabla otvorena pored razgovora, <strong>Beleške o izvorima</strong> ispod nje navodi svaki izvor koji smete da vidite i označava ga kao <strong>HTTPS izvor</strong> ili <strong>statički uvoz</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Preimenujte kontrolnu tablu",
+    "steps": [
+      "Otvorite kontrolnu tablu i izaberite njen naziv na vrhu.",
+      "Ukucajte novi naziv i pritisnite Enter. Escape zadržava stari naziv. U aplikacijama za telefon i tablet, izaberite <strong>Preimenuj kontrolnu tablu</strong> u meniju u gornjem desnom uglu."
+    ],
+    "after": [
+      "Preimenovati može osoba koja je napravila kontrolnu tablu, kao i vlasnici i administratori organizacije. Kontrolne table arhiviranog projekta ne mogu se preimenovati."
+    ]
   }
 }
