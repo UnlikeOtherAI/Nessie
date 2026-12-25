@@ -143,6 +143,10 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   wrong = false
   const first = await review()
   assert.ok(first.approved)
+  assert.deepEqual(await db.devUsageThread.findMany({ where: { taskId: link.taskId, role: 'reviewer' },
+    select: { teamId: true, projectId: true, environmentId: true } }),
+  [{ teamId: link.teamId, projectId: link.projectId, environmentId: link.environmentId }],
+  'a repeated review lists its thread once')
   const result = deliveryReceipt.parse((await db.agentTicketWork.findUniqueOrThrow({
     where: { id: writer.workId } })).deliveryReceipt)
   const scope = { ...writer, reviewer: result.deliveryPolicy }

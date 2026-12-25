@@ -57,6 +57,7 @@
       "Under <strong>Arbejder på det</strong> er hver række én kodesession: en <strong>Hovedsession</strong>, en <strong>Reviewsession</strong> eller en <strong>Hjælpesession</strong> med tilstand, maskine og model.",
       "Åbn en T3 Code-session for at læse, hvad den gjorde: dine instruktioner, agentens beskeder og hvert værktøj, den kørte, med <strong>Vis output</strong> for resultatet. Rul op i en T3 Code-session for automatisk at hente ældre beskeder.",
       "Vil du svare sessionen eller ændre dens kurs, så tryk på <strong>Åbn i T3 Code</strong>.",
+      "<strong>Brugte tokens</strong> viser, hvad hver model læste og skrev i ticketens T3 Code-sessioner, og hvor mange kørsler der fejlede eller blev genstartet. »Mindst« betyder, at en del af forbruget ikke blev rapporteret. Tallene kræver en opdateret Nessie Computer på den maskine, der kører T3 Code.",
       "<strong>Hvad der skete</strong> nederst viser ticketets hændelser, nyeste først. <strong>Åbn ticket</strong> og <strong>Åbn arbejdssamtalen</strong> øverst fører til ticketet på dets tavle og til agentens samtale om det."
     ],
     "readOnly": "Sessionssiden i Dev er en log. Intet, du gør dér, når frem til sessionen; du svarer den i T3 Code.",

@@ -57,6 +57,7 @@
       "Onder <strong>Working on it</strong> is elke rij één codesessie: een <strong>Main session</strong> (Hoofdsessie), een <strong>Review session</strong> (Reviewsessie) of een <strong>Helper session</strong> (Hulpsessie), met status, machine en model.",
       "Open een T3 Code-sessie om te lezen wat ze deed: je instructies, de berichten van de agent en elk uitgevoerd hulpmiddel, met <strong>Show output</strong> (Uitvoer tonen) voor het resultaat. Scrol omhoog in een T3 Code-sessie om oudere berichten automatisch te laden.",
       "Om de sessie te antwoorden of bij te sturen, druk je op <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Gebruikte tokens) toont wat elk model in de T3 Code-sessies van dit ticket heeft gelezen en geschreven, en hoeveel runs zijn mislukt of herstart. ‘At least’ (minstens) betekent dat een deel van het gebruik niet is gemeld. Voor de cijfers is een bijgewerkte Nessie Computer nodig op de machine waarop T3 Code draait.",
       "<strong>What happened</strong> (Wat er gebeurde) onderaan toont de gebeurtenissen van het ticket, nieuwste eerst. <strong>Open ticket</strong> (Ticket openen) en <strong>Open work conversation</strong> (Werkgesprek openen) bovenaan brengen je naar het ticket op zijn bord en naar het gesprek van de agent erover."
     ],
     "readOnly": "De sessiepagina in Dev is een logboek. Niets wat je daar doet bereikt de sessie; je antwoordt in T3 Code.",

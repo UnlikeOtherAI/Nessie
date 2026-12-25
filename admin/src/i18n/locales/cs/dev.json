@@ -670,6 +670,26 @@
       "title": "Kdo na něm pracuje",
       "description": "Každý řádek je jedna programovací relace: agent, který na stroji píše nebo kontroluje kód. Otevřete ji a přečtěte si, co udělala."
     },
+    "usage": {
+      "title": "Spotřebované tokeny",
+      "description": "Kolik toho každý model přečetl a napsal v relacích T3 Code pro tento tiket. Vstup z mezipaměti obvykle stojí mnohem méně.",
+      "none": "Zatím žádné údaje. Posílá je aktuální Nessie Computer na stroji, kde běží T3 Code.",
+      "input": "Vstup",
+      "cached": "Z mezipaměti",
+      "output": "Výstup",
+      "notReported": "Neuvedeno",
+      "unknownModel": "Neznámý model",
+      "atLeast": "nejméně {{amount}}",
+      "runs": "Běhy: {{amount}}",
+      "failed": "Neúspěšné: {{amount}}",
+      "restarts": "Restarty: {{amount}}",
+      "missing": "Nezapočítané starší běhy: {{amount}}. Když se na ně Nessie poprvé zeptala, T3 Code už je neuváděl.",
+      "line": {
+        "input": "Vstup: {{amount}}",
+        "cached": "Z mezipaměti: {{amount}}",
+        "output": "Výstup: {{amount}}"
+      }
+    },
     "events": {
       "title": "Co se stalo",
       "none": "Zatím se nic nestalo.",

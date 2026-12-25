@@ -415,6 +415,7 @@ export { agentBuildTicketProjectWhere, buildRepository, buildWakeKey,
   readPublishedBuildHead } from './build-revisions.js'
 export { sampleBuilds } from './build-samples.js'
 export * from './dev-pause.js'
+export { readDevTicketUsage, trackDevUsageThread } from './dev-ticket-usage.js'
 export * from './dev-agent-capacity.js'
 export * from './dev-agent-session.js'
 export { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
