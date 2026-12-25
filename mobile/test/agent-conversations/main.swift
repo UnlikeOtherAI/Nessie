@@ -90,8 +90,8 @@ func eligibility() {
   precondition(ChatPath.retainedKey(path + "?tab=triggers") == path)
   precondition(ChatPath.retainedKey(path + "/info?section=agents") == path + "/info?section=agents")
   precondition(ChatPath.canOpenFromChannels(path + "?tab=tickets"))
-  precondition(!ChatPath.canOpenFromChannels(path + "?tab=billing"))
   precondition(!ChatPath.canOpenFromChannels(path + "/info?tab=tickets"))
+  precondition(!ChatPath.canOpenFromChannels(path + "?tab=unknown"))
 
   let builtIn = agent.setting("systemManaged", .flag(true))
   func access(_ value: ChatValue, admin: Bool = false, own: Bool = true) -> ConversationTriggerAccess {

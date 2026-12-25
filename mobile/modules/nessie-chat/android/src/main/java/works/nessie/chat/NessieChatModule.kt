@@ -70,16 +70,6 @@ class NessieChatModule : Module() {
             ReadScopes.keep(context, origin, user, teams)
         }
         Function("admit") { data: Map<String, String>, origin: String -> admit(data, origin) }
-        Function("adminScreen") { owner: String, wire: String ->
-            val snapshot = runCatching { JSONObject(wire) }.getOrNull() ?: return@Function
-            synchronized(grants) {
-                val current = routes.value[owner] ?: return@synchronized
-                if (current.usesAdminScreen && snapshot.text("path") == current.address &&
-                    snapshot.optInt("revision") > (current.adminScreen?.optInt("revision") ?: 0)) {
-                    routes.value += owner to current.copy(adminScreen = snapshot)
-                }
-            }
-        }
         Function("assistant") { wire: String -> AssistantStore.receive(wire) }
         Function("accounts") { owner: String, wire: String ->
             synchronized(grants) {

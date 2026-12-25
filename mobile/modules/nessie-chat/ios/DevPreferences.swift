@@ -44,7 +44,7 @@ private struct DevRepositories: View {
       if let selected = options {
         ForEach(Array(Set(selected.repositories + matches)).sorted(), id: \.self) { name in
           let chosen = selected.repositories.contains(name)
-          NessieListRow(name, meta: chosen ? "✓" : nil, isEmphasized: chosen) {
+          NessieChoiceRow(name, kind: .multiple, isSelected: chosen) {
             if chosen {
               options?.repositories.removeAll { $0 == name }
             } else if selected.repositories.count < 200 { options?.repositories.append(name) }

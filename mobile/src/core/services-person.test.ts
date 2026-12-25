@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { AdminHostNotice, AdminHostShell } from '../admin-host'
+import type { NoticeShell, ShellNotice } from './navigation/admin-shell'
 import { answer, meOf } from './core-fixtures'
 import { stage } from './service-fixtures'
 import { ANNOUNCEMENT_MS, Announcements } from './services/announcements'
@@ -15,14 +15,9 @@ const banner = (revision: string, linkUrl: string | null = null) =>
   ({ id: 'current', text: `Text ${revision}`, linkUrl, active: true, revision, updatedAt: '2026-12-24T00:00:00.000Z' })
 
 /** The news asks the shell for nothing but notices. */
-const shellThatNotes = (notices: AdminHostNotice[]): AdminHostShell => {
-  const unused = (): never => { throw new Error('The news does not ask the shell for this.') }
-  return {
-    notice: notice => { notices.push(notice) },
-    renew: unused, sessionRefused: unused, signOut: unused, switchTeam: unused, meChanged: unused,
-    pictureChanged: unused,
-  }
-}
+const shellThatNotes = (notices: ShellNotice[]): NoticeShell => ({
+  notice: notice => { notices.push(notice) },
+})
 
 const published = (version: number, more: object = {}) => ({
   articles: [{ id: 'story', title: `Story ${version}`, publicationVersion: version }],
@@ -33,7 +28,7 @@ const announced = async (stored: Record<string, string> = {}) => {
   const set = await stage()
   set.answers[BANNER] = () => answer(banner('one', '/news'))
   set.answers[NEWS] = () => answer({ articles: [], unreadCount: 3, notificationsMuted: false })
-  const notices: AdminHostNotice[] = []
+  const notices: ShellNotice[] = []
   const announcements = new Announcements({
     front: set.front, report: set.report,
     storage: {

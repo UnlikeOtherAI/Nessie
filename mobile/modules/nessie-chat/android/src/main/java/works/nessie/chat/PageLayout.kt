@@ -86,7 +86,7 @@ private fun PageContent(session: PageSession) {
         root == "required-apps" -> RequiredAppsSheet(session)
         root == "billing-hold" -> BillingHoldPage(session)
         root == "alerts" -> AlertsPage(session)
-        session.route.usesAdminScreen -> NativeAdminPage(session)
+        session.route.isAdminPage -> AdminPage(session)
         root == "dev" -> DevPage(session)
         // The project list stands beside this screen, so the screen itself is the directory.
         session.uri.path == "/projects" && LocalPagePalette.current["besideList"] == "true" ->

@@ -263,7 +263,6 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private var doorways: AnyCancellable?
   private var isClients: Bool { ClientsRoute(path: path) != nil }
   private var isDev: Bool { DevRoute(path: path) != nil }
-  private var adminTitle: AnyCancellable?
   private var isProjects: Bool { ProjectsRoute(path: path) != nil }
   private var isFamily: Bool { FamilyRoute(path: path) != nil }
 
@@ -340,14 +339,10 @@ final class ChatScreenController: UIHostingController<AnyView> {
       guard let self else { return }
       self.action(self, id, value)
     }
-    if api.isAdminPage {
-      let page = section(AdminPageRoot(api: api, action: send).id(api.owner))
-      rootView = AnyView(LocalizedChatRoot(
-        palette: palette, content: page.modifier(InstalledReleasePrompt(user: api.userID))))
+    if let route = AdminRoute(path: api.intent ?? path) {
+      let page = section(AdminPage(api: api, route: route, action: send).id(api.owner))
+      show(page)
       api.authorizationFailed = { send("renew", "") }
-      adminTitle = api.$adminScreen.sink { [weak self] snapshot in
-        self?.navigationItem.title = snapshot?.screen.title ?? L("Loading…")
-      }
       return
     }
     if isClients {
@@ -461,7 +456,6 @@ final class ChatScreenController: UIHostingController<AnyView> {
     bar.perform = { _ in }
     observation?.cancel()
     doorways?.cancel()
-    adminTitle?.cancel()
   }
 
   override func viewWillDisappear(_ animated: Bool) {

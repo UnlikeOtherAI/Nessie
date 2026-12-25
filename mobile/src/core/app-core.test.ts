@@ -54,6 +54,7 @@ const setUp = (t: TestContext, options: Options = {}) => {
   const written: SavedNavigation[] = []
   const notices: string[] = []
   const granted = new Set<string>()
+  const grants: Record<string, string>[] = []
   let release: (() => void) | null = null
   globalThis.fetch = ((url: string, init?: { method?: string }) => {
     const path = url.replace('https://api.nessie.works', '')
@@ -69,6 +70,7 @@ const setUp = (t: TestContext, options: Options = {}) => {
     screens: {
       admit: grant => {
         granted.add(grant.owner ?? '')
+        grants.push(grant)
         did.push(`admit ${grant.path}`)
       },
       retire: owner => { if (granted.delete(owner)) did.push('retire') },
@@ -81,7 +83,6 @@ const setUp = (t: TestContext, options: Options = {}) => {
         did.push(`keep reads of ${[userId, ...teams.map(({ teamId }) => teamId)].join(' ')}`)
       },
       accounts: () => undefined,
-      adminScreen: (_owner, snapshot) => { did.push(`admin ${snapshot}`) },
     },
     presenter: new StackPublisher(message => {
       // No message may name a session that native code does not hold.
@@ -121,7 +122,7 @@ const setUp = (t: TestContext, options: Options = {}) => {
     return last
   }
   return {
-    core, module, messages, did, sent, written, notices, history,
+    core, module, messages, did, grants, sent, written, notices, history,
     addresses: () => history().entries.map(({ address }) => address),
     release: () => {
       const run = release
@@ -219,7 +220,6 @@ test('signing out clears the screens, the history and what waited for a sign-in'
   assert.ok(did.includes('clear') && did.includes('forget everything') && did.includes('retireScope g1'))
   assert.equal(core.store.getState().phase, 'signed-out')
   assert.equal(core.back(), false)
-  assert.equal(core.adminEntry(), null)
 })
 
 test('however a session ends, the device may hold no read of it any more', async t => {
@@ -280,7 +280,7 @@ test('a cold start returns to where the person was, and a push opens over it wit
 })
 
 test('a sign-in request moves to its team, reaches the screen once and is written nowhere', async t => {
-  const { core, module, start, sent, written, messages, addresses } = setUp(t)
+  const { core, module, start, grants, sent, written, messages, addresses } = setUp(t)
   await start()
   module.prepare('switchTeam', signedIn({ me: inTeam(2), generation: 'g2' }))
   const address = '/settings/security?authorize=SECRET&approvalOrg=org-2&approvalTeam=team-2'
@@ -288,14 +288,13 @@ test('a sign-in request moves to its team, reaches the screen once and is writte
   assert.ok(!addresses().includes('/settings/security'))
   await settled()
   assert.equal(module.calls.at(-1), 'switchTeam team-2')
-  const entry = core.adminEntry()
-  assert.equal(entry?.address, '/settings/security')
-  assert.equal(entry?.intent, address)
+  assert.equal(grants.at(-1)?.path, '/settings/security')
+  assert.equal(grants.at(-1)?.intent, address)
   assert.doesNotMatch(JSON.stringify([sent, written, messages()]), /SECRET/)
   core.receive(stackAsks('open', room(1)))
   core.receive(stackAsks('back', ''))
-  assert.equal(core.adminEntry()?.key, entry?.key)
-  assert.equal(core.adminEntry()?.intent, undefined)
+  const top = core.navigation.getView().state.stacks.settings?.at(-1)
+  assert.equal(top ? core.navigation.intentOf(top.key) : null, null)
 })
 
 test('a team that cannot be opened now leaves the person where they are, and says so', async t => {
@@ -318,7 +317,7 @@ test('a team that cannot be opened now leaves the person where they are, and say
 
 test('a link goes on once its team has a new proof, and an address of the entrance is no screen', async t => {
   const asked: string[] = []
-  const { core, module, start, addresses, notices } = setUp(t, {
+  const { core, module, start, grants, addresses, notices } = setUp(t, {
     slots: {
       ...SHELL_SLOTS,
       enter: (_core, address) => address.startsWith('/login'),
@@ -337,7 +336,7 @@ test('a link goes on once its team has a new proof, and an address of the entran
   core.links.receivePush(address)
   await settled()
   assert.deepEqual([asked, notices], [[`team-2 ${address}`], []])
-  assert.equal(core.adminEntry()?.intent, address)
+  assert.equal(grants.at(-1)?.intent, address)
 })
 
 test('what runs for a session starts and stops with it', async t => {
@@ -395,25 +394,13 @@ test('held access stands in front of every screen but billing, and goes when acc
   assert.equal(did.at(-1), 'retire')
 })
 
-test('a row of a list opens its screen, and an Admin snapshot is drawn by the screen it was made for', async t => {
-  const { core, start, did, addresses } = setUp(t)
+test('a row of an Admin list opens its native screen directly', async t => {
+  const { core, start, grants, addresses } = setUp(t)
   await start()
   core.selectTab('admin', '/admin')
   core.receive({ owner: 'menu//admin', id: 'open:/admin/agents', value: '' })
   assert.deepEqual(addresses(), ['/admin', '/admin/agents'])
-  core.publishAdmin('{"path":"/admin/agents"}')
-  core.publishAdmin('{"path":"/admin/secrets"}')
-  assert.deepEqual(did.filter(step => step.startsWith('admin ')), ['admin {"path":"/admin/agents"}'])
-})
-
-test('an Admin screen with an older bearer gets the newer one without another renewal', async t => {
-  const { core, module, start } = setUp(t)
-  await start()
-  module.emit(signedIn({ me: inTeam(1), token: 'bearer-2' }))
-  assert.equal(await core.adminShell.renew('bearer-1'), 'bearer-2')
-  assert.deepEqual(module.calls, ['restore last'])
-  module.prepare('restore', signedIn({ me: inTeam(1), token: 'bearer-3' }))
-  assert.equal(await core.adminShell.renew('bearer-2'), 'bearer-3')
+  assert.equal(grants.at(-1)?.path, '/admin/agents')
 })
 
 test('a ticket is offered to somebody with a project, and an agent to somebody with Admin', async t => {

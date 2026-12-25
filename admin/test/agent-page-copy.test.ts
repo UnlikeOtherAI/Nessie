@@ -16,8 +16,6 @@ const readSource = (relativePath: string): string =>
 
 test('the Design Assistant greets in a sentence on every agent screen', () => {
   const chat = readSource('../src/components/features/agents/designer/DesignerChat.tsx')
-  const mobile = readSource('../src/pages/admin/native-admin/AgentAssistant.tsx')
-  assert.match(mobile, /t\('designer\.chat\.pageIntro', pageContext\)/u)
   assert.match(chat, /t\('designer\.chat\.pageIntro', pageContext\)/u)
   // The titles stay labels, because the designer prompt lists the screen as
   // "- <title>: <description>"; the article belongs to the greeting.

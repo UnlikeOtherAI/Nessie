@@ -58,6 +58,8 @@ export const STORES = [
   [`${CHAT_IOS}NativeTicketCompareCard.swift`, 2, 'person'],
   [`${CHAT_IOS}ReleaseNotes.swift`, 2, 'person'],
   [`${CHAT_IOS}Tables/TableLayoutModel.swift`, 3, 'person'],
+  [`${CHAT_IOS}Admin/Agents/AdminAgentConnections.swift`, 2, 'person'],
+  [`${CHAT_IOS}Admin/Automations/AutoStepGraph.swift`, 3, 'person'],
   ['mobile/modules/nessie-voice-call/ios/VoiceUsageRelay.swift', 1, 'person'],
 
   // The skin tone chosen in the emoji picker.
@@ -78,6 +80,7 @@ export const STORES = [
   [`${CHAT_IOS}PadColumnResizing.swift`, 3, 'device'],
   [`${CHAT_IOS}mail/NativeThreadsInboxView.swift`, 1, 'device'],
   [`${CHAT_IOS}Projects/SearchPages.swift`, 2, 'device'],
+  [`${CHAT_IOS}Admin/Apps/AppsStoreList.swift`, 1, 'device'],
   ['mobile/modules/nessie-session/ios/EarlierInstall.swift', 1, 'device'],
 
   ['mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift', 1, 'phone'],
@@ -103,6 +106,7 @@ export const STORES = [
   [`${CHAT_ANDROID}docs/DocsSort.kt`, 1, 'device'],
   [`${CHAT_ANDROID}finance/FinanceDocuments.kt`, 1, 'device'],
   [`${CHAT_ANDROID}projects/SearchPages.kt`, 1, 'device'],
+  [`${CHAT_ANDROID}admin/apps/AppsStoreList.kt`, 1, 'device'],
   // A random label and the times of the last secret copy, never the value. It stays until the clip is gone.
   [`${CHAT_ANDROID}SecretClipboard.kt`, 1, 'device'],
 
@@ -113,8 +117,6 @@ export const STORES = [
   [`${DICTATION_ANDROID}NessieDictationModule.kt`, 3, 'phone'],
   [`${DICTATION_ANDROID}SharedEngine.kt`, 10, 'phone'],
 
-  // Hosted Admin screens: `forgetStorage`, by the person at the start of each key.
-  ['mobile/src/admin-host/browser/storage.ts', 7, 'person'],
   // The people who are here (`people.ts`), the billing reminder each of them closed, the announcement this
   // device closed, and its counts without a person.
   ['mobile/src/core/services/installed.tsx', 5, 'person'],
@@ -122,7 +124,7 @@ export const STORES = [
   ['mobile/src/core/navigation/create-core.ts', 3, 'session'],
   ['mobile/src/core/navigation/storage.ts', 2, 'session'],
   // What an earlier version kept. It is only removed.
-  ['mobile/src/core/navigation/earlier-builds.ts', 3, 'session'],
+  ['mobile/src/core/navigation/earlier-builds.ts', 5, 'session'],
   ['mobile/src/i18n/use-native-locale.ts', 4, 'device'],
   ['mobile/src/lib/push-notifications.ts', 3, 'device'],
   ['mobile/src/lib/use-direct-android-update.ts', 4, 'device'],

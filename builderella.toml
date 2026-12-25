@@ -192,9 +192,7 @@ inputs = [
   "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
   "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
   "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
-  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
-  # The Apple association files, which the test of app links compares with the app.
-  "infrastructure/docker/native-links",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "infrastructure/docker/native-links", "packages",
 ]
 
 [[recipes.mobile-check.steps]]
@@ -216,15 +214,10 @@ name = "lint"
 needs = ["packages"]
 run = "pnpm --filter @nessie/mobile lint"
 
-[[recipes.mobile-check.steps]]
-name = "admin-host"
-needs = ["packages"]
-run = "node mobile/scripts/check-admin-bundle.mjs"
-
 # What the two apps really ship: Metro's own bundle, compiled by Hermes. Both app builds do this last, after an hour.
 [[recipes.mobile-check.steps]]
 name = "bundle-ios"
-needs = ["packages", "admin-host"]
+needs = ["packages"]
 run = "pnpm --filter @nessie/mobile check:app-bundle ios"
 
 [[recipes.mobile-check.steps]]
@@ -329,13 +322,13 @@ needs = ["packages"]
 run = "node mobile/scripts/compile-android-app.mjs"
 
 [recipes.mobile-android-emulator-app]
-description = "Builds the whole Android app for an arm64 emulator, against the journeys' fixture server; `mobile-android` runs its tests"
+description = "Builds the whole Android app for an arm64 emulator, against the journeys' fixture server"
 artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 4
-memory = "11GiB"
-timeout = "240m"
+memory = "20GiB"
+timeout = "120m"
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -345,7 +338,7 @@ inputs = [
   "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
   "vendor/kelpie",
 ]
-run = ["node", "mobile/test/android-pages/build-emulator.mjs", "--abi=arm64-v8a", "--app-only"]
+run = ["node", "mobile/test/android-pages/build-emulator.mjs", "--abi=arm64-v8a"]
 
 [recipes.mobile-ios]
 description = "Compiles every Swift screen of the app against NessieUI and runs the Swift checks"
@@ -389,8 +382,7 @@ artifacts = [".artifacts/ios-app/Nessie.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
 cpu = 4
-# The compilers of the app and its pods together peaked at 13.9 GB.
-memory = "16GiB"
+memory = "12GiB"
 timeout = "90m"
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
@@ -1868,10 +1860,6 @@ inputs = [
   "mobile/package.json",
   "mobile/patches",
   "mobile/test/fixtures/native-delta-vectors.json",
-  # The apps' live listeners, whose event names the delta test compares with the schema.
-  "mobile/modules/nessie-chat/ios/ClientsInboxLive.swift",
-  "mobile/modules/nessie-chat/ios/ChannelsHomeStore.swift",
-  "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/InboxActivitySocket.kt",
   "native/dictation-mobile/package.json",
   "desktop/package.json",
   "gateway/package.json",

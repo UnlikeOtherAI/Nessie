@@ -1,4 +1,3 @@
-import { nativeAdminPage } from '@nessie/screen-bar'
 import { adminDocumentUrl } from '../../lib/variant-identity'
 import type { MeResponse, SignedInSession } from '../contract'
 import { heldTeams, type HeldTeam } from '../session/teams'
@@ -25,8 +24,8 @@ export const releaseLater = (run: () => void): (() => void) => {
   return () => clearTimeout(timer)
 }
 
-/** One screen that may read: its visit, and the address its session is for. */
-export type Admittance = { key: string; path: string }
+/** One screen that may read: its visit, the address its session is for, and an optional one-time intent address. */
+export type Admittance = { key: string; path: string; intent?: string }
 
 type Config = {
   module: GrantModule
@@ -78,15 +77,15 @@ export class ScreenGrants {
     this.keepReads(session.me)
     const teams = this.config.teams(session)
     const browser = this.config.browser()
-    for (const { key, path } of wanted) {
+    for (const { key, path, intent } of wanted) {
       const current = this.open.get(key)
-      if (current && current.path === path && current.token === session.token && current.teams === teams
-        && current.browser === browser) continue
+      if (current && current.path === path && current.intent === intent && current.token === session.token
+        && current.teams === teams && current.browser === browser) continue
       // The same screen at another address of its own takes a new session, and the old one goes after it.
       const owner = current && this.follows(current.path, path) ? current.owner : ownerId()
-      if (!this.hand(session, owner, path, teams, browser)) continue
+      if (!this.hand(session, owner, path, teams, browser, intent)) continue
       if (current && current.owner !== owner) this.replaced.set(current.owner, key)
-      this.open.set(key, { key, path, owner, token: session.token, teams, browser })
+      this.open.set(key, { key, path, ...(intent ? { intent } : {}), owner, token: session.token, teams, browser })
     }
   }
 
@@ -134,7 +133,7 @@ export class ScreenGrants {
   private follows(from: string, to: string): boolean {
     if (from === to) return true
     const page = pageOf(to)
-    // An Admin or Settings page is told what it shows for the address its session was given for.
+    // An Admin or Settings page reads its query once, when it opens.
     return page === pageOf(from) && !/^\/(?:admin|settings)\//.test(page) && this.config.module.followsQuery(page)
   }
 
@@ -145,7 +144,7 @@ export class ScreenGrants {
   }
 
   private hand(
-    session: SignedInSession, owner: string, path: string, teams: string, browser: string | null,
+    session: SignedInSession, owner: string, path: string, teams: string, browser: string | null, intent?: string,
   ): boolean {
     const { adminUrl, apiOrigin, module, report } = this.config
     const { me, token, generation } = session
@@ -163,8 +162,7 @@ export class ScreenGrants {
       messageLinkEntry: adminDocumentUrl(adminUrl, '/login').href,
       teamGoogleReviewURL: adminDocumentUrl(adminUrl, '/settings/google?reviewChannel=team').href,
     }
-    const adminPage = nativeAdminPage(path)
-    if (adminPage) grant.adminPage = adminPage
+    if (intent) grant.intent = intent
     const highlight = messageIn(path)
     if (highlight) grant.highlightMessageId = highlight
     if (browser) grant.nativeBrowserClientId = browser

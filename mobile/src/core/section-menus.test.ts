@@ -7,6 +7,7 @@ import {
   defineMenu, markCurrent, menuFold, menuRequest, menuRow, type MenuColumn, type MenuInput, type MenuSource,
 } from './navigation/menu-model'
 import { menuSlotOf, type MenuSlot } from './navigation/menu-slots'
+import { settingsMenu } from './navigation/menus/admin'
 import { clientsMenu, compareNames } from './navigation/menus/clients'
 import { NO_CLIENTS_DATA } from './navigation/menus/clients-data'
 import { devMenu } from './navigation/menus/dev'
@@ -301,4 +302,9 @@ test('an answer is its data, a count is its total, and a refusal keeps its statu
   assert.deepEqual(await readData(() => Promise.resolve(answer({ a: 1 })), '/a'), { a: 1 })
   await assert.rejects(readData(() => Promise.resolve(answer({ code: 'NO', message: 'Ada may not' }, 403)), '/a'),
     { name: 'ReadRefusedError', status: 403, code: 'NO', message: 'The server answered 403 (NO).' })
+})
+
+test('Google has its own mark in your settings, where the other rows have an icon', () => {
+  const rows = settingsMenu.draw(null, INPUT).entries
+  assert.deepEqual(rows.filter(({ icon }) => !icon).map(({ id, mark }) => [id, mark]), [['/settings/google', 'google']])
 })
