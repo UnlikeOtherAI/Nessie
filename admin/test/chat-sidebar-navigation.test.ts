@@ -222,5 +222,5 @@ test('the compose route retains the channel team and hides mobile navigation chr
   // is lazy-loaded through the shared `lazyElement` Suspense wrapper rather
   // than a static import, so the element is no longer a bare JSX literal.
   assert.match(router, /path: 'new',\n            element: lazyElement\(ChannelConversationComposePage, 'list'\)/)
-  assert.match(shell, /mobileLayout && !nativeShell && !isComposeRoute/)
+  assert.match(shell, /mobileLayout && !isComposeRoute/)
 })
