@@ -62,8 +62,8 @@ internal object DevModelPreferences {
     val presets: Map<String, Preset> = mapOf(
         "opus-daily" to Preset("claude-opus-5-5", "daily_driver", "medium", null,
             "Long-running and complex work, and anything no other row covers."),
-        "sol-coding" to Preset("sol-6.2", "standard_coding", "xhigh", null,
-            "Features and fixes with a clear scope."),
+        "sol-coding" to Preset("sol-6.2", "standard_coding", "medium", "xhigh",
+            "Features and fixes with a clear scope. Use the maximum effort after a failed check or a rejected review."),
         "sol-tiny" to Preset("sol-6.2", "tiny_jobs", "low", null, "Renames, copy edits and one-file changes."),
         "astra-complex" to Preset("astra-6.3", "complex_coding_architecture", "high", "xhigh",
             "Complex coding and architecture. Cheaper than Fable; if it gets stuck, fall back to Fable."),

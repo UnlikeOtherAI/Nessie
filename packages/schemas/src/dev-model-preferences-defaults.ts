@@ -28,9 +28,9 @@ export const DEV_MODEL_PRESET_DEFAULTS: readonly DevModelPresetDefinition[] = [
     presetKey: 'sol-coding',
     modelSlug: 'sol-6.2',
     workTypeKey: 'standard_coding',
-    effort: 'xhigh',
-    maxEffort: null,
-    notes: 'Features and fixes with a clear scope.',
+    effort: 'medium',
+    maxEffort: 'xhigh',
+    notes: 'Features and fixes with a clear scope. Use the maximum effort after a failed check or a rejected review.',
   },
   {
     presetKey: 'sol-tiny',

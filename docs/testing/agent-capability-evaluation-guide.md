@@ -33,6 +33,13 @@ Czech and Spanish, an unattended watch) or a replay of exported production runs.
 It prints each reply with structural counts and a judge model's grade. It is
 evidence for a person to read, not a gate, and it never runs in CI.
 
+### Reasoning effort of the coding and review presets
+
+When requested, run the [effort evaluation](effort-evaluation/README.md) before
+changing an effort in the Dev model preference defaults. It replays finished
+tasks and reviews at several efforts, grades code with held-back tests and has
+reviews judged blind. It uses a paid subscription, so start with two tasks.
+
 ### Sales Director skill
 
 When requested, run the [Sales Director evaluation](sales-director-evaluation.md):
