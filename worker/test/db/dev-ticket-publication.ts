@@ -12,7 +12,7 @@ import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   const github = route.repository.provider === 'github'
   const repo = { id: 987, full_name: 'demo/app' }
-  const root = '/repos/demo/app'
+  const root = github ? '/repositories/987' : '/repos/demo/app'
   const state = { posts: 0, head: 'a'.repeat(40), branchHead: 'a'.repeat(40), body: '', hidden: true,
     failRead: false, reject: false, repoId: 987, creator: 'ticket-bot', base: 'main' }
   const url = 'https://' + route.repository.host + '/demo/app/' + (github ? 'pull/' : 'pulls/') + '7'
