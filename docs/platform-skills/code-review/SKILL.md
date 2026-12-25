@@ -15,7 +15,7 @@ Review for real bugs, security/tenancy regressions, and unfulfilled intent — n
   - **One reviewer:** a small, reversible change with a clear scope.
   - **Two reviewers:** a change to authentication, permissions, team boundaries, billing or money, secrets, a schema or stored data, or a public contract, or one with destructive or external effects.
   - **Risk unclear:** two reviewers.
-- **Add a second reviewer after one** when the first is uncertain or reports a Blocker or High defect.
+- **Add a second reviewer after one**, in the same round, when the first is uncertain or reports a Blocker or High defect.
 - **Choose the models** from the `Review` rows in **Dev → Model Preferences** (when present in context), in order. Prefer a family other than the one that wrote the code, and give two reviewers different families. Only pair comparable models: if no comparable second family is available, use a separate session of a strong model and say so.
 - **In a `ticket.work` run the tools set the limit.** `dev_thread_review` runs the reviewer the delivery policy names and the workflow's requested slots. `coding_session_start` holds one review session at a time, so close the first before starting a second. If the risk calls for a second reviewer the run cannot start, finish the reviews it has and say in the handoff that a second is still advised.
 - **Chunk large diffs:** If a PR spans many files or multiple subsystems, review by subsystem/chunk rather than one shallow pass. Chunks split one reviewer's work; they do not make a second reviewer.

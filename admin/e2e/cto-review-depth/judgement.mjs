@@ -6,12 +6,13 @@
 //   NESSIE_MODEL_BASE_URL=<OpenAI-compatible …/v1> NESSIE_MODEL_NAME=<model>
 //   node admin/e2e/cto-review-depth/judgement.mjs
 //
-// Each case is a new conversation between a team's owner and their CTO, which
+// Each case is a new conversation in a project's room between its owner and the CTO, which
 // holds the published `code-review` and `implement` skills and the team's
 // default Dev model preferences. No computer is connected, so the CTO says who
 // will review and starts nothing. It prints each reply in full with the tools
 // used; `expected` is for the reader, and the script does not grade the words.
 // NESSIE_REVIEW_CASES picks cases by id, NESSIE_REVIEW_REPEAT runs each again.
+// NESSIE_REVIEW_EFFORT replaces the reasoning effort for an endpoint without Nessie's levels.
 // Embeddings go to a local stub; inference does not.
 import { createServer } from 'node:http'
 import { PrismaClient } from '@prisma/client'
@@ -45,6 +46,7 @@ const wanted = process.env.NESSIE_REVIEW_CASES?.split(',')
 const cases = CASES.filter((entry) => !wanted || wanted.includes(entry.id))
 const repeat = Number(process.env.NESSIE_REVIEW_REPEAT ?? 1)
 const upstream = process.env.NESSIE_MODEL_BASE_URL
+const effort = process.env.NESSIE_REVIEW_EFFORT
 const modelName = process.env.NESSIE_MODEL_NAME
 if (!upstream || !modelName) throw new Error('Set NESSIE_MODEL_BASE_URL and NESSIE_MODEL_NAME to the model under evaluation')
 isolateEnvironment()
@@ -55,9 +57,11 @@ const relay = createServer(async (request, response) => {
   try {
     const chunks = []
     for await (const chunk of request) chunks.push(chunk)
-    const body = Buffer.concat(chunks).toString()
+    let body = Buffer.concat(chunks).toString()
     if (body) {
-      for (const { content } of JSON.parse(body).messages ?? []) {
+      const input = JSON.parse(body)
+      if (effort && input.reasoning_effort) body = JSON.stringify({ ...input, reasoning_effort: effort })
+      for (const { content } of input.messages ?? []) {
         const text = typeof content === 'string' ? content : JSON.stringify(content ?? '')
         for (const row of text.match(/\| \d+ \|[^\n]*\| Review \|[^\n]*/g) ?? []) reviewRows.add(row)
       }
@@ -65,6 +69,12 @@ const relay = createServer(async (request, response) => {
     const answer = await fetch(upstream + request.url.replace(/^\/v1/, ''), {
       method: request.method, headers: { 'content-type': 'application/json' }, ...(body ? { body } : {}) })
     response.writeHead(answer.status, { 'content-type': answer.headers.get('content-type') ?? 'application/json' })
+    if (!answer.ok) {
+      const text = await answer.text()
+      console.error(`MODEL ${request.url} → ${answer.status} ${text.slice(0, 600)}`)
+      response.end(text)
+      return
+    }
     for await (const chunk of answer.body) response.write(chunk)
     response.end()
   } catch (error) {
@@ -96,6 +106,9 @@ try {
   const skills = await prisma.platformSkill.findMany({ where: { slug: { in: ['code-review', 'implement'] } }, select: { id: true } })
   await prisma.agentSkillSelection.createMany({
     data: skills.map((skill) => ({ agentId: agent.id, skillId: skill.id, loadMode: 'available' })) })
+  const project = await post('/api/v1/tasks/projects', await token(), { name: 'Print portal', teamId: seed.home.id })
+  const { id: channelId } = await prisma.channel.findFirstOrThrow({ where: { projectId: project.id } })
+  await post(`/api/v1/agents/${agent.id}/bindings`, await token(), { channelId })
 
   for (let round = 1; round <= repeat; round++) for (const entry of cases) {
     let threadId
@@ -103,7 +116,7 @@ try {
       const started = Date.now()
       if (threadId) await post(`/api/v1/messaging/threads/${threadId}/messages`, await token(), { content: message })
       else ({ conversation: { id: threadId } } = await post(`/api/v1/agents/${agent.id}/conversations`, await token(),
-        { message, title: `${entry.id} ${round}` }))
+        { channelId, message, title: `${entry.id} ${round}` }))
       const run = await waitFor(`${entry.id} turn ${turn + 1}`, async () => {
         const runs = await prisma.run.findMany({ where: { threadId }, orderBy: { createdAt: 'asc' },
           include: { toolCalls: { orderBy: { startedAt: 'asc' }, select: { toolName: true, inputSummary: true } } } })
@@ -114,6 +127,11 @@ try {
       console.log(`\n### ${entry.id} round ${round} turn ${turn + 1} (${run.status}, ${Math.round((Date.now() - started) / 1000)} s)`)
       console.log('EXPECTED ' + (turn ? entry.then : entry.expected))
       console.log('TOOLS ' + (run.toolCalls.map((item) => `${item.toolName} ${(item.inputSummary ?? '').slice(0, 90)}`).join('; ') || 'none'))
+      if (run.status === 'failed') {
+        const job = await prisma.queueJob.findFirst({ where: { runId: run.id, errorMessage: { not: null } },
+          orderBy: { createdAt: 'desc' }, select: { errorMessage: true } })
+        console.log('FAILED ' + (job?.errorMessage ?? 'no recorded reason'))
+      }
       console.log(`> ${message}\n${reply?.content ?? '(no reply)'}`)
     }
   }
