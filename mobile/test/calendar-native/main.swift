@@ -1,0 +1,207 @@
+import Foundation
+
+// The words belong to the app; these checks need none of them.
+func localizedText(_ key: String, table: String) -> String { key }
+func L(_ key: String) -> String { key }
+
+var checks = 0
+func expect(_ holds: Bool, _ what: String, line: Int = #line) {
+  checks += 1
+  guard holds else {
+    print("line \(line): \(what)")
+    exit(1)
+  }
+}
+func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String = "", line: Int = #line) {
+  expect(left == right, "\(what) got \(left), wanted \(right)", line: line)
+}
+
+// The rules are the web's (`admin/test/calendar-plan.test.ts`) and Android's (`CalendarPlanTest.kt`).
+guard let monday = ClientsCalendarClock.date("2026-12-07") else { exit(1) }
+let now = hour(7)
+
+func day(_ offset: Int) -> Date { ClientsCalendarClock.add(offset, to: monday) }
+func hour(_ hour: Int, _ offset: Int = 0) -> Date { ClientsCalendarClock.hour(hour, of: day(offset)) }
+func at(_ value: Int, _ offset: Int = 0) -> String { hour(value, offset).ISO8601Format() }
+func json(_ text: String) -> ChatValue {
+  guard let value = try? JSONDecoder().decode(ChatValue.self, from: Data(text.replacingOccurrences(of: "'", with: "\"").utf8))
+  else {
+    print("not JSON: " + text)
+    exit(1)
+  }
+  return value
+}
+func shift(_ id: String, _ from: Int, _ to: Int, _ people: String, _ more: String = "", answers: String = "") -> ChatValue {
+  json("{'id':'\(id)','calendarId':'c1','kind':'shift','title':'Fit kitchen','start':'\(at(from))','end':'\(at(to))',"
+    + "'allDay':false,'attendees':[\(people)],'answers':[\(answers)],'bookables':[]\(more)}")
+}
+func entry(_ event: ChatValue) -> PlanEntry {
+  guard let entry = CalendarPlan.entry(event, user: "me", now: now) else { exit(1) }
+  return entry
+}
+let hours = json("{'timeZone':'\(TimeZone.current.identifier)','days':{" + ClientsCalendarClock.weekdays.map {
+  "'\($0)':" + (["sat", "sun"].contains($0) ? "null" : "{'start':'09:00','end':'17:00'}")
+}.joined(separator: ",") + "}}")
+
+// A planned shift is shown once, and waits for its answer.
+do {
+  let kept = shift("e1", 8, 16, "'me'")
+  let week = json("{'people':[{'self':true,'userId':'me','events':["
+    + "{'id':'x1','eventId':'e1','start':'\(at(8))','end':'\(at(16))'},"
+    + "{'id':'g1','title':'Dentist','start':'\(at(17))','end':'\(at(18))'}]}],'calendars':[],'items':[],'mine':["
+    + "{'id':'e1','kind':'shift','title':'Fit kitchen','start':'\(at(8))','end':'\(at(16))','attendees':['me']}]}")
+  let entries = CalendarPlan.own(week, names: .init(untitled: "No title", busy: "Busy", away: "Away"), now: now)
+  expectEqual(CalendarPlan.entries(entries, on: monday).map(\.title), ["Fit kitchen", "Dentist"])
+  expect(entries.first { $0.id == "e1" }?.unanswered == true, "a shift not answered yet says so")
+  expect(entries.first { $0.kind == "busy" }?.opens == true, "a connected event opens")
+  expect(!CalendarPlan.awaitsAnswer(kept, "somebody", now: now), "only whoever is on it answers")
+  expect(!CalendarPlan.awaitsAnswer(kept, "me", now: day(2)), "a shift that is over asks nothing")
+}
+
+// The next stretch that holds the time.
+do {
+  let busy = entry(shift("e1", 9, 16, "'me'"))
+  func gap(_ entries: [PlanEntry], days: Int, minutes: Int) -> Range<Date>? {
+    CalendarPlan.nextGap(entries, hours: .null, from: now, days: days, minutes: minutes)
+  }
+  expectEqual(gap([busy], days: 7, minutes: 60), hour(16)..<hour(17))
+  expectEqual(gap([busy], days: 7, minutes: 120)?.lowerBound, hour(9, 1))
+  expectEqual(gap([busy], days: 1, minutes: 120), nil)
+  let draft = entry(shift("e2", 9, 16, "'me'", ",'draft':true"))
+  expectEqual(gap([draft], days: 7, minutes: 60)?.lowerBound, hour(9), "a draft takes nobody's time")
+}
+
+// A row for everybody, and one for what is still open.
+do {
+  let schedule = json(
+    "{'people':[{'userId':'a','displayName':'Alex'},{'userId':'b','displayName':'Bo'}],'crews':[],'bookables':[]}")
+  let event = shift("e1", 8, 16, "'a'", ",'headcount':2")
+  let rows = CalendarPlan.rows(schedule, [event], by: "person")
+  expectEqual(rows.map(\.id), [ShiftRow.open, "a", "b"])
+  expectEqual(rows.map(\.events.count), [1, 1, 0])
+  expectEqual(CalendarPlan.openPlaces(event), 1)
+  let declined = shift("e2", 8, 16, "'a'", ",'headcount':1", answers: "{'userId':'a','answer':'declined'}")
+  expectEqual(CalendarPlan.openPlaces(declined), 1, "nobody is coming")
+  expectEqual(CalendarPlan.rows(schedule, [event], by: "crew").map(\.id), [ShiftRow.open, ShiftRow.none])
+}
+
+// Time counted twice on the clock is counted once.
+expectEqual(CalendarPlan.plannedMinutes(
+  [shift("e1", 8, 12, "'a'", ",'breakMinutes':30"), shift("e2", 11, 14, "'a'")], user: "a", in: monday..<day(1)), 330)
+
+// A clash with another calendar is found for whoever is coming.
+do {
+  let event = shift("e1", 8, 16, "'a','b'", answers: "{'userId':'b','answer':'declined'}")
+  let dentist = "'id':'g1','start':'\(at(9))','end':'\(at(10))'"
+  let week = [json("{'userId':'a','events':[{\(dentist)}]}"), json("{'userId':'b','events':[{\(dentist)}]}")]
+  expectEqual(CalendarPlan.busyChecks([event], everyone: ["a", "b"], week: week).map { $0["userId"].text }, ["a"])
+  let free = [json("{'userId':'a','events':[{\(dentist),'free':true}]}")]
+  expect(CalendarPlan.busyChecks([event], everyone: ["a"], week: free).isEmpty, "time marked free is no clash")
+}
+
+func form(_ kind: String = "shift") -> PlanForm {
+  var form = PlanForm(kind: kind, calendar: "c1", start: hour(8), end: hour(16))
+  form.title = "Fit kitchen"
+  return form
+}
+func with(_ form: PlanForm, _ change: (inout PlanForm) -> Void) -> PlanForm {
+  var next = form
+  change(&next)
+  return next
+}
+
+// A crew brings its people, and takes the ones before it away.
+do {
+  let around = PlanAround(schedule: json(
+    "{'calendars':[],'people':[],'places':[],'travel':[],'bookables':[],'crews':["
+      + "{'id':'x','members':['a','b'],'leadUserId':'a','bookableIds':['van']},"
+      + "{'id':'y','members':['c'],'leadUserId':null,'bookableIds':[]}]}"))
+  let first = around.with(crew: "x", with(form()) { $0.attendees = ["z"] })
+  expectEqual(first.attendees, ["a", "b", "z"])
+  expectEqual(first.lead, "a")
+  expectEqual(first.bookables, ["van"])
+  let second = around.with(crew: "y", first)
+  expectEqual(second.attendees, ["c", "z"])
+  expect(second.bookables.isEmpty, "the first crew's van goes with it")
+}
+
+// What is still missing.
+do {
+  let whole = form()
+  expectEqual(whole.problem(personal: false), nil)
+  expectEqual(with(whole) { $0.title = " " }.problem(personal: false), "title")
+  expectEqual(with(whole) { $0.end = $0.start }.problem(personal: false), "time")
+  let nowhere = PlanTravel(isOn: true, minutes: "0")
+  expectEqual(with(whole) { $0.there = nowhere }.problem(personal: false), "travel")
+  expectEqual(with(form("event")) { $0.there = nowhere }.problem(personal: false), nil, "an event asks for no travel")
+  let weekly = with(whole) { $0.repeats.every = "week" }
+  expectEqual(weekly.problem(personal: false), nil)
+  expectEqual(with(weekly) { $0.repeats.days = [] }.problem(personal: false), "repeat")
+  expectEqual(with(weekly) { $0.repeats.until = monday }.problem(personal: false), "repeat")
+  expectEqual(with(whole) { $0.headcount = "two" }.problem(personal: false), "other")
+}
+
+// What is sent: what that kind has, and only what changed.
+do {
+  let named = with(form()) {
+    $0.attendees = ["a"]
+    $0.headcount = "2"
+    $0.lead = "a"
+  }
+  let body = named.body(personal: false, draft: true)
+  expectEqual(body["headcount"], .number(2))
+  expectEqual(body["draft"], .flag(true))
+  let own = with(named) { $0.kind = "block" }.body(personal: true, draft: true)
+  expectEqual(own["attendees"], .array([]), "nobody else on one's own calendar")
+  expectEqual(own["headcount"], .null)
+  expectEqual(own["draft"], nil)
+  expect(form().patch(from: form(), personal: false, scope: "one", publish: false).isEmpty, "nothing changed")
+  let moved = with(form()) { $0.move(to: hour(9)) }
+    .patch(from: form(), personal: false, scope: "following", publish: false)
+  expectEqual(Set(moved.keys), ["start", "end", "scope"])
+  expectEqual(moved["end"], .string(at(17)), "the length is kept")
+}
+
+// The form of an event that is there says the same event again.
+do {
+  let detail = json("{'event':{'id':'e1','calendarId':'c1','kind':'shift','title':'Fit kitchen','start':'\(at(8))',"
+    + "'end':'\(at(16))','allDay':false,'attendees':['a'],'headcount':2,'breakMinutes':30,"
+    + "'place':{'id':'p1','name':'Site'},'bookables':[{'id':'van'}],'repeat':null},"
+    + "'journeys':[{'id':'j1','leg':'there','start':'\(at(7))','end':'\(at(8))','fromLocation':'Depot','distanceKm':12.5}]}")
+  guard let kept = PlanForm(detail: detail) else { exit(1) }
+  expectEqual(kept.place, "p1")
+  expectEqual(kept.there, PlanTravel(isOn: true, minutes: "60", location: "Depot", km: "12.5"))
+  expect(!kept.back.isOn, "no way back was planned")
+  expect(kept.patch(from: kept, personal: false, scope: "one", publish: false).isEmpty, "opened and saved is no change")
+}
+
+// A repeat on its own day follows a new start; one on more days keeps them.
+do {
+  let weekly = with(form()) { $0.repeats.every = "week" }
+  expectEqual(with(weekly) { $0.move(to: hour(8, 1)) }.repeats.days, ["tue"])
+  let both = with(weekly) { $0.repeats.days = ["mon", "thu"] }
+  expectEqual(with(both) { $0.move(to: hour(8, 1)) }.repeats.days, ["mon", "thu"])
+}
+
+// The bell opens the shift, or the calendar when it is gone.
+expectEqual(ChatAlertRoute.destination(json("{'kind':'calendar_shift','calendarShift':{'eventId':'e1'}}")),
+            "/calendar/events/e1")
+expectEqual(ChatAlertRoute.destination(json("{'kind':'calendar_shift','calendarShift':{'eventId':null}}")), "/calendar")
+
+// The working time left today.
+do {
+  let busy = entry(shift("e1", 9, 12, "'me'"))
+  expectEqual(CalendarPlan.freeMinutes([busy], hours: hours, on: monday, now: now), 300)
+  expectEqual(CalendarPlan.freeMinutes([busy], hours: hours, on: day(5), now: now), nil, "not a working day")
+}
+
+// Tickets still waiting for time: late, then due within the week, then the rest.
+do {
+  let tickets = json("[{'id':'t1','dueDate':'2026-12-01'},{'id':'t2','dueDate':'2026-12-09'},{'id':'t3'},"
+    + "{'id':'t4','dueDate':'2026-12-09'},{'id':'t5','status':'done'}]").items
+  let planned = [shift("e1", 9, 12, "'me'", ",'task':{'id':'t4'}")]
+  let groups = CalendarPlan.ticketsToPlan(tickets, planned: planned, now: now)
+  expectEqual(groups.mapValues { $0.map(\.id) }, ["late": ["t1"], "due": ["t2"], "later": ["t3"]])
+}
+
+print("calendar rules: \(checks) checks pass")

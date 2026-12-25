@@ -139,17 +139,22 @@ internal fun PlanChoice(
     }
 }
 
-/** Any number of several. */
+/** Any number of several, said once: when the list over the page is closed. */
 @Composable
 internal fun PlanChoices(
     label: String, values: List<String>, options: List<NessieOption<String>>, none: String,
     icon: NessieIconName? = null, enabled: Boolean = true, choose: (List<String>) -> Unit,
 ) {
-    var picking by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf<List<String>?>(null) }
     val chosen = options.filter { it.value in values }.joinToString(", ") { it.title }
     NessieListRow(label, subtitle = chosen.ifEmpty { none }, leading = icon?.let { NessieRowLeading.Icon(it) },
-        accessory = NessieRowAccessory.Chevron, onClick = if (enabled) ({ picking = true }) else null)
-    if (picking) NessieSelectSheet(label, true, { picking = false }, options, none, values) { choose(it) }
+        accessory = NessieRowAccessory.Chevron, onClick = if (enabled) ({ picked = values }) else null)
+    picked?.let { now ->
+        NessieSelectSheet(label, true, {
+            picked = null
+            if (now.toSet() != values.toSet()) choose(options.map { it.value }.filter(now::contains))
+        }, options, none, now) { picked = it }
+    }
 }
 
 internal fun PageSession.planPeople(people: List<JSONObject>): List<NessieOption<String>> =

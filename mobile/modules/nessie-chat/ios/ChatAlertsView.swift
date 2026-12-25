@@ -253,6 +253,8 @@ extension ChatAlertsView {
       return reason.isEmpty
         ? String(format: L("Something to know about a conversation of %@"), actor)
         : String(format: L("Something to know about %@: %@"), actor, reason)
+    case "calendar_shift":
+      return CalendarAlert.sentence(alert["calendarShift"], actor: actor)
     case "safeguarding_case":
       return L("A safeguarding case is waiting for review")
     case "sms_application_decision":

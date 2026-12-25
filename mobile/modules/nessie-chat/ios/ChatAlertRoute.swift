@@ -91,6 +91,9 @@ enum ChatAlertRoute {
       let pid = alert["projectId"].text
       let pageID = alert["knowledgePageId"].text
       return !pid.isEmpty && !pageID.isEmpty ? "/projects/" + pid + "/docs?pageId=" + pageID : nil
+    case "calendar_shift":
+      let event = alert["calendarShift"]["eventId"].text
+      return event.isEmpty ? "/calendar" : CalendarPlan.address(event: event)
     case "knowledge_shared":
       return "/knowledge-base/shared-with-me"
     default: return conversationDestination(alert, kind: kind)

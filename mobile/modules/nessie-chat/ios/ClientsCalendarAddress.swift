@@ -64,6 +64,21 @@ enum ClientsCalendarClock {
   static func dayRange(_ day: Date) -> Range<Date> {
     day..<add(1, to: day)
   }
+  static func hour(_ hour: Int, of day: Date) -> Date {
+    local.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+  }
+  static func monday(of day: Date) -> Date {
+    let start = local.startOfDay(for: day)
+    return add(-((local.component(.weekday, from: start) + 5) % 7), to: start)
+  }
+  /// What is left of a stretch once something is on it.
+  static func subtract(_ block: Range<Date>, from slot: Range<Date>) -> [Range<Date>] {
+    guard slot.overlaps(block) else { return [slot] }
+    var left: [Range<Date>] = []
+    if block.lowerBound > slot.lowerBound { left.append(slot.lowerBound..<block.lowerBound) }
+    if block.upperBound < slot.upperBound { left.append(block.upperBound..<slot.upperBound) }
+    return left
+  }
 
   /// Working intervals expressed in the worker's zone and clipped to the viewer's range.
   static func working(_ hours: ChatValue, within range: Range<Date>) -> [Range<Date>] {
@@ -103,13 +118,7 @@ enum ClientsCalendarClock {
       }
       let taken = person["timeOff"].items + person["events"].items.filter { !$0["free"].yes }
       for block in taken.compactMap(Self.range) {
-        slots = slots.flatMap { slot -> [Range<Date>] in
-          guard slot.overlaps(block) else { return [slot] }
-          var left: [Range<Date>] = []
-          if block.lowerBound > slot.lowerBound { left.append(slot.lowerBound..<block.lowerBound) }
-          if block.upperBound < slot.upperBound { left.append(block.upperBound..<slot.upperBound) }
-          return left
-        }
+        slots = slots.flatMap { subtract(block, from: $0) }
       }
     }
     return Array(slots.filter { $0.upperBound.timeIntervalSince($0.lowerBound) >= Double(minutes * 60) }.prefix(50))
@@ -156,7 +165,7 @@ struct ClientsCalendarAddress {
   var week: Bool { self["view"] == "week" }
   var minutes: Int { [30, 120].contains(Int(self["length"] ?? "") ?? 0) ? Int(self["length"]!)! : 60 }
   var day: Date { ClientsCalendarClock.local.startOfDay(for: self["day"].flatMap(ClientsCalendarClock.date) ?? Date()) }
-  var monday: Date { ClientsCalendarClock.add(-((ClientsCalendarClock.local.component(.weekday, from: day) + 5) % 7), to: day) }
+  var monday: Date { ClientsCalendarClock.monday(of: day) }
   var days: [Date] { week ? (0..<7).map { ClientsCalendarClock.add($0, to: monday) } : [day] }
   var range: Range<Date> { days[0]..<ClientsCalendarClock.add(1, to: days.last!) }
   var people: [String] {

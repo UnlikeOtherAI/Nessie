@@ -112,7 +112,7 @@ class CalendarPlanTest {
     fun sendsWhatThatKindHasAndOnlyWhatChanged() {
         val body = planBody(form().copy(attendees = listOf("a"), headcount = "2", lead = "a"), false, true)
         assertEquals("2", body.get("headcount").toString())
-        assertTrue(body.getBoolean("draft"))
+        assertTrue(body.optBoolean("draft"))
         val own = planBody(form("block").copy(attendees = listOf("a"), headcount = "2"), true, true)
         assertEquals("nobody else on one's own calendar", 0, own.getJSONArray("attendees").length())
         assertTrue(own.isNull("headcount"))

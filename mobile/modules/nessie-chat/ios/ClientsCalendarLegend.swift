@@ -21,7 +21,7 @@ struct ClientsCalendarLegend: View {
   }
 
   var body: some View {
-    Section(calendarText("legend.label")) {
+    NessieSection(calendarText("legend.label")) {
       VStack(alignment: .leading, spacing: NessieSpace.s8) {
         ForEach(marks, id: \.key) { mark in
           HStack(spacing: NessieSpace.s8) {
@@ -31,6 +31,8 @@ struct ClientsCalendarLegend: View {
         }
         Text(calendarText("legend.shaded")).nessieText(.footnote, .inkSubtle)
       }
+      .padding(.vertical, NessieSpace.s12)
+      .nessiePageMargin()
     }
   }
 

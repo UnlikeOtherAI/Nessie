@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const CHECKS = [
   ['node', 'mobile/test/avatar-vector/run.mjs'],
+  ['node', 'mobile/test/calendar-native/run.mjs'],
   ['node', 'mobile/test/clients-record-finance/run.mjs'],
   ['node', 'mobile/test/clients-routes/run.mjs'],
   ['node', 'mobile/test/dashboard-arrange/run.mjs'],

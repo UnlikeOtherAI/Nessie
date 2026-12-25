@@ -47,7 +47,7 @@ func newsletterColourKey(_ hex: String) -> String? {
 }
 
 func newsletterBrandInput(_ brand: ChatValue) -> Any {
-  brand == .null ? ["industry":NSNull(), "ownPictures":[String:Any](), "socialLinks":[Any]()] : brand.newsletterJSON
+  brand == .null ? ["industry":NSNull(), "ownPictures":[String:Any](), "socialLinks":[Any]()] : brand.json
 }
 
 /// The design store: every design by name, shown with the pictures a person names, then tried and used.

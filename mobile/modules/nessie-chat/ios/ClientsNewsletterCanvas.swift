@@ -12,7 +12,7 @@ extension NewsletterStore {
       "postalAddress": isSent ? sent["postalAddress"].text : records["settings"]?["postalAddress"].text ?? "",
       "teamName": isSent ? sent["teamName"].text : team
     ]
-    guard let page = try ClientsOfflineRenderer.call("emailCanvas", [document.newsletterJSON, input]).toObject() else {
+    guard let page = try ClientsOfflineRenderer.call("emailCanvas", [document.json, input]).toObject() else {
       throw ChatFailure(message: newsletterText("native.failed"))
     }
     return try JSONDecoder().decode(NessieEmailPage.self, from: JSONSerialization.data(withJSONObject: page))

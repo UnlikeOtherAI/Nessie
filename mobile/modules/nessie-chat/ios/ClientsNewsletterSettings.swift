@@ -103,7 +103,7 @@ struct NewsletterSettings: View {
     }
   }
   private func alertChange(_ key: String, _ value: Any) {
-    var input: [String:Any] = ["agentId":alerts["agentId"].newsletterJSON, "cadence":alerts["cadence"].text,
+    var input: [String:Any] = ["agentId":alerts["agentId"].json, "cadence":alerts["cadence"].text,
                                "channel":alerts["channel"].text,"timezone":TimeZone.current.identifier]
     input[key] = value
     store.perform { try await store.api.get(newsletterAPI + "/subscriber-alerts","PATCH",input); await store.refresh() }
@@ -123,11 +123,11 @@ struct NewsletterSettings: View {
           NewsletterField(key: "builder.fields.profileUrl", initial: link["url"].text, limit: 2000) { address in
             var rows = links
             rows[index] = link.changing("url",to:.string(address))
-            save("brand", ["socialLinks":rows.map(\.newsletterJSON)])
+            save("brand", ["socialLinks":rows.map(\.json)])
           }
           Button(newsletterText("builder.actions.remove"), role: .destructive) {
             var rows = links; rows.remove(at: index)
-            save("brand", ["socialLinks":rows.map(\.newsletterJSON)])
+            save("brand", ["socialLinks":rows.map(\.json)])
           }
         }
         if links.count < 12 {
@@ -135,7 +135,7 @@ struct NewsletterSettings: View {
             options: catalogue["choices"]["network"].items.map { ($0.text,$0.text.capitalized) }) { newNetwork = $0 }
           TextField(newsletterText("builder.fields.profileUrl"), text: $newAddress)
           Button(newsletterText("designs.brand.addPage")) {
-            save("brand", ["socialLinks":links.map(\.newsletterJSON) + [["network":newNetwork,"url":newAddress]]])
+            save("brand", ["socialLinks":links.map(\.json) + [["network":newNetwork,"url":newAddress]]])
           }.disabled(newAddress.isEmpty)
         }
       }
@@ -150,7 +150,7 @@ struct NewsletterSettings: View {
               title: newsletterSlotName(slot.text),
               value: brand["ownPictures"][slot.text].text
             ) { value in
-              var pictures = brand["ownPictures"].newsletterJSON as? [String:Any] ?? [:]
+              var pictures = brand["ownPictures"].json as? [String:Any] ?? [:]
               pictures[slot.text] = value.isEmpty ? nil : value
               save("brand", ["ownPictures":pictures])
             }
