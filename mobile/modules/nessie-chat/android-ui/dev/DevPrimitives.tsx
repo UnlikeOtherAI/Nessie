@@ -98,12 +98,14 @@ export function useDevRead(
     let timer: ReturnType<typeof setTimeout> | undefined
     const cached = readDevMemory(api, path)
     if (cached) {
-      setState(current => current?.path === path && current.value !== undefined ? current : { path, value: cached.value })
+      setState(current => current?.path === path && current.value !== undefined
+        ? current : { path, value: cached.value })
     } else {
       void api.get(path, { cacheMode: 'cache-only' }).then(diskValue => {
         if (!live || diskValue === undefined) return
         writeDevMemory(api, path, diskValue)
-        setState(current => current?.path === path && current.value !== undefined ? current : { path, value: diskValue })
+        setState(current => current?.path === path && current.value !== undefined
+          ? current : { path, value: diskValue })
       }).catch(() => undefined)
     }
     let forceNetwork = revision > 0
