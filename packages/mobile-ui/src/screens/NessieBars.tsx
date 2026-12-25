@@ -45,7 +45,8 @@ export function NessieTopBar(props: {
   const { leading } = props
   const leadingLabel =
     leading?.kind === 'back' ? strings.back
-      : leading?.kind === 'close' ? strings.close : leading?.label ?? strings.more
+      : leading?.kind === 'close' ? strings.close
+      : (leading?.kind === 'menu' && leading.label) || strings.more
   return (
     <NessieScope scope="bar">
       <View
