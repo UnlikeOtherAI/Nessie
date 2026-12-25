@@ -141,7 +141,7 @@
   min-height: calc(var(--family-press) + 4px);
   padding: 8px 18px;
   border: 1px solid var(--family-rule);
-  border-radius: var(--family-radius-pill);
+  border-radius: var(--family-radius-item);
   background: var(--family-card);
   color: var(--family-ink);
   cursor: pointer;
