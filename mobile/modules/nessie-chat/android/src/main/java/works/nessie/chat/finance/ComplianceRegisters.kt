@@ -51,9 +51,11 @@ private fun RegisterEvent(desk: ComplianceScope, row: JSONObject, format: DateFo
     val session = desk.session
     val reviewed = !row.isNull("acknowledgedAt")
     val state = session.compliance(if (reviewed) "registers.acknowledged" else "registers.needsReview")
-    NessieValueRow(row.text("entityName"), state)
+    NessieValueRow(row.text("entityName") + " · " + row.text("registerCode"), state)
     val date = parseTime(row.text("detectedAt"))
     if (date == null) NessieNotice(row.text("summary")) else NessieValueRow(row.text("summary"), format.format(date))
+    val published = row.text("publishedDate")
+    if (published.isNotEmpty()) NessieNotice(financeDay(published, session.copy.locale))
     for (diff in row.rows("diffs")) {
         val transition = diff.text("before").ifEmpty { "—" } + " → " + diff.text("after").ifEmpty { "—" }
         NessieValueRow(diff.text("field"), transition)
@@ -70,6 +72,7 @@ private fun MonitorForm(desk: ComplianceScope, countries: List<JSONObject>, vali
     val fields = remember { mutableStateMapOf<String, String>() }
     var mode by remember { mutableStateOf("") }
     var invalid by remember { mutableStateOf(false) }
+    FinanceUnsaved(!fields["externalCompanyId"].isNullOrEmpty() || mode.isNotEmpty())
     val code = desk.rows.firstOrNull { it.id == entity }?.text("countryCode")
     val country = countries.firstOrNull { it.text("countryCode") == code }
     val automatic = country?.rows("registers")?.any { it.optBoolean("supportsAutoApi") } == true
@@ -111,6 +114,8 @@ private fun RegisterObservation(desk: ComplianceScope, row: JSONObject, cancel: 
             put("publishedDate", desk.read.dashboard.text("asOfDate"))
         }
     }
+    val start = remember { fields.toMap() }
+    FinanceUnsaved(fields.toMap() != start)
     var invalid by remember { mutableStateOf(false) }
     fun save() {
         val snapshot = JSONObject()

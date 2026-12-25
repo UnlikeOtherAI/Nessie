@@ -33,6 +33,7 @@ struct InputsPage: View {
   @State private var view = "list"
   @State private var tab = "open"
   @State private var seats = 3
+  @State private var colour = "#2563eb"
   @State private var due = Date(timeIntervalSince1970: 1_797_000_000)
 
   private let files = [NessieMenuItem("Document", icon: .file, action: noop)]
@@ -41,6 +42,16 @@ struct InputsPage: View {
   ]
 
   var body: some View {
+    Specimen("NessieColorPicker", "Swatches, any colour by channel or hex, and contrast.") {
+      NessieColorPicker(
+        "Accent", value: colour,
+        swatches: [
+          NessieSwatch("#2563eb", name: "Blue"), NessieSwatch("#54b87a", name: "Green"),
+          NessieSwatch("#d57578", name: "Red")
+        ],
+        checks: [NessieContrastCheck("White text on it", against: "#ffffff")],
+        onChange: { colour = $0 })
+    }
     Specimen("NessieFormField", "Label above, help or error below. Wraps any input.") {
       NessieFormField("Title", isRequired: true, help: "Shown in the list and in notifications.") {
         NessieTextField("Add a title", text: $name)
@@ -57,6 +68,15 @@ struct InputsPage: View {
     }
     Specimen("NessieTextArea", "Grows from its minimum to its maximum, then scrolls.") {
       NessieTextArea("Add a note", text: $notes)
+    }
+    Specimen("NessieStyledTextArea", "Words in their own styles, with a NessieFormatBar for the ones selected.") {
+      FormattingSpecimen()
+    }
+    Specimen("NessieTextDiff", "Removed and added words carry a sign and a line, not only a colour.") {
+      TextDiffSpecimen()
+    }
+    Specimen("NessieAnnotatedText", "A tap opens a marked passage. Selected words offer an action.") {
+      AnnotatedTextSpecimen()
     }
     Specimen("NessieInlineField", "A line of a letter's heading, edited in place, with no box.", bleeds: true) {
       VStack(spacing: NessieSpace.s0) {

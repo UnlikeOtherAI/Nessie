@@ -2,7 +2,9 @@ package works.nessie.chat
 
 import android.content.Context
 import android.os.Build
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -18,7 +20,7 @@ private const val VOICE = "/api/v1/messaging/voice/"
 
 /** The route grant enrols the installation. Only the voice credential outlives the page. */
 internal suspend fun PageSession.provisionCall(context: Context, agent: String, thread: String): VoiceApi {
-    val settings = context.getSharedPreferences("voice-installations", Context.MODE_PRIVATE)
+    val settings = PersonStore.preferences(context, PersonPreferences.VoiceInstallations)
     val key = route.preferenceKey("voice")
     suspend fun enrol(): String {
         val id = post(VOICE + "installations", JSONObject().put("platform", "android")
@@ -35,10 +37,14 @@ internal suspend fun PageSession.provisionCall(context: Context, agent: String, 
         settings.edit().remove(key).apply()
         provision(enrol())
     }
-    return VoiceApi(route.origin, credential, agent, thread)
+    return VoiceApi(route.origin, credential, agent, thread, route.user)
 }
 
-internal class VoiceApi(origin: String, credential: JSONObject, private val agent: String, private val thread: String) {
+internal class VoiceApi(
+    origin: String, credential: JSONObject, private val agent: String, private val thread: String,
+    /** Whose call it is, or empty for one the hosted screens started without saying it. */
+    val user: String = "",
+) {
     private val base = origin.toHttpUrl()
     private val mutex = Mutex()
     private var current = credential
@@ -51,14 +57,39 @@ internal class VoiceApi(origin: String, credential: JSONObject, private val agen
         require(installation.isNotBlank() && credential.text("token").isNotBlank())
     }
 
-    suspend fun start(): JSONObject {
-        val body = JSONObject().put("provider", "gemini").put("installationId", installation)
+    /**
+     * The server picks the provider from the agent's voice. [offer] is this phone's WebRTC offer, which only an
+     * OpenAI call uses; neither it nor the answer goes into a log.
+     */
+    suspend fun start(offer: String?): JSONObject {
+        val body = JSONObject().put("supportsFish", true).put("installationId", installation)
+        if (offer != null) body.put("sdp", offer)
         if (agent.isNotBlank() && thread.isNotBlank()) body.put("agentId", agent).put("threadId", thread)
         return request("sessions", body)
     }
 
     suspend fun session(id: String, endpoint: String, body: JSONObject? = JSONObject(), key: String? = null) =
         request("sessions/${segment(id)}/$endpoint", body, key)
+
+    /** Reads out what the agent wrote back to [message]; polled, because a restricted run has no live stream. */
+    suspend fun awaitReply(id: String, message: String, speak: suspend (String) -> Unit) {
+        repeat(100) {
+            delay(3000)
+            try {
+                val replies = session(id, "replies?after=${segment(message)}", null).rows("replies")
+                for (reply in replies) if (reply.text("text").isNotEmpty()) speak(reply.getString("text"))
+                if (replies.isNotEmpty()) return
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { /* Retry the entitled read while the call remains live. */ }
+        }
+    }
+
+    /** The call's control socket. The credential goes in the header, never in the address. */
+    suspend fun streamRequest(id: String): Request {
+        val url = requireNotNull(base.resolve(VOICE + "sessions/${segment(id)}/stream"))
+        require(url.host == base.host && url.encodedPath.startsWith(VOICE))
+        return Request.Builder().url(url).header("Authorization", "Bearer ${token()}").build()
+    }
 
     private suspend fun token(stale: String? = null) = mutex.withLock {
         val refresh = parseTime(current.getString("refreshAfter")) ?: error("Missing refresh time")

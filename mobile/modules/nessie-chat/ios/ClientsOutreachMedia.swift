@@ -34,7 +34,7 @@ struct ReachMediaForm: View {
   private var isVideo: Bool { attachments.kind == .video }
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: NessieSpace.s16) {
       if !attachments.problem.isEmpty {
         NessieNotice(attachments.problem, tone: .danger).nessiePageMargin()
       }

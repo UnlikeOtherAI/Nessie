@@ -14,6 +14,8 @@ internal fun CashPlanEditor(
 ) {
     val session = address.session
     var draft by remember { mutableStateOf(CashPlanDraft.initial(action, row, account)) }
+    val start = remember { draft }
+    FinanceUnsaved(draft != start)
     if (!draft.fresh(row)) {
         NessieErrorState(session.cashText("conflict"), onRetry = refresh)
         return

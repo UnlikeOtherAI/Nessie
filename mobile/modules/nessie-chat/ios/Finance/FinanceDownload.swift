@@ -26,7 +26,7 @@ struct FinanceDownload: View {
       cleanup()
       if current() { saved?() }
     }, content: { file in CompanionShareSheet(url: file.url) })
-    .quickLookPreview($previewURL)
+    .filePreview($previewURL, api: session.api)
     .onChange(of: previewURL) { previous, next in
       if previous != nil && next == nil {
         if current() { previewed?() }
@@ -66,7 +66,7 @@ struct FinanceDownload: View {
         guard current(), !Task.isCancelled else { return }
         temporary = file
         if previewed != nil {
-          guard QLPreviewController.canPreview(file.url as NSURL) else {
+          guard mediaKind(name: name) != nil || QLPreviewController.canPreview(file.url as NSURL) else {
             cleanup()
             failure = "evidence.previewRequired"
             return

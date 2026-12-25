@@ -169,6 +169,8 @@ private struct ClientsRecordFinancePage: View {
       if let notice {
         Text(verbatim: financeText(notice))
         Button(financeText("retry")) { reset(); retry += 1 }
+        // A record Finance cannot match still leads to the team's Finance, as on the web.
+        if client == nil { Button(financeCopy("financeNativeSummary.allFinance")) { navigate("/finance") } }
       } else if summary == nil {
         ProgressView(financeText("state.loading"))
       }

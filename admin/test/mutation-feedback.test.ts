@@ -65,6 +65,8 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/projects/ProjectKickoffCard.tsx':
+    'The card shows interview.failed and dismiss.isError as a FormError above its two buttons.',
   'components/features/sms/useNumberCalls.ts':
     'NumberCalls on the web and in Admin reads start.error and transfer.error next to the affected call.',
   'components/features/sms/useNumberDestination.ts':

@@ -92,7 +92,7 @@
     "embeddings": "<strong>Embeddings are routed separately</strong>, because the chat provider may not serve them at all — DeepSeek, for instance, has no embeddings endpoint. Every unset <code>NESSIE_EMBEDDING_*</code> field inherits the chat provider, so a deployment that sets none of them embeds through the chat endpoint. Set <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> and, on a proxy that routes by service, the service segment, when the chat provider cannot embed. Getting this wrong fails quietly rather than loudly: memory recall and knowledge-base search degrade to a lexical channel and carry on, logging <code>kb_search: query embedding failed</code> as they go."
   },
   "signIn": {
-    "mobileLaunch": "When you open Nessie on a phone or tablet, the centered app icon appears while the app loads and fades straight into your menu. On iPhone, Channels restores your session automatically. If you need to sign in again, the app opens sign-in for you. All tabs use the same sign-in. Use the team selector at the top to change teams across the app. When you change your theme or Focus mode on one device, your other signed-in devices update too.",
+    "mobileLaunch": "If you need to sign in again, the app opens sign-in for you. Use the team selector at the top to change teams across the app. When you change your theme or Focus mode on one device, your other signed-in devices update too.",
     "heading": "Signing in",
     "intro": "On a phone or tablet, use the same UnlikeOtherAI account you use with Nessie Cloud in your browser.",
     "flow": "The integration is a config-JWT flow rather than standard OIDC: the API serves a signed RS256 config document at <code>GET /api/auth/sso/config</code> and the matching JWKS at <code>GET /.well-known/jwks.json</code>, both on the API host. Standing it up is a one-time sequence — generate an RSA-2048 keypair and set <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> and <code>UOA_CONTACT_EMAIL</code>; click the button once, which raises an integration request; have it approved, which sends a one-time link to the contact address carrying the client secret; set <code>UOA_CLIENT_SECRET</code> and restart the API. The <code>kid</code> must be unique per domain.",
@@ -124,7 +124,6 @@
   },
   "upgrading": {
     "heading": "Upgrading",
-    "appUpdate": "In the Nessie app, open your avatar menu → Update Nessie to reopen an available update, even after choosing Not now. After the update, you stay signed in to the same account.",
     "parked": "<strong>One failed migration parks every deploy after it.</strong> <code>migrate deploy</code> stops at the first failure and refuses every later migration with <code>P3009</code>, so the installation stays on the old release until somebody clears it by hand. The project’s own production spent a day rejecting every deploy this way. Clearing one means confirming the failed migration really did roll back — none of the objects it creates should exist, anything it alters should still be in its original shape — and only then resolving it as rolled back. A migration that half-applied is not a candidate."
   },
   "scaling": {

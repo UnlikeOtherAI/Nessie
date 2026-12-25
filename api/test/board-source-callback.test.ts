@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import vm from 'node:vm'
-import { callbackPage } from '../src/routes/board-sources/callback-page.js'
+import { appReturnUrl, callbackPage } from '../src/routes/board-sources/callback-page.js'
 
 const evaluate = (origin: string | null, hasOpener: boolean) => {
   const messages: unknown[] = [], redirects: string[] = []
@@ -77,4 +77,18 @@ test('an invalid callback removes provider parameters before leaving an error on
     location: { pathname: '/callback', search: '?state=expired', hash: '#token=fixture' } },
     history: { replaceState: (_data: unknown, _title: string, path: string) => { cleanPath = path } } })
   assert.equal(cleanPath, '/callback')
+})
+
+test('an app sign-in returns to the app with its own state and only the outcome', () => {
+  const state = '3f1c9a52-6c1e-4d0a-9b7e-1d2f3a4b5c6d'
+  const appReturn = appReturnUrl({ app: 'nessie', transport: 'session', state })
+  const redirects: string[] = []
+  const context = { URLSearchParams, window: {
+    opener: null,
+    location: { search: '', hash: '', pathname: '/callback', replace: (url: string) => redirects.push(url) },
+  } }
+  const page = callbackPage(true, '', 'https://app.nessie.test', false, undefined, true, appReturn)
+  vm.runInNewContext(page.split('<script>')[1]!.split('</script>')[0]!, context)
+  assert.deepEqual(redirects, [`${appReturn}&connected=trello`])
+  assert.equal(new URL(redirects[0]!).searchParams.get('state'), state)
 })

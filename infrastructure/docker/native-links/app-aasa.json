@@ -3,8 +3,7 @@
     "details": [
       {
         "appIDs": [
-          "23B7GTLBN7.com.unlikeotherai.nessie",
-          "23B7GTLBN7.com.unlikeotherai.nessie.desktop"
+          "23B7GTLBN7.com.unlikeotherai.nessie"
         ],
         "components": [
           {
@@ -18,6 +17,18 @@
           },
           {
             "/": "/alerts/*"
+          },
+          {
+            "/": "/browser-window"
+          },
+          {
+            "/": "/browser-window/*"
+          },
+          {
+            "/": "/calendar"
+          },
+          {
+            "/": "/calendar/*"
           },
           {
             "/": "/channels"
@@ -42,6 +53,121 @@
           },
           {
             "/": "/documents/*"
+          },
+          {
+            "/": "/feedback"
+          },
+          {
+            "/": "/feedback/*"
+          },
+          {
+            "/": "/finance"
+          },
+          {
+            "/": "/finance/*"
+          },
+          {
+            "/": "/knowledge-base"
+          },
+          {
+            "/": "/knowledge-base/*"
+          },
+          {
+            "/": "/mail"
+          },
+          {
+            "/": "/mail/*"
+          },
+          {
+            "/": "/news"
+          },
+          {
+            "/": "/news/*"
+          },
+          {
+            "/": "/projects"
+          },
+          {
+            "/": "/projects/*"
+          },
+          {
+            "/": "/search"
+          },
+          {
+            "/": "/search/*"
+          },
+          {
+            "/": "/settings"
+          },
+          {
+            "/": "/settings/*"
+          },
+          {
+            "/": "/threads"
+          },
+          {
+            "/": "/threads/*"
+          },
+          {
+            "/": "/unread-messages"
+          },
+          {
+            "/": "/unread-messages/*"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "23B7GTLBN7.com.unlikeotherai.nessie.desktop"
+        ],
+        "components": [
+          {
+            "/": "/admin"
+          },
+          {
+            "/": "/admin/*"
+          },
+          {
+            "/": "/alerts"
+          },
+          {
+            "/": "/alerts/*"
+          },
+          {
+            "/": "/calendar"
+          },
+          {
+            "/": "/calendar/*"
+          },
+          {
+            "/": "/channels"
+          },
+          {
+            "/": "/channels/*"
+          },
+          {
+            "/": "/comms"
+          },
+          {
+            "/": "/comms/*"
+          },
+          {
+            "/": "/dev"
+          },
+          {
+            "/": "/dev/*"
+          },
+          {
+            "/": "/documents"
+          },
+          {
+            "/": "/documents/*"
+          },
+          {
+            "/": "/feedback"
+          },
+          {
+            "/": "/feedback/*"
           },
           {
             "/": "/finance"

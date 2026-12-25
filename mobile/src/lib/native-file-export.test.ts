@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  createNativeFileExporter, fileExportResultScript, isFileExportMessage, isNativeFileExportSource,
+  createNativeFileExporter, isFileExportMessage,
   type FileExportMessage, type FileExportResult, type NativeExportFile,
 } from './native-file-export'
 
@@ -93,23 +93,8 @@ test('OS failures are reported and exported bytes are removed', async () => {
   assert.equal(f.removed(), 1)
 })
 
-test('accepts only bounded transfer identifiers and sends a typed result event', () => {
+test('accepts only bounded transfer identifiers', () => {
   assert.equal(isFileExportMessage(begin), true)
   assert.equal(isFileExportMessage({ ...begin, id: '../file' }), false)
   assert.equal(isFileExportMessage({ ...begin, action: 'open-url' }), false)
-  const events: { detail: unknown }[] = []
-  class TestEvent { constructor(_name: string, readonly detail: unknown) {} }
-  const outcome = { id: 'request-1', step: 2, outcome: 'finished' as const }
-  new Function('window', 'CustomEvent', fileExportResultScript(outcome))(
-    { dispatchEvent: (event: { detail: unknown }) => events.push(event) }, TestEvent,
-  )
-  assert.deepEqual(events[0]?.detail, { detail: outcome })
-})
-
-test('only the configured native admin origin can request an export', () => {
-  const admin = 'https://app.nessie.works'
-  assert.equal(isNativeFileExportSource(`${admin}/channels/a`, admin), true)
-  assert.equal(isNativeFileExportSource('https://evil.example', admin), false)
-  assert.equal(isNativeFileExportSource('data:text/html,hi', admin), false)
-  assert.equal(isNativeFileExportSource('invalid', admin), false)
 })

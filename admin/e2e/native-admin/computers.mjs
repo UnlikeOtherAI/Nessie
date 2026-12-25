@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { opensInSettings } from './settings.mjs'
 
 export async function checkComputers({ page, tap, visible, form, notice, base, fixtures }) {
   const organizationId = '22222222-2222-4222-8222-222222222222'
@@ -151,5 +152,6 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
   await tap('tab', 'overview')
   await visible('now')
   assert.equal(claims.length, 1)
+  await opensInSettings({ page, base }, 'computers')
   assert.deepEqual(unexpected, [])
 }

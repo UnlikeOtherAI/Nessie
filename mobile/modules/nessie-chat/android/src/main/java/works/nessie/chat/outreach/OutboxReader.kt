@@ -50,6 +50,7 @@ internal fun OutboxReader(
     var panel by remember { mutableStateOf<OutboxPanel?>(null) }
     var leaving by remember { mutableStateOf(false) }
     var every by remember { mutableStateOf(false) }
+    val justSent = remember(path) { OutboxStore.takeSent(session.route) }
     var date by remember(item.text("suggestedSendAt")) {
         mutableStateOf(parseTime(item.text("suggestedSendAt"))?.takeIf { it.after(Date()) }
             ?: Date(System.currentTimeMillis() + 3_600_000))
@@ -131,11 +132,18 @@ internal fun OutboxReader(
     DisposableEffect(edit) { onDispose { edit.writing = false } }
     LaunchedEffect(editable) { if (!editable) address = null }
 
-    fun leave(kind: String) {
+    fun leave(kind: String, answer: JSONObject) {
         if (kind !in answers) return
         // An answered message makes room for the next one that waits.
         val next = if (kind == "send-back" && every && others > 0) null
             else OutboxOrder.adjacent(session.route, queuePath, id)
+        if (kind == "send" && next != null && answer.text("status") in listOf("sent", "sending")) {
+            val to = edit.draft["to"] as? String ?: ""
+            val recipient = answer.obj("recipient")
+            OutboxStore.sent(session.route, to.takeIf {
+                email && it.isNotEmpty() && it != recipient.text("address")
+            } ?: recipient.text("business").ifEmpty { recipient.text("name") })
+        }
         session.open(if (next == null) queuePath else queuePath.replaceFirst(outboxHome, "$outboxHome/${segment(next)}"))
     }
     fun perform(kind: String) {
@@ -164,7 +172,7 @@ internal fun OutboxReader(
                 relist(result)
                 edit.note = ""
                 panel = null
-                leave(kind)
+                leave(kind, result)
             } finally { actions.refresh() }
         }
     }
@@ -197,7 +205,7 @@ internal fun OutboxReader(
         onRefresh = { refresh() },
         topBar = {
             Column {
-                NessieTopBar(recipient.takeIf { admitted && it.isNotEmpty() } ?: label("b.reader.title"),
+                PageTopBar(recipient.takeIf { admitted && it.isNotEmpty() } ?: label("b.reader.title"),
                     leading = NessieBarLeading.Back { back() },
                     overflow = if (admitted) more.sections() else emptyList(),
                     primary = if (admitted && item.optBoolean("canChange") && status in listOf("to_review", "scheduled"))
@@ -220,7 +228,7 @@ internal fun OutboxReader(
         OutboxNotices(session, edit, problem = (actions.error ?: saves.error).takeIf { panel == null }
             ?: adding.error.takeIf { attachments.kind == null },
             cannotSend = answering && !senderAllowed && !canChooseSender,
-            retry = { actions.clearError(); adding.clearError(); refresh() }, perform = ::perform)
+            justSent = justSent, retry = { actions.clearError(); adding.clearError(); refresh() }, perform = ::perform)
         OutboxLetter(session, edit, editable, senders, address, { address = it }, editor, signature, ::change)
         EmailReviewNotes(session, reviewed)
         OutboxContextSection(session, item, path) { session.open(it) }

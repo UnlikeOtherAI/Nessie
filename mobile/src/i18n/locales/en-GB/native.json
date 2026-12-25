@@ -8,24 +8,6 @@
     "admin": "Admin",
     "search": "Search"
   },
-  "toolbar": {
-    "back": "Back",
-    "forward": "Forward",
-    "recentChannels": "Recent channels",
-    "helpAndFeedback": "Help and feedback",
-    "moreActions": "More actions",
-    "moreNavigationControls": "More navigation controls",
-    "cancel": "Cancel"
-  },
-  "account": {
-    "menu": "Account menu",
-    "switchTeam": "Switch team",
-    "team": "Team"
-  },
-  "focus": {
-    "turnOn": "Turn on focus mode",
-    "turnOff": "Turn off focus mode"
-  },
   "creation": {
     "openMenu": "Open creation menu",
     "closeMenu": "Close create menu",
@@ -50,15 +32,5 @@
     "skip": "Skip this version",
     "remindTomorrow": "Remind me tomorrow",
     "update": "Update"
-  },
-  "connection": {
-    "title": "Can’t reach {app}",
-    "description": "Check your connection, or try again in a minute.",
-    "retry": "Retry",
-    "retrying": "Connecting…"
-  },
-  "recovery": {
-    "title": "Nessie could not load.",
-    "retry": "Try again"
   }
 }

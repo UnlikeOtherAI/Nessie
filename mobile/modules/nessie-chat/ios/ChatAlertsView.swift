@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor struct ChatAlertsView: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
-  let navigate: (String) -> Void
+  let action: ChatAction
 
   @State private var alerts: [ChatValue] = []
   @State private var unreadOnly = false
@@ -18,8 +18,10 @@ import SwiftUI
   @State private var acceptingInviteID: String?
   @State private var inviteErrors: [String: String] = [:]
   @State private var problem: String?
+  /// Later pages are loaded; a live read of the first keeps them.
+  @State private var paged = false
 
-  @MainActor private func load(append: Bool = false) async {
+  @MainActor private func load(append: Bool = false, live: Bool = false) async {
     if append && (loadingMore || nextCursor == nil) { return }
     if append { loadingMore = true }
     defer { if append { loadingMore = false } }
@@ -29,8 +31,8 @@ import SwiftUI
     if append, let cursor = nextCursor { path += "&cursor=" + cursor }
     let requestPath = path
     do {
-      async let alertsTask = api.page(requestPath)
-      async let summaryTask = try? api.get("/api/v1/messaging/alerts/summary")
+      async let alertsTask = api.page(requestPath, forceNetwork: true)
+      async let summaryTask = try? api.get("/api/v1/messaging/alerts/summary", forceNetwork: true)
       let page = try await alertsTask
       if let summary = await summaryTask, summary != .null {
         unreadCount = summary["unreadCount"].count
@@ -38,13 +40,18 @@ import SwiftUI
       try Task.checkCancellation()
       guard filterUnread == unreadOnly else { return }
       var seen = Set<String>()
-      alerts = ((append ? alerts : []) + page["data"].items).filter { seen.insert($0.id).inserted }
-      let meta = page["meta"]
-      hasMore = meta["hasMore"].yes
-      nextCursor = hasMore && !meta["nextCursor"].text.isEmpty ? meta["nextCursor"].text : nil
+      let keeps = live && paged
+      let ordered = keeps ? page["data"].items + alerts : (append ? alerts : []) + page["data"].items
+      alerts = ordered.filter { seen.insert($0.id).inserted }
+      if !keeps {
+        let meta = page["meta"]
+        hasMore = meta["hasMore"].yes
+        nextCursor = hasMore && !meta["nextCursor"].text.isEmpty ? meta["nextCursor"].text : nil
+        paged = append
+      }
       loaded = true
       problem = nil
-    } catch where !Task.isCancelled && filterUnread == unreadOnly {
+    } catch where !Task.isCancelled && filterUnread == unreadOnly && !live {
       problem = L("Alerts could not be loaded.")
       loaded = true
     } catch {}
@@ -74,13 +81,18 @@ import SwiftUI
     Task {
       defer { acceptingInviteID = nil }
       do {
-        _ = try await api.get(
+        let joined = try await api.get(
           "/api/v1/identity/team/invitations/" + inviteID + "/accept", "POST",
           [
             "organizationId": invite["organizationId"].text,
             "teamId": invite["teamId"].text,
           ])
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+        // The address an accepted invitation has everywhere: the app opens the team.
+        action(
+          "navigate",
+          "/login?uoa_invite_org=" + ClientsLink.segment(joined["organizationId"].text)
+            + "&uoa_invite_team=" + ClientsLink.segment(joined["teamId"].text))
         await load()
       } catch {
         inviteErrors[alertID] = L("Could not accept this invitation. Try again.")
@@ -97,11 +109,20 @@ import SwiftUI
       unreadCount = max(0, unreadCount - 1)
     }
     if let destination = ChatAlertRoute.destination(alert) {
-      navigate(destination)
+      action("navigate", destination)
     }
   }
 
+  private var reminder: BillingNotice? {
+    BillingNotice(palette.values["billingReminder"], locale: palette.contentLocale)
+  }
+
   var body: some View {
+    let reminder = self.reminder
+    // The reminder says these already, and with what to do about them.
+    let shown = alerts.filter {
+      $0["kind"].text != "billing_attention" || reminder?.covers.contains($0["billingAttention"].text) != true
+    }
     VStack(spacing: 0) {
       HStack(spacing: 8) {
         Button {
@@ -130,6 +151,10 @@ import SwiftUI
       Divider().overlay(palette.divider)
 
       List {
+        if let reminder {
+          BillingReminder(notice: reminder, action: action)
+            .listRowBackground(palette.surface).listRowSeparator(.hidden)
+        }
         if let problem {
           Button(problem + " · " + L("Try again")) { Task { await load() } }
             .foregroundStyle(palette.danger)
@@ -137,13 +162,13 @@ import SwiftUI
         } else if !loaded {
           ProgressView().tint(palette.link).frame(maxWidth: .infinity)
             .listRowBackground(palette.surface)
-        } else if alerts.isEmpty {
+        } else if shown.isEmpty, reminder == nil {
           Text(L(unreadOnly ? "No unread alerts" : "No alerts yet"))
             .foregroundStyle(palette.textMuted)
             .listRowBackground(palette.surface)
         }
 
-        ForEach(alerts, id: \.id) { alert in
+        ForEach(shown, id: \.id) { alert in
           let unread = alert["readAt"] == .null
           let invite = alert["kind"].text == "team_invitation" ? alert["metadata"] : .null
           VStack(alignment: .leading, spacing: 6) {
@@ -154,7 +179,7 @@ import SwiftUI
                   .frame(width: 8, height: 8)
                   .padding(.top, 6)
                 VStack(alignment: .leading, spacing: 4) {
-                  Text(describe(alert))
+                  Text(Self.describe(alert))
                     .font(.subheadline.weight(unread ? .semibold : .regular))
                     .foregroundStyle(unread ? palette.text : palette.textMuted)
                     .multilineTextAlignment(.leading)
@@ -205,11 +230,21 @@ import SwiftUI
     .background { palette.surface.ignoresSafeArea(edges: .bottom) }
     .task(id: [api.owner, String(unreadOnly)]) { await load() }
     .refreshable { await load() }
+    .followsPersonEvents(api, PersonEventNames.alerts) { await load(live: true) }
   }
 }
 
-private extension ChatAlertsView {
-  func describe(_ alert: ChatValue) -> String {
+extension ChatAlertsView {
+  private static func provider(_ code: String) -> String {
+    switch code {
+    case "whatsapp": "WhatsApp"
+    case "email": L("Email")
+    default: code.capitalized
+    }
+  }
+
+  /// The sentence an alert is shown as, here and on the family's Home.
+  static func describe(_ alert: ChatValue) -> String {
     let kind = alert["kind"].text
     let actor = alert["actorDisplayName"].text.isEmpty ? L("Someone") : alert["actorDisplayName"].text
     switch kind {
@@ -222,7 +257,8 @@ private extension ChatAlertsView {
       return L("A safeguarding case is waiting for review")
     case "sms_application_decision":
       let status = alert["smsApplicationDecision"]["status"].text
-      let country = alert["smsApplicationDecision"]["country"].text
+      let code = alert["smsApplicationDecision"]["country"].text
+      let country = chatLocale().localizedString(forRegionCode: code) ?? code
       switch status {
       case "approved": return String(format: L("Your %@ SMS number application was approved — choose a number"), country)
       case "rejected": return String(format: L("Your %@ SMS number application was rejected — see why"), country)
@@ -273,7 +309,24 @@ private extension ChatAlertsView {
         ? String(format: L("You’re invited to %@"), target)
         : String(format: L("%@ invited you to %@"), invitedBy, target)
     case "trigger_health":
-      return L("A scheduled task stopped running")
+      let failure: String? = switch alert["scheduledTriggerFailure"].text {
+      case "agent_run_failed": L("The scheduled agent run failed.")
+      case "workflow_run_failed": L("The scheduled workflow run failed.")
+      case "delivery_failed": L("The schedule could not start after its final delivery attempt.")
+      default: nil
+      }
+      guard let failure else { return L("A scheduled task stopped running") }
+      return failure + " " + L("Fix the error, then select Resume.")
+    case "deep_crm_tools_changed":
+      let team = alert["deepCrmTeamName"].text
+      return team.isEmpty
+        ? L("DeepCRM added or changed tools that need a grant")
+        : String(format: L("DeepCRM added or changed tools for %@ that need a grant"), team)
+    case "deep_crm_sync_health":
+      let team = alert["deepCrmTeamName"].text
+      return team.isEmpty
+        ? L("DeepCRM sync needs you to sign in again")
+        : String(format: L("DeepCRM sync for %@ needs you to sign in again"), team)
     case "trigger_machine_access":
       let trigger = alert["triggerName"].text.isEmpty ? L("A ticket trigger") : alert["triggerName"].text
       return String(format: L("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"), trigger)
@@ -292,9 +345,15 @@ private extension ChatAlertsView {
       let customer = s["customerLabel"].text
       switch s["reason"].text {
       case "channel_needs_reconnecting":
-        return String(format: L("%@ on %@ needs reconnecting"), channel, s["provider"].text.capitalized)
+        return String(format: L("%@ on %@ needs reconnecting"), channel, provider(s["provider"].text))
       case "service_paused":
         return String(format: L("A service on %@ stopped: whoever saved it no longer manages the channel. A manager saves it again to resume it"), channel)
+      case "website_chat_busy":
+        return String(
+          format: L("%@: today’s automatic replies reached your alert number. The agent keeps answering"), channel)
+      case "nessie_support_report":
+        return String(
+          format: L("%@ reported a problem to Nessie Support"), customer.isEmpty ? L("a customer") : customer)
       case "agent_needs_help":
         return customer.isEmpty
           ? String(format: L("%@ needs help with a customer"), agent)

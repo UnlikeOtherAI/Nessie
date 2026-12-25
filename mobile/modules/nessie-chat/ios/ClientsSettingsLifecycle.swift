@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 private let salesMarks = ["uncontacted", "cold", "prospect", "client", "rejected", "cancelled", "other"]
@@ -10,6 +11,8 @@ private let shippedSalesText: [String: [String: String]] = [
   "cancelled": ["label": "Cancelled", "instruction": "A previously agreed sale, service or engagement was called off."],
   "other": ["label": "Other", "instruction": "The relationship clearly falls outside the other stages. Uncertainty alone is insufficient."],
 ]
+/// The colours the stages ship with, in the order of `salesMarks`.
+private let shippedSalesColours = ["#88929e", "#54a9ed", "#eb9742", "#54b87a", "#d57578", "#a48acc", "#829b9e"]
 private func salesText(_ key: String) -> String { settingsText("commsOutbox.sales." + key) }
 
 private struct SalesStageDraft: Equatable, Identifiable {
@@ -19,17 +22,7 @@ private struct SalesStageDraft: Equatable, Identifiable {
   var mark: String
   var color: String
   var id: String { key }
-  var face: String {
-    switch mark {
-    case "uncontacted": return "🙂"
-    case "cold": return "😐"
-    case "prospect": return "😉"
-    case "client": return "😁"
-    case "rejected": return "☹️"
-    case "cancelled": return "😢"
-    default: return "😶"
-    }
-  }
+  var stage: NessieStage { clientsStage(key: key, mark: mark, color: color) }
   var json: [String: String] {
     ["key": key, "label": label.trimmingCharacters(in: .whitespacesAndNewlines),
      "instruction": instruction.trimmingCharacters(in: .whitespacesAndNewlines), "color": color, "mark": mark]
@@ -88,7 +81,7 @@ struct SettingsLifecycle: View {
           ForEach(current) { stage in
             Section { Text(stage.display("instruction")) } header: {
               HStack {
-                Text(stage.face).accessibilityLabel(salesText("marks." + stage.mark))
+                NessieStageMark(stage.stage, label: salesText("marks." + stage.mark))
                 Text(stage.display("label")).foregroundStyle(stage.tint)
               }
             }
@@ -98,15 +91,20 @@ struct SettingsLifecycle: View {
             let id = stage.key
             Section {
               TextField(salesText("name"), text: Binding(get: { stage.display("label") }, set: { stage.label = $0 }))
-              Picker(salesText("face"), selection: $stage.mark) {
-                ForEach(salesMarks, id: \.self) { Text(salesText("marks." + $0)).tag($0) }
-              }
-              ColorPicker(salesText("color"), selection: Binding(get: { stage.tint }, set: { color in
-                var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-                if UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a) {
-                  stage.color = String(format: "#%02x%02x%02x", Int((255*r).rounded()), Int((255*g).rounded()), Int((255*b).rounded()))
-                }
-              }), supportsOpacity: false)
+              ClientsStageMarkPicker(
+                title: salesText("face"), value: stage.mark,
+                options: salesMarks.map {
+                  ClientsStageOption(
+                    value: $0, name: salesText("marks." + $0),
+                    stage: clientsStage(key: id, mark: $0, color: stage.color))
+                },
+                onPick: { stage.mark = $0 })
+              NessieColorPicker(
+                salesText("color"), value: stage.color,
+                swatches: zip(salesMarks, shippedSalesColours).map {
+                  NessieSwatch($1, name: salesText("marks." + $0))
+                },
+                onChange: { stage.color = $0 })
               TextField(salesText("guidance"), text: Binding(get: { stage.display("instruction") }, set: { stage.instruction = $0 }), axis: .vertical)
               Button(salesText("up")) { move(id, -1) }.disabled(rows.first?.key == id)
               Button(salesText("down")) { move(id, 1) }.disabled(rows.last?.key == id)

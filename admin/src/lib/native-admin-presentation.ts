@@ -1,3 +1,8 @@
+import { normaliseHex } from '@nessie/schemas'
+import type { BrandMarkName } from './brand-marks'
+import type { DiffLine } from './line-diff'
+import type { PageHelpTopic } from './page-help-topics'
+
 /** Native controls hold only opaque command numbers. Their handlers stay with the
  * mounted data source and cannot be invoked by another route, team or revision. */
 export type Command = () => void
@@ -16,11 +21,25 @@ type Secret = Omit<Field, 'kind' | 'run' | 'value'> & { kind: 'secret'; value?: 
 type Submission = { kind: 'submit'; label: string; form: string; run: (values: FormValues) => void
   primary?: boolean; danger?: boolean; disabled?: boolean }
 type Choice = { id: string; label: string; run: Command; danger?: boolean }
+type DrawingBox = { x: number; y: number; width: number; height: number }
+/**
+ * A small square picture the app paints itself, on a grid of `size` units: flat colours, and images fitted
+ * whole into the middle of their box. Only for an app whose shell says `drawsPictures`.
+ */
+export type AdminDrawing = { size: number; layers: (DrawingBox & ({ fill: string } | { image: string }))[] }
+/** The part of the chosen photo that is kept: 1 to 3 times larger, and 0 to 1 across what is cut off. */
+export type PictureCrop = { zoom: number; x: number; y: number }
 export type AdminItem = { id: string } & (
-  | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; run?: Command; danger?: boolean; choices?: Choice[] }
+  | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; drawing?: AdminDrawing
+    /** A service's own mark, which the app draws from its library, in place of a picture. */
+    mark?: BrandMarkName
+    /** A changed text, line by line. An app that cannot draw it shows `detail`, which says the same with signs. */
+    diff?: DiffLine[]
+    run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
   | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar' | 'themeArchive' | 'workflowFile';
      checked?: boolean; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
+    crop?: PictureCrop
     error: string; run: (receipt: unknown) => void }
   | { kind: 'keyReveal' | 'webhookSecret'; label: string; words: Record<string, string> }
   | { kind: 'pushUpload'; label: string; words: Record<string, string>
@@ -31,13 +50,17 @@ export type AdminItem = { id: string } & (
     run: (receipt: unknown) => void }
   | { kind: 'switchRow'; label: string; detail?: string; checked: boolean; run?: Command }
   | { kind: 'clock'; dateOnly?: boolean; label: string; value: string; run: (milliseconds: number) => void }
+  /** A colour picker. `value` is `#rrggbb`, and so is what comes back. */
+  | { kind: 'colour'; label: string; value: string; disabled?: boolean; run: (colour: string) => void }
   | Field | Secret | Submission
-  | { kind: 'imagePreview'; label: string; value: string }
+  | { kind: 'imagePreview'; label: string; value?: string; drawing?: AdminDrawing }
   | { kind: 'mailBody'; value: string; html?: string; checked: boolean; label?: string; detail?: string }
   | { kind: 'mailFile'; fileId: string; mime: string; sizeBytes: string; label: string }
   | { kind: 'markdown'; value: string }
   | { kind: 'message'; label: string; meta: string; value: string; copy: string }
-  | { kind: 'code'; label: string; value: string; sensitive?: boolean; copy: string; copied: string }
+  | { kind: 'code'; label: string; value: string; sensitive?: boolean; copy: string; copied: string
+    /** `value` as a comparison. An app that cannot draw one shows `value`, which has the signs written in. */
+    diff?: DiffLine[] }
   | { kind: 'workflowCanvas'; diagram: { nodes: object[]; links: object[] }; words: Record<string, string>
     disabled: boolean; checked: boolean; run: (receipt: unknown) => void }
   | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }
@@ -51,6 +74,8 @@ export type AdminScreen = {
   title: string; items: AdminItem[]; sheet?: AdminSheet
   /** Reuse the installed session views with the original address, grant and back stack. */
   sessionView?: 'catalog' | 'detail'
+  /** Only where the address does not say which written help the page has (`facades/page-help`). */
+  helpTopic?: PageHelpTopic
 }
 export type AdminPublisher = { publish: (screen: AdminScreen) => void }
 
@@ -135,13 +160,17 @@ export class AdminPresentation implements AdminPublisher {
         const milliseconds = Number(payload)
         if (Number.isFinite(new Date(milliseconds).getTime())) item.run(milliseconds)
       }) }
+      if (item.kind === 'colour') return { ...item, run: actions.push(payload => {
+        const colour = payload ? normaliseHex(payload) : null
+        if (colour) item.run(colour)
+      }) }
       if (isField(item) && item.run) return { ...item,
         run: actions.push(payload => submitForm(items, item, payload)) }
       if (item.kind === 'submit') return { ...item, run: actions.push(payload => submitForm(items, item, payload)) }
       return item
     })
     const wire = JSON.stringify({
-      title: screen.title, sessionView: screen.sessionView, items: screen.sheet
+      title: screen.title, sessionView: screen.sessionView, helpTopic: screen.helpTopic, items: screen.sheet
         ? JSON.parse(JSON.stringify(screen.items, (_key, value: unknown) => typeof value === 'function' ? 0 : value))
         : controls(screen.items),
       sheet: screen.sheet && { ...screen.sheet, items: controls(screen.sheet.items) },
@@ -149,6 +178,16 @@ export class AdminPresentation implements AdminPublisher {
     this.actions = actions
     if (wire === this.wire) return
     this.wire = wire
+    this.revision++
+    this.send?.(this.snapshot())
+  }
+
+  /**
+   * Says that the screen was read again and nothing in it changed. `publish` sends a screen only when it
+   * changes, and the reader that asked for the read (pull to refresh on a phone) waits for a newer one.
+   * The commands keep their numbers: the screen is the same.
+   */
+  reread() {
     this.revision++
     this.send?.(this.snapshot())
   }

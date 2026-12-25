@@ -4,7 +4,7 @@
 
 **Native Admin.** Follow the [route inventory and focused checks](../done/2026-12-21-native-admin.md#focused-checks) for shell admission, Android and iOS.
 
-**Android phones and tablets.** Use the [Compose launch and route checks](android-compose-pages.md) for WebView deferral, scoped grants, Channels, Clients, Calendar, Mail and Dev.
+**Android phones and tablets.** Use the [Compose launch and route checks](android-compose-pages.md) for launch, scoped grants, Channels, Clients, Calendar, Mail and Dev.
 
 **Shared document links.** Run `pnpm --filter @nessie/admin test:ui:shared-document` for the Share states, policy controls, list and capability path. Run `pnpm --filter @nessie/admin test:e2e:shared-document` locally at 1280 and 390 px for host binding, cross-origin playback under the shipped media policy, recipient recovery, copy, revocation and the organisation lock. Set `SHARED_DOCUMENT_EVIDENCE_DIR` outside the checkout.
 

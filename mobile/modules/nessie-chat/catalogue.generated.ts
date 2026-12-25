@@ -233,6 +233,10 @@ export type MenuEntry = {
   badge?: string
   badgeLabel?: string
   icon?: string
+  mark?: string
+  face?: string
+  tone?: string
+  color?: string
   avatar?: string
   glyph?: string
   expanded?: boolean

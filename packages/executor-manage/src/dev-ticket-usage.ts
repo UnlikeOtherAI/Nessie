@@ -83,7 +83,8 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
   for (const environment of environments) {
     const threads = due.filter(row => row.environmentId === environment.id).slice(0, T3_THREAD_USAGE_THREADS_MAX)
     if (!threads.length || !await proven(environment)) continue
-    await tx.devUsageThread.updateMany({ where: { id: { in: threads.map(row => row.id) } }, data: { requestedAt: now } })
+    const ids = threads.map(row => row.id)
+    await tx.devUsageThread.updateMany({ where: { id: { in: ids } }, data: { requestedAt: now } })
     return { environmentId: environment.remoteEnvironmentId, threadIds: threads.map(row => row.threadId) }
   }
   return undefined

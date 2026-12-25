@@ -47,6 +47,7 @@ struct PayrollTerms: View {
 }
 
 private struct PayrollTermsEditor: View {
+  @Environment(\.financeLeave) private var leave
   let scope: PayrollScope
   let person: ChatValue
   let correction: Bool
@@ -75,7 +76,8 @@ private struct PayrollTermsEditor: View {
     NessieSection(payrollCopy("whatHappened")) {
       if !active.isEmpty {
         paySelect("termsChangeType", Binding(get: { correction ? "terms" : "dated" }, set: {
-          scope.open(path + "?change=" + $0)
+          let next = path + "?change=" + $0
+          if let leave { leave.go { scope.open(next) } } else { scope.open(next) }
         }), [NessieOption("dated", payrollCopy("termsDated")), NessieOption("terms", payrollCopy("termsFix"))])
       }
       if correction {
@@ -175,6 +177,6 @@ private struct PayrollTermFields: View {
         guard let command, valid() else { return }
         scope.save(command, checking: valid) { scope.open(peopleRoot + "/" + person + "?reviewTerm=" + $0) }
       }.disabled(command == nil)
-    }
+    }.financeUnsaved(values.contains { $0.value != basis[$0.key].text })
   }
 }

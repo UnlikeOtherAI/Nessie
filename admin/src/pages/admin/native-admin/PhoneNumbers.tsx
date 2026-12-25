@@ -69,7 +69,6 @@ export default function PhoneNumbers({ publish }: AdminPublisher) {
         key={application.id} application={application} close={() => select(null)} />
     }
   }
-  items.push({ id: 'help', kind: 'row', label: t('howItWorks'), detail: t('help.numbers') })
   return <AdminContent {...screen} />
 }
 
@@ -113,7 +112,6 @@ function CallUsage(screen: Frame) {
         t('callUsageCredits') + ' ' + row.phoneCredits, !!row.unsettledCalls && t('callUsagePending', { count: row.unsettledCalls })]
         .filter(Boolean).join('\n') })
   })
-  items.push({ id: 'cost', kind: 'notice', label: t('callUsageModelCharges') },
-    { id: 'help', kind: 'row', label: t('howItWorks'), detail: t('help.numbers') })
+  items.push({ id: 'cost', kind: 'notice', label: t('callUsageModelCharges') })
   return <AdminContent {...screen} items={items} />
 }

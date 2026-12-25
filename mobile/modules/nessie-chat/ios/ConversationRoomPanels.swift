@@ -46,12 +46,14 @@ struct ConversationAutomationsPanel: View {
   @MainActor private func load() async {
     do {
       let list = try await api.get(
-        "/api/v1/workflows/workflow-installations?channelId=" + channelID + "&limit=100").items
-      let templates = (try? await api.get("/api/v1/workflows?limit=100").items) ?? []
+        "/api/v1/workflows/workflow-installations?channelId=" + channelID + "&limit=100", forceNetwork: true).items
+      let templates = (try? await api.get("/api/v1/workflows?limit=100", forceNetwork: true).items) ?? []
       names = Dictionary(templates.map { ($0.id, $0.label) }, uniquingKeysWith: { first, _ in first })
       installations = list
       for installation in list {
-        if let runs = try? await api.get("/api/v1/workflows/workflow-installations/" + installation.id + "/runs"),
+        if let runs = try? await api.get(
+          "/api/v1/workflows/workflow-installations/" + installation.id + "/runs",
+          forceNetwork: true),
           let first = runs.items.first
         {
           lastRuns[installation.id] = first
@@ -59,7 +61,10 @@ struct ConversationAutomationsPanel: View {
       }
       loaded = true
       problem = nil
-    } catch where !Task.isCancelled { problem = error.localizedDescription } catch {}
+    } catch where !Task.isCancelled {
+      if chatAccessLost(error) { (installations, lastRuns) = ([], [:]) }
+      problem = error.localizedDescription
+    } catch {}
   }
 
   @MainActor private func change(_ installation: ChatValue, message: String, _ work: @escaping () async throws -> Void) {
@@ -136,15 +141,6 @@ struct ConversationAgentsPanel: View {
   let context: ConversationContext
   let navigate: (String) -> Void
 
-  private func statusColor(_ agent: ChatValue) -> Color {
-    switch agent["status"].text {
-    case "error": return palette.danger
-    case "executing", "thinking": return palette.link
-    case "waiting_approval", "waiting_input": return palette.warning
-    default: return palette.textMuted
-    }
-  }
-
   var body: some View {
     List {
       ForEach(context.boundAgents, id: \.self) { agent in
@@ -156,16 +152,15 @@ struct ConversationAgentsPanel: View {
               size: 32
             )
             .overlay(alignment: .bottomTrailing) {
-              Circle().fill(statusColor(agent)).frame(width: 10, height: 10)
+              Circle().fill(agentStatusColor(agent["status"].text, palette)).frame(width: 10, height: 10)
                 .overlay(Circle().stroke(palette.surface, lineWidth: 1.5))
                 .offset(x: 2, y: 2)
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
               Text(agent["name"].text).foregroundStyle(palette.text)
-              if !agent["role"].text.isEmpty {
-                Text(agent["role"].text).font(.caption).foregroundStyle(palette.textMuted)
-              }
+              Text([agent["role"].text, agentScopeBadge(agent)].filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.caption).foregroundStyle(palette.textMuted)
             }
             Spacer()
             Image(systemName: "chevron.right").font(.caption).foregroundStyle(palette.textMuted)

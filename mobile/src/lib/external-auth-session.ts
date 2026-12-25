@@ -5,11 +5,11 @@ import {
   externalAuthErrorResult,
   mapExternalAuthSessionResult,
   type ExternalAuthTerminalResult,
-} from './external-auth-delivery'
+} from './external-auth-result'
 
-// `callbackUrl` is the return the page asked the provider for
-// (`externalAuthSessionCallbackUrl`): ASWebAuthenticationSession captures its
-// scheme, and Custom Tabs hands it to whichever app owns the scheme.
+// `callbackUrl` is the return the provider was asked for:
+// ASWebAuthenticationSession captures its scheme, and Custom Tabs hands it to
+// whichever app owns the scheme.
 export const completeExternalAuth = async (
   authorizeUrl: string,
   callbackUrl: string,

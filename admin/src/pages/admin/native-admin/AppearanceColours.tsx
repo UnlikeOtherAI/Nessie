@@ -1,9 +1,9 @@
 import { customThemeColour, customThemeNavigation, type CustomThemeUpload } from '@nessie/schemas'
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useThemeUpload } from '../../../components/features/settings/UploadThemeDialog'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import type { AdminItem, AdminSheet } from '../../../lib/native-admin-presentation'
+import type { AdminDrawing, AdminItem, AdminSheet } from '../../../lib/native-admin-presentation'
 import { saveDownloadBlob } from '../../../lib/uploads'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
@@ -11,25 +11,7 @@ import { useColourChoices } from '../../settings/appearance/ColoursPanel'
 import type { AccountFrame } from './AccountSection'
 import { AdminContent } from './AdminContent'
 import { readAdminFile } from './AdminFile'
-
-// Render the same palette as the theme picker into the list's small image slot.
-export function swatch(colors?: readonly (string | undefined)[]) {
-  if (!colors?.[0]) return
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 64
-  const pen = canvas.getContext('2d')
-  if (!pen) return
-  pen.fillStyle = colors[0]
-  pen.fillRect(0, 0, 64, 64)
-  pen.fillStyle = colors[3] ?? colors[0]
-  pen.fillRect(20, 0, 44, 64)
-  pen.fillStyle = colors[2] ?? colors[0]
-  pen.fillRect(26, 18, 26, 4)
-  pen.fillRect(26, 26, 16, 4)
-  pen.fillStyle = colors[1] ?? colors[0]
-  pen.fillRect(26, 36, 24, 10)
-  return canvas.toDataURL()
-}
+import { swatch, usePaintedPictures } from './drawings'
 
 export function Colours(frame: AccountFrame) {
   const { t, choices, chosen, setTheme, canManage, settings, setScope, scope, updateDefault, defaults, label, removable,
@@ -39,8 +21,7 @@ export function Colours(frame: AccountFrame) {
   const items: AdminItem[] = [...frame.items, { id: 'choose', kind: 'row',
     label: t('appearance.theme.choose'), detail: t('appearance.theme.chooseDescription') }]
   for (const choice of choices) {
-    const portrait = swatch(choice.colors)
-    items.push({ id: 'theme-' + choice.value, kind: 'row', label: choice.label, avatar: !!portrait, portrait,
+    items.push({ id: 'theme-' + choice.value, kind: 'row', label: choice.label, ...swatch(choice.colors),
       meta: choice.value === chosen ? '✓' : undefined, run: () => setTheme(choice.value) })
   }
   let sheet: AdminSheet | undefined
@@ -92,40 +73,19 @@ export function Colours(frame: AccountFrame) {
 
 // The native tile fills a square. Fit the complete marks on the theme's own sidebar
 // colour first, so even a wide wordmark is visible and a transparent logo has contrast.
-async function themeTile(preview: CustomThemeUpload) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 160
-  const pen = canvas.getContext('2d')
-  if (!pen || !preview.logos) return
-  pen.fillStyle = customThemeColour(customThemeNavigation(preview.manifest).colors.rail)
-  pen.fillRect(0, 0, canvas.width, canvas.height)
+function themeTile(preview: CustomThemeUpload): AdminDrawing | undefined {
+  if (!preview.logos) return
   const { organization, team } = preview.logos
   const paired = !!(team && organization)
+  const layers: AdminDrawing['layers'] = [{ x: 0, y: 0, width: 160, height: 160,
+    fill: customThemeColour(customThemeNavigation(preview.manifest).colors.rail) }]
   for (const logo of [team, organization]) {
     if (!logo) continue
-    const image = new Image()
-    image.src = 'data:image/png;base64,' + logo.data
-    await image.decode()
-    const scale = Math.min(144 / image.naturalWidth, (paired || logo === team ? 64 : 128) / image.naturalHeight)
-    const width = image.naturalWidth * scale
-    const height = image.naturalHeight * scale
+    const height = paired || logo === team ? 64 : 128
     const centre = paired ? (logo === team ? 46 : 114) : 80
-    pen.drawImage(image, (canvas.width - width) / 2, centre - height / 2, width, height)
+    layers.push({ x: 8, y: centre - height / 2, width: 144, height, image: 'data:image/png;base64,' + logo.data })
   }
-  return canvas.toDataURL('image/png').split(',')[1]
-}
-
-function useThemeTile(preview: CustomThemeUpload | null) {
-  const [tile, setTile] = useState<{ preview: CustomThemeUpload; value: string }>()
-  useEffect(() => {
-    if (!preview?.logos) return
-    let active = true
-    void themeTile(preview).then(value => {
-      if (active && value) setTile({ preview, value })
-    }).catch(() => { /* The palette remains available if a logo cannot be decoded. */ })
-    return () => { active = false }
-  }, [preview])
-  return tile && tile.preview === preview ? tile.value : undefined
+  return { size: 160, layers }
 }
 
 type UploadProps = AccountFrame & { canManageTeam: boolean; canManageOrganization: boolean; close: () => void }
@@ -137,7 +97,11 @@ function Upload({ close, canManageTeam, canManageOrganization, ...frame }: Uploa
   const [downloading, wait] = useState(false)
   const { operations, choose, submit, error, setError, reading, preview, manifest, scope,
     setScope, makeDefault, setMakeDefault } = useThemeUpload(canManageTeam, canManageOrganization, close)
-  const tile = useThemeTile(preview)
+  const marks = useMemo(() => {
+    const tile = preview && themeTile(preview)
+    return tile ? { tile } : null
+  }, [preview])
+  const { tile } = usePaintedPictures(marks)
   const busy = operations.upload.isPending || !!attempt || reading || downloading
   const example = async () => {
     wait(true)
@@ -167,9 +131,10 @@ function Upload({ close, canManageTeam, canManageOrganization, ...frame }: Uploa
   ]
   if (manifest) {
     const colors = customThemeNavigation(manifest).colors
-    items.push({ id: 'manifest', kind: 'row', label: manifest.name, avatar: true,
-      portrait: swatch([colors.rail, colors.accent, colors.tx].map(value => customThemeColour(value))) })
-    if (tile) items.push({ id: 'logos', kind: 'imagePreview', label: manifest.name, value: tile })
+    items.push({ id: 'manifest', kind: 'row', label: manifest.name,
+      ...swatch([colors.rail, colors.accent, colors.tx].map(value => customThemeColour(value))) })
+    if (tile) items.push({ id: 'logos', kind: 'imagePreview', label: manifest.name,
+      drawing: tile.drawing, value: tile.portrait?.split(',')[1] })
   }
   if (!busy) {
     if (canManageOrganization && canManageTeam) items.push({ id: 'target', kind: 'chips',

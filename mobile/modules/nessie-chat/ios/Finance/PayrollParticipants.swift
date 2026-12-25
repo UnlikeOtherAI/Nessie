@@ -93,7 +93,7 @@ struct PayrollParticipation: View {
           NessieNotice(payrollCopy("changed"))
         } else {
           if excluding { exclusion }
-          payField("decisionNote", $reason)
+          payField("decisionNote", $reason).financeUnsaved(!reason.isEmpty || !category.isEmpty)
           NessieButton(title, variant: .primary) { save(version) }
             .disabled(!validSetupText(reason, limit: 250) || (excluding && reviewed == .null && category.isEmpty))
         }

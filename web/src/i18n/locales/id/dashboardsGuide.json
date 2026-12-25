@@ -69,7 +69,8 @@
     "after": [
       "Susunan tersimpan di akhir setiap seretan atau perubahan ukuran: baris di bawah judul menampilkan <strong>Menyimpan…</strong>, lalu <strong>Tersimpan</strong>. <strong>Selesai</strong> hanya keluar dari mode edit, jadi tidak ada yang perlu disimpan atau dibuang. Jika orang lain mengubah dasbor saat Anda sedang mengaturnya, baris itu menyebutkan <strong>Diperbarui oleh orang lain baru saja</strong> dan dasbor dimuat ulang dengan perubahan mereka.",
       "Sebuah dasbor menyimpan susunan terpisah untuk layar lebar, sedang, dan lebar ponsel. Anda mengatur yang sedang Anda lihat.",
-      "Dasbor yang dibuka di samping percakapan diatur dengan cara yang sama, dengan <strong>Edit tata letak</strong> dan <strong>Selesai</strong>."
+      "Dasbor yang dibuka di samping percakapan diatur dengan cara yang sama, dengan <strong>Edit tata letak</strong> dan <strong>Selesai</strong>.",
+      "Aplikasi ponsel dan tablet juga dapat menata dasbor: pilih <strong>Edit</strong> di menu kanan atas, lalu seret widget dari gagangnya atau gunakan pilihan pindah dan ukuran di menunya. Ponsel menampilkan satu kolom, tempat Anda mengubah urutan dan tinggi widget; di layar yang lebih lebar Anda juga dapat mengubah lebarnya dan menjejerkannya."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Pilih <strong>Tambahkan widget</strong>. Widget muncul di bagian bawah dasbor; seret ke tempat yang seharusnya."
     ],
     "after": [
-      "Panel menambahkan widget dalam bentuk paling sederhana dan menggunakan sumber yang sudah ada. Untuk menghubungkan sumber baru, mengubah atau menghapus widget, atau menambahkan perbandingan dengan periode sebelumnya, garis tren pada kartu, kolom sebagai pengganti garis, atau chip status dalam tabel, mintalah kepada Perancang Dasbor."
+      "Panel menambahkan widget dalam bentuk paling sederhana dan menggunakan sumber yang sudah ada. Untuk menghubungkan sumber baru, mengubah atau menghapus widget, atau menambahkan perbandingan dengan periode sebelumnya, garis tren pada kartu, kolom sebagai pengganti garis, atau chip status dalam tabel, mintalah kepada Perancang Dasbor. Di aplikasi ponsel dan tablet, Anda juga dapat mengubah atau menghapus widget sendiri: saat mengedit dasbor, pilih <strong>Edit</strong> atau <strong>Hapus</strong> di menu widget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Periksa perubahan pada dasbor",
     "steps": [
-      "Buka dasbor lalu pilih <strong>Riwayat</strong>.",
+      "Buka dasbor lalu pilih <strong>Riwayat</strong>. Di aplikasi ponsel dan tablet, pilih <strong>Versi</strong> di menu kanan atas.",
       "Di bagian <strong>Versi</strong>, periksa kapan dasbor berubah, apa yang berubah, dan apakah agen yang membuat perubahan."
     ],
     "after": [

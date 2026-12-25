@@ -4,6 +4,12 @@ import SwiftUI
 private let proposalStates = ["pending": "statusPending", "completed": "statusApproved",
                               "declined": "statusRejected", "cancelled": "statusCancelled", "expired": "statusExpired"]
 
+private struct RefusedDecision {
+  let id: String
+  let asked: String
+  let text: String
+}
+
 struct FinanceProposalFeed<Review: View>: View {
   let session: FinanceSession
   let path: String
@@ -18,9 +24,11 @@ struct FinanceProposalFeed<Review: View>: View {
   var include: (ChatValue) -> Bool = { _ in true }
   var declaration: (ChatValue) -> ChatValue? = { _ in nil }
   var mail = false
+  /// The web's sentence for a refusal where this area has its own; without one, the cash words.
+  var refusal: ((Int) -> String)?
   @ViewBuilder let review: (ChatValue, @escaping () -> Bool) -> Review
   @State private var busy = false
-  @State private var uncertain: String?
+  @State private var failure: RefusedDecision?
 
   var body: some View {
     FinanceRead(session: session, load: load) { rows, valid, reload in
@@ -28,13 +36,20 @@ struct FinanceProposalFeed<Review: View>: View {
         let allowed = { valid() && current() }
         let status = row["status"].text
         NessieNotice(statusName(status), title: label(row)).nessiePageMargin()
+        if status == "pending" {
+          let ends = financeCopy("emailTriggerReplies.expires") + " " + financeInstant(row["expiresAt"].text)
+          NessieNotice(ends).nessiePageMargin()
+        }
         if mail && ["dispatching", "delivery_unknown"].contains(status) {
           NessieButton(deliveryCopy("check"), action: reload).nessiePageMargin()
+        }
+        // A decision that did take after all needs no words about why it did not.
+        if let failure, failure.id == row.id, failure.asked != status {
+          NessieNotice(failure.text, tone: .warning).nessiePageMargin()
         }
         review(row, allowed)
         if status == "pending" {
           VStack(alignment: .leading, spacing: NessieSpace.s16) {
-            if uncertain != nil { NessieNotice(financeCopy("employee.uncertain"), tone: .warning) }
             let approve = mail ? deliveryCopy("send") : financeCopy("channels.child.approvalGate.approve")
             NessieButton(approve, variant: .primary, fullWidth: true) {
               decide(row, approve: true, allowed: allowed, reload: reload)
@@ -98,7 +113,7 @@ struct FinanceProposalFeed<Review: View>: View {
     guard matches(row), row.id == target, allowed(), !busy, row["status"].text == "pending",
       !approve || canApprove(row), let end = workDate(row["expiresAt"].text), Date() < end else { reload(); return }
     busy = true
-    uncertain = nil
+    failure = nil
     Task {
       defer { busy = false }
       do {
@@ -110,11 +125,23 @@ struct FinanceProposalFeed<Review: View>: View {
           result["status"].text == (approve ? "completed" : "declined") else { throw URLError(.badServerResponse) }
         refresh()
       } catch {
-        uncertain = row.id
+        let asked = approve ? "completed" : "declined"
+        failure = RefusedDecision(id: row.id, asked: asked, text: proposalRefusal(error, refusal))
         reload()
       }
     }
   }
+}
+
+/// Why a decision was refused, in the web's words. An answer that never came, or that the server
+/// could not finish, leaves the outcome unknown, and only that says so.
+private func proposalRefusal(_ error: Error, _ words: ((Int) -> String)?) -> String {
+  guard let status = (error as? ChatFailure)?.status, (400..<500).contains(status), status != 408 else {
+    return financeCopy("employee.uncertain")
+  }
+  if let words { return words(status) }
+  let key = cashFailure(error)
+  return financeCopy(key == "employee.uncertain" ? "cash.unavailable" : key)
 }
 
 struct LedgerProposals: View {

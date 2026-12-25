@@ -6,7 +6,8 @@
       "items": [
         "Hapni <strong>Dokumentet</strong> te shiriti i majtë, shkoni te një dosje dhe hapni një spreadsheet. Spreadsheet-et kanë ikonën e rrjetës.",
         "Në një projekt, hapni <strong>Dokumentet</strong> te menuja e projektit.",
-        "Shiriti në fund të spreadsheet-it të hapur mban veprimet e saj: rendit, filtro, kërko, <strong>Ruaj versionin</strong>, <strong>Historiku</strong>, <strong>Eksporto</strong> dhe <strong>Ekran i plotë</strong>."
+        "Shiriti në fund të spreadsheet-it të hapur mban veprimet e saj: rendit, filtro, kërko, <strong>Ruaj versionin</strong>, <strong>Historiku</strong>, <strong>Eksporto</strong> dhe <strong>Ekran i plotë</strong>.",
+        "Në aplikacionet për iPhone, iPad dhe Android, shiriti poshtë rrjetës përmban <strong>Zhbëj</strong>, <strong>Ribëj</strong>, <strong>Formati</strong>, <strong>Qelizat, rreshtat dhe kolonat</strong>, <strong>Filtro</strong>, <strong>Gjej</strong> dhe <strong>Fletët</strong>. <strong>Rendit…</strong>, <strong>Eksporto tabelën</strong>, <strong>Ruaj versionin</strong> dhe <strong>Hollësitë dhe historiku</strong> janë në menynë lart djathtas."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Rendit.</strong> Zgjidhni një varg dhe shtypni <strong>Rendit…</strong>. Rendit sipas një ose më shumë kolonash, dhe shënoni <strong>Të dhënat kanë rresht titulli</strong> për të mbajtur titujt lart.",
         "<strong>Filtro.</strong> <strong>Filtro</strong> shton një filtër në çdo kolonë. Filtro sipas vlerave që shënoni, ose sipas një kushti si <strong>Më i madh se</strong> ose <strong>Teksti përmban</strong>. Shiriti mbi rrjetë liston filtrat në përdorim; <strong>Pastro të gjitha</strong> i heq ata.",
         "<strong>Gjej &amp; zëvendëso.</strong> Kërko në këtë fletë, në të gjitha fletët ose në një varg, me opsione për përputhje të shkronjave, përputhje të qelizave të plota, kërkim brenda formulave ose përdorim shprehjesh të rregullta.",
-        "<strong>Ekran i plotë.</strong> Mbush dritaren me rrjetën."
+        "<strong>Ekran i plotë.</strong> Mbush dritaren me rrjetën.",
+        "<strong>Në telefon ose tablet.</strong> Në aplikacione, prekni një qelizë për ta zgjedhur dhe prekeni përsëri për ta redaktuar. Tërhiqni dorezat e rrumbullakëta për të zgjedhur një varg, ose prekni një titull për gjithë rreshtin a kolonën. Ndërsa shkruani një formulë, prekja e një qelize fut adresën e saj. Për të ndryshuar gjerësinë e një kolone, zgjidheni kolonën dhe tërhiqni dorezën te titulli i saj."
       ]
     },
     "together": {
       "title": "Punoni bashkë",
       "text": [
         "Të gjithë me tabelën e hapur shohin ndryshimet e njëri-tjetrit ndërsa ndodhin dhe shohin kush është në të në krye. Nëse lidhja bie, mund të vazhdoni të shkruani. Nessie i dërgon redaktimet në radhë kur ktheheni në linjë.",
-        "Nëse dikush lëviz ose fshin rreshta ndërsa një redaktim është në pritje, Nessie përpiqet ta zbatojë në vendin e duhur. Nëse raporton se një redaktim nuk mund të zbatohej përsëri, kontrolloni rreshtat e prekur para se ta fusni përsëri."
+        "Nëse dikush lëviz ose fshin rreshta ndërsa një redaktim është në pritje, Nessie përpiqet ta zbatojë në vendin e duhur. Nëse raporton se një redaktim nuk mund të zbatohej përsëri, kontrolloni rreshtat e prekur para se ta fusni përsëri.",
+        "Në aplikacione, mbajeni Nessie të hapur derisa të dërgohen ndryshimet në pritje: nëse e mbyllni pa lidhje, ato humbasin. Duhet lidhje për të shtuar, fshirë ose zhvendosur rreshta, kolona e fletë, për të riemërtuar ose dyfishuar një fletë, për të renditur, filtruar, kërkuar dhe kopjuar qeliza."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Në librin Excel, rreshtat e fshehur nga një filtër mbeten të fshehur. Libri nuk i ruan rregullat e filtrit.",
-        "Në aplikacionin e instaluar të telefonit, ndiqni <downloads>të njëjtat hapa ruajtjeje si për shkarkimet e tjera të Dokumenteve</downloads>."
+        "Në aplikacionet për iPhone, iPad dhe Android, <strong>Eksporto tabelën</strong> është në menynë lart djathtas të tabelës së hapur."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Dobi për të ditur",
       "items": [
+        "Në aplikacione, <strong>Zhbëj</strong> kthen vetëm ndryshimet tuaja të bëra në një aplikacion. Ndryshimet që keni bërë në shfletues zhbëhen aty ose nëpërmjet <strong>Historiku</strong>.",
         "Qelizat e bashkuara nga një skedar i importuar mbahen në skedar, por nuk shfaqen si të bashkuara. Validimi i të dhënave, komentet e qelizave, grafikët, imazhet dhe tabelat pivot nuk mbështeten ende.",
         "Një spreadsheet ndjek qasjen e dosjes ku ndodhet, si çdo dokument tjetër. Shihni <documents>Kush mund të shohë çfarë</documents>.",
         "Një ndryshim në një spreadsheet nuk zgjon një agjent që ndjek dosjen për ndryshime."

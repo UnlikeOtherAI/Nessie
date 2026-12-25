@@ -100,7 +100,7 @@
   "files": {
     "title": "Tiedostot ja etäkuvat",
     "items": [
-      "Avaa liite esikatseluun. iPhonessa ja iPadissa se avautuu Pikakatseluun, Androidissa järjestelmän katseluohjelmaan.",
+      "Avaa liite esikatseluun. Puhelinsovelluksissa ääni ja video toistetaan Nessiessä. Muut tiedostot avautuvat iPhonessa ja iPadissa Pikakatseluun; Androidissa tiedosto, jota Nessie ei osaa näyttää, avautuu toisessa sovelluksessa.",
       "Lataa tiedosto tai valitse <strong>Tallenna dokumentteihin</strong>, niin kopio tallentuu kansioon kohdassa <documents>Dokumentit</documents>.",
       "Muiden lähettämien viestien verkkokuvat estetään, jotta lähettäjä ei näe, että avasit viestin; jos luotat häneen, valitse <strong>Lataa kuvat</strong>. Omat lähettämäsi sähköpostit näyttävät kuvat aina."
     ]
@@ -141,7 +141,7 @@
     "title": "Puhelimella ja tietokoneella",
     "items": [
       "iPhone ja iPad: natiivit postinäkymät, pyyhkäisytoiminnot ja Pikakatselu. iPad näyttää valikon, luettelon ja viestin vierekkäin.",
-      "Android: natiivit näkymät, pyyhkäisy ja kumoaminen, leveillä näytöillä luettelo ja viesti vierekkäin sekä järjestelmän tiedostojen avaus ja tallennus.",
+      "Android: natiivit näkymät, pyyhkäisy ja kumoaminen, leveillä näytöillä luettelo ja viesti vierekkäin sekä järjestelmän oma näkymä tiedostojen tallennukseen.",
       "Työpöytäsovellus: <strong>Mail</strong>-valikko, jossa pikanäppäimet uudelle viestille, vastaamiselle, kaikille vastaamiselle, arkistoinnille ja kaikkien laatikoiden synkronoinnille."
     ]
   },

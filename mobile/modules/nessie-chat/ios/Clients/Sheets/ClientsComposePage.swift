@@ -15,7 +15,8 @@ struct ClientsComposePage: View {
               Text(clientsComposeText("create.noCrm"))
               if data["canConfigure"].yes {
                 Button(clientsComposeText("create.configure")) {
-                  action("navigate", ClientsLink.api("/admin/apps/deep-crm", ["team": api.teamID]))
+                  // The app page runs against the selected team; a team query is refused there.
+                  action("navigate", ClientsLink.api("/admin/apps/deep-crm"))
                 }
               } else {
                 Text(clientsComposeText("create.askAdmin"))

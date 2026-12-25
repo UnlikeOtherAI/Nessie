@@ -14,6 +14,12 @@ export type NessieStrings = {
   next: string
   saving: string
   saved: string
+  hue: string
+  saturation: string
+  lightness: string
+  hexColour: string
+  invalidColour: string
+  pictureFailed: string
   saveFailed: string
   required: string
   show: string
@@ -43,6 +49,12 @@ export const defaultStrings: NessieStrings = {
   next: 'Next',
   saving: 'Saving…',
   saved: 'Saved',
+  hue: 'Hue',
+  saturation: 'Saturation',
+  lightness: 'Lightness',
+  hexColour: 'Hex colour',
+  invalidColour: 'Use a hex colour, such as #2563eb.',
+  pictureFailed: 'Couldn’t load the picture',
   saveFailed: 'Couldn’t save',
   required: 'Required',
   show: 'Show',

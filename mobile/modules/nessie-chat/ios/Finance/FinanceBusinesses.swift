@@ -23,7 +23,7 @@ struct FinanceBusinesses: View {
   @State private var version = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { if !busy { version += 1 } } }, content: {
+    FinanceScreen(refresh: { if !busy { version += 1 } }, content: {
       FinanceSettingsTabs(session: session, section: "entities", current: { session.active && !busy })
       if busy { NessieSpinner(financeCopy("cash.loading")) }
       if !notice.isEmpty { NessieNotice(financeCopy(notice)).nessiePageMargin() }
@@ -89,6 +89,12 @@ private struct BusinessRow: View {
   let primary: Bool
   let current: () -> Bool
   let update: (String, String) -> Void
+  @Environment(\.financeLeave) private var leave
+
+  private func open(_ address: String) {
+    let move = { if current() { session.open(address) } }
+    if let leave { leave.go(move) } else { move() }
+  }
 
   var body: some View {
     let country = row["countryCode"].text
@@ -103,10 +109,10 @@ private struct BusinessRow: View {
         NessieNotice(businessCopy("vatLabel", ["number": row["vatNumber"].text]))
       }
       NessieListRow(businessCopy("actions.invoiceSettings"), accessory: .chevron) {
-        if current() { session.open("/admin/finance?section=issuer&entityId=" + row.id) }
+        open("/admin/finance?section=issuer&entityId=" + row.id)
       }
       NessieListRow(complianceCopy("actions.entityCalendar"), accessory: .chevron) {
-        if current() { session.open("/finance/live/compliance?entityId=" + row.id) }
+        open("/finance/live/compliance?entityId=" + row.id)
       }
       if !primary {
         NessieButton(businessCopy("actions.setDefault")) { update("isDefault", "defaultUpdated") }
@@ -163,7 +169,7 @@ private struct BusinessForm: View {
       if !problem.isEmpty { NessieNotice(businessCopy(problem), tone: .warning) }
       NessieButton(businessCopy("actions.save"), variant: .primary, action: submit)
       NessieButton(financeCopy("cancel"), action: cancel)
-    }
+    }.financeUnsaved(!values.isEmpty || kind != "company" || country != "GB" || registered || primary != nil)
   }
 
   private func field(_ key: String, required: Bool = false) -> some View {

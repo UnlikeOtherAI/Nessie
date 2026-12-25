@@ -48,7 +48,7 @@ internal fun ClientsScreen(
     content: @Composable () -> Unit,
 ) {
     NessieScreen(onRefresh = { actions.refresh() }, topBar = {
-        NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
+        PageTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (actions.busy != null) NessieSpinner(label = session.copy("Loading…"))

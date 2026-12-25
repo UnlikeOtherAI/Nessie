@@ -36,6 +36,48 @@ class TranscriptTextTest {
         assertTrue(parts.last().strong)
     }
 
+    @Test fun normalizesLooseFencesAsTheWebDoes() {
+        // The cases of admin/test/message-markdown.test.ts, through the web's own normalisation.
+        fun lines(text: String) = normalizeTranscriptFences(text.lines()).joinToString("\n")
+        assertEquals("hey \n\n```\nis it done\nbi?\n```\n\n?", lines("hey ```is it done\nbi?```?"))
+        assertEquals("\n```\nis it doneoi?\n```\n", lines("```is it doneoi?"))
+        assertEquals("hey \n\n```\nis it done\nbi?\n```\n", lines("hey ```is it done\nbi?"))
+        assertEquals("```ts\nconst answer = 42", lines("```ts\nconst answer = 42"))
+        assertEquals("```ts\nconst answer = 42\n```", lines("```ts\nconst answer = 42\n```"))
+    }
+
+    @Test fun looseFencesKeepTheWordsOfTheirOwnAndNeighbouringLines() {
+        val pair = transcriptParts("hey ```is it done\nbi?```?")
+        assertEquals(listOf("hey ", "is it done\nbi?", "?"), pair.map { it.text })
+        assertEquals(listOf(false, true, false), pair.map { it.code })
+        assertEquals("is it doneoi?", transcriptParts("```is it doneoi?").single().text)
+        val command = transcriptParts("```ls -la\nmore text").single()
+        assertTrue(command.code)
+        assertEquals("", command.language)
+        assertEquals("ls -la\nmore text", command.text)
+        val closing = transcriptParts("before\n```\nls -la\n``` after")
+        assertEquals(listOf("before", "ls -la", " after"), closing.map { it.text })
+        assertEquals(listOf(false, true, false), closing.map { it.code })
+    }
+
+    @Test fun fencesAQuoteOrALongerFenceHoldsStayAsTheParserAlreadyReadsThem() {
+        val quoted = transcriptParts("> ```js\n> code\n> ```").single()
+        assertTrue(quoted.quote)
+        assertEquals(listOf("js" to "code"), quoted.children.map { it.language to it.text })
+        val nested = transcriptParts("````md\n```js\nx\n```\n````").single()
+        assertEquals("md" to "```js\nx\n```", nested.language to nested.text)
+        val loose = transcriptParts("> ```is it done\n> more").single().children.single()
+        assertEquals("" to "is it done\nmore", loose.language to loose.text)
+    }
+
+    @Test fun aFenceClosedOnItsOwnLineIsABlockAndALanguageHoldsNoBacktick() {
+        val pair = transcriptParts("```ls -la```\nmore text")
+        assertEquals(listOf("ls -la", "more text"), pair.map { it.text })
+        assertEquals(listOf(true, false), pair.map { it.code })
+        // CommonMark reads the rest of the line as the language, and a backtick ends that reading.
+        assertFalse(transcriptParts("```a`b\nmore text").single().code)
+    }
+
     @Test fun streamingAndInlineCodeNeverCreateNavigation() {
         val parts = transcriptParts("`https://example.invalid`\n~~~\nhttps://example.invalid\n")
         assertTrue(parts.last().code)

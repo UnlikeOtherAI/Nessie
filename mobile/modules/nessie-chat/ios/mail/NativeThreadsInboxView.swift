@@ -13,7 +13,8 @@ struct NativeThreadsInboxView: View {
   let bar: ChatPageBar?
 
   @State private var items: [ChatValue] = []
-  @State private var unreadOnly = false
+  /// Kept on this device, as on the web (`thread-inbox-filter.ts`).
+  @AppStorage("nessie.threads.unreadOnly") private var unreadOnly = false
   @State private var unreadTotal = 0
   @State private var cursor: String?
   @State private var loading = false
@@ -21,6 +22,11 @@ struct NativeThreadsInboxView: View {
   @State private var markingAll = false
   @State private var busyRows: Set<String> = []
   @State private var error: String?
+  @State private var directory: ChatDirectory?
+  /// Rows from later pages are on screen, so reading the first page again must not replace them.
+  @State private var paged = false
+  @State private var visible = false
+  @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
     VStack(spacing: 0) {
@@ -43,7 +49,19 @@ struct NativeThreadsInboxView: View {
       }
     }
     .task(id: unreadOnly) { await load(append: false) }
+    .task { await loadDirectory() }
+    .task(id: [String(unreadOnly), scenePhase == .active ? "active" : "inactive", String(visible)]) {
+      while visible, scenePhase == .active, !Task.isCancelled {
+        do { try await Task.sleep(nanoseconds: 15_000_000_000) } catch { return }
+        if !paged && busyRows.isEmpty && !markingAll { await load(append: false, quiet: true) }
+      }
+    }
+    .onAppear { visible = true }
+    .onDisappear { visible = false }
     .refreshable { await load(append: false) }
+    .followsPersonEvents(api, PersonEventNames.threads) {
+      if !paged && busyRows.isEmpty && !markingAll { await load(append: false, quiet: true) }
+    }
   }
 
   private var filterHeader: some View {
@@ -139,79 +157,12 @@ struct NativeThreadsInboxView: View {
   }
 
   private func threadRow(_ item: ChatValue) -> some View {
-    let channelID = item["channelId"].text
-    let threadID = item["threadId"].text
-    let rootID = item["rootMessageId"].text
-    let title = item["threadTitle"].text
-    let channelLabel = item["channelLabel"].text
-    let rootContent = item["root"]["content"].text
-    let latestContent = item["latestReply"]["content"].text
-    let latestAuthor = item["latestReply"]["author"]["displayName"].text
-    let latestAt = item["latestReply"]["createdAt"].text
-    let replyCount = item["replyCount"].count
-    let isUnread = item["unread"].yes
-    let repliesPath = "/channels/\(channelID)/threads/\(threadID)/replies/\(rootID)"
-    let conversationPath = "/channels/\(channelID)/threads/\(threadID)"
-
-    return Button {
-      navigate(title.isEmpty ? repliesPath : conversationPath)
-    } label: {
-      HStack(alignment: .top, spacing: 10) {
-        Circle()
-          .fill(isUnread ? palette.contentAccent : Color.clear)
-          .frame(width: 8, height: 8)
-          .padding(.top, 6)
-        VStack(alignment: .leading, spacing: 4) {
-          HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(title.isEmpty ? channelLabel : title)
-              .font(.body.weight(isUnread ? .semibold : .medium))
-              .foregroundStyle(palette.text)
-              .lineLimit(1)
-            Spacer(minLength: 6)
-            Text(MailDateFormatting.tabular(latestAt))
-              .font(.caption)
-              .monospacedDigit()
-              .foregroundStyle(palette.textMuted)
-          }
-          if !title.isEmpty {
-            Text(channelLabel)
-              .font(.caption)
-              .foregroundStyle(palette.textMuted)
-              .lineLimit(1)
-          }
-          if !rootContent.isEmpty {
-            Text(rootContent)
-              .font(.subheadline)
-              .foregroundStyle(palette.text)
-              .lineLimit(2)
-          }
-          if !latestContent.isEmpty && latestContent != rootContent {
-            Text((latestAuthor.isEmpty ? "" : latestAuthor + ": ") + latestContent)
-              .font(.caption)
-              .foregroundStyle(palette.textMuted)
-              .lineLimit(2)
-          }
-          HStack(spacing: 10) {
-            Button(repliesLabel(replyCount)) { navigate(repliesPath) }
-              .font(.caption.weight(.semibold))
-              .foregroundStyle(palette.link)
-            Spacer()
-            if isUnread {
-              Button(L("Mark read")) { Task { await markThreadRead(item) } }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(palette.link)
-                .disabled(busyRows.contains(rootID))
-            }
-          }
-          .padding(.top, 2)
-        }
-      }
-      .padding(.vertical, 4)
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
+    ThreadInboxCard(
+      api: api, item: item, directory: directory, marking: busyRows.contains(item["rootMessageId"].text),
+      navigate: navigate
+    ) { Task { await markThreadRead(item) } }
     .swipeActions(edge: .leading, allowsFullSwipe: true) {
-      if isUnread {
+      if item["unread"].yes {
         Button {
           Task { await markThreadRead(item) }
         } label: {
@@ -222,10 +173,16 @@ struct NativeThreadsInboxView: View {
     }
   }
 
-  private func load(append: Bool) async {
+  /// The rooms, agents and people the cards' messages and reply boxes need.
+  private func loadDirectory() async {
+    directory = api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation)
+    if directory == nil { directory = try? await ChatDirectory.read(api) }
+  }
+
+  private func load(append: Bool, quiet: Bool = false) async {
     guard api.isActive, !append || (!loadingMore && cursor != nil) else { return }
-    if append { loadingMore = true } else { loading = true }
-    defer { if append { loadingMore = false } else { loading = false } }
+    if append { loadingMore = true } else if !quiet { loading = true }
+    defer { if append { loadingMore = false } else if !quiet { loading = false } }
     var components = URLComponents()
     components.path = "/api/v1/messaging/channels/inbox/threads"
     var query: [URLQueryItem] = []
@@ -234,7 +191,7 @@ struct NativeThreadsInboxView: View {
     if !query.isEmpty { components.queryItems = query }
     guard let path = components.string else { return }
     do {
-      let data = try await api.get(path)
+      let data = try await api.get(path, forceNetwork: quiet)
       guard !Task.isCancelled else { return }
       var seen = Set<String>()
       let combined = (append ? items : []) + data["items"].items
@@ -242,10 +199,11 @@ struct NativeThreadsInboxView: View {
       unreadTotal = data["unreadTotal"].count
       let next = data["nextCursor"].text
       cursor = data["hasMore"].yes && !next.isEmpty ? next : nil
+      paged = append
       error = nil
     } catch is CancellationError {
     } catch {
-      self.error = error.localizedDescription
+      if !quiet { self.error = chatFormRefusal(error, fallback: L("Something went wrong. Try again.")) }
     }
   }
 
@@ -276,7 +234,7 @@ struct NativeThreadsInboxView: View {
     } catch {
       items = snapshot
       unreadTotal = snapshotUnread
-      self.error = error.localizedDescription
+      self.error = chatFormRefusal(error, fallback: mailText("mail.actions.organiseFailed"))
     }
   }
 
@@ -304,7 +262,7 @@ struct NativeThreadsInboxView: View {
     } catch {
       items = snapshot
       unreadTotal = snapshotUnread
-      self.error = error.localizedDescription
+      self.error = chatFormRefusal(error, fallback: mailText("mail.actions.organiseFailed"))
     }
   }
 }

@@ -2,10 +2,9 @@ import NessieUI
 import SwiftUI
 
 /// What wakes the agent this conversation is with, as its Triggers section lists it: each live
-/// trigger, when it runs next and last ran, and the controls a person runs it by. Creating and
-/// editing stay on the trigger's own page, one press away.
+/// trigger by `ConversationTriggerRow`, and the controls a person runs it by. Creating and editing
+/// stay on the trigger's own page, one press away.
 struct AgentTriggersPanel: View {
-  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let agent: ChatValue
   /// The conversation's thread: the web narrows the list to the triggers that post in it.
@@ -15,7 +14,8 @@ struct AgentTriggersPanel: View {
   let offersMove: Bool
   let moving: Bool
   let move: () -> Void
-  let emailSetup: () -> Void
+  /// Where an email watch set up here would report.
+  let emailPlace: ConversationEmailSetupModel.Place
   let navigate: (String) -> Void
   @State private var triggers: [ChatValue] = []
   @State private var completed: [ChatValue] = []
@@ -36,10 +36,18 @@ struct AgentTriggersPanel: View {
   }
   @State private var problem: String?
   @State private var busy: Set<String> = []
+  @State private var settingUpEmail = false
+  /// What each trigger's runs are doing, by its id, as the activity read answers.
+  @State private var activity: [ChatValue] = []
+  /// How each one-off that has run ended, by its id.
+  @State private var outcomes: [String: ChatValue] = [:]
+  @State private var mailboxes = TriggerMailboxes()
 
   private var shown: [ChatValue] {
     ConversationTriggerAccess.live(triggers, thread: thread)
   }
+
+  private var watchesMail: Bool { shown.contains { TriggerMailbox($0) != nil } }
 
   private var other: [ChatValue] {
     ConversationTriggerAccess.other(sources, thread: thread, live: shown + completed)
@@ -49,29 +57,14 @@ struct AgentTriggersPanel: View {
     "/admin/automations/triggers/" + trigger.id
   }
 
-  private func title(_ trigger: ChatValue) -> String {
-    [trigger["name"].text, trigger["description"].text].first { !$0.isEmpty } ?? L("Trigger")
+  /// A private trigger among a team's says so. On a private agent and on a Personal Assistant every
+  /// trigger is private, and a chip on each row would say nothing.
+  private var marksPrivate: Bool {
+    agent["agentKind"].text != "personal_assistant" && agent["visibility"].text != "private"
   }
 
-  private func state(_ trigger: ChatValue) -> String {
-    switch trigger["status"].text {
-    case "paused": return L("Paused")
-    case "error": return L("Failed")
-    case "needs_reauthorization": return L("Reauthorise")
-    default: return L("Active")
-    }
-  }
-
-  private func times(_ trigger: ChatValue) -> String {
-    var parts: [String] = []
-    if trigger["status"].text == "active", !trigger["nextRunAt"].text.isEmpty {
-      parts.append(String(format: L("Next run: %@"), palette.relative(trigger["nextRunAt"].text)))
-    }
-    parts.append(
-      trigger["lastFiredAt"].text.isEmpty
-        ? L("It has not run yet.")
-        : String(format: L("Last ran %@"), palette.relative(trigger["lastFiredAt"].text)))
-    return parts.joined(separator: " · ")
+  private func runActivity(_ trigger: ChatValue) -> ChatValue? {
+    activity.first { $0["triggerId"].text == trigger.id }
   }
 
   /// Types that can be started by hand; a column, a document change and an event wait for theirs.
@@ -92,12 +85,12 @@ struct AgentTriggersPanel: View {
     defer { if api.isActive && !Task.isCancelled && triggerRead == token { triggersReady = true } }
     do {
       let path = "/api/v1/workflows/agents/" + agent.id + "/triggers?state=live"
-      let rows = try await api.get(path)
+      let rows = try await api.get(path, forceNetwork: true)
       guard api.isActive, !Task.isCancelled, token == triggerRead else { return }
       triggers = rows.items
       triggerError = nil
     } catch where api.isActive && !Task.isCancelled && token == triggerRead {
-      triggers = []
+      if chatAccessLost(error) { triggers = [] }
       let status = (error as? ChatFailure)?.status
       triggerError = reader == .dmPerson && (status == 403 || status == 404) ? nil : error.localizedDescription
     } catch {}
@@ -118,10 +111,11 @@ struct AgentTriggersPanel: View {
       path += "&cursor=" + (completedCursor.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")
     }
     do {
-      let page = try await api.page(path)
+      let page = try await api.page(path, forceNetwork: true)
       guard api.isActive, !Task.isCancelled, token == completedRead else { return }
-      completed = ConversationTriggerAccess.completed(
-        page["data"].items, thread: thread, after: more ? completed : [])
+      let entries = page["data"].items
+      completed = ConversationTriggerAccess.completed(entries, thread: thread, after: more ? completed : [])
+      for entry in entries where !entry["trigger"].id.isEmpty { outcomes[entry["trigger"].id] = entry["lastOutcome"] }
       completedCursor = page["meta"]["hasMore"].yes ? page["meta"]["nextCursor"].text : ""
     } catch {
       guard api.isActive, !Task.isCancelled, token == completedRead else { return }
@@ -142,15 +136,33 @@ struct AgentTriggersPanel: View {
     sourcesReady = false
     defer { if api.isActive && !Task.isCancelled && sourceRead == token { sourcesReady = true } }
     do {
-      let rows = try await api.get("/api/v1/agents/threads/" + thread + "/sources")
+      let rows = try await api.get("/api/v1/agents/threads/" + thread + "/sources", forceNetwork: true)
       guard api.isActive, !Task.isCancelled, token == sourceRead else { return }
       sources = rows.items
       sourceError = nil
     } catch where api.isActive && !Task.isCancelled && token == sourceRead {
-      sources = []
+      if chatAccessLost(error) { sources = [] }
       // An older server has no sources route. Its trigger rows are still usable.
       sourceError = (error as? ChatFailure)?.status == 404 ? nil : error.localizedDescription
     } catch {}
+  }
+
+  /// What the runs are doing, as the web reads it beside the list (`useAgentTriggerActivity`): again every
+  /// three seconds while one runs and every thirty otherwise, for a reader the server answers.
+  @MainActor private func followActivity() async {
+    while api.isActive && !Task.isCancelled {
+      do {
+        let rows = try await api.get(
+          "/api/v1/workflows/agents/" + agent.id + "/triggers/activity?state=live", forceNetwork: true)
+        guard api.isActive, !Task.isCancelled else { return }
+        activity = rows.items
+      } catch {
+        guard api.isActive, !Task.isCancelled else { return }
+        // The server's no to a reader with no DM of theirs with the agent: the rows stand as they are.
+        if chatAccessLost(error) || (error as? ChatFailure)?.status == 403 { return }
+      }
+      try? await Task.sleep(for: .seconds(activity.contains { !$0["running"].items.isEmpty } ? 3 : 30))
+    }
   }
 
   @MainActor private func load() async {
@@ -173,20 +185,23 @@ struct AgentTriggersPanel: View {
     }
   }
 
-  private func controls(_ trigger: ChatValue) -> some View {
+  /// What somebody who manages the agent can do from the row. A trigger the catalogue manages has its
+  /// controls on its own page, and a watch that has arrived or ended has nothing left to pause.
+  @ViewBuilder private func controls(_ trigger: ChatValue) -> some View {
     NessieButtonRow {
       if canRunNow(trigger) {
         NessieLink(L("Run now")) {
           act(trigger, "/api/v1/workflows/triggers/" + trigger.id + "/fire", [
             "dedupeKey": UUID().uuidString,
             "payload": ["agentId": agent.id, "triggerType": trigger["type"].text],
-            "prompt": String(format: L("Run %@ from its schedule."), agent["name"].text),
+            "prompt": String(format: L("Run %@ from its schedule."), agent["name"].text)
           ])
         }
       }
       switch trigger["status"].text {
       case "active": NessieLink(L("Pause")) { act(trigger, "/api/v1/workflows/triggers/" + trigger.id + "/pause") }
-      case "paused", "error": NessieLink(L("Resume")) { act(trigger, "/api/v1/workflows/triggers/" + trigger.id + "/resume") }
+      case "paused", "error":
+        NessieLink(L("Resume")) { act(trigger, "/api/v1/workflows/triggers/" + trigger.id + "/resume") }
       case "needs_reauthorization": NessieLink(L("Reauthorise")) { navigate(page(trigger)) }
       default: EmptyView()
       }
@@ -195,15 +210,12 @@ struct AgentTriggersPanel: View {
 
   @ViewBuilder private func row(_ trigger: ChatValue) -> some View {
     let opensPage = rights.opensPage(trigger)
-    let open: (() -> Void)? = opensPage ? { navigate(page(trigger)) } : nil
-    NessieListRow(
-      title(trigger), subtitle: times(trigger), meta: state(trigger),
-      accessory: opensPage ? .chevron : .none, action: open)
-    if rights.reader == .manager {
-      if ["error", "needs_reauthorization"].contains(trigger["status"].text),
-        !trigger["healthDetail"].text.isEmpty {
-        NessieNotice(trigger["healthDetail"].text, tone: .danger)
-      }
+    ConversationTriggerRow(
+      trigger: trigger, activity: runActivity(trigger), readOnly: rights.reader != .manager,
+      marksPrivate: marksPrivate, open: opensPage ? { navigate(page(trigger)) } : nil,
+      mailboxes: mailboxes, openMailbox: navigate)
+    let managed = ConversationTriggerFacts.managedName(trigger) != nil
+    if rights.reader == .manager, !managed, !ConversationTriggerFacts.isSettledWatch(trigger) {
       controls(trigger)
     }
   }
@@ -231,8 +243,10 @@ struct AgentTriggersPanel: View {
         NessieListSection(L("Completed")) {
           ForEach(completed, id: \.id) { trigger in
             let opens = rights.opensPage(trigger)
-            NessieListRow(title(trigger), subtitle: times(trigger), accessory: opens ? .chevron : .none,
-              action: opens ? { navigate(page(trigger)) } : nil)
+            ConversationTriggerRow(
+              trigger: trigger, activity: outcomes[trigger.id].map { ChatValue.object(["lastOutcome": $0]) },
+              readOnly: rights.reader != .manager, marksPrivate: marksPrivate, completed: true,
+              open: opens ? { navigate(page(trigger)) } : nil)
           }
           if let completedError {
             NessieErrorState(completedError, layout: .inline) {
@@ -263,12 +277,25 @@ struct AgentTriggersPanel: View {
             .disabled(moving)
         }
         if rights.emailSetup {
-          NessieButton(L("Set up email triggers"), icon: .mail, variant: .plain, fullWidth: true, action: emailSetup)
+          NessieButton(L("Set up email triggers"), icon: .mail, variant: .plain, fullWidth: true) {
+            settingUpEmail = true
+          }
         }
       }
     }
     .task(id: [api.owner, agent.id, thread, String(revision)]) { await load() }
+    .task(id: [api.owner, agent.id, String(revision), String(watchesMail)]) {
+      if watchesMail { mailboxes = await TriggerMailboxes.read(api, agent: agent.id) }
+    }
+    .task(id: [api.owner, agent.id, thread, String(revision)]) {
+      if rights.reader != nil { await followActivity() }
+    }
     .refreshable { await load() }
+    .modifier(ConversationEmailSetupSheet(
+      api: api, place: emailPlace, agentName: agent["name"].text, isPresented: $settingUpEmail
+    ) { address in
+      if address.isEmpty { Task { await load() } } else { navigate(address) }
+    })
     .onDisappear {
       triggerRead = UUID()
       sourceRead = UUID()

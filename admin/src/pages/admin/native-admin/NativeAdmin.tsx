@@ -42,6 +42,7 @@ const Profile = lazy(() => import('./Profile'))
 const Appearance = lazy(() => import('./Appearance'))
 const AccessRules = lazy(() => import('./AccessRules'))
 const AppDetail = lazy(() => import('./AppDetail'))
+const ConnectApp = lazy(() => import('./ConnectApp'))
 const Security = lazy(() => import('./Security'))
 const Organisation = lazy(() => import('./Organisation'))
 const Billing = lazy(() => import('./Billing'))
@@ -162,6 +163,12 @@ const pages = {
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
   toolFeedback: ToolFeedback, feedbackReport: ToolFeedback, opsHealth: OpsHealth, telemetry: Telemetry,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
+  // Your settings: the same controllers, which read which of the two lists they were opened from.
+  settingsProfile: Profile, settingsNotifications: Notifications, settingsAppearance: Appearance,
+  settingsStatuses: Statuses, settingsStatus: StatusDetail,
+  settingsGoogle: Google, settingsGoogleAccount: Account,
+  settingsAccounts: PersonalAccounts, settingsAccount: Account,
+  settingsComputers: Computers, settingsConnectApp: ConnectApp, settingsSecurity: Security, settingsProgram: Program,
 }
 const restricted = new Set<NativeAdminPage>([
   'accessRules',

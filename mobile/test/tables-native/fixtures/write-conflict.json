@@ -1,0 +1,35 @@
+{
+  "outcomes": [
+    {
+      "id": "r1",
+      "status": "refused",
+      "version": null,
+      "error": {
+        "code": "version_conflict",
+        "path": "/rows/0",
+        "message": "r1 was changed by someone else first."
+      },
+      "current": {
+        "id": "r1",
+        "version": 4,
+        "values": {
+          "name": "Ground & Co",
+          "email": null,
+          "spend": null,
+          "done": true,
+          "city": "york"
+        }
+      },
+      "currentBy": {
+        "actor": "agent:scout",
+        "kind": "agent",
+        "id": "scout",
+        "name": "Scout"
+      }
+    }
+  ],
+  "accepted": 0,
+  "refused": 1,
+  "rowCount": 4340,
+  "seq": 91
+}

@@ -10,8 +10,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
-import java.security.MessageDigest
 import java.util.UUID
 
 internal val receiptCurrencies = listOf("GBP", "EUR", "USD", "CZK", "JPY", "KWD", "PLN", "HUF", "RON", "DKK", "SEK", "BGN")
@@ -85,27 +83,27 @@ internal data class ReceiptDraft(
 
 /** A form and its original are a single private record. Retiring the session invalidates the address. */
 internal class ReceiptStore(context: Context, route: PageRoute, sessionId: String, key: String?) {
-    private val store = FinanceDeviceStore(context, route, sessionId, key, "finance-receipts")
+    private val store = FinanceDeviceStore(context, route, sessionId, key, PersonShelf.Receipts)
     suspend fun read() = store.read()?.let { ReceiptDraft.restore(it) }
     suspend fun write(draft: ReceiptDraft?) = store.write(draft?.serialize())
 }
 
 internal class FinanceDeviceStore(
-    context: Context, route: PageRoute, sessionId: String, key: String?, directory: String = "finance-invoice-drafts",
+    context: Context, route: PageRoute, sessionId: String, key: String?, shelf: PersonShelf = PersonShelf.Invoices,
     private val expires: Boolean = true,
 ) {
-    private val folder = File(context.noBackupFilesDir, directory)
+    private val people = PersonStore.files(context)
+    private val user = route.user
     private val file = if (key == null || sessionId.isBlank()) null else {
         val scope = JSONArray(listOf(route.origin, route.organization, route.team, route.user, sessionId, key)).toString()
-        val digest = MessageDigest.getInstance("SHA-256").digest(scope.toByteArray())
-        AtomicFile(File(folder, digest.joinToString("") { "%02x".format(it) }))
+        AtomicFile(people.item(PersonFiles.digest(scope), shelf, user))
     }
 
     suspend fun read(): ByteArray? = withContext(Dispatchers.IO) {
         lock.withLock {
             if (!expires) return@withLock file?.takeIf { it.baseFile.exists() }?.readFully()
             val minimum = System.currentTimeMillis() - 7 * 86_400_000L
-            folder.listFiles()?.filter { it.lastModified() <= minimum }?.forEach { it.delete() }
+            file?.baseFile?.parentFile?.listFiles()?.filter { it.lastModified() <= minimum }?.forEach { it.delete() }
             file?.takeIf { it.baseFile.lastModified() > minimum }?.readFully()
         }
     }
@@ -122,7 +120,7 @@ internal class FinanceDeviceStore(
                 if (!stored.contentEquals(expected)) throw DraftStateError("mismatch")
             }
             if (bytes == null) return@withLock file.delete()
-            check(folder.isDirectory || folder.mkdirs())
+            people.open(file.baseFile, user)
             val output = file.startWrite()
             try {
                 output.write(bytes)

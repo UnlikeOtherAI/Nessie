@@ -85,7 +85,10 @@ internal fun InboxSavedPicker(session: PageSession, draft: String, close: () -> 
     NessieSheet(session.inbox("composer.savedReplies"), true, { if (enabled) close() }) {
         if (read.loading) NessieSpinner(label = session.copy("Loading…"))
         else if (read.failed) NessieErrorState(session.inbox("saved.picker.unavailable"), onRetry = actions::refresh)
-        else if (space == null) NessieEmptyState(session.inbox("saved.noSpaces"))
+        else if (space == null) {
+            NessieEmptyState(session.inbox("saved.noSpaces"))
+            PageButton(session.inbox("saved.manage")) { close(); session.open("/comms/saved-replies") }
+        }
         else {
             actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
             NessieSelect(session.inbox("saved.space"), space.id, { if (enabled) id = it },
@@ -136,7 +139,7 @@ private fun SavedReplySearch(session: PageSession, space: String, actions: PageA
     else if (pages.failed) NessieErrorState(session.inbox("saved.picker.unavailable"), onRetry = actions::refresh)
     else if (hits.isEmpty()) NessieEmptyState(session.inbox("saved.picker.empty"))
     hits.forEach { hit ->
-        NessieListRow(hit.text("title"), onClick = {
+        NessieListRow(hit.text("title"), subtitle = hit.text("summary").ifEmpty { null }, onClick = {
             actions.submit("insert", session.inbox("saved.picker.unavailable")) {
                 val page = session.get("/api/v1/knowledge/pages/" + segment(hit.id))
                 val labels = page.getJSONArray("labels")

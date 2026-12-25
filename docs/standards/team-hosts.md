@@ -488,7 +488,9 @@ sign-up link is shown the name and creates nothing until they press Create
 family, so a crafted link cannot found a family by being visited. A person whose exchange created their
 account (`firstSignIn` on `POST /api/auth/session`) and who came through no
 other doorway is asked "What will you use Nessie for?" on
-`/login?intent=choose-use` before they are taken anywhere.
+`/login?intent=choose-use` before they are taken anywhere. The installed apps
+never ask: whichever of Nessie and Nessie Family a person installed is the
+answer (`nativeTeamInterface`), and neither opens a team of the other.
 
 **The edge.** Caddy's `family.nessie.works` block proxies to `nessie-web` and
 carries `tls force_automate { key_type p256 }` like every one-label host of

@@ -1,4 +1,4 @@
-import type { AppSummaryRecord } from '@nessie/schemas'
+import type { AppDetailRecord, AppSummaryRecord } from '@nessie/schemas'
 import { appText } from '../../../i18n/apps'
 import { appCategoryText } from './app-i18n'
 import type { PillTone } from '../../primitives/Pill'
@@ -252,6 +252,26 @@ export const appUnavailableExplanation = (
       text: appText('app.unreachable'),
       link: null,
     }
+  }
+  return null
+}
+
+/**
+ * What answers a person who was asked to connect this app and cannot do it here:
+ * the app's own page, or the reason. Null when the connection can start.
+ */
+export const appConnectObstacle = (
+  app: AppSummaryRecord & Pick<AppDetailRecord, 'availableForNewConnections'>,
+): { href: string; label: string } | { reason: string } | null => {
+  // Built-ins own their setup pages. A connected remote can still add another personal account.
+  const action = appCardAction(app)
+  if (action.kind === 'open' || (app.distribution === 'builtin' && action.kind === 'link')) {
+    return { href: action.href, label: action.label }
+  }
+  if (action.kind === 'disabled') return { reason: action.title }
+  const blocked = appUnavailableExplanation(app)
+  if (blocked || !app.availableForNewConnections || app.distribution === 'builtin') {
+    return { reason: blocked?.text ?? appText('catalog.unavailableForNewConnections') }
   }
   return null
 }

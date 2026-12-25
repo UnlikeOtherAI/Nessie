@@ -1,4 +1,3 @@
-import { normaliseHex } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AdminItem, AdminSheet } from '../../../lib/native-admin-presentation'
@@ -6,7 +5,7 @@ import { useOrganizationAppearance } from '../../settings/organization/Organizat
 import { useThemeChecks } from '../../settings/organization/ThemeChecks'
 import type { AccountFrame } from './AccountSection'
 import { AdminContent } from './AdminContent'
-import { swatch } from './AppearanceColours'
+import { swatch } from './drawings'
 
 type Colour = 'accent' | 'surface' | 'sidebar'
 const key = (color: Colour) => 'organization.' + (color === 'surface' ? 'background' : color)
@@ -22,7 +21,7 @@ export function OrganisationColours(frame: AccountFrame) {
   const tokens = evaluated.tokens
   const context = { organization: organization?.name ?? t('organization.organisation') }
   const items: AdminItem[] = [...frame.items, { id: 'preview', kind: 'row', label: t('appearance.theme.title'),
-    avatar: true, portrait: swatch([tokens.sb, tokens.accent, tokens.tx, tokens.main]),
+    ...swatch([tokens.sb, tokens.accent, tokens.tx, tokens.main]),
     detail: t('organization.themeDescription', context) }]
   if (!saved) items.push({ id: 'new-theme', kind: 'notice', label: t('organization.noTheme') })
   items.push({ id: 'appearance', kind: 'chips', label: t('organization.appearance'), selected: draft.appearance,
@@ -30,8 +29,8 @@ export function OrganisationColours(frame: AccountFrame) {
       run: () => update({ appearance: id }) })) },
   { id: 'appearance-hint', kind: 'notice', label: t('organization.appearanceHelp') })
   const colour = (id: Colour, color: string, disabled = false) => {
-    items.push({ id, kind: 'row', label: t(key(id)), detail: t(key(id) + 'Help'), meta: color, avatar: true,
-      portrait: sample(color), run: disabled ? undefined : () => { change(color); edit(id) } })
+    items.push({ id, kind: 'row', label: t(key(id)), detail: t(key(id) + 'Help'), meta: color,
+      ...sample(color), run: disabled ? undefined : () => { change(color); edit(id) } })
   }
   colour('accent', draft.accent)
   colour('surface', draft.surface)
@@ -62,16 +61,10 @@ export function OrganisationColours(frame: AccountFrame) {
   } else if (editing) {
     const title = t(key(editing))
     const close = () => edit(undefined)
-    const preview = normaliseHex(value)
-    const controls: AdminItem[] = [{ id: 'hex', kind: 'field', form: 'colour', required: true, value,
-      label: common('colourField.hexValueNamed', { label: title }), detail: t(key(editing) + 'Help'), placeholder: '#2563eb',
-      run: values => change(values.hex ?? '') }]
-    if (preview) controls.push({ id: 'sample', kind: 'row', label: preview, avatar: true, portrait: sample(preview) })
-    controls.push({ id: 'apply', kind: 'submit', form: 'colour', label: t('organization.applyColour'),
-      primary: true, disabled: !preview, run: values => {
-        const color = normaliseHex(values.hex ?? '')
-        if (color) { update({ [editing]: color }); close() }
-      } },
+    const controls: AdminItem[] = [{ id: 'hex', kind: 'colour', label: title, value, run: change },
+      { id: 'detail', kind: 'notice', label: t(key(editing) + 'Help') }]
+    controls.push({ id: 'apply', kind: 'button', label: t('organization.applyColour'), primary: true,
+      run: () => { update({ [editing]: value }); close() } },
     { id: 'cancel', kind: 'button', label: common('cancel'), run: close })
     sheet = { title, close, items: controls }
   }

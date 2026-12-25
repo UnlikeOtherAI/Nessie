@@ -264,7 +264,7 @@ of verification codes or behaviour on physical devices. The action checklist bel
 ## Focused checks
 
 Run the Admin shell tests, including `admin/test/native-admin-routes.test.ts`, and the mobile shell and origin tests.
-On a Mac with Xcode, `node mobile/test/admin-native/check-ios.mjs` checks the production SwiftUI controls
+On a Mac with Xcode, `node mobile/test/ios-module/run.mjs` checks the production SwiftUI controls
 against NessieUI. The Android pages probe opens `nessie-pages-probe://admin` for offline list, sheet and form
 checks. Verify the signed-in app on each platform for navigation, entitlements, exports and mutations.
 
@@ -280,7 +280,8 @@ The full run checks each layout against the native Admin registry. A destination
 receives a session view or a screen with content beyond a loading indicator. A missing presentation fails
 the run even when the URL changed. Pass a flow name such as `checkWorkflows` to repeat one check.
 
-For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tablet fixture server.
+For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared fixture server
+([Journeys on the installed app](../../mobile/test/tablet-native/README.md)).
 It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
 the archive and check that it contains `First proof.md`. Cancelling the sheet should keep the agent.
 
@@ -290,7 +291,7 @@ Use Back to space and Back to Advanced to move within the agent. Open the docume
 Back. Android should return to the space, then Advanced, then Agents. On iOS a completed system pop
 returns to Agents. Verify the new description and switch between Mine and Shared on the returned list.
 
-To open the same fixture on Automations → Workflows, also set `ADMIN_NATIVE_TAB=workflows`. Put two JSON
+In the same fixture open Automations → Workflows. Put two JSON
 files in the device's Files app. Import `{}` first and check that the picker reports the missing name.
 Then choose the following file and import again. It should open a draft with one step. Return to the list
 and check that there is one copy. Move the step in the designer, wait for the draft to save, then reopen

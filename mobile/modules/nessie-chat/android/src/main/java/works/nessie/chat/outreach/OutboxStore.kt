@@ -15,6 +15,8 @@ internal class OutboxQueueState {
     var rows by mutableStateOf<List<JSONObject>>(emptyList())
     var summary by mutableStateOf<JSONObject?>(null)
     var cursor by mutableStateOf("")
+    /** The server stops at 500; the list says so instead of looking complete. */
+    var truncated by mutableStateOf(false)
     var loaded by mutableStateOf(false)
     var loading by mutableStateOf(false)
     var failed by mutableStateOf(false)
@@ -28,6 +30,15 @@ internal class OutboxQueueState {
 internal object OutboxStore {
     private val states = LinkedHashMap<String, OutboxQueueState>()
     private const val MAX_ENTRIES = 12
+    private var sentTo: Pair<String, String>? = null
+
+    /** Whom the last message went to, for the next one to say once. */
+    @Synchronized
+    fun sent(route: PageRoute, name: String) { sentTo = key(route, "") to name }
+
+    @Synchronized
+    fun takeSent(route: PageRoute): String =
+        sentTo?.takeIf { it.first == key(route, "") }?.second.orEmpty().also { sentTo = null }
 
     private fun key(route: PageRoute, queuePath: String): String =
         route.preferenceKey(route.generation + "|" + queuePath)

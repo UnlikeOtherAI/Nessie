@@ -10,7 +10,7 @@
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
       "El menú de Dev té tres pàgines, <strong>Work</strong>, <strong>Machines</strong> (Màquines) i <strong>Failing CI</strong> (CI amb errors), i després <strong>Needs you</strong> (T’espera) i <strong>Tickets in progress</strong> (Tiquets en curs), amb una fila per tiquet. A continuació hi ha les teves sessions de T3 Code, sota <strong>T3 Sessions</strong>; prem-hi per obrir o tancar la llista.",
       "Al telèfon, Dev s’obre al seu menú. Tria-hi <strong>Work</strong> o un tiquet.",
-      "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt."
+      "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt. <strong>Monitor</strong> mostra en un gràfic l’ús del processador i de la gràfica durant els últims 60 segons; a les aplicacions per a telèfon i tauleta, toca el gràfic per llegir un moment concret."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "És tot el que necessita un agent. Veu en quins ordinadors s’executa el teu T3 Code i els projectes que conté, i tria ell mateix el projecte de cada tiquet; no li indiques cap projecte ni adreça."
   },
   "apps": {
-    "title": "Dev a les aplicacions per a iPhone i iPad",
-    "intro": "A les aplicacions per a iPhone i iPad, obre la pestanya <strong>More</strong> i tria <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, després els tiquets que t’esperen i els tiquets en curs), i pots baixar el dit des de dalt a qualsevol pantalla per tornar-la a llegir.",
+    "title": "Dev a les aplicacions per a telèfon",
+    "intro": "A les aplicacions per a telèfon, obriu <strong>More</strong> i trieu <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, després els tiquets que t’esperen i els tiquets en curs), i pots baixar el dit des de dalt a qualsevol pantalla per tornar-la a llegir.",
     "items": [
       "<strong>Work</strong>: canvia entre <strong>In progress</strong> i <strong>Done</strong> i obre un tiquet.",
       "Un tiquet: llegeix-ne l’etapa, les sessions de programació i <strong>What happened</strong>, i tria la plataforma o la màquina a <strong>Where it runs</strong>. Quan una sessió t’espera, prem <strong>Answer in T3 Code</strong>.",
       "El registre d’una sessió: llegeix què ha fet una sessió de T3 Code. Per respondre-la, prem <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: llegeix <strong>Capacity</strong> de les màquines de l’equip, dels teus ordinadors i dels ordinadors compartits amb tu, i mira les connexions de T3 Code.",
-      "Una màquina: a <strong>Availability</strong>, defineix què és la màquina, les hores per a sessions de programació i compilacions, <strong>Sessions at once</strong> i <strong>Lend to the team</strong>, o prem <strong>Pause all work</strong> o <strong>Resume work</strong>. Cada canvi es desa quan el fas. Les hores usen el fus horari que es mostra sota els dies."
+      "Una màquina: a <strong>Availability</strong>, defineix què és la màquina, les hores per a sessions de programació i compilacions, <strong>Sessions at once</strong> i <strong>Lend to the team</strong>, o prem <strong>Pause all work</strong> o <strong>Resume work</strong>. Cada canvi es desa quan el fas. Les hores usen el fus horari que es mostra sota els dies.",
+      "Una sessió de programació: envieu un missatge o atureu-la quan la connexió ho permeti. La pantalla d’un terminal es pot llegir, però no s’hi pot escriure."
     ],
-    "pages": "Al web, a iOS i a Android, Dev mostra les sessions i els missatges desats en aquest dispositiu mentre es torna a connectar. Quan es comprovi el teu accés, podràs tornar a enviar missatges. A iOS i Android, obriu Builderella per consultar els registres de compilació o DeepTest per seguir els tiquets existents.",
-    "android": "A Android, obriu Més i trieu Dev per consultar els tiquets, llegir els registres de les sessions o canviar la disponibilitat d’una màquina. Obriu un tiquet o una sessió de programació des del menú Dev. Primer apareixen els tiquets que esperen una resposta vostra."
+    "pages": "Al web, a iOS i a Android, Dev mostra les sessions i els missatges desats en aquest dispositiu mentre es torna a connectar. Quan es comprovi el teu accés, podràs tornar a enviar missatges. A iOS i Android, obriu Builderella per consultar els registres de compilació o DeepTest per seguir els tiquets existents."
   },
   "words": {
     "title": "Què volen dir les paraules",

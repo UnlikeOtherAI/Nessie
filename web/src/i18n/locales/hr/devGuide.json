@@ -10,7 +10,7 @@
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Izbornik odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Trebaju vas</strong> i <strong>Zadaci u tijeku</strong> s jednim retkom po zadatku. Vaše sesije T3 Code nalaze se nakon njih pod <strong>T3 Sessions</strong>; pritisnite za otvaranje ili zatvaranje popisa.",
       "Na telefonu se Dev otvara na svom izborniku. Ondje odaberite <strong>Rad</strong> ili zadatak.",
-      "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>."
+      "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> grafikonom prikazuje opterećenje procesora i grafičke kartice u posljednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "To je sve što agentu treba. Vidi na kojim računalima radi vaš T3 Code i projekte u njemu te sam bira projekt za svaki zadatak; ne unosite mu ni projekt ni adresu."
   },
   "apps": {
-    "title": "Dev u aplikacijama za iPhone i iPad",
-    "intro": "U aplikacijama za iPhone i iPad otvorite karticu <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svojem izborniku (<strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim zadaci koji trebaju vas i zadaci u tijeku), a povlačenjem prema dolje na bilo kojem zaslonu ponovno ga učitavate.",
+    "title": "Dev u aplikacijama za telefon",
+    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svojem izborniku (<strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim zadaci koji trebaju vas i zadaci u tijeku), a povlačenjem prema dolje na bilo kojem zaslonu ponovno ga učitavate.",
     "items": [
       "<strong>Rad</strong>: prebacujte se između <strong>U tijeku</strong> i <strong>Dovršeno</strong> te otvorite zadatak.",
       "Zadatak: pročitajte njegovu fazu, njegove programske sesije i <strong>Što se dogodilo</strong>, a pod <strong>Gdje se izvršava</strong> odaberite platformu ili stroj. Kad sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",
       "Zapisnik sesije: pročitajte što je sesija u T3 Codeu napravila. Za odgovor pritisnite <strong>Otvori u T3 Codeu</strong>.",
       "<strong>Strojevi</strong>: pročitajte <strong>Kapacitet</strong> timskih strojeva, vaših računala i računala podijeljenih s vama te pogledajte veze s T3 Codeom.",
-      "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
+      "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana.",
+      "Programerska sesija: pošaljite poruku ili je zaustavite kad veza to dopušta. Zaslon terminala može se čitati, ali se u njega ne može tipkati."
     ],
-    "pages": "Na webu, iOS-u i Androidu Dev tijekom ponovnog povezivanja prikazuje sesije i poruke spremljene na ovom uređaju. Poruke možete ponovno slati nakon provjere pristupa. Na iOS-u i Androidu otvorite Builderella za pregled zapisnika izgradnje ili DeepTest za praćenje postojećih zahtjeva.",
-    "android": "Na Androidu otvorite Više i odaberite Dev da biste pregledali tikete, pročitali zapisnike sesija ili promijenili dostupnost računala. Iz izbornika Dev otvorite zadatak ili sesiju programiranja. Prvo se prikazuju zadaci koji čekaju vaš odgovor."
+    "pages": "Na webu, iOS-u i Androidu Dev tijekom ponovnog povezivanja prikazuje sesije i poruke spremljene na ovom uređaju. Poruke možete ponovno slati nakon provjere pristupa. Na iOS-u i Androidu otvorite Builderella za pregled zapisnika izgradnje ili DeepTest za praćenje postojećih zahtjeva."
   },
   "words": {
     "title": "Što riječi znače",

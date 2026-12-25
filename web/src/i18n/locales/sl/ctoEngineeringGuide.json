@@ -145,7 +145,8 @@
     "title": "Nastavite privzete modele za kodiranje in preglede z več modeli",
     "text": [
       "Odprite <dev>Razvoj → Nastavitve modelov</dev>, da določite, kateri modeli in ravni truda obravnavajo načrtovanje, izvedbo, hitre popravke in neodvisne preglede na vaših povezanih računalnikih.",
-      "Kombiniranje ene družine modelov za pisanje kode z drugo družino modelov za kritični pregled odkrije slepe točke, ki jih en sam model spregleda. Nastavitve posodobite, ko se na računalnikih pojavijo novi modeli — ali jih prilagodite neposredno prek MCP."
+      "Kombiniranje ene družine modelov za pisanje kode z drugo družino modelov za kritični pregled odkrije slepe točke, ki jih en sam model spregleda. Nastavitve posodobite, ko se na računalnikih pojavijo novi modeli — ali jih prilagodite neposredno prek MCP.",
+      "Pregled se ustavi po treh krogih, razen če vaš projekt določa drugo omejitev. Če ostane resna težava, vam jo agent predstavi s priporočilom, namesto da bi začel nov krog."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "Izvajajte retrospektive na podlagi sledi zagonov",
     "retroText": [
-      "Prosite svojega CTO agenta, naj po sprintu, epiku ali napornem tednu izvede razvojno retrospektivo. Namesto ugibanja po spominu agent pregleda nedavne uspešne in neuspešne zagone v javnih kanalih projekta, da izpostavi, katera orodja so najpogosteje odpovedala, kateri zagoni so obstali v ponavljanju istega pokvarjenega koraka in ali se je stopnja napak po vašem zadnjem shranjenem pravilu zmanjšala."
+      "Prosite svojega CTO agenta, naj po sprintu, epiku ali napornem tednu izvede razvojno retrospektivo. Namesto ugibanja po spominu agent pregleda nedavne uspešne in neuspešne zagone v javnih kanalih projekta, da izpostavi, katera orodja so najpogosteje odpovedala, kateri zagoni so obstali v ponavljanju istega pokvarjenega koraka in ali se je stopnja napak po vašem zadnjem shranjenem pravilu zmanjšala.",
+      "Če lahko agent uporablja T3 Code v povezanem Nessie Computerju, prebere tudi te programerske seje. Ko se ista napaka zgodi več kot enkrat, predlaga majhen ponovljiv test, ki spodleti na enak način, da vidite, ali popravek res deluje."
     ]
   },
   "overview": {

@@ -34,7 +34,11 @@ struct PaymentFacts: View {
     }
     if action == .reverse {
       NessieValueRow(settlementCopy("fields.reason"), value: command["reason"].text)
-      NessieValueRow(settlementCopy("destination"), value: command["allocationId"].text)
+      if !words["invoice"].text.isEmpty {
+        let parts = [words["invoice"].text, financeAmount(words["allocated"]),
+                     financeDate(words["allocationDate"].text)]
+        NessieValueRow(settlementCopy("destination"), value: parts.filter { !$0.isEmpty }.joined(separator: " · "))
+      }
     }
     invoice
   }
@@ -43,7 +47,7 @@ struct PaymentFacts: View {
     let id = action == .allocate ? command["invoiceId"].text : words["invoiceId"].text
     if UUID(uuidString: id) != nil {
       let number = words["invoice"].text
-      NessieValueRow(settlementCopy("invoice"), value: number.isEmpty ? id : number)
+      if !number.isEmpty { NessieValueRow(settlementCopy("invoice"), value: number) }
       if book.books.allows("invoice") {
         NessieButton(settlementCopy("viewInvoice")) {
           if current() { book.session.open(book.books.entities.path("/finance/live/invoices/" + id)) }
@@ -54,10 +58,12 @@ struct PaymentFacts: View {
 
   @ViewBuilder private func party(_ name: String, _ reference: ChatValue) -> some View {
     if let link = book.client(reference) {
-      let label = words[name]["label"].text
-      let value = label.isEmpty ? reference["nativeRecordId"].text : label
-      NessieListRow(settlementCopy("fields." + name), subtitle: value, accessory: .chevron) {
-        if current() { book.session.open(book.books.entities.path(link.financePath)) }
+      let version = name == "debtor" ? command["reviewed"]["debtor"]["recordVersion"].text : ""
+      FinanceClientName(session: book.session, reference: link.reference, known: words[name]["label"].text,
+                        version: version) { value in
+        NessieListRow(settlementCopy("fields." + name), subtitle: value, accessory: .chevron) {
+          if current() { book.session.open(book.books.entities.path(link.financePath)) }
+        }
       }
     }
   }

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Every screen in the iPhone and iPad apps is now native",
+  "changes": [
+    "Sign in once more after this update. You stay signed in afterwards, with all your accounts and teams.",
+    "Documents, spreadsheets, tables, dashboards, newsletters, Finance, Dev, Admin and Your settings no longer load a web page inside the app.",
+    "Voice messages, recordings and videos play inside the app, with a choice of speed. Videos can fill the screen.",
+    "Calls with an agent set to an OpenAI voice now use that voice instead of a Google one.",
+    "Links to Nessie pages in an agent’s reply or on a card open in the app. If the app cannot show an address, it says so."
+  ]
+}

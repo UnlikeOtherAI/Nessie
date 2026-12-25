@@ -54,29 +54,6 @@ native sign-in/sign-out including
 failed upstream confirmation and reopening with a fresh grant, at 1280/390. It never authorizes a production native provider and
 does not replace installed native verification. Keep this browser suite out of CI.
 
-### iOS native cache transport capability probe
-
-`mobile/test/native-admin-cache-probe` is an isolated simulator app with no
-App-Bound Domains key. Compile only that probe against the installed simulator
-SDK, install it on an existing compatible simulator, then inspect its own
-`Documents/cache-probe.json`. It checks the document origin, ESM imports, lazy
-chunks, static fetches and worker loading from a native URL scheme. Record the
-exact source revision and each observed result. It does not claim production
-cache, account, or browser-handoff acceptance and never runs in CI.
-
-### iOS accepted-release document transport
-
-Run `pnpm --filter @nessie/mobile test:e2e:native-admin-document` locally on
-Maxis with `NATIVE_ADMIN_CACHE_EVIDENCE` set outside the checkout. It exercises
-real Chromium module loading, CSS, workers, WASM and worklets while offline,
-then uses the shared IndexedDB/CacheStorage controller across process restarts
-for first adoption, refusal, an unvisited screen, corruption, exact-release
-repair and explicit acceptance. The command also covers the older accepted
-client MessageChannel interface and HttpOnly cookie requests. It stays outside
-CI. The isolated iOS probe consumes the generated `document-probe.js`; its
-results are additional WebKit transport evidence, not an installed Nessie
-authentication or assistant-handoff check.
-
 The runtime `test:kelpie` gate includes the real-PostgreSQL presentation
 boundary: immutable document binding, replay deadline, requester/team/thread
 isolation, canonical gateway readiness, revocation, tool denial, cancellation,

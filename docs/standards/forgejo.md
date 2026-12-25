@@ -1,5 +1,9 @@
 # Forgejo: pull requests, checks and deploys
 
+> **Offline since 25 December 2026.** build1 is unreachable and Nessie is back on
+> GitHub. Follow [Git host](git-host.md) for remotes and pull requests. The rest of
+> this page records how build1 worked.
+
 Pull requests open, get reviewed and merge on Forgejo at
 <https://build1.unlikeotherai.com>. Build-1 is the sole Git host for
 `UnlikeOtherAI/Nessie`.

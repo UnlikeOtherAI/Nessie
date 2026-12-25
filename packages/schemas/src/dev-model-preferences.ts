@@ -317,6 +317,12 @@ export const DevModelPreferencesUpdateBodySchema = z.object({
 }).strict()
 export type DevModelPreferencesUpdateBody = z.infer<typeof DevModelPreferencesUpdateBodySchema>
 
+/** A read-only compile of unsaved rows, so every surface shows the prompt the shared compiler makes. */
+export const DevModelPreferencesPreviewBodySchema = z.object({
+  rows: z.array(DevModelPreferenceRowSchema).max(DEV_MODEL_PREFERENCES_MAX_ROWS),
+}).strict()
+export type DevModelPreferencesPreviewBody = z.infer<typeof DevModelPreferencesPreviewBodySchema>
+
 export {
   applyDevModelDefaultsUpgrade,
   createDefaultDevModelRows,

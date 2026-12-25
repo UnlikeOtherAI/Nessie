@@ -10,7 +10,7 @@
       "मुख्य साइडबार में <strong>Projects</strong> (प्रोजेक्ट) के नीचे <strong>Dev</strong> खोलें। यह <strong>Work</strong> (काम) पर खुलता है।",
       "Dev के मेनू में तीन पेज हैं: <strong>Work</strong>, <strong>Machines</strong> (मशीनें) और <strong>Failing CI</strong> (विफल CI), फिर हर टिकट की एक पंक्ति के साथ <strong>Needs you</strong> (आपकी ज़रूरत) और <strong>Tickets in progress</strong> (चालू टिकट)। उनके बाद <strong>T3 Sessions</strong> आते हैं, जहाँ आपके T3 Code सेशन हैं; सूची खोलने या बंद करने के लिए इसे दबाएँ।",
       "फ़ोन पर Dev अपने मेनू पर खुलता है। वहाँ से <strong>Work</strong> या कोई टिकट चुनें।",
-      "मशीन का अपना पेज <strong>Machines</strong> में उसकी पंक्ति से खुलता है। उसमें <strong>Monitor</strong> (निगरानी), <strong>Computer sessions</strong> (कंप्यूटर सेशन) और <strong>Availability</strong> (उपलब्धता) टैब हैं, और ऊपर <strong>Pause all work</strong> (सारा काम रोकें)।"
+      "मशीन का अपना पेज <strong>Machines</strong> में उसकी पंक्ति से खुलता है। उसमें <strong>Monitor</strong> (निगरानी), <strong>Computer sessions</strong> (कंप्यूटर सेशन) और <strong>Availability</strong> (उपलब्धता) टैब हैं, और ऊपर <strong>Pause all work</strong> (सारा काम रोकें)। <strong>Monitor</strong> पिछले 60 सेकंड में प्रोसेसर और ग्राफ़िक्स का उपयोग चार्ट में दिखाता है; फ़ोन और टैबलेट ऐप्स में किसी पल का मान देखने के लिए चार्ट को छुएँ।"
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "एजेंट को बस इतना चाहिए। वह देखता है कि आपका T3 Code किन कंप्यूटरों पर चलता है और उसमें कौन-से प्रोजेक्ट हैं, और हर टिकट के लिए प्रोजेक्ट खुद चुनता है; आपको इसके लिए कोई प्रोजेक्ट या पता नहीं डालना पड़ता।"
   },
   "apps": {
-    "title": "iPhone और iPad ऐप में Dev",
-    "intro": "iPhone और iPad ऐप में <strong>More</strong> टैब खोलें और <strong>Dev</strong> चुनें। यह अपने मेनू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong> और <strong>Failing CI</strong>, फिर वे टिकट जिन्हें आपकी ज़रूरत है और चालू टिकट)। किसी भी स्क्रीन को दोबारा पढ़ने के लिए उसे नीचे खींचें।",
+    "title": "फ़ोन ऐप्स में Dev",
+    "intro": "फ़ोन ऐप्स में <strong>More</strong> खोलें और <strong>Dev</strong> चुनें। यह अपने मेनू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong> और <strong>Failing CI</strong>, फिर वे टिकट जिन्हें आपकी ज़रूरत है और चालू टिकट)। किसी भी स्क्रीन को दोबारा पढ़ने के लिए उसे नीचे खींचें।",
     "items": [
       "<strong>Work</strong>: <strong>In progress</strong> और <strong>Done</strong> के बीच बदलें और कोई टिकट खोलें।",
       "टिकट: उसका चरण, उसके कोडिंग सेशन और <strong>What happened</strong> पढ़ें, और <strong>Where it runs</strong> में प्लैटफ़ॉर्म या मशीन चुनें। जब कोई सेशन आपका इंतज़ार करे, तो <strong>Answer in T3 Code</strong> दबाएँ।",
       "सेशन का लॉग: पढ़ें कि T3 Code सेशन ने क्या किया। जवाब देने के लिए <strong>Open in T3 Code</strong> दबाएँ।",
       "<strong>Machines</strong>: टीम की मशीनों, आपके कंप्यूटरों और आपके साथ साझा किए गए कंप्यूटरों की <strong>Capacity</strong> पढ़ें, और T3 Code कनेक्शन देखें।",
-      "मशीन: <strong>Availability</strong> में तय करें कि मशीन क्या है, कोडिंग सेशन और बिल्ड के घंटे, <strong>Sessions at once</strong> और <strong>Lend to the team</strong>, या <strong>Pause all work</strong> अथवा <strong>Resume work</strong> दबाएँ। हर चुनाव करते ही सेव हो जाता है। घंटे दिनों के नीचे दिखाए गए टाइम ज़ोन में हैं।"
+      "मशीन: <strong>Availability</strong> में तय करें कि मशीन क्या है, कोडिंग सेशन और बिल्ड के घंटे, <strong>Sessions at once</strong> और <strong>Lend to the team</strong>, या <strong>Pause all work</strong> अथवा <strong>Resume work</strong> दबाएँ। हर चुनाव करते ही सेव हो जाता है। घंटे दिनों के नीचे दिखाए गए टाइम ज़ोन में हैं।",
+      "कोडिंग सत्र: कनेक्शन अनुमति दे तो संदेश भेजें या उसे रोकें। टर्मिनल स्क्रीन पढ़ी जा सकती है, पर उसमें टाइप नहीं किया जा सकता।"
     ],
-    "pages": "वेब, iOS और Android पर दोबारा कनेक्ट होते समय Dev इस डिवाइस पर सेव किए गए सेशन और मैसेज दिखाता है। Nessie आपकी पहुँच की पुष्टि कर दे, तो आप फिर से मैसेज भेज सकते हैं। iOS और Android पर बिल्ड लॉग देखने के लिए Builderella खोलें या मौजूदा टिकटों की प्रगति देखने के लिए DeepTest खोलें।",
-    "android": "Android पर ज़्यादा खोलें और Dev चुनें। यहाँ आप टिकट देख सकते हैं, सत्र के लॉग पढ़ सकते हैं और मशीन की उपलब्धता बदल सकते हैं। Dev मेन्यू से टिकट या कोडिंग सत्र खोलें। आपके जवाब का इंतज़ार कर रहे टिकट पहले दिखते हैं।"
+    "pages": "वेब, iOS और Android पर दोबारा कनेक्ट होते समय Dev इस डिवाइस पर सेव किए गए सेशन और मैसेज दिखाता है। Nessie आपकी पहुँच की पुष्टि कर दे, तो आप फिर से मैसेज भेज सकते हैं। iOS और Android पर बिल्ड लॉग देखने के लिए Builderella खोलें या मौजूदा टिकटों की प्रगति देखने के लिए DeepTest खोलें।"
   },
   "words": {
     "title": "शब्दों का मतलब",

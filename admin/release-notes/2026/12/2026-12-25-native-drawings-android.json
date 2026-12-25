@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Diagrams, wireframes, SVG and HTML files are drawn in the Android app",
+  "changes": [
+    "Team diagrams, workflow previews and Mermaid flowcharts in messages are drawn. Tap one to open it larger, or show it as a list.",
+    "Wireframes open in Documents: move between pages, follow links and try fields and buttons.",
+    "Make a new wireframe from the + menu in Documents. Edit with agent on a wireframe or an HTML file opens a private chat with an agent that can change it.",
+    "SVG files are drawn and can be zoomed. HTML files show the page and its code, and changes to the code save by themselves.",
+    "Scripts in an HTML file never run, so a page may look different in a browser. Download the file to open it there."
+  ]
+}

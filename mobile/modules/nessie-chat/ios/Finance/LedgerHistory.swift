@@ -105,8 +105,8 @@ func ledgerCoverage(_ record: ChatValue) -> String {
 
 func ledgerSubtitle(_ row: ChatValue) -> String {
   [row["date"].text, row["memo"].text, row["account"] == .null ? "" : ledgerName(row["account"]),
-   row["closeCoverage"] == .null ? "" : ledgerCoverage(row["closeCoverage"]), row["actorId"].text,
-   row["recordedAt"].text].filter { !$0.isEmpty }.joined(separator: " · ")
+   row["closeCoverage"] == .null ? "" : ledgerCoverage(row["closeCoverage"]),
+   financeInstant(row["recordedAt"].text)].filter { !$0.isEmpty }.joined(separator: " · ")
 }
 
 struct LedgerJournal: View {
@@ -122,8 +122,7 @@ struct LedgerJournal: View {
       NessieSection(ledgerEvent(row)) {
         NessieValueRow(ledgerCopy("effectiveDate"), value: row["date"].text)
         NessieValueRow(ledgerCopy("memo"), value: row["memo"].text)
-        NessieValueRow(ledgerCopy("recorded"), value: row["recordedAt"].text)
-        NessieValueRow(ledgerCopy("actor"), value: row["actorId"].text)
+        NessieValueRow(ledgerCopy("recorded"), value: financeInstant(row["recordedAt"].text))
         if row["priorPeriodSource"] != .null {
           NessieValueRow(ledgerCopy("sourceDate"), value: row["priorPeriodSource"]["sourceDate"].text)
           NessieValueRow(ledgerCopy("priorPeriodReason"), value: row["priorPeriodSource"]["reason"].text)
@@ -152,7 +151,7 @@ struct LedgerJournal: View {
       let eligible = date >= scope.book["opensOn"].text && date > scope.book["closedThrough"].text
       let command = ledgerText(reason).map { ["action": "reverse", "journalId": id, "date": date, "memo": $0] }
       LedgerSave(scope: scope, label: "reverseJournal", command: eligible ? command : nil, valid: valid)
-    }.nessiePageMargin()
+    }.nessiePageMargin().financeUnsaved(!date.isEmpty || !reason.isEmpty)
   }
 
   private func load() async throws -> ChatValue {
@@ -185,7 +184,7 @@ struct LedgerLines: View {
       NessieSection(ledgerCopy("sources")) {
         ForEach(sources.indices, id: \.self) { index in
           let source = sources[index]
-          NessieValueRow(ledgerCopy(source["kind"].text), value: source.id)
+          NessieListRow(ledgerCopy(source["kind"].text))
         }
       }
     }

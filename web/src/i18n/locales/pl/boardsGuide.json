@@ -93,7 +93,6 @@
       "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy."
     ],
     "after": [
-      "Na iPhonie lub iPadzie wklej zrzut ekranu do opisu albo wybierz zdjęcie z biblioteki.",
       "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz."
     ]
   },
@@ -125,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentarze</strong>: pisz w polu na dole i wybierz <strong>Opublikuj</strong>. <strong>Załącz</strong> dodaje plik, jako dokument albo jako załącznik. Własne komentarze można edytować lub usuwać z ich menu.",
-      "<strong>Załączniki</strong>: <strong>Wgraj plik</strong> albo upuść pliki na listę. Usunięcie pliku oznacza go jako usunięty, z twoim imieniem i opcjonalnym powodem; nadal można go pobrać.",
+      "<strong>Załączniki</strong>: <strong>Wgraj plik</strong> albo upuść pliki na listę. Usunięcie pliku oznacza go jako usunięty, z twoim imieniem i opcjonalnym powodem; nadal można go pobrać. Wybierz plik, aby zobaczyć podgląd; dźwięk i wideo odtworzysz w podglądzie.",
       "<strong>Dokumenty</strong>: powiąż dokument lub folder z Dokumentów projektu, wgraj plik albo rozpocznij <strong>Nową notatkę</strong> lub <strong>Nowy spreadsheet</strong>, które należą do zgłoszenia. Wybierz powiązany dokument, aby otworzyć go w Dokumentach, gdzie można pobrać plik. Każdy powiązany dokument wyświetla potem to zgłoszenie w sekcji <strong>Powiązane zgłoszenia</strong>.",
       "<strong>Etykiety</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Zarządzaj etykietami…</strong> otwiera ustawienia etykiet tablicy.",
       "<strong>Aktywność</strong>: trzecia karta zgłoszenia pokazuje od najnowszej, co się zmieniło i kto to zmienił, dopóki zgłoszenie istnieje. Jeśli zmiana dotyczy czegoś, czego nie możesz już otworzyć, lista kończy się w tym miejscu i to mówi."

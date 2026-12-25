@@ -69,7 +69,8 @@
     "after": [
       "Opstillingen gemmes ved slutningen af hvert træk eller hver størrelsesændring: linjen under titlen siger <strong>Gemmer…</strong>, derefter <strong>Gemt</strong>. <strong>Færdig</strong> forlader blot redigeringen, så der er intet at gemme eller kassere. Hvis nogen andre ændrede dashboardet, mens du arrangerede det, siger linjen <strong>Opdateret af nogen andre lige nu</strong>, og dashboardet indlæses igen med deres ændring.",
       "Et dashboard har en separat opstilling til brede, mellemstore og telefonbredde skærme. Du arrangerer den, du kigger på.",
-      "Et dashboard åbnet ved siden af en samtale arrangeres på samme måde, med <strong>Redigér opstilling</strong> og <strong>Færdig</strong>."
+      "Et dashboard åbnet ved siden af en samtale arrangeres på samme måde, med <strong>Redigér opstilling</strong> og <strong>Færdig</strong>.",
+      "Du kan også arrangere et dashboard i telefon- og tabletapps: vælg <strong>Redigér</strong> i menuen øverst til højre, og træk så en widget i dens håndtag, eller brug valgene for flytning og størrelse i dens menu. En telefon viser én kolonne, hvor du ændrer widgets' rækkefølge og højde; på en bredere skærm kan du også ændre deres bredde og stille dem side om side."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Vælg <strong>Tilføj widget</strong>. Widgetten vises nederst på dashboardet; træk den dertil, hvor den hører hjemme."
     ],
     "after": [
-      "Panelet tilføjer en widget i sin enkleste form og bruger kilder, der allerede findes. For at forbinde en ny kilde, ændre eller fjerne en widget, eller tilføje en sammenligning med en tidligere periode, en trendlinje på et kort, søjler i stedet for en linje eller statusmærkater i en tabel, så bed Dashboarddesigneren."
+      "Panelet tilføjer en widget i sin enkleste form og bruger kilder, der allerede findes. For at forbinde en ny kilde, ændre eller fjerne en widget, eller tilføje en sammenligning med en tidligere periode, en trendlinje på et kort, søjler i stedet for en linje eller statusmærkater i en tabel, så bed Dashboarddesigneren. I telefon- og tabletapps kan du også selv ændre eller fjerne en widget: mens du redigerer dashboardet, vælger du <strong>Redigér</strong> eller <strong>Fjern</strong> i widgettens menu."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Se, hvad der er ændret på et dashboard",
     "steps": [
-      "Åbn dashboardet, og vælg <strong>Historik</strong>.",
+      "Åbn dashboardet, og vælg <strong>Historik</strong>. I telefon- og tabletapps skal du vælge <strong>Versioner</strong> i menuen øverst til højre.",
       "Under <strong>Versioner</strong> skal du kontrollere, hvornår dashboardet blev ændret, hvad der blev ændret, og om en agent foretog ændringen."
     ],
     "after": [

@@ -56,6 +56,10 @@ export const isTheme = (value: string | null): value is Theme =>
   value !== null && (themeIds.has(value) || value === 'team-default'
     || /^custom:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value))
 
+/** Every built-in palette, and nothing the sign-in page of the identity service could not paint. */
+export const isSignInTheme = (value: unknown): value is SignInTheme =>
+  typeof value === 'string' && themeIds.has(value) && value !== 'organization' && value !== 'system'
+
 const read = (key: string): string | null => {
   if (typeof window === 'undefined') return null
   try {

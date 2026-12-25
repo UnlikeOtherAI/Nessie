@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "CTO skills set clear targets and stop endless reviews",
+  "changes": [
+    "The CTO's skills now give improvement tickets a measured starting value and a target, tag related tickets so a batch is easy to find, and stop code review after three rounds. A serious problem left after that comes to you with a recommendation.",
+    "Engineering retros also read T3 Code sessions the agent can open, and turn a failure that keeps coming back into a small repeatable test before changing a rule.",
+    "Teams get these once a platform administrator checks and publishes the updated To tickets, Implement, Code review, Engineering retro and Promise keeper skills."
+  ]
+}

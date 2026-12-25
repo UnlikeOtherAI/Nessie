@@ -145,7 +145,8 @@
     "title": "Stel standaardmodellen in voor coding en multi-model reviews",
     "text": [
       "Open <dev>Dev → Modelvoorkeuren</dev> om te bepalen welke modellen en inspanningsniveaus planning, implementatie, snelle fixes en onafhankelijke reviews uitvoeren op je gekoppelde computers.",
-      "Door één modelfamilie te laten coderen en een andere familie de kritische review te laten doen, vang je blinde vlekken op die één model mist. Werk voorkeuren bij zodra er nieuwe modellen beschikbaar komen — of pas ze direct aan via MCP."
+      "Door één modelfamilie te laten coderen en een andere familie de kritische review te laten doen, vang je blinde vlekken op die één model mist. Werk voorkeuren bij zodra er nieuwe modellen beschikbaar komen — of pas ze direct aan via MCP.",
+      "Een review stopt na drie rondes, tenzij je project een andere limiet instelt. Blijft er een ernstig probleem over, dan legt de agent het met een aanbeveling aan je voor in plaats van een nieuwe ronde te starten."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "Draai trace-gebaseerde retrospectives",
     "retroText": [
-      "Vraag je CTO-agent om een engineering-retro na een sprint, epic of drukke week. In plaats van te gokken onderzoekt de agent recente geslaagde en mislukte runs in de openbare projectkanalen om te laten zien welke tools het vaakst faalden, welke runs vastliepen op dezelfde stap en of het foutpercentage daalde na je laatste opgeslagen regel."
+      "Vraag je CTO-agent om een engineering-retro na een sprint, epic of drukke week. In plaats van te gokken onderzoekt de agent recente geslaagde en mislukte runs in de openbare projectkanalen om te laten zien welke tools het vaakst faalden, welke runs vastliepen op dezelfde stap en of het foutpercentage daalde na je laatste opgeslagen regel.",
+      "Als de agent T3 Code op een verbonden Nessie Computer kan gebruiken, leest die ook die codeersessies. Als dezelfde fout vaker dan één keer voorkomt, stelt de agent een kleine herhaalbare test voor die op dezelfde manier faalt, zodat je ziet of een oplossing echt werkt."
     ]
   },
   "overview": {

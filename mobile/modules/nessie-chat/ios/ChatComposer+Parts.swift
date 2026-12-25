@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// What the person is typing after an `@` or a `#`, which opens the matching list.
@@ -10,6 +11,10 @@ private struct ChatComposerSuggestion: Identifiable {
   let id: String
   let title: String
   var identity: ChatIdentity? = nil
+  /// Whether an agent is private or shared, as the web's picker marks it.
+  var note: String? = nil
+  /// The address of a person whose name another in the list has.
+  var detail: String? = nil
   let pick: () -> Void
 }
 
@@ -126,7 +131,12 @@ extension ChatComposerView {
             attachment: record["avatarAttachmentId"].text,
             remote: record["avatarUrl"].text.hasPrefix("https://") ? record["avatarUrl"].text : "",
             guest: record["guest"].yes)
-        return ChatComposerSuggestion(id: person.id, title: "@" + person.label, identity: identity) {
+        let visibility = person.isAgent && person.principalUserID == nil ? record["visibility"].text : ""
+        return ChatComposerSuggestion(
+          id: person.id, title: "@" + person.label, identity: identity,
+          note: visibility.isEmpty ? nil : L(visibility == "private" ? "Private" : "Shared"),
+          detail: person.isAgent ? nil : person.detail
+        ) {
           // An assistant is listed by its role and written with its owner's name; the pick keeps who it is.
           replace(prefix, with: "@" + person.inserted)
           if person.isAgent { draft.agents[person.id] = person.inserted } else { draft.people[person.id] = person.label }
@@ -156,8 +166,12 @@ extension ChatComposerView {
                 if let identity = item.identity {
                   ChatAuthorAvatar(api: model.api, identity: identity, size: 20)
                 }
-                Text(item.title)
+                VStack(alignment: .leading, spacing: 1) {
+                  Text(item.title)
+                  if let detail = item.detail { Text(detail).font(.caption).lineLimit(1) }
+                }
                 if item.identity?.guest == true { ChatBadge(text: L("guest")) }
+                if let note = item.note { ChatBadge(text: note) }
               }
             }.tint(palette.link).disabled(model.busy)
           }
@@ -176,23 +190,20 @@ extension ChatComposerView {
 
   @ViewBuilder var fileRows: some View {
     ForEach(draft.attachments) { file in
-      HStack {
-        Label(file.filename, systemImage: "paperclip").font(.footnote).foregroundStyle(palette.text).lineLimit(1)
-        Spacer(minLength: 0)
-        Button {
-          Task { await model.remove(file) }
-        } label: {
-          Image(systemName: "xmark.circle").foregroundStyle(palette.text).frame(width: 44, height: 44)
-        }
-        .accessibilityLabel(L("Remove attachment") + " " + file.filename)
-        .disabled(draft.locked || model.busy || draft.attachmentBusy)
-      }
+      ChatFile(
+        api: model.api,
+        file: .object(["id": .string(file.id), "filename": .string(file.filename)]),
+        detail: chatFileSize(file.sizeBytes),
+        onRemove: draft.locked || model.busy || draft.attachmentBusy ? nil : { Task { await model.remove(file) } },
+        pill: true)
     }
-    if draft.attachmentBusy {
-      HStack {
-        ProgressView().tint(palette.link)
-        Text(L("Uploading…")).font(.footnote).foregroundStyle(palette.textMuted)
-      }
+    ForEach(model.uploads) { upload in
+      NessieAttachmentPill(
+        name: upload.name, detail: chatFileSize(upload.bytes), progress: upload.progress,
+        onRemove: { model.cancel(upload) })
+    }
+    if draft.attachmentBusy && model.uploads.isEmpty {
+      ProgressView().tint(palette.link)
     }
   }
 
@@ -219,6 +230,9 @@ extension ChatComposerView {
         .foregroundStyle(palette.text).tint(palette.link)
         .focused($composing).lineLimit(1...6).padding(.vertical, 6)
         .frame(minHeight: 44).contentShape(Rectangle())
+        .background(ChatPasteCatcher { files in
+          if context.design == nil { Task { await model.attach(files) } }
+        })
         .disabled(draft.locked || model.busy)
       }
       trailing
@@ -237,6 +251,9 @@ extension ChatComposerView {
   }
 
   @ViewBuilder private var trailing: some View {
+    if dictation.active {
+      iconButton("xmark.circle", L("Cancel voice recording"), tint: palette.text, action: dictation.cancel)
+    }
     if model.busy || draft.attachmentBusy || dictation.state == .transcribing || dictation.state == .starting {
       ProgressView().tint(palette.link).frame(width: 44, height: 44)
     } else {
@@ -291,7 +308,8 @@ extension ChatComposerView {
   }
 
   var actionRows: [ChatComposerAction] {
-    let room = remainingFiles > 0
+    // What the designer is asked has to stand in the message itself, so there it takes no files.
+    let room = remainingFiles > 0 && context.design == nil
     let top = context.root == nil
     var rows = [
       ChatComposerAction(

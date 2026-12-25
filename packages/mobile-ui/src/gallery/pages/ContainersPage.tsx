@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { View } from 'react-native'
-import { NessieHTMLPreview } from '../../containers/NessieHTMLPreview'
 import { NessieButton, NessieButtonRow } from '../../actions/NessieButton'
 import {
   NessieAttachmentPill,
@@ -29,7 +28,10 @@ import {
 } from '../../states/NessieStates'
 import type { NessieToast } from '../../states/NessieStates'
 import { NessieText } from '../../theme/primitives'
+import { DrawnSpecimens } from '../examples/DrawnSpecimens'
+import { VectorSpecimens } from '../examples/VectorSpecimens'
 import { Frame, FramePlaceholder, Specimen, noop } from '../furniture'
+import { MediaSpecimen } from './MediaSpecimens'
 
 export function ContainersPage() {
   const [open, setOpen] = useState(true)
@@ -53,18 +55,6 @@ export function ContainersPage() {
             <NessieButton title="Decline" size="compact" onPress={noop} />
           </NessieButtonRow>
         </NessieCard>
-      </Specimen>
-      <Specimen name="NessieHTMLPreview" note="An authored document in a scrollable viewport.">
-        <NessieHTMLPreview
-          html="<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>"
-          height={160}
-          renderDocument={() => (
-            <View>
-              <NessieText variant="title">Renewal reminder</NessieText>
-              <NessieText>Your plan renews on Friday.</NessieText>
-            </View>
-          )}
-        />
       </Specimen>
       <Specimen name="NessieNotice" note="Something the reader needs to know here, with what to do about it.">
         <NessieNotice message="Your trial ends in 3 days." tone="info" />
@@ -126,10 +116,35 @@ export function ContainersPage() {
       <Specimen name="NessieCodeBlock" note="Text a machine reads: an identifier, a command, a log.">
         <NessieCodeBlock text={'curl -fsS https://api.example.com/health\n{"status":"ok"}'} />
       </Specimen>
+      <Specimen name="NessieVectorImage" note="An SVG file: fitted to the column, then opened larger.">
+        <VectorSpecimens />
+      </Specimen>
+      <Specimen name="NessieDrawnPage" note="A page somebody else designed, drawn in its own colours.">
+        <DrawnSpecimens />
+      </Specimen>
       <Specimen name="NessieAttachmentPill" note="A file: attached, uploading, or removable.">
         <NessieAttachmentPill name="Q4-forecast.xlsx" detail="1.2 MB" icon="fileSpreadsheet" onPress={noop} />
         <NessieAttachmentPill name="site-photo.jpg" detail="Uploading…" icon="fileImage" progress={0.4} />
         <NessieAttachmentPill name="contract.pdf" detail="88 KB" icon="fileText" onRemove={noop} />
+      </Specimen>
+      <Specimen name="NessieMediaPlayer" note="A voice note, a call or a video that plays where it stands.">
+        <MediaSpecimen
+          title="Voice message"
+          kind="audio"
+          start={{ phase: 'ready', isPlaying: true, position: 12, length: 65 }}
+        />
+        <MediaSpecimen title="Call with Brightwater" kind="audio" start={{ phase: 'loading' }} />
+        <MediaSpecimen
+          title="Voice message"
+          kind="audio"
+          start={{ phase: 'failed', message: 'Couldn’t play this recording.' }}
+        />
+        <MediaSpecimen
+          title="site-visit.mp4"
+          kind="video"
+          start={{ phase: 'ready', position: 48, length: 192, speed: 1.5, isMuted: true }}
+        />
+        <MediaSpecimen title="walkthrough.mov" kind="video" start={{ phase: 'idle' }} />
       </Specimen>
     </>
   )

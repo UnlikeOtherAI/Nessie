@@ -1,10 +1,10 @@
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
 import { isConnectorAuthorizationUrl } from './connector-authorization'
 import { completeExternalAuth } from './external-auth-session'
-import type { ExternalAuthTerminalResult } from './external-auth-delivery'
+import type { ExternalAuthTerminalResult } from './external-auth-result'
 
-// The OS also publishes the Custom Tabs result as a deep link. Don't forward a native
-// calendar or WhatsApp receipt to the document's independent authorization queue.
+// The OS also publishes the Custom Tabs result as a deep link. It is already answered
+// here, so it is not opened a second time as an address.
 const nativeStates = new Set<string>()
 export function belongsToPageConsent(url: string): boolean {
   try { return nativeStates.has(new URL(url).searchParams.get('state') ?? '') }

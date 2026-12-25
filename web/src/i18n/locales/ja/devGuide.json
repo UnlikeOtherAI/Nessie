@@ -10,7 +10,7 @@
       "メインサイドバーの<strong>プロジェクト</strong>の下にある<strong>Dev</strong>を開きます。最初に<strong>作業</strong>が表示されます。",
       "Devのメニューには<strong>作業</strong>、<strong>マシン</strong>、<strong>失敗したCI</strong>の3つのページがあり、その下に<strong>対応が必要</strong>と<strong>進行中のチケット</strong>がチケットごとに1行で並びます。その後に<strong>T3 Sessions</strong>があり、お使いのT3 Codeセッションが並びます。押すと一覧を開閉できます。",
       "スマートフォンでは、Devはメニューから始まります。そこで<strong>作業</strong>かチケットを選びます。",
-      "各マシンのページは、<strong>マシン</strong>の該当する行から開きます。<strong>モニター</strong>、<strong>コンピューターセッション</strong>、<strong>稼働設定</strong>のタブがあり、上部に<strong>すべての作業を一時停止</strong>があります。"
+      "各マシンのページは、<strong>マシン</strong>の該当する行から開きます。<strong>モニター</strong>、<strong>コンピューターセッション</strong>、<strong>稼働設定</strong>のタブがあり、上部に<strong>すべての作業を一時停止</strong>があります。<strong>モニター</strong>では、直近60秒間のプロセッサーとグラフィックスの使用率がグラフで表示されます。スマートフォンとタブレットのアプリでは、グラフに触れるとその時点の値を確認できます。"
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "エージェントに必要な設定はこれだけです。エージェントは、T3 Codeがどのコンピューターで動いているかと、その中のプロジェクトを確認し、チケットごとにプロジェクトを自分で選びます。プロジェクトやアドレスを入力する必要はありません。"
   },
   "apps": {
-    "title": "iPhoneアプリとiPadアプリのDev",
-    "intro": "iPhoneアプリとiPadアプリでは、<strong>その他</strong>タブを開いて<strong>Dev</strong>を選びます。最初にメニューが開きます（<strong>作業</strong>、<strong>マシン</strong>、<strong>失敗したCI</strong>、続いて対応が必要なチケットと進行中のチケット）。どの画面でも下に引くと読み込み直せます。",
+    "title": "スマートフォンアプリのDev",
+    "intro": "スマートフォンアプリでは、<strong>その他</strong>を開いて<strong>Dev</strong>を選びます。最初にメニューが開きます（<strong>作業</strong>、<strong>マシン</strong>、<strong>失敗したCI</strong>、続いて対応が必要なチケットと進行中のチケット）。どの画面でも下に引くと読み込み直せます。",
     "items": [
       "<strong>作業</strong>：<strong>進行中</strong>と<strong>完了</strong>を切り替えて、チケットを開きます。",
       "チケット：段階、コーディングセッション、<strong>経過</strong>を確認し、<strong>実行場所</strong>でプラットフォームまたはマシンを選びます。セッションがあなたを待っているときは、<strong>T3 Codeで返答</strong>を押します。",
       "セッションのログ：T3 Codeのセッションが何をしたかを確認します。返答するには<strong>T3 Codeで開く</strong>を押します。",
       "<strong>マシン</strong>：チームのマシン、お使いのコンピューター、共有されたコンピューターの<strong>キャパシティ</strong>を確認し、T3 Codeの接続を見ます。",
-      "マシン：<strong>稼働設定</strong>で、マシンの種類、コーディングセッションとビルドの稼働時間、<strong>同時セッション数</strong>、<strong>チームに貸し出す</strong>を設定するか、<strong>すべての作業を一時停止</strong>または<strong>作業を再開</strong>を押します。選択はその場で保存されます。時間は曜日の下に表示されるタイムゾーンで指定します。"
+      "マシン：<strong>稼働設定</strong>で、マシンの種類、コーディングセッションとビルドの稼働時間、<strong>同時セッション数</strong>、<strong>チームに貸し出す</strong>を設定するか、<strong>すべての作業を一時停止</strong>または<strong>作業を再開</strong>を押します。選択はその場で保存されます。時間は曜日の下に表示されるタイムゾーンで指定します。",
+      "コーディングセッション：接続が許す場合は、メッセージの送信や停止ができます。ターミナル画面は読めますが、入力はできません。"
     ],
-    "pages": "ウェブ、iOS、Android では、Dev が再接続する間、この端末に保存されたセッションとメッセージが表示されます。Nessie がアクセス権を確認すると、再びメッセージを送信できます。iOS と Android では、Builderella でビルドログを確認し、DeepTest で既存のチケットの進捗を追跡できます。",
-    "android": "Android では「その他」を開いて「Dev」を選ぶと、チケットやセッションログを確認したり、マシンの稼働時間を変更したりできます。Dev メニューからチケットやコーディングセッションを開けます。あなたの対応を待っているチケットが先に表示されます。"
+    "pages": "ウェブ、iOS、Android では、Dev が再接続する間、この端末に保存されたセッションとメッセージが表示されます。Nessie がアクセス権を確認すると、再びメッセージを送信できます。iOS と Android では、Builderella でビルドログを確認し、DeepTest で既存のチケットの進捗を追跡できます。"
   },
   "words": {
     "title": "表示される言葉の意味",

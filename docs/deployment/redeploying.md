@@ -25,7 +25,8 @@ The admin's native release archive is the explicit Docker volume
 objects before its manifests at startup; blue-green replicas share the volume.
 It contains public application bytes, outlives retired containers, and must not
 be removed during worktree or image cleanup. See
-[native admin caching](../standards/native-admin-cache.md) for selection and repair.
+[native admin caching](../standards/native-admin-cache.md) for selection and repair. The desktop app and phones
+from before the app core read it.
 
 After verifying the backend image, `redeploy.sh` reads its
 `org.opencontainers.image.revision` label and supplies it to the API and worker
@@ -499,10 +500,11 @@ Consequences worth knowing:
   502 to whoever hits it at exactly that moment.
 
 The admin SPA also runs a production-only freshness check: browser, Tauri
-desktop, and mobile WebView sessions fetch `/` with `cache: no-store` on
+desktop, and older phone sessions fetch `/` with `cache: no-store` on
 focus/visibility and every five minutes, and reload themselves when the served
 `index.html` references different hashed assets than the loaded document. The
-desktop shell and mobile WebView inject the same check as a second layer.
+desktop shell injects the same check as a second layer. The current phone apps
+load no admin page; they change with an app release.
 Already-open sessions need one reload to receive the mechanism.
 
 To rotate the deploy key: generate a new keypair, append the public key to the

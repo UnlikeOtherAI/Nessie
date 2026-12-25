@@ -38,25 +38,7 @@ struct MailAccountItem: Identifiable, Hashable {
 
   var key: String { source + ":" + id }
   var isPersonal: Bool { scope == "personal" }
-  var needsReauth: Bool { status == "needs_reauthorization" || summaryStatus == "needs_reauthorization" }
-  var isDegraded: Bool { !needsReauth && (summaryStatus == "degraded" || status == "disabled") }
   var displayLabel: String { label.isEmpty ? address : label }
-
-  var providerGlyph: String {
-    switch source {
-    case "gmail": return "G"
-    case "microsoft": return "M"
-    default: return "@"
-    }
-  }
-
-  var providerName: String {
-    switch source {
-    case "gmail": return "Gmail"
-    case "microsoft": return "Microsoft 365"
-    default: return "IMAP"
-    }
-  }
 
   init?(value: ChatValue, summary: ChatValue? = nil) {
     let id = value.id
@@ -87,13 +69,6 @@ struct MailFolderItem: Identifiable, Hashable {
   let accountID: String
   let source: String
 
-  var rowModel: MailFolderRowModel {
-    MailFolderRowModel(
-      id: id, role: role, title: localizedTitle, unreadCount: unreadCount,
-      accountId: accountID, source: source
-    )
-  }
-
   var localizedTitle: String {
     switch role {
     case "inbox": return L("Inbox")
@@ -104,19 +79,6 @@ struct MailFolderItem: Identifiable, Hashable {
     case "junk": return L("Junk")
     case "trash": return L("Trash")
     default: return name.isEmpty ? id : name
-    }
-  }
-
-  var sfSymbol: String {
-    switch role {
-    case "inbox": return "tray"
-    case "flagged": return "flag"
-    case "drafts": return "doc"
-    case "sent": return "paperplane"
-    case "archive": return "archivebox"
-    case "junk": return "exclamationmark.shield"
-    case "trash": return "trash"
-    default: return "folder"
     }
   }
 
@@ -195,10 +157,10 @@ struct MailThreadItem: Identifiable, Hashable {
     let rawFrom = value["from"].text
     self.fromRaw = rawFrom.isEmpty ? nil : rawFrom
     let parsed = MailAddressParser.parse(rawFrom)
-    self.senderName = parsed.name.isEmpty ? (parsed.email ?? L("Unknown sender")) : parsed.name
+    self.senderName = parsed.name.isEmpty ? (parsed.email ?? mailText("compose.unknownSender")) : parsed.name
     self.senderEmail = parsed.email
     self.subject = value["subject"].text
-    self.snippet = MailAddressParser.cleanSnippet(value["snippet"].text)
+    self.snippet = value["snippet"].text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     let rawDate = value["receivedAt"].text
     self.receivedAt = rawDate.isEmpty ? nil : rawDate
     self.unread = value["unread"].yes
@@ -233,182 +195,6 @@ struct MailThreadItem: Identifiable, Hashable {
   }
 }
 
-struct MailAttachmentItem: Identifiable, Hashable {
-  let index: Int
-  let filename: String
-  let contentType: String
-  let sizeBytes: Int
-  let partId: String?
-  let contentId: String?
-  let inline: Bool
-  let downloadPath: String?
-
-  var id: String { "\(index):\(filename)" }
-
-  var isFinanceEligible: Bool {
-    let lower = contentType.lowercased().split(separator: ";").first.map(String.init) ?? ""
-    return ["application/pdf", "image/jpeg", "image/jpg", "image/png"].contains(lower)
-      && sizeBytes <= 5 * 1024 * 1024
-  }
-
-  var pillModel: MailAttachmentPillModel {
-    MailAttachmentPillModel(
-      index: index, filename: filename, mimeType: contentType, sizeBytes: sizeBytes,
-      inline: inline, downloadPath: downloadPath
-    )
-  }
-
-  init(index: Int, value: ChatValue) {
-    self.index = index
-    let name = value["filename"].text
-    self.filename = name.isEmpty ? "attachment-\(index + 1)" : name
-    let mime = value["contentType"].text
-    self.contentType = mime.isEmpty ? "application/octet-stream" : mime
-    self.sizeBytes = max(0, value["sizeBytes"].count)
-    let part = value["partId"].text
-    self.partId = part.isEmpty ? nil : part
-    let cid = value["contentId"].text
-    self.contentId = cid.isEmpty ? nil : cid
-    self.inline = value["inline"].yes
-    let dl = value["downloadPath"].text
-    self.downloadPath = dl.isEmpty ? nil : dl
-  }
-}
-
-struct MailCalendarInviteItem: Hashable {
-  let uid: String
-  let summary: String
-  let startsAt: String
-  let endsAt: String?
-  let location: String?
-  let organizer: String?
-  var status: String
-
-  init?(value: ChatValue) {
-    let uid = value["uid"].text
-    let startsAt = value["startsAt"].text
-    guard !uid.isEmpty, !startsAt.isEmpty else { return nil }
-    self.uid = uid
-    self.summary = value["summary"].text
-    self.startsAt = startsAt
-    let end = value["endsAt"].text
-    self.endsAt = end.isEmpty ? nil : end
-    let loc = value["location"].text
-    self.location = loc.isEmpty ? nil : loc
-    let org = value["organizer"].text
-    self.organizer = org.isEmpty ? nil : org
-    let st = value["status"].text
-    self.status = st.isEmpty ? "needs_action" : st
-  }
-}
-
-struct MailDeliveryReportItem: Hashable {
-  let action: String?
-  let diagnostic: String?
-  let finalRecipient: String?
-  let originalMessageId: String?
-  let status: String?
-
-  init?(value: ChatValue) {
-    guard value != .null else { return nil }
-    let action = value["action"].text
-    let diagnostic = value["diagnostic"].text
-    let finalRecipient = value["finalRecipient"].text
-    let originalMessageId = value["originalMessageId"].text
-    let status = value["status"].text
-    if action.isEmpty && diagnostic.isEmpty && finalRecipient.isEmpty && status.isEmpty { return nil }
-    self.action = action.isEmpty ? nil : action
-    self.diagnostic = diagnostic.isEmpty ? nil : diagnostic
-    self.finalRecipient = finalRecipient.isEmpty ? nil : finalRecipient
-    self.originalMessageId = originalMessageId.isEmpty ? nil : originalMessageId
-    self.status = status.isEmpty ? nil : status
-  }
-}
-
-struct MailMessageItem: Identifiable, Hashable {
-  let id: String
-  let messageId: String?
-  let threadId: String
-  let fromRaw: String?
-  let senderName: String
-  let senderEmail: String?
-  let to: [String]
-  let cc: [String]
-  let replyTo: String?
-  let subject: String
-  let receivedAt: String?
-  let arrivedAt: String?
-  let body: String
-  let bodyFormat: String
-  let blockedRemoteContent: Bool
-  let automated: Bool
-  let deliveryReport: MailDeliveryReportItem?
-  let attachments: [MailAttachmentItem]
-  let downloadZipPath: String?
-  var calendarInvite: MailCalendarInviteItem?
-  let inReplyTo: String?
-  let references: [String]
-  let providerSent: Bool
-
-  var cardModel: MailMessageCardModel {
-    MailMessageCardModel(
-      id: id, threadId: threadId, fromLabel: fromRaw ?? senderName, toLabels: to, ccLabels: cc,
-      subject: subject, receivedAt: receivedAt, body: body, bodyFormat: bodyFormat,
-      blockedRemoteContent: blockedRemoteContent, attachments: attachments.map(\.pillModel)
-    )
-  }
-
-  init?(value: ChatValue) {
-    let id = value.id
-    guard !id.isEmpty else { return nil }
-    self.id = id
-    let msgID = value["messageId"].text
-    self.messageId = msgID.isEmpty ? nil : msgID
-    self.threadId = value["threadId"].text
-    let rawFrom = value["from"].text
-    self.fromRaw = rawFrom.isEmpty ? nil : rawFrom
-    let parsed = MailAddressParser.parse(rawFrom)
-    self.senderName = parsed.name.isEmpty ? (parsed.email ?? L("Unknown sender")) : parsed.name
-    self.senderEmail = parsed.email
-    self.to = value["to"].items.map(\.text).filter { !$0.isEmpty }
-    self.cc = value["cc"].items.map(\.text).filter { !$0.isEmpty }
-    let rt = value["replyTo"].text
-    self.replyTo = rt.isEmpty ? nil : rt
-    self.subject = value["subject"].text
-    let rcv = value["receivedAt"].text
-    self.receivedAt = rcv.isEmpty ? nil : rcv
-    let arr = value["arrivedAt"].text
-    self.arrivedAt = arr.isEmpty ? nil : arr
-    self.body = value["body"].text
-    self.bodyFormat = value["bodyFormat"].text == "html" ? "html" : "text"
-    self.blockedRemoteContent = value["blockedRemoteContent"].yes
-    self.automated = value["automated"].yes
-    self.deliveryReport = MailDeliveryReportItem(value: value["deliveryReport"])
-    self.attachments = value["attachments"].items.enumerated().map { MailAttachmentItem(index: $0.offset, value: $0.element) }
-    let zip = value["downloadZipPath"].text
-    self.downloadZipPath = zip.isEmpty ? nil : zip
-    self.calendarInvite = MailCalendarInviteItem(value: value["calendarInvite"])
-    let reply = value["inReplyTo"].text
-    self.inReplyTo = reply.isEmpty ? nil : reply
-    self.references = value["references"].items.map(\.text).filter { !$0.isEmpty }
-    self.providerSent = value["providerSent"].yes
-  }
-}
-
-struct MailConversationItem: Hashable {
-  let id: String
-  var messages: [MailMessageItem]
-  let earlierMessagesMayExist: Bool
-
-  init?(value: ChatValue) {
-    let id = value.id
-    guard !id.isEmpty else { return nil }
-    self.id = id
-    self.messages = value["messages"].items.compactMap(MailMessageItem.init)
-    self.earlierMessagesMayExist = value["earlierMessagesMayExist"].yes
-  }
-}
-
 struct MailSearchQuery: Equatable {
   var text = ""
   var from = ""
@@ -424,7 +210,9 @@ struct MailSearchQuery: Equatable {
     text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !hasRefinements
   }
 
-  func queryItems(filter: MailFilterTab, folder: String?, account: ChatPath.MailAccountRouteRef?, cursor: String?) -> [URLQueryItem] {
+  func queryItems(
+    filter: MailFilterTab, folder: String?, account: ChatPath.MailAccountRouteRef?, cursor: String?
+  ) -> [URLQueryItem] {
     var items: [URLQueryItem] = [URLQueryItem(name: "pageSize", value: "25")]
     var effectiveFilter = filter
     var parsedFrom = from.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -475,108 +263,43 @@ struct MailSearchQuery: Equatable {
   }
 }
 
-enum MailAddressParser {
-  private static let emailPattern = try? NSRegularExpression(
-    pattern: "^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$",
-    options: [.caseInsensitive]
-  )
-
-  static func isValidEmail(_ value: String) -> Bool {
-    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard (3...320).contains(trimmed.count),
-          trimmed.rangeOfCharacter(from: .newlines) == nil,
-          let emailPattern else { return false }
-    let range = NSRange(location: 0, length: (trimmed as NSString).length)
-    return emailPattern.firstMatch(in: trimmed, range: range) != nil
-  }
-
-  static func parse(_ raw: String?) -> (name: String, email: String?) {
-    guard let raw else { return ("", nil) }
-    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return ("", nil) }
-    if let open = trimmed.lastIndex(of: "<"), let close = trimmed.lastIndex(of: ">"), open < close {
-      let email = String(trimmed[trimmed.index(after: open)..<close]).trimmingCharacters(in: .whitespacesAndNewlines)
-      let name = String(trimmed[..<open])
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-        .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
-      return (name.isEmpty ? email : name, email.isEmpty ? nil : email.lowercased())
-    }
-    if trimmed.contains("@") && !trimmed.contains(" ") {
-      return (trimmed, trimmed.lowercased())
-    }
-    return (trimmed, nil)
-  }
-
-  static func cleanSnippet(_ raw: String) -> String {
-    let lines = raw
-      .replacingOccurrences(of: "\r\n", with: "\n")
-      .components(separatedBy: "\n")
-      .map { $0.trimmingCharacters(in: .whitespaces) }
-      .filter { !$0.isEmpty && !$0.hasPrefix(">") && !$0.hasPrefix("On ") && !$0.hasPrefix("-----Original") }
-    let joined = lines.joined(separator: " ")
-      .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    return joined.isEmpty ? raw.trimmingCharacters(in: .whitespacesAndNewlines) : joined
-  }
-
-  /// Flags an external sender when their display name matches a known team member but their domain does not.
-  static func isPotentialImpersonation(senderName: String, senderEmail: String?, teamUsers: [ChatValue]) -> Bool {
-    guard let senderEmail, let atIndex = senderEmail.lastIndex(of: "@") else { return false }
-    let domain = String(senderEmail[senderEmail.index(after: atIndex)...]).lowercased()
-    let normalizedSender = senderName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    guard !normalizedSender.isEmpty, normalizedSender != senderEmail.lowercased() else { return false }
-    for user in teamUsers {
-      let userName = user["displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-      let userEmail = user["email"].text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-      guard !userName.isEmpty, userName == normalizedSender, !userEmail.isEmpty else { continue }
-      if let userAt = userEmail.lastIndex(of: "@") {
-        let userDomain = String(userEmail[userEmail.index(after: userAt)...])
-        if userDomain != domain { return true }
-      }
-    }
-    return false
-  }
-}
-
 enum MailDateFormatting {
+  private static func text(_ date: Date, _ set: (DateFormatter) -> Void) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = chatLocale()
+    set(formatter)
+    return formatter.string(from: date)
+  }
+
   static func tabular(_ raw: String?) -> String {
     guard let raw, let date = chatDate(raw) else { return "" }
     let calendar = Calendar.current
-    let locale = chatLocale()
     if calendar.isDateInToday(date) {
-      let f = DateFormatter()
-      f.locale = locale
-      f.timeStyle = .short
-      f.dateStyle = .none
-      return f.string(from: date)
+      return text(date) {
+        $0.timeStyle = .short
+        $0.dateStyle = .none
+      }
     }
     if calendar.isDateInYesterday(date) {
-      let f = DateFormatter()
-      f.locale = locale
-      f.doesRelativeDateFormatting = true
-      f.dateStyle = .short
-      f.timeStyle = .none
-      return f.string(from: date)
+      return text(date) {
+        $0.doesRelativeDateFormatting = true
+        $0.dateStyle = .short
+        $0.timeStyle = .none
+      }
     }
     if let weekAgo = calendar.date(byAdding: .day, value: -6, to: Date()), date >= weekAgo {
-      let f = DateFormatter()
-      f.locale = locale
-      f.setLocalizedDateFormatFromTemplate("EEE")
-      return f.string(from: date)
+      return text(date) { $0.setLocalizedDateFormatFromTemplate("EEE") }
     }
-    let f = DateFormatter()
-    f.locale = locale
-    f.setLocalizedDateFormatFromTemplate(calendar.isDate(date, equalTo: Date(), toGranularity: .year) ? "d MMM" : "d MMM y")
-    return f.string(from: date)
+    let sameYear = calendar.isDate(date, equalTo: Date(), toGranularity: .year)
+    return text(date) { $0.setLocalizedDateFormatFromTemplate(sameYear ? "d MMM" : "d MMM y") }
   }
 
   static func full(_ raw: String?) -> String {
     guard let raw, let date = chatDate(raw) else { return "" }
-    let f = DateFormatter()
-    f.locale = chatLocale()
-    f.dateStyle = .medium
-    f.timeStyle = .short
-    return f.string(from: date)
+    return text(date) {
+      $0.dateStyle = .medium
+      $0.timeStyle = .short
+    }
   }
 
   static func byteCount(_ bytes: Int) -> String {

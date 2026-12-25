@@ -241,17 +241,26 @@
     "phone": {
       "title": "Di ponsel Anda",
       "text": [
-        "Dokumen bekerja dengan cara yang sama di ponsel. Folder terbuka satu per satu; <strong>Baru</strong> → <strong>Unggah…</strong> menambahkan foto dan berkas dari ponsel ke folder tempat Anda berada, dan <strong>Bagikan tautan</strong> mengirim dokumen melalui lembar berbagi ponsel."
+        "Aplikasi ponsel memiliki layar Dokumen sendiri. Folder dibuka satu per satu."
+      ],
+      "items": [
+        "Gunakan tombol + untuk dokumen baru. Menu membuat folder, spreadsheet, tabel, dan wireframe, mengimpor spreadsheet, serta mengunggah berkas.",
+        "Ketuk sebuah baris untuk menulis di dalamnya. Tombol di atasnya memformat kata yang Anda pilih, atau yang Anda ketik berikutnya. Anda dapat menerbitkan dokumen dan menamai versi. Kata yang belum tersimpan tetap di ponsel. Dokumen dengan konten yang tidak bisa diedit aplikasi dibuka hanya untuk dilihat.",
+        "Spreadsheet dapat dibuat, diimpor, dan diedit di aplikasi. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
+        "Berkas teks dapat diedit. Suara dan video diputar di halaman berkas itu sendiri. PDF dan gambar dibuka di penampil ponsel. Berkas HTML memiliki <strong>Preview</strong> dan <strong>Code</strong>, dan yang Anda ubah di Code tersimpan sendiri. Aplikasi menggambar halamannya sendiri dan tidak pernah menjalankan skripnya, jadi tampilannya bisa berbeda di peramban; tekan <strong>Unduh</strong> untuk menyimpan berkas dan membukanya di sana. Berkas SVG juga digambar, dan wireframe terbuka dengan halaman dan tautan yang berfungsi. Ketuk berkas SVG untuk memperbesar.",
+        "<strong>Edit dengan agen</strong> pada wireframe atau berkas HTML membuka obrolan dengan agen yang dapat mengubahnya. Obrolan ini bersifat pribadi untuk Anda. Semua orang yang dapat membuka berkas melihat apa yang disimpan.",
+        "Untuk menambahkan catatan, sentuh dan tahan untuk memilih kata dalam paragraf, lalu ketuk <strong>Tambahkan catatan</strong>. Ketuk bagian yang ditandai untuk membaca catatannya dan membalas. Jika pilihan melewati jeda baris, catatan mengambil kata-kata sebelum jeda itu. Anda tidak dapat memilih kata dalam blok kode untuk catatan.",
+        "<strong>Riwayat versi</strong> menampilkan satu teks, bukan dua kolom. Kata yang dihapus diberi tanda minus dan dicoret. Kata yang ditambahkan diberi tanda plus dan digarisbawahi."
       ]
     },
     "download": {
       "title": "Unduh file ke perangkat Anda",
       "steps": [
         "Buka file yang diunggah dari <strong>Dokumen</strong> atau <strong>Dokumen</strong> proyek, lalu tekan <strong>Unduh</strong>. Anda juga dapat memilih <strong>Unduh</strong> dari menu baris file.",
-        "Di aplikasi Android, pilih folder tujuan. Di aplikasi iPhone atau iPad, pilih <strong>Simpan ke File</strong> pada lembar berbagi. Di browser, file masuk melalui unduhan browser Anda."
+        "Di aplikasi ponsel, menu berbagi terbuka, tempat Anda memilih ke mana berkas disimpan atau dikirim. Di browser, file masuk melalui unduhan browser Anda."
       ],
       "after": [
-        "Jika aplikasi meminta Anda memperbarui untuk mengunduh, instal pembaruan atau buka Nessie di browser. Untuk file di atas 64 MiB, gunakan browser."
+        "Aplikasi ponsel mengunduh hingga 60 MiB sekaligus. Untuk lebih besar, gunakan peramban."
       ]
     },
     "project": {

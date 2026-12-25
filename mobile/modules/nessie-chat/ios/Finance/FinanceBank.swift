@@ -35,7 +35,7 @@ struct FinanceBank: View {
     if let route = BankAddress(path: session.route.path, params: session.route.params) {
       FinanceRead(session: session, load: { try await load(route) }, content: { page, valid, refresh in
         let scope = BankScope(session: session, route: route, data: page, current: valid, refresh: refresh)
-        NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+        FinanceScreen(refresh: { refresh() }, content: {
           if route.importing {
             if !scope.write || page["selectedAccount"]["archived"].yes {
               NessieNotice(cashCopy(scope.write ? "accountArchived" : "denied")).nessiePageMargin()
@@ -72,20 +72,26 @@ private struct BankInventory: View {
   @State private var search = ""
   @State private var showing = false
   @State private var tools = false
+  @Environment(\.financeLeave) private var leave
   private var route: BankAddress { scope.route }
 
+  private func go(_ path: String) {
+    let move = { scope.open(path) }
+    if let leave { leave.go(move) } else { move() }
+  }
+
   var body: some View {
-    NessieTabStrip(selection: Binding(get: { route.tab }, set: { scope.open(scope.path($0)) }),
+    NessieTabStrip(selection: Binding(get: { route.tab }, set: { go(scope.path($0)) }),
                    tabs: BankAddress.tabs.map { NessieTab($0, bankCopy($0)) })
     NessieSection {
       NessieDisclosure(financeCopy("common.header.moreActions"), isExpanded: $tools) {
         if scope.write && !scope.data["selectedAccount"]["archived"].yes {
           NessieButton(cashCopy("action.import"), variant: .primary, fullWidth: true) {
-            scope.open(scope.path(route.tab, record: "import"))
+            go(scope.path(route.tab, record: "import"))
           }
         }
         NessieListRow(financeCopy("bankSettings.tabs.banks"), accessory: .chevron) {
-          scope.open("/admin/finance")
+          go("/admin/finance")
         }
       }
     }
@@ -99,9 +105,11 @@ private struct BankInventory: View {
         ForEach(rows, id: \.id) { row in
           let state = bankCopy(row["statement"]["closed"].yes ? "closed" : "open")
           let parts = [row["account"].text, financeDate(row["date"].text), row["reference"].text]
-          NessieDataRow(row["title"].text, subtitle: parts.filter { !$0.isEmpty }.joined(separator: " · "),
+          let file = row["statement"]["filename"].text
+          let title = route.statements ? (file.isEmpty ? bankCopy("pasted") : file) : row["title"].text
+          NessieDataRow(title, subtitle: parts.filter { !$0.isEmpty }.joined(separator: " · "),
                         amount: financeAmount(row), status: route.statements ? state : nil) {
-            scope.open(scope.path(route.tab, record: row.id))
+            go(scope.path(route.tab, record: row.id))
           }
         }
       }
@@ -113,7 +121,7 @@ private struct BankInventory: View {
   private func jump(_ next: Int) {
     var params = route.params
     params["page"] = String(next)
-    scope.open(financePath(BankAddress.root, params))
+    go(financePath(BankAddress.root, params))
   }
 
   private var filters: some View {
@@ -125,17 +133,17 @@ private struct BankInventory: View {
         NessieValueRow(cashCopy("account"), value: scope.data["selectedAccount"]["title"].text)
       }
       if route.params["statement"] != nil {
-        NessieButton(bankCopy("showAllLines")) { scope.open(scope.path(route.tab)) }
+        NessieButton(bankCopy("showAllLines")) { go(scope.path(route.tab)) }
       }
       NessieTextField(cashCopy("search"), text: $search)
       NessieButton(cashCopy("search")) {
         var params = route.params
         params["page"] = nil
         params["search"] = search
-        scope.open(financePath(BankAddress.root, params))
+        go(financePath(BankAddress.root, params))
       }.disabled(search.utf16.count > 160)
       NessieButton(financeCopy("operations.audit.clearFilters")) {
-        scope.open(financePath(BankAddress.root, ["tab": route.tab, "entityId": route.params["entityId"] ?? ""]))
+        go(financePath(BankAddress.root, ["tab": route.tab, "entityId": route.params["entityId"] ?? ""]))
       }
     }.nessiePageMargin().onAppear {
       search = route.params["search"] ?? ""

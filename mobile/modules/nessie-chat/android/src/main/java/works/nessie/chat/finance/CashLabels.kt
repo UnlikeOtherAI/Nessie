@@ -60,9 +60,11 @@ private fun CashLabelEdit(
     var name by remember { mutableStateOf(row?.text("name").orEmpty()) }
     var kind by remember { mutableStateOf("expense") }
     var confirm by remember { mutableStateOf(false) }
+    FinanceUnsaved(if (row == null) name.isNotEmpty() || kind != "expense" else name != row.text("name"))
+    val leave = financeLeave()
     NessiePageMargin {
         if (row != null) NessieButton(session.cashLabel("viewTransactions", "name" to row.text("name")), {
-            if (current()) session.open(CASH_ROOT + "transactions?" + group + "Id=" + row.id)
+            leave { if (current()) session.open(CASH_ROOT + "transactions?" + group + "Id=" + row.id) }
         })
         if (initial != row?.optInt("revision")) {
             NessieNotice(session.cashLabel("labelConflict"), tone = NessieTone.Warning)

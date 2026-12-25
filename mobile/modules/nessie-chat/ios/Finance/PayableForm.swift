@@ -4,6 +4,7 @@ import SwiftUI
 struct PayableForm: View {
   let session: FinanceSession
   @State var draft: PayableDraft
+  @State private var start: PayableDraft?
   let current: () -> Bool
   let cancel: () -> Void
   let saved: (String) -> Void
@@ -36,7 +37,8 @@ struct PayableForm: View {
       CashSave(session: session, title: title, path: "cash/payables", command: draft.command,
                current: current, saved: saved)
       NessieButton(financeCopy("cancel"), action: cancel)
-    }
+    }.financeUnsaved(start.map { $0 != draft } ?? false)
+    .onAppear { if start == nil { start = draft } }
   }
 
   @ViewBuilder private var fields: some View {

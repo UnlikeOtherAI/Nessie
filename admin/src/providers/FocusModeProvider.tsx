@@ -17,7 +17,8 @@ type FocusModeContextValue = {
   updating: boolean
 }
 
-const FocusModeContext = createContext<FocusModeContextValue | null>(null)
+/** Exported for the native app, which supplies these values itself (native-admin/host). */
+export const FocusModeContext = createContext<FocusModeContextValue | null>(null)
 
 /**
  * Focus mode is a user preference rather than a client-only switch so all of a

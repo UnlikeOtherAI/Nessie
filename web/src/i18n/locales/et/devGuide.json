@@ -10,7 +10,7 @@
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
       "Devi menüüs on kolm lehte, <strong>Work</strong>, <strong>Machines</strong> (Masinad) ja <strong>Failing CI</strong> (Ebaõnnestuv CI), seejärel <strong>Needs you</strong> (Vajab sind) ja <strong>Tickets in progress</strong> (Töös olevad piletid), igal piletil oma rida. Nende all on sinu T3 Code'i seansid jaotises <strong>T3 Sessions</strong>; loendi avamiseks või sulgemiseks vajuta sellele.",
       "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",
-      "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö)."
+      "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "Rohkem agendil vaja pole. Ta näeb, millistes arvutites sinu T3 Code töötab ja milliseid projekte seal on, ning valib iga pileti projekti ise; sina ei sisesta talle projekti ega aadressi."
   },
   "apps": {
-    "title": "Dev iPhone’i ja iPadi rakendustes",
-    "intro": "iPhone’i ja iPadi rakendustes ava vaheleht <strong>More</strong> ja vali <strong>Dev</strong>. See avaneb oma menüül (<strong>Work</strong>, <strong>Machines</strong> ja <strong>Failing CI</strong>, seejärel piletid, mis vajavad sind, ja töös olevad piletid) ning igal ekraanil saad alla tõmmata, et seda uuesti lugeda.",
+    "title": "Dev telefonirakendustes",
+    "intro": "Avage telefonirakendustes <strong>More</strong> ja valige <strong>Dev</strong>. See avaneb oma menüül (<strong>Work</strong>, <strong>Machines</strong> ja <strong>Failing CI</strong>, seejärel piletid, mis vajavad sind, ja töös olevad piletid) ning igal ekraanil saad alla tõmmata, et seda uuesti lugeda.",
     "items": [
       "<strong>Work</strong>: lülitu vaadete <strong>In progress</strong> ja <strong>Done</strong> vahel ning ava pilet.",
       "Pilet: loe selle etappi, selle kodeerimisseansse ja jaotist <strong>What happened</strong> ning vali platvorm või masin jaotises <strong>Where it runs</strong>. Kui seanss ootab sind, vajuta <strong>Answer in T3 Code</strong>.",
       "Seansi logi: loe, mida T3 Code’i seanss tegi. Sellele vastamiseks vajuta <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: loe <strong>Capacity</strong> meeskonna masinate, sinu arvutite ja sinuga jagatud arvutite kohta ning vaata T3 Code’i ühendusi.",
-      "Masin: jaotises <strong>Availability</strong> sea, mis masin see on, kodeerimisseansside ja järkude tunnid, <strong>Sessions at once</strong> ja <strong>Lend to the team</strong>, või vajuta <strong>Pause all work</strong> või <strong>Resume work</strong>. Iga valik salvestub, kui selle teed. Tunnid kasutavad päevade all näidatud ajavööndit."
+      "Masin: jaotises <strong>Availability</strong> sea, mis masin see on, kodeerimisseansside ja järkude tunnid, <strong>Sessions at once</strong> ja <strong>Lend to the team</strong>, või vajuta <strong>Pause all work</strong> või <strong>Resume work</strong>. Iga valik salvestub, kui selle teed. Tunnid kasutavad päevade all näidatud ajavööndit.",
+      "Kodeerimisseanss: saatke sõnum või peatage seanss, kui ühendus seda lubab. Terminali kuva saab lugeda, kuid sinna ei saa kirjutada."
     ],
-    "pages": "Veebis, iOS-is ja Androidis näitab Dev ühenduse taastamise ajal sellesse seadmesse salvestatud seansse ja sõnumeid. Pärast juurdepääsu kinnitamist saad jälle sõnumeid saata. Ava iOS-is või Androidis Builderella, et vaadata järguloge, või DeepTest, et jälgida olemasolevaid pöördumisi.",
-    "android": "Androidis ava Rohkem ja vali Dev, et vaadata pileteid, lugeda seansilogisid või muuta arvuti saadavust. Ava menüüst Dev tööülesanne või programmeerimisseanss. Sinu vastust ootavad ülesanded on eespool."
+    "pages": "Veebis, iOS-is ja Androidis näitab Dev ühenduse taastamise ajal sellesse seadmesse salvestatud seansse ja sõnumeid. Pärast juurdepääsu kinnitamist saad jälle sõnumeid saata. Ava iOS-is või Androidis Builderella, et vaadata järguloge, või DeepTest, et jälgida olemasolevaid pöördumisi."
   },
   "words": {
     "title": "Mida sõnad tähendavad",

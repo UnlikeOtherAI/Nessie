@@ -4,7 +4,10 @@ An iOS update preserves login storage only within the same application identity.
 The previous Nessie app, `com.km.nessie`, and the current UnlikeOtherAI app,
 `com.unlikeotherai.nessie`, have different containers and Apple teams. Both
 display as Nessie. Installing or launching the current app cannot read the
-previous app's WebView token, account slot or HttpOnly refresh cookie.
+previous app's session. The first version without a web page also asks everybody
+to sign in once, because it does not import the page's cookie. It removes that
+cookie and the page's storage ten seconds after a start, and tries again at the
+next start if that failed. The embedded browser's own data stays.
 
 Use the repository installer for direct iPhone/iPad delivery, from the root:
 

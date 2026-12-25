@@ -42,6 +42,7 @@ import { checkPublishing } from './publishing.mjs'
 import { checkMailbox } from './mailbox.mjs'
 import { checkTodos } from './todos.mjs'
 import { checkTemplates } from './templates.mjs'
+import { opensInSettings } from './settings.mjs'
 import { checkLinkedAgents, checkLinkedSettings } from './linked-pages.mjs'
 import { createNativeAdminFixtures } from '../navigation/native-admin-fixtures.mjs'
 
@@ -335,6 +336,7 @@ async function check(browser, { platform, formFactor, width, received }, flowChe
     assert.deepEqual(Object.keys(fixtures.changes.at(-1)), ['pushQuietHours'])
     assert.equal(fixtures.changes.at(-1).pushQuietHours.start, '21:30')
     assert.equal(fixtures.changes.at(-1).pushQuietHours.end, '07:00')
+    await opensInSettings({ page, base: ADMIN_URL }, 'notifications')
     const supervisor = fixtures.supervision
     const conversations = ADMIN_URL + '/admin/people/' + supervisor.member + '/conversations?conversation='
     const painted = () => page.evaluate(() => window.probe.act(window.probe.owner, 'ready', ''))

@@ -10,7 +10,7 @@
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
       "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. T3 Code -istuntosi ovat niiden jälkeen kohdassa <strong>T3 Sessions</strong>; avaa tai sulje luettelo painamalla sitä.",
       "Puhelimella Dev avautuu valikkoonsa. Valitse sieltä <strong>Työ</strong> tai tiketti.",
-      "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>."
+      "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>. <strong>Seuranta</strong> näyttää kaaviona suorittimen ja grafiikan käytön viimeisten 60 sekunnin ajalta; puhelin- ja tablettisovelluksissa voit lukea yksittäisen hetken koskettamalla kaaviota."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "Agentti ei tarvitse muuta. Se näkee, millä tietokoneilla T3 Codesi pyörii ja mitä projekteja siinä on, ja valitsee itse projektin kullekin tiketille; sinun ei tarvitse antaa sille projektia eikä osoitetta."
   },
   "apps": {
-    "title": "Dev iPhone- ja iPad-sovelluksissa",
-    "intro": "Avaa iPhone- ja iPad-sovelluksissa <strong>Lisää</strong>-välilehti ja valitse <strong>Dev</strong>. Se avautuu valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten tiketit, jotka tarvitsevat sinua, ja keskeneräiset tiketit), ja voit vetää alas millä tahansa näytöllä lukeaksesi sen uudelleen.",
+    "title": "Dev puhelinsovelluksissa",
+    "intro": "Avaa puhelinsovelluksissa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten tiketit, jotka tarvitsevat sinua, ja keskeneräiset tiketit), ja voit vetää alas millä tahansa näytöllä lukeaksesi sen uudelleen.",
     "items": [
       "<strong>Työ</strong>: vaihda välillä <strong>Käynnissä</strong> ja <strong>Valmis</strong> ja avaa tiketti.",
       "Tiketti: lue sen vaihe, sen koodausistunnot ja <strong>Mitä tapahtui</strong> ja valitse alusta tai kone kohdassa <strong>Missä se pyörii</strong>. Kun istunto odottaa sinua, paina <strong>Vastaa T3 Codessa</strong>.",
       "Istunnon loki: lue, mitä T3 Code -istunto teki. Vastaa siihen painamalla <strong>Avaa T3 Codessa</strong>.",
       "<strong>Koneet</strong>: lue <strong>Kapasiteetti</strong> tiimin koneille, omille tietokoneillesi ja sinulle jaetuille tietokoneille ja katso T3 Code -yhteydet.",
-      "Kone: kohdassa <strong>Saatavuus</strong> aseta, mikä kone on, koodausistuntojen ja koonteja varten olevat tunnit, <strong>Istuntoja kerralla</strong> ja <strong>Lainaa tiimille</strong>, tai paina <strong>Keskeytä kaikki työ</strong> tai <strong>Jatka työtä</strong>. Jokainen valinta tallentuu heti, kun teet sen. Tunnit käyttävät päivien alla näkyvää aikavyöhykettä."
+      "Kone: kohdassa <strong>Saatavuus</strong> aseta, mikä kone on, koodausistuntojen ja koonteja varten olevat tunnit, <strong>Istuntoja kerralla</strong> ja <strong>Lainaa tiimille</strong>, tai paina <strong>Keskeytä kaikki työ</strong> tai <strong>Jatka työtä</strong>. Jokainen valinta tallentuu heti, kun teet sen. Tunnit käyttävät päivien alla näkyvää aikavyöhykettä.",
+      "Koodausistunto: lähetä viesti tai pysäytä istunto, kun yhteys sen sallii. Päätenäyttöä voi lukea, mutta siihen ei voi kirjoittaa."
     ],
-    "pages": "Verkossa sekä iOS- ja Android-sovelluksissa Dev näyttää tälle laitteelle tallennetut istunnot ja viestit, kun yhteyttä muodostetaan uudelleen. Voit lähettää viestejä taas, kun käyttöoikeutesi on vahvistettu. Avaa iOS- tai Android-laitteella Builderella, jos haluat tarkastella koontilokeja, tai DeepTest, jos haluat seurata aiempia tikettejä.",
-    "android": "Avaa Androidissa Lisää ja valitse Dev. Voit tarkastella tikettejä, lukea istuntolokeja tai muuttaa koneen käytettävyyttä. Avaa tehtävä tai ohjelmointi-istunto Dev-valikosta. Vastaustasi odottavat tehtävät näkyvät ensin."
+    "pages": "Verkossa sekä iOS- ja Android-sovelluksissa Dev näyttää tälle laitteelle tallennetut istunnot ja viestit, kun yhteyttä muodostetaan uudelleen. Voit lähettää viestejä taas, kun käyttöoikeutesi on vahvistettu. Avaa iOS- tai Android-laitteella Builderella, jos haluat tarkastella koontilokeja, tai DeepTest, jos haluat seurata aiempia tikettejä."
   },
   "words": {
     "title": "Mitä sanat tarkoittavat",

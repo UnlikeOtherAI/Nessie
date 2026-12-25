@@ -10,7 +10,7 @@
       "Abre <strong>Dev</strong> en la barra lateral principal, debajo de <strong>Proyectos</strong>. Se abre en <strong>Trabajo</strong>.",
       "El menú de Dev tiene tres páginas, <strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después <strong>Te espera</strong> y <strong>Tickets en curso</strong> con una fila por ticket. Tus sesiones de T3 Code aparecen a continuación, bajo <strong>Sesiones T3</strong>; púlsalo para abrir o cerrar la lista.",
       "En el móvil, Dev se abre en su menú. Elige ahí <strong>Trabajo</strong> o un ticket.",
-      "La página de una máquina se abre desde su fila en <strong>Máquinas</strong>. Tiene las pestañas <strong>Supervisión</strong>, <strong>Sesiones de ordenadores</strong> y <strong>Disponibilidad</strong>, y <strong>Pausar todo el trabajo</strong> arriba."
+      "La página de una máquina se abre desde su fila en <strong>Máquinas</strong>. Tiene las pestañas <strong>Supervisión</strong>, <strong>Sesiones de ordenadores</strong> y <strong>Disponibilidad</strong>, y <strong>Pausar todo el trabajo</strong> arriba. <strong>Supervisión</strong> muestra en una gráfica el uso del procesador y de los gráficos durante los últimos 60 segundos; en las apps para teléfono y tableta, toca la gráfica para leer un momento concreto."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "Eso es todo lo que necesita un agente. Ve en qué ordenadores se ejecuta tu T3 Code y los proyectos que contiene, y elige él mismo el proyecto de cada ticket; no le indicas ni proyecto ni dirección."
   },
   "apps": {
-    "title": "Dev en las apps para iPhone y iPad",
-    "intro": "En las apps para iPhone y iPad, abre la pestaña <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después los tickets que te esperan y los tickets en curso), y puedes tirar hacia abajo en cualquier pantalla para volver a leerla.",
+    "title": "Dev en las apps para teléfono",
+    "intro": "En las apps para teléfono, abre <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después los tickets que te esperan y los tickets en curso), y puedes tirar hacia abajo en cualquier pantalla para volver a leerla.",
     "items": [
       "<strong>Trabajo</strong>: cambia entre <strong>En curso</strong> y <strong>Terminados</strong> y abre un ticket.",
       "Un ticket: lee su etapa, sus sesiones de programación y <strong>Qué ha pasado</strong>, y elige la plataforma o la máquina en <strong>Dónde se ejecuta</strong>. Cuando una sesión te espera, pulsa <strong>Responder en T3 Code</strong>.",
       "El registro de una sesión: lee qué ha hecho una sesión de T3 Code. Para responderla, pulsa <strong>Abrir en T3 Code</strong>.",
       "<strong>Máquinas</strong>: lee la <strong>Capacidad</strong> de las máquinas del equipo, tus ordenadores y los ordenadores compartidos contigo, y consulta las conexiones de T3 Code.",
-      "Una máquina: en <strong>Disponibilidad</strong>, define qué es la máquina, las horas para sesiones de programación y compilaciones, <strong>Sesiones a la vez</strong> y <strong>Prestar al equipo</strong>, o pulsa <strong>Pausar todo el trabajo</strong> o <strong>Reanudar el trabajo</strong>. Cada elección se guarda al hacerla. Las horas usan la zona horaria que se muestra bajo los días."
+      "Una máquina: en <strong>Disponibilidad</strong>, define qué es la máquina, las horas para sesiones de programación y compilaciones, <strong>Sesiones a la vez</strong> y <strong>Prestar al equipo</strong>, o pulsa <strong>Pausar todo el trabajo</strong> o <strong>Reanudar el trabajo</strong>. Cada elección se guarda al hacerla. Las horas usan la zona horaria que se muestra bajo los días.",
+      "Una sesión de programación: envía un mensaje o detenla cuando su conexión lo permita. La pantalla de un terminal se puede leer, pero no escribir en ella."
     ],
-    "pages": "En la web, iOS y Android, Dev muestra las sesiones y los mensajes guardados en este dispositivo mientras se vuelve a conectar. Podrás volver a enviar mensajes cuando Nessie confirme tu acceso. En iOS y Android, abre Builderella para consultar los registros de compilación o DeepTest para seguir los tickets existentes.",
-    "android": "En Android, abre Más y elige Dev para consultar tickets, leer los registros de las sesiones o cambiar la disponibilidad de un equipo. Abre un ticket o una sesión de programación desde el menú Dev. Primero verás los tickets que esperan tu respuesta."
+    "pages": "En la web, iOS y Android, Dev muestra las sesiones y los mensajes guardados en este dispositivo mientras se vuelve a conectar. Podrás volver a enviar mensajes cuando Nessie confirme tu acceso. En iOS y Android, abre Builderella para consultar los registros de compilación o DeepTest para seguir los tickets existentes."
   },
   "words": {
     "title": "Qué significan las palabras",

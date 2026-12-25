@@ -7,58 +7,56 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private val menuIcons = NessieIconName.entries.associateBy { it.name.lowercase() } + ("pinoff" to NessieIconName.Pin)
-internal fun menuIcon(raw: String) = menuIcons[raw.replace("-", "").replace("_", "").lowercase()]
-
 /** Commands are meaningful only during the revision that drew these controls. */
 @Composable
 internal fun ShellColumn(
     model: JSONObject,
-    panel: Boolean,
     copy: PageCopy,
     focus: Boolean,
     choose: (String, String) -> Unit,
 ) {
-    val entries = model.rows(if (panel) "controls" else "entries")
-    val width = LocalPagePalette.current["sidebarPercent"]?.toIntOrNull()
-    val minimum = LocalPagePalette.current["sidebarMinimum"]?.toIntOrNull()
+    val entries = model.rows("entries")
+    val palette = LocalPagePalette.current
+    val width = palette["sidebarPercent"]?.toIntOrNull()
+    val minimum = palette["sidebarMinimum"]?.toIntOrNull()
     var resize by remember { mutableStateOf(false) }
-    NessieScope(if (panel) NessieScopeKind.Content else NessieScopeKind.Navigation) {
-        LazyColumn(Modifier.fillMaxSize().background(NessieTheme.palette.surface)) {
-            if (!panel && width != null && minimum != null && minimum < 40) item("resize") {
-                val label = copy("Resize sidebar")
-                NessieDisclosure(label, resize, { resize = it }) {
-                    NessieStepper(label, width.coerceIn(minimum, 40), { choose("resize-sidebar", it.toString()) },
-                        min = minimum, max = 40)
-                }
+    NessieScope(NessieScopeKind.Navigation) {
+        Column(Modifier.fillMaxSize().background(NessieTheme.palette.surface)) {
+            // Only a list that fills the screen brings a bar of its own.
+            palette["menuTitle"]?.takeIf(String::isNotEmpty)?.let {
+                MenuBar(it, palette["menuLeading"] != "back", copy, choose)
             }
-            itemsIndexed(entries, key = { index, entry -> index.toString() + "/" + entry.id }) { _, entry ->
-                if (panel) PanelControl(entry) { choose(it, "") }
-                else ShellMenuRow(entry, copy, focus, choose)
+            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                if (width != null && minimum != null && minimum < 40) item("resize") {
+                    val label = copy("Resize sidebar")
+                    NessieDisclosure(label, resize, { resize = it }) {
+                        NessieStepper(label, width.coerceIn(minimum, 40), { choose("resize-sidebar", it.toString()) },
+                            min = minimum, max = 40)
+                    }
+                }
+                itemsIndexed(entries, key = { index, entry -> index.toString() + "/" + entry.id }) { _, entry ->
+                    ShellMenuRow(entry, copy, focus, choose)
+                }
             }
         }
     }
 }
 
+/** The team where the list is a tab's root, Back where another screen opened it. */
 @Composable
-private fun PanelControl(control: JSONObject, choose: (String) -> Unit) {
-    val role = control.text("role")
-    val enabled = !control.optBoolean("disabled") && role !in setOf("status", "metric")
-    val title = control.text("label")
-    val checked = control.optBoolean("selected")
-    val detail = control.text("detail").ifBlank { null }
-    if (role == "toggle" && enabled) {
-        NessieSwitchRow(title, checked, { choose(control.id) })
-    } else {
-        NessieListRow(title, subtitle = detail, isSelected = checked,
-            accessory = if (checked) NessieRowAccessory.Check else null,
-            destructive = role == "remove", onClick = if (enabled) ({ choose(control.id) }) else null)
-    }
+private fun MenuBar(title: String, root: Boolean, copy: PageCopy, choose: (String, String) -> Unit) {
+    val team = { choose("team-picker", "") }
+    PageTopBar(title,
+        leading = if (root) NessieBarLeading.Menu(team) else NessieBarLeading.Back { choose("back", "") },
+        overflow = listOf(listOfNotNull(
+            NessieMenuItem(copy("Account"), NessieIconName.Person) { choose("account", "") },
+            if (root) NessieMenuItem(copy("Switch team"), NessieIconName.Team, onClick = team) else null)))
 }
 
 private fun menuChoices(
@@ -92,9 +90,13 @@ private fun ShellMenuRow(entry: JSONObject, copy: PageCopy, focus: Boolean, choo
         entry.rows("accessories").map { it.text("label") }).filter(String::isNotEmpty)
     val unread = if (focus) null else entry.text("unread").toIntOrNull()?.takeIf { it > 0 }
     val icon = menuIcon(entry.text("icon"))
+    val mark = menuMark(entry.text("mark"))
+    val stage = menuStage(entry, icon)
     val leading = when {
         entry.text("avatar").isNotEmpty() -> NessieRowLeading.Avatar(title, image = menuPicture(entry.text("avatar")))
         entry.optBoolean("starred") -> NessieRowLeading.Icon(NessieIconName.StarFilled)
+        mark != null -> NessieRowLeading.Mark(mark)
+        stage != null -> NessieRowLeading.Stage(stage)
         icon != null -> NessieRowLeading.Icon(icon)
         else -> null
     }
@@ -105,9 +107,12 @@ private fun ShellMenuRow(entry: JSONObject, copy: PageCopy, focus: Boolean, choo
             if (expanded) NessieIconName.ChevronDown else NessieIconName.ChevronRight,
             disclosure.text("label"), { choose(disclosure.id, "") }, enabled = !disclosure.optBoolean("disabled"))
         if (entry.text("kind") == "header" && (primary == null || primary.text("role") == "disclosure")) {
-            NessieSectionHeader(title, Modifier.weight(1f), count = unread,
+            // As on iOS: how many it holds, what is unread, and what waits on the reader, folded or not.
+            val count = entry.text("count").toIntOrNull()?.takeIf { it > 0 }
+            NessieSectionHeader(title, Modifier.weight(1f), count = count ?: unread,
                 isExpanded = primary?.let { expanded },
-                onToggle = primary?.takeUnless { it.optBoolean("disabled") }?.let { { _: Boolean -> choose(it.id, "") } })
+                onToggle = primary?.takeUnless { it.optBoolean("disabled") }?.let { { _: Boolean -> choose(it.id, "") } },
+                trailing = { HeaderMarks(entry, unread.takeIf { count != null }) })
         } else {
             NessieListRow(title, Modifier.weight(1f), subtitle = details.joinToString(" · ").ifBlank { null },
                 isEmphasized = unread != null || entry.optBoolean("emphasized"), leading = leading,
@@ -117,6 +122,15 @@ private fun ShellMenuRow(entry: JSONObject, copy: PageCopy, focus: Boolean, choo
         if (options.isNotEmpty()) NessieIconButton(NessieIconName.More, copy("More") + " · " + title, { show = true })
     }
     if (show) NessieActions(title, true, { show = false }, options)
+}
+
+@Composable
+private fun HeaderMarks(entry: JSONObject, unread: Int?) {
+    unread?.let { NessieBadge(it) }
+    val waiting = entry.text("badge").toIntOrNull()?.takeIf { it > 0 } ?: return
+    val label = entry.text("badgeLabel")
+    NessieBadge(waiting, if (label.isEmpty()) Modifier else Modifier.semantics { contentDescription = label },
+        tone = NessieTone.Danger)
 }
 
 @Composable

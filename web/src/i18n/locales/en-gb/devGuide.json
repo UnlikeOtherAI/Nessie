@@ -10,7 +10,7 @@
       "Open <strong>Dev</strong> in the main sidebar, below <strong>Projects</strong>. It opens on <strong>Work</strong>.",
       "Dev's menu has three pages, <strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Your T3 Code sessions are under <strong>T3 Sessions</strong> after them; press it to open or close the list.",
       "On a phone, Dev opens on its menu. Choose <strong>Work</strong> or a ticket from there.",
-      "A machine's own page opens from its row on <strong>Machines</strong>. It has the <strong>Monitor</strong>, <strong>Computer sessions</strong> and <strong>Availability</strong> tabs, and <strong>Pause all work</strong> at the top."
+      "A machine's own page opens from its row on <strong>Machines</strong>. It has the <strong>Monitor</strong>, <strong>Computer sessions</strong> and <strong>Availability</strong> tabs, and <strong>Pause all work</strong> at the top. <strong>Monitor</strong> charts processor and graphics use over the last 60 seconds; in the phone and tablet apps, touch the chart to read a moment."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "That is all an agent needs. It sees which computers your T3 Code runs on and the projects in it, and picks the project for each ticket itself; you do not enter a project or an address for it."
   },
   "apps": {
-    "title": "Dev in the iPhone and iPad apps",
-    "intro": "In the iPhone and iPad apps, open the <strong>More</strong> tab and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
+    "title": "Dev in the phone apps",
+    "intro": "In the phone apps, open <strong>More</strong> and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
     "items": [
       "<strong>Work</strong>: switch between <strong>In progress</strong> and <strong>Done</strong>, and open a ticket.",
       "A ticket: read its stage, its coding sessions and <strong>What happened</strong>, and choose the platform or machine under <strong>Where it runs</strong>. When a session waits for you, press <strong>Answer in T3 Code</strong>.",
       "A session's log: read what a T3 Code session did. To answer it, press <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: read <strong>Capacity</strong> for team machines, your computers and computers shared with you, and see the T3 Code connections.",
-      "A machine: on <strong>Availability</strong>, set what the machine is, the hours for coding sessions and builds, <strong>Sessions at once</strong> and <strong>Lend to the team</strong>, or press <strong>Pause all work</strong> or <strong>Resume work</strong>. Each choice saves when you make it. Hours use the time zone shown under the days."
+      "A machine: on <strong>Availability</strong>, set what the machine is, the hours for coding sessions and builds, <strong>Sessions at once</strong> and <strong>Lend to the team</strong>, or press <strong>Pause all work</strong> or <strong>Resume work</strong>. Each choice saves when you make it. Hours use the time zone shown under the days.",
+      "A coding session: send a message or stop it when its connection allows. A terminal screen can be read but not typed into."
     ],
-    "pages": "On the web, iOS and Android, Dev shows sessions and messages saved on this device while it reconnects. Once Nessie confirms your access, you can send messages again. On iOS and Android, open Builderella to check build logs or DeepTest to follow existing tickets.",
-    "android": "On Android, open More and choose Dev to check tickets, read session logs or change a machine’s availability. Open a ticket or coding session from the Dev menu. Tickets waiting for your input appear first."
+    "pages": "On the web, iOS and Android, Dev shows sessions and messages saved on this device while it reconnects. Once Nessie confirms your access, you can send messages again. On iOS and Android, open Builderella to check build logs or DeepTest to follow existing tickets."
   },
   "words": {
     "title": "What the words mean",

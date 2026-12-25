@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Finndu leiðina um",
       "text": [
-        "Þegar þú opnar Nessie-vistfang teymisins byrjarðu í <strong>Channels</strong>. Notaðu leiðsögnina vinstra megin í tölvu eða flipana neðst í síma til að fara milli svæða. Í símavafra skaltu athuga <strong>More</strong> ef flipi sést ekki. Þegar þú opnar Android-forritið aftur geturðu valið hvert þú vilt fara á meðan Nessie athugar hvort þú sért skráð inn. Pikkaðu á rás sem þú notaðir nýlega. Hún opnast þegar Nessie staðfestir að þú hafir enn aðgang.",
-        "Á Android skaltu fletta niður í upphafsvalmyndinni til að sjá fleiri rásir í stórum hópum.",
+        "Þegar þú opnar Nessie-vistfang teymisins byrjarðu í <strong>Channels</strong>. Notaðu leiðsögnina vinstra megin í tölvu eða flipana neðst í síma til að fara milli svæða. Í símavafra skaltu athuga <strong>More</strong> ef flipi sést ekki.",
         "Farðu aftur í <strong>Channels</strong> til að <conversations>halda áfram með samtal</conversations>, opnaðu <strong>Projects</strong> til að <projects>finna verkefni</projects> eða opnaðu <strong>Docs</strong> til að <documents>finna skrá</documents>.",
         "Notaðu <strong>Recent channels</strong> til að hoppa aftur í samtal sem þú heimsóttir. Í tölvu skaltu nota <strong>Back</strong> og <strong>Forward</strong> í efstu stikunni til að rekja aftur hvar þú hefur verið."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "Leitaðu í <docs>Nessie-skjölunum</docs> að skrefum fyrir verkefni. Til að tilkynna vandamál eða stinga upp á úrbót skaltu opna reikningsvalmyndina og velja <strong>Send feedback</strong>. Í síma finnurðu reikningsvalmyndina efst í <strong>Channels</strong>.",
         "Þú getur líka spurt hvaða umboðsmann sem er með eigin orðum, til dæmis „Hvernig bæti ég við samstarfsmanni?“. Hann finnur skrefin í þessum skjölum og setur tengil á síðuna. Segðu „Farðu með mig þangað“ og hann opnar síðuna fyrir þig."
+      ]
+    },
+    "phoneApps": {
+      "title": "Símaforritin",
+      "items": [
+        "Eftir uppfærslu í nýju símaforritin skrá allir sig inn einu sinni enn. Að eyða forriti og setja það upp aftur skráir þig líka út.",
+        "Einn sími rúmar allt að sex reikninga; bættu við og skiptu í reikningsvalmyndinni. Við útskráningu eru vistuð gögn og tilkynningar reikningsins fjarlægð úr símanum.",
+        "Forritin geyma afrit af spjalli, verkefnum, verkbeiðnum, skjölum, töflum, mælaborðum, viðskiptavinalistum og Fjölskyldu, svo skjáir opnast strax og uppfærast svo.",
+        "Þau geyma ekki afrit af stjórnunarsíðum, Fjármálum, tengdum pósti, viðvörunum, lykilorðum, öryggisskjám Fjölskyldu eða leitarniðurstöðum.",
+        "Dev geymir lotur sem þú hefur opnað. T3 Code-lota er áfram læsileg þótt slökkt sé á tölvunni.",
+        "Stjórnun og Stillingarnar þínar eru með sömu síður og vefforritið; það sem þú sérð fer eftir hlutverki þínu. Tenglar á Nessie-síður í svari fulltrúa eða á spjaldi opnast í forritinu. Deildir tenglar og opinber eyðublöð opnast í vafra.",
+        "Hristu símann eða spjaldtölvuna til að tilkynna vandamál. Ábendingasíðan opnast með mynd af skjánum í viðhengi sem þú getur fjarlægt áður en þú sendir. Ekkert gerist á meðan lykilorð eða lykill er á skjánum."
       ]
     }
   }

@@ -50,12 +50,12 @@
       "Under <strong>Før de skriver</strong> beslutter du, om du vil bede om navn og e-mail, og om besøgende skal acceptere dine vilkår.",
       "Under <strong>Hvem svarer</strong> tilføjer du de personer, der svarer, vælger den agent, der svarer besøgende, og under <strong>Svarer fra disse mapper</strong> de Dokumenter-mapper, den må svare ud fra. Agentens instruktioner til dette chat sættes også dér. Uden en mappe går hver chat til dit team.",
       "Under <strong>Hold det sikkert</strong> tilføjer du din side under <strong>Tilladte hjemmesider</strong> og angiver, ved hvor mange automatiske svar om dagen chattens administratorer får besked. Agenten bliver ved med at svare.",
-      "Under <strong>Sæt den på din hjemmeside</strong> trykker du på <strong>Kopiér kode</strong> og indsætter linjen på din side, lige før det afsluttende body-tag. På Android kan du dele installationskoden med din udvikler."
+      "Under <strong>Sæt den på din hjemmeside</strong> trykker du på <strong>Kopiér kode</strong> og indsætter linjen på din side, lige før det afsluttende body-tag."
     ],
     "after": [
       "Siden viser <strong>Live på …</strong>, når boblen er indlæst på din side. Beskeder kommer ind i Clients-indbakken.",
       "Vælg mobil, tablet og/eller computer under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle markeringer for at skjule chatten overalt. Det afhænger af browserens bredde: mobil under 768 px, tablet 768–1023 px, computer fra 1024 px. Forhåndsvisningen af designet forbliver synlig.",
-      "Tryk på <strong>Save</strong> på iPhone, når du har redigeret teksten. I webappen gemmes ændringerne automatisk. Du kan ændre chatten senere ved at åbne den under <strong>Kanaler</strong> eller trykke på <strong>Kanalindstillinger</strong> i indbakken, når den kun viser den chat.",
+      "Du kan ændre chatten senere ved at åbne den under <strong>Kanaler</strong> eller trykke på <strong>Kanalindstillinger</strong> i indbakken, når den kun viser den chat.",
       "Vil du fjerne boblen fra din hjemmeside, slår du <strong>Vis på din hjemmeside</strong> fra under <strong>Sæt den på din hjemmeside</strong>. Den forsvinder i løbet af få minutter, og samtalerne bliver liggende i indbakken.",
       "Så længe ingen agent svarer besøgende, siger sidens status <strong>Ingen agent svarer endnu besøgende</strong>, og dit team besvarer hver chat i indbakken."
     ],
@@ -132,7 +132,7 @@
       "Hvis Nessie siger <strong>Afslutter opsætning</strong>, så tryk på <strong>Prøv igen</strong>. Svar er slået fra, indtil Meta bekræfter nummeret.",
       "Meta-login gælder i 15 minutter. Derefter logger du ind med Meta igen.",
       "Du kan svare inden for 24 timer efter kundens sidste besked, med tekst på op til 4.096 tegn. Derefter bliver dit udkast i svarfeltet, men <strong>Send</strong> er slået fra, indtil kunden skriver igen.",
-      "Fotos, talebeskeder, videoer og filer, som kunder sender, gemmes sammen med beskeden. Svar er kun tekst.",
+      "Fotos, talebeskeder, videoer og filer, som kunder sender, gemmes sammen med beskeden. Talebeskeder og videoer afspilles der, og i telefonapps kan du ændre hastigheden. Svar er kun tekst.",
       "Nessie sender aldrig et svar to gange. Hvis WhatsApp ikke bekræfter, at et svar er kommet frem, viser beskeden <strong>Levering ikke bekræftet</strong>.",
       "Agenter arbejder kun på et WhatsApp-nummer, der er forbundet som <strong>Team</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Åbn kanalens side og find agenten under <strong>Agenter</strong>. På et website-chat er den i trinnet <strong>Hvem svarer</strong>.",
       "Giv den <strong>Udkast til godkendelse</strong> eller <strong>Svarer automatisk</strong>, eller <strong>Udkast</strong> på mail. Feltet vises under rollen.",
-      "Tryk på <strong>Save</strong> på iPhone, når du har redigeret teksten. I webappen gemmes ændringerne automatisk."
+      "I telefonapps skal du trykke på <strong>Save</strong>, når du har redigeret teksten. I webappen gemmes ændringerne automatisk."
     ],
     "after": [
       "Agenten får dem, hver gang en kundes besked kommer ind på denne kanal, holdt adskilt fra det, kunden skrev. De når den ikke andre steder.",

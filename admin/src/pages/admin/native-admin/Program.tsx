@@ -19,7 +19,7 @@ import { programAccess } from './program-access'
 export default function Program({ publish }: AdminPublisher) {
   const { t } = useTranslation('settings')
   const { pathname } = useLocation()
-  if (pathname.startsWith('/admin/personal/')) return <PersonalProgram publish={publish} />
+  if (/^\/(?:admin\/personal|settings)\//.test(pathname)) return <PersonalProgram publish={publish} />
   return <OrganizationGate publish={publish} title={t('pairedAgents.program')}>
     <OrganizationProgram publish={publish} />
   </OrganizationGate>
@@ -46,12 +46,13 @@ function ProgramContent({ publish, query, personal, teamId }: ProgramProps) {
   const { t } = useTranslation('settings')
   const { state } = useAdminList()
   const open = useOpenRoute()
-  const id = useLocation().pathname.split('/').at(-1)
+  const { pathname } = useLocation()
+  const id = pathname.split('/').at(-1)
   const credential = query.data?.credentials.find(entry => entry.id === id)
   const pending = state(query, t('pairedAgents.loadFailed'))
   const list: AdminItem = { id: 'security', kind: 'row',
     label: t(personal ? 'pairedAgents.userListTitle' : 'pairedAgents.orgListTitle'),
-    run: () => void open('/admin/security?tab=programs') }
+    run: () => void open((pathname.startsWith('/settings/') ? '/settings' : '/admin') + '/security?tab=programs') }
   if (pending || !credential) return <AdminContent publish={publish} title={t('pairedAgents.program')}
     items={[list, ...pending ?? [{ id: 'missing', kind: 'empty' as const, label: t('pairedAgents.notFound') }]]} />
   return <Details key={credential.id + ':' + teamId} credential={credential} list={list} publish={publish}

@@ -241,17 +241,26 @@
     "phone": {
       "title": "A telefonján",
       "text": [
-        "A Dokumentumok telefonon is ugyanúgy működik. A mappák egyszerre egy nyílnak meg; az <strong>Új</strong> → <strong>Feltöltés…</strong> a telefonról fotókat és fájlokat ad ahhoz a mappához, amelyben van, a <strong>Hivatkozás megosztása</strong> pedig egy dokumentumot küld el a telefon megosztási lapján keresztül."
+        "A telefonos alkalmazásoknak saját Dokumentumok képernyőik vannak. A mappák egyenként nyílnak meg."
+      ],
+      "items": [
+        "Új dokumentumot a + gombbal hozhat létre. A menü mappákat, számolótáblákat, táblázatokat és drótvázakat hoz létre, számolótáblát importál és fájlokat tölt fel.",
+        "Koppintson egy sorra, hogy írhasson bele. A felette lévő gombok a kijelölt szavakat vagy a következőként begépelt szöveget formázzák. Dokumentumokat tehet közzé, és elnevezheti a verziókat. A még el nem mentett szavak a telefonon maradnak. Az a dokumentum, amelynek tartalmát az alkalmazás nem tudja szerkeszteni, csak megtekinthető.",
+        "Az alkalmazásokban számolótáblák hozhatók létre, importálhatók és szerkeszthetők. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
+        "A szövegfájlok szerkeszthetők. A hang és a videó a fájl saját oldalán játszható le. A PDF-ek és képek a telefon nézegetőjében nyílnak meg. A HTML-fájlnak <strong>Preview</strong> és <strong>Code</strong> nézete van, és amit a Code nézetben módosít, magától mentődik. Az alkalmazás maga rajzolja meg az oldalt, és soha nem futtatja annak szkriptjeit, ezért böngészőben másképp nézhet ki; ha ott szeretné megnyitni, a <strong>Letöltés</strong> gombbal mentse el a fájlt. Az SVG-fájlokat is kirajzolja, a drótvázak pedig működő oldalakkal és hivatkozásokkal nyílnak meg. Koppintson egy SVG-fájlra a nagyításhoz.",
+        "A drótvázon vagy HTML-fájlon a <strong>Szerkesztés ügynökkel</strong> csevegést nyit egy ügynökkel, aki módosítani tudja. A csevegés csak az Öné. Aki meg tudja nyitni a fájlt, látja, ami mentve van.",
+        "Jegyzet hozzáadásához tartsa lenyomva az ujját, hogy szavakat jelöljön ki egy bekezdésben, majd koppintson a <strong>Jegyzet hozzáadása</strong> gombra. Koppintson egy megjelölt szakaszra a jegyzet elolvasásához és a válaszadáshoz. Ha a kijelölés sortörésen nyúlik át, a jegyzet az előtte lévő szavakhoz kapcsolódik. Kódblokk szavait nem jelölheti ki jegyzethez.",
+        "A <strong>Verziótörténet</strong> két oszlop helyett egyetlen szöveget mutat. Az eltávolított szavak mínuszjelet kapnak, és át vannak húzva. A hozzáadott szavak pluszjelet kapnak, és alá vannak húzva."
       ]
     },
     "download": {
       "title": "Fájl letöltése az eszközödre",
       "steps": [
         "Nyiss meg egy feltöltött fájlt a <strong>Dokumentumok</strong> vagy egy projekt <strong>Dokumentumok</strong> részéből, majd nyomd meg a <strong>Letöltés</strong> gombot. A fájl sorának menüjéből is választhatod a <strong>Letöltés</strong> lehetőséget.",
-        "Az Android-alkalmazásban válassz célmappát. Az iPhone- vagy iPad-alkalmazásban a megosztási lapon válaszd a <strong>Mentés a Fájlokba</strong> lehetőséget. Böngészőben a fájl a böngésző letöltései között jelenik meg."
+        "A telefonos alkalmazásokban megnyílik a megosztási menü, ahol kiválaszthatja, hova mentse vagy küldje a fájlt. Böngészőben a fájl a böngésző letöltései között jelenik meg."
       ],
       "after": [
-        "Ha az alkalmazás frissítést kér a letöltésekhez, telepítsd a frissítést, vagy nyisd meg a Nessie-t a böngészőben. 64 MiB-nál nagyobb fájlokhoz használd a böngészőt."
+        "A telefonos alkalmazások egyszerre legfeljebb 60 MiB-ot töltenek le. Nagyobbhoz használjon böngészőt."
       ]
     },
     "project": {

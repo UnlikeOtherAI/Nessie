@@ -138,7 +138,7 @@
         "Não há fórmulas nem ligações entre linhas de tabelas diferentes. A única pesquisa entre tabelas é o filtro <strong>está numa coluna de outra tabela</strong>.",
         "«Esta semana», «o mês passado» e «nos últimos 30 dias» são calculados em UTC.",
         "Um spreadsheet importado dos Docs é lido na última versão guardada.",
-        "Uma tabela funciona nos telemóveis como uma lista: pesquise, abra uma linha para editar os seus campos, ou escolha <strong>Mostrar como tabela</strong> para a grelha completa.",
+        "Nas apps, um iPad ou um tablet Android mostra uma tabela como uma grelha que pode editar, onde pode colar e definir a largura das colunas. Num telemóvel, uma tabela é uma lista de fichas: abra uma para editar os campos ou escolha <strong>Mostrar como tabela</strong> no menu da tabela para ver a grelha.",
         "Se quem gere o seu Nessie desativar as Tabelas, a secção Tabelas desaparece, tal como as ferramentas de tabelas dos agentes e dos programas de IA ligados."
       ]
     }

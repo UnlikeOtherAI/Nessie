@@ -6,7 +6,8 @@
       "items": [
         "Nyissa meg a bal oldali sávban a <strong>Dokumentumok</strong> részt, lépjen egy mappába, és nyisson meg egy spreadsheetet. A spreadsheetek rácsikont viselnek.",
         "Egy projektben nyissa meg a <strong>Dokumentumok</strong> részt a projekt menüjéből.",
-        "Egy megnyitott spreadsheet alján lévő sáv tartalmazza a műveleteit: rendezés, szűrés, keresés, <strong>Verzió mentése</strong>, <strong>Előzmények</strong>, <strong>Exportálás</strong> és <strong>Teljes képernyő</strong>."
+        "Egy megnyitott spreadsheet alján lévő sáv tartalmazza a műveleteit: rendezés, szűrés, keresés, <strong>Verzió mentése</strong>, <strong>Előzmények</strong>, <strong>Exportálás</strong> és <strong>Teljes képernyő</strong>.",
+        "Az iPhone-, iPad- és Android-alkalmazásokban a rács alatti sávon található a <strong>Visszavonás</strong>, az <strong>Újra</strong>, a <strong>Formátum</strong>, a <strong>Cellák, sorok és oszlopok</strong>, a <strong>Szűrés</strong>, a <strong>Keresés</strong> és a <strong>Munkalapok</strong>. A <strong>Rendezés…</strong>, a <strong>Táblázat exportálása</strong>, a <strong>Verzió mentése</strong> és a <strong>Részletek és előzmények</strong> a jobb felső menüben van."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Rendezés.</strong> Jelöljön ki egy tartományt, és nyomja meg a <strong>Rendezés…</strong> gombot. Rendezzen egy vagy több oszlop szerint, és jelölje be az <strong>Az adatoknak van fejléc-sora</strong> lehetőséget, hogy a címsorok felül maradjanak.",
         "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrhet a bejelölt értékek, vagy egy feltétel szerint, például <strong>Nagyobb mint</strong> vagy <strong>Szöveg tartalmazza</strong>. A rács feletti sáv felsorolja a használt szűrőket; az <strong>Összes törlése</strong> eltávolítja őket.",
         "<strong>Keresés &amp; csere.</strong> Kereshet ebben a munkalapon, az összes munkalapon vagy egy tartományban, a kis- és nagybetű egyezésének, a teljes cellák egyezésének, a képletekben való keresésnek vagy a reguláris kifejezések használatának beállításaival.",
-        "<strong>Teljes képernyő.</strong> Kitölti az ablakot a ráccsal."
+        "<strong>Teljes képernyő.</strong> Kitölti az ablakot a ráccsal.",
+        "<strong>Telefonon vagy táblagépen.</strong> Az alkalmazásokban koppintson egy cellára a kijelöléséhez, majd újra a szerkesztéséhez. Tartomány kijelöléséhez húzza a kerek fogantyúkat, teljes sorhoz vagy oszlophoz pedig koppintson a fejlécre. Képlet írása közben egy cellára koppintva a cella címe kerül be. Oszlop szélességének módosításához jelölje ki az oszlopot, és húzza a fejlécén lévő fogantyút."
       ]
     },
     "together": {
       "title": "Közös munka benne",
       "text": [
         "Mindenki, akinek meg van nyitva a táblázat, valós időben látja egymás módosításait, és felül látja, ki van benne. Ha megszakad a kapcsolatod, tovább gépelhetsz. A Nessie elküldi a sorba állított módosításaidat, amikor újra online leszel.",
-        "Ha valaki áthelyez vagy töröl sorokat, miközben egy szerkesztés várakozik, a Nessie megpróbálja a megfelelő helyen alkalmazni. Ha azt jelzi, hogy a szerkesztést nem lehetett újra alkalmazni, ellenőrizd az érintett sorokat, mielőtt újra beírod."
+        "Ha valaki áthelyez vagy töröl sorokat, miközben egy szerkesztés várakozik, a Nessie megpróbálja a megfelelő helyen alkalmazni. Ha azt jelzi, hogy a szerkesztést nem lehetett újra alkalmazni, ellenőrizd az érintett sorokat, mielőtt újra beírod.",
+        "Az alkalmazásokban tartsa nyitva a Nessie-t, amíg a várakozó módosítások el nem mennek: ha kapcsolat nélkül bezárja, elvesznek. Kapcsolat kell a sorok, oszlopok és munkalapok hozzáadásához, törléséhez vagy áthelyezéséhez, a munkalapok átnevezéséhez vagy megkettőzéséhez, a rendezéshez, a szűréshez, a kereséshez és a cellák másolásához."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Az Excel-munkafüzetben a szűrő által elrejtett sorok rejtve maradnak. A munkafüzet nem őrzi meg a szűrőszabályokat.",
-        "A telepített telefonos alkalmazásban kövesd a <downloads>Dokumentumok többi letöltésénél használt mentési lépéseket</downloads>."
+        "Az iPhone-, iPad- és Android-alkalmazásokban a <strong>Táblázat exportálása</strong> a megnyitott táblázat jobb felső menüjében található."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Jó tudni",
       "items": [
+        "Az alkalmazásokban a <strong>Visszavonás</strong> a saját, alkalmazásban végzett módosításait vonja vissza. A böngészőben végzett módosításokat ott vagy az <strong>Előzmények</strong> segítségével vonhatja vissza.",
         "Az importált fájlból származó egyesített cellák megmaradnak a fájlban, de nem egyesítettként jelennek meg. Az adatellenőrzés, a cellamegjegyzések, a diagramok, a képek és a kimutatástáblák még nem támogatottak.",
         "Egy spreadsheet ugyanúgy követi annak a mappának a hozzáférését, amelyben van, mint bármely más dokumentum. Lásd: <documents>Ki mit láthat</documents>.",
         "Egy spreadsheet módosítása nem ébreszt fel egy olyan ügynököt, amely a mappa változásait figyeli."

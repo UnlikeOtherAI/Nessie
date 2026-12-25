@@ -4,7 +4,7 @@ const TENANT_HOST = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.nessie\.works$/
 const TEAM_SLUG = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
 const RESERVED = new Set(['api', 'app', 'assets', 'docs', 'downloads', 'family', 'mailout', 'www'])
 const WORK_SECTIONS = new Set([
-  'admin', 'alerts', 'channels', 'comms', 'dev', 'documents', 'finance',
+  'admin', 'alerts', 'browser-window', 'calendar', 'channels', 'comms', 'dev', 'documents', 'feedback', 'finance',
   'knowledge-base', 'mail', 'news', 'projects', 'search', 'settings', 'threads', 'unread-messages',
 ])
 const isWorkPath = (path: string): boolean => WORK_SECTIONS.has(path.split('/')[1] ?? '')

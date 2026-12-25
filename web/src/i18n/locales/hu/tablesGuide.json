@@ -138,7 +138,7 @@
         "Nincsenek képletek, és nincs kapcsolat különböző táblák sorai között. Az egyetlen táblák közötti keresés a <strong>szerepel egy másik tábla oszlopában</strong> szűrő.",
         "A „ezen a héten”, „előző hónap” és „az elmúlt 30 napban” kifejezéseket UTC szerint számoljuk.",
         "A Dokumentumokból importált spreadsheetet annak utolsó mentett verziójából olvassuk.",
-        "Telefonon a tábla listaként működik: kereshet benne, megnyithat egy sort a mezőinek szerkesztéséhez, vagy a teljes rácshoz válassza a <strong>Megjelenítés táblázatként</strong> lehetőséget.",
+        "Az alkalmazásokban az iPad vagy az Android-táblagép rácsként jeleníti meg a táblázatot, amelyet szerkeszthet, amelybe beilleszthet, és amelyben beállíthatja az oszlopszélességeket. Telefonon a táblázat kártyák listája: a mezők szerkesztéséhez nyisson meg egyet, vagy a rácshoz válassza a táblázat menüjében a <strong>Megjelenítés táblázatként</strong> lehetőséget.",
         "Ha a Nessie üzemeltetője kikapcsolja az Adattáblákat, eltűnik az Adattáblák szakasz, és vele együtt az ügynökök és a csatlakoztatott MI-programok táblaeszközei is."
       ]
     }

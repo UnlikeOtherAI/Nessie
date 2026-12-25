@@ -579,13 +579,11 @@ and provider, take the lowest window (low below 15%, some below 50%, otherwise p
 
 ## In the phone apps
 
-The installed app advertises its Dev destinations in `nativeDev`. SwiftUI uses
-`DevRoute` and Compose uses the shared `@nessie/screen-bar` matcher before
-`DevPage`. The old Android preview and older installed versions retain their
-own capability lists. A phone opens the Dev menu at `/dev`. On iOS that is the
-menu the page publishes, drawn by `MenuColumnView` like every other section's;
-Compose draws its own rows and a **T3 Sessions** disclosure. A tablet with
-a sidebar opens Work. Switching a machine tab replaces the same entry.
+The app core resolves Dev addresses with the shared `@nessie/screen-bar` matcher
+(`packages/screen-bar/src/dev.ts`). SwiftUI parses them with `DevRoute` and
+Compose in `DevPage`. Phones from before the core advertise the ones they draw
+in `nativeDev`. A phone opens the Dev menu at `/dev`, drawn from the core's menu
+model like every other section's. A tablet opens Work beside it. Switching a machine tab replaces the same entry.
 
 | Destination | SwiftUI | Compose |
 | --- | --- | --- |
@@ -595,10 +593,14 @@ a sidebar opens Work. Switching a machine tab replaces the same entry.
 | Computer session and new session | DevComputerSession, DevStart | DevComputerSession, DevStart |
 | Capacity and availability | DevMachinesPage, DevMachinePage | DevMachines, DevMachine |
 | Live load and machine sessions | DevMonitor | DevMonitor |
-| Builds and build detail | DevBuilds | DevBuilds |
+| Builds and build detail | DevBuilds, DevBuildDetail | DevBuilds, DevBuildDetail |
 | Failing CI and model preferences | DevCI, DevModels | DevCI, DevModels |
 | Builderella fleets, dashboard, jobs and logs | DevFleets, DevFleetPanel | DevFleets, FleetPanel |
 | DeepTest access, agreement and ticket progress | DevDeepTest | DevDeepTest |
+
+Both apps send `x-nessie-build-evidence: 1` when they read builds, a build or a
+ticket's work, as the web does. Without it the API leaves out revisions,
+coverage and set-up needs (`applyBuildHeaders`, `buildReadHeaders`).
 
 Both mobile apps open a selected fleet at `/dev/builderella?fleet=flt_…`.
 They refresh the saved fleet directory before accepting a token and check the
@@ -606,6 +608,11 @@ controller’s identity and the signed-in role before showing controls. The
 controller exchange uses the same encrypted envelope as the web dashboard.
 Tokens stay in memory for the selected connection. Controller responses,
 including build logs, are excluded from Dev snapshots.
+
+When a computer's T3 Code cannot be read, the session read carries
+`bridgeError` (English) and `bridgeErrorCode`. The web shows the sentence; the
+apps word the code in the reader's language (`interface/dev-bridge-strings.json`)
+and use a general sentence for a code without words of its own.
 
 DeepTest reads access and agreement status live. Project and ticket progress
 require a verified identity, a signed agreement and an unlocked response.
@@ -621,8 +628,10 @@ A single timer coalesces updates, with an immediate flush on page hide.
 The browser keeps up to 96 records within 2.5 million characters. Native
 `DevSnapshots` stores up to 128 records and 32 MiB in protected iOS cache
 files or Android private storage excluded from backups. All three discard
-snapshots after 24 hours, except the list of T3 sessions. Missing or unreadable
-storage leaves live reads working.
+snapshots after 24 hours, except the list of T3 sessions and the sessions opened
+from it: they stay readable while their computer is off, as in T3 Code. Losing
+the session removes every snapshot. Missing or unreadable storage leaves live
+reads working.
 
 The T3 session list follows T3 Code's own client cache. The saved list paints
 at once and has no age limit. A computer that stops answering keeps its last
@@ -662,10 +671,10 @@ reconnect check for missed changes.
   `useDevLoadDemand`).
 - **Words.** `ios/Dev.xcstrings` holds the admin's own Dev keys and wording in
   every app language, built by `node interface/dev-strings.mjs` from the admin's
-  `dev` namespace (plus the few words only the apps need). Android's copy,
-  `android-ui/dev/strings.generated.ts`, is built from the catalogue by
-  `node interface/compile.mjs`. `pnpm lint:navigation-surfaces` fails when either
-  is behind; `pnpm lint:translations` checks the catalogue.
+  `dev` namespace (plus the few words only the apps need). The Android build
+  reads the same catalogue (`android/page-copy.gradle`). `pnpm
+  lint:navigation-surfaces` fails when it is behind; `pnpm lint:translations`
+  checks it.
 
 ## Boundaries and where each is enforced
 

@@ -26,7 +26,9 @@ internal fun NewsletterSenderLink(session: PageSession, signup: Boolean = false)
 }
 
 @Composable
-internal fun NewsletterPeople(session: PageSession, path: String, signup: Boolean, actions: PageActions) {
+internal fun NewsletterPeople(
+    session: PageSession, path: String, signup: Boolean, counts: JSONObject?, actions: PageActions,
+) {
     val prefix = if (signup) "forms.signups." else "recipients."
     fun label(key: String) = newsletterCopy(session, prefix + key)
     val filters = if (signup) listOf("all", "pending", "confirmed", "added", "blocked")
@@ -35,36 +37,44 @@ internal fun NewsletterPeople(session: PageSession, path: String, signup: Boolea
     var filter by remember(base) { mutableStateOf(session.clientsParam("show").takeIf { it in filters } ?: "all") }
     var search by remember(base) { mutableStateOf(session.clientsParam("q").take(200)) }
     var query by remember(base) { mutableStateOf(search) }
-    ClientMarketingChoice(label("filterLabel"), filter, filters.map { it to label("filters.$it") }) { filter = it }
+    ClientMarketingChoice(label("filterLabel"), filter, filters.map {
+        it to newsletterFilterTitle(session, prefix, it, counts, signup)
+    }) { filter = it }
     ClientMarketingField(label("search"), search, { search = it.take(200) })
     PageButton(label("search")) { query = search.trim() }
     key(base, filter, query, LocalGrantRevision.current) {
-        NewsletterPeoplePage(session, base, signup, filter, query, actions)
+        val nobody = signup && counts != null &&
+            listOf("added", "blocked", "confirmed", "pending").all { counts.optInt(it) == 0 }
+        NewsletterPeoplePage(session, base, signup, filter, query, nobody, actions)
     }
 }
 
 @Composable
 private fun NewsletterPeoplePage(
-    session: PageSession, base: String, signup: Boolean, filter: String, query: String, actions: PageActions,
+    session: PageSession, base: String, signup: Boolean, filter: String, query: String, nobody: Boolean,
+    actions: PageActions,
 ) {
     var notice by remember { mutableStateOf("") }
-    var cursor by remember(actions.version) { mutableStateOf("") }
-    var previous by remember(actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-    val read = readPageWithPolicy(cursor to actions.version, actions.version, clearOnAccessLoss = true) {
-        session.get(clientMarketingQuery(base, "filter" to filter, "q" to query, "cursor" to cursor))
+    // Pages are counted, not held, so a refresh while the campaign sends keeps everything already shown.
+    var pages by remember { mutableIntStateOf(1) }
+    val read = readPageWithPolicy(listOf(base, filter, query), actions.version, clearOnAccessLoss = true) {
+        outreachPages(session, clientMarketingQuery(base, "filter" to filter, "q" to query), "rows", pages)
     }
     if (read.failed) NessieErrorState(formsCopy(session, "loadFailedOne"), onRetry = { actions.refresh() })
     if (read.loading) NessieSpinner(label = session.copy("Loading…"))
     if (read.accessLost) {
         LaunchedEffect(Unit) {
-            previous = emptyList()
+            pages = 1
             notice = ""
         }
         return
     }
     if (notice.isNotEmpty()) PageNote(notice)
-    val rows = (previous + read.value?.rows("rows").orEmpty()).distinctBy { it.id }
-    if (read.value != null && rows.isEmpty()) NessieEmptyState(newsletterCopy(session, if (signup) "forms.signups.empty" else "recipients.empty"))
+    val rows = read.value?.rows.orEmpty()
+    val prefix = if (signup) "forms.signups." else "recipients."
+    read.value?.let { PageNote(newsletterShowing(session, prefix, rows.size, it.total)) }
+    val empty = prefix + if (nobody) "nobodyYet" else "empty"
+    if (read.value != null && rows.isEmpty()) NessieEmptyState(newsletterCopy(session, empty))
     NessieSection {
         for (row in rows) key(row.id) {
             val name = row.clientMarketingLabel()
@@ -83,10 +93,11 @@ private fun NewsletterPeoplePage(
             }
         }
     }
-    val next = read.value?.obj("meta")?.text("nextCursor").orEmpty()
-    if (next.isNotEmpty() && next != cursor) PageButton(newsletterCopy(session, "recipients.more"), !read.loading) {
-        previous = rows
-        cursor = next
+    if (read.value?.next?.isNotEmpty() == true) {
+        PageButton(newsletterCopy(session, "recipients.more"), !read.loading) {
+            pages++
+            actions.refresh()
+        }
     }
 }
 
@@ -117,15 +128,14 @@ private fun SignupDetails(
     session: PageSession, base: String, row: JSONObject, actions: PageActions, notify: (String) -> Unit,
 ) {
     fun label(key: String) = newsletterCopy(session, "forms.$key")
-    PageNote(session.copy.date(row.text("createdAt")))
-    val block = row.text("blockedCode")
-    if (block.isNotEmpty()) PageNote(label("signups.blocked.$block"))
+    PageNote(newsletterSignupDetail(session, row))
+    NessieValueRow(label("signups.signedUp"), session.copy.date(row.text("createdAt")))
+    NessieValueRow(label("signups.from"), newsletterSignupSource(session, row))
     for (flag in row.newsletterItems("flags").filterIsInstance<String>()) PageNote(label("signups.flags.$flag"))
     val path = "$base/" + segment(row.id)
     val email = row.text("email")
-    val failure = newsletterCopy(session, "errors.notSaved")
     if (row.text("state") == "pending") PageButton(label("signups.resend"), actions.busy == null) {
-        actions.submit("resend", failure) {
+        actions.newsletter(session, "resend") {
             session.post("$path/resend", JSONObject())
             notify(newsletterCopy(session, "forms.signups.resent", "email" to email))
             actions.refresh()
@@ -140,7 +150,7 @@ private fun SignupDetails(
         confirmTitle = label("remove.confirm"), cancelTitle = formsCopy(session, "actions.cancel"),
         onDismiss = { removing = false },
         onConfirm = {
-            actions.submit("remove", failure) {
+            actions.newsletter(session, "remove") {
                 session.exchange(path, "DELETE", clientMarketingBody("delete" to true))
                 notify("")
                 actions.refresh()

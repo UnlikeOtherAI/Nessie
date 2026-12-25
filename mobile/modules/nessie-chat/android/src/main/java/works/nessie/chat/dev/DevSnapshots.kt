@@ -116,7 +116,7 @@ internal object DevSnapshots {
         } catch (failure: PageFailure) {
             synchronized(this@DevSnapshots) {
                 if ((failure.accessLost || failure.code == "HTTP_410") && session.active()) {
-                    if (failure.code == "HTTP_401") retire(session.route.generation) else AtomicFile(target).delete()
+                    if (failure.code == "HTTP_401") clear(context) else AtomicFile(target).delete()
                     if (path.contains("/view?conversation=")) {
                         val transcript = file(context, session.route, path.substringBefore("/view?") + "/transcript")
                         AtomicFile(transcript).delete()
@@ -247,6 +247,7 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
         next.text("environmentId") != previous.text("environmentId") || next.text("threadId") != previous.text("threadId")) return next
     if (next.text("bridgeError").isNotEmpty() && !next.optBoolean("bridgeReady") && next.rows("messages").isEmpty()) {
         return previous.put("bridgeError", next.text("bridgeError"))
+            .put("bridgeErrorCode", next.text("bridgeErrorCode"))
     }
     if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence")) return previous
     next.put("expandedItems", previous.opt("expandedItems"))

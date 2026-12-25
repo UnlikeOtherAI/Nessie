@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -18,9 +19,13 @@ internal fun CardOutcome(card: ConversationCard) {
             card.refresh()
         }
     }
-    CardRead(card, path, actions, twin = true) { wire ->
-        val job = wire.obj("data")
-        if (job.id != id) return@CardRead
+    val read = readPage(card.session.route.owner to path, actions.version) { card.session.get(path) }
+    if (read.failed) return CardOutcomeUnavailable(card, id, actions)
+    val job = read.value
+    if (job == null) return NessieSpinner(label = t("Loading…"))
+    if (job.id != id) return
+    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    Column {
         val busy = actions.busy != null
         val setup = job.obj("setup")
         val goal = job.optJSONObject("goal")
@@ -51,7 +56,8 @@ internal fun CardOutcome(card: ConversationCard) {
                 CardText(t("Team setup: %@", t(if (approved) "approved" else "proposed")))
                 CardText(t("Specialists: %lld", proposal.rows("members").size))
                 CardText(allowed.joinToString(", ").ifBlank { t("No external actions") })
-                CardText(t("Audience: %@", t(if (scope.obj("audience").text("kind") == "private") "private" else "project")))
+                CardText(t("Audience: %@",
+                    t(if (scope.obj("audience").text("kind") == "private") "private" else "project")))
                 val deliverables = proposal.cardStrings("deliverables")
                 if (deliverables.isNotEmpty()) {
                     NessieText(t("Deliverables"))
@@ -68,15 +74,28 @@ internal fun CardOutcome(card: ConversationCard) {
                 CardLink(card.session, t(if (approved) "Open original conversation"
                     else "Change setup in the original conversation"), originPath)
             }
-            job.rows("accessBlocks").filter { it.text("status") in setOf("waiting", "ready", "resuming") }.forEach { block ->
-                CardText(devDetails(block.text("operation"), block.text("resourceRef")))
-                CardLink(card.session, t("Open setup"), block.text("setupHref").takeIf { it.startsWith("/") }.orEmpty())
-                if (block.text("status") == "waiting" && segment(block.id).isNotEmpty()) {
-                    NessieButton(t("Resume"), enabled = !busy,
-                        onClick = { post("$path/access/${segment(block.id)}/resume") })
+            val graph = readPage(card.session.route.owner to "$path/graph", actions.version) {
+                card.session.get("$path/graph")
+            }.value
+            if (graph != null) CardTeamDiagram(card, graph, links = false)
+            // The blocks still waiting for the person, each in the state the server gives it, as the web lists them.
+            val waiting = job.rows("accessBlocks").filter { it.text("status") in setOf("waiting", "ready", "resuming") }
+            if (waiting.isNotEmpty()) {
+                NessieText(t("Needs access"))
+                waiting.forEach { block ->
+                    CardText(devDetails(block.text("operation"), block.text("resourceRef"), block.text("status")))
+                    val setup = block.text("setupHref").takeIf { it.startsWith("/") }.orEmpty()
+                    CardLink(card.session, t("Open setup"), setup)
+                    val resume = "$path/access/${segment(block.id)}/resume"
+                    if (block.text("status") == "waiting" && segment(block.id).isNotEmpty()) {
+                        NessieButton(t(if (actions.busy == resume) "Resuming…" else "Resume"), enabled = !busy,
+                            onClick = { post(resume) })
+                    }
                 }
             }
-            job.rows("artifacts").forEach { item ->
+            val artifacts = job.rows("artifacts")
+            if (artifacts.isNotEmpty()) NessieText(t("Delivered work"))
+            artifacts.forEach { item ->
                 val href = item.text("href")
                 val label = item.text("summary").ifBlank { item.text("kind") }
                 if (Regex("/api/attachments/[A-Za-z0-9_-]{1,100}").matches(href)) {
@@ -94,20 +113,7 @@ internal fun CardOutcome(card: ConversationCard) {
             if (goal == null && job.optBoolean("canStop")) {
                 NessieButton(t("Stop"), enabled = !busy, onClick = { stop = { post("$path/stop") } })
             }
-            if (goal != null) {
-                val goalPath = "/api/v1/tasks/goals/outcome_job/$id"
-                val details = readPage(goalPath, actions.version) { card.session.get(goalPath) }
-                val current = details.value ?: goal
-                CardText(current.text("title"))
-                CardText(current.text("description"))
-                listOf("pause" to "Pause", "resume" to "Resume", "stop" to "Stop").forEach { (verb, title) ->
-                    if (current.optBoolean("can" + verb.replaceFirstChar(Char::uppercaseChar))) {
-                        val run = { post(goalPath, cardJson("revision" to current.optInt("revision"), "action" to verb)) }
-                        NessieButton(t(title), enabled = !busy && current.has("revision"),
-                            onClick = { if (verb == "stop") stop = run else run() })
-                    }
-                }
-            }
+            if (goal != null) CardGoalControls(card, goal) { actions.refresh(); card.refresh() }
         }
     }
     stop?.let { confirm ->

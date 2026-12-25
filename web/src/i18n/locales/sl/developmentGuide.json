@@ -62,7 +62,7 @@
     "grouping": "V meniju razdelka Dev <strong>Potrebujejo vas</strong> našteje naloge, ki čakajo na vaš odgovor. Sledijo programerske seje na vaših računalnikih; <strong>Working</strong> našteje seje, ki tečejo ali čakajo na vnos. Razširite <strong>Settled</strong>, da znova odprete prejšnjo sejo.",
     "sections": "Uporabite <strong>Vse</strong>, da vidite prijavljene seje po viru, ali izberite <strong>Codex</strong> oziroma <strong>Claude</strong>, da seznam zožite. Če se prikaže, uporabite <strong>Naloži več sej</strong>. Starejši pogovori lahko manjkajo, če jih računalnik še ni prijavil.",
     "rollout": "Če <strong>T3</strong> pravi, da zgodovina ni na voljo, vam Nessie tam nima pooblaščene zgodovine T3, ki bi jo lahko prikazala. Preklopite na <strong>Vse</strong>, da vidite druge prijavljene seje.",
-    "transcript": "Odprite sejo Nessie Computer v razdelku <strong>Dev</strong> v spletu ali na iPhonu. Posodobljeni računalniki sproti prikazujejo sporočila, dejavnost orodij in spremembe datotek. Nessie hrani poročane dogodke 30 dni. Oseba, ki je povezala računalnik, lahko pošlje dodatno sporočilo ali prekine potezo. Osebe, s katerimi je seja v skupni rabi, jo lahko spremljajo. Seja T3 Code je v razdelku Dev samo za branje; odgovorite ji v T3 Code."
+    "transcript": "Odprite sejo Nessie Computer v <strong>Dev</strong>. Posodobljeni računalniki sproti prikazujejo sporočila, dejavnost orodij in spremembe datotek. Nessie hrani poročane dogodke 30 dni. Oseba, ki je povezala računalnik, lahko pošlje dodatno sporočilo ali prekine potezo. Osebe, s katerimi je seja v skupni rabi, jo lahko spremljajo. Na sejo T3 Code lahko odgovorite v Dev, kadar povezava to dovoli."
   },
   "start": {
     "title": "Sami začnite sejo s Codexom",

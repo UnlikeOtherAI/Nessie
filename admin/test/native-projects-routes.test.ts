@@ -34,7 +34,7 @@ test('native-projects-routes keeps Swift ProjectsSection in lockstep with NATIVE
     join(import.meta.dirname, '../../mobile/modules/nessie-chat/ios/Projects/ProjectsRoute.swift'),
     'utf8',
   )
-  const body = swift.slice(swift.indexOf('enum ProjectsSection'), swift.indexOf('static var nativeSections'))
+  const body = swift.match(/enum ProjectsSection[^]*?\n}/)?.[0] ?? ''
   const cases = [...body.matchAll(/^\s*case (\w+)$/gm)].map((match) => match[1])
   assert.deepEqual(cases, [...NATIVE_PROJECTS_SECTIONS])
 })
@@ -45,7 +45,7 @@ test('isNativeProjectsRoute gates by advertised sections and query params', () =
   assert.equal(isNativeProjectsRoute('/projects/directory', new Set(['menu'])), false)
   assert.equal(isNativeProjectsRoute('/projects/directory', allSections), true)
   assert.equal(isNativeProjectsRoute('/projects/proj-1/board?view=invalid', allSections), false)
-  assert.equal(isNativeProjectsRoute('/projects/proj-1/dashboards/d1/designer', allSections), false)
+  assert.equal(isNativeProjectsRoute('/projects/proj-1/dashboards/d1/designer', allSections), true)
 })
 
 test('replacesNativeProjectsLocation replaces in-place within one project or query switch', () => {

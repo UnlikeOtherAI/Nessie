@@ -10,7 +10,7 @@
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
       "Menuja e Dev ka tri faqe, <strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj <strong>Kanë nevojë për ju</strong> dhe <strong>Biletat në proces</strong> me një rresht për çdo biletë. Më poshtë janë seancat tuaja T3 Code te <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
       "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",
-      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye."
+      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "Kaq i duhet një agjenti. Ai sheh në cilët kompjuterë ekzekutohet T3 Code juaj dhe projektet në të, dhe e zgjedh vetë projektin për çdo biletë; nuk i jepni projekt apo adresë."
   },
   "apps": {
-    "title": "Dev në aplikacionet për iPhone dhe iPad",
-    "intro": "Në aplikacionet për iPhone dhe iPad, hapni skedën <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menuja e vet (<strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj biletat që kanë nevojë për ju dhe biletat në proces), dhe mund ta tërhiqni poshtë në çdo ekran për ta lexuar sërish.",
+    "title": "Dev në aplikacionet për telefon",
+    "intro": "Në aplikacionet për telefon, hapni <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menuja e vet (<strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj biletat që kanë nevojë për ju dhe biletat në proces), dhe mund ta tërhiqni poshtë në çdo ekran për ta lexuar sërish.",
     "items": [
       "<strong>Puna</strong>: kaloni mes <strong>Në proces</strong> dhe <strong>Të përfunduara</strong> dhe hapni një biletë.",
       "Një biletë: lexoni fazën e saj, seancat e saj të kodimit dhe <strong>Çfarë ndodhi</strong>, dhe zgjidhni platformën ose makinën te <strong>Ku ekzekutohet</strong>. Kur një seancë po ju pret, shtypni <strong>Përgjigju në T3 Code</strong>.",
       "Regjistri i një seance: lexoni çfarë ka bërë një seancë T3 Code. Për t’i përgjigjur, shtypni <strong>Hap në T3 Code</strong>.",
       "<strong>Makinat</strong>: lexoni <strong>Kapaciteti</strong> për makinat e ekipit, kompjuterët tuaj dhe kompjuterët e ndarë me ju, dhe shihni lidhjet e T3 Code.",
-      "Një makinë: te <strong>Disponueshmëria</strong>, caktoni çfarë është makina, orët për seancat e kodimit dhe build-et, <strong>Seanca njëherësh</strong> dhe <strong>Huazo ekipit</strong>, ose shtypni <strong>Pauzo gjithë punën</strong> ose <strong>Vazhdo punën</strong>. Çdo zgjedhje ruhet kur e bëni. Orët përdorin zonën kohore që shfaqet nën ditët."
+      "Një makinë: te <strong>Disponueshmëria</strong>, caktoni çfarë është makina, orët për seancat e kodimit dhe build-et, <strong>Seanca njëherësh</strong> dhe <strong>Huazo ekipit</strong>, ose shtypni <strong>Pauzo gjithë punën</strong> ose <strong>Vazhdo punën</strong>. Çdo zgjedhje ruhet kur e bëni. Orët përdorin zonën kohore që shfaqet nën ditët.",
+      "Një sesion programimi: dërgoni një mesazh ose ndalojeni kur lidhja e lejon. Ekrani i terminalit mund të lexohet, por nuk mund të shkruani në të."
     ],
-    "pages": "Në ueb, iOS dhe Android, Dev shfaq seancat dhe mesazhet e ruajtura në këtë pajisje gjatë rilidhjes. Mund të dërgosh përsëri mesazhe pasi Nessie të konfirmojë qasjen tënde. Në iOS dhe Android, hapni Builderella për të parë regjistrat e kompilimit ose DeepTest për të ndjekur kërkesat ekzistuese.",
-    "android": "Në Android, hapni Më shumë dhe zgjidhni Dev për të parë kërkesat, për të lexuar regjistrat e sesioneve ose për të ndryshuar disponueshmërinë e një kompjuteri. Hapni një kërkesë ose një seancë programimi nga menyja Dev. Kërkesat që presin përgjigjen tuaj shfaqen të parat."
+    "pages": "Në ueb, iOS dhe Android, Dev shfaq seancat dhe mesazhet e ruajtura në këtë pajisje gjatë rilidhjes. Mund të dërgosh përsëri mesazhe pasi Nessie të konfirmojë qasjen tënde. Në iOS dhe Android, hapni Builderella për të parë regjistrat e kompilimit ose DeepTest për të ndjekur kërkesat ekzistuese."
   },
   "words": {
     "title": "Çfarë do të thonë fjalët",

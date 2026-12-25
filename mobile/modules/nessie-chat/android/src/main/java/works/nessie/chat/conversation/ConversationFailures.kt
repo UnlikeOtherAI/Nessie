@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 // AgentFailureNoticeSchema uses stable codes. The values are NativeChat catalogue
 // keys shared with ChatAgentFailureNotice, including the positional arguments.
-private val noticeKeys = mapOf(
+internal val noticeKeys = mapOf(
     "skill_unavailable" to "A required skill is unavailable or was withdrawn. Repair this agent’s selection in Skills, then retry.",
     "skill_context_limit" to "Always loaded skills exceed this task’s context limit. Choose fewer in this agent’s Skills tab, then retry.",
     "skill_parent_policy" to "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying.",
@@ -60,8 +60,12 @@ private val noticeKeys = mapOf(
 
 internal fun PageCopy.messageText(message: JSONObject): String {
     val metadata = message.obj("metadata")
-    if (message.text("role") != "assistant" || metadata.text("authorship") == "person" ||
-        !metadata.has("agentFailureNotice")) return message.text("content")
+    // The server writes a missed call in English and marks it; the marker is what says to translate it.
+    if (message.text("role") == "assistant" && metadata.text("kind") == "call_missed") {
+        return invoke("incomingCall.missed")
+    }
+    if (!metadata.has("agentFailureNotice")) return runNoticeText(this, message) ?: message.text("content")
+    if (message.text("role") != "assistant" || metadata.text("authorship") == "person") return message.text("content")
     val notice = metadata.obj("agentFailureNotice")
     val key = notice.text("key")
     fun unknown() = invoke(noticeKeys.getValue("unknown"))
@@ -85,3 +89,21 @@ internal fun PageCopy.messageText(message: JSONObject): String {
         else -> invoke(format)
     }
 }
+
+/** The last message of a conversation as a list row says it: a server notice in the reader's language. */
+internal fun PageCopy.lastMessageLine(row: JSONObject): String {
+    val notice = row.optJSONObject("lastMessageNotice") ?: return row.text("lastMessagePreview")
+    val key = if (notice.has("version")) "agentPresentationNotice" else "agentFailureNotice"
+    return messageText(JSONObject().put("role", "assistant").put("content", row.text("lastMessagePreview"))
+        .put("metadata", JSONObject().put(key, notice)))
+}
+
+/** Why a form was refused, as the web says it: by status, never in the server's words. */
+internal fun PageCopy.formRefusal(error: Exception, fallback: String): String = this(
+    when ((error as? PageFailure)?.code) {
+        "HTTP_401" -> "Your session has expired. Sign in again."
+        "HTTP_403" -> "You do not have permission to do that."
+        "HTTP_502", "HTTP_503", "HTTP_504" -> "The service is temporarily unavailable. Try again in a moment."
+        else -> fallback
+    },
+)

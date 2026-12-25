@@ -20,6 +20,7 @@ struct ReachReader: View {
   @State private var mediaError = ""
   @State private var mediaAttempt = 0
   @State private var others = 0
+  @State private var justSent = ""
   @State private var note = ""
   @State private var every = false
   @State private var address: ReachAddress?
@@ -71,6 +72,7 @@ struct ReachReader: View {
   var body: some View {
     letter
       .task(id: grant) { await follow() }
+      .task(id: id) { justSent = queue.justSent; queue.justSent = "" }
       .task(id: doorway) {
         let changedGrant = doorwayGrant != nil && doorwayGrant != grant
         doorwayGrant = grant
@@ -146,8 +148,9 @@ struct ReachReader: View {
           }
         }
         ReachReaderNotices(
-          item: item, conflict: edit.conflict, cannotSend: answering && !senderAllowed && !canChooseSender,
-          mediaRefused: !media["refusals"].items.isEmpty, perform: perform,
+          item: item, saved: edit.draft, conflict: edit.conflict,
+          cannotSend: answering && !senderAllowed && !canChooseSender,
+          mediaRefused: !media["refusals"].items.isEmpty, justSent: justSent, perform: perform,
           reapply: { edit.reapply(); error = "" }, discard: { edit.conflict = nil; error = "" },
           navigate: navigate)
       }
@@ -289,7 +292,7 @@ extension ReachReader {
           senders = available
         } catch {
           guard read == latestRead, !Task.isCancelled, grant == scope else { return }
-          senders = []; self.error = error.localizedDescription
+          senders = []; self.error = reachOutboxRefusal(error, reachText("b.problem.load"))
         }
       }
       if latest["requestId"] != .null && latest["agent"] != .null {
@@ -300,7 +303,7 @@ extension ReachReader {
     } catch {
       guard read == latestRead, !Task.isCancelled, grant == scope else { return }
       if ReachOutboxEdit.denied(error) || !api.isActive { edit.clear(); admittedGrant = nil; senders = [] }
-      self.error = error.localizedDescription
+      self.error = reachOutboxRefusal(error, reachText("b.problem.load"))
     }
   }
 
@@ -323,7 +326,7 @@ extension ReachReader {
       try Task.checkCancellation()
       guard grant == scope else { return }
       media = result
-    } catch { if !Task.isCancelled { mediaError = error.localizedDescription } }
+    } catch { if !Task.isCancelled { mediaError = reachOutboxRefusal(error, reachText("b.problem.load")) } }
   }
 
   @MainActor private func loadSignature() async {
@@ -332,10 +335,7 @@ extension ReachReader {
       api, account: signs ? sender?["signatureAccountId"].text ?? "" : "", address: sender?["address"].text ?? "")
   }
 
-  private func said(_ error: Error) -> String {
-    (error as? ChatFailure)?.code == "OUTBOX_RECIPIENTS_INVALID"
-      ? reachText("b.message.invalidAddresses") : error.localizedDescription
-  }
+  private func said(_ error: Error) -> String { reachOutboxRefusal(error) }
 
   @MainActor private func save() async {
     do {
@@ -384,6 +384,13 @@ extension ReachReader {
     }
   }
 
+  private var deliveryName: String {
+    let address = edit.draft["to"]?.text ?? ""
+    if email && !address.isEmpty && address != item["recipient"]["address"].text { return address }
+    let business = item["recipient"]["business"].text
+    return business.isEmpty ? item["recipient"]["name"].text : business
+  }
+
   /// An answered message makes room for the next one that waits.
   private func leave(after action: String, everyWaiting: Bool) {
     var criteria = reachCriteria(parameters)
@@ -395,6 +402,7 @@ extension ReachReader {
       navigate(reachURL(reachBox, criteria))
     } else if ["send", "schedule", "skip", "send-back"].contains(action) {
       let next = ReachOutboxSession.scoped(api).adjacent(id, criteria: criteria)
+      if action == "send" && next != nil && ["sent", "sending"].contains(status) { queue.justSent = deliveryName }
       navigate(reachURL(reachBox + (next.map { "/" + $0 } ?? ""), criteria))
     }
   }

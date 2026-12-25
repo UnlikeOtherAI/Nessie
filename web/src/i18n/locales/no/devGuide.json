@@ -10,7 +10,7 @@
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
       "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. T3 Code-øktene dine står under <strong>T3 Sessions</strong> etter dem; trykk for å åpne eller lukke listen.",
       "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",
-      "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst."
+      "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst. <strong>Overvåking</strong> viser en graf over bruken av prosessor og grafikk de siste 60 sekundene; i telefon- og nettbrettappene kan du ta på grafen for å lese av et bestemt tidspunkt."
     ]
   },
   "before": {
@@ -154,17 +154,17 @@
     "agentPicks": "Mer trenger ikke en agent. Den ser hvilke datamaskiner T3 Code kjører på og prosjektene i den, og velger selv prosjekt for hver sak; du skriver ikke inn prosjekt eller adresse for den."
   },
   "apps": {
-    "title": "Dev i iPhone- og iPad-appene",
-    "intro": "I iPhone- og iPad-appene åpner du fanen <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpner på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, så saker som venter på deg og saker som pågår), og du kan trekke ned på en hvilken som helst skjerm for å lese den på nytt.",
+    "title": "Dev i mobilappene",
+    "intro": "I mobilappene åpner du <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpner på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, så saker som venter på deg og saker som pågår), og du kan trekke ned på en hvilken som helst skjerm for å lese den på nytt.",
     "items": [
       "<strong>Arbeid</strong>: bytt mellom <strong>Pågår</strong> og <strong>Ferdig</strong>, og åpne en sak.",
       "En sak: les stadiet, kodeøktene og <strong>Hva som har skjedd</strong>, og velg plattform eller maskin under <strong>Hvor den kjører</strong>. Når en økt venter på deg, trykker du på <strong>Svar i T3 Code</strong>.",
       "Loggen til en økt: les hva en T3 Code-økt har gjort. For å svare på den trykker du på <strong>Åpne i T3 Code</strong>.",
       "<strong>Maskiner</strong>: les <strong>Kapasitet</strong> for teamets maskiner, datamaskinene dine og datamaskiner som er delt med deg, og se T3 Code-tilkoblingene.",
-      "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene."
+      "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene.",
+      "En kodeøkt: send en melding eller stopp den når tilkoblingen tillater det. En terminalskjerm kan leses, men ikke skrives i."
     ],
-    "pages": "På nettet, i iOS og på Android viser Dev økter og meldinger som er lagret på denne enheten mens forbindelsen gjenopprettes. Du kan sende meldinger igjen når Nessie har bekreftet tilgangen din. På iOS og Android kan du åpne Builderella for å se byggelogger eller DeepTest for å følge eksisterende saker.",
-    "android": "På Android åpner du Mer og velger Dev for å se saker, lese øktlogger eller endre når en maskin er tilgjengelig. Åpne en sak eller en kodeøkt fra Dev-menyen. Saker som venter på svar fra deg, vises først."
+    "pages": "På nettet, i iOS og på Android viser Dev økter og meldinger som er lagret på denne enheten mens forbindelsen gjenopprettes. Du kan sende meldinger igjen når Nessie har bekreftet tilgangen din. På iOS og Android kan du åpne Builderella for å se byggelogger eller DeepTest for å følge eksisterende saker."
   },
   "words": {
     "title": "Hva ordene betyr",

@@ -1,10 +1,10 @@
 // One copy of the Admin translations for SwiftUI and Android's page-copy.gradle.
 import { readFileSync, writeFileSync } from 'node:fs'
 
-import { publishGuide, translateGuide } from './finance-guide.mjs'
 
 const locales = ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']
 const uses = {
+  agentPage: ['save.leaveTitle', 'save.stay', 'save.discard'],
   finance: ['access', 'payrollRoles', 'payrollSetup', 'live', 'drafts', 'headerActions.newInvoice',
     'bank', 'bankHistory',
     'ledgerStatements',
@@ -43,7 +43,6 @@ function add(source, key, locale) {
   } else throw new Error('Missing Finance translation ' + locale + ' ' + key)
 }
 for (const locale of locales) {
-  translateGuide(locale, add)
   for (const [ns, keys] of Object.entries(uses)) {
     const url = new URL('../admin/src/i18n/locales/' + locale + '/' + ns + '.json', import.meta.url)
     const data = JSON.parse(readFileSync(url, 'utf8'))
@@ -60,7 +59,6 @@ for (const [key, entry] of Object.entries(strings)) {
     if (!entry.localizations[locale]) throw new Error('Missing Finance translation ' + locale + ' ' + key)
   }
 }
-publishGuide()
 const out = new URL('../mobile/modules/nessie-chat/ios/Finance.xcstrings', import.meta.url)
 const sorted = Object.fromEntries(Object.entries(strings).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
 const source = JSON.stringify({ sourceLanguage: 'en', strings: sorted, version: '1.0' }, null, 2) + '\n'

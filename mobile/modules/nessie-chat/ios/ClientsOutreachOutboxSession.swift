@@ -11,6 +11,10 @@ import SwiftUI
   var rows: [ChatValue] = []
   var summary = ChatValue.null
   var cursor = ""
+  /// The server stops at 500; the list says so instead of looking complete.
+  var truncated = false
+  /// Whom the last message went to, for the next one to say.
+  var justSent = ""
   var loaded = false
   var busy = false
   var error = ""
@@ -61,6 +65,7 @@ import SwiftUI
         summary = info
       }
       cursor = page["nextCursor"].text
+      truncated = page["truncated"].yes
       loaded = true
       error = ""
     } catch {
@@ -71,7 +76,7 @@ import SwiftUI
         cursor = ""
         loaded = false
       }
-      self.error = error.localizedDescription
+      self.error = reachOutboxRefusal(error, reachText("b.queue.unavailable"))
     }
   }
 

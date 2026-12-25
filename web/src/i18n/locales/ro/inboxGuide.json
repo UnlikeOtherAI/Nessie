@@ -100,7 +100,7 @@
   "files": {
     "title": "Fișiere și imagini externe",
     "items": [
-      "Deschideți un atașament pentru previzualizare. Pe iPhone și iPad se deschide în Quick Look, iar pe Android în vizualizatorul sistemului.",
+      "Deschideți un atașament pentru previzualizare. În aplicațiile pentru telefon, sunetul și clipurile video se redau în Nessie. Celelalte fișiere se deschid în Quick Look pe iPhone și iPad; pe Android, un fișier pe care Nessie nu îl poate afișa se deschide în altă aplicație.",
       "Descărcați fișierul sau alegeți <strong>Salvează în Documente</strong> pentru a pune o copie într-un dosar din <documents>Documente</documents>.",
       "Imaginile de la distanță din e-mailurile altora sunt blocate ca expeditorul să nu știe că ați deschis mesajul; alegeți <strong>Încarcă imaginile</strong> dacă aveți încredere. E-mailurile trimise de dvs. își afișează întotdeauna imaginile."
     ]
@@ -141,7 +141,7 @@
     "title": "Pe telefon și computer",
     "items": [
       "iPhone și iPad: ecrane de e-mail native cu glisare și Quick Look. iPad-ul arată alăturat meniul, lista și mesajul.",
-      "Android: ecrane native cu glisare și anulare, listă și mesaj alăturate pe ecrane late și deschiderea și salvarea fișierelor din sistem.",
+      "Android: ecrane native cu glisare și anulare, listă și mesaj alăturate pe ecrane late și ecranul sistemului pentru salvarea fișierelor.",
       "Aplicația desktop: un meniu <strong>Mail</strong> cu comenzi rapide pentru e-mail nou, răspuns, răspuns tuturor, arhivare și sincronizarea tuturor căsuțelor."
     ]
   },

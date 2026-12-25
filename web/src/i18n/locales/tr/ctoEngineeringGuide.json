@@ -145,7 +145,8 @@
     "title": "Kodlama ve çok modelli inceleme varsayılanlarını ayarlayın",
     "text": [
       "Bağlı bilgisayarlarınızda planlama, uygulama, hızlı düzeltmeler ve bağımsız incelemeleri hangi modellerin ve çaba düzeylerinin yürüteceğini belirlemek için <dev>Geliştirme → Model tercihleri</dev> bölümünü açın.",
-      "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın."
+      "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın.",
+      "Projeniz başka bir sınır belirlemedikçe inceleme üç turdan sonra durur. Ciddi bir sorun kalırsa ajan yeni bir tur başlatmak yerine sorunu bir öneriyle birlikte size getirir."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "İz destekli retrospektifler çalıştırın",
     "retroText": [
-      "Bir sprint, epik veya zorlu bir haftadan sonra CTO ajanınızdan bir mühendislik retrosu çalıştırmasını isteyin. Ajan hafızadan tahmin etmek yerine projenin herkese açık kanallarındaki son tamamlanan ve başarısız çalıştırmaları inceleyerek en sık başarısız olan araçları, aynı bozuk adımı tekrarlayıp takılan çalıştırmaları ve son kayıtlı kuralınızdan sonra hata oranlarının düşüp düşmediğini vurgular."
+      "Bir sprint, epik veya zorlu bir haftadan sonra CTO ajanınızdan bir mühendislik retrosu çalıştırmasını isteyin. Ajan hafızadan tahmin etmek yerine projenin herkese açık kanallarındaki son tamamlanan ve başarısız çalıştırmaları inceleyerek en sık başarısız olan araçları, aynı bozuk adımı tekrarlayıp takılan çalıştırmaları ve son kayıtlı kuralınızdan sonra hata oranlarının düşüp düşmediğini vurgular.",
+      "Ajan, bağlı bir Nessie Computer üzerinde T3 Code kullanabiliyorsa o kodlama oturumlarını da okur. Aynı hata birden fazla kez yaşandığında, aynı şekilde başarısız olan küçük ve tekrarlanabilir bir test önerir; böylece düzeltmenin gerçekten işe yarayıp yaramadığını görürsünüz."
     ]
   },
   "overview": {

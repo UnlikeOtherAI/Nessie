@@ -23,8 +23,6 @@ struct DetailExample: View {
         NessieButton("Send reminder", variant: .tinted, size: .compact) { toast = NessieToast("Reminder sent") }
       }
       .nessiePageMargin()
-      NessieHTMLPreview(html: "<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>")
-        .frame(height: 160)
       NessieSection("Details") {
         NessieValueRow("Customer", value: "Brightwater Ltd")
         NessieValueRow("Due", value: "12 Dec 2026", tone: .danger)
@@ -91,7 +89,7 @@ struct DashboardExample: View {
         NessieCardHeader("Today’s schedule")
         NessieCalendarGrid(ticks: calendarTicks, lanes: calendarLanes { _ in })
         NessieCardHeader("Tickets this week")
-        NessieTrendChart("Closed tickets", series: trendSeries, points: trendPoints)
+        NessieSeriesChart("Closed tickets", categories: trendCategories, series: trendSeries)
         ForEach(trendValues.indices, id: \.self) { index in
           NessieValueRow(trendValues[index].0, value: trendValues[index].1.formatted())
         }

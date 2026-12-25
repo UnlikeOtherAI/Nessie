@@ -13,7 +13,8 @@ import { Skeleton } from '../../components/primitives/Skeleton'
 import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
-import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
+import { HelpRail, HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
+import { PageHelpPassages } from '../../components/shared/PageHelpPassages'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -87,9 +88,7 @@ export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAd
       open={rail.open}
       rail={(
         <HelpRail id="email-addresses-help" onClose={() => rail.setOpen(false)}>
-          <HelpRailSection title={t('emailAddresses.helpTitle')}>
-            {t(canManageTeam ? 'emailAddresses.help' : 'emailAddresses.personalHelp')}
-          </HelpRailSection>
+          <PageHelpPassages topic={canManageTeam ? 'emailAddresses' : 'personalEmail'} />
         </HelpRail>
       )}
       wide={rail.wide}

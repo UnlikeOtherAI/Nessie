@@ -154,6 +154,10 @@ internal fun MarksPage() {
             NessiePill("Overdue", tone = NessieTone.Danger, outlined = true)
         }
     }
+    Specimen("NessieBrandMark", "A service's, network's or maker's own mark, drawn by name.") { BrandMarkSample() }
+    Specimen("NessieStageMark", "A stage's face or icon in its own colour, alone, in a pill and as people.") {
+        StageMarkSample()
+    }
     Specimen("NessieBadge · NessieDot", "A count, or the fact that there is something.") {
         Flow {
             NessieBadge(3)

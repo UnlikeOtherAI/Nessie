@@ -83,7 +83,7 @@ public struct NessieRichTextEditor: View {
       switch style {
       case .field:
         NessieFormField(title) {
-          ScrollView(.horizontal, showsIndicators: false) { RichTextCommands(state: state, labels: labels) }
+          RichTextCommands(state: state, labels: labels)
           RichTextField(words: $words, state: state, title: title)
         }
       case .page:
@@ -118,33 +118,16 @@ private struct RichTextField: View {
 
 /// The formatting buttons themselves, for the row of a field and for the bar of a page.
 private struct RichTextCommands: View {
-  @Environment(\.nessiePalette) private var palette
   @ObservedObject var state: NessieRichTextState
   let labels: NessieRichTextLabels
 
   var body: some View {
-    HStack(spacing: NessieSpace.s0) {
-      ForEach(NessieRichTextCommand.allCases, id: \.self) { command in
-        let active = state.pending == command.key
-        Button { state.choose(command) } label: {
-          Group {
-            if let icon = command.icon {
-              NessieIcon(icon)
-            } else {
-              Text(command.key.uppercased()).nessieText(.bodyStrong)
-            }
-          }
-          .foregroundStyle(active ? palette.link : palette.ink)
-          .frame(width: NessieSize.controlCompact, height: NessieSize.controlCompact)
-          .background(active ? palette.accentSoft : .clear, in: Circle())
-          .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
-          .contentShape(Rectangle())
-        }
-        .buttonStyle(.nessieFade)
-        .accessibilityLabel(labels.command(command))
-        .accessibilityAddTraits(active ? .isSelected : [])
-      }
-    }
+    NessieFormatBar(NessieRichTextCommand.allCases.map { command in
+      let label = labels.command(command), active = state.isActive(command)
+      let choose = { state.choose(command) }
+      return command.icon.map { NessieFormatItem(label, icon: $0, isActive: active, action: choose) }
+        ?? NessieFormatItem(label, title: command.key.uppercased(), isActive: active, action: choose)
+    })
   }
 }
 
@@ -193,7 +176,7 @@ public struct NessieRichTextBar: View {
       }
       .accessibilityAddTraits(showsCommands ? .isSelected : [])
       if showsCommands {
-        ScrollView(.horizontal, showsIndicators: false) { RichTextCommands(state: state, labels: labels) }
+        RichTextCommands(state: state, labels: labels)
           .frame(height: NessieSize.touchTarget)
           .transition(.opacity)
       }

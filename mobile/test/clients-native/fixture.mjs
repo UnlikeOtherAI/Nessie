@@ -25,8 +25,8 @@ export function createNativeClientsFixture() {
   let recoveryCases
   let marker = randomUUID()
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
-  let sessionOrganization
-  const grants = new Set()
+  /** The addresses of Clients data the app read, each once and with its words readable. */
+  const reads = new Set()
   const removedThreads = new Set()
   const mailFlags = new Map()
   const notes = new Map()
@@ -41,14 +41,6 @@ export function createNativeClientsFixture() {
   let loseMeetingReceipt = false
   let researchCase = 'budget'
   const researchRuns = new Map()
-  const recordGrant = (grant, origin) => {
-    const { ids } = journeys.base
-    if (grant.fixtureToken === true && grant.apiOrigin === origin
-      && grant.teamId === ids.team && grant.userId === ids.user && sessionOrganization && grant.organizationId === sessionOrganization
-      && /^[a-f0-9-]{36}$/i.test(grant.owner) && grant.routeKey && grant.generation
-      && (/^\/(?:comms|compose|mail|calendar|channels\/inbox\/(?:all|mail))(?:[/?]|$)/.test(grant.path)
-        || (channels && /^\/(?:channels|threads|alerts|dev|unread-messages)(?:[/?]|$)/.test(grant.path)))) grants.add(grant.path)
-  }
   let denied = false
   let replies = 0
   let dashboardQueueReads = 0
@@ -64,7 +56,7 @@ export function createNativeClientsFixture() {
       }
       marker = randomUUID()
       firstEmail = createFirstEmail(marker, journeys.base.ids)
-      grants.clear()
+      reads.clear()
       removedThreads.clear()
       mailFlags.clear()
       notes.clear()
@@ -114,12 +106,12 @@ export function createNativeClientsFixture() {
     } else if (method === 'POST' && ['research-budget', 'research-identity', 'research-readonly', 'research-finished'].includes(action)) {
       researchCase = action.slice(9)
     } else if (method !== 'GET' && !(method === 'POST' && (drafts?.control(action) || firstEmail.control(action)))) return { status: 400, data: {} }
-    return { status: 200, data: { marker, replies, notes: notes.size, denied, dashboardQueueReads, grants: [...grants],
+    return { status: 200, data: { marker, replies, notes: notes.size, denied, dashboardQueueReads, reads: [...reads],
       direct: direct && { copies: direct.copies.size, requests: direct.requests, posts: direct.posts },
       firstEmail: firstEmail.state(), mailDraft: drafts?.state(), recovery: recoveryCases?.status(), ...journeys.state() } }
   }
   const respond = async (route, request) => {
-    const { pathname, searchParams } = new URL(request.url())
+    const { pathname, search, searchParams } = new URL(request.url())
     const method = request.method()
     const { base } = journeys
     const { ids } = base
@@ -128,6 +120,9 @@ export function createNativeClientsFixture() {
     const isProtected = pathname === '/api/auth/me' || /^\/api\/v1\/(?:identity\/accounts|comms|messaging\/threads)(\/|$)/.test(pathname)
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
+    }
+    if (method === 'GET' && pathname.startsWith('/api/v1/comms/')) {
+      reads.add(decodeURIComponent(pathname + search.replaceAll('+', ' ')))
     }
     const shared = async transform => base.respond({ fulfill: options => {
       const { data } = JSON.parse(options.body)
@@ -170,9 +165,7 @@ export function createNativeClientsFixture() {
       loseMeetingReceipt = false
       return drop
     })) return
-    // Count the native team's projection separately from the embedded admin's fetches.
-    if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team
-      && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
+    if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team) {
       dashboardQueueReads++
       if (failNextDashboardQueue) {
         failNextDashboardQueue = false
@@ -258,7 +251,6 @@ export function createNativeClientsFixture() {
     if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context
-      sessionOrganization = organizationId
       const navigation = work ? ['comms', 'channels', 'dev', 'admin'] : ['comms', 'channels', 'admin']
       return { ...me, context: { ...me.context, teamInterface: 'work' },
         user: { ...me.user, preferences: { navigationSections: { [teamId]: navigation } } },
@@ -326,5 +318,5 @@ export function createNativeClientsFixture() {
     }
     return base.respond(route, request)
   }
-  return { control, recordGrant, respond }
+  return { control, respond }
 }

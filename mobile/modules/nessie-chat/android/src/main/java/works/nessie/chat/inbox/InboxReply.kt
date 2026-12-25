@@ -74,15 +74,22 @@ private fun inboxEditor(
         if (!writingNote && stream != null) editor.selected = stream.id
     }
     val editable = pending == null && actions.busy == null
-    if (targets.isEmpty() && canReply && streams.any { it.obj("replyWindow").text("state") == "closed" })
-        PageNote(session.inbox("reader.windowClosed"))
+    if (targets.isEmpty() && canReply && streams.any { it.obj("replyWindow").text("state") == "closed" }) {
+        streams.firstOrNull { it.text("endpointId") in senders }?.let { InboxWindowClosed(session, it) }
+    }
+    if ((targets.isEmpty() || !canReply) && canNote && streams.any { it.text("provider") == "sms" }) {
+        PageNote(session.inbox("sms.replyUnavailable"))
+    }
     if (editable && canNote && canReply && stream != null) {
         NessieSwitchRow(session.inbox("reader.internalNote"), writingNote, { editor.note = it })
     }
-    if (editable && !writingNote && targets.size > 1) {
-        InboxChoice(session.inbox("reader.replyAccount"), targets.map { target ->
-            senders[target.text("endpointId")]?.text("label").orEmpty() to { editor.selected = target.id }
-        })
+    if (!writingNote && stream != null) {
+        val line = session.inboxReplyLine(stream, senders)
+        if (editable && targets.size > 1) InboxChoice(line, targets.map { target ->
+            val subject = target.text("subject").ifEmpty { conversation.text("topic") }
+            session.inboxReplyLine(target, senders) + " · " + subject to { editor.selected = target.id }
+        }) else PageNote(line)
+        InboxSentIn(session, detail)
     }
     if (!writingNote && (stream == null || !canReply || stream.text("endpointId") !in senders)) {
         if (pending != null) PageNote(session.inbox("reader.deliveryUnknown"))
@@ -97,6 +104,9 @@ private fun inboxEditor(
         ReplyEditor(session, base, detail, target, senders[target.text("endpointId")], anchor, writingNote, messages, delivery, actions)
     }
 }
+
+/** Where a drafted email keeps what the person had typed before it. */
+private const val TYPED_BEFORE = "typedBefore"
 
 @Composable
 private fun ReplyEditor(
@@ -205,10 +215,17 @@ private fun ReplyEditor(
             val existing = delivery.request
             val review = prepared
             val attachTo = if (outbox) stream.getString("outboxReplyAnchorId") else review?.text("inReplyToMessageId") ?: anchor
-            val payload = existing ?: replyMetadata(review ?: conversation, stream.id, attachTo)
+            if (outbox && existing == null && review != null &&
+                (review.text("inReplyToMessageId") != attachTo || review.text("streamId") != stream.id)) {
+                localError = session.inbox("outbox.followup.changed")
+                return@submit
+            }
+            val payload = existing ?: (if (review != null) draftMetadata(review)
+                else replyMetadata(conversation, stream.id, attachTo))
                 .put("idempotencyKey", UUID.randomUUID().toString())
             if (existing == null) {
-                if (outbox) payload.put("message", JSONObject().put("body", body))
+                // A drafted email keeps its subject in Outbox, as on the web.
+                if (outbox) payload.put("message", JSONObject().put("body", body).putOpt("subject", review?.text("subject")))
                 else {
                     if (review == null) session.translateReply(base, detail, anchor, body, payload)
                     else payload.put("composeMode", "draft").put("body", body)
@@ -232,6 +249,7 @@ private fun ReplyEditor(
                     val result = session.post("$base/outbox-drafts", payload)
                     val id = segment(result.getString("id"))
                     sent("sent")
+                    delivery.status = "" // Prepared, not sent.
                     session.open("/comms/outbox/$id?view=to_review")
                 } else {
                     val result = session.post("$base/replies", payload)
@@ -245,7 +263,11 @@ private fun ReplyEditor(
                 if (delivery.message.isEmpty() && (credit != null || error.definiteDeliveryFailure())) {
                     delivery.settle("")
                     creditRefused = credit
-                    delivery.status = if (credit == null) replyFailure(code) else ""
+                    delivery.status = when {
+                        outbox -> if (error.code == "HTTP_409") "outbox.followup.changed" else "outbox.followup.refused"
+                        credit == null -> replyFailure(code)
+                        else -> ""
+                    }
                     delivery.editRequired = error.code == "HTTP_422"
                 }
             }
@@ -253,9 +275,30 @@ private fun ReplyEditor(
         }
     }
 
-    if (prepared != null) NessieListRow(prepared!!.text("subject"), subtitle = prepared!!.text("mailboxAddress"))
-    NessieTextArea(draft, ::update, session.inbox(if (note) "reader.notePlaceholder" else "reader.replyPlaceholder"),
+    prepared?.let { review ->
+        NessieValueRow(session.inbox("newEmail.from"), review.text("mailboxAddress"))
+        // Who the draft goes to is read before it is sent.
+        for (field in listOf("to", "cc", "bcc")) {
+            val people = review.cardStrings(field).filter(String::isNotBlank)
+            if (people.isNotEmpty()) NessieValueRow(session.inbox("mail.$field"), people.joinToString(", "))
+        }
+        NessieListRow(review.text("subject"))
+        // Without the draft, what the person had typed before it comes back, as on the web.
+        if (editable) PageButton(session.copy.text("ClientsMail", "compose.leaveDiscard")) {
+            prepared = null
+            update(review.text(TYPED_BEFORE))
+        }
+    }
+    if (!note) InboxReplyWindow(session, stream)
+    // A "/" just typed at the start or after a space asks for a saved reply, as on the web.
+    fun typed(text: String) {
+        val asked = !note && editable && text == "$draft/" && draft.lastOrNull()?.isWhitespace() != false
+        update(text)
+        if (asked) sheet = "saved"
+    }
+    NessieTextArea(draft, ::typed, session.inbox(if (note) "reader.notePlaceholder" else "reader.replyPlaceholder"),
         enabled = editable)
+    if (!note) InboxReplyCounter(session, stream, draft)
     files.forEach { file ->
         NessieAttachmentPill(file.text("filename").ifBlank { file.text("name") },
             onRemove = if (editable) ({ files = files - file; persistEdit(); delivery.editRequired = false }) else null)
@@ -275,6 +318,8 @@ private fun ReplyEditor(
                     val review = session.post("$base/email-draft",
                         replyMetadata(conversation, stream.id, anchor).put("body", draft))
                     check(review.getString("streamId") == stream.id)
+                    // Kept beside the draft on this device only; no request carries it.
+                    review.put(TYPED_BEFORE, prepared?.text(TYPED_BEFORE) ?: draft)
                     prepared = review
                     update(review.getString("body"))
                 }
@@ -284,16 +329,24 @@ private fun ReplyEditor(
             PageButton(session.inbox("templates.composer.insert")) { sheet = "template" }
         PageButton(session.inbox("composer.savedReplies")) { sheet = "saved" }
         if (provider in setOf("email", "facebook")) PageButton(session.inbox("composer.attachFiles"), files.size < 10, pick)
-        if (stream.text("outboxReplyAnchorId").isNotBlank() && files.isEmpty() && prepared == null)
+        if (stream.text("outboxReplyAnchorId").isNotBlank() && files.isEmpty())
             PageButton(session.inbox("outbox.followup.prepare"), draft.isNotBlank()) { send(true) }
     }
     when (sheet) {
         "template" -> InboxTemplatePicker(session, provider, detail.obj("clientLanguagePolicy"),
             stream.text("customerDisplayName"), { sheet = "" }) { fields += replyFields(it); insert(it) }
-        "saved" -> InboxSavedPicker(session, draft, { sheet = "" }, ::insert)
+        "saved" -> InboxSavedPicker(session, draft, { sheet = "" }) { reply ->
+            // The reply takes the place of the "/" that asked for it.
+            val slash = draft.endsWith("/") && draft.dropLast(1).lastOrNull()?.isWhitespace() != false
+            if (slash) update(draft.dropLast(1) + reply) else insert(reply)
+        }
     }
     if (pending != null && !busy) PageNote(session.inbox(if (delivery.outbox) "outbox.followup.unknown" else "reader.deliveryUnknown"))
     else if (delivery.status.isNotEmpty()) PageNote(session.inbox(delivery.status))
+    val channel = segment(stream.text("endpointId"))
+    if (channel.isNotEmpty() && delivery.status in setOf("reader.needsReconnecting", "reader.replyUnavailable")) {
+        PageButton(session.inbox("reader.openChannel")) { session.open("/comms/accounts/$channel") }
+    }
     if (store.editFailed) NessieErrorState(session.inbox("reader.replyError"), layout = NessieStateLayout.Inline)
     if (localError.isNotEmpty()) NessieErrorState(localError, layout = NessieStateLayout.Inline)
     val button = when {

@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 struct ReceiptSource: Codable, Equatable {
@@ -123,9 +122,9 @@ struct FinanceReceiptDraft: Codable, Equatable {
 /// The opaque draft address is usable only by the same sign-in, team and revision.
 /// Serialize writes so a late autosave cannot resurrect a confirmed submission.
 enum ReceiptDraftStore {
-  static let shared = FinanceDeviceStore(directory: "NessieExpenseDrafts")
+  static let shared = FinanceDeviceStore(.receipts)
 
-  static func slot(_ session: FinanceSession, row: ChatValue?) -> String? {
+  static func slot(_ session: FinanceSession, row: ChatValue?) -> FinanceSlot? {
     guard !session.sessionID.isEmpty else { return nil }
     let api = session.api
     let key = row.map { $0.id + ":" + String($0["revision"].count) } ?? session.route.params["draft"]
@@ -134,37 +133,45 @@ enum ReceiptDraftStore {
   }
 }
 
-actor FinanceDeviceStore {
-  static let documents = FinanceDeviceStore(directory: "NessieInvoiceDrafts")
+/// Where one thing of one person's is kept.
+struct FinanceSlot: Hashable {
+  let user: String
+  let name: String
+}
 
-  static func slot(api: ChatAPI, sessionID: String, key: String) -> String {
+actor FinanceDeviceStore {
+  static let documents = FinanceDeviceStore(.invoices)
+
+  static func slot(api: ChatAPI, sessionID: String, key: String) -> FinanceSlot {
     let scope = [api.endpoint.absoluteString, api.userID, api.organizationID, api.teamID, sessionID, key]
-    return SHA256.hash(data: Data(scope.joined(separator: "|").utf8)).map { String(format: "%02x", $0) }.joined()
+    return FinanceSlot(user: api.userID, name: PersonStore.digest(scope.joined(separator: "|")))
   }
 
-  static let operations = FinanceDeviceStore(directory: "NessieFinanceOperations", lifetime: .infinity)
-  private let folder: URL
+  static let operations = FinanceDeviceStore(.financeOperations, lifetime: .infinity)
+  private let shelf: PersonStore.Shelf
   private let lifetime: TimeInterval
 
-  init(directory: String, lifetime: TimeInterval = 7 * 86400) {
+  init(_ shelf: PersonStore.Shelf, lifetime: TimeInterval = 7 * 86400) {
     self.lifetime = lifetime
-    folder = URL.applicationSupportDirectory.appending(path: directory, directoryHint: .isDirectory)
+    self.shelf = shelf
   }
 
-  func load(_ slot: String) -> FinanceReceiptDraft? {
+  private func place(_ slot: FinanceSlot) -> URL { PersonStore.item(slot.name, on: shelf, user: slot.user) }
+
+  func load(_ slot: FinanceSlot) -> FinanceReceiptDraft? {
     guard let bytes = try? read(slot) else { return nil }
     return try? PropertyListDecoder().decode(FinanceReceiptDraft.self, from: bytes)
   }
 
-  func read(_ slot: String) throws -> Data? {
-    let url = folder.appending(path: slot)
+  func read(_ slot: FinanceSlot) throws -> Data? {
+    let url = place(slot)
     if !lifetime.isFinite {
       do {
         return try Data(contentsOf: url)
       } catch let failure as CocoaError where failure.code == .fileReadNoSuchFile { return nil }
     }
     let files = try? FileManager.default.contentsOfDirectory(
-      at: folder, includingPropertiesForKeys: [.contentModificationDateKey]
+      at: url.deletingLastPathComponent(), includingPropertiesForKeys: [.contentModificationDateKey]
     )
     for url in files ?? [] where expired(url) { try? FileManager.default.removeItem(at: url) }
     guard !expired(url) else { return nil }
@@ -177,28 +184,24 @@ actor FinanceDeviceStore {
     return Date().timeIntervalSince(modified) >= lifetime
   }
 
-  func write(_ slot: String, _ draft: FinanceReceiptDraft?) throws {
+  func write(_ slot: FinanceSlot, _ draft: FinanceReceiptDraft?) throws {
     try persist(slot, bytes: draft.map { try PropertyListEncoder().encode($0) })
   }
 
-  func replace(_ slot: String, expected: Data?, bytes: Data) throws {
+  func replace(_ slot: FinanceSlot, expected: Data?, bytes: Data) throws {
     guard try read(slot) == expected else { throw DraftStateError("mismatch") }
     try persist(slot, bytes: bytes)
     guard try read(slot) == bytes else { throw DraftStateError("storage") }
   }
 
-  func persist(_ slot: String, bytes: Data?) throws {
+  func persist(_ slot: FinanceSlot, bytes: Data?) throws {
     try Task.checkCancellation()
-    let url = folder.appending(path: slot)
+    let url = place(slot)
     guard let bytes else {
       if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
       return
     }
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    var directory = folder
-    var flags = URLResourceValues()
-    flags.isExcludedFromBackup = true
-    try directory.setResourceValues(flags)
+    try PersonStore.open(url.deletingLastPathComponent(), user: slot.user)
     try bytes.write(to: url, options: [.atomic, .completeFileProtection])
   }
 }

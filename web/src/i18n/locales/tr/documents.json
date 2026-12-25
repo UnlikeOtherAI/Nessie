@@ -241,17 +241,26 @@
     "phone": {
       "title": "Telefonunuzda",
       "text": [
-        "Belgeler telefonda da aynı çalışır. Klasörler birer birer açılır; <strong>Yeni</strong> → <strong>Yükle…</strong>, telefondaki fotoğrafları ve dosyaları içinde bulunduğunuz klasöre ekler ve <strong>Bağlantıyı paylaş</strong>, bir belgeyi telefonun paylaşım sayfasından gönderir."
+        "Telefon uygulamalarının kendi Belgeler ekranları vardır. Klasörler tek tek açılır."
+      ],
+      "items": [
+        "Yeni belge için + düğmesini kullanın. Menü klasör, elektronik tablo, tablo ve tel çerçeve oluşturur, elektronik tablo içe aktarır ve dosya yükler.",
+        "İçine yazmak için bir satıra dokunun. Üstündeki düğmeler, seçtiğiniz sözcükleri veya ardından yazacağınız metni biçimlendirir. Belgeleri yayımlayabilir ve sürümlere ad verebilirsiniz. Kaydedilmemiş sözcükler telefonda kalır. Uygulamanın düzenleyemediği içerik barındıran belge salt okunur açılır.",
+        "Uygulamalarda elektronik tablolar oluşturulabilir, içe aktarılabilir ve düzenlenebilir. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
+        "Metin dosyaları düzenlenebilir. Ses ve video, dosyanın kendi sayfasında oynatılır. PDF’ler ve resimler telefonun görüntüleyicisinde açılır. Bir HTML dosyasında <strong>Preview</strong> ve <strong>Code</strong> vardır; Code’da değiştirdikleriniz kendiliğinden kaydedilir. Uygulama sayfayı kendisi çizer ve betiklerini asla çalıştırmaz, bu yüzden sayfa tarayıcıda farklı görünebilir; orada açmak için <strong>İndir</strong>’e basıp dosyayı kaydedin. SVG dosyaları da çizilir, tel çerçeveler ise sayfaları ve bağlantıları çalışır durumda açılır. Yakınlaştırmak için bir SVG dosyasına dokunun.",
+        "Bir tel çerçevede veya HTML dosyasında <strong>Edit with agent</strong>, onu değiştirebilen bir ajanla sohbet açar. Sohbet size özeldir. Dosyayı açabilen herkes kaydedilenleri görür.",
+        "Not eklemek için bir paragrafta sözcükleri seçmek üzere dokunup basılı tutun, ardından <strong>Not ekle</strong>’ye dokunun. İşaretli bir pasajın notunu okumak ve yanıtlamak için ona dokunun. Seçim bir satır sonunu aşarsa not, satır sonundan önceki sözcükleri alır. Not için bir kod bloğundaki sözcükleri seçemezsiniz.",
+        "<strong>Sürüm geçmişi</strong> iki sütun yerine tek bir metin gösterir. Kaldırılan sözcüklerde eksi işareti vardır ve üstleri çizilidir. Eklenen sözcüklerde artı işareti vardır ve altları çizilidir."
       ]
     },
     "download": {
-      "title": "Download bir dosya içiçinde sizin device",
+      "title": "Bir dosyayı cihazınıza indirin",
       "steps": [
-        "Açın bir uploaded dosya şuradan <strong>Docs</strong> veya bir proje’s <strong>Docs</strong>, then press <strong>Download</strong>. You ebilir also choose <strong>Download</strong> şuradan dosya’s row menu.",
-        "In Android app, choose bir destination folder. In iPhone veya iPad app, choose <strong>Kaydedin içiçinde dosyalar</strong> içinde share sheet. In bir browser, dosya goes through sizin browser’s downloads."
+        "Yüklenmiş bir dosyayı <strong>Belgeler</strong>’den veya bir projenin <strong>Belgeler</strong> bölümünden açın, ardından <strong>İndir</strong>’e basın. Dosyanın satır menüsünden de <strong>İndir</strong>’i seçebilirsiniz.",
+        "Telefon uygulamalarında paylaşım menüsü açılır; dosyayı nereye kaydedeceğinizi veya göndereceğinizi seçersiniz. Tarayıcıda dosya, tarayıcınızın indirilenlerine kaydedilir."
       ],
       "after": [
-        "Eğer app asks siz içiçinde update for downloads, install update veya open Nessie içinde sizin browser. İçiçinde dosyalar over 64 MiB, use browser."
+        "Telefon uygulamaları tek seferde en fazla 60 MiB indirir. Fazlası için tarayıcı kullanın."
       ]
     },
     "project": {

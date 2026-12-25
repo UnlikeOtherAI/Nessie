@@ -6,39 +6,9 @@ import org.json.JSONObject
 import java.util.Locale
 import works.nessie.ui.*
 
-@Composable
-internal fun ContactSuggestion(session: PageSession, actions: PageActions, suggestion: JSONObject) {
-    val contact = suggestion.obj("contact")
-    val merge = suggestion.text("kind") == "merge"
-    val other = suggestion.obj(if (merge) "other" else "record")
-    val enabled = suggestion.optBoolean("canAct") && actions.busy == null
-    PageNote(session.copy.text("ClientsWork", if (merge) "suggestions.group" else "suggestions.groupLink",
-        "a" to contact.clientsLabel(), "b" to other.clientsLabel()))
-    suggestion.rows("evidence").forEach { evidence ->
-        val kind = evidence.text("kind")
-        val label = session.copy.text("ClientsWork", "suggestions.evidence.$kind",
-            "agent" to session.copy.text("ClientsWork", "suggestions.anAgent"))
-        if (label != "suggestions.evidence.$kind") PageNote(label)
-        evidence.text("reason").takeIf { it.isNotEmpty() }?.let { PageNote(it) }
-    }
-    val restore = suggestion.text("status") == "dismissed" || session.clientsParam("status") == "dismissed"
-    if (!restore) PageButton(session.contacts("suggestions.review"), enabled && contact.id.isNotEmpty()) {
-        session.open(clientsQuery(contactPath(contact.id),
-            if (merge) "review" to suggestion.id else "link" to "1"))
-    }
-    val answer = if (restore) session.contacts("suggestions.reopen")
-        else session.copy.text("ClientsWork", if (merge) "suggestions.notSame" else "suggestions.notThem")
-    PageButton(answer,
-        enabled && segment(suggestion.id).isNotEmpty()) {
-        actions.submit("suggestion", session.copy.text("ClientsWork", "suggestions.answerFailed")) {
-
-            val operation = if (restore) "reopen" else "dismiss"
-            session.post("$CLIENTS_API/contact-suggestions/" + segment(suggestion.id) + "/$operation",
-                clientsBody(operation to true))
-            actions.refresh()
-        }
-    }
-}
+/** The web's CLIENT_LANGUAGE_CHOICES, regional variants included. */
+private val CLIENT_LANGUAGES = ("ar bn cs da de el en en-GB en-US es fi fr he hi hu id it ja ko ms nl no pl pt " +
+    "pt-BR ro ru sk sv th tr uk ur vi zh zh-CN zh-TW").split(" ")
 
 @Composable
 internal fun ContactPerson(session: PageSession, actions: PageActions, id: String) {
@@ -104,7 +74,7 @@ internal fun ContactDetails(
     if (!inbox) PageNote(contact.clientsLabel())
     if (linkStatus == "restricted") PageNote(session.contacts("contact.restricted"))
     if (linkStatus == "unavailable") PageNote(session.contacts("contact.unavailable",
-        "provider" to contact.obj("recordLink").obj("key").text("provider")))
+        "provider" to contactsCrmName(contact.obj("recordLink").obj("key").text("provider"))))
     if (writable && authority.value != null && !linked && linkStatus !in listOf("restricted", "unavailable")) {
         PageButton(session.contacts("unlinked.link")) { sheet = "link" }
         PageButton(session.contacts("unlinked.create")) { sheet = "create" }
@@ -112,26 +82,30 @@ internal fun ContactDetails(
     val identities = contact.rows("identities")
     NessieSection(title = session.contacts("contact.identities")) {
         identities.forEach { item ->
-            NessieListRow(title = item.text("senderKey"), subtitle = item.text("senderLabel"))
-            if (writable && authority.value != null) PageButton(session.contacts("assignment.assign")) {
+            ContactIdentityRow(session, item, showLink = !linked)
+            if (writable && authority.value != null) PageButton(session.contacts(
+                if (item.optJSONObject("assignment") == null) "assignment.assign" else "assignment.change")) {
                 identity = item
                 sheet = "assign"
             }
             if (writable && identities.size > 1) PageButton(session.contacts("contact.moveOut")) { split = item }
         }
         if (writable) PageButton(session.contacts("contact.mergeInto")) { sheet = "merge" }
+        // The same doorway iOS offers: how this client is talked to, in their languages.
+        if (writable) PageButton(session.contacts("comms.translation.clientCommunication")) { sheet = "language" }
     }
     split?.let { item ->
         NessieConfirm(true, session.contacts("contact.moveTitle"), session.contacts("contact.moveConfirm"),
-            session.copy("Cancel"), onConfirm = {
-                actions.submit("split", session.contacts("contacts.unavailable")) {
+            session.copy("Cancel"), message = session.contacts("contact.moveBody", "key" to contactsChannelKey(item)),
+            onConfirm = {
+                actions.submit("split", session.contacts("contact.moveFailed")) {
                     session.post(contactApi(contact.id) + "/identities/" + segment(item.id) + "/split",
                         clientsBody("split" to true))
                     actions.refresh()
                 }
             }, onDismiss = { split = null })
     }
-    suggestions.forEach { ContactSuggestion(session, actions, it) }
+    suggestions.forEach { ContactSuggestion(session, actions, it, contact.id) }
     if (!inbox) {
         ContactRecovery(session, actions, contact)
         val history = session.clientsParam("section") == "history"
@@ -153,20 +127,28 @@ internal fun ContactDetails(
                 "record" to contact.obj("recordLink").obj("record").clientsLabel()))
         } else ContactConversations(session, actions, contact.id)
     }
+    // The address goes back with the sheet, so the same review can be opened again.
+    val close = {
+        sheet = ""
+        if (review.isNotEmpty()) session.clientsUpdate("review" to "")
+    }
     if (writable && sheet.isNotEmpty()) {
         val title = when (sheet) {
-            "merge" -> "merge.title"
+            "merge" -> if (review.isEmpty() || review == "choose") "merge.pick.title" else "merge.title"
             "assign" -> "assignment.assign"
             "create" -> "unlinked.create"
+            "language" -> "comms.translation.clientLanguages"
             else -> "unlinked.link"
         }
-        NessieSheet(isPresented = true, title = session.contacts(title), onClose = { sheet = "" }) {
+        NessieSheet(isPresented = true, title = session.contacts(title), onClose = close) {
             when (sheet) {
                 "create" -> authority.value?.let {
-                    ContactCreateRecord(session, actions, it, contact, "") { sheet = "" }
+                    ContactCreateRecord(session, actions, it, contact, "", close)
                 }
+                "language" -> ContactLanguagePolicy(session, actions, contact, close)
                 else -> ContactMatch(session, actions, contact, identity, sheet, authority.value,
-                    suggestions.firstOrNull { it.id == review }, recovery) { sheet = "" }
+                    suggestions.firstOrNull { it.id == review }, recovery,
+                    other = review.substringAfter("with:", ""), close = close)
             }
         }
     }
@@ -180,15 +162,21 @@ private fun ContactConversations(session: PageSession, actions: PageActions, id:
         session.get(clientsQuery("$CLIENTS_API/conversations", "contact" to id, "sort" to "newest",
             "view" to "all", "cursor" to cursor))
     }
+    ContactBounces(session, actions, id)
     ClientsRead(session, read, actions, session.contacts("contacts.loadFailed")) { data ->
         val rows = data.rows("conversations").ifEmpty { data.rows("items") }
         if (rows.isEmpty()) NessieEmptyState(session.contacts("contact.noConversations"))
         rows.forEach { row ->
             val name = row.text("customerLabel").ifEmpty { session.contacts("contact.title") }
-            val topic = row.text("topic").ifEmpty { row.text("subject") }
-            ClientsLink(name, topic.ifEmpty { null }) {
-                session.open("/comms/conversations/" + segment(row.id))
-            }
+            val detail = listOf(session.contactsProvider(row.text("provider")), session.inboxQueueDetail(row))
+                .filter(String::isNotBlank).joinToString("\n")
+            NessieListRow(title = name, subtitle = detail, subtitleLines = 5,
+                meta = session.copy.date(row.text("latestMessageAt")), accessory = NessieRowAccessory.Chevron,
+                stageTag = session.inboxStageTag(row),
+                onClick = {
+                    session.open("/comms/conversations/" + segment(row.id) + "?view=all&state=all&contact=" +
+                        segment(id) + "&sender=" + segment(row.text("senderIdentityId")))
+                })
         }
         val next = data.text("nextCursor")
         if (cursor.isNotEmpty()) PageButton(session.copy.text("ClientsWork", "common.pagination.previous")) {
@@ -197,6 +185,32 @@ private fun ContactConversations(session: PageSession, actions: PageActions, id:
         if (next.isNotEmpty() && next !in cursors) {
             PageButton(session.copy.text("ClientsWork", "common.pagination.next")) { cursors = cursors + next }
         }
+    }
+}
+
+/** Email that never arrived, above the conversations, as on the web. */
+@Composable
+private fun ContactBounces(session: PageSession, actions: PageActions, id: String) {
+    var cursors by remember(id, actions.version) { mutableStateOf(listOf("")) }
+    val read = readPage(Triple(session.route.owner, "bounced-$id", cursors.last()), actions.version) {
+        try {
+            session.get(clientsQuery("$CLIENTS_API/outbox/items", "view" to "sent", "delivery" to "bounced",
+                "contactId" to id, "cursor" to cursors.last()))
+        } catch (_: PageFailure) { JSONObject() }
+    }
+    val data = read.value ?: return
+    val items = data.rows("items")
+    if (items.isEmpty()) return
+    NessieSectionHeader(session.contacts("outbox.tracking.emailBounced"))
+    items.forEach { item ->
+        val subject = item.obj("message").text("subject")
+        ClientsLink(subject.ifEmpty { item.obj("recipient").clientsLabel() }) {
+            session.open("/comms/outbox/" + segment(item.id) + "?view=sent&delivery=bounced")
+        }
+    }
+    val next = data.text("nextCursor")
+    if (next.isNotEmpty() && next !in cursors) PageButton(session.contacts("outbox.queue.more")) {
+        cursors = cursors + next
     }
 }
 
@@ -220,7 +234,7 @@ internal fun ContactRecovery(session: PageSession, actions: PageActions, contact
     active.filter { it.obj("crm").text("state") in listOf("failed", "approval_required", "denied") }.forEach { row ->
         NessieListRow(title = row.text("mergedLabel"), subtitle = crmStatus(row.obj("crm")))
         PageButton(session.contacts("merge.retry"), writable) {
-            actions.submit("retry-crm", session.contacts("contacts.unavailable")) {
+            actions.submit("retry-crm", session.contacts("merge.retryFailed")) {
                 val result = session.post("$CLIENTS_API/contact-merges/" + segment(row.id) + "/retry-crm",
                     clientsBody("retry" to true))
                 message = crmStatus(result.obj("crm"))
@@ -230,13 +244,13 @@ internal fun ContactRecovery(session: PageSession, actions: PageActions, contact
     }
     active.firstOrNull()?.let { row ->
         PageNote(session.contacts("merge.undone", "name" to row.text("mergedLabel"),
-            "actor" to row.obj("actor").clientsLabel(), "when" to session.copy.date(row.text("mergedAt"))))
+            "actor" to row.obj("actor").clientsLabel(), "when" to session.contactsAgo(row.text("mergedAt"))))
         PageButton(session.contacts("merge.unmerge"), writable) { undo = row }
     }
     undo?.let { row ->
         NessieConfirm(true, session.contacts("merge.unmerge"), session.contacts("merge.unmerge"),
             session.copy("Cancel"), onConfirm = {
-                actions.submit("unmerge", session.contacts("contacts.unavailable")) {
+                actions.submit("unmerge", session.contacts("merge.unmergeFailed")) {
                     val result = session.post("$CLIENTS_API/contact-merges/" + segment(row.id) + "/unmerge",
                         clientsBody("unmerge" to true))
                     val recovery = result.obj("recordLink")
@@ -263,9 +277,9 @@ private fun ContactLanguagePolicy(
         .mapNotNull { existing?.optString(it) }) }
     var preferred by remember { mutableStateOf(policy.text("preferredLanguage")) }
     var shared by remember { mutableStateOf(policy.text("handling") == "shared_language_required") }
-    fun name(code: String) = Locale.forLanguageTag(code).getDisplayLanguage(session.copy.locale).ifEmpty { code }
+    fun name(code: String) = Locale.forLanguageTag(code).getDisplayName(session.copy.locale).ifEmpty { code }
     if (languages.size < 16) {
-        val choices = Locale.getISOLanguages().filterNot { it in languages }.map { it to name(it) }.sortedBy { it.second }
+        val choices = CLIENT_LANGUAGES.filterNot { it in languages }.map { it to name(it) }.sortedBy { it.second }
         ClientsPicker(session.contacts("comms.translation.clientLanguages"), null, choices) { languages = languages + it }
     }
     languages.forEach { code ->

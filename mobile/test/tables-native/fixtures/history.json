@@ -1,0 +1,163 @@
+{
+  "entries": [
+    {
+      "seq": 92,
+      "at": "2026-11-24T10:01:00Z",
+      "actor": {
+        "actor": "user:a",
+        "kind": "user",
+        "id": "a",
+        "name": "Asha"
+      },
+      "runId": null,
+      "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "kind": "rows.delete",
+      "rowCount": 2,
+      "restorable": true,
+      "detail": {
+        "rowIds": [
+          "r1",
+          "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e4a"
+        ]
+      }
+    },
+    {
+      "seq": 91,
+      "at": "2026-11-24T10:00:00Z",
+      "actor": {
+        "actor": "agent:scout",
+        "kind": "agent",
+        "id": "scout",
+        "name": "Scout"
+      },
+      "runId": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e53",
+      "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "kind": "rows.update",
+      "rowCount": 1,
+      "restorable": false,
+      "detail": {
+        "cells": [
+          {
+            "rowId": "r1",
+            "columnId": "0f8fad5b-d9cb-469f-a165-708677289512",
+            "before": false,
+            "after": true
+          }
+        ]
+      }
+    },
+    {
+      "seq": 90,
+      "at": "2026-11-23T18:30:00Z",
+      "actor": {
+        "actor": "agent:scout",
+        "kind": "agent",
+        "id": "scout",
+        "name": "Scout"
+      },
+      "runId": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e54",
+      "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "kind": "rows.update",
+      "rowCount": 3,
+      "restorable": false,
+      "detail": {
+        "cells": [
+          {
+            "rowId": "r1",
+            "columnId": "0f8fad5b-d9cb-469f-a165-708677289511",
+            "before": null,
+            "after": "12.50"
+          },
+          {
+            "rowId": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e49",
+            "columnId": "0f8fad5b-d9cb-469f-a165-708677289511",
+            "before": "1",
+            "after": "2"
+          }
+        ],
+        "where": {
+          "kind": "predicate",
+          "field": "city",
+          "op": "eq",
+          "value": "prague"
+        }
+      }
+    },
+    {
+      "seq": 89,
+      "at": "2026-11-22T09:00:00Z",
+      "actor": {
+        "actor": "user:a",
+        "kind": "user",
+        "id": "a",
+        "name": "Asha"
+      },
+      "runId": null,
+      "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "kind": "column.remove",
+      "rowCount": 0,
+      "restorable": true,
+      "detail": {
+        "columnId": "0f8fad5b-d9cb-469f-a165-708677289514"
+      }
+    },
+    {
+      "seq": 88,
+      "at": "2026-11-21T09:00:00Z",
+      "actor": {
+        "actor": "user:a",
+        "kind": "user",
+        "id": "a",
+        "name": "Asha"
+      },
+      "runId": null,
+      "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "kind": "table.update",
+      "rowCount": 0,
+      "restorable": false,
+      "detail": {
+        "fields": {
+          "name": {
+            "before": "Places",
+            "after": "Venues"
+          }
+        }
+      }
+    },
+    {
+      "seq": 87,
+      "at": "2026-11-20T09:00:00Z",
+      "actor": {
+        "actor": "agent:scout",
+        "kind": "agent",
+        "id": "scout",
+        "name": null
+      },
+      "runId": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e55",
+      "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "kind": "import",
+      "rowCount": 120,
+      "restorable": false,
+      "detail": {
+        "importId": "0f8fad5b-d9cb-469f-a165-70867728950e"
+      }
+    },
+    {
+      "seq": 86,
+      "at": "2026-11-17T09:30:00Z",
+      "actor": {
+        "actor": "system",
+        "kind": "system",
+        "id": null,
+        "name": null
+      },
+      "runId": null,
+      "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "kind": "table.create",
+      "rowCount": 0,
+      "restorable": false,
+      "detail": {}
+    }
+  ],
+  "cursor": "eyJzZXEiOjg2fQ"
+}
