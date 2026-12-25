@@ -46,11 +46,16 @@ export const requireFinanceHumanAccess = async (db: PrismaClient | Prisma.Transa
   if (!role) return reject('denied')
   const canonical = { ...actor, actor: { ...actor.actor, roles: [role] }, actionContext: { ...actor.actionContext,
     uoaTeamRoles: entitlements.kind === 'uoa' ? { ...entitlements.teamRoles } : undefined } }
-  if (!await isLiveCommsTeamMember(db, { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
-    userId: actor.actor.actorId, uoaTeamRoles: canonical.actionContext.uoaTeamRoles })) return reject('not_found')
+  const [liveMember, pairedScopes, sectionAllowed] = await Promise.all([
+    isLiveCommsTeamMember(db, { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
+      userId: actor.actor.actorId, uoaTeamRoles: canonical.actionContext.uoaTeamRoles }),
+    pairedFinanceCredentialId(actor) ? pairedFinanceScopes(db, actor) : Promise.resolve(null),
+    canUseTeamSection(db, actor, 'finance'),
+  ])
+  if (!liveMember) return reject('not_found')
   // A paired program reaches Finance only while its live credential holds a Finance permission the
   // person chose. Which operations each permission admits is decided by the owning admission.
-  if (pairedFinanceCredentialId(actor) && !(await pairedFinanceScopes(db, actor))?.length) return reject('denied')
-  if (!await canUseTeamSection(db, actor, 'finance')) return reject('denied')
+  if (pairedFinanceCredentialId(actor) && !pairedScopes?.length) return reject('denied')
+  if (!sectionAllowed) return reject('denied')
   return canonical
 }

@@ -30,6 +30,60 @@ struct FinanceSession {
   }
 }
 
+/// RAM-only, foreground-scoped Finance admission lease. Never persisted to disk, strictly bounded to
+/// 30 seconds from dispatch, only stored once terms are accepted, and wiped on background/revocation.
+enum FinanceAdmissionLease {
+  struct Entry {
+    let status: ChatValue
+    let sessionID: String
+    let superAdmin: Bool
+    let startedAt: ContinuousClock.Instant
+    let expiry: ContinuousClock.Instant
+  }
+
+  private static let lock = NSLock()
+  private static var entries: [String: Entry] = [:]
+
+  static func key(for api: ChatAPI, language: String) -> String {
+    [api.endpoint.absoluteString, api.userID, api.organizationID, api.teamID,
+     api.generation, String(api.credentialRevision), language].joined(separator: "|")
+  }
+
+  static func valid(for api: ChatAPI, language: String, now: ContinuousClock.Instant = .now) -> Entry? {
+    guard api.isActive else { clear(); return nil }
+    let cacheKey = key(for: api, language: language)
+    lock.lock()
+    defer { lock.unlock() }
+    guard let entry = entries[cacheKey], now < entry.expiry else {
+      entries.removeValue(forKey: cacheKey)
+      return nil
+    }
+    return entry
+  }
+
+  static func store(
+    for api: ChatAPI, language: String, status: ChatValue, sessionID: String,
+    superAdmin: Bool, startedAt: ContinuousClock.Instant
+  ) {
+    guard api.isActive, status["accepted"].yes else { return }
+    let expiry = startedAt + .seconds(30)
+    guard ContinuousClock.now < expiry else { return }
+    let cacheKey = key(for: api, language: language)
+    lock.lock()
+    entries[cacheKey] = Entry(
+      status: status, sessionID: sessionID, superAdmin: superAdmin,
+      startedAt: startedAt, expiry: expiry
+    )
+    lock.unlock()
+  }
+
+  static func clear() {
+    lock.lock()
+    entries.removeAll()
+    lock.unlock()
+  }
+}
+
 struct FinancePage: View {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.scenePhase) private var phase
@@ -57,12 +111,17 @@ struct FinancePage: View {
     .environment(\.nessieStrings, palette.conversationStrings)
     .onAppear { visible = true }
     .onDisappear { visible = false }
+    .onChange(of: phase) { _, next in
+      if next != .active { FinanceAdmissionLease.clear() }
+    }
+    .onChange(of: api.credentialRevision) { _, _ in FinanceAdmissionLease.clear() }
     .privacySensitive()
     .accessibilityIdentifier("nessie.native.finance")
   }
 }
 
-/// A new route, team grant or visit to the foreground starts without an admitted page.
+/// Admits the Finance route in parallel (`/api/auth/me` + `terms/status`) and reuses an active
+/// foreground RAM lease within its 30-second window while silently re-verifying in the background.
 private struct FinanceAdmission: View {
   @Environment(\.nativeListColumn) private var listColumn
   let api: ChatAPI
@@ -71,13 +130,30 @@ private struct FinanceAdmission: View {
   @State private var status: ChatValue?
   @State private var sessionID = ""
   @State private var superAdmin = false
+  @State private var leaseExpiry: ContinuousClock.Instant?
   @State private var retry = 0
   @State private var errorKey: String?
+
+  init(api: ChatAPI, route: FinanceRoute, action: @escaping ChatAction) {
+    self.api = api
+    self.route = route
+    self.action = action
+    let language = chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en"
+    if let leased = FinanceAdmissionLease.valid(for: api, language: language) {
+      _status = State(initialValue: leased.status)
+      _sessionID = State(initialValue: leased.sessionID)
+      _superAdmin = State(initialValue: leased.superAdmin)
+      _leaseExpiry = State(initialValue: leased.expiry)
+    }
+  }
 
   var body: some View {
     Group {
       if let errorKey {
-        NessieErrorState(financeCopy(errorKey)) { retry += 1 }
+        NessieErrorState(financeCopy(errorKey)) {
+          FinanceAdmissionLease.clear()
+          retry += 1
+        }
       } else if let status {
         if status["accepted"].yes {
           let session = FinanceSession(api: api, route: route, action: action,
@@ -121,34 +197,99 @@ private struct FinanceAdmission: View {
           }
         } else {
           FinanceTerms(api: api, document: status["document"], path: route.path,
-                       decline: { action("navigate", "/channels") }, refresh: { retry += 1 })
+                       decline: { action("navigate", "/channels") },
+                       refresh: { FinanceAdmissionLease.clear(); retry += 1 })
             .id(status["document"]["contentSha256"].text)
         }
       } else { NessieSpinner(financeCopy("cash.loading")) }
     }
     .task(id: retry) { await admit() }
+    .task(id: leaseExpiry) {
+      guard let end = leaseExpiry else { return }
+      try? await ContinuousClock().sleep(until: end)
+      if !Task.isCancelled && leaseExpiry == end {
+        FinanceAdmissionLease.clear()
+        status = nil
+      }
+    }
   }
 
   @MainActor private func admit() async {
-    status = nil
-    errorKey = nil
+    let language = chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en"
+    var background = false
+    if retry == 0, let leased = FinanceAdmissionLease.valid(for: api, language: language) {
+      status = leased.status
+      sessionID = leased.sessionID
+      superAdmin = leased.superAdmin
+      leaseExpiry = leased.expiry
+      background = true
+      let recheckAt = leased.startedAt + .seconds(5)
+      if ContinuousClock.now < recheckAt {
+        try? await ContinuousClock().sleep(until: recheckAt)
+      }
+    } else {
+      status = nil
+      leaseExpiry = nil
+      errorKey = nil
+    }
+    while api.isActive && !Task.isCancelled {
+      let start = ContinuousClock.now
+      let accepted = await fetchAdmission(language: language, background: background, start: start)
+      guard accepted, api.isActive, !Task.isCancelled else { return }
+      background = true
+      try? await ContinuousClock().sleep(until: start + .seconds(25))
+    }
+  }
+
+  @MainActor private func fetchAdmission(
+    language: String, background: Bool, start: ContinuousClock.Instant
+  ) async -> Bool {
     do {
-      let profile = try await api.get("/api/auth/me")
+      let revision = api.credentialRevision
+      async let profileRead = api.get("/api/auth/me", forceNetwork: true)
+      async let termsRead = api.get("/api/v1/finance/terms/status?locale=" + language, forceNetwork: true)
+      let (profile, result) = try await (profileRead, termsRead)
       try Task.checkCancellation()
+      guard api.credentialRevision == revision else { return false }
       let context = profile["context"]
       guard api.isActive, profile["user"].id == api.userID, context["teamId"].text == api.teamID,
         context["organizationId"].text == api.organizationID, context["teamInterface"].text != "family",
         context["allowedSections"] == .null || context["allowedSections"].items.contains(.string("finance"))
-      else { errorKey = "financeNativeSummary.state.denied"; return }
-      superAdmin = profile["user"]["superAdmin"].yes
-      sessionID = profile["session"]["sessionId"].text
-      let language = chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en"
-      let result = try await api.get("/api/v1/finance/terms/status?locale=" + language)
-      try Task.checkCancellation()
-      guard api.isActive, FinanceTerms.valid(result, language: language) else { throw URLError(.badServerResponse) }
+      else {
+        FinanceAdmissionLease.clear()
+        status = nil
+        leaseExpiry = nil
+        errorKey = "financeNativeSummary.state.denied"
+        return false
+      }
+      guard FinanceTerms.valid(result, language: language) else { throw URLError(.badServerResponse) }
+      guard ContinuousClock.now < start + .seconds(30) else { throw URLError(.timedOut) }
+      let nextSuperAdmin = profile["user"]["superAdmin"].yes
+      let nextSessionID = profile["session"]["sessionId"].text
+      superAdmin = nextSuperAdmin
+      sessionID = nextSessionID
       status = result
+      if result["accepted"].yes {
+        leaseExpiry = start + .seconds(30)
+        FinanceAdmissionLease.store(
+          for: api, language: language, status: result,
+          sessionID: nextSessionID, superAdmin: nextSuperAdmin, startedAt: start
+        )
+        return true
+      }
+      leaseExpiry = nil
+      FinanceAdmissionLease.clear()
+      return false
     } catch {
-      if !Task.isCancelled { errorKey = "terms.loadError" }
+      guard !Task.isCancelled else { return false }
+      FinanceAdmissionLease.clear()
+      if !background || (error as? ChatFailure)?.status == 401 || (error as? ChatFailure)?.status == 403 {
+        status = nil
+        leaseExpiry = nil
+        errorKey = (error as? ChatFailure)?.status == 403
+          ? "financeNativeSummary.state.denied" : "terms.loadError"
+      }
+      return false
     }
   }
 }
@@ -214,7 +355,9 @@ struct FinanceRead<Value, Content: View>: View {
       } catch {
         guard !Task.isCancelled else { return }
         value = nil
-        let denied = (error as? ChatFailure)?.status == 403
+        let statusCode = (error as? ChatFailure)?.status
+        if statusCode == 401 || statusCode == 403 { FinanceAdmissionLease.clear() }
+        let denied = statusCode == 403
         // Too many invoices to total is its own answer: trying again cannot help.
         let limit = (error as? ClientsFinanceProblem) == .tooMany
         let fallback = "financeNativeSummary.state." + (limit ? "tooMany" : denied ? "denied" : "unavailable")

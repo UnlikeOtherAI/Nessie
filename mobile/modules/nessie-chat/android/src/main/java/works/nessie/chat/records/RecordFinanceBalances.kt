@@ -1,6 +1,13 @@
 package works.nessie.chat
 
 import android.os.SystemClock
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
 
@@ -47,7 +54,7 @@ internal fun financeAmount(money: JSONObject, currency: String): BigDecimal {
 
 private suspend fun <T> optionalFinanceRead(read: suspend () -> T): T? = try {
     read()
-} catch (cancelled: kotlinx.coroutines.CancellationException) {
+} catch (cancelled: CancellationException) {
     throw cancelled
 } catch (_: Exception) { null }
 
@@ -120,19 +127,118 @@ private suspend fun readFinanceInventory(
     throw RecordFinanceTooMany()
 }
 
+private suspend fun loadInvoiceBalancesBatch(
+    session: PageSession, invoices: Map<String, JSONObject>, fixed: JSONObject, expires: Long,
+): Map<String, JSONObject> = coroutineScope {
+    val ids = invoices.keys.toList()
+    if (ids.isEmpty()) return@coroutineScope emptyMap()
+    val snapMap = financeSnapshot(fixed)
+    val snapJson = JSONObject(snapMap.toMap())
+    val results = linkedMapOf<String, JSONObject>()
+    var batchSupported = true
+    for (chunk in ids.chunked(100)) {
+        if (!batchSupported) break
+        require(session.active() && SystemClock.elapsedRealtime() < expires)
+        try {
+            val response = session.post(
+                "$FINANCE_NATIVE/invoices/balances/query",
+                clientsBody("snapshot" to snapJson, "invoiceIds" to JSONArray(chunk)),
+            )
+            require(session.active() && SystemClock.elapsedRealtime() < expires)
+            val items = response.optJSONArray("items")?.rows()
+            require(items != null && items.size == chunk.size)
+            chunk.zip(items).forEach { (id, item) -> results[id] = item }
+        } catch (error: PageFailure) {
+            if (error.code in setOf("HTTP_404", "HTTP_405", "HTTP_501")) {
+                batchSupported = false
+                results.clear()
+            } else {
+                throw error
+            }
+        }
+    }
+    if (batchSupported) return@coroutineScope results
+    val limiter = Semaphore(6)
+    ids.map { id ->
+        async {
+            limiter.withPermit {
+                require(session.active() && SystemClock.elapsedRealtime() < expires)
+                val read = session.get(clientsQuery("$FINANCE_NATIVE/invoices/" + segment(id) + "/balance",
+                    *snapMap.toTypedArray()))
+                require(session.active() && SystemClock.elapsedRealtime() < expires)
+                id to read
+            }
+        }
+    }.awaitAll().toMap()
+}
+
+private suspend fun loadSourceCapacitiesBatch(
+    session: PageSession, items: List<Pair<String, String>>, point: JSONObject, expires: Long,
+): Map<String, JSONObject> = coroutineScope {
+    if (items.isEmpty()) return@coroutineScope emptyMap()
+    val snapJson = JSONObject(financeSnapshot(point).toMap())
+    val results = linkedMapOf<String, JSONObject>()
+    var batchSupported = true
+    for (chunk in items.chunked(100)) {
+        if (!batchSupported) break
+        require(session.active() && SystemClock.elapsedRealtime() < expires)
+        val sources = JSONArray().apply {
+            chunk.forEach { (kind, id) -> put(clientsBody("kind" to kind, (kind + "Id") to id)) }
+        }
+        try {
+            val response = session.post(
+                "$FINANCE_NATIVE/allocations/batch-query",
+                clientsBody("snapshot" to snapJson, "sources" to sources),
+            )
+            require(session.active() && SystemClock.elapsedRealtime() < expires)
+            val rows = response.optJSONArray("items")?.rows()
+            require(rows != null && rows.size == chunk.size)
+            chunk.zip(rows).forEach { (entry, row) -> results["${entry.first}:${entry.second}"] = row }
+        } catch (error: PageFailure) {
+            if (error.code in setOf("HTTP_404", "HTTP_405", "HTTP_501")) {
+                batchSupported = false
+                results.clear()
+            } else {
+                throw error
+            }
+        }
+    }
+    if (batchSupported) return@coroutineScope results
+    val limiter = Semaphore(6)
+    items.map { (kind, id) ->
+        async {
+            limiter.withPermit {
+                require(session.active() && SystemClock.elapsedRealtime() < expires)
+                val source = clientsBody("kind" to kind, (kind + "Id") to id)
+                val response = session.post("$FINANCE_NATIVE/allocations/query",
+                    clientsBody("source" to source, "snapshot" to snapJson))
+                require(session.active() && SystemClock.elapsedRealtime() < expires)
+                "$kind:$id" to response
+            }
+        }
+    }.awaitAll().toMap()
+}
+
 internal suspend fun readRecordFinanceBalances(
     session: PageSession, reference: Map<String, String>?, ledgerId: String, expires: Long, canSchedule: Boolean,
-): RecordFinanceSummary {
+): RecordFinanceSummary = coroutineScope {
     fun active() = require(session.active() && SystemClock.elapsedRealtime() < expires)
     val inventory = readFinanceInventory(session, reference, ledgerId, expires, "invoice", "reviewed_association")
     val fixed = inventory.point
     val invoices = inventory.records
+    val balancesTask = async { loadInvoiceBalancesBatch(session, invoices, fixed, expires) }
+    val scheduleTask = if (canSchedule) {
+        async { optionalFinanceRead { fetchRecordFinanceSchedule(session, reference, fixed, expires) } }
+    } else null
+    val netTask = if (reference != null) {
+        async { optionalFinanceRead { readFinanceNetDeductions(session, reference, ledgerId, expires, inventory) } }
+    } else null
+
+    val balanceReads = balancesTask.await()
     val amounts = mutableMapOf<String, RecordFinanceAmounts>()
     invoices.forEach { (id, invoice) ->
         active()
-        val read = session.get(clientsQuery("$FINANCE_NATIVE/invoices/" + segment(id) + "/balance",
-            *financeSnapshot(fixed).toTypedArray()))
-        active()
+        val read = requireNotNull(balanceReads[id])
         val balance = read.obj("balance")
         val calculation = invoice.obj("calculation")
         val currency = calculation.text("currency")
@@ -146,53 +252,68 @@ internal suspend fun readRecordFinanceBalances(
             .compareTo(row.outstanding + row.payments + row.credits) == 0)
         amounts[currency] = (amounts[currency] ?: RecordFinanceAmounts()) + row
     }
-    val net = if (reference == null) null else optionalFinanceRead {
-        readFinanceNet(session, reference, ledgerId, expires, inventory, amounts)
+    val net = netTask?.await()?.let { deductions ->
+        val combined = amounts.mapValues { it.value.outstanding }.toMutableMap()
+        deductions.forEach { (currency, available) ->
+            combined[currency] = (combined[currency] ?: BigDecimal.ZERO) - available
+        }
+        combined
     }
-    val schedule = if (canSchedule) optionalFinanceRead {
-        readRecordFinanceSchedule(session, reference, ledgerId, fixed, invoices, amounts, expires)
+    val schedule = if (canSchedule) {
+        val prefetched = scheduleTask?.await()
+        if (prefetched != null) optionalFinanceRead {
+            readRecordFinanceSchedule(session, reference, ledgerId, fixed, invoices, amounts, expires, prefetched)
+        } else null
     } else null
-    return RecordFinanceSummary(fixed.text("knownThrough"), amounts, net, schedule)
+    RecordFinanceSummary(fixed.text("knownThrough"), amounts, net, schedule)
 }
 
-
-private suspend fun readFinanceNet(
+private suspend fun readFinanceNetDeductions(
     session: PageSession, reference: Map<String, String>, ledgerId: String, expires: Long,
-    invoices: RecordFinanceInventory, amounts: Map<String, RecordFinanceAmounts>,
-): Map<String, BigDecimal>? {
+    invoices: RecordFinanceInventory,
+): Map<String, BigDecimal>? = coroutineScope {
     val client = JSONObject(reference)
-    if (invoices.records.values.any { !it.obj("economicDebtor").financeSame(client) }) return null
+    if (invoices.records.values.any { !it.obj("economicDebtor").financeSame(client) }) return@coroutineScope null
     val point = invoices.point
-    val economic = readFinanceInventory(session, reference, ledgerId, expires, "invoice", "economic_debtor", point)
+    val economicTask = async { readFinanceInventory(session, reference, ledgerId, expires, "invoice", "economic_debtor", point) }
+    val creditTask = async { readFinanceInventory(session, reference, ledgerId, expires, "credit", "economic_debtor", point) }
+    val settlementTask = async { readFinanceInventory(session, reference, ledgerId, expires, "settlement", "economic_debtor", point) }
+    val economic = economicTask.await()
     if (economic.records.keys != invoices.records.keys ||
-        economic.records.any { (id, record) -> !record.financeSame(invoices.records[id]) }) return null
-    val net = amounts.mapValues { it.value.outstanding }.toMutableMap()
-    for (kind in listOf("credit", "settlement")) {
-        val sources = readFinanceInventory(session, reference, ledgerId, expires, kind, "economic_debtor", point)
-        sources.records.forEach { (id, value) ->
-            require(session.active() && SystemClock.elapsedRealtime() < expires)
-            val source = clientsBody("kind" to kind, (kind + "Id") to id)
-            val response = session.post("$FINANCE_NATIVE/allocations/query",
-                clientsBody("source" to source, "snapshot" to JSONObject(financeSnapshot(point).toMap())))
-            require(session.active() && SystemClock.elapsedRealtime() < expires)
-            val capacity = response.obj("capacity")
-            val compatibility = response.obj("compatibility")
-            val money = value.obj(if (kind == "credit") "calculation" else "money")
-            val currency = money.text("currency")
-            val original = money.text(if (kind == "credit") "grossAmount" else "amount")
-            require(completeFinanceCoverage(response.obj("coverage"), point) &&
-                capacity.text("throughSequence") == point.text("throughSequence") &&
-                capacity.obj("source").financeSame(source) && response.obj("record").obj("value").financeSame(value) &&
-                compatibility.text("basis") == "immutable_economic_anchors" &&
-                compatibility.obj("authority").financeSame(value.obj("authority")) &&
-                compatibility.obj("economicDebtor").financeSame(client) && compatibility.text("currency") == currency &&
-                capacity.obj("original").text("amount") == original)
-            val available = financeAmount(capacity.obj("available"), currency)
-            val allocated = financeAmount(capacity.obj("activeAllocated"), currency)
-            val refunds = financeAmount(capacity.obj("recordedRefunds"), currency)
-            require(financeAmount(capacity.obj("original"), currency).compareTo(available + allocated + refunds) == 0)
-            net[currency] = (net[currency] ?: BigDecimal.ZERO) - available
-        }
+        economic.records.any { (id, record) -> !record.financeSame(invoices.records[id]) }) {
+        creditTask.cancel()
+        settlementTask.cancel()
+        return@coroutineScope null
     }
-    return net
+    val credits = creditTask.await()
+    val settlements = settlementTask.await()
+    val entries = buildList {
+        credits.records.forEach { (id, value) -> add(Triple("credit", id, value)) }
+        settlements.records.forEach { (id, value) -> add(Triple("settlement", id, value)) }
+    }
+    val capacities = loadSourceCapacitiesBatch(session, entries.map { it.first to it.second }, point, expires)
+    val deductions = mutableMapOf<String, BigDecimal>()
+    entries.forEach { (kind, id, value) ->
+        require(session.active() && SystemClock.elapsedRealtime() < expires)
+        val source = clientsBody("kind" to kind, (kind + "Id") to id)
+        val response = requireNotNull(capacities["$kind:$id"])
+        val capacity = response.obj("capacity")
+        val compatibility = response.obj("compatibility")
+        val money = value.obj(if (kind == "credit") "calculation" else "money")
+        val currency = money.text("currency")
+        val original = money.text(if (kind == "credit") "grossAmount" else "amount")
+        require(completeFinanceCoverage(response.obj("coverage"), point) &&
+            capacity.text("throughSequence") == point.text("throughSequence") &&
+            capacity.obj("source").financeSame(source) && response.obj("record").obj("value").financeSame(value) &&
+            compatibility.text("basis") == "immutable_economic_anchors" &&
+            compatibility.obj("authority").financeSame(value.obj("authority")) &&
+            compatibility.obj("economicDebtor").financeSame(client) && compatibility.text("currency") == currency &&
+            capacity.obj("original").text("amount") == original)
+        val available = financeAmount(capacity.obj("available"), currency)
+        val allocated = financeAmount(capacity.obj("activeAllocated"), currency)
+        val refunds = financeAmount(capacity.obj("recordedRefunds"), currency)
+        require(financeAmount(capacity.obj("original"), currency).compareTo(available + allocated + refunds) == 0)
+        deductions[currency] = (deductions[currency] ?: BigDecimal.ZERO) + available
+    }
+    deductions
 }

@@ -33,10 +33,23 @@ const allocationSource = (row: { settlementId: string | null; creditId: string |
 export type RecordedAllocation = Recorded<FinanceNativeAllocation> & {
   reversal: Recorded<FinanceNativeAllocationReversal> | null }
 export async function loadAllocations(tx: ReadDb, point: FinanceNativeReadPoint,
-  selector: { invoiceIds: string[] } | { source: FinanceNativeAllocationSource }): Promise<RecordedAllocation[]> {
+  selector: { invoiceIds: string[] } | { source: FinanceNativeAllocationSource }
+    | { sources: FinanceNativeAllocationSource[] }): Promise<RecordedAllocation[]> {
   if ('invoiceIds' in selector && selector.invoiceIds.length === 0) return []
-  const selected = 'source' in selector ? sourceWhere(selector.source)
-    : Prisma.sql`a.invoice_id IN (${Prisma.join(selector.invoiceIds.map(id => Prisma.sql`${id}::uuid`))})`
+  if ('sources' in selector && selector.sources.length === 0) return []
+  let selected: Prisma.Sql
+  if ('source' in selector) {
+    selected = sourceWhere(selector.source)
+  } else if ('invoiceIds' in selector) {
+    selected = Prisma.sql`a.invoice_id IN (${Prisma.join(selector.invoiceIds.map(id => Prisma.sql`${id}::uuid`))})`
+  } else {
+    const creditIds = selector.sources.filter(s => s.kind === 'credit').map(s => s.creditId)
+    const settlementIds = selector.sources.filter(s => s.kind === 'settlement').map(s => s.settlementId)
+    const parts: Prisma.Sql[] = []
+    if (creditIds.length) parts.push(Prisma.sql`a.credit_id IN (${Prisma.join(creditIds.map(id => Prisma.sql`${id}::uuid`))})`)
+    if (settlementIds.length) parts.push(Prisma.sql`a.settlement_id IN (${Prisma.join(settlementIds.map(id => Prisma.sql`${id}::uuid`))})`)
+    selected = Prisma.sql`(${Prisma.join(parts, ' OR ')})`
+  }
   const rows = boundedHistory(await tx.$queryRaw<Array<{ id: string; ledgerId: string; settlementId: string | null;
     creditId: string | null; invoiceId: string; currency: string; amount: string; disputedAmount: string | null;
     effectiveDate: string; operationId: string; event: unknown; reversal: { value: unknown; event: unknown } | null;
@@ -78,7 +91,30 @@ export async function loadRefunds(tx: ReadDb, point: FinanceNativeReadPoint,
     { id: row.id, ledgerId: point.ledgerId, source, money: storedMoney(row.currency, row.amount),
       refundedDate: row.refundedDate, evidence: row.evidence, operationId: row.operationId }) }))
 }
-export async function loadSettlement(tx: ReadDb, point: FinanceNativeReadPoint, id: string) {
+export async function loadRefundsBySources(tx: ReadDb, point: FinanceNativeReadPoint,
+  sources: FinanceNativeAllocationSource[]): Promise<Recorded<FinanceNativeRefund>[]> {
+  if (sources.length === 0) return []
+  const creditIds = sources.filter(s => s.kind === 'credit').map(s => s.creditId)
+  const settlementIds = sources.filter(s => s.kind === 'settlement').map(s => s.settlementId)
+  const parts: Prisma.Sql[] = []
+  if (creditIds.length) parts.push(Prisma.sql`r.credit_id IN (${Prisma.join(creditIds.map(id => Prisma.sql`${id}::uuid`))})`)
+  if (settlementIds.length) parts.push(Prisma.sql`r.settlement_id IN (${Prisma.join(settlementIds.map(id => Prisma.sql`${id}::uuid`))})`)
+  const rows = boundedHistory(await tx.$queryRaw<Array<{ id: string; settlementId: string | null;
+    creditId: string | null; currency: string; amount: string; refundedDate: string; evidence: unknown;
+    operationId: string; event: unknown }>>(Prisma.sql`
+    SELECT r.id,r.settlement_id AS "settlementId",r.credit_id AS "creditId",r.currency,r.amount::text,
+      to_char(r.refunded_date,'YYYY-MM-DD') AS "refundedDate",r.evidence,r.operation_id AS "operationId",
+      ${eventJson()} AS event
+    FROM finance_native_refunds r JOIN finance_native_events e
+      ON e.ledger_id=r.ledger_id AND e.operation_id=r.operation_id
+    WHERE ${eventWindow(point)} AND (${Prisma.join(parts, ' OR ')}) ORDER BY e.sequence LIMIT 10001`))
+  return rows.map(row => ({ event: stored(FinanceNativeEventSchema, row.event), value: stored(FinanceNativeRefundSchema,
+    { id: row.id, ledgerId: point.ledgerId, source: allocationSource(row),
+      money: storedMoney(row.currency, row.amount), refundedDate: row.refundedDate, evidence: row.evidence,
+      operationId: row.operationId }) }))
+}
+export async function loadSettlementsByIds(tx: ReadDb, point: FinanceNativeReadPoint, ids: string[]) {
+  if (ids.length === 0) return []
   const rows = await tx.$queryRaw<Array<{ value: Record<string, unknown>; currency: string;
     amount: string; event: unknown }>>(Prisma.sql`SELECT jsonb_build_object('id',s.id,
     'authority',jsonb_build_object('issuer',v.configuration->'reference','ledger',jsonb_build_object('kind','native',
@@ -88,9 +124,14 @@ export async function loadSettlement(tx: ReadDb, point: FinanceNativeReadPoint, 
     FROM finance_native_settlements s JOIN finance_native_events e
       ON e.ledger_id=s.ledger_id AND e.operation_id=s.operation_id
     JOIN finance_native_issuer_versions v ON v.ledger_id=s.ledger_id AND v.issuer_id=s.issuer_id AND v.version=s.issuer_version
-    WHERE ${eventWindow(point)} AND s.id=${id}::uuid LIMIT 1`)
-  const row = rows[0]
+    WHERE ${eventWindow(point)} AND s.id IN (${Prisma.join(ids.map(id => Prisma.sql`${id}::uuid`))})`)
+  return rows.map(row => ({
+    value: stored(FinanceNativeSettlementSchema, { ...row.value, money: storedMoney(row.currency, row.amount) }),
+    event: stored(FinanceNativeEventSchema, row.event),
+  }))
+}
+export async function loadSettlement(tx: ReadDb, point: FinanceNativeReadPoint, id: string) {
+  const row = (await loadSettlementsByIds(tx, point, [id]))[0]
   if (!row) return refuseRead('not_found')
-  return { value: stored(FinanceNativeSettlementSchema, { ...row.value, money: storedMoney(row.currency, row.amount) }),
-    event: stored(FinanceNativeEventSchema, row.event) }
+  return row
 }

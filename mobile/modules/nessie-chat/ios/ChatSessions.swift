@@ -40,6 +40,7 @@ final class ChatSessions: ObservableObject {
       sessions.removeValue(forKey: id)?.retire()
     }
     if owner.isEmpty {
+      FinanceAdmissionLease.clear()
       for id in Array(kept.keys) { release(id) }
       drafts?.clear()
       drafts = nil

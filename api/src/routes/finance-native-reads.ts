@@ -3,9 +3,11 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportSnapshotSchema,
   FinanceNativeTransportInventoryQuerySchema, FinanceNativeTransportEventsQuerySchema,
-  FinanceNativeTransportCapacityQuerySchema, FinanceNativeTransportDocumentsSchema,
+  FinanceNativeTransportCapacityQuerySchema, FinanceNativeTransportBalancesQuerySchema,
+  FinanceNativeTransportCapacitiesQuerySchema, FinanceNativeTransportDocumentsSchema,
   FinanceNativeTransportDocumentSchema, FinanceNativeTransportEventsSchema,
-  FinanceNativeTransportBalanceSchema, FinanceNativeTransportCapacitySchema,
+  FinanceNativeTransportBalanceSchema, FinanceNativeTransportBalancesSchema,
+  FinanceNativeTransportCapacitySchema, FinanceNativeTransportCapacitiesSchema,
   FinanceNativeTransportSettlementsSchema, FinanceNativeTransportSettlementSchema } from '@nessie/schemas/finance-native-transport'
 import { FinanceNativeSettlementInventoryQuerySchema } from '@nessie/schemas/finance-native-settlement'
 import type { FinanceNativeRequirement } from '../services/finance-native-access.js'
@@ -49,6 +51,13 @@ export const registerFinanceNativeReadRoutes = (app: FastifyInstance, deps: Rout
     return protect(financial, async () => output(FinanceNativeTransportBalanceSchema,
       await readers.getInvoiceBalance(actor, { snapshot, invoiceId: params.documentId })))
   }))
+  app.post(Base + '/invoices/balances/query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
+    if (!parse(Empty, request.query, reply)) return undefined
+    const query = parse(FinanceNativeTransportBalancesQuerySchema, request.body, reply)
+    if (!query) return undefined
+    return protect(financial, async () => output(FinanceNativeTransportBalancesSchema,
+      await readers.getInvoiceBalances(actor, query)))
+  }))
   app.post(Base + '/events/query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
     if (!parse(Empty, request.query, reply)) return undefined
     const query = parse(FinanceNativeTransportEventsQuerySchema, request.body, reply)
@@ -73,6 +82,13 @@ export const registerFinanceNativeReadRoutes = (app: FastifyInstance, deps: Rout
     if (!query) return undefined
     return protect(financial, async () => output(FinanceNativeTransportCapacitySchema,
       await readers.getSourceCapacity(actor, query)))
+  }))
+  app.post(Base + '/allocations/batch-query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
+    if (!parse(Empty, request.query, reply)) return undefined
+    const query = parse(FinanceNativeTransportCapacitiesQuerySchema, request.body, reply)
+    if (!query) return undefined
+    return protect(financial, async () => output(FinanceNativeTransportCapacitiesSchema,
+      await readers.getSourceCapacities(actor, query)))
   }))
   app.post(Base + '/settlements/query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
     if (!parse(Empty, request.query, reply)) return undefined
