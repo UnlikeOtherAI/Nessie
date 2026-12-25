@@ -40,7 +40,7 @@ moves or renames that folder.
 Saving creates a draft revision. **Check content** queues an attributed durable
 review of every raw document and all discovery/source metadata. Publication
 requires the completed successful check for that exact digest in the same
-locked transaction. Metadata, path, reference and restored-version edits need
+locked transaction, or a superuser's approval of it (below). Metadata, path, reference and restored-version edits need
 another check. A pending or failed check never replaces published content.
 Existing legacy releases remain explicitly unchecked pending migration audit;
 their old IDs are not stamped clean. New seeds and imports create unpublished
@@ -52,6 +52,25 @@ and exact document versions. A running agent can continue reading that release
 after a newer one is published. Unpublishing revokes earlier releases too;
 republishing does not revive their IDs. Archived documents cannot be read from
 an old release. History restores create a new version rather than changing one.
+
+### Publishing on a superuser's approval
+
+The check can end **uncertain** or **unavailable** without finding anything
+wrong. A superuser who has read the text can then turn on **Approve this
+version for Nessie** in Skill details and publish.
+
+- Approval is stored as the exact digest, so any edit removes it.
+- A finished check of that digest must exist first. Approval settles its
+  doubt or an outage; it does not replace trying.
+- Approval never overrides a hazard. `requireApprovedCatalogContentReview`
+  refuses a digest that any check found `blocked` or `oversized`, and runs the
+  structural detectors again itself.
+- The release keeps the review it was published on and shows as approved for
+  Nessie, not as checked. Reads recheck the same rule. The skill's audit log
+  records `skill.published_on_approval`.
+- When a check cannot finish, the worker logs the cause under
+  `[catalog-content-review]`. A failing Ledger model route looks the same to a
+  person as a bad skill, so read that line before editing the text.
 
 ### A skill fits one content check
 

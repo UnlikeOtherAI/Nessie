@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient, type PlatformSkillRelease } from '@prisma/client'
 import {
-  catalogContentDigest, presentCatalogContentReview, requestCatalogContentReview, requireCleanCatalogContentReview,
+  catalogContentDigest, presentCatalogContentReview, requestCatalogContentReview,
+  requireApprovedCatalogContentReview, requireCleanCatalogContentReview,
 } from '@nessie/runtime'
 import { CatalogSourceSchema, type AuthorizedActionContext, type CatalogContentSnapshot } from '@nessie/schemas'
 import { PlatformSkillError, releaseDocuments } from './platform-skill-release.js'
@@ -36,10 +37,15 @@ export const publishedPlatformSkillSnapshot = async (db: Db, slug: string, relea
   entries.map(([path, doc]) => ({ path, body: versions.find(version => version.id === doc.versionId)!.body })))
 }
 
+/** A clean check admits a version. So does a superuser's approval of exactly that version. */
+export const requirePlatformSkillReview = (db: Db, approved: boolean,
+  input: { subjectId: string; snapshot: CatalogContentSnapshot; reviewId?: string }) =>
+  (approved ? requireApprovedCatalogContentReview : requireCleanCatalogContentReview)(db, input)
+
 /** Legacy releases remain identifiable as unchecked. New releases must keep their exact evidence valid. */
 export const assertPlatformSkillReleaseReview = async (db: Db, slug: string, release: PlatformSkillRelease) => {
   if (!release.reviewId) return
-  await requireCleanCatalogContentReview(db, { subjectId: release.skillId, reviewId: release.reviewId,
+  await requirePlatformSkillReview(db, release.endorsed, { subjectId: release.skillId, reviewId: release.reviewId,
     snapshot: await publishedPlatformSkillSnapshot(db, slug, release) })
 }
 

@@ -3043,3 +3043,83 @@ name = "test"
 kind = "test"
 needs = ["build"]
 run = "node scripts/dev-t3-db.mjs"
+
+[recipes.platform-skills-db]
+description = "Typecheck and test platform skill checks, approval and publication on disposable Postgres"
+timeout = "45m"
+requires = ["docker", "node>=22", "pnpm"]
+hosts = ["any"]
+cpu = 4
+memory = "12GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "admin/package.json",
+  "admin/scripts/release-notes.mjs",
+  "admin/scripts/release-notes.d.mts",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src",
+  "packages",
+  "docs/platform-skills",
+  "docs/plans/2026-11-17-supported-apps",
+  "scripts/platform-skills-db.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "api/src",
+  "api/test",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/scripts",
+  "worker",
+]
+
+[recipes.platform-skills-db.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.platform-skills-db.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.platform-skills-db.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.platform-skills-db.steps]]
+name = "build"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/worker... --concurrency=2"
+
+[[recipes.platform-skills-db.steps]]
+name = "typecheck"
+needs = ["build"]
+run = "pnpm --filter @nessie/knowledge --filter @nessie/worker typecheck"
+
+[[recipes.platform-skills-db.steps]]
+name = "test"
+kind = "test"
+needs = ["build"]
+run = "node scripts/platform-skills-db.mjs"
