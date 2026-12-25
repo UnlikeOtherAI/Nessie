@@ -211,7 +211,7 @@ private fun TicketSheetWords(
     // The description in Markdown, drawn as it reads; edited with the library's editor by whoever may.
     val descriptionLabel = session.proj("taskDescription.title")
     if (store.editable) {
-        EmailBodyEditor(session, descriptionLabel, detail, change = setDetail)
+        NessiePageMargin { EmailBodyEditor(session, descriptionLabel, detail, change = setDetail) }
     } else if (detail.isNotBlank()) {
         NessieSectionHeader(descriptionLabel)
         NessiePageMargin { TicketMarkdown(store, detail) }

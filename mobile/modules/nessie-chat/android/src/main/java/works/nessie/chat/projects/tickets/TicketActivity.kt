@@ -109,6 +109,7 @@ internal fun TicketActivitySection(store: TicketStore) {
                 NessieTimelineItem(
                     TicketActivityWords.author(session, entry.obj("actor"), store) + " " +
                         TicketActivityWords.change(session, entry, store),
+                    modifier = Modifier.padding(horizontal = NessieSpace.s16),
                     meta = session.copy.date(entry.text("at")),
                     isLast = index == entries.lastIndex && store.activityNext == null,
                 )
