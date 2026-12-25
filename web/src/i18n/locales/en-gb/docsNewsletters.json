@@ -74,7 +74,7 @@
     "steps": [
       "Go to <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> and press <strong>New campaign</strong>.",
       "Give it a <strong>Name</strong> for your team, choose who to <strong>Send to</strong>, and under <strong>Start from</strong> pick a design, a layout, one of your templates or a past campaign. Press <strong>Create campaign</strong>.",
-      "The campaign page lists what is still needed under <strong>Check before sending</strong>. Choose the <strong>From</strong> address and write the <strong>Subject</strong> and <strong>Preview text</strong>.",
+      "The campaign page lists what is still needed under <strong>Check before sending</strong>. Choose the <strong>From</strong> address, fill in the sender <strong>Name</strong> beside it, and write the <strong>Subject</strong> and <strong>Preview text</strong>. <strong>Send…</strong> stays unavailable until the name is filled in.",
       "Press <strong>Write the email</strong>. The builder opens.",
       "Add blocks from the list on the left and set fonts and colours under <strong>Email style</strong>. It saves as you go. Press <strong>Done</strong> to go back.",
       "Press <strong>Send a test to my inbox</strong> and read it as a recipient will.",
