@@ -1,8 +1,8 @@
 import { specialistSourceIds } from './dev-ticket-audience.js'
 import { isFableModel } from './dev-ticket-model-role.js'
 import { createHash } from 'node:crypto'
-import { readTicketWorkspaces, ticketWorkspaceSchema, ticketWorkspaceRepository as repository }
-  from '@nessie/executor-manage'
+import { readTicketPublishers, readTicketWorkspaces, ticketWorkspaceSchema,
+  ticketWorkspaceRepository as repository } from '@nessie/executor-manage'
 import type { Prisma } from '@prisma/client'
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { z } from 'zod'
@@ -62,6 +62,21 @@ export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader 
   return routes.filter(route => !restricted.some(r => r.machineId === route.machineId
     || r.environmentId === route.environmentId
     || r.host === route.repository.host && r.repositoryId === route.repository.repositoryId))
+}
+
+/** GitHub keeps the numeric ID when a repository is renamed or moves to another owner, so its paths use that ID.
+ * Forgejo has no address by ID. */
+export const repositoryRoot = (repo: TicketWorkspace['repository']) =>
+  repo.provider === 'github' ? '/repositories/' + repo.repositoryId : '/repos/' + repo.repository
+
+/** Gives an admitted stock route its repository token. Writers are bound to the route without it, so an operator
+ * can add, rotate or remove a token while sessions run. */
+export async function withPublisher(route: TicketWorkspace): Promise<TicketWorkspace> {
+  if (route.isolation !== 'stock') return route
+  const row = (await readTicketPublishers()).find(r => r.organizationId === route.organizationId
+    && r.teamId === route.teamId && r.projectId === route.projectId && r.host === route.repository.host
+    && r.repositoryId === route.repository.repositoryId)
+  return row ? { ...route, publisherTokenFile: row.publisherTokenFile, ticketOrigin: row.ticketOrigin } : route
 }
 
 type ProjectReader = Pick<DevT3Client, 'projectRead'>
