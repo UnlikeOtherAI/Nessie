@@ -63,8 +63,10 @@ internal fun DrawingExplorer(
         if (labels != null) {
             WorkflowZoomBar(
                 view, labels, room / 2f,
+                // Solid: the drawing runs underneath it.
                 Modifier.align(Alignment.BottomStart).padding(NessieSpace.s8)
-                    .background(LocalNessiePalette.current.surfaceRaised, RoundedCornerShape(NessieRadius.md)),
+                    .nessieElevation(NessieElevation.Floating, RoundedCornerShape(NessieRadius.md))
+                    .background(LocalNessiePalette.current.surface, RoundedCornerShape(NessieRadius.md)),
                 floor = lowest, ceiling = ceiling, onFit = { view = start ?: whole },
             ) { view = it }
         }

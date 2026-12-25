@@ -13,6 +13,8 @@ struct DocsWebView: View {
   let presence: DocsPresence
   /// What the designer is writing into it.
   @ObservedObject var live: DocsLiveDraft
+  /// Whether the designer owes this person an answer about it.
+  let waits: Bool
   let navigate: (String) -> Void
   let changed: () -> Void
 
@@ -27,7 +29,7 @@ struct DocsWebView: View {
 
   init(
     api: ChatAPI, page: DocsPage, version: DocsVersion, writable: Bool, code: Binding<Bool>,
-    presence: DocsPresence, live: DocsLiveDraft, navigate: @escaping (String) -> Void,
+    presence: DocsPresence, live: DocsLiveDraft, waits: Bool, navigate: @escaping (String) -> Void,
     changed: @escaping () -> Void
   ) {
     self.api = api
@@ -37,6 +39,7 @@ struct DocsWebView: View {
     _code = code
     self.presence = presence
     self.live = live
+    self.waits = waits
     self.navigate = navigate
     self.changed = changed
     _session = StateObject(wrappedValue: DocsWebSession(api: api))
@@ -165,7 +168,7 @@ struct DocsWebView: View {
 
   /// The designer has the page to write, or nobody has asked for anything yet.
   @ViewBuilder private var blank: some View {
-    if live.files != nil || DocsDesignChats.awaits(page) {
+    if live.files != nil || waits {
       let missed = DocsDesignChats.missedPhotos(page: page.id)
       NessieEmptyState(
         docsText("design.working"), message: docsText(missed ? "design.photosMissed" : "design.workingHint"),

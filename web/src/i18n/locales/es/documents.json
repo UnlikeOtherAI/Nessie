@@ -146,7 +146,7 @@
       ],
       "after": [
         "El chat es privado para ti. La página se comparte con todas las personas que puedan abrir el archivo, y también ven cómo cambia.",
-        "En las apps para teléfono y tableta, elige <strong>Nuevo sitio web</strong> en el menú de una carpeta. Allí también ves cómo se dibuja la página, y <strong>Editar con el agente</strong> abre el chat. <strong>Señalar y pedir</strong>, <strong>Deshacer</strong> y <strong>Rehacer</strong> solo están en el navegador y en la app de escritorio."
+        "En las apps para teléfono y tableta, elige <strong>Nuevo sitio web</strong> en el menú de una carpeta. Allí también ves cómo se dibuja la página, y con <strong>Editar con el agente</strong> dices qué quieres cambiar. <strong>Señalar y pedir</strong>, <strong>Deshacer</strong> y <strong>Rehacer</strong> solo están en el navegador y en la app de escritorio."
       ]
     },
     "websiteCode": {
@@ -272,7 +272,7 @@
         "Toca una línea para escribir en ella. Los botones de encima dan formato a las palabras que selecciones o a lo que escribas a continuación. Puedes publicar documentos y nombrar versiones. El texto sin guardar permanece en el teléfono. Un documento con contenido que la app no puede editar se abre solo para lectura.",
         "En las apps se pueden crear, importar y editar hojas de cálculo. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "Los archivos de texto se pueden editar. El sonido y el vídeo se reproducen en la propia página del archivo. Los PDF y las imágenes se abren en el visor del teléfono. Un archivo HTML tiene <strong>Vista previa</strong> y <strong>Código</strong>, y lo que cambies en Código se guarda solo. La app dibuja la página ella misma y nunca ejecuta sus scripts, así que puede verse distinta en un navegador; pulsa <strong>Descargar</strong> para guardar el archivo y abrirlo allí. Los archivos SVG también se dibujan, y los wireframes se abren con sus páginas y enlaces en funcionamiento. Toca un archivo SVG para ampliarlo.",
-        "<strong>Editar con el agente</strong> en un wireframe o un archivo HTML abre un chat con un agente que puede cambiarlo. El chat es privado para ti. Todas las personas que pueden abrir el archivo ven lo que se guarda. Todo lo demás está en el menú <strong>Más</strong>, en <strong>Detalles</strong>: versiones, comentarios, permisos y, en un wireframe, <strong>Tarjetas</strong> o <strong>Líneas</strong>.",
+        "<strong>Editar con el agente</strong> en un wireframe o un archivo HTML te pregunta qué quieres cambiar. Un agente lo cambia mientras miras, y puedes abrir todo el chat con él desde el mismo sitio. El chat es privado para ti. Todas las personas que pueden abrir el archivo ven lo que se guarda. Todo lo demás está en el menú <strong>Más</strong>, en <strong>Detalles</strong>: versiones, comentarios, permisos y, en un wireframe, <strong>Tarjetas</strong> o <strong>Líneas</strong>.",
         "Para añadir una nota, mantén pulsado para seleccionar palabras de un párrafo y toca <strong>Añadir nota</strong>. Toca un pasaje marcado para leer su nota y responder. Si la selección pasa de un salto de línea, la nota se queda con las palabras anteriores al salto. No puedes seleccionar palabras de un bloque de código para una nota.",
         "<strong>Historial de versiones</strong> muestra un solo texto en lugar de dos columnas. Las palabras eliminadas llevan un signo menos y aparecen tachadas. Las palabras añadidas llevan un signo más y aparecen subrayadas."
       ]

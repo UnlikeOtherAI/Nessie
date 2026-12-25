@@ -163,6 +163,17 @@ data class DocsContent(
 
     val words: String get() = blocks.joinToString("\n") { it.words }
 
+    /** The words on one line to be read in passing, cut between two of them. */
+    fun line(longest: Int): String {
+        var line = ""
+        for (word in words.split(Regex("\\s+")).filter(String::isNotEmpty)) {
+            val next = if (line.isEmpty()) word else "$line $word"
+            if (line.isNotEmpty() && next.length > longest) return "$line…"
+            line = next
+        }
+        return line
+    }
+
     companion object {
         val empty = DocsContent(emptyList(), Source.Html, editable = true)
 

@@ -56,7 +56,10 @@ internal object DocsDesignStart {
         val pictures = save(session, context, wish.photos, place)
         if (wish.brief.isEmpty()) return DocsStartedDesign(page.id, true)
         return try {
-            DocsDesignChats.ask(session, page, wish.brief, pictures, missedPhotos = pictures.size < wish.photos.size)
+            DocsDesignChats.ask(
+                session, page, wish.brief, pictures = pictures, missedPhotos = pictures.size < wish.photos.size,
+                isNew = true,
+            )
             DocsStartedDesign(page.id, true)
         } catch (error: CancellationException) {
             throw error

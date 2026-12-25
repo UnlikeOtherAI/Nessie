@@ -146,7 +146,7 @@
       ],
       "after": [
         "Klepet je zaseben za vas. Stran si deli vsak, ki lahko odpre datoteko, in vidi, kako se spreminja.",
-        "V aplikacijah za telefon in tablico v meniju mape izberite <strong>New website</strong>. Tudi tam gledate, kako se stran riše, <strong>Uredi z agentom</strong> pa odpre klepet. <strong>Point & ask</strong>, <strong>Undo</strong> in <strong>Redo</strong> so samo v brskalniku in v namizni aplikaciji."
+        "V aplikacijah za telefon in tablico v meniju mape izberite <strong>New website</strong>. Tudi tam gledate, kako se stran riše, <strong>Uredi z agentom</strong> pa vpraša, kaj želite spremeniti. <strong>Point & ask</strong>, <strong>Undo</strong> in <strong>Redo</strong> so samo v brskalniku in v namizni aplikaciji."
       ]
     },
     "websiteCode": {
@@ -272,7 +272,7 @@
         "Tapnite vrstico, da vanjo pišete. Gumbi nad njo oblikujejo izbrane besede ali to, kar vnesete v nadaljevanju. Dokumente lahko objavite in poimenujete različice. Neshranjene besede ostanejo v telefonu. Dokument z vsebino, ki je aplikacija ne more urejati, se odpre samo za ogled.",
         "V aplikacijah je mogoče preglednice ustvarjati, uvažati in urejati. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "Besedilne datoteke je mogoče urejati. Zvok in video se predvajata na strani same datoteke. PDF-ji in slike se odprejo v pregledovalniku telefona. Datoteka HTML ima pogleda <strong>Preview</strong> in <strong>Code</strong>, kar spremenite v pogledu Code, pa se shrani samo. Aplikacija stran izriše sama in nikoli ne zažene njenih skriptov, zato je lahko v brskalniku videti drugače; če jo želite odpreti tam, pritisnite <strong>Prenesi</strong> in shranite datoteko. Izrišejo se tudi datoteke SVG, žični modeli pa se odprejo z delujočimi stranmi in povezavami. Tapnite datoteko SVG, da jo povečate.",
-        "<strong>Uredi z agentom</strong> pri žičnem modelu ali datoteki HTML odpre klepet z agentom, ki ga lahko spremeni. Klepet je zaseben za vas. Vsi, ki lahko odprejo datoteko, vidijo shranjeno. Vse drugo je v meniju <strong>Več</strong> pod <strong>Podrobnosti</strong>: različice, komentarji, skupna raba in pri žičnem modelu <strong>Cards</strong> ali <strong>Lines</strong>.",
+        "<strong>Uredi z agentom</strong> pri žičnem modelu ali datoteki HTML vpraša, kaj želite spremeniti. Agent to spreminja, medtem ko gledate, celoten klepet z njim pa odprete na istem mestu. Klepet je zaseben za vas. Vsi, ki lahko odprejo datoteko, vidijo shranjeno. Vse drugo je v meniju <strong>Več</strong> pod <strong>Podrobnosti</strong>: različice, komentarji, skupna raba in pri žičnem modelu <strong>Cards</strong> ali <strong>Lines</strong>.",
         "Če želite dodati opombo, se dotaknite in zadržite, da izberete besede v odstavku, nato tapnite <strong>Dodaj opombo</strong>. Tapnite označen odlomek, da preberete opombo in odgovorite. Če izbor sega prek preloma vrstice, opomba zajame besede pred njim. Besed v bloku kode za opombo ni mogoče izbrati.",
         "<strong>Zgodovina različic</strong> prikaže eno besedilo namesto dveh stolpcev. Odstranjene besede imajo znak minus in so prečrtane. Dodane besede imajo znak plus in so podčrtane."
       ]

@@ -32,21 +32,21 @@ internal class DocsDesignContext(
 internal object DocsDesignChats {
     private val contexts = ConcurrentHashMap<String, DocsDesignContext>()
 
-    /** When the designer was asked for a page that had just been made, and the page's revision then. */
-    private class Asked(val at: Long, val revision: Int)
-
-    private val asked = ConcurrentHashMap<String, Asked>()
+    /** The revision of a page that had just been made when the designer was asked for it, by the page's id. */
+    private val asked = ConcurrentHashMap<String, Int>()
 
     /** Pages that were asked for without some of the photos chosen for them. */
     private val short = ConcurrentHashMap.newKeySet<String>()
+    private val turns = ConcurrentHashMap<String, DocsDesignTurn>()
 
     fun context(route: ConversationRoute): DocsDesignContext? =
         if (route.root.isEmpty()) contexts[route.thread] else null
 
-    /** Whether the designer was asked for the page a moment ago and nothing has been written into it since. */
-    fun awaits(page: DocsPage): Boolean = asked[page.id]?.let {
-        it.revision == page.revision && System.currentTimeMillis() - it.at < 180_000
-    } ?: false
+    /** What was last asked for on the page, kept while the app runs: the person may leave the page and come back. */
+    fun turn(pageId: String): DocsDesignTurn = turns.getOrPut(pageId) { DocsDesignTurn() }
+
+    /** Whether the designer was asked for a new page, is still at it, and has written nothing into it yet. */
+    fun awaits(page: DocsPage): Boolean = asked[page.id] == page.revision && turn(page.id).question != null
 
     fun missedPhotos(pageId: String): Boolean = pageId in short
 
@@ -61,20 +61,25 @@ internal object DocsDesignChats {
         return "/channels/${segment(channel)}/threads/${segment(thread)}"
     }
 
-    /** Says the first thing in it. [pictures] are files beside the page, by name. */
+    /**
+     * Says something in it. [path] is the page of the wireframe on screen, [pictures] are files beside the page, by
+     * name, and [isNew] says that nothing has been drawn on it yet.
+     */
     suspend fun ask(
-        session: PageSession, page: DocsPage, words: String, pictures: List<String>, missedPhotos: Boolean = false,
+        session: PageSession, page: DocsPage, words: String, path: String? = null,
+        pictures: List<String> = emptyList(), missedPhotos: Boolean = false, isNew: Boolean = false,
     ) {
         val (_, thread) = conversation(session, page)
-        val about = DocsDesignContext(page.id, page.kind == "package", null).body()
+        val about = DocsDesignContext(page.id, page.kind == "package", path).body()
         if (pictures.isNotEmpty()) about.put("pictures", JSONArray(pictures))
-        session.post(
+        val sent = session.post(
             "/api/v1/messaging/threads/${segment(thread)}/messages",
             JSONObject().put("clientMessageId", UUID.randomUUID().toString()).put("content", words)
                 .put("wireframeContext", about),
         )
-        asked[page.id] = Asked(System.currentTimeMillis(), page.revision)
+        if (isNew) asked[page.id] = page.revision
         if (missedPhotos) short += page.id
+        turn(page.id).began(thread, sent.obj("message").text("createdAt"))
     }
 
     private suspend fun conversation(session: PageSession, page: DocsPage): Pair<String, String> {

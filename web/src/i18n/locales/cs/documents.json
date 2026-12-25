@@ -146,7 +146,7 @@
       ],
       "after": [
         "Chat je soukromý. Stránku vidí všichni, kdo mohou soubor otevřít, a změny se zobrazují i jim.",
-        "V aplikacích pro telefon a tablet zvolte v nabídce složky <strong>Nový web</strong>. I tam vidíte, jak se stránka kreslí, a chat otevřete přes <strong>Upravit s agentem</strong>. <strong>Ukázat a změnit</strong>, <strong>Zpět</strong> a <strong>Znovu</strong> jsou jen v prohlížeči a v aplikaci pro počítač."
+        "V aplikacích pro telefon a tablet zvolte v nabídce složky <strong>Nový web</strong>. I tam vidíte, jak se stránka kreslí, a přes <strong>Upravit s agentem</strong> řeknete, co změnit. <strong>Ukázat a změnit</strong>, <strong>Zpět</strong> a <strong>Znovu</strong> jsou jen v prohlížeči a v aplikaci pro počítač."
       ]
     },
     "websiteCode": {
@@ -272,7 +272,7 @@
         "Klepnutím na řádek do něj můžete psát. Tlačítka nad ním formátují vybraná slova nebo to, co napíšete dál. Dokumenty můžete publikovat a pojmenovávat jejich verze. Neuložená slova zůstávají v telefonu. Dokument s obsahem, který aplikace neumí upravit, se otevře jen pro čtení.",
         "Tabulkové sešity můžete v aplikacích vytvářet, importovat i upravovat. Více v části <spreadsheets>Spreadsheety</spreadsheets>.",
         "Textové soubory lze upravovat. Zvuk a video se přehrávají na stránce daného souboru. PDF a obrázky se otevřou v prohlížeči souborů telefonu. Soubor HTML má zobrazení <strong>Náhled</strong> a <strong>Kód</strong> a to, co změníte v kódu, se ukládá samo. Aplikace stránku vykresluje sama a nikdy nespouští její skripty, takže v prohlížeči může vypadat jinak; chcete-li ji tam otevřít, stiskněte <strong>Stáhnout</strong>, čímž soubor uložíte. Vykreslují se i soubory SVG a drátěné modely se otevírají s funkčními stránkami a odkazy. Klepnutím na soubor SVG ho přiblížíte.",
-        "<strong>Upravit s agentem</strong> u drátěného modelu nebo souboru HTML otevře chat s agentem, který ho může změnit. Chat je soukromý. Kdo může soubor otevřít, vidí, co je uložené. Všechno ostatní je v nabídce <strong>Další</strong> pod položkou <strong>Podrobnosti</strong>: verze, komentáře, sdílení a u drátěného modelu <strong>Karty</strong> nebo <strong>Čáry</strong>.",
+        "<strong>Upravit s agentem</strong> u drátěného modelu nebo souboru HTML se zeptá, co chcete změnit. Agent to mění, zatímco se díváte, a celý chat s ním otevřete ze stejného místa. Chat je soukromý. Kdo může soubor otevřít, vidí, co je uložené. Všechno ostatní je v nabídce <strong>Další</strong> pod položkou <strong>Podrobnosti</strong>: verze, komentáře, sdílení a u drátěného modelu <strong>Karty</strong> nebo <strong>Čáry</strong>.",
         "Chcete-li přidat poznámku, podržením prstu vyberte slova v odstavci a klepněte na <strong>Přidat poznámku</strong>. Klepnutím na označenou pasáž si přečtete její poznámku a můžete odpovědět. Pokud výběr přesahuje zalomení řádku, poznámka se vztahuje ke slovům před ním. Slova v bloku kódu pro poznámku vybrat nelze.",
         "<strong>Historie verzí</strong> ukazuje jeden text místo dvou sloupců. Odstraněná slova mají znaménko minus a jsou přeškrtnutá. Přidaná slova mají znaménko plus a jsou podtržená."
       ]

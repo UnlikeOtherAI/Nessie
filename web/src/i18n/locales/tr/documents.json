@@ -146,7 +146,7 @@
       ],
       "after": [
         "Sohbeti yalnızca siz görebilirsiniz. Sayfa, dosyayı açabilen herkesle paylaşılır ve onlar da sayfanın değiştiğini görür.",
-        "Telefon ve tablet uygulamalarında bir klasörün menüsünden <strong>New website</strong> seçin. Sayfanın çizilişini orada da izlersiniz; <strong>Edit with agent</strong> sohbeti açar. <strong>Point & ask</strong>, <strong>Undo</strong> ve <strong>Redo</strong> yalnızca tarayıcıda ve masaüstü uygulamasında bulunur."
+        "Telefon ve tablet uygulamalarında bir klasörün menüsünden <strong>New website</strong> seçin. Sayfanın çizilişini orada da izlersiniz; <strong>Edit with agent</strong> neyi değiştirmek istediğinizi sorar. <strong>Point & ask</strong>, <strong>Undo</strong> ve <strong>Redo</strong> yalnızca tarayıcıda ve masaüstü uygulamasında bulunur."
       ]
     },
     "websiteCode": {
@@ -272,7 +272,7 @@
         "İçine yazmak için bir satıra dokunun. Üstündeki düğmeler, seçtiğiniz sözcükleri veya ardından yazacağınız metni biçimlendirir. Belgeleri yayımlayabilir ve sürümlere ad verebilirsiniz. Kaydedilmemiş sözcükler telefonda kalır. Uygulamanın düzenleyemediği içerik barındıran belge salt okunur açılır.",
         "Uygulamalarda elektronik tablolar oluşturulabilir, içe aktarılabilir ve düzenlenebilir. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
         "Metin dosyaları düzenlenebilir. Ses ve video, dosyanın kendi sayfasında oynatılır. PDF’ler ve resimler telefonun görüntüleyicisinde açılır. Bir HTML dosyasında <strong>Preview</strong> ve <strong>Code</strong> vardır; Code’da değiştirdikleriniz kendiliğinden kaydedilir. Uygulama sayfayı kendisi çizer ve betiklerini asla çalıştırmaz, bu yüzden sayfa tarayıcıda farklı görünebilir; orada açmak için <strong>İndir</strong>’e basıp dosyayı kaydedin. SVG dosyaları da çizilir, tel çerçeveler ise sayfaları ve bağlantıları çalışır durumda açılır. Yakınlaştırmak için bir SVG dosyasına dokunun.",
-        "Bir tel çerçevede veya HTML dosyasında <strong>Edit with agent</strong>, onu değiştirebilen bir ajanla sohbet açar. Sohbet size özeldir. Dosyayı açabilen herkes kaydedilenleri görür. Geri kalan her şey <strong>More</strong> menüsünde <strong>Details</strong> altındadır: sürümler, yorumlar, paylaşım ve tel çerçeve için <strong>Cards</strong> veya <strong>Lines</strong>.",
+        "Bir tel çerçevede veya HTML dosyasında <strong>Edit with agent</strong>, neyi değiştirmek istediğinizi sorar. Bir ajan siz izlerken onu değiştirir ve onunla olan sohbetin tamamını aynı yerden açabilirsiniz. Sohbet size özeldir. Dosyayı açabilen herkes kaydedilenleri görür. Geri kalan her şey <strong>More</strong> menüsünde <strong>Details</strong> altındadır: sürümler, yorumlar, paylaşım ve tel çerçeve için <strong>Cards</strong> veya <strong>Lines</strong>.",
         "Not eklemek için bir paragrafta sözcükleri seçmek üzere dokunup basılı tutun, ardından <strong>Not ekle</strong>’ye dokunun. İşaretli bir pasajın notunu okumak ve yanıtlamak için ona dokunun. Seçim bir satır sonunu aşarsa not, satır sonundan önceki sözcükleri alır. Not için bir kod bloğundaki sözcükleri seçemezsiniz.",
         "<strong>Sürüm geçmişi</strong> iki sütun yerine tek bir metin gösterir. Kaldırılan sözcüklerde eksi işareti vardır ve üstleri çizilidir. Eklenen sözcüklerde artı işareti vardır ve altları çizilidir."
       ]

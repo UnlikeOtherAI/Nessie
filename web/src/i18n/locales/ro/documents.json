@@ -146,7 +146,7 @@
       ],
       "after": [
         "Chatul este privat pentru dumneavoastră. Pagina este partajată cu toți cei care pot deschide fișierul, iar ei o văd schimbându-se.",
-        "În aplicațiile pentru telefon și tabletă, alegeți <strong>New website</strong> din meniul unui dosar. Și acolo vedeți cum se desenează pagina, iar <strong>Edit cu agent</strong> deschide chatul. <strong>Point & ask</strong>, <strong>Undo</strong> și <strong>Redo</strong> există doar în browser și în aplicația pentru computer."
+        "În aplicațiile pentru telefon și tabletă, alegeți <strong>New website</strong> din meniul unui dosar. Și acolo vedeți cum se desenează pagina, iar <strong>Edit cu agent</strong> vă întreabă ce doriți să schimbați. <strong>Point & ask</strong>, <strong>Undo</strong> și <strong>Redo</strong> există doar în browser și în aplicația pentru computer."
       ]
     },
     "websiteCode": {
@@ -272,7 +272,7 @@
         "Atingeți un rând ca să scrieți în el. Butoanele de deasupra formatează cuvintele pe care le selectați sau ce tastați în continuare. Puteți publica documente și denumi versiuni. Cuvintele nesalvate rămân pe telefon. Un document cu conținut pe care aplicația nu îl poate edita se deschide doar pentru vizualizare.",
         "În aplicații, foile de calcul pot fi create, importate și editate. Consultați <spreadsheets>Spreadsheet-uri</spreadsheets>.",
         "Fișierele text pot fi editate. Sunetul și videoclipurile se redau pe pagina fișierului. PDF-urile și imaginile se deschid în vizualizatorul telefonului. Un fișier HTML are <strong>Preview</strong> și <strong>Code</strong>, iar ce modificați în Code se salvează singur. Aplicația desenează ea însăși pagina și nu îi rulează niciodată scripturile, așa că într-un browser poate arăta altfel; apăsați <strong>Download</strong> ca să salvați fișierul și să îl deschideți acolo. Fișierele SVG sunt și ele desenate, iar wireframe-urile se deschid cu pagini și linkuri funcționale. Atingeți un fișier SVG ca să măriți.",
-        "<strong>Edit cu agent</strong> la un wireframe sau un fișier HTML deschide un chat cu un agent care îl poate modifica. Chatul este privat pentru dvs. Toți cei care pot deschide fișierul văd ce se salvează. Restul se află în meniul <strong>More</strong>, la <strong>Details</strong>: versiuni, comentarii, partajare și, pentru un wireframe, <strong>Cards</strong> sau <strong>Lines</strong>.",
+        "<strong>Edit cu agent</strong> la un wireframe sau un fișier HTML vă întreabă ce doriți să schimbați. Un agent face modificarea în timp ce priviți, iar întregul chat cu el se deschide din același loc. Chatul este privat pentru dvs. Toți cei care pot deschide fișierul văd ce se salvează. Restul se află în meniul <strong>More</strong>, la <strong>Details</strong>: versiuni, comentarii, partajare și, pentru un wireframe, <strong>Cards</strong> sau <strong>Lines</strong>.",
         "Ca să adăugați o notă, țineți apăsat pentru a selecta cuvinte dintr-un paragraf, apoi atingeți <strong>Adăugați o notă</strong>. Atingeți un pasaj marcat ca să îi citiți nota și să răspundeți. Dacă selecția trece peste un sfârșit de rând, nota preia cuvintele dinaintea lui. Nu puteți selecta cuvinte dintr-un bloc de cod pentru o notă.",
         "<strong>Istoricul versiunilor</strong> arată un singur text în loc de două coloane. Cuvintele eliminate au semnul minus și sunt tăiate. Cuvintele adăugate au semnul plus și sunt subliniate."
       ]

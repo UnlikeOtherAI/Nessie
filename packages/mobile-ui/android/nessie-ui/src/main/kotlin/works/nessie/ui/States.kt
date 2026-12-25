@@ -409,7 +409,7 @@ fun NessieToastHost(toast: NessieToast?, onDismiss: () -> Unit, modifier: Modifi
             .nessieElevation(NessieElevation.Floating, shape)
             .background(palette.ink, shape)
             .heightIn(min = NessieSize.controlRegular)
-            .padding(horizontal = NessieSpace.s16)
+            .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8)
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
         verticalAlignment = Alignment.CenterVertically,

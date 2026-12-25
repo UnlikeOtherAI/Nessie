@@ -146,7 +146,7 @@
       ],
       "after": [
         "Iċ-chat huwa privat għalik. Il-paġna hija maqsuma ma’ kull min jista’ jiftaħ il-fajl, u dawn jaraw ukoll kif tinbidel.",
-        "Fl-apps tal-mowbajl u tat-tablet, agħżel <strong>New website</strong> mill-menu ta’ folder. Hemm ukoll tara l-paġna tiġi mpinġija, u <strong>Editja bl-aġent</strong> jiftaħ iċ-chat. <strong>Point & ask</strong>, <strong>Undo</strong> u <strong>Redo</strong> jinsabu biss fil-browser u fl-app tad-desktop."
+        "Fl-apps tal-mowbajl u tat-tablet, agħżel <strong>New website</strong> mill-menu ta’ folder. Hemm ukoll tara l-paġna tiġi mpinġija, u <strong>Editja bl-aġent</strong> jistaqsik x’tixtieq tbiddel. <strong>Point & ask</strong>, <strong>Undo</strong> u <strong>Redo</strong> jinsabu biss fil-browser u fl-app tad-desktop."
       ]
     },
     "websiteCode": {
@@ -272,7 +272,7 @@
         "Taptap linja biex tikteb fiha. Il-buttuni ta’ fuqha jifformattjaw il-kliem li tagħżel, jew dak li tittajpja wara. Tista’ tippubblika dokumenti u ssemmi verżjonijiet. Il-kliem mhux issejvjat jibqa’ fil-mowbajl. Dokument b’kontenut li l-app ma tistax teditja jinfetaħ għall-wiri biss.",
         "Fl-apps l-ispreadsheets jistgħu jinħolqu, jiġu importati u editjati. Ara <spreadsheets>Spreadsheets</spreadsheets>.",
         "Il-fajls tat-test jistgħu jiġu editjati. Il-ħoss u l-vidjow jindaqqu fil-paġna tal-fajl stess. Il-PDFs u r-ritratti jinfetħu fil-viewer tal-mowbajl. Fajl HTML għandu <strong>Preview</strong> u <strong>Code</strong>, u dak li tbiddel f’Code jiġi ssejvjat waħdu. L-app tpinġi l-paġna hi stess u qatt ma tħaddem l-iskripts tagħha, għalhekk f’browser tista’ tidher differenti; agħfas <strong>Niżżel</strong> biex issejvja l-fajl u tiftħu hemmhekk. Il-fajls SVG jiġu mpinġija wkoll, u l-wireframes jinfetħu bil-paġni u l-links tagħhom jaħdmu. Taptap fajl SVG biex tkabbru.",
-        "<strong>Editja bl-aġent</strong> fuq wireframe jew fajl HTML jiftaħ chat ma’ aġent li jista’ jbiddlu. Iċ-chat hija privata għalik. Kull min jista’ jiftaħ il-fajl jara dak li jiġi ssejvjat. Il-bqija kollu qiegħed fil-menu <strong>Aktar</strong> taħt <strong>Dettalji</strong>: verżjonijiet, kummenti, qsim u, għal wireframe, <strong>Cards</strong> jew <strong>Lines</strong>.",
+        "<strong>Editja bl-aġent</strong> fuq wireframe jew fajl HTML jistaqsik x’tixtieq tbiddel. Aġent ibiddlu waqt li tkun qed tara, u tista’ tiftaħ iċ-chat kollha miegħu mill-istess post. Iċ-chat hija privata għalik. Kull min jista’ jiftaħ il-fajl jara dak li jiġi ssejvjat. Il-bqija kollu qiegħed fil-menu <strong>Aktar</strong> taħt <strong>Dettalji</strong>: verżjonijiet, kummenti, qsim u, għal wireframe, <strong>Cards</strong> jew <strong>Lines</strong>.",
         "Biex iżżid nota, żomm subgħajk magħfus biex tagħżel kliem f’paragrafu, imbagħad taptap <strong>Żid nota</strong>. Taptap silta mmarkata biex taqra n-nota tagħha u twieġeb. Jekk l-għażla taqbeż qasma ta’ linja, in-nota tieħu l-kliem ta’ qabilha. Ma tistax tagħżel kliem fi blokka ta’ kodiċi għal nota.",
         "<strong>Storja tal-verżjonijiet</strong> turi test wieħed minflok żewġ kolonni. Il-kliem imneħħi jkollu sinjal ta’ minus u jkun maqtugħ b’linja. Il-kliem miżjud ikollu sinjal ta’ plus u jkun sottolinjat."
       ]

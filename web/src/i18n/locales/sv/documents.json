@@ -146,7 +146,7 @@
       ],
       "after": [
         "Chatten är privat för dig. Sidan delas med alla som kan öppna filen, och de ser den ändras också.",
-        "I apparna för mobil och surfplatta väljer du <strong>New website</strong> i en mapps meny. Även där ser du sidan ritas, och <strong>Redigera med agent</strong> öppnar chatten. <strong>Point & ask</strong>, <strong>Undo</strong> och <strong>Redo</strong> finns bara i webbläsaren och i datorappen."
+        "I apparna för mobil och surfplatta väljer du <strong>New website</strong> i en mapps meny. Även där ser du sidan ritas, och <strong>Redigera med agent</strong> frågar vad du vill ändra. <strong>Point & ask</strong>, <strong>Undo</strong> och <strong>Redo</strong> finns bara i webbläsaren och i datorappen."
       ]
     },
     "websiteCode": {
@@ -272,7 +272,7 @@
         "Tryck på en rad för att skriva i den. Knapparna ovanför formaterar de ord du markerar, eller det du skriver härnäst. Du kan publicera dokument och namnge versioner. Ord som inte har sparats ligger kvar på telefonen. Ett dokument med innehåll som appen inte kan redigera öppnas skrivskyddat.",
         "Kalkylblad kan skapas, importeras och redigeras i apparna. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "Textfiler kan redigeras. Ljud och video spelas upp på filens egen sida. PDF-filer och bilder öppnas i telefonens visare. En HTML-fil har <strong>Preview</strong> och <strong>Code</strong>, och det du ändrar i Code sparas av sig självt. Appen ritar sidan själv och kör aldrig dess skript, så den kan se annorlunda ut i en webbläsare; tryck på <strong>Ladda ner</strong> för att spara filen och öppna den där. Även SVG-filer ritas upp, och wireframes öppnas med sidor och länkar som fungerar. Tryck på en SVG-fil för att zooma in.",
-        "<strong>Redigera med agent</strong> på en wireframe eller en HTML-fil öppnar en chatt med en agent som kan ändra den. Chatten är privat för dig. Alla som kan öppna filen ser det som sparats. Allt annat finns i menyn <strong>Mer</strong> under <strong>Detaljer</strong>: versioner, kommentarer, delning och för en wireframe <strong>Cards</strong> eller <strong>Lines</strong>.",
+        "<strong>Redigera med agent</strong> på en wireframe eller en HTML-fil frågar vad du vill ändra. En agent ändrar den medan du tittar, och du kan öppna hela chatten med den från samma ställe. Chatten är privat för dig. Alla som kan öppna filen ser det som sparats. Allt annat finns i menyn <strong>Mer</strong> under <strong>Detaljer</strong>: versioner, kommentarer, delning och för en wireframe <strong>Cards</strong> eller <strong>Lines</strong>.",
         "Lägg till en anteckning genom att hålla fingret intryckt för att markera ord i ett stycke och sedan trycka på <strong>Lägg till anteckning</strong>. Tryck på ett markerat avsnitt för att läsa anteckningen och svara. Om markeringen går över en radbrytning gäller anteckningen orden före den. Du kan inte markera ord i ett kodblock för en anteckning.",
         "<strong>Versionshistorik</strong> visar en text i stället för två kolumner. Borttagna ord har ett minustecken och är överstrukna. Tillagda ord har ett plustecken och är understrukna."
       ]
