@@ -44,7 +44,6 @@ struct NativeRecordApproval: View {
         }
       } else {
         Text(L("This request could not be read.")).font(.caption).foregroundStyle(palette.danger)
-        NativeCardHandoff(openInWeb: env.openInWeb)
       }
     }
     .task(id: env.id + "#\(env.refusals)" + (env.active ? "#live" : "#closed")) {
@@ -77,6 +76,9 @@ struct NativeRecordApproval: View {
     if waiting, entry.canDecide, !entry.showable {
       Text(L("The assignee’s name could not be read, so this cannot be approved here."))
         .font(.caption).foregroundStyle(palette.warning)
+    }
+    if let path = entry.recordPath, ["failed", "expired"].contains(entry.status) {
+      NativeCardButton(title: L("Open the client record")) { env.navigate(path) }
     }
     if env.active, entry.answerable(approvalID: env.id) {
       HStack {

@@ -4,7 +4,8 @@ import SwiftUI
 @MainActor struct ClientsInboxLive: ViewModifier {
   @ObservedObject var api: ChatAPI
   let key: String
-  let interval: Int
+  /// Nil where the web asks again only on an event.
+  let interval: Int?
   var events: Set<String> = [
     "comms.updated", "comms.contacts.updated", "comms.outbox.updated",
     "message.new", "message.updated", "message.deleted", "message.disclosure.changed",
@@ -32,10 +33,13 @@ import SwiftUI
       activity = signal
       await withTaskGroup(of: Void.self) { jobs in
         jobs.addTask {
+          signal.yield(())
+          // With no timer the stream stays open for the socket's events.
+          guard let interval else { return }
           defer { signal.finish() }
           while !Task.isCancelled, api.isActive {
-            signal.yield(())
             do { try await Task.sleep(for: .seconds(interval)) } catch { break }
+            signal.yield(())
           }
         }
         for await _ in events {

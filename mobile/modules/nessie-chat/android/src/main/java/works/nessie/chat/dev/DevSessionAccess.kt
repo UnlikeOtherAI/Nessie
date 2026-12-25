@@ -33,8 +33,14 @@ internal fun DevSessionAccess(
         }
     }
     RefreshVisiblePage(session, list.loading, 20_000L, closeActions::refresh)
-    val row = list.value?.takeIf { !list.failed && it.optBoolean("canClose") }?.rows("sessions")
-        ?.find { it.text("sessionId") == id && it.text("origin") != "external" &&
+    val record = list.value?.takeIf { !list.failed }?.rows("sessions")?.find { it.text("sessionId") == id }
+    val ticket = record?.obj("ticketWork")?.obj("ticket")
+    if (ticket != null && ticket.text("taskId").isNotEmpty()) NessieListRow(
+        ticket.text("title"), accessory = NessieRowAccessory.Chevron, onClick = {
+            session.open("/projects/${segment(ticket.text("projectId"))}/board?task=${segment(ticket.text("taskId"))}")
+        })
+    val row = record?.takeIf { list.value?.optBoolean("canClose") == true }
+        ?.takeIf { it.text("origin") != "external" &&
             it.text("status") !in setOf("closed", "failed") && it.text("ownerKey").isNotBlank() }
     var closing by remember(base) { mutableStateOf(false) }
     if (row != null) {

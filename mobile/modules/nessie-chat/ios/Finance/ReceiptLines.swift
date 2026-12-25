@@ -22,6 +22,8 @@ private struct ReceiptItem: Identifiable {
     rate = row["rate"].text
   }
 
+  var typed: String { [name, quantity, unitPrice, treatment, basis, rate].joined(separator: "\u{1f}") }
+
   var command: [String: Any]? {
     let text = name.trimmingCharacters(in: .whitespacesAndNewlines)
     guard (1...240).contains(text.utf16.count), let units = financeDecimal(quantity, scale: 6),
@@ -47,6 +49,8 @@ struct ReceiptLineEditor: View {
   let refresh: () -> Void
   @State private var rows = [ReceiptItem]()
   @State private var loaded = false
+
+  private var saved: [String] { access.row["lines"]["rows"].items.map { ReceiptItem($0).typed } }
 
   private var command: [String: Any]? {
     let lines = rows.compactMap(\.command)
@@ -83,6 +87,7 @@ struct ReceiptLineEditor: View {
     NessieButton(lineText("add")) { rows.append(ReceiptItem()) }.disabled(rows.count >= 25).nessiePageMargin()
     CashSave(session: session, title: financeCopy("common.save"), command: command, current: current) { _ in refresh() }
       .nessiePageMargin()
+      .financeUnsaved(loaded && rows.map(\.typed) != saved)
       .onAppear {
         if !loaded {
           rows = access.row["lines"]["rows"].items.map(ReceiptItem.init)

@@ -54,7 +54,8 @@ struct SettingsTranslation: View {
       }.disabled(personal.pending)
       if settings["canManage"].yes {
         Section(t("thisTeam")) {
-          Toggle(t("aiTranslation"), isOn: Binding(get: { settings["enabled"].yes }, set: { saveTeam(enabled: $0, level: tier) }))
+          ClientsOptimisticToggle(title: t("aiTranslation"), value: settings["enabled"].yes,
+            refused: team.problem.isEmpty ? nil : team.problem, change: { saveTeam(enabled: $0, level: tier) })
             .disabled(tier.isEmpty)
           if tier.isEmpty { Text(t("chooseLevelFirst")) }
           let offers = settings["availableTiers"].items

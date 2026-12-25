@@ -18,7 +18,7 @@ struct ProjectsPage: View {
         ClientsUnavailableView()
       }
     }
-    .id(path)
+    .id(identity)
     .id(ObjectIdentifier(api.drafts))
     .environment(\.nativeClientsPageVisible, visible)
     .onAppear { visible = true }
@@ -26,6 +26,15 @@ struct ProjectsPage: View {
     .tint(palette.link)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("nessie.native.projects")
+  }
+
+  /// A board's filters and the ticket open over a board or an overview are its query: changing one keeps
+  /// the screen and what it has read.
+  private var identity: String {
+    switch ProjectsRoute(path: path)?.section {
+    case .board, .overview: return ChatPath.pathname(path)
+    default: return path
+    }
   }
 
   private func navigate(_ destination: String) {
@@ -44,52 +53,62 @@ struct ProjectsPage: View {
     case .directory:
       ProjectsDirectoryPage(api: api, navigate: navigate)
     case .sharedBoard:
-      ProjectSharedBoardPage(api: api, shareID: route.value(2), navigate: navigate)
+      ProjectSharedBoardPage(
+        api: api, shareID: route.value(2), initialTask: route.query["task"] ?? "", navigate: navigate)
     case .securityProject:
-      ProjectSecurityPage(api: api, projectID: route.value(2), navigate: navigate)
+      ProjectSecurityPage(
+        api: api, projectID: route.value(2), initialTab: route.query["tab"] ?? "findings", navigate: navigate)
     case .securityFinding:
       ProjectSecurityFindingPage(api: api, projectID: route.value(2), findingID: route.value(4), navigate: navigate)
     case .overview:
-      ProjectOverviewPage(api: api, projectID: route.projectID, navigate: navigate)
+      ProjectOverviewPage(
+        api: api, projectID: route.projectID, requestedTask: route.query["task"] ?? "", navigate: navigate)
     case .board:
       ProjectBoardPage(
-        api: api, projectID: route.projectID, initialBoardID: route.query["board"],
-        initialTaskID: route.query["task"], navigate: navigate)
+        api: api, projectID: route.projectID, requested: TicketBoardAddress(query: route.query),
+        navigate: navigate)
     case .backlog:
       ProjectBacklogPage(api: api, projectID: route.projectID, navigate: navigate)
     case .insights:
       ProjectInsightsPage(api: api, projectID: route.projectID, navigate: navigate)
     case .docs:
-      ProjectDocsPage(
-        api: api, projectID: route.projectID, initialSpaceID: route.query["spaceId"] ?? route.parts.dropFirst(4).first,
-        initialPageID: route.query["pageId"], navigate: navigate)
+      ProjectDocsPage(api: api, route: route, navigate: navigate)
     case .tables:
       ProjectTablesPage(
         api: api, projectID: route.projectID,
-        tableID: route.parts.count >= 5 && route.parts[4] != "import" ? route.value(4) : nil,
+        tableID: route.parts.count >= 5 ? route.value(4) : nil,
         rowID: route.parts.count >= 7 ? route.value(6) : nil,
-        navigate: navigate)
+        view: route.query["view"], importLink: TableImportLink(query: route.query),
+        opensCreate: route.query["create"] == "1", navigate: navigate)
     case .dashboards:
       ProjectDashboardsListPage(api: api, projectID: route.projectID, navigate: navigate)
     case .dashboard:
-      ProjectDashboardDetailPage(api: api, projectID: route.projectID, dashboardID: route.value(3), navigate: navigate)
+      ProjectDashboardDetailPage(api: api, route: route, navigate: navigate)
     case .settings:
-      ProjectSettingsNativePage(
-        api: api, projectID: route.projectID, initialSection: route.query["section"] ?? "general", navigate: navigate)
+      if route.query["section"] == "sources", let source = route.query["source"], !source.isEmpty {
+        ProjectSourceLinkPage(api: api, projectID: route.projectID, sourceID: source, navigate: navigate)
+      } else {
+        ProjectSettingsNativePage(
+          api: api, projectID: route.projectID, initialSection: route.query["section"] ?? "general",
+          createsBoard: route.query["create"] == "board", navigate: navigate)
+      }
     case .boardSettings:
       ProjectBoardSettingsPage(
         api: api, projectID: route.projectID, boardID: route.value(3),
-        initialTab: route.query["tab"] ?? "general", navigate: navigate)
+        query: route.query, navigate: navigate)
     case .knowledge:
-      KnowledgeBaseNativePage(api: api, route: route, navigate: navigate)
+      KnowledgeBaseNativePage(
+        api: api, route: route, navigate: navigate, signOut: { action("logout", "") })
     case .search:
       GlobalSearchNativePage(
         api: api, initialQuery: route.query["query"] ?? "",
-        initialMode: route.query["mode"] ?? "fulltext", navigate: navigate)
+        initialMode: route.query["mode"], navigate: navigate)
     case .news:
       NewsNativePage(api: api, navigate: navigate)
     case .feedback:
       FeedbackNativePage(api: api)
+    case .browserWindow:
+      ChannelBrowserWindowPage(api: api, session: route.value(1)) { action("back", "") }
     }
   }
 }

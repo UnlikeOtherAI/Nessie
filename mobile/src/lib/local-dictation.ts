@@ -171,7 +171,24 @@ export const startKeyboardSession = async () => {
   }
 }
 
-/** Module lifetime, outside the WebView and every popup/component. */
+/** Deletes the model from the device. What was dictated, and whether dictation is on, stay for the next download. */
+const remove = async () => {
+  if (recognition.busy || keyboardSessionActive) throw new Error('busy')
+  if (status.phase !== 'ready') throw new Error('not_ready')
+  // First, so nothing starts on a model that is going.
+  status = { ...status, phase: 'checking' }
+  try {
+    await engine.release()
+    await dictationCore('ready', 'false')
+    directory.delete()
+  } catch (error) {
+    fail()
+    throw error
+  }
+  status = { ...status, phase: 'missing', enabled: false, downloadedBytes: 0, error: null }
+}
+
+/** Lives as long as the module does, outside every popup and component. */
 export const localDictation = async (request: DictationRequest): Promise<unknown> => {
   if (request.action === 'open') { DeviceEventEmitter.emit('nessie:open-dictation'); return {} }
   initialization ??= initialize()
@@ -187,6 +204,8 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
       retries = 0
       startDownload()
     }
+  } else if (request.action === 'remove') {
+    await remove()
   } else if (request.action === 'enable') {
     if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
     await dictationCore('enable', String(request.enabled))
@@ -223,17 +242,6 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')
   return { ...status }
-}
-
-export const handleDictationMessage = async (value: unknown, runScript: (script: string) => void) => {
-  if (!value || typeof value !== 'object') return
-  const message = value as Record<string, unknown>
-  if (message.type !== 'nessie:dictation' || typeof message.id !== 'string' || message.id.length > 64) return
-  if (!['status', 'download', 'enable', 'beginTranscription', 'cancelTranscription', 'transcribe', 'transcribeSegment', 'settings', 'history', 'clearHistory', 'retainHistory', 'open'].includes(String(message.action))) return
-  let result: unknown
-  try { result = { id: message.id, value: await localDictation(message as unknown as DictationRequest) } }
-  catch { result = { id: message.id, error: 'runtime' } }
-  runScript(`window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail: ${JSON.stringify(result)} }));`)
 }
 
 // A relaunch mid-download continues without waiting for the settings screen to ask.

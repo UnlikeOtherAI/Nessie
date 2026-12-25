@@ -55,6 +55,9 @@ export type WireframeRouteIndex = z.infer<typeof WireframeRouteIndexSchema>
 export const PackageDeltaOperationSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('create_file'), path: PackagePathSchema,
     content: z.string().max(DOCUMENT_PACKAGE_LIMITS.fileChars) }).strict(),
+  // A whole file, whether or not one is there. `create_file` is for a caller that must not write over one.
+  z.object({ type: z.literal('write_file'), path: PackagePathSchema,
+    content: z.string().max(DOCUMENT_PACKAGE_LIMITS.fileChars) }).strict(),
   z.object({ type: z.literal('edit_file'), path: PackagePathSchema,
     find: z.string().min(1).max(DOCUMENT_PACKAGE_LIMITS.fileChars),
     replace: z.string().max(DOCUMENT_PACKAGE_LIMITS.fileChars) }).strict(),
@@ -79,7 +82,9 @@ export const applyPackageDelta = (current: DocumentPackage, delta: PackageDelta)
       continue
     }
     const exists = Object.hasOwn(next.files, operation.path)
-    if (operation.type === 'create_file') {
+    if (operation.type === 'write_file') {
+      next.files[operation.path] = operation.content
+    } else if (operation.type === 'create_file') {
       if (exists) throw new Error(`File already exists: ${operation.path}`)
       next.files[operation.path] = operation.content
     } else {
@@ -100,6 +105,15 @@ export const applyPackageDelta = (current: DocumentPackage, delta: PackageDelta)
   return DocumentPackageSchema.parse(next)
 }
 
+export const DESIGN_PICTURES_MAX = 8
+export const DESIGN_TARGET_HTML_MAX = 1_500
+/** A part of a page, in the words the person sees and as the file writes it. */
+export const DesignTargetSchema = z.object({
+  label: z.string().min(1).max(120),
+  html: z.string().min(1).max(DESIGN_TARGET_HTML_MAX),
+}).strict()
+export type DesignTarget = z.infer<typeof DesignTargetSchema>
+
 /**
  * The design editor's explicit shared-output intent, frozen with one composer send.
  * The document is a wireframe package unless `kind` says it is an HTML file, which has no `path`.
@@ -108,6 +122,10 @@ export const WireframeAuthoringContextSchema = z.object({
   pageId: z.string().uuid(),
   kind: z.literal('html').optional(),
   path: PackagePathSchema.optional(),
+  /** The element the person pointed at, which “this” in their message means. */
+  target: DesignTargetSchema.optional(),
+  /** Pictures they added with this message: files saved beside the page, by name. */
+  pictures: z.array(z.string().min(1).max(200)).max(DESIGN_PICTURES_MAX).optional(),
   shareEdits: z.literal(true),
 }).strict().refine(context => !(context.kind && context.path), 'An HTML file has no package path')
 export type WireframeAuthoringContext = z.infer<typeof WireframeAuthoringContextSchema>

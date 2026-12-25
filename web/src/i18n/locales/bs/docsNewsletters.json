@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Izaberite boje i fontove",
     "text": [
-      "Otvoreni dizajn prikazuje parove fontova u redu iznad e-maila, a sheme boja kao kolonu tačkica s desne strane. Pritisnite jednu da vidite promjenu e-maila. <strong>Slike</strong> mijenja granu, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju e-mail u jednoj od dvije širine. <strong>Svi dizajni</strong> vraća na spisak."
+      "Otvoreni dizajn prikazuje parove fontova u redu iznad e-maila, a sheme boja kao kolonu tačkica s desne strane. Pritisnite jednu da vidite promjenu e-maila. <strong>Slike</strong> mijenja granu, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju e-mail u jednoj od dvije širine. <strong>Svi dizajni</strong> vraća na spisak. U aplikacijama za iPhone, iPad i Android umjesto toga birajte s lista <strong>Boje</strong> i <strong>Fontovi</strong> iznad e-poruke."
     ],
     "figure": {
       "alt": "Newsletter dizajn otvoren na velikom prikazu, sa četiri parova fontova iznad njega, šest tačkica boja na desnoj ivici i dugmetom Koristi ovaj dizajn.",
@@ -94,8 +94,8 @@
     "text": [
       "Alat za sastavljanje ima 31 blok u šest grupa. Prevucite jedan u e-mail ili pritisnite da ga dodate nakon izabranog bloka. Izaberite blok u e-mailu da promijenite njegove riječi i postavke.",
       "U tekstualnom bloku označite riječi i na alatnoj traci odaberite formatiranje ili dodajte link.",
-      "U pregledu za računar na telefonu pomjerajte sadržaj vodoravno da vidite cijelu poruku.",
-      "Ako automatsko spremanje na Androidu ne uspije nakon što dodirnete Nazad, možete pokušati ponovo, odbaciti izmjene ili nastaviti uređivati.",
+      "U pregledniku na telefonu prevucite u stranu u pregledu za računar da vidite cijelu širinu e-poruke. U aplikacijama za iPhone, iPad i Android <strong>Desktop</strong> prikazuje cijelu širinu, umanjenu da stane na ekran.",
+      "U aplikacijama za iPhone, iPad i Android uređujete direktno na e-poruci. Dodirnite blok da ga izaberete i pišite u naslovima, tekstu i dugmadima tamo gdje se nalaze. Plus iznad ili ispod izabranog bloka dodaje novi blok na to mjesto. Zadržite blok i prevucite ga da ga pomjerite ili koristite traku pri dnu ekrana: <strong>Poništi</strong>, <strong>Ponovi</strong>, <strong>Pomjeri gore</strong>, <strong>Pomjeri dolje</strong> i <strong>Uredi</strong> za postavke bloka. Meni na traci duplira ili uklanja blok i premješta ga u karticu, kolone ili traku pored njega. <strong>Struktura</strong> navodi sve blokove, a dodir na blok otvara njegove postavke.",
       "Ako je neko drugi uredio nacrt, učitajte noviju verziju. Potvrdite samo ako želite odbaciti nesačuvane izmjene.",
       "Ako vaš tim još nije odabrao mapu za slike, otvorite postavke biltena iz uređivača i odaberite mapu."
     ],
@@ -178,7 +178,7 @@
       "Idite na <strong>Newsletter</strong> › <strong>Formulari za prijavu</strong> i pritisnite <strong>Novi formular za prijavu</strong>.",
       "Izaberite spisak kojem se ljudi pridružuju pod <strong>Ljudi se pridružuju</strong> — ili dozvolite da formular ima svoj novi spisak — i <strong>Jezik</strong>. Pritisnite <strong>Kreiraj formular</strong>.",
       "Na kartici <strong>Formular</strong>, napišite šta formular kaže, dodajte polje za ime ili prezime ako želite, izaberite <strong>Izgled</strong>, i izaberite sanduče s kojeg dolazi e-mail za potvrdu.",
-      "Na <strong>Dodaj na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga u svoju web stranicu, ili podijelite <strong>Link do formulara</strong> koji Nessie hostuje. Na Androidu s ovog ekrana možete podijeliti i objavljeni link."
+      "Na <strong>Dodaj na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga u svoju web stranicu, ili podijelite <strong>Link do formulara</strong> koji Nessie hostuje."
     ],
     "after": [
       "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu.",

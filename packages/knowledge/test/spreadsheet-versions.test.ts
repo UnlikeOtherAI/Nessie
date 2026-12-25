@@ -315,6 +315,10 @@ dbTest('restore rebuilds the head, snapshots first, and tells panes to re-bootst
       range: parseA1Range('A1'),
     })
     assert.equal(after.rows[0]?.[0]?.value, 'original')
+    // What a phone pages by, with no engine of its own.
+    assert.deepEqual(after.sheets, ['Sheet1'])
+    assert.deepEqual(after.extent, { rows: 1, columns: 1 })
+    assert.equal(after.frozenRows, 0)
 
     const batch = await seed.prisma.spreadsheetOpBatch.findFirstOrThrow({
       where: { pageId: page.id },

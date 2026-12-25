@@ -18,7 +18,7 @@ struct FinanceSettlements: View {
   var body: some View {
     let load = { try await FinanceBooks.read(session) }
     FinanceRead(session: session, failureKey: settlementFailure, load: load) { books, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if let route = SettlementAddress(path: session.route.path, query: session.route.params) {
           if !books.allows("settlement") {
             NessieNotice(settlementCopy(books.failed ? "states.unavailable" : "states.authority"))

@@ -269,10 +269,13 @@ internal object DevSnapshots {
             combined
         } catch (failure: PageFailure) {
             var deleteFiles: Pair<File, File?>? = null
+            var clearAll = false
             synchronized(memoryLock) {
                 if ((failure.accessLost || failure.code == "HTTP_410") && session.active()) {
                     epoch++
-                    if (failure.code == "HTTP_401") retire(session.route.generation) else {
+                    if (failure.code == "HTTP_401") {
+                        clearAll = true
+                    } else {
                         memory.remove(key)
                         savedDigests.remove(key)
                         etags.remove(key)
@@ -289,6 +292,7 @@ internal object DevSnapshots {
                     requests.remove(target.name)
                 }
             }
+            if (clearAll) clear(context)
             deleteFiles?.let { (main, sibling) ->
                 diskExecutor.execute {
                     synchronized(diskLock) {
@@ -436,6 +440,7 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
         next.text("environmentId") != previous.text("environmentId") || next.text("threadId") != previous.text("threadId")) return next
     if (next.text("bridgeError").isNotEmpty() && !next.optBoolean("bridgeReady") && next.rows("messages").isEmpty()) {
         return previous.put("bridgeError", next.text("bridgeError"))
+            .put("bridgeErrorCode", next.text("bridgeErrorCode"))
     }
     if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence")) return previous
     next.put("expandedItems", previous.opt("expandedItems"))

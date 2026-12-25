@@ -90,25 +90,29 @@ private fun BankInventory(scope: BankScope) {
     val detail = financeFilterDetail(account.text("title"), route.params["statement"]?.let { session.bank("statement") },
         route.params["search"])
     var showing by remember { mutableStateOf(false) }
-    NessieTabStrip(route.tab, { scope.open(scope.path(it)) }, bankTabs.map { NessieTab(it, session.bank(it)) })
+    val leave = financeLeave()
+    fun go(path: String) = leave { scope.open(path) }
+    NessieTabStrip(route.tab, { go(scope.path(it)) }, bankTabs.map { NessieTab(it, session.bank(it)) })
     NessieSection {
         var tools by remember { mutableStateOf(false) }
         NessieDisclosure(session.finance("common.header.moreActions"), tools, { tools = it }) {
             if (scope.write && !account.optBoolean("archived")) NessieButton(session.cashText("action.import"),
-                { scope.open(scope.path(route.tab, "import")) }, variant = NessieButtonVariant.Primary, fullWidth = true)
+                { go(scope.path(route.tab, "import")) }, variant = NessieButtonVariant.Primary, fullWidth = true)
             FinanceLink(session.finance("bankSettings.tabs.banks"), "/admin/finance", scope::open)
         }
     }
     NessiePageMargin {
         NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }, detail = detail) {
             if (route.account != null) NessieValueRow(session.cashText("account"), account.text("title"))
-            if (route.params.containsKey("statement")) NessieButton(session.bank("showAllLines"), { scope.open(scope.path(route.tab)) })
+            if (route.params.containsKey("statement")) {
+                NessieButton(session.bank("showAllLines"), { go(scope.path(route.tab)) })
+            }
             NessieTextField(search, { search = it }, session.cashText("search"))
             NessieButton(session.cashText("search"), {
-                scope.open(clientsQuery(BANK_ROOT, route.params - "page" + ("search" to search)))
+                go(clientsQuery(BANK_ROOT, route.params - "page" + ("search" to search)))
             }, enabled = search.length <= 160)
             NessieButton(session.finance("operations.audit.clearFilters"), {
-                scope.open(clientsQuery(BANK_ROOT, mapOf("tab" to route.tab, "entityId" to route.params["entityId"])))
+                go(clientsQuery(BANK_ROOT, mapOf("tab" to route.tab, "entityId" to route.params["entityId"])))
             })
         }
     }
@@ -119,12 +123,14 @@ private fun BankInventory(scope: BankScope) {
         for (row in rows) {
             val state = session.bank(if (row.obj("statement").optBoolean("closed")) "closed" else "open")
             val parts = listOf(row.text("account"), financeDay(row.text("date"), scope.locale), row.text("reference"))
-            NessieDataRow(row.text("title"), subtitle = parts.filter(String::isNotEmpty).joinToString(" · "),
+            val title = if (route.statements) row.obj("statement").text("filename").ifEmpty { session.bank("pasted") }
+                else row.text("title")
+            NessieDataRow(title, subtitle = parts.filter(String::isNotEmpty).joinToString(" · "),
                 amount = financeAmount(row, scope.locale), status = state.takeIf { route.statements }) {
-                scope.open(scope.path(route.tab, row.id))
+                go(scope.path(route.tab, row.id))
             }
         }
     }
-    fun jump(next: Int) = scope.open(clientsQuery(BANK_ROOT, route.params + ("page" to next.toString())))
+    fun jump(next: Int) = go(clientsQuery(BANK_ROOT, route.params + ("page" to next.toString())))
     NessiePageMargin { NessiePager(page, page * 25 < scope.data.optInt("total"), { jump(page - 1) }, { jump(page + 1) }) }
 }

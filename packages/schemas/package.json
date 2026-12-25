@@ -16,9 +16,9 @@
       "types": "./src/app-pages.ts",
       "default": "./dist/app-pages.js"
     },
-    "./chat-cards": {
-      "types": "./src/chat-cards.ts",
-      "default": "./dist/chat-cards.js"
+    "./billing-access": {
+      "types": "./src/billing-access.ts",
+      "default": "./dist/billing-access.js"
     },
     "./chat-mentions": {
       "types": "./src/chat-mentions.ts",
@@ -32,6 +32,38 @@
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
     },
+    "./devices": {
+      "types": "./src/devices.ts",
+      "default": "./dist/devices.js"
+    },
+    "./dev-machines": {
+      "types": "./src/dev-machines.ts",
+      "default": "./dist/dev-machines.js"
+    },
+    "./document-package": {
+      "types": "./src/document-package.ts",
+      "default": "./dist/document-package.js"
+    },
+    "./executor-realtime": {
+      "types": "./src/executor-realtime.ts",
+      "default": "./dist/executor-realtime.js"
+    },
+    "./identity": {
+      "types": "./src/identity.ts",
+      "default": "./dist/identity.js"
+    },
+    "./sales-lifecycle": {
+      "types": "./src/sales-lifecycle.ts",
+      "default": "./dist/sales-lifecycle.js"
+    },
+    "./signed-in-accounts": {
+      "types": "./src/signed-in-accounts.ts",
+      "default": "./dist/signed-in-accounts.js"
+    },
+    "./enterprise-sso": {
+      "types": "./src/enterprise-sso.ts",
+      "default": "./dist/enterprise-sso.js"
+    },
     "./google-capabilities": {
       "types": "./src/google-capabilities.ts",
       "default": "./dist/google-capabilities.js"
@@ -43,6 +75,14 @@
     "./kelpie-host": {
       "types": "./src/kelpie-host.ts",
       "default": "./dist/kelpie-host.js"
+    },
+    "./nessie-help": {
+      "types": "./src/nessie-help.ts",
+      "default": "./dist/nessie-help.js"
+    },
+    "./site-agent-routes": {
+      "types": "./src/site-agent-routes.ts",
+      "default": "./dist/site-agent-routes.js"
     },
     "./owned-catalog-wire": {
       "types": "./src/owned-catalog-wire.ts",
@@ -56,9 +96,25 @@
       "types": "./src/native-hosted-link.ts",
       "default": "./dist/native-hosted-link.js"
     },
+    "./organization-theme": {
+      "types": "./src/organization-theme.ts",
+      "default": "./dist/organization-theme.js"
+    },
+    "./membership-roles": {
+      "types": "./src/membership-roles.ts",
+      "default": "./dist/membership-roles.js"
+    },
+    "./team-starting-set": {
+      "types": "./src/team-starting-set.ts",
+      "default": "./dist/team-starting-set.js"
+    },
     "./team-interface": {
       "types": "./src/team-interface.ts",
       "default": "./dist/team-interface.js"
+    },
+    "./time-zone": {
+      "types": "./src/time-zone.ts",
+      "default": "./dist/time-zone.js"
     },
     "./email-signature-render": {
       "types": "./src/email-signature-render.ts",
@@ -247,6 +303,18 @@
     "./dev-model-preferences": {
       "types": "./src/dev-model-preferences.ts",
       "default": "./dist/dev-model-preferences.js"
+    },
+    "./design-starter": {
+      "types": "./src/design-starter.ts",
+      "default": "./dist/design-starter.js"
+    },
+    "./wireframe-node-lines": {
+      "types": "./src/wireframe-node-lines.ts",
+      "default": "./dist/wireframe-node-lines.js"
+    },
+    "./wireframe-starter": {
+      "types": "./src/wireframe-starter.ts",
+      "default": "./dist/wireframe-starter.js"
     }
   },
   "scripts": {
@@ -283,8 +351,8 @@
     "test:outbox": "node --test --import tsx src/__tests__/outbox.test.ts",
     "test:clients-management": "node --test --import tsx src/__tests__/clients-management.test.ts",
     "test:contact-forms": "node --test --import tsx src/__tests__/contact-form-render.test.ts src/__tests__/contact-form-email.test.ts",
-    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-email-kinds.test.ts src/__tests__/newsletter-email-structure.test.ts src/__tests__/newsletter-email-look.test.ts src/__tests__/newsletter-design.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-authored.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts",
-    "test:wireframe-packages": "node --test --import tsx src/__tests__/document-package.test.ts src/__tests__/collaboration-presence.test.ts",
+    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-email-kinds.test.ts src/__tests__/newsletter-email-structure.test.ts src/__tests__/newsletter-email-look.test.ts src/__tests__/newsletter-email-canvas.test.ts src/__tests__/newsletter-design.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-authored.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts",
+    "test:wireframe-packages": "node --test --import tsx src/__tests__/document-package.test.ts src/__tests__/partial-json-operations.test.ts src/__tests__/wireframe-node-lines.test.ts src/__tests__/collaboration-presence.test.ts",
     "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts",
     "test:t3-session-foundation": "node --test --import tsx src/__tests__/t3-session-receipts.test.ts src/__tests__/t3-finite-read.test.ts",
     "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts",

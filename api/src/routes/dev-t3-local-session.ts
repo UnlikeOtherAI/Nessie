@@ -100,6 +100,8 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     let hasMoreHistory = false
     let bridgeEnvironmentId: string | null = bridgeStatus.environmentId
     let bridgeError: string | null = null
+    // The phone apps word the reason from the code; the sentence is English.
+    let bridgeErrorCode: string | null = null
     let loadedViaBridge = false
     let canControl = false
 
@@ -140,6 +142,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
           return sendApiError(reply, 404, 'NOT_FOUND', 'Session was not found on this computer.')
         }
         bridgeError = bridgeRes.error
+        bridgeErrorCode = bridgeRes.code
       }
     }
 
@@ -178,6 +181,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
       hasMoreHistory,
       bridgeReady: loadedViaBridge,
       bridgeError,
+      bridgeErrorCode,
       launchingAgent: agent,
       canSend: Boolean(list.available && (loadedViaBridge ? canControl : canSendLinked)),
     })

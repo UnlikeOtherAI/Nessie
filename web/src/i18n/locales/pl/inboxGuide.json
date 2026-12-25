@@ -100,7 +100,7 @@
   "files": {
     "title": "Pliki i obrazy zdalne",
     "items": [
-      "Otwórz załącznik, aby zobaczyć podgląd. Na iPhonie i iPadzie otwiera się w Quick Look, na Androidzie w przeglądarce systemowej.",
+      "Otwórz załącznik, aby zobaczyć podgląd. W aplikacjach na telefon dźwięk i wideo odtwarzają się w Nessie. Inne pliki otwierają się w Quick Look na iPhonie i iPadzie; na Androidzie plik, którego Nessie nie potrafi pokazać, otwiera się w innej aplikacji.",
       "Pobierz plik lub wybierz <strong>Zapisz w Dokumentach</strong>, aby umieścić kopię w folderze w <documents>Dokumentach</documents>.",
       "Zdalne obrazy w wiadomościach od innych są blokowane, żeby nadawca nie wiedział, że otwarto wiadomość; wybierz <strong>Wczytaj obrazy</strong>, jeśli mu ufasz. Twoje własne wysłane wiadomości zawsze pokazują swoje obrazy."
     ]
@@ -141,7 +141,7 @@
     "title": "Na telefonie i komputerze",
     "items": [
       "iPhone i iPad: natywne ekrany poczty z gestami przesunięcia i Quick Look. iPad pokazuje obok siebie menu, listę i wiadomość.",
-      "Android: natywne ekrany z przesuwaniem i cofaniem, na szerokich ekranach lista obok wiadomości oraz systemowe otwieranie i zapisywanie plików.",
+      "Android: natywne ekrany z przesuwaniem i cofaniem, na szerokich ekranach lista obok wiadomości oraz systemowy ekran zapisywania plików.",
       "Aplikacja komputerowa: menu <strong>Mail</strong> ze skrótami do nowego e-maila, odpowiedzi, odpowiedzi wszystkim, archiwizacji i synchronizacji wszystkich skrzynek."
     ]
   },

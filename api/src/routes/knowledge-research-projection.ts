@@ -1,4 +1,5 @@
 import { htmlToMarkdown, type KnowledgePageRecord } from '@nessie/knowledge'
+import { isKnowledgeHtml } from '@nessie/schemas'
 
 export type ResearchReaderProjection = { versionId: string; markdown: string }
 
@@ -18,6 +19,6 @@ export const projectResearchReader = (
   if (!marked) return null
   const version = page.publishedReadOnly ? page.publishedVersion : page.latestVersion
   if (!version?.body) return null
-  const html = /^\s*<(?:p|div|h[1-6]|ul|ol|blockquote|pre|table|section|hr|br|img)(?:\s|\/?>)/i.test(version.body)
-  return { versionId: version.id, markdown: html ? htmlToMarkdown(version.body) : version.body }
+  const markdown = isKnowledgeHtml(version.body) ? htmlToMarkdown(version.body) : version.body
+  return { versionId: version.id, markdown }
 }

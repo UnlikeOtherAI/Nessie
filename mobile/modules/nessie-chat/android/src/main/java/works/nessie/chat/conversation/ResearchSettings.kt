@@ -91,17 +91,26 @@ internal fun ResearchSettings(t: PageCopy, brief: JSONObject, edits: BriefEdits,
     val locked = brief.researchStrings("lockedSettings")
     fun current(key: String): String = edits.settings[key] as? String ?: settings.text(key)
     fun language(code: String) = Locale.forLanguageTag(code).getDisplayLanguage(t.locale)
+    fun chosen(key: String) = if (key in edits.settings) edits.settings[key] !== JSONObject.NULL else key in locked
+    @Composable fun note(key: String) =
+        NessieText(t(key), role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
     @Composable fun unlock(vararg keys: String) {
-        if (enabled && keys.any { key -> (key in edits.settings || key in locked) && edits.settings[key] !== JSONObject.NULL }) {
-            NessieButton(t("Let DeepWater choose"), { keys.forEach { edits.settings[it] = JSONObject.NULL } })
+        val mine = keys.any { chosen(it) }
+        note(if (mine) "Your choice" else "Suggested by DeepWater")
+        if (keys.any { it in edits.settings }) note("Not sent yet")
+        if (enabled && mine) {
+            NessieButton(t("Let DeepWater choose"), {
+                keys.forEach { if (it in locked) edits.settings[it] = JSONObject.NULL else edits.settings.remove(it) }
+            })
         }
     }
-    @Composable fun choice(label: String, key: String, values: List<String>, titles: List<String>) {
+    @Composable fun choice(label: String, key: String, values: List<Pair<String, String>>, translate: Boolean = true) {
         val detail = key == "chapterDepth"
         val value = if (detail && current("reportLength") == "dissertation") "dissertation" else current(key)
-        val options = values.zip(titles).map { (id, title) -> NessieOption(id, title) }
+        val options = values.map { (id, title) -> NessieOption(id, if (translate) t(title) else title) }
         if (!enabled) {
             options.firstOrNull { it.value == value }?.let { NessieListRow(t(label), subtitle = it.title) }
+            if (detail) unlock(key, "reportLength") else unlock(key)
             return
         }
         NessieFormField(t(label)) {
@@ -120,22 +129,29 @@ internal fun ResearchSettings(t: PageCopy, brief: JSONObject, edits: BriefEdits,
         JSONObject().put("languages", it).researchStrings("languages")
     } ?: settings.researchStrings("languages")
     NessieSection(title = t("Settings")) {
-        choice("How thorough", "depth", listOf("light", "standard", "deep", "heavy"),
-            listOf("Light", "Standard", "Deep", "Heavy").map { t(it) })
-        choice("Report detail", "chapterDepth", listOf("brief", "standard", "detailed", "exhaustive", "dissertation"),
-            listOf("Brief", "Standard", "Detailed", "Exhaustive", "Dissertation").map { t(it) })
-        choice("Report language", "outputLanguage", outputLanguages, outputLanguages.map(::language))
+        if (locked.isNotEmpty()) note("The planner may change your choices and will explain why.")
+        choice("How thorough", "depth", researchDepths)
+        note(when (current("depth")) {
+            "light" -> "A quick orientation."
+            "deep" -> "Wider reading and more checking."
+            "heavy" -> "The broadest, most thorough research."
+            else -> "Balanced coverage for most questions."
+        })
+        choice("Report detail", "chapterDepth", researchChapterDepths)
+        note(if (current("reportLength") == "dissertation")
+            "Dissertation uses extended composition and evidence review. It can take " +
+                "longer; length depends on the question and evidence."
+            else "Controls the detail in each chapter, not how much research is done.")
+        choice("Report language", "outputLanguage", outputLanguages.map { it to language(it) }, translate = false)
         NessieDisclosure(t("Advanced settings"), advanced, { advanced = it }) {
             NessieListRow(t("Source languages"), subtitle = languages.joinToString { language(it) },
                 onClick = if (enabled) ({ picking = true }) else null)
+            note("English sources are always searched. Add other languages to search in as well. " +
+                "This does not change the report language.")
             unlock("languages")
-            choice("Source search", "searchQuality", listOf("standard", "premium"),
-                listOf(t("Standard"), t("Premium — reads more results for each search")))
-            choice("Sources from", "recency", listOf("any", "day", "week", "month", "year"),
-                listOf("Any time", "The past day", "The past week", "The past month", "The past year").map { t(it) })
-            choice("Writing style", "writingStyle",
-                listOf("standard", "scientific", "literary", "newsweekly", "plain", "narrative", "explanatory", "executive"),
-                listOf("Standard", "Scientific", "Literary", "News weekly", "Plain", "Narrative", "Explanatory", "Executive").map { t(it) })
+            choice("Source search", "searchQuality", researchSearchQualities)
+            choice("Sources from", "recency", researchRecencies)
+            choice("Writing style", "writingStyle", researchWritingStyles)
         }
     }
     if (picking && enabled) NessieSelectSheet(t("Source languages"), true, { picking = false },

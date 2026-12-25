@@ -24,7 +24,7 @@
       "<strong>Vodja projekta</strong> — ureja projektne table in odloča, kateri agenti in kako delajo naloge.",
       "<strong>Oblikovalec nadzornih plošč</strong> — gradi nadzorne plošče iz vaših podatkov.",
       "<strong>CFO</strong> — obnovi in vodi knjige podjetja iz njegovih pravih evidenc, kot osnutke ali v celoti.",
-      "<strong>Oblikovalec ogrodij</strong> — ureja klikabilna ogrodja.",
+      "<strong>Web Designer</strong> — oblikuje spletna mesta in klikabilna ogrodja.",
       "<strong>App Release Agent</strong> — Prevzame obstoječi postopek izdajanja aplikacij ali pomaga vzpostaviti novega. Odprite pogovor na seznamu vgrajenih agentov. Ob prvi uporabi izberite samostojne popravke ali svojo končno odobritev. Povežite potrebne račune in računalnike. Agent preverja opombe ob izdaji, posnetke zaslona, opise in združljivost API ter upošteva dogovorjeni urnik in dovoljenja za objavo. Po izteku dostopa bo morda potrebna ponovna prijava."
     ],
     "hire": "V <strong>Agent Store</strong> je tudi polica <strong>Zagotavlja Nessie</strong> z agenti, ki jih lahko vaša ekipa najame, na primer <strong>Direktor prodaje</strong>. Najeti agent ni vgrajen: pridruži se vaši ekipi kot navaden skupni agent, ki ga lahko spreminjate. Glejte <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."

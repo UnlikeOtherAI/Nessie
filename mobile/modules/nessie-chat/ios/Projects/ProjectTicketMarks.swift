@@ -17,10 +17,48 @@ private let ticketTypeIcons: [String: NessieIconName] = [
   "release": .rocket,
 ]
 
-/// What a ticket's row starts with: its type's icon, or a plain grey ticket when it has none.
+/// The drawing of a type's mark, for a picker's option; nil when the type wears none of the known marks.
+func projectsTypeIcon(_ type: ChatValue) -> NessieIconName? { ticketTypeIcons[type["icon"].text] }
+
+/// The design system's tone nearest to a ticket type's own colour, which the web's mark wears
+/// (`TaskTypeMark`): nearest by hue among the five coloured tones, and neutral for a colour that is hardly
+/// coloured, nearly black or nearly white. Anything that is not `#rrggbb` is neutral too. The same rule is
+/// on Android, in `ProjectTicketMarks.kt`.
+func ticketTypeTone(_ hex: String) -> NessieTone {
+  let digits = hex.dropFirst()
+  guard hex.first == "#", digits.count == 6, digits.allSatisfy(\.isHexDigit), let value = UInt64(digits, radix: 16)
+  else { return .neutral }
+  let red = Double((value >> 16) & 0xff) / 255, green = Double((value >> 8) & 0xff) / 255
+  let blue = Double(value & 0xff) / 255
+  let high = max(red, green, blue), low = min(red, green, blue)
+  let lightness = (high + low) / 2, spread = high - low
+  guard spread > 0, (spread / (1 - abs(2 * lightness - 1))) >= 0.25, (0.14..<0.9).contains(lightness) else {
+    return .neutral
+  }
+  var hue: Double
+  if high == red {
+    hue = 60 * ((green - blue) / spread).truncatingRemainder(dividingBy: 6)
+  } else if high == green {
+    hue = 60 * ((blue - red) / spread + 2)
+  } else {
+    hue = 60 * ((red - green) / spread + 4)
+  }
+  if hue < 0 { hue += 360 }
+  switch hue {
+  case ..<16: return .danger
+  case ..<86: return .warning
+  case ..<169: return .success
+  case ..<209: return .info
+  case ..<290: return .accent
+  default: return .danger
+  }
+}
+
+/// What a ticket's row starts with: its type's icon in the tone nearest its colour, or a plain grey ticket
+/// when it has none.
 func projectsTicketMark(_ type: ChatValue) -> NessieRowLeading {
   guard let icon = ticketTypeIcons[type["icon"].text] else { return .icon(.squareCheck, tone: .neutral) }
-  return .icon(icon, tone: .accent)
+  return .icon(icon, tone: ticketTypeTone(type["color"].text))
 }
 
 /// A seeded type is translated; any other name is a person's own word.

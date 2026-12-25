@@ -92,7 +92,7 @@
     "embeddings": "<strong>嵌入是单独路由的</strong>，因为对话提供方可能完全不提供嵌入服务——例如 DeepSeek 就没有嵌入端点。每个未设置的 <code>NESSIE_EMBEDDING_*</code> 字段都会继承对话提供方的配置，因此若一个部署一个都不设置，它便会通过对话端点进行嵌入。当对话提供方无法嵌入时，请设置 <code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code>，并且在按服务路由的代理上，还需设置服务段。出错时的表现是悄无声息的，而非明显报错：记忆召回和知识库搜索会降级到词法通道并继续运行，同时记录 <code>kb_search: query embedding failed</code>。"
   },
   "signIn": {
-    "mobileLaunch": "在手机或平板电脑上打开 Nessie 时，应用加载期间会在屏幕中央显示应用图标，随后淡出并直接进入你的菜单。 在 iPhone 上打开频道时，应用会自动恢复会话。如果需要重新登录，应用会打开登录界面。 所有标签页共用同一登录状态。在顶部选择团队，即可为整个应用切换团队。 在一台设备上更改主题或专注模式后，已登录同一账号的其他设备也会随之更新。",
+    "mobileLaunch": "如果需要重新登录，应用会打开登录界面。在顶部选择团队，即可为整个应用切换团队。在一台设备上更改主题或专注模式后，已登录同一账号的其他设备也会随之更新。",
     "heading": "登录",
     "intro": "在手机或平板上，使用你在浏览器中使用 Nessie Cloud 时所用的同一个 UnlikeOtherAI 账户。",
     "flow": "该集成采用配置 JWT 流程，而非标准 OIDC：API 在 <code>GET /api/auth/sso/config</code> 提供已签名的 RS256 配置文档，并在 <code>GET /.well-known/jwks.json</code> 提供对应的 JWKS，两者都位于 API 主机上。设置它是一次性的操作流程：生成一个 RSA-2048 密钥对，并设置 <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code> 和 <code>UOA_CONTACT_EMAIL</code>；点击一次按钮，以发起集成请求；等待该请求获批，届时会向联系地址发送一个携带客户端密钥的一次性链接；然后设置 <code>UOA_CLIENT_SECRET</code> 并重新启动 API。每个域名下的 <code>kid</code> 必须唯一。",
@@ -124,7 +124,6 @@
   },
   "upgrading": {
     "heading": "升级",
-    "appUpdate": "在 Nessie 应用中，打开头像菜单 → 更新，即可重新打开可用更新，即使之前选择了“暂不更新”。更新后，您仍会保持登录同一账户的状态。",
     "parked": "<strong>一个迁移失败会使其后的每次部署都被搁置。</strong><code>migrate deploy</code> 会在第一个失败处停止，并以 <code>P3009</code> 拒绝之后的所有迁移，因此安装会停留在旧版本，直到有人手动将其清除。该项目自身的生产环境曾因此在一天内拒绝了每次部署。清除某个迁移，意味着要确认该失败的迁移确实已回滚——它所创建的任何对象都不应存在，它所修改的任何内容也应仍保持其原始形态——然后才能将其标记为已回滚。部分应用的迁移不属于候选范围。"
   },
   "scaling": {

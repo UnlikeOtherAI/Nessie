@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct MailHTMLMessageView: View {
@@ -8,82 +9,60 @@ struct MailHTMLMessageView: View {
   let onMailto: (String, String?, String?) -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: NessieSpace.s0) {
       ClientsNativeHTMLView(html: html, remoteImages: allowRemoteImages, onMailto: { url in
-        guard let address = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
-        let fields = address.queryItems ?? []
-        onMailto(address.path, fields.first { $0.name.lowercased() == "subject" }?.value,
-                 fields.first { $0.name.lowercased() == "body" }?.value)
+        if let link = MailAddressLink(url) { onMailto(link.address, link.subject, link.body) }
       })
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(lightPaperOverride ? 10 : 2)
+    .padding(lightPaperOverride ? NessieSpace.s12 : NessieSpace.s0)
     .background(lightPaperOverride ? Color.white : Color.clear)
     .environment(\.colorScheme, lightPaperOverride ? .light : colorScheme)
-    .clipShape(RoundedRectangle(cornerRadius: 8))
+    .clipShape(RoundedRectangle(cornerRadius: NessieRadius.md))
   }
 }
 
-/// Native SwiftUI plain-text email renderer with interactive data detection and collapsible quoted history.
-struct MailPlainTextMessageView: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let text: String
-  @State private var showQuoted = false
+/// An address in an email, written to from here and not from another app.
+struct MailAddressLink {
+  let address: String
+  let subject: String?
+  let body: String?
 
-  private var split: (primary: String, quoted: String?) {
-    let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
-    for (idx, line) in lines.enumerated() {
-      let trimmed = line.trimmingCharacters(in: .whitespaces)
-      let isQuoteMarker = trimmed.hasPrefix(">")
-      let isReplyHeader = trimmed.hasPrefix("On ") && trimmed.hasSuffix("wrote:")
-      let isOutlookSep = trimmed.hasPrefix("-----Original Message-----") || trimmed.hasPrefix("________________________________")
-      if idx > 0 && (isQuoteMarker || isReplyHeader || isOutlookSep) {
-        let head = lines[..<idx].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        let tail = lines[idx...].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !head.isEmpty && !tail.isEmpty {
-          return (head, tail)
-        }
-      }
-    }
-    return (text, nil)
+  init?(_ url: URL) {
+    guard url.scheme?.lowercased() == "mailto",
+      let parts = URLComponents(url: url, resolvingAgainstBaseURL: false), !parts.path.isEmpty else { return nil }
+    address = parts.path
+    subject = parts.queryItems?.first { $0.name.lowercased() == "subject" }?.value
+    body = parts.queryItems?.first { $0.name.lowercased() == "body" }?.value
   }
+}
+
+/// A plain-text email. What it quotes below the answer is folded away and opens in place.
+struct MailPlainTextMessageView: View {
+  let text: String
+  var onMailto: ((String, String?, String?) -> Void)?
+  @State private var showsQuote = false
 
   var body: some View {
-    let parts = split
-    VStack(alignment: .leading, spacing: 8) {
-      detectedText(parts.primary)
-        .font(.body)
-        .foregroundStyle(palette.text)
+    let parts = MailQuote.split(text)
+    VStack(alignment: .leading, spacing: NessieSpace.s8) {
+      detectedText(parts.answer).nessieText(.body, .ink)
         .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
-      if let quoted = parts.quoted {
-        Button {
-          withAnimation(.easeInOut(duration: 0.2)) { showQuoted.toggle() }
-        } label: {
-          HStack(spacing: 4) {
-            Text("•••")
-              .font(.caption.bold())
-            Text(L(showQuoted ? "Hide quoted text" : "Show quoted text"))
-              .font(.caption)
-          }
-          .foregroundStyle(palette.textMuted)
-          .padding(.horizontal, 10)
-          .padding(.vertical, 4)
-          .background(palette.controlSurface, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        if showQuoted {
-          detectedText(quoted)
-            .font(.subheadline)
-            .foregroundStyle(palette.textMuted)
+      if let quote = parts.quote {
+        NessieLink(L(showsQuote ? "Hide quoted text" : "Show quoted text")) { showsQuote.toggle() }
+        if showsQuote {
+          detectedText(quote).nessieText(.footnote, .inkMuted)
             .textSelection(.enabled)
-            .padding(.leading, 10)
-            .overlay(alignment: .leading) {
-              Rectangle().fill(palette.divider).frame(width: 2)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
     }
+    .environment(\.openURL, OpenURLAction { url in
+      guard let onMailto, let link = MailAddressLink(url) else { return ChatMessageLinks.follow(url) }
+      onMailto(link.address, link.subject, link.body)
+      return .handled
+    })
   }
 
   private func detectedText(_ raw: String) -> Text {
@@ -108,5 +87,30 @@ struct MailPlainTextMessageView: View {
       }
     }
     return Text(attributed)
+  }
+}
+
+enum MailQuote {
+  private static func divides(_ line: String) -> Bool {
+    line.hasPrefix(String(repeating: "_", count: 32))
+      || (line.count > 10 && line.hasPrefix("-----") && line.hasSuffix("-----"))
+  }
+
+  /// Folds only what is a quote to the end. An answer written between quoted lines stays in full view.
+  static func split(_ text: String) -> (answer: String, quote: String?) {
+    let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+    let bare = lines.map { $0.trimmingCharacters(in: .whitespaces) }
+    var start: Int?
+    if let divider = bare.firstIndex(where: divides) {
+      start = divider
+    } else if let last = bare.lastIndex(where: { !$0.isEmpty && !$0.hasPrefix(">") }),
+      bare[(last + 1)...].contains(where: { $0.hasPrefix(">") }) {
+      // The line above a quote that names its writer belongs to it.
+      start = bare[last].hasSuffix(":") ? last : last + 1
+    }
+    guard let start else { return (text, nil) }
+    let answer = lines[..<start].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    let quote = lines[start...].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    return answer.isEmpty || quote.isEmpty ? (text, nil) : (answer, quote)
   }
 }

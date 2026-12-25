@@ -38,8 +38,9 @@ internal class FamilyListState(
     /** Taps the server has not confirmed yet: item id to the state the tap asked for. */
     private var pending by mutableStateOf(emptyMap<String, Boolean>())
     var refusal by mutableStateOf<String?>(null)
-    var adding by mutableStateOf(false)
-        private set
+    /** Titles typed while an add is still on its way, the oldest first. */
+    private val typed = ArrayList<String>()
+    private var sending: Job? = null
     private val moves = mutableListOf<Job>()
     private var loaded: Loaded? = null
 
@@ -125,19 +126,26 @@ internal class FamilyListState(
         pending = FamilyLists.settled(pending, items)
     }
 
+    /**
+     * Each add is sent after the one before it has landed, in the order typed, and each that was
+     * refused is named in the one line under the field.
+     */
     fun add(title: String) {
         val current = loaded ?: return
-        if (adding) return
         refusal = null
-        adding = true
-        scope.launch {
-            val added = familyTry {
-                session.post("/api/v1/tasks", JSONObject().put("title", title)
-                    .put("projectId", current.projectId).put("boardId", current.list.id))
+        typed += title
+        if (sending != null) return
+        sending = scope.launch {
+            while (typed.isNotEmpty()) {
+                // Off the list before it is sent, so a refusal never sends it twice.
+                val next = typed.removeAt(0)
+                val added = familyTry {
+                    session.post("/api/v1/tasks", JSONObject().put("title", next)
+                        .put("projectId", current.projectId).put("boardId", current.list.id))
+                }
+                if (added) reloadItems() else refusal = session.fam("lists.refused.add", "title" to next)
             }
-            if (added) reloadItems() else refusal = session.fam("lists.refused.add", "title" to title)
-            adding = false
-        }
+        }.also { it.invokeOnCompletion { sending = null } }
     }
 
     /** Sent once every tap still on its way has landed, so it clears what the person sees. */

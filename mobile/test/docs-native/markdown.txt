@@ -1,0 +1,48 @@
+# Markdown bodies the Swift and Kotlin readers must hand back byte for byte when saved. Bodies are separated by
+# a line holding only ====, and everything above the first such line is this note.
+====
+# Title
+
+| a | b |
+| - | -: |
+| 1 | `x | y` |
+====
+```ts
+const a = "<p>not html</p>"
+
+
+// two blank lines and trailing spaces stay   
+```
+====
+1. one
+   - nested
+     - [ ] deeper task
+     - [x] done task
+2. two
+
+   a second paragraph in the item
+====
+A [link](https://example.com/a_(b)?q=1&r=2 "title"), <https://example.com>, [ref][one] and [[A page]].
+
+[one]: https://example.com/one
+====
+![a picture](https://example.com/p.png "caption")
+
+![](/api/attachments/1)
+====
+Words with <span style="color:red">inline HTML</span> and a <br> break.
+
+<div class="note">
+  <p>A block of HTML inside Markdown.</p>
+</div>
+
+<!-- a comment -->
+====
+---
+title: front matter
+---
+
+Footnote[^1], ~~struck~~, trailing backslash\
+next line.
+
+[^1]: the note

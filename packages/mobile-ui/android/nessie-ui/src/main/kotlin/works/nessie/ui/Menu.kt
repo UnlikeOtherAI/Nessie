@@ -52,7 +52,7 @@ internal fun NessieMenuPopover(isOpen: Boolean, sections: List<List<NessieMenuIt
                 val tint = if (item.destructive) palette.dangerText else palette.ink
                 val icon = if (item.isSelected) NessieIconName.Check else item.icon
                 DropdownMenuItem(
-                    text = { NessieText(item.title, tint = tint) },
+                    text = { NessieTextScale { NessieText(item.title, tint = tint) } },
                     onClick = {
                         onClose()
                         item.onClick()

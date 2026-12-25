@@ -13,7 +13,7 @@ export const SmsTeamNumberPage = () => {
   const directory = useSmsDirectory(teamId, !!teamId && me?.context.teamId === teamId)
   const number = directory.data?.numbers.find((row) => row.id === numberId)
   return <SmsPage title={t('number')} back={'/admin/teams/' + teamId + '?tab=phoneNumbers'}
-    help={number?.smsCapable === false ? 'help.callsOnly' : number?.personalOwnerSubject ? 'help.personal' : 'help.team'}>
+    help={number?.smsCapable === false ? 'callsOnly' : number?.personalOwnerSubject ? 'personalNumber' : 'teamNumber'}>
     {me?.context.teamId === teamId ? <SmsAvailability audience="team">{() =>
       <SelectedTeamNumber teamId={teamId} numberId={numberId} />}</SmsAvailability>
       : <p>{t('selectTeamFirst')}</p>}

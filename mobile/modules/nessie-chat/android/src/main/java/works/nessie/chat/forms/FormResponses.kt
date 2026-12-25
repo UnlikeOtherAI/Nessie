@@ -10,7 +10,7 @@ import works.nessie.ui.*
 internal fun FormSubmissions(session: PageSession, path: String, form: JSONObject, actions: PageActions) {
     val uriHandler = LocalUriHandler.current
     fun label(key: String) = formsCopy(session, "submissions.$key")
-    val failure = formsCopy(session, "loadFailedOne")
+    val failure = label("loadFailed")
     val base = "$path/submissions"
     var filter by remember { mutableStateOf("all") }
     var search by remember { mutableStateOf("") }
@@ -41,7 +41,11 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
         session.get(clientMarketingQuery(base, "filter" to filter, "q" to query, "cursor" to cursor))
     }
     ClientMarketingChoice(label("filterLabel"), filter,
-        listOf("all", "unread", "marketing").map { it to label("filters.$it") }) {
+        listOf("all", "unread", "marketing").map { value ->
+            val counts = read.value?.obj("meta")?.optJSONObject("counts")
+            val suffix = if (value == "all" || counts == null) "" else " (${counts.optInt(value)})"
+            value to label("filters.$value") + suffix
+        }) {
         filter = it
         selected = null
     }
@@ -60,11 +64,33 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
     }
     val data = read.value
     val rows = (previous + data?.rows("submissions").orEmpty()).distinctBy { it.id }
-    if (data != null && rows.isEmpty()) NessieEmptyState(label("empty"))
+    if (data != null && rows.isEmpty()) {
+        NessieEmptyState(label(if (form.obj("counts").optInt("total") == 0) "nobodyYet" else "empty"))
+    }
+    val total = data?.obj("meta")?.optInt("total") ?: 0
+    if (rows.isNotEmpty()) PageNote(if (rows.size < total) {
+        session.copy.text("ClientsForms", "submissions.showing", "shown" to rows.size, "total" to total)
+    } else formsCount(session, "submissions.count", total))
+    val message = form.rows("fields").firstOrNull { it.text("kind") == "textarea" }?.text("tag").orEmpty()
     NessieSection {
-        for (row in rows) ClientMarketingLink(row.clientMarketingLabel(), row.text("email")) {
-            selected = row
-            if (row.isNull("readAt")) markRead(row.id)
+        for (row in rows) key(row.id) {
+            val marketing = row.text("marketing").takeUnless { it == "none" }.orEmpty()
+            NessieListRow(
+                row.clientMarketingLabel(),
+                subtitle = listOfNotNull(
+                    row.text("email").takeIf { it.isNotBlank() && it != row.clientMarketingLabel() },
+                    row.obj("values").text(message).takeIf { it.isNotBlank() },
+                    session.copy.date(row.text("createdAt")),
+                    if (marketing.isEmpty()) null else label("marketing.$marketing"),
+                ).joinToString("\n"),
+                subtitleLines = 5,
+                isEmphasized = row.isNull("readAt"),
+                accessory = NessieRowAccessory.Chevron,
+                onClick = {
+                    selected = row
+                    if (row.isNull("readAt")) markRead(row.id)
+                },
+            )
         }
     }
     val next = data?.obj("meta")?.text("nextCursor").orEmpty()
@@ -78,6 +104,13 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
         val rowPath = "$base/${segment(row.id)}"
         NessiePageHeader(row.clientMarketingLabel(), subtitle = row.text("email"))
         PageNote(session.copy.date(row.text("createdAt")))
+        val marketing = row.text("marketing")
+        if (marketing.isNotEmpty() && marketing != "none") PageNote(label("marketing.$marketing"))
+        val flags = row.optJSONArray("flags")
+        for (index in 0 until (flags?.length() ?: 0)) PageNote(label("flags." + flags!!.optString(index)))
+        val origin = row.text("pageOrigin")
+        PageNote(if (origin.isNotEmpty()) session.copy.text("ClientsForms", "submissions.from.site", "origin" to origin)
+        else label("from." + row.text("source")))
         if (failedReceipt == row.id) {
             PageButton(session.copy("Retry"), actions.busy == null) { markRead(row.id) }
         }
@@ -113,7 +146,7 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
         cancelTitle = formsCopy(session, "actions.cancel"),
         onDismiss = { remove = null },
         onConfirm = {
-            if (target != null) actions.submit("remove", failure) {
+            if (target != null) actions.form(session, false, "remove") {
                 session.exchange("$base/${segment(target.id)}", "DELETE", clientMarketingBody("delete" to true))
                 remove = null
                 selected = null

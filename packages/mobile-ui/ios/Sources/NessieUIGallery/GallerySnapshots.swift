@@ -1,7 +1,6 @@
 import NessieUI
 import SwiftUI
 import UIKit
-import WebKit
 
 /// Device size class and viewport dimensions used when exporting gallery snapshots.
 public enum NessieSnapshotFormFactor: String, CaseIterable, Sendable {
@@ -109,41 +108,16 @@ public enum NessieGallerySnapshots {
     }
     show(window.rootViewController, in: window, size: size)
     try? await Task.sleep(nanoseconds: 600_000_000)
-    let documents = await documentSnapshots(in: window)
     let format = UIGraphicsImageRendererFormat()
     format.scale = 2
     let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
       if !window.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: true) {
         window.layer.render(in: context.cgContext)
       }
-      for (frame, document) in documents { document.draw(in: frame) }
     }
     window.isHidden = true
     window.rootViewController = nil
     return image
-  }
-
-  // WebKit paints in a separate process. A UIKit hierarchy snapshot can capture
-  // just the backing layer, even after the surrounding SwiftUI page has settled.
-  private static func documentSnapshots(in window: UIWindow) async -> [(CGRect, UIImage)] {
-    var views: [UIView] = [window]
-    var documents: [(CGRect, UIImage)] = []
-    while let view = views.popLast() {
-      guard !view.isHidden, view.alpha > 0 else { continue }
-      guard let browser = view as? WKWebView else {
-        views.append(contentsOf: view.subviews)
-        continue
-      }
-      let frame = browser.convert(browser.bounds, to: window)
-      guard window.bounds.contains(frame), !frame.isEmpty else { continue }
-      for _ in 0..<60 where browser.isLoading {
-        try? await Task.sleep(for: .milliseconds(100))
-      }
-      if let image = try? await browser.takeSnapshot(configuration: nil) {
-        documents.append((frame, image))
-      }
-    }
-    return documents
   }
 
   private static func show(_ host: UIViewController?, in window: UIWindow, size: CGSize) {

@@ -49,6 +49,7 @@ private val pages = listOf(
     GalleryPage("marks", "Marks", "Pills, badges, chips, avatars") { MarksPage() },
     GalleryPage("inputs", "Inputs", "Fields, selects, tabs, steppers, dates") { InputsPage() },
     GalleryPage("lists", "Lists", "Sections and every kind of row") { ListsPage() },
+    GalleryPage("charts", "Charts and canvases", "Charts, calendars, spreadsheets, diagrams") { ChartsPage() },
     GalleryPage("containers", "Containers", "Cards, notices, stats, steps, timelines") { ContainersPage() },
     GalleryPage("states", "States and paging", "Empty, error, loading, load more, pager, saving") { StatesPage() },
     GalleryPage("screens", "Bars and sheets", "Top bar, tab bar, bottom bar, sheet, select sheet") { ScreensPage() },

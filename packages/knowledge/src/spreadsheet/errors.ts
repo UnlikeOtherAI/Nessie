@@ -1,4 +1,4 @@
-import { SPREADSHEET_ERROR_CODES, type SpreadsheetAppliedBatch } from '@nessie/schemas'
+import { SPREADSHEET_EDIT_ERROR_CODES, SPREADSHEET_ERROR_CODES, type SpreadsheetAppliedBatch } from '@nessie/schemas'
 import { SpreadsheetEngineError } from '@nessie/spreadsheet'
 
 // Re-exported so a caller that already depends on this package can map an
@@ -98,3 +98,30 @@ export const invalidRequest = (
   details: Record<string, unknown> = {},
 ): SpreadsheetServiceError =>
   new SpreadsheetServiceError('SPREADSHEET_INVALID_REQUEST', 400, message, details)
+
+/** This person has nothing of their own left to undo, or to redo, on this page. */
+export const nothingToUndo = (pageId: string): SpreadsheetServiceError =>
+  new SpreadsheetServiceError(
+    SPREADSHEET_EDIT_ERROR_CODES.nothingToUndo,
+    409,
+    'There is nothing to undo or redo here',
+    { pageId },
+  )
+
+/**
+ * The grid moved under the change since. Its inverse names cells by position,
+ * so applying it now would write into somebody else's rows.
+ */
+export const undoBlocked = (pageId: string): SpreadsheetServiceError =>
+  new SpreadsheetServiceError(
+    SPREADSHEET_EDIT_ERROR_CODES.undoBlocked,
+    409,
+    'Somebody changed the rows, columns or sheets since, so this cannot be undone',
+    { pageId },
+  )
+
+export const editRefused = (
+  code: keyof typeof SPREADSHEET_EDIT_ERROR_CODES,
+  message: string,
+): SpreadsheetServiceError =>
+  new SpreadsheetServiceError(SPREADSHEET_EDIT_ERROR_CODES[code], 400, message)

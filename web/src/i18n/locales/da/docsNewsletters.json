@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Vælg farver og skrifttyper",
     "text": [
-      "Et åbent design viser sine skriftpar i en række over mailen og sine farveskemaer som en kolonne af prikker til højre. Tryk på et for at se mailen skifte. <strong>Billeder</strong> skifter branche, og på en bred skærm viser <strong>Desktop</strong> og <strong>Telefon</strong> mailen i en af de to bredder. <strong>Alle designs</strong> går tilbage til listen."
+      "Et åbent design viser sine skriftpar i en række over mailen og sine farveskemaer som en kolonne af prikker til højre. Tryk på et for at se mailen skifte. <strong>Billeder</strong> skifter branche, og på en bred skærm viser <strong>Desktop</strong> og <strong>Telefon</strong> mailen i en af de to bredder. <strong>Alle designs</strong> går tilbage til listen. I apps til iPhone, iPad og Android vælger du i stedet på listerne <strong>Farver</strong> og <strong>Skrifttyper</strong> over mailen."
     ],
     "figure": {
       "alt": "Et nyhedsbrevsdesign åbnet stort med fire skriftpar over sig, seks farveprikker ved højre kant og en knap Brug dette design.",
@@ -94,8 +94,8 @@
     "text": [
       "Editoren har 31 blokke i seks grupper. Træk en ind i mailen, eller tryk på den for at tilføje den efter den valgte blok. Vælg en blok i mailen for at ændre dens ord og indstillinger.",
       "Markér ord i en tekstblok, og brug værktøjslinjen til at formatere dem eller tilføje et link.",
-      "På telefonen kan du rulle til siden i computervisningen for at se hele mailen.",
-      "Hvis automatisk lagring på Android mislykkes, efter du har trykket på Tilbage, kan du prøve igen, kassere ændringerne eller redigere videre.",
+      "I telefonens browser kan du stryge til siden i computervisningen for at se mailen i fuld bredde. I apps til iPhone, iPad og Android viser <strong>Desktop</strong> hele bredden, formindsket så den passer.",
+      "I apps til iPhone, iPad og Android redigerer du direkte i mailen. Tryk på en blok for at vælge den, og skriv i overskrifter, tekst og knapper, hvor de står. Plusset over eller under en valgt blok tilføjer en ny der. Hold på en blok, og træk den for at flytte den, eller brug linjen nederst på skærmen: <strong>Fortryd</strong>, <strong>Gentag</strong>, <strong>Flyt op</strong>, <strong>Flyt ned</strong> og <strong>Redigér</strong> til blokkens indstillinger. Linjens menu duplikerer eller fjerner blokken og flytter den ind i kortet, kolonnerne eller båndet ved siden af. <strong>Disposition</strong> viser alle blokke, og når du trykker på en, åbnes dens indstillinger.",
       "Hvis en anden har redigeret kladden, kan du hente den nyere version. Bekræft kun, hvis du vil kassere dine ændringer, der ikke er gemt.",
       "Hvis dit team endnu ikke har valgt en billedmappe, kan du åbne nyhedsbrevets indstillinger fra editoren og vælge en."
     ],
@@ -178,7 +178,7 @@
       "Gå til <strong>Nyhedsbrev</strong> › <strong>Tilmeldingsformularer</strong>, og tryk på <strong>Ny tilmeldingsformular</strong>.",
       "Vælg den liste, folk tilmelder sig under <strong>Folk tilmelder sig</strong> — eller lad formularen have sin egen nye liste — og <strong>Sprog</strong>. Tryk på <strong>Opret formular</strong>.",
       "På fanen <strong>Formular</strong> skriver du, hvad formularen siger, tilføjer et felt til for- eller efternavn, hvis du vil have det, vælger et <strong>Udseende</strong> og vælger den postkasse, bekræftelsesmailen kommer fra.",
-      "Under <strong>Føj til din side</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, eller deler <strong>Link til formularen</strong>, som Nessie hoster. På Android kan du også dele det offentliggjorte link fra denne skærm."
+      "Under <strong>Føj til din side</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, eller deler <strong>Link til formularen</strong>, som Nessie hoster."
     ],
     "after": [
       "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen.",

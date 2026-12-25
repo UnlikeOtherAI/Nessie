@@ -42,6 +42,12 @@ const batchPayload = () => ({
   summary: { structuralKind: null, sheetIndexes: [0], cellCount: 1, touched: [] },
 })
 
+const typedPayload = () => ({
+  clientOpId: randomUUID(),
+  baseSeq: 0,
+  operations: [{ kind: 'setCells', sheet: 0, row: 3, column: 2, values: [['typed']] }],
+})
+
 dbTest('the permission matrix matches the kind`s siblings, read for read and write for write', async () => {
   const fixture = await seedSpreadsheetRoutes('sheet-permissions')
   try {
@@ -60,12 +66,22 @@ dbTest('the permission matrix matches the kind`s siblings, read for read and wri
       { name: 'reader catches up', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops?afterSeq=0` } },
       { name: 'reader reads a range', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/range?a1=A1` } },
       { name: 'reader finds', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/find?q=anything` } },
+      { name: 'reader reads the layout', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/layout` } },
+      { name: 'reader reads a window', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/window?sheet=0&a1=A1:F40` } },
+      { name: 'reader reads a column`s values', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/column-values?sheet=0&a1=A1:A40` } },
+      { name: 'a column past the grid is a bad request', actor: 'reader', expect: 400, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/window?sheet=0&a1=ZZZ1` } },
+      { name: 'outsider cannot read a window', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/window?sheet=0&a1=A1` } },
       { name: 'reader exports', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=csv` } },
       { name: 'outsider cannot export', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=csv` } },
 
       // Write: the space's write grant.
       { name: 'member writes a batch', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`, payload: batchPayload() } },
       { name: 'reader cannot write a batch', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`, payload: batchPayload() } },
+      { name: 'member sends a typed change', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/edits`, payload: typedPayload() } },
+      { name: 'reader cannot send a typed change', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/edits`, payload: typedPayload() } },
+      { name: 'member undoes it', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/undo`, payload: { clientOpId: randomUUID(), direction: 'undo' } } },
+      { name: 'the owner has nothing of their own to undo', actor: 'owner', expect: 409, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/undo`, payload: { clientOpId: randomUUID(), direction: 'undo' } } },
+      { name: 'reader cannot undo', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/undo`, payload: { clientOpId: randomUUID(), direction: 'undo' } } },
       { name: 'reader cannot restructure', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/structure`, payload: { action: { op: 'axis', action: { kind: 'insertRows', sheet: 0, row: 1, count: 1 } } } } },
       { name: 'reader cannot replace', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/replace`, payload: { query: 'x', replacement: 'y' } } },
       { name: 'reader cannot set a filter', actor: 'reader', expect: 403, request: { method: 'PUT', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/filters/0`, payload: { range: { r0: 1, c0: 1, r1: 2, c1: 2 }, columns: {}, hiddenRows: [], appliedAtSeq: '0' } } },
@@ -258,6 +274,36 @@ dbTest('presence leave is published, and needs the clientId that is leaving', as
     assert.deepEqual(fixture.published[0]?.data, {
       resourceId: pageId, clientId: 'pane-7', participantKey: `user:${fixture.ids.owner}`,
     })
+  } finally {
+    await fixture.teardown()
+  }
+})
+
+dbTest('replacing one match leaves the others alone', async () => {
+  const fixture = await seedSpreadsheetRoutes('sheet-replace-one')
+  try {
+    const pageId = await createSpreadsheetVia(fixture, 'owner')
+    const base = `/api/v1/knowledge/pages/${pageId}/spreadsheet`
+    await fixture.request('owner', {
+      method: 'POST',
+      url: `${base}/edits`,
+      payload: {
+        clientOpId: randomUUID(),
+        baseSeq: 0,
+        operations: [{ kind: 'setCells', sheet: 0, row: 1, column: 1, values: [['old'], ['old']] }],
+      },
+    })
+    const replaced = await fixture.request('owner', {
+      method: 'POST',
+      url: `${base}/replace`,
+      payload: { query: 'old', replacement: 'new', sheet: 0, all: false, selection: { r0: 2, c0: 1, r1: 2, c1: 1 } },
+    })
+    assert.equal((replaced.json() as { data: { applied: number } }).data.applied, 1)
+    const window = await fixture.request('owner', { method: 'GET', url: `${base}/window?sheet=0&a1=A1:A2` })
+    assert.deepEqual(
+      (window.json() as { data: { cells: { value: string }[] } }).data.cells.map((cell) => cell.value),
+      ['old', 'new'],
+    )
   } finally {
     await fixture.teardown()
   }

@@ -87,7 +87,7 @@ internal fun PageSession.ledgerCoverage(row: JSONObject) = ledger("closeCoverage
 
 private fun PageSession.ledgerSubtitle(row: JSONObject) = listOfNotNull(
     row.text("date"), row.text("memo"), row.optJSONObject("account")?.let(::ledgerName),
-    row.optJSONObject("closeCoverage")?.let { ledgerCoverage(it) }, row.text("actorId"), row.text("recordedAt")
+    row.optJSONObject("closeCoverage")?.let { ledgerCoverage(it) }, copy.date(row.text("recordedAt"))
 ).filter { it.isNotEmpty() }.joinToString(" · ")
 
 @Composable
@@ -109,8 +109,7 @@ internal fun LedgerJournal(scope: LedgerScope, id: String) {
         NessieSection(title = session.ledgerEvent(row)) {
             NessieValueRow(session.ledger("effectiveDate"), row.text("date"))
             NessieValueRow(session.ledger("memo"), row.text("memo"))
-            NessieValueRow(session.ledger("recorded"), row.text("recordedAt"))
-            NessieValueRow(session.ledger("actor"), row.text("actorId"))
+            NessieValueRow(session.ledger("recorded"), session.copy.date(row.text("recordedAt")))
             row.optJSONObject("priorPeriodSource")?.let { source ->
                 NessieValueRow(session.ledger("sourceDate"), source.text("sourceDate"))
                 NessieValueRow(session.ledger("priorPeriodReason"), source.text("reason"))
@@ -131,6 +130,7 @@ private fun Reversal(scope: LedgerScope, id: String, valid: () -> Boolean) {
     var expanded by remember { mutableStateOf(false) }
     var date by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf("") }
+    FinanceUnsaved(date.isNotEmpty() || reason.isNotEmpty())
     val session = scope.session
     NessiePageMargin {
         NessieDisclosure(session.ledger("reverseJournal"), expanded, { expanded = it }) {
@@ -155,6 +155,6 @@ internal fun LedgerLines(session: PageSession, lines: List<JSONObject>, money: J
         }
     }
     if (sources.isNotEmpty()) NessieSection(title = session.ledger("sources")) {
-        for (source in sources) NessieValueRow(session.ledger(source.text("kind")), source.id)
+        for (source in sources) NessieListRow(session.ledger(source.text("kind")))
     }
 }

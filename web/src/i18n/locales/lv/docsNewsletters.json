@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Izvēlieties tā krāsas un fontus",
     "text": [
-      "Atvērtais dizains rāda fontu pārus rindā virs e-pasta, un krāsu shēmas kā punktu kolonnu pa labi. Nospiediet vienu, lai redzētu e-pasta maiņu. <strong>Attēli</strong> maina nozari, un platākā ekrānā <strong>Dators</strong> un <strong>Tālrunis</strong> rāda e-pastu vienā no platumiem. <strong>Visi dizaini</strong> atgriež sarakstā."
+      "Atvērtais dizains rāda fontu pārus rindā virs e-pasta, un krāsu shēmas kā punktu kolonnu pa labi. Nospiediet vienu, lai redzētu e-pasta maiņu. <strong>Attēli</strong> maina nozari, un platākā ekrānā <strong>Dators</strong> un <strong>Tālrunis</strong> rāda e-pastu vienā no platumiem. <strong>Visi dizaini</strong> atgriež sarakstā. iPhone, iPad un Android lietotnēs tā vietā izvēlieties no sarakstiem <strong>Krāsas</strong> un <strong>Fonti</strong> virs e-pasta."
     ],
     "figure": {
       "alt": "Atvērts jaunumu vēstules dizains: virs tā četri fontu pāri, labajā malā sešas krāsu pogas un poga Izmantot šo dizainu.",
@@ -94,8 +94,8 @@
     "text": [
       "Redaktorā ir 31 bloks sešās grupās. Ievelciet bloku e-pastā vai nospiediet to, lai pievienotu pēc atlasītā bloka. Atlasiet bloku e-pastā, lai mainītu tā vārdus un iestatījumus.",
       "Teksta blokā atlasiet vārdus un izmantojiet rīkjoslu, lai tos formatētu vai pievienotu saiti.",
-      "Tālrunī pavelciet datora priekšskatījumu uz sāniem, lai redzētu e-pastu visā platumā.",
-      "Ja Android ierīcē pēc pieskaršanās pogai Atpakaļ automātiskā saglabāšana neizdodas, varat mēģināt vēlreiz, atmest izmaiņas vai turpināt rediģēšanu.",
+      "Tālruņa pārlūkā pavelciet datora priekšskatījumu uz sāniem, lai redzētu e-pastu visā platumā. iPhone, iPad un Android lietotnēs <strong>Dators</strong> rāda visu platumu, samazinātu, lai ietilptu ekrānā.",
+      "iPhone, iPad un Android lietotnēs rediģējat tieši e-pastu. Pieskarieties blokam, lai to atlasītu, un rakstiet virsrakstos, tekstā un pogās turpat, kur tie atrodas. Pluszīme virs atlasītā bloka vai zem tā pievieno tur jaunu bloku. Lai bloku pārvietotu, turiet to un velciet vai izmantojiet joslu ekrāna apakšā: <strong>Atsaukt</strong>, <strong>Atcelt atsaukšanu</strong>, <strong>Pārvietot augšup</strong>, <strong>Pārvietot lejup</strong> un <strong>Rediģēt</strong> bloka iestatījumiem. Joslas izvēlnē bloku var dublēt, noņemt vai pārvietot uz blakus esošo kartīti, kolonnām vai joslu. <strong>Struktūra</strong> uzskaita visus blokus, un, pieskaroties blokam, atveras tā iestatījumi.",
       "Ja kāds cits ir rediģējis melnrakstu, ielādējiet jaunāko versiju. Apstipriniet tikai tad, ja vēlaties atmest nesaglabātās izmaiņas.",
       "Ja komanda vēl nav izvēlējusies attēlu mapi, redaktorā atveriet jaunumu vēstules iestatījumus un izvēlieties mapi."
     ],
@@ -178,7 +178,7 @@
       "Dodieties uz <strong>Jaunumu vēstule</strong> › <strong>Reģistrācijas veidlapas</strong> un nospiediet <strong>Jauna reģistrācijas veidlapa</strong>.",
       "Izvēlieties sarakstu, kuram cilvēki pievienojas sadaļā <strong>Cilvēki pievienojas</strong> — vai ļaujiet veidlapai izveidot savu jaunu sarakstu — un <strong>Valodu</strong>. Nospiediet <strong>Izveidot veidlapu</strong>.",
       "Cilnē <strong>Veidlapa</strong> uzrakstiet, ko veidlapa saka, pievienojiet vārda vai uzvārda lauku, ja vēlaties, izvēlieties <strong>Izskatu</strong> un izvēlieties pastkasti, no kuras nāk apstiprinājuma e-pasts.",
-      "Sadaļā <strong>Pievienot savai vietnei</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet to savā tīmekļa vietnē vai dalieties ar <strong>Saiti uz veidlapu</strong>, ko mitina Nessie. Android ierīcē publicēto saiti varat kopīgot arī šajā ekrānā."
+      "Sadaļā <strong>Pievienot savai vietnei</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet to savā tīmekļa vietnē vai dalieties ar <strong>Saiti uz veidlapu</strong>, ko mitina Nessie."
     ],
     "after": [
       "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz.",

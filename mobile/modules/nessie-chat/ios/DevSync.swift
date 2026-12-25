@@ -81,6 +81,16 @@ enum DevSync {
     return row.devReplacing(values)
   }
 
+  /// The catalogue key for why a computer's T3 Code could not be read, from the code the server
+  /// sends with its English sentence. A code with no words of its own, or no code, says the general one.
+  static func bridgeReason(_ code: String) -> String {
+    let words = [
+      "bridge_unavailable": "unavailable", "t3_offline": "offline", "disabled": "disabled",
+      "bridge_timeout": "timeout", "bridge_busy": "busy", "bridge_disconnected": "changed", "not_found": "missing"
+    ]
+    return "native.bridge." + (words[code] ?? "failed")
+  }
+
   static func refresh(_ prior: ChatValue?, _ next: ChatValue, path: String) -> ChatValue {
     guard let prior else { return next }
     if path.hasSuffix("/log") {
@@ -117,7 +127,8 @@ enum DevSync {
       prior["environmentId"] == next["environmentId"], prior["threadId"] == next["threadId"] else { return next }
     let next = next.devReplacing(["expandedItems": prior["expandedItems"]])
     if !next["bridgeReady"].yes, !next["bridgeError"].text.isEmpty, next["messages"].items.isEmpty {
-      return prior.devDisplay.devReplacing(["bridgeError": next["bridgeError"]])
+      return prior.devDisplay.devReplacing(["bridgeError": next["bridgeError"],
+                                            "bridgeErrorCode": next["bridgeErrorCode"]])
     }
     if next["snapshotSequence"] != .null, prior["snapshotSequence"].count > next["snapshotSequence"].count {
       return prior.devDisplay

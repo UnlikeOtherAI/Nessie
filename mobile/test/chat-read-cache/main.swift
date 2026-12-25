@@ -81,6 +81,7 @@ func checkPolicy() {
     ("GET", "/api/v1/executors/00000000-0000-4000-8000-000000000001/coding-sessions"),
     ("GET", "/api/v1/dev/builds"),
     ("GET", "/api/v1/knowledge/pages/00000000-0000-4000-8000-000000000001/public-link"),
+    ("GET", "/api/v1/knowledge/pages/00000000-0000-4000-8000-000000000001/live-draft"),
     ("GET", "/api/auth/refresh"),
     ("GET", "/api/v1/messaging/events/stream"),
     ("GET", "/api/v1/messaging/search?q=hi"),
@@ -162,6 +163,33 @@ func checkChatReadCacheAndDiskPersistence() {
   relaunched.clearAllDisk()
   relaunched.flushDiskForTesting()
   precondition(relaunched.record(scope: scopeB, path: "/api/v1/tasks/projects") == nil)
+
+  // keepOnly() leaves the signed-in person's teams. What another account or a lost team had read goes
+  // from memory and disk, and a late answer cannot put it back.
+  let spelled = ChatReadCache.scope(origin: "https://t1.org.nessie.works", user: "u1", organization: "o1", team: "t1")
+  precondition(spelled == scopeA)
+  let path = "/api/v1/tasks/projects"
+  let shared = ChatReadCache(diskDirectory: tempDir)
+  shared.store(scope: scopeA, generation: "gen-a", path: path, value: projects, now: 300)
+  shared.store(scope: scopeB, generation: "gen-b", path: path, value: projectsB, now: 300)
+  shared.flushDiskForTesting()
+  // A cold start that opens team A: B was read in an earlier run and is only on disk.
+  let next = ChatReadCache(diskDirectory: tempDir)
+  let late = next.currentEpoch()
+  next.keepOnly([scopeA])
+  precondition(next.record(scope: scopeA, path: path)?.value == projects)
+  precondition(next.record(scope: scopeB, path: path) == nil)
+  next.store(scope: scopeB, generation: "gen-b", path: path, value: projectsB, now: 400)
+  next.store(scope: scopeA, generation: "gen-a", path: path, value: projectsB, now: 400, expectedEpoch: late)
+  next.flushDiskForTesting()
+  precondition(next.record(scope: scopeB, path: path) == nil)
+  precondition(next.record(scope: scopeA, path: path)?.value == projects)
+  let reopened = ChatReadCache(diskDirectory: tempDir)
+  precondition(reopened.record(scope: scopeB, path: path) == nil)
+  precondition(reopened.record(scope: scopeA, path: path)?.value == projects)
+  // Nobody is signed in.
+  next.keepOnly([])
+  precondition(ChatReadCache(diskDirectory: tempDir).record(scope: scopeA, path: path) == nil)
 
   // Privacy-sensitive Finance, Admin, and auth/stream endpoints are never cached.
   cache.store(scope: scopeA, generation: "gen-a", path: "/api/v1/finance/terms/status", value: projects, now: 100)

@@ -100,7 +100,7 @@
   "files": {
     "title": "Ficheiros e imagens remotas",
     "items": [
-      "Abra um anexo para o pré-visualizar. No iPhone e iPad abre na Vista Rápida; no Android, no visualizador do sistema.",
+      "Abra um anexo para o pré-visualizar. Nas apps para telemóvel, o som e o vídeo são reproduzidos dentro do Nessie. Os outros ficheiros abrem na Vista Rápida no iPhone e no iPad; no Android, um ficheiro que o Nessie não consegue mostrar abre noutra app.",
       "Transfira o ficheiro ou escolha <strong>Guardar nos Documentos</strong> para pôr uma cópia numa pasta em <documents>Documentos</documents>.",
       "As imagens remotas em mensagens de outras pessoas são bloqueadas para o remetente não saber que abriu a mensagem; escolha <strong>Carregar imagens</strong> se confiar nele. As suas próprias mensagens enviadas mostram sempre as imagens."
     ]
@@ -141,7 +141,7 @@
     "title": "No telemóvel e no computador",
     "items": [
       "iPhone e iPad: ecrãs de correio nativos com gestos de deslizar e Vista Rápida. O iPad mostra menu, lista e mensagem lado a lado.",
-      "Android: ecrãs nativos com deslizar e anular, lista e mensagem lado a lado em ecrãs largos, e o visualizador e gravação de ficheiros do sistema.",
+      "Android: ecrãs nativos com deslizar e anular, lista e mensagem lado a lado em ecrãs largos, e o ecrã do próprio sistema para guardar ficheiros.",
       "Aplicação de computador: um menu <strong>Mail</strong> com atalhos para novo e-mail, responder, responder a todos, arquivar e sincronizar todas as caixas."
     ]
   },

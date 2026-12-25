@@ -26,7 +26,8 @@ const documentSize = (value: string | null): string => {
 }
 
 const card = (document: EmailDocumentTarget, title: string): string => {
-  const kind = document.viewer === 'pdf' ? 'PDF' : document.viewer === 'video' ? 'Video' : 'Document'
+  const kind = document.viewer === 'pdf' ? 'PDF' : document.viewer === 'video' ? 'Video'
+    : document.viewer === 'html' ? 'Web page' : 'Document'
   const size = documentSize(document.sizeBytes)
   return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
     + 'style="border:1px solid #808080;"><tr><td style="padding:12px;">'

@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -33,17 +34,35 @@ internal fun FrozenMail(
     }
     FrozenMailField(t("Subject"), draft.text("subject"))
     NessieDivider()
-    if (formatted) NessieHTMLPreview(draft.text("html"), onRendered = onRendered)
+    // Remote images stay blocked (reveal off) until the person allows them, exactly as the old preview.
+    if (formatted) NativeEmailBody(session, draft.text("html"), onRendered = onRendered)
     else NessieText(draft.text("text"), selectable = true)
-    draft.rows("attachments").forEach { file ->
-        val name = file.text("filename").ifBlank { file.text("name") }
-        if (name.isNotBlank()) NessieText(name, selectable = true)
-    }
+    FrozenMailFiles(session, draft.rows("attachments"))
     val disclosures = draft.cardStrings("externalDisclosureSources").filter(String::isNotBlank)
     if (disclosures.isNotEmpty()) {
-        NessieText(t("This reply also used material the mailbox owner cannot access:"), role = NessieTextRole.BodyStrong)
+        NessieText(
+            t("This reply also used material the mailbox owner cannot access:"), role = NessieTextRole.BodyStrong,
+        )
         for (source in disclosures) NessieText(source, selectable = true)
     }
+}
+
+/** Whoever approves an email may open what leaves with it first. */
+@Composable
+private fun FrozenMailFiles(session: PageSession, files: List<JSONObject>) {
+    if (files.isEmpty()) return
+    val actions = rememberActions()
+    val save = rememberMailFileSaver(session, actions)
+    for (file in files) {
+        val name = file.text("name").ifBlank { file.text("filename") }
+        val path = file.text("downloadUrl")
+        if (name.isBlank()) continue
+        if (path.startsWith("/api/attachments/")) key(file.id) {
+            PageAttachment(session, actions, name, path, file.attachmentContentType(), save,
+                sizeBytes = file.optLong("sizeBytes", -1))
+        } else NessieAttachmentPill(name)
+    }
+    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
 }
 
 @Composable

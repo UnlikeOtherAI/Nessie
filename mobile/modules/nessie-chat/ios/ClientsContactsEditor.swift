@@ -64,7 +64,7 @@ struct ContactsRecordEditor: View {
       catalog = try await api.get(source.profile + "/catalog")
       if contact == .null { lists = try await api.get("/api/v1/comms/contact-lists")["lists"].items }
       schema = try await api.get(source.base + "/schema")
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = contactsRefusal(error, "contacts.loadFailed") }
   }
   @MainActor func finish() async {
     guard !busy && !created.isEmpty else { return }
@@ -78,7 +78,7 @@ struct ContactsRecordEditor: View {
         try await api.get("/api/v1/comms/contact-lists/" + contactsID(selectedList) + "/members","POST",["recordIds":[created]])
       }
       close("/comms/customers/" + [scope.provider,scope.team,created].map(contactsID).joined(separator:"/"))
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = contactsRefusal(error, "contacts.unavailable") }
   }
   func assignAddresses(_ id: String) async throws {
     let path = "/api/v1/comms/contacts/" + contactsID(contact.id)
@@ -100,6 +100,7 @@ struct ContactsDestinationList: View {
   let lists: [ChatValue]
   @Binding var selected: String
   @Binding var busy: Bool
+  var made: (ChatValue) -> Void = { _ in }
   @State private var added: [ChatValue] = []
   @State private var name = ""
   @State private var asking = false
@@ -124,8 +125,11 @@ struct ContactsDestinationList: View {
           defer { busy = false }
           do {
             let row = try await api.get("/api/v1/comms/contact-lists","POST",["name":name.trimmingCharacters(in:.whitespacesAndNewlines)])
-            added.append(row); selected = row.id
-          } catch { self.error = error.localizedDescription }
+            added.append(row); selected = row.id; made(row)
+          } catch {
+            let taken = (error as? ChatFailure)?.code == "CONTACT_LIST_NAME_TAKEN"
+            self.error = contactsText(taken ? "add.errors.listTaken" : "add.errors.list")
+          }
         }
       }.disabled(name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || name.count > 120)
     }

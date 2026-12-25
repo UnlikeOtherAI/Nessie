@@ -1,5 +1,12 @@
-import { SPREADSHEET_ERROR_CODES, SPREADSHEET_MAX_COLUMNS, SPREADSHEET_MAX_ROWS, columnIndexToLabel } from '@nessie/schemas'
+import {
+  SPREADSHEET_ERROR_CODES,
+  SPREADSHEET_MAX_COLUMNS,
+  SPREADSHEET_MAX_ROWS,
+  columnIndexToLabel,
+  type SpreadsheetSelection,
+} from '@nessie/schemas'
 
+import { rangeContains } from './a1.js'
 import { SpreadsheetEngineError } from './engine.js'
 
 // Copy semantics, the way Excel and Google Sheets keep them: a formula moved by
@@ -272,8 +279,19 @@ function shiftRangeToken(token: RangeToken, raw: string, options: ShiftFormulaOp
  * too — a cell we cannot read is a cell we must not rewrite.
  */
 export function shiftFormula(formula: string, options: ShiftFormulaOptions): string {
-  if (!isFormula(formula)) return formula
   if (options.dr === 0 && options.dc === 0 && !options.sheetNames) return formula
+  return rewriteReferences(formula, options, (token, raw) => isReference(token)
+    ? shiftReferenceToken(token, raw, options)
+    : shiftRangeToken(token, raw, options))
+}
+
+/** Splice every reference of `formula` through `rewrite` and leave the rest of the text alone. */
+function rewriteReferences(
+  formula: string,
+  options: TokenizeOptions,
+  rewrite: (token: ReferenceToken | RangeToken, raw: string) => string,
+): string {
+  if (!isFormula(formula)) return formula
   let tokens: MarkedToken[]
   try {
     tokens = tokenizeFormula(formula, options)
@@ -287,11 +305,7 @@ export function shiftFormula(formula: string, options: ShiftFormulaOptions): str
   for (const marked of tokens) {
     if (!isReference(marked.token) && !isRange(marked.token)) continue
     if (marked.start < cursor || marked.end > formula.length || marked.end < marked.start) continue
-    const raw = formula.slice(marked.start, marked.end)
-    const replacement = isReference(marked.token)
-      ? shiftReferenceToken(marked.token, raw, options)
-      : shiftRangeToken(marked.token as RangeToken, raw, options)
-    pieces.push(formula.slice(cursor, marked.start), replacement)
+    pieces.push(formula.slice(cursor, marked.start), rewrite(marked.token, formula.slice(marked.start, marked.end)))
     cursor = marked.end
   }
   pieces.push(formula.slice(cursor))
@@ -312,4 +326,55 @@ export function shiftFormulaForMove(
   options: TokenizeOptions & { sheetNames?: readonly string[] } = {},
 ): string {
   return shiftFormula(formula, { ...options, dr: toRow - fromRow, dc: 0 })
+}
+
+export interface MovedCells {
+  /** The cells that move, and the sheet they leave. */
+  from: { sheet: string; range: SpreadsheetSelection }
+  /** The sheet they arrive on, and how far they went. */
+  to: { sheet: string; dr: number; dc: number }
+}
+
+export interface MoveReferencesOptions extends TokenizeOptions, MovedCells {
+  /** The sheet this formula stands on, and the one it stands on afterwards. */
+  home: { before: string; after: string }
+}
+
+const sameSheet = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
+
+const sheetPrefixFor = (sheet: string): string =>
+  `${/^[\p{L}_][\p{L}\p{N}_]*$/u.test(sheet) ? sheet : `'${sheet.replaceAll("'", "''")}'`}!`
+
+/**
+ * Rewrite `formula` for cells that were cut and pasted elsewhere: a reference to
+ * a cell that moved follows it, `$` or not, and every other one keeps meaning
+ * the cell it meant. A range follows only when all of it moved.
+ *
+ * On one sheet this is the engine's own cut. Between sheets the engine leaves
+ * the sheet's name out, so its formulas read the wrong sheet; here they name it.
+ */
+export function moveReferences(formula: string, options: MoveReferencesOptions): string {
+  const { from, to, home } = options
+  const moved = (cell: ParsedReference): ParsedReference =>
+    ({ ...cell, row: cell.row + to.dr, column: cell.column + to.dc })
+  const place = (raw: string, named: string | null | undefined, corners: ParsedReference[]) => {
+    const sheet = named ?? home.before
+    const follows = sameSheet(sheet, from.sheet)
+      && corners.every((cell) => rangeContains(from.range, cell.row, cell.column))
+    const target = follows ? to.sheet : sheet
+    const prefix = named ? (sameSheet(target, sheet) ? sheetPrefix(raw, named) : sheetPrefixFor(target))
+      : sameSheet(target, home.after) ? '' : sheetPrefixFor(target)
+    return { follows, prefix }
+  }
+  return rewriteReferences(formula, options, (token, raw) => {
+    if (isReference(token)) {
+      const { follows, prefix } = place(raw, token.Reference.sheet, [token.Reference])
+      return prefix + renderCell(follows ? moved(token.Reference) : token.Reference)
+    }
+    const { sheet, left, right } = token.Range
+    const { follows, prefix } = place(raw, sheet, [left, right])
+    if (follows) return `${prefix}${renderCell(moved(left))}:${renderCell(moved(right))}`
+    // Its own spelling stays, `A:A` and `1:3` included; only the sheet's name can be new.
+    return prefix + raw.slice(raw.lastIndexOf('!') + 1)
+  })
 }

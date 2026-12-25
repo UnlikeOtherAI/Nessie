@@ -3,22 +3,53 @@ import SwiftUI
 // MARK: - Lists
 
 private let ticketPageSize = 10
+/// What says a listed ticket may read differently now.
+private let ticketListEvents: Set<String> = ["task.updated", "task.activity", "board.updated"]
+/// What the web rechecks a reference list on. It asks on no timer: only an open row's detail does.
+private let referenceListEvents: Set<String> = ["directory.updated", "agent.updated", "comms.contacts.updated"]
 
 /// The tickets an agent listed, read back as they are now. A ticket this viewer may not see has no row.
 struct TicketsCard: View {
   let card: ChatCardContext
   @State private var page = 0
+  @State private var comparing: Bool?
+  @State private var revision = 0
+  @State private var live = 0
+
+  private var shortlist: String { PersonStore.key("ticket-shortlist." + card.message.id, user: card.api.userID) }
+  private var isComparing: Bool {
+    comparing ?? !(UserDefaults.standard.stringArray(forKey: shortlist) ?? []).isEmpty
+  }
 
   var body: some View {
     let ids = card.metadata["taskListPresentation"]["taskIds"].items.map(\.text)
+    VStack(alignment: .leading, spacing: 6) {
+      if isComparing {
+        TicketCompareCard(card: card, ids: ids, storageKey: shortlist, live: live)
+      } else {
+        paged(ids)
+      }
+      if ids.count > 1 {
+        ChatCardLink(title: L("Compare tickets")) { comparing = !isComparing }
+          .accessibilityAddTraits(isComparing ? .isSelected : [])
+      }
+    }
+    .modifier(ClientsInboxLive(
+      api: card.api, key: card.message.id, interval: nil, events: ticketListEvents
+    ) { live += 1 })
+  }
+
+  private func paged(_ ids: [String]) -> some View {
     let pages = max(1, (ids.count + ticketPageSize - 1) / ticketPageSize)
     let current = min(page, pages - 1)
     let slice = Array(ids[(current * ticketPageSize)..<min(ids.count, (current + 1) * ticketPageSize)])
-    ChatCardResource(
-      api: card.api, path: "/api/v1/tasks?ids=" + slice.joined(separator: ","), twin: card.twin
+    return ChatCardResource(
+      api: card.api, path: "/api/v1/tasks?ids=" + slice.joined(separator: ","), twin: card.twin, revision: live
     ) { tasks in
-      TicketRows(card: card, ids: slice, tasks: tasks.items, page: current, pages: pages) { page = $0 }
-    }.id(current)
+      TicketRows(
+        card: card, ids: slice, tasks: tasks.items, page: current, pages: pages, single: ids.count == 1,
+        refresh: { revision += 1 }, move: { page = $0 })
+    }.id("\(current)-\(revision)")
   }
 }
 
@@ -29,31 +60,9 @@ private struct TicketRows: View {
   let tasks: [ChatValue]
   let page: Int
   let pages: Int
+  let single: Bool
+  let refresh: () -> Void
   let move: (Int) -> Void
-
-  private func status(_ value: String) -> String {
-    switch value {
-    case "inbox": return L("Inbox")
-    case "assigned": return L("Assigned")
-    case "in_progress": return L("In progress")
-    case "review": return L("Review")
-    case "done": return L("Done")
-    case "failed": return L("Failed")
-    case "cancelled": return L("Cancelled")
-    case "awaiting_approval": return L("Awaiting approval")
-    default: return value
-    }
-  }
-
-  private func priority(_ value: String) -> String {
-    switch value {
-    case "low": return L("Low")
-    case "medium": return L("Medium")
-    case "high": return L("High")
-    case "urgent": return L("Urgent")
-    default: return value
-    }
-  }
 
   var body: some View {
     let byID = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -61,18 +70,8 @@ private struct TicketRows: View {
     ChatCardShell {
       ChatCardHeader(title: L("Tickets"))
       ForEach(rows, id: \.id) { task in
-        let title = [task["title"].text, task["purpose"].text].first { !$0.isEmpty } ?? L("Untitled")
-        let project = task["projectId"].text
-        ChatCardDoorway(
-          title: title, detail: status(task["status"].text) + " · " + priority(task["priority"].text),
-          action: {
-            if !project.isEmpty, UUID(uuidString: project) != nil, UUID(uuidString: task.id) != nil {
-              card.navigate("/projects/" + project + "/board?task=" + task.id)
-            } else {
-              card.openInWeb?()
-            }
-          }
-        )
+        TicketLine(card: card, task: task)
+        if single { TicketTriageRow(card: card, task: task, refresh: refresh) }
       }
       if rows.count < ids.count {
         Text(L("Some tickets here are not shown because you do not have access to them."))
@@ -100,7 +99,9 @@ struct RecordListCard: View {
   let card: ChatCardContext
   @State private var page = 0
   @State private var selected: String?
+  @State private var live = 0
   private static let pageSize = 5
+  private static let recheck: (ChatValue) -> TimeInterval? = { _ in 30 }
 
   private var base: String { "/api/v1/messaging/messages/" + card.message.id + "/reference-list" }
 
@@ -113,7 +114,8 @@ struct RecordListCard: View {
   }
 
   var body: some View {
-    ChatCardResource(api: card.api, path: base, twin: card.twin) { rows in
+    // A folder, an agent or a contact can take a row away at any time, so the list asks again when told.
+    ChatCardResource(api: card.api, path: base, twin: card.twin, revision: live) { rows in
       let items = rows.items
       let pages = max(1, (items.count + Self.pageSize - 1) / Self.pageSize)
       let current = min(page, pages - 1)
@@ -143,6 +145,9 @@ struct RecordListCard: View {
         }
       }
     }
+    .modifier(ClientsInboxLive(
+      api: card.api, key: card.message.id, interval: nil, events: referenceListEvents
+    ) { live += 1 })
   }
 
   private func openPath(_ detail: ChatValue) -> String? {
@@ -155,12 +160,32 @@ struct RecordListCard: View {
         ? "/admin/agents/" + detail["agentId"].text + "/mailbox?conversation="
           + chatCardQuery(detail["conversationId"].text) + "&message=" + chatCardQuery(detail.id)
         : nil
+    case "crm": return crmPath(detail)
     default: return nil
     }
   }
 
+  /// The record's own page, as the web names it: a mapped object keeps its object, people and companies theirs.
+  private func crmPath(_ detail: ChatValue) -> String? {
+    let scope = detail["scope"]
+    let provider = scope["provider"].text
+    let team = scope["teamId"].text
+    guard !provider.isEmpty, !team.isEmpty, !detail.id.isEmpty else { return nil }
+    let source = chatCardQuery(provider) + "/" + chatCardQuery(team)
+    let kind = scope["kind"].text
+    let object = scope["objectId"].text
+    if kind == "objects" && !object.isEmpty {
+      return "/comms/records/" + source + "/" + chatCardQuery(object) + "/" + chatCardQuery(detail.id)
+    }
+    return "/comms/" + (kind == "businesses" ? "businesses" : "customers") + "/" + source + "/"
+      + chatCardQuery(detail.id)
+  }
+
   @ViewBuilder private func detail(_ row: ChatValue) -> some View {
-    ChatCardResource(api: card.api, path: base + "?item=" + chatCardQuery(row.id)) { record in
+    // Folder grants change on an ancestor and a CRM can revoke without an event, so an open detail also asks.
+    ChatCardResource(
+      api: card.api, path: base + "?item=" + chatCardQuery(row.id), refresh: Self.recheck, revision: live
+    ) { record in
       VStack(alignment: .leading, spacing: 6) {
         if record["kind"].text == "crm" {
           ForEach(Array(record["fields"].items.enumerated()), id: \.offset) { _, field in
@@ -179,7 +204,7 @@ struct RecordListCard: View {
   }
 }
 
-/// The specialists an agent can hand work to, with what each is for.
+/// The specialists an agent can hand work to, as its team was saved.
 struct SpecialistsCard: View {
   @EnvironmentObject private var palette: ChatPalette
   let card: ChatCardContext
@@ -192,24 +217,18 @@ struct SpecialistsCard: View {
         + chatCardQuery(reference["revision"].text),
       twin: card.twin
     ) { graph in
-      let nodes = Dictionary(
-        graph["nodes"].items.map { ($0["agentId"].text, $0) }, uniquingKeysWith: { first, _ in first })
-      let edges = graph["edges"].items.filter { $0["enabled"] != .flag(false) }
+      let root = graph["rootAgentId"].text
+      let name = graph["nodes"].items.first { $0["agentId"].text == root }?["name"].text
       ChatCardShell {
-        ChatCardHeader(
-          eyebrow: L("Specialists"), title: nodes[graph["rootAgentId"].text]?["name"].text ?? L("Agent"))
-        ForEach(edges, id: \.id) { edge in
-          let specialist = nodes[edge["specialistAgentId"].text] ?? .null
-          VStack(alignment: .leading, spacing: 2) {
-            Text(specialist["name"].text).font(.subheadline.weight(.semibold)).foregroundStyle(palette.text)
-            if !specialist["role"].text.isEmpty {
-              Text(specialist["role"].text).font(.caption).foregroundStyle(palette.textMuted)
-            }
-            if !edge["purpose"].text.isEmpty {
-              Text(edge["purpose"].text).font(.caption).foregroundStyle(palette.text)
-            }
-          }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+        ChatCardHeader(eyebrow: L("Specialists"), title: name ?? L("Agent"))
+        Text(String(format: L("Saved · revision %@"), String(graph["revision"].text.prefix(8))))
+          .font(.caption).foregroundStyle(palette.textMuted)
+        ChatCardLink(title: L("Open Sub-agents")) {
+          card.navigate("/admin/agents/" + reference["rootAgentId"].text + "?tab=sub-agents")
         }
+        NativeCardDiagram.team(graph, navigate: card.navigate)
+        Text(NativeCardDiagram.legend(temporary: graph["edges"].items.contains { $0["temporary"].yes }))
+          .font(.caption).foregroundStyle(palette.textMuted)
       }
     }
   }

@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Alegeți culorile și fonturile",
     "text": [
-      "Un design deschis arată perechile sale de fonturi pe un rând deasupra e-mailului și schemele de culori ca o coloană de puncte în dreapta. Apăsați una ca să vedeți e-mailul schimbându-se. <strong>Imagini</strong> schimbă domeniul, iar pe un ecran lat <strong>Desktop</strong> și <strong>Telefon</strong> arată e-mailul la oricare lățime. <strong>Toate designurile</strong> revine la listă."
+      "Un design deschis arată perechile sale de fonturi pe un rând deasupra e-mailului și schemele de culori ca o coloană de puncte în dreapta. Apăsați una ca să vedeți e-mailul schimbându-se. <strong>Imagini</strong> schimbă domeniul, iar pe un ecran lat <strong>Desktop</strong> și <strong>Telefon</strong> arată e-mailul la oricare lățime. <strong>Toate designurile</strong> revine la listă. În aplicațiile pentru iPhone, iPad și Android, alegeți în schimb din listele <strong>Culori</strong> și <strong>Fonturi</strong> de deasupra e-mailului."
     ],
     "figure": {
       "alt": "Un design de buletin informativ deschis mare, cu patru perechi de fonturi deasupra, șase puncte de culoare în dreapta și un buton Folosește acest design.",
@@ -94,8 +94,8 @@
     "text": [
       "Editorul are 31 de blocuri în șase grupe. Trageți unul în e-mail sau apăsați pe el ca să-l adăugați după blocul selectat. Selectați un bloc din e-mail ca să schimbați cuvintele și setările lui.",
       "Selectează cuvinte într-un bloc de text și folosește bara de instrumente pentru a le formata sau a adăuga un link.",
-      "Pe telefon, glisează lateral în previzualizarea pentru desktop ca să vezi întreaga lățime a mesajului.",
-      "Pe Android, dacă salvarea automată eșuează după ce atingi Înapoi, poți încerca din nou, renunța la modificări sau continua editarea.",
+      "În browserul unui telefon, glisați lateral în previzualizarea pentru desktop ca să vedeți întreaga lățime a e-mailului. În aplicațiile pentru iPhone, iPad și Android, <strong>Desktop</strong> arată toată lățimea, micșorată ca să încapă pe ecran.",
+      "În aplicațiile pentru iPhone, iPad și Android editați direct e-mailul. Atingeți un bloc ca să-l selectați și scrieți în titluri, text și butoane acolo unde se află. Semnul plus de deasupra sau de sub un bloc selectat adaugă unul nou în acel loc. Țineți apăsat un bloc și trageți-l ca să-l mutați sau folosiți bara din partea de jos a ecranului: <strong>Anulați</strong>, <strong>Refaceți</strong>, <strong>Mutați în sus</strong>, <strong>Mutați în jos</strong> și <strong>Editați</strong> pentru setările blocului. Meniul barei duplică sau elimină blocul și îl mută în cardul, coloanele sau banda de alături. <strong>Structură</strong> enumeră toate blocurile, iar atingerea unuia îi deschide setările.",
       "Dacă altcineva a editat ciorna, încarcă versiunea mai nouă. Confirmă numai dacă vrei să renunți la modificările nesalvate.",
       "Dacă echipa ta nu a ales încă un dosar pentru imagini, deschide setările buletinului informativ din editor și alege un dosar."
     ],
@@ -178,7 +178,7 @@
       "Mergeți la <strong>Buletin informativ</strong> › <strong>Formulare de înscriere</strong> și apăsați <strong>Formular de înscriere nou</strong>.",
       "Alegeți lista la care se alătură oamenii sub <strong>Persoanele se înscriu</strong> — sau lăsați formularul să aibă propria listă nouă — și <strong>Limbă</strong>. Apăsați <strong>Creați formular</strong>.",
       "Pe fila <strong>Formular</strong>, scrieți ce spune formularul, adăugați un câmp pentru prenume sau nume dacă doriți unul, alegeți un <strong>Aspect</strong> și selectați cutia poștală de unde vine e-mailul de confirmare.",
-      "La <strong>Adăugați pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți-l pe site-ul dvs. web, sau trimiteți <strong>Link către formular</strong> găzduit de Nessie. Pe Android, puteți distribui linkul publicat și de pe acest ecran."
+      "La <strong>Adăugați pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți-l pe site-ul dvs. web, sau trimiteți <strong>Link către formular</strong> găzduit de Nessie."
     ],
     "after": [
       "Fiecare înscriere este confirmată prin e-mail înainte să conteze, astfel încât nimeni nu este adăugat pentru că altcineva și-a scris adresa. Fila <strong>Înscrieri</strong> arată fiecare înscriere, semnalează adresele de unică folosință sau suspecte și poate retrimite confirmarea.",

@@ -66,6 +66,8 @@ private fun DisputeForm(
     var pending by remember { mutableStateOf<JSONObject?>(null) }
     var failure by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    val start = remember { input }
+    FinanceUnsaved(pending == null && input != start)
     val editable = !busy && pending == null
     val parts = remember(owner.invoice.text("evidenceHash"), target?.id) {
         if (target == null) owner.parts() else emptyList()
@@ -89,7 +91,7 @@ private fun DisputeForm(
     NessieNotice(financeDay(minDay, session.copy.locale) + " – " + financeDay(history.today, session.copy.locale))
     if (input.date < minDay || input.date > history.today) NessieNotice(session.dispute("invalidDate"))
     NessieFormField(session.dispute("reason"), isRequired = true) {
-        NessieTextField(input.reason, { edit(input.copy(reason = it)) }, session.dispute("reason"), enabled = editable)
+        NessieTextArea(input.reason, { edit(input.copy(reason = it)) }, session.dispute("reason"), enabled = editable)
     }
     NessieFormField(session.dispute("reference"), isRequired = true) {
         NessieTextField(input.reference, { edit(input.copy(reference = it)) }, session.dispute("reference"), enabled = editable)

@@ -69,7 +69,8 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         }
     }
 
-    val name = conversation.text("customerLabel")
+    val name = if (value == null) "" else
+        session.customerName(conversation.text("customerLabel"), conversation.text("provider"))
     val subject = conversation.text("topic")
     val customerDetails = NessieBarAction(NessieIconName.Person, session.inbox("reader.customerDetails")) {
         session.open("$route/client")
@@ -89,6 +90,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             return@ClientsNativeScreen
         }
         if (!senderMode) {
+            InboxReaderFacts(session, conversation, messages)
             InboxReaderActions(session, base, conversation, value.obj("translation"), actions,
                 invalidate = { invalidation++ }) { ticketAnchor = "" }
             InboxTicketLinks(session, base, actions, liveVersion = activity)
@@ -111,13 +113,26 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             return@ClientsNativeScreen
         }
         val annotations = readInboxAnnotations(session, base, actions, liveVersion = activity)
-        messages.forEach { message ->
+        messages.forEachIndexed { index, message ->
             key(message.id) {
+                InboxDaySeparator(session, message, messages.getOrNull(index - 1))
                 InboxMessage(session, message, conversation, base, actions, permissions, value.obj("translation"), saveFile,
                     createTicket = if (permissions.optBoolean("canNote")) ({ ticketAnchor = message.id }) else null)
-                InboxReaderAnnotations(session, message.id, actions, annotations)
+                InboxReaderAnnotations(session, base, message.id, actions, annotations,
+                    conversation.optJSONObject("contact"))
             }
         }
+        if (messages.isEmpty()) PageNote(session.inbox("reader.noMessages"))
+        if (annotations.suggestions?.text("reviewStatus") == "deferred") {
+            PageNote(session.inbox("crmSuggestions.checkDeferred"))
+            PageButton(session.inbox("crmSuggestions.retry"), actions.busy == null) {
+                actions.submit("suggestions", session.inbox("tickets.retry")) {
+                    session.post("$base/crm-suggestions/retry", JSONObject())
+                    actions.refresh()
+                }
+            }
+        }
+        InboxNewestAnchor(base, messages.lastOrNull()?.id)
         InboxReply(session, base, value, messages, actions, editor)
         NessieLink(session.copy("Refresh"), onClick = actions::refresh)
     }
@@ -131,13 +146,16 @@ private fun InboxReaderActions(
     val permissions = conversation.obj("permissions")
     val holder = conversation.text("assignedUserId")
     val state = conversation.text("state")
-    val automation = conversation.obj("automation")
     val revision = conversation.optInt("revision")
     fun write(path: String, method: String, body: JSONObject = JSONObject()) {
         actions.submitRecovering(path, { error ->
             if (error.accessLost) invalidate() else actions.refresh()
-            if (error is PageFailure && error.code == "HTTP_409") session.inbox("agentLine.changed")
-            else session.inbox("tickets.retry")
+            val refused = error as? PageFailure
+            session.inbox(when {
+                refused?.detail?.text("code") == "ASSIGNEE_LANGUAGE_REQUIRED" -> "agentLine.languageRequired"
+                refused?.code == "HTTP_409" -> "agentLine.changed"
+                else -> "tickets.retry"
+            })
         }) {
             session.exchange(path, method, body.put("expectedRevision", revision))
             actions.refresh()
@@ -147,11 +165,20 @@ private fun InboxReaderActions(
     if (canAssign) {
         val path = clientsQuery("/api/v1/comms/assignees", mapOf("conversationId" to conversation.id))
         val people = readPage(path, actions.version) { session.get(path) }
+        // Who can answer now comes first (`presence-order.ts`); without presence everyone reads as offline.
+        val presence = readPage(path to "presence", actions.version) {
+            session.get("/api/v1/identity/presence").rows("users")
+                .associate { it.text("userId") to it.text("state") }
+        }
+        fun state(user: String) = presence.value?.get(user)?.takeIf { it == "online" || it == "away" } ?: "offline"
         val candidates = people.value?.rows("assignees").orEmpty()
+            .sortedBy { listOf("online", "away", "offline").indexOf(state(it.id)) }
         if (people.failed) NessieErrorState(session.inbox("tickets.retry"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
         val assignee = conversation.text("assignedUserLabel").ifEmpty { session.inbox("reader.unassigned") }
         val peopleActions = candidates.map { person ->
-            NessieMenuItem(person.text("label"), isSelected = person.id == holder, enabled = actions.busy == null) {
+            val status = session.inbox("dashboard.members.status." + state(person.id))
+            NessieMenuItem(person.text("label") + " · " + status, isSelected = person.id == holder,
+                enabled = actions.busy == null) {
                 write(base, "PATCH", JSONObject().put("assignedUserId", person.id))
             }
         } + NessieMenuItem(session.inbox("reader.unassigned"), isSelected = holder.isEmpty(), enabled = actions.busy == null) {
@@ -162,11 +189,25 @@ private fun InboxReaderActions(
                 meta = if (state.isEmpty()) null else session.inbox(if (state == "open") "filters.open" else "states.$state"),
                 accessory = NessieRowAccessory.Chevron)
         }
-    } else if (state.isNotEmpty()) PageNote(session.inbox(if (state == "open") "filters.open" else "states.$state"))
-    if (permissions.optBoolean("canNote") || holder.isEmpty() && permissions.optBoolean("canClaim")) NessieButtonRow {
-        if (holder.isEmpty() && permissions.optBoolean("canClaim")) {
-            NessieButton(session.inbox("reader.assignToMe"), { write("$base/claim", "POST") },
-                enabled = actions.busy == null, size = NessieButtonSize.Compact)
+    } else {
+        // Without assign rights the holder is still read, just not changed.
+        val assignee = conversation.text("assignedUserLabel").ifEmpty { session.inbox("reader.unassigned") }
+        if (conversation.text("audience") == "personal") PageNote(session.inbox("audience.onlyYou"))
+        else NessieListRow(assignee, leading = NessieRowLeading.Avatar(assignee))
+        if (state.isNotEmpty()) PageNote(session.inbox(if (state == "open") "filters.open" else "states.$state"))
+    }
+    // Claiming takes only an unassigned conversation; a manager may also take one over from a colleague.
+    val me = session.route.user
+    val canTake = holder != me && permissions.optBoolean("canClaim") && (holder.isEmpty() || canAssign) &&
+        conversation.text("audience") != "personal"
+    val takesOver = holder.isEmpty() &&
+        conversation.obj("automation").text("state") in setOf("on", "working", "paused_by_agent", "paused_limit")
+    if (permissions.optBoolean("canNote") || canTake) NessieButtonRow {
+        if (canTake) {
+            NessieButton(session.inbox(if (takesOver) "agentLine.takeOver" else "reader.assignToMe"), {
+                if (holder.isEmpty()) write("$base/claim", "POST")
+                else write(base, "PATCH", JSONObject().put("assignedUserId", me))
+            }, enabled = actions.busy == null, size = NessieButtonSize.Compact)
         }
         if (permissions.optBoolean("canNote")) NessieButton(session.inbox("tickets.create"), createTicket, size = NessieButtonSize.Compact)
     }
@@ -180,12 +221,8 @@ private fun InboxReaderActions(
             }
         } else PageNote(session.inbox("reader.replyFirst"))
     }
-    if (automation.optBoolean("canResume")) PageButton(session.inbox("agentLine.resume"), actions.busy == null) {
-        write("$base/automation/resume", "POST")
-    }
-    if (automation.text("state") == "awaiting_approval" && conversation.text("provider") == "email") {
-        InboxDraftApproval(session, base, actions)
-    }
+    InboxAgentLine(session, base, conversation, actions, invalidate)
+    InboxConversationDoorways(session, conversation.id, actions)
     val language = translation.text("targetLanguage")
     if (translation.optBoolean("available") && language.isNotEmpty()) {
         val active = translation.optBoolean("active")
@@ -205,9 +242,11 @@ private fun InboxClientDetails(
     session: PageSession, base: String, conversation: JSONObject, actions: PageActions, assignment: AssignmentRecovery,
 ) {
     val summary = conversation.obj("contact")
+    val reporter = conversation.rows("streams").firstNotNullOfOrNull { it.optJSONObject("nessieSupport") }
     val contactId = segment(summary.id)
     if (contactId.isEmpty()) {
         PageNote(session.inbox("crm.context.unknownSender"))
+        InboxSupportFacts(session, reporter)
         return
     }
     val path = "/api/v1/comms/contacts/$contactId"
@@ -216,7 +255,8 @@ private fun InboxClientDetails(
     val contact = read.value?.obj("contact") ?: return
     if (contact.text("teamId") != session.route.team) return
     NessieSection(title = session.inbox("crm.context.title")) {
-        PageNote(contact.text("label").ifEmpty { conversation.text("customerLabel") })
+        PageNote(session.customerName(contact.text("label").ifEmpty { conversation.text("customerLabel") },
+            conversation.text("provider")))
         val link = contact.obj("recordLink")
         val key = link.obj("key")
         PageButton(session.inbox("crm.context.open")) {
@@ -225,6 +265,7 @@ private fun InboxClientDetails(
         }
         val record = link.obj("record")
         listOf("companyLabel", "lifecycle").map(record::text).filter(String::isNotBlank).forEach { PageNote(it) }
+        InboxSupportFacts(session, reporter)
     }
     if (read.value?.text("status") == "ready") {
         ContactDetails(session, actions, contact, linked = contact.optJSONObject("recordLink") != null,
@@ -233,8 +274,7 @@ private fun InboxClientDetails(
     NessieSection(title = session.inbox("crm.assignment.addresses")) {
         conversation.rows("streams").forEach { stream ->
             val identity = contact.rows("identities").firstOrNull { it.id == stream.text("identityId") }
-            val address = identity?.text("senderKey")?.ifEmpty { stream.text("customerAddress") }
-                ?: stream.text("customerAddress")
+            val address = identity?.let(::contactsChannelKey).orEmpty().ifEmpty { stream.text("customerAddress") }
             val assignment = identity?.optJSONObject("assignment")
             val label = when (assignment?.text("status")) {
                 "ready" -> requireNotNull(assignment).text("label")
@@ -257,106 +297,15 @@ private fun InboxClientDetails(
         val stage = readPage(request, actions.version) { session.get(request) }
         stage.value?.let { data ->
             if (data.text("streamId") == stream.id && data.rows("stages").isNotEmpty()) {
-                val label = data.rows("stages").firstOrNull { it.text("key") == data.text("stage") }?.text("label")
-                InboxChoice(label ?: session.inbox("outbox.sales.title"), data.rows("stages").map { row ->
-                    row.text("label") to {
-                        actions.submit("lifecycle", session.inbox("tickets.retry")) {
-                            session.exchange(lifecycle, "PATCH", JSONObject().put("streamId", stream.id)
-                                .put("expectedGeneration", data.optInt("generation")).put("stage", row.text("key")))
-                            actions.refresh()
-                        }
+                val options = data.rows("stages").map {
+                    ClientsStageOption(it.text("key"), session.inboxStageLabel(it), clientsStage(it))
+                }
+                ClientsStageMarkPicker(session.inbox("outbox.sales.title"), data.text("stage"), options) { key ->
+                    actions.submit("lifecycle", session.inbox("tickets.retry")) {
+                        session.exchange(lifecycle, "PATCH", JSONObject().put("streamId", stream.id)
+                            .put("expectedGeneration", data.optInt("generation")).put("stage", key))
+                        actions.refresh()
                     }
-                })
-            }
-        }
-    }
-}
-
-@Composable
-internal fun InboxMessage(
-    session: PageSession, message: JSONObject, conversation: JSONObject,
-    base: String, actions: PageActions, permissions: JSONObject, translation: JSONObject,
-    saveFile: (String, String) -> Unit,
-    createTicket: (() -> Unit)? = null,
-) {
-    val incoming = message.text("kind") == "inbound"
-    val deleted = message.optBoolean("deletedByCustomer")
-    val sender = message.text("authorLabel").ifEmpty { message.text("senderLabel") }
-        .ifBlank { if (incoming) conversation.text("customerLabel") else session.copy("Member") }
-    val menu = buildList {
-        if (!deleted && createTicket != null) {
-            add(NessieMenuItem(session.inbox("tickets.createFromMessage"), onClick = createTicket))
-        }
-        if (!deleted && permissions.optBoolean("canManage") && segment(message.id).isNotEmpty() &&
-            message.rows("attachments").any { it.text("fetch") == "failed" }) {
-            add(NessieMenuItem(session.inbox("attachments.retry"), enabled = actions.busy == null) {
-                actions.submit("attachments", session.inbox("tickets.retry")) {
-                    session.post("/api/v1/comms/messages/${segment(message.id)}/attachments/retry", JSONObject())
-                    actions.refresh()
-                }
-            })
-        }
-    }.let { if (it.isEmpty()) emptyList() else listOf(it) }
-    val provider = conversation.rows("streams").firstOrNull { it.id == message.text("streamId") }
-        ?.text("provider") ?: conversation.text("provider")
-    val occurred = message.text("occurredAt")
-    NessieMessageRow(sender, session.copy.date(occurred), { NessieAvatar(sender) }, menu = menu) {
-        if (deleted) NessieText(session.copy("Message deleted"))
-        else {
-            val language = translation.text("targetLanguage")
-            val raw = message.text("body")
-            var translated by remember(base, message.id, raw, language) { mutableStateOf("") }
-            var original by remember(base, message.id, language) { mutableStateOf(false) }
-            val automatic = translation.optBoolean("active") && language.isNotEmpty()
-            val cached = message.obj("translation").text("body")
-            val display = translated.ifEmpty { if (automatic) cached else "" }
-            NessieText(if (original || display.isEmpty()) raw else display, selectable = true)
-            if (translation.optBoolean("available") && language.isNotEmpty() && raw.isNotBlank()) {
-                if (!original && display.isNotEmpty()) {
-                    PageButton(session.inbox("translation.showOriginal")) { original = true }
-                } else PageButton(session.inbox("translation.translateMessage"), actions.busy == null) {
-                    if (display.isNotEmpty()) original = false
-                    else actions.submit("translation", session.inbox("tickets.retry")) {
-                        translated = session.post("$base/messages/${segment(message.id)}/translation",
-                            JSONObject().put("targetLanguage", language)).text("body")
-                        original = false
-                    }
-                }
-            }
-        }
-        if (deleted) return@NessieMessageRow
-        if (message.text("deliveryState") != "failed") {
-            val receipt = session.inboxDelivery(message, provider, occurred)
-            if (receipt.isNotEmpty()) NessieText(receipt, role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
-        } else {
-            val failure = message.text("deliveryErrorCode")
-            val credit = if (provider == "sms") smsRefusal(failure) else null
-            if (credit != null) InboxFunding(session, credit)
-            else if (failure in setOf("NEEDS_REAUTHORIZATION", "WINDOW_CLOSED", "RECIPIENT_UNAVAILABLE",
-                    "RATE_LIMITED", "PROVIDER_REJECTED") && provider.isNotBlank()) {
-                PageNote(session.inbox("messages.deliveryError.$failure", "provider" to session.inbox("providers.$provider")))
-            } else PageNote(session.inbox("reader.delivery.failed"))
-        }
-        message.rows("attachments").forEach { file ->
-            val name = file.text("name").ifEmpty { file.text("filename") }
-                .ifEmpty { session.inbox("attachments." + file.text("kind")) }
-            val path = file.text("downloadUrl").ifEmpty { file.text("url").ifEmpty { file.text("downloadPath") } }
-            if (path.startsWith("/api/attachments/") || path.startsWith("$base/")) {
-                key(path) {
-                    PageAttachment(session, actions, name, path, file.attachmentContentType(), saveFile,
-                        sizeBytes = file.optLong("sizeBytes", -1))
-                }
-            } else PageNote(name)
-        }
-        val disposition = message.text("replyDisposition")
-        if (permissions.optBoolean("canUpdateState") && message.text("kind") == "inbound" &&
-            disposition in setOf("needs_reply", "no_reply_needed")) {
-            val skip = disposition == "needs_reply"
-            PageButton(session.inbox(if (skip) "reader.noReplyNeeded" else "timeline.needsReply"), actions.busy == null) {
-                actions.submit("disposition", session.inbox("tickets.retry")) {
-                    session.exchange("/api/v1/comms/messages/${segment(message.id)}/no-reply-needed",
-                        if (skip) "POST" else "DELETE", JSONObject().put("expectedRevision", conversation.optInt("revision")))
-                    actions.refresh()
                 }
             }
         }

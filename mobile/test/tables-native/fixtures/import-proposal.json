@@ -1,0 +1,72 @@
+{
+  "source": {
+    "kind": "attachment",
+    "id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+    "name": "venues.xlsx",
+    "format": "xlsx"
+  },
+  "sheets": [
+    "Venues",
+    "Notes"
+  ],
+  "sheet": "Venues",
+  "columns": [
+    {
+      "source": 0,
+      "heading": "Seats",
+      "name": "Seats",
+      "key": "seats",
+      "kind": "integer",
+      "options": {},
+      "reason": "every_value_integer",
+      "samples": [
+        "120",
+        "80",
+        "300"
+      ]
+    },
+    {
+      "source": 1,
+      "heading": "Kind",
+      "name": "Kind",
+      "key": "kind",
+      "kind": "enum",
+      "options": {
+        "choices": [
+          {
+            "code": "bar",
+            "label": "Bar"
+          },
+          {
+            "code": "cafe",
+            "label": "Café"
+          }
+        ]
+      },
+      "reason": "few_repeating_values",
+      "samples": [
+        "Bar",
+        "Café",
+        "Bar"
+      ]
+    },
+    {
+      "source": 2,
+      "heading": "Price",
+      "name": "Price",
+      "key": "price",
+      "kind": "decimal",
+      "options": {
+        "scale": 2
+      },
+      "reason": "every_value_decimal",
+      "samples": [
+        "1.5",
+        "2",
+        "3.25"
+      ]
+    }
+  ],
+  "rowCount": 3,
+  "firstRowIsHeadings": true
+}

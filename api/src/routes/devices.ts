@@ -23,7 +23,8 @@ export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // POST /api/v1/messaging/devices — register or refresh a native device token. A token is
   // one physical installation. A cross-account transfer requires its retained
   // proof or its pre-registered recovery key, then atomically moves it without
-  // leaking old alerts.
+  // leaking old alerts. The person it belongs to replaces a lost recovery key
+  // by signing in again.
   app.post('/api/v1/messaging/devices', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
@@ -40,7 +41,7 @@ export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const registrationVersion = BigInt(actorContext.actionContext.pushRegistrationVersion ?? '0')
     const result = await registerDeviceToken(prisma, { ...body, organizationId, registrationVersion, userId,
-      uoaIdentity: actorContext.actionContext.uoaIdentity })
+      sessionId: actorContext.actionContext.sessionId, uoaIdentity: actorContext.actionContext.uoaIdentity })
     if (result.kind === 'ownership_proof_required') {
       sendApiError(reply, 403, 'DEVICE_OWNERSHIP_PROOF_REQUIRED', 'This device must approve its account switch.')
       return reply

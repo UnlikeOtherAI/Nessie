@@ -23,8 +23,9 @@ export const sampleHtml = `<!DOCTYPE html>
       <h1>Report title</h1>
       <p>Original text</p>
       <button onclick="counter()">Count</button>
+      <a href="#week">This week</a>
     </header>
-    <main>
+    <main id="week">
       <div class="card"><strong>128</strong> visits this week</div>
       <div class="card"><strong>42</strong> new sign-ups</div>
       <div class="card"><strong>7</strong> open questions</div>

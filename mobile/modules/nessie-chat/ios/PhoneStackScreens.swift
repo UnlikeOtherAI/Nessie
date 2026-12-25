@@ -82,12 +82,12 @@ final class HomeScreenController: UIHostingController<AnyView> {
   }
 
   init(
-    cached: CachedChannelsHome, palette: ChatPalette, inSplitColumn: Bool = false,
-    action: @escaping (String, String) -> Void
+    cached: CachedChannelsHome, palette: ChatPalette, inSplitColumn: Bool = false
   ) {
     self.api = nil
     self.palette = palette
-    self.actionHandler = action
+    // Nobody is signed in yet, so nothing answers what the list asks for.
+    self.actionHandler = { _, _ in }
     store = ChannelsHomeStore(cached: cached)
     super.init(rootView: AnyView(EmptyView()))
     rootView = AnyView(LocalizedChatRoot(
@@ -146,35 +146,35 @@ final class HomeScreenController: UIHostingController<AnyView> {
   }
 }
 
-/// A section's list, published by the page and drawn natively. Its bar is the page's own
-/// descriptor for that list.
+/// A section's list. The app core works out its rows and its bar.
 final class MenuScreenController: UIHostingController<AnyView> {
+  private struct DrawnBar: Equatable {
+    let bar: StackBar
+    /// The Help or Assistant button.
+    let doorway: AssistantDoorway?
+  }
+
   let state = MenuColumnState()
-  var layerKey: String?
   var bar: StackBar?
-  var barIsRoot = false
+  private var drawnBar: DrawnBar?
   private(set) var menuID: String?
-  var menuOwner: String?
-  var routeKey: String
-  var address: String
+  private(set) var menuOwner: String?
+  let address: String
   /// The row the person pressed last: the name of the screen it opens, before that screen says so.
   private(set) var pressedTitle: String?
   private let palette: ChatPalette
   private let topBackdrop = StackTopBackdrop()
 
   init(
-    routeKey: String, address: String, palette: ChatPalette,
+    address: String, palette: ChatPalette,
     command: @escaping (_ owner: String, _ revision: Int, _ id: String, _ value: String) -> Void
   ) {
-    self.routeKey = routeKey
     self.address = address
     self.palette = palette
     super.init(rootView: AnyView(EmptyView()))
     let list = MenuColumnView(state: state) { [weak self] revision, id, value in
       guard let self, let owner = self.menuOwner else { return }
-      if id != "presented" {
-        self.pressedTitle = self.state.snapshot?.model.entries.first { $0.id == id }?.title
-      }
+      self.pressedTitle = self.state.snapshot?.model.entries.first { $0.id == id }?.title
       command(owner, revision, id, value)
     }
     rootView = AnyView(LocalizedChatRoot(palette: palette, content: StackMenuSurface(list: list)))
@@ -183,11 +183,25 @@ final class MenuScreenController: UIHostingController<AnyView> {
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-  func update(owner: String, routeKey: String, revision: Int, model: MenuColumn) {
-    menuOwner = owner
-    self.routeKey = routeKey
-    menuID = model.id
-    state.snapshot = MenuColumnSnapshot(revision: revision, model: model, owner: owner)
+  func update(_ menu: PhoneStackHost.Menu) {
+    menuOwner = menu.owner
+    menuID = menu.model.id
+    state.snapshot = MenuColumnSnapshot(revision: menu.revision, model: menu.model, owner: menu.owner)
+  }
+
+  /// The section's own address, without what it was asked to show.
+  var section: String { String(address.prefix { $0 != "?" && $0 != "#" }) }
+
+  /// Draws the bar again only when something in it changed. `press` names the control.
+  func drawBar(attention: ((String) -> Void)?, press: @escaping (_ id: String) -> Void) {
+    guard let bar else { return }
+    let next = DrawnBar(bar: bar, doorway: AssistantStore.shared.state.doorway(section))
+    guard next != drawnBar else { return }
+    drawnBar = next
+    // A tab's root keeps Alerts and the recent channels beside its account.
+    let alerts = bar.leading == .team ? attention.map { StackBarBuilder.attentionItem(palette, open: $0) } : nil
+    let extras = [alerts, next.doorway?.barItem(section)].compactMap { $0 }
+    StackBarBuilder.apply(bar, to: self, extras: extras, palette: palette, press: press)
   }
 
   override func viewDidLoad() {
@@ -225,12 +239,12 @@ private struct StackMenuSurface: View {
   }
 }
 
-/// A conversation. Its bar is set from what is already known before the screen is pushed,
-/// and follows the page afterwards.
+/// A conversation, or any other page with an address. A conversation's bar is set from what is already
+/// known before the screen is pushed, and follows the page afterwards.
 final class ChatScreenController: UIHostingController<AnyView> {
   private(set) var api: ChatAPI
   private(set) var path: String
-  /// The page's history entry for this conversation; nil when the Channels home opened it.
+  /// The core's name for this visit; nil until the core answers the tap on the Channels home that opened it.
   var ledgerKey: String?
   let bar: ChatPageBar
   private let conversation: ConversationController
@@ -239,6 +253,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private let palette: ChatPalette
   private let action: (ChatScreenController, String, String) -> Void
   private var observation: AnyCancellable?
+  private var doorways: AnyCancellable?
   private var isClients: Bool { ClientsRoute(path: path) != nil }
   private var isDev: Bool { DevRoute(path: path) != nil }
   private var adminTitle: AnyCancellable?
@@ -280,13 +295,14 @@ final class ChatScreenController: UIHostingController<AnyView> {
       navigationItem.title = projectsRoute.defaultTitle
     } else if let familyRoute = FamilyRoute(path: path) {
       navigationItem.title = familyRoute.defaultTitle
-    } else {
-      apply(state)
     }
     observation = bar.$state.dropFirst().sink { [weak self] next in
-      guard let self, !self.isClients, !self.isDev, !self.isProjects, !self.isFamily,
-            FinanceRoute(self.path) == nil else { return }
-      self.apply(next)
+      if let self, self.drawsConversation { self.apply(next) }
+    }
+    guard drawsConversation else { return }
+    doorways = AssistantStore.shared.$state.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in
+      guard let self, self.doorway != self.shownDoorway else { return }
+      self.apply(self.bar.state)
     }
   }
 
@@ -318,8 +334,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
       self.action(self, id, value)
     }
     if api.isAdminPage {
-      let page = AdminPageRoot(api: api, action: send).id(api.owner)
-        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      let page = section(AdminPageRoot(api: api, action: send).id(api.owner))
       rootView = AnyView(LocalizedChatRoot(
         palette: palette, content: page.modifier(InstalledReleasePrompt(user: api.userID))))
       api.authorizationFailed = { send("renew", "") }
@@ -330,15 +345,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
     if isClients {
       // A Clients address is drawn by its section; it reads no conversation directory.
-      let page = ClientsPage(api: api, path: path, action: send)
-        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      let page = section(ClientsPage(api: api, path: path, action: send))
       show(page)
       api.authorizationFailed = { send("renew", "") }
       return
     }
     if let route = FinanceRoute(path) {
-      let page = FinancePage(api: api, route: route, action: send)
-        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      let page = section(FinancePage(api: api, route: route, action: send))
       rootView = AnyView(LocalizedChatRoot(
         palette: palette, content: page.modifier(InstalledReleasePrompt(user: api.userID))))
       api.authorizationFailed = { send("renew", "") }
@@ -346,15 +359,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
     if isDev {
       // A Dev address is drawn by its screen; it reads no conversation directory either.
-      let page = DevPage(api: api, path: path, action: send)
-        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      let page = section(DevPage(api: api, path: path, action: send))
       show(page)
       api.authorizationFailed = { send("renew", "") }
       return
     }
     if isProjects {
-      let page = ProjectsPage(api: api, path: path, action: send)
-        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      let page = section(ProjectsPage(api: api, path: path, action: send))
       show(page)
       api.authorizationFailed = { send("renew", "") }
       return
@@ -369,11 +380,21 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
     let page = NativeChatPage(
       api: api, path: path, action: send, bar: bar, homeOwned: homeOwned, controller: conversation)
-      .environment(\.channelSectionAction, { send("channel-section", $0) })
       .environment(\.openMessagePresenter, { send("present-message", $0) })
       .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
     show(page)
+    apply(bar.state)
     api.authorizationFailed = { send("renew", "") }
+  }
+
+  /// A page that brings its own toolbar gets the Help or Assistant button beside it.
+  private func section(_ page: some View) -> some View {
+    page.modifier(ShellAttentionToolbar(path: path) { [weak self] target in
+      guard let self else { return }
+      self.action(self, "navigate", target)
+    })
+      .modifier(AssistantToolbar(owner: api.owner))
+      .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
   }
 
   /// The stack colours one bar for every screen, so a page brings only its title and buttons.
@@ -384,13 +405,22 @@ final class ChatScreenController: UIHostingController<AnyView> {
         .modifier(InstalledReleasePrompt(user: api.userID))))
   }
 
+  private var doorway: AssistantDoorway? { AssistantStore.shared.state.doorway(api.owner) }
+  private var shownDoorway: AssistantDoorway?
+  /// Its bar comes from the conversation; every other page brings its own toolbar.
+  private var drawsConversation: Bool {
+    !api.isAdminPage && !isClients && !isDev && !isProjects && !isFamily && FinanceRoute(path) == nil
+  }
+
   /// The bar from the page's items: what fits is drawn, the rest folds into More, as the web header does.
   private func apply(_ state: ChatPageBarState) {
     navigationItem.title = state.title
-    let layout = ConversationBarLayout(state.items, width: ConversationBarLayout.screenWidth)
+    shownDoorway = doorway
+    let room = ConversationBarLayout.screenWidth - (shownDoorway == nil ? 0 : 44)
+    let layout = ConversationBarLayout(state.items, width: room)
     navigationItem.rightBarButtonItems = ConversationBarButtons.items(layout) { [bar] command in
       bar.perform(command)
-    }
+    } + [shownDoorway?.barItem(api.owner)].compactMap { $0 }
   }
 
   private let topBackdrop = StackTopBackdrop()
@@ -420,6 +450,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
     conversation.dispose()
     bar.perform = { _ in }
     observation?.cancel()
+    doorways?.cancel()
     adminTitle?.cancel()
   }
 
@@ -434,59 +465,5 @@ final class ChatScreenController: UIHostingController<AnyView> {
     appeared = true
     conversation.visible = !api.isAdminPage && uncovered
     NativeChatStatusInk.refresh?()
-  }
-}
-
-/// Placeholder shown on the iPad Channels detail floor before a conversation opens or when empty.
-final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
-  private let palette: ChatPalette
-  private let topBackdrop = StackTopBackdrop()
-
-  init(palette: ChatPalette, loading: Bool) {
-    self.palette = palette
-    super.init(rootView: AnyView(EmptyView()))
-    navigationItem.backButtonDisplayMode = .minimal
-    let view = Group {
-      if loading {
-        ProgressView().tint(palette.link)
-      } else {
-        ContentUnavailableView(L("Choose a conversation"), systemImage: "bubble.left.and.bubble.right")
-      }
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(palette.surface.ignoresSafeArea(edges: .bottom))
-    .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-    rootView = AnyView(LocalizedChatRoot(palette: palette, content: view))
-  }
-
-  @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-  override func viewDidLoad() {
-    super.viewDidLoad()
-    view.backgroundColor = UIColor(palette.surface)
-    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
-  }
-
-  override func viewDidLayoutSubviews() {
-    super.viewDidLayoutSubviews()
-    topBackdrop.sendToBack(in: view)
-  }
-
-  func updateSurface(_ color: UIColor, rail: UIColor) {
-    viewIfLoaded?.backgroundColor = color
-    topBackdrop.update(rail)
-  }
-}
-
-private struct AdminPageRoot: View {
-  @ObservedObject var api: ChatAPI
-  let action: ChatAction
-
-  @ViewBuilder var body: some View {
-    if api.adminScreen?.screen.sessionView != nil, api.adminScreen?.path == api.path {
-      DevPage(api: api, path: api.path, action: action)
-    } else {
-      NativeAdminPage(api: api, action: action) { EmptyView() }
-    }
   }
 }

@@ -210,6 +210,7 @@ test('native delta policy allows real non-admin routes and blocks admin, finance
     ['GET', '/api/v1/integrations/deeptest/runs'],
     // Secret / capability-token / Dev secret routes
     ['GET', '/api/v1/knowledge/pages/00000000-0000-4000-8000-000000000001/public-link'],
+    ['GET', '/api/v1/knowledge/pages/00000000-0000-4000-8000-000000000001/live-draft'],
     ['GET', '/api/v1/workflows/secrets'],
     ['GET', '/api/v1/workflows/approvals/00000000-0000-4000-8000-000000000001'],
     ['GET', '/api/v1/mcp/agent-access/tokens'],
@@ -221,6 +222,7 @@ test('native delta policy allows real non-admin routes and blocks admin, finance
     ['GET', '/api/v1/executors/dev/machines/t3-connect'],
     ['GET', '/api/v1/executors/t3/execution/status'],
     ['GET', '/api/v1/executors/executor-sessions'],
+    ['GET', '/api/v1/executors/dev/work/00000000-0000-4000-8000-000000000001'],
     ['GET', '/api/v1/executors/dev/work/00000000-0000-4000-8000-000000000001/log'],
     ['GET', '/api/v1/dev/builds'],
     ['GET', '/api/v1/t3/environments'],

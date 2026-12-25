@@ -69,7 +69,8 @@
     "after": [
       "It-tqegħid jissejvja fuq tmiem kull iġbid jew bidla ta’ daqs: il-linja taħt it-titlu tgħid <strong>Qed jiġi ssejvjat…</strong>, imbagħad <strong>Issejvjat</strong>. <strong>Lest</strong> jħalli biss l-editjar, għalhekk m’hemm xejn x’tissejvja jew titwarrab. Jekk xi ħadd ieħor biddel id-dashboard waqt li inti kont qed tqegħdu, il-linja tgħid <strong>Ġie aġġornat minn xi ħadd ieħor ftit ilu</strong> u d-dashboard jerġa’ jitgħabba bil-bidla tiegħu.",
       "Dashboard iżomm tqegħid separat għal skrins wiesgħa, medji u b’wisa’ ta’ telefon. Int tqegħed dak li qed tħares lejh.",
-      "Dashboard miftuħ ħdejn konversazzjoni jitqiegħed bl-istess mod, b’<strong>Editja t-tqegħid</strong> u <strong>Lest</strong>."
+      "Dashboard miftuħ ħdejn konversazzjoni jitqiegħed bl-istess mod, b’<strong>Editja t-tqegħid</strong> u <strong>Lest</strong>.",
+      "Tista’ tirranġa dashboard ukoll fl-apps tal-mowbajl u t-tablet: agħżel <strong>Editja</strong> fil-menu fuq fil-lemin, imbagħad iġbed widget mill-manku tiegħu jew uża l-għażliet taċ-ċaqliq u d-daqs fil-menu tiegħu. Il-mowbajl juri kolonna waħda, fejn tbiddel l-ordni u l-għoli tal-widgets; fuq skrin usa’ tista’ tbiddel ukoll il-wisa’ tagħhom u tqegħidhom ħdejn xulxin."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Agħżel <strong>Żid widget</strong>. Il-widget jidher fl-isfel tad-dashboard; iġbdu fejn għandu jmur."
     ],
     "after": [
-      "Il-pannell iżid widget fl-iktar forma sempliċi tiegħu u juża sorsi li diġà jeżistu. Biex tikkonnettja sors ġdid, biex tbiddel jew tneħħi widget, jew biex iżżid tqabbil ma’ perjodu preċedenti, linja trend fuq kartuna, kolonni minflok linja, jew chips tal-istatus f’tabella, staqsi lill-Disinjatur tad-dashboards."
+      "Il-pannell iżid widget fl-iktar forma sempliċi tiegħu u juża sorsi li diġà jeżistu. Biex tikkonnettja sors ġdid, biex tbiddel jew tneħħi widget, jew biex iżżid tqabbil ma’ perjodu preċedenti, linja trend fuq kartuna, kolonni minflok linja, jew chips tal-istatus f’tabella, staqsi lill-Disinjatur tad-dashboards. Fl-apps tal-mowbajl u t-tablet tista’ wkoll tbiddel jew tneħħi widget waħdek: waqt li qed teditja d-dashboard, agħżel <strong>Editja</strong> jew <strong>Neħħi</strong> fil-menu tal-widget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Iċċekkja x’inbidel fuq dashboard",
     "steps": [
-      "Iftaħ id-dashboard u agħżel <strong>Storja</strong>.",
+      "Iftaħ id-dashboard u agħżel <strong>Storja</strong>. Fl-apps tal-mowbajl u t-tablet, agħżel <strong>Verżjonijiet</strong> fil-menu fuq fil-lemin.",
       "F’<strong>Verżjonijiet</strong>, iċċekkja meta nbidel id-dashboard, x’inbidel u jekk aġent għamilx il-bidla."
     ],
     "after": [

@@ -2,7 +2,7 @@ import type { Attachment, Prisma } from '@prisma/client'
 import {
   htmlToMarkdown, isMarkdownAttachment, mapPage, pageInclude, projectReadableKnowledgePage,
 } from '@nessie/knowledge'
-import { DOCUMENT_PUBLIC_LINK_PATHS, type SharedDocumentView } from '@nessie/schemas'
+import { DOCUMENT_PUBLIC_LINK_PATHS, isKnowledgeHtml, type SharedDocumentView } from '@nessie/schemas'
 import MarkdownIt from 'markdown-it'
 
 export const publicLinkPageInclude = {
@@ -23,6 +23,9 @@ const imageMimes = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp'
 const videoMimes = new Set(['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'])
 const audioMimes = new Set(['audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/wav',
   'audio/x-wav', 'audio/webm', 'audio/flac'])
+
+/** A larger page is offered as a file: a browser would have to hold all of it to show it. */
+const MAX_WEB_PAGE_BYTES = 8n * 1024n * 1024n
 
 export const isPublicDocumentImage = (mime: string): boolean => imageMimes.has(mime)
 
@@ -51,8 +54,10 @@ export const readPublicDocumentContent = async (
     return { view: { title, updatedAt, viewer: 'markdown', mime: null, sizeBytes },
       markdown: version.body ?? '', attachment: null }
   }
-  const mime = attachment.mime.toLowerCase()
-  const viewer = mime === 'application/pdf' ? 'pdf'
+  const webPage = /\.html?$/i.test(title) && !version.sourceContentHash && attachment.sizeBytes <= MAX_WEB_PAGE_BYTES
+  const mime = webPage ? 'text/html' : attachment.mime.toLowerCase()
+  const viewer = webPage ? 'html'
+    : mime === 'application/pdf' ? 'pdf'
     : isPublicDocumentImage(mime) ? 'image'
     : videoMimes.has(mime) ? 'video'
     : audioMimes.has(mime) ? 'audio'
@@ -64,7 +69,6 @@ export const readPublicDocumentContent = async (
 }
 
 const markdown = new MarkdownIt({ linkify: true })
-const htmlBlock = /^\s*<(?:p|div|h[1-6]|ul|ol|blockquote|pre|table|section)(?:\s|>)/i
 const attachmentSource =
   /^\/api\/(?:attachments\/([^/]+)|(?:knowledge-base|v1\/knowledge)\/attachments\/([^/]+)\/download)$/i
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -76,7 +80,7 @@ export const projectSharedMarkdown = (
 ): {
   markdown: string; attachmentIds: Set<string>
 } => {
-  const normalized = htmlBlock.test(body) ? htmlToMarkdown(body) : body
+  const normalized = isKnowledgeHtml(body) ? htmlToMarkdown(body) : body
   const attachmentIds = new Set<string>()
   const tokens = markdown.parse(normalized, {})
   for (const tokenBlock of tokens) {

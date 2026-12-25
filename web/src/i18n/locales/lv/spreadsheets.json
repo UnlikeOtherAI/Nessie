@@ -6,7 +6,8 @@
       "items": [
         "Atveriet <strong>Dokumenti</strong> kreisajā joslā, dodieties uz mapi un atveriet spreadsheet. Spreadsheets ir režģa ikona.",
         "Projektā atveriet <strong>Dokumenti</strong> projekta izvēlnē.",
-        "Joslā atvērtā spreadsheet apakšā ir tās darbības: kārtošana, filtrs, meklēšana, <strong>Saglabāt versiju</strong>, <strong>Vēsture</strong>, <strong>Eksportēt</strong> un <strong>Pilnekrāns</strong>."
+        "Joslā atvērtā spreadsheet apakšā ir tās darbības: kārtošana, filtrs, meklēšana, <strong>Saglabāt versiju</strong>, <strong>Vēsture</strong>, <strong>Eksportēt</strong> un <strong>Pilnekrāns</strong>.",
+        "iPhone, iPad un Android lietotnēs joslā zem režģa ir <strong>Atsaukt</strong>, <strong>Atcelt atsaukšanu</strong>, <strong>Formāts</strong>, <strong>Šūnas, rindas un kolonnas</strong>, <strong>Filtrs</strong>, <strong>Meklēt</strong> un <strong>Lapas</strong>. <strong>Kārtot…</strong>, <strong>Eksportēt izklājlapu</strong>, <strong>Saglabāt versiju</strong> un <strong>Informācija un vēsture</strong> ir izvēlnē augšā pa labi."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Kārtošana.</strong> Atlasiet diapazonu un nospiediet <strong>Kārtot…</strong>. Kārtojiet pēc vienas vai vairākām kolonnām un atzīmējiet <strong>Datiem ir galvenes rinda</strong>, lai virsraksti paliktu augšā.",
         "<strong>Filtrs.</strong> <strong>Filtrs</strong> pievieno filtru katrai kolonnai. Filtrējiet pēc vērtībām, ko atzīmējat, vai pēc nosacījuma, piemēram, <strong>Lielāks par</strong> vai <strong>Teksts satur</strong>. Josla virs režģa uzskaita lietotos filtrus; <strong>Notīrīt visus</strong> tos noņem.",
         "<strong>Meklēt &amp; aizstāt.</strong> Meklējiet šajā lapā, visās lapās vai diapazonā, ar iespējām saskaņot reģistru, saskaņot veselas šūnas, meklēt formulās vai izmantot regulārās izteiksmes.",
-        "<strong>Pilnekrāns.</strong> Aizpilda logu ar režģi."
+        "<strong>Pilnekrāns.</strong> Aizpilda logu ar režģi.",
+        "<strong>Tālrunī vai planšetdatorā.</strong> Lietotnēs pieskarieties šūnai, lai to atlasītu, un pieskarieties vēlreiz, lai to rediģētu. Velciet apaļos rokturus, lai atlasītu diapazonu, vai pieskarieties galvenei, lai atlasītu visu rindu vai kolonnu. Rakstot formulu, pieskāriens šūnai ievieto tās adresi. Lai mainītu kolonnas platumu, atlasiet kolonnu un velciet rokturi tās galvenē."
       ]
     },
     "together": {
       "title": "Strādājiet kopā",
       "text": [
         "Ikviens, kam izklājlapa ir atvērta, redz citu izmaiņas to veikšanas laikā un augšdaļā redz, kas tajā atrodas. Ja savienojums pārtrūkst, varat turpināt rakstīt. Nessie nosūta rindā esošās izmaiņas, kad atkal esat tiešsaistē.",
-        "Ja kāds gaidošas rediģēšanas laikā pārvieto vai dzēš rindas, Nessie mēģina to piemērot pareizajā vietā. Ja ziņots, ka rediģēšanu nevarēja piemērot atkārtoti, pirms ievadīšanas vēlreiz pārbaudiet skartās rindas."
+        "Ja kāds gaidošas rediģēšanas laikā pārvieto vai dzēš rindas, Nessie mēģina to piemērot pareizajā vietā. Ja ziņots, ka rediģēšanu nevarēja piemērot atkārtoti, pirms ievadīšanas vēlreiz pārbaudiet skartās rindas.",
+        "Lietotnēs turiet Nessie atvērtu, līdz gaidošie labojumi ir nosūtīti: ja to aizverat bezsaistē, tie tiek zaudēti. Savienojums ir vajadzīgs, lai pievienotu, dzēstu vai pārvietotu rindas, kolonnas un lapas, pārdēvētu vai dublētu lapu, kārtotu, filtrētu, meklētu un kopētu šūnas."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Excel darbgrāmatā rindas, ko paslēpis filtrs, paliek paslēptas. Darbgrāmatā filtra noteikumi netiek saglabāti.",
-        "Instalētajā tālruņa lietotnē izpildiet <downloads>tās pašas saglabāšanas darbības kā citiem Docs lejupielādes failiem</downloads>."
+        "iPhone, iPad un Android lietotnēs <strong>Eksportēt izklājlapu</strong> ir atvērtās izklājlapas izvēlnē augšā pa labi."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Noderīgi zināt",
       "items": [
+        "Lietotnēs <strong>Atsaukt</strong> atceļ tikai jūsu pašu izmaiņas, kas veiktas lietotnē. Pārlūkā veiktās izmaiņas atsauciet tur vai sadaļā <strong>Vēsture</strong>.",
         "Apvienotās šūnas no importēta faila tiek saglabātas failā, bet netiek rādītas kā apvienotas. Datu validācija, šūnu komentāri, diagrammas, attēli un pivot tabulas vēl netiek atbalstītas.",
         "Spreadsheet seko tās mapes piekļuvei, kurā tā atrodas, kā jebkurš cits dokuments. Skatiet <documents>Kas ko var redzēt</documents>.",
         "Izmaiņa spreadsheet nepamodina aģentu, kas uzrauga mapi izmaiņām."

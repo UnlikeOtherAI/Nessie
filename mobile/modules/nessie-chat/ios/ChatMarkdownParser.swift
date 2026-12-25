@@ -36,10 +36,16 @@ enum ChatMarkdownParser {
   static func blocks(_ source: String) -> [ChatMarkdownBlock] {
     let key = source as NSString
     if let hit = cache.object(forKey: key) { return hit.blocks }
-    let parsed = parse(source.replacingOccurrences(of: "\r\n", with: "\n")
-      .replacingOccurrences(of: "\t", with: "    ").components(separatedBy: "\n")[...])
+    let parsed = parse(prepared(source)[...])
     cache.setObject(Box(parsed), forKey: key)
     return parsed
+  }
+
+  /// The message as lines: one kind of line break, loose fences made blocks as the web makes them,
+  /// and tabs as the four spaces they are drawn as.
+  private static func prepared(_ source: String) -> [String] {
+    let lines = source.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+    return ChatMarkdownFences.normalize(lines).map { $0.replacingOccurrences(of: "\t", with: "    ") }
   }
 
   private static func matches(_ line: String, _ pattern: String) -> Bool {
@@ -183,7 +189,7 @@ enum ChatMarkdownParser {
           inner.append(String(text))
           index += 1
         }
-        blocks.append(.quote(parse(inner[...])))
+        blocks.append(.quote(parse(ChatMarkdownFences.normalize(inner)[...])))
         continue
       }
       if let marker = capture(line, listPattern) ?? capture(line, emptyListPattern) {
@@ -267,5 +273,142 @@ enum ChatMarkdownParser {
       blocks.append(.paragraph(paragraph.joined(separator: "\n")))
     }
     return blocks
+  }
+}
+
+/// Triple-backtick fences written loosely, made the blocks their author meant. The web does this
+/// before it renders (`normalizeMessageMarkdown`, admin/src/lib/message-markdown.ts): its cases give
+/// the same lines here. What the web's pass cannot see is left to the parsers, which already read it
+/// aright: a fence on a quoted line, because a quote holds its own Markdown and this runs again
+/// inside it, and a fence of more than three backticks around a shorter one.
+enum ChatMarkdownFences {
+  private struct Fence {
+    let line: Int
+    /// Where the backticks stand in that line.
+    let range: Range<String.Index>
+  }
+
+  /// The lines with every loose fence rewritten. The same array when there is nothing to do.
+  static func normalize(_ lines: [String]) -> [String] {
+    guard lines.contains(where: { $0.contains("```") }) else { return lines }
+    var out: [String] = []
+    out.reserveCapacity(lines.count)
+    var index = 0
+    // What is left of line `index` after a closing fence. It is read on from, as the web reads on.
+    var rest: Substring?
+    while index < lines.count {
+      let current = rest.map { String($0) } ?? lines[index]
+      guard rest != nil || !isQuoted(current), let start = run(current, from: current.startIndex) else {
+        out.append(current)
+        index += 1
+        rest = nil
+        continue
+      }
+      let lead = String(current[current.startIndex..<start.lowerBound])
+      let width = current.distance(from: start.lowerBound, to: start.upperBound)
+      let closing = close(lines, line: index, text: current, after: start.upperBound, width: width)
+      // Only a whole line starts where a fence may start.
+      let wholeLine = rest == nil
+      if wholeLine, let closing, isPair(lines, lead: lead, closing: closing) {
+        // A pair as CommonMark reads it, left as written with all that stands between.
+        out += lines[index...closing.line]
+        index = closing.line + 1
+        continue
+      }
+      if closing == nil, wholeLine, isIndent(lead), isLanguageTag(current[start.upperBound...]) {
+        // A block still being written: code to the end, as the parsers already read it.
+        out += lines[index...]
+        break
+      }
+      // Loose: what stands before it is a paragraph, the fence holds the words of its own line too,
+      // and what follows the closing fence goes on as text.
+      if !lead.isEmpty { out.append(lead) }
+      out.append("")
+      out.append("```")
+      out += snippet(lines, line: index, text: current, after: start.upperBound, closing: closing)
+      out.append("```")
+      out.append("")
+      if let closing {
+        if closing.line == index {
+          rest = current[closing.range.upperBound...]
+        } else {
+          out.append(String(lines[closing.line][closing.range.upperBound...]))
+          index = closing.line + 1
+          rest = nil
+        }
+      } else {
+        break
+      }
+    }
+    return out
+  }
+
+  /// What a loose fence holds: its own line after the backticks, the lines between, and the closing
+  /// line up to its backticks, with one line break trimmed from each end as the web trims it.
+  private static func snippet(
+    _ lines: [String], line: Int, text: String, after: String.Index, closing: Fence?
+  ) -> [String] {
+    var pieces: [String]
+    if let closing, closing.line == line {
+      pieces = [String(text[after..<closing.range.lowerBound])]
+    } else {
+      let end = closing?.line ?? lines.count
+      pieces = [String(text[after...])] + lines[(line + 1)..<end]
+      if let closing {
+        let last = lines[closing.line]
+        pieces.append(String(last[last.startIndex..<closing.range.lowerBound]))
+      }
+    }
+    if pieces.first == "" { pieces.removeFirst() }
+    if pieces.last == "" { pieces.removeLast() }
+    return pieces
+  }
+
+  /// The next run at least as long: after the opening on its line, or on a line below that is not quoted.
+  private static func close(
+    _ lines: [String], line: Int, text: String, after: String.Index, width: Int
+  ) -> Fence? {
+    for number in line..<lines.count {
+      let held = number == line ? text : lines[number]
+      let from = number == line ? after : held.startIndex
+      guard number == line || !isQuoted(held), let found = run(held, from: from),
+        held.distance(from: found.lowerBound, to: found.upperBound) >= width
+      else { continue }
+      return Fence(line: number, range: found)
+    }
+    return nil
+  }
+
+  /// A run of three or more backticks that starts at or after `start`, which never stands inside one.
+  private static func run(_ line: String, from start: String.Index) -> Range<String.Index>? {
+    guard let found = line.range(of: "```", range: start..<line.endIndex) else { return nil }
+    var end = found.upperBound
+    while end < line.endIndex, line[end] == "`" { end = line.index(after: end) }
+    return found.lowerBound..<end
+  }
+
+  /// A pair as CommonMark reads it: each fence at the start of its line, the closing one last on its.
+  private static func isPair(_ lines: [String], lead: String, closing: Fence) -> Bool {
+    let held = lines[closing.line]
+    let before = String(held[held.startIndex..<closing.range.lowerBound])
+    let after = held[closing.range.upperBound...]
+    return isIndent(lead) && isIndent(before) && after.allSatisfy { $0 == " " || $0 == "\t" }
+  }
+
+  /// A line of a quote: up to three spaces and `>`, as the parsers read it.
+  private static func isQuoted(_ line: String) -> Bool {
+    let spaces = line.prefix(while: { $0 == " " }).count
+    return spaces <= 3 && line.dropFirst(spaces).hasPrefix(">")
+  }
+
+  /// At most three spaces or tabs: where CommonMark lets a fence start.
+  private static func isIndent(_ lead: some StringProtocol) -> Bool {
+    lead.count <= 3 && lead.allSatisfy { $0 == " " || $0 == "\t" }
+  }
+
+  /// Nothing, or one word: the rest of the opening line that CommonMark keeps as the language.
+  private static func isLanguageTag(_ info: Substring) -> Bool {
+    let tag = info.trimmingCharacters(in: .whitespaces)
+    return tag.isEmpty || !tag.contains(where: { $0.isWhitespace })
   }
 }

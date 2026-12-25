@@ -21,6 +21,7 @@ internal fun PreparationEvidence(
     var file by remember { mutableStateOf<LegalEvidence?>(null) }
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    FinanceUnsaved(text.isNotEmpty() || file != null)
     val roles = proposed?.let { listOf(it) } ?: document.missingRoles()
     val selected = role.takeIf { it in roles } ?: roles.firstOrNull().orEmpty()
     val canSign = document.detail.text("issuingCountryCode") == "CZ" && selected.isNotEmpty() &&
@@ -51,7 +52,7 @@ internal fun PreparationEvidence(
                 NessieSelect(session.commercial("choose"), selected, { role = it; clear() },
                     roles.map { NessieOption(it, title("roles.$it")) }, enabled = enabled)
             }
-            NessieTextField(text, { if (!busy) { text = it; clear() } }, title("statement"))
+            NessieTextArea(text, { if (!busy) { text = it; clear() } }, title("statement"))
             NessieButton(title("downloadDeclaration"), {
                 export("responsibility-statement.json", document.declaration(selected, words))
             }, enabled = enabled && words.length in 1..2000)
@@ -132,7 +133,7 @@ internal fun EvidenceProposals(
         })
     }, { id ->
         session.open(books.entities.path(clientsQuery(requireNotNull(session.uri.encodedPath), mapOf("evidenceProposal" to id))))
-    }, declaration = ::payload) { row, valid ->
+    }, declaration = ::payload, refusal = { session.preparation("unavailable") }) { row, valid ->
         val review = row.obj("review")
         val evidence = review.obj("evidence")
         val role = review.text("role")

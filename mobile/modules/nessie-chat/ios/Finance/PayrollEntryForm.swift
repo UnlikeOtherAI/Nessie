@@ -17,6 +17,8 @@ struct PayrollEntryForm: View {
   @State private var version: Int
   @State private var review: ChatValue
   @State private var confirmed = false
+  @State private var start: [String]?
+  private var typed: [String] { [source] + lines.flatMap { [$0.kind, $0.label, $0.amount] } }
   private let kinds = ["earning", "deduction", "employerLiability"]
 
   init(scope: PayrollScope, person: String, entry: ChatValue, reviewed: ChatValue, close: @escaping () -> Void) {
@@ -72,7 +74,8 @@ struct PayrollEntryForm: View {
         if let command { scope.save(command) { _ in close() } }
       }.disabled(command == nil)
       NessieButton(payrollCopy("cancel"), action: close)
-    }
+    }.financeUnsaved(confirmed || start.map { $0 != typed } ?? false)
+    .onAppear { if start == nil { start = typed } }
   }
 
   @ViewBuilder private var regularItems: some View {

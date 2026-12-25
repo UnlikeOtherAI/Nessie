@@ -4,7 +4,6 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
-import { isNativeShell } from '../../../lib/tenant-navigation'
 import { useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -17,6 +16,7 @@ import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
+import { CommentsSheet } from './comments/CommentsSheet'
 import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
 import { useWorkbookFilePreview } from './WorkbookFilePreview'
@@ -35,7 +35,7 @@ const ArchiveContentsDialog = lazyDoorway(
 const HtmlFileViewer = lazyDoorway(
   () => import('./HtmlFileViewer').then((module) => module.HtmlFileViewer),
 )
-import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import type { PageHeaderAction, PageHeaderMenuItem } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
 import { classifyUpload } from '@nessie/schemas'
 import { tableImportFromDocumentPath } from '../tables/transfer/import-address'
@@ -114,6 +114,10 @@ export const FileNodeViewer = ({
   const markdownPreview = previewKind === 'text'
     && (Boolean(version?.sourceContentHash) || isMarkdownFilename(page.title))
   const htmlPreview = /\.html?$/i.test(page.title) && !version?.sourceContentHash
+  // An HTML file is worked on in the whole pane. Its actions go in the header, where a wireframe's
+  // are, so no bar floats over the page. Its comments and attachments open beside it: anything below
+  // would let the page being designed scroll its own tools out of view.
+  const studio = Boolean(htmlPreview && version?.attachmentId)
   // A markdown file node is a document surface for presence too: it is the
   // page `kb_document_edit` writes into, so the agent's section and the
   // people reading it show here as on any document (collaboration-presence.md).
@@ -129,6 +133,7 @@ export const FileNodeViewer = ({
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
+  const [beside, setBeside] = useState<'attachments' | 'comments' | null>(null)
   const [markdownEditorBase, setMarkdownEditorBase] = useState<{ id: string; draftRevision?: number } | null>(null)
   // Pin the PDF preview blob's MIME to application/pdf so a file with an
   // attacker-controlled content-type (e.g. text/html bytes named "x.pdf") can
@@ -160,17 +165,6 @@ export const FileNodeViewer = ({
     }>{message}</EmptyState>
   )
   const detailActions: PageHeaderAction[] = [
-    ...(htmlPreview && downloadPath
-      ? [{
-          compact: true,
-          icon: 'eye',
-          id: 'preview-html',
-          label: t('htmlPreview'),
-          onSelect: () => setHtmlPreviewOpen(true),
-          priority: 115,
-          title: t('htmlPreview'),
-        } satisfies PageHeaderAction]
-      : []),
     ...(canWrite
       ? [{
           icon: 'paperclip',
@@ -276,23 +270,26 @@ export const FileNodeViewer = ({
     },
   ]
 
-  // An HTML file is worked on in the whole pane. Its actions go in the header, where a wireframe's
-  // are, so no bar floats over the page and the pane keeps no room for one; its comments stay
-  // below, one press away.
-  const studio = Boolean(htmlPreview && downloadPath && version?.attachmentId)
-  const studioActions: PageHeaderAction[] = [...detailActions, {
-    icon: 'note',
-    id: 'html-comments',
-    label: t('comments'),
-    onSelect: () => document.getElementById('knowledge-comments-title')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-    priority: 45,
-  }]
+  const studioActions: PageHeaderAction[] = [
+    { compact: true, icon: 'history', id: 'history', label: t('history'), onSelect: onOpenHistory, priority: 50,
+      title: t('versionHistory') },
+    { icon: 'note', id: 'html-comments', label: t('comments'), onSelect: () => setBeside('comments'), priority: 45 },
+  ]
+  const studioMenu: PageHeaderMenuItem[] = [
+    { icon: 'eye', id: 'preview-html', label: t('htmlPreview'), onSelect: () => setHtmlPreviewOpen(true) },
+    { icon: 'paperclip', id: 'html-attachments', label: t('attachments'), onSelect: () => setBeside('attachments') },
+    ...(canWrite
+      ? [{ icon: 'upload', id: 'upload-version', label: t('uploadNewVersion'), onSelect: onUploadVersion } as const]
+      : []),
+    { icon: 'download', id: 'download', label: t('download'),
+      onSelect: () => downloadPath && void downloadAuthedPath(downloadPath, page.title, token) },
+  ]
 
   return (
     <KnowledgePane
         shareDocument={page ?? undefined}
       actions={studio ? studioActions : undefined}
+      menu={studio ? studioMenu : undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={studio ? undefined : detailActions}
       hideNavigation={hideNavigation}
@@ -311,7 +308,7 @@ export const FileNodeViewer = ({
           <div className="flex h-full min-h-0 flex-col px-[var(--page-gutter)] pb-2 pt-2">
             <PdfPreview title={page.title} url={previewUrl} />
           </div>
-        ) : htmlPreview && downloadPath && version?.attachmentId ? (
+        ) : studio && downloadPath ? (
           // A mockup is looked at and worked on, so it takes the whole pane too.
           <div className="h-full min-h-0">
             <HtmlFileViewer
@@ -319,8 +316,9 @@ export const FileNodeViewer = ({
               canWrite={canWrite && Boolean(onSaveHtml)}
               downloadPath={downloadPath}
               // The designer's chat stands beside the file for a writer in a browser, as for a wireframe.
-              agent={canWrite && Boolean(onSaveHtml) && !isNativeShell()}
+              agent={canWrite && Boolean(onSaveHtml)}
               onClosePreview={() => setHtmlPreviewOpen(false)}
+              onOpenFile={(file) => openPageDeepLink({ pageId: file.id, spaceId: file.spaceId })}
               onSave={onSaveHtml}
               page={page}
               pages={pages}
@@ -399,6 +397,12 @@ export const FileNodeViewer = ({
 
         </div>
         )}
+        {studio ? <>
+          <AttachmentsDrawer canWrite={canWrite} onClose={() => setBeside(null)} open={beside === 'attachments'}
+            pageId={page.id} />
+          <CommentsSheet canResolve={canWrite} onClose={() => setBeside(null)} open={beside === 'comments'}
+            pageId={page.id} projectId={page.projectId} />
+        </> : <>
         <div className="mx-auto w-full max-w-4xl px-4">
         <AttachmentsDrawer
           canWrite={canWrite}
@@ -412,6 +416,7 @@ export const FileNodeViewer = ({
         <div className="mx-auto mt-8 w-full max-w-4xl border-t border-[color:var(--sep)] px-4 pt-6">
         <CommentsSection canResolve={canWrite} pageId={page.id} projectId={page.projectId} />
         </div>
+        </>}
       </>
       {markdownEditorOpen && markdownEditorBase && onSaveMarkdown ? (
         <MarkdownFileEditorDialog

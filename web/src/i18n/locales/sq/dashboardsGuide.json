@@ -69,7 +69,8 @@
     "after": [
       "Rregullimi ruhet në fund të çdo tërheqjeje ose ndryshimi madhësie: rreshti nën titull thotë <strong>Duke ruajtur…</strong>, pastaj <strong>U ruajt</strong>. <strong>Gati</strong> vetëm del nga redaktimi, kështu që nuk ka çfarë të ruhet ose hidhet. Nëse dikush tjetër e ndryshoi panelin ndërsa po e rregullonit, rreshti thotë <strong>Përditësuar nga dikush tjetër pak më parë</strong> dhe paneli rifreskohet me ndryshimin e tij.",
       "Një panel mban një rregullim të veçantë për ekranet e gjera, të mesme dhe për telefon. Rregulloni atë që po shikoni.",
-      "Një panel i hapur pranë një bisede rregullohet në të njëjtën mënyrë, me <strong>Redakto paraqitjen</strong> dhe <strong>Gati</strong>."
+      "Një panel i hapur pranë një bisede rregullohet në të njëjtën mënyrë, me <strong>Redakto paraqitjen</strong> dhe <strong>Gati</strong>.",
+      "Panelin mund ta rregulloni edhe në aplikacionet për telefon e tablet: zgjidhni <strong>Redakto</strong> në menynë lart djathtas, pastaj tërhiqni një widget nga doreza e tij ose përdorni mundësitë e lëvizjes dhe të madhësisë në menynë e tij. Telefoni tregon një kolonë, ku ndryshoni radhën dhe lartësinë e widget-eve; në një ekran më të gjerë mund t’u ndryshoni edhe gjerësinë dhe t’i vendosni krah për krah."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Zgjidhni <strong>Shto një widget</strong>. Widget-i shfaqet në fund të panelit; tërhiqeni atje ku i takon."
     ],
     "after": [
-      "Paneli shton një widget në formën e tij më të thjeshtë dhe përdor burime që ekzistojnë tashmë. Për të lidhur një burim të ri, për të ndryshuar ose hequr një widget, ose për të shtuar një krahasim me një periudhë më të hershme, një vijë trendi në një kartelë, kolona në vend të një vije, ose çipa statusi në një tabelë, kërkojani Dizajnuesit të paneleve."
+      "Paneli shton një widget në formën e tij më të thjeshtë dhe përdor burime që ekzistojnë tashmë. Për të lidhur një burim të ri, për të ndryshuar ose hequr një widget, ose për të shtuar një krahasim me një periudhë më të hershme, një vijë trendi në një kartelë, kolona në vend të një vije, ose çipa statusi në një tabelë, kërkojani Dizajnuesit të paneleve. Në aplikacionet për telefon e tablet mund ta ndryshoni ose ta hiqni një widget edhe vetë: ndërsa redaktoni panelin, zgjidhni <strong>Redakto</strong> ose <strong>Hiq</strong> në menynë e widget-it."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Kontrolloni çfarë ndryshoi në një panel",
     "steps": [
-      "Hapni panelin dhe zgjidhni <strong>Historiku</strong>.",
+      "Hapni panelin dhe zgjidhni <strong>Historiku</strong>. Në aplikacionet për telefon e tablet, zgjidhni <strong>Versionet</strong> në menynë lart djathtas.",
       "Te <strong>Versionet</strong>, kontrolloni kur ndryshoi paneli, çfarë ndryshoi dhe nëse një agjent e bëri ndryshimin."
     ],
     "after": [

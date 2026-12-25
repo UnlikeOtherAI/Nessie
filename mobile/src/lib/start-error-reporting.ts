@@ -47,8 +47,8 @@ if (dsn) {
     beforeBreadcrumb: () => null,
     beforeSend: createMobileBeforeSend({ build, release: releaseId, environment, platform }),
   })
-  setMobileFaultSink((code, error, status) => {
-    const tags = { fault_code: code, ...(status && status >= 500 && status < 600 ? { status_class: '5xx' } : {}) }
+  setMobileFaultSink((code, error) => {
+    const tags = { fault_code: code }
     if (error instanceof Error) Sentry.captureException(error, { tags })
     else Sentry.captureEvent({ tags, exception: { values: [{ type: 'Error', value: code }] } })
   })

@@ -89,7 +89,9 @@
     "title": "Aseta koodauksen ja monimallisen katselmuksen oletukset",
     "text": [
       "Avaa <dev>Dev → Malliasetukset</dev> päättääksesi, mitkä mallit ja vaikeustasot hoitavat suunnittelun, toteutuksen, nopeat korjaukset ja riippumattomat katselmukset yhdistetyillä koneillasi.",
-      "Yhden malliperheen käyttäminen koodin kirjoittamiseen ja toisen kriittiseen katselmukseen paljastaa sokeita pisteitä, joita yksi malli ei huomaa. Päivitä asetuksia aina kun koneillesi tulee uusia malleja — tai säädä niitä suoraan MCP:stä."
+      "Yhden malliperheen käyttäminen koodin kirjoittamiseen ja toisen kriittiseen katselmukseen paljastaa sokeita pisteitä, joita yksi malli ei huomaa. Päivitä asetuksia aina kun koneillesi tulee uusia malleja — tai säädä niitä suoraan MCP:stä.",
+      "Oletuksena CTO-agentti pyytää yhden riippumattoman katselmoijan pieneen muutokseen, joka on helppo perua. Se pyytää kaksi eri malliperheistä, kun muutos koskee kirjautumista, käyttöoikeuksia, laskutusta, salaisuuksia tai tallennettuja tietoja tai kun riski on epäselvä. Omat katselmussääntösi menevät aina edelle.",
+      "Katselmus päättyy kolmen kierroksen jälkeen, ellei projektisi määrää muuta rajaa. Jos vakava ongelma jää jäljelle, agentti tuo sen sinulle suosituksen kanssa eikä aloita uutta kierrosta."
     ]
   },
   "learning": {
@@ -106,7 +108,8 @@
     ],
     "retroTitle": "Aja jälkipohjaisia retrospektiivejä",
     "retroText": [
-      "Pyydä CTO-agenttia ajamaan kehitysretro sprintin, eepoksen tai raskaan viikon jälkeen. Muistinvaraisen arvailun sijaan agentti tutkii viimeaikaiset valmiit ja epäonnistuneet ajot projektin julkisilla kanavilla nostaakseen esiin, mitkä työkalut epäonnistuivat useimmin, mitkä ajot jäivät jumiin yrittämään samaa rikkinäistä vaihetta uudelleen ja laskivatko virhemäärät uusimman tallennetun säännön jälkeen."
+      "Pyydä CTO-agenttia ajamaan kehitysretro sprintin, eepoksen tai raskaan viikon jälkeen. Muistinvaraisen arvailun sijaan agentti tutkii viimeaikaiset valmiit ja epäonnistuneet ajot projektin julkisilla kanavilla nostaakseen esiin, mitkä työkalut epäonnistuivat useimmin, mitkä ajot jäivät jumiin yrittämään samaa rikkinäistä vaihetta uudelleen ja laskivatko virhemäärät uusimman tallennetun säännön jälkeen.",
+      "Jos agentti voi käyttää T3 Codea yhdistetyssä Nessie Computerissa, se lukee myös ne koodausistunnot. Kun sama virhe tapahtuu useammin kuin kerran, se ehdottaa pientä toistettavaa testiä, joka epäonnistuu samalla tavalla, jotta näet, toimiiko korjaus todella."
     ]
   },
   "overview": {

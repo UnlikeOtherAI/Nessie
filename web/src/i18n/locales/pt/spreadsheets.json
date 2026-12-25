@@ -6,7 +6,8 @@
       "items": [
         "Abra os <strong>Docs</strong> na barra da esquerda, vá a uma pasta e abra um spreadsheet. Os spreadsheets têm um ícone de grelha.",
         "Num projeto, abra <strong>Docs</strong> no menu do projeto.",
-        "A barra na parte inferior de um spreadsheet aberto tem as suas ações: ordenar, filtrar, procurar, <strong>Guardar versão</strong>, <strong>Histórico</strong>, <strong>Exportar</strong> e <strong>Ecrã inteiro</strong>."
+        "A barra na parte inferior de um spreadsheet aberto tem as suas ações: ordenar, filtrar, procurar, <strong>Guardar versão</strong>, <strong>Histórico</strong>, <strong>Exportar</strong> e <strong>Ecrã inteiro</strong>.",
+        "Nas apps para iPhone, iPad e Android, a barra por baixo da grelha contém <strong>Anular</strong>, <strong>Refazer</strong>, <strong>Formato</strong>, <strong>Células, linhas e colunas</strong>, <strong>Filtrar</strong>, <strong>Procurar</strong> e <strong>Folhas</strong>. <strong>Ordenar…</strong>, <strong>Exportar folha de cálculo</strong>, <strong>Guardar versão</strong> e <strong>Detalhes e histórico</strong> estão no menu no canto superior direito."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Ordenar.</strong> Selecione um intervalo e carregue em <strong>Ordenar…</strong>. Ordene por uma ou mais colunas, e marque <strong>Os dados têm linha de cabeçalho</strong> para manter os títulos no topo.",
         "<strong>Filtrar.</strong> <strong>Filtrar</strong> acrescenta um filtro a cada coluna. Filtre pelos valores que marcar, ou por uma condição como <strong>Maior do que</strong> ou <strong>Texto contém</strong>. A faixa por cima da grelha lista os filtros em uso; <strong>Limpar tudo</strong> remove-os.",
         "<strong>Procurar &amp; substituir.</strong> Pesquise nesta folha, em todas as folhas ou num intervalo, com opções para distinguir maiúsculas, corresponder células inteiras, pesquisar dentro de fórmulas ou usar expressões regulares.",
-        "<strong>Ecrã inteiro.</strong> Preenche a janela com a grelha."
+        "<strong>Ecrã inteiro.</strong> Preenche a janela com a grelha.",
+        "<strong>No telemóvel ou tablet.</strong> Nas apps, toque numa célula para a selecionar e toque novamente para a editar. Arraste as pegas redondas para selecionar um intervalo, ou toque num cabeçalho para selecionar toda a linha ou coluna. Enquanto escreve uma fórmula, tocar numa célula insere o respetivo endereço. Para alterar a largura de uma coluna, selecione-a e arraste a pega no cabeçalho."
       ]
     },
     "together": {
       "title": "Trabalhem juntos",
       "text": [
         "Todos que estiverem com a planilha aberta veem as alterações uns dos outros conforme acontecem e quem está nela no topo. Se sua conexão cair, você pode continuar digitando. O Nessie envia suas edições enfileiradas quando você volta a ficar online.",
-        "Se alguém mover ou excluir linhas enquanto uma edição estiver aguardando, o Nessie tentará aplicá-la no lugar correto. Se informar que uma edição não pôde ser reaplicada, confira as linhas afetadas antes de inseri-la novamente."
+        "Se alguém mover ou excluir linhas enquanto uma edição estiver aguardando, o Nessie tentará aplicá-la no lugar correto. Se informar que uma edição não pôde ser reaplicada, confira as linhas afetadas antes de inseri-la novamente.",
+        "Nas apps, mantenha o Nessie aberto até as edições em espera serem enviadas: se o fechar sem ligação, perdem-se. É necessária ligação para acrescentar, eliminar ou mover linhas, colunas e folhas, mudar o nome de uma folha ou duplicá-la, ordenar, filtrar, procurar e copiar células."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Na pasta de trabalho do Excel, as linhas ocultas por um filtro permanecem ocultas. A pasta de trabalho não mantém as regras do filtro.",
-        "No aplicativo instalado do telefone, siga as <downloads>mesmas etapas de salvamento usadas para outros downloads de Documentos</downloads>."
+        "Nas apps para iPhone, iPad e Android, <strong>Exportar folha de cálculo</strong> está no menu no canto superior direito da folha de cálculo aberta."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Bom saber",
       "items": [
+        "Nas apps, <strong>Anular</strong> reverte apenas as suas próprias alterações feitas numa app. As que fez num navegador são anuladas aí ou através do <strong>Histórico</strong>.",
         "As células combinadas de um ficheiro importado são mantidas no ficheiro, mas não são mostradas como combinadas. A validação de dados, os comentários de células, os gráficos, as imagens e as tabelas dinâmicas ainda não são suportados.",
         "Um spreadsheet segue o acesso da pasta em que está, como qualquer outro documento. Veja <documents>Quem pode ver o quê</documents>.",
         "Uma alteração a um spreadsheet não acorda um agente que vigia a pasta para alterações."

@@ -6,8 +6,8 @@ struct FinanceHome: View {
   @State private var showingEntities = false
 
   var body: some View {
-    FinanceRead(session: session, load: load) { home, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+    FinanceRead(session: session, accessDoorway: true, load: load) { home, current, refresh in
+      FinanceScreen(refresh: { refresh() }, content: {
         if home.entities.visible { entityStrip(home.entities, current: current) }
         if home.failed { NessieErrorState(financeSummaryCopy("state.unavailable"), layout: .inline, retry: refresh) }
         if home.entities.invalid {
@@ -35,7 +35,11 @@ struct FinanceHome: View {
           if entities.rows.count > 1 || entities.id == nil {
             NessieSelect(financeCopy("cash.choose"), selection: Binding(
               get: { entities.id ?? "" },
-              set: { if current() { session.open("/finance/live?entityId=" + $0) } }
+              set: { id in
+                guard current() else { return }
+                FinanceBusiness.choose(id, session)
+                session.open("/finance/live?entityId=" + id)
+              }
             ), options: options)
           }
           if entities.id != nil {
@@ -130,7 +134,7 @@ struct FinanceHome: View {
   private func balances(_ home: FinanceHomeData) -> some View {
     let ledger = home.context["ledger"].id
     let schedule = home.allows("forecast") && home.allows("issuer")
-    return FinanceRead(session: session, load: {
+    return FinanceRead(session: session, accessDoorway: true, load: {
       try await FinanceTeamRead(session: session).summary(nil, ledgerId: ledger, canSchedule: schedule)
     }, content: { result, _, _ in FinanceBalances(value: result, team: true) })
       .id(home.context)

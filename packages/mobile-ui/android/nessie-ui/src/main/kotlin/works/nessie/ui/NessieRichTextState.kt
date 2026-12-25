@@ -17,7 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 
-internal data class RichChange(val document: RichDocument, val selection: TextRange)
+/** `continues` is the command the next typed word still takes. */
+internal data class RichChange(
+    val document: RichDocument, val selection: TextRange, val continues: NessieRichTextCommand? = null,
+)
 
 internal interface RichDocument {
     val text: String
@@ -27,7 +30,7 @@ internal interface RichDocument {
     fun linkDestination(selection: TextRange): String
     fun apply(command: NessieRichTextCommand, selection: TextRange, href: String = ""): RichChange?
     fun type(selection: TextRange, input: String, pending: NessieRichTextCommand?): RichChange
-    fun active(command: NessieRichTextCommand, selection: TextRange) = false
+    fun active(command: NessieRichTextCommand, selection: TextRange): Boolean
     fun validLink(value: String) = isRichTextLink(value)
 }
 
@@ -41,8 +44,9 @@ internal class MarkdownDocument(override val source: String) : RichDocument {
         val next = MarkdownDocument(edit.source)
         return RichChange(next, TextRange(
             next.model.displayOffset(edit.selection.start), next.model.displayOffset(edit.selection.end),
-        ))
+        ), edit.continues?.let { marker -> commands.firstOrNull { it.marker == marker } })
     }
+    override fun active(command: NessieRichTextCommand, selection: TextRange) = command in model.active(selection)
     override fun apply(command: NessieRichTextCommand, selection: TextRange, href: String) =
         model.apply(command, selection, href)?.let(::display)
     override fun type(selection: TextRange, input: String, pending: NessieRichTextCommand?) =
@@ -99,8 +103,9 @@ class NessieRichTextState internal constructor() {
         compositionSelection = null
         if (next.text == document.text) return
         val (replaced, inserted) = richTextChange(document.text, next.text, originalSelection)
-        edit(document.type(replaced, inserted, pending))
-        if (inserted.isNotEmpty()) pending = null
+        val change = document.type(replaced, inserted, pending)
+        edit(change)
+        if (inserted.isNotEmpty()) pending = change.continues
     }
 
     /** Applies a command to the selection. A link asks for its address first. */
@@ -120,8 +125,9 @@ class NessieRichTextState internal constructor() {
         focus.requestFocus()
     }
 
+    /** A command chosen with no words selected turns that format round for what is typed next. */
     internal fun isActive(command: NessieRichTextCommand) =
-        pending == command || document.active(command, field.selection)
+        (pending == command) != document.active(command, field.selection)
 
     internal val canLink: Boolean
         get() = document.validLink(href) ||

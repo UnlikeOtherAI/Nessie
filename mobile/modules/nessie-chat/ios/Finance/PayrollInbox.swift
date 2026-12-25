@@ -105,7 +105,9 @@ private struct PayrollDecision: View {
       }
       NessieButton(payrollCopy("details.resolve")) { decide(false) }
       if declining {
-        payField("details.reason", $reason)
+        NessieFormField(payrollCopy("details.reason"), isRequired: true) {
+          NessieTextArea(payrollCopy("details.reason"), text: $reason)
+        }.financeUnsaved(!reason.isEmpty)
         NessieButton(payrollCopy("details.decline"), variant: .primary) { decide(true) }
           .disabled(!validSetupText(reason, limit: 500))
         NessieButton(payrollCopy("cancel")) { declining = false }

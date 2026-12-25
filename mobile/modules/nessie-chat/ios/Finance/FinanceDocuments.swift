@@ -27,7 +27,7 @@ struct FinanceDocuments: View {
   var body: some View {
     let load = { try await FinanceBooks.read(session) }
     FinanceRead(session: session, load: load) { books, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if let address {
           let read = IssuedRead(session: session, books: books, route: address)
           if !books.allows(address.kind) {
@@ -38,7 +38,8 @@ struct FinanceDocuments: View {
             if address.id == nil && address.kind == "invoice" {
               InvoiceStages(session: session, entities: books.entities, selected: "issued", current: current)
               if books.drafts["actions"]["create"].yes {
-                NewFinanceDraft(session: session, entities: books.entities, context: books.context, current: current)
+                NewFinanceDraft(session: session, entities: books.entities, context: books.context,
+                                filter: address.client.map { CustomerLink(reference: $0) }, current: current)
               }
             }
             if books.ledger.isEmpty {

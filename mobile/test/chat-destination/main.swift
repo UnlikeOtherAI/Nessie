@@ -19,6 +19,6 @@ for path in [channel, thread, reply] {
   precondition(ChatPath.message(address) == message, "The message target was lost")
 }
 for path in [thread + "#message", thread + "?message=unknown",
-             channel + "/tools/browser", channel + "/threads/unknown", "/agents/new"] {
+             channel + "/tools/unknown", channel + "/threads/unknown", "/agents/new"] {
   precondition(!ChatPath.canOpenFromChannels(path), "Expected the web presenter for " + path)
 }

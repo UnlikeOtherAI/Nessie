@@ -7,6 +7,7 @@ import type { CaptureConfig } from '@nessie/memory'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { LearnedMemoryService } from './learned-memory.js'
 import type { DocumentStreamRecorder } from './execute/document-stream.js'
+import type { PageDraftRecorder } from './execute/page-draft.js'
 import type { RunContext } from './execute/types.js'
 import type { ToolImageRef } from './tool-images.js'
 import type {
@@ -170,6 +171,8 @@ export type BuiltinToolRuntimeContext = {
    * streamed one, which simply means no live preview existed.
    */
   documentStream?: DocumentStreamRecorder
+  /** The page drafts this run is showing while its design calls are written. Absent in partial fixtures. */
+  pageDrafts?: PageDraftRecorder
   /**
    * Browserbase transport plumbing for the `browser_*` builtins: the prisma
    * handle plus the resolver that turns a stored `secret_browserbase_*` ref

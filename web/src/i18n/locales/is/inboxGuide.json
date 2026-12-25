@@ -100,7 +100,7 @@
   "files": {
     "title": "Skrár og fjarlægar myndir",
     "items": [
-      "Opnaðu viðhengi til að forskoða það. Í iPhone og iPad opnast það í Quick Look, í Android í skoðara kerfisins.",
+      "Opnaðu viðhengi til að forskoða það. Í símaforritunum spilast hljóð og myndbönd inni í Nessie. Aðrar skrár opnast í Quick Look í iPhone og iPad; í Android opnast skrá sem Nessie getur ekki sýnt í öðru forriti.",
       "Sæktu skrána eða veldu <strong>Vista í Skjöl</strong> til að setja afrit í möppu í <documents>Skjölum</documents>.",
       "Fjarlægum myndum í pósti frá öðrum er lokað svo sendandinn sjái ekki að þú opnaðir skilaboðin; veldu <strong>Hlaða myndum</strong> ef þú treystir honum. Þinn eigin sendi póstur sýnir myndirnar sínar alltaf."
     ]
@@ -141,7 +141,7 @@
     "title": "Í síma og tölvu",
     "items": [
       "iPhone og iPad: innbyggðir póstskjáir með strokaðgerðum og Quick Look. iPad sýnir valmynd, lista og skilaboð hlið við hlið.",
-      "Android: innbyggðir skjáir með stroku og afturköllun, listi og skilaboð hlið við hlið á breiðum skjám og skoðun og vistun skráa í kerfinu.",
+      "Android: innbyggðir skjáir með stroku og afturköllun, listi og skilaboð hlið við hlið á breiðum skjám og skjár kerfisins sjálfs til að vista skrár.",
       "Tölvuforritið: <strong>Mail</strong>-valmynd með flýtilyklum fyrir nýjan póst, svar, svar til allra, safn og samstillingu allra pósthólfa."
     ]
   },

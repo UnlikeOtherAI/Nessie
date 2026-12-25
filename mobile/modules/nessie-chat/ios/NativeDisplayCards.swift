@@ -7,7 +7,6 @@ struct ChatCardContext {
   let channel: ChatValue
   let message: ChatValue
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
 
   var metadata: ChatValue { message["metadata"] }
   /// The message's own words, the twin of a card that replaces them.
@@ -40,8 +39,13 @@ struct NativeDisplayCard: View {
     case "SelectedEvidence": SelectedEvidenceCard(card: card)
     case "MessageReference": MessageReferenceCard(card: card)
     case "VoiceCall": VoiceCallCard(card: card)
-    case "DashboardWidgets": WebDoorwayCard(card: card, title: L("Dashboard widget"), symbol: "chart.xyaxis.line")
-    case "Mail": MailDoorwayCard(card: card)
+    case "DashboardWidgets": DashboardWidgetsCard(card: card)
+    case "Mail":
+      if NativeEmailCard.shows(card.metadata["mailSurfaceDoorway"]) {
+        NativeEmailCard(card: card)
+      } else {
+        MailDoorwayCard(card: card)
+      }
     case "Dashboard": DashboardCard(card: card)
     case "Tickets": TicketsCard(card: card)
     case "RecordList": RecordListCard(card: card)
@@ -51,7 +55,7 @@ struct NativeDisplayCard: View {
     case "Handoff": HandoffCard(card: card)
     case "Conversation": ConversationCard(card: card)
     case "Outbox": OutboxCard(card: card)
-    case "Table": TableCard(card: card)
+    case "Table": TableChatCard(card: card)
     case "WorkflowPreview": WorkflowPreviewCard(card: card)
     case "TicketWorkStarted": TicketWorkStartedCard(card: card)
     case "RuleReceipt": RuleReceiptCard(card: card)
@@ -80,24 +84,6 @@ private struct SelectedEvidenceCard: View {
       Text(String(format: L("Selected period: %@"), period)).font(.caption)
         .foregroundStyle(palette.textMuted)
     }
-  }
-}
-
-/// The link from a reply back to the earlier message it is about.
-private struct MessageReferenceCard: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let card: ChatCardContext
-
-  var body: some View {
-    let earlier = card.metadata["messageRef"]["messageId"].text
-    let thread = card.message["threadId"].text
-    Button {
-      card.navigate(card.threadPath + "/replies/" + earlier)
-    } label: {
-      Label(L("Earlier message"), systemImage: "arrowshape.turn.up.left").font(.caption.weight(.semibold))
-        .foregroundStyle(palette.textMuted).padding(.horizontal, 10).padding(.vertical, 6)
-        .background(palette.controlSurface, in: Capsule()).frame(minHeight: 44)
-    }.buttonStyle(.plain).disabled(UUID(uuidString: thread) == nil)
   }
 }
 
@@ -145,7 +131,15 @@ private struct VoiceCallCard: View {
       if turns > 0 {
         Text(String(format: L("Turns: %lld"), Int64(turns))).font(.caption).foregroundStyle(palette.textMuted)
       }
+      if card.metadata["voiceCall"]["endedFor"].text == "credits_exhausted" {
+        Text(L("The call ended because the credits ran out.")).font(.caption).foregroundStyle(palette.textMuted)
+      }
       if !card.twin.isEmpty { ChatMarkdown(text: card.twin) }
+      let transcript = card.metadata["voiceCall"]["transcriptAttachmentId"].text
+      if UUID(uuidString: transcript) != nil {
+        VoiceTranscriptDoorway(
+          api: card.api, attachmentID: transcript, partial: card.metadata["voiceCall"]["partial"].yes)
+      }
     }
   }
 }
@@ -191,7 +185,12 @@ private struct MailDoorwayCard: View {
 
   var body: some View {
     let doorway = card.metadata["mailSurfaceDoorway"]
-    if let nativePath = MailDoorwayPath.url(from: doorway) {
+    let draft = doorway["draftId"].text
+    if let nativePath = MailDoorwayPath.url(from: doorway), doorway["source"].text == "gmail",
+      doorway["mode"].text == "compose", !draft.isEmpty {
+      MailDraftChatCard(
+        card: card, accountID: doorway["accountId"].text, draftID: draft, editPath: nativePath)
+    } else if let nativePath = MailDoorwayPath.url(from: doorway) {
       ChatCardShell {
         ChatCardDoorway(
           title: L("Mail"),
@@ -201,93 +200,7 @@ private struct MailDoorwayCard: View {
           card.navigate(nativePath)
         }
       }
-    } else {
-      WebDoorwayCard(card: card, title: L("Mail"), symbol: "envelope")
     }
-  }
-}
-
-/// A part of the conversation the iPhone does not draw yet. It names what is there and hands the
-/// message to the web presenter, which owns the live data.
-private struct WebDoorwayCard: View {
-  let card: ChatCardContext
-  let title: String
-  let symbol: String
-
-  var body: some View {
-    ChatCardShell {
-      if let open = card.openInWeb {
-        ChatCardDoorway(title: title, detail: L("Open in web"), symbol: symbol, action: open)
-      } else {
-        Label(title, systemImage: symbol).font(.subheadline.weight(.semibold))
-      }
-    }
-  }
-}
-
-/// A page of web results, the way a search engine draws them. Paging runs another search, so the
-/// iPhone shows the page the agent fetched.
-private struct SearchResultsCard: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let card: ChatCardContext
-
-  var body: some View {
-    let search = card.metadata["webSearch"]
-    let page = search["page"].count
-    ChatCardShell {
-      ChatCardHeader(
-        eyebrow: L("Web search"), title: search["query"].text,
-        pill: page > 1 ? String(format: L("Page %lld"), Int64(page)) : nil)
-      answer(search)
-      ForEach(Array(search["results"].items.enumerated()), id: \.offset) { _, result in
-        resultRow(result)
-      }
-      let related = search["related"].items.map(\.text).filter { !$0.isEmpty }
-      if !related.isEmpty {
-        Text(L("Related searches")).font(.caption.weight(.semibold)).foregroundStyle(palette.textMuted)
-        ForEach(related, id: \.self) { query in
-          Label(query, systemImage: "magnifyingglass").font(.caption).foregroundStyle(palette.text)
-        }
-      }
-      Text(search["provider"].text).font(.caption2).foregroundStyle(palette.textMuted)
-    }
-  }
-
-  @ViewBuilder private func answer(_ search: ChatValue) -> some View {
-    let panel = search["knowledgePanel"]
-    let text = search["answer"].text.isEmpty ? panel["description"].text : search["answer"].text
-    if !text.isEmpty {
-      let source = search["answerSource"].isObject ? search["answerSource"] : panel
-      VStack(alignment: .leading, spacing: 4) {
-        if !panel["title"].text.isEmpty {
-          Text(panel["title"].text).font(.caption.weight(.semibold)).foregroundStyle(palette.text)
-        }
-        Text(text).font(.subheadline).foregroundStyle(palette.text)
-        if let url = chatCardWebURL(source["url"].text) {
-          Link(source["title"].text.isEmpty ? url.absoluteString : source["title"].text, destination: url)
-            .font(.caption).foregroundStyle(palette.link)
-        }
-      }.padding(8).frame(maxWidth: .infinity, alignment: .leading)
-        .background(palette.surface, in: RoundedRectangle(cornerRadius: 8))
-    }
-  }
-
-  private func resultRow(_ result: ChatValue) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      if !result["source"].text.isEmpty {
-        Text(result["source"].text).font(.caption2).foregroundStyle(palette.textMuted).lineLimit(1)
-      }
-      if let url = chatCardWebURL(result["url"].text) {
-        Link(result["title"].text, destination: url).font(.subheadline.weight(.medium))
-          .foregroundStyle(palette.link).multilineTextAlignment(.leading)
-      } else {
-        Text(result["title"].text).font(.subheadline.weight(.medium)).foregroundStyle(palette.text)
-      }
-      if !result["snippet"].text.isEmpty {
-        let date = result["date"].text.isEmpty ? "" : result["date"].text + " — "
-        Text(date + result["snippet"].text).font(.caption).foregroundStyle(palette.textMuted)
-      }
-    }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
   }
 }
 
@@ -305,17 +218,10 @@ private struct TicketWorkStartedCard: View {
   private var taskID: String { started["taskId"].text }
   private var workID: String { started["workId"].text }
 
-  private func statusLabel(_ status: String) -> String {
-    switch status {
-    case "queued": return L("Queued")
-    case "active": return L("Working")
-    case "parked": return L("Paused")
-    case "waiting_machine": return L("Blocked")
-    case "done": return L("Completed")
-    case "cancelled": return L("Cancelled")
-    case "failed": return L("Failed")
-    default: return status
-    }
+  /// Live work without an explicit goal is read every ten seconds, as on the web.
+  private var polling: Bool {
+    guard let record, !record["goalEnabled"].yes else { return false }
+    return TicketWorkWords.isLive(record["status"].text)
   }
 
   @MainActor private func load() async {
@@ -325,14 +231,16 @@ private struct TicketWorkStartedCard: View {
     }
     failed = false
     do {
-      async let listed = card.api.get("/api/v1/tasks?ids=" + taskID)
-      async let work = card.api.get("/api/v1/tasks/" + taskID + "/work")
+      async let listed = card.api.get("/api/v1/tasks?ids=" + taskID, forceNetwork: true)
+      async let work = card.api.get("/api/v1/tasks/" + taskID + "/work", forceNetwork: true)
       let (tasksResult, workResult) = try await (listed, work)
       try Task.checkCancellation()
       task = tasksResult.items.first { $0.id == taskID }
       record = workResult["records"].items.first { $0.id == workID }
       loaded = true
     } catch where !Task.isCancelled {
+      // A failed repeat read keeps what the card already shows.
+      guard task == nil else { return }
       failed = true
       loaded = true
     } catch {}
@@ -345,16 +253,17 @@ private struct TicketWorkStartedCard: View {
         ProgressView().frame(maxWidth: .infinity)
       } else if failed {
         Text(L("Could not load this card.")).font(.caption).foregroundStyle(palette.textMuted)
-        ChatCardLink(title: L("Try again")) { attempt += 1 }
+        ChatCardLink(title: L("Try again")) {
+          loaded = false
+          attempt += 1
+        }
       } else if let task {
         let title = [task["title"].text, task["purpose"].text].first { !$0.isEmpty } ?? L("Untitled")
         let projectID = task["projectId"].text
-        ChatCardDoorway(title: title) {
-          if !projectID.isEmpty, UUID(uuidString: projectID) != nil {
-            card.navigate("/projects/" + projectID + "/board?task=" + task.id)
-          } else {
-            card.openInWeb?()
-          }
+        if UUID(uuidString: projectID) != nil {
+          ChatCardDoorway(title: title) { card.navigate("/projects/" + projectID + "/board?task=" + task.id) }
+        } else {
+          Text(title).font(.subheadline.weight(.semibold))
         }
       } else {
         Text(L("This ticket isn’t available to you.")).font(.caption).foregroundStyle(palette.textMuted)
@@ -365,9 +274,11 @@ private struct TicketWorkStartedCard: View {
         let threadID = record["thread"]["id"].text
         if !status.isEmpty {
           HStack(spacing: 6) {
-            Circle().fill(status == "failed" ? palette.danger : status == "active" ? palette.contentAccent : palette.textMuted)
+            let tint = status == "active" ? palette.contentAccent : palette.textMuted
+            Circle().fill(status == "failed" ? palette.danger : tint)
               .frame(width: 8, height: 8)
-            Text(statusLabel(status)).font(.caption).foregroundStyle(palette.textMuted)
+            Text(ticketsText("ticketWorkStarted.status", ["status": TicketWorkWords.status(status)]))
+              .font(.caption).foregroundStyle(palette.textMuted)
           }
         }
         if !channelID.isEmpty, !threadID.isEmpty {
@@ -377,6 +288,12 @@ private struct TicketWorkStartedCard: View {
         }
       }
     }
-    .task(id: taskID + "/" + workID + "#" + String(attempt)) { await load() }
+    .task(id: taskID + "/" + workID + "#" + String(attempt)) {
+      await load()
+      while !Task.isCancelled, polling {
+        do { try await Task.sleep(for: .seconds(10)) } catch { return }
+        await load()
+      }
+    }
   }
 }

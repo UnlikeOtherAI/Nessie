@@ -28,7 +28,7 @@ struct BankConnections: View {
           run(action, target: id, current: valid, reload: reload)
         }
       }
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { if !busy { reload() } } }, content: {
+      FinanceScreen(refresh: { if !busy { reload() } }, content: {
         FinanceSettingsTabs(session: session, section: "banks", current: valid)
         if !notice.isEmpty { NessieNotice(connectionCopy(notice)).nessiePageMargin() }
         if busy { NessieSpinner(cashCopy("loading")) }
@@ -39,6 +39,9 @@ struct BankConnections: View {
         } else {
           list(data, rows: rows, add: add)
         }
+        NessieButton(financeCopy("common.helpRail.guide")) {
+          if let url = URL(string: "https://nessie.works/docs/clients#finance-bank-reconciliation") { openURL(url) }
+        }.nessiePageMargin()
       })
       .disabled(busy)
       .onChange(of: selected) { _, _ in activity = false }
@@ -97,7 +100,7 @@ struct BankConnections: View {
       NessieValueRow(connectionCopy("state"), value: connectionCopy("status." + row["status"].text))
       if row["environment"].text == "sandbox" { NessieNotice(connectionCopy("sandbox")) }
       if row["refreshedAt"] != .null {
-        NessieNotice(connectionCopy("asOf", ["date": row["refreshedAt"].text]))
+        NessieNotice(connectionCopy("asOf", ["date": financeInstant(row["refreshedAt"].text)]))
       }
       let labels = ["start": "resume", "finish": "check", "refresh": "refresh"]
       ForEach(["start", "finish", "refresh"], id: \.self) { action in

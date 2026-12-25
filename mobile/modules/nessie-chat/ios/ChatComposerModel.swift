@@ -16,6 +16,8 @@ struct ChatComposerContext {
   var assistantRoom = false
   /// What the surface lets the box offer; a family team's chats get a plain one.
   var policy = ChatComposerPolicy.work
+  /// The document this conversation with the designer was opened from. Its messages carry no files.
+  @MainActor var design: DocsDesignContext? { root == nil ? DocsDesignChats.context(thread: thread) : nil }
   /// Called before posting when sending from an agent home without an active thread yet.
   var openThread: (() async throws -> String)? = nil
   /// Called after an opening message lands cleanly so the host opens the conversation.
@@ -87,10 +89,13 @@ enum ChatComposerLimits {
   var api: ChatAPI
   let draft: ChatComposerDraft
   let refresh: (ChatSendAttempt?) async throws -> Void
+  /// Told `<thread>/<message>` once the server has the message.
+  var sent: (String) -> Void = { _ in }
   var error: String?
   var working = false
   var requiresConfirmation = false
   var pendingAgents: [PendingAgent] = []
+  var uploads: [ChatUpload] = []
   var invitingAgent: String?
   var inviteErrors: [String: String] = [:]
   var secret: SecretCapture?
@@ -178,7 +183,8 @@ enum ChatComposerLimits {
       sourcePosted: false, explicitGoalIntent: turn.goal,
       requiresConfirmation: requiresConfirmation && announcement && context.root == nil,
       kelpieDeviceId: browser?.id, nativeBrowserClientId: api.nativeBrowserClientID,
-      presenceMentions: turn.presences.isEmpty ? nil : turn.presences, requested: false)
+      presenceMentions: turn.presences.isEmpty ? nil : turn.presences, requested: false,
+      designContext: context.design)
     draft.attempt = attempt
     draft.flush()
     await deliver(attempt, context)
@@ -225,6 +231,7 @@ enum ChatComposerLimits {
       let result = try await api.get(base, "POST", ChatSendReconciliation.requestBody(attempt))
       guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
       track(result, context)
+      sent(threadID + "/" + result["message"].id)
       if !attempt.directCopies.isEmpty {
         // Accepted, so only the copies are outstanding from here on, whatever the source turns out to say.
         attempt.sourcePosted = true

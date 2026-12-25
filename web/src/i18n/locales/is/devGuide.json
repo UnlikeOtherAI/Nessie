@@ -10,7 +10,7 @@
       "Opnaðu <strong>Dev</strong> í aðalhliðarstikunni, fyrir neðan <strong>Projects</strong> (Verkefni). Það opnast á <strong>Work</strong> (Vinna).",
       "Valmynd Dev er með þrjár síður, <strong>Work</strong>, <strong>Machines</strong> (Vélar) og <strong>Failing CI</strong> (CI sem mistekst), og svo <strong>Needs you</strong> (Þarfnast þín) og <strong>Tickets in progress</strong> (Verkmiðar í vinnslu) með einni línu fyrir hvern verkmiða. Forritunarlotur þínar í T3 Code koma þar á eftir undir <strong>T3 Sessions</strong>; ýttu á þá línu til að opna eða loka listanum.",
       "Í síma opnast Dev á valmyndinni. Veldu <strong>Work</strong> eða verkmiða þaðan.",
-      "Síða vélar opnast úr línu hennar á <strong>Machines</strong>. Hún er með flipana <strong>Monitor</strong> (Vöktun), <strong>Computer sessions</strong> (Tölvulotur) og <strong>Availability</strong> (Tiltækileiki) og <strong>Pause all work</strong> (Setja alla vinnu í bið) efst."
+      "Síða vélar opnast úr línu hennar á <strong>Machines</strong>. Hún er með flipana <strong>Monitor</strong> (Vöktun), <strong>Computer sessions</strong> (Tölvulotur) og <strong>Availability</strong> (Tiltækileiki) og <strong>Pause all work</strong> (Setja alla vinnu í bið) efst. <strong>Monitor</strong> sýnir á línuriti notkun örgjörva og skjákorts síðustu 60 sekúndur; í síma- og spjaldtölvuforritunum geturðu snert línuritið til að lesa af tilteknu augnabliki."
     ]
   },
   "before": {
@@ -153,17 +153,17 @@
     "agentPicks": "Meira þarf umboðsmaður ekki. Hann sér á hvaða tölvum T3 Code keyrir og verkefnin í því og velur sjálfur verkefni fyrir hvern verkmiða; þú slærð hvorki inn verkefni né vistfang fyrir hann."
   },
   "apps": {
-    "title": "Dev í iPhone- og iPad-forritunum",
-    "intro": "Í iPhone- og iPad-forritunum opnarðu flipann <strong>More</strong> og velur <strong>Dev</strong>. Það opnast á valmynd sinni (<strong>Work</strong>, <strong>Machines</strong> og <strong>Failing CI</strong>, síðan verkmiðar sem þarfnast þín og verkmiðar í vinnslu) og þú getur togað niður á hvaða skjá sem er til að lesa hann aftur.",
+    "title": "Dev í símaforritunum",
+    "intro": "Í símaforritunum skaltu opna <strong>More</strong> og velja <strong>Dev</strong>. Það opnast á valmynd sinni (<strong>Work</strong>, <strong>Machines</strong> og <strong>Failing CI</strong>, síðan verkmiðar sem þarfnast þín og verkmiðar í vinnslu) og þú getur togað niður á hvaða skjá sem er til að lesa hann aftur.",
     "items": [
       "<strong>Work</strong>: skiptu á milli <strong>In progress</strong> og <strong>Done</strong> og opnaðu verkmiða.",
       "Verkmiði: lestu stig hans, forritunarloturnar hans og <strong>What happened</strong>, og veldu vettvang eða vél undir <strong>Where it runs</strong>. Þegar lota bíður eftir þér ýtirðu á <strong>Answer in T3 Code</strong>.",
       "Skrá lotu: lestu hvað T3 Code-lota gerði. Til að svara henni ýtirðu á <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: lestu <strong>Capacity</strong> fyrir vélar teymisins, tölvurnar þínar og tölvur sem deilt er með þér, og skoðaðu T3 Code-tengingarnar.",
-      "Vél: undir <strong>Availability</strong> stillirðu hvað vélin er, tímana fyrir forritunarlotur og smíðar, <strong>Sessions at once</strong> og <strong>Lend to the team</strong>, eða ýtir á <strong>Pause all work</strong> eða <strong>Resume work</strong>. Hver valkostur vistast um leið og þú velur hann. Tímar fylgja tímabeltinu sem sýnt er undir dögunum."
+      "Vél: undir <strong>Availability</strong> stillirðu hvað vélin er, tímana fyrir forritunarlotur og smíðar, <strong>Sessions at once</strong> og <strong>Lend to the team</strong>, eða ýtir á <strong>Pause all work</strong> eða <strong>Resume work</strong>. Hver valkostur vistast um leið og þú velur hann. Tímar fylgja tímabeltinu sem sýnt er undir dögunum.",
+      "Forritunarlota: sendu skilaboð eða stöðvaðu hana þegar tengingin leyfir. Hægt er að lesa útstöðvarskjá en ekki skrifa í hann."
     ],
-    "pages": "Á vefnum, í iOS og Android sýnir Dev lotur og skilaboð sem vistuð eru í þessu tæki á meðan tengingin er endurheimt. Þú getur sent skilaboð aftur þegar Nessie hefur staðfest aðganginn þinn. Í iOS og Android skaltu opna Builderella til að skoða byggingarskrár eða DeepTest til að fylgjast með málum sem þegar hafa verið skráð.",
-    "android": "Á Android skaltu opna Meira og velja Dev til að skoða verkbeiðnir, lesa lotuskrár eða breyta því hvenær tölva er tiltæk. Opnaðu verkbeiðni eða forritunarlotu í Dev-valmyndinni. Verkbeiðnir sem bíða eftir svari frá þér birtast fyrst."
+    "pages": "Á vefnum, í iOS og Android sýnir Dev lotur og skilaboð sem vistuð eru í þessu tæki á meðan tengingin er endurheimt. Þú getur sent skilaboð aftur þegar Nessie hefur staðfest aðganginn þinn. Í iOS og Android skaltu opna Builderella til að skoða byggingarskrár eða DeepTest til að fylgjast með málum sem þegar hafa verið skráð."
   },
   "words": {
     "title": "Hvað orðin þýða",

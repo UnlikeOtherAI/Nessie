@@ -33,7 +33,7 @@ struct FinanceCustomers: View {
         }
       }
     } else {
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { version += 1 } }, content: { directory })
+      FinanceScreen(refresh: { version += 1 }, content: { directory })
     }
   }
 

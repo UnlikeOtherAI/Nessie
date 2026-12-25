@@ -84,7 +84,7 @@ struct FinanceAccess: View {
   @State private var version = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { version += 1 } }, content: {
+    FinanceScreen(refresh: { version += 1 }, content: {
       FinanceSettingsTabs(session: session, section: "access", current: { session.active })
       AccessSection(session: session, payroll: false).id("book\(version)")
       AccessSection(session: session, payroll: true).id("pay\(version)")
@@ -173,6 +173,7 @@ private struct RoleEditor: View {
     if payroll { payrollEditor } else { cashEditor }
     NessieButton(financeCopy("access.save"), variant: .primary) { save(choice) }
       .disabled(choice == member.original || (choice.departments?.count ?? 0) > 1000)
+      .financeUnsaved(choice != member.original)
   }
 
   private func edit(_ update: (inout RoleAssignment) -> Void) {

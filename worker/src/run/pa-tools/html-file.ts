@@ -1,21 +1,20 @@
 import { Readable } from 'node:stream'
 import { z } from 'zod'
-import { canWriteSpace, isExtractableUpload, isHtmlFilePage, KnowledgeFileVersionConflictError,
-  knowledgeExtractJobKey, readHtmlSource, viewerHoldsPageShare, type HtmlSourceRefusal } from '@nessie/knowledge'
+import {
+  fillWebPageAddresses, foldWebPageBase, isExtractableUpload, KnowledgeFileVersionConflictError,
+  knowledgeExtractJobKey, unfoldWebPageBase,
+} from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { DOCUMENT_INDEX_TOPIC } from '@nessie/schemas'
+import { DOCUMENT_INDEX_TOPIC, htmlDraftRevision } from '@nessie/schemas'
+import { isEmptyWebPage, webPageDraw } from '@nessie/team-admin'
 import { enqueueQueueJob } from '../../queue.js'
-import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { announcePageRead, writingInPage } from './collaboration-presence.js'
-import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
-import { ACCESS_DENIED_MESSAGE, openReadablePage, resolveKnowledgeAccessViewers } from './knowledge-page-gate.js'
+import { designAddresses, settleDesignedPage } from './design-html.js'
+import { HTML_FILE_EDIT_MAX_BYTES, HTML_SOURCE_REFUSALS, openHtmlFile } from './design-page.js'
 import { buildWorkerKnowledgeOrigin, createWorkerKnowledgeProvider } from './knowledge-provider.js'
-import { canReadPageVersions, recordPageVersionRead } from './knowledge.js'
-import { admitWireframeAuthoring, wireframeAuthoringProvider } from './wireframe-authoring.js'
+import { wireframeAuthoringProvider } from './wireframe-authoring.js'
 
-/** Larger files are still previewed and downloaded; an agent does not page through them. */
-export const HTML_FILE_EDIT_MAX_BYTES = 2 * 1024 * 1024
 const EXCERPT_CHARS = 160
 const MAX_MATCHES = 8
 
@@ -23,7 +22,7 @@ const ReadSchema = z.object({ pageId: z.string().uuid(),
   versionId: z.string().uuid().optional(), draftRevision: z.number().int().nonnegative().optional(),
   find: z.string().min(1).max(2000).optional(),
   offset: z.number().int().min(0).max(HTML_FILE_EDIT_MAX_BYTES).default(0),
-  maxChars: z.number().int().min(1).max(16000).default(12000),
+  maxChars: z.number().int().min(1).max(24000).default(24000),
 }).strict()
 const EditSchema = z.object({ pageId: z.string().uuid(), versionId: z.string().uuid(),
   draftRevision: z.number().int().nonnegative().optional(),
@@ -33,13 +32,6 @@ const EditSchema = z.object({ pageId: z.string().uuid(), versionId: z.string().u
   changeComment: z.string().trim().max(200).optional(),
 }).strict().refine(input => (input.edits === undefined) !== (input.content === undefined),
   'Supply either edits or content, not both.')
-
-const REFUSALS: Record<HtmlSourceRefusal, string> = {
-  unavailable: 'The file’s saved bytes are unavailable.',
-  too_large: 'This HTML file is larger than 2 MiB and cannot be edited here.',
-  not_utf8_html: 'Only UTF-8 HTML files can be edited as text.',
-  length_mismatch: 'The stored file is incomplete. Ask the person to upload it again.',
-}
 
 const occurrences = (text: string, find: string): number[] => {
   const found: number[] = []
@@ -76,20 +68,11 @@ export const runHtmlFileTool = async (
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const input = toolName === 'html_file_read' ? ReadSchema.parse(args) : EditSchema.parse(args)
-  const authoring = await admitWireframeAuthoring(context, input.pageId)
-  const access = await resolveKnowledgeAccessViewers(context)
-  const opened = await openReadablePage(context, input.pageId, access, { allowPersonPageShare: Boolean(authoring) })
-  if ('refused' in opened) throw new Error(opened.refused)
-  const { page, space, disclosureViewer } = opened
-  const version = page.latestVersion
-  if (!isHtmlFilePage(page) || !version?.attachmentId) throw new Error('This document is not an HTML file')
-  if (!(await canReadPageVersions(context, page, disclosureViewer))) throw new Error(ACCESS_DENIED_MESSAGE)
-  recordKnowledgeSpaceRead(context, [space])
-  await recordPageVersionRead(context, page)
-  const files = fileServiceFor(context.prisma)
-  const source = await readHtmlSource(files, version.attachmentId, page.organizationId, HTML_FILE_EDIT_MAX_BYTES)
-  if ('refused' in source) throw new Error(REFUSALS[source.refused])
-  const text = source.bytes.toString('utf8', source.textStart)
+  const {
+    assertWrite, authoring, files, page, source, space, text, version,
+  } = await openHtmlFile(context, input.pageId)
+  // The designer reads the page the way it writes it: the shared style is named, not repeated.
+  const known = authoring ? foldWebPageBase(text) : text
   const result = (value: unknown): ToolExecutionResult => ({
     toolName, inputSummary: `pageId=${page.id}`, outputPreview: JSON.stringify(value),
   })
@@ -106,24 +89,28 @@ export const runHtmlFileTool = async (
     }
     // The people in the file see the designer there, as they see each other.
     await announcePageRead(context, page)
-    return result({ ...saved, totalChars: text.length, ...(find !== undefined ? locateInHtml(text, find)
-      : { offset, content: text.slice(offset, offset + maxChars),
-        nextOffset: offset + maxChars < text.length ? offset + maxChars : null }) })
+    return result({ ...saved, totalChars: known.length, ...(find !== undefined ? locateInHtml(known, find)
+      : { offset, content: known.slice(offset, offset + maxChars),
+        nextOffset: offset + maxChars < known.length ? offset + maxChars : null,
+        ...(authoring && isEmptyWebPage(text) ? { draw: webPageDraw(page.id) } : {}) }) })
   }
-  const sharedWrite = authoring && await viewerHoldsPageShare(context.prisma, {
-    organizationId: page.organizationId, actorType: 'user', page, viewer: access.viewer, minimum: 'edit',
-  })
-  if ((!canWriteSpace(space, access.viewer) && !sharedWrite) || space.sensitivityTier === 'restricted') {
-    throw new Error('You do not have write access to this file')
-  }
+  await assertWrite()
   const edit = EditSchema.parse(input)
+  if (edit.versionId === version.id && edit.draftRevision === undefined && saved.draftRevision > 0) {
+    throw new Error('draftRevision is missing. Give it beside versionId, both from the last read or save.')
+  }
   if (edit.versionId !== version.id || (edit.draftRevision ?? 0) !== saved.draftRevision) {
     throw new Error('The file has a newer version. Read it again and adapt your edits.')
   }
-  const next = edit.content ?? applyHtmlEdits(text, edit.edits ?? [])
+  // It knows its own text from before the addresses were put in, too.
+  const edits = authoring ? edit.edits?.map(({ find, replace }) =>
+    ({ find: fillWebPageAddresses(find, designAddresses()), replace })) : edit.edits
+  const changed = edit.content ?? applyHtmlEdits(known, edits ?? [])
+  const { html: next, notes } = !authoring ? { html: changed, notes: {} }
+    : settleDesignedPage(edit.content ?? unfoldWebPageBase(changed, text), text, edit.content !== undefined)
   if (next === text) throw new Error('Those edits leave the file unchanged.')
   const bytes = Buffer.concat([source.bytes.subarray(0, source.textStart), Buffer.from(next, 'utf8')])
-  if (bytes.length > HTML_FILE_EDIT_MAX_BYTES) throw new Error(REFUSALS.too_large)
+  if (bytes.length > HTML_FILE_EDIT_MAX_BYTES) throw new Error(HTML_SOURCE_REFUSALS.too_large)
   const attribution = attributionFromActorContext(context.actorContext)
   // The people in the file see the designer changing it while the version is written.
   return writingInPage(context, page, null, async () => {
@@ -138,13 +125,14 @@ export const runHtmlFileTool = async (
         attachmentId: attachment.id, authorId: context.agentId, authorType: 'agent',
         changeComment: edit.changeComment || null, expectedLatestVersionId: version.id,
         expectedDraftRevision: saved.draftRevision,
-        expectedSpaceId: space.id, invalidateHtmlPreview: true })
+        expectedSpaceId: space.id, invalidateHtmlPreview: true, keepStep: true })
       if (!written) throw new Error('This file is no longer available')
       if (written.releasedAttachmentId) {
         await files.delete(written.releasedAttachmentId, page.organizationId, attribution, undefined,
           { onlyUnreferenced: true })
           .catch(() => undefined)
       }
+      await context.pageDrafts?.saved(context.toolCallId, htmlDraftRevision(written))
       const origin = buildWorkerKnowledgeOrigin(context)
       // Search reads the extracted text. A failed enqueue leaves the saved version unindexed, never unsaved.
       if (origin && isExtractableUpload(source.filename, source.mime)) {
@@ -155,7 +143,7 @@ export const runHtmlFileTool = async (
             attachmentId: attachment.id, origin } }).catch(() => undefined)
       }
       return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber,
-        draftRevision: written.draftRevision, saved: true })
+        draftRevision: written.draftRevision, saved: true, ...notes })
     } catch (error) {
       await files.delete(attachment.id, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
         .catch(() => undefined)

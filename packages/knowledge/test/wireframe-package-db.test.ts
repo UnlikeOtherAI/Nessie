@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { parseDocumentPackage, starterWireframe } from '@nessie/schemas'
+import { parseDocumentPackage } from '@nessie/schemas'
+import { linkedWireframe } from './linked-wireframe-fixture.mjs'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { editDocumentPackage } from '../src/package-edits.js'
 import { KnowledgePageRevisionConflictError } from '../src/types.js'
@@ -31,7 +32,7 @@ dbTest('package edits serialize, invalid edits roll back, and restoring advances
     if (notificationOffline) throw new Error('notification transport disconnected')
   } })
   const author = { authorId: 'fixture-person', authorType: 'user' as const }
-  const content = starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
+  const content = linkedWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
   const page = await provider.createPage({ ...author, organizationId: organization.id,
     projectId: project.id, spaceId: space.id, createdBy: author.authorId, kind: 'package',
     title: 'Website', body: JSON.stringify(content) })

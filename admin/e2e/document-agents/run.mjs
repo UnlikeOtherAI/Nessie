@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
-import { chooseHtmlView, htmlCode, interactiveSwitch } from '../knowledge-html/workbench.mjs'
+import { chooseHtmlView, htmlCode, tryButton } from '../knowledge-html/workbench.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const evidence = process.env.DOCUMENT_AGENTS_EVIDENCE_DIR
@@ -50,7 +50,7 @@ try {
     let sourceName = 'Original-source.txt'
     const uploads = []
     let conflictNextUpload = false
-    await page.route(`**/api/v1/knowledge/pages/${pageId}/versions/*/download`, route => {
+    await page.route(`**/api/v1/knowledge/pages/${pageId}/versions/*/download*`, route => {
       assert.equal(new URL(route.request().url()).origin, sourceOrigin)
       return route.fulfill({ contentType: sourceMime, headers: {
         'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(sourceName)}`,
@@ -162,14 +162,18 @@ try {
       upload: htmlUpload.value.upload })).value.persisted, true)
     await htmlPreview.getByRole('heading', { name: 'Edited HTML' }).waitFor()
     assert.ok(uploads.at(-1).toString('utf8').includes('content="Original author"'))
-    await interactiveSwitch(page).click()
+    await tryButton(page).click()
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await prototype.getByRole('heading', { name: 'Edited HTML' }).waitFor()
-    await chooseHtmlView(page, 'split')
+    // A phone shows the code or the page, one at a time.
+    const phone = width < 1024
+    const see = async what => { if (phone) await chooseHtmlView(page, what) }
+    await chooseHtmlView(page, phone ? 'code' : 'split')
     const draft = htmlCode(page)
     const prototypeHtml = '<!doctype html><button>Start</button><script>document.querySelector("button").onclick = event => event.target.textContent = "Running"</script>'
     await draft.fill(prototypeHtml)
     assert.equal((await execute('document_file_read', { encoding: 'utf8' })).value.reason, 'document_edit_in_progress')
+    await see('preview')
     await prototype.getByRole('button', { name: 'Start' }).click()
     await prototype.getByRole('button', { name: 'Running' }).waitFor()
     await page.screenshot({ path: resolve(evidence, `html-edited-${width}.png`), fullPage: true })
@@ -178,13 +182,22 @@ try {
     // A save reloads nothing: the running prototype keeps the state it was in,
     // the editor stays open, and the next edit builds on the saved version.
     assert.equal(await prototype.getByRole('button', { name: 'Running' }).count(), 1)
-    // Somebody saves first: the person's words meet theirs, so the person's stand and go on top of their version.
+    // Somebody saves first in the same place: what the person typed is kept beside theirs, and goes on top
+    // of it only when the person says so.
+    await see('code')
     conflictNextUpload = true
-    await draft.fill(prototypeHtml.replace('Start', 'Draft'))
-    await prototype.getByRole('button', { name: 'Draft' }).waitFor()
-    await uploaded(text => text.includes('<button>Draft</button>'), 'the typing, on top of the concurrent version')
+    const redrafted = prototypeHtml.replace('Start', 'Draft')
+    await draft.fill(redrafted)
+    const kept = page.getByTestId('html-workbench').getByRole('textbox', { name: 'Code', exact: true })
+    await kept.waitFor()
+    assert.equal(await kept.inputValue(), redrafted)
     assert.equal(conflictNextUpload, false, 'the first save met the concurrent version')
-    assert.ok((await draft.innerText()).includes('Draft'))
+    await draft.fill(redrafted)
+    await page.getByTestId('html-workbench').getByRole('button', { name: 'Retry', exact: true }).click()
+    await uploaded(text => text === redrafted, 'the typing, on top of the concurrent version')
+    await see('preview')
+    await prototype.getByRole('button', { name: 'Draft' }).waitFor()
+    await kept.waitFor({ state: 'hidden' })
     await page.goto(`${origin}/documents/${spaceId}/${pageId}?documentKind=package`)
     await page.getByTestId('wireframe-preview').waitFor()
     const inventory = await execute('document_package_read')
@@ -203,7 +216,7 @@ try {
     receipts.push({ width, originalFileSavedThroughUpload: true, crossOriginFilenamePreserved: true,
       sourceConflictRefused: true,
       htmlHeadPreserved: true, unsavedHtmlTypingProtected: true,
-      concurrentHtmlSaveAnsweredBySavingOnTop: true,
+      concurrentHtmlSaveKeptForThePersonToDecide: true,
       packageEditedThroughOwner: true, actualPreviewUpdated: true, teamRetirementClearedDocument: true })
     await context.close()
   }

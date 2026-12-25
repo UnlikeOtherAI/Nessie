@@ -1,5 +1,7 @@
 package works.nessie.chat
 
+import android.content.ContentResolver
+import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Base64
 import java.io.ByteArrayOutputStream
@@ -53,6 +55,21 @@ internal fun AdminFilePicker(
     }
 }
 
+private suspend fun readDocument(resolver: ContentResolver, uri: Uri, limit: Int): ByteArray =
+    withContext(Dispatchers.IO) {
+        val data = ByteArrayOutputStream()
+        checkNotNull(resolver.openInputStream(uri)).use { stream ->
+            val buffer = ByteArray(32 * 1024)
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                require(data.size() + count <= limit)
+                data.write(buffer, 0, count)
+            }
+        }
+        data.toByteArray()
+    }
+
 private val evidenceTypes = arrayOf("application/pdf", "image/png", "image/jpeg")
 
 @Composable
@@ -62,6 +79,9 @@ internal fun AdminDocumentPicker(
     val resolver = LocalContext.current.contentResolver
     var file by remember { mutableStateOf<AdminDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Counts choices, so the same file chosen again after a failure is read again.
+    var choice by remember { mutableIntStateOf(0) }
+    var photo by remember { mutableStateOf<Bitmap?>(null) }
     val latest by rememberUpdatedState(completed)
     val profile = item.text("kind") == "profileAvatar"
     val avatar = item.text("kind") == "teamAvatar" || profile
@@ -80,8 +100,37 @@ internal fun AdminDocumentPicker(
     }
     AdminFilePicker(session.copy, item, types, !busy.value && !item.optBoolean("disabled"), file, error) {
         file = it
+        photo = null
         error = if (it == null) item.text("error") else null
-        latest(JSONObject().put("picked", it != null))
+        if (it != null && profile) choice++
+        else latest(JSONObject().put("picked", it != null))
+    }
+    val crop = AdminCrop.of(item)
+    photo?.let { chosen ->
+        if (crop != null) NessiePageMargin {
+            NessieAvatar(item.text("label"), image = rememberAdminCrop(chosen, crop),
+                size = NessieAvatarSize.Xxl, shape = NessieAvatarShape.Tile)
+        }
+    }
+    // A photo answers with its size, so the controller knows which way it can be moved.
+    LaunchedEffect(choice) {
+        val chosen = file
+        if (choice == 0 || chosen == null) return@LaunchedEffect
+        busy.value = true
+        try {
+            val decoded = withContext(Dispatchers.Default) {
+                decodeAdminPhoto(readDocument(resolver, chosen.uri, limit))
+            }
+            photo = decoded
+            latest(JSONObject().put("picked", true).put("width", decoded.width).put("height", decoded.height))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            error = item.text("error")
+            latest(JSONObject().put("picked", false))
+        } finally {
+            busy.value = false
+        }
     }
     val attempt = item.text("selected")
     LaunchedEffect(attempt) {
@@ -93,13 +142,13 @@ internal fun AdminDocumentPicker(
             if (workflow) {
                 check(session.uri.path == "/admin/automations" && session.uri.getQueryParameter("tab") == "workflows")
             } else if (theme) {
-                check(session.uri.path == "/admin/personal/appearance")
+                check(session.showsPersonalSettings("appearance"))
             } else if (profile && item.has("fileId")) {
                 val id = item.text("fileId")
                 check(id == "new" || java.util.UUID.fromString(id).toString() == id.lowercase())
                 check(session.uri.pathSegments == listOf("admin", "agents", id))
             } else if (profile) {
-                check(session.uri.path == "/admin/personal/profile" ||
+                check(session.showsPersonalSettings("profile") && session.uri.query == null ||
                     (session.uri.path == "/admin/organisation" && session.uri.query in listOf(null, "tab=profile")))
             } else if (avatar) {
                 check(session.uri.pathSegments == listOf("admin", "teams", item.text("fileId")))
@@ -107,23 +156,18 @@ internal fun AdminDocumentPicker(
                 check(item.text("kind") == "smsEvidence")
                 check(session.uri.pathSegments.take(2) == listOf("admin", "phone-numbers"))
             }
-            withContext(Dispatchers.IO) {
-                val type = checkNotNull(resolver.getType(selected.uri))
+            if (crop != null) {
+                val chosen = checkNotNull(photo)
+                val picture = withContext(Dispatchers.Default) { crop.applied(chosen).png() }
+                result.put("name", selected.name.substringBeforeLast('.') + ".png").put("type", "image/png")
+                    .put("size", picture.size.toString())
+                    .put("data", Base64.encodeToString(picture, Base64.NO_WRAP))
+            } else {
+                val type = withContext(Dispatchers.IO) { checkNotNull(resolver.getType(selected.uri)) }
                 require(type in types)
-                val data = ByteArrayOutputStream()
-                checkNotNull(resolver.openInputStream(selected.uri)).use { stream ->
-                    val buffer = ByteArray(32 * 1024)
-                    while (true) {
-                        val count = stream.read(buffer)
-                        if (count < 0) break
-                        require(data.size() + count <= limit)
-                        data.write(buffer, 0, count)
-                    }
-                }
-                result.put("name", selected.name).put("type", type).put("size", data.size().toString())
-                if (!item.optBoolean("checked")) {
-                    result.put("data", Base64.encodeToString(data.toByteArray(), Base64.NO_WRAP))
-                }
+                val data = readDocument(resolver, selected.uri, limit)
+                result.put("name", selected.name).put("type", type).put("size", data.size.toString())
+                if (!item.optBoolean("checked")) result.put("data", Base64.encodeToString(data, Base64.NO_WRAP))
             }
         } catch (error: CancellationException) {
             throw error

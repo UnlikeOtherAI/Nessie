@@ -1,13 +1,9 @@
 import { parseRgb } from './native-colour'
 
 /**
- * The admin animates focus mode's palette rather than snapping to it: a 300ms
- * `ease` transition on the colour tokens (`admin/src/styles.css`, the
- * transition block on the palette owners, with `--easing-standard: ease`).
- *
- * The native chrome draws the header and tab bar the page no longer draws, so
- * it has to run the same curve over the same duration -- otherwise it lands on
- * the new colour while the page is still on its way there.
+ * A change of palette is animated, not snapped to: 300ms of `ease`, as on the
+ * web (`admin/src/styles.css`, the transition block on the palette owners, with
+ * `--easing-standard: ease`).
  */
 export const FOCUS_CHROME_DURATION_MS = 300
 

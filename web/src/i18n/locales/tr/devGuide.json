@@ -10,7 +10,7 @@
       "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
       "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Ardından T3 Code oturumlarınız <strong>T3 Sessions</strong> altında listelenir; listeyi açmak veya kapatmak için buna basın.",
       "Telefonda Dev, menüsüyle açılır. Oradan <strong>Work</strong>’ü ya da bir görevi seçin.",
-      "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur."
+      "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur. <strong>Monitor</strong>, son 60 saniyedeki işlemci ve grafik kullanımını bir grafikte gösterir; telefon ve tablet uygulamalarında belirli bir anı okumak için grafiğe dokunun."
     ]
   },
   "before": {
@@ -153,17 +153,17 @@
     "agentPicks": "Bir ajanın ihtiyacı bu kadar. T3 Code’unuzun hangi bilgisayarlarda çalıştığını ve içindeki projeleri görür, her görev için projeyi kendisi seçer; bunun için proje ya da adres girmezsiniz."
   },
   "apps": {
-    "title": "iPhone ve iPad uygulamalarında Dev",
-    "intro": "iPhone ve iPad uygulamalarında <strong>More</strong> (Diğer) sekmesini açın ve <strong>Dev</strong>’i seçin. Dev kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong> ve <strong>Failing CI</strong>, ardından sizi bekleyen görevler ve devam eden görevler); herhangi bir ekranda aşağı çekerek onu yeniden okuyabilirsiniz.",
+    "title": "Telefon uygulamalarında Dev",
+    "intro": "Telefon uygulamalarında <strong>More</strong> sayfasını açıp <strong>Dev</strong> öğesini seçin. Dev kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong> ve <strong>Failing CI</strong>, ardından sizi bekleyen görevler ve devam eden görevler); herhangi bir ekranda aşağı çekerek onu yeniden okuyabilirsiniz.",
     "items": [
       "<strong>Work</strong>: <strong>In progress</strong> (Devam eden) ile <strong>Done</strong> (Tamamlanan) arasında geçiş yapın ve bir görev açın.",
       "Bir görev: aşamasını, kodlama oturumlarını ve <strong>What happened</strong> (Ne oldu) bölümünü okuyun; platformu ya da makineyi <strong>Where it runs</strong> (Nerede çalışır) altından seçin. Bir oturum sizi beklerken <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basın.",
       "Bir oturumun günlüğü: bir T3 Code oturumunun neler yaptığını okuyun. Yanıtlamak için <strong>Open in T3 Code</strong> (T3 Code’da aç) düğmesine basın.",
       "<strong>Machines</strong>: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılan bilgisayarlar için <strong>Capacity</strong> (Kapasite) bölümünü okuyun ve T3 Code bağlantılarını görün.",
-      "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır."
+      "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır.",
+      "Kodlama oturumu: bağlantısı izin verdiğinde ileti gönderin veya durdurun. Terminal ekranı okunabilir ama içine yazı yazılamaz."
     ],
-    "pages": "Web, iOS ve Android’de Dev yeniden bağlanırken bu cihazda kayıtlı oturumları ve mesajları gösterir. Nessie erişiminizi doğruladığında tekrar mesaj gönderebilirsiniz. iOS ve Android'de derleme günlüklerini incelemek için Builderella'yı, mevcut kayıtları takip etmek için DeepTest'i açın.",
-    "android": "Android’de Diğer’i açın ve Dev’i seçerek iş kayıtlarını inceleyin, oturum günlüklerini okuyun veya bir bilgisayarın kullanılabilirliğini değiştirin. Dev menüsünden bir iş kaydı veya kodlama oturumu açın. Önce yanıtınızı bekleyen kayıtlar görünür."
+    "pages": "Web, iOS ve Android’de Dev yeniden bağlanırken bu cihazda kayıtlı oturumları ve mesajları gösterir. Nessie erişiminizi doğruladığında tekrar mesaj gönderebilirsiniz. iOS ve Android'de derleme günlüklerini incelemek için Builderella'yı, mevcut kayıtları takip etmek için DeepTest'i açın."
   },
   "words": {
     "title": "Sözcüklerin anlamı",

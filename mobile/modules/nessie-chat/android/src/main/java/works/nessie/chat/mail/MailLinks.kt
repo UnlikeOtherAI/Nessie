@@ -28,16 +28,22 @@ internal fun mailLink(raw: String): MailLink? {
     }.getOrNull()
 }
 
+private fun dividesQuote(line: String) =
+    line.startsWith("_".repeat(32)) || line.length > 10 && line.startsWith("-----") && line.endsWith("-----")
+
+/** Folds only what is a quote to the end. An answer written between quoted lines stays in full view. */
 internal fun splitQuotedMail(text: String): Pair<String, String?> {
     val lines = text.lines()
-    val start = lines.indexOfFirst { line ->
-        val trimmed = line.trim()
-        trimmed.startsWith('>') || trimmed.startsWith("________________________________") ||
-            trimmed.startsWith("-----Original Message-----") ||
-            (trimmed.startsWith("On ") && trimmed.endsWith("wrote:"))
+    val bare = lines.map(String::trim)
+    val divider = bare.indexOfFirst(::dividesQuote)
+    val last = bare.indexOfLast { it.isNotEmpty() && !it.startsWith('>') }
+    val start = when {
+        divider >= 0 -> divider
+        // The line above a quote that names its writer belongs to it.
+        last >= 0 && bare.drop(last + 1).any { it.startsWith('>') } -> if (bare[last].endsWith(':')) last else last + 1
+        else -> return text to null
     }
-    if (start <= 0) return text to null
-    val original = lines.take(start).joinToString("\n").trim()
-    if (original.isEmpty()) return text to null
-    return original to lines.drop(start).joinToString("\n").trim()
+    val answer = lines.take(start).joinToString("\n").trim()
+    val quote = lines.drop(start).joinToString("\n").trim()
+    return if (answer.isEmpty() || quote.isEmpty()) text to null else answer to quote
 }

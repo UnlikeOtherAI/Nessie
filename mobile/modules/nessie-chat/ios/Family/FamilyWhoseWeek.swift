@@ -11,12 +11,19 @@ struct FamilyWhoseWeek: View {
 
   var body: some View {
     NessieChipStrip {
-      NessieChip(familyText("calendar.whose.everyone"), isSelected: chosen == nil) { choose(nil) }
+      choice(familyText("calendar.whose.everyone"), colour: nil, id: nil)
       ForEach(people, id: \.id) { person in
-        NessieChip(person.said, isSelected: chosen == person.id) { choose(person.id) }
+        choice(person.said, colour: person.colour, id: person.id)
       }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(familyText("calendar.whose.label"))
+  }
+
+  private func choice(_ said: String, colour: String?, id: String?) -> some View {
+    HStack(spacing: NessieSpace.s4) {
+      FamilyColourDots(colours: [colour])
+      NessieChip(said, isSelected: chosen == id) { choose(id) }
+    }
   }
 }

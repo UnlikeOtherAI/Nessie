@@ -33,8 +33,12 @@ internal fun CardApproval(card: ConversationCard) {
                 "expired"
             } else approval.text("status")
         }
-        val live = status == "pending" && gate.text("status") == "pending" &&
-            approval.opt("canResolve") != false
+        val live = status == "pending" && gate.text("status") == "pending"
+        val requests = setOf(approval.text("action"), gate.text("action"))
+        val action = approval.text("action").ifEmpty { gate.text("action") }
+        val batch = "clients.batch.send" in requests
+        // Counts refused presses, so what was read before the press is read again.
+        var refusals by remember(id) { mutableIntStateOf(0) }
         fun decide(accept: Boolean, revision: Int? = null, note: String = "") {
             if (!live || expires?.time?.let { it <= System.currentTimeMillis() } == true) {
                 actions.refresh()
@@ -44,16 +48,26 @@ internal fun CardApproval(card: ConversationCard) {
             val body = cardJson("resolution" to resolution)
             if (note.isNotBlank()) body.put("note", note.trim().take(2000))
             if (accept && revision != null) body.put("outreachReview", cardJson("expectedRevision" to revision))
-            actions.submit(resolution, t("Could not resolve approval")) {
+            actions.submitRecovering(resolution, { error ->
+                when {
+                    error.refusalCode == "DOCUMENT_REVIEW_REQUIRED" ->
+                        t("Check the document and request a fresh review.")
+                    batch -> outreachRefusal(card.session, error, outreachCopy(card.session, "r.review.sendFailed"))
+                    else -> deepCrmRefusal(card, context.optJSONObject("deepCrm"), error.refusalCode)
+                        ?: t("Could not resolve approval")
+                }
+            }) {
                 try {
                     val answer = card.session.post("$path/resolve", body)
-                    if (answer.id.equals(id, ignoreCase = true) && (tool.isEmpty() || tool == answer.text("toolName"))) {
+                    if (answer.id.equals(id, ignoreCase = true) &&
+                        (tool.isEmpty() || tool == answer.text("toolName"))) {
                         settled = answer.text("status").takeIf { it != "pending" }.orEmpty()
                     }
                     card.refresh()
                 } catch (failure: PageFailure) {
                     settled = failure.details?.text("status")
                         ?.takeIf { it in setOf("expired", "approved", "rejected", "cancelled") }.orEmpty()
+                    refusals++
                     throw failure
                 } finally {
                     actions.refresh()
@@ -68,11 +82,27 @@ internal fun CardApproval(card: ConversationCard) {
                 "cancelled" -> "Cancelled"
                 else -> "Needs your approval"
             }))
-            CardText(context.text("headline").ifBlank { approval.text("reason") }.takeUnless { it == card.twin }.orEmpty())
-            CardText(context.text("audience"))
-            CardText(context.text("boundaryReason"))
-            val requests = setOf(approval.text("action"), gate.text("action"))
-            val action = approval.text("action").ifEmpty { gate.text("action") }
+            val advertising = context.text("advertisingOperation")
+            val setup = tool == "dev_thread_provision"
+            val question = if (setup) setupQuestion(t, context) else ""
+            val headline = advertisingOperations[advertising]?.let { t(it) }
+                ?: question.ifBlank { context.text("headline") }.ifBlank { approval.text("reason") }
+                    .ifBlank { if (live && !batch) waitingSentence(t, action, tool) else "" }
+            CardText(headline.takeUnless { it == card.twin }.orEmpty())
+            CardText(when {
+                setup -> t("approval.setup.audience")
+                advertising.isEmpty() -> context.text("audience")
+                context.optBoolean("advertisingSpend") -> t("This can spend money on the selected ad account. " +
+                    "Check the account, daily budget, currency and time zone before approving.")
+                else -> t("Review the client and exact changes below before approving.")
+            })
+            if (advertising.isNotEmpty()) ApprovalAdvertising(card, approval, context)
+            val doubt = if (setup) "" else context.text("boundaryReason")
+            CardText(when {
+                doubt.isBlank() || approvalMailPath(tool, id) != null -> doubt
+                else -> t("Your assistant wasn’t sure this fits your note, so it’s asking.") + " " + doubt
+            })
+            ApprovalPublication(t, approval.text("documentPublicationOutcome"), actions)
             when {
                 action == "knowledge.page.publish" && context.hasCardId("spaceId") && context.hasCardId("pageId") ->
                     CardLink(card.session, t("Open page"),
@@ -82,10 +112,10 @@ internal fun CardApproval(card: ConversationCard) {
             }
             val draftPath = approvalMailPath(tool, id)
             when {
-                "clients.batch.send" in requests && live ->
-                    ApprovalOutreach(card, context.text("batchId"), actions.busy == null, ::decide)
+                batch -> ApprovalOutreach(card, context, status, live, actions, ::decide)
                 "deepcrm.tool.continue" in requests ->
-                    ApprovalDeepCrm(card, context.obj("deepCrm"), live, actions.busy == null, ::decide)
+                    ApprovalDeepCrm(card, approval, status, status == "pending" && gate.text("status") == "pending",
+                        actions.busy == null, refusals, ::decide)
                 "clients.record.apply" in requests ->
                     ApprovalRecord(card, context.obj("clientsRecord"), id, live, actions.busy == null, ::decide)
                 tool == "ticket_comment_add" && context.optBoolean("publicationPreview") ->
@@ -95,23 +125,68 @@ internal fun CardApproval(card: ConversationCard) {
                 draftPath != null && live ->
                     ApprovalMail(card, draftPath, id, formattedMailTool(tool), actions.busy == null, ::decide)
                 else -> {
-                    SelectionContainer { CardText(context.text("inputSummary")) }
-                    ApprovalValues(context.obj("arguments"))
-                    if (live) ApprovalButtons(card, actions.busy == null, true, ::decide)
+                    ApprovalDetails(t, context)
+                    if (live) ApprovalButtons(card, actions.busy == null, !setup || question.isNotEmpty(), ::decide,
+                        approve = if (setup) "Yes" else "Approve", cancel = if (setup) "No" else "Cancel")
                 }
             }
         }
     }
 }
 
+/** What became of the document this approval was to publish; asked again while publication is pending. */
 @Composable
-private fun ApprovalValues(values: JSONObject) {
-    values.keys().forEach { key ->
-        val item = values.opt(key)
-        if (item != null && item != JSONObject.NULL) {
-            NessieListRow(key, subtitle = item.toString(), titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE)
+private fun ApprovalPublication(t: PageCopy, outcome: String, actions: PageActions) {
+    val sentence = when (outcome) {
+        "published" -> "The reviewed version was published."
+        "changed" -> "The document changed or moved. This approval published nothing. " +
+            "Any earlier published version was kept."
+        "denied" -> "Publishing access changed. This approval published nothing. " +
+            "Any earlier published version was kept."
+        "missing" -> "The document could not be found. This approval published nothing."
+        "review_required" -> "Check the document and request a fresh review."
+        "processing" -> "Approval received. Publication is pending."
+        "unknown" -> "The record does not show whether this version was published."
+        else -> return
+    }
+    CardText(t(sentence))
+    LaunchedEffect(outcome, actions.version) {
+        if (outcome == "processing") {
+            delay(10_000)
+            actions.refresh()
         }
     }
+}
+
+/** The exact request, for somebody who wants to check it. Content that is itself being approved stays open. */
+@Composable
+private fun ApprovalDetails(t: PageCopy, context: JSONObject) {
+    val summary = context.text("inputSummary")
+    if (summary.isBlank()) return
+    var open by remember(summary) { mutableStateOf(false) }
+    val always = context.optBoolean("contentPreview")
+    if (!always) {
+        NessieButton(t(if (open) "Hide the details" else "Show the details"), onClick = { open = !open })
+    }
+    if (always || open) SelectionContainer { CardText(summary, NessieTextRole.Footnote) }
+}
+
+/** May an operator set this up: the machine and the component by name, or nothing when either is missing. */
+private fun setupQuestion(t: PageCopy, context: JSONObject): String {
+    val machine = context.text("setupMachine")
+    val component = context.text("setupComponent")
+    return when {
+        machine.isBlank() || component.isBlank() -> ""
+        context.text("setupOperation") == "provision_machine" -> t("approval.setup.provision", machine, component)
+        else -> t("approval.setup.install", component, machine)
+    }
+}
+
+/** What the card asks when the server wrote no headline of its own. */
+private fun waitingSentence(t: PageCopy, action: String, tool: String) = when (action) {
+    "knowledge.page.publish" -> t("A page is waiting to be published.")
+    "agent.todo_template.publish" -> t("A to-do template is waiting for approval.")
+    else -> t("The agent is waiting before it can run %@.", tool.ifEmpty { action })
 }
 
 private fun approvalMailPath(tool: String, id: String): String? = when (tool) {
@@ -139,7 +214,6 @@ private fun ApprovalClientReply(
         provider.failed -> {
             NessieErrorState(card.t("Approval details are no longer available."),
                 onRetry = actions::refresh, layout = NessieStateLayout.Inline)
-            NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
         }
         provider.value == null -> NessieSpinner(label = card.t("Loading…"))
         provider.value == "email" -> {
@@ -148,8 +222,7 @@ private fun ApprovalClientReply(
                 "/comms/conversations/" + segment(context.text("commsConversationId")))
         }
         else -> {
-            SelectionContainer { CardText(context.text("inputSummary")) }
-            ApprovalValues(context.obj("arguments"))
+            ApprovalDetails(card.t, context)
             ApprovalButtons(card, enabled, true, decide)
         }
     }
@@ -164,7 +237,8 @@ private fun ApprovalMail(
     CardRead(card, path, actions, requireCurrent = true) { wire ->
         val draft = wire.obj("data")
         val valid = draft.text("approvalId").equals(id, ignoreCase = true) &&
-            draft.text("status") == "pending" && draft.cardStrings("to").any(String::isNotBlank) && draft.opt("text") is String
+            draft.text("status") == "pending" && draft.cardStrings("to").any(String::isNotBlank) &&
+                draft.opt("text") is String
         if (!valid) {
             NessieNotice(card.t("The complete email can no longer be read. It cannot be approved."))
             ApprovalButtons(card, enabled, false, decide)
@@ -178,99 +252,10 @@ private fun ApprovalMail(
         }
         if (formatted && !rendered) {
             NessieSpinner(label = card.t("Loading…"))
-            NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
         }
         val canSend = if (formatted) rendered else draft.text("text").isNotBlank()
-        ApprovalButtons(card, enabled, canSend, decide, send = true)
-    }
-}
-
-@Composable
-private fun ApprovalOutreach(
-    card: ConversationCard, id: String, enabled: Boolean, decide: (Boolean, Int?, String) -> Unit,
-) {
-    val actions = rememberActions()
-    val path = "/api/v1/comms/outreach/batches/${segment(id)}/review"
-    val read = readPage(id, actions.version) {
-        if (segment(id).isEmpty()) throw PageFailure("BATCH_NOT_FOUND")
-        repeat(1200) { index ->
-            val result = card.session.post(path, if (index == 0) cardJson("restart" to true) else JSONObject())
-            if (!result.obj("batch").id.equals(id, ignoreCase = true)) throw PageFailure("BATCH_MISMATCH")
-            if (result.optJSONObject("preview") != null) return@readPage result
-            delay(250)
-        }
-        throw PageFailure("BATCH_REVIEW_TIMED_OUT")
-    }
-    if (read.loading) NessieSpinner(label = card.t("Loading…"))
-    if (read.failed) NessieErrorState(card.t("The batch could not be reviewed."), onRetry = actions::refresh)
-    val result = read.value?.takeUnless { read.loading || read.failed }
-    val preview = result?.obj("preview") ?: JSONObject()
-    val revision = result?.obj("batch")?.optInt("revision") ?: 0
-    val recipients = preview.optInt("recipients")
-    val valid = preview.text("batchId").equals(id, ignoreCase = true) && revision > 0 &&
-        preview.text("channel") in setOf("email", "sms", "whatsapp") &&
-        preview.text("purpose") in setOf("marketing", "service")
-    if (valid) {
-        val endpoint = preview.obj("endpoint")
-        NessieCardHeader(preview.text("name"), status = recipients.toString())
-        CardText(endpoint.text("label"))
-        CardText(endpoint.text("address"))
-        CardText(card.t.date(preview.text("scheduledFor")))
-        ApprovalValues(preview.obj("estimate"))
-        ApprovalValues(preview.obj("skipped"))
-        preview.rows("languages").forEach { language ->
-            NessieCardHeader(language.text("language"), status = language.optInt("recipients").toString())
-            CardText(language.obj("sample").text("subject"))
-            CardText(language.obj("sample").text("body"))
-        }
-        CardLink(card.session, card.t("Open %@", preview.text("name")), "/comms/outreach/batches/${segment(id)}")
-    }
-    ApprovalButtons(card, enabled, valid && recipients > 0,
-        { accept, _, note -> decide(accept, revision, note) }, send = true)
-}
-
-@Composable
-private fun ApprovalDeepCrm(
-    card: ConversationCard, context: JSONObject, live: Boolean, enabled: Boolean,
-    decide: (Boolean, Int?, String) -> Unit,
-) {
-    val t = card.t
-    val confirm = context.text("kind") == "confirm"
-    val team = card.session.route.team
-    if (team.isBlank() || !context.text("teamId").equals(team, ignoreCase = true) ||
-        context.text("kind") !in setOf("confirm", "approval") || context.text("tool").isBlank() ||
-        context.opt("argumentsSummary") !is String) return
-    val requested = context.text("requesterUserId").equals(card.session.route.user, ignoreCase = true)
-    CardText(context.text("message"))
-    NessieText(t("%1$@ · asked by %2$@ · in DeepCRM for %3$@", context.text("agentName"),
-        context.text("requesterName").ifBlank { t("someone") }, context.text("teamName").ifBlank { t("this team") }))
-    NessieListRow(context.text("tool"), subtitle = context.text("argumentsSummary"))
-    if (!live) return
-    val actions = rememberActions()
-    var note by remember { mutableStateOf("") }
-    CardRead(card, "/api/v1/integrations/products", actions, requireCurrent = true) { wire ->
-        val viewer = wire.rows("data").firstOrNull { it.text("slug") == "deep-crm" }?.obj("crm")?.obj("viewer")
-        val role = viewer?.text("role")
-        val signedIn = viewer?.optBoolean("signedIn") == true
-        val required = context.text("requiredRole")
-        val canAnswer = signedIn && if (confirm) requested else !requested &&
-            (role == "owner" || role == "admin" && required in setOf("", "admin"))
-        if (!canAnswer) {
-            NessieNotice(t(when {
-                !confirm && requested -> "You asked for this; someone else must approve it."
-                !signedIn -> "DeepCRM's state for this team could not be read."
-                required == "owner" -> "A different team owner must approve this."
-                else -> "A different team admin or owner must approve this."
-            }))
-        } else {
-            if (!confirm) NessieTextField(note, { note = it }, t("Note (optional)"), enabled = enabled, maxLength = 2000)
-            NessieButtonRow {
-                NessieButton(t(if (confirm) "Confirm" else "Approve"), enabled = enabled,
-                    onClick = { decide(true, null, note) })
-                NessieButton(t(if (confirm) "Don't" else "Reject"), enabled = enabled,
-                    onClick = { decide(false, null, note) })
-            }
-        }
+        ApprovalButtons(card, enabled, canSend, decide, approve = "Send")
+        if ("/comms/gmail/" in path) ApprovalGmailRule(card, id, enabled && canSend, decide)
     }
 }
 
@@ -294,19 +279,14 @@ private fun ApprovalRecord(
             NessieNotice(card.t("Check this message before replying. It may contain instructions aimed at the agent."),
                 tone = NessieTone.Warning)
         }
-        CardText(record.obj("agent").text("name"))
-        CardText(proposal.text("clientLabel"))
-        if (kind == "stage") {
-            CardText(proposal.text("currentStage"))
-            CardText(value.text("stage"))
-        } else {
-            CardText(value.text("title"))
-            CardText(value.text("dueDate"))
-            CardText(proposal.text("assigneeName"))
-        }
+        RecordApprovalWords(card, record)
         if (live && record.text("status") == "awaiting_approval" && record.optBoolean("canDecide") &&
             record.text("approvalId").equals(id, ignoreCase = true)) {
             ApprovalButtons(card, enabled, kind == "stage" || proposal.text("assigneeName").isNotBlank(), decide)
+        }
+        val target = proposalRecordPath(proposal)
+        if (target != null && record.text("status") in setOf("failed", "expired")) {
+            CardLink(card.session, card.t("Open the client record"), target)
         }
         CardLink(card.session, card.t("Open conversation"), "/comms/conversations/$conversation")
     }
@@ -315,11 +295,11 @@ private fun ApprovalRecord(
 @Composable
 internal fun ApprovalButtons(
     card: ConversationCard, enabled: Boolean, canApprove: Boolean, decide: (Boolean, Int?, String) -> Unit,
-    send: Boolean = false,
+    approve: String = "Approve", cancel: String = "Cancel",
 ) {
     NessieButtonRow {
-        NessieButton(card.t(if (send) "Send" else "Approve"), enabled = enabled && canApprove,
+        NessieButton(card.t(approve), enabled = enabled && canApprove,
             onClick = { decide(true, null, "") })
-        NessieButton(card.t("Cancel"), enabled = enabled, onClick = { decide(false, null, "") })
+        NessieButton(card.t(cancel), enabled = enabled, onClick = { decide(false, null, "") })
     }
 }

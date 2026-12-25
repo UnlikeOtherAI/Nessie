@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Agħżel il-kuluri u l-fonts tiegħu",
     "text": [
-      "Disinn miftuħ juri pari ta’ fonts f’ringiela fuq l-email, u skemi ta’ kuluri bħala kolonna ta’ tikek fuq il-lemin. Agħfas wieħed biex tara l-email tinbidel. <strong>Stampi</strong> tbiddel l-industrija, u fuq skrin wiesa’ <strong>Desktop</strong> u <strong>Telefon</strong> juru l-email f’kull wisa’. <strong>Id-disinji kollha</strong> tmur lura għal-lista."
+      "Disinn miftuħ juri pari ta’ fonts f’ringiela fuq l-email, u skemi ta’ kuluri bħala kolonna ta’ tikek fuq il-lemin. Agħfas wieħed biex tara l-email tinbidel. <strong>Stampi</strong> tbiddel l-industrija, u fuq skrin wiesa’ <strong>Desktop</strong> u <strong>Telefon</strong> juru l-email f’kull wisa’. <strong>Id-disinji kollha</strong> tmur lura għal-lista. Fl-apps għal iPhone, iPad u Android, minflok agħżel mil-listi <strong>Kuluri</strong> u <strong>Fonts</strong> fuq l-email."
     ],
     "figure": {
       "alt": "Disinn ta’ newsletter miftuħ kbir, b’erba’ pari ta’ fonts fuqu, sitt tikek ta’ kuluri fuq it-truf tal-lemin u buttuna Uża dan id-disinn.",
@@ -94,8 +94,8 @@
     "text": [
       "Il-builder għandu 31 blokk f’sitt gruppi. Iġbedu wieħed fl-email, jew agħfsu biex jiżdied wara l-blokk magħżul. Agħżel blokk fl-email biex tbiddel il-kliem u s-settings tiegħu.",
       "Agħżel il-kliem fi blokka ta’ test u uża l-istrixxa tal-għodod biex tifformattjah jew iżżid link.",
-      "Fuq it-telefown, żerżaq lejn il-ġenb fil-previżjoni għall-kompjuter biex tara l-wisa’ kollha tal-imejl.",
-      "Fuq Android, jekk l-abbozz ma jiġix issejvjat awtomatikament wara li ttektek Lura, tista’ terġa’ tipprova, twarrab il-bidliet jew tkompli teditja.",
+      "Fil-browser tat-telefown, żerżaq lejn il-ġenb fil-previżjoni għall-kompjuter biex tara l-wisa’ kollha tal-email. Fl-apps għal iPhone, iPad u Android, <strong>Desktop</strong> juri l-wisa’ kollha, imċekkna biex toqgħod fl-iskrin.",
+      "Fl-apps għal iPhone, iPad u Android teditja direttament fuq l-email. Tektek fuq blokk biex tagħżlu, u ikteb fl-intestaturi, fit-test u fil-buttuni fejn jinsabu. Is-sinjal plus fuq jew taħt blokk magħżul iżid ieħor hemmhekk. Żomm blokk magħfus u iġbdu biex timxih, jew uża l-barra fil-qiegħ tal-iskrin: <strong>Annulla</strong>, <strong>Erġa’ għamel</strong>, <strong>Mexxi ’l fuq</strong>, <strong>Mexxi ’l isfel</strong> u <strong>Editja</strong> għas-settings tal-blokk. Il-menu tal-barra jidduplika jew ineħħi l-blokk, u jimxih fil-kard, fil-kolonni jew fil-faxxa ta’ ħdejh. <strong>Struttura</strong> telenka l-blokki kollha, u meta tektek fuq wieħed jinfetħu s-settings tiegħu.",
       "Jekk xi ħadd ieħor editja l-abbozz, tella’ l-verżjoni l-ġdida. Ikkonferma biss jekk trid twarrab il-bidliet li għadek ma ssejvjajtx.",
       "Jekk it-tim tiegħek għadu ma għażilx fowlder għall-istampi, iftaħ is-settings tal-bullettin mill-editur u agħżel wieħed."
     ],
@@ -178,7 +178,7 @@
       "Mur għal <strong>Newsletter</strong> › <strong>Formoli ta’ reġistrazzjoni</strong> u agħfas <strong>Formola ġdida ta’ reġistrazzjoni</strong>.",
       "Agħżel il-lista li fiha n-nies jingħaqdu taħt <strong>Nies jingħaqdu</strong> — jew ħalli l-formola jkollha lista ġdida tagħha — u l-<strong>Lingwa</strong>. Agħfas <strong>Oħloq formola</strong>.",
       "Fit-tab <strong>Formola</strong>, ikteb x’tgħid il-formola, żid qasam għall-isem jew il-kunjom jekk trid wieħed, agħżel <strong>Dehra</strong>, u agħżel il-kaxxa tal-posta li minnha tasal l-email tal-konferma.",
-      "Fuq <strong>Żid mas-sit tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipejstu fuq il-websajt tiegħek, jew aqsam il-<strong>Link għall-formola</strong> li Nessie jospita. Fuq Android tista’ wkoll taqsam il-link ippubblikat minn dan l-iskrin."
+      "Fuq <strong>Żid mas-sit tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipejstu fuq il-websajt tiegħek, jew aqsam il-<strong>Link għall-formola</strong> li Nessie jospita."
     ],
     "after": [
       "Kull reġistrazzjoni tiġi kkonfermata b’email qabel tgħodd, sabiex ħadd ma jiżdied minn xi ħadd ieħor li jikteb l-indirizz tiegħu. It-tab <strong>Reġistrazzjonijiet</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista’ jibgħat mill-ġdid il-konferma.",

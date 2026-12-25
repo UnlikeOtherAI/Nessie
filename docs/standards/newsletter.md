@@ -113,6 +113,41 @@ A list member is a CRM record by reference
   `NEWSLETTER_CONTENT_CONFLICT` when the stored revision moved; the builder
   reloads rather than overwrite.
 
+### The email on a phone
+
+The iOS and Android apps have no web view, so they cannot show the renderer's
+HTML. `newsletterEmailCanvas` (`packages/schemas/src/newsletter-email-canvas.ts`)
+reduces the same document to words, pictures and boxes, with the measurements,
+the contrast rules and the phone rules `newsletter-email-render.ts` writes into
+its HTML. A change to one is a change to both. The apps run it offline as
+`emailCanvas` in `mobile/modules/nessie-chat/renderers/clients-renderer.mjs`;
+`pnpm --filter @nessie/mobile generate:clients-renderer` rebuilds the bundle.
+`NessieEmailCanvas` and `NessieEmailThumbnail` in `packages/mobile-ui` draw the
+result and know nothing of newsletters.
+
+- **One canvas for everything.** The builder, the preview, the design store and
+  every small drawing use it. A small drawing (`NewsletterThumbnail`) is made
+  once for each version of an email and kept in memory; the server draws none.
+  A sent campaign is drawn with what it went out with (`sendContext`).
+- **One set of acts.** The canvas, the bar under it, the outline and a screen
+  reader's actions all call `NewsletterBuilder`, whose edits
+  (`NewsletterTree`, on both platforms) follow `newsletter-email-edit.ts`.
+  Whatever a drag does has an action that does it too: a step up or down, and
+  *Move into … above* or *below* for a card, a band or a column.
+- **Undo is one step for one burst**: changes to one block less than a second
+  apart, forty steps at most.
+- **Pictures are read as the person.** The team's come from its Documents
+  through the reader's own access, Nessie's artwork from the web app's origin
+  without a credential, and a sent email's from the copies made when it went
+  out. An email that names a logo the team has not got shows its name.
+- **Where the drawing differs from the sent email.** A web font the device does
+  not have is drawn in its fallback face, and the hosted font is not fetched
+  (Android always draws the fallback). A picture that is not chosen, or whose
+  file is gone, is a grey frame; the sent email leaves an unchosen one out.
+  Social icons without a link are drawn; the sent email leaves them out. iOS
+  cannot set lines closer than the face's own height. A selected Text block is
+  typed in the app's own editor, on plain paper, until it is let go.
+
 ### Fonts
 
 Every family Google Fonts serves, in `newsletter-font-catalog.ts`, generated

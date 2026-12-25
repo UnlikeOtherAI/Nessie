@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { starterWireframe } from '@nessie/schemas'
+import { linkedWireframe } from '../../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import { API_URL } from '../navigation/lib/config.mjs'
-import { interactiveSwitch, readHtmlDraft } from './workbench.mjs'
+import { tryButton, readHtmlDraft } from './workbench.mjs'
 
 // Disable document SSE to require the authenticated activity WebSocket for both remote MCP writes.
 export async function verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, mcp }) {
@@ -23,18 +23,27 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     })
     const page = await context.newPage()
     page.setDefaultTimeout(15_000)
-    // A development remount can retire a connecting socket. Observe the connection
-    // that the server acknowledged before starting the independent write.
-    const subscribed = page.waitForEvent('websocket', { timeout: 45_000, predicate: async socket => {
-      if (new URL(socket.url()).pathname !== '/api/v1/messaging/activity') return false
-      const receipt = await socket.waitForEvent('framereceived', { timeout: 15_000,
-        predicate: frame => JSON.parse(String(frame.payload)).type === 'subscribed',
-      }).catch(() => null)
-      return receipt !== null
-    } })
-    const [activity] = await Promise.all([subscribed,
-      page.goto(`${adminUrl}/documents/${space.id}/${html.id}`, { waitUntil: 'commit' })])
-    const toggle = interactiveSwitch(page)
+    // The shell replaces its socket while it starts, so what is asked about is whichever one is open.
+    let activity = null
+    let changes = 0
+    page.on('websocket', socket => {
+      if (new URL(socket.url()).pathname !== '/api/v1/messaging/activity') return
+      socket.on('framereceived', frame => {
+        const event = JSON.parse(String(frame.payload))
+        if (event.type === 'subscribed') activity = socket
+        if (event.event === 'directory.updated' && event.data.id === html.id) changes += 1
+      })
+      socket.on('close', () => { if (activity === socket) activity = null })
+    })
+    const until = async (test, what, timeoutMs = 15_000) => {
+      for (const deadline = Date.now() + timeoutMs; !test();) {
+        if (Date.now() > deadline) throw new Error(`never happened: ${what}`)
+        await new Promise(done => setTimeout(done, 25))
+      }
+    }
+    await page.goto(`${adminUrl}/documents/${space.id}/${html.id}`, { waitUntil: 'commit' })
+    await until(() => activity, 'the activity socket subscribed', 45_000)
+    const toggle = tryButton(page)
     const visual = page.frameLocator('[data-testid="html-file-detail"]')
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await toggle.click()
@@ -65,14 +74,10 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       }
       throw failure
     }
-    const received = activity.waitForEvent('framereceived', { predicate: frame => {
-      const event = JSON.parse(String(frame.payload))
-      return event.event === 'directory.updated' && event.data.id === html.id
-    } })
     const start = performance.now()
-    await Promise.all([
-      save(saved.latestVersion, { find: 'Edited visually', replace: 'First remote edit' }), received,
-    ])
+    const before = changes
+    await save(saved.latestVersion, { find: 'Edited visually', replace: 'First remote edit' })
+    await until(() => changes > before, 'the page named on the activity socket')
     await prototype.getByText('First remote edit', { exact: true }).waitFor()
     console.log(`standalone HTML WebSocket refresh: ${Math.round(performance.now() - start)} ms from write request`)
 
@@ -85,8 +90,10 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     await visual.locator('p').click()
     await page.keyboard.press('End')
     await page.keyboard.type(', still typing')
-    await visual.getByText('Local draft, still typing', { exact: true }).waitFor({ timeout: 5_000 }).catch(async error => {
-      console.error('remote window: typing went to', await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 200)))
+    const typed = visual.getByText('Local draft, still typing', { exact: true })
+    await typed.waitFor({ timeout: 5_000 }).catch(async error => {
+      const focused = await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 200))
+      console.error('remote window: typing went to', focused)
       throw error
     })
     const second = await saveOnLatest(text => ({ contentBase64: Buffer.from(
@@ -107,9 +114,8 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       await gate.promise
       route.connectToServer()
     })
-    const disconnected = activity.waitForEvent('close')
     await page.evaluate(() => window.closeActivity())
-    await disconnected
+    await until(() => !activity, 'the activity socket closed')
     try {
       await saveOnLatest(() => ({ find: 'Second remote edit', replace: 'Saved while disconnected' }))
     } finally {
@@ -117,7 +123,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     }
     await prototype.getByText('Saved while disconnected', { exact: true }).waitFor()
 
-    const content = starterWireframe({ title: 'Live package', home: 'Home', about: 'About', footer: 'Shared footer' })
+    const content = linkedWireframe({ title: 'Live package', home: 'Home', about: 'About', footer: 'Shared footer' })
     const wireframe = await call(`/api/v1/knowledge/spaces/${space.id}/pages`, { method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: 'Live package', kind: 'package', body: JSON.stringify(content) }) })

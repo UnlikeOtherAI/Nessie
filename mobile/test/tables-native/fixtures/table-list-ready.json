@@ -1,0 +1,63 @@
+{
+  "database": "ready",
+  "failureCode": "unknown",
+  "tables": [
+    {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "key": "venues",
+      "name": "Venues",
+      "description": "One venue we might sell to",
+      "projectId": null,
+      "rowCount": 3,
+      "columnCount": 5,
+      "schemaVersion": 1,
+      "createdAt": "2026-11-17T09:00:00Z",
+      "createdBy": "user:a",
+      "updatedAt": "2026-11-17T09:30:00Z",
+      "updatedBy": "user:a",
+      "deletedAt": null,
+      "deletedBy": null,
+      "project": null,
+      "updatedByDisplay": {
+        "actor": "user:a",
+        "kind": "user",
+        "id": "a",
+        "name": "Asha"
+      },
+      "deletedByDisplay": null
+    },
+    {
+      "id": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e40",
+      "key": "protected",
+      "name": "Protected",
+      "description": "",
+      "projectId": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e41",
+      "rowCount": 0,
+      "columnCount": 0,
+      "schemaVersion": 1,
+      "createdAt": "2026-11-17T09:00:00Z",
+      "createdBy": "user:a",
+      "updatedAt": "2026-11-17T09:30:00Z",
+      "updatedBy": "user:a",
+      "deletedAt": null,
+      "deletedBy": null,
+      "project": {
+        "id": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e41",
+        "name": "Deals"
+      },
+      "updatedByDisplay": {
+        "actor": "system",
+        "kind": "system",
+        "id": null,
+        "name": null
+      },
+      "deletedByDisplay": null
+    }
+  ],
+  "limits": {
+    "maxTables": 200,
+    "maxColumns": 300,
+    "maxRows": 250000,
+    "maxBytes": 2147483648
+  }
+}

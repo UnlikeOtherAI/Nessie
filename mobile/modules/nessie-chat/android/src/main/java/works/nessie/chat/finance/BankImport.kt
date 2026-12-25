@@ -30,6 +30,8 @@ internal fun BankImport(scope: BankScope) {
     val enabled = actions.busy == null && !files.busy
     val source = files.selection?.takeIf { it.mime == "text/csv" }
     val bytes = remember(paste, text, source) { if (paste) text.toByteArray() else source?.bytes }
+    FinanceUnsaved(text.isNotEmpty() || end.isNotEmpty() || closing.isNotEmpty() || account != null ||
+        files.selection != null)
     NessieSection(title = session.cashText("action.import")) {
         NessieNotice(session.bank("csvHelp"))
         if (paste) {
@@ -76,6 +78,7 @@ private fun BankReviewPage(scope: BankScope, review: BankReview, cancel: () -> U
     val issues = data.rows("issues")
     val existing = data.text("existingId")
     val duplicates = rows.isNotEmpty() && rows.all { it.optBoolean("duplicate") }
+    FinanceUnsaved(true)
     NessieSection(title = session.bank("review")) {
         NessieValueRow(session.cashText("account"), review.name)
         NessieValueRow(financeDay(review.source.text("endDate"), scope.locale),

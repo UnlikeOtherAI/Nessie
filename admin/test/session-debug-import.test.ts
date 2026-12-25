@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseSessionDebugImport } from '../src/lib/session-debug-import'
+import { parseSessionDebugImport } from '../src/lib/session-debug-code'
 
 const token = 'a'.repeat(43)
 test('accepts a bare one-off code and the exact app JSON', () => {

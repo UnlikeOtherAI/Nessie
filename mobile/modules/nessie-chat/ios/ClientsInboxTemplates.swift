@@ -45,7 +45,7 @@ struct ClientsInboxTemplates: View {
         do {
           let data = try await api.get(inboxPath("/api/v1/comms/outreach/templates", ["channel": channel]))
           templates = data["templates"].items.filter { $0["archivedAt"].text.isEmpty }.sorted { $0.label < $1.label }
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = inboxReason(error) }
         loading = false
       }
     }

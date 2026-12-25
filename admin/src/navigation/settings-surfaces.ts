@@ -28,6 +28,20 @@ export const createSettingsSurfaces = (settingsRoot: string): Surface[] => [
     section: 'admin',
     type: 'root',
   },
+  {
+    // One app this person was asked to connect. It is theirs, so a team without Admin has it too, and
+    // Back returns to whatever asked: the required apps, or a developer's machines.
+    fillsViewport: true,
+    depth: 1,
+    identityOf: (match) => `connect-app:${match[1]}`,
+    keyScope: () => 'connect-app',
+    parent: 'origin',
+    parentOf: toConnectedAccounts,
+    pattern: /^\/settings\/apps\/([^/]+)$/,
+    root: settingsRoot,
+    section: 'admin',
+    type: 'detail',
+  },
   ...createPersonalSettingsDetails(settingsRoot, 'settings'),
 ]
 

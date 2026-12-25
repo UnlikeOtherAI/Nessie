@@ -20,6 +20,9 @@ internal fun PayrollPreferences(scope: PayrollSetupScope) {
     var difference by remember { mutableStateOf(original.getInt("differencePercent").toString()) }
     var from by remember { mutableStateOf(scope.today) }
     val items = remember { original.rows("regularItems").map { RegularPayrollItem(it) }.toMutableStateList() }
+    val saved = original.rows("regularItems").map { it.getString("name") to it.getString("kind") }
+    FinanceUnsaved(scope.editable && (difference != original.getInt("differencePercent").toString() ||
+        from != scope.today || items.map { it.name to it.kind } != saved))
     val countries = scope.employers.map { it.text("country") }.distinct().sorted()
     fun save(settings: JSONObject, effectiveOn: String) {
         if (scope.enabled) scope.save(JSONObject().put("action", "settings").put("expectedRevision", scope.data.getInt("revision"))

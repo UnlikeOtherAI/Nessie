@@ -3,9 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModelTierPlan, type ModelTierPlanSettings } from '../../../facades/inference-models/tiers'
 import type { AdminItem, AdminPublisher, FormValues } from '../../../lib/native-admin-presentation'
-import { openExternalUrl } from '../../../lib/open-external-url'
 import { useToolGroupEvaluationWebMcp } from '../../../components/features/inference-models/useToolGroupEvaluationWebMcp'
-import { MODELS_GUIDE_HREF, modelTierDescription, modelTierName, residencyName } from '../../../components/features/model-tiers/tier-copy'
+import { modelTierDescription, modelTierName, residencyName } from '../../../components/features/model-tiers/tier-copy'
 import { deepChoices, samePair, withStandard, withTier, type TierDraft } from '../../../components/features/model-tiers/tier-plan-draft'
 import { useTierCatalogue } from '../../../components/features/model-tiers/useTierCatalogue'
 import { TIER_PLAN_TABS, tierPreview, useTierEditor } from '../../../components/features/model-tiers/useTierEditor'
@@ -30,7 +29,6 @@ function Plan({ settings, publish }: AdminPublisher & { settings: ModelTierPlanS
   const { catalogue, failure, onSave, selectTab, tab } = useTierCatalogue(settings, true)
   const { draft, change, residency, choices, counts, refusal, autosave, reset, problem, fallback, runsOnDefault }
     = useTierEditor(settings, tab, onSave)
-  const [help, explain] = useState(false)
   const [selected, edit] = useState<number>()
   const [filter, search] = useState('')
   const title = t('plan.title')
@@ -38,24 +36,8 @@ function Plan({ settings, publish }: AdminPublisher & { settings: ModelTierPlanS
     { id: 'tabs', kind: 'tabs', label: t('plan.tabsLabel'), selected: tab,
       choices: TIER_PLAN_TABS.map(id => ({ id, label: id === 'models' ? t('catalogue.title') : residencyName(id, tiers),
         run: () => selectTab(id) })) },
-    { id: 'help', kind: 'button', label: common('helpRail.show'), run: () => explain(true) },
   ]
-  const close = () => { edit(undefined); explain(false); search('') }
-  if (help) {
-    const topics = (['what', 'residency', 'effort', 'surcharge'] as const).map(id => ({
-      kind: 'row' as const, id, label: t(`help.plan.${id}`),
-      detail: t(`help.plan.${id}Text`, { percent: MODEL_RESIDENCY_SURCHARGE_PERCENT.us }),
-    }))
-    const terms = (['notOffered', 'usedBy', 'regionUnknown', 'test'] as const).map(id => ({
-      kind: 'row' as const, id, label: t(id === 'notOffered' ? 'plan.notOffered' : id === 'test'
-        ? 'models.table.test' : `catalogue.${id}`), detail: t(`help.plan.${id}Meaning`),
-    }))
-    return <AdminContent publish={publish} title={title} items={items} sheet={{ title, close, items: [
-      ...topics, ...terms,
-      { id: 'guide', kind: 'button', label: common('helpRail.guide'), run: () => void openExternalUrl(MODELS_GUIDE_HREF) },
-      { id: 'close', kind: 'button', label: common('close'), run: close },
-    ] }} />
-  }
+  const close = () => { edit(undefined); search('') }
   if (!residency) return <TierCatalogue publish={publish} title={title} items={items} catalogue={catalogue}
     failure={failure} draft={draft} />
 

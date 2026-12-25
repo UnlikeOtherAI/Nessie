@@ -15,7 +15,7 @@ internal fun IssuerProposals(read: IssuerRead, current: () -> Boolean, refresh: 
         { session.issuer(if (it.text("operation") == CONFIGURE) "save" else "createSeries") }, { id ->
             val path = clientsQuery("/admin/finance", mapOf("section" to "issuer", "proposal" to id))
             if (current()) session.open(read.books.entities.path(path))
-        }) { row, _ ->
+        }, refusal = { session.issuer("unavailable") }) { row, _ ->
         val review = row.obj("review")
         val command = review.obj("command")
         if (row.text("operation") == CONFIGURE) Details(session, IssuerForm.fields(command))

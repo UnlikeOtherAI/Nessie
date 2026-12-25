@@ -740,9 +740,10 @@ person’s text in the editor so they can resolve the conflict. Everybody in the
 lane and in the bar's presence strip; a writer typing in the code or on the
 page is named as editing in their presence colour, and so is the designer
 while it saves ([collaboration presence](standards/collaboration-presence.md)).
-A writer in a browser has the designer's chat on the left of the file
+A writer has the designer's chat on the left of the file
 (`HtmlFileViewer.tsx`, `.html-studio`): the person's own conversation with the
-Wireframe Designer, the same `DesignConversation` a wireframe package opens.
+Web Designer, the same `DesignConversation` a wireframe package opens
+([design studio](standards/design-studio.md)).
 It has no header of its own: the file's screen already has the title and the
 one Back. It is there whenever the pane is at least 800 px wide, unless the
 person put it away with **Chat** in the bar, which is remembered on that

@@ -208,6 +208,11 @@ export type SidebarMenuRow = {
   unread?: number
 }
 
+/** False for a picture, which only React can draw. */
+export const isNamedIcon = (leading: SidebarMenuRow['leading']): leading is { icon: IconName } =>
+  typeof leading === 'object' && leading !== null && 'icon' in leading
+  && typeof (leading as { icon: unknown }).icon === 'string'
+
 /** A nested header that only opens and closes: an agent's Tickets, Documents. */
 export type SidebarMenuFold = {
   /** Nest the rows visibly under this category, as Clients' Lifecycle does. */

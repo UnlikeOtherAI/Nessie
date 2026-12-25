@@ -2,12 +2,13 @@ import SwiftUI
 
 struct ClientsCalendarAvailability: View {
   let api: ChatAPI
+  /// This visit gave the person their first hours, so the section says so.
+  let setForYou: Bool
   let changed: () -> Void
-  static let hoursKey = "person.workingHours"
   static let offKey = "person.timeOff"
   static let visibilityKey = "calendar.teamVisibility"
 
-  @State private var zone = TimeZone.current.identifier
+  @State private var zone = "UTC"
   @State private var days: [String: [String: String]] = [:]
   @State private var entries: [[String: String]] = []
   @State private var visibility = "busy"
@@ -31,6 +32,7 @@ struct ClientsCalendarAvailability: View {
           Text(calendarText("calendarSharing.alwaysShown"))
         }
         Section {
+          if setForYou { Text(calendarText("hours.setForYou")).font(.subheadline) }
           DisclosureGroup(calendarText("hours.title")) {
             ForEach(ClientsCalendarClock.weekdays.indices, id: \.self) { index in
               let key = ClientsCalendarClock.weekdays[index]
@@ -43,11 +45,16 @@ struct ClientsCalendarAvailability: View {
                 DatePicker(calendarText("timeOff.until"), selection: clock(key, "end"), displayedComponents: .hourAndMinute)
               }
             }
-            Picker(calendarText("hours.zone"), selection: $zone) {
+            // The person's time zone is held once: choosing one here chooses it everywhere.
+            Picker(calendarText("hours.zone"), selection: Binding(get: { zone }, set: { value in
+              save(ClientsCalendarHours.zoneKey, ["timeZone": value]) { zone = value }
+            })) {
               ForEach(Array(Set(TimeZone.knownTimeZoneIdentifiers + [zone])).sorted(), id: \.self) { Text($0).tag($0) }
             }
             if !validHours { Text(calendarText("hours.invalid")) }
-            Button(calendarText("nessie.save")) { save(Self.hoursKey, hoursValue) {} }.disabled(!validHours)
+            Button(calendarText("nessie.save")) {
+              save(ClientsCalendarHours.key, ClientsCalendarHours.week(days)) {}
+            }.disabled(!validHours)
           }
         }
         Section {
@@ -93,11 +100,6 @@ struct ClientsCalendarAvailability: View {
   private var validHours: Bool {
     !days.isEmpty && days.values.allSatisfy { ($0["start"] ?? "") < ($0["end"] ?? "") }
   }
-  private var hoursValue: [String: Any] {
-    var values: [String: Any] = [:]
-    for key in ClientsCalendarClock.weekdays { values[key] = days[key] as Any? ?? NSNull() }
-    return ["timeZone": zone, "days": values]
-  }
   private func clock(_ day: String, _ field: String) -> Binding<Date> {
     Binding(get: {
       let fields = (days[day]?[field] ?? "09:00").split(separator: ":").compactMap { Int($0) }
@@ -110,27 +112,23 @@ struct ClientsCalendarAvailability: View {
   }
   @MainActor private func load() async {
     do {
-      let keys = [Self.visibilityKey, Self.hoursKey, Self.offKey].joined(separator: ",")
-      let reply = try await api.get("/api/v1/workflows/settings/scoped?scope=user&keys=" + keys)
+      let keys = [Self.visibilityKey, ClientsCalendarHours.key, ClientsCalendarHours.zoneKey, Self.offKey]
+      let reply = try await api.get(ClientsCalendarHours.path(keys), forceNetwork: true)
       try Task.checkCancellation()
-      let settings = reply["settings"].items
-      func setting(_ key: String) -> ChatValue {
-        settings.first { $0["key"].text == key }?["value"] ?? .null
-      }
-      let stored = setting(Self.visibilityKey)
+      let stored = ClientsCalendarHours.setting(Self.visibilityKey, in: reply)
       visibility = stored == .null ? "busy" : (choices.contains(stored.text) ? stored.text : "nothing")
-      let hours = setting(Self.hoursKey)
-      zone = hours["timeZone"].text.isEmpty ? TimeZone.current.identifier : hours["timeZone"].text
-      days = [:]
-      for (index, key) in ClientsCalendarClock.weekdays.enumerated() {
-        let value = hours["days"][key]
-        if value != .null { days[key] = ["start": value["start"].text, "end": value["end"].text] }
-        else if hours == .null && index < 5 { days[key] = ["start": "09:00", "end": "17:00"] }
+      zone = ClientsCalendarHours.zone(in: reply)
+      let hours = ClientsCalendarHours.setting(ClientsCalendarHours.key, in: reply)["days"]
+      days = hours == .null ? ClientsCalendarHours.usualDays : [:]
+      for key in ClientsCalendarClock.weekdays where hours[key] != .null {
+        days[key] = ["start": hours[key]["start"].text, "end": hours[key]["end"].text]
       }
-      entries = setting(Self.offKey)["entries"].items.map { ["id": $0.id, "start": $0["start"].text, "end": $0["end"].text] }
+      entries = ClientsCalendarHours.setting(Self.offKey, in: reply)["entries"].items.map {
+        ["id": $0.id, "start": $0["start"].text, "end": $0["end"].text]
+      }
       problem = nil
       ready = true
-    } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+    } catch { if !Task.isCancelled { problem = calendarReason(error, loading: true) } }
   }
   private func saveEntries(_ next: [[String: String]]) {
     let value: Any = next.isEmpty ? NSNull() as Any : ["entries": next] as Any
@@ -142,7 +140,7 @@ struct ClientsCalendarAvailability: View {
     Task { @MainActor in
       defer { busy = false }
       do {
-        try await api.get("/api/v1/workflows/settings/scoped/" + key, "PUT", ["scope": "user", "value": value, "locked": false])
+        try await ClientsCalendarHours.save(key, value, api: api)
         guard api.isActive else { return }
         done()
         problem = nil

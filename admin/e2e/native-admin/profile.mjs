@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { opensInSettings } from './settings.mjs'
 
 export async function checkProfile({ page, tap, form, visible, notice, base, fixtures }) {
   fixtures.access.archive = true
@@ -92,4 +93,5 @@ export async function checkProfile({ page, tap, form, visible, notice, base, fix
   assert.ok(start >= 0)
   assert.equal(body.readUInt32BE(start + 16), 512)
   assert.equal(body.readUInt32BE(start + 20), 512)
+  await opensInSettings({ page, base }, 'profile')
 }

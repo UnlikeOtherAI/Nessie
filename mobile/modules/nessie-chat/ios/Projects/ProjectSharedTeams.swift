@@ -76,6 +76,8 @@ struct ProjectSharedRow: View {
         NessieIcon(name, size: .lg).foregroundStyle(tone == .neutral ? palette.inkSubtle : tone.fill(palette))
       case .avatar(let avatar): avatar
       case .dot(let tone): NessieDot(tone)
+      case .mark(let name): NessieBrandMark(name, size: .lg)
+      case .stage(let stage): NessieStageMark(stage, size: .lg)
       case .none: EmptyView()
       }
     } content: {
@@ -91,6 +93,7 @@ struct ProjectSharedRow: View {
         switch accessory {
         case .chevron: NessieIcon(.chevronRight, size: .sm, role: .inkSubtle)
         case .pill(let text, let tone): NessiePill(text, tone: tone)
+        case .badge(let count): NessieBadge(count)
         default: EmptyView()
         }
       }

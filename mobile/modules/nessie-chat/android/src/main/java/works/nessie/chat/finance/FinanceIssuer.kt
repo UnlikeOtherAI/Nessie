@@ -78,7 +78,10 @@ private fun Entities(read: IssuerRead, journal: IssuerJournal, tab: String, curr
         NessieFormField(label) {
             NessieSelect(label, entity?.id.orEmpty(), { id ->
                 val params = mapOf("section" to "issuer", "entityId" to id, "tab" to tab)
-                if (current() && ready) session.open(clientsQuery("/admin/finance", params))
+                if (current() && ready) {
+                    FinanceBusiness.choose(session.route, id)
+                    session.open(clientsQuery("/admin/finance", params))
+                }
             }, read.books.entities.rows.map { NessieOption(it.id, it.text("name")) }, enabled = ready)
         }
         NessieListRow(session.business("actions.manage"), accessory = NessieRowAccessory.Chevron,
@@ -122,9 +125,13 @@ private fun Previous(session: PageSession, journal: IssuerJournal) {
     NessieSection {
         NessieButton(session.issuer("previousAttempts"), { history = !history })
         if (history) for (row in journal.state.rows("history").asReversed()) {
-            val title = if (row.text("operation") == "issuer.configure") "savedIssuer" else "savedSeries"
+            val issuer = row.text("operation") == "issuer.configure"
+            val title = if (issuer) "savedIssuer" else "savedSeries"
+            val saved = if (issuer) row.draftAt("command.configuration.business").text("legalName")
+                else row.obj("command").text("prefix")
+            val name = saved.ifEmpty { session.issuer(if (issuer) "missing" else "noPrefix") }
             val result = if (row.isNull("receipt")) "historyRefused" else "historyAccepted"
-            NessieValueRow(session.issuer(title), session.issuer(result))
+            NessieValueRow(session.issuer(title) + " · " + name, session.issuer(result))
         }
     }
 }

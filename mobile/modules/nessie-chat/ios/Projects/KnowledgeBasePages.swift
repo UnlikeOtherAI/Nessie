@@ -6,35 +6,36 @@ struct KnowledgeBaseNativePage: View {
   let api: ChatAPI
   let route: ProjectsRoute
   let navigate: (String) -> Void
+  let signOut: () -> Void
 
   var body: some View {
-    let sub = route.parts.count >= 2 ? route.value(1) : ""
-    switch sub {
-    case "latest":
+    if route.parts.count >= 2, route.value(1) == "tables" {
+      let tid = route.parts.count >= 3 ? route.value(2) : nil
+      let rid = route.parts.count >= 5 ? route.value(4) : nil
+      ProjectTablesPage(
+        api: api, projectID: nil, tableID: tid, rowID: rid, view: route.query["view"],
+        importLink: TableImportLink(query: route.query), opensCreate: route.query["create"] == "1",
+        navigate: navigate)
+    } else {
+      documents(DocsPlace.of(route.path))
+    }
+  }
+
+  @ViewBuilder private func documents(_ place: DocsPlace?) -> some View {
+    switch place {
+    case .home: KnowledgeHomePage(api: api, navigate: navigate)
+    case .latest:
       KnowledgeVirtualListPage(
         api: api, title: projectsText("knowledge.latest"),
-        endpoint: "/api/v1/knowledge/latest", emptyKey: "knowledge.emptyLatest")
-    case "shared-with-me":
+        endpoint: "/api/v1/knowledge/latest", emptyKey: "knowledge.emptyLatest", navigate: navigate)
+    case .sharedWithMe:
       KnowledgeVirtualListPage(
         api: api, title: projectsText("knowledge.sharedWithMe"),
-        endpoint: "/api/v1/knowledge/shared-with-me", emptyKey: "knowledge.emptyShared")
-    case "agents":
-      if route.parts.count >= 3 {
-        KnowledgeSpaceDetailPage(api: api, spaceID: route.value(2), isAgent: true, navigate: navigate)
-      } else {
-        KnowledgeAgentsListPage(api: api, navigate: navigate)
-      }
-    case "spaces":
-      KnowledgeSpaceDetailPage(api: api, spaceID: route.value(2), isAgent: false, navigate: navigate)
-    case "tables":
-      let tid = route.parts.count >= 3 && route.value(2) != "deleted" && route.value(2) != "import"
-        ? route.value(2) : nil
-      let rid = route.parts.count >= 5 ? route.value(4) : nil
-      ProjectTablesPage(api: api, projectID: "", tableID: tid, rowID: rid, navigate: navigate)
-    case "views":
-      ProjectTablesPage(api: api, projectID: "", tableID: nil, rowID: nil, navigate: navigate)
-    default:
-      KnowledgeHomePage(api: api, navigate: navigate)
+        endpoint: "/api/v1/knowledge/shared-with-me", emptyKey: "knowledge.emptyShared", navigate: navigate)
+    case .agents: KnowledgeAgentsListPage(api: api, navigate: navigate)
+    case .view("deep-water-research"):
+      ResearchListPage(api: api, initialRunID: route.query["research"], navigate: navigate, signOut: signOut)
+    default: DocsPlaceScreen(api: api, place: place, address: route.path, navigate: navigate)
     }
   }
 }
@@ -43,58 +44,42 @@ private struct KnowledgeHomePage: View {
   let api: ChatAPI
   let navigate: (String) -> Void
 
-  @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
+  /// The root column the web draws: unpaged, so no folder is ever out of reach.
+  @State private var phase: NessieLoadPhase<ChatValue> = .loading
   @State private var showCreate = false
   @State private var newName = ""
+  /// Who the new space is for; the web starts at private.
+  @State private var visibility = "private"
+  @State private var tables = false
   @State private var saving = false
   @State private var toast: NessieToast?
   @State private var revision = 0
+  @State private var query = ""
+
+  private var needle: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: reload) {
-      NessieSection {
-        NessieListRow(
-          projectsText("knowledge.latest"), leading: .icon(.clock, tone: .accent), accessory: .chevron
-        ) { navigate("/knowledge-base/latest") }
-        NessieListRow(
-          projectsText("knowledge.sharedWithMe"), leading: .icon(.contacts, tone: .info), accessory: .chevron
-        ) { navigate("/knowledge-base/shared-with-me") }
-        NessieListRow(
-          projectsText("knowledge.agents"), leading: .icon(.bot, tone: .accent), accessory: .chevron
-        ) { navigate("/knowledge-base/agents") }
-        NessieListRow(
-          projectsText("tables.list.label"), leading: .icon(.database, tone: .accent), accessory: .chevron
-        ) { navigate("/knowledge-base/tables") }
+    NessieScreen(surface: .grouped, onRefresh: refresh) {
+      NessieSearchField(text: $query, placeholder: projectsText("search.title"))
+        .nessiePageMargin()
+      if needle.isEmpty {
+        places
+      } else {
+        DocsSearchResults(api: api, query: needle) { navigate(DocsLinks.address($0.id)) }
       }
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { spaces in
-        NessieSection(projectsText("navigation.tileLabels.docs")) {
-          if spaces.isEmpty {
-            NessieEmptyState(projectsText("knowledge.empty"), icon: .folder)
-          } else {
-            ForEach(spaces, id: \.id) { space in
-              NessieListRow(
-                space["name"].text,
-                subtitle: space["description"].text.isEmpty ? nil : space["description"].text,
-                leading: .icon(.folder, tone: .accent),
-                accessory: .chevron
-              ) { navigate("/knowledge-base/spaces/" + ClientsLink.segment(space.id)) }
-            }
-          }
-        }
-      })
     }
-    .overlay(alignment: .bottomTrailing) {
+    .nessieFloating {
       NessieFAB(.plus, label: projectsText("shell.create.title")) {
         newName = ""
+        visibility = "private"
         showCreate = true
       }
-      .padding(NessieSpace.s16)
     }
     .navigationTitle(projectsText("navigation.tileLabels.docs"))
     .nessieSheet(
       projectsText("shell.create.title"),
       isPresented: $showCreate,
-      size: .medium,
+      size: .large,
       confirm: NessieSheetAction(
         projectsText("shell.create.title"),
         disabled: newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving,
@@ -105,19 +90,102 @@ private struct KnowledgeHomePage: View {
         NessieTextField(projectsText("createDialog.namePlaceholder"), text: $newName)
       }
       .nessiePageMargin()
+      NessieSection(docsText("space.visibility")) {
+        ForEach(["private", "channel", "team", "project", "organization"], id: \.self) { value in
+          NessieChoiceRow(
+            docsText("space.visibility." + value), detail: docsText("space.visibilityDetail." + value),
+            isSelected: visibility == value
+          ) { visibility = value }
+        }
+      }
     }
     .nessieToast($toast)
+    .task { tables = await DocsAPI.tablesEnabled(api) }
     .task(id: revision) { await reload() }
+    .modifier(ClientsInboxLive(api: api, key: "docs:home", interval: 60, events: ["directory.updated"]) {
+      await reload()
+    })
+  }
+
+  @ViewBuilder private var places: some View {
+    DocsSyncChip(api: api, navigate: navigate)
+    DocsStorageRow(api: api)
+    NessieSection {
+      NessieListRow(
+        projectsText("knowledge.latest"), leading: .icon(.clock, tone: .accent), accessory: .chevron
+      ) { navigate("/knowledge-base/latest") }
+      NessieListRow(
+        projectsText("knowledge.sharedWithMe"), leading: .icon(.contacts, tone: .info), accessory: .chevron
+      ) { navigate("/knowledge-base/shared-with-me") }
+      if case .loaded(let root) = phase, !root["myDocuments"]["spaceId"].text.isEmpty {
+        spaceRow(root["myDocuments"], docsText("home.myDocuments"), icon: .home)
+      }
+      NessieListRow(
+        projectsText("knowledge.agents"), leading: .icon(.bot, tone: .accent), accessory: .chevron
+      ) { navigate("/knowledge-base/agents") }
+      if tables {
+        NessieListRow(
+          projectsText("tables.list.label"), leading: .icon(.database, tone: .accent), accessory: .chevron
+        ) { navigate("/knowledge-base/tables") }
+      }
+      NessieListRow(
+        L("Research"), leading: .icon(.search, tone: .accent), accessory: .chevron
+      ) { navigate("/knowledge-base/views/deep-water-research") }
+    }
+    NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: folders)
+  }
+
+  /// Every project's Documents, then the shared folders. A project's other folders are among the shared ones.
+  @ViewBuilder private func folders(_ root: ChatValue) -> some View {
+    let projects = root["projects"].items
+    if !projects.isEmpty {
+      NessieSection(docsText("home.projects")) {
+        ForEach(projects, id: \.projectKey) { project in
+          spaceRow(project["space"], project["projectName"].text, icon: .folder)
+        }
+      }
+    }
+    NessieSection(docsText("home.spaces")) {
+      let shared = root["shared"].items
+      if shared.isEmpty {
+        NessieEmptyState(projectsText("knowledge.empty"), icon: .folder)
+      } else {
+        ForEach(shared, id: \.homeSpaceID) { space in
+          spaceRow(space, space["name"].text, icon: .folder)
+        }
+      }
+    }
+    if root["sharedTruncated"].yes {
+      NessieNotice(docsText("home.moreFolders"), tone: .info).nessiePageMargin()
+    }
+  }
+
+  private func spaceRow(_ space: ChatValue, _ title: String, icon: NessieIconName) -> some View {
+    NessieListRow(title, leading: .icon(icon, tone: .accent), accessory: .chevron) {
+      navigate("/knowledge-base/spaces/" + ClientsLink.segment(space["spaceId"].text))
+    }
+  }
+
+  @MainActor private func refresh() async {
+    api.noteMutation()
+    await reload()
   }
 
   @MainActor private func reload() async {
-    if case .loaded = phase {} else { phase = .loading }
+    let path = "/api/v1/knowledge/root"
+    if case .loaded = phase {
+    } else if let cached = api.cachedGet(path) {
+      phase = .loaded(cached)
+    } else {
+      phase = .loading
+    }
     do {
-      let spaces = try await api.get("/api/v1/knowledge/spaces?includePersonal=true").items
+      let root = try await api.get(path)
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(spaces)
+      phase = .loaded(root)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase, !DocsAPI.withdrawn(error) { return }
       phase = .failed(projectsText("knowledge.couldNotLoadYourDocumentSpaces"))
     }
   }
@@ -128,7 +196,7 @@ private struct KnowledgeHomePage: View {
     saving = true
     defer { saving = false }
     do {
-      let created = try await api.get("/api/v1/knowledge/spaces", "POST", ["name": trimmed])
+      let created = try await api.get("/api/v1/knowledge/spaces", "POST", ["name": trimmed, "visibility": visibility])
       showCreate = false
       toast = NessieToast(projectsText("boardSettings.saved"))
       revision += 1
@@ -144,57 +212,102 @@ private struct KnowledgeVirtualListPage: View {
   let title: String
   let endpoint: String
   let emptyKey: String
+  let navigate: (String) -> Void
 
   @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
-  @State private var openPage: DocSheetItem?
+  /// Rows of the pages a person asked for after the first.
+  @State private var further: [ChatValue] = []
+  @State private var next: String?
+  @State private var paging: NessiePagingState = .finished
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: reload) {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { rows in
-        NessieSection(title) {
-          if rows.isEmpty {
-            NessieEmptyState(projectsText(emptyKey), icon: .document)
-          } else {
-            ForEach(rows, id: \.id) { row in
-              let pageID = row["pageId"].text.isEmpty ? row.id : row["pageId"].text
-              NessieListRow(
-                row["title"].text.isEmpty ? projectsText("common.activity.untitled") : row["title"].text,
-                subtitle: projectsDetails(row["spaceName"].text, DevTime.relative(row["updatedAt"].text)),
-                leading: .icon(.fileText, tone: .info),
-                accessory: .chevron
-              ) { Task { await openDocument(pageID) } }
-            }
-          }
-        }
-      })
+    NessieScreen(surface: .grouped, onRefresh: refresh) {
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: listed)
     }
     .navigationTitle(title)
-    .sheet(item: $openPage) { item in
-      DocumentReaderSheet(api: api, page: item.page) {
-        openPage = nil
-        revision += 1
+    .task(id: revision) { await reload() }
+    .modifier(ClientsInboxLive(api: api, key: endpoint, interval: 60, events: ["directory.updated"]) {
+      await reload()
+    })
+  }
+
+  @ViewBuilder private func listed(_ first: [ChatValue]) -> some View {
+    let shown = Set(first.map(\.id))
+    let rows = first + further.filter { !shown.contains($0.id) }
+    NessieSection(title) {
+      if rows.isEmpty {
+        NessieEmptyState(projectsText(emptyKey), icon: .document)
+      } else {
+        ForEach(rows, id: \.id) { row in
+          let pageID = row["pageId"].text.isEmpty ? row.id : row["pageId"].text
+          NessieListRow(
+            row["title"].text.isEmpty ? projectsText("common.activity.untitled") : row["title"].text,
+            subtitle: docsDetails(
+              row["home"]["spaceName"].text, DevTime.relative(row["updatedAt"].text), DocsBadges.details(row)),
+            leading: .icon(.fileText, tone: .info),
+            accessory: DocsBadges.accessory(row) ?? .chevron
+          ) { navigate(address(row, pageID: pageID)) }
+        }
       }
     }
-    .task(id: revision) { await reload() }
+    NessieLoadMore(paging, title: docsText("list.more")) { Task { await loadMore() } }
+  }
+
+  /// Where the row's page lives, so that leaving a folder lands where the page is kept.
+  private func address(_ row: ChatValue, pageID: String) -> String {
+    let home = row["home"]
+    let spaceID = home["spaceId"].text
+    guard !spaceID.isEmpty else { return DocsLinks.address(pageID) }
+    let chain = home["parentPath"].items.map(\.id) + [pageID]
+    return DocsOwner.space(spaceID).address(spaceID: spaceID, chain: chain)
+  }
+
+  /// A pull starts the list again from its first page.
+  @MainActor private func refresh() async {
+    api.noteMutation()
+    further = []
+    next = nil
+    await reload()
   }
 
   @MainActor private func reload() async {
-    if case .loaded = phase {} else { phase = .loading }
+    if case .loaded = phase {
+    } else if let cached = api.cachedGet(endpoint) {
+      phase = .loaded(cached.items)
+    } else {
+      phase = .loading
+    }
     do {
-      let rows = try await api.get(endpoint).items
+      let page = try await api.page(endpoint)
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(rows)
+      phase = .loaded(page["data"].items)
+      if further.isEmpty { adopt(page["meta"]) }
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase, !DocsAPI.withdrawn(error) { return }
+      further = []
       phase = .failed(projectsText("knowledge.couldNotLoadYourDocuments"))
     }
   }
 
-  private func openDocument(_ pageID: String) async {
-    if let full = try? await api.get("/api/v1/knowledge/pages/" + ClientsLink.segment(pageID)) {
-      openPage = DocSheetItem(id: full.id, page: full)
+  @MainActor private func loadMore() async {
+    guard let cursor = next, paging != .loading else { return }
+    paging = .loading
+    do {
+      let page = try await api.page(docsQuery(endpoint, ["cursor": cursor]))
+      guard api.isActive, next == cursor else { return }
+      further += page["data"].items
+      adopt(page["meta"])
+    } catch {
+      guard api.isActive else { return }
+      paging = .failed(projectsText("knowledge.couldNotLoadYourDocuments"))
     }
+  }
+
+  private func adopt(_ meta: ChatValue) {
+    next = meta["hasMore"].yes && !meta["nextCursor"].text.isEmpty ? meta["nextCursor"].text : nil
+    paging = next == nil ? .finished : .more
   }
 }
 
@@ -211,13 +324,12 @@ private struct KnowledgeAgentsListPage: View {
           if agents.isEmpty {
             NessieEmptyState(projectsText("knowledge.empty"), icon: .bot)
           } else {
-            ForEach(agents, id: \.id) { agent in
-              let sid = agent["spaceId"].text.isEmpty ? agent.id : agent["spaceId"].text
+            ForEach(agents, id: \.homeSpaceID) { agent in
               NessieListRow(
                 agent["name"].text,
                 leading: .icon(.bot, tone: .accent),
                 accessory: .chevron
-              ) { navigate("/knowledge-base/spaces/" + ClientsLink.segment(sid)) }
+              ) { navigate("/knowledge-base/agents/" + ClientsLink.segment(agent["ownerAgentId"].text)) }
             }
           }
         }
@@ -230,8 +342,7 @@ private struct KnowledgeAgentsListPage: View {
   @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
-      let root = try await api.get("/api/v1/knowledge/root")
-      let agents = root["agents"].items.isEmpty ? root["agentSpaces"].items : root["agents"].items
+      let agents = try await api.get("/api/v1/knowledge/root")["agentHomes"].items
       guard !Task.isCancelled, api.isActive else { return }
       phase = .loaded(agents)
     } catch {
@@ -241,82 +352,8 @@ private struct KnowledgeAgentsListPage: View {
   }
 }
 
-private struct KnowledgeSpaceDetailPage: View {
-  let api: ChatAPI
-  let spaceID: String
-  let isAgent: Bool
-  let navigate: (String) -> Void
-
-  @State private var phase: NessieLoadPhase<SpaceDetail> = .loading
-  @State private var query = ""
-  @State private var openPage: DocSheetItem?
-  @State private var revision = 0
-
-  struct SpaceDetail {
-    let name: String
-    let pages: [ChatValue]
-  }
-
-  var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: reload) {
-      NessieSearchField(text: $query, placeholder: projectsText("search.title"))
-        .nessiePageMargin()
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { detail in
-        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let rows = needle.isEmpty
-          ? detail.pages
-          : detail.pages.filter { $0["title"].text.lowercased().contains(needle) }
-        NessieSection(detail.name) {
-          if rows.isEmpty {
-            NessieEmptyState(projectsText("knowledge.emptyList"), icon: .document)
-          } else {
-            ForEach(rows, id: \.id) { page in
-              let isFolder = page["kind"].text == "folder"
-              NessieListRow(
-                page["title"].text.isEmpty ? projectsText("common.activity.untitled") : page["title"].text,
-                subtitle: DevTime.relative(page["updatedAt"].text),
-                leading: .icon(isFolder ? .folder : .fileText, tone: isFolder ? .accent : .info),
-                accessory: .chevron
-              ) { Task { await openDocument(page.id) } }
-            }
-          }
-        }
-      })
-    }
-    .navigationTitle(navTitle)
-    .sheet(item: $openPage) { item in
-      DocumentReaderSheet(api: api, page: item.page) {
-        openPage = nil
-        revision += 1
-      }
-    }
-    .task(id: revision) { await reload() }
-  }
-
-  private var navTitle: String {
-    if case .loaded(let detail) = phase, !detail.name.isEmpty { return detail.name }
-    return projectsText("navigation.tileLabels.docs")
-  }
-
-  @MainActor private func reload() async {
-    if case .loaded = phase {} else { phase = .loading }
-    do {
-      let seg = ClientsLink.segment(spaceID)
-      let space = try? await api.get("/api/v1/knowledge/spaces/" + seg)
-      let pages = try await api.get("/api/v1/knowledge/spaces/" + seg + "/page-summaries").items
-      guard !Task.isCancelled, api.isActive else { return }
-      let fallback = isAgent ? projectsText("knowledge.agents") : projectsText("navigation.tileLabels.docs")
-      let name = space?["name"].text ?? ""
-      phase = .loaded(SpaceDetail(name: name.isEmpty ? fallback : name, pages: pages))
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      phase = .failed(projectsText("knowledge.couldNotLoadTheseDocuments"))
-    }
-  }
-
-  private func openDocument(_ pageID: String) async {
-    if let full = try? await api.get("/api/v1/knowledge/pages/" + ClientsLink.segment(pageID)) {
-      openPage = DocSheetItem(id: full.id, page: full)
-    }
-  }
+private extension ChatValue {
+  /// An agent home is named by its space; it carries no `id` of its own.
+  var homeSpaceID: String { self["spaceId"].text }
+  var projectKey: String { self["projectId"].text }
 }

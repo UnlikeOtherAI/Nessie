@@ -132,10 +132,12 @@
     "channelDescription": "Commencer une conversation de groupe",
     "project": "Projet",
     "projectDescription": "Organiser le travail dans un espace partagé",
+    "website": "Site web",
+    "websiteDescription": "Décrire son but et le voir se créer",
     "agent": "Agent",
     "agentDescription": "Créer un agent privé ou partagé",
     "new": "Créer un élément",
-    "tooltipDescription": "Créer un message, un canal, un projet ou un agent."
+    "tooltipDescription": "Créer un message, un canal, un projet, un site web ou un agent."
   },
   "alerts": {
     "seeAll": "Tout voir",

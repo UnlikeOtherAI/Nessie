@@ -131,19 +131,34 @@ fun NessieWorkflowCanvas(
                     view = next
                     currentCenter?.invoke(next.world(center))
                 }
-                Row(Modifier.padding(horizontal = NessieSpace.s4), verticalAlignment = Alignment.CenterVertically) {
-                    NessieIconButton(NessieIconName.Minus, labels.zoomOut,
-                        { update(view.scaled(view.zoom / 1.25f, center)) })
-                    NessieButton("${(view.zoom * 100).roundToInt()}%", { update(view.scaled(1f, center)) },
-                        modifier = Modifier.semantics { contentDescription = labels.reset },
-                        variant = NessieButtonVariant.Plain)
-                    NessieIconButton(NessieIconName.Plus, labels.zoomIn,
-                        { update(view.scaled(view.zoom * 1.25f, center)) })
-                    NessieIconButton(NessieIconName.Expand, labels.fit,
-                        { update(WorkflowViewport.fit(nodes, size)) })
+                WorkflowZoomBar(view, labels, center, onFit = { update(WorkflowViewport.fit(nodes, size)) }) {
+                    update(it)
                 }
             }
         }
+    }
+}
+
+/** The zoom buttons under a canvas: out, back to life size, in, and everything in view. */
+@Composable
+internal fun WorkflowZoomBar(
+    view: WorkflowViewport,
+    labels: NessieWorkflowLabels,
+    center: Offset,
+    modifier: Modifier = Modifier,
+    floor: Float = 0.2f,
+    ceiling: Float = 2f,
+    onFit: () -> Unit,
+    onChange: (WorkflowViewport) -> Unit,
+) {
+    fun zoom(value: Float) = onChange(view.scaled(value, center, floor, ceiling))
+    Row(modifier.padding(horizontal = NessieSpace.s4), verticalAlignment = Alignment.CenterVertically) {
+        NessieIconButton(NessieIconName.Minus, labels.zoomOut, { zoom(view.zoom / 1.25f) })
+        NessieButton("${(view.zoom * 100).roundToInt()}%", { zoom(1f) },
+            modifier = Modifier.semantics { contentDescription = labels.reset },
+            variant = NessieButtonVariant.Plain)
+        NessieIconButton(NessieIconName.Plus, labels.zoomIn, { zoom(view.zoom * 1.25f) })
+        NessieIconButton(NessieIconName.Expand, labels.fit, onFit)
     }
 }
 

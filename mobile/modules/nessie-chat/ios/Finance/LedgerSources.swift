@@ -4,13 +4,16 @@ import SwiftUI
 struct LedgerSources: View {
   let scope: LedgerScope
   @State private var showing = false
+  @Environment(\.financeLeave) private var leave
   private var kind: String { scope.params["kind"] ?? "cash_entry" }
 
   var body: some View {
     FinanceRead(session: scope.session, load: read) { page, valid, _ in
       let rows = page["rows"].items
       if let selected = scope.params["selected"] {
-        NessieButton(ledgerCopy("backToSources")) { move("selected", "") }.nessiePageMargin()
+        NessieButton(ledgerCopy("backToSources")) {
+          if let leave { leave.go { move("selected", "") } } else { move("selected", "") }
+        }.nessiePageMargin()
         if let row = rows.first(where: { $0["ref"].id == selected }), reviewable(row) {
           LedgerMatch(scope: scope, row: row, valid: valid).id(row)
         } else { NessieNotice(ledgerCopy("errors.missing")).nessiePageMargin() }
@@ -131,6 +134,7 @@ struct LedgerJournalForm: View {
   let source: ChatValue
   let matches: [ChatValue]
   @State private var draft: LedgerPosting
+  @State private var start: LedgerPosting
   private var currency: String { scope.book["currency"].text }
 
   init(scope: LedgerScope, valid: @escaping () -> Bool, source: ChatValue = .null, matches: [ChatValue] = []) {
@@ -138,7 +142,9 @@ struct LedgerJournalForm: View {
     self.valid = valid
     self.source = source
     self.matches = matches
-    _draft = State(initialValue: LedgerPosting(today: scope.today, source: source))
+    let posting = LedgerPosting(today: scope.today, source: source)
+    _draft = State(initialValue: posting)
+    _start = State(initialValue: posting)
   }
 
   var body: some View {
@@ -167,7 +173,7 @@ struct LedgerJournalForm: View {
       }
       LedgerSave(scope: scope, label: "post", command: draft.command(scope.data, source: source, matches: matches),
                  valid: valid)
-    }.nessiePageMargin()
+    }.nessiePageMargin().financeUnsaved(draft != start)
   }
 
   @ViewBuilder private func lineFields(_ line: Binding<LedgerLine>) -> some View {

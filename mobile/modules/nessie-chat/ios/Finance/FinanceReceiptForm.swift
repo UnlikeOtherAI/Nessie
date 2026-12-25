@@ -15,7 +15,7 @@ struct FinanceReceiptForm: View {
   @State private var errorKey: String?
   @State private var autosave: Task<Void, Never>?
 
-  private var slot: String? { ReceiptDraftStore.slot(session, row: row) }
+  private var slot: FinanceSlot? { ReceiptDraftStore.slot(session, row: row) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {

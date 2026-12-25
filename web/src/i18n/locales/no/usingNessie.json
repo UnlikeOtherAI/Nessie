@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Finn frem",
       "text": [
-        "Når du åpner Nessie-adressen til teamet ditt, starter du i <strong>Kanaler</strong>. Bruk navigasjonen til venstre på en datamaskin, eller fanene nederst på en telefon, for å gå mellom områder. I en telefonnettleser kontrollerer du <strong>Mer</strong> hvis en fane ikke vises. Når du åpner Android-appen igjen, kan du velge hvor du vil gå mens Nessie sjekker om du er logget inn. Trykk på en nylig brukt kanal. Den åpnes så snart Nessie bekrefter at du fortsatt har tilgang.",
-        "På Android kan du bla nedover i startmenyen for å se flere kanaler i store grupper.",
+        "Når du åpner Nessie-adressen til teamet ditt, starter du i <strong>Kanaler</strong>. Bruk navigasjonen til venstre på en datamaskin, eller fanene nederst på en telefon, for å gå mellom områder. I en telefonnettleser kontrollerer du <strong>Mer</strong> hvis en fane ikke vises.",
         "Gå tilbake til <strong>Kanaler</strong> for å <conversations>ta opp en samtale</conversations>, åpne <strong>Prosjekter</strong> for å <projects>finne et prosjekt</projects>, eller åpne <strong>Dokumenter</strong> for å <documents>finne en fil</documents>.",
         "Bruk <strong>Nylige kanaler</strong> for å hoppe tilbake til en samtale du har besøkt. På en datamaskin bruker du <strong>Tilbake</strong> og <strong>Frem</strong> i topplinjen for å gå gjennom hvor du har vært."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "Søk i <docs>Nessie-dokumentasjonen</docs> etter trinn for en oppgave. Hvis du vil rapportere et problem eller foreslå en forbedring, åpner du kontomenyen og velger <strong>Send tilbakemelding</strong>. På en telefon finner du kontomenyen øverst i <strong>Kanaler</strong>.",
         "Du kan også spørre en hvilken som helst agent med egne ord, for eksempel «Hvordan legger jeg til en kollega?». Den finner trinnene i denne dokumentasjonen og lenker til siden. Si «Ta meg dit», så åpner den siden for deg."
+      ]
+    },
+    "phoneApps": {
+      "title": "Mobilappene",
+      "items": [
+        "Etter oppdateringen til de nye mobilappene logger alle inn én gang til. Du logges også ut hvis du sletter og installerer en app på nytt.",
+        "Én telefon har plass til opptil seks kontoer; legg til og bytt i kontomenyen. Når du logger ut, fjernes kontoens lagrede data og varsler fra telefonen.",
+        "Appene tar vare på en kopi av chatter, prosjekter, saker, dokumenter, tabeller, dashbord, kundelister og Familie, så skjermer åpnes med en gang og oppdateres etterpå.",
+        "De tar ikke vare på kopier av administrasjonssider, Økonomi, tilkoblet e-post, varsler, passord, Familiens sikkerhetsskjermer eller søkeresultater.",
+        "Dev tar vare på øktene du har åpnet. En T3 Code-økt kan fortsatt leses mens datamaskinen er av.",
+        "Administrasjon og Innstillingene dine har de samme sidene som nettappen; hva du ser, avhenger av rollen din. Lenker til Nessie-sider i svaret fra en agent eller på et kort åpnes i appen. Delte lenker og offentlige skjemaer åpnes i en nettleser.",
+        "Rist telefonen eller nettbrettet for å melde fra om et problem. Tilbakemeldingen åpnes med et bilde av skjermen vedlagt, som du kan fjerne før du sender. Ingenting skjer mens et passord eller en nøkkel er på skjermen."
       ]
     }
   }

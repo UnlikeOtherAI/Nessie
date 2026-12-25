@@ -66,7 +66,10 @@ struct LedgerSetup: View {
         LedgerSelect(key: "accountKind", selection: $kind, options: types)
       }
       LedgerSave(scope: scope, label: setup ? "createBooks" : "addAccount", command: command)
-    }.nessiePageMargin().onAppear { if date.isEmpty { date = scope.today } }
+    }.nessiePageMargin()
+    .financeUnsaved(!code.isEmpty || !name.isEmpty || !kind.isEmpty || !currency.isEmpty
+      || !date.isEmpty && date != scope.today)
+    .onAppear { if date.isEmpty { date = scope.today } }
   }
 
   private var command: [String: Any]? {
@@ -134,7 +137,7 @@ struct LedgerClose: View {
             close(coverage, valid: valid)
           }.id(date).id(scope.book["throughSequence"].text)
         } else if !date.isEmpty { NessieNotice(ledgerCopy("errors.closed"), tone: .warning) }
-      }.nessiePageMargin()
+      }.nessiePageMargin().financeUnsaved(!date.isEmpty || !reason.isEmpty)
     } else { LedgerDenied(scope: scope) }
   }
 

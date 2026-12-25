@@ -247,9 +247,10 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "Datorā atveriet <strong>Clients</strong>, lai skatītu <strong>Dashboard</strong>. iPhone tālrunī pieskarieties <strong>Clients</strong> ciļņu joslā vai izvēlnē <strong>More</strong>, pēc tam izvēlnē atlasiet lapu. Ja Android ierīcē nav apstiprināta atbildes nosūtīšana, vēlreiz atveriet sarunu un pirms atkārtotas sūtīšanas pārbaudiet piegādi.",
-      "Android ierīcē Nessie automātiski atjauno jūsu sesiju. Ja tiek parādīta iespēja mēģināt vēlreiz, pieskarieties tai, lai atkārtoti ielādētu lapu. Ja nesaņemat apstiprinājumu, ka sapulce ir izveidota, pirms atkārtotas uzaicinājumu sūtīšanas pārbaudiet kalendāru. Android iestatījumos varat mainīt fonta vai attēlojuma lielumu, neaizverot melnrakstu.",
-      "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>. Pēc noklusējuma sadaļa ir sakļauta un šajā ierīcē atceras jūsu izvēli. Android ierīcē izvēlētā kalendāra vai konta nosaukums ir redzams virs pogas, kas parāda visus kalendārus. Koplietotajā kalendārā redzami dalībnieki. Rādīt visu atjauno personu filtru.",
+      "Datorā atveriet <strong>Clients</strong>, lai skatītu <strong>Dashboard</strong>. Tālruņa lietotnēs pieskarieties <strong>Clients</strong> ciļņu joslā vai sadaļā <strong>More</strong> un pēc tam izvēlnē izvēlieties lapu.",
+      "Ja nesaņemat apstiprinājumu, ka sapulce ir izveidota, pirms atkārtotas uzaicinājumu sūtīšanas pārbaudiet kalendāru.",
+      "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>. Pēc noklusējuma sadaļa ir sakļauta un šajā ierīcē atceras jūsu izvēli. Koplietotajā kalendārā redzami dalībnieki.",
+      "Tālruņa lietotnēs klientu izvēlnē pieskarieties trim punktiem blakus pastkastei, lai atvērtu tās iestatījumus. Zem kalendāra sarakstā ir paskaidrots, ko nozīmē katra krāsa.",
       "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>. Jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>, un + blakus <strong>Iesūtne</strong> atver <strong>Pievienot kanālu</strong>.",
       "<strong>Uzdevumi</strong> izvēlnes augšdaļā uzskaita turpmākos soļus, kas jāveic jūsu komandai.",
       "Visas komandas iestatījumi atrodas zem <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanāli</strong>, <strong>Saglabātās atbildes</strong> un <strong>Valodas un tulkošana</strong>."
@@ -260,7 +261,7 @@
     "text": [
       "Izsūtnes sadaļā Dzīves cikls izvēlieties “Vēl nav nosūtīts”, lai redzētu ziņojumus, kas gaida pārskatīšanu, ir ieplānoti vai atdoti aģentam.",
       "Sadaļā Klienti atveriet dzīves ciklu izsūtnē vai iesūtnē. Redzami tikai posmi, kuros ir ziņojumi. Pēc pirmās nosūtīšanas apstiprināšanas ziņojums paliek izsūtnē kā aukstais kontakts. Klienta atbilde pārvieto visu sarunu uz iesūtni. Tur varat sagatavot nākamo ziņojumu un pārskatīt to izsūtnē pašreizējā posmā.",
-      "Iepriekšējās versijas varat lasīt izmaiņu vēsturē zem melnraksta vai nosūtītā ziņojuma. Ja aģents ir pārrakstījis ziņojumu, vēsturē redzama arī pēdējā piezīme par lūgtajām izmaiņām. Komandas administratori maina posmus un norādījumus sadaļā Administrēšana › Klienti › Klientu kartītes › Pārdošanas cikls. Jev izmanto šos norādījumus klientu attiecību klasificēšanai."
+      "Iepriekšējās versijas varat lasīt izmaiņu vēsturē zem melnraksta vai nosūtītā ziņojuma. Ja aģents ir pārrakstījis ziņojumu, vēsturē redzama arī pēdējā piezīme par lūgtajām izmaiņām. Komandas administratori maina posmus un norādījumus sadaļā Administrēšana › Klienti › Klientu kartītes › Pārdošanas cikls. Jev izmanto šos norādījumus klientu attiecību klasificēšanai. Lai posmu izlabotu paši, no sarunas atveriet klienta informāciju un sadaļā “Pārdošanas cikls” izvēlieties citu."
     ]
   },
   "before": {
@@ -289,8 +290,7 @@
     "after": [
       "Ziņu, kas nav jāatbild, piemēram, pateicību, var atzīmēt kā <strong>Atbilde nav vajadzīga</strong> no tās izvēlnes, tāpēc saruna vairs neskaitās kā gaidoša.",
       "Pirmā ziņa, kas nosūtīta no sadaļas <strong>Izejošās ziņas</strong>, gaida sadaļā <strong>Izejošās ziņas</strong> › <strong>Nosūtīts</strong>; kad klients atbild, saruna parādās sadaļā <strong>Iesūtne</strong>.",
-      "Ja pārvaldāt sarunu un pielikumu neizdodas ielādēt, mēģiniet vēlreiz ziņojuma izvēlnē.",
-      "Android ierīcē Nessie katrai komandai atceras iesūtnes kārtošanas secību un sadaļā Kanāli izvērstās pastkastes."
+      "Ja pārvaldāt sarunu un pielikumu neizdodas ielādēt, mēģiniet vēlreiz ziņojuma izvēlnē."
     ],
     "figure": {
       "alt": "Facebook saruna Klientu iesūtnē pēc Pārņemt, virs ziņām poga Atsākt automātiskās atbildes un atbildes lodziņš apakšā.",
@@ -348,14 +348,14 @@
     "title": "Uzrakstīt e-pastu",
     "text": [
       "Izmantojiet <strong>Ievietot</strong> sadaļā <strong>Clients</strong> › <strong>Jauns e-pasts</strong>, e-pasta melnrakstu sadaļā <strong>Izejošās ziņas</strong>, e-pastu, kas atvērts ar <strong>Melnraksts ar MI</strong>, vai rakstot sadaļā <strong>Iesūtne</strong> no savienotās pasta kastes.",
-      "Android pastā atveriet meklēšanas filtrus, lai atrastu vēstules pēc sūtītāja, adresāta, tēmas vai datuma. Varat ievadīt visu tēmu ar atstarpēm.",
+      "Tālruņa lietotnēs atveriet Pasta meklēšanas filtrus, lai atrastu ziņojumus pēc sūtītāja, saņēmēja, temata vai datuma. Varat ievadīt visu tēmu ar atstarpēm.",
       "Pavelciet e-pasta vēstuli sarakstā, lai to atzīmētu kā lasītu vai nelasītu, arhivētu vai skatītu citas darbības.",
-      "Android ierīcē atlasiet sarakstes vairākās lapās un izvēlieties vienu darbību visām. Ja zaudējat piekļuvi pastkastei, atveriet tās iestatījumus sadaļā Pasts. Ja darbība izdevās tikai daļēji, atkārtojiet to tikai sarunām, kas joprojām ir atlasītas. Pirms atkārtotas melnraksta atvēršanas pasts pārbauda avotu. Ja pārbaude neizdodas, mēģiniet vēlreiz.",
-      "Android ierīcē atlasiet tekstu formatētā e-pasta ziņojumā un pieskarieties formatēšanas pogai. Pieskarieties pielikumam, lai priekšskatītu PDF failu, attēlu vai Office dokumenta tekstu. Planšetdatorā ar platu ekrānu ziņojums tiek atvērts blakus sarakstam.",
+      "Tālruņa lietotnēs var atlasīt vairākus pavedienus un izvēlēties vienu darbību visiem. Ja zaudējat piekļuvi pastkastei, atveriet tās iestatījumus sadaļā Pasts. Ja darbība izdevās tikai daļēji, atkārtojiet to tikai sarunām, kas joprojām ir atlasītas. Pirms atkārtotas melnraksta atvēršanas pasts pārbauda avotu. Ja pārbaude neizdodas, mēģiniet vēlreiz.",
+      "Pieskarieties pielikumam, lai priekšskatītu PDF failu, attēlu vai Office dokumenta tekstu. Planšetdatorā ar platu ekrānu ziņojums tiek atvērts blakus sarakstam.",
       "E-pasta sarakstē atveriet sadaļu Vairāk, lai kopīgotu saiti kanālā, uzdotu jautājumu aģentam vai izveidotu projekta pieteikumu. Piemērotu pielikumu varat nosūtīt arī finanšu nodaļai. Pārbaudiet, kurš redzēs saturu, ko kopējat no privātās pastkastes."
     ],
     "steps": [
-      "Uzrakstiet ziņu. Rīkjosla pievieno treknrakstu, slīprakstu, virsrakstus, sarakstus, citātus un saites.",
+      "Uzrakstiet ziņu. Rīkjosla pievieno treknrakstu, slīprakstu, virsrakstus, sarakstus, citātus un saites. Tālruņa lietotnēs pieskarieties <strong>Vienkāršs teksts</strong>, lai e-pastu nosūtītu bez formatējuma, tieši tā, kā to uzrakstījāt.",
       "Attēlam izvēlieties <strong>Ievietot</strong> › <strong>Attēls</strong>, pēc tam <strong>Šis dators</strong> vai <strong>Dokumenti</strong>. Atlasiet ievietoto attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>.",
       "Video ievietošanai izvēlieties <strong>Ievietot</strong> › <strong>Video</strong>, pēc tam <strong>Ielīmēt saiti</strong> vai <strong>Dokumenti</strong>. Ja Nessie nevar iegūt kadru, izvēlieties attēlu. Saņēmējs, nospiežot atskaņošanas pogu uz attēla, atver video.",
       "Dokumentam izvēlieties <strong>Ievietot</strong> › <strong>Dokuments</strong> un atlasiet to sadaļā <strong>Dokumenti</strong>. E-pastā saņēmējs redz kartīti, ko var atvērt.",

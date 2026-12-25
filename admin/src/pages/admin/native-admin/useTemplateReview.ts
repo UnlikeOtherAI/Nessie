@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { catalogContentCheckText } from '../../../i18n/catalog-content-check'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { lineDiff } from '../../../components/shared/line-diff'
+import { lineDiff } from '../../../lib/line-diff'
 import {
   agentTemplateAgentPath, agentTemplateChanges, agentTemplatePublishBlock, checkedPart, checkedTextPaths,
   linksTo, newTemplateAgentPath, packageAgentsInOrder,
@@ -94,9 +94,9 @@ export function useTemplateReview(detail: AgentTemplateDetail) {
         items.push({ kind: 'row', id, label, detail: [change.before || t('templates.changes.empty'),
           change.after || t('templates.changes.empty')].join(' → ') })
       } else {
-        const detail = expanded === index ? lineDiff(change.before, change.after)
-          .map(line => ({ added: '+ ', removed: '− ', same: '  ' })[line.kind] + line.text).join('\n') : undefined
-        items.push({ kind: 'row', id, label, detail, run: () => setExpanded(expanded === index ? undefined : index) })
+        const diff = expanded === index ? lineDiff(change.before, change.after) : undefined
+        const detail = diff?.map(line => ({ added: '+ ', removed: '− ', same: '  ' })[line.kind] + line.text).join('\n')
+        items.push({ kind: 'row', id, label, detail, diff, run: () => setExpanded(expanded === index ? undefined : index) })
       }
     })
     return items

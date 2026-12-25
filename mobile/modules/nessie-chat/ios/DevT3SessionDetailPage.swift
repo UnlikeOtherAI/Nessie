@@ -16,7 +16,7 @@ struct DevT3SessionDetailPage: View {
   @State private var busy = false
   @State private var revision = 0
   @State private var drawer = ""
-  @State private var group = ""
+  @State private var groups: [ChatValue]?
   @State private var selection: Choice?
   @State private var sent: [ChatValue] = []
   @State private var historyAnchor = DevHistoryAnchor()
@@ -53,6 +53,12 @@ struct DevT3SessionDetailPage: View {
       let models = row["models"].items.map(\.text)
       return (models.isEmpty ? [""] : models).map { Choice(provider: provider, model: $0) }
     }
+  }
+  private func providerOption(_ choice: Choice) -> LeadingOption<Choice> {
+    let label = detail["providers"].items.first { $0["provider"].text == choice.provider }?["label"].text ?? ""
+    return LeadingOption(
+      value: choice, name: t3ProviderName(choice.provider, label: label),
+      detail: choice.model.isEmpty ? nil : choice.model, leading: t3ProviderLeading(choice.provider))
   }
   private var canSend: Bool { !failed && detail["canSend"].yes }
   private var current: Choice? {
@@ -110,21 +116,52 @@ struct DevT3SessionDetailPage: View {
     .onDisappear { draft.flush() }
   }
 
+  /// Said only when the session is off the working shelves, as on the web.
+  private var standing: String {
+    if session["archived"].yes || session["section"].text == "archived" { return devText("t3Organize.archived") }
+    if (DevTime.date(session["snoozedUntil"].text) ?? .distantPast) > Date() {
+      return devText("t3Session.shelves.snoozed")
+    }
+    return session["settled"].yes || !session["settledAt"].text.isEmpty ? devText("t3Organize.settled") : ""
+  }
+
+  /// What an empty conversation says: why the computer cannot be read, else what may be done here.
+  private var emptyMessage: String {
+    let machine = ["machine": detail["machineLabel"].text]
+    if failed { return devText("detail.historyFailed") }
+    if !detail["bridgeError"].text.isEmpty { return devText(DevSync.bridgeReason(detail["bridgeErrorCode"].text)) }
+    if canSend {
+      let agent = detail["launchingAgent"]["name"].text
+      return agent.isEmpty ? devText("t3Session.steering.connected", machine)
+        : devText("t3Session.steering.connectedWithAgent", machine.merging(["agent": agent]) { first, _ in first })
+    }
+    return detail["bridgeReady"].yes ? devText("t3Session.ticketPlaceholder")
+      : devText("t3Session.steering.readOnlyInfo", machine)
+  }
+
+  private var placeholder: String {
+    if canSend { return devText(run == nil ? "t3Session.askAnything" : "t3Session.steerPlaceholder") }
+    return devText(detail["bridgeReady"].yes ? "t3Session.ticketPlaceholder" : "t3Session.readOnlyPlaceholder")
+  }
+
   private var menu: some View {
     HStack {
-      Text(devDetails(session["projectTitle"].text, detail["machineLabel"].text)).font(.caption)
+      Text(devDetails(
+        session["projectTitle"].text,
+        devText("t3Session.drawers.onMachine", ["machine": detail["machineLabel"].text]), standing)).font(.caption)
       Spacer()
       Menu(devText("t3Session.drawers.workspaceAndFiles")) {
         ForEach(["terminal", "branches", "workspace"], id: \.self) { name in
           Button(devWord("t3Session.drawers", name)) { drawer = drawer == name ? "" : name }
         }
-        if session["canOrganize"].yes && !failed {
-          ForEach(devOrganizeActions(session), id: \.self) { action in
-            Button(devOrganizeTitle(action)) { organize(action) }
-          }
-          if session["supportsGroups"].yes { Button(devText("t3Organize.newGroup")) { drawer = "group" } }
-        }
       }.disabled(busy)
+      if session["canOrganize"].yes && !failed {
+        DevOrganizeMenu(
+          api: api,
+          subject: .thread(machine: executorID, row: session, computer: detail["machineLabel"].text, title: title),
+          groups: groups, navigate: navigate, moved: { revision += 1 },
+          label: { NessieIcon(.more).frame(minWidth: 44, minHeight: 44) })
+      }
     }
   }
 
@@ -134,12 +171,8 @@ struct DevT3SessionDetailPage: View {
     let known = Set(messages.map(\.id) + items.map { $0["item"]["messageId"].text })
     let pending = Set(detail["runtimeRequests"].items.filter { $0["status"].text == "pending" }.map(\.id))
     let before = detail["hasMoreHistory"].yes ? detail["historyCursor"].text : ""
-    DevT3History(cursor: before, anchor: historyAnchor, enabled: !busy && !failed && errorKey == nil, earlier: earlier) {
-      if drawer == "group" && session["canOrganize"].yes {
-        NessieTextField(devText("t3Organize.groupDialog.name"), text: $group)
-        NessieButton(devText("t3Organize.groupDialog.confirm")) { organize("create_group") }
-          .disabled(group.isEmpty || busy)
-      }
+    DevT3History(cursor: before, anchor: historyAnchor, enabled: !busy && !failed && errorKey == nil,
+                 earlier: earlier) {
       if !before.isEmpty {
         NessieLoadMore(busy ? .loading : .more, title: L("Earlier messages")) { earlier() }
       }
@@ -164,17 +197,17 @@ struct DevT3SessionDetailPage: View {
         }
       }
       ForEach(sent.filter { !known.contains($0.id) }, id: \.id) { message in bubble(message) }
-      if failed || (messages.isEmpty && items.isEmpty && sent.isEmpty) {
-        NessieNotice(devText(canSend ? "t3Session.steering.connected" : "t3Session.steering.readOnlyInfo",
-                             ["machine": detail["machineLabel"].text]))
-      }
+      if failed || (messages.isEmpty && items.isEmpty && sent.isEmpty) { NessieNotice(emptyMessage) }
     }.id(detail["environmentId"].text)
   }
 
-  private func bubble(_ message: ChatValue) -> some View {
-    let author = message["kind"].text == "user" ? devText("chat.role.user") : devText("chat.role.assistant")
-    return NessieMessageRow(author: author, time: DevTime.relative(message["at"].text),
-                            avatar: NessieAvatar(name: author), text: message["text"].text)
+  @ViewBuilder private func bubble(_ message: ChatValue) -> some View {
+    if message["kind"].text == "status" {
+      DevNote(text: message["text"].text)
+    } else {
+      DevT3Bubble(user: message["kind"].text == "user", text: message["text"].text, when: message["at"].text,
+                  note: message["note"].text)
+    }
   }
 
   @ViewBuilder private var composer: some View {
@@ -182,9 +215,10 @@ struct DevT3SessionDetailPage: View {
     if !agent.isEmpty { DevNote(text: devText("t3Session.steering.managedBy", ["agent": agent])) }
     HStack {
       if let selected = current {
-        Picker(devText("t3Session.chooseProvider"), selection: Binding(get: { selected }, set: { selection = $0 })) {
-          ForEach(choices, id: \.self) { Text(devDetails($0.provider, $0.model)).tag($0) }
-        }.disabled(!canSend || busy)
+        LeadingPicker(
+          title: devText("t3Session.chooseProvider"), value: selected,
+          options: choices.map { providerOption($0) }, onPick: { selection = $0 }
+        ).disabled(!canSend || busy)
       }
       if let run, canSend {
         NessieButton(L("Stop"), size: .compact, destructive: true) {
@@ -196,7 +230,7 @@ struct DevT3SessionDetailPage: View {
       }
     }
     NessieComposer(text: Binding(get: { draft.text }, set: { if !busy { draft.text = $0 } }),
-                   placeholder: devText(canSend ? "t3Session.askAnything" : "t3Session.readOnlyPlaceholder"),
+                   placeholder: placeholder,
                    isBusy: busy, canSend: canSend && !busy && !draft.text.isEmpty && draft.text.count <= 32_000) {
       send()
     }
@@ -209,14 +243,6 @@ struct DevT3SessionDetailPage: View {
     Task { @MainActor in
       defer { busy = false }
       do { try await action(); revision += 1 } catch { errorKey = key }
-    }
-  }
-
-  private func organize(_ action: String) {
-    perform("t3Organize.unknown.body") {
-      try await devOrganize(api, path: path, action: action, name: action == "create_group" ? group : nil)
-      group = ""
-      drawer = ""
     }
   }
 
@@ -246,6 +272,7 @@ struct DevT3SessionDetailPage: View {
     let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard canSend && !text.isEmpty && text.count <= 32_000 else { return }
     perform("t3Session.errors.sendFailed") {
+      let steering = run != nil
       let id = try draft.beginSubmission().uuidString.lowercased()
       var body: [String: Any] = ["message": text, "clientActionId": id, "steer": run != nil]
       if let run { body["targetRunId"] = run }
@@ -257,8 +284,13 @@ struct DevT3SessionDetailPage: View {
       guard result["delivered"].yes else { throw URLError(.badServerResponse) }
       let messageID = "nessie-" + id
       if !sent.contains(where: { $0.id == messageID }) {
-        sent.append(.object(["id": .string(messageID), "kind": .string("user"),
-                             "text": .string(text), "at": result["steeredAt"]]))
+        let agent = detail["launchingAgent"]["name"].text
+        let note = devDetails(
+          steering ? devText("t3Session.steering.steerTag") : "",
+          result["notifiedAgents"].count >= 1 && !agent.isEmpty
+            ? devText("t3Session.steering.notified", ["agent": agent]) : "")
+        sent.append(.object(["id": .string(messageID), "kind": .string("user"), "text": .string(text),
+                             "at": result["steeredAt"], "note": .string(note)]))
       }
       draft.clear()
     }

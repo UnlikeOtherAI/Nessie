@@ -1,3 +1,6 @@
+/** Opens "New website" over Documents, for the person's own documents: the Create menu's way in from anywhere. */
+export const NEW_WEBSITE_PATH = '/knowledge-base?new=website'
+
 /** Stable ids keep a document address valid when its title changes. */
 export const knowledgeDocumentPath = (
   pathname: string,

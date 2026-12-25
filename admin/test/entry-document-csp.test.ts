@@ -52,6 +52,17 @@ test('shared document pages admit API media and keep capability paths out of acc
   assert.deepEqual(nginxDirectives(shared.location, 'try_files'), [['/index.html', '=404']])
 })
 
+test('a web page being designed may use the stylesheets and fonts it is handed, and a copy of it the hosted ones', () => {
+  // The preview frame takes on this policy, and its own files reach it as blob: addresses.
+  for (const name of ['style-src', 'font-src']) assert.ok(documentPolicies[0].directives.get(name)?.includes('blob:'), name)
+  const configuration: { children: { name: string; args: string[]; children?: { name: string; args: string[] }[] }[] }
+    = parseNginx(adminConf)
+  const server = configuration.children.find((node) => node.name === 'server')
+  const fonts = server?.children?.find((node) => node.name === 'location' && node.args[0] === '/newsletter-fonts/')
+  assert.ok(fonts, 'admin-nginx.conf must give the hosted fonts a location')
+  assert.ok(nginxDirectives(fonts, 'add_header').some(([name, value]) => name === 'Access-Control-Allow-Origin' && value === '*'))
+})
+
 test('hosted public forms can load and submit to the API without relaxing signed-in pages', () => {
   assert.deepEqual(publicForm.directives.get('script-src'),
     ["'self'", "'wasm-unsafe-eval'", 'https://api.nessie.works'])
@@ -65,7 +76,8 @@ test('hosted public forms can load and submit to the API without relaxing signed
     if (['script-src', 'form-action', 'frame-ancestors', 'frame-src'].includes(name)) continue
     const expected = name === 'connect-src'
       ? sources.filter(source => source !== 'wss://api.fish.audio/v1/duplex/converse')
-      : sources
+      // Only a signed-in person sees previews of web pages.
+      : ['font-src', 'style-src'].includes(name) ? sources.filter(source => source !== 'blob:') : sources
     assert.deepEqual(publicForm.directives.get(name), expected, `${name} drifted from the admin policy`)
   }
   assert.ok(documentPolicies[0].directives.get('connect-src').includes('wss://api.fish.audio/v1/duplex/converse'))

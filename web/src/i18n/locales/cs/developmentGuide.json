@@ -62,7 +62,7 @@
     "grouping": "V nabídce sekce Vývoj vypisuje <strong>Čeká na vás</strong> tikety, které čekají na vaši odpověď. Za nimi jsou programovací relace na vašich počítačích; <strong>Pracuje</strong> vypisuje relace, které běží nebo čekají na vstup. Dřívější relaci znovu otevřete po rozbalení <strong>Ustálené</strong>.",
     "sections": "Pomocí <strong>Vše</strong> zobrazíte nahlášené relace podle zdroje, nebo výběrem <strong>Codex</strong> či <strong>Claude</strong> seznam zúžíte. Pokud se zobrazí, použijte <strong>Načíst další relace</strong>. Starší konverzace mohou chybět, pokud je počítač ještě nenahlásil.",
     "rollout": "Pokud <strong>T3</strong> oznámí, že historie není dostupná, Nessie tam nemá žádnou autorizovanou historii T3, kterou by vám mohla zobrazit. Přepněte na <strong>Vše</strong> a prohlédněte si ostatní nahlášené relace.",
-    "transcript": "Relaci Nessie Computer otevřete v sekci <strong>Vývoj</strong> na webu nebo iPhonu. Aktualizované počítače zobrazují zprávy, činnost nástrojů a změny souborů v reálném čase. Nessie uchovává nahlášené události 30 dní. Kdo počítač připojil, může poslat další zprávu nebo přerušit kolo. Lidé, s nimiž relaci sdílí, ji mohou číst. Relace T3 Code je v sekci Vývoj jen pro čtení; odpovězte na ni v T3 Code."
+    "transcript": "Otevřete relaci Nessie Computeru v <strong>Vývoj</strong>. Aktualizované počítače zobrazují zprávy, činnost nástrojů a změny souborů v reálném čase. Nessie uchovává nahlášené události 30 dní. Kdo počítač připojil, může poslat další zprávu nebo přerušit kolo. Lidé, s nimiž relaci sdílí, ji mohou číst. Na relaci T3 Code můžete odpovědět v Dev, pokud to její připojení umožňuje."
   },
   "start": {
     "title": "Spusťte relaci Codexu sami",

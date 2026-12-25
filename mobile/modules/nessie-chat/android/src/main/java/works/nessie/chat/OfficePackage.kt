@@ -147,5 +147,5 @@ internal class OfficeNode(val name: String, private val attributes: Map<String, 
     fun text() = nested("t").joinToString("") { it.content }
 }
 
-internal fun officePreview(file: File, kind: PreviewKind, image: (ByteArray) -> String?): OfficePreview =
+internal fun officePreview(file: File, kind: PreviewKind, image: (ByteArray) -> OfficeImage?): OfficePreview =
     ZipFile(file).use { OfficeRenderer(OfficePackage(it), image).render(kind) }

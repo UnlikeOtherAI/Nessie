@@ -9,7 +9,6 @@ import works.nessie.ui.*
 
 private data class ProjectSettingsData(
     val project: JSONObject,
-    val members: List<JSONObject>,
     val boards: List<JSONObject>,
     val fields: List<JSONObject>,
     val canModify: Boolean,
@@ -26,38 +25,34 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
     var abbreviation by remember(projectId) { mutableStateOf("") }
     var abbreviationError by remember(projectId) { mutableStateOf<String?>(null) }
     var visibility by remember(projectId) { mutableStateOf("public") }
-    var showNewBoard by remember { mutableStateOf(false) }
-    var newBoardName by remember { mutableStateOf("") }
     var confirmArchive by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    var toast by remember { mutableStateOf<NessieToast?>(null) }
+    val writer = remember(projectId) { ProjectWriter(session, projectId, actions) }
 
     val read = readPage(projectId, actions.version) {
         val entry = session.projObj("/api/v1/tasks/projects/$seg")
         val project = entry.obj("project").takeIf { it.id.isNotEmpty() } ?: entry
-        val members = runCatching { session.projRows("/api/v1/tasks/projects/$seg/members") }.getOrDefault(emptyList())
-        val boards = runCatching { session.projRows("/api/v1/tasks/projects/$seg/boards") }.getOrDefault(emptyList())
-        val fields = runCatching { session.projRows("/api/v1/tasks/projects/$seg/fields") }.getOrDefault(emptyList())
+        val boards = session.projRows("/api/v1/tasks/projects/$seg/boards")
+        val fields = session.projRows("/api/v1/tasks/projects/$seg/fields")
         name = project.text("name")
         desc = project.text("description")
         abbreviation = project.text("abbreviation")
         abbreviationError = null
         visibility = project.text("visibility").ifEmpty { "public" }
         val canModify = project.optBoolean("viewerCanWrite") || entry.text("access") == "full"
-        ProjectSettingsData(project, members, boards, fields, canModify)
+        ProjectSettingsData(project, boards, fields, canModify)
     }
 
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         topBar = {
-            NessieTopBar(
+            PageTopBar(
                 session.proj("navigation.tileLabels.settings"),
                 leading = NessieBarLeading.Back { session.emit("back") },
             )
         },
         onRefresh = { actions.refresh() },
-        toast = toast,
-        onDismissToast = { toast = null },
+        toast = writer.toast,
+        onDismissToast = { writer.toast = null },
     ) {
         ProjectSectionTabs(session, projectId, ProjectTab.Settings)
         NessieTabStrip(
@@ -68,6 +63,8 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                 NessieTab("people", session.proj("projectSettings.sectionLabels.people")),
                 NessieTab("boards", session.proj("projectSettings.sectionLabels.boards")),
                 NessieTab("fields", session.proj("projectSettings.sectionLabels.fields")),
+                NessieTab("computers", session.proj("projectSettings.sectionLabels.computers")),
+                NessieTab("verification", session.proj("projectSettings.sectionLabels.verification")),
             ),
         )
         when {
@@ -84,72 +81,25 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                     }
                 }
                 when (section) {
-                    "people" -> NessieSection(title = session.proj("projectSettings.sectionLabels.people")) {
-                        if (data.members.isEmpty()) {
-                            NessieEmptyState(session.proj("directory.noMembers"), icon = NessieIconName.Contacts)
-                        } else {
-                            data.members.forEach { member ->
-                                val title = member.text("displayName").ifEmpty { member.text("email") }
-                                    .ifEmpty { member.text("userId") }
-                                NessieListRow(
-                                    title,
-                                    subtitle = projDetails(member.text("email"), member.text("role")).ifEmpty { null },
-                                    leading = NessieRowLeading.Avatar(title),
-                                    accessory = if (member.optBoolean("guest")) {
-                                        NessieRowAccessory.Pill(
-                                            session.proj("projectSettings.inviteGuest"),
-                                            NessieTone.Warning,
-                                        )
-                                    } else {
-                                        null
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    "boards" -> NessieSection(title = session.proj("projectSettings.sectionLabels.boards")) {
-                        data.boards.forEach { board ->
-                            val isDef = board.optBoolean("isDefault")
-                            NessieListRow(
-                                session.projBoardName(board),
-                                subtitle = if (isDef) session.proj("boardDirectory.default") else null,
-                                leading = NessieRowLeading.Icon(NessieIconName.Columns, NessieTone.Accent),
-                                accessory = NessieRowAccessory.Chevron,
-                                onClick = { session.open(projBoardSettingsPath(projectId, board.id)) },
-                            )
-                        }
-                        if (data.canModify) {
-                            NessieListRow(
-                                session.proj("boards.create.title"),
-                                leading = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent),
-                                onClick = {
-                                    newBoardName = ""
-                                    showNewBoard = true
-                                },
-                            )
-                        }
-                    }
-                    "fields" -> NessieSection(title = session.proj("projectSettings.sectionLabels.fields")) {
-                        if (data.fields.isEmpty()) {
-                            NessieEmptyState(session.proj("fieldSettings.emptyTitle"), icon = NessieIconName.List)
-                        } else {
-                            data.fields.forEach { field ->
-                                NessieListRow(
-                                    field.text("name"),
-                                    subtitle = field.text("kind").ifEmpty { null },
-                                    accessory = if (field.optBoolean("required")) {
-                                        NessieRowAccessory.Pill(session.proj("common.required"), NessieTone.Warning)
-                                    } else {
-                                        null
-                                    },
-                                )
-                            }
-                        }
-                    }
+                    "people" -> ProjectSettingsPeople(
+                        writer, data.canModify, data.project.optBoolean("membershipManagedBySso"),
+                    )
+                    "boards" -> ProjectBoardsSettings(
+                        session, projectId, data.boards, data.canModify,
+                        startsCreating = session.uri.getQueryParameter("create") == "board",
+                    )
+                    "fields" -> ProjectSettingsFields(writer, data.fields, data.canModify)
+                    "computers" -> ProjectSettingsComputers(writer)
+                    "verification" -> ProjectSettingsVerification(writer, data.canModify)
                     else -> {
                         val archived = data.project.text("archivedAt").isNotEmpty()
+                        ProjectPictureSetting(writer, data.project, data.canModify)
                         NessiePageMargin {
-                            NessieFormField(session.proj("createDialog.name"), isRequired = true) {
+                            NessieFormField(
+                                session.proj("createDialog.name"), isRequired = true,
+                                error = session.proj("projectSettings.nameRequired")
+                                    .takeIf { data.canModify && name.isBlank() },
+                            ) {
                                 NessieTextField(
                                     name,
                                     { name = it },
@@ -168,7 +118,10 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                             )
                         }
                         NessiePageMargin {
-                            NessieFormField(session.proj("editDialog.description")) {
+                            NessieFormField(
+                                session.proj("editDialog.description"),
+                                help = session.proj("editDialog.descriptionHint"),
+                            ) {
                                 NessieTextArea(
                                     desc,
                                     { desc = it },
@@ -202,10 +155,13 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                                             abbreviationError = session.proj("projectSettings.abbreviationRule")
                                             return@NessieButton
                                         }
-                                        actions.submitRecovering("save-proj", { error ->
-                                            abbreviationError = session.projAbbreviationRefusal(error)
-                                            session.proj("common.forms.actionFailed")
-                                        }) {
+                                        writer.change(
+                                            "save-proj", session.proj("projectSettings.changeRefusal.generic"),
+                                            { error ->
+                                                abbreviationError = session.projAbbreviationRefusal(error)
+                                                abbreviationError ?: session.projChangeRefusal(error)
+                                            },
+                                        ) {
                                             session.exchange(
                                                 "/api/v1/tasks/projects/$seg",
                                                 "PATCH",
@@ -215,8 +171,6 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                                                     .put("description", desc.trim())
                                                     .put("visibility", visibility),
                                             )
-                                            toast = NessieToast(session.proj("boardSettings.saved"))
-                                            actions.refresh()
                                         }
                                     },
                                     variant = NessieButtonVariant.Primary,
@@ -230,12 +184,10 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                                         session.proj("shell.projects.restore"),
                                         leading = NessieRowLeading.Icon(NessieIconName.Archive, NessieTone.Accent),
                                         onClick = {
-                                            actions.submit("restore", session.proj("common.forms.actionFailed")) {
-                                                val path = "/api/v1/tasks/projects/$seg/restore"
-                                                session.exchange(path, "POST", JSONObject())
-                                                toast = NessieToast(session.proj("boardSettings.saved"))
-                                                actions.refresh()
-                                            }
+                                            writer.change(
+                                                "restore", session.proj("projectSettings.changeRefusal.generic"),
+                                                session::projChangeRefusal,
+                                            ) { session.exchange("${writer.path}/restore", "POST", JSONObject()) }
                                         },
                                     )
                                 } else {
@@ -245,42 +197,13 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                                         onClick = { confirmArchive = true },
                                     )
                                 }
-                                NessieListRow(
-                                    session.proj("common.delete"),
-                                    leading = NessieRowLeading.Icon(NessieIconName.Trash, NessieTone.Danger),
-                                    destructive = true,
-                                    onClick = { confirmDelete = true },
-                                )
                             }
                         }
+                        ProjectShortcutSetting(writer)
+                        ProjectQualitySetting(writer, data.canModify)
+                        if (data.canModify) ProjectDeleteSection(session, projectId, data.project.text("name"))
                     }
                 }
-            }
-        }
-    }
-
-    NessieSheet(
-        title = session.proj("boards.create.title"),
-        isPresented = showNewBoard,
-        onClose = { showNewBoard = false },
-        confirm = NessieSheetAction(
-            title = session.proj("shell.create.title"),
-            enabled = newBoardName.trim().isNotEmpty() && actions.busy == null,
-            isLoading = actions.busy == "create-board",
-        ) {
-            val trimmed = newBoardName.trim()
-            actions.submit("create-board", session.proj("boards.create.error")) {
-                val created = session.post("/api/v1/tasks/projects/$seg/boards", JSONObject().put("name", trimmed))
-                showNewBoard = false
-                toast = NessieToast(session.proj("boardSettings.saved"))
-                actions.refresh()
-                if (created.id.isNotEmpty()) session.open(projBoardSettingsPath(projectId, created.id))
-            }
-        },
-    ) {
-        NessiePageMargin {
-            NessieFormField(session.proj("boardSettings.boardName"), isRequired = true) {
-                NessieTextField(newBoardName, { newBoardName = it }, session.proj("boards.create.placeholder"))
             }
         }
     }
@@ -292,26 +215,11 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
         confirmTitle = session.proj("shell.projects.archive"),
         cancelTitle = session.proj("common.cancel"),
         onConfirm = {
-            actions.submit("archive", session.proj("common.forms.actionFailed")) {
-                session.exchange("/api/v1/tasks/projects/$seg/archive", "POST", JSONObject())
-                toast = NessieToast(session.proj("boardSettings.saved"))
-                actions.refresh()
-            }
+            writer.change(
+                "archive", session.proj("projectSettings.changeRefusal.generic"), session::projChangeRefusal,
+            ) { session.exchange("${writer.path}/archive", "POST", JSONObject()) }
         },
         onDismiss = { confirmArchive = false },
-    )
-    NessieConfirm(
-        isPresented = confirmDelete,
-        title = session.proj("common.delete"),
-        confirmTitle = session.proj("common.delete"),
-        cancelTitle = session.proj("common.cancel"),
-        onConfirm = {
-            actions.submit("delete", session.proj("common.forms.actionFailed")) {
-                session.exchange("/api/v1/tasks/projects/$seg", "DELETE")
-                session.open("/projects")
-            }
-        },
-        onDismiss = { confirmDelete = false },
     )
 }
 

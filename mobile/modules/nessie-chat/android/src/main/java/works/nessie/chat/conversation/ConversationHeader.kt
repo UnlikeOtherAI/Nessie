@@ -49,6 +49,9 @@ internal fun conversationHeaderActions(
         NessieFormField(copy("Title")) { NessieTextField(title, { title = it }, copy("Title")) }
     }
     return buildList {
+        if (type == "agent") add(NessieMenuItem(copy("Open agent page"), onClick = {
+            session.open("/admin/agents/${segment(target)}")
+        }))
         if (!channel.optBoolean("viewerIsMember", true) && channel.text("visibility") == "public") {
             add(NessieMenuItem(copy("conversation.joinChannel"), enabled = actions.busy == null, onClick = {
                 actions.submit("join", copy("Try again")) {
