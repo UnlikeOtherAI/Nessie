@@ -289,6 +289,8 @@ final class FamilySession: NSObject, ObservableObject {
 
   private func end(_ reason: Problem?) {
     retire()
+    // A phone or tablet is often shared: nothing this person read stays on it.
+    ChatSessions.clearCachedHome()
     if reason != nil { store.clear() }
     token = ""
     account = .null
