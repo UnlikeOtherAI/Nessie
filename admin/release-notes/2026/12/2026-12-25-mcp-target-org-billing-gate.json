@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check MCP billing access against the target team's organisation",
+  "changes": [
+    "Multi-team and all-teams MCP connections now enforce UOA billing access against each admitted target team's organisation rather than the credential's home organisation, preventing false lockouts across organisations and closing cross-organisation billing-hold bypasses."
+  ]
+}
