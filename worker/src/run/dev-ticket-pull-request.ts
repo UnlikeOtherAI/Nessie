@@ -210,8 +210,10 @@ export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace,
     WHERE task_id = ${taskId}::uuid AND generation = ${generation} AND session_id IS NOT NULL AND NOT no_work
       AND (work_unit_id IS NULL OR branch = ${target})
     ORDER BY created_at DESC, id LIMIT 1`
-  if (!previous || previous.machineId === route.machineId) return undefined
+  if (!previous) return undefined
   const writer = await readWriter(db, previous.id)
+  // On the same Computer there is only something to hand over once a pull request exists.
+  if (previous.machineId === route.machineId && !(writer?.releasedAt && writer.prNumber)) return undefined
   if (!writer?.releasedAt || writer.workId !== workId || writer.teamId !== route.teamId
     || writer.organizationId !== route.organizationId || writer.projectId !== route.projectId
     || writer.branch !== target || !writer.prNumber || !writer.prHead

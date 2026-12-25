@@ -198,6 +198,21 @@ A run that read a session's log can correct or replace that session. The log cou
 channel the ticket work runs in, so this holds when that is a public channel of the ticket's project.
 In any other channel the start or message is refused.
 
+## One session per ticket
+
+A ticket, or each of its work units, has one session from the first line of code to the merge. The ticket agent
+drives it with `dev_thread_send`: fix this, test that, launch a reviewer as your own subagent and fix what it
+finds. It then reads the session to check that the step happened. `dev_thread_review` opens a separate review
+thread and is only for a project with a delivery reviewer or a review that a workflow asked for.
+
+A session that was stopped is replaced, never doubled. The replacement continues in the stopped session's
+worktree and branch on the same Computer, is told that unfinished work may be there, and takes over its pull
+request. If the person removed that worktree, T3 gets a fresh one from the base branch.
+
+Editing the trigger's instructions, or the same person signing in again, leaves running sessions alone. A change
+to what the trigger may do (its agent, channel, project, board, pickup or end rules, limits or model
+subscription), a revoked tool grant or a disabled trigger stops them.
+
 ## Coordinated specialist turns
 
 For an agreed UI or backend ticket, the CTO can start an idle reserved writer

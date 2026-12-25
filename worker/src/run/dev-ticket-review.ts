@@ -48,6 +48,8 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       const policy = deliveryReceipt.parse(work.deliveryReceipt ?? {})
       const receipt = unit ? { ...deliveryReceipt.parse(unit.deliveryReceipt ?? {}),
         deliveryPolicy: policy.deliveryPolicy, hold: policy.hold } : policy
+      if (!workflow && !receipt.deliveryPolicy) throw new Error('No delivery reviewer is set for this ticket. Ask its own '
+        + 'session to launch the reviewer as a subagent, with dev_thread_send.')
       if ((unit ?? work).pullRequestUrl !== url || live?.prNumber !== number || live.prHead !== head
         || live.pendingTurn || !receipt.deliveryPolicy || receipt.hold) throw stale()
       if (save) await save(receipt, tx)
