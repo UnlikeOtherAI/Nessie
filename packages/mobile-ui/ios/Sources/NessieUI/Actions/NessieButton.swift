@@ -114,6 +114,7 @@ public struct NessieButton: View {
     .buttonStyle(NessieButtonStyle(variant, size: size, destructive: destructive, fullWidth: fullWidth))
     .allowsHitTesting(!isLoading)
     .accessibilityValue(isLoading ? strings.loading : "")
+    .nessieSectionInset()
   }
 }
 
@@ -144,6 +145,7 @@ public struct NessieLink: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade)
+    .nessieSectionInset()
   }
 }
 
@@ -160,5 +162,6 @@ public struct NessieButtonRow<Content: View>: View {
       VStack(alignment: .leading, spacing: NessieSpace.s8) { content }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    .nessieSectionInset()
   }
 }

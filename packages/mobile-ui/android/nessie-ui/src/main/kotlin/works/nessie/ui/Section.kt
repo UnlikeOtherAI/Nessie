@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
+import androidx.compose.ui.unit.offset
 import kotlinx.coroutines.launch
 
 /**
@@ -108,7 +109,7 @@ enum class NessieSectionStyle { Grouped, Plain }
 
 /**
  * Internal: stacks its children with a hairline between each two, inset at the leading edge.
- * A child that draws nothing takes no hairline.
+ * A child that draws nothing takes no hairline, and a control on its own gets the room of a row.
  */
 @Composable
 internal fun DividedColumn(modifier: Modifier, inset: Dp, color: Color, content: @Composable () -> Unit) {
@@ -126,7 +127,12 @@ internal fun DividedColumn(modifier: Modifier, inset: Dp, color: Color, content:
     ) { measurables, constraints ->
         val hairline = NessieSize.borderWidth.roundToPx()
         val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
-        val placeables = measurables.map { it.measure(loose) }
+        val free = loose.copy(minWidth = 0)
+        val margin = NessieSpace.s16.roundToPx()
+        val room = measurables.map { it.nessieMargin?.section?.roundToPx() }
+        val placeables = measurables.mapIndexed { index, part ->
+            part.measure(if (room[index] == null) loose else free.offset(horizontal = -2 * margin))
+        }
         val tops = IntArray(placeables.size)
         val lines = ArrayList<Int>()
         var height = 0
@@ -135,14 +141,19 @@ internal fun DividedColumn(modifier: Modifier, inset: Dp, color: Color, content:
                 lines.add(height)
                 height += hairline
             }
-            tops[index] = height
-            height += placeable.height
+            val above = if (placeable.height > 0) room[index] ?: 0 else 0
+            tops[index] = height + above
+            height += placeable.height + 2 * above
         }
         val found = lines.toIntArray()
         if (!found.contentEquals(breaks.value)) breaks.value = found
-        val width = placeables.maxOfOrNull { it.width } ?: 0
+        val width = placeables.indices.maxOfOrNull { index ->
+            placeables[index].width + if (room[index] == null) 0 else 2 * margin
+        } ?: 0
         layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
-            placeables.forEachIndexed { index, placeable -> placeable.placeRelative(0, tops[index]) }
+            placeables.forEachIndexed { index, placeable ->
+                placeable.placeRelative(if (room[index] == null) 0 else margin, tops[index])
+            }
         }
     }
 }

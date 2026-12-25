@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,7 @@ internal fun ConversationLeases(
         else listOfNotNull(agent.takeIf { several }, executor, copy("lease.localApps"), copy("lease.until", until))
             .joinToString(" · ")
         Row(
+            if (everything) Modifier.padding(horizontal = NessieSpace.s16) else Modifier,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         ) {

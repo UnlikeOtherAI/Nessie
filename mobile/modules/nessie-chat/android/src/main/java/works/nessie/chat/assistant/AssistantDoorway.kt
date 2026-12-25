@@ -48,7 +48,8 @@ internal fun PageTopBar(
             if (action.badge > 0) "${action.label} · ${action.badge}" else action.label,
             action.icon, onClick = action.onClick))
     }
-    NessieTopBar(title, modifier, subtitle, root?.let { teamLeading(it.ask) } ?: leading, actions = drawn, overflow = more, primary = primary)
+    NessieTopBar(title, modifier, subtitle, root?.let { teamLeading(it.ask) } ?: leading, actions = drawn,
+        overflow = more, primary = primary)
 }
 
 /** Whether a [PageTopBar] draws the button here. */

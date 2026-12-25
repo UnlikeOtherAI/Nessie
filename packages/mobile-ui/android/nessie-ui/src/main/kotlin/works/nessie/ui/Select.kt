@@ -55,7 +55,7 @@ fun <Value> NessieSelect(
     val palette = LocalNessiePalette.current
     var isOpen by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.value == value }
-    Box(modifier.fillMaxWidth()) {
+    Box(modifier.nessieMargin().fillMaxWidth()) {
         NessiePressable(
             { isOpen = true },
             Modifier.fillMaxWidth().semantics { stateDescription = current?.title.orEmpty() },
@@ -104,6 +104,7 @@ fun <Value> NessieSegmentedControl(
     val segment = RoundedCornerShape(NessieRadius.sm)
     Row(
         modifier
+            .nessieMargin()
             .fillMaxWidth()
             .background(palette.surfaceRaised, RoundedCornerShape(NessieRadius.md))
             .padding(NessieSpace.s2)
@@ -203,7 +204,7 @@ fun NessieStepper(
 ) {
     val strings = LocalNessieStrings.current
     Row(
-        modifier,
+        modifier.nessieMargin(),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {

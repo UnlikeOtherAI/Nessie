@@ -215,7 +215,8 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                         val root = id != "menu//settings" && !palette["menuTitle"].isNullOrEmpty() &&
                                             palette["menuLeading"] != "back"
                                         val shell = remember(id, words) {
-                                            ShellRoot(words, { menuSession(words) }, { respond("navigate", it) }) { respond(it) }
+                                            val open = { path: String -> respond("navigate", path) }
+                                            ShellRoot(words, { menuSession(words) }, open) { respond(it) }
                                         }
                                         CompositionLocalProvider(LocalShellRoot provides shell.takeIf { root }) {
                                             WithAssistant(assistant, list)
@@ -260,7 +261,9 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 val assistant = remember(session) {
                                     AssistantPage(id, words, { session }, { session.emit("assistant", it) })
                                 }
-                                val shell = remember(session) { ShellRoot(words, { session }, session::open) { session.emit(it) } }
+                                val shell = remember(session) {
+                                    ShellRoot(words, { session }, session::open) { session.emit(it) }
+                                }
                                 // Beside a list column the row under the list has the bell instead.
                                 val root = session.uri.path in shellRootPages && palette["sheet"] != "true" &&
                                     palette["besideList"] != "true" && palette["history"] == null

@@ -75,7 +75,6 @@ struct TicketChecklistSection: View {
         .onChange(of: savedTitle) { _, saved in if !naming { title = saved } }
         .onAppear { if title.isEmpty { title = savedTitle } }
     }
-    .padding(NessieSpace.s16)
   }
 
   private func rename() {

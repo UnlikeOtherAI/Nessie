@@ -70,6 +70,7 @@ public struct NessieSelect<Value: Hashable>: View {
     }
     .accessibilityLabel(placeholder)
     .accessibilityValue(current?.title ?? "")
+    .nessieSectionInset()
   }
 }
 
@@ -92,6 +93,7 @@ public struct NessieSegmentedControl<Value: Hashable>: View {
     }
     .pickerStyle(.segmented)
     .labelsHidden()
+    .nessieSectionInset()
   }
 }
 
@@ -179,6 +181,7 @@ public struct NessieStepper: View {
       @unknown default: break
       }
     }
+    .nessieSectionInset()
   }
 }
 
@@ -217,5 +220,6 @@ public struct NessieDateField: View {
     }
     .datePickerStyle(.compact)
     .frame(minHeight: NessieSize.rowMinHeight)
+    .nessieSectionInset(vertical: NessieSpace.s0)
   }
 }

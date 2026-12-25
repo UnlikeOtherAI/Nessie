@@ -32,8 +32,6 @@ struct DocsAttachments: View {
             NessieButton(docsText("attachments.add"), icon: .upload, fullWidth: true, isLoading: busy) {
               picking = true
             }
-            .nessiePageMargin()
-            .padding(.vertical, NessieSpace.s8)
           }
         }
       }

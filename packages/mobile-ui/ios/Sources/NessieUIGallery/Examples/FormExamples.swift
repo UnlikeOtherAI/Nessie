@@ -46,7 +46,7 @@ struct FormExample: View {
       .nessiePageMargin()
       NessieSection {
         NessieSwitchRow("Set a due date", isOn: $hasDue)
-        if hasDue { NessieDateField("Due", selection: $due).padding(.horizontal, NessieSpace.s16) }
+        if hasDue { NessieDateField("Due", selection: $due) }
       }
     }
     .nessieBottomBar {

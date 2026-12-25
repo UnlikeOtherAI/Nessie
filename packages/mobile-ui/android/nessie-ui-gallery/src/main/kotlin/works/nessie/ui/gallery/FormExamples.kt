@@ -106,11 +106,7 @@ internal fun FormExample(onBack: () -> Unit) {
         }
         NessieSection {
             NessieSwitchRow("Set a due date", hasDue, { hasDue = it })
-            if (hasDue) {
-                NessiePageMargin(Modifier.padding(vertical = NessieSpace.s8)) {
-                    NessieDateField("Due", due, { due = it })
-                }
-            }
+            if (hasDue) NessieDateField("Due", due, { due = it })
         }
     }
 }
