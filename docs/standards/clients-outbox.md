@@ -394,9 +394,10 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   own time (prepared, scheduled for, sent, skipped, sent back), `cursor` and
   `limit` (1–100, default 25). The cursor is a keyset: the last item's own
   list time and id (`outboxPagePosition`), so an item moving to another list
-  between reads never shifts the next page. It names the view and filters it
-  was given for, and a read with any other view, request, conversation or
-  window refuses it. Each item is the person's item view, plus for
+  between reads never shifts the next page. `nextCursor` precedes the items in short previews.
+  Its time, ID and labelled checksum survive secret filtering. Each read rechecks access
+  and refuses a cursor for another organisation, team, agent, list or set of filters.
+  Each item is the person's item view, plus for
   a sent one its message's `delivery` (state, delivered and read times) and
   `repliedAfter`, which records whether a qualifying reply settled that specific send. The read stamps the team.
   When `view` is `with_agent`, the response also includes `requests` with per-request status counts so the agent
