@@ -25,6 +25,9 @@
     "The wording of an outreach template, a channel's services, contact form responses and a calendar's new name open over the page instead of far below the button.",
     "An outreach template names the language it was first written in, not its code.",
     "In a newsletter campaign, the sender's name is marked as such, and Load the newer version appears only when there is one.",
-    "Resolving a dispute opens its form where you pressed Resolve."
+    "Resolving a dispute opens its form where you pressed Resolve.",
+    "New ticket shows the priority and the other choices again when you open it a second time, so Create works.",
+    "Back closes the search above your channels instead of leaving the app, and an empty conversation says that it has no messages yet.",
+    "Every entry in a message's menu and in the message box's tools has an icon."
   ]
 }

@@ -66,6 +66,7 @@ internal fun ChannelsPage(
     }
     var filter by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
+    PageBackHandler(session, showSearch) { showSearch = false; filter = "" }
     var menu by remember { mutableStateOf<DirectoryRow?>(null) }
     fun closeOrOpen(key: String) {
         collapsed = if (key in collapsed) collapsed - key else collapsed + key
