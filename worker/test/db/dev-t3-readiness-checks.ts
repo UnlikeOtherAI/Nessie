@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
+import { EXPLICIT_START_DELIVERY } from '@nessie/db'
 import { McpAuthError } from '@nessie/mcp-client'
 import { DevT3Client, readDevT3Connection } from '@nessie/mcp-manage'
 import { BUILTIN_TOOL_DEFINITIONS, DEV_SECTION_SCOPE, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
@@ -213,6 +214,12 @@ export function readinessChecks(fixture: () => Fixture) {
         await prisma.run.update({ where: { id: turn.run.id }, data })
         await reject(turn)
       }
+      // A typed message records its own delivery, so its run names that receipt's trigger.
+      const typed = await setup()
+      const receipt = await prisma.agentTriggerDelivery.create({ data: { triggerId, source: EXPLICIT_START_DELIVERY,
+        payload: { kind: 'conversation_message' } } })
+      await prisma.run.update({ where: { id: typed.run.id }, data: { triggerId, triggerDeliveryId: receipt.id } })
+      await readiness(typed, { projectId }, [])
       const { id } = await prisma.message.create({ data: { threadId, userId: outsiderId, role: 'user',
         content: 'Another question', metadata: { authorship: 'person' } } })
       await reject({ ...original, run: { ...original.run, batchMessageIds: [original.run.messageId, id] } })

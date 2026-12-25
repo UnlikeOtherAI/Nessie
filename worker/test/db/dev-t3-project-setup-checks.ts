@@ -33,7 +33,7 @@ export function projectSetupChecks(fixture: () => Fixture) {
     assert.deepEqual(await loadCheckpointHostOutputScopes(prisma, dm.run.id), [{ scopeType: 'channel', scopeId: dmId }])
     const first = JSON.parse((await runProjectSetupRead(dm, args)).outputPreview)
     assert.equal(first.computerAssigned, false)
-    assert.equal(first.authorisedToLaunch, false)
+    assert.match(first.authority, /neither allows nor refuses a launch/)
     assert.ok(first.missing.some((row: { who: string }) => row.who === 'computer owner'))
     const { id, version } = first.reference
     const resume = { projectId, agentId, resume: { id, version } }
@@ -48,7 +48,7 @@ export function projectSetupChecks(fixture: () => Fixture) {
       const report = JSON.parse(second.outputPreview)
       assert.equal(report.computerAssigned, true)
       assert.deepEqual(report.columnIds, args.columnIds)
-      assert.equal(report.authorisedToLaunch, false)
+      assert.equal('authorisedToLaunch' in report, false)
       const calls: unknown[] = []
       const ctx = { db: prisma, actor: room.actorContext, resolver: room.mcpSecrets!.resolver,
         connect: async () => new DevT3Client(async (tool, input) => {
@@ -195,7 +195,7 @@ export function projectSetupChecks(fixture: () => Fixture) {
         channel: { ...live.channel, systemChannelType: 'system_agent' },
         runContext: { agent: { systemSlug } } } as unknown as Context
       const read = (context = ctx) => runProjectSetupRead(context, { projectId, agentId })
-      assert.equal(JSON.parse((await read()).outputPreview).authorisedToLaunch, false)
+      assert.equal(JSON.parse((await read()).outputPreview).agent.id, agentId)
       await assert.rejects(read({ ...ctx, run: { ...ctx.run, resumedByUserId: seed.editorId } }))
       for (const key of ['continuationOfRunId', 'restartOfRunId'] as const) {
         await prisma.run.update({ where: { id }, data: { [key]: live.run.id } })

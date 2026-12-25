@@ -376,6 +376,8 @@ dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse
         devMonitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt: captured.toISOString(),
           activeT3Sessions, activeT3ThreadIds: activeT3Sessions ? ['local'] : [], toolchain: { git } }) } })
     assert.equal(await reserve(), 't3_capacity_unknown')
+    assert.ok(+(await db.executor.findUniqueOrThrow({ where: { id: executorId } })).monitorRequestedUntil! > +now,
+      'a start refused for a missing reading asks the Computer for one')
     await snapshot(7, 'available', new Date(+now - 31_000))
     assert.equal(await reserve(), 't3_capacity_unknown')
     await snapshot(94, 'available')
