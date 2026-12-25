@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "What DeepTest is for",
+    "text": [
+      "DeepTest reviews the code in a repository for security weaknesses and shows the code behind each one. You connect a repository, DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings before you see them. DeepTest never changes your code."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Choose <strong>Dev</strong>, then <strong>DeepTest</strong>.",
+      "Security projects are also listed in the <strong>Projects</strong> menu, marked with a warning triangle. A lock instead means your identity has not been verified yet.",
+      "On iPhone and Android, DeepTest is under <strong>More</strong>, then <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "A list of the weak points in your software is dangerous in the wrong hands. DeepTest therefore checks who uses it, and your organisation agrees what it may be used on. You need to be signed in with UnlikeOtherAI Authenticator, and DeepTest has to be set up on your Nessie server.",
+      "Until you have access, the page offers <strong>Open the example report</strong>: a finished review of a made-up payments service with seven findings, so you can see what a review looks like."
+    ],
+    "steps": [
+      "Choose <strong>Verify with Stripe</strong> and give Stripe a photo of your passport, driving licence or identity card and a selfie. You do this once. The page says that Stripe is checking your documents and updates by itself when the check has finished.",
+      "If the check fails, the page says why (the photo could not be read, the selfie did not match, the document has expired, or the check was closed before it finished). Choose <strong>Try again with Stripe</strong>.",
+      "Choose <strong>Read and sign</strong> to open the agreement. One person with the authority to do so signs for the whole organisation, once. It says the organisation will use DeepTest only on software it owns or has written permission to test.",
+      "Type <strong>Your role at</strong> your organisation, tick both boxes and press the <strong>Sign for</strong> button, which ends with your organisation's name.",
+      "If somebody else should sign, choose <strong>Ask someone else to sign</strong>, pick the person and choose <strong>Send request</strong>. Nessie sends them a message with a link. They verify their identity, then read and sign."
+    ],
+    "after": [
+      "<strong>Read the agreement</strong> opens it at any time. When your identity is verified and the agreement is signed, you can start a security project."
+    ]
+  },
+  "create": {
+    "title": "Create a security project",
+    "text": [
+      "Each security project reviews one repository. Creating a project has four steps: repository, permission, people and ready."
+    ],
+    "steps": [
+      "Choose <strong>New project</strong>. The new project window opens on <strong>Where is the code?</strong>",
+      "Keep <strong>Another Git server</strong> selected. It works with any repository you can reach with an address and a token, including repositories on GitHub and GitLab. The GitHub and GitLab choices say that no account is connected.",
+      "Enter the <strong>Repository address</strong> (the address you would clone from), a <strong>Read-only access token</strong> that can read that one repository, and the <strong>Branch</strong>. Choose <strong>Continue</strong>.",
+      "Tick the statement that your organisation owns the repository, or has its owner's written permission to test it. Your verified name and the date are recorded with it. Choose <strong>Continue</strong>.",
+      "Give the project a <strong>Project name</strong>, add the <strong>People who can open it</strong> and choose <strong>Create project</strong>.",
+      "Choose <strong>Open the project</strong>."
+    ],
+    "after": [
+      "Creating the project also tries to start its first review. If the project still says <strong>Not reviewed yet</strong>, choose <strong>Start a review</strong>."
+    ]
+  },
+  "review": {
+    "title": "Follow a review",
+    "steps": [
+      "Open the project. The status at the top says where the review is.",
+      "While a review runs, watch <strong>Checks done</strong> to see how far it has got. Findings appear below as DeepTest confirms them.",
+      "Leave the page if you like. The review keeps running, and a review of a large repository can take hours.",
+      "When a review has finished, choose <strong>Review again</strong> to run another one. Choose <strong>Reviews</strong> to see every review of the repository, when it started, its result and how many findings it had."
+    ],
+    "after": [
+      "The home page of DeepTest has a <strong>Projects</strong> tab that lists each security project with its latest review, how much of the repository was checked and the open findings."
+    ]
+  },
+  "findings": {
+    "title": "Read the findings",
+    "steps": [
+      "Open the project and choose <strong>Findings</strong>. Each row has a severity, the finding, how confident DeepTest is and its ticket.",
+      "Choose a finding. The page starts with what is wrong, then <strong>Where</strong>, <strong>Found</strong> and <strong>Rule broken</strong>.",
+      "Read <strong>What DeepTest found</strong> and <strong>Evidence</strong>, the code the finding rests on. It says whether the code matches the reviewed commit or could not be compared with it.",
+      "Read <strong>Why it matters</strong> and <strong>How to fix it</strong>.",
+      "Check <strong>Second opinion</strong>. Findings below High are not sent to a second reviewer."
+    ],
+    "terms": [
+      { "term": "Critical", "meaning": "Anyone can use it now to reach data or money." },
+      { "term": "High", "meaning": "A serious weakness that takes some access or skill to use." },
+      { "term": "Medium", "meaning": "Limited damage, or hard to reach." },
+      { "term": "Low", "meaning": "Weakens a protection without opening a way in." },
+      { "term": "Confirmed", "meaning": "The code proves it. For Critical and High findings, a second reviewer also agreed." },
+      { "term": "Likely", "meaning": "The code points to it, but one step could not be proven from the code alone." },
+      { "term": "Needs your review", "meaning": "DeepTest could not decide. Somebody who knows the system should look." }
+    ]
+  },
+  "tickets": {
+    "title": "Turn a finding into a ticket",
+    "text": [
+      "A finding does not become a ticket until somebody asks for one."
+    ],
+    "steps": [
+      "Open the finding.",
+      "Choose <strong>Ticket</strong> in the header. Nessie creates a ticket on the security project's board and opens the board at that ticket.",
+      "Later, choose <strong>Open ticket</strong> on the same finding to go back to it."
+    ],
+    "after": [
+      "The ticket column shows <strong>To do</strong>, <strong>In progress</strong> or <strong>Fixed, not rechecked</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "See what was checked",
+    "steps": [
+      "Open the project and choose <strong>What was checked</strong>.",
+      "Read <strong>Files</strong>. <strong>Checked</strong> files are source files every rule was applied to, <strong>Read for context</strong> covers configuration, documentation and tests, and <strong>Left out</strong> covers dependencies, generated code, images and other files with nothing to review.",
+      "Read <strong>Rules</strong>. For each rule it shows the places checked, passed, failed and undecided.",
+      "Read <strong>What this review cannot tell you</strong> before you treat a clean result as proof."
+    ]
+  },
+  "people": {
+    "title": "Choose who can open a project",
+    "steps": [
+      "Open the project and press the <strong>Members</strong> button, which shows how many there are.",
+      "To add somebody, find them under <strong>People who can open it</strong> and choose <strong>Add to project</strong>.",
+      "To remove somebody, choose <strong>Remove from project</strong> beside their name. A project must keep at least one person."
+    ],
+    "after": [
+      "Everybody added verifies their identity before the project opens for them. Somebody added to a project who has not been verified sees only a page asking them to verify their identity.",
+      "The <strong>Access</strong> tab on the DeepTest home page shows the signed agreement, your own identity and every person in a security project, with whether they are verified."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Not reviewed yet", "meaning": "No review of this project's repository has run." },
+      { "term": "Preparing", "meaning": "DeepTest is fetching the repository and working out what to check." },
+      { "term": "Reviewing", "meaning": "A review is running." },
+      { "term": "Finished", "meaning": "The latest review has finished." },
+      { "term": "Needs you", "meaning": "The review stopped and needs something from you, for example new access to the repository." },
+      { "term": "Stopped", "meaning": "The review was stopped." },
+      { "term": "Failed", "meaning": "The review did not complete." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "DeepTest only reads the repository. It never pushes, opens pull requests or changes settings. The code it reads is sent to the AI providers named in the agreement, and it sends nothing to your servers unless your organisation signs a separate testing authorisation.",
+      "Nessie stores the access token encrypted and uses it only to fetch the code for reviews.",
+      "Only the members of a security project see its findings, and each must be verified. Team and organisation administrators outside the project cannot. Findings never appear in search, in <strong>Channels</strong> or in other projects.",
+      "Stripe keeps the photos from the identity check. Nessie is told only the result: your verified name and the date.",
+      "Security projects belong to the selected team. Your verified identity and the signed agreement apply to the whole organisation."
+    ]
+  }
+}
