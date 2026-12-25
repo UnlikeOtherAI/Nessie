@@ -421,7 +421,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [SignedInTeams](../../web/src/signed-in-teams/SignedInTeams.tsx), [use-landing-teams](../../web/src/signed-in-teams/use-landing-teams.tsx)
 
-### mobile/src: 37 TSX files
+### mobile/src: 38 TSX files
 
 **mobile/src/admin-host**
 
@@ -441,7 +441,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **mobile/src/core/sign-in/screens**
 
-[CodeScreen](../../mobile/src/core/sign-in/screens/CodeScreen.tsx), [CreateScreen](../../mobile/src/core/sign-in/screens/CreateScreen.tsx), [EntryFrame](../../mobile/src/core/sign-in/screens/EntryFrame.tsx), [EntryOverlay](../../mobile/src/core/sign-in/screens/EntryOverlay.tsx), [FirstRunScreen](../../mobile/src/core/sign-in/screens/FirstRunScreen.tsx), [HomelessScreen](../../mobile/src/core/sign-in/screens/HomelessScreen.tsx), [ProviderButtons](../../mobile/src/core/sign-in/screens/ProviderButtons.tsx), [SignedOutScreen](../../mobile/src/core/sign-in/screens/SignedOutScreen.tsx), [TeamPickerScreen](../../mobile/src/core/sign-in/screens/TeamPickerScreen.tsx)
+[CodeScreen](../../mobile/src/core/sign-in/screens/CodeScreen.tsx), [CreateScreen](../../mobile/src/core/sign-in/screens/CreateScreen.tsx), [EntryFrame](../../mobile/src/core/sign-in/screens/EntryFrame.tsx), [EntryOverlay](../../mobile/src/core/sign-in/screens/EntryOverlay.tsx), [FirstRunScreen](../../mobile/src/core/sign-in/screens/FirstRunScreen.tsx), [HomelessScreen](../../mobile/src/core/sign-in/screens/HomelessScreen.tsx), [PasswordForm](../../mobile/src/core/sign-in/screens/PasswordForm.tsx), [ProviderButtons](../../mobile/src/core/sign-in/screens/ProviderButtons.tsx), [SignedOutScreen](../../mobile/src/core/sign-in/screens/SignedOutScreen.tsx), [TeamPickerScreen](../../mobile/src/core/sign-in/screens/TeamPickerScreen.tsx)
 
 **mobile/src/core/theme**
 
@@ -578,4 +578,4 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/telemetry/tests.rs](../../desktop/src-tauri/src/telemetry/tests.rs)
 - [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
 
-[Mobile native source map](mobile-source-map.md) (2306 native source files)
+[Mobile native source map](mobile-source-map.md) (2311 native source files)
