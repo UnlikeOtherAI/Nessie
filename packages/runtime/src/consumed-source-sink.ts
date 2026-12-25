@@ -57,6 +57,8 @@ export type AdmittedSourceVersion = {
   financeNative?: FinanceNativeSource
   id: string
   version: string
+  /** The draft revision read. A later edit of the same draft replaces its body in place. */
+  draftRevision?: number
   hash: string
 }
 

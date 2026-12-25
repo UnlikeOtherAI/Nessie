@@ -37,6 +37,12 @@ edit starts the draft above that publication. Existing stacks keep their
 history, and the highest unpublished version is the active draft. A
 spreadsheet snapshot and a wireframe package revision keep their own lifecycles.
 
+A run that read a draft keeps going after that draft is edited, by the run itself
+or by someone else. Its read records the `draftRevision`, and a higher one on the
+same version counts as an edit (`knowledgeVersionBodyHolds`). Losing access to the
+page, the version or one of its sources still stops the run, and so does text that
+changed without a new revision.
+
 The page row lock serializes content, location and publication. Editors carry
 the last page revision or the file version ID and draft revision they read.
 A stale save conflicts. Full body replacement through HTTP, MCP or `kb_draft_write`

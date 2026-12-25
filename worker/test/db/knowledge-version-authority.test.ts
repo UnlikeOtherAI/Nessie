@@ -69,7 +69,8 @@ runDatabaseTest('an admitted Markdown report retains its canonical source hash t
     assert.match(result.outputPreview, /The verified supplier is Willow/)
     const receipt = currentContextSourceReceipt(context)
     assert.deepEqual(receipt.versions.filter((source) => source.kind === 'knowledge_version'), [{
-      hash: version.sourceContentHash, id: version.id, kind: 'knowledge_version',
+      draftRevision: version.draftRevision, hash: version.sourceContentHash, id: version.id,
+      kind: 'knowledge_version',
       version: String(version.versionNumber),
     }])
     const authorize = () => authorizeContextSources(
@@ -149,6 +150,19 @@ runDatabaseTest('listing legacy drafts retains their real body hashes without sh
       data: { body: '<p>Changed after listing.</p>' } })
     await assert.rejects(authorize(), /document version was revoked/)
     await pipeline.prisma.knowledgePageVersion.update({ where: { id: version.id }, data: { body } })
+
+    const edited = await provider.updatePage(page.id, { authorId: scope.agentId, authorType: 'agent',
+      body: '<p>Check arrivals, room readiness and keys.</p>', expectedRevision: page.revision,
+      organizationId: scope.organizationId })
+    assert.equal(edited?.latestVersion?.id, version.id, 'an unpublished draft is edited in place')
+    assert.equal(edited?.latestVersion?.draftRevision, version.draftRevision + 1)
+    await authorize()
+    const narrower = await pipeline.prisma.knowledgePageVersionBasisScope.create({ data: {
+      organizationId: scope.organizationId, versionId: version.id, scopeType: 'user', scopeId: randomUUID() } })
+    await assert.rejects(authorize(), /document version was revoked/,
+      'an edit from a source this reader cannot open still closes the draft')
+    await pipeline.prisma.knowledgePageVersionBasisScope.delete({ where: { id: narrower.id } })
+    await authorize()
     await pipeline.prisma.knowledgePage.update({ where: { id: page.id }, data: { deletedAt: new Date() } })
     await assert.rejects(authorize(), /document version was revoked/)
   } finally {

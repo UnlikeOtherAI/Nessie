@@ -1,10 +1,11 @@
 import { Prisma } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, visibleKnowledgeSpaceWhere } from '@nessie/db'
-import { hashJsonValue } from '@deep/agent'
+import { knowledgeVersionBodyHolds } from '@nessie/knowledge'
 import type { ContextSourceReceipt } from './context-state-store.js'
 
 const uuidParameters = (values: readonly string[]) => Prisma.join(values.map(value => Prisma.sql`${value}::uuid`))
-type VersionRow = { id: string; version: number; body: string | null; contentHash: string | null; spaceId: string }
+type VersionRow = { id: string; version: number; body: string | null; sourceContentHash: string | null
+  draftRevision: number | null; spaceId: string }
 
 /** Serialize exact-space revocation and document movement with publication. */
 export const authorizeExactSpacePublication = async (
@@ -21,7 +22,8 @@ export const authorizeExactSpacePublication = async (
 
   const sources = receipt.versions.filter(source => source.kind === 'knowledge_version')
   const versions = sources.length ? await tx.$queryRaw<VersionRow[]>(Prisma.sql`
-    SELECT v.id, v.version_number AS version, v.body, v.source_content_hash AS "contentHash", p.space_id AS "spaceId"
+    SELECT v.id, v.version_number AS version, v.body, v.source_content_hash AS "sourceContentHash",
+      v.draft_revision AS "draftRevision", p.space_id AS "spaceId"
     FROM knowledge_page_versions v JOIN knowledge_pages p ON p.id = v.page_id
     WHERE v.id IN (${uuidParameters(sources.map(source => source.id))}) AND p.organization_id = ${organizationId}::uuid
       AND p.deleted_at IS NULL
@@ -32,7 +34,7 @@ export const authorizeExactSpacePublication = async (
     const row = current.get(source.id)
     return !row || String(row.version) !== source.version
       || (source.knowledgeSpaceId !== undefined && row.spaceId !== source.knowledgeSpaceId)
-      || (row.contentHash ?? hashJsonValue(row.body)) !== source.hash
+      || !knowledgeVersionBodyHolds(row, source)
   })) throw new Error('An admitted document version changed before publication')
 
   // Mixed reads can include other authorized spaces. Check each actual placement
