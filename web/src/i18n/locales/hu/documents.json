@@ -1,5 +1,5 @@
 {
-  "intro": "A Dokumentumok az a hely, ahol a csapata azt tartja, amit leír: terveket, jegyzeteket, spreadsheeteket, wireframe-eket és minden feltöltött fájlt. Az emberek és az ügynökök ugyanabban a dokumentumokban dolgoznak, ugyanazokkal a hozzáférési szabályokkal, és minden módosítás verzióként marad meg, amelyhez visszatérhet.",
+  "intro": "A Dokumentumok az a hely, ahol a csapata azt tartja, amit leír: terveket, jegyzeteket, spreadsheeteket, weboldalakat, wireframe-eket és minden feltöltött fájlt. Az emberek és az ügynökök ugyanabban a dokumentumokban dolgoznak, ugyanazokkal a hozzáférési szabályokkal, és minden módosítás verzióként marad meg, amelyhez visszatérhet.",
   "sections": {
     "find": {
       "title": "Hol találja",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Dokumentum, spreadsheet, tábla vagy wireframe létrehozása",
+      "title": "Dokumentum, spreadsheet, tábla, weboldal vagy wireframe létrehozása",
       "steps": [
         "Nyissa meg azt a mappát, ahová kerülnie kell.",
-        "Nyomja meg az <strong>Új</strong> gombot, és válassza a <strong>Mappa</strong>, <strong>Dokumentum</strong>, <strong>Spreadsheet</strong>, <strong>Tábla</strong>, <strong>Wireframe</strong> vagy a <strong>Feltöltés…</strong> lehetőséget.",
-        "Írjon címet. Az új dokumentum a szerkesztőben nyílik meg; a spreadsheet vagy wireframe használatra készen nyílik meg."
+        "Nyomja meg az <strong>Új</strong> gombot, és válassza a <strong>Mappa</strong>, <strong>Dokumentum</strong>, <strong>Spreadsheet</strong>, <strong>Tábla</strong>, <strong>Weboldal</strong>, <strong>Wireframe</strong> vagy a <strong>Feltöltés…</strong> lehetőséget.",
+        "Írjon címet. Az új dokumentum a szerkesztőben nyílik meg; a spreadsheet használatra készen nyílik meg. Weboldal vagy wireframe esetén ehelyett mondja el, mire való."
       ],
       "after": [
         "Egy mappa üres részére jobb kattintva ugyanezek a lehetőségek jelennek meg. Egy üres mappában az oda tartozó lehetőségekhez gombok is megjelennek.",
@@ -123,23 +123,47 @@
         "Válassz egy írható mappát. A mentett fájl átveszi a mappa hozzáférési szabályait, ezért mentés előtt ellenőrizd, ki olvashatja."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-makettek",
+    "website": {
+      "title": "Weboldal tervezése",
       "text": [
-        "Tölts fel önálló HTML-fájlt, ha már van egy megtervezett oldalad. Válassz drótvázat, ha több, közös komponenseket használó oldalt szeretnél vázolni; ezek oldalai YAML-formátumban készülnek. Egy ügynök mindkettőt szerkesztheti helyetted.",
-        "A Dokumentumok beágyazott előnézetben jeleníti meg a HTML-makettet és a drótvázakat. Egy HTML-fájlnak három nézete van: a <strong>Preview</strong> megmutatja az oldalt, a <strong>Code</strong> a HTML-kódját mutatja szerkesztőben, a <strong>Side by side</strong> pedig mindkettőt, és az oldal frissül, ahogy gépel. Válassza a <strong>Phone</strong> lehetőséget, hogy az oldalt telefonos szélességben lássa.",
-        "Ha a szöveget a kód érintése nélkül szeretné megváltoztatni, nyomja meg az <strong>Edit text</strong> gombot a Preview nézetben, és írjon közvetlenül az oldalon. A JavaScript kikapcsolva marad, amíg be nem kapcsolja az <strong>Interactive preview</strong> lehetőséget, amely egy önálló HTML-fájlt futtat, így kipróbálhatja a vezérlőelemeit.",
-        "Ha azt szeretnéd, hogy egy ügynök módosítsa az oldalt, írd meg, mit szeretnél, az oldal melletti csevegőben. Széles képernyőn a csevegő balra nyitva van; a <strong>Chat</strong> elrejti vagy megjeleníti. A beszélgetés csak a tiéd. A módosítások a közzétételig ugyanabba a piszkozatba kerülnek.",
+        "Írd le, milyen weboldalt szeretnél, és a <strong>Web Designer</strong>, a Nessie egyik saját ügynöke, a szemed előtt elkészíti. Ugyanígy módosíthatod: mondd el, minek kell másnak lennie, vagy mutass rá."
+      ],
+      "steps": [
+        "Válaszd a <strong>Létrehozás</strong> → <strong>Weboldal</strong> lehetőséget. Mappában válaszd az <strong>Új</strong> → <strong>Weboldal</strong> lehetőséget.",
+        "Mondd el, mire való a weboldal és minek kell rajta lennie, vagy indulj egy ötletből. Utána nyomd meg a <strong>Design it</strong> gombot.",
+        "Nézd, ahogy az oldal fentről lefelé íródik. A következő üzenetet már munka közben megírhatod.",
+        "Kérj módosításokat az oldal melletti csevegőben. Az oldalon meg van jelölve, melyik rész változik."
+      ],
+      "items": [
+        "<strong>Mondd el, milyen hatást keltsen.</strong> Elég annyi, hogy „nyugodt és világos” vagy „harsány, sötét háttérrel”: a Web Designer ehhez választ betűtípusokat, színeket és elrendezést. A fotók, amelyeket maga tesz be, csak minták. Cseréld le őket a sajátjaidra, mielőtt megosztod az oldalt.",
+        "<strong>Mutass rá egy részre.</strong> Nyomd meg a <strong>Point & ask</strong> gombot, kattints egy címsorra, képre vagy egész szakaszra, és mondd el, mit kell rajta módosítani. A nyílbillentyűk és az Enter is működnek.",
+        "<strong>Tegyél be saját képeket.</strong> Illeszd be vagy húzd be őket a csevegőbe, és mondd meg, hová valók. Az oldallal azonos mappába kerülnek mentésre. Az <strong>Add photos</strong> gombbal már akkor is hozzáadhatod őket, amikor először leírod a webhelyet.",
+        "<strong>Vonj vissza egy módosítást.</strong> Az oldal fölötti <strong>Undo</strong> és <strong>Redo</strong> egész módosításokkal működik. Minden módosítás a verzióelőzményekben is megvan.",
+        "<strong>Javítsd ki a szöveget magad.</strong> Nyomd meg az <strong>Edit text</strong> gombot, kattints az oldal bármely szövegére, és írj.",
+        "<strong>Próbáld ki úgy, mint egy látogató.</strong> A <strong>Try it</strong> bekapcsolja az oldal gombjait, menüit és űrlapjait. Az űrlapba beírt semmi nem kerül elküldésre.",
+        "<strong>Nézd meg más képernyőkön.</strong> Válaszd a <strong>Tablet</strong> vagy a <strong>Phone</strong> lehetőséget, hogy az oldalt ilyen szélességben lásd.",
+        "<strong>Mutasd meg valakinek.</strong> Oszd meg a fájlt, és kapcsold be az <strong>Anyone with the link can view</strong> lehetőséget. A hivatkozás magát az oldalt nyitja meg, a képeivel és stílusaival együtt. Az oldalon lévő űrlapok nem küldenek el semmit."
+      ],
+      "after": [
+        "A csevegés csak a tiéd. Az oldalt mindenki látja, aki meg tudja nyitni a fájlt, és ők is látják, ahogy változik.",
+        "A telefonos és táblagépes alkalmazásokban válaszd a <strong>New website</strong> lehetőséget egy mappa menüjéből. Ott is látod, ahogy az oldal elkészül, a csevegést pedig a <strong>Szerkesztés ügynökkel</strong> nyitja meg. A <strong>Point & ask</strong>, az <strong>Undo</strong> és a <strong>Redo</strong> csak a böngészőben és az asztali alkalmazásban érhető el."
+      ]
+    },
+    "websiteCode": {
+      "title": "Az oldal kódja és a már meglévő oldalak",
+      "text": [
+        "A weboldal itt egyetlen HTML-fájl. A <strong>Code</strong> szerkesztőben mutatja a HTML-kódját, a <strong>Side by side</strong> pedig a kódot és az oldalt együtt, és az oldal frissül, ahogy gépelsz.",
+        "Tölts fel HTML-fájlt, ha már meglévő oldalon szeretnél dolgozni. Ha módosított változatra szeretnéd cserélni, válaszd a fájl menüjében az <strong>Upload new version…</strong> lehetőséget. A hivatkozás és a verzióelőzmények megmaradnak.",
         "Ha mások is megnyitották a fájlt, képük megjelenik a fölötte lévő sávban, a nevükkel együtt annak, aki éppen szerkeszti, az ügynököt is beleértve. Változtatásaik mentés közben jelennek meg.",
-        "Meglévő makett frissítéséhez válaszd a fájl menüjében a(z) <strong>Upload new version…</strong> lehetőséget, majd jelöld ki a módosított HTML-fájlt. A hivatkozás és a verzióelőzmények megmaradnak.",
         "Ha két ember ugyanazt a részt szerkeszti, az automatikus mentés szünetel. Nézd át mindkét módosítást a kódnézetben, majd próbáld meg újra menteni."
       ]
     },
     "wireframes": {
       "title": "Wireframe-ek",
       "text": [
-        "Válaszd az <strong>Új</strong> → <strong>Drótváz</strong> lehetőséget egy webhely vagy alkalmazás vázlatának elkészítéséhez. Kövesd az előnézet hivatkozásait, vagy az oldalra ugráshoz használd a <strong>Fájlok</strong> lehetőséget. A <strong>Drótváz stílusa</strong> <strong>Kártyák</strong> vagy <strong>Vonalak</strong> értékre állítása minden megnyitónál módosítja a megjelenést.",
-        "Nyomd meg a <strong>Szerkesztés ügynökkel</strong> gombot, és írd le, mit kell módosítani. A beszélgetés csak neked privát. A mentett módosítások mindenki számára megjelennek, aki meg tudja nyitni a drótvázat."
+        "A wireframe egy weboldal vagy alkalmazás egyszerű vázlata: mi van az egyes oldalakon, és hogyan kapcsolódnak egymáshoz az oldalak, még mielőtt bárki színeket választana. Válaszd az <strong>Új</strong> → <strong>Wireframe</strong> lehetőséget, és írd le úgy, ahogyan egy weboldalt leírnál. Az oldalak egymás után jelennek meg, ahogy elkészülnek.",
+        "Kövesd az előnézet hivatkozásait, vagy válassz oldalt a mellette lévő listából. A <strong>Point & ask</strong>, az <strong>Undo</strong> és a <strong>Redo</strong> ugyanúgy működik, mint a weboldalaknál. A <strong>Cards</strong> és a <strong>Lines</strong> mindenki számára megváltoztatja, hogyan van megrajzolva a wireframe, a <strong>Fullscreen</strong> pedig egy oldalt külön mutat.",
+        "A beszélgetés csak neked privát. A mentett módosítások mindenki számára megjelennek, aki meg tudja nyitni a wireframe-et."
       ]
     },
     "wireframeImport": {
@@ -248,7 +272,7 @@
         "Koppintson egy sorra, hogy írhasson bele. A felette lévő gombok a kijelölt szavakat vagy a következőként begépelt szöveget formázzák. Dokumentumokat tehet közzé, és elnevezheti a verziókat. A még el nem mentett szavak a telefonon maradnak. Az a dokumentum, amelynek tartalmát az alkalmazás nem tudja szerkeszteni, csak megtekinthető.",
         "Az alkalmazásokban számolótáblák hozhatók létre, importálhatók és szerkeszthetők. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
         "A szövegfájlok szerkeszthetők. A hang és a videó a fájl saját oldalán játszható le. A PDF-ek és képek a telefon nézegetőjében nyílnak meg. A HTML-fájlnak <strong>Preview</strong> és <strong>Code</strong> nézete van, és amit a Code nézetben módosít, magától mentődik. Az alkalmazás maga rajzolja meg az oldalt, és soha nem futtatja annak szkriptjeit, ezért böngészőben másképp nézhet ki; ha ott szeretné megnyitni, a <strong>Letöltés</strong> gombbal mentse el a fájlt. Az SVG-fájlokat is kirajzolja, a drótvázak pedig működő oldalakkal és hivatkozásokkal nyílnak meg. Koppintson egy SVG-fájlra a nagyításhoz.",
-        "A drótvázon vagy HTML-fájlon a <strong>Szerkesztés ügynökkel</strong> csevegést nyit egy ügynökkel, aki módosítani tudja. A csevegés csak az Öné. Aki meg tudja nyitni a fájlt, látja, ami mentve van.",
+        "A drótvázon vagy HTML-fájlon a <strong>Szerkesztés ügynökkel</strong> csevegést nyit egy ügynökkel, aki módosítani tudja. A csevegés csak az Öné. Aki meg tudja nyitni a fájlt, látja, ami mentve van. Minden más a <strong>Továbbiak</strong> menüben, a <strong>Részletek</strong> alatt van: verziók, megjegyzések, megosztás, drótváznál pedig <strong>Cards</strong> vagy <strong>Lines</strong>.",
         "Jegyzet hozzáadásához tartsa lenyomva az ujját, hogy szavakat jelöljön ki egy bekezdésben, majd koppintson a <strong>Jegyzet hozzáadása</strong> gombra. Koppintson egy megjelölt szakaszra a jegyzet elolvasásához és a válaszadáshoz. Ha a kijelölés sortörésen nyúlik át, a jegyzet az előtte lévő szavakhoz kapcsolódik. Kódblokk szavait nem jelölheti ki jegyzethez.",
         "A <strong>Verziótörténet</strong> két oszlop helyett egyetlen szöveget mutat. Az eltávolított szavak mínuszjelet kapnak, és át vannak húzva. A hozzáadott szavak pluszjelet kapnak, és alá vannak húzva."
       ]
@@ -398,8 +422,12 @@
       "caption": "Tér létrehozása: egy név, hogy ki láthatja, és mely ügynökök dolgozhatnak benne."
     },
     "newMenu": {
-      "alt": "Az Új menü: Mappa, Dokumentum, Spreadsheet, Wireframe és Feltöltés.",
-      "caption": "Az Új mappát, dokumentumot, spreadsheetet vagy wireframe-et ad hozzá, vagy fájlokat tölt fel."
+      "alt": "Az Új menü: Mappa, Dokumentum, Spreadsheet, Weboldal, Wireframe és Feltöltés.",
+      "caption": "Az Új mappát, dokumentumot, spreadsheetet, weboldalt vagy wireframe-et ad hozzá, vagy fájlokat tölt fel."
+    },
+    "website": {
+      "alt": "Egy kávézó weboldala a Web Designerrel folytatott csevegés mellett megnyitva. Az oldal címsora ki van jelölve, és a „Rövidítsd le ezt, és igazítsd középre” üzenet küldésre vár.",
+      "caption": "Mutass rá az oldal egy részére, aztán mondd el, mit kell rajta módosítani."
     },
     "archive": {
       "alt": "Egy archívum tartalma egy párbeszédablakban, a Kicsomagolás gombbal.",

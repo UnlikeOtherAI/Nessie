@@ -11,7 +11,7 @@ private val docsSheetTypes = arrayOf(
     "text/tab-separated-values",
 )
 
-/** What can be added to a folder: a document, a spreadsheet, a wireframe, a folder, or files from this device. */
+/** What can be added to a folder: a document, a spreadsheet, a website, a wireframe, a folder, or files from here. */
 internal class DocsCreator(
     val overflow: List<NessieMenuItem>,
     val newDocument: (() -> Unit)?,
@@ -27,6 +27,7 @@ internal fun rememberDocsCreator(
     val scope = rememberCoroutineScope()
     var naming by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
+    var designing by remember { mutableStateOf<DocsDesignKind?>(null) }
     val target = listing?.takeIf { it.writable }
     val tables = rememberTablesEnabled(session)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -65,7 +66,6 @@ internal fun rememberDocsCreator(
             "spreadsheet" -> Triple(
                 "ticket.newSpreadsheet", "ticket.spreadsheetTitle", "ticket.spreadsheetTitlePlaceholder",
             )
-            "package" -> Triple("wireframe.new", "field.title", "field.titlePlaceholder")
             else -> Triple("action.newDocument", "field.title", "field.titlePlaceholder")
         }
         NessieSheet(
@@ -77,12 +77,8 @@ internal fun rememberDocsCreator(
                 enabled = name.isNotBlank() && actions.busy == null,
                 isLoading = actions.busy == "create",
             ) {
-                val wireframe = kind == "package"
-                val refusal = if (wireframe) "wireframe.createError" else "error.actionFailed"
-                actions.submitRecovering("create", { it.refusal(session.docs(refusal)) }) {
-                    val title = name.trim()
-                    val body = if (wireframe) DocsWireframeApi.starter(session, title) else null
-                    val created = DocsApi.createPage(session, target.spaceId, folder?.id, kind, title, body)
+                actions.submitRecovering("create", { it.refusal(session.docs("error.actionFailed")) }) {
+                    val created = DocsApi.createPage(session, target.spaceId, folder?.id, kind, name.trim())
                     naming = null
                     actions.refresh()
                     // A new document starts empty and opens where it can be written.
@@ -101,6 +97,21 @@ internal fun rememberDocsCreator(
         }
     }
 
+    designing?.let { design ->
+        if (target == null) return@let
+        val beside = target.pages.filter { it.parentId == folder?.id.orEmpty() }.mapTo(mutableSetOf()) { it.title }
+        DocsDesignCreate(
+            session, design, DocsDesignPlace(target.spaceId, folder?.id, beside), close = { designing = null },
+        ) { made ->
+            designing = null
+            actions.refresh()
+            // The person arrives at the page as the designer begins. One it was not asked for stays in the folder,
+            // with the reason.
+            if (made.asked) session.open(owner.address(target.spaceId, target.chain(folder) + made.pageId))
+            else actions.submit("design", session.docs("design.notAsked")) { throw PageFailure("NOT_ASKED") }
+        }
+    }
+
     if (target == null) return DocsCreator(emptyList(), null)
     return DocsCreator(
         listOfNotNull(
@@ -115,7 +126,12 @@ internal fun rememberDocsCreator(
             NessieMenuItem(session.docs("action.importSpreadsheet"), NessieIconName.FileSpreadsheet) {
                 sheetPicker.launch(docsSheetTypes)
             },
-            NessieMenuItem(session.docs("wireframe.new"), NessieIconName.Shapes) { ask("package") },
+            NessieMenuItem(session.docs("design.website.title"), NessieIconName.Globe) {
+                designing = DocsDesignKind.Website
+            },
+            NessieMenuItem(session.docs("wireframe.new"), NessieIconName.Shapes) {
+                designing = DocsDesignKind.Wireframe
+            },
             NessieMenuItem(session.docs("action.uploadFiles"), NessieIconName.Upload) {
                 picker.launch(arrayOf("*/*"))
             },

@@ -123,7 +123,7 @@ export const ChannelComposer = ({
   const { t } = useTranslation('channels')
   const { t: tCommon } = useTranslation('common')
   // A surface that asks for a plain box offers no `#` room mention (`composer-policy.ts`).
-  const { plain } = useComposerPolicy()
+  const { holdSend = false, open = false, plain, subject, takeFiles, tools } = useComposerPolicy()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [sendSlotRef, sendWidth] = useSendSlotWidth()
   const initialMessageRef = useRef(message)
@@ -137,6 +137,7 @@ export const ChannelComposer = ({
   const canSend =
     (message.trim().length > 0 || attachments.attachmentIds.length > 0)
     && !attachments.isUploading
+    && !holdSend
     && !isSendPending && !mentionInvite.prompt
     && !voiceDictationBlocksSubmit(voiceState)
 
@@ -145,9 +146,11 @@ export const ChannelComposer = ({
   // staged, so nothing a person has written or attached is ever folded away.
   const expandedByContent =
     alwaysOpen
+    || open
     || message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
+    || Boolean(subject)
   const composerLocked = isSendPending || hasUnresolvedAttempt || Boolean(mentionInvite.prompt)
   const sendingLabel = isSendPending ? pendingLabel : undefined
 
@@ -255,12 +258,13 @@ export const ChannelComposer = ({
             maxLength={CHAT_MESSAGE_MAX_CHARS}
             onChange={onChangeMessage}
             onOversizePaste={onOversizePaste}
-            onPasteFiles={allowAttachments ? attachments.addFiles : undefined}
+            onPasteFiles={allowAttachments ? attachments.addFiles : takeFiles}
             onSubmit={onSubmitText}
-            submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading}
+            submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading || holdSend}
             placeholder={placeholder}
           />
           <ComposerAttachments attachments={attachments} />
+          {subject}
           {bare ? null : <div className="admin-compose-bar">
           {sendingLabel ? (
             <p className="truncate text-sm text-[color:var(--tx2)]" role="status">{sendingLabel}</p>
@@ -329,6 +333,7 @@ export const ChannelComposer = ({
             ) : null}
             {executorLeaseIndicator}
             {kelpieControl}
+            {tools}
             <ComposerEmojiButton onSelect={onInsertEmoji} />
             {allowAttachments ? <><button
               aria-label={t('composer.attachFiles')}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Describe a website or a wireframe in the Android app",
+  "changes": [
+    "In Documents, choose New website or New wireframe from the menu of a folder, say what it is for and add up to eight photos. The page opens and you watch it being drawn.",
+    "A website or a wireframe has the screen to itself. Edit with agent is always at hand, and versions, comments and sharing are under Details in the menu at the top.",
+    "A page that the Web Designer is changing is redrawn as the words arrive, for everybody who has it open.",
+    "Pages from the Web Designer look the way they do in a browser: their sizes, columns, buttons and photos are drawn, in the typeface of your device."
+  ]
+}

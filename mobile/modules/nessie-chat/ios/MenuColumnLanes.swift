@@ -43,6 +43,7 @@ let menuSymbols: [String: String] = [
   "button": "capsule", "heading": "textformat.size", "image": "photo", "newsletter": "newspaper",
   "spacer": "arrow.up.and.down", "textBlock": "text.alignleft",
   "play": "play", "packageCheck": "shippingbox", "pointer": "cursorarrow", "redo": "arrow.uturn.forward",
+  "undo": "arrow.uturn.backward", "tablet": "ipad",
   "reply": "arrowshape.turn.up.left", "ruler": "ruler", "squareCheck": "checkmark.square",
   "thumbsUp": "hand.thumbsup", "trendingUp": "chart.line.uptrend.xyaxis", "x": "xmark",
   "annoyed": "face.dashed", "ban": "nosign", "bellOff": "bell.slash", "bold": "bold",

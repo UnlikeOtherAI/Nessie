@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, type KnowledgePageRecord, type SpaceViewer } from '@nessie/knowledge'
 import { attributionFromActorContext, consumeActorHumanAuthority, type HumanAuthorityAdmission,
   type HumanAuthorityDecision, type HumanAuthorityReceipt } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, parseDocumentPackage, starterWireframe } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, parseDocumentPackage } from '@nessie/schemas'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { openPage } from '../src/mcp/tools/spreadsheet-access.js'
@@ -16,6 +16,7 @@ import { documentPublishTools } from '../src/mcp/tools/document-publish.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { exportDocumentPackage } from '../src/services/document-package-archive.js'
+import { linkedWireframe } from '../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import { memoryFileService } from './support/memory-file-service.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -299,7 +300,7 @@ databaseTest('external MCP transports opaque file versions and preserves origina
 databaseTest('external MCP imports wireframes and edits several package files atomically', async (t) => {
   const { prisma, organizationId, userId, project, space, provider, context, parent,
     call, createFile, readPackage, editPackage } = await documentFixture(t)
-  const wireframe = starterWireframe({ title: 'Orders', home: 'Orders', about: 'Order detail', footer: 'ERP' })
+  const wireframe = linkedWireframe({ title: 'Orders', home: 'Orders', about: 'Order detail', footer: 'ERP' })
   const paths = ['content/pages/home.yaml', 'content/pages/about.yaml', 'content/components/footer.yaml']
   const table = { id: 'orders_table', component: 'table', props: {
     columns: [{ key: 'number', label: 'Order' }, { key: 'customer', label: 'Customer' },

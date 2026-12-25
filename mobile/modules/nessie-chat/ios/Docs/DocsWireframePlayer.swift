@@ -1,6 +1,14 @@
 import NessieUI
 import SwiftUI
 
+/// What a wireframe is drawn from: its package, the routes of the packages beside it, and the files somebody is writing
+/// into it right now.
+struct DocsWireframeReading: Equatable {
+  var body = ""
+  var routes: [String] = []
+  var draft: [DocsDraftFile]?
+}
+
 /// A wireframe while somebody tries it: the page on screen, the pages before it, and what its elements ask.
 @MainActor final class DocsWireframePlayer: ObservableObject {
   @Published private(set) var view: DocsWireframeView?
@@ -12,17 +20,19 @@ import SwiftUI
   @Published private(set) var failed = false
 
   private let screen = UUID().uuidString
-  private var body = ""
-  private var routes: [String] = []
+  private var reading = DocsWireframeReading()
+  private let newest = DocsNewest<DocsWireframeReading>()
   /// Counts what was asked, so that a late answer never covers a newer one.
   private var turn = 0
 
-  /// Reads the package again when it or the packages beside it changed. The page on screen stays.
-  func read(_ body: String, siblings: [String], file: String?) async {
-    guard self.body != body || routes != siblings || view == nil else { return }
-    self.body = body
-    routes = siblings
-    await open(view?.path ?? file)
+  /// Reads the package again when it or the packages beside it changed. The page on screen stays, unless somebody
+  /// begins to write another.
+  func read(_ next: DocsWireframeReading, file: String?) {
+    newest.ask(next) { [weak self] next in
+      guard let self, self.reading != next || self.view == nil else { return }
+      self.reading = next
+      await self.open(self.view?.path ?? file)
+    }
   }
 
   func retry() async { await open(view?.path) }
@@ -40,15 +50,18 @@ import SwiftUI
 
   private func open(_ path: String?) async {
     var request: [String: Any] = [
-      "screen": screen, "action": "openWireframe", "body": body, "siblings": routes,
+      "screen": screen, "action": "openWireframe", "body": reading.body, "siblings": reading.routes,
       "close": docsText("wireframe.close")
     ]
     if let path { request["path"] = path }
+    if let draft = reading.draft { request["draft"] = draft.map { ["path": $0.path, "text": $0.text] } }
     turn += 1
     let mine = turn
     do {
       let next = try await DrawingReader.ask(request, for: DocsWireframeView.self)
       guard mine == turn, !Task.isCancelled else { return }
+      // Too little of the change stands to draw it: what is on screen stays.
+      if next == nil, reading.draft != nil, view != nil { return }
       view = next
       document = next?.document
       failed = next == nil

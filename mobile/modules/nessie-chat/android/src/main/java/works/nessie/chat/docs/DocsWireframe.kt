@@ -78,14 +78,6 @@ internal object DocsWireframeApi {
     fun address(pageId: String, file: String): String =
         docsQuery("/knowledge-base/pages/${segment(pageId)}", "wfPackage" to pageId, "wfFile" to file)
 
-    /** What a new wireframe holds: two pages that lead to each other, made by the code the web makes them with. */
-    suspend fun starter(session: PageSession, title: String): String {
-        val request = JSONObject().put("screen", "").put("action", "startWireframe").put("title", title)
-            .put("home", session.docs("wireframe.home")).put("about", session.docs("wireframe.about"))
-            .put("footer", session.docs("wireframe.footer"))
-        return DrawingReader.ask(request) { it.text("body") }?.ifEmpty { null } ?: throw DrawingFailure()
-    }
-
     /** Cards or lines, for everybody who opens the wireframe. */
     suspend fun style(session: PageSession, page: DocsPage, mode: String) {
         val change = JSONObject().put("type", "set_mode").put("mode", mode)

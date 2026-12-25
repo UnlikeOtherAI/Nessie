@@ -3,6 +3,7 @@ import { activeDraft, writeDraft } from './active-draft.js'
 import { invalidateKnowledgePublication } from './publication-review.js'
 import { assertPackageContent } from './document-package.js'
 import { SPREADSHEET_ENGINE_VERSION } from '@nessie/schemas'
+import { isHtmlFilePage } from './html-source.js'
 import { lockSpreadsheetPage } from './spreadsheet/head.js'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -188,9 +189,13 @@ export const addFileVersionInTransaction = async (
   }
   await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
   const replaced = activeDraft(page, latest)
+  // A person's sitting on a web page is one step: its first save leaves the page it began from to go back to.
+  const beginsSitting = intent !== undefined && isHtmlFilePage(page)
+    && !isOwnOpenVersion(page, latest, { id: input.authorId, type: input.authorType })
   const version = await writeDraft(tx, page, latest, {
     body: projection?.body ?? input.body ?? null,
-    ...(input.retainForRun ? { draftPinned: true } : {}),
+    ...(input.retainForRun || input.keepStep ? { draftPinned: true } : {}),
+    keepReplaced: input.keepStep || beginsSitting,
     bodyRef: null,
     attachmentId: input.attachmentId,
     sourceContentHash: contentHash,

@@ -1,13 +1,15 @@
 import { extractAppStateDefaults, extractPageStateDefaults, parseProject, parseYaml, renderProject } from '@nessie/wireframes'
-import { parseDocumentPackage } from '@nessie/schemas/document-package'
+import { parseDocumentPackage, type DocumentPackage } from '@nessie/schemas/document-package'
 import { STUB, withExternalRoutes } from './external-routes'
 
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
 /** A package drawn by its engine. The web preview and the native apps share it; it needs no browser. */
-export const renderWireframePackage = (body: string, siblingRoutes: readonly string[] = []) => {
-  const content = parseDocumentPackage(body)
+export const renderWireframePackage = (body: string, siblingRoutes: readonly string[] = []) =>
+  renderWireframe(parseDocumentPackage(body), siblingRoutes)
+
+export const renderWireframe = (content: DocumentPackage, siblingRoutes: readonly string[] = []) => {
   const files = Object.fromEntries(Object.entries(content.files).map(([path, source]) => [path.slice(8), source]))
   const parsed = parseProject(files)
   const stands = withExternalRoutes(files, parsed, siblingRoutes)
@@ -34,7 +36,7 @@ export const renderWireframePackage = (body: string, siblingRoutes: readonly str
   return { content, parsed, rendered, routePages, paths, defaultPage, siblingRoutes: new Set(stands.ids) }
 }
 
-export type RenderedWireframe = ReturnType<typeof renderWireframePackage>
+export type RenderedWireframe = ReturnType<typeof renderWireframe>
 
 /** What a page's script starts from: its own route and what the package remembers at first. */
 export const wireframePageContext = (project: RenderedWireframe, pageId: string) => ({

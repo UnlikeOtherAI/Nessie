@@ -236,7 +236,7 @@ internal class DrawnPainter(private val pictures: Map<String, ImageBitmap>, priv
 /** The room of a drawing inside another one. [stretch] fills it and gives up the shape. */
 private fun DrawScope.drawVectorIn(document: NessieVectorDocument, room: Rect, stretch: Boolean) {
     if (room.width <= 0 || room.height <= 0) return
-    val place = VectorMatrix.fit(document.box, room, if (stretch) "none" else null).toMatrix()
+    val place = VectorMatrix.fit(document.box, room, if (stretch) "none" else document.ratio).toMatrix()
     withTransform({
         clipRect(room.left, room.top, room.right, room.bottom)
         transform(place)

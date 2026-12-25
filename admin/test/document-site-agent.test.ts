@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { applyPackageDelta, starterWireframe } from '@nessie/schemas'
+import { applyPackageDelta } from '@nessie/schemas'
+import { linkedWireframe } from '../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import { createFileSiteAgentCapabilities } from '../src/components/features/knowledge/file-site-agent'
 import { createWireframeSiteAgentCapabilities } from '../src/components/features/knowledge/wireframe/wireframe-site-agent'
 
@@ -103,7 +104,7 @@ test('a changed version, permission loss, unmount and cancellation retire file w
 
 test('wireframe tools read scoped source and apply exact atomic edits through the normal owner', async () => {
   const state = { available: true, canWrite: true, revision: 1, path: 'content/pages/home.yaml',
-    document: starterWireframe({ title: 'Site', home: 'Home', about: 'About', footer: 'Footer' }), writes: 0 }
+    document: linkedWireframe({ title: 'Site', home: 'Home', about: 'About', footer: 'Footer' }), writes: 0 }
   const definitions = createWireframeSiteAgentCapabilities({ available: () => state.available,
     canWrite: () => state.canWrite,
     read: () => ({ revision: state.revision, body: JSON.stringify(state.document), path: state.path }),

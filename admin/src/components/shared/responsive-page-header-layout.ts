@@ -6,6 +6,10 @@ export type PageHeaderActionLayout = {
   // narrowed to). `primary` holds the same position for the opposite reason.
   collapse?: 'auto' | 'never'
   primary?: boolean
+  // A menu behind the same three dots as More. Once anything overflows the two
+  // are one: its items stand in More, which takes its place in the row, so it
+  // costs nothing and goes first.
+  foldsIntoMore?: boolean
   priority: number
   width: number
 }
@@ -42,7 +46,8 @@ export const partitionPageHeaderActions = (
   while (actionRowWidth(visible, gap, moreWidth, overflow.size > 0) > availableWidth) {
     const next = visible
       .filter((action) => !action.primary && action.collapse !== 'never')
-      .sort((left, right) => left.priority - right.priority)[0]
+      .sort((left, right) => Number(Boolean(right.foldsIntoMore)) - Number(Boolean(left.foldsIntoMore))
+        || left.priority - right.priority)[0]
     if (!next) break
     overflow.add(next.id)
     visible.splice(visible.findIndex((action) => action.id === next.id), 1)

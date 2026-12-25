@@ -3,7 +3,9 @@ import {
   renderWireframePackage, wireframePageContext, type RenderedWireframe,
 } from '../../../../../admin/src/components/features/knowledge/wireframe/package-render'
 import { wireframePages } from '../../../../../admin/src/components/features/knowledge/wireframe/wireframe-pages'
+import { drawWireframeDraft, isWireframePage, type WireframeDraft } from '../../../../../admin/src/components/features/knowledge/wireframe/draft-render'
 import type { DrawnDocument } from '@nessie/mobile-ui'
+import { parseDocumentPackage, type DocumentPackage } from '@nessie/schemas/document-package'
 import { Cascade } from './cascade'
 import { readHtml, type HtmlDocument } from './html'
 import { copyOf, type State } from './wireframe-state'
@@ -30,6 +32,17 @@ export type WireframeTurn = {
   /** A page of this package that opens now, or the route of another package beside it. */
   page?: string
   sibling?: string
+}
+
+/** A file of the package as somebody is writing it, ahead of its save. */
+export type DraftFile = { path: string; text: string }
+
+/** Where a file was last written: after what it now holds that it did not hold before. */
+const lastWritten = (before: string, now: string): number => {
+  const room = Math.min(before.length, now.length)
+  let same = 0
+  while (same < room && before[before.length - 1 - same] === now[now.length - 1 - same]) same += 1
+  return now.length - same
 }
 
 /** What a page may hold but never needs: nothing in it is run or fetched. */
@@ -68,11 +81,14 @@ export class WireframePlayer {
   private app: State | null = null
   private runtime: WireframeRuntime | null = null
   private cascade: { css: string; width: number; height: number; made: Cascade } | null = null
+  /** A change that is being written: what it started from, how far it is, the files last drawn of it, and its page. */
+  private draft: { saved: DocumentPackage; now: WireframeDraft; drawn?: DocumentPackage['files']; on?: string } | null = null
 
   constructor(private readonly close: string, private readonly now: () => number = Date.now) {}
 
   /** Reads the package and shows one of its files; without a path, the page it starts with. */
   open(body: string, siblings: string[], path?: string): WireframeView {
+    this.draft = null
     if (this.body !== body || this.siblings.join('\n') !== siblings.join('\n') || !this.project) {
       this.project = null
       this.runtime = null
@@ -86,6 +102,35 @@ export class WireframePlayer {
       this.siblings = siblings
     }
     return this.show(path)
+  }
+
+  /**
+   * The package with the files a change has written so far. A page that begins to be written opens; whoever goes to
+   * another one meanwhile stays there. Null while nothing of it can be drawn yet: what is on screen stays.
+   */
+  follow(body: string, siblings: string[], files: DraftFile[], path?: string): WireframeView | null {
+    let draft = this.draft
+    if (!draft) {
+      try {
+        draft = { saved: parseDocumentPackage(body), now: { files: new Map(), at: null, saved: false } }
+      } catch {
+        return null
+      }
+    }
+    const before = (file: DraftFile): string => draft.now.files.get(file.path) ?? draft.saved.files[file.path] ?? ''
+    const last = files.filter(file => before(file) !== file.text).at(-1)
+    const at = last ? { path: last.path, offset: lastWritten(before(last), last.text) } : draft.now.at
+    this.draft = { ...draft, now: { files: new Map(files.map(file => [file.path, file.text])), at, saved: false } }
+    const project = drawWireframeDraft(draft.saved, this.draft.now, siblings, draft.drawn)
+    if (!project) return null
+    this.draft.drawn = project.content.files
+    this.project = project
+    this.pages = wireframePages(project.content.files)
+    // These are not the saved files: opening those reads them again.
+    this.body = ''
+    if (!at || !isWireframePage(at.path) || at.path === draft.on) return this.show(path)
+    this.draft.on = at.path
+    return this.show(at.path)
   }
 
   show(asked?: string): WireframeView {

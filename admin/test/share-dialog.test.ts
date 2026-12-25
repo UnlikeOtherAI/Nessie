@@ -102,6 +102,16 @@ test('the search limit is stated, and it is stated for both levels at once', () 
   assert.match(markup, /Can edit/)
 })
 
+test('a web page is shared with anybody first, and any other document with people first', () => {
+  const order = (markup: string) => [markup.indexOf('Loading link sharing'), markup.indexOf('Add a person')]
+  const [link, person] = order(render({ subjectKind: 'file', title: 'Bakery.html' }))
+  assert.ok(link! >= 0 && link! < person!, 'the public link opens the dialog')
+  for (const props of [{}, { subjectKind: 'file' as const, title: 'Prices.pdf' }]) {
+    const [last, first] = order(render(props))
+    assert.ok(first! >= 0 && first! < last!, 'people come first')
+  }
+})
+
 test('the level control opens on Can view', () => {
   const markup = render()
   // The radiogroup carries the state; "Can edit" is a choice a person makes,

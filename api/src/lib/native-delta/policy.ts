@@ -173,6 +173,7 @@ export const isNativeDeltaEligible = (method: string, rawUrl: string): boolean =
     cleanPath.endsWith('/stream')
     || cleanPath.endsWith('/events')
     || cleanPath.endsWith('/live')
+    || cleanPath.endsWith('/live-draft')
     || cleanPath === '/api/v1/messaging/activity'
     || cleanPath.endsWith('/avatar')
     || cleanPath.endsWith('/download')

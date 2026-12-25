@@ -427,6 +427,8 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
   pageId: string
   versionId: string
   expectedRevision?: number
+  /** One step of a design: the restored content and what it replaces can both be gone back to. */
+  keepStep?: boolean
   releaseAttachment?: (attachmentId: string) => Promise<unknown>
   /** The computer whose folder sync made this write: the change journal's echo key. */
   actorExecutorId?: string | null

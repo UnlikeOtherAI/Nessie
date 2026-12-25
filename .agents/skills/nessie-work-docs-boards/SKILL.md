@@ -21,6 +21,7 @@ description: >-
   - Signed-in links & phone uploads: [mobile document actions](../../../docs/testing/mobile-document-actions.md).
   - Signed-out sharing, live eligibility & revocation: [document public links](../../../docs/standards/document-public-links.md).
   - Received file pills: [shared attachment viewer](../../../docs/testing/attachment-viewer.md).
+  - Designing websites and wireframes with the Web Designer (live draft, Point & ask, undo): [design studio](../../../docs/standards/design-studio.md).
   - WebMCP & MCP editing: [document agent editing](../../../docs/standards/document-agent-editing.md).
 - **Live document streaming:** Taps the model's own tool-call arguments; live lane never touches durable storage; editing is deltas, not rewrites. Read [live document streaming](../../../docs/standards/live-document-streaming.md).
 - **Spreadsheets & team tables:** Per-page locking, canonical identity, engine migrations, import/export, agent resize/format/export, live publication (`test:spreadsheet-publication`) follow [spreadsheets](../../../docs/standards/spreadsheets.md). Tables, team databases, and `table_*` tools follow [team tables](../../../docs/standards/team-tables.md).

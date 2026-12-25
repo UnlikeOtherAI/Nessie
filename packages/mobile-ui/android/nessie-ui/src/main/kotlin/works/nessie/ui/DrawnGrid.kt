@@ -35,8 +35,8 @@ internal fun DrawnLayout.gridWanted(place: DrawnPlace, narrow: Boolean): Float {
     return widths.over(widths.indices, gap)
 }
 
-/** Returns the height of the content. */
-internal fun DrawnLayout.grid(place: DrawnPlace, inner: Float, room: Float?): Float {
+/** Returns the height of the content. Rows share out what a known height, or the least one, leaves over. */
+internal fun DrawnLayout.grid(place: DrawnPlace, inner: Float, room: Float?, least: Float): Float {
     val box = place.box
     val across = box.gapAcross
     val down = box.gapDown
@@ -55,8 +55,8 @@ internal fun DrawnLayout.grid(place: DrawnPlace, inner: Float, room: Float?): Fl
         val have = heights.over(cell.down, down)
         if (tall > have) heights[cell.row + cell.rows - 1] += tall - have
     }
-    if (room != null && heights.isNotEmpty() && box.rowHeights == null) {
-        val more = (room - heights.over(heights.indices, down)) / heights.size
+    if (heights.isNotEmpty() && box.rowHeights == null) {
+        val more = ((room ?: least) - heights.over(heights.indices, down)) / heights.size
         if (more > 0) heights.indices.forEach { heights[it] += more }
     }
     val lefts = widths.starts(across)
@@ -138,7 +138,7 @@ private fun DrawnLayout.contentWidths(
 ): FloatArray {
     val widths = FloatArray(count)
     cells.sortedBy { it.span }.forEach { cell ->
-        val own = wanted(cell.place, narrow) + cell.place.margins(null).across
+        val own = (if (narrow) least(cell.place) else wanted(cell.place, false)) + cell.place.margins(null).across
         val more = (own - widths.over(cell.across, gap)) / cell.span
         if (more > 0) cell.across.forEach { widths[it] += more }
     }

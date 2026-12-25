@@ -2,6 +2,7 @@ import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { collectToolOriginalOutputs } from '../tool-original-output.js'
 import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
+import { buildToolActorContext } from './policy.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './tool-authorization.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { RunInference } from './run-inference.js'
@@ -97,6 +98,7 @@ export const createBuiltinToolExecutor = ({
     subscriptionSecrets: deps.subscriptionSecrets,
     consumedSources: context.consumedSources,
     documentStream: deps.documentStream,
+    pageDrafts: deps.pageDrafts,
     // Collaboration presence: the run's registry (left at its end) and the
     // shared LISTEN connection `kb_page_presence` listens on.
     presence: deps.presence,
@@ -142,6 +144,9 @@ export const createBuiltinToolExecutor = ({
     toolCallId,
     })
   }
+
+  deps.pageDrafts?.bind((toolName, toolCallId) =>
+    buildContext(buildToolActorContext(payload.actorContext, context, toolName), toolCallId))
 
   const execute = (
     toolName: string,

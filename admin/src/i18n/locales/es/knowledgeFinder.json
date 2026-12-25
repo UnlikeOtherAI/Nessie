@@ -408,6 +408,8 @@
   "syncedTo_other": "Sincronizado con {{count}} ordenadores",
   "syncPaused": "Sincronización en pausa en {{name}}",
   "newWireframe": "Nuevo wireframe",
+  "newWebsite": "Nuevo sitio web",
+  "website": "Sitio web",
   "wireframe": "Wireframe",
   "familyWireframe": "Wireframe",
   "bulk": {

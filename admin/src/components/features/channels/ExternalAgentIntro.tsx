@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import { IdentityTile } from '../../primitives/IdentityTile'
+import { ConversationStarters } from '../../shared/ConversationStarters'
 
 // The empty-state for a first-class external-agent DM (DeepSignal, ...): a
 // function-first identity (non-human product glyph + name + one-line
@@ -44,28 +45,8 @@ export const ExternalAgentIntro = ({
       </div>
 
       {identity.conversationStarters.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tx3)]">
-            {t('externalAgent.tryAsking')}
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {identity.conversationStarters.map((prompt) => (
-              <button
-                className={[
-                  'rounded-full border border-[var(--sep)] bg-[var(--overlay-weak)]',
-                  'px-3 py-1.5 text-left text-sm text-[var(--tx)]',
-                  'transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
-                ].join(' ')}
-                key={prompt}
-                onClick={() => onSelectStarter(prompt)}
-                type="button"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ConversationStarters label={t('externalAgent.tryAsking')} onSelect={onSelectStarter}
+          starters={identity.conversationStarters.map((prompt) => ({ label: prompt }))} />
       ) : null}
     </div>
   </div>

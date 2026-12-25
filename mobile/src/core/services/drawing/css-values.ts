@@ -31,6 +31,8 @@ export type Measure = {
   scale: number
   width: number
   height: number
+  /** How wide the nearest box is that its contents are measured by; the window where none is. */
+  container?: number
 }
 
 const isPart = (length: DrawnLength): length is { part: number; plus?: number } =>
@@ -72,6 +74,8 @@ const UNITS: Record<string, (measure: Measure) => number> = {
   ch: measure => measure.font * 0.55, lh: measure => measure.font * 1.2, vw: measure => measure.width / 100,
   vh: measure => measure.height / 100, vmin: measure => Math.min(measure.width, measure.height) / 100,
   vmax: measure => Math.max(measure.width, measure.height) / 100,
+  cqi: measure => (measure.container ?? measure.width) / 100,
+  cqw: measure => (measure.container ?? measure.width) / 100,
 }
 for (const unit of ['vw', 'vh', 'vmin', 'vmax']) {
   for (const kind of ['s', 'l', 'd']) UNITS[kind + unit] = UNITS[unit]!
@@ -183,6 +187,14 @@ const readSum = (text: string, measure: Measure): Term | undefined => {
     else total = sum(Number(total) === 0 ? 0 : total as DrawnLength, typeof next === 'string' ? 0 : times(next, sign))
   }
   return at < words.length ? undefined : total
+}
+
+/** What a length comes to where the whole it is a part of is known. */
+export const lengthAt = (length: DrawnLength | undefined, whole: number): number | undefined => {
+  if (length === undefined || typeof length === 'number') return length
+  if (isPart(length)) return whole * length.part + (length.plus ?? 0)
+  const items = ('least' in length ? length.least : length.most).map(item => lengthAt(item, whole)!)
+  return 'least' in length ? Math.min(...items) : Math.max(...items)
 }
 
 /** A fixed length, or undefined for a part of something. */

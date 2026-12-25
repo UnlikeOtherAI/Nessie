@@ -14,7 +14,9 @@ calculates, so no engine was added to the apps. The contract and what is still m
 Both are read by the app's JavaScript (`mobile/src/core/services/drawing/`), which holds the wireframe engine and
 answers with a drawn document. `NessieDrawnPage` draws it. Nothing in such a page is run.
 
-- A wireframe can be created, tried, restyled (Cards or Lines), shared, commented on and changed with the designer.
+- A website or a wireframe starts from what it is for. The designer is asked as the page is made, and the page is drawn
+  while it is being written ([design studio](../../standards/design-studio.md#platforms)).
+- A wireframe can be tried, restyled (Cards or Lines), shared, commented on and changed with the designer.
 - An HTML file shows its page and its code. The code can be edited, and the designer can change the file.
 - "Edit with agent" opens the person's private conversation with the designer. Messages sent there carry the document
   (`wireframeContext`) and take no files, because the server refuses them. The same conversation opened from the

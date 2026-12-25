@@ -73,6 +73,26 @@ test('the closer rule wins, important ones first, and variables are put in', () 
   assert.equal(first('<p class="last" style="color:#fff">A</p>', css).runs?.[0]?.color, '#008000')
 })
 
+test('a rule in a layer gives way to any rule outside one', () => {
+  const css = '@layer base{#one.note{color:red}p{color:red;font-size:40px}}p{color:#010203}'
+  const [run] = first('<p id="one" class="note">A</p>', css).runs ?? []
+  assert.equal(run?.color, '#010203')
+  assert.equal(run?.size, 40)
+})
+
+test('words sized by their container go by its width, not by the window', () => {
+  const css = '.frame{width:200px;padding:0 20px;box-sizing:border-box;container-type:inline-size}h1{font-size:10cqi}'
+  const inside = first('<div class="frame"><h1>A</h1></div>', css).children?.[0]
+  assert.equal(inside?.runs?.[0]?.size, 16)
+  assert.equal(first('<h1>A</h1>', css).runs?.[0]?.size, 40)
+})
+
+test('a shadow that only draws a line inside the box is that line', () => {
+  assert.deepEqual(first('<p>A</p>', 'p{box-shadow:inset 0 0 0 2px #010203}').outline,
+    { width: 2, color: '#010203', offset: -2 })
+  assert.equal(first('<p>A</p>', 'p{box-shadow:inset 0 2px 8px #010203}').outline, undefined)
+})
+
 test('a heading, a list and a link keep what they mean', () => {
   const heading = first('<h2>Title</h2>')
   assert.equal(heading.role, 'heading')

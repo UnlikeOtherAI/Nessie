@@ -153,7 +153,7 @@ const upload = (name, type, bytes) => post('/api/v1/knowledge/uploads', file(nam
 await step('document', () => post(pages, { title: 'Launch plan', body: DOCUMENT }))
 await step('document with unusual formatting', () => post(pages, { title: 'Unusual notes', body: UNKNOWN }))
 await step('wireframe', () => post(pages, { title: 'Website sketch', kind: 'package', body: JSON.stringify(
-  starterWireframe({ title: 'Website sketch', home: 'Home', about: 'About', footer: 'Shared footer' })) }))
+  starterWireframe({ title: 'Website sketch', home: 'Home' })) }))
 await step('website folder', async () => {
   const site = await post(pages, { title: 'Website', kind: 'folder' })
   const assets = await post(pages, { title: 'assets', kind: 'folder', parentPageId: site.id })
