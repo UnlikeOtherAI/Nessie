@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "T3 starts no longer fail between two computer checks",
+  "changes": [
+    "Starting a T3 coding session from chat works at any time while the computer is online. It used to work only for 30 seconds after each two-minute check of the computer's apps, and otherwise answered that T3 was unavailable.",
+    "When you write to an agent, it can read your machines and T3 setup again."
+  ]
+}

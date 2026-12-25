@@ -1,5 +1,5 @@
 import { allowsExternalTicketLaunch } from '@nessie/executor-manage'
-import { channelInTeamWhere, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, isConversationDelivery, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
 import { devThreadGrantees, DEV_T3_CATALOG_ID } from '@nessie/mcp-manage'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { DEV_SECTION_SCOPE, canUserReadRunDerivedRecord, privateTicketOwnerGrantForActor,
@@ -42,14 +42,16 @@ const setupDenied = (missing: keyof typeof setupRemedies) => new DevThreadDenied
 const liveRun = (ctx: BuiltinToolRuntimeContext) => ctx.prisma.run.findFirst({
   where: { id: ctx.run.id, threadId: ctx.run.threadId, agentId: ctx.agentId, status: 'running',
     cancelRequestedAt: null, agent: { organizationId: ctx.actorContext.tenant.organizationId } },
-  include: { ticketWork: true, agent: true },
+  include: { ticketWork: true, agent: true, triggerDelivery: { select: { source: true, payload: true } } },
 })
 
 type SetupRequester = { userId: string; messageId: string }
 const isSetupTurn = ({ run }: BuiltinToolRuntimeContext, live: NonNullable<Awaited<ReturnType<typeof liveRun>>>,
-  asker: SetupRequester) => !(asker.messageId !== run.messageId || !run.interactive || live.triggerId
+  asker: SetupRequester) => !(asker.messageId !== run.messageId || !run.interactive
+    // A typed message's run names its own receipt; any other trigger is not the person's turn.
+    || ((live.triggerId || live.triggerDeliveryId) && !isConversationDelivery(live.triggerDelivery))
     || live.continuationOfRunId || live.restartOfRunId || run.resumedByUserId
-    || live.triggerDeliveryId || live.delegationInvocationId || live.launchParentRunId
+    || live.delegationInvocationId || live.launchParentRunId
     || (live.principalUserId && live.principalUserId !== asker.userId)
     || (run.batchMessageIds && !run.batchMessageIds.includes(run.messageId)))
 
