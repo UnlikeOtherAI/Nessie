@@ -151,7 +151,7 @@ extension AutoTriggerModel {
 
   private var intro: String {
     if !creating { return adminText("triggers.editor.editDescription", ["type": typeName]) }
-    guard let target else { return adminText("triggers.editor.createDescription") }
+    guard let target = pinned else { return adminText("triggers.editor.createDescription") }
     let workflow = registry.installations.first { $0.id == target.installationID }
     let template = registry.templates.first { $0.id == workflow?["workflowTemplateId"].text }
     let name = target.agentID.isEmpty ? template?["name"].text ?? "" : agent?["name"].text ?? ""
@@ -203,7 +203,7 @@ extension AutoTriggerModel {
         ("agent", adminText("triggers.meta.agent")), ("workflow", adminText("triggers.meta.workflow"))
       ]) { [weak self] kind in self?.change { $0.workflow = kind == "workflow" } })
     }
-    guard target == nil else { return items }
+    guard pinned == nil else { return items }
     if form.workflow {
       items.append(.select(
         "workflow", adminText("triggers.meta.workflow"), form.installationID,

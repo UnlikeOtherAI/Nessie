@@ -89,6 +89,7 @@ import SwiftUI
 
   // MARK: What the form means
 
+  var pinned: AutoTriggerTarget? { target?.locked == true ? target : nil }
   var agent: ChatValue? { form.workflow ? nil : registry.agent(form.agentID) }
   var assistant: Bool { agent?["agentKind"].text == "personal_assistant" }
   var agentName: String { agent.map(AutoTriggerRegistry.agentName) ?? "" }
@@ -105,7 +106,7 @@ import SwiftUI
   var signed: Bool { trigger?["hasWebhookSigningSecret"].yes == true }
 
   var targetPinned: Bool {
-    !creating || target != nil || registry.installations.isEmpty || registry.agents.isEmpty
+    !creating || pinned != nil || registry.installations.isEmpty || registry.agents.isEmpty
   }
 
   var eligibleAgents: [ChatValue] {
@@ -257,7 +258,7 @@ import SwiftUI
   func settle() {
     guard ready else { return }
     var next = form
-    if creating, target == nil {
+    if creating, pinned == nil {
       if registry.installations.isEmpty {
         next.workflow = false
       } else if registry.agents.isEmpty {
@@ -266,9 +267,11 @@ import SwiftUI
     }
     if next.workflow, AutoTriggerForm.agentOnly.contains(next.type) { next.type = "manual" }
     if next.workflow {
-      if !registry.installations.contains(where: { $0.id == next.installationID }), target?.installationID == nil,
-        creating { next.installationID = registry.installations.first?.id ?? "" }
-    } else if target?.agentID.isEmpty ?? true, !eligibleAgents.contains(where: { $0.id == next.agentID }), creating {
+      if creating, pinned?.installationID.isEmpty ?? true,
+        !registry.installations.contains(where: { $0.id == next.installationID }) {
+        next.installationID = registry.installations.first?.id ?? ""
+      }
+    } else if creating, pinned?.agentID.isEmpty ?? true, !eligibleAgents.contains(where: { $0.id == next.agentID }) {
       next.agentID = Self.first(eligibleAgents)
     }
     if next != form { form = next }

@@ -8,6 +8,8 @@ struct AutoTriggerTarget {
   var name = ""
   /// The space, folder and pages a document trigger is opened on.
   var document: AutoDocumentForm?
+  /// The person has nothing to choose: it was opened from that very agent or workflow.
+  var locked = true
 
   static func installation(_ id: String) -> AutoTriggerTarget { AutoTriggerTarget(installationID: id) }
   static func agent(_ id: String) -> AutoTriggerTarget { AutoTriggerTarget(agentID: id) }
