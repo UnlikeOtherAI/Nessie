@@ -31224,16 +31224,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/actions-dark.webp",
-            "sha256": "093a1d188366e7a2",
-            "bytes": 73402,
+            "sha256": "6258c533f002b64d",
+            "bytes": 75184,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/actions-light.webp",
-            "sha256": "e9f6d7192c49ddae",
-            "bytes": 77498,
+            "sha256": "2b32fb5441f47bb0",
+            "bytes": 80570,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31242,16 +31242,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/actions-dark.webp",
-            "sha256": "58050818ae37bf58",
-            "bytes": 45954,
+            "sha256": "b78e7c1271252fbf",
+            "bytes": 46758,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/actions-light.webp",
-            "sha256": "de119fb17e2731ac",
-            "bytes": 47842,
+            "sha256": "1bd30d1d6ba68c47",
+            "bytes": 49256,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31302,16 +31302,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/charts-dark.webp",
-            "sha256": "7ff211d5357f345a",
-            "bytes": 214250,
+            "sha256": "d0b2ed743e82561c",
+            "bytes": 221528,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/charts-light.webp",
-            "sha256": "38e16479ba37af8a",
-            "bytes": 233618,
+            "sha256": "611a2cdea9ba266a",
+            "bytes": 240872,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31320,16 +31320,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/charts-dark.webp",
-            "sha256": "e697ae61b400e4ff",
-            "bytes": 168184,
+            "sha256": "ef8885a56ccb13f7",
+            "bytes": 171260,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/charts-light.webp",
-            "sha256": "66d42888ae356173",
-            "bytes": 181578,
+            "sha256": "bf5a5135ac77ce3b",
+            "bytes": 184468,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31380,16 +31380,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/containers-dark.webp",
-            "sha256": "1e58c4da7b64dcf0",
-            "bytes": 204446,
+            "sha256": "32c73e7e67782268",
+            "bytes": 219256,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/containers-light.webp",
-            "sha256": "1367fad6f365b251",
-            "bytes": 216768,
+            "sha256": "c1d8fc8ff530cc5c",
+            "bytes": 233364,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31398,16 +31398,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/containers-dark.webp",
-            "sha256": "609851a84d558c96",
-            "bytes": 138660,
+            "sha256": "784f2e27d367d188",
+            "bytes": 144264,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/containers-light.webp",
-            "sha256": "8b8f09e8607338a8",
-            "bytes": 144258,
+            "sha256": "833afeb025287a2e",
+            "bytes": 152232,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31458,16 +31458,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/conversation-dark.webp",
-            "sha256": "af38b0d825f50a17",
-            "bytes": 118192,
+            "sha256": "8620ab43df51964c",
+            "bytes": 119896,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/conversation-light.webp",
-            "sha256": "3fc66923c4669f6a",
-            "bytes": 125176,
+            "sha256": "8dc7cc3a75b16b87",
+            "bytes": 128660,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31476,16 +31476,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/conversation-dark.webp",
-            "sha256": "c72f09cd4e7818de",
-            "bytes": 71788,
+            "sha256": "6152b541553d114b",
+            "bytes": 72642,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/conversation-light.webp",
-            "sha256": "c8c8006879604881",
-            "bytes": 75208,
+            "sha256": "3ddc4ebba476d41f",
+            "bytes": 76194,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31536,16 +31536,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-chat-actions-dark.webp",
-            "sha256": "0772d67524494d03",
-            "bytes": 53948,
+            "sha256": "9f2d087fdb31068d",
+            "bytes": 54238,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-chat-actions-light.webp",
-            "sha256": "06e25eae9852d930",
-            "bytes": 57080,
+            "sha256": "d9ad772518dfad6b",
+            "bytes": 58566,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31554,16 +31554,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-chat-actions-dark.webp",
-            "sha256": "df95fa605d225cb5",
-            "bytes": 40980,
+            "sha256": "33c31ab0ff782cfd",
+            "bytes": 41344,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-chat-actions-light.webp",
-            "sha256": "095d0e8c107703fa",
-            "bytes": 43168,
+            "sha256": "7b61a5e94f4284d7",
+            "bytes": 43856,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31614,16 +31614,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-conversation-dark.webp",
-            "sha256": "97e2eb91f5267986",
-            "bytes": 43432,
+            "sha256": "bae5ee6027867038",
+            "bytes": 44044,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-conversation-light.webp",
-            "sha256": "8aba332f2596826b",
-            "bytes": 45928,
+            "sha256": "d999564613d3a497",
+            "bytes": 47206,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31632,16 +31632,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-conversation-dark.webp",
-            "sha256": "5c2df16150449386",
-            "bytes": 27508,
+            "sha256": "15078d5d89bee0e7",
+            "bytes": 27696,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-conversation-light.webp",
-            "sha256": "a5b823c29e47edbf",
-            "bytes": 29094,
+            "sha256": "cff1f8a6a7a19d56",
+            "bytes": 29586,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31692,16 +31692,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-dashboard-dark.webp",
-            "sha256": "06e528861905057e",
-            "bytes": 36162,
+            "sha256": "b4fd3d61156103a7",
+            "bytes": 36710,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-dashboard-light.webp",
-            "sha256": "9cdb981adbdd5133",
-            "bytes": 38090,
+            "sha256": "c2b8e844f4fedeef",
+            "bytes": 39382,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31710,16 +31710,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-dashboard-dark.webp",
-            "sha256": "e62b8343601d67e6",
-            "bytes": 27496,
+            "sha256": "7e74215e549e0408",
+            "bytes": 28098,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-dashboard-light.webp",
-            "sha256": "e1d67c50f6603b86",
-            "bytes": 29222,
+            "sha256": "80f48bbf55364305",
+            "bytes": 30192,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31770,16 +31770,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-detail-dark.webp",
-            "sha256": "6704b5fcb2618eb6",
-            "bytes": 36538,
+            "sha256": "83737c0c529e5590",
+            "bytes": 37050,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-detail-light.webp",
-            "sha256": "3600bbbda398d216",
-            "bytes": 39254,
+            "sha256": "b45ae6810e2dd629",
+            "bytes": 40602,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31788,16 +31788,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-detail-dark.webp",
-            "sha256": "883559c378fc2d95",
-            "bytes": 28484,
+            "sha256": "2b0af577c16c503b",
+            "bytes": 28964,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-detail-light.webp",
-            "sha256": "3c0ca2804e36edaa",
-            "bytes": 30586,
+            "sha256": "681f7f80443f2a0b",
+            "bytes": 31796,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31848,16 +31848,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-email-dark.webp",
-            "sha256": "e377cdc388c3769d",
-            "bytes": 36744,
+            "sha256": "17e5506316209b11",
+            "bytes": 36910,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-email-light.webp",
-            "sha256": "37a174a07f72a08c",
-            "bytes": 39230,
+            "sha256": "2ed891d2c8654ae2",
+            "bytes": 40032,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31866,16 +31866,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-email-dark.webp",
-            "sha256": "c526193a9053c6ec",
-            "bytes": 23836,
+            "sha256": "33bc6c9f08b1e001",
+            "bytes": 23866,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-email-light.webp",
-            "sha256": "59c729cd0760d580",
-            "bytes": 25406,
+            "sha256": "6a7eb068022df50a",
+            "bytes": 25586,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31926,16 +31926,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-form-dark.webp",
-            "sha256": "c1822e121d511a64",
-            "bytes": 19758,
+            "sha256": "6a66f692319325ed",
+            "bytes": 19798,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-form-light.webp",
-            "sha256": "4f6754ef0466a11c",
-            "bytes": 20412,
+            "sha256": "95c5628d10fb48b2",
+            "bytes": 20814,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -31944,16 +31944,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-form-dark.webp",
-            "sha256": "48b72589a6e04e56",
-            "bytes": 14322,
+            "sha256": "7343986e4ff2a818",
+            "bytes": 14372,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-form-light.webp",
-            "sha256": "fcfa69cfb00aa3e7",
-            "bytes": 14806,
+            "sha256": "432a050037235af0",
+            "bytes": 14786,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32004,16 +32004,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-list-dark.webp",
-            "sha256": "1b7e0c66f87bfe7e",
-            "bytes": 59824,
+            "sha256": "3f15fa7b1ff1dc2f",
+            "bytes": 60360,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-list-light.webp",
-            "sha256": "51c148659a3bfd49",
-            "bytes": 64294,
+            "sha256": "f5d556a94be813bd",
+            "bytes": 66174,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32022,16 +32022,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-list-dark.webp",
-            "sha256": "7f0041490a6ae183",
-            "bytes": 38256,
+            "sha256": "90ed65583654af1e",
+            "bytes": 38578,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-list-light.webp",
-            "sha256": "331ae62824748e92",
-            "bytes": 40978,
+            "sha256": "26ada663932039a4",
+            "bytes": 42002,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32082,16 +32082,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-overlay-states-dark.webp",
-            "sha256": "d4eeb66d86742241",
-            "bytes": 48878,
+            "sha256": "5d9f4259884d2416",
+            "bytes": 49576,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-overlay-states-light.webp",
-            "sha256": "063dae1ae4772893",
-            "bytes": 52116,
+            "sha256": "848d13bcfe652a1b",
+            "bytes": 54012,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32100,16 +32100,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-overlay-states-dark.webp",
-            "sha256": "703ea7d4f07f417e",
-            "bytes": 30798,
+            "sha256": "cf280f11b40e5406",
+            "bytes": 31066,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-overlay-states-light.webp",
-            "sha256": "0078af7b9f09747c",
-            "bytes": 32152,
+            "sha256": "8cfd4d93ebd4f6e4",
+            "bytes": 33244,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32160,16 +32160,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-overlays-dark.webp",
-            "sha256": "e55c4e1ffd007135",
-            "bytes": 19342,
+            "sha256": "a74619f1407a5c2c",
+            "bytes": 19706,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-overlays-light.webp",
-            "sha256": "d525085ab14e7c75",
-            "bytes": 21114,
+            "sha256": "a756270d0259c6aa",
+            "bytes": 21866,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32178,16 +32178,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-overlays-dark.webp",
-            "sha256": "05fcf922ef4502d7",
-            "bytes": 13770,
+            "sha256": "29e2219b2133e5dc",
+            "bytes": 13896,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-overlays-light.webp",
-            "sha256": "9b50cf907e06cd21",
-            "bytes": 14876,
+            "sha256": "472d1290fb528501",
+            "bytes": 15266,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32238,16 +32238,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-settings-dark.webp",
-            "sha256": "50c7f060e92e0b6d",
-            "bytes": 35020,
+            "sha256": "6bf59dbb81340117",
+            "bytes": 35614,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-settings-light.webp",
-            "sha256": "f77ce7691c321b28",
-            "bytes": 37548,
+            "sha256": "287d24cbde42ce3d",
+            "bytes": 38690,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32256,16 +32256,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-settings-dark.webp",
-            "sha256": "838b613134cbd7bc",
-            "bytes": 22808,
+            "sha256": "fef2936bf2374dcf",
+            "bytes": 22996,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-settings-light.webp",
-            "sha256": "3cccb2dce6194355",
-            "bytes": 24342,
+            "sha256": "f51c5913634d6c94",
+            "bytes": 25500,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32316,16 +32316,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-setup-dark.webp",
-            "sha256": "171b9b816fffbfc7",
-            "bytes": 38944,
+            "sha256": "8f4c93d27949949e",
+            "bytes": 39488,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-setup-light.webp",
-            "sha256": "b635e8cb0a5b93cd",
-            "bytes": 41514,
+            "sha256": "26d722e2d6fef8a1",
+            "bytes": 42742,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32334,16 +32334,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-setup-dark.webp",
-            "sha256": "f372fe558cb6151d",
-            "bytes": 26008,
+            "sha256": "4f9ceab509647a39",
+            "bytes": 26428,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-setup-light.webp",
-            "sha256": "52214dc8c4a94d4d",
-            "bytes": 27420,
+            "sha256": "137a9d35a4d6da6b",
+            "bytes": 28424,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32394,16 +32394,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-table-dark.webp",
-            "sha256": "a2db5f909ad5f173",
-            "bytes": 47274,
+            "sha256": "015559ee6dddb152",
+            "bytes": 47754,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-table-light.webp",
-            "sha256": "d7652e7c5bcb2a73",
-            "bytes": 50338,
+            "sha256": "1c101d69f1507e9e",
+            "bytes": 51496,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32412,16 +32412,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-table-dark.webp",
-            "sha256": "821e990bccd2fb9d",
-            "bytes": 30654,
+            "sha256": "2a2f91d62a0ac12b",
+            "bytes": 30766,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-table-light.webp",
-            "sha256": "024b2312d4cb1335",
-            "bytes": 32274,
+            "sha256": "f31795669ffb2b28",
+            "bytes": 33090,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32472,16 +32472,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-workflow-dark.webp",
-            "sha256": "507943a9c4d6a052",
-            "bytes": 29940,
+            "sha256": "c2d1daa9e7233b86",
+            "bytes": 29928,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-workflow-light.webp",
-            "sha256": "dff9ad2c2e6fe058",
-            "bytes": 31486,
+            "sha256": "cd27eb417010ede6",
+            "bytes": 31896,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32490,16 +32490,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-workflow-dark.webp",
-            "sha256": "2096774d3f73e84e",
-            "bytes": 20160,
+            "sha256": "c75d38b4e4c85565",
+            "bytes": 20568,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-workflow-light.webp",
-            "sha256": "9d0cff376caf6977",
-            "bytes": 21320,
+            "sha256": "034b09fb1ef9eced",
+            "bytes": 21702,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32550,16 +32550,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/foundations-dark.webp",
-            "sha256": "7cb5e79d383a025f",
-            "bytes": 373510,
+            "sha256": "37d91155ee2ba3da",
+            "bytes": 394708,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/foundations-light.webp",
-            "sha256": "4641c917fc9d1915",
-            "bytes": 409940,
+            "sha256": "18dd9dda5d4d8b51",
+            "bytes": 431094,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32568,16 +32568,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/foundations-dark.webp",
-            "sha256": "5d08fdfe7f414e4c",
-            "bytes": 236980,
+            "sha256": "f097346b670cb9de",
+            "bytes": 245396,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/foundations-light.webp",
-            "sha256": "b944b89512f71611",
-            "bytes": 255682,
+            "sha256": "a187489a7824e4d7",
+            "bytes": 261352,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32628,16 +32628,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/inputs-dark.webp",
-            "sha256": "388c1f5a941805c1",
-            "bytes": 184956,
+            "sha256": "48cf0aaa00f4f7ba",
+            "bytes": 193402,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/inputs-light.webp",
-            "sha256": "89eabf753e95c8d5",
-            "bytes": 199246,
+            "sha256": "2d7b9bc115103979",
+            "bytes": 205700,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32646,16 +32646,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/inputs-dark.webp",
-            "sha256": "3e094e96ed038e7c",
-            "bytes": 116316,
+            "sha256": "dd30666ce04be463",
+            "bytes": 120840,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/inputs-light.webp",
-            "sha256": "1f07a2990a12acd6",
-            "bytes": 122920,
+            "sha256": "92c26d6eaba5c93c",
+            "bytes": 127092,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32706,16 +32706,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/lists-dark.webp",
-            "sha256": "5c6e2b18f0595dae",
-            "bytes": 158076,
+            "sha256": "b605d7287bc3caaa",
+            "bytes": 165830,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/lists-light.webp",
-            "sha256": "58d67fa84f7feb01",
-            "bytes": 169840,
+            "sha256": "fefb721e220f4824",
+            "bytes": 180106,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32724,16 +32724,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/lists-dark.webp",
-            "sha256": "1b1fc32ea0987fdb",
-            "bytes": 99686,
+            "sha256": "b4b495d632f3d33f",
+            "bytes": 101328,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/lists-light.webp",
-            "sha256": "e3d3725c1b87ec53",
-            "bytes": 105704,
+            "sha256": "e55fbc0de662e108",
+            "bytes": 108514,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32784,16 +32784,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/marks-dark.webp",
-            "sha256": "12999a02c85fa65d",
-            "bytes": 110994,
+            "sha256": "5831e6b99c4afe46",
+            "bytes": 113086,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/marks-light.webp",
-            "sha256": "062886c45426f1ba",
-            "bytes": 115842,
+            "sha256": "743e5d443887e46f",
+            "bytes": 120944,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32802,16 +32802,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/marks-dark.webp",
-            "sha256": "cabef1007228b340",
-            "bytes": 68046,
+            "sha256": "8279a9bec8bee048",
+            "bytes": 69328,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/marks-light.webp",
-            "sha256": "59f7cb6e74c6d5bf",
-            "bytes": 70420,
+            "sha256": "fa46eb325c9c5298",
+            "bytes": 72884,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32862,16 +32862,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/screens-dark.webp",
-            "sha256": "25e88b9fc0cdf341",
-            "bytes": 163066,
+            "sha256": "407570ffee117fb2",
+            "bytes": 171210,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/screens-light.webp",
-            "sha256": "0db098f04fefa464",
-            "bytes": 171936,
+            "sha256": "453cc66b64f22383",
+            "bytes": 180134,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32880,16 +32880,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/screens-dark.webp",
-            "sha256": "227dd70f6368d2eb",
-            "bytes": 103556,
+            "sha256": "74381b8cc47422ea",
+            "bytes": 107068,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/screens-light.webp",
-            "sha256": "eeb84a76fed64ad0",
-            "bytes": 107754,
+            "sha256": "290b5b9ca6a2c8f1",
+            "bytes": 111372,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32940,16 +32940,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/states-dark.webp",
-            "sha256": "f1626665964b847e",
-            "bytes": 93636,
+            "sha256": "cded1290854d4870",
+            "bytes": 94310,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/states-light.webp",
-            "sha256": "4026088a06fba227",
-            "bytes": 99420,
+            "sha256": "fe1e5c91d41fb145",
+            "bytes": 102296,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -32958,16 +32958,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/states-dark.webp",
-            "sha256": "b15a46d12c78b694",
-            "bytes": 57170,
+            "sha256": "9811f1bfe888c7d8",
+            "bytes": 58378,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/states-light.webp",
-            "sha256": "97d0705f98dc10df",
-            "bytes": 60540,
+            "sha256": "7ae4f2ec3379d9f1",
+            "bytes": 62464,
             "capturedVisualHash": "5fc04890d3653ee2",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
