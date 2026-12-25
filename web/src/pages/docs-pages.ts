@@ -19,6 +19,7 @@ import {
 import { ContactFormsGuidePage } from './contact-forms-guide'
 import { CtoEngineeringGuidePage } from './cto-engineering-guide'
 import { DashboardsGuidePage } from './dashboards-guide'
+import { DeepwaterGuidePage } from './deepwater-guide'
 import { DevelopmentGuidePage } from './development-guide'
 import { DevGuidePage } from './dev-guide'
 import { DocumentsPage } from './documents'
@@ -82,6 +83,7 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/folder-sync', 'folderSync', FolderSyncPage, 'documents', { docsParent: '/docs/documents' }),
   docsGuide('/docs/spreadsheets', 'spreadsheets', SpreadsheetsPage, 'documents'),
   docsGuide('/docs/tables', 'tablesGuide', TablesGuidePage, 'documents'),
+  docsGuide('/docs/deepwater', 'deepwaterGuide', DeepwaterGuidePage, 'documents'),
 
   // Clients
   docsGuide('/docs/clients', 'docsClients', ClientsGuidePage, 'clients'),

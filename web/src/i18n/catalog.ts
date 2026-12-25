@@ -32,6 +32,7 @@ import type contact from './locales/en-gb/contact.json'
 import type contactFormsGuide from './locales/en-gb/contactFormsGuide.json'
 import type crm from './locales/en-gb/crm.json'
 import type ctoEngineeringGuide from './locales/en-gb/ctoEngineeringGuide.json'
+import type deepwaterGuide from './locales/en-gb/deepwaterGuide.json'
 import type emailAddressesGuide from './locales/en-gb/emailAddressesGuide.json'
 import type financeAgents from './locales/en-gb/financeAgents.json'
 import type financeBank from './locales/en-gb/financeBank.json'
@@ -120,6 +121,7 @@ export type Catalogs = {
   contactFormsGuide: typeof contactFormsGuide
   crm: typeof crm
   ctoEngineeringGuide: typeof ctoEngineeringGuide
+  deepwaterGuide: typeof deepwaterGuide
   emailAddressesGuide: typeof emailAddressesGuide
   financeAgents: typeof financeAgents
   financeBank: typeof financeBank

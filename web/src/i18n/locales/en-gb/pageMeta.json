@@ -392,6 +392,11 @@
       "navLabel": "Contact forms",
       "title": "Take messages with a contact form",
       "summary": "Build a contact form for your website and read the messages people send through it."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Research with DeepWater",
+      "title": "Research a question with DeepWater",
+      "summary": "Agree what to research with DeepWater, follow its progress, then read the report and check its sources in Documents."
     }
   }
 }
