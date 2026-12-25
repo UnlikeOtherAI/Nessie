@@ -517,6 +517,21 @@
       "navLabel": "Models and cost",
       "title": "Choose AI model levels and control cost",
       "summary": "Compare model levels, limit the expensive ones, set an agent’s level and see what was used."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Connect a computer",
+      "title": "Connect a Nessie Computer and let an agent use it",
+      "summary": "Install Nessie Computer on a Mac or Windows PC, let one agent use it, and see the file the agent drafts there."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Code a ticket with an agent",
+      "title": "Have an agent write code for a ticket",
+      "summary": "Write a ticket, have an agent start a coding session on your computer, follow it, and review the pull request."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Run your own AI model",
+      "title": "Run an agent on a model on your own computer",
+      "summary": "Run a small model with Ollama on your own computer, choose it for one agent, and check that your computer wrote the answer."
     }
   }
 }

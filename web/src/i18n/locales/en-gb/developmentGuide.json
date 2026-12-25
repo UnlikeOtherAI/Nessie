@@ -75,7 +75,7 @@
       "Describe the task under <strong>What should the coding agent do?</strong> and press <strong>Start</strong>.",
       "The dialog shows <strong>Starting the session on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it."
     ],
-    "assistant": "Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. If the coding session needs approval or Nessie cannot tell whether it started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
+    "assistant": "Choose the Personal Assistant’s model under its <strong>About → Model</strong>. If that model runs on a local host, check that the host is online. If the coding session needs approval or Nessie cannot tell whether it started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
     "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request. If the computer can’t open the folder, correct the subfolder or choose another folder and start again."
   },
   "answer": {

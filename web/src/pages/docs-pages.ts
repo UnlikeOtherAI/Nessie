@@ -44,6 +44,8 @@ import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
 import { FirstAgentTutorialPage } from './first-agent-tutorial'
 import { FirstBooksTutorialPage } from './first-books-tutorial'
 import { FirstChannelTutorialPage } from './first-channel-tutorial'
+import { FirstCodingTicketTutorialPage } from './first-coding-ticket-tutorial'
+import { FirstComputerTutorialPage } from './first-computer-tutorial'
 import { FirstCustomerTutorialPage } from './first-customer-tutorial'
 import { FirstInvoiceTutorialPage } from './first-invoice-tutorial'
 import { FirstKnowledgeSpaceTutorialPage } from './first-knowledge-space-tutorial'
@@ -60,6 +62,7 @@ import { LocalModelsGuidePage } from './local-models-guide'
 import { McpPage } from './mcp'
 import { Microsoft365GuidePage } from './microsoft-365-guide'
 import { ModelsAndCostTutorialPage } from './models-and-cost-tutorial'
+import { OwnAiModelTutorialPage } from './own-ai-model-tutorial'
 import { docsGuide, type Page } from './page'
 import { PeopleGuidePage } from './people-guide'
 import { PersonalAssistantGuidePage } from './personal-assistant-guide'
@@ -93,6 +96,9 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/first-newsletter', 'firstNewsletterTutorial', FirstNewsletterTutorialPage, 'tutorials'),
   docsGuide('/docs/first-invoice', 'firstInvoiceTutorial', FirstInvoiceTutorialPage, 'tutorials'),
   docsGuide('/docs/first-books', 'firstBooksTutorial', FirstBooksTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-computer', 'firstComputerTutorial', FirstComputerTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-coding-ticket', 'firstCodingTicketTutorial', FirstCodingTicketTutorialPage, 'tutorials'),
+  docsGuide('/docs/own-ai-model', 'ownAiModelTutorial', OwnAiModelTutorialPage, 'tutorials'),
   docsGuide('/docs/connect-ai-app', 'connectAiAppTutorial', ConnectAiAppTutorialPage, 'tutorials'),
   docsGuide('/docs/models-and-cost', 'modelsAndCostTutorial', ModelsAndCostTutorialPage, 'tutorials'),
 

@@ -52,6 +52,8 @@ import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
 import type firstAgentTutorial from './locales/en-gb/firstAgentTutorial.json'
 import type firstBooksTutorial from './locales/en-gb/firstBooksTutorial.json'
 import type firstChannelTutorial from './locales/en-gb/firstChannelTutorial.json'
+import type firstCodingTicketTutorial from './locales/en-gb/firstCodingTicketTutorial.json'
+import type firstComputerTutorial from './locales/en-gb/firstComputerTutorial.json'
 import type firstCustomerTutorial from './locales/en-gb/firstCustomerTutorial.json'
 import type firstInvoiceTutorial from './locales/en-gb/firstInvoiceTutorial.json'
 import type firstKnowledgeSpaceTutorial from './locales/en-gb/firstKnowledgeSpaceTutorial.json'
@@ -62,6 +64,7 @@ import type firstTeamTutorial from './locales/en-gb/firstTeamTutorial.json'
 import type firstWorkflowTutorial from './locales/en-gb/firstWorkflowTutorial.json'
 import type googleWorkspaceGuide from './locales/en-gb/googleWorkspaceGuide.json'
 import type modelsAndCostTutorial from './locales/en-gb/modelsAndCostTutorial.json'
+import type ownAiModelTutorial from './locales/en-gb/ownAiModelTutorial.json'
 import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
 import type scheduledAgentTutorial from './locales/en-gb/scheduledAgentTutorial.json'
@@ -165,6 +168,8 @@ export type Catalogs = {
   firstAgentTutorial: typeof firstAgentTutorial
   firstBooksTutorial: typeof firstBooksTutorial
   firstChannelTutorial: typeof firstChannelTutorial
+  firstCodingTicketTutorial: typeof firstCodingTicketTutorial
+  firstComputerTutorial: typeof firstComputerTutorial
   firstCustomerTutorial: typeof firstCustomerTutorial
   firstInvoiceTutorial: typeof firstInvoiceTutorial
   firstKnowledgeSpaceTutorial: typeof firstKnowledgeSpaceTutorial
@@ -175,6 +180,7 @@ export type Catalogs = {
   firstWorkflowTutorial: typeof firstWorkflowTutorial
   googleWorkspaceGuide: typeof googleWorkspaceGuide
   modelsAndCostTutorial: typeof modelsAndCostTutorial
+  ownAiModelTutorial: typeof ownAiModelTutorial
   personalAssistant: typeof personalAssistant
   phoneNumbersGuide: typeof phoneNumbersGuide
   scheduledAgentTutorial: typeof scheduledAgentTutorial
