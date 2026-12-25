@@ -114,12 +114,12 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (!writer || writer.pendingTurn) throw new Error('Reconcile the original writer first.')
       await admission()
       const page = await confirmWorkspace()
-      if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r => r.startedAt
-        && r.runId === writer.lastRunId && r.status === 'completed')) throw new Error('Wait for the writer to finish.')
+      const working = page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r =>
+        r.startedAt && r.runId === writer.lastRunId && r.status === 'completed')
       return publishTicket(prisma, writer, link, input, readRoutes, async () => {
         await revalidate()
         await admission()
-      })
+      }, undefined, working)
     }
     case 'dev_thread_read': {
       const page = linkArgs.extend({ limit: z.number().int().min(1).max(100).default(50), before: z.string().optional(),

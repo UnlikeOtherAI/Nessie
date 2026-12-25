@@ -109,6 +109,20 @@ export async function endedWriter(db: Db, writer: TicketWriter, link: DevThreadL
   }
 }
 
+/** The newest session of this ticket that ended, if `dev_thread_read` would still open it. */
+export async function readableEndedSession(db: Db,
+  where: { workId: string; taskId: string; teamId: string; agentId: string }) {
+  const last = await db.devTicketWriter.findFirst({ where: { ...where, source: 't3', sessionId: { not: null },
+    withdrawnAt: { not: null } }, orderBy: { createdAt: 'desc' }, select: { id: true } })
+  const writer = last && await readWriter(db, last.id)
+  const link = last && await db.devThreadLink.findUnique({ where: { id: last.id } })
+  if (!writer || !link) return undefined
+  return endedWriter(db, writer, link).then(() => writer.id, error => {
+    if (error instanceof WriterWithdrawn) return undefined
+    throw error
+  })
+}
+
 /** A parked assignment retains exclusivity but still loses a withdrawn grant.
  * This narrower check never authorizes a new tool call or result. */
 export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader) {

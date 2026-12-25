@@ -310,7 +310,8 @@ dbTest('initial provisioning creates unpublished bundles once and preserves edit
 })
 
 dbTest('approval publishes a version its check could not decide, and never one with a hazard', async () => {
-  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = randomUUID()
+  // A longer slug looks like an encoded blob to the detectors.
+  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = randomUUID().slice(0, 8)
   const ids: { skill?: string; category?: string } = {}
   try {
     await prisma.user.create({ data: { id: actorId, email: `${actorId}@skill.test`, displayName: 'Operator',
