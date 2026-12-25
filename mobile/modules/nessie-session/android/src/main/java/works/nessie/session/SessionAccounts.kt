@@ -21,6 +21,12 @@ internal suspend fun SessionCore.bootstrap(input: BootstrapInput): SessionOutcom
         .put("displayName", input.displayName).put("email", input.email).put("password", input.password), false)
 }.await()
 
+/** The password of an installation that keeps its own accounts. No other server accepts one. */
+internal suspend fun SessionCore.signInWithPassword(input: PasswordInput, addAccount: Boolean): SessionOutcome =
+    enqueue {
+        signIn("/api/auth/session", JSONObject().put("email", input.email).put("password", input.password), addAccount)
+    }.await()
+
 /** Signs in with a one-off code made on another device. */
 internal suspend fun SessionCore.redeemCode(code: String): SessionOutcome = enqueue {
     signIn("/api/auth/debug-login/redeem", JSONObject().put("token", code), false)

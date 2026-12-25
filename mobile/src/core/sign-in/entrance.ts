@@ -15,7 +15,7 @@ import type { SignInIntent } from './intent'
 import { landingOf, requestTeam, settleNewTeam, type NewTeam } from './new-team'
 import { endedReason, problemOf, reasonOf, type SignInProblem } from './problems'
 
-export type EntranceHost = Omit<SignInHost, 'exchange' | 'session' | 'arrived' | 'failed' | 'fetch'>
+export type EntranceHost = Omit<SignInHost, 'exchange' | 'signInWithPassword' | 'session' | 'arrived' | 'failed' | 'fetch'>
   & BrowserEntryHost & { app: 'nessie' | 'family' }
 
 /** The parts of the core that entering an account or a team needs. */
@@ -88,6 +88,7 @@ export class Entrance {
     this.flow = new SignInFlow({
       ...host,
       exchange: (exchange, addAccount) => this.attached().store.exchange(exchange, addAccount),
+      signInWithPassword: (input, addAccount) => this.attached().store.signInWithPassword(input, addAccount),
       session: () => this.sessionKnown(),
       arrived: (intent, session) => this.arrived(intent, session),
       failed: problem => this.failed(problem),

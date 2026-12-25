@@ -17,7 +17,8 @@
     "continueFailed": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Bitte erneut anmelden.",
     "ended": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren.",
     "language": "Sprache",
-    "documentation": "Dokumentation"
+    "documentation": "Dokumentation",
+    "local": "Lokale Entwicklung"
   },
   "reasons": {
     "cancelled": "Die Anmeldung wurde abgebrochen.",
@@ -32,6 +33,7 @@
     "accessUnverified": "Sie wurden abgemeldet, weil UnlikeOtherAI, der Dienst, über den Sie sich anmelden, Ihren Zugriff auf dieses Team nicht bestätigen konnte. Melden Sie sich erneut an, um fortzufahren.",
     "deactivated": "Ihr Zugriff auf diese Organisation wurde deaktiviert. Bitten Sie einen ihrer Inhaber oder Administratoren, ihn wieder zu aktivieren, oder melden Sie sich mit einem anderen Konto an.",
     "membershipEnded": "UnlikeOtherAI, der Dienst, über den Sie sich anmelden, führt Sie nicht mehr als Mitglied dieser Organisation. Falls das ein Irrtum ist, wenden Sie sich an einen ihrer Inhaber oder Administratoren, oder melden Sie sich erneut an, um eine andere Organisation zu öffnen.",
+    "credentials": "E-Mail-Adresse oder Passwort ungültig.",
     "accountLimit": "Melden Sie sich auf diesem Gerät von einem Konto ab, um ein weiteres hinzuzufügen.",
     "accountConflict": "Diese Anmeldung passt nicht zu dem Nessie-Konto, das wir für dich haben. Wende dich an den Support, damit er das behebt.",
     "roleUnknown": "Nessie kennt deine Rolle in dieser Organisation nicht. Bitte einen Inhaber oder Administrator, sie zu ändern.",

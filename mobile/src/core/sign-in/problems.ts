@@ -5,7 +5,7 @@ import { ReadRefusedError } from '../navigation/read'
 export type SignInReason =
   | 'cancelled' | 'expired' | 'unconfirmed' | 'failed' | 'offline' | 'limited' | 'unavailable'
   | 'accessDenied' | 'accessUnavailable' | 'accessUnverified' | 'deactivated' | 'membershipEnded'
-  | 'accountLimit' | 'accountConflict' | 'roleUnknown' | 'providerGone' | 'otherTeam'
+  | 'credentials' | 'accountLimit' | 'accountConflict' | 'roleUnknown' | 'providerGone' | 'otherTeam'
 
 export type SignInProblem = {
   reason: SignInReason
@@ -14,6 +14,7 @@ export type SignInProblem = {
 }
 
 const REASONS: Readonly<Record<string, SignInReason>> = {
+  INVALID_CREDENTIALS: 'credentials',
   SERVICE_ACCESS_DENIED: 'accessDenied',
   SERVICE_ACCESS_UNAVAILABLE: 'accessUnavailable',
   ACCOUNT_DEACTIVATED: 'deactivated',

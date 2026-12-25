@@ -1,6 +1,6 @@
 import type {
-  AccountSlot, CodeExchange, MeResponse, NessieSessionModule, SessionOutcome, SignedInAccount, SignedInSession,
-  TeamChoice,
+  AccountSlot, CodeExchange, MeResponse, NessieSessionModule, PasswordSignIn, SessionOutcome, SignedInAccount,
+  SignedInSession, TeamChoice,
 } from '../contract'
 import { parseSessionOutcome, parseSignedInAccounts } from './outcome'
 
@@ -108,6 +108,12 @@ export class SessionStore {
     if (outcome.kind === 'signed-in' && !exchange.expectedTeam) {
       this.endEarlier(outcome.session).catch(this.report)
     }
+    return outcome
+  }
+
+  async signInWithPassword(input: PasswordSignIn, addAccount: boolean): Promise<SessionOutcome> {
+    const outcome = await this.attempt(this.module.signInWithPassword(input, addAccount))
+    if (outcome.kind === 'signed-in') this.endEarlier(outcome.session).catch(this.report)
     return outcome
   }
 

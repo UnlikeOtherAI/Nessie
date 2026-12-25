@@ -243,6 +243,18 @@ struct SessionAuthorityCheck {
     let started = await fresh.authority.bootstrap(input)
     precondition(started.session?.slot == primary && fresh.store.held == [primary: "cred-1"])
 
+    let returning = try Phone()
+    let typed = PasswordInput(email: "a@b.test", password: "password")
+    returning.server.answers { _, _ in try refusal(401, "INVALID_CREDENTIALS") }
+    let wrong = await returning.authority.signInWithPassword(typed, addAccount: false)
+    precondition(wrong == .signedOut(code: "INVALID_CREDENTIALS") && returning.store.held.isEmpty)
+    returning.server.answers { _, _ in try reply(200, session("bearer-1"), cookies: ["nessie_refresh=cred-1"]) }
+    let back = await returning.authority.signInWithPassword(typed, addAccount: false)
+    precondition(back.session?.slot == primary && returning.store.held == [primary: "cred-1"])
+    precondition(returning.server.requests.last?.url?.path == "/api/auth/session")
+    precondition(returning.server.requests.last?.fields as? [String: String]
+      == ["email": "a@b.test", "password": "password"])
+
     let borrowed = try Phone()
     borrowed.server.answers { _, _ in try refusal(401, "LOGIN_CODE_INVALID") }
     let spent = await borrowed.authority.redeemCode("spent")

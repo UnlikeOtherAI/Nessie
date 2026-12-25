@@ -51,6 +51,9 @@ export type CodeExchange = {
   expectedTeam?: { organizationId: string; teamId: string }
 }
 
+/** What somebody types on the sign-in screen. It goes to the session module and is never kept or reported. */
+export type PasswordSignIn = { email: string; password: string }
+
 export type TeamChoice =
   | { kind: 'local'; organizationId: string; projectId: string; teamId: string }
   | { kind: 'uoa'; organizationId: string; teamId: string }
@@ -66,6 +69,8 @@ export type NessieSessionModule = {
   /** Exchanges a provider code. A new slot is minted when `addAccount` is true. */
   exchange(exchange: CodeExchange, addAccount: boolean): Promise<string>
   bootstrap(input: { bootstrapToken: string; displayName: string; email: string; password: string }): Promise<string>
+  /** The password of an installation that keeps its own accounts. A new slot is minted when `addAccount` is true. */
+  signInWithPassword(input: PasswordSignIn, addAccount: boolean): Promise<string>
   /** Signs in with a one-off code made on another device. */
   redeemCode(code: string): Promise<string>
   switchTeam(choice: TeamChoice): Promise<string>

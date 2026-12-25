@@ -1,6 +1,6 @@
 import type {
-  AccountSlot, CodeExchange, MeResponse, NessieSessionModule, SessionOutcome, SignedInAccount, SignedInSession,
-  TeamChoice,
+  AccountSlot, CodeExchange, MeResponse, NessieSessionModule, PasswordSignIn, SessionOutcome, SignedInAccount,
+  SignedInSession, TeamChoice,
 } from './contract'
 import type { CoreLayout } from './navigation/address'
 import type { SessionClock } from './session/store'
@@ -53,7 +53,7 @@ export const accountOf = (slot: AccountSlot, user: string): SignedInAccount => (
   context: { organizationId: 'org-1', projectId: 'project-1', teamId: 'team-1' },
 }) as unknown as SignedInAccount
 
-type Answered = 'restore' | 'exchange' | 'bootstrap' | 'redeemCode' | 'switchTeam'
+type Answered = 'restore' | 'exchange' | 'bootstrap' | 'signInWithPassword' | 'redeemCode' | 'switchTeam'
 
 /** `NessieSession` without a network: it gives the answers a test prepared, in order. */
 export class FakeSessionModule implements NessieSessionModule {
@@ -78,6 +78,10 @@ export class FakeSessionModule implements NessieSessionModule {
   }
   exchange(exchange: CodeExchange): Promise<string> { return this.answer('exchange', exchange.providerId) }
   bootstrap(): Promise<string> { return this.answer('bootstrap', '') }
+  // Neither the address nor the password is written down, not even by a test.
+  signInWithPassword(_input: PasswordSignIn, addAccount: boolean): Promise<string> {
+    return this.answer('signInWithPassword', addAccount ? 'beside' : '')
+  }
   // The code signs somebody in, so not even a test writes it down.
   redeemCode(): Promise<string> { return this.answer('redeemCode', '') }
   switchTeam(choice: TeamChoice): Promise<string> { return this.answer('switchTeam', choice.teamId) }

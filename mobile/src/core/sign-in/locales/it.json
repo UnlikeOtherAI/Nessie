@@ -17,7 +17,8 @@
     "continueFailed": "{{email}} non è più connesso su questo dispositivo. Accedi di nuovo.",
     "ended": "La sessione è terminata. Accedi di nuovo per continuare.",
     "language": "Lingua",
-    "documentation": "Documentazione"
+    "documentation": "Documentazione",
+    "local": "Sviluppo locale"
   },
   "reasons": {
     "cancelled": "Accesso annullato.",
@@ -32,6 +33,7 @@
     "accessUnverified": "Sei stato disconnesso perché UnlikeOtherAI, il servizio con cui accedi, non è riuscito a confermare il tuo accesso a questo team. Accedi di nuovo per continuare.",
     "deactivated": "Il tuo accesso a questa organizzazione è stato disattivato. Chiedi a uno dei suoi proprietari o amministratori di riattivarlo, oppure accedi con un altro account.",
     "membershipEnded": "Per UnlikeOtherAI, il servizio con cui accedi, non sei più membro di questa organizzazione. Se è un errore, rivolgiti a uno dei suoi proprietari o amministratori, oppure accedi di nuovo per aprire un’altra organizzazione.",
+    "credentials": "Email o password non validi.",
     "accountLimit": "Esci da un account su questo dispositivo per aggiungerne un altro.",
     "accountConflict": "Questo accesso non corrisponde all’account Nessie che abbiamo per te. Contatta l’assistenza per risolvere il problema.",
     "roleUnknown": "Nessie non riconosce il tuo ruolo in questa organizzazione. Chiedi a un proprietario o a un amministratore di cambiarlo.",

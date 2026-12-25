@@ -36,6 +36,11 @@ class BootstrapFields : Record {
     @Field val password: String = ""
 }
 
+class PasswordFields : Record {
+    @Field val email: String = ""
+    @Field val password: String = ""
+}
+
 class TeamChoiceInput : Record {
     @Field val kind: String = ""
     @Field val organizationId: String = ""
@@ -80,6 +85,9 @@ class NessieSessionModule : Module() {
                 configured().bootstrap(BootstrapInput(input.bootstrapToken, input.displayName, input.email,
                     input.password)).json()
             }
+        }
+        AsyncFunction("signInWithPassword") Coroutine { input: PasswordFields, addAccount: Boolean ->
+            coded { configured().signInWithPassword(PasswordInput(input.email, input.password), addAccount).json() }
         }
         AsyncFunction("redeemCode") Coroutine { code: String ->
             coded { configured().redeemCode(code).json() }

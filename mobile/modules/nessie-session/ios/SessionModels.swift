@@ -146,6 +146,11 @@ struct BootstrapInput: Sendable {
   let password: String
 }
 
+struct PasswordInput: Sendable {
+  let email: String
+  let password: String
+}
+
 enum TeamChoice: Sendable {
   case local(organizationId: String, projectId: String, teamId: String)
   case uoa(TeamTarget)

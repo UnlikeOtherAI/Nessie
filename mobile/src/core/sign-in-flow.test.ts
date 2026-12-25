@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { NativeLocale } from '../i18n/native-locale'
 import type { ExternalAuthTerminalResult } from '../lib/external-auth-result'
-import type { CodeExchange, SessionOutcome, SignedInSession } from './contract'
+import type { CodeExchange, PasswordSignIn, SessionOutcome, SignedInSession } from './contract'
 import { answer, faults, FakeSecretKeep, meOf, sessionOf, settled, signedIn } from './core-fixtures'
 import { problemText, signInCopy } from './sign-in/copy'
 import { challengeOf, SignInFlow, type SignInHost } from './sign-in/flow'
 import { readPending, type SignInIntent } from './sign-in/intent'
+import { passwordProblems } from './sign-in/password'
 import { endedReason, problemOf, refusedAnswer, type SignInProblem } from './sign-in/problems'
 
 const API = 'https://api.nessie.works'
@@ -22,7 +23,7 @@ const ended = (kind: 'cancelled' | 'error'): ExternalAuthTerminalResult =>
 
 type Options = {
   browser?: Browser
-  outcome?: SessionOutcome
+  outcome?: SessionOutcome | Promise<SessionOutcome>
   session?: SignedInSession | null
   respond?: (path: string) => Promise<Response>
   secrets?: FakeSecretKeep
@@ -38,6 +39,7 @@ const setUp = ({
   const { report, messages } = faults()
   const asked: string[] = []
   const exchanged: { exchange: CodeExchange; addAccount: boolean }[] = []
+  const typed: { input: PasswordSignIn; addAccount: boolean }[] = []
   const arrived: SignInIntent[] = []
   const failed: SignInProblem[] = []
   let seed = 0
@@ -46,6 +48,10 @@ const setUp = ({
     browse: (url, _callback, state) => browser(url, state),
     exchange: (exchange, addAccount) => {
       exchanged.push({ exchange, addAccount })
+      return Promise.resolve(outcome)
+    },
+    signInWithPassword: (input, addAccount) => {
+      typed.push({ input, addAccount })
       return Promise.resolve(outcome)
     },
     session: () => Promise.resolve(session),
@@ -58,7 +64,7 @@ const setUp = ({
     arrived: intent => { arrived.push(intent) },
     failed: problem => { failed.push(problem) },
   }
-  return { flow: new SignInFlow(host), asked, exchanged, arrived, failed, messages, secrets }
+  return { flow: new SignInFlow(host), asked, exchanged, typed, arrived, failed, messages, secrets }
 }
 
 const stateOf = (asked: readonly string[]): string =>
@@ -262,11 +268,55 @@ test('providers a person cannot use here are left out, and an empty installation
   const uoa = { providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true }
   const local = { providerId: 'local', type: 'local-bootstrap', label: 'Password', enabled: true }
   const some = setUp({ respond: () => Promise.resolve(answer([uoa, { ...uoa, enabled: false }, local])) })
-  assert.deepEqual(await some.flow.providers(),
-    { providers: [{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI' }], firstRun: false })
+  assert.deepEqual(await some.flow.providers(), {
+    providers: [{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI' }], passwordProvider: 'local', firstRun: false,
+  })
   const empty = setUp({ respond: path => Promise.resolve(answer(
     path === '/api/auth/me' ? { bootstrapMode: true, bootstrapUrl: '/bootstrap' } : [local])) })
-  assert.deepEqual(await empty.flow.providers(), { providers: [], firstRun: true })
+  assert.deepEqual(await empty.flow.providers(), { providers: [], passwordProvider: null, firstRun: true })
+  // Its first account was made, and signed out. The password is the only way back.
+  const left = setUp({ respond: path => Promise.resolve(
+    path === '/api/auth/me' ? answer({}, 401) : answer([local])) })
+  assert.deepEqual(await left.flow.providers(), { providers: [], passwordProvider: 'local', firstRun: false })
+})
+
+test('a password signs in without a browser, beside the open account when one is added', async () => {
+  const input = { email: 'ada@example.com', password: 'secret-word' }
+  const { flow, asked, exchanged, typed, arrived, failed, messages, secrets } = setUp()
+  await flow.password('local', input, SIGN_IN)
+  await flow.password('local', input, { kind: 'add-account' })
+  assert.deepEqual(typed, [{ input, addAccount: false }, { input, addAccount: true }])
+  assert.deepEqual([asked, exchanged, secrets.held, failed, messages()], [[], [], null, [], []])
+  assert.deepEqual(arrived, [SIGN_IN, { kind: 'add-account' }])
+  assert.deepEqual(flow.getState(), { busy: null, problem: null })
+})
+
+test('a wrong password says so, and one sign-in runs at a time', async () => {
+  const input = { email: 'ada@example.com', password: 'secret-word' }
+  const wrong = setUp({ outcome: { kind: 'signed-out', code: 'INVALID_CREDENTIALS' } })
+  await wrong.flow.password('local', input, SIGN_IN)
+  assert.deepEqual([wrong.flow.getState(), wrong.arrived],
+    [{ busy: null, problem: { reason: 'credentials' } }, []])
+  assert.equal(problemText(signInCopy('en-GB'), { reason: 'credentials' }), 'Invalid email or password.')
+
+  let settle: (outcome: SessionOutcome) => void = () => assert.fail()
+  const slow = setUp({ outcome: new Promise(resolve => { settle = resolve }) })
+  const first = slow.flow.password('local', input, SIGN_IN)
+  assert.equal(slow.flow.getState().busy, 'local')
+  await slow.flow.password('local', input, SIGN_IN)
+  await slow.flow.start('uoa', SIGN_IN)
+  assert.deepEqual([slow.typed.length, slow.asked], [1, []])
+  settle(signedIn())
+  await first
+  assert.equal(slow.flow.getState().busy, null)
+})
+
+test('a password form names what is missing before anything is sent', () => {
+  const words = signInCopy('en-GB').firstRun
+  assert.deepEqual(passwordProblems({ email: ' ', password: '' }, words),
+    { email: words.required, password: words.required })
+  assert.deepEqual(passwordProblems({ email: 'ada', password: 'x' }, words), { email: words.invalidEmail })
+  assert.deepEqual(passwordProblems({ email: ' ada@localhost ', password: 'x' }, words), {})
 })
 
 test('every problem has words in every language', () => {

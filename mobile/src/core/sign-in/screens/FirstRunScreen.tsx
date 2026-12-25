@@ -6,6 +6,7 @@ import {
 } from '@nessie/mobile-ui'
 import type { SessionOutcome } from '../../contract'
 import { problemText, signInCopy, type SignInCopy } from '../copy'
+import { looksLikeEmail } from '../password'
 import { problemOf } from '../problems'
 import { EntryFrame } from './EntryFrame'
 import type { EntryScreenProps } from './EntryOverlay'
@@ -80,7 +81,7 @@ const check = (
 ): Partial<Record<Field, string>> => {
   const wrong: Partial<Record<Field, string>> = {}
   for (const field of FIELDS) if (!values[field].trim()) wrong[field] = words.required
-  if (!wrong.email && !/^[^\s@]+@[^\s@]+$/.test(values.email.trim())) wrong.email = words.invalidEmail
+  if (!wrong.email && !looksLikeEmail(values.email)) wrong.email = words.invalidEmail
   if (!wrong.password && values.password.length < PASSWORD_LENGTH) wrong.password = words.passwordShort
   return wrong
 }

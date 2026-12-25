@@ -74,6 +74,22 @@ class SessionAccountsTest {
         assertEquals(original, fresh.core.bootstrap(input).session?.slot)
     }
 
+    @Test fun aPasswordSignsBackInToAnInstallationWithItsOwnAccounts() = runBlocking {
+        val phone = Phone()
+        val input = PasswordInput("a@b.test", "password")
+        phone.answers { _, _ -> refusal(401, "INVALID_CREDENTIALS") }
+        assertEquals(SessionOutcome.SignedOut("INVALID_CREDENTIALS"), phone.core.signInWithPassword(input, false))
+        assertTrue(phone.store.held.isEmpty())
+        phone.answers { _, _ -> reply(200, session("bearer-1"), "nessie_refresh=cred-1") }
+        assertEquals(original, phone.core.signInWithPassword(input, false).session?.slot)
+        val request = phone.requests.last()
+        assertEquals("/api/auth/session", request.url.encodedPath)
+        assertEquals("a@b.test", request.sent().get("email"))
+        assertEquals("password", request.sent().get("password"))
+        assertEquals(2, request.sent().length())
+        assertEquals(mapOf(original to "cred-1"), phone.store.held)
+    }
+
     @Test fun aCodeFromAnotherDeviceSignsIn() = runBlocking {
         val phone = Phone()
         phone.answers { _, _ -> refusal(401, "LOGIN_CODE_INVALID") }

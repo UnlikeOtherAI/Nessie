@@ -3,7 +3,7 @@ import { fromByteArray } from 'base64-js'
 import type { SignInTheme } from '../../../../admin/src/lib/theme-storage'
 import type { NativeLocale } from '../../i18n/native-locale'
 import type { ExternalAuthTerminalResult } from '../../lib/external-auth-result'
-import type { CodeExchange, SessionOutcome, SignedInSession } from '../contract'
+import type { CodeExchange, PasswordSignIn, SessionOutcome, SignedInSession } from '../contract'
 import { fieldsOf, rowsOf, textOf } from '../navigation/read'
 import { isProviderId, readPending, type PendingSignIn, type SignInIntent } from './intent'
 import { problemOf, refusedAnswer, type SignInProblem } from './problems'
@@ -12,6 +12,8 @@ import { hexOf, type SecretKeep } from './secrets'
 export type SignInProvider = { providerId: string; type: string; label: string }
 export type SignInOptions = {
   providers: SignInProvider[]
+  /** The provider of an installation that keeps its own accounts: they sign in here, with a password. */
+  passwordProvider: string | null
   /** Nobody has an account on this installation yet, so the first one is made here. */
   firstRun: boolean
 }
@@ -23,6 +25,7 @@ export type SignInHost = {
   /** Opens the system browser, and ends when it closes or comes back with exactly this state. */
   browse(authorizeUrl: string, callbackUrl: string, state: string): Promise<ExternalAuthTerminalResult>
   exchange(exchange: CodeExchange, addAccount: boolean): Promise<SessionOutcome>
+  signInWithPassword(input: PasswordSignIn, addAccount: boolean): Promise<SessionOutcome>
   /** Resolves once the app knows whether somebody is signed in. */
   session(): Promise<SignedInSession | null>
   secrets: Pick<SecretKeep, 'startSignIn' | 'claimSignIn' | 'dropSignIn'>
@@ -45,6 +48,8 @@ export type SignInState = {
   problem: SignInProblem | null
 }
 
+/** The provider type of accounts an installation keeps by itself. */
+const PASSWORD_TYPE = 'local-bootstrap'
 const IDLE: SignInState = { busy: null, problem: null }
 
 /** What a failed step is reported as. It never carries an address, a code, a state or a verifier. */
@@ -90,16 +95,33 @@ export class SignInFlow {
   async providers(): Promise<SignInOptions | { problem: SignInProblem }> {
     const answer = await this.read('/api/auth/providers')
     if ('problem' in answer) return answer
-    const providers = rowsOf(answer.data).flatMap(row => {
+    const enabled = rowsOf(answer.data).flatMap(row => {
       const provider = { providerId: textOf(row.providerId), type: textOf(row.type), label: textOf(row.label) }
-      // A password account exists only on a developer's own machine, and signs in on its web page.
-      return row.enabled === true && provider.type !== 'local-bootstrap' && isProviderId(provider.providerId)
-        ? [provider] : []
+      return row.enabled === true && isProviderId(provider.providerId) ? [provider] : []
     })
-    if (providers.length > 0) return { providers, firstRun: false }
+    // A password account exists only on an installation that keeps its own, and never goes through a browser.
+    const providers = enabled.filter(({ type }) => type !== PASSWORD_TYPE)
+    const passwordProvider = enabled.find(({ type }) => type === PASSWORD_TYPE)?.providerId ?? null
+    if (providers.length > 0) return { providers, passwordProvider, firstRun: false }
     // An empty installation answers this without a bearer, and only until its first account exists.
     const me = await this.read('/api/auth/me')
-    return { providers, firstRun: 'data' in me && fieldsOf(me.data).bootstrapMode === true }
+    const firstRun = 'data' in me && fieldsOf(me.data).bootstrapMode === true
+    return { providers, passwordProvider: firstRun ? null : passwordProvider, firstRun }
+  }
+
+  /** Signs in where the installation keeps its own accounts. One sign-in runs at a time, of either kind. */
+  async password(providerId: string, input: PasswordSignIn, intent: SignInIntent): Promise<void> {
+    if (this.state.busy !== null) return
+    this.show({ busy: providerId, problem: null })
+    try {
+      const outcome = await this.host.signInWithPassword(input, intent.kind === 'add-account')
+      if (outcome.kind !== 'signed-in') return this.stop(problemOf(outcome))
+      this.stop(null)
+      this.host.arrived(intent, outcome.session)
+    } catch (error) {
+      this.host.report(error)
+      this.stop({ reason: 'failed' })
+    }
   }
 
   /** Ends when the browser has closed and what it brought is settled. One sign-in runs at a time. */
