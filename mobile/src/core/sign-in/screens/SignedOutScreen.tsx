@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import {
   NessieButton, NessieErrorState, NessieFormField, NessieListRow, NessiePageHeader, NessiePageMargin, NessieSection,
   NessieSelect, NessieSpinner, space,
@@ -44,6 +44,7 @@ export function SignedOutScreen(props: Props) {
   }
   return (
     <EntryFrame presentation={presentation} locale={locale}>
+      {app === 'family' && <FamilyMark />}
       <NessiePageHeader eyebrow={APP_DISPLAY_NAME} title={copy.headline[app === 'family' ? 'family' : 'work']} />
       <ProviderButtons copy={copy} entrance={entrance} intent={() => entrance.intent()} notice={entrance.why(state)}
         onFirstRun={() => entrance.enter('/bootstrap')} />
@@ -63,6 +64,19 @@ export function SignedOutScreen(props: Props) {
     </EntryFrame>
   )
 }
+
+/** The family's mark above the headline. The page starts lower on a tall window, so the button is near the thumb. */
+function FamilyMark() {
+  const { height } = useWindowDimensions()
+  return (
+    <NessiePageMargin>
+      <Image source={require('../../../../assets/family/mark.png')} accessible={false} resizeMode="contain"
+        style={[styles.mark, { marginTop: Math.max(space.s24, Math.round(height * 0.16)) }]} />
+    </NessiePageMargin>
+  )
+}
+
+const styles = StyleSheet.create({ mark: { width: 69, height: 72, marginBottom: space.s8 } })
 
 /** Accounts this device still holds. The session of one can end while another one is as good as before. */
 function AccountsHere({ core, copy, report }: Pick<Props, 'core' | 'report'> & { copy: SignInCopy }) {
