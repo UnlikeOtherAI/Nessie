@@ -3,7 +3,9 @@ import { Pressable, View } from 'react-native'
 import { NessieText } from '../theme/primitives'
 import { useNessiePalette } from '../theme/theme'
 import { size, space } from '../theme/tokens.generated'
-import { chartLabelSlots, chartLayers, chartNearest, chartPosition, chartRuns, chartTicks } from './chartLayout'
+import {
+  chartLabelSlots, chartLayers, chartNameStarts, chartNearest, chartPosition, chartRuns, chartTicks,
+} from './chartLayout'
 import type { ChartLayer } from './chartLayout'
 import { ChartLegend, ChartPoint, ChartStroke, chartColor } from './chartParts'
 import type { NessieChartSeries } from './chartParts'
@@ -102,17 +104,62 @@ export function NessieSeriesChart(props: {
               <View key={place} accessible accessibilityLabel={reading(place)} style={{ flex: 1 }} />
             ))}
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {slots.map((place) => (
-              <NessieText key={place} variant="micro" color="inkSubtle" numberOfLines={1} style={{ flexShrink: 1 }}>
-                {categories[place]}
-              </NessieText>
-            ))}
-          </View>
+          <AxisNames
+            names={slots.map((place) => categories[place] ?? '')}
+            centres={slots.map((place) => centre(across[place] ?? 0, width, shape))}
+            width={width}
+            shared={shape === 'column' && !props.positions && slots.length === count}
+          />
         </View>
       </View>
       {series.length > 1 ? <ChartLegend keys={series.map(({ label, tone }) => ({ label, tone }))} /> : null}
       {picked != null && picked < count ? <NessieText variant="caption">{reading(picked)}</NessieText> : null}
+    </View>
+  )
+}
+
+/** Where a place is drawn: a line keeps half a dot clear of both edges. */
+function centre(fraction: number, width: number, shape: NessieSeriesShape): number {
+  const edge = shape === 'column' ? 0 : space.s4
+  return edge + fraction * (width - edge * 2)
+}
+
+/** A name stands under its own place. A few columns share the width and shorten a name that is too long. */
+function AxisNames(props: { names: readonly string[]; centres: readonly number[]; width: number; shared: boolean }) {
+  const [sizes, setSizes] = useState<Record<string, number>>({})
+  if (props.shared) {
+    return (
+      <View style={{ flexDirection: 'row', gap: space.s2 }}>
+        {props.names.map((name, index) => (
+          <NessieText
+            key={index} variant="micro" color="inkSubtle" numberOfLines={1} style={{ flex: 1, textAlign: 'center' }}
+          >
+            {name}
+          </NessieText>
+        ))}
+      </View>
+    )
+  }
+  const widths = props.names.map((name) => sizes[name])
+  const measured = widths.filter((width): width is number => width != null)
+  const starts = measured.length === widths.length && props.width > 0
+    ? chartNameStarts(props.centres, measured, props.width, space.s8)
+    : null
+  return (
+    <View>
+      <NessieText variant="micro" style={{ opacity: 0 }} accessible={false} numberOfLines={1}>{' '}</NessieText>
+      {props.names.map((name, index) => (
+        <View
+          key={index}
+          onLayout={(event) => {
+            const { width } = event.nativeEvent.layout
+            setSizes((before) => (before[name] === width ? before : { ...before, [name]: width }))
+          }}
+          style={{ position: 'absolute', top: 0, left: starts?.[index] ?? 0, opacity: starts?.[index] == null ? 0 : 1 }}
+        >
+          <NessieText variant="micro" color="inkSubtle" numberOfLines={1}>{name}</NessieText>
+        </View>
+      ))}
     </View>
   )
 }
@@ -156,7 +203,7 @@ function Columns({ layers, series, across, width, y, stacked }: DrawnProps & { s
 
 function Lines({ layers, series, across, width, y, step, area }: DrawnProps & { step: boolean; area: boolean }) {
   const palette = useNessiePalette()
-  const x = (place: number) => space.s4 + (across[place] ?? 0) * (width - space.s8)
+  const x = (place: number) => centre(across[place] ?? 0, width, 'line')
   return (
     <>
       {layers.map((layer, index) => {

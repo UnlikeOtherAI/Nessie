@@ -4,7 +4,7 @@
   "title": "A team table opens as a grid on iPad",
   "changes": [
     "On an iPad, an open table shows every column in rows you can scroll, with the header and the first column always in sight.",
-    "On an iPhone, choose Show as table in the table's menu.",
+    "On an iPhone, choose Show as a table in the table's menu.",
     "Tap a cell to change it. If a value is refused, the cell says why and keeps what you typed.",
     "Paste cells from a spreadsheet. Lines below the last row become new rows.",
     "Tap a column's name to sort, filter, hide, move or edit it, and drag its edge to change its width."

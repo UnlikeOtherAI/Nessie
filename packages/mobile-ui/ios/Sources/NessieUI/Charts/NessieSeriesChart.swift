@@ -114,16 +114,39 @@ public struct NessieSeriesChart: View {
     .frame(height: plotHeight)
   }
 
+  /// A name stands under its own place. A few columns share the width and shorten a name that is too long.
   @ViewBuilder private var names: some View {
     let slots = chartLabelSlots(categories.count, limit: shape == .column ? 6 : 4)
-    let each = shape == .column && slots.count == categories.count
-    HStack(alignment: .top, spacing: NessieSpace.s2) {
-      ForEach(Array(slots.enumerated()), id: \.offset) { index, place in
-        if !each, index > 0 { Spacer(minLength: NessieSpace.s0) }
-        Text(categories[place]).nessieText(.micro, .inkSubtle).lineLimit(1)
-          .frame(maxWidth: each ? .infinity : nil)
+    if shape == .column, positions == nil, slots.count == categories.count {
+      HStack(alignment: .top, spacing: NessieSpace.s2) {
+        ForEach(slots, id: \.self) { name($0).frame(maxWidth: .infinity) }
+      }
+    } else {
+      let across = across
+      name(0).hidden().frame(maxWidth: .infinity).overlay {
+        Canvas { context, size in
+          let drawn = slots.compactMap { place in context.resolveSymbol(id: place).map { (place, $0) } }
+          let starts = chartNameStarts(
+            centres: drawn.map { centre(across[$0.0], size.width) }, widths: drawn.map { $0.1.size.width },
+            across: size.width, gap: NessieSpace.s8)
+          for (index, start) in starts.enumerated() {
+            if let start { context.draw(drawn[index].1, at: CGPoint(x: start, y: 0), anchor: .topLeading) }
+          }
+        } symbols: {
+          ForEach(slots, id: \.self) { name($0).tag($0) }
+        }
       }
     }
+  }
+
+  private func name(_ place: Int) -> some View {
+    Text(categories[place]).nessieText(.micro, .inkSubtle).lineLimit(1)
+  }
+
+  /// Where a place is drawn: a line keeps half a dot clear of both edges.
+  private func centre(_ fraction: Double, _ width: CGFloat) -> CGFloat {
+    let edge = shape == .column ? 0 : NessieSpace.s4
+    return edge + CGFloat(fraction) * (width - edge * 2)
   }
 
   private func plot(_ layers: [ChartLayer], _ ticks: [Double]) -> some View {
@@ -187,7 +210,7 @@ public struct NessieSeriesChart: View {
     let dot = NessieSpace.s4
     let places = across
     func point(_ place: Int, _ value: Double) -> CGPoint {
-      CGPoint(x: dot + CGFloat(places[place]) * (size.width - dot * 2), y: height(value))
+      CGPoint(x: centre(places[place], size.width), y: height(value))
     }
     for (index, layer) in layers.enumerated() {
       let color = series[index].tone.color(palette)

@@ -73,6 +73,20 @@ func chartLabelSlots(_ count: Int, limit: Int) -> [Int] {
   return (0..<limit).map { $0 * (count - 1) / (limit - 1) }
 }
 
+/// Where each name starts under the place it is centred on, kept inside the axis. The ends come first; one that
+/// would touch a name already there has none.
+func chartNameStarts(centres: [Double], widths: [Double], across: Double, gap: Double) -> [Double?] {
+  let starts = zip(centres, widths).map { min(max($0 - $1 / 2, 0), max(across - $1, 0)) }
+  guard let end = starts.last else { return [] }
+  var edge = -Double.infinity
+  return starts.indices.map { index in
+    let isEnd = index == starts.count - 1
+    guard starts[index] >= edge, isEnd || index == 0 || starts[index] + widths[index] + gap <= end else { return nil }
+    edge = starts[index] + widths[index] + gap
+    return starts[index]
+  }
+}
+
 /// The place closest to a fraction across the plot.
 func chartNearest(_ fraction: Double, positions: [Double]) -> Int? {
   positions.indices.min { abs(positions[$0] - fraction) < abs(positions[$1] - fraction) }

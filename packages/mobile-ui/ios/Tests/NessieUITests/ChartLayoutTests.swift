@@ -22,6 +22,15 @@ final class ChartLayoutTests: XCTestCase {
     XCTAssertEqual(chartNearest(0.6, positions: [0, 0.5, 1]), 1)
   }
 
+  func testANameStandsUnderItsPlaceOrNowhere() {
+    let starts = chartNameStarts(centres: [4, 60, 200, 296], widths: [30, 30, 30, 30], across: 300, gap: 8)
+    XCTAssertEqual(starts, [0, 45, 185, 270])
+    XCTAssertEqual(
+      chartNameStarts(centres: [4, 20, 250, 296], widths: [30, 30, 30, 30], across: 300, gap: 8), [0, nil, nil, 270])
+    XCTAssertEqual(chartNameStarts(centres: [50], widths: [30], across: 100, gap: 8), [35])
+    XCTAssertEqual(chartNameStarts(centres: [], widths: [], across: 100, gap: 8), [])
+  }
+
   func testBarsRunFromZeroAndSectorsFillTheRing() {
     let bar = chartBar(base: 0, value: -2, low: -2, high: 6)
     XCTAssertEqual(bar.start, 0)

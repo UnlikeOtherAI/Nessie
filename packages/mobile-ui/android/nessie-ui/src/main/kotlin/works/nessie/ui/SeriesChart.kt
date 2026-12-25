@@ -25,11 +25,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.roundToInt
 
 enum class NessieSeriesShape { Line, Area, Column }
 
@@ -123,7 +125,7 @@ fun NessieSeriesChart(
                             }
                         }
                     }
-                    ChartAxisNames(categories, shape)
+                    ChartAxisNames(categories, across, shape, isEven = positions == null)
                 }
             }
         }
@@ -147,25 +149,35 @@ private fun chartAcross(count: Int, shape: NessieSeriesShape): List<Double> = Li
     }
 }
 
+/** A name stands under its own place. A few columns share the width and shorten a name that is too long. */
 @Composable
-private fun ChartAxisNames(categories: List<String>, shape: NessieSeriesShape) {
+private fun ChartAxisNames(
+    categories: List<String>, across: List<Double>, shape: NessieSeriesShape, isEven: Boolean,
+) {
     val slots = chartLabelSlots(categories.size, if (shape == NessieSeriesShape.Column) 6 else 4)
-    val each = shape == NessieSeriesShape.Column && slots.size == categories.size
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        slots.forEachIndexed { index, place ->
-            val align = when {
-                each -> TextAlign.Center
-                index == 0 -> TextAlign.Start
-                index == slots.lastIndex -> TextAlign.End
-                else -> TextAlign.Center
-            }
-            NessieText(
-                categories[place], Modifier.weight(1f), role = NessieTextRole.Micro,
-                color = NessieColorRole.InkSubtle, maxLines = 1, textAlign = align,
-            )
+    if (shape == NessieSeriesShape.Column && isEven && slots.size == categories.size) {
+        Row(Modifier.fillMaxWidth()) { slots.forEach { ChartName(categories[it], Modifier.weight(1f)) } }
+        return
+    }
+    val content = @Composable { slots.forEach { ChartName(categories[it]) } }
+    Layout(content, Modifier.fillMaxWidth()) { names, room ->
+        val drawn = names.map { it.measure(room.copy(minWidth = 0, minHeight = 0)) }
+        val edge = if (shape == NessieSeriesShape.Column) 0f else NessieSpace.s4.toPx()
+        val starts = chartNameStarts(
+            slots.map { edge + across[it] * (room.maxWidth - edge * 2) }, drawn.map { it.width.toDouble() },
+            room.maxWidth.toDouble(), NessieSpace.s8.toPx().toDouble(),
+        )
+        layout(room.maxWidth, drawn.maxOfOrNull { it.height } ?: 0) {
+            drawn.forEachIndexed { index, name -> starts[index]?.let { name.place(it.roundToInt(), 0) } }
         }
     }
 }
+
+@Composable
+private fun ChartName(name: String, modifier: Modifier = Modifier) = NessieText(
+    name, modifier, role = NessieTextRole.Micro, color = NessieColorRole.InkSubtle, maxLines = 1,
+    textAlign = TextAlign.Center,
+)
 
 private fun DrawScope.chartColumns(
     layers: List<ChartLayer>, tones: List<androidx.compose.ui.graphics.Color>, across: List<Double>,

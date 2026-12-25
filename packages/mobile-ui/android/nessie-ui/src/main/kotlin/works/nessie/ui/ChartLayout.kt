@@ -75,6 +75,20 @@ internal fun chartLabelSlots(count: Int, limit: Int): List<Int> =
     if (count <= limit || limit <= 1) (0 until count).toList()
     else (0 until limit).map { it * (count - 1) / (limit - 1) }
 
+/** Where each name starts under the place it is centred on, kept inside the axis. The ends come first; one that
+ * would touch a name already there has none. */
+internal fun chartNameStarts(centres: List<Double>, widths: List<Double>, across: Double, gap: Double): List<Double?> {
+    val starts = centres.zip(widths) { centre, width -> (centre - width / 2).coerceIn(0.0, max(across - width, 0.0)) }
+    val end = starts.lastOrNull() ?: return emptyList()
+    var edge = Double.NEGATIVE_INFINITY
+    return starts.mapIndexed { index, start ->
+        val fits = index == starts.lastIndex || index == 0 || start + widths[index] + gap <= end
+        if (start < edge || !fits) return@mapIndexed null
+        edge = start + widths[index] + gap
+        start
+    }
+}
+
 /** The place closest to a fraction across the plot. */
 internal fun chartNearest(fraction: Double, positions: List<Double>): Int? =
     positions.indices.minByOrNull { abs(positions[it] - fraction) }

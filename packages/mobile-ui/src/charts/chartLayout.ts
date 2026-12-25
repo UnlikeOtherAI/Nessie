@@ -63,6 +63,26 @@ export function chartLabelSlots(count: number, limit: number): number[] {
   return Array.from({ length: limit }, (_, index) => Math.floor((index * (count - 1)) / (limit - 1)))
 }
 
+/**
+ * Where each name starts under the place it is centred on, kept inside the axis. The ends come first; one that
+ * would touch a name already there has none.
+ */
+export function chartNameStarts(
+  centres: readonly number[], widths: readonly number[], across: number, gap: number,
+): (number | null)[] {
+  const starts = centres.map((centre, index) =>
+    Math.min(Math.max(centre - (widths[index] ?? 0) / 2, 0), Math.max(across - (widths[index] ?? 0), 0)))
+  const last = starts.length - 1
+  const end = starts[last] ?? 0
+  let edge = -Infinity
+  return starts.map((start, index) => {
+    const width = widths[index] ?? 0
+    if (start < edge || (index !== last && index !== 0 && start + width + gap > end)) return null
+    edge = start + width + gap
+    return start
+  })
+}
+
 /** The place closest to a fraction across the plot. */
 export function chartNearest(fraction: number, positions: readonly number[]): number | null {
   let nearest: number | null = null

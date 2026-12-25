@@ -28,6 +28,17 @@ class ChartLayoutTest {
     }
 
     @Test
+    fun aNameStandsUnderItsPlaceOrNowhere() {
+        val wide = List(4) { 30.0 }
+        val apart = chartNameStarts(listOf(4.0, 60.0, 200.0, 296.0), wide, 300.0, 8.0)
+        assertEquals(listOf(0.0, 45.0, 185.0, 270.0), apart)
+        val crowded = chartNameStarts(listOf(4.0, 20.0, 250.0, 296.0), wide, 300.0, 8.0)
+        assertEquals(listOf(0.0, null, null, 270.0), crowded)
+        assertEquals(listOf(35.0), chartNameStarts(listOf(50.0), listOf(30.0), 100.0, 8.0))
+        assertEquals(emptyList<Double?>(), chartNameStarts(emptyList(), emptyList(), 100.0, 8.0))
+    }
+
+    @Test
     fun barsRunFromZeroAndSectorsFillTheRing() {
         assertEquals(0.0 to 0.25, chartBar(0.0, -2.0, -2.0, 6.0))
         assertEquals(listOf(90.0, 0.0, 270.0), chartSectors(listOf(1.0, -1.0, 3.0)).map { it.second })

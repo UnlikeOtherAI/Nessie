@@ -3,7 +3,7 @@ import test from 'node:test'
 import { arrangeDropped, arrangeResized, arrangeSettled, arrangeStepped } from '../src/charts/arrange'
 import type { NessieArrangeItem } from '../src/charts/arrange'
 import {
-  chartBar, chartLabelSlots, chartLayers, chartPosition, chartRuns, chartSectors, chartTicks,
+  chartBar, chartLabelSlots, chartLayers, chartNameStarts, chartPosition, chartRuns, chartSectors, chartTicks,
 } from '../src/charts/chartLayout'
 
 test('ticks take round steps and always include zero', () => {
@@ -18,6 +18,14 @@ test('stacked layers sit on each other and a gap adds nothing', () => {
   assert.deepEqual(layers[1], { base: [1, 0], top: [3, 3] })
   assert.deepEqual(chartRuns([1, null, 2, 3]), [[0], [2, 3]])
   assert.deepEqual(chartLabelSlots(10, 4), [0, 3, 6, 9])
+})
+
+test('a name stands under its place or nowhere', () => {
+  const wide = [30, 30, 30, 30]
+  assert.deepEqual(chartNameStarts([4, 60, 200, 296], wide, 300, 8), [0, 45, 185, 270])
+  assert.deepEqual(chartNameStarts([4, 20, 250, 296], wide, 300, 8), [0, null, null, 270])
+  assert.deepEqual(chartNameStarts([50], [30], 100, 8), [35])
+  assert.deepEqual(chartNameStarts([], [], 100, 8), [])
 })
 
 test('bars run either side of zero and slices add up to the whole', () => {

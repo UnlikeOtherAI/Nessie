@@ -81,7 +81,7 @@ Tests: `admin/test/tables-grid-overlay.test.ts` (the overlay's rules),
 
 An open table is a grid on a tablet, wherever the table's own area is at least
 `NessieSize.readableWidth` wide. Narrower than that, and on every phone, it is
-the list of records, and the page's menu has **Show as table**.
+the list of records, and the page's menu has **Show as a table**.
 
 - The grid is the design system's `NessieSheetGrid`, the one spreadsheets use,
   given records: named headers, ticks, a square editor and a refusal per cell.

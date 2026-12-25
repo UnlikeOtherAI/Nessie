@@ -254,10 +254,10 @@
       ]
     },
     "download": {
-      "title": "Download bir dosya içiçinde sizin device",
+      "title": "Bir dosyayı cihazınıza indirin",
       "steps": [
-        "Açın bir uploaded dosya şuradan <strong>Docs</strong> veya bir proje’s <strong>Docs</strong>, then press <strong>Download</strong>. You ebilir also choose <strong>Download</strong> şuradan dosya’s row menu.",
-        "Telefon uygulamalarında paylaşım menüsü açılır; dosyayı nereye kaydedeceğinizi veya göndereceğinizi seçersiniz. In bir browser, dosya goes through sizin browser’s downloads."
+        "Yüklenmiş bir dosyayı <strong>Belgeler</strong>’den veya bir projenin <strong>Belgeler</strong> bölümünden açın, ardından <strong>İndir</strong>’e basın. Dosyanın satır menüsünden de <strong>İndir</strong>’i seçebilirsiniz.",
+        "Telefon uygulamalarında paylaşım menüsü açılır; dosyayı nereye kaydedeceğinizi veya göndereceğinizi seçersiniz. Tarayıcıda dosya, tarayıcınızın indirilenlerine kaydedilir."
       ],
       "after": [
         "Telefon uygulamaları tek seferde en fazla 60 MiB indirir. Fazlası için tarayıcı kullanın."
