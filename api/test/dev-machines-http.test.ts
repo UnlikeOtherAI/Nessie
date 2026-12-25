@@ -359,7 +359,7 @@ dbTest('Dev machines read batches DB queries in O(1) across multiple machines', 
     registerDevMachineRoutes(app, deps)
     const countQueries = async (run: () => Promise<void>) => {
       let queries = 0
-      const origQuery = prisma.$queryRaw.bind(prisma)
+      type QueryRaw = typeof prisma.$queryRaw
       const ext = prisma.$extends({
         query: {
           $allModels: {
@@ -371,11 +371,11 @@ dbTest('Dev machines read batches DB queries in O(1) across multiple machines', 
         },
       })
       ;(deps as { prisma: unknown }).prisma = ext
-      const origExtQueryRaw = (ext as unknown as { $queryRaw: typeof origQuery }).$queryRaw.bind(ext)
-      ;(ext as unknown as { $queryRaw: typeof origQuery }).$queryRaw = ((...args: Parameters<typeof origQuery>) => {
+      const origExtQueryRaw = (ext as unknown as { $queryRaw: QueryRaw }).$queryRaw.bind(ext)
+      ;(ext as unknown as { $queryRaw: QueryRaw }).$queryRaw = ((...args: Parameters<QueryRaw>) => {
         queries++
         return origExtQueryRaw(...args)
-      }) as typeof origQuery
+      }) as QueryRaw
       try { await run() } finally { (deps as { prisma: unknown }).prisma = prisma }
       return queries
     }

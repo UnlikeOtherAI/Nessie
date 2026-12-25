@@ -89,7 +89,8 @@ export const resolveExecutorSharedAccessBatch = async (
         result.set(sharing.executorId, { use: false, admin: false })
         continue
       }
-      const role = sharing.team.externalTeamId ? uoaDecision.entitlements.teamRoles[sharing.team.externalTeamId] : undefined
+      const role = sharing.team.externalTeamId
+        ? uoaDecision.entitlements.teamRoles[sharing.team.externalTeamId] : undefined
       membership = { role: role === 'owner' || role === 'admin' ? role : 'member' }
     } else {
       const role = localRoleByTeam.get(sharing.team.id)
