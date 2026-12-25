@@ -28,6 +28,12 @@ func checkSheets() -> Int {
   expect("part of a column", DocsSheetRules.wire(column, rows: 200, columns: 40).bottom, 150)
   expect("its cells in use", DocsSheetRules.used(column, rows: 12, columns: 9).name, "C1:C12")
   expect("an empty column", DocsSheetRules.used(column, rows: 0, columns: 0).name, "C1")
+  func copied(_ range: NessieSheetRange) -> String {
+    DocsSheetRules.copied(range, rows: 150, columns: 40, usedRows: 1, usedColumns: 1).name
+  }
+  expect("empty cells are copied", copied(NessieSheetRange(top: 1, left: 1, bottom: 2, right: 2)), "A1:B2")
+  expect("a whole column ends with the sheet", copied(column), "C1")
+  expect("a whole row too", copied(NessieSheetRange(top: 3, left: 1, bottom: 3, right: 40)), "A3")
 
   // The clipboard.
   let copied = "a\tb\r\n\"x\ny\"\t\"say \"\"hi\"\"\"\nlast\n"

@@ -37,6 +37,13 @@ class DocsSheetRulesTest {
         assertEquals("C1", DocsSheetRules.used(column, 0, 0).name)
     }
 
+    @Test fun aCopyTakesTheEmptyCellsThatWereSelected() {
+        fun copied(range: NessieSheetRange) = DocsSheetRules.copied(range, 150, 40, 1, 1).name
+        assertEquals("A1:B2", copied(NessieSheetRange(1, 1, 2, 2)))
+        assertEquals("C1", copied(NessieSheetRange(1, 3, 150, 3)))
+        assertEquals("A3", copied(NessieSheetRange(3, 1, 3, 40)))
+    }
+
     @Test fun aTableGoesThroughTheClipboardWhole() {
         val table = listOf(listOf("a", "b"), listOf("x\ny", "say \"hi\""), listOf("last", ""))
         assertEquals(table, DocsSheetRules.table("a\tb\r\n\"x\ny\"\t\"say \"\"hi\"\"\"\nlast\n"))
