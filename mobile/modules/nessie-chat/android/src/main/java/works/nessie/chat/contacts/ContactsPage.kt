@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
@@ -94,14 +95,14 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
             }
             val authoritiesJob = async { session.get("$CLIENTS_API/crm-authorities") }
             val listsJob = async { session.get("$CLIENTS_API/contact-lists").rows("lists") }
-            val endpointsJob = if (list.isEmpty() && view != "suggestions") {
+            val endpointsJob: Deferred<List<JSONObject>>? = if (list.isEmpty() && view != "suggestions") {
                 async { session.get("$CLIENTS_API/endpoints").rows("endpoints").filter { it.text("teamId") == session.route.team } }
             } else null
-            val stagesJob = if (list.isEmpty() && view == "people") {
+            val stagesJob: Deferred<List<JSONObject>>? = if (list.isEmpty() && view == "people") {
                 async {
                     runCatching {
                         session.get(clientsQuery("$CLIENTS_API/overview/stages", "teamId" to session.route.team)).rows("stages")
-                    }.getOrDefault(emptyList())
+                    }.getOrDefault(emptyList<JSONObject>())
                 }
             } else null
             val pageJob = async { session.get(path) }

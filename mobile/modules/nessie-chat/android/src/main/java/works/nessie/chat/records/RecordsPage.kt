@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
@@ -40,7 +41,7 @@ internal fun RecordsPage(session: PageSession) {
             val read = readPage(session.route.owner to session.route.address, actions.version) {
                 coroutineScope {
                     val authoritiesJob = async { session.get("$CLIENTS_API/crm-authorities") }
-                    val specCatalogJob = if (fixed && segment(parts[2]).isNotEmpty()) {
+                    val specCatalogJob: Deferred<JSONObject?>? = if (fixed && segment(parts[2]).isNotEmpty()) {
                         val identity = segment(parts[2]) + "/" + segment(session.route.team)
                         async { runCatching { session.get("$CLIENTS_API/crm-profiles/$identity/catalog") }.getOrNull() }
                     } else null

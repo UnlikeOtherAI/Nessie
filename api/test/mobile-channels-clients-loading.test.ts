@@ -39,7 +39,9 @@ const runWithHostConcurrency = async <T>(
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-test('Mobile loading architecture cuts round-trip latency by >60% on Channels and Clients (iOS & Android)', async () => {
+test(
+  'Mobile loading architecture cuts round-trip latency by >60% on Channels and Clients (iOS & Android)',
+  async () => {
   const rttMs = 35
   const serverWorkMs = 8
   const mailSummaryColdMs = 120
@@ -50,7 +52,7 @@ test('Mobile loading architecture cuts round-trip latency by >60% on Channels an
   }
 
   // 1. CHANNELS PAGE
-  // iOS BEFORE: 15 parallel requests (URLSession max 6/host -> 3 waves, blocked by mail/summary) + SSE connect double-load
+  // iOS BEFORE: 15 parallel requests (URLSession 6/host -> 3 waves, blocked by mail/summary) + SSE double-load
   const iosChannelsBeforeStart = performance.now()
   await runWithHostConcurrency([
     ...Array.from({ length: 14 }, () => () => fetchSim()),
@@ -133,7 +135,9 @@ test('Mobile loading architecture cuts round-trip latency by >60% on Channels an
   assert.ok(androidContactsGain >= 60, `Expected >=60% Android Clients Contacts gain, got ${androidContactsGain}%`)
 })
 
-dbTest('GET /api/v1/comms/overview/dashboard bundles all dashboard reads, isolates failures, and supports nd1 delta', async (t) => {
+dbTest(
+  'GET /api/v1/comms/overview/dashboard bundles all dashboard reads, isolates failures, and supports nd1 delta',
+  async (t) => {
   const prisma = new PrismaClient()
   const fixture = await createOverviewFixture(prisma)
   const createdSnapshotIds: string[] = []
@@ -178,7 +182,8 @@ dbTest('GET /api/v1/comms/overview/dashboard bundles all dashboard reads, isolat
     await prisma.$disconnect()
   })
 
-  const url = `/api/v1/comms/overview/dashboard?teamId=${fixture.teamA.id}&tab=open&inboxPage=1&suggestionPage=1&days=14&tz=UTC`
+  const url = `/api/v1/comms/overview/dashboard?teamId=${fixture.teamA.id}`
+    + '&tab=open&inboxPage=1&suggestionPage=1&days=14&tz=UTC'
   const first = await app.inject({ method: 'GET', url, headers: { 'x-nessie-native-delta': '1' } })
   assert.equal(first.statusCode, 200)
   assert.equal(first.headers['x-nessie-delta-mode'], 'full')
@@ -192,7 +197,10 @@ dbTest('GET /api/v1/comms/overview/dashboard bundles all dashboard reads, isolat
       authorities: { ok: boolean; data?: { teams: Array<{ id: string }> } }
       lifecycle: { ok: boolean; data?: { state: string } }
       suggestions: { ok: boolean; data?: { total: number } }
-      queue: { ok: boolean; data?: { counts: { open: number; assigned: number; unassigned: number }; rows: Array<{ id: string }> } }
+      queue: {
+        ok: boolean
+        data?: { counts: { open: number; assigned: number; unassigned: number }; rows: Array<{ id: string }> }
+      }
       team: { ok: boolean; data?: { members: Array<{ userId: string }> } }
       presence: { ok: boolean; data?: { users: unknown[] } }
       trend: { ok: boolean; data?: { days: unknown[]; totals: { opened: number; closed: number } } }
@@ -258,17 +266,29 @@ dbTest('GET /api/v1/comms/overview/dashboard bundles all dashboard reads, isolat
   assert.equal(outsiderRead.statusCode, 404)
 })
 
-dbTest('GET /api/v1/messaging/channels/home bundles home data, isolates team boundary & optional failures, and supports nd1 delta', async (t) => {
+dbTest(
+  'GET /api/v1/messaging/channels/home bundles home data, isolates team boundary & failures, and supports nd1 delta',
+  async (t) => {
   const prisma = new PrismaClient()
   const fixture = await createOverviewFixture(prisma)
   const createdSnapshotIds: string[] = []
   let failAssistant = false
+
+  const [projectA, projectB] = await Promise.all([
+    prisma.project.create({
+      data: { organizationId: fixture.org.id, teamId: fixture.teamA.id, name: 'Team A Root', channelRoot: true },
+    }),
+    prisma.project.create({
+      data: { organizationId: fixture.org.id, teamId: fixture.teamB.id, name: 'Team B Root', channelRoot: true },
+    }),
+  ])
 
   const [channelA, channelB] = await Promise.all([
     prisma.channel.create({
       data: {
         organizationId: fixture.org.id,
         teamId: fixture.teamA.id,
+        projectId: projectA.id,
         label: 'Team A General',
         slug: `team-a-general-${randomUUID().slice(0, 6)}`,
         type: 'standard',
@@ -280,6 +300,7 @@ dbTest('GET /api/v1/messaging/channels/home bundles home data, isolates team bou
       data: {
         organizationId: fixture.org.id,
         teamId: fixture.teamB.id,
+        projectId: projectB.id,
         label: 'Team B Secret',
         slug: `team-b-secret-${randomUUID().slice(0, 6)}`,
         type: 'standard',
@@ -290,6 +311,7 @@ dbTest('GET /api/v1/messaging/channels/home bundles home data, isolates team bou
   ])
 
   const activeActor = overviewActor(fixture.org.id, fixture.me.id)
+  const sessionId = randomUUID()
   const nowSec = Math.floor(Date.now() / 1000)
   const app = Fastify()
   app.addHook('onRequest', async (request) => {
@@ -300,13 +322,14 @@ dbTest('GET /api/v1/messaging/channels/home bundles home data, isolates team bou
       user: fixture.me,
       actorContext: activeActor,
       claims: {
-        sid: randomUUID(),
+        sid: sessionId,
         sub: fixture.me.id,
         org: fixture.org.id,
+        proj: projectA.id,
         team: fixture.teamA.id,
         roles: ['member'],
-        providerId: 'local',
-        providerType: 'local',
+        providerId: 'local-bootstrap',
+        providerType: 'local-bootstrap',
         iat: nowSec,
         exp: nowSec + 3600,
       },
@@ -352,7 +375,7 @@ dbTest('GET /api/v1/messaging/channels/home bundles home data, isolates team bou
 
   const url = '/api/v1/messaging/channels/home'
   const first = await app.inject({ method: 'GET', url, headers: { 'x-nessie-native-delta': '1' } })
-  assert.equal(first.statusCode, 200)
+  assert.equal(first.statusCode, 200, first.body)
   assert.equal(first.headers['x-nessie-delta-mode'], 'full')
   const etag = String(first.headers['etag'])
   const baseId = String(first.headers['x-nessie-delta-base'])
