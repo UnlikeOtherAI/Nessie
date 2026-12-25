@@ -17,7 +17,7 @@ together. Disabled alternatives may remain in the configuration. Independently
 of configuration, direct-provider sign-in refuses any email row already bound
 to a UOA subject, including at the locked principal-resolution boundary.
 Enterprise customer connections are enabled and managed in UOA, outside
-Nessie's billing gates; see the [enterprise sign-in plan](../plans/2026-10-17-organisation-enterprise-sso.md).
+Nessie's billing gates.
 
 Supported auth-provider concept shape:
 

@@ -1,9 +1,5 @@
 # Outbound egress — IP-pinned, not just validated
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md) so
-it is read when the work touches networking code rather than loaded into every
-session. `AGENTS.md` → "Architecture" carries the one-line summary and points
-here; **this file is the rule.**
 
 Validating a URL and then calling plain `fetch` leaves a DNS-rebinding window
 between the check and the socket. Use `@nessie/runtime` `safeFetch` (or
@@ -35,9 +31,7 @@ global `fetch` (call, value, `globalThis`/`window`, `typeof fetch`) and raw
 `node:http(s)` imports across `api/src`, `worker/src`, `packages/*/src`,
 `executor/src`, `cli/src` and `gateway/src`, with test trees excluded and a
 per-entry-justified allowlist that only shrinks — admission criteria sit in
-the block comment (Workstream 3d of
-[docs/plans/2026-08-13-security-boundary-hardening.md](../plans/2026-08-13-security-boundary-hardening.md);
-the lint is the ratchet, the branded transport remains the boundary).
+the block comment (the lint is the ratchet, the branded transport remains the boundary).
 
 Raw sockets get the same policy through the same rules rather than a second
 copy of them: `resolveVettedAddresses` is the shared host check, and the

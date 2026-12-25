@@ -1,7 +1,7 @@
 # Horizontal scaling — nothing a second instance cannot see
 
 Authoritative standard for running N copies of the API, the worker and the
-gateway. [`AGENTS.md`](../../AGENTS.md) → "Architecture" carries the one-line
+gateway. [`AGENTS.md`](../../../AGENTS.md) → "Architecture" carries the one-line
 invariant and points here; **this file is the rule.**
 
 Nessie is closer to horizontally scalable than its single-container deployment
@@ -10,9 +10,9 @@ serialisation, exactly-once sends, OAuth flows and executor daemons were all
 built on Postgres primitives that already work across instances. What blocks
 running two copies is a bounded list of concrete defects, audited with
 `file:line` evidence in
-[`docs/plans/2026-09-05-horizontal-scaling-statelessness/audit.md`](../plans/2026-09-05-horizontal-scaling-statelessness/audit.md)
+[the horizontal-scaling audit
 and scheduled in
-[`overview.md`](../plans/2026-09-05-horizontal-scaling-statelessness/overview.md).
+its schedule.
 Each rule below is written after one of them. Audit numbers in parentheses are
 that file's finding numbers; line numbers are as of `e064a136`.
 

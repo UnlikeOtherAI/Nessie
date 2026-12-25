@@ -1,9 +1,5 @@
 # A recurring watch keeps one rolling status message
 
-Authoritative standard, moved verbatim out of
-the former `CLAUDE.md` so it is read when the work touches this area
-rather than loaded into every session. `CLAUDE.md` carries the one-line
-summary and points here; **this file is the rule**.
 
 
 A sweep that finds nothing does not add a message. It edits the watch's own

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Compress repository documentation for lower agent token cost",
+  "changes": [
+    "Removed unlinked historical plans, archived reviews, evidence dumps, and redundant top-level monoliths from docs/ while preserving all test fixtures and active standards.",
+    "Compressed the largest standards, focused-gates, deployment, navigation, executor-protocol, and UI source-map docs into dense structured references, cutting total docs/ token cost by 58.9% and active L1 reference docs by 45.5%.",
+    "Cleared the legacy oversized-markdown baseline and added byte-budget (32 KiB for standards, 16 KiB for AGENTS.md) and relative-link checks to scripts/lint-markdown-structure.mjs."
+  ]
+}
