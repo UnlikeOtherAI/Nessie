@@ -87,9 +87,12 @@ internal fun CalendarShiftsPage(session: PageSession) {
             }
         }
         schedule?.let { plan ->
-            if (canPlan) PlanBar(session, clock, draftsIn(plan, events), listedChecks(checks, shown), around, people, plan.rows("bookables"), actions)
+            val bookables = plan.rows("bookables")
+            if (canPlan) PlanBar(session, clock, draftsIn(plan, events), listedChecks(checks, shown), around, people, bookables, actions)
             val warnings = checks.groupBy { it.text("eventId") }.mapValues { (_, about) ->
-                about.joinToString(" ") { session.checkSentence(it, clock, people, plan.rows("bookables")) { id -> around.firstOrNull { row -> row.id == id } } }
+                about.joinToString(" ") {
+                    session.checkSentence(it, clock, people, bookables) { id -> around.firstOrNull { row -> row.id == id } }
+                }
             }
             when {
                 events.none(::isShiftWork) -> NessieEmptyState(session.plan("shifts.none"), icon = NessieIconName.Briefcase,

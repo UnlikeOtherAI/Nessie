@@ -286,13 +286,23 @@ dots over the chosen day, and Shifts is that day's shifts as cards.
 
 ### In the iPhone, iPad and Android apps
 
-The same four tabs and pages, built from the mobile design system
-(`ios/Calendar`, `android/…/calendar`). Two things differ:
+The same four tabs, four spans and pages, built from the mobile design system
+(`ios/Calendar`, `android/…/calendar`; `CalendarPlanDays` holds the rules for which
+days and hours are drawn):
 
-- Week and month are a list with a section for each day, and Shifts has a section for each
-  row, with whoever has nothing planned named last.
-- The editor does not work out checks while it is filled in. The server's checks
-  are on Shifts and on the event's page straight after.
+- **Day** has the week as a strip to choose another day from (`NessieDayGrid`), then
+  the hours of that day, then everything on it as rows.
+- **Week** has a line of hours for each day (Mine), or a line for each person, crew,
+  project, place or vehicle across the seven days (Shifts, `ShiftRoster`), then
+  the same things as rows. A line's name opens what it stands for.
+- **Month** is a grid of whole weeks. A phone marks a day with dots, a tablet names
+  what is on it. The chosen day is listed under it.
+- **List** is the next 28 days, those that have something.
+- The editor asks `POST …/schedule/try` half a second after the last change, and adds
+  clashes with people's own connected calendars from the team's week. What it finds
+  is a warning in the sheet; saving is never held back by it.
+
+Moving a card is done in its editor: the apps have no dragging.
 
 ## Not built
 

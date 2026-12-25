@@ -13,10 +13,6 @@ func calendarReason(_ error: Error, loading: Bool = false) -> String {
   return loading ? L("Something went wrong") : calendarText("saveFailed")
 }
 
-func calendarName(_ calendar: ChatValue) -> String {
-  calendar["kind"].text == "person" ? calendarText("nessie.kind.person") : planCalendarName(calendar)
-}
-
 func calendarPerson(_ person: ChatValue) -> String {
   if person["self"].yes { return calendarText("you") }
   return person.label.isEmpty ? calendarText("unknownUser") : person.label

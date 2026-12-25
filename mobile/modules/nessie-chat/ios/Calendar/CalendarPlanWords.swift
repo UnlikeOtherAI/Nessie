@@ -39,6 +39,11 @@ func planCalendarName(_ calendar: ChatValue) -> String {
   return name.isEmpty && calendar["schedule"].yes ? planText("calendar.schedule") : name
 }
 
+/// The same calendar in the Team part, which says whose a person's own is in words of its own.
+func calendarName(_ calendar: ChatValue) -> String {
+  calendar["kind"].text == "person" ? calendarText("nessie.kind.person") : planCalendarName(calendar)
+}
+
 /// Dates, times and lengths as the calendar writes them, in the reader's language.
 enum PlanClock {
   private static var plain: Date.FormatStyle { Date.FormatStyle(locale: chatLocale()) }
