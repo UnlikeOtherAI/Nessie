@@ -3,7 +3,7 @@
   "audience": "system",
   "title": "Tell Nessie's T3 Code sessions from your own",
   "changes": [
-    "Every T3 Code session Nessie starts now has a name that begins with \"Nessie:\", followed by what the session does.",
-    "Sessions an agent starts straight on a computer get the new name once Nessie Computer is updated on that computer."
+    "Every T3 Code session Nessie starts for a ticket or its review is named after the project and the task, for example \"Website: Fix the sign-in form\". There is no ticket key or id in the name.",
+    "Sessions an agent starts straight on a computer still begin with \"Nessie:\"."
   ]
 }

@@ -115,6 +115,25 @@ test('a ticket session starts with full access unless the T3 connection caps it 
   }
 })
 
+test('a lost launch is found by its title and its own branch', async () => {
+  const at = '2026-12-25T12:00:00.000Z'
+  const find = (branches: string[], nextCursor: number | null = null) => new DevT3Client(async (tool, args) => {
+    if (tool === 't3_thread_list') {
+      assert.deepEqual([args.projectId, args.titleContains], ['app', 'ERP: Login'])
+      return { isError: false, content: [], structuredContent: { projectId: 'app', nextCursor,
+        threads: branches.map((_, index) => ({ threadId: 'thread-' + index, title: 'ERP: Login', projectId: 'app' })) } }
+    }
+    const branch = branches[Number(String(args.threadId).slice('thread-'.length))]
+    return { isError: false, content: [], structuredContent: { thread: { threadId: args.threadId, projectId: 'app',
+      title: 'ERP: Login', status: 'running', archived: false, settled: false, pendingRequestCount: 0, branch,
+      providerInstanceId: 'codex', model: 'model', updatedAt: at }, items: [], nextPosition: null, hasMore: false } }
+  }, async () => {}).findLaunch('app', 'ERP: Login', 'nessie/task/work')
+  assert.equal(await find(['nessie/task/other', 'nessie/task/work']), 'thread-1')
+  assert.equal(await find(['nessie/task/other']), null)
+  assert.equal(await find(['nessie/task/work', 'nessie/task/work']), null)
+  assert.equal(await find(['nessie/task/work'], 50), null)
+})
+
 test('a session waiting for approval stays readable with the long item id T3 gives the request', async () => {
   const at = '2026-12-25T16:46:32.694Z'
   // The shape and length of a real Claude approval: run, attempt, turn and tool call ids, escaped once per level.

@@ -80,7 +80,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
         snoozed: false, snoozedUntil: null, parentThreadId: null, relationshipToParent: null,
         itemCount: 0, createdAt: at, updatedAt: at }
       if (name === 't3_thread_list') {
-        assert.equal(input.titleContains, '[' + id + ']')
+        assert.equal(input.titleContains, title)
         return { isError: false, content: [], structuredContent: { projectId: 'demo', total: 1,
           currentThreadId: null, nextCursor: null, threads: [summary] } }
       }
@@ -103,7 +103,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       id = String(input.clientRequestId)
       launches++
       title = String(input.title)
-      assert.match(title, /^Nessie: /)
+      assert.doesNotMatch(title, /Nessie|\[|[0-9a-f]{8}-/u)
       if (lost) throw new Error('Lost start response')
       if (mode === 'accepted' || retiring) return { isError: false, content: [], structuredContent: {
         threadId, projectId: 'demo', modelSelection: input.modelSelection, runId: 'running-now', status: 'running' } }

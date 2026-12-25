@@ -370,13 +370,17 @@ export class DevT3Client {
     return this.request(call.name, call.arguments, outputs[call.name], 5000)
   }
 
-  async findLaunch(projectId: string, marker: string) {
-    const page = await this.request('t3_thread_list', { projectId, titleContains: marker, cursor: 0, limit: 2 },
+  /** A launch whose reply was lost. Two sessions can share a title; the issued branch names only one. */
+  async findLaunch(projectId: string, title: string, branch: string) {
+    const page = await this.request('t3_thread_list', { projectId, titleContains: title, cursor: 0, limit: 50 },
       outputs.t3_thread_list)
-    const [match] = page.threads
-    if (page.projectId !== projectId || page.nextCursor !== null || page.threads.length !== 1
-      || !match || match.projectId !== projectId || !match.title.endsWith(marker)) return null
-    return match.threadId
+    if (page.projectId !== projectId || page.nextCursor !== null) return null
+    const matches: string[] = []
+    for (const { threadId, projectId: owner } of page.threads) {
+      if (owner !== projectId) continue
+      if ((await this.read(threadId, { limit: 1 }, 50)).thread.branch === branch) matches.push(threadId)
+    }
+    return matches.length === 1 ? matches[0]! : null
   }
 
   async interrupt(threadId: string, clientRequestId: string, timeout?: number) {

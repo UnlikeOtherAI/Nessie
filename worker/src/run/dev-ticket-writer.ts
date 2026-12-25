@@ -9,6 +9,7 @@ export class WriterWithdrawn extends Error {}
 
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
+  threadTitle?: string
   transfer?: { from: string; marker: string; head: string; number: number }
   sealedStart?: ReturnType<typeof encryptWithKeyRing>
   launchLineage?: Awaited<ReturnType<typeof import('./dev-ticket-audience.js').outgoingTicketLineage>>

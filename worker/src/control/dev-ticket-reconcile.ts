@@ -86,7 +86,9 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
   if (remote.credentialDigest !== link.credentialDigest) return
   const { client } = remote
-  const threadId = link.threadId ?? await client.findLaunch(writer.intent.t3ProjectId, '[' + id + ']')
+  const threadId = link.threadId ?? await client.findLaunch(writer.intent.t3ProjectId,
+    // Launches from before the title was kept carry their id in it.
+    writer.intent.threadTitle ?? '[' + id + ']', writer.branch)
   if (!threadId) return
   let receipt: { threadId: string; archived: boolean; missing?: boolean } = { threadId, archived: true }
   try {

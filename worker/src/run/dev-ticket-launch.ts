@@ -1,4 +1,4 @@
-import { isWorkflowBranch, nessieT3Title } from '@nessie/schemas'
+import { isWorkflowBranch, t3SessionTitle, ticketKey } from '@nessie/schemas'
 import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie/mcp-manage'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
@@ -132,7 +132,12 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     branch = unit.branch
   }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
+  const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId },
+    select: { number: true, project: { select: { name: true, abbreviation: true } } } })
+  if (!task.project) throw new Error('Ticket authority changed.')
   const intent: LaunchIntent = {
+    threadTitle: t3SessionTitle({ project: task.project.name, task: input.title,
+      ticketKey: ticketKey(task.project.abbreviation, task.number) }),
     family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant,
     policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
@@ -179,7 +184,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       }
       const sent = await plan.client.launch({ clientRequestId: link.id,
         ...(input.coordination ? {} : { message: launchMessage }),
-        title: nessieT3Title(input.title, 143) + ' [' + link.id + ']',
+        title: writer.intent.threadTitle ?? input.title,
         projectId: input.t3ProjectId, modelSelection: plan.checked.modelSelection,
         workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
           branch, startFromOrigin: !transfer } })

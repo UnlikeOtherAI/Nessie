@@ -134,7 +134,7 @@ remote request ID survive a worker restart. A different selection, registration,
 generation cannot adopt an outcome. While a start or follow-up remains ambiguous, keep that writer.
 A pause or disconnect retains its reservation. The worker retries cleanup after withdrawal and needs
 confirmation that T3 has archived the thread and has no active run. For a lost reply it looks up the
-unique launch marker on the original connection and checks the project and branch. If identity is
+saved title on the original connection and checks the project and issued branch. If identity is
 ambiguous, keep the reservation. To retire a current writer, set `retire` on `dev_thread_interrupt`. A
 thread that is still primary for another ticket stays protected. Use
 `dev_thread_organize` for a linked session’s pin, snooze, settle or archive
@@ -193,6 +193,10 @@ later without ending the reservation.
 A session that stops for an approval wakes the ticket agent. No agent can approve in T3 Code. For ordinary
 work the agent retires the session and starts it again, otherwise it names the call to the
 person who can approve it. The sweep reads the session every ten seconds and logs the reason if a read fails.
+
+A run that read a session's log can correct or replace that session. The log counts as output of the
+channel the ticket work runs in, so this holds when that is a public channel of the ticket's project.
+In any other channel the start or message is refused.
 
 ## Coordinated specialist turns
 
