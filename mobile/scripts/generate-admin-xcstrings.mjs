@@ -99,19 +99,19 @@ function buildCatalog() {
   const missing = []
 
   for (const key of literal) {
+    let found = false
     if (Object.hasOwn(catalogs[ENGLISH], key)) {
       selected.add(key)
-    } else {
-      let foundPlural = false
-      for (const form of PLURAL_FORMS) {
-        if (Object.hasOwn(catalogs[ENGLISH], `${key}_${form}`)
-          || LANGUAGES.some(lang => Object.hasOwn(catalogs[lang], `${key}_${form}`))) {
-          selected.add(`${key}_${form}`)
-          foundPlural = true
-        }
-      }
-      if (!foundPlural) missing.push(key)
+      found = true
     }
+    for (const form of PLURAL_FORMS) {
+      if (Object.hasOwn(catalogs[ENGLISH], `${key}_${form}`)
+        || LANGUAGES.some(lang => Object.hasOwn(catalogs[lang], `${key}_${form}`))) {
+        selected.add(`${key}_${form}`)
+        found = true
+      }
+    }
+    if (!found) missing.push(key)
   }
   for (const prefix of prefixes) {
     for (const candidate of allEnglishKeys) {

@@ -213,7 +213,9 @@ func adminSegment(_ value: String) -> String {
   value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? value
 }
 
-/// Encodes a query parameter value safely for API URLs.
+private let adminQueryAllowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+
+/// Encodes a query parameter value safely for API URLs (including `+`, `&`, `=`).
 func adminQuery(_ value: String) -> String {
-  value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? value
+  value.addingPercentEncoding(withAllowedCharacters: adminQueryAllowed) ?? value
 }
