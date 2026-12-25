@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Documentation",
     "categories": {
+      "tutorials": {
+        "label": "Tutorials",
+        "summary": "Step-by-step walkthroughs of the first jobs a new team does in Nessie."
+      },
+      "chat": {
+        "label": "Team chat",
+        "summary": "Talk in channels and direct messages, call each other, and keep up with mail and unread conversations."
+      },
       "agents": {
         "label": "Agents",
         "summary": "Create agents, talk to them, and put them to work on schedules and events."
@@ -18,13 +26,21 @@
         "label": "Clients and sales",
         "summary": "Answer customers on every channel, keep the CRM, and reach out to lists."
       },
+      "finance": {
+        "label": "Finance",
+        "summary": "Keep the cash book, send invoices, pay suppliers, run payroll and close the month."
+      },
       "computers": {
         "label": "Computers",
         "summary": "Give agents a real computer, and run them on AI models you already have."
       },
+      "admin": {
+        "label": "Administration",
+        "summary": "Manage people, teams, security, AI models and billing for your organisation."
+      },
       "connect": {
         "label": "Install and connect",
-        "summary": "Install Nessie, use its API, and connect ChatGPT, Claude and MCP tools."
+        "summary": "Install Nessie, learn your way around, use its API, and connect ChatGPT, Claude and MCP tools."
       }
     },
     "menu": {

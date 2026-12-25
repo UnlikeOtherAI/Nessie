@@ -14,16 +14,19 @@ import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
 export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
 
 /**
- * Where a `/docs/` page sits in the documentation: one category per area a
- * person works in, then installing and connecting Nessie
- * (skills/product-docs/SKILL.md). The header's Docs menu, the docs sidebar and
- * the docs home all draw this one tree (`docs-tree.ts`).
+ * Where a `/docs/` page sits in the documentation: the tutorials first, then
+ * one category per area a person works in, then running the organisation, then
+ * installing and connecting Nessie (skills/product-docs/SKILL.md). The
+ * header's Docs menu, the docs sidebar and the docs home all draw this one
+ * tree (`docs-tree.ts`).
  */
-export type DocsCategory = 'agents' | 'projects' | 'documents' | 'clients' | 'computers' | 'connect'
+export type DocsCategory =
+  | 'tutorials' | 'chat' | 'agents' | 'projects' | 'documents' | 'clients' | 'finance' | 'computers'
+  | 'admin' | 'connect'
 
 /** The categories, in reading order. */
 export const DOCS_CATEGORIES: readonly DocsCategory[] = [
-  'agents', 'projects', 'documents', 'clients', 'computers', 'connect',
+  'tutorials', 'chat', 'agents', 'projects', 'documents', 'clients', 'finance', 'computers', 'admin', 'connect',
 ]
 
 /** A page's words about itself, in the reader's language. */
