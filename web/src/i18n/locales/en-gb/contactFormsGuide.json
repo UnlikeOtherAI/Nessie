@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "A contact form lets people write to your team from your website, an app or a link. Each message is kept in Nessie, the sender is added to your CRM and to the form’s own list, and a team mailbox can be told about it."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> lists the team’s forms, with <strong>New contact form</strong> at the top.",
+      "Each form has three tabs: <strong>Form</strong>, <strong>Add to your site</strong> and <strong>Messages</strong>.",
+      "A form that is live on a website is also listed under <strong>Channels</strong> while <strong>Show under Channels</strong> is on."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Everyone in the team can create and change the team’s forms.",
+      "To be told about messages by email, and to send the marketing confirmation, connect a team mailbox. See <email>Company email addresses</email>.",
+      "To have senders added to your CRM, your team needs its CRM. Without it, the message is still kept. See <crm>Contacts and the CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Build a form",
+    "steps": [
+      "Press <strong>New contact form</strong>.",
+      "Give it a <strong>Name</strong> for your team, choose <strong>People join</strong> (its own new list, or another contact form’s list) and the <strong>Language</strong>, then press <strong>Create form</strong>.",
+      "On the <strong>Form</strong> tab, write what the form says: the title, the line under the title, the button and the words shown after sending. A blank setting uses the words shown in grey.",
+      "Set the <strong>Fields</strong>. Choose <strong>Add a field…</strong>, give each field a <strong>Label</strong> and <strong>Kind</strong>, mark it <strong>Required</strong> if it must be answered, and move fields up or down.",
+      "Under <strong>Tell this mailbox</strong>, choose who gets an email for each message, or leave <strong>Nobody is emailed</strong>.",
+      "Under <strong>They land on</strong>, choose Nessie’s thank-you page or a page on your site. This applies when your site posts the form directly.",
+      "Check the <strong>Preview</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Choose the fields",
+    "text": [
+      "These are the kinds of field:"
+    ],
+    "items": [
+      "<strong>Email</strong>, the sender’s email address.",
+      "<strong>Text</strong> and <strong>Message</strong>, a single line or a longer note.",
+      "<strong>Phone</strong>.",
+      "<strong>Dropdown</strong> and <strong>Radio buttons</strong>, one choice from your options. Write one option per line.",
+      "<strong>Tick box</strong> and <strong>Several tick boxes</strong>.",
+      "<strong>Marketing tick box</strong>, which asks for consent to send marketing."
+    ],
+    "after": [
+      "<strong>Saved to</strong> names the CRM field an answer is written to. A field can also be <strong>Kept with the message only</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Ask for marketing consent",
+    "text": [
+      "The marketing tick box is never required. Writing to you is not agreement to marketing, so a form fills only lists that require consent.",
+      "Someone who ticks the box gets a confirmation email. Campaigns to the list reach them only after they press its link. If they do not press it within 30 days, the message shows <strong>Never confirmed</strong>."
+    ]
+  },
+  "install": {
+    "title": "Add the form to your website",
+    "steps": [
+      "Open the form and choose <strong>Add to your site</strong>.",
+      "Under <strong>Embed code</strong>, press <strong>Copy code</strong> and paste it into your website where the form should appear.",
+      "Or share the <strong>Link to the form</strong>, which opens the form on a page of its own. It suits an app, a message or a QR code.",
+      "If a developer or coding assistant is doing the work, press <strong>Copy the brief</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "What the visitor sees",
+    "text": [
+      "The visitor fills in your fields and presses your button. The form then shows your words after sending in place of the fields. A plain form posted from your own site sends them to Nessie’s thank-you page or the page you chose.",
+      "If a required field is empty or the email address is not valid, the form says so. If too many messages come from one address, it asks them to try later.",
+      "To stop bots, every form has a hidden trap field, a check the browser does by itself and limits on how often one place can send."
+    ]
+  },
+  "messages": {
+    "title": "Read the messages",
+    "steps": [
+      "Open the form and choose <strong>Messages</strong>.",
+      "Search, or use <strong>Show</strong> to list <strong>All</strong>, <strong>Unread</strong> or <strong>Asked for marketing</strong>.",
+      "Press a message. From it you can <strong>Reply by email</strong>, <strong>Open record</strong> in the CRM, or <strong>Delete message</strong>."
+    ],
+    "after": [
+      "Deleting a message removes it for everyone. The CRM record and its place on the list stay.",
+      "The email to your team mailbox lists every answer, and replying to it writes to the person."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Taking messages",
+        "meaning": "The form works."
+      },
+      {
+        "term": "Not taking messages",
+        "meaning": "The form’s list was deleted. Choose another list on the <strong>Form</strong> tab."
+      },
+      {
+        "term": "Confirmation sent",
+        "meaning": "The person ticked the marketing box and has not yet confirmed."
+      },
+      {
+        "term": "Marketing confirmed",
+        "meaning": "The person confirmed by email."
+      },
+      {
+        "term": "Never confirmed",
+        "meaning": "The confirmation was not pressed in time."
+      },
+      {
+        "term": "Throwaway address",
+        "meaning": "The address comes from a temporary email service."
+      },
+      {
+        "term": "Sent unusually fast",
+        "meaning": "The form was filled in faster than a person usually does."
+      },
+      {
+        "term": "Sent many times",
+        "meaning": "The same address has written to the team’s contact forms before in the last day."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A team can have up to 50 contact forms.",
+      "A single-line answer can be up to 500 characters and a message up to 5,000.",
+      "Messages are deleted after a year. The CRM records stay.",
+      "Deleting a form stops it on your website and its link, and deletes its messages. People already on its list stay there.",
+      "To collect newsletter signups instead, use a signup form. See <newsletters>Newsletters</newsletters>."
+    ]
+  }
+}
