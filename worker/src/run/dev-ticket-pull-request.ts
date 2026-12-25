@@ -3,8 +3,8 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
 import { deliveryReceipt, invalidateReview, sha } from './ticket-work-delivery.js'
-import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
-import { digest, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { currentWriter, pullRequestMarker, readWriter, type TicketWriter } from './dev-ticket-writer.js'
+import { digest, repositoryRoot, withPublisher, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export const publication = z.object({ sessionId: z.string().uuid(), head: sha,
   pullRequestUrl: z.string().url().max(1024).optional() }).strict()
@@ -18,7 +18,7 @@ const repository = z.object({ id: z.number().int().safe().positive(), full_name:
 const ref = z.object({ ref: z.string(), repo: repository })
 const identity = z.object({ login: z.string() })
 const number = z.number().int().positive().max(2147483647)
-const pull = z.object({ number, html_url: z.string(), user: identity, body: z.string(), state: z.literal('open'),
+const pull = z.object({ number, html_url: z.string(), user: identity, body: z.string().nullable(), state: z.literal('open'),
   base: ref, head: ref.extend({ sha }), merged: z.literal(false).optional() })
 const branch = z.object({ name: z.string(), commit: z.object({ id: sha.optional(), sha: sha.optional() }) })
 const mismatch = () => new Error('Repository, ticket, writer, branch or PR head changed. Read the original outcome.')
@@ -41,7 +41,8 @@ async function readPublisherJson(response: Response, limit: number) {
   return JSON.parse(Buffer.concat(chunks, size).toString('utf8')) as unknown
 }
 
-export async function publisher(route: TicketWorkspace, options?: { maxReadBytes: number }): Promise<Request> {
+export async function publisher(admitted: TicketWorkspace, options?: { maxReadBytes: number }): Promise<Request> {
+  const route = await withPublisher(admitted)
   const { host, provider } = route.repository
   const github = provider === 'github'
   if (github && host !== 'github.com') throw mismatch()
@@ -73,16 +74,11 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   request: Request, claim: () => Promise<boolean>, rejected?: () => Promise<void>, withdrawing = false) {
   const repo = route.repository
   const github = repo.provider === 'github'
-  const root = '/repos/' + repo.repository
-  const prefix = 'https://' + repo.host + '/' + repo.repository + (github ? '/pull/' : '/pulls/')
-  const matchesUrl = (url: string, n: number) => url.toLowerCase() === prefix.toLowerCase() + n
-  const url = input.pullRequestUrl
-  const expected = url ? number.safeParse(Number(url.slice(prefix.length))).data : undefined
-  if (url && (!expected || !matchesUrl(url, expected)
-    || writer.prNumber && writer.prNumber !== expected)) throw mismatch()
-  const marker = '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'
+  const root = repositoryRoot(repo)
+  const prefixOf = (name: string) => 'https://' + repo.host + '/' + name + (github ? '/pull/' : '/pulls/')
+  const marker = pullRequestMarker(writer)
   const sameRepo = (value: z.infer<typeof repository>) => String(value.id) === repo.repositoryId
-    && value.full_name.toLowerCase() === repo.repository.toLowerCase()
+    && (github || value.full_name.toLowerCase() === repo.repository.toLowerCase())
   // Forgejo 15 routes both /branches/* and /pulls/{base}/* through a wildcard.
   // Preserve path separators so proxies never have to forward encoded slashes.
   const headPath = github ? encodeURIComponent(writer.branch) : writer.branch.split('/').map(encodeURIComponent).join('/')
@@ -90,8 +86,16 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
     const tip = branch.parse(await request(root + '/branches/' + headPath))
     if (tip.name !== writer.branch || (github ? tip.commit.sha : tip.commit.id) !== input.head) throw mismatch()
   }
-  if (identity.parse(await request('/user')).login !== repo.publisher
-    || !sameRepo(repository.parse(await request(root)))) throw mismatch()
+  if (identity.parse(await request('/user')).login !== repo.publisher) throw mismatch()
+  const live = repository.parse(await request(root))
+  if (!sameRepo(live)) throw mismatch()
+  // The ticket keeps the name its webhook was connected under. The host may answer with a newer one.
+  const matchesUrl = (url: string, n: number) => [repo.repository, live.full_name]
+    .some(name => url.toLowerCase() === prefixOf(name).toLowerCase() + n)
+  const url = input.pullRequestUrl
+  const expected = url ? number.safeParse(Number(url.slice(url.lastIndexOf('/') + 1))).data : undefined
+  if (url && (!expected || !matchesUrl(url, expected)
+    || writer.prNumber && writer.prNumber !== expected)) throw mismatch()
   if (!withdrawing) await checkBranch()
   const find = async () => {
     const candidate = z.object({ number, head: z.object({ ref: z.string(), repo: repository.nullable() }) })
@@ -106,7 +110,7 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
     const pulls = new Set<number>()
     for (let page = 1; ; page++) {
       const query = new URLSearchParams({ state: 'all', page: String(page), per_page: '100',
-        head: repo.repository.split('/')[0] + ':' + writer.branch })
+        head: live.full_name.split('/')[0] + ':' + writer.branch })
       const rows = z.array(candidate).parse(await request(root + '/pulls?' + query.toString()))
       for (const row of rows) if (row.head.ref === writer.branch && row.head.repo && sameRepo(row.head.repo)) {
         if (pulls.has(row.number)) throw mismatch()
@@ -134,11 +138,17 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   if (!selected) throw new PublicationMissing('PR outcome unresolved. Retry the original publication after the host catches up.')
   const value = pull.parse(await request(root + '/pulls/' + selected))
   if (value.number !== selected || !matchesUrl(value.html_url, selected) || value.user.login !== repo.publisher
-    || !value.body.split(/\r?\n/).includes(marker) || !sameRepo(value.base.repo) || !sameRepo(value.head.repo)
+    || !sameRepo(value.base.repo) || !sameRepo(value.head.repo)
     || value.base.ref !== repo.base || value.head.ref !== writer.branch
     || !withdrawing && value.head.sha !== input.head) throw mismatch()
+  if (!value.body?.split(/\r?\n/).includes(marker)) {
+    // An isolated session cannot open or edit a pull request. A stock one can, so tell it what is missing.
+    if (route.isolation !== 'stock') throw mismatch()
+    throw new Error('Pull request ' + selected + ' is on this ticket’s branch, but its description lacks the line that '
+      + 'ties it to the ticket. Have the session add this line on its own, then publish again: ' + marker)
+  }
   if (!withdrawing) await checkBranch()
-  return { number: selected, head: value.head.sha, pullRequestUrl: prefix + selected }
+  return { number: selected, head: value.head.sha, pullRequestUrl: prefixOf(repo.repository) + selected }
 }
 
 export async function publishTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, input: Publication,
@@ -151,8 +161,9 @@ export async function publishTicket(db: PrismaClient, writer: TicketWriter, link
 /** Publication is idempotent per admitted writer. Recheck the assignment
  * under the existing ticket lock before both the claim and the commit. */
 export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWriter, input: Publication,
-  route: TicketWorkspace, revalidate: () => Promise<void>, host: typeof publisher,
+  admitted: TicketWorkspace, revalidate: () => Promise<void>, host: typeof publisher,
   lock: (tx: Prisma.TransactionClient) => Promise<unknown>) {
+  const route = await withPublisher(admitted)
   const check = async (tx: Prisma.TransactionClient) => {
     await lock(tx)
     const live = await readWriter(tx, writer.id)
@@ -232,7 +243,7 @@ export async function reconcilePublication(db: Prisma.TransactionClient, writer:
   const matching = (await routes(writer)).filter(({ repository: r }) => r.provider === expected.provider
     && r.host === expected.host && r.repositoryId === expected.repositoryId
     && r.repository.toLowerCase() === expected.repository.toLowerCase())
-  const route = matching.find(r => r.publisherTokenFile)
+  const route = (await Promise.all(matching.map(withPublisher))).find(r => r.publisherTokenFile)
   // Keep an unresolved POST as a durable publication barrier if this project
   // has lost its publisher. It cannot keep an archived Computer reserved.
   if (!route || !writer.publication) return true
