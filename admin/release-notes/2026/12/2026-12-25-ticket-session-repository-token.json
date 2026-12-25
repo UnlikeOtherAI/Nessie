@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Ticket sessions can publish with a repository token",
+  "changes": [
+    "An operator can give a project's repository its own GitHub or Forgejo token. The ticket agent can then link a coding session's pull request to the ticket, or open it, and the session hears about conflicts, checks and comments.",
+    "If the session opened the pull request itself, publishing links it. When its description lacks the line that names the ticket, the agent is told which line to add.",
+    "Renaming a GitHub repository or moving it to another owner no longer breaks publishing for running sessions."
+  ]
+}

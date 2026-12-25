@@ -36,6 +36,10 @@ export async function readWriter(db: Db, id: string) {
   return row
 }
 
+/** The line that ties a pull request to its ticket and session. A replacement session keeps the first one. */
+export const pullRequestMarker = (writer: Pick<TicketWriter, 'taskId' | 'id' | 'intent'>) =>
+  '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'
+
 /** What the trigger lets a session do. Better instructions reach a running session as messages, and a new
  * sign-in of the same person changes no permission, so neither one stops it. */
 const triggerAuthority = ({ config, ...trigger }: { config: Prisma.JsonValue } & Record<string, unknown>) => {

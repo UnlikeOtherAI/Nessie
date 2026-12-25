@@ -1,6 +1,6 @@
 # Operating the host
 
-Chapter of [deployment.md](../deployment.md). Disk and Docker build cache on a box shared with ~40 other apps, and the optional push relay.
+Chapter of [deployment.md](../deployment.md). Disk and Docker build cache on a box shared with ~40 other apps, repository tokens for ticket sessions, and the optional push relay.
 
 ## Host disk / Docker build cache (operational)
 
@@ -21,6 +21,21 @@ volumes / running images): `docker builder prune -af` then `docker image prune
 Check with `docker system df` / `df -h /`. Once space frees, Postgres finishes
 recovery on its own and goes healthy.
 
+
+## Repository tokens for ticket sessions
+
+With a token, Nessie can link a coding session's pull request to its ticket, or open it, and then follow its state, conflicts, checks and comments. Without one, sessions still work and publishing answers "A project publisher is required."
+
+1. On GitHub, signed in as the account that connected the repository's webhook, create a fine-grained token. Resource owner: the repository's owner. Repository access: that one repository. Permissions: Contents, Metadata, Checks, Commit statuses and Actions read-only, Pull requests read and write.
+2. Save it on the host as `/srv/nessie-secrets/ticket-publishers/<name>`, mode 600.
+3. Add a row to `publishers.json` in the same folder:
+
+   ```json
+   [{ "organizationId": "…", "teamId": "…", "projectId": "…", "host": "github.com", "repositoryId": "…",
+      "publisherTokenFile": "/run/secrets/ticket-publishers/<name>", "ticketOrigin": "https://nessie.works" }]
+   ```
+
+`nessie-worker` reads both files on every use, so a change needs no restart. Rotate the token by replacing its file before it expires. Fields and rules: [ticket writers](../standards/ticket-writers.md#operator-setup).
 
 ## Push relay (optional)
 
