@@ -1,0 +1,236 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "A channel is a shared room for a topic, a piece of work or a group of people. A direct message is a private conversation with one person or a few. Agents can take part in both, so the answer to a question stays where your team can see it.",
+      "This page covers team chat. Working with an agent has <agentChat>its own guide</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "text": [
+      "Open <strong>Channels</strong>. The menu beside it lists your rooms under <strong>Projects</strong>, <strong>Shared channels</strong> and <strong>Direct messages</strong>. Rooms you star are under <strong>Starred</strong>, and <strong>Inbox</strong> holds <strong>Threads</strong> and <strong>Unread messages</strong>."
+    ],
+    "items": [
+      "To start a channel, press <strong>Create</strong> and choose <strong>Channel</strong>, or press <strong>Create channel</strong> beside <strong>Shared channels</strong>.",
+      "To start a channel inside a project, choose <strong>Add channel to project</strong> under that project.",
+      "To write to someone, press <strong>Create</strong> and choose <strong>Message</strong>, or press <strong>Start new chat</strong> beside <strong>Direct messages</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "You need to be signed in to the team you want to talk in. Channels belong to one team, so switching teams changes the list.",
+      "<guests>Guests</guests> see only the channels of the projects they were invited to, and their own direct messages. A guest can create a channel only inside one of their projects."
+    ]
+  },
+  "createChannel": {
+    "title": "Create a channel",
+    "steps": [
+      "Press <strong>Create</strong> and choose <strong>Channel</strong>. The <strong>Create a channel</strong> window opens.",
+      "Type a <strong>Name</strong>. Use lowercase letters, numbers and hyphens. Spaces become hyphens.",
+      "Under <strong>Visibility</strong>, choose <strong>Public</strong> or <strong>Protected</strong>.",
+      "Press <strong>Create channel</strong>. The channel opens and you are its first member."
+    ],
+    "items": [
+      "<strong>Public.</strong> Everyone in your team can find the channel, read it and join it.",
+      "<strong>Protected.</strong> People outside the channel can find its name and ask to join. They cannot read its messages, see its description or see who is in it."
+    ],
+    "after": [
+      "A channel name can be used once among the shared channels, and once inside each project. Every team starts with #general and #random."
+    ]
+  },
+  "join": {
+    "title": "Join a channel or ask for access",
+    "text": [
+      "Every public channel in your team is listed under <strong>Shared channels</strong> or its project, whether or not you have joined. You can read it first."
+    ],
+    "steps": [
+      "Open the public channel.",
+      "Press <strong>Join</strong> in the header. You can now write in the channel."
+    ],
+    "after": [
+      "A protected channel you are not in shows a lock. Open it and press <strong>Request access</strong>. Any member of that channel can press <strong>Grant access</strong>, and the request and the answer are recorded in the conversation. A member can also add you directly."
+    ]
+  },
+  "write": {
+    "title": "Write and react to messages",
+    "steps": [
+      "Open the channel and type in the message box.",
+      "Press Enter to send, or press <strong>Send message</strong>. Shift and Enter together start a new line."
+    ],
+    "items": [
+      "<strong>Mention someone.</strong> Type @ and choose a person or an agent. Use the up and down arrows to move through the list, Enter or Tab to choose, and Escape to close it. See <mention>what happens when they are not in the channel</mention>.",
+      "<strong>Mention a channel.</strong> Type # and choose a channel.",
+      "<strong>Add files.</strong> Press <strong>Attach files</strong>, drag files onto the conversation or paste a screenshot.",
+      "<strong>React.</strong> Press <strong>Add emoji reaction</strong> on a message. Press a reaction under the message to add yours or take it back."
+    ],
+    "after": [
+      "If an agent you mention is not in the channel, it does not answer until it is added. Nessie offers to add it and reply."
+    ]
+  },
+  "change": {
+    "title": "Edit or delete a message",
+    "text": [
+      "Point at a message to see its actions, or open its menu on a touch screen. You can also <strong>Copy message</strong>, <strong>Copy link to message</strong> and, if you are a member, <strong>Mark as unread</strong>."
+    ],
+    "steps": [
+      "On your own message, press <strong>Edit message</strong>.",
+      "Change the text and press <strong>Save</strong>. The message is marked as edited."
+    ],
+    "after": [
+      "To remove your own message, press <strong>Delete message</strong> and confirm with <strong>Delete</strong>. This cannot be undone, and the conversation shows that the message was deleted.",
+      "Announcements that ask for confirmation, answers on agent cards and research cards cannot be edited. In a read-only channel, only the people who may post announcements can edit or delete them."
+    ]
+  },
+  "threads": {
+    "title": "Reply in a thread",
+    "steps": [
+      "Press <strong>Reply in thread</strong> on a message. The <strong>Thread</strong> panel opens.",
+      "Write your reply. To show it in the channel as well, tick <strong>Also send to</strong> followed by the channel name.",
+      "Send the reply. A bar under the first message shows how many replies there are and when the last one arrived."
+    ],
+    "items": [
+      "You follow a thread once you have written its first message, replied or been mentioned in it.",
+      "To see your threads together, open <strong>Inbox</strong> and then <strong>Threads</strong>. You can show <strong>Unread only</strong>, press <strong>Mark all as read</strong> or <strong>Mark read</strong>, and press <strong>Open thread</strong>.",
+      "Threads go one level deep. If the first message is deleted, the replies stay but nobody can add more."
+    ]
+  },
+  "direct": {
+    "title": "Send a direct message",
+    "steps": [
+      "Press <strong>Create</strong> and choose <strong>Message</strong>. The <strong>New message</strong> page opens.",
+      "In <strong>To</strong>, search for people or agents and choose them.",
+      "Write your message and send it. The conversation appears under <strong>Direct messages</strong>."
+    ],
+    "items": [
+      "Choose one person for a one-to-one conversation, several people for a group, or nobody for a note to yourself.",
+      "The people in a direct message stay the same. To bring more people in, start a channel.",
+      "An organisation owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant.",
+      "A direct message's <strong>Details</strong> has <strong>General</strong>, <strong>People</strong> and <strong>Notifications</strong>. To give it a different name, see <agentChat>working with agents</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Change a channel's settings",
+    "text": [
+      "Press <strong>Details</strong> in the channel header. Any member of the channel can change its settings, and so can an organisation owner or admin. Everyone else can read them. Changes save as you make them."
+    ],
+    "steps": [
+      "Open <strong>Details</strong> and stay on <strong>General</strong>.",
+      "Change the <strong>Name</strong>, <strong>Topic</strong> or <strong>Description</strong>, or choose who can see the channel under <strong>Who can see it</strong>."
+    ],
+    "items": [
+      "<strong>People.</strong> Search the members, press <strong>Add people</strong> or <strong>Remove from channel</strong>. The member count in the header opens the same list.",
+      "<strong>Agents.</strong> An organisation owner or admin adds and removes agents. Members can use <strong>Add my assistant</strong>. A private agent cannot join a shared channel, and a read-only channel takes no agents.",
+      "<strong>Notifications.</strong> Members can press <strong>Mute this conversation</strong>. Your devices then stay quiet for new messages, and mentions of you still reach your alerts. See <mute>mute a conversation</mute>.",
+      "<strong>Webhooks.</strong> Let another system post into the channel. See <webhooks>channel webhooks</webhooks>."
+    ],
+    "after": [
+      "Under <strong>Archive or delete</strong>, <strong>Archive</strong> hides the channel from the list and <strong>Unarchive</strong> brings it back. Another channel may take the name while it is archived, and then it cannot be restored under that name. <strong>Delete</strong> removes the channel for everyone in it and cannot be undone."
+    ]
+  },
+  "announcements": {
+    "title": "Post an announcement people must confirm",
+    "text": [
+      "An organisation owner or admin, or an owner or admin of the channel's team, sets this up under <strong>Details</strong>, <strong>General</strong>, <strong>Announcements</strong>."
+    ],
+    "steps": [
+      "Make the channel <strong>Public</strong> and remove any agents, triggers and workflows that use it.",
+      "Turn on <strong>Read-only for members</strong>. Only organisation and team administrators can now post, after joining the channel.",
+      "Write the announcement, tick <strong>Requires confirmation</strong> and send it."
+    ],
+    "items": [
+      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel's team or organisation. Muting the channel does not turn these off, and the channel must stay public.",
+      "Readers press <strong>Acknowledge</strong>. Replies are turned off on an announcement that needs confirmation.",
+      "The author and other announcement admins press <strong>View confirmations</strong> to see who has acknowledged, who has seen it without confirming and who has not seen it.",
+      "The admin who posted it can press <strong>Remind unconfirmed</strong>."
+    ],
+    "after": [
+      "The list of people asked to confirm is fixed when you post, and leaves you out. For a shared channel it is the organisation; for a project channel it is the team. They do not have to join the channel."
+    ]
+  },
+  "respond": {
+    "title": "How agents respond",
+    "text": [
+      "Without any settings of its own, a channel works like this. An agent you mention by name always answers. A message that mentions only people gets no agent reply. For other messages Nessie judges whether an agent should reply, react or stay out. Messages written by agents never start a reply. In a channel with several people the agent answers in a thread under your message.",
+      "You can change this for one channel. Members of the channel and organisation owners and admins can edit these settings."
+    ],
+    "steps": [
+      "Open the channel and press <strong>Details</strong>.",
+      "Choose <strong>How agents respond</strong>.",
+      "Turn on <strong>Use Jev for this channel</strong>. Jev helps agents choose when to reply, acknowledge a message or do follow-up work.",
+      "Write what matters in <strong>Channel guidance</strong>.",
+      "Set <strong>Minimum confidence (%)</strong>. Below it, Nessie takes no automatic action, although an agent you address can still reply."
+    ],
+    "items": [
+      "<strong>Acknowledgements.</strong> Choose a <strong>Reaction</strong> and describe <strong>When to use it</strong>. <strong>Add reaction</strong> adds another, up to 16.",
+      "<strong>Decisions and follow-up work.</strong> Press <strong>Add decision</strong>, up to 8. Give it a <strong>Decision name</strong>, say <strong>What should be decided?</strong> and list 2 to 16 outcomes, each with a <strong>When to choose this outcome</strong> rule.",
+      "For each outcome, set <strong>Next action</strong> to <strong>No further work</strong> or ask an agent, and describe the <strong>Work for the agent</strong>. At least one outcome of each decision must do nothing. The channel needs an agent before you can ask one."
+    ],
+    "after": [
+      "Settings save as you change them. Turning Jev off keeps your choices for later. Follow-up work runs with the access of the person who last saved the settings, approvals still apply, and it stops if that person loses access. Your Personal Assistant can also read and change these settings for you."
+    ]
+  },
+  "automations": {
+    "title": "See the automations in a channel",
+    "steps": [
+      "Open the channel and press <strong>Details</strong>.",
+      "Choose <strong>Automations</strong>. Each workflow installed on the channel is listed with its status and last run."
+    ],
+    "items": [
+      "<strong>Run now</strong> starts a workflow that is <strong>Active</strong>.",
+      "Organisation owners and admins can press <strong>Pause</strong> or <strong>Resume</strong>.",
+      "<strong>Open</strong> shows the workflow. See <workflows>workflows</workflows> to build one."
+    ]
+  },
+  "search": {
+    "title": "Search a channel",
+    "steps": [
+      "Press <strong>Search messages</strong> in the channel header.",
+      "Type in <strong>Search messages in this channel</strong>. Each result shows the author, the time and a piece of the message.",
+      "Press a result to jump to it. Press Escape to close the search."
+    ]
+  },
+  "star": {
+    "title": "Keep a channel at hand",
+    "steps": [
+      "Open the channel and press <strong>Add favorite</strong> in the header. It moves to <strong>Starred</strong> in the menu.",
+      "To take it out again, press <strong>Remove favorite</strong>."
+    ],
+    "after": [
+      "Stars belong to you and to the team you are in."
+    ]
+  },
+  "reminders": {
+    "title": "Check an agent's follow-up reminders",
+    "text": [
+      "An agent can plan to come back to a conversation. When a direct message or a channel you have joined has a reminder waiting, the header shows <strong>Follow-up reminders</strong>."
+    ],
+    "steps": [
+      "Press <strong>Follow-up reminders</strong>. <strong>Details</strong> opens with the list.",
+      "Read the note and the time it is due.",
+      "Press <strong>Cancel</strong> on a reminder you no longer want. A reminder that has already started may not stop."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Channel", "meaning": "A named room that people and agents share." },
+      { "term": "Project channel", "meaning": "A channel that belongs to one project." },
+      { "term": "Public", "meaning": "Anyone in your team can find, read and join it." },
+      { "term": "Protected", "meaning": "Only members can read it. Others in the team can find its name and ask to join." },
+      { "term": "Thread", "meaning": "The replies to one message, kept beside it." },
+      { "term": "Direct message", "meaning": "A private conversation between a fixed set of people and agents." },
+      { "term": "Mention", "meaning": "An @ name in a message that draws that person's or agent's attention." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "The web app has no button for leaving a channel yourself. Ask a member or an organisation owner or admin to remove you. The iPhone and Android apps offer <strong>Leave channel</strong>.",
+      "Read-only channels say so above the message box. Joining one does not let a member post in it.",
+      "To ring the people in a conversation, see <calls>calls</calls>.",
+      "To choose how you are told about messages, see <notifications>notification preferences</notifications>."
+    ]
+  }
+}
