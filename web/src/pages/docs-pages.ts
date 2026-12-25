@@ -118,10 +118,10 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/finance-agents', 'financeAgents', FinanceAgentsGuidePage, 'finance'),
 
   // Computers
-  docsGuide('/docs/desktop-app', 'desktopAppGuide', DesktopAppGuidePage, 'computers'),
   docsGuide('/docs/executors', 'executors', ExecutorsPage, 'computers'),
   docsGuide('/docs/executor-setup', 'executorSetup', ExecutorSetupPage, 'computers', { docsParent: '/docs/executors' }),
   docsGuide('/docs/local-models', 'localModelsGuide', LocalModelsGuidePage, 'computers', { docsParent: '/docs/executors' }),
+  docsGuide('/docs/desktop-app', 'desktopAppGuide', DesktopAppGuidePage, 'computers'),
 
   // Administration
   docsGuide('/docs/teams-and-organisation', 'teamsGuide', TeamsGuidePage, 'admin'),
