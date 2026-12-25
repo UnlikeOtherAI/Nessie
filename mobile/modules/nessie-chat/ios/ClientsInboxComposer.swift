@@ -102,7 +102,7 @@ import UniformTypeIdentifiers
       if busy { ProgressView() }
       Button(inboxText(delivery.preparingOutbox ? "outbox.followup.retry" : pending != nil ? "reader.checkDelivery" : isNote ? "reader.addNote" : "composer.send")) {
         Task { await send() }
-      }.buttonStyle(.borderedProminent)
+      }.buttonStyle(.prominent)
         .disabled(pending == nil && !isNote && stream["provider"].text == "email" && !plainMedia.allowed(draft.text))
         .disabled(!canSend)
     }

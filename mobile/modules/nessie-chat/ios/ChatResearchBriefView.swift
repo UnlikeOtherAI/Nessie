@@ -586,7 +586,7 @@ import UIKit
         Button(sendingReply ? L("Sending…") : L("Send")) {
           Task { await sendReply(text: replyText) }
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.prominent)
         .disabled(!replyReady || !validReply)
       }
       if isReplying {
@@ -989,17 +989,17 @@ import UIKit
           Button(retryingDelivery ? L("Retrying…") : L("Retry import")) {
             Task { await retryDelivery() }
           }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.prominent)
           .disabled(retryingDelivery)
         } else if block.action == .newResearch {
           Button(L("New research")) { replacement = Replacement(freshFor: runID) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.prominent)
         }
       }
 
       if status == "failed" && isRequester && brief["origin"]["kind"].text == "person" && !withdrawn {
         Button(L("Start again")) { replacement = Replacement(topic: brief["topic"].text) }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.prominent)
       }
 
       if let summary = plan?.summary {
@@ -1007,7 +1007,7 @@ import UIKit
           close()
           navigate(summary.path)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.prominent)
       }
 
       if let report = plan?.report {
@@ -1015,7 +1015,7 @@ import UIKit
           close()
           navigate(report.path)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.prominent)
       }
 
       if plan?.downloadsReport == true {
@@ -1103,7 +1103,7 @@ import UIKit
             confirmingCancel = false
             Task { await cancelResearch() }
           }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.prominent)
           Button(L("Keep it")) { confirmingCancel = false }
             .buttonStyle(.bordered)
         }
@@ -1118,7 +1118,7 @@ import UIKit
             Button(startingRun ? L("Starting…") : (outputTier == "summary" ? L("Start summary") : L("Start full report"))) {
               Task { await startResearch() }
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.prominent)
             .disabled(startBlockedReason != nil || startingRun)
           }
         }

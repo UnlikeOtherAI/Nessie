@@ -17,7 +17,7 @@ extension TicketStore {
   var heldSprintID: String { held["iterationId"].text }
 
   /// The epic the ticket is in, as the reader may see it.
-  var heldEpic: ChatValue? { held["parent"] }
+  var heldEpic: ChatValue? { held["parent"].id.isEmpty ? nil : held["parent"] }
 
   /// The day of the ticket's deadline, "2026-12-24"; empty for none.
   var heldDeadline: String { TicketDay.key(held["dueDate"].text) }

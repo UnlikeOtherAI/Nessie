@@ -111,7 +111,7 @@ struct ClientsCapabilityPicker: View {
         Button(connectionsText(provider == "google" ? "googlePage.grantAll" : "microsoftPage.grantAll")) {
           start(grantAll)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.prominent)
         .disabled(action.busy || grantAll.isEmpty || !ClientsConnections.offered(providers, provider))
         Button(connectionsText("googlePage.grantSelected")) { start(grantSelected) }
           .buttonStyle(.bordered)

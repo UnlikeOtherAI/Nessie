@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Corrections to tickets, channels and buttons in the iPhone and iPad apps",
+  "changes": [
+    "A new channel appears in the Channels list as soon as you go back to it.",
+    "A ticket with no epic no longer names one, and its description, files and checklist line up with the rest of the ticket.",
+    "Project settings show the project's photo.",
+    "Buttons with a coloured background have white text again.",
+    "While you arrange a dashboard, you can scroll to the last chart.",
+    "With a keyboard connected, the send button is no longer hidden behind the tab bar."
+  ]
+}

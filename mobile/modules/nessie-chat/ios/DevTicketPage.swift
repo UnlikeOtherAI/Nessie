@@ -169,10 +169,10 @@ private struct DevTicketWaiting: View {
                   Image(systemName: "arrow.up.right").accessibilityHidden(true)
                 }
               }
-              .buttonStyle(.borderedProminent)
+              .buttonStyle(.prominent)
             } else if !session["watchPath"].text.isEmpty {
               Button(devText("ticket.answerHere")) { navigate(session["watchPath"].text) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
             }
           }
           .padding(.vertical, 4)

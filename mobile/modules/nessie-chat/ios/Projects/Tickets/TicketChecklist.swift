@@ -21,7 +21,7 @@ struct TicketChecklistSection: View {
   private var savedTitle: String { (store.checklist ?? .null)["title"].text }
 
   var body: some View {
-    NessieSection(projectsText("checklist.title")) {
+    NessieSection(ticketsText("taskDialog.checklistTab")) {
       if store.checklist == nil, store.readFailed("checklist") {
         NessieErrorState(ticketsText("checklist.loadError"), layout: .inline) {
           Task { await store.readChecklist() }

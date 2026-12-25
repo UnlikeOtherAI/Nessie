@@ -28,7 +28,7 @@ internal fun TicketChecklistSection(store: TicketStore) {
     val fail = session.proj("checklist.saveError")
     fun save(change: JSONObject) = store.change(fail) { store.editChecklist(change) }
 
-    NessieSection(title = session.proj("checklist.title")) {
+    NessieSection(title = session.ticket("taskDialog.checklistTab")) {
         when {
             "checklist" in store.failures ->
                 TicketFailure(session.ticket("checklist.loadError")) { scope.launch { store.readChecklist() } }

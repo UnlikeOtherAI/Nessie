@@ -233,7 +233,7 @@ struct ChatActiveVoiceCallBanner: View {
               Image(systemName: "phone.down.fill")
                 .frame(width: 36, height: 36)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.prominent)
             .tint(palette.danger)
             .accessibilityLabel(L("End call"))
           }

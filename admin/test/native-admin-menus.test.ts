@@ -73,7 +73,8 @@ test('Your settings leaves out what a guest does not have', () => {
   assert.deepEqual(column(false, '/settings/accounts/mailbox:1').entries.filter(entry => entry.selected)
     .map(entry => entry.id), ['/settings/accounts'])
   // Google's mark is a picture. Every other row names one of the shared icons.
-  assert.deepEqual(column(false).entries.filter(entry => !entry.icon).map(entry => entry.id), ['/settings/google'])
+  assert.deepEqual(column(false).entries.filter(entry => !entry.icon).map(entry => [entry.id, entry.mark]),
+    [['/settings/google', 'google']])
 })
 
 test('every language has words for every row', () => {

@@ -1,4 +1,6 @@
 import { createInstance, type TFunction } from 'i18next'
+import { isValidElement } from 'react'
+import { GoogleGMark } from '../../../../components/shared/GoogleProductIcon'
 import {
   isNamedIcon, type SidebarMenuModel, type SidebarMenuRow,
 } from '../../../../components/shared/sidebar-menu/model'
@@ -81,6 +83,8 @@ const entryOf = (row: SidebarMenuRow, address: string): MenuEntry => ({
   depth: 0,
   title: row.label,
   ...(isNamedIcon(row.leading) ? { icon: row.leading.icon } : {}),
+  // A brand's mark is drawn there and named here.
+  ...(isValidElement(row.leading) && row.leading.type === GoogleGMark ? { mark: 'google' } : {}),
   ...(row.badge && row.badge.count > 0 ? { badge: String(row.badge.count), badgeLabel: row.badge.label } : {}),
   ...(row.selection === 'current' ? { selected: true } : {}),
   commands: [{ id: `open:${address}`, label: row.ariaLabel ?? row.label, role: 'select',
