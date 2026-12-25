@@ -7,7 +7,7 @@ import { pollExecutorCommandInTransaction } from '../src/executor-commands.js'
 import { readExecutorCommandResult } from '../src/executor-command-results.js'
 import { devRunningCount } from '../src/dev-machine-state.js'
 import { verifiedDevEnvironmentMachine } from '../src/dev-environment-machine.js'
-import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
+import { encryptExecutorCommandJson, executorCommandArgumentDigest } from '../src/executor-command-codec.js'
 import { launchLocalApps, leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 
 type World = Awaited<ReturnType<typeof seedLeaseWorld>>
@@ -118,7 +118,12 @@ export function standalonePollChecks(dbTest: typeof test, nativeStart: CommandFa
       const selected = { ...request, repository: 'Team/App' }
       const first = await nativeStart(world, launch, 'approved', selected)
       const authority = { teamId, projectId, ...repository, baseRef: 'origin/main' }
-      assert.deepEqual((await poll(first))?.payload.standaloneT3Authority, authority)
+      const delivered = await poll(first)
+      assert.deepEqual(delivered?.payload.standaloneT3Authority, authority)
+      // The Computer refuses a payload whose digest it cannot repeat.
+      assert.equal(delivered?.argumentDigest, executorCommandArgumentDigest(delivered!.payload))
+      assert.equal((await db.executorCommand.findUniqueOrThrow({ where: { id: first } })).argumentDigest,
+        delivered?.argumentDigest)
       const retry = await nativeStart(world, launch, 'retry', { ...request, repository: 'forge.example/team/app' })
       assert.deepEqual((await poll(retry))?.payload.standaloneT3Authority, { ...authority, reconcileOnly: true })
       assert.equal(await devRunningCount(db, executorId), 1)
