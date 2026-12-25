@@ -70,7 +70,7 @@ test('the stage sits above every boundary that remounts what waits beneath it', 
 test('a document that is leaving neither mounts the shell nor pulls its session back', () => {
   const shell = source('layouts/AdminShellEntry.tsx')
   assert.match(source('layouts/AdminShellLayout.tsx'),
-    /<AdminShellEntry><AuthenticatedAdminShellLayout \{\.\.\.props\} \/><\/AdminShellEntry>/)
+    /<AdminShellEntry><AuthenticatedAdminShellLayout \/><\/AdminShellEntry>/)
   // Before anything else the shell decides, first-run setup included.
   const leaving = shell.indexOf('if (departing) return null')
   assert.ok(leaving >= 0 && leaving < shell.indexOf('sessionState === \'bootstrap\''))
