@@ -26,7 +26,7 @@ struct NewsletterCampaign: View {
     return [chosen] + senders
   }
   var body: some View {
-    List {
+    ThemedList {
       Text(newsletterText("status." + status))
       if let original = UUID(uuidString: campaign["resend"]["of"].text) {
         Button(newsletterText("report.isResendOf")) { store.openItem(original.uuidString.lowercased()) }

@@ -45,7 +45,7 @@ function Buy({ frame, credits: current, onClose }: Panel) {
   const close = () => { if (!busy) onClose() }
   const items: AdminItem[] = [{ id: 'description', kind: 'notice', label: credits.funding_policy.description }]
   choices.forEach((offer, index) => items.push({ id: 'offer-' + index, kind: 'row', label: offer.label,
-    meta: selected?.id === offer.value ? '✓' : undefined, detail: offer.description,
+    checked: selected?.id === offer.value, detail: offer.description,
     run: offer.disabled || busy || stale ? undefined : () => setSelectedId(offer.value) }))
   if (rate) items.push({ id: 'rate', kind: 'notice', label: rate })
   if (selected && !selected.action.enabled && selected.action.disabled_reason) items.push({ id: 'unavailable',
@@ -69,7 +69,7 @@ function Automatic({ frame, credits, onClose }: Panel) {
     label: t('autoTopUp.chargedThisMonth', { amount: automatic.charged_this_month.display }) })
   automatic.options.forEach((option, index) => items.push({ id: 'option-' + index, kind: 'row',
     label: reloadOptionSentence(option, (key, values) => t(key, values), i18n.resolvedLanguage),
-    meta: option === selected ? '✓' : undefined,
+    checked: option === selected,
     run: blocked ? undefined : () => setSelectedId(option.setup_action.request.body.option_id) }))
   if (action) {
     if (!action.enabled && action.disabled_reason) items.push({ id: 'reason', kind: 'notice', label: action.disabled_reason })

@@ -68,7 +68,7 @@ struct NewsletterBlockPicker: View {
   @Environment(\.dismiss) private var dismiss
   var body: some View {
     NavigationStack {
-      List {
+      ThemedList {
         ForEach(newsletterBlockGroups, id: \.0) { group, types in
           let shown = types.filter(kinds.contains)
           if !shown.isEmpty {

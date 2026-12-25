@@ -148,7 +148,7 @@ struct AccountsList: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       AccountsLoad(load: directory, readsOnReturn: true) { data in
         let rows = data["endpoints"].items
         if rows.isEmpty && data["forms"].items.isEmpty {

@@ -10,7 +10,7 @@ struct ReachTemplateCreate: View {
   @State private var busy = false
   @State private var error = ""
   var body: some View {
-    Form {
+    ThemedForm {
       Text(reachText("t.new.lead"))
       TextField(reachText("t.new.name"), text: $name)
       hint("t.new.nameHelp")
@@ -66,7 +66,7 @@ struct ReachTemplate: View {
   var path: String { reachRoot + "/templates/" + id }
   var waiting: Bool { template["variants"].items.contains { $0["approvalState"].text == "submitted" } }
   var body: some View {
-    List {
+    ThemedList {
       if !error.isEmpty { ReachFailure(message: error) { Task { await load() } } }
       if admitted && template != .null {
         if archived { Text(reachText("t.archive.archivedNotice")).foregroundStyle(.secondary) }
@@ -233,7 +233,7 @@ private struct ReachWording: View {
     $0["channel"].text == action.channel && $0["language"].text.caseInsensitiveCompare(language) == .orderedSame
   } }
   var body: some View {
-    Form {
+    ThemedForm {
       switch action.kind {
       case .edit:
         Text(reachText("t.variant.lead", ["channel": reachText("r.channels." + action.channel)]))

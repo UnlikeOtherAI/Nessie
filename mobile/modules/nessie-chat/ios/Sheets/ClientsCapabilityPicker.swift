@@ -69,7 +69,7 @@ struct ClientsCapabilityPicker: View {
   }
 
   var body: some View {
-    Form {
+    ThemedForm {
       Section {
         if providers == .null && action.error == nil {
           ProgressView()

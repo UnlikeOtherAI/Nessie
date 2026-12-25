@@ -29,7 +29,7 @@ struct DevTicketPage: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       DevRead(
         api: api, path: "/api/v1/executors/dev/work/" + ClientsLink.segment(taskID), loadingKey: "ticket.loading",
         errorKey: "ticket.loadError", revision: revision

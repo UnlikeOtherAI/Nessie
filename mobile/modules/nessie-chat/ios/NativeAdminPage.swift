@@ -50,7 +50,7 @@ struct NativeAdminPage<Catalog: View>: View {
   @ViewBuilder private var content: some View {
     if let snapshot = api.adminScreen, snapshot.path == api.path {
       if snapshot.screen.sessionView == .catalog {
-        List {
+        ThemedList {
           holdNotice
           catalog()
           ForEach(snapshot.screen.items) { item in control(item, in: snapshot) }
@@ -422,7 +422,7 @@ private struct AdminListRow: View {
       NessieListRow(
         label, subtitle: item.diff == nil ? item.detail : nil, meta: item.meta,
         leading: leading,
-        accessory: item.run == nil ? .none : .chevron,
+        accessory: item.checked.map { $0 ? .check : .none } ?? (item.run == nil ? .none : .chevron),
         destructive: item.danger == true, titleLines: .max, subtitleLines: .max,
         action: item.run.map { command in { send(command) } })
       if !options.isEmpty {

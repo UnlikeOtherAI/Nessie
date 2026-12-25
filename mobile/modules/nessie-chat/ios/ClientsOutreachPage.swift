@@ -144,7 +144,7 @@ struct ReachHome: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       Picker(reachText("r.home.title"), selection: Binding(get: { templates }, set: {
         navigate($0 ? reachHome + "?tab=templates" : reachHome)
       })) {

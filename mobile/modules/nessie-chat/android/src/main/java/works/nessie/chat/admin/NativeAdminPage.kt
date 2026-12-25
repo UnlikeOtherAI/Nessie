@@ -193,7 +193,12 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 meta = item.text("meta").ifEmpty { null },
                 leading = if (mark != null) NessieRowLeading.Mark(mark)
                 else if (item.optBoolean("avatar")) NessieRowLeading.Avatar(label, image = picture) else null,
-                destructive = danger, accessory = if (run > 0) NessieRowAccessory.Chevron else null,
+                destructive = danger,
+                accessory = when {
+                    item.has("checked") -> NessieRowAccessory.Check.takeIf { item.optBoolean("checked") }
+                    run > 0 -> NessieRowAccessory.Chevron
+                    else -> null
+                },
                 titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE,
                 onClick = if (run > 0) ({ send(run) }) else null,
             )

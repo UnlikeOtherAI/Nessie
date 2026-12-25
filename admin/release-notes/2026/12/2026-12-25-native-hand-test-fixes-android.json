@@ -4,6 +4,7 @@
   "title": "Project photo and checklist heading in the Android apps",
   "changes": [
     "Project settings show the project's photo.",
-    "The checklist of a ticket has its own heading instead of repeating the title field's name."
+    "The checklist of a ticket has its own heading instead of repeating the title field's name.",
+    "In Appearance, billing and model lists, the option you chose has a tick, and the others no longer have an arrow."
   ]
 }

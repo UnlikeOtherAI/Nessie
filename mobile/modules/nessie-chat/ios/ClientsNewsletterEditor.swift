@@ -32,7 +32,7 @@ struct NewsletterEditor: View {
       if locked {
         emailPreview
       } else {
-        List {
+        ThemedList {
           Section {
             Text(newsletterText("builder.save." + saveState)).font(.caption).foregroundStyle(.secondary)
               .accessibilityAddTraits(.updatesFrequently)

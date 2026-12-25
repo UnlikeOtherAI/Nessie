@@ -86,7 +86,7 @@ export function useAgentModel(form: AgentConfigForm, readOnly = false) {
         estimateLine(choice.offer.estimate, form.referenceCredits, setup, i18n.language),
         runsOnLine(offerRunsOn(choice.offer), tierResidency, tiers), choice.restricted].filter(Boolean).join('\n')
       items.push({ id: 'level-' + choice.offer.tier, kind: 'row', label: option.displayName, detail,
-        meta: current === choice ? '✓' : undefined, run: choice.restricted || option.selectionDisabled || current === choice
+        checked: current === choice, run: choice.restricted || option.selectionDisabled || current === choice
           ? undefined : () => form.onModelSelect(option) })
     }
   } else if (form.noTierOffered) items.push({ id: 'none', kind: 'notice', tone: 'warning',
@@ -158,7 +158,7 @@ export function useAgentModel(form: AgentConfigForm, readOnly = false) {
       const { option } = row
       fields.push({ id: 'model-' + index, kind: 'row', label: pickerRowTitle(row),
         detail: [pickerRowDetail(row), option.modelAvailability === 'unverified' && connections('subscription.modelUnverified')]
-          .filter(Boolean).join(' · '), meta: option === selected ? '✓' : undefined,
+          .filter(Boolean).join(' · '), checked: option === selected,
         run: option.selectionDisabled ? undefined : () => { form.onModelSelect(option); close() } })
     })
     fields.push(accounts, { id: 'close', kind: 'button', label: common('close'), run: close })

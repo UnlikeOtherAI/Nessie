@@ -71,7 +71,7 @@ struct SettingsFieldEditor: View {
   }
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         if archive { Text(crmSettingsText("fields.archiveHelp")) }
         else { form.disabled(outcome != .null || recovery.status != .ready) }
         recoveryControls

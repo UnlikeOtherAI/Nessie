@@ -7,7 +7,7 @@ struct DevCI: View {
   @State private var revision = 0
 
   var body: some View {
-    List {
+    ThemedList {
       DevRead(api: api, path: devRoot + "/github-ci/connection", loadingKey: "ciPage.loading",
               errorKey: "ciPage.connectionError", revision: revision) { data in
         let status = data["status"].text

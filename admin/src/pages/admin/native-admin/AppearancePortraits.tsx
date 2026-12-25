@@ -72,7 +72,7 @@ export function Portraits(frame: AccountFrame) {
   for (const id of PORTRAIT_CHOICES) {
     const example = examples[id]
     items.push({ id, kind: 'row', label: portraitStyleName(id, t), avatar: !!example, ...example,
-      meta: active === id ? '✓' : undefined, run: editable ? () => choose(id) : undefined })
+      checked: active === id, run: editable ? () => choose(id) : undefined })
   }
   if (customOpen) {
     if (editable) items.push({ id: 'description', kind: 'area', form: 'style', value: draft,

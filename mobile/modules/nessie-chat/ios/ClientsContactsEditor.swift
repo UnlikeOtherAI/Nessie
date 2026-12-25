@@ -43,7 +43,7 @@ struct ContactsRecordEditor: View {
           }
       } else {
         NavigationStack {
-          Form {
+          ThemedForm {
             if busy || error.isEmpty { ProgressView() }
             if !error.isEmpty {
               Text(error).foregroundStyle(.red)

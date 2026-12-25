@@ -22,7 +22,7 @@ export function Colours(frame: AccountFrame) {
     label: t('appearance.theme.choose'), detail: t('appearance.theme.chooseDescription') }]
   for (const choice of choices) {
     items.push({ id: 'theme-' + choice.value, kind: 'row', label: choice.label, ...swatch(choice.colors),
-      meta: choice.value === chosen ? '✓' : undefined, run: () => setTheme(choice.value) })
+      checked: choice.value === chosen, run: () => setTheme(choice.value) })
   }
   let sheet: AdminSheet | undefined
   if (settings && canManage) {

@@ -63,7 +63,7 @@ function Cancellation({ frame, plan }: { frame: AccountFrame; plan: Plan }) {
   } else {
     if (preview.choices.length) items.push({ id: 'choose', kind: 'row', label: t('cancellation.chooseWhatToCancel') })
     preview.choices.forEach((choice, index) => items.push({ id: 'option-' + index, kind: 'row',
-      label: choice.label, detail: choice.description, meta: selection === choice.id ? '✓' : undefined,
+      label: choice.label, detail: choice.description, checked: selection === choice.id,
       run: busy ? undefined : () => select(choice.id) }))
     if (preview.direct_services.length) items.push({ id: 'direct', kind: 'row', label: t('cancellation.directSubscriptions') })
     preview.direct_services.forEach((service, index) => items.push({ id: 'direct-' + index, kind: 'row',

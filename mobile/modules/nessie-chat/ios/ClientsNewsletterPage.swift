@@ -306,7 +306,7 @@ struct NewsletterField: View {
     }
     .sheet(isPresented: $editing) {
       NavigationStack {
-        Form { TextField(newsletterText(key), text: $value, axis: .vertical) }
+        ThemedForm { TextField(newsletterText(key), text: $value, axis: .vertical) }
         .navigationTitle(newsletterText(key))
         .toolbar {
           ToolbarItem(placement: .cancellationAction) { Button(newsletterText("actions.cancel")) { editing = false } }

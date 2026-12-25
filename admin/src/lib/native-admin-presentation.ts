@@ -33,6 +33,8 @@ export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; drawing?: AdminDrawing
     /** A service's own mark, which the app draws from its library, in place of a picture. */
     mark?: BrandMarkName
+    /** The row is one choice of several, and whether it is the chosen one. Absent, a row that runs opens something. */
+    checked?: boolean
     /** A changed text, line by line. An app that cannot draw it shows `detail`, which says the same with signs. */
     diff?: DiffLine[]
     run?: Command; danger?: boolean; choices?: Choice[] }
