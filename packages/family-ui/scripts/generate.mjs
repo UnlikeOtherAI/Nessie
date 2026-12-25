@@ -52,10 +52,8 @@ function css(tokens) {
     lines.push(`:root[data-shell='family'][data-family-view='${name}'] {`, `  --fam-scale: ${view.scale};`,
       `  --fam-press: ${view.press}px;`, `  --fam-portrait: ${view.portrait}px;`, '}', '')
   }
-  const younger = Object.keys(views).filter((name) => name !== 'grown-up')
-    .map((name) => `:not([data-family-view='${name}'])`).join('')
-  lines.push('/* A grown-up follows the device into the dark; a child\'s pages stay light. */',
-    '@media (prefers-color-scheme: dark) {', `  :root[data-shell='family']${younger} {`, '    color-scheme: dark;',
+  lines.push('/* Everybody\'s pages follow the device into the dark. */',
+    '@media (prefers-color-scheme: dark) {', "  :root[data-shell='family'] {", '    color-scheme: dark;',
     ...look('night').map((line) => `  ${line}`), '  }', '}', '')
   return lines.join('\n')
 }

@@ -100,9 +100,9 @@
   --fam-portrait: 134px;
 }
 
-/* A grown-up follows the device into the dark; a child's pages stay light. */
+/* Everybody's pages follow the device into the dark. */
 @media (prefers-color-scheme: dark) {
-  :root[data-shell='family']:not([data-family-view='child']):not([data-family-view='young']) {
+  :root[data-shell='family'] {
     color-scheme: dark;
     --fam-page: #0b0c0f;
     --fam-surface: #17191e;

@@ -106,9 +106,7 @@ export const palettesOf = (css, familyTokens) => {
     focusContent: listed('.focus-mode > .admin-shell', 'rail'),
     family: family(day),
     familyDark: {
-      ...family({ ...day, ...layer(
-        `${FAMILY}:not([data-family-view='child']):not([data-family-view='young'])`,
-        { media: DARK, marker: 'fam-page' }) }),
+      ...family({ ...day, ...layer(FAMILY, { media: DARK, marker: 'fam-page' }) }),
       ...only(layer(FAMILY, { media: DARK, marker: 'overlay' }), name => names.has(name)),
     },
   }

@@ -10,9 +10,9 @@ and Android. Where the frame sits and how its sections are registered is in
 
 ## The look
 
-- The page is white. A grown-up's follows the device into the dark and is then
-  near black; a child's stays light. Nothing stands on a tinted
-  sheet of paper, and a card is a heading over rows with fine lines between
+- The page is white. For a grown-up and a child alike it follows the device
+  into the dark and is then near black. Nothing stands on a tinted sheet of
+  paper, and a card is a heading over rows with fine lines between
   them, not a box.
 - One blue marks what can be pressed and what is chosen. The only other colours
   are a person's own and the four that say alert, good, danger and new.
