@@ -6,13 +6,13 @@ import { useBillingCycles, cycleStateLabels } from '../facades/billing/useBillin
 
 export const BillingCyclesPage = () => {
   const { t, credits, utcDate, selectedId, setSelectedId, setCursor, capability, canRead, list, detail, billingMode,
-    olderCycles, downloadError, pendingDocument, download, cycle } = useBillingCycles()
+    introduced, statedMode, olderCycles, downloadError, pendingDocument, download, cycle } = useBillingCycles()
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={t('cycles.title')} />
       <PageBody>
-        {billingMode && <p className="text-sm font-semibold">{t(`overview.${billingMode}`)}</p>}
-          <p className="text-sm text-[color:var(--tx2)]">{t('cycles.intro')}</p>
+        {statedMode && <p className="text-sm font-semibold">{t(`overview.${statedMode}`)}</p>}
+          {introduced && <p className="text-sm text-[color:var(--tx2)]">{t('cycles.intro')}</p>}
           {canRead && <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
             to={`/admin/billing/invoices${billingMode ? `?billing_mode=${billingMode}` : ''}`}>{t('invoices.view')}</Link>}
           {capability.isLoading ? <Skeleton label={t('cycles.loading')} variant={selectedId ? 'detail' : 'list'} /> : null}

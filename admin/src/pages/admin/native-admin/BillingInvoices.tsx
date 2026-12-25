@@ -7,11 +7,12 @@ type Invoices = ReturnType<typeof useBillingInvoices>
 
 export default function BillingInvoices({ publish }: AdminPublisher) {
   const data = useBillingInvoices()
-  const { t, selectedId, setSelectedId, capability, canRead, list, detail, billingMode, historyPending } = data
+  const { t, selectedId, setSelectedId, capability, canRead, list, detail, introduced, statedMode,
+    historyPending } = data
   const { state } = useAdminList()
   const items: AdminItem[] = []
-  if (billingMode) items.push({ id: 'mode', kind: 'notice', label: t(`overview.${billingMode}`) })
-  items.push({ id: 'intro', kind: 'row', label: t('invoices.intro') })
+  if (statedMode) items.push({ id: 'mode', kind: 'notice', label: t(`overview.${statedMode}`) })
+  if (introduced) items.push({ id: 'intro', kind: 'row', label: t('invoices.intro') })
   const loading = state(capability, t('invoices.unavailable'))
   if (loading) items.push(...loading)
   else if (!canRead) items.push({ id: 'denied', kind: 'empty', label: t('invoices.managerOnly') })

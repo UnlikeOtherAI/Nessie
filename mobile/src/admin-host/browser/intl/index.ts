@@ -1,6 +1,7 @@
 import { HostLocale, timeZones } from './locale'
 import { installNumberParts } from './number-parts'
 import { HostPluralRules } from './plural'
+import { installWholeNumbers } from './whole-numbers'
 import { HostDisplayNames, HostListFormat, HostRelativeTimeFormat } from './words'
 
 /**
@@ -24,5 +25,6 @@ export const installIntl = (): void => {
     if (name in Intl) continue
     Object.defineProperty(Intl, name, { configurable: true, writable: true, value })
   }
+  installWholeNumbers()
   installNumberParts()
 }

@@ -296,7 +296,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(204).end()
     return
   }
-  const reply = answer.error ? { error: answer.error } : { data: answer.data, meta: answer.meta ?? { hasMore: false, nextCursor: null } }
+  const reply = answer.error ? { error: answer.error } : { data: answer.data, meta: answer.meta ?? { hasMore: false, nextCursor: null, prevCursor: null } }
   response.writeHead(answer.status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...answer.headers })
   response.end(JSON.stringify(reply))
 })

@@ -5,6 +5,7 @@ import answers from './answers.json'
 import { HostLocale } from './locale'
 import { splitNumber } from './number-parts'
 import { HostPluralRules } from './plural'
+import { formattingWhole } from './whole-numbers'
 import { HostDisplayNames, HostListFormat, HostRelativeTimeFormat } from './words'
 
 /** What ICU answered in the run of scripts/generate-admin-intl.mjs that also wrote data.json. */
@@ -22,6 +23,18 @@ type Answers = {
   numbers: Array<{ locale: string; text: string; decimal: string; parts: Intl.NumberFormatPart[] }>
 }
 const icu = answers as unknown as Answers
+
+test('an engine that takes no BigInt formats one, and is never given a rounded amount', () => {
+  const engine = new Intl.NumberFormat('en-US')
+  const format = formattingWhole(value => {
+    if (typeof value === 'bigint') throw new TypeError('Cannot convert BigInt to number')
+    return engine.format(value)
+  })
+  assert.equal(format(50_000n), '50,000')
+  assert.equal(format(-4_503_599_627_370_496n), '-4,503,599,627,370,496')
+  assert.equal(format(1.5), '1.5')
+  assert.equal(format(9_007_199_254_740_993n), '9007199254740993')
+})
 
 test('plural forms match ICU', () => {
   for (const { locale, type, categories, forms } of icu.plurals) {
