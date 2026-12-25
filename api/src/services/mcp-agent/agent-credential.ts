@@ -211,6 +211,7 @@ export type AgentCredentialVerification =
   | {
       actorContext: AuthorizedActionContext
       credential: AgentAccessCredential
+      hasAdditionalTeams: boolean
       ok: true
       inheritanceEnabled: boolean
       scopes: AgentAccessScope[]
@@ -350,6 +351,7 @@ export const verifyAgentAccessCredential = async (
       },
     }),
     credential,
+    hasAdditionalTeams: (credential._count?.teams ?? 0) > 0,
     ok: true,
     // Read the policy after UOA answers, so a change made meanwhile applies to this call.
     ...await readMcpAccessPolicy(prisma, credential),
