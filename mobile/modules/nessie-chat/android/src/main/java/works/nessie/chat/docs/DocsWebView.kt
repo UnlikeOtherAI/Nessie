@@ -41,8 +41,8 @@ private fun rememberWebSession(session: PageSession, page: DocsPage): DocsWebSes
 
 /**
  * An HTML file: the page as the phone draws it, and its source to read or to change. [writable] says whether this
- * person may change this file here, [code] whether its source is shown in place of the page, [live] is what the designer is writing into it, and [onTyping] hears whether the
- * person is in its source now.
+ * person may change this file here, [code] whether its source is shown in place of the page, and [live] is what the
+ * designer is writing into it. [onTyping] hears whether the person is in its source now.
  */
 @Composable
 internal fun DocsWebView(
