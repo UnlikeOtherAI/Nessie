@@ -17,7 +17,7 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   Graph-qualified scopes, case, `ReadBasic`, another resource's scope, the one
   documented write-satisfies-read widening); the connect request takes either
   catalog; the visibility default is busy and an unreadable value is nothing;
-  the week range is at most 31 days; `people` takes only user ids, at most
+  the week range is at most 42 days; `people` takes only user ids, at most
   100. Google's catalog test runs beside them. `team-availability.test.ts`:
   working hours (the default week, refusals, personal-only, instants in the
   person's zone, a clock change), time off (a bounded list with no reason,

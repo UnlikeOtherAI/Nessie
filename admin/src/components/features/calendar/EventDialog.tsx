@@ -50,7 +50,8 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
   const offered = EXTRAS.filter((extra) => (extra === 'links' ? fields.links : extra === 'notes' ? true
     : extra === 'bookables' ? fields.bookables && (schedule?.bookables.length ?? 0) > 0 : fields[extra]))
   const open = offered.filter((extra) => opened.includes(extra) || filled(form)[extra])
-  const kinds = kindsFor(false)
+  // Shifts are for the people who plan them, as the Shifts tab is.
+  const kinds = kindsFor(false).filter((kind) => kind !== 'shift' || schedule?.canPlan || form.kind === 'shift')
   const mayDraft = !personal && !ofShift && (!existing || existing.draft === true)
   const part = { form, set, words }
 

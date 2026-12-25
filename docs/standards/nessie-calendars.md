@@ -7,6 +7,10 @@ calendars ([the team calendar](team-calendar.md)), so the Calendar page, each
 person's sharing choice, Free for all, the paired-agent tools and the page
 tools work with it unchanged.
 
+It is also where a team plans its work: shifts, journeys, crews, places and
+vehicles are kinds of these events and lists beside them, never a second
+calendar ([shifts](#shifts-journeys-and-blocks-are-events)).
+
 A provider's events are still never stored. These events are Nessie's own data,
 as a person's working hours and time off already are.
 
@@ -19,13 +23,15 @@ that owner already has (`packages/team-admin/src/nessie-calendars.ts`):
 | Owner | Who reads it | Who changes it |
 | --- | --- | --- |
 | A person | That person. Teammates see its events only through the week, as far as the person shows their calendar | That person |
-| The team | Every member of the team | Any member of the team |
+| The team | Every member of the team | Any member of the team, or only its planners when it names them |
 | A project | People who can open the project | People who can change it (`canModifyProject`, the rule its boards use) |
 
-- **Whoever reads one of these calendars can change it.** Opening a project and
-  changing it are the same question, a team calendar is every member's, and a
-  person's is their own. So a calendar that is listed carries `canChange: true`;
-  every write still asks again, live.
+- **`canChange` says whether the reader may add to it.** Opening a project and
+  changing it are the same question, a person's is their own, and a team
+  calendar is every member's until **Only planners change it** is on
+  (`PATCH … { planners: { only, userIds } }`). Whoever turns that on is one of
+  the planners, and organisation owners and admins may always change it. Every
+  write asks again, live (`changeableCalendar`).
 - **What a reader may not read is not there.** A calendar of another team, a
   person's own that is not theirs, and a project's whose project they cannot
   open all answer "not in this team" (`404`), never "forbidden".
@@ -50,7 +56,12 @@ saying this is where their time is kept:
   week unknown. A calendar kept here never papers over that.
 - It is never created for anybody. A person who keeps their calendar somewhere
   Nessie cannot see would otherwise be shown as free.
-- Its events name nobody: they are that person's time alone.
+- Its events name nobody: they are that person's time alone. It cannot hold a
+  shift.
+- **Setting aside time does not connect anybody.** A person's own calendar made
+  only to hold planned work (`keepsTime: false`) never makes an unconnected
+  person look free. It keeps their time only once they choose "Keep your
+  calendar in Nessie".
 
 ## An event takes time only from the people it names
 
@@ -67,7 +78,104 @@ saying this is where their time is kept:
   nobody's time and shows nowhere.
 - **`allDay`** is how an event is shown. `start` and `end` are instants: the
   dialog writes local midnight to the midnight after the last day.
-- **Nothing is sent.** No invitation leaves Nessie for these events.
+- **Nothing is sent.** No invitation leaves Nessie for these events. People
+  named on planned work hear of it in [the bell](#the-bell).
+- **A person named on a published event may read that event**, whatever
+  calendar it is on, so an installer reads the shift they are on although they
+  cannot open its project.
+
+## Shifts, journeys and blocks are events
+
+`kind` says what an event is. Everything that reads the week, Free for all and
+sharing works with all four unchanged.
+
+| `kind` | What it is | Where it lives |
+| --- | --- | --- |
+| `event` | A holiday, a launch, a meeting nobody was invited to | Any calendar |
+| `shift` | Work at a time: project, ticket, customer, place, crew, people, lead, how many are needed, break, vehicles and equipment | The team's Schedule calendar, or a project's |
+| `journey` | Travel that takes people's time: from, to, who drives, in what, how far | Beside its shift, or on its own |
+| `block` | A person's own time set aside, usually for a ticket | The person's own calendar |
+
+- **The Schedule calendar** is the team's one calendar for shifts, made with the
+  first of them. Writing to the calendar id `schedule` or `mine` finds or makes
+  it (`calendarForNewEvent`).
+- **A draft takes nobody's time.** It is seen only by people who may change the
+  calendar, and only on Shifts, marked as a draft. It is on nobody's row, in
+  nobody's Free for all and in nobody's bell until it is published. A published
+  event never goes back to being a draft.
+- **A shift's journeys follow it** (`shiftId`, `leg` `there` or `back`). Move the
+  shift, change its people or remove it, and they go with it. Changing the
+  journey itself changes the shift's travel.
+- **A crew brings what it has.** Naming a crew without naming people brings its
+  people, its lead and the vehicles it usually takes. Changing the crew changes
+  its shifts still ahead.
+- **A ticket brings its project.**
+- **Links never widen access.** A project, ticket or customer is named only to a
+  reader who can open it; anybody else is not told there is one.
+- **Removing keeps the plan.** A shift whose crew or vehicle is removed stays. A
+  removed place leaves its name and address on the event as text.
+
+### Repeating
+
+A repeating event is one row per occurrence, sharing `seriesId`, so every read
+stays a plain range read. `calendarOccurrences` (`@nessie/schemas`
+`calendar-repeat.ts`) works out the days in the calendar owner's time zone,
+across clock changes, for at most 366 days and 370 events. A change or a removal says
+how far it reaches: `scope` is `one`, `following` or `all`. Moving `following`
+or `all` moves each by the same number of days and to the same clock time.
+
+### Answers, start and finish
+
+A person named on a published shift accepts or declines it, with a word to the
+planner, and says when they start and finish
+(`nessie_calendar_event_answers`). A decline leaves them on the shift until a
+planner acts. Changing the shift's time or place clears the answers of whoever
+has not started. A shift that still needs people is open: a member of the team
+takes the place themselves. These are the person's own acts and need no right
+to plan. Nobody answers for somebody else.
+
+## Crews, places, vehicles and equipment
+
+`nessie_calendar_crews`, `nessie_calendar_places` and
+`nessie_calendar_bookables` (a vehicle, a room or equipment) live in one team
+and are never read from another. Whoever may change the Schedule calendar
+changes them; every member of the team reads them. A team keeps at most 500 of each.
+
+- **A place** keeps what somebody needs to get in: the address, and notes such
+  as a gate code or where to park.
+- **A bookable** may carry seats, so a full van is noticed.
+- **Travel times are learnt.** The last journey between two places says how long
+  it takes and how far it is, both ways, and fills in the next one
+  (`readTravelTimes`). No map service is asked.
+
+## What the plan is checked for
+
+`scheduleChecks` (`@nessie/schemas` `schedule-checks.ts`) is one pure function
+over facts, used by the page, the API and paired programs alike:
+
+| Check | Says |
+| --- | --- |
+| `double_booked` | One person is on two things at once |
+| `away` | They marked themselves away, or a holiday names them |
+| `busy` | Their own calendar shows the reader they are busy |
+| `outside_hours` | It is outside their working hours |
+| `short` | Fewer people are named than it needs |
+| `declined` | Somebody on it said they cannot |
+| `no_journey`, `late_journey` | Two places on one day with no journey, or less time than the way last took |
+| `rest` | Less than 11 hours between two working days |
+| `bookable_taken` | A vehicle, room or piece of equipment is on two things at once |
+| `seats` | More people travel than the vehicles carry |
+
+**A check warns and never refuses a save**, because the planner knows what the
+calendar does not. `busy` uses only what the person already shows the reader.
+
+## The bell
+
+`calendar_shift` (`nessie-calendar-alerts.ts`,
+[user alerts](user-alerts.md)) tells a person that shifts were published for
+them (once for each publish, however many), that one of theirs changed its time or
+place or was removed, and tells a planner that somebody declined. Nothing is
+told for a draft, or to whoever did it.
 
 ## In the team's week
 
@@ -100,55 +208,89 @@ event would be offered as free.
 their selected team. They are called by:
 
 - **The page's routes**: `GET` and `POST /api/v1/comms/calendars`, `PATCH` and `DELETE
-  /api/v1/comms/calendars/:id`, `POST /api/v1/comms/calendars/:id/events`, `PUT` and `DELETE
-  /api/v1/comms/calendars/events/:id`.
+  /api/v1/comms/calendars/:id`, `POST /api/v1/comms/calendars/:id/events` (`:id` may be
+  `schedule` or `mine`), and on `/api/v1/comms/calendars/events/:id` `GET` (one event whole),
+  `PATCH` (what is absent stays), `PUT` (the whole event) and `DELETE?scope=`, with
+  `POST …/answer`, `…/progress` and `…/take`.
   `GET /api/v1/comms/calendars` answers with the calendars the person may read and,
   beside them, `accounts`: their own provider accounts in this team (which
   account, and whether its calendar is `connected`, `needs_permission` or
   `needs_reauthorization`). It is the menu's Calendars list, and no provider
   is asked to answer it.
-- **Paired agents** (`calendar_read` to list, `calendar_write` to change):
-  `nessie_calendar_list`, `nessie_calendar_create`, `nessie_calendar_rename`,
-  `nessie_calendar_remove`, `nessie_calendar_event_create`,
-  `nessie_calendar_event_update`, `nessie_calendar_event_remove`. Events are
-  read with `nessie_calendar_get`
+- **The plan's routes** (`api/src/routes/calendar-schedule.ts`):
+  `GET /api/v1/comms/calendar/schedule?from&to` reads what Shifts and Mine draw in one
+  answer (at most 42 days, and no provider is asked), `POST …/schedule/publish` and
+  `…/schedule/copy`, `POST`, `PATCH` and `DELETE` on `…/calendar/crews`, `/places` and
+  `/bookables`, and `GET …/calendar/linked`, which lists what is planned for exactly one
+  project, ticket, customer, place, crew, bookable or person.
+- **Paired agents** (`calendar_read`, `calendar_write`):
+  `nessie_calendar_list`, `nessie_schedule_get`, `nessie_calendar_event_get` and
+  `nessie_calendar_linked_get` read; `nessie_calendar_write`,
+  `nessie_calendar_event_write`, `nessie_schedule_write` (publish and copy),
+  `nessie_schedule_resource_write` (crews, places, bookables) and
+  `nessie_calendar_shift_respond` (the person's own answer, start, finish or
+  taking a place) change
   ([paired agents](paired-agents.md#calendar)).
-- **The page tools**: `calendar_inspect` reads the calendars and who each
-  event names, by name, and gives each calendar a reference; `calendar_show`
-  takes one to narrow the page to that calendar, or null to show them all.
-  Adding and changing are the page's own buttons and dialog, which the generic
+- **The page tools** (WebMCP): `calendar_inspect` reads whatever tab is on screen
+  and gives each thing on it a reference; `calendar_show` changes the tab, span,
+  day and rows; `calendar_open` opens one thing, and `calendar_new` opens
+  the dialog for a new one. Saving stays the page's own button, which the generic
   page tools operate.
 
 Nessie's own agents read these calendars through the team's week
-(`calendar_events_list` with `scope: "team"`). They cannot write them yet.
+(`calendar_events_list` with `scope: "team"`), published shifts included. They
+cannot write them yet.
 
 ## On the page
 
-- **Rows above the people** for the team's and the projects' calendars
-  (`CalendarLanes`): the name, a plus that adds an event, and each event as a
-  block. Pointing at a block shows its card, pressing it its details, and Edit
-  is in the details
-  ([what an event says of itself](team-calendar.md#what-an-event-says-of-itself)).
-- **The event dialog** (`NessieEventDialog`): the calendar, title, time or
-  whole days, place, the people it takes time from, whether they are away for
-  it, and notes. People are typed and picked in the field a new message's
-  recipients use (`RecipientBar`), so a team of two hundred is as easy as a
-  team of five; "Everyone in the team" names them all. Removal asks first.
-- **Calendars kept in Nessie**, below the grid (`CalendarsSection`): a new
-  calendar for the team or for a project, a new name, removal after a
-  question, and "Keep your calendar in Nessie" for a reader with no provider
-  calendar.
-- **The reader's own events** are on their own row; their details offer Edit.
-- **In the menu**, under Calendars: each calendar the reader may read is a row
-  below Overview and their accounts, and pressing it shows that calendar
-  alone ([the Calendar page](team-calendar.md#the-calendar-page)). A person's
-  own is listed as "Your calendar".
+`/calendar` has four tabs (`tab`). The span is `view` (`day`, `week`, `month` or
+`list`) and the date is `day`, so every view has an address. An address from
+before the tabs, one that names `people`, `calendar`, `account`, `length`,
+`schedule` or `guest` and no tab, opens Team.
+
+- **Mine**: the reader's own time. Day is one column of hours with **To plan** beside
+  it: their open tickets, placed by dragging or by one press into the next free
+  time. A line above says how much is planned and how much is free. Week, month and list
+  show the same things further out. Pressing an empty time adds something there.
+- **Team**: [the week as everybody shares it](team-calendar.md#the-calendar-page),
+  by day, week or month, with the calendars kept in Nessie as rows above the
+  people (`CalendarLanes`) and Free for all.
+- **Shifts**: rows by person, crew, project or place (`by`), days across, and a
+  first row for shifts that still need people. A card says when, what, where, who
+  confirmed and what does not work. Planned hours stand beside each person.
+  Dragging moves a card to another day or row. **Publish** is there only while
+  there are drafts; **Copy** puts the week on another as drafts.
+- **Set up** (`part`): the reader's own calendar and sharing, the calendars, and
+  the lists of crews, places, and vehicles and equipment.
+
+**Everything has its own page**: `/calendar/events/:id`, `/calendar/crews/:id`,
+`/calendar/places/:id` and `/calendar/bookables/:id`. Each opens everything it is
+linked to and lists what is planned for it. Settings of a crew, place or bookable save by themselves.
+
+**Doorways**: the Clients sidebar › Calendars, a project's Overview, a ticket, a
+customer's record, a person's page and the bell. `PlannedEvents` is the one list
+they all show.
+
+**On a phone** the day is a strip of days over one column, the month is a grid of
+dots over the chosen day, and Shifts is that day's shifts as cards.
+
+### In the iPhone, iPad and Android apps
+
+The same four tabs and pages, built from the mobile design system
+(`ios/Calendar`, `android/…/calendar`). Two things differ:
+
+- Week and month are a list with a section for each day, and Shifts has a section for each
+  row, with whoever has nothing planned named last.
+- The editor does not work out checks while it is filled in. The server's checks
+  are on Shifts and on the event's page straight after.
 
 ## Not built
 
 - A subscribe link (`.ics`) per calendar, and invitations by email with
   replies read back. Until then these calendars are seen in Nessie only.
-- Repeating events and reminders.
+- Reminders before an event.
+- Routes on a map and where a vehicle is now, pay rates, approval of time off,
+  and swapping a shift person to person (one declines, another takes the place).
 - Writing by Nessie's own agents.
 
 ## Checks
@@ -159,6 +301,15 @@ Nessie's own agents read these calendars through the team's week
   person with a calendar here is known, a project's title only to its people,
   a holiday away on every row, one event told as one meeting); nothing across
   teams; no team, no calendars; the paired-agent tools; removal with events.
+- `api/test/calendar-schedule-db.test.ts` (Postgres, the same gate): drafts and
+  publishing, answers and taking a place, journeys that follow their shift,
+  crews that change what is ahead, series by scope, copying a week, planners,
+  links a reader may not open, and nothing across teams.
+- `packages/schemas/src/__tests__/calendar-schedule.test.ts`: occurrences across
+  clock changes and every check. `admin/test/calendar-plan.test.ts` and
+  `calendar-shifts.test.ts`: what the page draws, and `calendar-plan-site-agent.test.ts`: its page tools.
+- `node mobile/test/calendar-native/run.mjs` (Swift, Xcode only) and
+  `CalendarPlanTest.kt` (`:device:testDebugUnitTest`): the apps' rules.
 - `api/test/mcp-calendar-tools-db.test.ts`: each tool behind its scope.
 - The work journey (`test:e2e:team-calendar`) keeps a calendar for Eva, then
   creates a team calendar, adds an event that names two people from its row,

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Plan your days and your team's shifts in Calendar",
+  "changes": [
+    "Calendar now opens on Your days: your meetings, shifts, journeys and tickets due, by day, week, month or list. Put a ticket into your next free time with one press, or drag it there on a computer.",
+    "On Shifts, plan who works where: the project, ticket, customer, place, crew, vehicles, and the journeys there and back. See the week by person, crew, project or place, with open shifts that still need people first.",
+    "Shifts stay drafts until you publish them. Publishing tells each person once. Copy a week to start the next one.",
+    "Nessie points out what does not work, such as somebody in two places, away, outside their hours or short of rest, a van taken twice or no time for the journey. It never stops you saving.",
+    "People on a shift confirm it or say they can't, open directions, and mark when they start and finish. Anyone in the team can take an open place.",
+    "Keep crews, places, vehicles and equipment under Set up. Each has its own page with everything planned for it.",
+    "Projects, tickets and customers now show what is planned for them, and you can plan from there.",
+    "Events and shifts can repeat, and you choose whether a change is for one, the following ones or all of them.",
+    "The team's week is now under Team, with a month view of who is away or on a shift. Limit who may plan a team calendar if you need to."
+  ]
+}

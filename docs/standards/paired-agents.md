@@ -487,7 +487,7 @@ own settings and schedules a meeting on their own calendar.
   that person shows the team, and never more than its person would on the
   page.
 - **Reading** (`calendar_read`): `nessie_calendar_get` takes `from`, `to`
-  (at most 31 days), `people` (user ids from its `roster`) and `freeMinutes`,
+  (at most 42 days), `people` (user ids from its `roster`) and `freeMinutes`,
   which adds the times the people read are free together
   (`commonFreeTimeAnswer`, the page's own arithmetic). A person whose calendar
   is hidden, unreadable or not connected is named as unknown and never free.
@@ -516,9 +516,18 @@ own settings and schedules a meeting on their own calendar.
 - **Calendars kept in Nessie** ([the standard](nessie-calendars.md)) take
   the same two scopes: `nessie_calendar_list` reads which calendars the
   person may read and which of their own accounts hold a calendar. `nessie_calendar_write`
-  creates, renames or removes calendars. `nessie_calendar_event_write` changes
-  them, by the `/api/v1/comms/calendars` routes' own functions. Nothing is sent to
-  anybody for these events, so only the meeting tool is open-world.
+  creates, renames or removes calendars and says who plans them.
+  `nessie_calendar_event_write` creates, changes and removes their events,
+  shifts and journeys, by the `/api/v1/comms/calendars` routes' own functions. Nothing is
+  sent to anybody outside Nessie for these events, so only the meeting tool is open-world.
+- **The team's shifts** take the same two scopes. `nessie_schedule_get` reads a
+  range with its crews, places, vehicles and what does not work;
+  `nessie_calendar_event_get` reads one event whole and
+  `nessie_calendar_linked_get` what is planned for one project, ticket,
+  customer, place, crew, vehicle or person. `nessie_schedule_write` publishes
+  drafts or copies a range, `nessie_schedule_resource_write` keeps crews, places
+  and bookables, and `nessie_calendar_shift_respond` answers, starts, finishes or
+  takes a shift for the person themselves only.
 
 `api/test/mcp-calendar-tools-db.test.ts` drives these tools through an MCP
 client against Postgres with recorded provider answers, and holds every

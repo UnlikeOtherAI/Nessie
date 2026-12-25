@@ -1,5 +1,8 @@
 # Calendar: my day, my week and month, the team, and shifts
 
+**Built.** What holds now is in the standards named below; this is the reasoning
+behind it.
+
 Build contract for one change that turns the Calendar from "who is free" into
 the place a person runs their day and a team plans its work. It extends
 [the team calendar](../../standards/team-calendar.md) and
@@ -145,13 +148,8 @@ did it.
 
 ## Programs
 
-- **MCP** (`calendar_read`, `calendar_write`): `nessie_calendar_schedule_get`,
-  `nessie_calendar_event_get`, `nessie_calendar_event_write` with the new
-  fields and scopes, `nessie_calendar_schedule_write` (publish, copy),
-  `nessie_calendar_resource_write` (crews, places, bookables),
-  `nessie_calendar_answer`.
-- **WebMCP**: `calendar_inspect` and `calendar_show` cover every tab and span;
-  `calendar_open_event` opens one thing by its reference.
+- **MCP** and **WebMCP**: the tools are named in
+  [the standard](../../standards/nessie-calendars.md#one-function-each).
 - **Nessie's agents** read shifts through the team's week, stamped by project
   where a link names one.
 

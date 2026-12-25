@@ -2,7 +2,7 @@
 
 Authoritative standard for calendar visibility, working hours, time off, the
 team's week and a meeting for a group. A work team draws the week as
-**Calendar**, under Calendars in the Clients sidebar; a family draws it as its Calendar. It
+**Calendar › Team**, under Calendars in the Clients sidebar; a family draws it as its Calendar. It
 is a capability of every team
 ([family build contract](../plans/2026-11-17-family-teams/build.md)).
 
@@ -77,7 +77,7 @@ rules above: only the person writes it, only their person-scope row is read
 `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) and
 `readTeamCalendarWeek` (`packages/team-admin/src/team-calendar-week.ts`, so the
 worker calls the same read; [below](#an-agent-reading-the-week)). `from` and
-`to` are instants, at most 31 days apart (`TeamCalendarQuerySchema`). The
+`to` are instants, at most 42 days apart (`TeamCalendarQuerySchema`). The
 answer (`TeamCalendarWeekSchema`) is the selected team's people and its dated
 tickets. Each person carries the colour they chose (`colour`, null for none),
 read from their own row whatever they show of their calendar
@@ -151,21 +151,25 @@ Disclosure: this read is the exception named in
 
 ## The Calendar page
 
-The work team's page (`/calendar`, `TeamCalendarPage`,
-`admin/src/components/features/team-calendar/`): who is free, one row per
-person with time across. It is a page of the Clients section, listed in its
-sidebar as Overview under Calendars, immediately above Outbox.
+The **Team** tab of the work team's Calendar (`/calendar?tab=team`,
+`TeamCalendarView`, `admin/src/components/features/team-calendar/`): who is free, one row per
+person with time across. The tabs beside it, the reader's own days, the team's
+shifts and what they are planned with, are in
+[calendars kept in Nessie](nessie-calendars.md#on-the-page). The Calendar is a page
+of the Clients section, listed in its sidebar under Calendars, immediately above
+Outbox.
 
 - **Not a rail section.** The native apps accept only the section ids they
   know, so a new rail section would need a native release.
-- **Address.** The team calendar opens at `/calendar`. The surface registry
+- **Address.** The Calendar opens at `/calendar`. The surface registry
   assigns it to Clients so the shell shows the Clients sidebar, as it does
   for `/mail`.
 
-- **Day and week.** A day shows its hours (07:00 to 20:00, widened to the hour
+- **Day, week and month.** A day shows its hours (07:00 to 20:00, widened to the hour
   by any event outside them); a week shows seven days, each at the same
-  hours. `view`, `day`, `people`, `length` and `calendar` live in the
-  address, so a link reopens the same view. A name opens that person's week.
+  hours; a month says for each day who is away, on a shift or busy. `view`, `day`,
+  `people`, `length` and `calendar` live in the address, so a link reopens the
+  same view. A name opens that person's week.
 - **What a lane draws** (`availability.ts`, pure and unit-tested): a busy
   block in the person's colour, titled where its owner shows what it is; time
   marked free, outlined; away and time outside working hours, hatched; and for
@@ -189,19 +193,19 @@ sidebar as Overview under Calendars, immediately above Outbox.
   calendar steps (`useOwnCalendar`) and the sharing choice are shared with the
   family's Calendar, which keeps its own seven-column frame.
 - **The menu's Calendars section** (`calendarsMenuGroup` in
-  `admin/src/layouts/admin-shell/clients-menu/calendars-menu-group.ts`): **Overview** opens the page; below it are the
+  `admin/src/layouts/admin-shell/clients-menu/calendars-menu-group.ts`): **Your days**, **Team** and **Shifts** open the page's tabs; below them are the
   reader's own provider accounts and each calendar kept in Nessie they may
   read, from one read (`GET /api/v1/comms/calendars`, `useCalendarDirectory`). Nobody
   else's account is ever listed. An account's row opens the reader's own week
-  (`?account=<id>&view=week&people=<reader>`): a person has one calendar
+  (`?tab=team&account=<id>&view=week&people=<reader>`): a person has one calendar
   account the week reads, so their own week is that account's calendar, and an
   account that needs the calendar allowed or a new sign-in says so under Your
   calendar there. A calendar's row narrows the page to it, a week at a time
-  (`?calendar=<id>&view=week`): its own lane, the people its events on screen
-  name, and no Free for all, which is the overview's question. The line above
+  (`?tab=team&calendar=<id>&view=week`): its own lane, the people its events on screen
+  name, and no Free for all, which is the whole team's question. The line above
   the grid names what the page is narrowed to and has Show all calendars. The
   section starts collapsed and remembers the reader's choice on the device.
-- **Doorways.** The Clients sidebar › Calendars › Overview; Settings › Connected accounts
+- **Doorways.** The Clients sidebar › Calendars › Team; Settings › Connected accounts
   › Email › "Open the team's calendar"; and any address
   `/calendar?schedule=1&guest=<address>`, which opens Schedule a meeting once
   with that guest.
@@ -346,7 +350,7 @@ see on the Calendar page, and a person outside the team gets nothing.
   ([Nessie recruits](nessie-recruits.md#access)) or the Access tab's switch.
   The helper skills' "the calendar the family shares" is this call.
 - It takes `timeMin` and `timeMax` (the coming week when absent, at most
-  31 days), `people` (user ids from the answer's roster) and `freeMinutes`;
+  42 days), `people` (user ids from the answer's roster) and `freeMinutes`;
   `calendarId` and `query` are refused with it.
 - `freeMinutes` adds `freeTime` to the answer: `findCommonFreeTime` over the
   people read, with the asker's own hours as the fallback. People in

@@ -8,203 +8,207 @@ Counts below are declarations and files, **not independent screens**. Relative c
 
 ### admin/src/router.tsx
 
-193 literal route declarations.
+197 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/` | `RootRouteRedirect` | [127](../../admin/src/router.tsx#L127) |
-| `/bootstrap` | `BootstrapPage` | [128](../../admin/src/router.tsx#L128) |
-| `/login` | `LoginRoute` | [129](../../admin/src/router.tsx#L129) |
-| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | [132](../../admin/src/router.tsx#L132) |
-| `/threads` | `ThreadsPage` | [136](../../admin/src/router.tsx#L136) |
-| `/unread-messages` | `UnreadMessagesPage` | [137](../../admin/src/router.tsx#L137) |
-| `/calendar` | `TeamCalendarPage` | [138](../../admin/src/router.tsx#L138) |
-| `/channels/inbox` | `ChannelsInboxTriagePage` | [139](../../admin/src/router.tsx#L139) |
-| `/channels/inbox/all` | `ConnectedMailPage` | [140](../../admin/src/router.tsx#L140) |
-| `/channels/inbox/direct` | `ChannelsInboxTriagePage` | [141](../../admin/src/router.tsx#L141) |
-| `/channels/inbox/shared` | `ChannelsInboxTriagePage` | [142](../../admin/src/router.tsx#L142) |
-| `/channels/inbox/projects/:projectId` | `ChannelsInboxTriagePage` | [143](../../admin/src/router.tsx#L143) |
-| `/channels/inbox/threads` | `ThreadsPage` | [144](../../admin/src/router.tsx#L144) |
-| `/channels/threads` | `ChannelsThreadsRedirect` | [145](../../admin/src/router.tsx#L145) |
-| `/channels/inbox/unread` | `ChannelsInboxTriagePage` | [146](../../admin/src/router.tsx#L146) |
-| `/channels/inbox/mail/compose` | `ConnectedMailPage` | [147](../../admin/src/router.tsx#L147) |
-| `/channels/inbox/mail/:source/:accountId` | `ConnectedMailPage` | [148](../../admin/src/router.tsx#L148) |
-| `/channels/inbox/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [150](../../admin/src/router.tsx#L150) |
-| `/channels/inbox/mail/:source/:accountId/compose` | `ConnectedMailPage` | [153](../../admin/src/router.tsx#L153) |
-| `/channels` | `ChannelsPage` | [157](../../admin/src/router.tsx#L157) |
-| `new` | `ChannelConversationComposePage` | [162](../../admin/src/router.tsx#L162) |
-| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned pane or registry entry` | [166](../../admin/src/router.tsx#L166) |
-| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned pane or registry entry` | [168](../../admin/src/router.tsx#L168) |
-| `:channelId/threads/:threadId` | `Parent-owned pane or registry entry` | [173](../../admin/src/router.tsx#L173) |
-| `:channelId/tools/:toolId` | `Parent-owned pane or registry entry` | [178](../../admin/src/router.tsx#L178) |
-| `:channelId/threads/:threadId/info` | `Parent-owned pane or registry entry` | [183](../../admin/src/router.tsx#L183) |
-| `:channelId/threads/:threadId/info/members` | `Parent-owned pane or registry entry` | [184](../../admin/src/router.tsx#L184) |
-| `:channelId/threads/:threadId/info/members/add` | `Parent-owned pane or registry entry` | [185](../../admin/src/router.tsx#L185) |
-| `:channelId/search` | `Parent-owned pane or registry entry` | [186](../../admin/src/router.tsx#L186) |
-| `:channelId/info` | `Parent-owned pane or registry entry` | [187](../../admin/src/router.tsx#L187) |
-| `:channelId/info/members` | `Parent-owned pane or registry entry` | [188](../../admin/src/router.tsx#L188) |
-| `:channelId/info/members/add` | `Parent-owned pane or registry entry` | [189](../../admin/src/router.tsx#L189) |
-| `:channelId` | `Parent-owned pane or registry entry` | [190](../../admin/src/router.tsx#L190) |
-| `/projects` | `ProjectsIndexPage` | [193](../../admin/src/router.tsx#L193) |
-| `/knowledge-base/tables` | `TablesPage` | [198](../../admin/src/router.tsx#L198) |
-| `/knowledge-base/tables/import` | `TablesImportPage` | [199](../../admin/src/router.tsx#L199) |
-| `/knowledge-base/tables/deleted` | `TablesDeletedPage` | [200](../../admin/src/router.tsx#L200) |
-| `/knowledge-base/tables/:tableId` | `TablePage` | [201](../../admin/src/router.tsx#L201) |
-| `/knowledge-base/tables/:tableId/rows/:rowId` | `TableRowPage` | [202](../../admin/src/router.tsx#L202) |
-| `/projects/:projectId/docs/tables` | `TablesPage` | [203](../../admin/src/router.tsx#L203) |
-| `/projects/:projectId/docs/tables/import` | `TablesImportPage` | [204](../../admin/src/router.tsx#L204) |
-| `/projects/:projectId/docs/tables/:tableId` | `TablePage` | [205](../../admin/src/router.tsx#L205) |
-| `/projects/:projectId/docs/tables/:tableId/rows/:rowId` | `TableRowPage` | [206](../../admin/src/router.tsx#L206) |
-| `/projects/shared-boards/:shareId` | `SharedBoardPage` | [207](../../admin/src/router.tsx#L207) |
-| `/projects/directory` | `ProjectDirectoryPage` | [208](../../admin/src/router.tsx#L208) |
-| `/projects/security/:projectId` | `SecurityProjectPage` | [210](../../admin/src/router.tsx#L210) |
-| `/projects/security/:projectId/findings/:findingId` | `SecurityProjectFindingPage` | [211](../../admin/src/router.tsx#L211) |
-| `/projects/:projectId` | `ProjectView` | [213](../../admin/src/router.tsx#L213) |
-| `/projects/:projectId/board` | `ProjectView` | [217](../../admin/src/router.tsx#L217) |
-| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | [221](../../admin/src/router.tsx#L221) |
-| `/projects/:projectId/backlog` | `ProjectView` | [225](../../admin/src/router.tsx#L225) |
-| `/projects/:projectId/insights` | `ProjectView` | [229](../../admin/src/router.tsx#L229) |
-| `/projects/:projectId/docs` | `ProjectView` | [233](../../admin/src/router.tsx#L233) |
-| `/projects/:projectId/settings` | `ProjectView` | [237](../../admin/src/router.tsx#L237) |
-| `/projects/:projectId/dashboards` | `ProjectView` | [241](../../admin/src/router.tsx#L241) |
-| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | [248](../../admin/src/router.tsx#L248) |
-| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | [252](../../admin/src/router.tsx#L252) |
-| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | [256](../../admin/src/router.tsx#L256) |
-| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | [260](../../admin/src/router.tsx#L260) |
-| `/knowledge-base` | `KnowledgeBasePage` | [263](../../admin/src/router.tsx#L263) |
-| `/knowledge-base/latest` | `KnowledgeBasePage` | [264](../../admin/src/router.tsx#L264) |
-| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | [265](../../admin/src/router.tsx#L265) |
-| `/knowledge-base/agents` | `KnowledgeBasePage` | [266](../../admin/src/router.tsx#L266) |
-| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | [267](../../admin/src/router.tsx#L267) |
-| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | [268](../../admin/src/router.tsx#L268) |
-| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | [269](../../admin/src/router.tsx#L269) |
-| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | [270](../../admin/src/router.tsx#L270) |
-| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | [271](../../admin/src/router.tsx#L271) |
-| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | [272](../../admin/src/router.tsx#L272) |
-| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | [273](../../admin/src/router.tsx#L273) |
-| `/comms` | `Parent-owned pane or registry entry` | [275](../../admin/src/router.tsx#L275) |
-| `/mail` | `ConnectedMailPage` | [277](../../admin/src/router.tsx#L277) |
-| `/mail/:source/:accountId` | `ConnectedMailPage` | [278](../../admin/src/router.tsx#L278) |
-| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [280](../../admin/src/router.tsx#L280) |
-| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | [283](../../admin/src/router.tsx#L283) |
-| `/admin` | `Parent-owned pane or registry entry` | [286](../../admin/src/router.tsx#L286) |
-| `/admin/agents` | `AgentsPage` | [288](../../admin/src/router.tsx#L288) |
-| `/admin/site-agents` | `SiteAgentsPage` | [289](../../admin/src/router.tsx#L289) |
-| `/admin/site-agents/new` | `NewSiteAgentPage` | [290](../../admin/src/router.tsx#L290) |
-| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | [291](../../admin/src/router.tsx#L291) |
-| `/admin/agents/new` | `NewAgentPage` | [292](../../admin/src/router.tsx#L292) |
-| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | [293](../../admin/src/router.tsx#L293) |
-| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | [294](../../admin/src/router.tsx#L294) |
-| `/admin/agents/:agentId/publish` | `AgentPublishPage` | [295](../../admin/src/router.tsx#L295) |
-| `/admin/agents/:agentId` | `AgentDetailPage` | [296](../../admin/src/router.tsx#L296) |
-| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | [297](../../admin/src/router.tsx#L297) |
-| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | [298](../../admin/src/router.tsx#L298) |
-| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | [299](../../admin/src/router.tsx#L299) |
-| `/admin/agent-store` | `AgentStorePage` | [300](../../admin/src/router.tsx#L300) |
-| `/admin/agent-store/:slug` | `AgentListingPage` | [301](../../admin/src/router.tsx#L301) |
-| `/admin/apps` | `AppsPage` | [302](../../admin/src/router.tsx#L302) |
-| `/admin/apps/:slug` | `AppDetailPage` | [303](../../admin/src/router.tsx#L303) |
-| `/admin/apps/integrations/:slug` | `IntegrationPage` | [304](../../admin/src/router.tsx#L304) |
-| `/admin/computers` | `ComputersPage` | [305](../../admin/src/router.tsx#L305) |
-| `/admin/computers/sessions` | `ExecutorSessionsPage` | [306](../../admin/src/router.tsx#L306) |
-| `/admin/computers/:executorId` | `ComputerDetailPage` | [307](../../admin/src/router.tsx#L307) |
-| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | [309](../../admin/src/router.tsx#L309) |
-| `/admin/automations` | `AutomationsPage` | [312](../../admin/src/router.tsx#L312) |
-| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | [314](../../admin/src/router.tsx#L314) |
-| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | [318](../../admin/src/router.tsx#L318) |
-| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | [322](../../admin/src/router.tsx#L322) |
-| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | [326](../../admin/src/router.tsx#L326) |
-| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | [330](../../admin/src/router.tsx#L330) |
-| `/admin/overview` | `OverviewPage` | [334](../../admin/src/router.tsx#L334) |
-| `/admin/people` | `PeoplePage` | [335](../../admin/src/router.tsx#L335) |
-| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | [337](../../admin/src/router.tsx#L337) |
-| `/admin/teams` | `TeamsPage` | [338](../../admin/src/router.tsx#L338) |
-| `/admin/teams/:teamId` | `TeamPage` | [339](../../admin/src/router.tsx#L339) |
-| `/admin/phone-numbers` | `SmsNumbersPage` | [340](../../admin/src/router.tsx#L340) |
-| `/admin/phone-numbers/new` | `SmsAddNumberPage` | [341](../../admin/src/router.tsx#L341) |
-| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | [342](../../admin/src/router.tsx#L342) |
-| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | [343](../../admin/src/router.tsx#L343) |
-| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | [344](../../admin/src/router.tsx#L344) |
-| `/admin/email-addresses` | `EmailAddressesPage` | [345](../../admin/src/router.tsx#L345) |
-| `/admin/email-addresses/new` | `AddEmailAddressPage` | [346](../../admin/src/router.tsx#L346) |
-| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | [347](../../admin/src/router.tsx#L347) |
-| `/admin/enterprise` | `EnterprisePage` | [348](../../admin/src/router.tsx#L348) |
-| `/admin/organisation` | `OrganizationPage` | [349](../../admin/src/router.tsx#L349) |
-| `/admin/models` | `ModelsPage` | [350](../../admin/src/router.tsx#L350) |
-| `/admin/connections` | `CompanyConnectionsPage` | [351](../../admin/src/router.tsx#L351) |
-| `/admin/connections/:accountId` | `CompanyAccountPage` | [352](../../admin/src/router.tsx#L352) |
-| `/admin/keys` | `KeysPage` | [353](../../admin/src/router.tsx#L353) |
-| `/admin/usage` | `UsagePage` | [354](../../admin/src/router.tsx#L354) |
-| `/admin/finance` | `FinanceSettingsPage` | [355](../../admin/src/router.tsx#L355) |
-| `/admin/billing` | `BillingPage` | [356](../../admin/src/router.tsx#L356) |
-| `/admin/billing/cycles` | `BillingCyclesPage` | [357](../../admin/src/router.tsx#L357) |
-| `/admin/billing/invoices` | `BillingInvoicesPage` | [358](../../admin/src/router.tsx#L358) |
-| `/admin/security` | `AdminSecurityPage` | [359](../../admin/src/router.tsx#L359) |
-| `/admin/security/audit/:entryId` | `AuditEntryPage` | [360](../../admin/src/router.tsx#L360) |
-| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | [362](../../admin/src/router.tsx#L362) |
-| `/admin/advanced/tools` | `ToolsPage` | [366](../../admin/src/router.tsx#L366) |
-| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | [367](../../admin/src/router.tsx#L367) |
-| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | [368](../../admin/src/router.tsx#L368) |
-| `/admin/advanced/super-users` | `SuperUsersPage` | [369](../../admin/src/router.tsx#L369) |
-| `/admin/advanced/access-rules` | `PolicyPage` | [370](../../admin/src/router.tsx#L370) |
-| `/admin/advanced/announcements` | `AnnouncementsPage` | [371](../../admin/src/router.tsx#L371) |
-| `/admin/advanced/pricing` | `ModelPricingPage` | [372](../../admin/src/router.tsx#L372) |
-| `/admin/advanced/models` | `SuperModelsPage` | [373](../../admin/src/router.tsx#L373) |
-| `/admin/advanced/model-profiles` | `ModelProfilesPage` | [374](../../admin/src/router.tsx#L374) |
-| `/admin/advanced/telemetry` | `TelemetryPage` | [375](../../admin/src/router.tsx#L375) |
-| `/admin/advanced/skills` | `PlatformSkillsPage` | [376](../../admin/src/router.tsx#L376) |
-| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | [377](../../admin/src/router.tsx#L377) |
-| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | [378](../../admin/src/router.tsx#L378) |
-| `/admin/advanced/health` | `OpsHealthPage` | [379](../../admin/src/router.tsx#L379) |
-| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | [380](../../admin/src/router.tsx#L380) |
-| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | [381](../../admin/src/router.tsx#L381) |
-| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | [382](../../admin/src/router.tsx#L382) |
-| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | [384](../../admin/src/router.tsx#L384) |
-| `/admin/advanced/safeguarding` | `SafeguardingPage` | [388](../../admin/src/router.tsx#L388) |
-| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | [389](../../admin/src/router.tsx#L389) |
-| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | [390](../../admin/src/router.tsx#L390) |
-| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | [391](../../admin/src/router.tsx#L391) |
-| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | [393](../../admin/src/router.tsx#L393) |
-| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | [397](../../admin/src/router.tsx#L397) |
-| `/admin/advanced/push` | `PushCredentialsPage` | [400](../../admin/src/router.tsx#L400) |
-| `/admin/advanced/debug` | `SessionDebugPage` | [401](../../admin/src/router.tsx#L401) |
-| `/admin/personal/profile` | `SettingsProfilePage` | [404](../../admin/src/router.tsx#L404) |
-| `/admin/personal/notifications` | `NotificationsPage` | [405](../../admin/src/router.tsx#L405) |
-| `/admin/personal/appearance` | `AppearancePage` | [406](../../admin/src/router.tsx#L406) |
-| `/admin/personal/status` | `StatusesPage` | [407](../../admin/src/router.tsx#L407) |
-| `/admin/personal/status/:statusId` | `StatusDetailPage` | [408](../../admin/src/router.tsx#L408) |
-| `/admin/personal/google` | `GooglePage` | [409](../../admin/src/router.tsx#L409) |
-| `/admin/personal/google/:accountId` | `GoogleAccountPage` | [410](../../admin/src/router.tsx#L410) |
-| `/admin/personal/hubspot` | `RedirectRoute` | [411](../../admin/src/router.tsx#L411) |
-| `/admin/personal/accounts` | `ConnectionsPage` | [412](../../admin/src/router.tsx#L412) |
-| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | [413](../../admin/src/router.tsx#L413) |
-| `/admin/personal/computers` | `YourComputersPage` | [414](../../admin/src/router.tsx#L414) |
-| `/admin/personal/keys` | `SecretsPage` | [415](../../admin/src/router.tsx#L415) |
-| `/admin/personal/usage` | `PersonalUsagePage` | [416](../../admin/src/router.tsx#L416) |
-| `/admin/personal/security` | `PersonalSecurityRedirect` | [417](../../admin/src/router.tsx#L417) |
-| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | [419](../../admin/src/router.tsx#L419) |
-| `/settings` | `Parent-owned pane or registry entry` | [423](../../admin/src/router.tsx#L423) |
-| `/settings/profile` | `SettingsProfilePage` | [424](../../admin/src/router.tsx#L424) |
-| `/settings/notifications` | `NotificationsPage` | [425](../../admin/src/router.tsx#L425) |
-| `/settings/appearance` | `AppearancePage` | [426](../../admin/src/router.tsx#L426) |
-| `/settings/status` | `StatusesPage` | [427](../../admin/src/router.tsx#L427) |
-| `/settings/status/:statusId` | `StatusDetailPage` | [428](../../admin/src/router.tsx#L428) |
-| `/settings/google` | `GooglePage` | [429](../../admin/src/router.tsx#L429) |
-| `/settings/google/:accountId` | `GoogleAccountPage` | [430](../../admin/src/router.tsx#L430) |
-| `/settings/hubspot` | `RedirectRoute` | [431](../../admin/src/router.tsx#L431) |
-| `/settings/accounts` | `ConnectionsPage` | [432](../../admin/src/router.tsx#L432) |
-| `/settings/accounts/:accountId` | `PersonalAccountPage` | [433](../../admin/src/router.tsx#L433) |
-| `/settings/computers` | `YourComputersPage` | [434](../../admin/src/router.tsx#L434) |
-| `/settings/apps/:appId` | `ConnectAppPage` | [435](../../admin/src/router.tsx#L435) |
-| `/settings/keys` | `SecretsPage` | [436](../../admin/src/router.tsx#L436) |
-| `/settings/usage` | `PersonalUsagePage` | [437](../../admin/src/router.tsx#L437) |
-| `/settings/security` | `SecurityPage` | [438](../../admin/src/router.tsx#L438) |
-| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | [440](../../admin/src/router.tsx#L440) |
-| `/alerts` | `AlertsPage` | [445](../../admin/src/router.tsx#L445) |
-| `/news` | `NewsPage` | [448](../../admin/src/router.tsx#L448) |
-| `/search` | `SearchPage` | [450](../../admin/src/router.tsx#L450) |
-| `/feedback` | `FeedbackPage` | [454](../../admin/src/router.tsx#L454) |
-| `*` | `NotFoundPage` | [462](../../admin/src/router.tsx#L462) |
+| `/` | `RootRouteRedirect` | [128](../../admin/src/router.tsx#L128) |
+| `/bootstrap` | `BootstrapPage` | [129](../../admin/src/router.tsx#L129) |
+| `/login` | `LoginRoute` | [130](../../admin/src/router.tsx#L130) |
+| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | [133](../../admin/src/router.tsx#L133) |
+| `/threads` | `ThreadsPage` | [137](../../admin/src/router.tsx#L137) |
+| `/unread-messages` | `UnreadMessagesPage` | [138](../../admin/src/router.tsx#L138) |
+| `/calendar` | `CalendarPage` | [139](../../admin/src/router.tsx#L139) |
+| `/calendar/events/:eventId` | `CalendarEventPage` | [140](../../admin/src/router.tsx#L140) |
+| `/calendar/crews/:resourceId` | `CalendarCrewPage` | [141](../../admin/src/router.tsx#L141) |
+| `/calendar/places/:resourceId` | `CalendarPlacePage` | [142](../../admin/src/router.tsx#L142) |
+| `/calendar/bookables/:resourceId` | `CalendarBookablePage` | [143](../../admin/src/router.tsx#L143) |
+| `/channels/inbox` | `ChannelsInboxTriagePage` | [144](../../admin/src/router.tsx#L144) |
+| `/channels/inbox/all` | `ConnectedMailPage` | [145](../../admin/src/router.tsx#L145) |
+| `/channels/inbox/direct` | `ChannelsInboxTriagePage` | [146](../../admin/src/router.tsx#L146) |
+| `/channels/inbox/shared` | `ChannelsInboxTriagePage` | [147](../../admin/src/router.tsx#L147) |
+| `/channels/inbox/projects/:projectId` | `ChannelsInboxTriagePage` | [148](../../admin/src/router.tsx#L148) |
+| `/channels/inbox/threads` | `ThreadsPage` | [149](../../admin/src/router.tsx#L149) |
+| `/channels/threads` | `ChannelsThreadsRedirect` | [150](../../admin/src/router.tsx#L150) |
+| `/channels/inbox/unread` | `ChannelsInboxTriagePage` | [151](../../admin/src/router.tsx#L151) |
+| `/channels/inbox/mail/compose` | `ConnectedMailPage` | [152](../../admin/src/router.tsx#L152) |
+| `/channels/inbox/mail/:source/:accountId` | `ConnectedMailPage` | [153](../../admin/src/router.tsx#L153) |
+| `/channels/inbox/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [155](../../admin/src/router.tsx#L155) |
+| `/channels/inbox/mail/:source/:accountId/compose` | `ConnectedMailPage` | [158](../../admin/src/router.tsx#L158) |
+| `/channels` | `ChannelsPage` | [162](../../admin/src/router.tsx#L162) |
+| `new` | `ChannelConversationComposePage` | [167](../../admin/src/router.tsx#L167) |
+| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned pane or registry entry` | [171](../../admin/src/router.tsx#L171) |
+| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned pane or registry entry` | [173](../../admin/src/router.tsx#L173) |
+| `:channelId/threads/:threadId` | `Parent-owned pane or registry entry` | [178](../../admin/src/router.tsx#L178) |
+| `:channelId/tools/:toolId` | `Parent-owned pane or registry entry` | [183](../../admin/src/router.tsx#L183) |
+| `:channelId/threads/:threadId/info` | `Parent-owned pane or registry entry` | [188](../../admin/src/router.tsx#L188) |
+| `:channelId/threads/:threadId/info/members` | `Parent-owned pane or registry entry` | [189](../../admin/src/router.tsx#L189) |
+| `:channelId/threads/:threadId/info/members/add` | `Parent-owned pane or registry entry` | [190](../../admin/src/router.tsx#L190) |
+| `:channelId/search` | `Parent-owned pane or registry entry` | [191](../../admin/src/router.tsx#L191) |
+| `:channelId/info` | `Parent-owned pane or registry entry` | [192](../../admin/src/router.tsx#L192) |
+| `:channelId/info/members` | `Parent-owned pane or registry entry` | [193](../../admin/src/router.tsx#L193) |
+| `:channelId/info/members/add` | `Parent-owned pane or registry entry` | [194](../../admin/src/router.tsx#L194) |
+| `:channelId` | `Parent-owned pane or registry entry` | [195](../../admin/src/router.tsx#L195) |
+| `/projects` | `ProjectsIndexPage` | [198](../../admin/src/router.tsx#L198) |
+| `/knowledge-base/tables` | `TablesPage` | [203](../../admin/src/router.tsx#L203) |
+| `/knowledge-base/tables/import` | `TablesImportPage` | [204](../../admin/src/router.tsx#L204) |
+| `/knowledge-base/tables/deleted` | `TablesDeletedPage` | [205](../../admin/src/router.tsx#L205) |
+| `/knowledge-base/tables/:tableId` | `TablePage` | [206](../../admin/src/router.tsx#L206) |
+| `/knowledge-base/tables/:tableId/rows/:rowId` | `TableRowPage` | [207](../../admin/src/router.tsx#L207) |
+| `/projects/:projectId/docs/tables` | `TablesPage` | [208](../../admin/src/router.tsx#L208) |
+| `/projects/:projectId/docs/tables/import` | `TablesImportPage` | [209](../../admin/src/router.tsx#L209) |
+| `/projects/:projectId/docs/tables/:tableId` | `TablePage` | [210](../../admin/src/router.tsx#L210) |
+| `/projects/:projectId/docs/tables/:tableId/rows/:rowId` | `TableRowPage` | [211](../../admin/src/router.tsx#L211) |
+| `/projects/shared-boards/:shareId` | `SharedBoardPage` | [212](../../admin/src/router.tsx#L212) |
+| `/projects/directory` | `ProjectDirectoryPage` | [213](../../admin/src/router.tsx#L213) |
+| `/projects/security/:projectId` | `SecurityProjectPage` | [215](../../admin/src/router.tsx#L215) |
+| `/projects/security/:projectId/findings/:findingId` | `SecurityProjectFindingPage` | [216](../../admin/src/router.tsx#L216) |
+| `/projects/:projectId` | `ProjectView` | [218](../../admin/src/router.tsx#L218) |
+| `/projects/:projectId/board` | `ProjectView` | [222](../../admin/src/router.tsx#L222) |
+| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | [226](../../admin/src/router.tsx#L226) |
+| `/projects/:projectId/backlog` | `ProjectView` | [230](../../admin/src/router.tsx#L230) |
+| `/projects/:projectId/insights` | `ProjectView` | [234](../../admin/src/router.tsx#L234) |
+| `/projects/:projectId/docs` | `ProjectView` | [238](../../admin/src/router.tsx#L238) |
+| `/projects/:projectId/settings` | `ProjectView` | [242](../../admin/src/router.tsx#L242) |
+| `/projects/:projectId/dashboards` | `ProjectView` | [246](../../admin/src/router.tsx#L246) |
+| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | [253](../../admin/src/router.tsx#L253) |
+| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | [257](../../admin/src/router.tsx#L257) |
+| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | [261](../../admin/src/router.tsx#L261) |
+| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | [265](../../admin/src/router.tsx#L265) |
+| `/knowledge-base` | `KnowledgeBasePage` | [268](../../admin/src/router.tsx#L268) |
+| `/knowledge-base/latest` | `KnowledgeBasePage` | [269](../../admin/src/router.tsx#L269) |
+| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | [270](../../admin/src/router.tsx#L270) |
+| `/knowledge-base/agents` | `KnowledgeBasePage` | [271](../../admin/src/router.tsx#L271) |
+| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | [272](../../admin/src/router.tsx#L272) |
+| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | [273](../../admin/src/router.tsx#L273) |
+| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | [274](../../admin/src/router.tsx#L274) |
+| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | [275](../../admin/src/router.tsx#L275) |
+| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | [276](../../admin/src/router.tsx#L276) |
+| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | [277](../../admin/src/router.tsx#L277) |
+| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | [278](../../admin/src/router.tsx#L278) |
+| `/comms` | `Parent-owned pane or registry entry` | [280](../../admin/src/router.tsx#L280) |
+| `/mail` | `ConnectedMailPage` | [282](../../admin/src/router.tsx#L282) |
+| `/mail/:source/:accountId` | `ConnectedMailPage` | [283](../../admin/src/router.tsx#L283) |
+| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [285](../../admin/src/router.tsx#L285) |
+| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | [288](../../admin/src/router.tsx#L288) |
+| `/admin` | `Parent-owned pane or registry entry` | [291](../../admin/src/router.tsx#L291) |
+| `/admin/agents` | `AgentsPage` | [293](../../admin/src/router.tsx#L293) |
+| `/admin/site-agents` | `SiteAgentsPage` | [294](../../admin/src/router.tsx#L294) |
+| `/admin/site-agents/new` | `NewSiteAgentPage` | [295](../../admin/src/router.tsx#L295) |
+| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | [296](../../admin/src/router.tsx#L296) |
+| `/admin/agents/new` | `NewAgentPage` | [297](../../admin/src/router.tsx#L297) |
+| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | [298](../../admin/src/router.tsx#L298) |
+| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | [299](../../admin/src/router.tsx#L299) |
+| `/admin/agents/:agentId/publish` | `AgentPublishPage` | [300](../../admin/src/router.tsx#L300) |
+| `/admin/agents/:agentId` | `AgentDetailPage` | [301](../../admin/src/router.tsx#L301) |
+| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | [302](../../admin/src/router.tsx#L302) |
+| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | [303](../../admin/src/router.tsx#L303) |
+| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | [304](../../admin/src/router.tsx#L304) |
+| `/admin/agent-store` | `AgentStorePage` | [305](../../admin/src/router.tsx#L305) |
+| `/admin/agent-store/:slug` | `AgentListingPage` | [306](../../admin/src/router.tsx#L306) |
+| `/admin/apps` | `AppsPage` | [307](../../admin/src/router.tsx#L307) |
+| `/admin/apps/:slug` | `AppDetailPage` | [308](../../admin/src/router.tsx#L308) |
+| `/admin/apps/integrations/:slug` | `IntegrationPage` | [309](../../admin/src/router.tsx#L309) |
+| `/admin/computers` | `ComputersPage` | [310](../../admin/src/router.tsx#L310) |
+| `/admin/computers/sessions` | `ExecutorSessionsPage` | [311](../../admin/src/router.tsx#L311) |
+| `/admin/computers/:executorId` | `ComputerDetailPage` | [312](../../admin/src/router.tsx#L312) |
+| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | [314](../../admin/src/router.tsx#L314) |
+| `/admin/automations` | `AutomationsPage` | [317](../../admin/src/router.tsx#L317) |
+| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | [319](../../admin/src/router.tsx#L319) |
+| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | [323](../../admin/src/router.tsx#L323) |
+| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | [327](../../admin/src/router.tsx#L327) |
+| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | [331](../../admin/src/router.tsx#L331) |
+| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | [335](../../admin/src/router.tsx#L335) |
+| `/admin/overview` | `OverviewPage` | [339](../../admin/src/router.tsx#L339) |
+| `/admin/people` | `PeoplePage` | [340](../../admin/src/router.tsx#L340) |
+| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | [342](../../admin/src/router.tsx#L342) |
+| `/admin/teams` | `TeamsPage` | [343](../../admin/src/router.tsx#L343) |
+| `/admin/teams/:teamId` | `TeamPage` | [344](../../admin/src/router.tsx#L344) |
+| `/admin/phone-numbers` | `SmsNumbersPage` | [345](../../admin/src/router.tsx#L345) |
+| `/admin/phone-numbers/new` | `SmsAddNumberPage` | [346](../../admin/src/router.tsx#L346) |
+| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | [347](../../admin/src/router.tsx#L347) |
+| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | [348](../../admin/src/router.tsx#L348) |
+| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | [349](../../admin/src/router.tsx#L349) |
+| `/admin/email-addresses` | `EmailAddressesPage` | [350](../../admin/src/router.tsx#L350) |
+| `/admin/email-addresses/new` | `AddEmailAddressPage` | [351](../../admin/src/router.tsx#L351) |
+| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | [352](../../admin/src/router.tsx#L352) |
+| `/admin/enterprise` | `EnterprisePage` | [353](../../admin/src/router.tsx#L353) |
+| `/admin/organisation` | `OrganizationPage` | [354](../../admin/src/router.tsx#L354) |
+| `/admin/models` | `ModelsPage` | [355](../../admin/src/router.tsx#L355) |
+| `/admin/connections` | `CompanyConnectionsPage` | [356](../../admin/src/router.tsx#L356) |
+| `/admin/connections/:accountId` | `CompanyAccountPage` | [357](../../admin/src/router.tsx#L357) |
+| `/admin/keys` | `KeysPage` | [358](../../admin/src/router.tsx#L358) |
+| `/admin/usage` | `UsagePage` | [359](../../admin/src/router.tsx#L359) |
+| `/admin/finance` | `FinanceSettingsPage` | [360](../../admin/src/router.tsx#L360) |
+| `/admin/billing` | `BillingPage` | [361](../../admin/src/router.tsx#L361) |
+| `/admin/billing/cycles` | `BillingCyclesPage` | [362](../../admin/src/router.tsx#L362) |
+| `/admin/billing/invoices` | `BillingInvoicesPage` | [363](../../admin/src/router.tsx#L363) |
+| `/admin/security` | `AdminSecurityPage` | [364](../../admin/src/router.tsx#L364) |
+| `/admin/security/audit/:entryId` | `AuditEntryPage` | [365](../../admin/src/router.tsx#L365) |
+| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | [367](../../admin/src/router.tsx#L367) |
+| `/admin/advanced/tools` | `ToolsPage` | [371](../../admin/src/router.tsx#L371) |
+| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | [372](../../admin/src/router.tsx#L372) |
+| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | [373](../../admin/src/router.tsx#L373) |
+| `/admin/advanced/super-users` | `SuperUsersPage` | [374](../../admin/src/router.tsx#L374) |
+| `/admin/advanced/access-rules` | `PolicyPage` | [375](../../admin/src/router.tsx#L375) |
+| `/admin/advanced/announcements` | `AnnouncementsPage` | [376](../../admin/src/router.tsx#L376) |
+| `/admin/advanced/pricing` | `ModelPricingPage` | [377](../../admin/src/router.tsx#L377) |
+| `/admin/advanced/models` | `SuperModelsPage` | [378](../../admin/src/router.tsx#L378) |
+| `/admin/advanced/model-profiles` | `ModelProfilesPage` | [379](../../admin/src/router.tsx#L379) |
+| `/admin/advanced/telemetry` | `TelemetryPage` | [380](../../admin/src/router.tsx#L380) |
+| `/admin/advanced/skills` | `PlatformSkillsPage` | [381](../../admin/src/router.tsx#L381) |
+| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | [382](../../admin/src/router.tsx#L382) |
+| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | [383](../../admin/src/router.tsx#L383) |
+| `/admin/advanced/health` | `OpsHealthPage` | [384](../../admin/src/router.tsx#L384) |
+| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | [385](../../admin/src/router.tsx#L385) |
+| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | [386](../../admin/src/router.tsx#L386) |
+| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | [387](../../admin/src/router.tsx#L387) |
+| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | [389](../../admin/src/router.tsx#L389) |
+| `/admin/advanced/safeguarding` | `SafeguardingPage` | [393](../../admin/src/router.tsx#L393) |
+| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | [394](../../admin/src/router.tsx#L394) |
+| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | [395](../../admin/src/router.tsx#L395) |
+| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | [396](../../admin/src/router.tsx#L396) |
+| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | [398](../../admin/src/router.tsx#L398) |
+| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | [402](../../admin/src/router.tsx#L402) |
+| `/admin/advanced/push` | `PushCredentialsPage` | [405](../../admin/src/router.tsx#L405) |
+| `/admin/advanced/debug` | `SessionDebugPage` | [406](../../admin/src/router.tsx#L406) |
+| `/admin/personal/profile` | `SettingsProfilePage` | [409](../../admin/src/router.tsx#L409) |
+| `/admin/personal/notifications` | `NotificationsPage` | [410](../../admin/src/router.tsx#L410) |
+| `/admin/personal/appearance` | `AppearancePage` | [411](../../admin/src/router.tsx#L411) |
+| `/admin/personal/status` | `StatusesPage` | [412](../../admin/src/router.tsx#L412) |
+| `/admin/personal/status/:statusId` | `StatusDetailPage` | [413](../../admin/src/router.tsx#L413) |
+| `/admin/personal/google` | `GooglePage` | [414](../../admin/src/router.tsx#L414) |
+| `/admin/personal/google/:accountId` | `GoogleAccountPage` | [415](../../admin/src/router.tsx#L415) |
+| `/admin/personal/hubspot` | `RedirectRoute` | [416](../../admin/src/router.tsx#L416) |
+| `/admin/personal/accounts` | `ConnectionsPage` | [417](../../admin/src/router.tsx#L417) |
+| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | [418](../../admin/src/router.tsx#L418) |
+| `/admin/personal/computers` | `YourComputersPage` | [419](../../admin/src/router.tsx#L419) |
+| `/admin/personal/keys` | `SecretsPage` | [420](../../admin/src/router.tsx#L420) |
+| `/admin/personal/usage` | `PersonalUsagePage` | [421](../../admin/src/router.tsx#L421) |
+| `/admin/personal/security` | `PersonalSecurityRedirect` | [422](../../admin/src/router.tsx#L422) |
+| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | [424](../../admin/src/router.tsx#L424) |
+| `/settings` | `Parent-owned pane or registry entry` | [428](../../admin/src/router.tsx#L428) |
+| `/settings/profile` | `SettingsProfilePage` | [429](../../admin/src/router.tsx#L429) |
+| `/settings/notifications` | `NotificationsPage` | [430](../../admin/src/router.tsx#L430) |
+| `/settings/appearance` | `AppearancePage` | [431](../../admin/src/router.tsx#L431) |
+| `/settings/status` | `StatusesPage` | [432](../../admin/src/router.tsx#L432) |
+| `/settings/status/:statusId` | `StatusDetailPage` | [433](../../admin/src/router.tsx#L433) |
+| `/settings/google` | `GooglePage` | [434](../../admin/src/router.tsx#L434) |
+| `/settings/google/:accountId` | `GoogleAccountPage` | [435](../../admin/src/router.tsx#L435) |
+| `/settings/hubspot` | `RedirectRoute` | [436](../../admin/src/router.tsx#L436) |
+| `/settings/accounts` | `ConnectionsPage` | [437](../../admin/src/router.tsx#L437) |
+| `/settings/accounts/:accountId` | `PersonalAccountPage` | [438](../../admin/src/router.tsx#L438) |
+| `/settings/computers` | `YourComputersPage` | [439](../../admin/src/router.tsx#L439) |
+| `/settings/apps/:appId` | `ConnectAppPage` | [440](../../admin/src/router.tsx#L440) |
+| `/settings/keys` | `SecretsPage` | [441](../../admin/src/router.tsx#L441) |
+| `/settings/usage` | `PersonalUsagePage` | [442](../../admin/src/router.tsx#L442) |
+| `/settings/security` | `SecurityPage` | [443](../../admin/src/router.tsx#L443) |
+| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | [445](../../admin/src/router.tsx#L445) |
+| `/alerts` | `AlertsPage` | [450](../../admin/src/router.tsx#L450) |
+| `/news` | `NewsPage` | [453](../../admin/src/router.tsx#L453) |
+| `/search` | `SearchPage` | [455](../../admin/src/router.tsx#L455) |
+| `/feedback` | `FeedbackPage` | [459](../../admin/src/router.tsx#L459) |
+| `*` | `NotFoundPage` | [467](../../admin/src/router.tsx#L467) |
 
 ### admin/src/router-clients-routes.tsx
 
@@ -369,7 +373,7 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2506 TSX files)
+[Admin source map](admin-source-map.md) (2556 TSX files)
 
 ### web/src: 140 TSX files
 
@@ -578,4 +582,4 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/telemetry/tests.rs](../../desktop/src-tauri/src/telemetry/tests.rs)
 - [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
 
-[Mobile native source map](mobile-source-map.md) (2317 native source files)
+[Mobile native source map](mobile-source-map.md) (2363 native source files)

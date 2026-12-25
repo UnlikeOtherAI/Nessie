@@ -308,6 +308,15 @@ because applications are the organisation's. Its line names the country and
 the next step, and it opens the application's page. No push or realtime frame
 carries it.
 
+## Planned work
+
+`calendar_shift` tells a person that shifts were published for them, or that one of
+theirs changed its time or place or was removed, and tells the planner that somebody declined. The row
+lasts while the event does and still names the reader, or while the reader is its
+planner; a removed shift's row keeps what it was
+(`packages/db/src/user-alert-calendar.ts`). It opens the event's own page. The
+rules are in [calendars kept in Nessie](nessie-calendars.md#the-bell).
+
 ## Supervisor concerns
 
 `supervisor_concern` tells a team's admins that a supervised member's
