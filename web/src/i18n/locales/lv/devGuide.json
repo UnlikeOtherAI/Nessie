@@ -57,6 +57,7 @@
       "Sadaļā <strong>Working on it</strong> katra rinda ir viena kodēšanas sesija: <strong>Main session</strong> (Galvenā sesija), <strong>Review session</strong> (Pārskatīšanas sesija) vai <strong>Helper session</strong> (Palīgsesija) ar stāvokli, mašīnu un modeli.",
       "Atveriet T3 Code sesiju, lai izlasītu, ko tā izdarīja: jūsu norādījumus, aģenta ziņas un katru darbināto rīku; <strong>Show output</strong> (Rādīt izvadi) parāda rezultātu. Ritinot uz augšu T3 Code sesijā, vecākie ziņojumi tiek ielādēti automātiski.",
       "Lai atbildētu sesijai vai mainītu tās virzienu, nospiediet <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Izmantotie tokeni) rāda, ko katrs modelis izlasīja un uzrakstīja šī pieteikuma T3 Code sesijās un cik izpildes neizdevās vai tika restartētas. “At least” (vismaz) nozīmē, ka par daļu lietojuma nav ziņots. Skaitļiem vajadzīgs atjaunināts Nessie Computer mašīnā, kurā darbojas T3 Code.",
       "Apakšā <strong>What happened</strong> (Kas notika) uzskaita uzdevuma notikumus, jaunākos pirmos. Augšā <strong>Open ticket</strong> (Atvērt uzdevumu) un <strong>Open work conversation</strong> (Atvērt darba sarunu) aizved uz uzdevumu tā dēlī un uz aģenta sarunu par to."
     ],
     "readOnly": "Sesijas lapa sadaļā Dev ir žurnāls. Nekas, ko tur darāt, nesasniedz sesiju; uz to atbildat T3 Code.",

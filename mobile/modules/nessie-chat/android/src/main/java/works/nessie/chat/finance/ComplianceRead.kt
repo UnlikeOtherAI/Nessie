@@ -2,6 +2,8 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import java.time.LocalDate
 
@@ -25,13 +27,25 @@ internal class ComplianceRead(
     val session: PageSession, val entities: FinanceEntities, val entity: String, val dashboard: JSONObject, val failure: String? = null,
 ) {
     companion object {
-        suspend fun read(session: PageSession): ComplianceRead {
+        suspend fun read(session: PageSession): ComplianceRead = coroutineScope {
             val raw = session.uri.getQueryParameter("entityId")
-            val entities = session.financeEntities(session.source("entities").data)
-            if (entities.invalid) return ComplianceRead(session, entities, "", JSONObject(), "compliance.errors.invalid")
+            val entitiesTask = async { session.source("entities") }
+            val defaultDashboardTask = if (raw == null) {
+                async<Result<JSONObject>> {
+                    try { Result.success(dashboard(session, "")) }
+                    catch (cancelled: CancellationException) { throw cancelled }
+                    catch (error: Exception) { Result.failure(error) }
+                }
+            } else null
+            val entities = session.financeEntities(entitiesTask.await().data)
+            if (entities.invalid) {
+                defaultDashboardTask?.cancel()
+                return@coroutineScope ComplianceRead(session, entities, "", JSONObject(), "compliance.errors.invalid")
+            }
             val entity = if (raw == null) "" else requireNotNull(entities.id)
-            return try {
-                ComplianceRead(session, entities, entity, dashboard(session, entity))
+            try {
+                val data = defaultDashboardTask?.await()?.getOrThrow() ?: dashboard(session, entity)
+                ComplianceRead(session, entities, entity, data)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) { ComplianceRead(session, entities, entity, JSONObject(), complianceFailure(error)) }
         }

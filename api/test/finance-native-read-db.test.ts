@@ -267,3 +267,50 @@ dbTest('stored full evidence preserves supported facts, immutable issuer profile
     assert.equal(recovered.receipt?.inputHash, document.receipt.inputHash)
   }
 })
+
+dbTest('batch invoice balances and source capacities match single-record reads at one pinned snapshot', async t => {
+  const n = await nativeReadFixture(t), other = await nativeReadFixture(t)
+  const first = await n.invoice(), second = await n.invoice(['80.00', '16.00', '96.00'])
+  const foreign = await other.invoice()
+  const payment = await n.settlement('150.00')
+  const credit = await n.credit(first, ['20.00', '4.00', '24.00'])
+  await n.allocate(first.id, payment.id, '50.00')
+  await n.allocate(first.id, credit.id, '24.00', 'credit')
+  await n.allocate(second.id, payment.id, '40.00')
+  await n.refund(payment.id, '10.00')
+
+  const [singleFirst, singleSecond] = await Promise.all([
+    n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: first.id }),
+    n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: second.id }),
+  ])
+  const pinned = pinnedSnapshot.parse(singleFirst.coverage.point)
+  const batchBalances = await n.reads.getInvoiceBalances(n.actor, {
+    snapshot: pinned,
+    invoiceIds: [first.id, second.id],
+  })
+  assert.equal(batchBalances.items.length, 2)
+  assert.deepEqual(batchBalances.items[0]!.balance, singleFirst.balance)
+  assert.deepEqual(batchBalances.items[1]!.balance, singleSecond.balance)
+  assert.equal(amounts(batchBalances.items[0]!.balance.outstanding), '46.00')
+  assert.equal(amounts(batchBalances.items[1]!.balance.outstanding), '56.00')
+
+  await assert.rejects(
+    n.reads.getInvoiceBalances(n.actor, { snapshot: pinned, invoiceIds: [first.id, foreign.id] }),
+    { code: 'not_found' },
+  )
+
+  const sources = [
+    { kind: 'credit' as const, creditId: credit.id },
+    { kind: 'settlement' as const, settlementId: payment.id },
+  ]
+  const [singleCredit, singlePayment] = await Promise.all([
+    n.reads.getSourceCapacity(n.actor, { snapshot: pinned, source: sources[0]! }),
+    n.reads.getSourceCapacity(n.actor, { snapshot: pinned, source: sources[1]! }),
+  ])
+  const batchCapacities = await n.reads.getSourceCapacities(n.actor, { snapshot: pinned, sources })
+  assert.equal(batchCapacities.items.length, 2)
+  assert.deepEqual(batchCapacities.items[0]!.capacity, singleCredit.capacity)
+  assert.deepEqual(batchCapacities.items[1]!.capacity, singlePayment.capacity)
+  assert.equal(amounts(batchCapacities.items[0]!.capacity.available), '0.00')
+  assert.equal(amounts(batchCapacities.items[1]!.capacity.available), '50.00')
+})

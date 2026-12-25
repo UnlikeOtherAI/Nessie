@@ -57,6 +57,7 @@
       "Under <strong>Jobber med den</strong> er hver rad én kodeøkt: en <strong>Hovedøkt</strong>, en <strong>Gjennomgangsøkt</strong> eller en <strong>Hjelpeøkt</strong>, med tilstand, maskin og modell.",
       "Åpne en T3 Code-økt for å lese hva den gjorde: instruksjonene dine, agentens meldinger og hvert verktøy den kjørte, med <strong>Vis utdata</strong> for resultatet. Rull opp i en T3 Code-økt for å laste inn eldre meldinger automatisk.",
       "Vil du svare økten eller endre kursen, trykker du på <strong>Åpne i T3 Code</strong>.",
+      "<strong>Brukte tokener</strong> viser hva hver modell leste og skrev i T3 Code-øktene for denne saken, og hvor mange kjøringer som mislyktes eller startet på nytt. «Minst» betyr at en del av bruken ikke ble rapportert. Tallene krever en oppdatert Nessie Computer på maskinen som kjører T3 Code.",
       "<strong>Hva som har skjedd</strong> nederst lister sakens hendelser, nyeste først. <strong>Åpne saken</strong> og <strong>Åpne arbeidssamtalen</strong> øverst tar deg til saken på tavlen og til agentens samtale om den."
     ],
     "readOnly": "Øktsiden i Dev er en logg. Ingenting du gjør der, når økten; du svarer den i T3 Code.",

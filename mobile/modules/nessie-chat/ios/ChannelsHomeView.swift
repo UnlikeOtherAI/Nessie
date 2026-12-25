@@ -240,11 +240,7 @@ struct ChannelsHomeView: View {
     HStack(spacing: 8) {
       HStack(spacing: 0) {
         ShellAttentionControl(recents: store.recents, alertCount: alertCount) { navigation.open($0) }
-        Button { action("focus", "") } label: {
-          barGlyph(palette.focused ? "moon.fill" : "moon")
-        }
-        .accessibilityLabel(L("Focus mode"))
-        .accessibilityValue(L(palette.focused ? "On" : "Off"))
+        ShellFocusControl { action("focus", "") }
         AssistantHomeButton(owner: store.api?.owner)
       }
       .padding(.horizontal, 4)
@@ -253,11 +249,6 @@ struct ChannelsHomeView: View {
     .buttonStyle(.plain)
     .fixedSize()
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
-  }
-
-  private func barGlyph(_ symbol: String) -> some View {
-    Image(systemName: symbol).font(.system(size: 19, weight: .medium)).foregroundStyle(palette.railInk)
-      .frame(width: 40, height: 44).contentShape(Rectangle())
   }
 
   private var alertCount: Int {

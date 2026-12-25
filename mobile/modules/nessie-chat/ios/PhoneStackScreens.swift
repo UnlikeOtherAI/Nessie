@@ -207,10 +207,8 @@ final class MenuScreenController: UIHostingController<AnyView> {
     let next = DrawnBar(bar: bar, doorway: AssistantStore.shared.state.doorway(section))
     guard next != drawnBar else { return }
     drawnBar = next
-    // A tab's root keeps Alerts and the recent channels beside its account.
-    let alerts = bar.leading == .team ? attention.map { StackBarBuilder.attentionItem(palette, open: $0) } : nil
-    let extras = [alerts, next.doorway?.barItem(section)].compactMap { $0 }
-    StackBarBuilder.apply(bar, to: self, extras: extras, palette: palette, press: press)
+    let extras = [next.doorway?.barItem(section)].compactMap { $0 }
+    StackBarBuilder.apply(bar, to: self, attention: attention, extras: extras, palette: palette, press: press)
   }
 
   override func viewDidLoad() {
@@ -398,10 +396,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
 
   /// A page that brings its own toolbar gets the Help or Assistant button beside it.
   private func section(_ page: some View) -> some View {
-    page.modifier(ShellAttentionToolbar(path: path) { [weak self] target in
+    page.modifier(ShellTabToolbar(path: path, open: { [weak self] target in
       guard let self else { return }
       self.action(self, "navigate", target)
-    })
+    }, press: { [weak self] id in
+      guard let self else { return }
+      self.action(self, id, "")
+    }))
       .modifier(AssistantToolbar(owner: api.owner))
       .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
   }

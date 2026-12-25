@@ -664,6 +664,26 @@
       "title": "Quién lo desarrolla",
       "description": "Cada fila es una sesión de programación: un agente que escribe o revisa código en una máquina. Abre una para leer qué hizo."
     },
+    "usage": {
+      "title": "Tokens usados",
+      "description": "Lo que leyó y escribió cada modelo en las sesiones de T3 Code de este ticket. La entrada desde la caché suele costar mucho menos.",
+      "none": "Aún no hay datos. Los envía un Nessie Computer actualizado en la máquina que ejecuta T3 Code.",
+      "input": "Entrada",
+      "cached": "Desde la caché",
+      "output": "Salida",
+      "notReported": "Sin datos",
+      "unknownModel": "Modelo desconocido",
+      "atLeast": "al menos {{amount}}",
+      "runs": "Ejecuciones: {{amount}}",
+      "failed": "Fallidas: {{amount}}",
+      "restarts": "Reinicios: {{amount}}",
+      "missing": "Ejecuciones anteriores sin contar: {{amount}}. T3 Code ya no las mostraba cuando Nessie las consultó por primera vez.",
+      "line": {
+        "input": "Entrada: {{amount}}",
+        "cached": "Desde la caché: {{amount}}",
+        "output": "Salida: {{amount}}"
+      }
+    },
     "events": {
       "title": "Qué ha pasado",
       "none": "Todavía no ha pasado nada.",
