@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import android.icu.text.CompactDecimalFormat
 import androidx.compose.runtime.Composable
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -53,6 +54,7 @@ internal fun DevTicket(session: PageSession, id: String) {
                     DevSessionRow(session, item, target)
                 }
             }
+            ticket.optJSONObject("usage")?.let { DevTicketUsage(session, it) }
             DevPlacement(session, id)
             NessieCard {
                 NessieCardHeader(session.dev("ticket.events.title"))
@@ -64,6 +66,39 @@ internal fun DevTicket(session: PageSession, id: String) {
                 }
             }
         }
+    }
+}
+
+/** What the ticket's T3 Code sessions used, by role, model and effort. A count nobody reported says so. */
+@Composable
+private fun DevTicketUsage(session: PageSession, usage: JSONObject) {
+    fun amount(row: JSONObject, name: String): String {
+        if (row.isNull(name)) return session.dev("ticket.usage.notReported")
+        val compact = CompactDecimalFormat.getInstance(session.copy.locale, CompactDecimalFormat.CompactStyle.SHORT)
+            .apply { maximumFractionDigits = 1 }.format(row.optLong(name))
+        return if (row.optInt("incompleteRuns") > 0) session.dev("ticket.usage.atLeast", "amount" to compact) else compact
+    }
+    fun count(row: JSONObject, name: String, key: String) = row.optInt(name).takeIf { it > 0 }
+        ?.let { session.dev("ticket.usage.$key", "amount" to it) }.orEmpty()
+    NessieCard {
+        NessieCardHeader(session.dev("ticket.usage.title"))
+        NessieText(session.dev("ticket.usage.description"))
+        val rows = usage.rows("rows")
+        if (rows.isEmpty()) NessieText(session.dev("ticket.usage.none"))
+        rows.forEach { row ->
+            val names = row.optJSONArray("models")
+            val models = (0 until (names?.length() ?: 0)).joinToString(", ") { names!!.optString(it) }
+            NessieListRow(
+                devDetails(models.ifBlank { session.dev("ticket.usage.unknownModel") }, row.text("effort")),
+                subtitle = devDetails(session.devWord("sessionRole", row.text("role")), count(row, "runs", "runs"),
+                    count(row, "failedRuns", "failed"), count(row, "restarts", "restarts")) + "\n" +
+                    devDetails(session.dev("ticket.usage.line.input", "amount" to amount(row, "inputTokens")),
+                        session.dev("ticket.usage.line.cached", "amount" to amount(row, "cacheReadTokens")),
+                        session.dev("ticket.usage.line.output", "amount" to amount(row, "outputTokens"))),
+                titleLines = 3, subtitleLines = 6)
+        }
+        val missing = usage.optInt("missingRuns")
+        if (missing > 0) NessieText(session.dev("ticket.usage.missing", "amount" to missing))
     }
 }
 

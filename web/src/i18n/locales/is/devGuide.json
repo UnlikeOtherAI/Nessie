@@ -57,6 +57,7 @@
       "Undir <strong>Working on it</strong> er hver lína ein forritunarlota: <strong>Main session</strong> (Aðallota), <strong>Review session</strong> (Yfirferðarlota) eða <strong>Helper session</strong> (Aðstoðarlota), með stöðu, vél og líkani.",
       "Opnaðu T3 Code-lotu til að lesa hvað hún gerði: fyrirmæli þín, skilaboð umboðsmannsins og hvert verkfæri sem hann keyrði, með <strong>Show output</strong> (Sýna úttak) fyrir niðurstöðuna. Flettu upp í T3 Code-lotu til að sækja eldri skilaboð sjálfkrafa.",
       "Til að svara lotunni eða breyta stefnu hennar ýtirðu á <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Notaðir tókar) sýnir hvað hvert líkan las og skrifaði í T3 Code-lotum þessa miða og hve margar keyrslur mistókust eða voru endurræstar. „At least“ (að minnsta kosti) þýðir að hluti notkunarinnar var ekki tilkynntur. Tölurnar krefjast uppfærðrar Nessie Computer á vélinni sem keyrir T3 Code.",
       "<strong>What happened</strong> (Hvað gerðist) neðst telur upp atburði verkmiðans, þá nýjustu fyrst. <strong>Open ticket</strong> (Opna verkmiða) og <strong>Open work conversation</strong> (Opna vinnusamtalið) efst fara með þig í verkmiðann á borðinu og í samtal umboðsmannsins um hann."
     ],
     "readOnly": "Lotusíðan í Dev er skráning. Ekkert sem þú gerir þar nær til lotunnar; þú svarar henni í T3 Code.",

@@ -57,6 +57,7 @@
       "V části <strong>Kdo na něm pracuje</strong> je každý řádek jedna programovací relace: <strong>Hlavní relace</strong>, <strong>Kontrolní relace</strong> nebo <strong>Pomocná relace</strong>, se svým stavem, strojem a modelem.",
       "Otevřete relaci T3 Code a přečtěte si, co udělala: vaše pokyny, zprávy agenta a každý spuštěný nástroj, výsledek ukáže <strong>Zobrazit výstup</strong>. Když v relaci T3 Code posouváte konverzaci nahoru, starší zprávy se načítají automaticky.",
       "Chcete-li relaci odpovědět nebo změnit její směr, stiskněte <strong>Otevřít v T3 Code</strong>.",
+      "<strong>Spotřebované tokeny</strong> ukazují, kolik toho každý model přečetl a napsal v relacích T3 Code pro tento tiket a kolik běhů selhalo nebo se restartovalo. „Nejméně“ znamená, že část spotřeby nebyla nahlášena. Údaje vyžadují aktuální Nessie Computer na stroji, kde běží T3 Code.",
       "Část <strong>Co se stalo</strong> dole vypisuje události tiketu od nejnovější. Tlačítka <strong>Otevřít tiket</strong> a <strong>Otevřít pracovní konverzaci</strong> nahoře vás přenesou na tiket na jeho nástěnce a do konverzace agenta o něm."
     ],
     "readOnly": "Stránka relace v sekci Vývoj je záznam. Nic, co tam uděláte, se k relaci nedostane; odpovídáte jí v T3 Code.",

@@ -57,6 +57,7 @@
       "In <strong>Chi ci sta lavorando</strong>, ogni riga è una sessione di programmazione: una <strong>Sessione principale</strong>, una <strong>Sessione di revisione</strong> o una <strong>Sessione di supporto</strong>, con stato, macchina e modello.",
       "Apri una sessione T3 Code per leggere cosa ha fatto: le tue istruzioni, i messaggi dell’agente e ogni strumento eseguito, con <strong>Mostra output</strong> per il risultato. Scorri verso l’alto in una sessione di T3 Code per caricare automaticamente i messaggi precedenti.",
       "Per rispondere alla sessione o cambiarne la rotta, premi <strong>Apri in T3 Code</strong>.",
+      "<strong>Token usati</strong> mostra quanto ha letto e scritto ogni modello nelle sessioni di T3 Code di questo ticket e quante esecuzioni non sono riuscite o sono ripartite. «Almeno» significa che una parte dell’uso non è stata comunicata. Per avere i dati serve un Nessie Computer aggiornato sulla macchina che esegue T3 Code.",
       "<strong>Cosa è successo</strong>, in fondo, elenca gli eventi del ticket, i più recenti per primi. <strong>Apri ticket</strong> e <strong>Apri conversazione di lavoro</strong>, in alto, ti portano al ticket sulla sua bacheca e alla conversazione dell’agente al riguardo."
     ],
     "readOnly": "La pagina della sessione in Dev è un registro. Nulla di ciò che fai lì raggiunge la sessione; le rispondi in T3 Code.",

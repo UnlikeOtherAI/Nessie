@@ -57,6 +57,7 @@
       "Em <strong>Working on it</strong>, cada linha é uma sessão de programação: uma <strong>Main session</strong> (Sessão principal), uma <strong>Review session</strong> (Sessão de revisão) ou uma <strong>Helper session</strong> (Sessão auxiliar), com o estado, a máquina e o modelo.",
       "Abra uma sessão do T3 Code para ler o que fez: as suas instruções, as mensagens do agente e cada ferramenta que executou, com <strong>Show output</strong> (Mostrar resultado) para ver o resultado. Ao deslocar-se para cima numa sessão do T3 Code, as mensagens anteriores são carregadas automaticamente.",
       "Para responder à sessão ou mudar o seu rumo, carregue em <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Tokens usados) mostra o que cada modelo leu e escreveu nas sessões do T3 Code deste ticket, e quantas execuções falharam ou recomeçaram. «At least» (pelo menos) significa que parte da utilização não foi comunicada. Os números precisam de um Nessie Computer atualizado na máquina que executa o T3 Code.",
       "<strong>What happened</strong> (O que aconteceu), no fundo, lista os eventos do ticket, os mais recentes primeiro. <strong>Open ticket</strong> (Abrir ticket) e <strong>Open work conversation</strong> (Abrir a conversa de trabalho), no topo, levam ao ticket no seu quadro e à conversa do agente sobre ele."
     ],
     "readOnly": "A página da sessão no Dev é um registo. Nada do que fizer lá chega à sessão; responde-lhe no T3 Code.",

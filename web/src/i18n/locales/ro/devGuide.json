@@ -57,6 +57,7 @@
       "Sub <strong>Working on it</strong>, fiecare rând este o sesiune de programare: o <strong>Main session</strong> (Sesiune principală), o <strong>Review session</strong> (Sesiune de revizuire) sau o <strong>Helper session</strong> (Sesiune ajutătoare), cu starea, mașina și modelul.",
       "Deschideți o sesiune T3 Code pentru a citi ce a făcut: instrucțiunile dumneavoastră, mesajele agentului și fiecare instrument rulat, cu <strong>Show output</strong> (Afișează rezultatul) pentru rezultat. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "Pentru a răspunde sesiunii sau a-i schimba direcția, apăsați <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Tokenuri folosite) arată ce a citit și a scris fiecare model în sesiunile T3 Code ale acestui tichet și câte rulări au eșuat sau au repornit. „At least” (cel puțin) înseamnă că o parte din utilizare nu a fost raportată. Pentru cifre este nevoie de un Nessie Computer actualizat pe mașina care rulează T3 Code.",
       "<strong>What happened</strong> (Ce s-a întâmplat), în partea de jos, listează evenimentele tichetului, cele mai noi primele. <strong>Open ticket</strong> (Deschide tichetul) și <strong>Open work conversation</strong> (Deschide conversația de lucru), sus, vă duc la tichet pe panoul lui și la conversația agentului despre el."
     ],
     "readOnly": "Pagina sesiunii din Dev este un jurnal. Nimic din ce faceți acolo nu ajunge la sesiune; îi răspundeți în T3 Code.",

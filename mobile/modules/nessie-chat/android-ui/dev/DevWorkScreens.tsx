@@ -6,7 +6,7 @@ import type { Choice } from '../WorkspaceFrame'
 import { ChatButton, colors, WorkspaceStatus, WorkspaceText } from '../WorkspacePrimitives'
 import {
   availabilityText, dateTime, inUseText, orderedSessions, pullText, recentTime, record, records, sessionLabel,
-  sessionMachines, sessionTone, stageReason, stageTone, text, ticketKey, number, type ChatRecord,
+  sessionMachines, sessionTone, stageReason, stageTone, text, ticketKey, number, usageText, type ChatRecord,
 } from './devModel'
 import {
   DevCell, DevChoiceRow, DevDoorway, DevLinkRow, DevNote, DevPill, DevScreen, DevSection, DevSegments, devStyles,
@@ -162,6 +162,7 @@ export function AndroidDevTicket({ api, palette, action, taskId }: Props & { tas
             child={child} open={target ? () => navigate(target) : undefined} />
         })}
       </DevSection>
+      {data.usage ? <Usage palette={palette} usage={record(data.usage)} /> : null}
       <Placement api={api} palette={palette} taskId={taskId} />
       <DevSection palette={palette} title={t('ticket.events.title')}>
         {records(data.events).length === 0 ? <DevNote palette={palette} text={t('ticket.events.none')} /> : null}
@@ -176,6 +177,26 @@ export function AndroidDevTicket({ api, palette, action, taskId }: Props & { tas
         })}
       </DevSection>
   </DevScreen>
+}
+
+/** What the ticket's T3 Code sessions used, by role, model and effort. */
+function Usage({ palette, usage }: { palette: Palette; usage: ChatRecord }) {
+  const theme = colors(palette)
+  const rows = records(usage.rows)
+  return <DevSection palette={palette} title={devText(palette, 'ticket.usage.title')}
+    description={devText(palette, 'ticket.usage.description')}>
+    {rows.length === 0 ? <DevNote palette={palette} text={devText(palette, 'ticket.usage.none')} /> : null}
+    {rows.map((row, index) => {
+      const words = usageText(palette, row)
+      return <DevCell key={index} palette={palette}>
+        <Text style={[devStyles.title, { color: theme.ink }]}>{words.title}</Text>
+        <Text style={[devStyles.meta, { color: theme.muted }]}>{words.runs}</Text>
+        <Text style={[devStyles.meta, { color: theme.muted }]}>{words.tokens}</Text>
+      </DevCell>
+    })}
+    {number(usage.missingRuns) > 0 ? <DevNote palette={palette}
+      text={devText(palette, 'ticket.usage.missing', { amount: String(number(usage.missingRuns)) })} /> : null}
+  </DevSection>
 }
 
 /**

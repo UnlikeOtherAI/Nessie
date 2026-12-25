@@ -57,6 +57,7 @@
       "Unter <strong>Wer daran arbeitet</strong> ist jede Zeile eine Coding-Sitzung: eine <strong>Hauptsitzung</strong>, eine <strong>Prüfsitzung</strong> oder eine <strong>Hilfssitzung</strong>, mit Status, Rechner und Modell.",
       "Öffnen Sie eine T3-Code-Sitzung, um zu lesen, was sie getan hat: Ihre Anweisungen, die Nachrichten des Agenten und jedes ausgeführte Werkzeug, mit <strong>Ausgabe anzeigen</strong> für das Ergebnis. Wenn du in einer T3 Code-Sitzung nach oben scrollst, werden ältere Nachrichten automatisch geladen.",
       "Um der Sitzung zu antworten oder ihren Kurs zu ändern, drücken Sie <strong>In T3 Code öffnen</strong>.",
+      "<strong>Verbrauchte Tokens</strong> zeigt, was jedes Modell in den T3-Code-Sitzungen dieses Tickets gelesen und geschrieben hat und wie viele Läufe fehlgeschlagen oder neu gestartet sind. „Mindestens“ heißt, dass ein Teil des Verbrauchs nicht gemeldet wurde. Die Werte brauchen einen aktuellen Nessie Computer auf dem Rechner, auf dem T3 Code läuft.",
       "<strong>Was passiert ist</strong> ganz unten listet die Ereignisse des Tickets auf, die neuesten zuerst. <strong>Ticket öffnen</strong> und <strong>Unterhaltung zur Arbeit öffnen</strong> oben führen Sie zum Ticket auf seinem Board und zur Unterhaltung des Agenten darüber."
     ],
     "readOnly": "Die Sitzungsseite in Dev ist ein Protokoll. Nichts, was Sie dort tun, erreicht die Sitzung; Sie antworten ihr in T3 Code.",

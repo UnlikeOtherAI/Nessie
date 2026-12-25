@@ -57,6 +57,7 @@
       "A <strong>Working on it</strong>, cada fila és una sessió de programació: una <strong>Main session</strong> (Sessió principal), una <strong>Review session</strong> (Sessió de revisió) o una <strong>Helper session</strong> (Sessió auxiliar), amb l’estat, la màquina i el model.",
       "Obre una sessió de T3 Code per llegir què ha fet: les teves instruccions, els missatges de l’agent i cada eina que ha executat, amb <strong>Show output</strong> (Mostra la sortida) per al resultat. Desplaceu-vos cap amunt a la sessió de T3 Code per carregar automàticament els missatges anteriors.",
       "Per respondre a la sessió o canviar-ne el rumb, prem <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Tokens utilitzats) mostra què ha llegit i escrit cada model a les sessions de T3 Code d’aquest tiquet, i quantes execucions han fallat o s’han reiniciat. «At least» (almenys) vol dir que una part de l’ús no s’ha comunicat. Per tenir xifres cal un Nessie Computer actualitzat a la màquina que executa T3 Code.",
       "<strong>What happened</strong> (Què ha passat), a baix, llista els esdeveniments del tiquet, els més nous primer. <strong>Open ticket</strong> (Obre el tiquet) i <strong>Open work conversation</strong> (Obre la conversa de feina), a dalt, et porten al tiquet al seu tauler i a la conversa de l’agent sobre ell."
     ],
     "readOnly": "La pàgina de la sessió a Dev és un registre. Res del que hi facis arriba a la sessió; li respons a T3 Code.",

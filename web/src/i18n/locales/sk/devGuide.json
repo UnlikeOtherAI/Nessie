@@ -57,6 +57,7 @@
       "V časti <strong>Pracujú na ňom</strong> je každý riadok jedna programátorská relácia: <strong>Hlavná relácia</strong>, <strong>Kontrolná relácia</strong> alebo <strong>Pomocná relácia</strong>, s jej stavom, strojom a modelom.",
       "Otvorte reláciu T3 Code a prečítajte si, čo urobila: vaše pokyny, správy agenta a každý nástroj, ktorý spustil, s voľbou <strong>Zobraziť výstup</strong> pre výsledok. Pri posúvaní nahor v relácii T3 Code sa automaticky načítajú staršie správy.",
       "Ak chcete relácii odpovedať alebo zmeniť jej smer, stlačte <strong>Otvoriť v T3 Code</strong>.",
+      "<strong>Spotrebované tokeny</strong> ukazujú, koľko toho každý model prečítal a napísal v reláciách T3 Code pre tento tiket a koľko behov zlyhalo alebo sa reštartovalo. „Najmenej“ znamená, že časť spotreby nebola nahlásená. Údaje vyžadujú aktuálny Nessie Computer na stroji, na ktorom beží T3 Code.",
       "<strong>Čo sa stalo</strong> dole uvádza udalosti tiketu od najnovších. <strong>Otvoriť tiket</strong> a <strong>Otvoriť pracovnú konverzáciu</strong> hore vás zavedú na tiket na jeho nástenke a do konverzácie agenta o ňom."
     ],
     "readOnly": "Stránka relácie v sekcii Dev je záznam. Nič, čo tam urobíte, sa k relácii nedostane; odpovedáte jej v T3 Code.",

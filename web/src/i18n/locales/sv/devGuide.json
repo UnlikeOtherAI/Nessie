@@ -57,6 +57,7 @@
       "Under <strong>Arbetar med det</strong> är varje rad en kodsession: en <strong>Huvudsession</strong>, en <strong>Granskningssession</strong> eller en <strong>Hjälpsession</strong>, med läge, maskin och modell.",
       "Öppna en T3 Code-session för att läsa vad den gjorde: dina instruktioner, agentens meddelanden och varje verktyg den körde, med <strong>Visa utdata</strong> för resultatet. Rulla uppåt i en T3 Code-session för att läsa in äldre meddelanden automatiskt.",
       "Vill du svara sessionen eller ändra dess inriktning trycker du på <strong>Öppna i T3 Code</strong>.",
+      "<strong>Använda tokens</strong> visar vad varje modell läste och skrev i ärendets T3 Code-sessioner och hur många körningar som misslyckades eller startades om. ”Minst” betyder att en del av användningen inte rapporterades. Siffrorna kräver en uppdaterad Nessie Computer på maskinen som kör T3 Code.",
       "<strong>Vad som har hänt</strong> längst ned listar ärendets händelser, nyast först. <strong>Öppna ärendet</strong> och <strong>Öppna arbetskonversationen</strong> överst tar dig till ärendet på dess tavla och till agentens konversation om det."
     ],
     "readOnly": "Sessionssidan i Dev är en logg. Inget du gör där når sessionen; du svarar den i T3 Code.",

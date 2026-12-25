@@ -664,6 +664,26 @@
       "title": "Working on it",
       "description": "Each row is one coding session: an agent writing or reviewing code on a machine. Open one to read what it did."
     },
+    "usage": {
+      "title": "Tokens used",
+      "description": "What each model read and wrote for this ticket's T3 Code sessions. Input from cache usually costs much less.",
+      "none": "No counts yet. They come from an up-to-date Nessie Computer on the machine that runs T3 Code.",
+      "input": "Input",
+      "cached": "From cache",
+      "output": "Output",
+      "notReported": "Not reported",
+      "unknownModel": "Unknown model",
+      "atLeast": "at least {{amount}}",
+      "runs": "Runs: {{amount}}",
+      "failed": "Failed: {{amount}}",
+      "restarts": "Restarts: {{amount}}",
+      "missing": "Earlier runs not counted: {{amount}}. T3 Code no longer listed them when Nessie first asked.",
+      "line": {
+        "input": "Input: {{amount}}",
+        "cached": "From cache: {{amount}}",
+        "output": "Output: {{amount}}"
+      }
+    },
     "events": {
       "title": "What happened",
       "none": "Nothing has happened yet.",

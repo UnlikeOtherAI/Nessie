@@ -60,6 +60,31 @@ const changeTime = (at: string, language: string | undefined): string => {
   catch { return new Intl.DateTimeFormat(undefined, format).format(date) }
 }
 
+const compactNumber = (value: number, language: string | undefined): string => {
+  const format: Intl.NumberFormatOptions = { notation: 'compact', maximumFractionDigits: 1 }
+  try { return new Intl.NumberFormat(language, format).format(value) }
+  catch { return value.toLocaleString() }
+}
+
+/** One usage row in words: its model and effort, its runs, then its tokens. A count nobody reported says so. */
+export const usageText = (palette: Palette, row: ChatRecord): { title: string; runs: string; tokens: string } => {
+  const t = (key: string, amount: string) => devText(palette, 'ticket.usage.' + key, { amount })
+  const amount = (value: unknown) => {
+    if (typeof value !== 'number') return devText(palette, 'ticket.usage.notReported')
+    const compact = compactNumber(value, palette.language)
+    return number(row.incompleteRuns) > 0 ? t('atLeast', compact) : compact
+  }
+  const some = (key: string, value: unknown) => number(value) > 0 ? t(key, String(number(value))) : null
+  const models = Array.isArray(row.models) ? row.models.map(text).join(', ') : ''
+  return {
+    title: [models || devText(palette, 'ticket.usage.unknownModel'), text(row.effort)].filter(Boolean).join(' · '),
+    runs: [devWord(palette, 'sessionRole', text(row.role)), some('runs', row.runs), some('failed', row.failedRuns),
+      some('restarts', row.restarts)].filter(Boolean).join(' · '),
+    tokens: [t('line.input', amount(row.inputTokens)), t('line.cached', amount(row.cacheReadTokens)),
+      t('line.output', amount(row.outputTokens))].join(' · '),
+  }
+}
+
 export const dateTime = (at: unknown, language: string | undefined): string => {
   const parsed = Date.parse(text(at))
   if (!Number.isFinite(parsed)) return ''

@@ -57,6 +57,7 @@
       "A <strong>Dolgoznak rajta</strong> alatt minden sor egy kódolási munkamenet: <strong>Fő munkamenet</strong>, <strong>Ellenőrző munkamenet</strong> vagy <strong>Segéd-munkamenet</strong>, az állapotával, gépével és modelljével.",
       "Nyisson meg egy T3 Code-munkamenetet, hogy lássa, mit végzett: az utasításait, az ügynök üzeneteit és minden futtatott eszközt, az eredményhez a <strong>Kimenet megjelenítése</strong> gombbal. A T3 Code-munkamenetben felfelé görgetve automatikusan betöltődnek a régebbi üzenetek.",
       "Ha válaszolni szeretne a munkamenetnek vagy irányt váltana, nyomja meg a <strong>Megnyitás a T3 Code-ban</strong> gombot.",
+      "A <strong>Felhasznált tokenek</strong> megmutatja, mit olvasott és írt minden egyes modell a jegy T3 Code-munkameneteiben, és hány futás hiúsult meg vagy indult újra. A „legalább” azt jelenti, hogy a használat egy részét nem jelentették. A számokhoz naprakész Nessie Computer kell azon a gépen, amelyen a T3 Code fut.",
       "Alul a <strong>Mi történt</strong> a jegy eseményeit sorolja fel, a legújabbal kezdve. Felül a <strong>Jegy megnyitása</strong> és a <strong>Munkabeszélgetés megnyitása</strong> a jegyhez viszi a tábláján, illetve az ügynök róla szóló beszélgetéséhez."
     ],
     "readOnly": "A munkamenet oldala a Devben feljegyzés. Amit ott tesz, nem jut el a munkamenethez; a T3 Code-ban válaszol rá.",

@@ -57,6 +57,7 @@
       "W <strong>Working on it</strong> każdy wiersz to jedna sesja programistyczna: <strong>Main session</strong> (Sesja główna), <strong>Review session</strong> (Sesja przeglądu) lub <strong>Helper session</strong> (Sesja pomocnicza), ze stanem, maszyną i modelem.",
       "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "Aby odpowiedzieć sesji albo zmienić jej kierunek, naciśnij <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Zużyte tokeny) pokazuje, ile każdy model przeczytał i napisał w sesjach T3 Code tego zgłoszenia oraz ile uruchomień się nie powiodło lub zostało wznowionych. „At least” (co najmniej) oznacza, że części zużycia nie zgłoszono. Dane wymagają aktualnej aplikacji Nessie Computer na maszynie, na której działa T3 Code.",
       "<strong>What happened</strong> (Co się stało) na dole wymienia zdarzenia zgłoszenia, od najnowszych. <strong>Open ticket</strong> (Otwórz zgłoszenie) i <strong>Open work conversation</strong> (Otwórz rozmowę o pracy) u góry prowadzą do zgłoszenia na jego tablicy i do rozmowy agenta na jego temat."
     ],
     "readOnly": "Strona sesji w Dev to zapis. Nic, co tam zrobisz, nie dociera do sesji; odpowiadasz jej w T3 Code.",

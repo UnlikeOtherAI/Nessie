@@ -57,6 +57,7 @@
       "Pod <strong>Delajo na njej</strong> je vsaka vrstica ena programerska seja: <strong>Glavna seja</strong>, <strong>Pregledna seja</strong> ali <strong>Pomožna seja</strong>, s stanjem, napravo in modelom.",
       "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "Da seji odgovorite ali spremenite njeno smer, pritisnite <strong>Odpri v T3 Code</strong>.",
+      "<strong>Porabljeni žetoni</strong> pokaže, kaj je vsak model prebral in napisal v sejah T3 Code za to nalogo ter koliko zagonov je spodletelo ali se je znova zagnalo. »Najmanj« pomeni, da del porabe ni bil sporočen. Za številke potrebujete posodobljen Nessie Computer na napravi, na kateri teče T3 Code.",
       "<strong>Kaj se je zgodilo</strong> na dnu našteje dogodke naloge, najprej najnovejše. <strong>Odpri nalogo</strong> in <strong>Odpri delovni pogovor</strong> na vrhu vas pripeljeta do naloge na njeni tabli in do agentovega pogovora o njej."
     ],
     "readOnly": "Stran seje v razdelku Dev je zapis. Nič, kar tam naredite, ne doseže seje; nanjo odgovorite v T3 Code.",

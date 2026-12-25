@@ -57,6 +57,7 @@
       "Skiltyje <strong>Dirba su ja</strong> kiekviena eilutė yra vienas kodavimo seansas: <strong>Pagrindinis seansas</strong>, <strong>Peržiūros seansas</strong> arba <strong>Pagalbinis seansas</strong>, su būsena, mašina ir modeliu.",
       "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "Norėdami atsakyti seansui ar pakeisti jo kryptį, spauskite <strong>Atidaryti T3 Code</strong>.",
+      "<strong>Panaudoti žetonai</strong> rodo, ką kiekvienas modelis perskaitė ir parašė šios užduoties T3 Code seansuose ir kiek vykdymų nepavyko arba buvo paleisti iš naujo. „Mažiausiai“ reiškia, kad apie dalį naudojimo nepranešta. Skaičiams reikia atnaujinto Nessie Computer mašinoje, kurioje veikia T3 Code.",
       "Apačioje <strong>Kas įvyko</strong> išvardija užduoties įvykius, naujausius pirma. Viršuje <strong>Atidaryti užduotį</strong> ir <strong>Atidaryti darbo pokalbį</strong> nuveda į užduotį jos lentoje ir į agento pokalbį apie ją."
     ],
     "readOnly": "Seanso puslapis skiltyje Dev yra žurnalas. Niekas, ką ten darote, nepasiekia seanso; atsakote jam T3 Code.",

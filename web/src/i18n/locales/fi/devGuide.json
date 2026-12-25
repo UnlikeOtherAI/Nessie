@@ -57,6 +57,7 @@
       "Kohdassa <strong>Työstää sitä</strong> jokainen rivi on yksi koodausistunto: <strong>Pääistunto</strong>, <strong>Tarkistusistunto</strong> tai <strong>Apuistunto</strong>, ja sen tila, kone ja malli.",
       "Avaa T3 Code -istunto ja lue, mitä se teki: ohjeesi, agentin viestit ja jokainen sen ajama työkalu. <strong>Näytä tuloste</strong> näyttää tuloksen. Kun vierität T3 Code -istuntoa ylöspäin, vanhemmat viestit latautuvat automaattisesti.",
       "Kun haluat vastata istunnolle tai muuttaa sen suuntaa, paina <strong>Avaa T3 Codessa</strong>.",
+      "<strong>Käytetyt tokenit</strong> näyttää, mitä kukin malli luki ja kirjoitti tämän tiketin T3 Code -istunnoissa ja kuinka moni ajo epäonnistui tai käynnistyi uudelleen. ”Vähintään” tarkoittaa, että osaa käytöstä ei raportoitu. Luvut vaativat ajantasaisen Nessie Computerin koneelle, jolla T3 Code toimii.",
       "Alhaalla <strong>Mitä tapahtui</strong> luettelee tiketin tapahtumat uusimmasta alkaen. Ylhäällä <strong>Avaa tiketti</strong> ja <strong>Avaa työkeskustelu</strong> vievät tiketille sen taululla ja agentin keskusteluun siitä."
     ],
     "readOnly": "Devin istuntosivu on loki. Mikään, mitä teet siellä, ei mene istunnolle; siihen vastataan T3 Codessa.",
