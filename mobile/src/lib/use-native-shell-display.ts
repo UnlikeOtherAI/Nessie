@@ -58,7 +58,9 @@ export const useNativeShellDisplay = () => {
   // screen's shape is the signal to ask again: Android forgets a hidden-bars
   // request across a configuration change, which is exactly when these numbers
   // move, and it forgets it again on the way back from the background.
-  const androidScreenShape = IS_ANDROID ? `${windowWidth}x${windowHeight}` : ''
+  // Nessie Family keeps Android's own bars: a family's calendar is read against
+  // the clock above it, and hiding them would only leave their space empty.
+  const androidScreenShape = IS_ANDROID && APP_VARIANT.id === 'nessie' ? `${windowWidth}x${windowHeight}` : ''
   useEffect(() => {
     if (androidScreenShape === '') return undefined
     setNativeFullScreen(true)

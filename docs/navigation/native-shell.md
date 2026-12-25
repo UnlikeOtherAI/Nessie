@@ -288,7 +288,8 @@ the incoming-call ring (`warning`); nothing else buzzes.
 - **Android runs full screen.** `modules/nessie-immersive` hides the system bars
   and shows them for a moment on an edge swipe. Android forgets that request on a
   configuration change and on the way back from the background, so
-  `use-native-shell-display.ts` asks again on both.
+  `use-native-shell-display.ts` asks again on both. Nessie Family does not ask:
+  it keeps the clock and the navigation bar.
 - **One number says what the older Android dock covers.** Those phones publish
   `--nessie-native-bottom-overlay`: the dock, its gaps and the safe-area inset,
   or zero while the dock is hidden or the keyboard is up. `admin/src/styles.css`
