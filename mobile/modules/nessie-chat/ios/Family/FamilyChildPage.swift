@@ -41,13 +41,8 @@ struct FamilyChildPage: View {
         }
       })
     })
-    .navigationTitle(title)
+    .navigationTitle(familyText("shell.sections.parents"))
     .task(id: revision) { await load() }
-  }
-
-  private var title: String {
-    if case .loaded(let member) = phase, let member { return member.name }
-    return familyText("shell.sections.parents")
   }
 
   @ViewBuilder private func page(_ member: FamilyMember, _ child: FamilyChild) -> some View {

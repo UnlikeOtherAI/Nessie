@@ -40,7 +40,7 @@ internal fun FamilyChildPage(session: PageSession, userId: String, tab: String) 
         surface = NessieScreenSurface.Grouped,
         onRefresh = { actions.refresh() },
         topBar = {
-            NessieTopBar(member?.name ?: session.fam("shell.sections.parents"), leading = familyLeading(session))
+            NessieTopBar(session.fam("shell.sections.parents"), leading = familyLeading(session))
         },
     ) {
         when {
