@@ -309,6 +309,7 @@ enum NativeDeltaPolicy {
     for prefix in excludedPrefixes where clean == prefix || clean.hasPrefix(prefix + "/") { return false }
     if isExcludedPattern(clean) { return false }
     if clean.hasSuffix("/stream") || clean.hasSuffix("/events") || clean.hasSuffix("/live")
+      || clean.hasSuffix("/live-draft")
       || clean == "/api/v1/messaging/activity" || clean.hasSuffix("/avatar") || clean.hasSuffix("/download") {
       return false
     }

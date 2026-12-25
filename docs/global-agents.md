@@ -133,7 +133,7 @@ Each blueprint declares a tier of the organisation's models (`modelTier`), and
 its agent row stores that tier with no provider or model, so it runs on
 whatever the installation's plan assigns the tier under each team's residency.
 The Agent Designer, Dashboard Designer, Delivery Manager and Project Manager
-are Medium, the CFO is High and the Wireframe Designer is Low. A person may
+are Medium, the CFO is High and the Web Designer is Low. A person may
 choose a private tier, or a model of their own, for their copy (model
 funding). The page sidebar's Designer answers on the deployment's configured
 chat model.

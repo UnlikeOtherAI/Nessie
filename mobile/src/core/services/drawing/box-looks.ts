@@ -171,6 +171,20 @@ const shadowsOf = (style: Style): DrawnBox['shadows'] => {
   return shadows.length > 0 ? shadows : undefined
 }
 
+/** A shadow that only draws a line around the inside of the box. Other inner shadows are left out. */
+const ringOf = (style: Style): DrawnBox['outline'] => {
+  for (const words of splitWords(style.get('box-shadow') ?? '', ',')) {
+    const pieces = splitWords(words, ' ')
+    if (!pieces.includes('inset')) continue
+    const lengths = pieces.map(piece => readFixed(piece, style.measure)).filter(item => item !== undefined)
+    const [x, y, blur = 0, spread = 0] = lengths
+    if (x !== 0 || y !== 0 || blur !== 0 || spread <= 0) continue
+    const color = pieces.map(piece => readColor(piece, colorOf(style))).find(Boolean) ?? colorOf(style)
+    if (!isClear(color)) return { width: spread, color, offset: -spread }
+  }
+  return undefined
+}
+
 const CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left']
 
 /** Colours, corners, shadows and how much of what is under the box shows. */
@@ -187,7 +201,7 @@ export const looksOf = (style: Style): DrawnBox => {
     corners: corners.some(corner => corner !== 0) ? corners : undefined,
     fill: isClear(fill) || paintsWords(style) ? undefined : fill, blends: blends.length > 0 ? blends : undefined,
     shadows: shadowsOf(style), clips: clips || undefined,
-    outline: outline ? { ...outline, offset: fixedOf(style, 'outline-offset') ?? 0 } : undefined,
+    outline: outline ? { ...outline, offset: fixedOf(style, 'outline-offset') ?? 0 } : ringOf(style),
     opacity: hidden ? 0 : Number.isFinite(opacity) && opacity < 1 ? Math.max(0, opacity) : undefined,
     silent: hidden || undefined,
   }

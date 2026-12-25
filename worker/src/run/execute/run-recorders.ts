@@ -8,6 +8,7 @@ import { readMarkdownDocument } from '../pa-tools/knowledge-document-io.js'
 import { persistRunBasis, runReplyBasis, runReplyIsRestricted } from './agent-message.js'
 import { createCardPreviewRecorder } from './card-preview.js'
 import { createDocumentStreamRecorder, type DocumentStreamRecorder } from './document-stream.js'
+import { createPageDraftRecorder, withPageDrafts } from './page-draft.js'
 import { currentExecutorToken } from './lifecycle.js'
 import { createThinkingRecorder, type ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -102,7 +103,10 @@ export const createRunRecorders = (
   })
 
   // Live document composition (`kb_document_compose`).
-  const documentStream = createDocumentStreamRecorder({
+  const pageDrafts = createPageDraftRecorder({
+    prisma: deps.prisma, realtimeTransport: deps.realtimeTransport, runId: context.run.id,
+  })
+  const documentStream = withPageDrafts(createDocumentStreamRecorder({
     // Lazy on purpose: the recorders are built before `claimRunForExecution`
     // stamps this execution's token, and every session is opened after it.
     claimToken: () => currentExecutorToken(context.run.id),
@@ -131,7 +135,7 @@ export const createRunRecorders = (
       organizationId,
       threadId: context.run.threadId,
     },
-  })
+  }), pageDrafts)
 
   // Every page this run announced itself on, so its end takes it off them —
   // settled wherever the document stream closes.
@@ -142,5 +146,6 @@ export const createRunRecorders = (
     },
   })
 
-  return { documentStream, executionDeps: { ...deps, documentStream, presence }, presence, thinkingRecorder }
+  const executionDeps = { ...deps, documentStream, pageDrafts, presence }
+  return { documentStream, executionDeps, presence, thinkingRecorder }
 }

@@ -1,8 +1,10 @@
+import { htmlDraftRevision } from '@nessie/schemas'
+
 /** One saved version of the file together with its text: the two never travel apart. */
 export type HtmlVersionText = { id: string; versionNumber?: number; draftRevision?: number; text: string }
 
-export const fileRevisionKey = (version: { id: string; draftRevision?: number }): string =>
-  `${version.id}:${version.draftRevision ?? 0}`
+/** The same name a draft gives the revision it was saved as. */
+export const fileRevisionKey = htmlDraftRevision
 
 type VersionRevision = Omit<HtmlVersionText, 'text'>
 

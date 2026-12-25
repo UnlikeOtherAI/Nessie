@@ -319,14 +319,19 @@ keys, and act on the name that `onAction` returns. `reach` scrolls the screen ar
 In the app those documents come from `mobile/src/core/services/drawing`. The app's JavaScript reads the HTML and CSS,
 or runs the wireframe engine, and answers one request at a time from `DrawingReader` in Swift and Kotlin. The rules:
 
-- Nothing in a page runs and nothing outside its space is fetched. Scripts, frames, forms and event attributes are
-  dropped. Stylesheets, drawings and pictures come from files of the same space, read with the person's own access.
+- Nothing in a page runs and nothing outside its space is fetched. Scripts, frames and event attributes are dropped.
+  A form is drawn and cannot be filled in. Stylesheets, drawings and pictures come from files of the same space, read
+  with the person's own access. The stock pictures Nessie hosts come from the person's own server.
 - A link leads to a place on the page or a file of the space. Any other link is plain words, as on the web.
 - An element the reader does not know shows a labelled box, never nothing. The screen says that a page may look
   different in a browser and offers Share.
 - An HTML file follows the reader's text size. A wireframe keeps the width and letters it was designed with.
-- Left out: floats that words wrap around, scrolling boxes, radial and conic gradients, inset shadows, masks, clip
-  paths, container queries, nested rules, hover states, video, sound and icon fonts.
+- A rule in an `@layer` gives way to any rule outside one. Lengths in `cqi` go by the width of the nearest container.
+  An inset shadow without blur is drawn as the line it makes. A link to a section shown by `:target` shows it.
+- Left out: floats that words wrap around, scrolling boxes, radial and conic gradients, other inset shadows, masks,
+  clip paths, `@container` rules, nested rules, hover states, web fonts, video, sound and icon fonts.
+- A page that is being written is read from its live draft, one drawing at a time: text that arrives meanwhile waits,
+  and only the newest is drawn (`DocsNewest`, `conflate`). A draft with nothing on it never replaces a page.
 
 `DocsHTMLEdit` and `DocsHtmlEdit` hold the web's autosave, merge and conflict rules for the source of an HTML file.
 Change them together with `html-session.ts`, `html-merge.ts` and `useHtmlAutosave.ts`.

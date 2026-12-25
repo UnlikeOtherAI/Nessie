@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumen adalah tempat tim Anda menyimpan apa yang mereka tuliskan: rencana, catatan, spreadsheet, wireframe, dan setiap berkas yang Anda unggah. Orang dan agen bekerja pada dokumen yang sama, dengan aturan akses yang sama, dan setiap perubahan disimpan sebagai versi yang dapat Anda kembali.",
+  "intro": "Dokumen adalah tempat tim Anda menyimpan apa yang mereka tuliskan: rencana, catatan, spreadsheet, situs web, wireframe, dan setiap berkas yang Anda unggah. Orang dan agen bekerja pada dokumen yang sama, dengan aturan akses yang sama, dan setiap perubahan disimpan sebagai versi yang dapat Anda kembali.",
   "sections": {
     "find": {
       "title": "Di mana menemukannya",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Buat dokumen, spreadsheet, tabel, atau wireframe",
+      "title": "Buat dokumen, spreadsheet, tabel, situs web, atau wireframe",
       "steps": [
         "Buka folder tempat dokumen itu seharusnya berada.",
-        "Tekan <strong>Baru</strong> dan pilih <strong>Folder</strong>, <strong>Dokumen</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong>, atau <strong>Unggah…</strong>.",
-        "Ketik judul. Dokumen baru terbuka di editor; spreadsheet atau wireframe terbuka dan siap digunakan."
+        "Tekan <strong>Baru</strong> dan pilih <strong>Folder</strong>, <strong>Dokumen</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Situs web</strong>, <strong>Wireframe</strong>, atau <strong>Unggah…</strong>.",
+        "Ketik judul. Dokumen baru terbuka di editor; spreadsheet terbuka dan siap digunakan. Untuk situs web atau wireframe, sebutkan saja untuk apa itu dibuat."
       ],
       "after": [
         "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk pilihan yang masuk ke dalamnya.",
@@ -123,23 +123,47 @@
         "Pilih folder yang dapat Anda tulisi. File tersimpan mengikuti aturan akses folder tersebut, jadi periksa siapa yang dapat membacanya sebelum menyimpan."
       ]
     },
-    "htmlMockups": {
-      "title": "Maket HTML",
+    "website": {
+      "title": "Rancang situs web",
       "text": [
-        "Unggah file HTML mandiri jika Anda sudah memiliki halaman yang dirancang. Pilih wireframe untuk membuat sketsa beberapa halaman yang berbagi komponen; halamannya ditulis dalam YAML. Agen dapat mengedit salah satunya untuk Anda.",
-        "Dokumen menampilkan maket HTML dan wireframe dalam bingkai pratinjau tersemat. File HTML memiliki tiga tampilan: <strong>Preview</strong> menampilkan halaman, <strong>Code</strong> menampilkan HTML-nya di editor, dan <strong>Side by side</strong> menampilkan keduanya, dengan halaman diperbarui saat Anda mengetik. Pilih <strong>Phone</strong> untuk melihat halaman dalam lebar ponsel.",
-        "Untuk mengubah teks tanpa menyentuh kode, tekan <strong>Edit text</strong> di Preview lalu ketik di halaman. JavaScript tetap nonaktif hingga Anda mengaktifkan <strong>Interactive preview</strong>, yang menjalankan file HTML mandiri sehingga Anda dapat mencoba kontrolnya.",
-        "Untuk meminta agen mengubah halaman, tulis apa yang Anda inginkan di obrolan di sebelahnya. Di layar lebar, obrolan terbuka di sebelah kiri; <strong>Chat</strong> menyembunyikan atau menampilkannya. Percakapan ini bersifat pribadi untuk Anda. Perubahan disimpan dalam draf yang sama hingga diterbitkan.",
+        "Jelaskan situs web yang Anda inginkan, dan <strong>Web Designer</strong>, salah satu agen milik Nessie, membuatnya di depan Anda. Mengubahnya pun sama: katakan apa yang harus berbeda, atau tunjuk bagiannya."
+      ],
+      "steps": [
+        "Pilih <strong>Buat</strong> → <strong>Situs web</strong>. Di dalam folder, pilih <strong>Baru</strong> → <strong>Situs web</strong>.",
+        "Katakan untuk apa situs web itu dan apa yang harus ada di dalamnya, atau mulai dari sebuah ide siap pakai. Lalu tekan <strong>Design it</strong>.",
+        "Lihat halaman ditulis dari atas ke bawah. Anda sudah bisa menulis pesan berikutnya selagi agen bekerja.",
+        "Minta perubahan di obrolan di sebelah halaman. Bagian yang berubah diberi tanda di halaman."
+      ],
+      "items": [
+        "<strong>Sebutkan kesan yang diinginkan.</strong> “Tenang dan terang” atau “mencolok, berlatar gelap” sudah cukup: Web Designer memilih jenis huruf, warna, dan tata letak yang sesuai. Foto yang ditambahkannya sendiri hanya contoh. Ganti dengan foto Anda sebelum membagikan halaman.",
+        "<strong>Tunjuk satu bagian.</strong> Tekan <strong>Point & ask</strong>, klik judul, gambar, atau satu seksi penuh, lalu katakan apa yang harus diubah. Tombol panah dan Enter juga bisa dipakai.",
+        "<strong>Tambahkan gambar Anda sendiri.</strong> Tempel atau jatuhkan gambar ke obrolan dan katakan di mana tempatnya. Gambar disimpan di folder yang sama dengan halaman. Anda juga bisa menambahkannya dengan <strong>Add photos</strong> saat pertama kali menjelaskan situs webnya.",
+        "<strong>Batalkan sebuah perubahan.</strong> <strong>Undo</strong> dan <strong>Redo</strong> di atas halaman bekerja pada satu perubahan utuh. Setiap perubahan juga ada di riwayat versi.",
+        "<strong>Perbaiki kata-katanya sendiri.</strong> Tekan <strong>Edit text</strong>, klik teks mana pun di halaman, lalu ketik.",
+        "<strong>Pakai seperti pengunjung.</strong> <strong>Try it</strong> mengaktifkan tombol, menu, dan formulir di halaman. Apa pun yang Anda ketik di formulir tidak dikirim.",
+        "<strong>Lihat di layar lain.</strong> Pilih <strong>Tablet</strong> atau <strong>Phone</strong> untuk melihat halaman dalam lebar itu.",
+        "<strong>Tunjukkan kepada orang lain.</strong> Bagikan berkasnya dan aktifkan <strong>Anyone with the link can view</strong>. Tautannya membuka halaman itu sendiri, lengkap dengan gambar dan gayanya. Formulir di halaman itu tidak mengirim apa pun."
+      ],
+      "after": [
+        "Obrolan ini bersifat pribadi untuk Anda. Halaman dibagikan kepada semua orang yang dapat membuka berkasnya, dan mereka juga melihatnya berubah.",
+        "Di aplikasi ponsel dan tablet, pilih <strong>New website</strong> dari menu folder. Di sana pun Anda melihat halaman digambar, dan <strong>Edit dengan agen</strong> membuka obrolan. <strong>Point & ask</strong>, <strong>Undo</strong>, dan <strong>Redo</strong> hanya ada di browser dan aplikasi desktop."
+      ]
+    },
+    "websiteCode": {
+      "title": "Kode halaman, dan halaman yang sudah Anda miliki",
+      "text": [
+        "Di sini, satu situs web adalah satu file HTML. <strong>Code</strong> menampilkan HTML-nya di editor, dan <strong>Side by side</strong> menampilkan kode dan halaman bersamaan, dengan halaman diperbarui saat Anda mengetik.",
+        "Unggah file HTML untuk mengerjakan halaman yang sudah Anda miliki. Untuk menggantinya dengan versi yang direvisi, pilih <strong>Upload new version…</strong> dari menu file. Tautan dan riwayat versi tetap tersimpan.",
         "Saat orang lain membuka file, foto profil mereka muncul di bilah di atasnya, beserta nama siapa pun yang sedang mengubahnya, termasuk agen. Perubahan mereka muncul begitu disimpan.",
-        "Untuk memperbarui maket yang sudah ada, pilih <strong>Upload new version…</strong> dari menu file lalu pilih file HTML yang telah direvisi. Tautan dan riwayat versi tetap tersimpan.",
         "Jika dua orang mengedit bagian yang sama, penyimpanan otomatis dijeda. Tinjau kedua perubahan di tampilan kode, lalu coba simpan lagi."
       ]
     },
     "wireframes": {
       "title": "Wireframe",
       "text": [
-        "Pilih <strong>Baru</strong> → <strong>Wireframe</strong> untuk membuat sketsa situs web atau aplikasi. Ikuti tautan di pratinjau atau gunakan <strong>File</strong> untuk melompat ke halaman. Mengubah <strong>Gaya wireframe</strong> menjadi <strong>Kartu</strong> atau <strong>Garis</strong> mengubahnya bagi setiap orang yang membuka wireframe.",
-        "Tekan <strong>Edit dengan agen</strong> lalu katakan apa yang harus diubah. Percakapan ini bersifat pribadi untuk Anda. Editan yang disimpan terlihat bagi semua orang yang dapat membuka wireframe."
+        "Wireframe adalah sketsa sederhana dari situs web atau aplikasi: apa yang ada di setiap halaman dan bagaimana halaman-halamannya terhubung, sebelum ada yang memilih warna. Pilih <strong>Baru</strong> → <strong>Wireframe</strong> dan jelaskan seperti Anda menjelaskan situs web. Halaman muncul satu demi satu saat digambar.",
+        "Ikuti tautan di pratinjau, atau pilih halaman dari daftar di sebelahnya. <strong>Point & ask</strong>, <strong>Undo</strong>, dan <strong>Redo</strong> bekerja seperti pada situs web. <strong>Cards</strong> dan <strong>Lines</strong> mengubah cara wireframe digambar bagi setiap orang yang membukanya, dan <strong>Fullscreen</strong> menampilkan satu halaman saja.",
+        "Percakapan ini bersifat pribadi untuk Anda. Editan yang disimpan terlihat bagi semua orang yang dapat membuka wireframe."
       ]
     },
     "wireframeImport": {
@@ -248,7 +272,7 @@
         "Ketuk sebuah baris untuk menulis di dalamnya. Tombol di atasnya memformat kata yang Anda pilih, atau yang Anda ketik berikutnya. Anda dapat menerbitkan dokumen dan menamai versi. Kata yang belum tersimpan tetap di ponsel. Dokumen dengan konten yang tidak bisa diedit aplikasi dibuka hanya untuk dilihat.",
         "Spreadsheet dapat dibuat, diimpor, dan diedit di aplikasi. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
         "Berkas teks dapat diedit. Suara dan video diputar di halaman berkas itu sendiri. PDF dan gambar dibuka di penampil ponsel. Berkas HTML memiliki <strong>Preview</strong> dan <strong>Code</strong>, dan yang Anda ubah di Code tersimpan sendiri. Aplikasi menggambar halamannya sendiri dan tidak pernah menjalankan skripnya, jadi tampilannya bisa berbeda di peramban; tekan <strong>Unduh</strong> untuk menyimpan berkas dan membukanya di sana. Berkas SVG juga digambar, dan wireframe terbuka dengan halaman dan tautan yang berfungsi. Ketuk berkas SVG untuk memperbesar.",
-        "<strong>Edit dengan agen</strong> pada wireframe atau berkas HTML membuka obrolan dengan agen yang dapat mengubahnya. Obrolan ini bersifat pribadi untuk Anda. Semua orang yang dapat membuka berkas melihat apa yang disimpan.",
+        "<strong>Edit dengan agen</strong> pada wireframe atau berkas HTML membuka obrolan dengan agen yang dapat mengubahnya. Obrolan ini bersifat pribadi untuk Anda. Semua orang yang dapat membuka berkas melihat apa yang disimpan. Yang lainnya ada di menu <strong>Lainnya</strong> pada <strong>Detail</strong>: versi, komentar, berbagi, dan untuk wireframe <strong>Cards</strong> atau <strong>Lines</strong>.",
         "Untuk menambahkan catatan, sentuh dan tahan untuk memilih kata dalam paragraf, lalu ketuk <strong>Tambahkan catatan</strong>. Ketuk bagian yang ditandai untuk membaca catatannya dan membalas. Jika pilihan melewati jeda baris, catatan mengambil kata-kata sebelum jeda itu. Anda tidak dapat memilih kata dalam blok kode untuk catatan.",
         "<strong>Riwayat versi</strong> menampilkan satu teks, bukan dua kolom. Kata yang dihapus diberi tanda minus dan dicoret. Kata yang ditambahkan diberi tanda plus dan digarisbawahi."
       ]
@@ -398,8 +422,12 @@
       "caption": "Buat ruang: sebuah nama, siapa yang dapat melihatnya, dan agen mana yang dapat bekerja di dalamnya."
     },
     "newMenu": {
-      "alt": "Menu Baru: Folder, Dokumen, Spreadsheet, Wireframe, dan Unggah.",
-      "caption": "Baru menambahkan folder, dokumen, spreadsheet, atau wireframe, atau mengunggah berkas."
+      "alt": "Menu Baru: Folder, Dokumen, Spreadsheet, Situs web, Wireframe, dan Unggah.",
+      "caption": "Baru menambahkan folder, dokumen, spreadsheet, situs web, atau wireframe, atau mengunggah berkas."
+    },
+    "website": {
+      "alt": "Situs web sebuah kafe terbuka di sebelah obrolan dengan Web Designer. Judul halaman terpilih, dan pesan “Buat ini lebih pendek dan taruh di tengah” hampir dikirim.",
+      "caption": "Tunjuk satu bagian halaman, lalu katakan apa yang harus diubah."
     },
     "archive": {
       "alt": "Isi sebuah arsip didaftar dalam dialog, dengan tombol Ekstrak arsip.",

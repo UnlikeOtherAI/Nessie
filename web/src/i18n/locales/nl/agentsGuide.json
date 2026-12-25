@@ -24,7 +24,7 @@
       "<strong>Project Manager</strong> — organiseert projectborden en bepaalt welke agents welke tickets en hoe oppakken.",
       "<strong>Dashboard Designer</strong> — bouwt dashboards uit je gegevens.",
       "<strong>CFO</strong> — reconstrueert en houdt de boeken van een bedrijf bij op basis van de echte gegevens, als concepten of volledig.",
-      "<strong>Wireframe Designer</strong> — bewerkt klikbare wireframes.",
+      "<strong>Web Designer</strong> — ontwerpt websites en klikbare wireframes.",
       "<strong>App Release Agent</strong> — Neemt een bestaand proces voor appreleases over of helpt er een op te zetten. Open het gesprek vanuit de lijst met ingebouwde agents. Kies bij het eerste gebruik zelfstandige correcties of uw definitieve goedkeuring. Verbind de benodigde accounts en computers. De agent controleert releasenotities, schermafbeeldingen, beschrijvingen en API-compatibiliteit en volgt de afgesproken planning en publicatierechten. Bij verlopen toegang kan opnieuw inloggen nodig zijn."
     ],
     "hire": "De <strong>Agent Store</strong> heeft ook een plank <strong>Aangeboden door Nessie</strong> met agents die je team kan inhuren, zoals de <strong>Verkoopdirecteur</strong>. Een ingehuurde agent is niet ingebouwd: hij komt als gewone gedeelde agent in je team en je kunt hem aanpassen. Zie <hire>Een agent inhuren die Nessie aanbiedt</hire>."

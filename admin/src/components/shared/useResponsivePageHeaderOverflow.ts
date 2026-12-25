@@ -89,6 +89,7 @@ export const useResponsivePageHeaderOverflow = ({
       const layouts: PageHeaderActionLayout[] = actions.map((action) => ({
         id: action.id,
         collapse: action.collapse,
+        foldsIntoMore: action.kind === 'menu' && action.icon === 'ellipsis',
         primary: action.primary,
         priority: action.priority,
         width: actionMeasureRefs.current[action.id]?.getBoundingClientRect().width ?? 0,

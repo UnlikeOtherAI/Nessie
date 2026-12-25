@@ -12,7 +12,7 @@ const MESSAGES = {
 const ACTIVE = ['pending', 'running', 'waiting_approval', 'waiting_input']
 
 /** The seeded draft, published as it stands. Its review is a different evaluation. */
-async function publishSkill(prisma, slug) {
+export async function publishSkill(prisma, slug) {
   const skill = await prisma.platformSkill.findUniqueOrThrow({ where: { slug }, include: { category: true,
     pages: { where: { kind: 'document' }, include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } } } })
   const release = await prisma.platformSkillRelease.create({ data: {

@@ -154,6 +154,27 @@ class DrawnLayoutTest {
     }
 
     @Test
+    fun aGridSharesOutTheLeastHeightItMustHave() {
+        val frames = frames(DrawnBox(
+            layout = DrawnFlow.Grid, minHeight = DrawnLength.Fixed(100f), tracks = listOf(DrawnTrack(share = 1f)),
+            children = List(2) { size(height = 20f) }))
+        near(listOf(0f, 50f), frames.map { it.top })
+    }
+
+    @Test
+    fun nothingThatCanGiveWayMakesAGridWiderThanItsRoom() {
+        fun widths(box: DrawnBox) = frames(DrawnBox(
+            layout = DrawnFlow.Grid, tracks = List(2) { DrawnTrack(share = 1f) }, children = listOf(box, words("a"))),
+            200f).map { it.width }
+        val picture = DrawnBox(picture = DrawnPicture("wide"), maxWidth = DrawnLength.Part(1f))
+        val wide = DrawnBox(layout = DrawnFlow.Block, children = listOf(size(300f, 10f)))
+        near(listOf(100f, 100f), widths(DrawnBox(layout = DrawnFlow.Block, children = listOf(picture))))
+        near(listOf(100f, 100f), widths(wide.copy(clips = true)))
+        near(listOf(100f, 100f), widths(wide.copy(minWidth = DrawnLength.Fixed(0f))))
+        near(listOf(150f, 50f), widths(DrawnBox(layout = DrawnFlow.Block, children = listOf(size(150f, 10f)))))
+    }
+
+    @Test
     fun aTableGivesRoomToTheColumnsThatNeedIt() {
         val table = DrawnBox(
             layout = DrawnFlow.Grid, table = true, tracks = listOf(DrawnTrack(), DrawnTrack()),

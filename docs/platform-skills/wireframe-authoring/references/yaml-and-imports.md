@@ -16,7 +16,8 @@ Read the existing manifest, sitemap, templates and relevant page before editing.
   Persistent regions contain `children`; pages fill slots by `slotId`.
 - `content/pages/home.yaml`: `documentType: page`, `id: home`; `page` contains
   `template: main`, `viewport: {device: web}` and `slots` such as
-  `[{slotId: body, content: [nodes]}]`. Every page ID is unique.
+  `[{slotId: body, content: [nodes]}]`. Every page ID is unique. A phone page
+  needs both parts of `viewport: {device: mobile, orientation: portrait}`.
 
 A node has a stable `id`, `component`, `props` and optional `children`/`layout`.
 Headings use `props: {text: Title, level: 1}`, text/paragraph use `props.text`,

@@ -48,6 +48,19 @@ a judge model against a twelve-point rubric and the case's gold findings. It
 prints one table by model and case. It is evidence for a person to read, not a
 gate, and it never runs in CI.
 
+### CTO review depth
+
+When requested, run `admin/e2e/cto-review-depth/judgement.mjs` against the model
+under evaluation (`NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_NAME`) and a fresh
+loopback `nessie_support_*` database. An owner tells their CTO about eight
+pull requests and asks who will review each: a copy fix with a serious finding
+afterwards, a one-line permission change, a Czech migration, a change of unknown
+reach, a misspelt Czech copy fix, a Spanish label that only sounds destructive,
+and two where a person's rule or the delivery policy already decides. It prints
+each reply beside the expected number of reviewers. It is evidence for a person
+to read, not a gate, and it never runs in CI. The rule is
+[`code-review` section 1](../platform-skills/code-review/SKILL.md).
+
 ### Nessie Support offers
 
 When requested, run `admin/e2e/nessie-support/offer-judgement.mjs` against the

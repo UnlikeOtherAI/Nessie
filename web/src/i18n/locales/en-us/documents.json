@@ -1,5 +1,5 @@
 {
-  "intro": "Documents is where your team keeps what it writes down: plans, notes, spreadsheets, wireframes and every file you upload. People and agents work in the same documents, with the same access rules, and every change is kept as a version you can go back to.",
+  "intro": "Documents is where your team keeps what it writes down: plans, notes, spreadsheets, websites, wireframes and every file you upload. People and agents work in the same documents, with the same access rules, and every change is kept as a version you can go back to.",
   "sections": {
     "find": {
       "title": "Where to find it",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Create a document, spreadsheet, table or wireframe",
+      "title": "Create a document, spreadsheet, table, website or wireframe",
       "steps": [
         "Open the folder where it should go.",
-        "Press <strong>New</strong> and choose <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Table</strong>, <strong>Wireframe</strong> or <strong>Upload…</strong>.",
-        "Type a title. A new document opens in the editor; a spreadsheet or wireframe opens ready to use."
+        "Press <strong>New</strong> and choose <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Table</strong>, <strong>Website</strong>, <strong>Wireframe</strong> or <strong>Upload…</strong>.",
+        "Type a title. A new document opens in the editor; a spreadsheet opens ready to use. For a website or a wireframe, say what it is for instead."
       ],
       "after": [
         "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for the ones that go in it.",
@@ -123,23 +123,47 @@
         "Choose a folder you can write to. The saved file takes that folder’s access rules, so check who can read it before saving."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML mockups",
+    "website": {
+      "title": "Design a website",
       "text": [
-        "Upload a standalone HTML file if you already have a designed page. Choose a wireframe to sketch several pages that share components; its pages are written in YAML. An agent can edit either one for you.",
-        "Documents shows HTML mockups and wireframes in an embedded preview. An HTML file has three views: <strong>Preview</strong> shows the page, <strong>Code</strong> shows its HTML in an editor, and <strong>Side by side</strong> shows both, with the page updating as you type. Choose <strong>Phone</strong> to see the page at a phone’s width.",
-        "To change wording without touching the code, press <strong>Edit text</strong> in Preview and type on the page. JavaScript stays off until you switch on <strong>Interactive preview</strong>, which runs a self-contained HTML file so you can try its controls.",
-        "To have an agent change the page, write what you want in the chat beside it. On a wide screen the chat is open on the left; <strong>Chat</strong> hides or shows it. The conversation is private to you. Edits update the same draft until you publish it.",
+        "Describe the website you want and the <strong>Web Designer</strong>, one of Nessie’s own agents, makes it in front of you. You change it the same way: say what should be different, or point at it."
+      ],
+      "steps": [
+        "Choose <strong>Create</strong> → <strong>Website</strong>. In a folder, choose <strong>New</strong> → <strong>Website</strong>.",
+        "Say what the website is for and what should be on it, or start from an idea. Then press <strong>Design it</strong>.",
+        "Watch the page being written, from the top down. You can already write the next message while it works.",
+        "Ask for changes in the chat beside the page. The part that changes is marked on the page."
+      ],
+      "items": [
+        "<strong>Say how it should feel.</strong> “Quiet and light” or “loud, on a dark background” is enough: the Web Designer chooses typefaces, colors and a layout to match. The photos it adds itself are samples. Swap them for your own before you share the page.",
+        "<strong>Point at a part.</strong> Press <strong>Point & ask</strong>, click a heading, a picture or a whole section, and say what should change about it. The arrow keys and Enter work too.",
+        "<strong>Add your own pictures.</strong> Paste or drop them into the chat and say where they belong. They are saved in the same folder as the page. You can also add them with <strong>Add photos</strong> when you first describe the website.",
+        "<strong>Take a change back.</strong> <strong>Undo</strong> and <strong>Redo</strong> above the page work on whole changes. Every change is also in the version history.",
+        "<strong>Correct the wording yourself.</strong> Press <strong>Edit text</strong>, click any text on the page and type.",
+        "<strong>Use it as a visitor would.</strong> <strong>Try it</strong> switches on the page’s buttons, menus and forms. Nothing you type in a form is sent.",
+        "<strong>See it on other screens.</strong> Choose <strong>Tablet</strong> or <strong>Phone</strong> to see the page at that width.",
+        "<strong>Show it to somebody.</strong> Share the file and switch on <strong>Anyone with the link can view</strong>. The link opens the page itself, with its pictures and styles. Forms on the page don’t send anything."
+      ],
+      "after": [
+        "The chat is private to you. The page is shared with everyone who can open the file, and they see it change too.",
+        "In the phone and tablet apps, choose <strong>New website</strong> from the menu of a folder. You watch the page being drawn there too, and <strong>Edit with agent</strong> opens the chat. <strong>Point & ask</strong>, <strong>Undo</strong> and <strong>Redo</strong> are only in the browser and the desktop app."
+      ]
+    },
+    "websiteCode": {
+      "title": "The page’s code, and pages you already have",
+      "text": [
+        "A website here is one HTML file. <strong>Code</strong> shows its HTML in an editor, and <strong>Side by side</strong> shows the code and the page together, with the page updating as you type.",
+        "Upload an HTML file to work on a page you already have. To replace it with a revised one, choose <strong>Upload new version…</strong> from its file menu. The link and version history stay with the file.",
         "When other people have the file open, their pictures appear in the bar above it, along with the name of anyone changing it, the agent included. Their changes show up as they are saved.",
-        "To update an existing mockup, choose <strong>Upload new version…</strong> from its file menu and select the revised HTML file. The link and version history stay with the file.",
         "If two people edit the same passage, autosave pauses. Review both edits in Code, then retry the save."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Choose <strong>New</strong> → <strong>Wireframe</strong> to sketch a website or app. Follow links in the preview or use <strong>Files</strong> to jump to a page. Changing <strong>Wireframe style</strong> to <strong>Cards</strong> or <strong>Lines</strong> changes it for everyone who opens the wireframe.",
-        "Press <strong>Edit with agent</strong> and say what to change. The conversation is private to you. Saved edits appear for everyone who can open the wireframe."
+        "A wireframe is a plain sketch of a website or an app: what is on each page and how the pages connect, before anybody chooses colors. Choose <strong>New</strong> → <strong>Wireframe</strong> and describe it, as you would a website. The pages appear one after another as they are drawn.",
+        "Follow links in the preview, or choose a page from the list beside it. <strong>Point & ask</strong>, <strong>Undo</strong> and <strong>Redo</strong> work as on a website. <strong>Cards</strong> and <strong>Lines</strong> change how the wireframe is drawn for everyone who opens it, and <strong>Fullscreen</strong> shows a page by itself.",
+        "The conversation is private to you. Saved changes appear for everyone who can open the wireframe."
       ]
     },
     "wireframeImport": {
@@ -248,7 +272,7 @@
         "Tap a line to write in it. The buttons above it format the words you select, or what you type next. You can publish documents and name versions. Words that haven’t saved stay on the phone. A document with content the app can’t edit opens as view only.",
         "Spreadsheets can be created, imported and edited in the apps. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "Text files can be edited. Sound and video play on the file’s own page. PDFs and pictures open in the phone’s viewer. An HTML file has <strong>Preview</strong> and <strong>Code</strong>, and what you change in Code saves by itself. The app draws the page itself and never runs its scripts, so it may look different in a browser; press <strong>Download</strong> to save the file and open it there. SVG files are drawn too, and wireframes open with their pages and links working. Tap an SVG file to zoom in.",
-        "<strong>Edit with agent</strong> on a wireframe or an HTML file opens a chat with an agent that can change it. The chat is private to you. Everyone who can open the file sees what is saved.",
+        "<strong>Edit with agent</strong> on a wireframe or an HTML file opens a chat with an agent that can change it. The chat is private to you. Everyone who can open the file sees what is saved. Everything else is in the <strong>More</strong> menu under <strong>Details</strong>: versions, comments, sharing and, for a wireframe, <strong>Cards</strong> or <strong>Lines</strong>.",
         "To add a note, touch and hold to select words in a paragraph, then tap <strong>Add note</strong>. Tap a marked passage to read its note and reply. If the selection runs over a line break, the note takes the words before it. You can’t select words in a code block for a note.",
         "<strong>Version history</strong> shows one text instead of two columns. Removed words have a minus sign and are struck through. Added words have a plus sign and are underlined."
       ]
@@ -398,8 +422,12 @@
       "caption": "Create a space: a name, who can see it and which agents can work in it."
     },
     "newMenu": {
-      "alt": "The New menu: Folder, Document, Spreadsheet, Wireframe and Upload.",
-      "caption": "New adds a folder, document, spreadsheet or wireframe, or uploads files."
+      "alt": "The New menu: Folder, Document, Spreadsheet, Website, Wireframe and Upload.",
+      "caption": "New adds a folder, document, spreadsheet, website or wireframe, or uploads files."
+    },
+    "website": {
+      "alt": "A café’s website open beside the chat with the Web Designer. The page’s heading is picked, and the message “Make this shorter and center it” is about to be sent.",
+      "caption": "Point at a part of the page, then say what should change about it."
     },
     "archive": {
       "alt": "An archive's contents listed in a dialog, with an Unarchive button.",

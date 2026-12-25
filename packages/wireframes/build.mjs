@@ -26,4 +26,8 @@ await copyFile('index.d.ts', 'dist/index.d.ts')
 const { buildRuntimeJsFromWindowContext } = await import('./dist/index.js')
 await writeFile('dist/runtime.js',
   'window.WF_RUNTIME_CONTEXT = JSON.parse(document.documentElement.getAttribute("data-wireframe-context") || "{}");\n'
+  // The preview starts where the reader was, and says where they are: another view of the same page takes its place.
+  + 'window.scrollTo(0, Number(document.documentElement.getAttribute("data-wireframe-scroll")) || 0);\n'
+  + 'window.addEventListener("scroll", () => window.parent.postMessage('
+  + '{ type: "wf:scroll", top: window.scrollY }, "*"), { passive: true });\n'
   + buildRuntimeJsFromWindowContext())

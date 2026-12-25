@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const DEV_MODEL_PREFERENCES_SETTING_KEY = 'dev.modelPreferences' as const
 export const DEV_MODEL_CATALOG_SETTING_KEY = 'dev.modelPreferences.catalog' as const
-export const DEV_MODEL_PREFERENCES_DEFAULTS_VERSION = 2
+export const DEV_MODEL_PREFERENCES_DEFAULTS_VERSION = 3
 export const DEV_MODEL_PREFERENCES_MAX_ROWS = 64
 export const DEV_MODEL_EFFORT_TOKEN_RE = /^[a-z0-9_-]{1,32}$/
 

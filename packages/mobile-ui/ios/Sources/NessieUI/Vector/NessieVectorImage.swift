@@ -11,6 +11,8 @@ public struct NessieVectorDocument: Equatable, Sendable {
   public let isComplete: Bool
   let box: CGRect
   let items: [VectorItem]
+  /// How the page asks to stand in a frame of another shape.
+  let ratio: String?
 
   /// Nil when the bytes are not an SVG drawing with a page to draw on.
   public init?(_ data: Data) {
@@ -38,6 +40,7 @@ public struct NessieVectorDocument: Equatable, Sendable {
     let named = root.elements.first { $0.name == "title" }?.words ?? root.attributes["aria-label"] ?? ""
     title = named.trimmingCharacters(in: .whitespacesAndNewlines)
     isComplete = builder.isComplete
+    ratio = root.attributes["preserveAspectRatio"]
   }
 
   func draw(_ context: GraphicsContext, viewport: WorkflowViewport) {
@@ -55,7 +58,7 @@ public struct NessieVectorDocument: Equatable, Sendable {
     guard rect.width > 0, rect.height > 0 else { return }
     context.saveGState()
     context.clip(to: rect)
-    context.concatenate(VectorTransform.fit(box, into: rect, stretch ? "none" : nil))
+    context.concatenate(VectorTransform.fit(box, into: rect, stretch ? "none" : ratio))
     VectorRenderer().draw(items, in: context)
     context.restoreGState()
   }

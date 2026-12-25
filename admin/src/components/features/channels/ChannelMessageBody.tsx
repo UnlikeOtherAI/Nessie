@@ -12,6 +12,7 @@ import { MessageAttachments, useMessageAttachments } from '../../shared/MessageA
 import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CollapsibleMessageText } from './CollapsibleMessageText'
+import { DesignSubjectNote } from './DesignSubjectNote'
 import type { MessageDeleteConsequence } from './message-delete'
 import type { ResolveReactorName } from './ReactionPills'
 import type { DisclosureDuration } from './RestrictedMessageCard'
@@ -182,7 +183,8 @@ export const ChannelMessageBody = ({
             isExternalAgent={isExternalAgentConversation && message.role === 'assistant'}
             transcriptAttachment={transcriptAttachment}
             onOpenThread={onOpenThread}
-            content={creditRefusal ? null : (
+            content={creditRefusal ? null : <>
+              {message.role === 'user' ? <DesignSubjectNote metadata={metadata} /> : null}
               <CollapsibleMessageText folded={folded}>
                 <MessageMarkdown
                   allowRemoteImages={message.role === 'user' && Boolean(message.userId)
@@ -192,7 +194,7 @@ export const ChannelMessageBody = ({
                   {displayContent}
                 </MessageMarkdown>
               </CollapsibleMessageText>
-            )}
+            </>}
           />
           {!projectedReceipt && message.restrictedSources && shareRestrictedMessage ? (
             <div className="mt-2">

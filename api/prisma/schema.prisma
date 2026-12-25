@@ -5718,6 +5718,7 @@ model Run {
   thinkingChunks                      RunThinkingChunk[]
   steeringInputs                      RunSteeringInput[]
   documentSessions                   RunDocumentSession[]
+  pageLiveDrafts                     KnowledgePageLiveDraft[]
   basisScopes                         RunBasisScope[]
   executorSessions                    ExecutorSession[]
   executorBindings                    ExecutorBinding[]
@@ -11061,6 +11062,7 @@ model KnowledgePage {
   boardSharedResources   BoardSharedResource[]
   creationReceipts       KnowledgePageCreationReceipt[]
   ticketLinks            TaskDocumentLink[]
+  liveDrafts             KnowledgePageLiveDraft[]
 
   @@unique([id, projectId, organizationId])
   @@index([taskId], map: "knowledge_pages_task_id_idx")
@@ -11077,6 +11079,31 @@ model KnowledgePage {
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "knowledge_pages_title_trgm_idx")
   @@index([summary(ops: raw("gin_trgm_ops"))], type: Gin, map: "knowledge_pages_summary_trgm_idx")
   @@map("knowledge_pages")
+}
+
+/// What a tool call is writing into a page right now, ahead of its save: the
+/// text a reader who opens the page mid-way starts from. Working data. The row
+/// goes when the call ends, and a sweep takes one whose writer died
+/// (docs/standards/design-studio.md, "The page's live draft").
+model KnowledgePageLiveDraft {
+  id             String   @id @db.Uuid
+  pageId         String   @map("page_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  runId          String   @map("run_id") @db.Uuid
+  mode           String
+  /// The last frame `files` contains.
+  seq            Int      @default(0)
+  files          Json
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  page KnowledgePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  run  Run           @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, updatedAt])
+  @@index([runId])
+  @@index([updatedAt])
+  @@map("knowledge_page_live_drafts")
 }
 
 /// A ticket references the original document or folder; this edge grants no access.

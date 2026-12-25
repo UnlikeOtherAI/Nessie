@@ -86,7 +86,7 @@ export const DEV_MODEL_PRESET_DEFAULTS: readonly DevModelPresetDefinition[] = [
     workTypeKey: 'review',
     effort: 'medium',
     maxEffort: 'high',
-    notes: 'Reviews alongside Sol.',
+    notes: 'First reviewer. Enough alone for a small, reversible change with a clear scope.',
   },
   {
     presetKey: 'sol-review',
@@ -94,7 +94,8 @@ export const DEV_MODEL_PRESET_DEFAULTS: readonly DevModelPresetDefinition[] = [
     workTypeKey: 'review',
     effort: 'xhigh',
     maxEffort: null,
-    notes: 'Second review seat alongside Grok.',
+    notes: 'Second reviewer. Add for access, team boundaries, money, secrets, schemas or data, destructive or external '
+      + 'effects, public contracts or unclear risk, or when the first reviewer is unsure or finds a serious defect.',
   },
 ]
 

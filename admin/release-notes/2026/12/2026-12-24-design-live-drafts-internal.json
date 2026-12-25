@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "How live design drafts travel",
+  "changes": [
+    "The worker decodes a design tool's arguments while they stream and publishes them as page.draft frames on the page's live lane. A viewer who joins late reads the snapshot at GET /knowledge/pages/:id/live-draft. Drafts are kept in knowledge_page_live_drafts until the save lands.",
+    "Undo and redo read GET /knowledge/pages/:id/steps. One sitting of a person's own editing is one step.",
+    "See docs/standards/design-studio.md for the rules and docs/standards/document-public-links.md for how a shared page is sealed."
+  ]
+}

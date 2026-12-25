@@ -30,6 +30,8 @@ export const DocumentPublicLinkReadSchema = z.object({
   link: DocumentPublicLinkSchema.nullable(),
   canManage: z.boolean(),
   downloadOnly: z.literal(true).optional(),
+  /** The file is a web page: its link opens the page itself. */
+  webPage: z.literal(true).optional(),
   blockedBy: z.enum(['policy', 'kind', 'sensitivity']).nullable(),
 }).strict()
 export type DocumentPublicLinkRead = z.infer<typeof DocumentPublicLinkReadSchema>
@@ -46,7 +48,7 @@ export const SharedDocumentViewSchema = z.object({
   downloadAccess: z.enum(['public', 'email']).optional(),
   title: z.string(),
   kind: z.enum(['document', 'file']),
-  viewer: z.enum(['markdown', 'pdf', 'image', 'video', 'audio', 'download']),
+  viewer: z.enum(['markdown', 'html', 'pdf', 'image', 'video', 'audio', 'download']),
   mime: z.string().nullable(),
   /** Attachment sizes are BigInt in storage. */
   sizeBytes: z.string().regex(/^\d+$/).nullable(),
@@ -74,6 +76,9 @@ export const DOCUMENT_PUBLIC_LINK_PATHS = {
   download: (token: string) => `/api/shared-documents/${token}/download`,
   code: (token: string) => `/api/shared-documents/${token}/code`,
   attachment: (token: string, attachmentId: string) => `/api/shared-documents/${token}/attachments/${attachmentId}`,
+  /** A file beside a shared web page, by the address the page gives it. */
+  file: (token: string, address: string) =>
+    `/api/shared-documents/${token}/files?${new URLSearchParams({ address })}`,
   logo: (token: string) => `/api/shared-documents/${token}/logo`,
 } as const
 

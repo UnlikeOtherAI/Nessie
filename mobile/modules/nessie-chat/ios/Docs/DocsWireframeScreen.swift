@@ -12,6 +12,7 @@ struct DocsWireframeScreen: View {
 
   @StateObject private var player = DocsWireframePlayer()
   @StateObject private var presence = DocsPresence()
+  @StateObject private var live = DocsLiveDraft()
   @State private var siblings: [DocsWireframeSibling] = []
   @State private var writable = false
   @State private var mayTell = false
@@ -31,8 +32,13 @@ struct DocsWireframeScreen: View {
       VStack(spacing: NessieSpace.s8) {
         header
         if let failure { NessieNotice(failure, tone: .warning).nessiePageMargin() }
-        DocsPresenceSection(peers: presence.peers)
-        content
+        if waits {
+          NessieEmptyState(
+            docsText("design.working"), message: docsText("design.workingHint"), icon: .sparkles)
+          Spacer(minLength: NessieSpace.s0)
+        } else {
+          content
+        }
       }
       .padding(.top, NessieSpace.s8)
     }
@@ -44,39 +50,32 @@ struct DocsWireframeScreen: View {
       if gone { dismiss() } else { changed() }
     })
     .nessieSheet(docsText("wireframe.pages"), isPresented: $listing) { pages }
-    .nessieSheet(docsText("action.details"), isPresented: $detailed, size: .large) {
-      DocsExtras(api: api, page: page, writable: writable, open: { destination in
-        guard case .address(let address) = destination else { return }
-        detailed = false
-        navigate(address)
-      }, changed: {
-        detailed = false
-        changed()
-      })
-    }
+    .nessieSheet(docsText("action.details"), isPresented: $detailed, size: .large) { details }
     .modifier(DocsWireframeAsking(question: $player.question) { key, value in
       Task { follow(await player.answer(key, value)) }
     })
     .nessieToast($player.toast)
-    .task(id: WireframeRequest(body: written, routes: routes)) {
-      await player.read(written, siblings: routes, file: file)
+    .onChange(of: DocsWireframeReading(body: written, routes: routes, draft: live.files), initial: true) { _, next in
+      player.read(next, file: file)
     }
+    .onChange(of: page.revision, initial: true) { _, next in live.shown("package:" + String(next)) }
     .task(id: page.id) { await findSiblings() }
     // Not knowing is not permission: the style stays a reader's.
     .task(id: page.id) { writable = (try? await DocsAPI.canEdit(api, page: page)) ?? false }
     .task(id: page.spaceID) { mayTell = await DocsAPI.mayTellAgents(api, spaceID: page.spaceID) }
     // An agent edits wireframes while people look at them.
-    .task(id: page.id) { await presence.run(api: api, pageID: page.id, surface: "wireframe", writerDone: changed) }
+    .task(id: page.id) {
+      live.listen(on: presence, api: api, pageID: page.id)
+      await presence.run(api: api, pageID: page.id, surface: "wireframe", writerDone: changed)
+      live.leave()
+    }
   }
 
+  /// The designer was asked for a new wireframe and has not begun: what is saved is an empty beginning.
+  private var waits: Bool { live.files == nil && DocsDesignChats.awaits(page) }
+
   private var menu: [NessieMenuItem] {
-    var items: [NessieMenuItem] = []
-    if writable {
-      items.append(NessieMenuItem(docsText("wireframe.edit"), icon: .message, disabled: asking) {
-        Task { await askDesigner() }
-      })
-    }
-    items.append(NessieMenuItem(docsText("action.details"), icon: .list) { detailed = true })
+    let items = [NessieMenuItem(docsText("action.details"), icon: .list) { detailed = true }]
     let tell = { navigate(DocsAPI.tellAgentAddress(page)) }
     return items + page.rowActions(writable: writable, tell: mayTell ? tell : nil) { request = $0 }
   }
@@ -97,28 +96,54 @@ struct DocsWireframeScreen: View {
   // MARK: Above the page
 
   @ViewBuilder private var header: some View {
-    if let view = player.view, view.invalid != true || !view.pages.isEmpty {
+    if let view = player.view, !waits {
       HStack(spacing: NessieSpace.s8) {
         if !player.trail.isEmpty {
           NessieIconButton(.back, label: docsText("wireframe.previous")) { Task { await player.back() } }
         }
-        NessieButton(view.name ?? docsText("wireframe.pages"), icon: .fileText, fullWidth: true) { listing = true }
-          .accessibilityHint(docsText("wireframe.pages"))
+        if !view.pages.isEmpty {
+          NessieButton(view.name ?? docsText("wireframe.pages"), icon: .fileText, fullWidth: true) { listing = true }
+            .accessibilityHint(docsText("wireframe.pages"))
+        }
+        if writable {
+          NessieButton(docsText("wireframe.edit"), icon: .message, variant: .primary, isLoading: asking) {
+            Task { await askDesigner() }
+          }
+        }
       }
       .nessiePageMargin()
-      if writable {
+    }
+  }
+
+  // MARK: Beside the page
+
+  private var details: some View {
+    DocsDesignDetails(
+      api: api, page: page, peers: presence.peers, writable: writable,
+      open: { destination in
+        guard case .address(let address) = destination else { return }
+        detailed = false
+        navigate(address)
+      },
+      changed: {
+        detailed = false
+        changed()
+      },
+      about: { drawing })
+  }
+
+  /// How it is drawn, for everyone who opens it.
+  @ViewBuilder private var drawing: some View {
+    if let failure { NessieNotice(failure, tone: .warning).nessiePageMargin() }
+    if writable, let view = player.view {
+      NessieFormField(docsText("wireframe.style"), help: docsText("wireframe.sharedStyle")) {
         NessieSegmentedControl(
           docsText("wireframe.style"), selection: Binding(get: { view.mode }, set: { style($0) }),
           options: [
             NessieOption("card", docsText("wireframe.card")), NessieOption("line", docsText("wireframe.line"))
-          ]
-        )
-        .nessiePageMargin()
-        Text(docsText("wireframe.sharedStyle"))
-          .nessieText(.footnote, .inkSubtle)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .nessiePageMargin()
+          ])
       }
+      .nessiePageMargin()
     }
   }
 
@@ -198,11 +223,6 @@ struct DocsWireframeScreen: View {
       changed()
     }
   }
-}
-
-private struct WireframeRequest: Equatable {
-  let body: String
-  let routes: [String]
 }
 
 /// Asks for the value of a field that was tapped in a drawing.

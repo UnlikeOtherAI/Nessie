@@ -146,6 +146,7 @@
     "text": [
       "Otwórz <dev>Dev → Preferencje modeli</dev>, aby wybrać modele i poziomy wysiłku obsługujące planowanie, implementację, szybkie poprawki oraz niezależne przeglądy na podłączonych komputerach.",
       "Połączenie jednej rodziny modeli do pisania kodu z inną rodziną do krytycznego przeglądu wychwytuje błędy, których pojedynczy model nie dostrzega. Aktualizuj ustawienia, gdy pojawią się nowe modele — lub zmieniaj je bezpośrednio przez MCP.",
+      "Domyślnie agent CTO prosi o jednego niezależnego recenzenta przy małej zmianie, którą łatwo cofnąć. Prosi o dwóch, z różnych rodzin modeli, gdy zmiana dotyczy logowania, uprawnień, rozliczeń, sekretów lub zapisanych danych albo gdy ryzyko jest niejasne. Twoje własne zasady przeglądu zawsze mają pierwszeństwo.",
       "Przegląd kończy się po trzech rundach, chyba że projekt ustala inny limit. Jeśli zostanie poważny problem, agent przedstawi go wraz z rekomendacją, zamiast zaczynać kolejną rundę."
     ]
   },

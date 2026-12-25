@@ -163,6 +163,20 @@ internal class NewsletterPictures {
     }
 }
 
+/** One of Nessie's stock pictures, for a web page of the team that shows it. Null when it cannot be had now. */
+internal suspend fun stockPicture(session: PageSession, name: String): ImageBitmap? {
+    if (!stockName.matches(name)) return null
+    return try {
+        readOpenPicture(session.route.adminOrigin, "/newsletter-stock/$name.jpg", pictureLimit)?.let {
+            withContext(Dispatchers.Default) { newsletterBitmap(it, NewsletterPictureSize.Full.edge).asImageBitmap() }
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+}
+
 private suspend fun readTeamPicture(session: PageSession, path: String): ByteArray {
     val uri = Uri.parse(session.download(path, "newsletter-image", pictureLimit.toLong()))
     val file = File(requireNotNull(uri.path))
