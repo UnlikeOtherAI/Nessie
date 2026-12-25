@@ -11,29 +11,31 @@ private struct FinanceMenuData {
   static func load(_ session: FinanceSession, superAdmin: Bool) async throws -> Self {
     async let books = FinanceHomeData.load(session, includeReports: false)
     async let payroll = HomeSource.read(session, "payroll/access")
-    let source = try await HomeSource.read(enabled: true) {
+    async let clientsRead = HomeSource.read(enabled: true) {
       try await session.api.get("/api/v1/finance/clients/capabilities")
-    }
-    let caps = source.data
-    let directory = caps["state"].text == "ready" && FinanceTeamRead(session: session).selected(caps["binding"])
-      && caps["roles"].items.contains { $0["state"].text == "ready" }
-    async let crm = HomeSource.read(enabled: !directory) {
-      try await session.api.get("/api/v1/comms/crm-authorities")
     }
     let home = try await books
     var settings: String?
     if home.settings != .null { settings = "banks" } else if home.canSetIssuer {
       settings = "issuer"
     } else if home.ledger != .null { settings = "ledger" }
-    let setup = try await HomeSource.read(session, "payroll/setup", enabled: settings == nil)
-    if setup.data != .null { settings = "employers" }
-    let access = try await HomeSource.read(enabled: settings == nil && !superAdmin) {
+    let needsSettings = settings == nil
+    async let setupRead = HomeSource.read(session, "payroll/setup", enabled: needsSettings)
+    async let accessRead = HomeSource.read(enabled: needsSettings && !superAdmin) {
       let data = try await session.api.get("/api/v1/finance/access")
       guard data["teamId"].text == session.api.teamID else { throw URLError(.badServerResponse) }
       return data
     }
+    let source = try await clientsRead
+    let caps = source.data
+    let directory = caps["state"].text == "ready" && FinanceTeamRead(session: session).selected(caps["binding"])
+      && caps["roles"].items.contains { $0["state"].text == "ready" }
+    async let crm = HomeSource.read(enabled: !directory) {
+      try await session.api.get("/api/v1/comms/crm-authorities")
+    }
+    let (setup, access, pay, config) = try await (setupRead, accessRead, payroll, crm)
+    if settings == nil && setup.data != .null { settings = "employers" }
     if settings == nil && (superAdmin || !access.data["roles"].items.isEmpty) { settings = "access" }
-    let (pay, config) = try await (payroll, crm)
     let configure = config.data["teams"].items.contains { $0.id == session.api.teamID && $0["canConfigure"].yes }
     let failed = home.failed || [source, config, pay, setup, access].contains(where: \.failed)
     return Self(home: home, payroll: pay.data, clients: directory || configure, settings: settings, failed: failed)

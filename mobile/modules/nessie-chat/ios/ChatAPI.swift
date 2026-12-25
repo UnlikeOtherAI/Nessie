@@ -37,9 +37,10 @@ final class ChatAPI: ObservableObject {
   private let credentialLock = NSLock()
   private var token: String
   private let session: URLSession
+  private let ownsSession: Bool
   var authorizationFailed: (() -> Void)?
   init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?,
-        configuration config: URLSessionConfiguration = .ephemeral) {
+        configuration config: URLSessionConfiguration = .ephemeral, sharedSession: URLSession? = nil) {
     guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
       origin.scheme == "https"
         || (origin.scheme == "http"
@@ -70,9 +71,9 @@ final class ChatAPI: ObservableObject {
     self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
-    config.httpShouldSetCookies = false
-    config.urlCache = nil
-    self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+    config.httpShouldSetCookies = false; config.urlCache = nil
+    self.ownsSession = sharedSession == nil
+    self.session = sharedSession ?? URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
   }
   func messageLink(channelID: String, message: ChatValue) -> URL? {
     let threadID = message["threadId"].text
@@ -132,7 +133,7 @@ final class ChatAPI: ObservableObject {
     grant["nativeBrowserClientId"] = nativeBrowserClientID
     grant["adminOrigin"] = adminOrigin?.absoluteString
     grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
-    guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
+    guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts, sharedSession: session) else { return nil }
     page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
     children.add(page)
     return page
@@ -167,7 +168,7 @@ final class ChatAPI: ObservableObject {
     return try await task.value
   }
 
-  deinit { session.invalidateAndCancel() }
+  deinit { if ownsSession { session.invalidateAndCancel() } }
 
   func retire() {
     preparation?.cancel()
@@ -177,9 +178,7 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     token = ""
     credentialLock.unlock()
-    // A request made just before this may still be starting its task, and starting one
-    // in an invalidated session aborts the app. `deinit` invalidates it.
-    session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
+    if ownsSession { session.getAllTasks { tasks in tasks.forEach { $0.cancel() } } }
   }
   private func request(_ path: String, _ method: String) throws -> URLRequest {
     credentialLock.lock()

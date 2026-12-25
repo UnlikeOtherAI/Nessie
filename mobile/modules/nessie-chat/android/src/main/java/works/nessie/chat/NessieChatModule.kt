@@ -135,6 +135,7 @@ class NessieChatModule : Module() {
                 OutboxEdits.clear()
                 PageReadCache.clear()
                 NativeReadCache.shared.clear()
+                FinanceAdmissionLease.clear()
                 (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }
@@ -143,6 +144,7 @@ class NessieChatModule : Module() {
             synchronized(grants) {
                 endLaunch(); grants.keys.toList().forEach(::retire); OutboxStore.clear()
                 OutboxEdits.clear(); PageReadCache.clear(); NativeReadCache.shared.clear()
+                FinanceAdmissionLease.clear()
             }
         }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
@@ -232,6 +234,7 @@ class NessieChatModule : Module() {
         AgentCalls.retire(previous.grant.getValue("generation"))
         PageReadCache.retire(previous.grant.getValue("generation"))
         NativeReadCache.shared.retire(previous.grant.getValue("generation"))
+        FinanceAdmissionLease.clear()
         OutboxStore.clear()
         OutboxOrder.clear()
         OutboxEdits.clear()

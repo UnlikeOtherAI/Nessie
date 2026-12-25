@@ -19,9 +19,11 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
   if (q.area === 'accounts') return readCashAccounts(db, bookId, q, text)
   if (q.area === 'suppliers') {
     const where = { bookId, name: text }
-    const items = await db.financeCashSupplier.findMany({ where, ...page, orderBy: [{ name: 'asc' }, { id: 'asc' }] })
-    return { total: await db.financeCashSupplier.count({ where }),
-      rows: items.map(s => ({ id: s.id, title: s.name, reference: s.reference })) }
+    const [items, total] = await Promise.all([
+      db.financeCashSupplier.findMany({ where, ...page, orderBy: [{ name: 'asc' }, { id: 'asc' }] }),
+      db.financeCashSupplier.count({ where }),
+    ])
+    return { total, rows: items.map(s => ({ id: s.id, title: s.name, reference: s.reference })) }
   }
   if (q.area === 'receipts') {
     const criteria = { bookId, issuedOn: dates,
@@ -34,11 +36,14 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       : selectedReceiptStatus === 'posted' ? { voidedAt: null, entries: { some: {} } }
         : selectedReceiptStatus === 'unposted' ? awaiting : {}
     const where = { ...criteria, ...state }
-    const items = await db.financeCashReceipt.findMany({ where, ...page, orderBy: [{ issuedOn: 'desc' }, { id: 'asc' }],
-      select: { id: true, label: true, issuedOn: true, amount: true, currency: true, filename: true, voidedAt: true,
-        supplier: { select: { name: true } }, entries: { select: { id: true }, take: 1 },
-        payableBill: { select: { id: true, supplierId: true } } } })
-    return { selectedReceiptStatus, total: await db.financeCashReceipt.count({ where }),
+    const [items, total] = await Promise.all([
+      db.financeCashReceipt.findMany({ where, ...page, orderBy: [{ issuedOn: 'desc' }, { id: 'asc' }],
+        select: { id: true, label: true, issuedOn: true, amount: true, currency: true, filename: true, voidedAt: true,
+          supplier: { select: { name: true } }, entries: { select: { id: true }, take: 1 },
+          payableBill: { select: { id: true, supplierId: true } } } }),
+      db.financeCashReceipt.count({ where }),
+    ])
+    return { selectedReceiptStatus, total,
       rows: items.map(r => ({ id: r.id, title: r.label,
       date: dayString(r.issuedOn), filename: r.filename, reference: r.supplier?.name, matched: r.entries.length > 0,
       payableBill: r.payableBill ?? undefined,
@@ -53,14 +58,18 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
     } : undefined }
   if (q.area === 'transactions') return readCashMovements(db, bookId, q, where)
   if (q.area === 'reconciliation') {
-    const account = q.accountId ? await loadCashAccount(db, bookId, q.accountId) : undefined
-    const result = await readBankReconciliation(db, bookId, q)
+    const [account, result] = await Promise.all([
+      q.accountId ? loadCashAccount(db, bookId, q.accountId) : Promise.resolve(undefined),
+      readBankReconciliation(db, bookId, q),
+    ])
     return account ? { ...result, selectedAccount: { id: account.id, title: account.name,
       archived: Boolean(account.archivedAt) } } : result
   }
   if (q.area === 'schedules') {
-    const result = await readCashSchedules(db, bookId, q, page)
-    const account = q.accountId && await loadCashAccount(db, bookId, q.accountId)
+    const [result, account] = await Promise.all([
+      readCashSchedules(db, bookId, q, page),
+      q.accountId ? loadCashAccount(db, bookId, q.accountId) : Promise.resolve(undefined),
+    ])
     return account ? { ...result, selectedAccount: { id: account.id, title: account.name } } : result
   }
   if (q.area === 'reports') {

@@ -30,7 +30,15 @@ internal fun FinanceReports(session: PageSession) {
     val actions = rememberActions()
     FinanceScreen(session, session.finance("menu.reports"), actions) {
         FinanceRead(session, actions, {
-            ReportAddress(session, LocalDate.parse(session.financeRead("cash/reports/overview").getString("through")))
+            val accounting = session.uri.getQueryParameter("view") == "accounting"
+            val startKey = if (accounting) "from" else "since"
+            val rawStart = session.uri.getQueryParameter(startKey)
+            val rawUntil = session.uri.getQueryParameter("until")
+            val parsedUntil = if (rawStart != null && rawUntil != null) {
+                runCatching { LocalDate.parse(rawStart); LocalDate.parse(rawUntil) }.getOrNull()
+            } else null
+            val through = parsedUntil ?: LocalDate.parse(session.financeRead("cash/reports/overview").getString("through"))
+            ReportAddress(session, through)
         }) { report, valid ->
             val open: (String) -> Unit = { if (valid()) session.open(it) }
             NessieTabStrip(if (report.accounting) "accounting" else "cash",

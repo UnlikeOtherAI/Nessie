@@ -1,6 +1,10 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -69,18 +73,25 @@ internal fun FinanceReceipts(session: PageSession, sessionId: String) {
         staff -> "employee.queue"
         else -> "employee.title"
     }
+    val includeEmployeeTabs = !staff && id == null && !creating
     FinanceScreen(session, session.finance(title), actions) {
         FinanceRead(session, actions, {
             require(id == null || financeId(id))
-            val data = session.financeRead("$api?page=$page" + (id?.let { "&id=$it" } ?: ""))
-            val rows = data.rows("rows")
-            require(data.opt("rows") is JSONArray && data.getJSONArray("rows").length() == rows.size &&
-                data.opt("more") is Boolean && rows.all {
-                    financeId(it.id) && it.optInt("revision") > 0 && it.obj("facts").text("label").isNotEmpty() &&
-                        it.text("state") in setOf("sent", "accepted", "returned")
-                })
-            data
-        }) { data, current ->
+            coroutineScope {
+                val dataTask = async {
+                    val data = session.financeRead("$api?page=$page" + (id?.let { "&id=$it" } ?: ""))
+                    val rows = data.rows("rows")
+                    require(data.opt("rows") is JSONArray && data.getJSONArray("rows").length() == rows.size &&
+                        data.opt("more") is Boolean && rows.all {
+                            financeId(it.id) && it.optInt("revision") > 0 && it.obj("facts").text("label").isNotEmpty() &&
+                                it.text("state") in setOf("sent", "accepted", "returned")
+                        })
+                    data
+                }
+                val tabsTask = async { if (includeEmployeeTabs) session.loadEmployeeTabs() else emptyList() }
+                dataTask.await() to tabsTask.await()
+            }
+        }) { (data, tabs), current ->
             val rows = data.rows("rows")
             if (id != null) {
                 val row = rows.firstOrNull { it.id == id }
@@ -89,48 +100,51 @@ internal fun FinanceReceipts(session: PageSession, sessionId: String) {
             } else if (creating) {
                 FinanceReceiptForm(session, actions, sessionId, null, current) { session.open("$EMPLOYEE/receipts/$it") }
             } else {
-                FinanceReceiptList(session, rows, page, data.getBoolean("more"), staff, current)
+                FinanceReceiptList(session, rows, tabs, page, data.getBoolean("more"), staff, current)
             }
         }
     }
 }
 
-@Composable
-private fun FinanceEmployeeLinks(session: PageSession) {
-    val actions = rememberActions()
-    FinanceRead(session, actions, {
-        val sections = mutableListOf<String>()
-        for (tab in listOf("payslips", "details", "time")) {
+private suspend fun PageSession.loadEmployeeTabs(): List<String> = coroutineScope {
+    listOf("payslips", "details", "time").map { tab ->
+        async {
             try {
-                val result = session.financeRead("me/$tab")
-                if (result.optBoolean("available") || (tab == "time" && result.optBoolean("own") &&
-                        result.rows("periods").isNotEmpty())) sections.add(tab)
-            } catch (error: PageFailure) {
-                if (error.code !in setOf("HTTP_403", "HTTP_404")) throw error
+                val result = financeRead("me/$tab")
+                val visible = result.optBoolean("available") ||
+                    (tab == "time" && result.optBoolean("own") && result.rows("periods").isNotEmpty())
+                if (visible) tab else null
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
             }
         }
-        sections
-    }) { tabs, current ->
-        if (tabs.isNotEmpty()) NessieSection {
-            for (tab in tabs) {
-                val label = when (tab) {
-                    "time" -> "payrollTime.title"
-                    "details" -> "financePayroll.details.title"
-                    else -> "employee.payslips"
-                }
-                NessieListRow(session.finance(label), accessory = NessieRowAccessory.Chevron,
-                    onClick = { if (current()) session.open("$EMPLOYEE?tab=$tab") })
+    }.awaitAll().filterNotNull()
+}
+
+@Composable
+private fun FinanceEmployeeTabSection(session: PageSession, tabs: List<String>, current: () -> Boolean) {
+    if (tabs.isNotEmpty()) NessieSection {
+        for (tab in tabs) {
+            val label = when (tab) {
+                "time" -> "payrollTime.title"
+                "details" -> "financePayroll.details.title"
+                else -> "employee.payslips"
             }
+            NessieListRow(session.finance(label), accessory = NessieRowAccessory.Chevron,
+                onClick = { if (current()) session.open("$EMPLOYEE?tab=$tab") })
         }
     }
 }
 
 @Composable
 private fun FinanceReceiptList(
-    session: PageSession, rows: List<JSONObject>, page: Int, more: Boolean, staff: Boolean, current: () -> Boolean,
+    session: PageSession, rows: List<JSONObject>, tabs: List<String>, page: Int, more: Boolean,
+    staff: Boolean, current: () -> Boolean,
 ) {
     if (!staff) {
-        FinanceEmployeeLinks(session)
+        FinanceEmployeeTabSection(session, tabs, current)
         NessiePageMargin {
             NessieButton(session.finance("cash.action.receipt"), {
                 if (current()) session.open("$EMPLOYEE/receipts/new?draft=" + UUID.randomUUID())

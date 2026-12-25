@@ -5,9 +5,11 @@ struct FinanceReceipts: View {
   let session: FinanceSession
   private var route: FinanceRoute { session.route }
   private var base: String { route.staff ? "expense-review" : "me/receipts" }
+  private var includeEmployeeTabs: Bool { !route.staff && route.recordID == nil && !route.creating }
 
   var body: some View {
-    FinanceRead(session: session, load: load) { data, current, refresh in
+    FinanceRead(session: session, load: load) { loaded, current, refresh in
+      let data = loaded.data
       NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
         if let recordID = route.recordID {
           if let row = data["rows"].items.first(where: { $0.id == recordID }) {
@@ -20,7 +22,7 @@ struct FinanceReceipts: View {
           }
         } else {
           if !route.staff {
-            FinanceEmployeeLinks(session: session)
+            FinanceEmployeeTabSection(session: session, tabs: loaded.tabs, current: current)
             NessieButton(financeCopy("cash.action.receipt"), variant: .primary, fullWidth: true) {
               if current() { session.open("/finance/live/me/receipts/new?draft=" + UUID().uuidString.lowercased()) }
             }.nessiePageMargin()
@@ -31,14 +33,16 @@ struct FinanceReceipts: View {
     }
   }
 
-  private func load() async throws -> ChatValue {
+  private func load() async throws -> (data: ChatValue, tabs: [String]) {
     let search = route.recordID.map { "?page=1&id=" + $0 } ?? "?page=" + String(route.page)
-    let data = try await session.scoped(base + search)
+    async let receiptsRead = session.scoped(base + search)
+    async let tabsRead = includeEmployeeTabs ? loadEmployeeTabs(session) : []
+    let (data, tabs) = try await (receiptsRead, tabsRead)
     guard case .array(let rows) = data["rows"], case .flag = data["more"],
       rows.allSatisfy({ UUID(uuidString: $0.id) != nil && $0["revision"].count >= 1 &&
         ["accepted", "sent", "returned"].contains($0["state"].text) && !$0["facts"]["label"].text.isEmpty })
     else { throw URLError(.badServerResponse) }
-    return data
+    return (data, tabs)
   }
 
   @ViewBuilder private func inventory(_ data: ChatValue, current: @escaping () -> Bool) -> some View {
@@ -69,36 +73,43 @@ struct FinanceReceipts: View {
   }
 }
 
-private struct FinanceEmployeeLinks: View {
+private func loadEmployeeTab(_ session: FinanceSession, _ tab: String) async throws -> String? {
+  do {
+    let result = try await session.scoped("me/" + tab)
+    if result["available"].yes || (tab == "time" && result["own"].yes && !result["periods"].items.isEmpty) {
+      return tab
+    }
+    return nil
+  } catch {
+    try Task.checkCancellation()
+    return nil
+  }
+}
+
+private func loadEmployeeTabs(_ session: FinanceSession) async throws -> [String] {
+  async let payslips = loadEmployeeTab(session, "payslips")
+  async let details = loadEmployeeTab(session, "details")
+  async let time = loadEmployeeTab(session, "time")
+  return try await [payslips, details, time].compactMap { $0 }
+}
+
+private struct FinanceEmployeeTabSection: View {
   let session: FinanceSession
+  let tabs: [String]
+  let current: () -> Bool
 
   var body: some View {
-    FinanceRead(session: session, load: links) { tabs, current, _ in
-      if !tabs.isEmpty {
-        NessieSection {
-          ForEach(tabs, id: \.self) { tab in
-            let label = tab == "time" ? "payrollTime.title" : tab == "details" ? "financePayroll.details.title"
-              : "employee.payslips"
-            NessieListRow(financeCopy(label), accessory: .chevron) {
-              if current() { session.open("/finance/live/me?tab=" + tab) }
-            }
+    if !tabs.isEmpty {
+      NessieSection {
+        ForEach(tabs, id: \.self) { tab in
+          let label = tab == "time" ? "payrollTime.title" : tab == "details" ? "financePayroll.details.title"
+            : "employee.payslips"
+          NessieListRow(financeCopy(label), accessory: .chevron) {
+            if current() { session.open("/finance/live/me?tab=" + tab) }
           }
         }
       }
     }
-  }
-
-  private func links() async throws -> [String] {
-    var tabs: [String] = []
-    for tab in ["payslips", "details", "time"] {
-      do {
-        let result = try await session.scoped("me/" + tab)
-        if result["available"].yes || (tab == "time" && result["own"].yes && !result["periods"].items.isEmpty) {
-          tabs.append(tab)
-        }
-      } catch let error as ChatFailure where [403, 404].contains(error.status ?? 0) { continue }
-    }
-    return tabs
   }
 }
 
