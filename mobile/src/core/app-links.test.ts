@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { answer, faults, room, settled } from './core-fixtures'
 import { approvalTeam, classifyLink, type LinkConfig, type TeamIds } from './links/classify'
 import { LinkRouter, type LinkHost } from './links/router'
@@ -37,7 +38,8 @@ test('every section the system hands to the app is one it opens, on iOS and Andr
   const sections: string[] = createRequire(import.meta.url)('../../variants/hosted-links').workSections
   const associated = (file: string, prefix: string, app: string): string[] => {
     const site = JSON.parse(readFileSync(
-      new URL(`../../../infrastructure/docker/native-links/${file}`, import.meta.url), 'utf8'))
+      fileURLToPath(new URL(`../../../infrastructure/docker/native-links/${file}`, import.meta.url).toString()),
+      'utf8'))
     const details: { appIDs: string[]; components: { '/': string }[] }[] = site.applinks.details
     const paths = details.filter(detail => detail.appIDs.includes(app))
       .flatMap(detail => detail.components.map(component => component['/']))
