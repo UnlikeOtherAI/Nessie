@@ -179,7 +179,7 @@
     "after": [
       "The agent gets them each time a customer’s message arrives on this channel, kept apart from what the customer wrote. They do not reach it anywhere else.",
       "They can be up to 4,000 characters. Clear the box to remove them.",
-      "The agent’s <strong>Access</strong>, under <strong>Clients channels</strong>, lists every channel it is on and whether it has instructions there."
+      "The agent’s <strong>Advanced</strong> → <strong>Access</strong>, under <strong>Clients channels</strong>, lists every channel it is on and whether it has instructions there."
     ]
   },
   "services": {
