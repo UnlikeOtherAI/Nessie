@@ -4,7 +4,8 @@ import { nativeReadableForeground } from '../lib/native-readable-foreground'
 
 /** The family design draws one person's screens differently from another's, and each person in one colour. */
 const familyPalette = (family: NativeShellPresentation['family']): Record<string, string> => family ? {
-  view: family.view, people: JSON.stringify(Object.fromEntries(family.people.map(({ name, colour }) => [name, colour]))),
+  view: family.view,
+  people: JSON.stringify(Object.fromEntries(family.people.map(({ name, colour }) => [name, colour]))),
 } : {}
 
 /** The colours, pictures and language every native chat surface draws with. */

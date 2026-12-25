@@ -188,8 +188,10 @@ export function CoreShell() {
   const landscapeRail = display.nativeFormFactor === 'large-phone-landscape' && sideTabs
   const clearance = familyAt
     // Compose pages keep the system bar's room themselves; UIKit keeps the home indicator's.
-    ? display.androidKeyboardOpen ? 0 : familyAt === 'bar' ? familyBarHeight : IS_ANDROID ? display.insets.bottom : 0
-    : IS_ANDROID ? display.androidKeyboardOpen ? 0 : androidDockClearance(display.insets.bottom, !sideTabs && !fullScreen)
+    ? display.androidKeyboardOpen ? 0
+      : familyAt === 'bar' ? familyBarHeight : IS_ANDROID ? display.insets.bottom : 0
+    : IS_ANDROID ? display.androidKeyboardOpen ? 0
+      : androidDockClearance(display.insets.bottom, !sideTabs && !fullScreen)
     : display.keyboardOpen || besideList || landscapeRail || fullScreen ? 0
       : getIphoneTabBarHostHeight(display.insets.bottom)
   const covered = moreOpen || pickerOpen || entering

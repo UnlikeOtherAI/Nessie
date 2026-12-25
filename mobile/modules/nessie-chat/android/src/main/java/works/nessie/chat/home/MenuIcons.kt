@@ -25,7 +25,6 @@ private val webNames = mapOf(
     "pinOff" to NessieIconName.Pin,
     "reorder" to NessieIconName.Grip,
     "server" to NessieIconName.Database,
-    "shoppingBasket" to NessieIconName.AgentStore,
     "smilePlus" to NessieIconName.Smile,
     "squarePen" to NessieIconName.PencilLine,
     "triangleAlert" to NessieIconName.Warning,

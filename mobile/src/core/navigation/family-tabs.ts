@@ -33,7 +33,8 @@ export const familyNavigation = (
   const list = familyTabs.find(tab => tab.key === FAMILY_MORE)
   return {
     // More is a place of its own, last: the list of every section the bar has no room for.
-    tabs: list && more.length ? [...visible, { ...list, title: copy.family.more }] : visible, barCount: tabs.length, young: presentation === 'young',
+    tabs: list && more.length ? [...visible, { ...list, title: copy.family.more }] : visible,
+    barCount: tabs.length, young: presentation === 'young',
     section: path => {
       const entry = [...FAMILY_SECTIONS].sort((a, b) => b.path.length - a.path.length)
         .find(item => path === item.path || path.startsWith(`${item.path}/`))

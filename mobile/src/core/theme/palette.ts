@@ -67,9 +67,9 @@ const documentOf = ({ applied, custom, dark, family, organization, single }: Loo
     if (single && !family) layers.push(palettes.nebulaPhone, ...(dark ? [palettes.nebulaPhoneDark] : []))
   } else layers.push(themes[applied] ?? {})
   if (family) {
-    // A child's pages stay light whatever the device is set to. The apps draw one ground from edge to
-    // edge: their bars stand on the page, where the web has a column of another shade.
-    layers.push(family === 'grown-up' && dark ? palettes.familyDark : palettes.family, FAMILY_GROUND)
+    // By day or by night with the device, for a child too, as on the web. The apps draw one ground from
+    // edge to edge: their bars stand on the page, where the web has a column of another shade.
+    layers.push(dark ? palettes.familyDark : palettes.family, FAMILY_GROUND)
   }
   return onRoot(...layers)
 }

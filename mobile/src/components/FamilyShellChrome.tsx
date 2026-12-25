@@ -46,7 +46,8 @@ export const FamilyShellChrome = (
   }
   const column = JSON.stringify({ revision: 0, model: { ...model, floor } })
   const View = Platform.OS === 'ios' ? Screen : AndroidPage
-  const place: ViewStyle = bar ? { left: 0, right: 0, bottom: 0, height: barHeight } : { left: 0, top: 0, bottom: 0, width }
+  const place: ViewStyle = bar
+    ? { left: 0, right: 0, bottom: 0, height: barHeight } : { left: 0, top: 0, bottom: 0, width }
   return (
     <Animated.View pointerEvents={bar && !barShown ? 'none' : 'auto'}
       accessibilityElementsHidden={bar && !barShown}
@@ -55,7 +56,8 @@ export const FamilyShellChrome = (
         opacity: present ? 1 : 0,
         transform: [{ translateY: away.interpolate({ inputRange: [0, 1], outputRange: [0, barHeight] }) }],
       }]}>
-      {View && <View owner={OWNER} column={column} palette={palette} style={StyleSheet.absoluteFill} onAction={receive} />}
+      {View && <View owner={OWNER} column={column} palette={palette} onAction={receive}
+        style={StyleSheet.absoluteFill} />}
     </Animated.View>
   )
 }
