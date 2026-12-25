@@ -6,6 +6,7 @@ import XCTest
 final class HourMathTests: XCTestCase {
   private struct Case: Decodable {
     let name: String
+    let now: Int?
     let spans: [[Value]]
     let places: [[Value]]
     let shown: [Int]
@@ -41,7 +42,7 @@ final class HourMathTests: XCTestCase {
       XCTAssertEqual(
         places.map { [$0.start, $0.end, $0.lane, $0.lanes] },
         item.places.map { $0.dropFirst().map(\.number) }, item.name)
-      let shown = FamHourMath.shown(spans)
+      let shown = FamHourMath.shown(spans, now: item.now)
       XCTAssertEqual([shown.lowerBound, shown.upperBound], item.shown, item.name)
     }
   }

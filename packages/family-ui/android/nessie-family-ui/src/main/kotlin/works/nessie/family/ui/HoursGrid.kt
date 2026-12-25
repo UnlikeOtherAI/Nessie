@@ -110,7 +110,8 @@ fun FamHours(
 ) = BoxWithConstraints(modifier.fillMaxWidth()) {
     val palette = LocalFamPalette.current
     val isWeek = days.size > 1
-    val shown = remember(days) { FamHourMath.shown(days.flatMap(::spans)) }
+    val present = now?.takeIf { !isWeek && days.firstOrNull()?.isToday == true }?.let { it / HOUR * HOUR }
+    val shown = remember(days, present) { FamHourMath.shown(days.flatMap(::spans), present) }
     val parts = days.fold(0f) { sum, day -> sum + share(days, day, wide) }
     val roomy = (if (famHasLongTimes(LocalConfiguration.current.locales[0])) ROOMY_LONG else ROOMY) * unit
     // How wide a day is drawn.

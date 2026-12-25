@@ -18,6 +18,7 @@ object FamHourMath {
 
     private const val FIRST_HOUR = 8
     private const val LAST_HOUR = 20
+    private const val FEWEST_HOURS = 3
 
     /**
      * Entries that overlap stand side by side: each takes the first lane that is free, and a run of
@@ -47,11 +48,18 @@ object FamHourMath {
         return placed
     }
 
-    /** The whole hours to draw: 8 to 20, and wider when something starts earlier or ends later. */
-    fun shown(spans: List<Span>): IntRange {
+    /**
+     * The whole hours to draw: 8 to 20, and wider when something starts earlier or ends later. `now`, in
+     * minutes, is given when today is drawn alone: the hours then open at the present one, so an empty
+     * morning is not what an afternoon shows.
+     */
+    fun shown(spans: List<Span>, now: Int? = null): IntRange {
         val places = place(spans)
-        val from = places.minOfOrNull { it.start / 60 } ?: FIRST_HOUR
-        val last = places.maxOfOrNull { (it.end + 59) / 60 } ?: LAST_HOUR
-        return minOf(from, FIRST_HOUR) until maxOf(last, LAST_HOUR)
+        val present = (now ?: 0) / 60
+        val end = maxOf(LAST_HOUR, present + 1)
+        val open = minOf(maxOf(FIRST_HOUR, present), end - FEWEST_HOURS)
+        val from = places.minOfOrNull { it.start / 60 } ?: open
+        val last = places.maxOfOrNull { (it.end + 59) / 60 } ?: end
+        return minOf(from, open) until maxOf(last, end)
     }
 }

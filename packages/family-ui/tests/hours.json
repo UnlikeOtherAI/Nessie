@@ -9,5 +9,13 @@
   { "name": "a moment has room for its words", "spans": [["a", 435, 435]],
     "places": [["a", 435, 465, 0, 1]], "shown": [7, 20] },
   { "name": "past both midnights", "spans": [["a", -120, 60], ["b", 1380, 1500], ["c", 1435, 1500]],
-    "places": [["a", 0, 60, 0, 1], ["b", 1380, 1440, 0, 2], ["c", 1410, 1440, 1, 2]], "shown": [0, 24] }
+    "places": [["a", 0, 60, 0, 1], ["b", 1380, 1440, 0, 2], ["c", 1410, 1440, 1, 2]], "shown": [0, 24] },
+  { "name": "today opens at the present hour", "now": 1075, "spans": [["a", 1080, 1140]],
+    "places": [["a", 1080, 1140, 0, 1]], "shown": [17, 20] },
+  { "name": "today opens at what came first", "now": 1075, "spans": [["a", 960, 1050]],
+    "places": [["a", 960, 1050, 0, 1]], "shown": [16, 20] },
+  { "name": "today before the first hour", "now": 400, "spans": [["a", 600, 660]],
+    "places": [["a", 600, 660, 0, 1]], "shown": [8, 20] },
+  { "name": "today near midnight", "now": 1410, "spans": [["a", 1380, 1440]],
+    "places": [["a", 1380, 1440, 0, 1]], "shown": [21, 24] }
 ]

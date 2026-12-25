@@ -181,7 +181,7 @@ export const FamHours = ({ days, hourLabel, label, nowMinutes, shelfLabel, wide 
 }) => {
   const shown = useMemo(() => {
     const spans = days.flatMap((day) => [...day.entries])
-    const hours = hoursShown(spans)
+    const hours = hoursShown(spans, days.length === 1 && days[0]?.today ? nowMinutes : undefined)
     return { ...hours, count: hours.to - hours.from }
   }, [days])
   const top = (minutes: number): string => `${((minutes / 60 - shown.from) / shown.count) * 100}%`

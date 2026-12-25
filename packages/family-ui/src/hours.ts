@@ -39,10 +39,15 @@ export const placeHours = <Span extends FamHourSpan>(spans: readonly Span[]): Fa
   return drawn
 }
 
-/** The whole hours to draw: 8 to 20, and wider when something starts earlier or ends later. */
-export const hoursShown = (spans: readonly FamHourSpan[]): { from: number; to: number } => {
-  let from = 8
-  let to = 20
+/**
+ * The whole hours to draw: 8 to 20, and wider when something starts earlier or
+ * ends later. `now`, in minutes, is given when today is drawn alone: the hours
+ * then open at the present one, so an empty morning is not what an afternoon shows.
+ */
+export const hoursShown = (spans: readonly FamHourSpan[], now?: number): { from: number; to: number } => {
+  const present = Math.floor((now ?? 0) / 60)
+  let to = Math.max(20, present + 1)
+  let from = Math.min(Math.max(8, present), to - 3)
   for (const { end, start } of placeHours(spans)) {
     from = Math.min(from, Math.floor(start / 60))
     to = Math.max(to, Math.ceil(end / 60))

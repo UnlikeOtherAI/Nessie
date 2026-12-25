@@ -143,7 +143,7 @@ public struct FamHours: View {
   }
 
   public var body: some View {
-    let shown = FamHourMath.shown(days.flatMap(spans))
+    let shown = FamHourMath.shown(days.flatMap(spans), now: !isWeek && days.first?.isToday == true ? now : nil)
     VStack(alignment: .leading, spacing: 0) {
       if isWeek {
         tracks {
