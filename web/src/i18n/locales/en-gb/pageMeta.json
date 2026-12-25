@@ -397,6 +397,16 @@
       "navLabel": "Research with DeepWater",
       "title": "Research a question with DeepWater",
       "summary": "Agree what to research with DeepWater, follow its progress, then read the report and check its sources in Documents."
+    },
+    "aiModelsGuide": {
+      "navLabel": "AI models and cost",
+      "title": "Choose AI models and see what they cost",
+      "summary": "What each model level runs on and costs, where models run, who may choose a level, and using your own AI plan or computer."
+    },
+    "connectionsGuide": {
+      "navLabel": "Connections and tools",
+      "title": "Manage company connections, apps and tools",
+      "summary": "For admins: see what the company has connected, lock or require apps, and choose which tools agents may use."
     }
   }
 }

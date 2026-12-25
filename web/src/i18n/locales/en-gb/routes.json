@@ -77,5 +77,7 @@
   "email-addresses": "email-addresses",
   "phone-numbers": "phone-numbers",
   "contact-forms": "contact-forms",
-  "deepwater": "deepwater"
+  "deepwater": "deepwater",
+  "ai-models": "ai-models",
+  "connections": "connections"
 }

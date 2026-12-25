@@ -5,6 +5,7 @@
 import { AgentAutomationsPage } from './agent-automations'
 import { AgentConversationsPage } from './agent-conversations'
 import { AgentsGuidePage } from './agents-guide'
+import { AiModelsGuidePage } from './ai-models-guide'
 import { ApiPage } from './api'
 import { BillingGuidePage } from './billing-guide'
 import { BoardSourcesGuidePage } from './board-sources-guide'
@@ -16,6 +17,7 @@ import { ConnectPage } from './connect'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
+import { ConnectionsGuidePage } from './connections-guide'
 import { ContactFormsGuidePage } from './contact-forms-guide'
 import { CtoEngineeringGuidePage } from './cto-engineering-guide'
 import { DashboardsGuidePage } from './dashboards-guide'
@@ -114,6 +116,8 @@ export const docsGuides: Page[] = [
 
   // Administration
   docsGuide('/docs/people', 'peopleGuide', PeopleGuidePage, 'admin'),
+  docsGuide('/docs/ai-models', 'aiModelsGuide', AiModelsGuidePage, 'admin'),
+  docsGuide('/docs/connections', 'connectionsGuide', ConnectionsGuidePage, 'admin'),
   docsGuide('/docs/billing', 'billingGuide', BillingGuidePage, 'admin'),
 
   // Install and connect

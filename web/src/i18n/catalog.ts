@@ -17,6 +17,7 @@ import type agentAutomations from './locales/en-gb/agentAutomations.json'
 import type agentConversations from './locales/en-gb/agentConversations.json'
 import type agents from './locales/en-gb/agents.json'
 import type agentsGuide from './locales/en-gb/agentsGuide.json'
+import type aiModelsGuide from './locales/en-gb/aiModelsGuide.json'
 import type api from './locales/en-gb/api.json'
 import type billingGuide from './locales/en-gb/billingGuide.json'
 import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
@@ -28,6 +29,7 @@ import type channelsGuide from './locales/en-gb/channelsGuide.json'
 import type communication from './locales/en-gb/communication.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
+import type connectionsGuide from './locales/en-gb/connectionsGuide.json'
 import type contact from './locales/en-gb/contact.json'
 import type contactFormsGuide from './locales/en-gb/contactFormsGuide.json'
 import type crm from './locales/en-gb/crm.json'
@@ -106,6 +108,7 @@ export type Catalogs = {
   agentConversations: typeof agentConversations
   agents: typeof agents
   agentsGuide: typeof agentsGuide
+  aiModelsGuide: typeof aiModelsGuide
   api: typeof api
   billingGuide: typeof billingGuide
   boardSourcesGuide: typeof boardSourcesGuide
@@ -117,6 +120,7 @@ export type Catalogs = {
   communication: typeof communication
   common: typeof common
   connect: typeof connect
+  connectionsGuide: typeof connectionsGuide
   contact: typeof contact
   contactFormsGuide: typeof contactFormsGuide
   crm: typeof crm
