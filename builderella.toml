@@ -199,10 +199,11 @@ inputs = [
 name = "install"
 run = "pnpm install --frozen-lockfile --ignore-scripts --filter nessie --filter @nessie/mobile... --filter @nessie/admin..."
 
+# The same script as every app build, so that a package it forgets fails here and not at the end of a release.
 [[recipes.mobile-check.steps]]
 name = "packages"
 needs = ["install"]
-run = "pnpm exec turbo run build --filter=@nessie/schemas --filter=@nessie/wireframes --filter=@nessie/client-core --filter=@nessie/error-reporting --filter=@unlikeotherai/billing-statement-protocol --concurrency=2"
+run = "pnpm --filter @nessie/mobile run build:packages"
 
 [[recipes.mobile-check.steps]]
 name = "typecheck"
