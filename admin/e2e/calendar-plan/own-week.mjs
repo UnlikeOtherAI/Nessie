@@ -57,7 +57,8 @@ export const ownWeek = async ({ check, kit, prisma, session, world }) => {
   // Moved by hand: two hours later on the same day, kept by the server.
   const supplier = block('Worktop supplier')
   const { box } = await centre(supplier)
-  await drag(page, { x: box.x + box.width / 2, y: box.y + 10 }, { x: box.x + box.width / 2, y: box.y + 10 + box.height * 2 })
+  const across = box.x + box.width / 2
+  await drag(page, { x: across, y: box.y + 10 }, { x: across, y: box.y + 10 + box.height * 2 })
   await until('the move', () => prisma.nessieCalendarEvent.findUnique({ where: { id: world.events.supplier.id } }),
     (row) => row.startsAt.toISOString() === at(DAY.mon, '12:00') && row.endsAt.toISOString() === at(DAY.mon, '13:00'))
   check('1280 px: an event dragged two hours down is two hours later')

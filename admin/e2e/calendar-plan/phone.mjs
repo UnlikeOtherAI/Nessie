@@ -73,7 +73,8 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
   {
     // Only the planner plans from here on: Tom reads the week, and cannot change it.
     const calendar = await prisma.nessieCalendar.findFirst({ where: { teamId: session.teamId, schedule: true } })
-    await prisma.nessieCalendar.update({ where: { id: calendar.id }, data: { plannersOnly: true, plannerUserIds: [world.planner] } })
+    await prisma.nessieCalendar.update({ where: { id: calendar.id },
+      data: { plannersOnly: true, plannerUserIds: [world.planner] } })
     const { close, page } = await kit.open({ token: people.tom.token, width: 390 })
     await kit.goto(page, `/calendar?day=${DAY.thu}`)
     await page.locator('.cal-block', { hasText: 'Hand over to the customer' }).waitFor()
@@ -88,7 +89,8 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
     check('390 px: an installer sees the published week, and nothing that is not theirs to change')
 
     // Cannot do Tuesday, and says why. The planner sees it on the plan and in the bell.
-    const tuesday = await prisma.nessieCalendarEvent.findFirst({ where: { seriesId: { not: null }, teamId: session.teamId,
+    const tuesday = await prisma.nessieCalendarEvent.findFirst({ where: {
+      seriesId: { not: null }, teamId: session.teamId,
       title: 'Install the kitchen', startsAt: new Date(at(DAY.tue, '08:00')) } })
     await kit.goto(page, `/calendar/events/${tuesday.id}`)
     const bar = page.locator('.cal-standing-bar')

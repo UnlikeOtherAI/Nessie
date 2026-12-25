@@ -93,10 +93,12 @@ export const pageTools = async (page, repoRoot) => {
     const registry = await import(/* @vite-ignore */ address)
     const tools = () => Object.fromEntries(registry.siteAgentCapabilities(document)
       .flatMap((owner) => owner.definitions.map((definition) => [definition.name, definition])))
-    window.__calendarTool = (name, input = {}) => tools()[name].execute(input, { signal: new AbortController().signal })
+    window.__calendarTool = (name, input = {}) =>
+      tools()[name].execute(input, { signal: new AbortController().signal })
     return Object.keys(tools()).filter((name) => name.startsWith('calendar_')).sort()
   }, module)
-  return { names, run: (name, input) => page.evaluate(([tool, value]) => window.__calendarTool(tool, value), [name, input]) }
+  const run = (name, input) => page.evaluate(([tool, value]) => window.__calendarTool(tool, value), [name, input])
+  return { names, run }
 }
 
 /** Wait for something the server stores, which a press on the page changes a moment later. */

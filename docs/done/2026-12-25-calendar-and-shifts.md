@@ -5,8 +5,8 @@ behind it.
 
 Build contract for one change that turns the Calendar from "who is free" into
 the place a person runs their day and a team plans its work. It extends
-[the team calendar](../../standards/team-calendar.md) and
-[calendars kept in Nessie](../../standards/nessie-calendars.md); those two files
+[the team calendar](../standards/team-calendar.md) and
+[calendars kept in Nessie](../standards/nessie-calendars.md); those two files
 stay the authority for what they already say.
 
 ## Who it is for, and what each of them does here
@@ -149,7 +149,7 @@ did it.
 ## Programs
 
 - **MCP** and **WebMCP**: the tools are named in
-  [the standard](../../standards/nessie-calendars.md#one-function-each).
+  [the standard](../standards/nessie-calendars.md#one-function-each).
 - **Nessie's agents** read shifts through the team's week, stamped by project
   where a link names one.
 

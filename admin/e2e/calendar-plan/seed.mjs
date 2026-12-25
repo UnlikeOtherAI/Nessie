@@ -127,15 +127,18 @@ export const seed = async (prisma, session) => {
   const span = (day, from, to, until = day) => ({ start: at(day, from), end: at(until, to) })
   const way = (minutes, distanceKm, driver) => ({ minutes, distanceKm, fromPlaceId: depot.id, driverUserId: driver.id })
   const both = (minutes, km, driver) => ({ there: way(minutes, km, driver), back: way(minutes, km, driver) })
-  const onCrew = (team, members) => ({ crewId: team.id, attendees: members.map((entry) => entry.id), leadUserId: members[0].id })
+  const onCrew = (team, members) => (
+    { crewId: team.id, attendees: members.map((entry) => entry.id), leadUserId: members[0].id })
 
   // Published: the north crew at Harbour Street from Monday to Wednesday, one repeat.
   const install = await event('schedule', { kind: 'shift', title: 'Install the kitchen', ...span(DAY.mon, '08:00', '16:00'),
-    breakMinutes: 30, projectId: harbour.id, taskId: harbour.tickets[0].id, placeId: harbourSite.id, ...onCrew(north, [tom, nina]),
+    breakMinutes: 30, projectId: harbour.id, taskId: harbour.tickets[0].id, placeId: harbourSite.id,
+    ...onCrew(north, [tom, nina]),
     bookableIds: [whiteVan.id, drill.id], travel: both(35, 24, tom), repeat: { every: 'day', interval: 1, until: DAY.wed },
     notes: 'Base units first, then the wall units. The worktop comes on Thursday.' })
   const strip = await event('schedule', { kind: 'shift', title: 'Remove the old kitchen', ...span(DAY.mon, '07:30', '15:30'),
-    breakMinutes: 30, projectId: mill.id, taskId: mill.tickets[1].id, placeId: millSite.id, ...onCrew(south, [omar, lena]),
+    breakMinutes: 30, projectId: mill.id, taskId: mill.tickets[1].id, placeId: millSite.id,
+    ...onCrew(south, [omar, lena]),
     bookableIds: [blueVan.id], travel: both(20, 11, omar), repeat: { every: 'day', interval: 1, until: DAY.fri } })
   const late = await event('schedule', { kind: 'shift', title: 'Seal the floor', ...span(DAY.tue, '14:00', '23:00'),
     projectId: mill.id, placeId: millSite.id, attendees: [priya.id], leadUserId: priya.id })
@@ -145,7 +148,8 @@ export const seed = async (prisma, session) => {
     ...span(DAY.thu, '13:00', '15:00'), projectId: harbour.id, placeId: harbourSite.id, attendees: [planner, tom.id], leadUserId: planner })
   // Drafts: the end of the week, still a person short, and one double booking.
   const worktop = await event('schedule', { kind: 'shift', title: 'Fit the worktop', draft: true, ...span(DAY.thu, '08:00', '12:00'),
-    projectId: harbour.id, placeId: harbourSite.id, ...onCrew(north, [tom, nina]), headcount: 3, bookableIds: [whiteVan.id], travel: both(35, 24, nina) })
+    projectId: harbour.id, placeId: harbourSite.id, ...onCrew(north, [tom, nina]), headcount: 3,
+    bookableIds: [whiteVan.id], travel: both(35, 24, nina) })
   const labs = await event('schedule', { kind: 'shift', title: 'Measure the labs', draft: true, ...span(DAY.thu, '09:00', '13:00'),
     projectId: hillside.id, placeId: school.id, attendees: [jack.id, nina.id], leadUserId: nina.id })
   const unload = await event('schedule', { kind: 'shift', title: 'Unload the oven', draft: true, ...span(DAY.fri, '08:00', '10:00'),
@@ -177,7 +181,8 @@ export const seed = async (prisma, session) => {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: '2-digit', hourCycle: 'h23' }).format(new Date()))
   const time = (value) => `${String(Math.min(Math.max(value, 0), 23)).padStart(2, '0')}:${value > 23 ? '55' : '00'}`
   const today = await must(people.tom.token, 'POST', '/api/v1/comms/calendars/schedule/events', { kind: 'shift', title: 'Check the finished flat',
-    ...span(TODAY, time(hour - 1), time(hour + 6)), projectId: harbour.id, placeId: harbourSite.id, attendees: [planner], leadUserId: planner })
+    ...span(TODAY, time(hour - 1), time(hour + 6)), projectId: harbour.id, placeId: harbourSite.id,
+    attendees: [planner], leadUserId: planner })
 
   return {
     people, planner, projects: { harbour, mill, hillside }, places: { depot, harbourSite, millSite, school },
