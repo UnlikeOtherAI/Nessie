@@ -27,7 +27,7 @@ internal fun AutoDesigner(session: AdminSession, id: String?) {
 @Composable
 private fun AutoStepDesigner(session: AdminSession, id: String?) {
     val context = LocalContext.current
-    val page = remember(session.route.owner, id) { AutoStepPage(session, AutoStepDraft(context, session), id) }
+    val page = remember(session.page.route.owner, id) { AutoStepPage(session, AutoStepDraft(context, session), id) }
     val test = page.test
     AutoLoad {
         page.model.load()

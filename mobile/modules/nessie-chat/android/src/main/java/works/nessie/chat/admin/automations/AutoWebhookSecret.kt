@@ -23,7 +23,7 @@ internal fun AutoWebhookSecret(
 ) {
     val visibility = visibleReadKey()
     if (visibility != null && pageCanAcknowledge()) {
-        key(session.route.owner, visibility, trigger) { SecretValue(session, trigger, issue, busy) }
+        key(session.page.route.owner, visibility, trigger) { SecretValue(session, trigger, issue, busy) }
     }
     NessiePageMargin {
         NessieButton(session.adminText("common.close"), close, fullWidth = true, enabled = !busy.value,
