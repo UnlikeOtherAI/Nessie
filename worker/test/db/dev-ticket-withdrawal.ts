@@ -34,6 +34,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
   seed: Parameters<typeof fixtureRoute>[0], environmentId: string) {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, triggerId, channelId } = seed
+  const project = await prisma.project.findUniqueOrThrow({ where: { id: projectId }, select: { name: true } })
   const taskId = (await newTask(prisma, seed)).id
   const thread = await prisma.thread.create({ data: { channelId, agentId } })
   const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId,
@@ -105,7 +106,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       launches++
       starts.push({ workspace: input.workspaceStrategy, message: input.message })
       title = String(input.title)
-      assert.doesNotMatch(title, /Nessie|\[|[0-9a-f]{8}-/u)
+      assert.equal(title, project.name + ': Check the fixture')
       if (lost) throw new Error('Lost start response')
       const removed = mode === 'retire-review' && starts.length === 2
       if ((mode === 'accepted' || retiring) && !removed) return { isError: false, content: [], structuredContent: {

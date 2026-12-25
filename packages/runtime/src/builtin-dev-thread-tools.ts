@@ -81,9 +81,10 @@ export const DEV_THREAD_TOOLS = [
       requestKey, selection: modelSelection, reason: { type: 'string', maxLength: 300 },
     }, ['sessionId', 'action'], false),
   tool('dev_thread_send', 'Message ticket thread', 'Send instructions to a linked ticket thread.',
-    'Tell the ticket session what to do next: a fix, a test, a review. For a review, have it launch the reviewer as its own '
-    + 'subagent with the model and effort your instructions name, read-only on the pushed commit, fix the real findings and '
-    + 'have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
+    'Tell the ticket session what to do next: a fix, a test, a review. Read it first. A message interrupts a working '
+    + 'session, so leave one that makes progress alone and do not ask it for reports. For a review, have it launch the '
+    + 'reviewer as its own subagent with the model and effort your instructions name, read-only on the pushed commit, fix '
+    + 'the real findings and have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread. ticketUsage counts the tokens the ticket has used so far, by '
