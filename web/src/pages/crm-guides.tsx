@@ -20,6 +20,7 @@ const phone = (name: string): GuidePicture => shot(`${name}-phone`, 780, 1688)
 
 /** The links a Clients guide sentence may carry, by tag. */
 const tags = linkTags({
+  api: '/docs/api',
   channels: '/docs/customer-channels',
   clients: '/docs/clients',
   connect: '/docs/connect',
@@ -117,13 +118,19 @@ const crmSections: GuideSectionSpec<Keys<'docsCrm'>>[] = [
   { id: 'where-to-find-it', key: 'where' },
   { id: 'before-you-start', key: 'before' },
   { figure: shot('add-contacts', 1280, 800), id: 'add-contacts', key: 'add' },
+  { id: 'import-a-spreadsheet', key: 'importSpreadsheet' },
+  { id: 'people-list', key: 'peopleList' },
   { id: 'lists', key: 'lists' },
   { figure: shot('person-record', 1280, 800, phone('person-record')), id: 'person-record', key: 'record' },
   { id: 'watch-record-changes', key: 'watch' },
   { id: 'businesses-and-locations', key: 'businesses' },
   { id: 'record-an-affiliation', key: 'affiliations' },
+  { id: 'record-directories', key: 'directories' },
   { id: 'recover-a-record-creation', key: 'createRecovery' },
   { id: 'tidy-records', key: 'tidy' },
+  { id: 'merge-a-contact', key: 'mergeUnlinked' },
+  { id: 'custom-fields', key: 'customFields' },
+  { id: 'record-lifecycle-stages', key: 'crmStages' },
   { id: 'what-the-words-mean', key: 'words' },
   { id: 'good-to-know', key: 'good' },
 ]
