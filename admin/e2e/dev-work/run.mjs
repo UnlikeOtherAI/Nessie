@@ -64,6 +64,9 @@ try {
         for (const word of ['18.4m', 'Failed: 1', 'Restarts: 2', 'at least 2.1m', 'Not reported', 'not counted: 4']) {
           assert.ok(words.includes(word), `tokens used says "${word}" at ${width}: ${words}`)
         }
+        const cut = await tokens.locator('td').evaluateAll((cells) => cells
+          .filter((cell) => cell.getBoundingClientRect().right > innerWidth).map((cell) => cell.innerText))
+        assert.deepEqual(cut, [], `no count is cut off at ${width}`)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page does not scroll sideways')
       }
       await page.waitForTimeout(400)

@@ -41,13 +41,10 @@ export const DevTicketUsageTable = ({ usage }: { usage: DevTicketUsage }) => {
                   row.restarts ? t('ticket.usage.restarts', { amount: row.restarts }) : null,
                 ].filter(Boolean).join(' · ')}
               </span>
-              <span className="text-xs text-[color:var(--tx2)] @3xl:hidden">
-                {t('ticket.usage.line.cached', { amount: amount(row, row.cacheReadTokens) })}
-              </span>
             </span>
           ) },
           { key: 'input', header: t('ticket.usage.input'), align: 'right', render: row => counted(row, row.inputTokens) },
-          { key: 'cached', header: t('ticket.usage.cached'), align: 'right', hideWhenNarrow: true,
+          { key: 'cached', header: t('ticket.usage.cached'), align: 'right',
             render: row => counted(row, row.cacheReadTokens) },
           { key: 'output', header: t('ticket.usage.output'), align: 'right', render: row => counted(row, row.outputTokens) },
         ]}
@@ -56,6 +53,7 @@ export const DevTicketUsageTable = ({ usage }: { usage: DevTicketUsage }) => {
         label={t('ticket.usage.title')}
         rowKey={row => JSON.stringify([row.role, row.models, row.effort])}
         rows={usage.rows}
+        stackBelowSm
       />
       {usage.missingRuns ? (
         <p className="text-sm text-[color:var(--tx2)]">{t('ticket.usage.missing', { amount: usage.missingRuns })}</p>

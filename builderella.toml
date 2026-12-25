@@ -2968,7 +2968,7 @@ timeout = "45m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
-memory = "8GiB"
+memory = "12GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
