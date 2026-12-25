@@ -71,7 +71,6 @@ struct AdminAgentPublishReader: View {
   let version: ChatValue
   let item: ChatValue
   let changed: () -> Void
-  let close: () -> Void
   @StateObject private var actions = AdminAgentActions()
   @StateObject private var save = AdminAgentWordSave()
   @State private var detail: ChatValue?
@@ -84,15 +83,13 @@ struct AdminAgentPublishReader: View {
   @State private var restarting = false
 
   init(
-    session: AdminSession, path: String, version: ChatValue, item: ChatValue, changed: @escaping () -> Void,
-    close: @escaping () -> Void
+    session: AdminSession, path: String, version: ChatValue, item: ChatValue, changed: @escaping () -> Void
   ) {
     self.session = session
     self.path = path
     self.version = version
     self.item = item
     self.changed = changed
-    self.close = close
     _show = State(initialValue: session.query["show"] == "changes" ? .changes : .prepared)
     _listing = State(initialValue: AdminAgentListing(version["listing"]))
   }

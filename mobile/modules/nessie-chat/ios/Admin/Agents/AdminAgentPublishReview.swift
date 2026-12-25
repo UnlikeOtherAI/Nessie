@@ -19,6 +19,8 @@ struct AdminAgentPublishReview: View {
   @State private var attempt = 0
   @State private var question: Question?
   @State private var selected: String?
+  /// The version was thrown away, so there is nothing left to read.
+  @State private var over = false
 
   init(
     session: AdminSession, agentID: String, versionID: String, refresh: Int, name: Binding<String>,
@@ -54,8 +56,7 @@ struct AdminAgentPublishReview: View {
     .nessieSheet(itemTitle, isPresented: $selected.adminAgentShown(), size: .large) {
       if let version, let item = version["items"].items.first(where: { $0.id == selected }) {
         AdminAgentPublishReader(
-          session: session, path: path, version: version, item: item, changed: { actions.refresh() },
-          close: { selected = nil }
+          session: session, path: path, version: version, item: item, changed: { actions.refresh() }
         )
         .id(item.id)
       } else {
@@ -81,6 +82,7 @@ struct AdminAgentPublishReview: View {
 
   /// Reads the version, and reads it again for as long as it is being prepared or checked.
   private func follow() async {
+    guard !over else { return }
     repeat {
       do {
         let next = try await session.get(path)
@@ -89,7 +91,7 @@ struct AdminAgentPublishReview: View {
         problem = nil
         name = next["agentName"].text
       } catch {
-        if Task.isCancelled { return }
+        if Task.isCancelled || over { return }
         problem = AdminAgentStoreWords.refusal(error as? ChatFailure, adminText("agentStore.publish.loadError"))
         guard version != nil, (error as? ChatFailure)?.status != 404 else {
           version = nil
@@ -307,6 +309,7 @@ struct AdminAgentPublishReview: View {
   private func discard(leaving: Bool) {
     act("discard", adminText("agentStore.publish.discardError")) {
       try await session.delete(path)
+      over = true
       if leaving { session.back() } else { settled() }
     }
   }
