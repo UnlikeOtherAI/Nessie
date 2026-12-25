@@ -1,0 +1,146 @@
+package works.nessie.chat
+
+import java.util.Date
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+/** The rules of a person's days and a team's shifts, without a screen. The web's are in `admin/test/calendar-plan.test.ts`. */
+class CalendarPlanTest {
+    private val monday = planDay("2026-12-07")
+    private val now = monday.atPlanHour(7)
+    private fun at(hour: Int, day: Date = monday) = wireTime(day.atPlanHour(hour))
+    private fun json(text: String) = JSONObject(text.replace('\'', '"'))
+    private fun shift(id: String, from: Int, to: Int, people: String, more: String = "", day: Date = monday) = json(
+        "{'id':'$id','calendarId':'c1','kind':'shift','title':'Fit kitchen','start':'${at(from, day)}','end':'${at(to, day)}'," +
+            "'allDay':false,'attendees':[$people],'answers':[],'bookables':[]$more}")
+
+    private val hours = json("{'timeZone':'${java.util.TimeZone.getDefault().id}','days':{" +
+        weekdays.joinToString(",") { day -> "'$day':" + if (day in listOf("sat", "sun")) "null" else "{'start':'09:00','end':'17:00'}" } + "}}")
+
+    @Test
+    fun aPlannedShiftIsShownOnceAndWaitsForItsAnswer() {
+        val event = shift("e1", 8, 16, "'me'")
+        val week = json("{'people':[{'self':true,'userId':'me','events':[{'id':'x1','eventId':'e1','start':'${at(8)}','end':'${at(16)}'}," +
+            "{'id':'g1','title':'Dentist','start':'${at(17)}','end':'${at(18)}'}]}],'mine':[],'calendars':[],'items':[]}")
+        week.getJSONArray("mine").put(event)
+        val entries = ownPlan(week, "No title", "Busy", "Away", now)
+        assertEquals(listOf("Fit kitchen", "Dentist"), entriesOn(entries, monday).map { it.title })
+        assertTrue(entries.first { it.id == "e1" }.unanswered)
+        assertFalse(awaitsAnswer(event, "somebody", now))
+        assertFalse("over", awaitsAnswer(event, "me", monday.plusPlanDays(2)))
+    }
+
+    @Test
+    fun findsTheNextStretchThatHoldsTheTime() {
+        val entry = planEntry(shift("e1", 9, 16, "'me'"), "me", now)!!
+        assertEquals(CalendarInterval(monday.atPlanHour(16), monday.atPlanHour(17)), nextGap(listOf(entry), null, now, 7, 60))
+        assertEquals(monday.plusPlanDays(1).atPlanHour(9), nextGap(listOf(entry), null, now, 7, 120)?.start)
+        assertNull(nextGap(listOf(entry), null, now, 1, 120))
+        val draft = planEntry(shift("e2", 9, 16, "'me'", ",'draft':true"), "me", now)!!
+        assertEquals("a draft takes nobody's time", monday.atPlanHour(9), nextGap(listOf(draft), null, now, 7, 60)?.start)
+    }
+
+    @Test
+    fun aRowForEverybodyAndOneForWhatIsStillOpen() {
+        val schedule = json("{'people':[{'userId':'a','displayName':'Alex'},{'userId':'b','displayName':'Bo'}],'crews':[],'bookables':[]}")
+        val event = shift("e1", 8, 16, "'a'", ",'headcount':2")
+        val rows = shiftRows(schedule, listOf(event), "person")
+        assertEquals(listOf(OPEN_ROW, "a", "b"), rows.map { it.key })
+        assertEquals(listOf(1, 1, 0), rows.map { it.events.size })
+        assertEquals(1, openPlaces(event))
+        val declined = shift("e2", 8, 16, "'a'", ",'headcount':1").also {
+            it.getJSONArray("answers").put(json("{'userId':'a','answer':'declined'}"))
+        }
+        assertEquals("nobody is coming", 1, openPlaces(declined))
+        assertEquals("work with no crew has its own row", listOf(OPEN_ROW, NONE_ROW),
+            shiftRows(schedule, listOf(event), "crew").map { it.key })
+    }
+
+    @Test
+    fun timeCountedTwiceOnTheClockIsCountedOnce() {
+        val day = CalendarInterval(monday, monday.plusPlanDays(1))
+        val shifts = listOf(shift("e1", 8, 12, "'a'", ",'breakMinutes':30"), shift("e2", 11, 14, "'a'"))
+        assertEquals(5 * 60 + 30, plannedMinutes(shifts, "a", day))
+    }
+
+    @Test
+    fun aClashWithAnotherCalendarIsFoundForWhoeverIsComing() {
+        val event = shift("e1", 8, 16, "'a','b'").also {
+            it.getJSONArray("answers").put(json("{'userId':'b','answer':'declined'}"))
+        }
+        val dentist = "{'id':'g1','start':'${at(9)}','end':'${at(10)}'"
+        val week = listOf(json("{'userId':'a','events':[$dentist}]}"), json("{'userId':'b','events':[$dentist}]}"))
+        assertEquals(listOf("a"), busyChecks(listOf(event), listOf("a", "b"), week).map { it.text("userId") })
+        val free = listOf(json("{'userId':'a','events':[$dentist,'free':true}]}"))
+        assertTrue(busyChecks(listOf(event), listOf("a"), free).isEmpty())
+    }
+
+    private fun form(kind: String = "shift") =
+        PlanForm(kind, "c1", monday.atPlanHour(8), monday.atPlanHour(16), title = "Fit kitchen")
+
+    @Test
+    fun aCrewBringsItsPeopleAndTakesTheOnesBeforeItAway() {
+        val around = PlanAround(json("{'calendars':[],'people':[],'places':[],'travel':[],'bookables':[],'crews':[" +
+            "{'id':'x','members':['a','b'],'leadUserId':'a','bookableIds':['van']}," +
+            "{'id':'y','members':['c'],'leadUserId':'','bookableIds':[]}]}"))
+        val first = around.withCrew(form().copy(attendees = listOf("z")), "x")
+        assertEquals(listOf("a", "b", "z"), first.attendees)
+        assertEquals("a", first.lead)
+        assertEquals(listOf("van"), first.bookables)
+        val second = around.withCrew(first, "y")
+        assertEquals(listOf("c", "z"), second.attendees)
+        assertTrue(second.bookables.isEmpty())
+    }
+
+    @Test
+    fun saysWhatIsStillMissing() {
+        assertNull(planProblem(form(), false))
+        assertEquals("title", planProblem(form().copy(title = " "), false))
+        assertEquals("time", planProblem(form().copy(end = monday.atPlanHour(8)), false))
+        assertEquals("travel", planProblem(form().copy(there = PlanTravel(on = true, minutes = "0")), false))
+        assertNull("travel only counts where it is asked for",
+            planProblem(form("event").copy(there = PlanTravel(on = true, minutes = "0")), false))
+        val weekly = form().repeat.copy(every = "week")
+        assertNull(planProblem(form().copy(repeat = weekly), false))
+        assertEquals("repeat", planProblem(form().copy(repeat = weekly.copy(days = emptyList())), false))
+        assertEquals("repeat", planProblem(form().copy(repeat = weekly.copy(until = "2026-12-07")), false))
+        assertEquals("other", planProblem(form().copy(headcount = "two"), false))
+    }
+
+    @Test
+    fun sendsWhatThatKindHasAndOnlyWhatChanged() {
+        val body = planBody(form().copy(attendees = listOf("a"), headcount = "2", lead = "a"), false, true)
+        assertEquals("2", body.get("headcount").toString())
+        assertTrue(body.getBoolean("draft"))
+        val own = planBody(form("block").copy(attendees = listOf("a"), headcount = "2"), true, true)
+        assertEquals("nobody else on one's own calendar", 0, own.getJSONArray("attendees").length())
+        assertTrue(own.isNull("headcount"))
+        assertFalse(own.has("draft"))
+        assertEquals(0, planPatch(form(), form(), false, "one", false).length())
+        val moved = planPatch(form(), form().withStart(monday.atPlanHour(9)), false, "following", false)
+        assertEquals(setOf("start", "end", "scope"), moved.keys().asSequence().toSet())
+        assertEquals("the length is kept", at(17), moved.getString("end"))
+    }
+
+    @Test
+    fun aRepeatOnItsOwnDayFollowsANewStart() {
+        val repeat = PlanRepeat(every = "week", days = listOf("mon"), until = "2027-01-31")
+        assertEquals(listOf("tue"), form().copy(repeat = repeat).withStart(monday.plusPlanDays(1).atPlanHour(8)).repeat.days)
+        val both = repeat.copy(days = listOf("mon", "thu"))
+        assertEquals(both.days, form().copy(repeat = both).withStart(monday.plusPlanDays(1).atPlanHour(8)).repeat.days)
+    }
+
+    @Test
+    fun theBellOpensTheShiftOrTheCalendar() {
+        assertEquals("/calendar/events/e1", alertDestination(json("{'kind':'calendar_shift','calendarShift':{'eventId':'e1'}}")))
+        assertEquals("/calendar", alertDestination(json("{'kind':'calendar_shift','calendarShift':{'eventId':null}}")))
+    }
+
+    @Test
+    fun knowsTheWorkingTimeLeftToday() {
+        val entry = planEntry(shift("e1", 9, 12, "'me'"), "me", now)!!
+        assertEquals(5 * 60, freeMinutesOn(listOf(entry), hours, monday, now))
+        assertNull("not a working day", freeMinutesOn(listOf(entry), hours, monday.plusPlanDays(5), now))
+    }
+}

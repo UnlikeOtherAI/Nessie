@@ -423,7 +423,7 @@ const TaskDialogEditor = ({
               <TaskEvalsSection canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               <TaskDependenciesSection boardId={hierarchy.boardId} canEdit={canEdit} task={task} />
               {record && !presentation.isFetching ? <TaskClientConversationLine task={record} /> : null}
-              <PlannedEvents start={{ task: { id: task.id, title: task.title ?? '' } }} thing={{ task: task.id }} />
+              <PlannedEvents start={{ task: { id: task.id, title: task.title ?? '' }, title: task.title ?? '' }} thing={{ task: task.id }} />
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               <RelatedPanel groups={['ticket.presented_in']} seed={{ kind: 'ticket', id: task.id }} />
               {task.type?.role === 'epic' ? (

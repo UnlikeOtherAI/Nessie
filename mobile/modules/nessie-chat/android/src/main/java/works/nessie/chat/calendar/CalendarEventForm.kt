@@ -25,6 +25,8 @@ internal data class PlanTicket(val id: String, val title: String)
 internal data class PlanCustomer(val provider: String, val teamId: String, val objectId: String, val recordId: String) {
     val json: JSONObject get() = JSONObject().put("provider", provider).put("teamId", teamId)
         .put("objectId", objectId).put("recordId", recordId)
+    /** The record as `calendar/linked` asks for it. */
+    val key get() = "$provider:${segment(objectId)}:${segment(recordId)}"
     val address get() = "/comms/records/${segment(provider)}/${segment(teamId)}/${segment(objectId)}/${segment(recordId)}"
 
     companion object {
@@ -257,8 +259,6 @@ internal fun planProblem(form: PlanForm, personal: Boolean): String? {
         else -> null
     }
 }
-
-private operator fun IntRange.contains(value: Int?): Boolean = value != null && value >= first && value <= last
 
 /** Everything the form says, as a new event. */
 internal fun planBody(form: PlanForm, personal: Boolean, draft: Boolean): JSONObject {

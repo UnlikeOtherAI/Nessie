@@ -22,12 +22,13 @@ internal fun readPlanSetup(session: PageSession, version: Int): Read<JSONObject>
  *
  * [key] and [value] are the thing as the server asks for it, [start] what an
  * event planned from here already knows. [own] lets somebody who does not
- * plan the team's shifts set aside time of their own for it.
+ * plan the team's shifts set aside time of their own for it. [open] is for a
+ * sheet, which has to close before another screen opens.
  */
 @Composable
 internal fun PlannedEvents(
     session: PageSession, key: String, value: String, version: Int = 0, own: Boolean = false,
-    start: (PlanForm, PlanAround) -> PlanForm,
+    open: (String) -> Unit = session::open, start: (PlanForm, PlanAround) -> PlanForm,
 ) {
     val actions = rememberActions()
     val clock = remember(session.copy) { PlanClock(session) }
@@ -63,7 +64,7 @@ internal fun PlannedEvents(
             read.value == null -> NessieSpinner(label = session.plan("loading"))
             entries.isEmpty() -> PageNote(session.plan(if (past) "planned.none.past" else "planned.none.ahead"))
         }
-        entries.forEach { entry -> PlanRow(session, clock, entry, null, people) { session.open(it.address!!) } }
+        entries.forEach { entry -> PlanRow(session, clock, entry, null, people) { it.address?.let(open) } }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (cursor.isNotEmpty()) PageButton(session.plan("planned.more"), actions.busy == null) {
             actions.submit("more", session.plan("error")) {
