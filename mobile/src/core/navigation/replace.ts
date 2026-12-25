@@ -8,6 +8,15 @@ const RESERVED = 'directory(?:/|$)|security(?:/|$)|shared-boards(?:/|$)'
 const TABS = 'board|backlog|insights|docs|dashboards|settings'
 const PROJECT_TAB = new RegExp(`^/projects/(?!${RESERVED})([^/]+)(?:/(?:${TABS}))?$`)
 
+/** The link of a board-source alert only finds the source's board: Back must not return to it and be sent on again. */
+const SOURCE_LINK = /^\/projects\/([^/]+)\/settings$/
+const SETTINGS = /^\/projects\/([^/]+)\/(?:boards\/[^/]+\/)?settings$/
+const answersSourceLink = (current: string, target: string): boolean => {
+  const project = SOURCE_LINK.exec(pathnameOf(current))?.[1]
+  return project !== undefined && new URLSearchParams(queryOf(current)).get('section') === 'sources'
+    && project === SETTINGS.exec(pathnameOf(target))?.[1]
+}
+
 const projectsReplace = (from: string, target: string, layout: CoreLayout): boolean => {
   const section = projectsSectionForLayout(pathnameOf(target), layout.besideList)
   if (!section || !projectsSectionForLayout(from, layout.besideList)
@@ -33,5 +42,5 @@ export const replacesEntry = (current: string, target: string, layout: CoreLayou
   if (familySectionOf(from) !== null) return same && isNativeFamilyAddress(target) !== null
   const dev = devSectionForLayout(from, layout.besideList)
   if (dev !== null) return same && nativeDevQueryAllowed(dev, queryOf(target))
-  return projectsReplace(from, target, layout)
+  return answersSourceLink(current, target) || projectsReplace(from, target, layout)
 }

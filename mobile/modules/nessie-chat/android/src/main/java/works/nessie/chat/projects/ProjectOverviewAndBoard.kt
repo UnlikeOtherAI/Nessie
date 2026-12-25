@@ -18,6 +18,10 @@ private data class ProjectOverviewData(
 
 private enum class OverviewPart { Boards, Dashboards, Tasks, Readiness }
 
+/**
+ * `/projects/:projectId` — the project's overview. `?task=` opens that ticket's sheet over it, and closing
+ * the sheet leaves the overview.
+ */
 @Composable
 internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
     val actions = rememberActions()
@@ -198,4 +202,70 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
             }
         }
     }
+    ProjectOverviewTicket(session, projectId, read.value, actions::refresh)
+}
+
+/** The ticket the address asks for, over the overview, and a new ticket of its epic. */
+@Composable
+private fun ProjectOverviewTicket(
+    session: PageSession, projectId: String, data: ProjectOverviewData?, refresh: () -> Unit,
+) {
+    val requested = session.uri.getQueryParameter("task").orEmpty()
+    var activeTaskId by remember(projectId) { mutableStateOf<String?>(requested.ifEmpty { null }) }
+    var creatingInEpic by remember(projectId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(requested) { if (requested.isNotEmpty()) activeTaskId = requested }
+
+    /** The address follows the sheet, so a link to the same ticket opens it again. */
+    fun show(id: String?) {
+        if (id == activeTaskId) return
+        activeTaskId = id
+        session.open(projPath(projectId) + id?.let { "?task=${segment(it)}" }.orEmpty())
+        if (id == null) refresh()
+    }
+
+    activeTaskId?.let { taskId ->
+        // The server says who may change the ticket.
+        ProjectTicketSheet(
+            session = session, projectId = projectId, boardId = "", columns = emptyList(),
+            taskId = taskId, canWrite = true,
+            onClose = { show(null) },
+            onOpenTicket = { id, project ->
+                if (project.isEmpty() || project == projectId) {
+                    show(id)
+                } else {
+                    show(null)
+                    session.open("${projPath(project, "board")}?task=${segment(id)}")
+                }
+            },
+            onOpenRoute = session::open,
+            onCreateInEpic = { epic ->
+                // A ticket made inside an epic opens its own sheet once the epic's has closed.
+                show(null)
+                creatingInEpic = epic
+            },
+            onDependenciesChanged = refresh,
+            onSaved = { show(null) },
+        )
+    }
+    creatingInEpic?.let { epic ->
+        val board = data?.boardOf(epic)
+        ProjectTicketSheet(
+            session = session, projectId = projectId, boardId = board?.id.orEmpty(),
+            columns = board?.rows("columns").orEmpty(), taskId = null, canWrite = true,
+            onClose = { creatingInEpic = null },
+            inEpic = epic,
+            onSaved = {
+                creatingInEpic = null
+                refresh()
+            },
+        )
+    }
+}
+
+/** The board a new ticket of this epic belongs on: the epic's own, else the project's default board. */
+private fun ProjectOverviewData.boardOf(epic: String): JSONObject? {
+    val task = tasks.firstOrNull { it.id == epic }
+    val placed = task?.obj("boardPlacement")?.text("boardId").orEmpty().ifEmpty { task?.text("boardId").orEmpty() }
+    return boards.firstOrNull { it.id == placed } ?: boards.firstOrNull { it.optBoolean("isDefault") }
+        ?: boards.firstOrNull()
 }

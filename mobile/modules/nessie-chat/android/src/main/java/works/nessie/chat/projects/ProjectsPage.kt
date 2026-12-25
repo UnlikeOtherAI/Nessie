@@ -144,9 +144,10 @@ internal fun ProjectSectionTabs(session: PageSession, projectId: String, active:
 internal fun ProjectsPage(session: PageSession) {
     val parts = session.uri.pathSegments
     if (parts.firstOrNull() != "projects") return
-    // A board's filters are its query: changing one keeps the screen and what it has read.
-    val board = parts.size == 3 && parts[2] == "board"
-    key(session.route.owner, if (board) session.uri.path else session.route.address) {
+    // A board's filters and the ticket open over a board or an overview are its query: changing one keeps
+    // the screen and what it has read.
+    val keeps = parts.size == 3 && parts[2] == "board" || parts.size == 2 && parts[1] != "directory"
+    key(session.route.owner, if (keeps) session.uri.path else session.route.address) {
         when {
             parts.size == 1 -> ProjectsMenuPage(session)
             parts.size == 2 && parts[1] == "directory" -> ProjectsDirectoryPage(session)
@@ -162,7 +163,14 @@ internal fun ProjectsPage(session: PageSession) {
             parts.size == 4 && parts[2] == "dashboards" -> ProjectDashboardDetailPage(session, parts[1], parts[3])
             (parts.size == 5 || parts.size == 7) && parts[2] == "dashboards" && parts[4] == "designer" ->
                 ProjectDashboardDetailPage(session, parts[1], parts[3], parts.drop(4))
-            parts.size == 3 && parts[2] == "settings" -> ProjectSettingsPage(session, parts[1])
+            parts.size == 3 && parts[2] == "settings" -> {
+                val source = session.uri.getQueryParameter("source").orEmpty()
+                if (session.uri.getQueryParameter("section") == "sources" && source.isNotEmpty()) {
+                    ProjectSourceLinkPage(session, parts[1], source)
+                } else {
+                    ProjectSettingsPage(session, parts[1])
+                }
+            }
             parts.size == 5 && parts[2] == "boards" && parts[4] == "settings" ->
                 ProjectBoardSettingsPage(session, parts[1], parts[3])
             parts.size >= 4 && parts[2] == "docs" && parts[3] == "tables" -> {

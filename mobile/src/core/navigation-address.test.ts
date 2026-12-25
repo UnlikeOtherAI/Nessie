@@ -117,6 +117,28 @@ test('a filter or a tab of the same screen replaces it, another record does not'
   assert.equal(replacesEntry('/channels/new', room(1), ANDROID_PHONE), true)
 })
 
+test('the link of a board-source alert is replaced by the settings of the board it finds', () => {
+  const link = '/projects/p1/settings?section=sources&source=s1'
+  const board = '/projects/p1/boards/b1/settings?tab=sources&source=s1'
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    assert.equal(resolveAddress(link, layout)?.address, link)
+    assert.equal(resolveAddress(board, layout)?.address, board)
+    assert.equal(canonicalAddress('/projects/p1/settings?section=sources', layout),
+      '/projects/p1/settings?section=boards')
+    assert.equal(replacesEntry(link, board, layout), true)
+    assert.equal(replacesEntry(link, '/projects/p1/settings?section=boards', layout), true)
+    assert.equal(replacesEntry(link, '/projects/p2/boards/b1/settings?tab=sources', layout), false)
+    // From the Boards section it is a screen of its own, and Back returns to the section.
+    assert.equal(replacesEntry('/projects/p1/settings?section=boards', board, layout), false)
+  }
+})
+
+test('a ticket closed over a project overview leaves the overview in its place', () => {
+  assert.equal(replacesEntry('/projects/p1?task=t1', '/projects/p1', IPHONE), true)
+  assert.equal(replacesEntry('/projects/p1?task=t1', '/projects/p1?task=t2', ANDROID_PHONE), true)
+  assert.equal(replacesEntry('/projects/p1?task=t1', '/projects/p2/board?task=t2', IPHONE), false)
+})
+
 test('what a list asks to create becomes an address, and an unknown wish does not', () => {
   assert.equal(creationAddress('message'), '/channels/new')
   assert.equal(creationAddress('ticket'), '/compose/ticket')

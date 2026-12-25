@@ -18,8 +18,7 @@ struct ProjectsPage: View {
         ClientsUnavailableView()
       }
     }
-    // A board's filters are its query: changing one keeps the screen and what it has read.
-    .id(ProjectsRoute(path: path)?.section == .board ? ChatPath.pathname(path) : path)
+    .id(identity)
     .id(ObjectIdentifier(api.drafts))
     .environment(\.nativeClientsPageVisible, visible)
     .onAppear { visible = true }
@@ -27,6 +26,15 @@ struct ProjectsPage: View {
     .tint(palette.link)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("nessie.native.projects")
+  }
+
+  /// A board's filters and the ticket open over a board or an overview are its query: changing one keeps
+  /// the screen and what it has read.
+  private var identity: String {
+    switch ProjectsRoute(path: path)?.section {
+    case .board, .overview: return ChatPath.pathname(path)
+    default: return path
+    }
   }
 
   private func navigate(_ destination: String) {
@@ -53,7 +61,8 @@ struct ProjectsPage: View {
     case .securityFinding:
       ProjectSecurityFindingPage(api: api, projectID: route.value(2), findingID: route.value(4), navigate: navigate)
     case .overview:
-      ProjectOverviewPage(api: api, projectID: route.projectID, navigate: navigate)
+      ProjectOverviewPage(
+        api: api, projectID: route.projectID, requestedTask: route.query["task"] ?? "", navigate: navigate)
     case .board:
       ProjectBoardPage(
         api: api, projectID: route.projectID, requested: TicketBoardAddress(query: route.query),
@@ -76,9 +85,13 @@ struct ProjectsPage: View {
     case .dashboard:
       ProjectDashboardDetailPage(api: api, route: route, navigate: navigate)
     case .settings:
-      ProjectSettingsNativePage(
-        api: api, projectID: route.projectID, initialSection: route.query["section"] ?? "general",
-        createsBoard: route.query["create"] == "board", navigate: navigate)
+      if route.query["section"] == "sources", let source = route.query["source"], !source.isEmpty {
+        ProjectSourceLinkPage(api: api, projectID: route.projectID, sourceID: source, navigate: navigate)
+      } else {
+        ProjectSettingsNativePage(
+          api: api, projectID: route.projectID, initialSection: route.query["section"] ?? "general",
+          createsBoard: route.query["create"] == "board", navigate: navigate)
+      }
     case .boardSettings:
       ProjectBoardSettingsPage(
         api: api, projectID: route.projectID, boardID: route.value(3),
