@@ -96,7 +96,7 @@ private struct AutoTriggerMoreReads: ViewModifier {
 extension AutoTriggerModel {
   /// The whole sheet: who and what, then what the type needs, then how it is saved.
   func items(close: @escaping () -> Void) -> [AutoItem] {
-    if form.type == "webhook", form.webhook.source == "sentry", let epicRoute, let route = route(epicRoute) {
+    if form.type == "webhook", form.webhook.source == "sentry", let epicRoute, let route = self.route(epicRoute) {
       return epicPicker(epicRoute, route["epicId"].text)
     }
     var items = head

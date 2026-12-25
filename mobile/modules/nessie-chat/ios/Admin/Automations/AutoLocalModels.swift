@@ -90,7 +90,7 @@ import SwiftUI
       ]
     }
     guard hosts != nil else { return [.loading("local-loading")] }
-    guard let host = host(hostID) else {
+    guard let host = self.host(hostID) else {
       return [.empty("local-empty", adminText("taskSets.detail.processorUnavailable"))]
     }
     let revoked = host["status"].text == "revoked"
@@ -129,7 +129,7 @@ import SwiftUI
   }
 
   func sheet(_ session: AdminSession, hostID: String) -> AutoSheet? {
-    guard disconnecting, let host = host(hostID), host["status"].text != "revoked" else { return nil }
+    guard disconnecting, let host = self.host(hostID), host["status"].text != "revoked" else { return nil }
     let close: () -> Void = { [weak self] in
       if self?.busy == false { self?.disconnecting = false }
     }

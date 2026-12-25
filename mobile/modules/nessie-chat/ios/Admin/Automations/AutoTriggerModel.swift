@@ -233,7 +233,7 @@ import SwiftUI
       + (epicText.isEmpty ? "" : "&query=" + Auto.query(epicText.trimmingCharacters(in: .whitespaces)))
   }
   var epicPath: String? {
-    guard let epicRoute, let route = route(epicRoute), !route["epicId"].text.isEmpty else { return nil }
+    guard let epicRoute, let route = self.route(epicRoute), !route["epicId"].text.isEmpty else { return nil }
     return "/api/v1/tasks/" + Auto.segment(route["epicId"].text)
   }
 

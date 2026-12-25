@@ -87,7 +87,7 @@ struct AutoTriggerTarget {
     if !agentID.isEmpty {
       let name = Auto.filled(agent(agentID)?["name"].text) ?? trigger["agentName"].text
       if name.isEmpty { return adminText("triggers.target.agent", ["id": String(agentID.prefix(8))]) }
-      guard let channel = channel(trigger["targetChannelId"].text) else { return name }
+      guard let channel = self.channel(trigger["targetChannelId"].text) else { return name }
       return adminText("triggers.target.agentInChannel", ["agent": name, "channel": Self.channelName(channel)])
     }
     let workflow = trigger["workflowInstallationId"].text

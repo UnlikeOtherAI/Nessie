@@ -60,7 +60,7 @@ import Foundation
     let board = trigger["config"]["boardId"].text
     let config = trigger["config"]
     let named = !config["folderPageId"].text.isEmpty || !config["pageIds"].items.isEmpty
-    let spacePath = spacePath(trigger)
+    let spacePath = self.spacePath(trigger)
     async let first: Void = boards.load(session, boardsPath)
     async let second: Void = types.load(
       session, board.isEmpty ? nil : boardsPath.map { $0 + "/" + Auto.segment(board) + "/types" })

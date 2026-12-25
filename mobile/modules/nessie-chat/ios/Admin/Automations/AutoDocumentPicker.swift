@@ -65,7 +65,7 @@ import SwiftUI
     }
     guard !current.isEmpty else { return items }
     if let pending = pages.state(session, failed, prefix: prefix + "pages-") { return items + pending }
-    let options = options(current)
+    let options = self.options(current)
     if disabled {
       items.append(.row(prefix + "document", label, detail: options.first { $0.id == selected }?["title"].text))
       return items
