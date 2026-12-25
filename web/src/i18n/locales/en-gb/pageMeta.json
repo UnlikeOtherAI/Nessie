@@ -487,6 +487,21 @@
       "navLabel": "Use Nessie from Claude",
       "title": "Use Nessie from Claude",
       "summary": "Connect Claude to Nessie, choose what it may do, ask it about your team’s work and have it create a ticket."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Plan work on a board",
+      "title": "Plan work on a board and hand a ticket to an agent",
+      "summary": "Create a project and a board, add three tickets, move one, and have an agent work another."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Share your documents",
+      "title": "Put your documents where the team and agents can use them",
+      "summary": "Create a shared space, add a page and a file, let a colleague and an agent in, and ask a question."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automate with a workflow",
+      "title": "Automate a routine with a workflow",
+      "summary": "Draw a two-step workflow that reads a web page and has an agent summarise it, then test and run it."
     }
   }
 }

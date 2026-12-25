@@ -45,8 +45,11 @@ import { FirstAgentTutorialPage } from './first-agent-tutorial'
 import { FirstBooksTutorialPage } from './first-books-tutorial'
 import { FirstCustomerTutorialPage } from './first-customer-tutorial'
 import { FirstInvoiceTutorialPage } from './first-invoice-tutorial'
+import { FirstKnowledgeSpaceTutorialPage } from './first-knowledge-space-tutorial'
 import { FirstNewsletterTutorialPage } from './first-newsletter-tutorial'
 import { FirstOutreachTutorialPage } from './first-outreach-tutorial'
+import { FirstProjectTutorialPage } from './first-project-tutorial'
+import { FirstWorkflowTutorialPage } from './first-workflow-tutorial'
 import { FolderSyncPage } from './folder-sync'
 import { GoogleWorkspaceGuidePage } from './google-workspace-guide'
 import { InboxGuidePage } from './inbox-guide'
@@ -77,6 +80,9 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/first-agent', 'firstAgentTutorial', FirstAgentTutorialPage, 'tutorials'),
   docsGuide('/docs/scheduled-agent', 'scheduledAgentTutorial', ScheduledAgentTutorialPage, 'tutorials'),
   docsGuide('/docs/agent-approvals', 'agentApprovalsTutorial', AgentApprovalsTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-project', 'firstProjectTutorial', FirstProjectTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-knowledge-space', 'firstKnowledgeSpaceTutorial', FirstKnowledgeSpaceTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-workflow', 'firstWorkflowTutorial', FirstWorkflowTutorialPage, 'tutorials'),
   docsGuide('/docs/first-customer', 'firstCustomerTutorial', FirstCustomerTutorialPage, 'tutorials'),
   docsGuide('/docs/first-outreach', 'firstOutreachTutorial', FirstOutreachTutorialPage, 'tutorials'),
   docsGuide('/docs/first-newsletter', 'firstNewsletterTutorial', FirstNewsletterTutorialPage, 'tutorials'),
