@@ -39,7 +39,7 @@ An outbound authenticated connection supports visible browser control and exact
 device selection without an executor. Research prefers a ready personal Kelpie;
 an available on-device model may collect bounded facts asynchronously and resume
 the originating conversation. Availability, pause, cancellation and source/team
-privacy remain explicit. See the [implementation plan](plans/2026-10-11-kelpie-account-connect.md)
+privacy remain explicit. See the implementation plan
 and [connectivity contract](standards/kelpie-connectivity.md) for delivery status.
 
 Kelpie also supplies a reusable native SDK with its complete browser UI, tabs,
@@ -58,16 +58,16 @@ live Mailboxes surface. Customer records use the existing DeepCRM headless
 service, linked automatically to the selected UOA team through one customer UI;
 Nessie does not create a competing CRM store. Existing Tasks, agents, documents,
 dashboards and navigation remain the owning systems. The
-[Clients plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
+Clients plan records the inspected Respond.io
 workflow, interface, integration boundaries and delivery gates. This is planned
 work, not a claim that the section or DeepCRM bridge has shipped.
 The Clients menu has standalone Dashboard, Businesses, Locations and Channels
 items. Inbox and Contacts are disclosure sections; Mailboxes is a section of
 its own, one row per mailbox the reader has connected. Knowledge and agent tools stay in their existing homes.
-The [completed rich profile brief](done/2026-09-30-rich-client-profiles.md) records the shared
+The completed rich profile brief records the shared
 CRM editor for native business/location structures, affiliations, hours, financial
 observations, addresses, socials and custom schemas, preserving provider authority.
-The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
+The navigation review records the
 user-job audit, independent reviews and their concrete corrections.
 
 Customer services let a channel manager define a typed job that runs separately
@@ -92,7 +92,7 @@ team. [Record watches](standards/crm-record-watches.md) defines the contract.
 
 ## Knowledge-work cooperation direction (2026-09-28)
 
-The [cooperation plan](plans/2026-09-28-outcome-led-agent-cooperation.md)
+The cooperation plan
 extends designed specialists and temporary workers to general outcome-led
 work, with admin-curated model profiles and a default Delivery Manager when
 no suitable lead exists. Review a new team's concrete setup, access/action
@@ -147,7 +147,7 @@ profiles, organisation and team membership, and invitations.
   identity rows, and gets the same remedy: an API-backed refactor and a data
   migration, never a compatibility copy. A local install with no IdP keeps one
   unbound organisation (`externalOrgId` null). Model and migration:
-  [plans/2026-08-15-uoa-org-tenancy.md](./plans/2026-08-15-uoa-org-tenancy.md).
+  plans/2026-08-15-uoa-org-tenancy.md.
 - Server-side reuse of SSO responses is limited to a bounded in-memory,
   non-authoritative performance cache; it must honour SSO revocation and
   freshness requirements.
@@ -173,7 +173,7 @@ recoverable through hybrid retrieval, and ordinary work/corrections drive
 evidence-grounded learning. Keep checklists; replace the recording-first routine
 UX with natural-language procedure distillation. Implementation, privacy gates
 and the Nessie/deep.agent boundary are specified in the
-[agent documents and learning plan](plans/2026-09-08-agent-documents-and-learning.md).
+agent documents and learning plan.
 This is planned work, not a claim that the learning loop has shipped.
 
 ## Executor sharing (2026-09-25)
@@ -198,7 +198,7 @@ and the [native verification matrix](plans/2026-09-26-existing-coding-sessions/v
 
 ## Personal ChatGPT agents direction (2026-10-13)
 
-The approved [executor ChatGPT plan](plans/2026-10-13-executor-chatgpt.md) moves
+The approved executor ChatGPT plan moves
 ChatGPT authentication and inference onto the person's computer for their private
 agents and sole-reader personal assistant. Team/shared agents cannot spend that
 personal allowance. OpenAI performs the cloud inference; Nessie adds no inference
@@ -226,7 +226,7 @@ executor or directly while Nessie Desktop runs on macOS, Windows or Linux.
 Administrators enable the capability for a person or team; the computer's
 custodian separately consents to processing that agent's input. Agent
 online/offline availability remains distinct from human identity and presence.
-The [local Ollama agents plan](plans/2026-09-20-local-ollama-agents/overview.md)
+The local Ollama agents plan
 defines the implementation, privacy boundaries, friendly automatic discovery,
 and decision-based UI inventory. This is planned work, with no automatic cloud
 fallback, and creates no UOA identity or membership copies.
@@ -250,7 +250,7 @@ roster, assign isolated work and resume automatically to review its results,
 including nested work and dependencies. Relationships, assignments and job
 supervision follow the [specialist-team standard](standards/specialist-teams.md).
 The
-[delegation review and requirements](plans/2026-09-28-agent-delegation-review.md)
+delegation review and requirements
 record the original audit and acceptance requirements; its implementation
 status distinguishes automated verification from remaining live-model evaluation.
 Temporary workers remain available to coordinators and invoked specialists:

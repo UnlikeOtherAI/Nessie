@@ -1,6 +1,6 @@
 # PR 4 — Screenshots from local apps: stored as files, seen by the model and the person
 
-Back to [overview](overview.md).
+Back to overview.
 
 Kelpie's screenshot of a real page is 0.1–0.9 MB and arrives three times in
 one MCP result (text JSON, image item, `structuredContent`); the executor's
@@ -142,7 +142,7 @@ arrive.
   400 fallback.
 - Live: Kelpie screenshot of a real site through the executor, described by
   the production model. **Not run in this PR.** It is step 7 of the live
-  acceptance run after all PRs merge ([verification.md](verification.md)).
+  acceptance run after all PRs merge (verification.md).
   Until then the chain is covered only in parts: the connector's
   `supportsVision` for `openai-compatible` in code, the images turn as a
   user-turn image part after the tool messages in the worker's suites, and

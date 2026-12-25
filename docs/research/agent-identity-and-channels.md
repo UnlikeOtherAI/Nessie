@@ -5,8 +5,8 @@ Agents are not just internal entities. They have real-world identity — email a
 This is a design brief, not a finalized spec. It captures the concept and maps out what needs to be designed.
 
 Related documents:
-- [Conversation Intelligence Platform § 10](../conversation-intelligence-platform.md#10-reference-plugin-implementation--twilio-voice) — Twilio VOIP: call flows, SIP trunking, transcription, recording, cost model
-- [../the-agents.md](../the-agents.md) — agent architecture and execution
+- Conversation Intelligence Platform § 10 — Twilio VOIP: call flows, SIP trunking, transcription, recording, cost model
+- ../the-agents.md — agent architecture and execution
 - [../agent-base-template.md](../agent-base-template.md) — universal agent contract
 
 ---

@@ -155,17 +155,17 @@ search or rendered comparison is claimed. No live mismatch count is available.
 
 ## Blocking producer handoff
 
-The [currentness correction](../reviews/2026-11-08-t04-currentness-correction.md)
+The currentness correction
 supersedes the prior tuple's read/refresh contract. The registered public
 `test:t3-session-import` gate includes real projection/history/window generation
 fences, unchanged-sequence resume rejection, V2 frozen-legacy mutation refusal
 and fresh legacy-54 backdated/equal-timestamp ordering. Its execution status is
 recorded separately; prior green counts do not qualify new source. Historical
 question codecs that erased mask markers now have a synthetically qualified
-[explicit unknown-value representation](../reviews/2026-11-08-t04-historical-privacy.md);
+explicit unknown-value representation;
 real source admission and all-machine coverage remain open.
 
-Independent [T04 qualification](../reviews/2026-11-08-t04-retained-qualification.md)
+Independent T04 qualification
 now passes the real synthetic original-engine capture/privacy/replay/refresh
 gate and the normal generated package on Node 22. Public delivery is
 `0ec63c9d23ae44e12210d372ab200333ff1e9dca`; the private historical pin remains
@@ -207,7 +207,7 @@ P08–P09, P15–P17, P19, P22–P25, P28 and P36–P38 acceptance remains open.
 The original comparator verifies T3 observations only. The additional
 `compareThreeSources` compares independent native inventories and All/filter
 observations; neither result proves live coverage without real producers. Follow the
-[three-source acceptance criteria](../plans/2026-11-07-t3-coding-sessions/parity.md#three-source-acceptance)
+three-source acceptance criteria
 from Dev and computer Sessions at desktop and phone sizes. Compare the T3 filter
 against the original mobile selection without adding native rows or sorting
 either observation to hide differences. Independently verify native inventories
@@ -235,7 +235,7 @@ documented aggregate redaction. Inert attachment IDs/types/sizes/order remain,
 with byte delivery still independently unbound.
 
 The registered public importer gate adds `historical-questions.test.mjs` to its
-existing actual-engine destination/replay/cache/export/refresh cases. The [qualification receipt](../reviews/2026-11-08-t04-historical-privacy.md)
+existing actual-engine destination/replay/cache/export/refresh cases. The qualification receipt
 binds executed tests and exact source/output hashes; parser checks alone are not
 qualification. Currentness,
 source fingerprints, frozen-legacy behavior and original-human/physical-source

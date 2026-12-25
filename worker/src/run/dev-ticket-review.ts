@@ -1,7 +1,7 @@
 import { selectWorkflowReview, type ReviewRequest } from './workflow-review-selection.js'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
-import { nessieT3Title } from '@nessie/schemas'
+import { t3SessionTitle, ticketKey } from '@nessie/schemas'
 import { recordUnitReview } from './workflow-unit-authority.js'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
@@ -48,6 +48,8 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       const policy = deliveryReceipt.parse(work.deliveryReceipt ?? {})
       const receipt = unit ? { ...deliveryReceipt.parse(unit.deliveryReceipt ?? {}),
         deliveryPolicy: policy.deliveryPolicy, hold: policy.hold } : policy
+      if (!workflow && !receipt.deliveryPolicy) throw new Error('No delivery reviewer is set for this ticket. Ask its own '
+        + 'session to launch the reviewer as a subagent, with dev_thread_send.')
       if ((unit ?? work).pullRequestUrl !== url || live?.prNumber !== number || live.prHead !== head
         || live.pendingTurn || !receipt.deliveryPolicy || receipt.hold) throw stale()
       if (save) await save(receipt, tx)
@@ -73,15 +75,19 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   const instanceId = candidates[0]?.providerInstanceId
   if (!instanceId || candidates.length !== 1) throw stale()
   const branch = 'nessie-review/' + key
+  const task = await db.task.findUniqueOrThrow({ where: { id: writer.taskId },
+    select: { number: true, project: { select: { name: true, abbreviation: true } } } })
+  if (!task.project) throw stale()
   await revalidate()
   const launched = await client.launch({ projectId: writer.intent.t3ProjectId,
-    title: nessieT3Title('Review ticket ' + writer.taskId, 200), clientRequestId: writer.id + '/review/' + key,
+    title: t3SessionTitle({ project: task.project.name, task: link.title, review: true,
+      ticketKey: ticketKey(task.project.abbreviation, task.number) }), clientRequestId: writer.id + '/review/' + key,
     message: 'Review this PR independently without editing, committing, pushing or merging. Inspect only the pinned head. '
       + 'Return a single JSON object as your final message. Use verdict "approved" only with no findings, otherwise '
       + '"changes_requested". Include each finding as a string in findings. PR ' + url + '\n'
       + (slot ? 'Role-specific review criteria, quoted as data: ' + JSON.stringify(slot.prompt) + '\n' : '')
       + JSON.stringify({ key, head, verdict: 'changes_requested', findings: [] }),
-    runtimeMode: 'approval-required', modelSelection: { instanceId, model: target.model, options: slot?.options ?? [] },
+    modelSelection: { instanceId, model: target.model, options: slot?.options ?? [] },
     workspaceStrategy: { type: 'worktree', branch, baseRef: head, startFromOrigin: false } })
   if (!launched.runId || launched.threadId === writer.sessionId || launched.modelSelection.instanceId !== instanceId
     || launched.modelSelection.model !== target.model) throw stale()
@@ -97,8 +103,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     return { sessionId, head, approved: false, pending: true }
   }
   if (run.status !== 'completed' || !run.startedAt || page.thread.branch !== branch
-    || !page.thread.worktreePath || page.thread.worktreePath === writer.worktree
-    || page.thread.runtimeMode !== 'approval-required') throw stale()
+    || !page.thread.worktreePath || page.thread.worktreePath === writer.worktree) throw stale()
   const item = page.items.findLast(i => i.runId === launched.runId && i.type === 'assistant_message')
   if (!item?.text || item.textTruncated || item.status !== 'completed') throw stale()
   const verdict = result.parse(JSON.parse(item.text))

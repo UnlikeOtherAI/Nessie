@@ -1,9 +1,7 @@
 # Clients mailbox enrollment
 
 How an email address becomes a Clients channel, who may make it one, and what
-sharing a personal mailbox with the team moves. The product contract is
-[personal and team channels](../plans/2026-11-21-clients-channel-audience.md);
-the account-level mailbox rules stay in [connected mailboxes](connected-mailboxes.md).
+sharing a personal mailbox with the team moves. The account-level mailbox rules stay in [connected mailboxes](connected-mailboxes.md).
 
 ## Personal or Team
 

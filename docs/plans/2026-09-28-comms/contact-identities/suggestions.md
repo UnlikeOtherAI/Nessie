@@ -35,7 +35,7 @@ kind in the table's order — exact equality above a judgement — then newest
 Phone normalisation for a CRM value: strip spaces, dots, dashes and
 parentheses; `00` prefix becomes `+`; a value without `+` after that is
 refused (no country guessing). Two WhatsApp identities with the same number
-are one identity row ([identity model](identity-model.md) §5 unique), so
+are one identity row (identity model §5 unique), so
 `phone` is never identity-to-identity evidence; the same holds for email.
 
 ### 1.1 Exact name equality
@@ -46,7 +46,7 @@ evaluated deterministically. `AGENTS.md:162-177` forbids deciding meaning or
 intent by string rules; an equality check interprets nothing, and every case
 short of equality goes to the model (§6), never to a second string rule.
 
-`nameKey` is derived from `senderLabel` ([identity model](identity-model.md)
+`nameKey` is derived from `senderLabel` (identity model
 §1) by exactly this sequence, implemented once in
 `packages/team-admin/src/comms-contact-names.ts` and nowhere else:
 
@@ -87,7 +87,7 @@ under an origin (§6.3). Both facts fix where each evaluation can run.
 | A person opens a contact or a conversation's customer panel | `evaluateSuggestionsForContact(contactId)` inside the read, once per 60 s per (contact, viewer); enqueues the judge for identities with `judgedAt` null under the viewer's origin | The viewer | `crm_phone`/`crm_email` for DeepCRM and HubSpot; `model_judgement` |
 | A record link is created or changed | `evaluateSuggestionsForRecord(authorityId, recordId)`: the record's phone and email against every other contact's identities in the team | The linking person | `crm_phone`/`crm_email` |
 | An identity moves (merge, split, unmerge) | Re-key open rows and judgements ([merge](merge.md) §3); no new lookups | — | — |
-| Migration backfill | `backfillContactNames` then `evaluateSuggestionsForTeam(teamId)` once ([identity model](identity-model.md) §6) | Team token for HubSpot; inference only on a deployment that does not sign, else deferred to the on-demand trigger | as ingestion |
+| Migration backfill | `backfillContactNames` then `evaluateSuggestionsForTeam(teamId)` once (identity model §6) | Team token for HubSpot; inference only on a deployment that does not sign, else deferred to the on-demand trigger | as ingestion |
 
 Facade additions the evaluators need, on `CustomerProvider`
 (`customer-provider.ts:4-8`):
@@ -243,7 +243,7 @@ in scope for the waves. Its parts, each decided once:
 ### 6.1 The names it sees
 
 `CommsContactIdentity.senderLabel` is the sender name the provider reported,
-latest seen ([identity model](identity-model.md) §1). It is identity data as
+latest seen (identity model §1). It is identity data as
 the channel presented it — the same class of fact as `CommsMessage.authorLabel`
 (`schema.prisma:11058`) — not a profile: Nessie never edits it, never shows
 it over a linked record's name, and never writes it to the CRM. A linked
@@ -261,7 +261,7 @@ endpoint labels are as specified.
 Candidates come from a bounded nearest-neighbour search over name embeddings,
 following [embeddings](../../../standards/embeddings.md) exactly:
 
-- `CommsContactNameEmbedding` ([identity model](identity-model.md) §5) is a
+- `CommsContactNameEmbedding` (identity model §5) is a
   projection of `senderLabel`: it pins `contentHash` (sha256 of the
   NFC-normalised label) and `embeddingModel`, its column is
   `vector(EMBEDDING_DIMENSIONS)` (`packages/schemas/src/embedding.ts`), and it

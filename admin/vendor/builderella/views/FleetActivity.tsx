@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useEnvironments, useNow } from '../api/hooks';
 import { useActivity, useLive } from '../api/live';
 import type { EventRecord, FleetOverview, JobView, QueueView } from '../api/schemas';
 import { JobLink, MachineLink, Platform } from '../components/bits';
+import { CacheBadge } from '../components/OptimizationBits';
 import { Icon } from '../components/icons';
 import { MiniLoad } from '../components/LoadBar';
 import { Callout, Empty, FlagSummary, Ident, Loading, StatusBadge } from '../components/ui';
@@ -80,8 +81,9 @@ function Elapsed({ since, now }: { since: Since | null; now: number }) {
 /** Running jobs listed here; the rest are on the Jobs page. */
 export const NOW_SHOWN = 6;
 
-export function NowList({ rows }: { rows: AttemptRow[] }) {
+export function NowList({ rows, jobs }: { rows: AttemptRow[]; jobs?: JobView[] }) {
   const now = useNow(1000);
+  const jobById = useMemo(() => new Map((jobs ?? []).map((job) => [job.id, job])), [jobs]);
   if (rows.length === 0) {
     return (
       <Empty title="Nothing is running" icon="activity">
@@ -96,13 +98,17 @@ export function NowList({ rows }: { rows: AttemptRow[] }) {
         const status = phaseStatus(row.attempt.phase);
         const shown = row.accepted ? { ...status, precise: 'Accepted by the machine, starting' } : status;
         const launching = status.key === 'launching';
+        const job = jobById.get(row.attempt.job_id);
         return (
           <li key={row.attempt.attempt_id} className="row now-row">
             <span className="row-status">
               <StatusBadge status={shown} live />
             </span>
             <span className="row-main">
-              <JobLink id={row.attempt.job_id} recipe={row.attempt.recipe} />
+              <span className="chips">
+                <JobLink id={row.attempt.job_id} recipe={row.attempt.recipe} />
+                {job?.cache_status === 'uncached' ? <CacheBadge status={job.cache_status} compact /> : null}
+              </span>
               <span className="row-sub">
                 {row.attempt.project_name} on <MachineLink id={row.machineId} name={row.machineName} />
                 {row.attempt.uncertain ? <span className="text-warn"> · out of contact</span> : null}

@@ -9,6 +9,11 @@ export const conversationDeliveryWhere = {
   source: EXPLICIT_START_DELIVERY, payload: { path: ['kind'], equals: CHAT_START },
 } satisfies Prisma.AgentTriggerDeliveryWhereInput
 
+/** The same rule for a delivery already read. */
+export const isConversationDelivery = (delivery: { source: string | null; payload: unknown } | null | undefined) =>
+  delivery?.source === EXPLICIT_START_DELIVERY && typeof delivery.payload === 'object' && delivery.payload !== null
+    && 'kind' in delivery.payload && delivery.payload.kind === CHAT_START
+
 // Ingress is checked only while issuing the delivery. The delivery outlives queue retention.
 const findConversationMessageAdmission = async (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext,

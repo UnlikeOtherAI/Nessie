@@ -1,9 +1,5 @@
 # Provider-linked calls + ringing
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md) so
-it is read when the work touches calls rather than loaded into every session.
-`AGENTS.md` → "Architecture" carries the one-line summary and points here;
-**this file is the rule.**
 
 Calls are provider links, never an embedded Jitsi media surface: an owner or
 admin selects each target team's Google Meet, Jitsi, or (when Microsoft
@@ -49,7 +45,6 @@ and `MICROSOFT_ACCOUNT_AMBIGUOUS`; a Graph refusal (a personal account
 included) is `TEAMS_LINK_FAILED`. The call dialog's button for each opens the
 Microsoft 365 page.
 
-Spec: [docs/plans/2026-08-30-meet-call-links-and-ringing/overview.md](../plans/2026-08-30-meet-call-links-and-ringing/overview.md).
 This is the calling of *people into meetings*; calling the Personal Assistant
 by voice is a different subsystem —
 [docs/standards/voice-calling.md](voice-calling.md).

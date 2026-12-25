@@ -9,7 +9,7 @@ whose response wire was not captured.
 ## Routes and entry points
 
 The corpus pins the three routes from the
-[reviewed reliability plan](../plans/2026-10-28-agent-reliability-and-skills/overview.md).
+reviewed reliability plan.
 No provider, model or service substitution is allowed.
 
 | Compiled connector | Ledger service | Model |

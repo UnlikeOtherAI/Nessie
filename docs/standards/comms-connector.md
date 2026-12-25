@@ -1,9 +1,5 @@
 # Individual Communications Connector
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
-so it is read when the work touches this area rather than loaded into every
-session. `AGENTS.md` carries the one-line invariant and points here; **this
-file is the rule**.
 
 - The Individual Communications Connector wires per-user OAuth connections
   (Slack, Gmail, and Microsoft Outlook mail live) into
@@ -24,9 +20,6 @@ file is the rule**.
   `docs/plans/2026-07-21-individual-communications-connector.md`.
 
 ## Detail
-
-Moved verbatim out of the former `AGENTS.md` → "Individual Communications Connector".
-
 
 Core rules (adapter registry wired only via `@nessie/comms-providers`
 `registerCommsConnectorsFromEnv` from `NESSIE_COMMS_*` env at API + worker
@@ -113,8 +106,7 @@ Additional facts:
   Slack integration pages (`/admin/apps/integrations/<slug>`) start the same
   sign-ins. Google setup now links to Personal → Google (`/settings/google`),
   whose account detail reuses the shared account surface; see
-  [Google Workspace](google-workspace.md). Authoritative spec:
-  [docs/plans/2026-07-21-individual-communications-connector.md](../plans/2026-07-21-individual-communications-connector.md).
+  [Google Workspace](google-workspace.md).
 
 ### Posting to Slack
 
@@ -175,7 +167,4 @@ closed at one credential chokepoint. The rules — granted-not-requested
 scopes, identity from the OIDC `id_token`, 403 classified by machine
 reason, all-of capability checks, local blocks, bound OAuth state, the
 content-bound send approval and its standing grants — live in
-[docs/google-workspace.md](../google-workspace.md), with the invariant
-itself in [docs/standards/google-workspace.md](google-workspace.md).
-Plan and phasing:
-[docs/plans/2026-08-31-google-workspace-email-calendar.md](../plans/2026-08-31-google-workspace-email-calendar.md).
+[docs/standards/google-workspace.md](google-workspace.md).

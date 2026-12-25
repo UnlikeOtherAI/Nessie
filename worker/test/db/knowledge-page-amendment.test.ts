@@ -249,6 +249,9 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       title: 'Public launch decisions', body: '<p>Public baseline: orbital launch on Thursday.</p>',
       authorId: scope.userId, authorType: 'user', createdBy: scope.userId })
     const cleanBase = clean.latestVersion!.id
+    const unpublished = await dispatchKbTool('kb_page_read', { pageId: clean.id, publishedOnly: true },
+      { ...context, consumedSources: createConsumedSourceSink() }, 'kb_page_read')
+    assert.match(unpublished!.output, /never been published\. Read it without publishedOnly/)
     await provider.publishPage({ actorUserId: scope.userId, organizationId: scope.organizationId,
       pageId: clean.id, expectedVersionId: cleanBase })
     await scheduled.invoke('kb_draft_write', { pageId: clean.id, baseVersionId: cleanBase,

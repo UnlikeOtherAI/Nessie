@@ -6,7 +6,7 @@ A merge says two contacts in one team are one person. It moves the merged
 contact's identities and, where possible, its record link onto the survivor,
 leaves the merged contact as a redirect, and records enough to undo it.
 Conversations are not touched: they reach the contact through their streams
-([identity model](identity-model.md) §3), so they follow the identities.
+(identity model §3), so they follow the identities.
 
 Nothing about permissions moves. A merge never widens who may read a
 conversation, because reading is decided by endpoint visibility
@@ -142,7 +142,7 @@ says). A `merge_duplicate` revocation is recorded as the merge's
 - `GET /api/comms/contacts/:id` on a merged contact answers
   `{ status: 'merged', survivorId }` after checking the survivor is visible;
   the admin replaces the route with the survivor's. Old links keep working
-  ([architecture](../architecture.md) §2: "a deliberate merge retains audited
+  (architecture §2: "a deliberate merge retains audited
   redirects, checked against current access").
 - Every list excludes rows with `mergedIntoId` set.
 - A CRM record that DeepCRM has merged answers `crm_record_get` with the

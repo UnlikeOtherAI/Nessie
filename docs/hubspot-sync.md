@@ -34,6 +34,6 @@ sign-in required and **Just you** selected. The review was cancelled before an
 account or grant was created. This verifies discovery and the connection doorway,
 not OAuth completion or a tool invocation.
 
-The [retired design](done/2026-11-04-hubspot-sync.md) and
-[retired checks](done/2026-11-04-hubspot-sync-testing.md) preserve the old
+The retired design and
+retired checks preserve the old
 implementation's context. Current verification is [here](testing/hubspot-sync.md).
