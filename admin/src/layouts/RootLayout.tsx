@@ -6,7 +6,6 @@ import { DirectDesktopUpdatePrompt } from '../bridges/DirectDesktopUpdatePrompt'
 import { NativeAdminUpdatePrompt } from '../components/shared/NativeAdminUpdatePrompt';
 import { IncomingCallProvider } from '../providers/IncomingCallProvider';
 import { LeaveGuardProvider } from '../providers/LeaveGuardProvider';
-import { NativeShellBridge } from '../bridges/NativeShellBridge';
 import { ShakeFeedbackProvider } from '../providers/ShakeFeedbackContext';
 import { TenantReturnHandoff } from './tenant/TenantReturnHandoff';
 import { ProductUsageProvider } from '../providers/ProductUsageProvider';
@@ -41,7 +40,6 @@ export const RootLayout = () => {
       <ProductUsageProvider>
         <ShakeFeedbackProvider>
           <IncomingCallProvider>
-            <NativeShellBridge />
             <NativeKelpieBridge />
             <ExternalAuthRouterBridge />
             <TenantReturnHandoff>

@@ -127,7 +127,6 @@ const EXACT_TEST_OWNER = {
   'budget-presentation': 'finance-clients',
   'customer-import-mapping': 'finance-clients',
   'native-clients-routes': 'finance-clients',
-  'native-comms-screen': 'finance-clients',
   'native-finance-doorway': 'finance-clients',
 
   // knowledge-projects
@@ -808,8 +807,6 @@ export const ADMIN_COMPONENT_IDS = ADMIN_COMPONENTS.map(component => component.i
 const COMPONENT_BY_ID = new Map(ADMIN_COMPONENTS.map(component => [component.id, component]))
 
 export const GLOBAL_ADMIN_TRIGGER_PATHS = [
-  // Native admin pages span account, agent, finance and team settings.
-  'admin/src/pages/admin/native-admin/',
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',

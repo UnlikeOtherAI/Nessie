@@ -14,7 +14,6 @@ export type ChatModule = {
   /** The only teams whose reads may stay on the device (docs/standards/native-delta-cache.md). */
   keepReads(origin: string, userId: string, teams: { organizationId: string; teamId: string }[]): void
   accounts(owner: string, data: string): void
-  adminScreen(owner: string, wire: string): void
   /** The Nessie assistant and a page's help, as `AssistantState` (src/core/services/assistant.ts). */
   assistant(state: string): void
   /** Opens the ring screen of a call. Native reads the call again first, and rings only while it does. */

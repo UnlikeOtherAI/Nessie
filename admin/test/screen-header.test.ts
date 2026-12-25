@@ -188,20 +188,6 @@ test('the bridge posts nessie:screen with its six fields off the registry, the r
     assert.equal(sameScreen(screen, changed), false)
   }
   assert.equal(sameScreen(null, screen), false)
-
-  const bridge = readSource('../src/layouts/admin-shell/NativePhoneNavigationBridge.tsx')
-  assert.match(bridge, /describeScreen\(location\.pathname, screenTitle, hasBack\)/)
-  assert.match(bridge, /keepOriginSection \? \{ \.\.\.screen, section: lastNativeTab\.current \} : screen/)
-  assert.match(
-    bridge,
-    /nativeScreenForShell\(effectiveScreen, lastNativeTab\.current, nativeShellInfo\?\.screenSections\)/,
-  )
-  assert.match(bridge, /applyScreen\(nativeScreen, isReactNativeWebView\(\)/)
-  assert.match(bridge, /if \(sameScreen\(postedScreen\.current, nativeScreen\)\) return/)
-  // The two existing bridge messages are untouched beside it.
-  assert.match(bridge, /type: 'nessie:back-state'/)
-  const shellBridge = readSource('../src/bridges/NativeShellBridge.tsx')
-  assert.match(shellBridge, /type: 'nessie:route'/)
 })
 
 /**
@@ -406,6 +392,4 @@ test('overlapping headers publishing the same title retain it until the last pub
   const profilePage = readSource('../src/pages/settings/SettingsProfilePage.tsx')
   assert.match(profilePage, /title=\{t\('profile\.title'\)\}/)
   assert.doesNotMatch(profilePage, /if \(!me\)\s*\{\s*return null\s*\}/)
-  const bridge = readSource('../src/layouts/admin-shell/NativePhoneNavigationBridge.tsx')
-  assert.match(bridge, /screenDocumentTitle\(nativeScreen\.title\)/)
 })

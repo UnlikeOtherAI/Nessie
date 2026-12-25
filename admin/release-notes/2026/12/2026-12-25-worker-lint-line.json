@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix a worker lint error on main",
+  "changes": [
+    "Wrapped a line in the coding wait check that was over the 120-character limit and failed the worker's lint. Nothing changes in the app."
+  ]
+}

@@ -192,7 +192,7 @@ inputs = [
   "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
   "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
   "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
-  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "infrastructure/docker/native-links", "packages",
 ]
 
 [[recipes.mobile-check.steps]]
@@ -214,15 +214,10 @@ name = "lint"
 needs = ["packages"]
 run = "pnpm --filter @nessie/mobile lint"
 
-[[recipes.mobile-check.steps]]
-name = "admin-host"
-needs = ["packages"]
-run = "node mobile/scripts/check-admin-bundle.mjs"
-
 # What the two apps really ship: Metro's own bundle, compiled by Hermes. Both app builds do this last, after an hour.
 [[recipes.mobile-check.steps]]
 name = "bundle-ios"
-needs = ["packages", "admin-host"]
+needs = ["packages"]
 run = "pnpm --filter @nessie/mobile check:app-bundle ios"
 
 [[recipes.mobile-check.steps]]

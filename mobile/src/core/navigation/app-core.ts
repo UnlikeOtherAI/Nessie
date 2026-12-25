@@ -1,4 +1,3 @@
-import type { AdminHostHandle, AdminHostNotice, AdminHostProps } from '../../admin-host'
 import type { NativeLocale } from '../../i18n/native'
 import type {
   CoreService, CoreServiceContext, NessieSessionModule, SessionOutcome, SignedInSession, TeamChoice,
@@ -13,7 +12,7 @@ import { SessionStore, type SessionChange } from '../session/store'
 import { activeTeam, grantTeams, interfaceOfApp, reachableTeams } from '../session/teams'
 import { ScreenActions } from './actions'
 import { type CoreLayout, besideIn, callIn } from './address'
-import { adminShellOf } from './admin-shell'
+import type { NoticeShell, ShellNotice } from './admin-shell'
 import type { ShellChrome } from './chrome'
 import { NavigationController, type SavedNavigation } from './controller'
 import { fill } from './copy'
@@ -35,7 +34,6 @@ import type { FoldStorage, NavigationStorage } from './storage'
 /** The native module of the open platform, as far as the core speaks to it. */
 export type ScreenModule = GrantModule & {
   accounts(owner: string, json: string): void
-  adminScreen?(owner: string, snapshot: string): void
 }
 
 export type { NativeRequest }
@@ -60,6 +58,7 @@ export type AppCoreConfig = {
   /** Somebody is signed in, so a cold start may draw the last list before the session answers. */
   remember(): void
   openOutside(url: string): void
+  openDictation?(): void
   ownConsent(url: string): boolean
   report(error: unknown): void
   slots?: ShellSlots
@@ -88,7 +87,7 @@ export class AppCore {
   private readonly recentNames = new RecentNames(
     () => readData(this.request, '/api/v1/messaging/channels'), () => this.present(), error => this.reportRead(error))
   private readonly foreground = new Set<(foreground: boolean) => void>()
-  private readonly notices = new Set<(notice: AdminHostNotice) => void>()
+  private readonly notices = new Set<(notice: ShellNotice) => void>()
   private readonly teamPickers = new Set<() => void>()
   private started: Promise<void> | undefined
   private saved: SavedNavigation | null = null
@@ -97,7 +96,6 @@ export class AppCore {
   private order = ''
   private stopServices: (() => void) | undefined
   private cancelRelease: (() => void) | undefined
-  private admin: AdminHostHandle | null = null
   private editor: string | null = null
 
   constructor(private readonly config: AppCoreConfig) {
@@ -138,7 +136,9 @@ export class AppCore {
       },
       signOut: () => this.signOut(),
       renew: async () => { await this.store.restore(this.signedIn().slot) },
-      admin: () => this.admin, follow: url => this.links.follow(url),
+      follow: url => this.links.follow(url),
+      openExternal: url => this.config.openOutside(url),
+      openDictation: () => { this.config.openDictation?.() },
       editing: (owner, busy) => {
         if (busy) this.editor = owner
         else if (this.editor === owner) this.editor = null
@@ -148,7 +148,7 @@ export class AppCore {
       openBrowser: () => this.openBrowser(),
       showBrowser: (screen, thread) => this.slots.browser?.show(screen, thread),
       sent: value => this.slots.sent?.(value),
-      pictureReplaced: () => this.chrome.pictureReplaced('person'),
+      pictureReplaced: (whose = 'person') => this.chrome.pictureReplaced(whose),
       access: () => this.slots.access,
       change: (setting, value) => this.changeSetting(setting, value),
     })
@@ -164,7 +164,7 @@ export class AppCore {
         if (this.slots.signInReturned) this.slots.signInReturned(this, url)
         else this.unowned('a sign-in that came back after a restart')
       },
-      consentReturned: url => this.admin?.consentReturned(url) ?? null,
+      consentReturned: () => false,
       ownConsent: config.ownConsent, openOutside: config.openOutside, report,
     })
     // Before anything in React listens, so a view that hears of a change finds its session ready.
@@ -269,40 +269,13 @@ export class AppCore {
     else this.unowned(setting)
   }
 
-  // The hosted Admin controllers (stream S3).
-
-  attachAdmin = (handle: AdminHostHandle | null): void => {
-    this.admin = handle
-    if (handle) this.links.screenReady()
+  readonly adminShell: NoticeShell = {
+    notice: notice => { for (const show of [...this.notices]) show(notice) },
   }
-
-  /**
-   * The screen the hosted controllers may drive: the one on top, whichever
-   * section it is of. `intent` is the whole address of a visit that brought a
-   * one-time instruction, and only while the visit is shown for the first time.
-   */
-  adminEntry(): AdminHostProps['entry'] {
-    const top = topOf(this.navigation.getView().state)
-    if (!top) return null
-    const intent = this.navigation.intentOf(top.key)
-    return { key: top.key, address: top.address, ...(intent === null ? {} : { intent }) }
-  }
-
-  /** A snapshot is drawn by the screen it was made for, and dropped when another one is on top by now. */
-  publishAdmin = (snapshot: string): void => {
-    const top = topOf(this.navigation.getView().state), owner = top ? this.grants.owner(top.key) : null
-    if (!owner) return
-    const { path, screen } = JSON.parse(snapshot) as { path?: unknown; screen?: { helpTopic?: unknown } }
-    if (path !== top?.address) return
-    this.slots.helpTopic?.(owner, screen?.helpTopic)
-    this.config.screens.adminScreen?.(owner, snapshot)
-  }
-
-  readonly adminShell = adminShellOf(this, notice => { for (const show of [...this.notices]) show(notice) })
 
   // What the shell listens to.
 
-  onNotice(show: (notice: AdminHostNotice) => void): () => void {
+  onNotice(show: (notice: ShellNotice) => void): () => void {
     this.notices.add(show)
     return () => { this.notices.delete(show) }
   }
@@ -439,7 +412,11 @@ export class AppCore {
     const copy = navigation.copy()
     const locale = navigation.getLocale()
     const needs = config.presenter.needs(state)
-    grants.admit(session, [...needs.screens, ...this.hold.needs(state)])
+    const screens = needs.screens.map(screen => {
+      const intent = navigation.intentOf(screen.key)
+      return intent === null ? screen : { ...screen, intent }
+    })
+    grants.admit(session, [...screens, ...this.hold.needs(state)])
     menus.show({
       session, copy, locale, besideList: besideIn(state.layout, state.selected), current: topOf(state)?.address ?? null,
     }, needs.menus)

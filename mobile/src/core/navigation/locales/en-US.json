@@ -304,7 +304,13 @@
     "fallback": "Open News from your account menu.",
     "open": "Open"
   },
-  "history": {"back": "Back", "forward": "Forward", "recent": "Recent channels", "noRecent": "No recent channels", "help": "Help and feedback"},
+  "history": {
+    "back": "Back",
+    "forward": "Forward",
+    "recent": "Recent channels",
+    "noRecent": "No recent channels",
+    "help": "Help and feedback"
+  },
   "sessionNotice": {
     "approval": "{{program}} needs your approval",
     "question": "{{program}} has a question for you",
@@ -314,5 +320,41 @@
     "body": "{{title}} · {{computer}}",
     "open": "Open session",
     "turnEnded": "{{program}} is waiting for your next message"
+  },
+  "admin": {
+    "title": "Admin",
+    "failedWorkflowRuns": "Failed workflow runs: {{total}}",
+    "groups": {
+      "agents": "Agents",
+      "workflows": "Workflows",
+      "computers": "Computers",
+      "billing": "Usage + Billing",
+      "security": "Security",
+      "connections": "Apps and connections",
+      "finance": "Finance",
+      "preferences": "Profile",
+      "appearance": "Appearance",
+      "people": "People",
+      "models": "AI models",
+      "clients": "Clients",
+      "phoneNumbers": "Phone numbers",
+      "emailAddresses": "Email addresses",
+      "advanced": "Advanced",
+      "enterprise": "Enterprise",
+      "superUsers": "Super users"
+    }
+  },
+  "yourSettings": {
+    "title": "Your settings",
+    "items": {
+      "profile": "Profile",
+      "notifications": "Notifications",
+      "appearance": "Appearance",
+      "status": "Status",
+      "google": "Google",
+      "accounts": "Connected accounts",
+      "computers": "Your computers",
+      "security": "Security"
+    }
   }
 }

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { AdminHostHandle } from '../admin-host'
-import { accountOf, ANDROID_PHONE, faults, id, IPAD, IPHONE, room, sessionOf, settled } from './core-fixtures'
+import { accountOf, faults, id, IPAD, IPHONE, room, sessionOf, settled } from './core-fixtures'
 import { ScreenActions, type ActionHost } from './navigation/actions'
 import type { CoreLayout } from './navigation/address'
 import { NavigationController } from './navigation/controller'
@@ -27,7 +26,7 @@ const setUp = (layout: CoreLayout = IPHONE, over: Partial<ActionHost> = {}) => {
     sendAccounts: (owner, json) => { did.push(`accounts ${owner} ${json}`) },
     switchAccount: account => work(`account ${account.user.id}`)(),
     switchTeam: teamId => work(`team ${teamId}`)(),
-    signOut: work('sign-out'), renew: work('renew'), admin: () => null,
+    signOut: work('sign-out'), renew: work('renew'),
     follow: url => { did.push(`follow ${url}`) },
     editing: (owner, busy) => { did.push(`editing ${owner} ${String(busy)}`) },
     openTeamPicker: note('team-picker'),
@@ -94,43 +93,6 @@ test('a covered screen may still take a newer session, and say that nobody write
   ask('logout', '', channels)
   assert.deepEqual(did, ['renew', `editing ${channels} false`])
 })
-
-test('Android’s Back closes a step inside an Admin screen before the screen', () => {
-  let steps = 1
-  const admin = { back: () => steps-- > 0, perform: () => undefined } as unknown as AdminHostHandle
-  const { navigation, actions, addresses } = setUp(ANDROID_PHONE, { admin: () => admin })
-  navigation.select('admin')
-  navigation.open('/admin/agents')
-  assert.equal(actions.leave(), true)
-  assert.deepEqual(addresses(), ['/admin', '/admin/agents'])
-  assert.equal(actions.leave(), true)
-  assert.deepEqual(addresses(), ['/admin'])
-  // UIKit has popped the screen by the time it asks.
-  steps = 1
-  const ios = setUp(IPHONE, { admin: () => admin })
-  ios.navigation.open(room(1))
-  ios.ask('back')
-  assert.deepEqual(ios.addresses(), ['/channels'])
-  assert.equal(steps, 1)
-})
-
-test('a pull on a shared Admin screen reads it again through its controller, and only from the screen on top',
-  async () => {
-    let reads = 0
-    const admin = { refresh: () => { reads++; return Promise.resolve() } } as unknown as AdminHostHandle
-    const { ask } = setUp(IPHONE, { admin: () => admin })
-    ask('refresh', '', 'gone')
-    await settled()
-    assert.equal(reads, 0)
-    ask('refresh')
-    await settled()
-    assert.equal(reads, 1)
-    // A screen the controllers do not draw has nothing to read again, and nothing is reported.
-    const plain = setUp(IPHONE)
-    plain.ask('refresh')
-    await settled()
-    assert.deepEqual(plain.messages(), [])
-  })
 
 test('a message and a new thing open at their own addresses', () => {
   const { ask, addresses, state } = setUp()

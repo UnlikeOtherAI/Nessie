@@ -5,7 +5,6 @@ import { getChatModule } from '../../../modules/nessie-chat/platform'
 import { computerLink } from '../../../modules/nessie-phone-keyboard'
 import { USAGE_ENDPOINTS, type UsageBatch } from '../../../../admin/src/lib/product-usage'
 import { detectedTimeZone } from '../../../../admin/src/lib/time-zones'
-import { forgetStorage } from '../../admin-host/browser/storage'
 import { forgetAndroidPerson } from '../../components/AndroidPages'
 import {
   dismissNativeNotificationCards, getNativePushRegistration, reconcileNativeAttentionPresentation, stopNativePush,
@@ -64,7 +63,7 @@ export const ringForCall = chat
  * list of `scripts/lint-person-stores.mjs`, with how it is emptied.
  */
 export const forgetPersonHere = async (userId: string): Promise<void> => {
-  await Promise.all([forgetStorage(userId), dismissNativeNotificationCards()])
+  await dismissNativeNotificationCards()
   // Last, because it is the one that can fail: whoever called tries again at the next start.
   if (Platform.OS === 'ios') chat?.forgetPerson?.(userId)
   else forgetAndroidPerson(userId)

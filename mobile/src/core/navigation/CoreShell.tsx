@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalS
 import { Platform, StyleSheet, View } from 'react-native'
 import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui'
 import type { NativeChatAction } from '../../../modules/nessie-chat'
-import { AdminHost, type AdminHostProps } from '../../admin-host'
 import { AndroidPage, returningToAndroid } from '../../components/AndroidPages'
 import { DictationPaletteProvider } from '../../components/DictationSurface'
 import { nativeChatPalette } from '../../components/native-chat-palette'
@@ -52,8 +51,6 @@ const withClientsColumn = (layout: CoreLayout, display: NativeShellDisplay): Cor
   clientsColumn: !layout.besideList
     && isLargeLandscapeWindow({ height: display.windowHeight, width: display.windowWidth }),
 })
-
-const NO_SCREEN: NonNullable<AdminHostProps['entry']> = { key: '', address: '' }
 
 /**
  * The app (docs/navigation/native-stack.md, "The app core"). `AppCore` decides
@@ -180,10 +177,6 @@ export function CoreShell() {
       : getIphoneTabBarHostHeight(display.insets.bottom)
   const covered = moreOpen || pickerOpen || entering
   useShakeReport(core, signedIn && !front && !launching && !covered && !state.sheet && reportsAt(currentPath))
-  const { key: adminKey, address: adminAddress, intent: adminIntent } = core.adminEntry() ?? NO_SCREEN
-  const adminEntry = useMemo(() => adminKey
-    ? { key: adminKey, address: adminAddress, ...(adminIntent ? { intent: adminIntent } : {}) } : null,
-  [adminKey, adminAddress, adminIntent])
   const palette = (theme: NativeShellPresentation) => nativeChatPalette(theme, clearance, locale)
   const { Announcement, Entry, TeamPicker: Picker } = core.slots
   /** A first screen has nothing at its foot that a person writes in or decides with. */
@@ -216,9 +209,6 @@ export function CoreShell() {
         statusInkRevision={statusInkRevision} />
       {sections && <ProjectTabPictures core={core} projects={sections.shortcuts} selected={selected ?? ''}
         team={presentation.teamContextId ?? null} colors={morePalette} />}
-      <AdminHost session={core.store.session()} entry={adminEntry} language={locale}
-        navigation={core.context().navigation} shell={core.adminShell} publish={core.publishAdmin}
-        attach={core.attachAdmin} browser={core.slots.browser} />
       {IS_ANDROID && moreOpen && <AndroidMoreSheet tabs={tabs} index={index} palette={morePalette}
         onClose={() => setMoreOpen(false)} onSelect={chooseTab} onOrder={keys => { void core.reorder(keys) }} />}
       {Picker && <Picker core={core} presentation={presentation} locale={locale} open={pickerOpen && signedIn}
