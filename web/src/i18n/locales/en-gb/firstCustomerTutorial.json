@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "Put a chat bubble on your website, let an agent answer a visitor from your own notes, then take the conversation over and reply yourself. You will have one working channel whose messages arrive in the Clients inbox. The example is a café called Juniper Café."
+    ],
+    "items": [
+      "A website you can edit, or someone who can paste one line of code into it.",
+      "A space in Documents with the <strong>Visibility</strong> set to <strong>Organisation</strong>, holding a published page with your opening hours. See <space>Create a space</space> and <publish>Write and publish</publish>.",
+      "Any member of the team can do the rest of these steps."
+    ]
+  },
+  "create": {
+    "title": "1. Create the chat",
+    "steps": [
+      "Open <strong>Clients</strong> and press <strong>+</strong> beside <strong>Inbox</strong>. The <strong>Add a channel</strong> dialog opens.",
+      "On <strong>Website chat</strong>, press <strong>Add website chat</strong>. A short form replaces the list of channels.",
+      "Name it <strong>Juniper Café website</strong>, enter your website’s address under <strong>Which website is it for?</strong> and press <strong>Create</strong>. Type the address exactly as visitors see it, without https://, because www.juniper.example and juniper.example count as two sites. The chat’s design page opens with a preview."
+    ]
+  },
+  "agent": {
+    "title": "2. Let an agent answer",
+    "text": [
+      "Nessie has a built-in Support agent. It answers only from the folders you give it and hands the chat to your team when the answer is not there."
+    ],
+    "steps": [
+      "Under <strong>Who answers</strong>, press <strong>Let Support answer automatically</strong>. Support appears under <strong>Agents</strong> with the role <strong>Replies automatically</strong>.",
+      "Under <strong>Answers from these folders</strong>, choose your space under <strong>Add folder</strong>. Its name appears above the list."
+    ]
+  },
+  "install": {
+    "title": "3. Put it on your website",
+    "steps": [
+      "Under <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site just before the closing body tag, then publish the site. Whoever runs the site can do this for you.",
+      "Open your website, click the chat bubble and send <strong>Are you open on Sunday?</strong>. The answer from Support appears in the chat, and the design page’s status changes to say the chat is live on your site."
+    ]
+  },
+  "answer": {
+    "title": "4. Answer it yourself",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> and open the conversation. A line at the top of the conversation says that auto replies are on.",
+      "Press <strong>Take over</strong>. The agent stops replying in this conversation.",
+      "Under <strong>Reply</strong>, type <strong>Yes, we are open on Sunday from nine to two.</strong> and press <strong>Send</strong>. The visitor sees your message in the chat on your website."
+    ],
+    "after": [
+      "To hand the conversation back to Support, press <strong>Resume auto replies</strong>."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The visitor’s question, the agent’s answer and your reply are all in one conversation under <strong>Inbox</strong>. If something is missing:"
+    ],
+    "items": [
+      "<strong>No bubble on your website.</strong> The address under <strong>Keep it safe</strong> must match the site exactly. When a page is refused, the design page names it and offers a button to add it. <website>Put a chat on your website</website> has more.",
+      "<strong>No answer from Support.</strong> The design page’s status says when no folder is chosen or no agent answers. Check that the page in your space is published, so that Nessie can search it."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<services>Who can answer and what agents may do</services>",
+      "<inbox>Assign, resolve and write conversations</inbox>",
+      "<crm>Keep a record of the people who write</crm>",
+      "<outreach>Send one message to a list of contacts</outreach>"
+    ]
+  }
+}
