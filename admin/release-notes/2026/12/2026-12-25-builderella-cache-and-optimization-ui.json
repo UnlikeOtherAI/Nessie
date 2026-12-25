@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Highlight uncached builds, over-reserved jobs, and queue backlogs in Dev Builderella",
+  "changes": [
+    "Added Cache coverage headline tile, Cache badges (No cache, Warm cache, Cold cache, Cached), and a Needs optimization filter tab to Dev › Builderella.",
+    "Surfaced controller optimization hints, mounted workspace caches, and inline Over-reserved memory/CPU badges on job details, plus queue backlog pruning callouts on Queue.",
+    "Configured persistent Xcode DerivedData caching on mobile-ios-app in builderella.toml and updated the Dev guide across all 41 website languages."
+  ]
+}

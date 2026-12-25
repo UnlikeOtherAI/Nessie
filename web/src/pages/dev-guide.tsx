@@ -75,6 +75,7 @@ export const DevGuidePage = () => {
       <p>{copy.builds.intro}</p>
       <p>{copy.builds.dashboard}</p>
       <p>{copy.builds.adaptive}</p>
+      <p>{copy.builds.caching}</p>
       <p>{copy.builds.text}</p>
       <p>{copy.builds.revision}</p>
 
