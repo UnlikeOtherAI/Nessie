@@ -216,8 +216,15 @@ export const pollExecutorCommandInTransaction = async (
       const standaloneT3Authority = { ...payload.standaloneT3Authority as object, reconcileOnly: true }
       payload = { ...payload, standaloneT3Authority }
     }
+    let { argumentDigest } = command
+    if (payload.standaloneT3Authority) {
+      // The Computer checks the digest of the payload it receives, authority included,
+      // and names that digest when it asks whether the command was cancelled.
+      argumentDigest = executorCommandArgumentDigest(payload)
+      await tx.executorCommand.update({ where: { id: command.id }, data: { argumentDigest } })
+    }
     return ExecutorCommandEnvelopeSchema.parse({
-      argumentDigest: command.argumentDigest,
+      argumentDigest,
       bindingFence: command.binding.fence.toString(),
       bindingId: command.bindingId,
       capabilityRevision: command.binding.capabilityRevision.revision,
