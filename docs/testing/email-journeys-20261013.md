@@ -64,7 +64,7 @@ covered by service and rendered phone/desktop tests.
 
 The source review separately flagged the existing durable UOA profile mirror.
 It is outside these email repairs; the API-backed refactor and data migration
-remain in Phase 3 of the [SSO gap plan](../plans/2026-08-14-uoa-sso-gap-analysis.md).
+remain in Phase 3 of the SSO gap plan.
 
 ## Verification boundary
 

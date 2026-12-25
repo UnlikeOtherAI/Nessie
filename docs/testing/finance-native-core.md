@@ -206,7 +206,7 @@ before invoking it or serving any bytes.
 
 ## Candidate and parent wiring
 
-[20261108-native-core-evidence.sql](../plans/2026-11-07-clients-finance/migration-candidates/20261108-native-core-evidence.sql)
+20261108-native-core-evidence.sql
 is UNAPPLIED and UNACCEPTED. It adds only nullable dated issuer profile and one
 immutable document-evidence table, same-ledger document/operation FKs, an open-effect
 insert guard, exact snapshot/policy/retention consistency and deferred evidence

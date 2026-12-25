@@ -94,8 +94,8 @@
   },
   "checkHelp": {
     "blocked": "Öffnen Sie die Dokumente, überarbeiten Sie die Anweisungen und prüfen Sie erneut.",
-    "uncertain": "Die vollständige Prüfung wurde nicht bestanden. Überarbeiten Sie die Anweisungen und prüfen Sie erneut.",
-    "unavailable": "Die Prüfung konnte nicht abgeschlossen werden. Wählen Sie erneut Inhalt prüfen.",
+    "uncertain": "Die vollständige Prüfung wurde nicht bestanden. Überarbeiten Sie die Anweisungen und prüfen Sie erneut. Sind sie so richtig, geben Sie diese Version unter „Details zur Fähigkeit“ frei und veröffentlichen Sie sie.",
+    "unavailable": "Die Prüfung konnte nicht abgeschlossen werden. Wählen Sie erneut Inhalt prüfen. Bleibt sie nicht verfügbar, lesen Sie die Anweisungen, geben Sie diese Version unter „Details zur Fähigkeit“ frei und veröffentlichen Sie sie.",
     "oversized": "Teilen Sie den Inhalt in kleinere unabhängige Skills auf oder kürzen Sie die Anweisungen und prüfen Sie erneut."
   },
   "unsupportedSkills": "Diese externe Agentenverbindung unterstützt Skills noch nicht. Konfigurieren Sie die Anweisungen in der verbundenen App.",
@@ -107,7 +107,7 @@
     "public_unverified": "Öffentlich, ungeprüft"
   },
   "endorseSkill": "Diese Version für Nessie freigeben",
-  "endorsementHelp": "Die Freigabe gilt für die aktuellen Anweisungen und Angaben. Nach Änderungen muss die neue Version erneut freigegeben werden.",
+  "endorsementHelp": "Die Freigabe gilt für die aktuellen Anweisungen und Angaben. Eine freigegebene Version lässt sich auch bei unsicherer oder nicht verfügbarer Prüfung veröffentlichen, aber nie, wenn die Prüfung ein Problem findet. Nach Änderungen muss die neue Version erneut freigegeben werden.",
   "licenseNotices": "Lizenz und Hinweise",
   "distribution": "Verteilte Version",
   "canUse": "{{name}} darf sie verwenden",

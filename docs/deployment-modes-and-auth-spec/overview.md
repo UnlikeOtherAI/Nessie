@@ -88,9 +88,8 @@ Do not abstract prematurely:
 
 ## 7) Cross-links
 
-- [hosted-app-architecture.md](./hosted-app-architecture.md)
-- [organization-governance-spec.md](./organization-governance-spec.md)
-- [secret-management-spec.md](./secret-management-spec.md)
-- [phase2-gcp-deployment-spec.md](./phase2-gcp-deployment-spec.md)
-- [policy-enforcement-spec.md](./policy-enforcement-spec.md)
-- [functionality.md](./functionality.md)
+- [hosted-app-architecture.md](../hosted-app-architecture.md)
+- [organization-governance-spec.md](../organization-governance-spec.md)
+- [secret-management-spec.md](../secret-management-spec.md)
+- [phase2-gcp-deployment-spec.md](../phase2-gcp-deployment-spec.md)
+- [policy-enforcement-spec.md](../policy-enforcement-spec.md)

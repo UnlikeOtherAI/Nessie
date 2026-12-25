@@ -94,8 +94,8 @@
   },
   "checkHelp": {
     "blocked": "Ouvrez les documents, révisez les instructions puis vérifiez à nouveau.",
-    "uncertain": "La vérification complète a échoué. Révisez les instructions puis vérifiez à nouveau.",
-    "unavailable": "La vérification n’a pas pu se terminer. Réessayez Vérifier le contenu.",
+    "uncertain": "La vérification complète a échoué. Révisez les instructions puis vérifiez à nouveau. Si elles sont correctes en l’état, approuvez cette version dans Détails de la compétence, puis publiez-la.",
+    "unavailable": "La vérification n’a pas pu se terminer. Réessayez Vérifier le contenu. Si elle reste indisponible, lisez les instructions, approuvez cette version dans Détails de la compétence, puis publiez-la.",
     "oversized": "Divisez le contenu en compétences indépendantes plus petites ou raccourcissez les instructions puis vérifiez à nouveau."
   },
   "unsupportedSkills": "Cette connexion à un agent externe ne prend pas encore en charge les compétences. Configurez ses instructions dans l’application connectée.",
@@ -107,7 +107,7 @@
     "public_unverified": "Public, non vérifié"
   },
   "endorseSkill": "Approuver cette version pour Nessie",
-  "endorsementHelp": "L’approbation concerne les instructions et les informations actuelles. Toute modification demande une nouvelle approbation.",
+  "endorsementHelp": "L’approbation concerne les instructions et les informations actuelles. Une version approuvée peut être publiée même si la vérification est incertaine ou indisponible, mais jamais si elle trouve un problème. Toute modification demande une nouvelle approbation.",
   "licenseNotices": "Licence et mentions",
   "distribution": "Version distribuée",
   "canUse": "{{name}} peut l’utiliser",

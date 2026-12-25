@@ -1,12 +1,7 @@
 # Executor Protocol and Threat Model
 
 **Status:** Phase 1 pairing control plane in progress
-
-This is the implementation contract for paired Nessie executors. It implements
-the approved [executor integration plan](plans/2026-08-11-executor-integration.md)
-and is the authoritative replacement for the former remote-MCP-worker design.
-No executor schema, endpoint, companion, or UI may ship while contradicting
-this document.
+**Authority:** Authoritative implementation contract replacing remote-MCP-worker design. No executor schema, endpoint, companion, or UI may contradict this spec.
 
 ## Table of Contents
 
@@ -26,933 +21,143 @@ this document.
 - [Personal inference sign-in](personal-inference-auth.md) — local OAuth, profile authority and credential custody
 - [Folder sync](folder-sync.md) — the signed `sync` lane that mirrors a private computer owner's Documents
 
+## Invariants
+
+- Outbound HTTPS/WSS (TLS 1.3) only; Nessie never dials a machine or trusts a self-signed server cert.
+- All signed payloads: RFC 8785 JCS bytes prefixed with ASCII domain separator (e.g. `nessie.executor.descriptor.v1\n`), Ed25519 key in OS owner-only storage; server stores public key, fingerprint, enrollment verifier, short-lived cert metadata only.
+- Selected team is the data boundary; `private`/`project`/`organization` scope is immutable per executor.
+- `ToolCall` + `queue_jobs` are the sole invocation lifecycle; `ExecutorCommand` is 1:1 metadata with no separate poller/lease/retry/terminal state.
+- `team.promote` is the sole host-write boundary for guest/COW work; no model-facing schema.
+- Raw file contents, terminal output, browser DOM, credentials, and factor material never enter DB rows, audit, logs, realtime events, or error reports.
+
 ## 1. Scope and non-goals
 
-An executor is a paired, capability-bearing endpoint that runs a constrained
-team sandbox or a managed coding session on a user-controlled machine. It
-is neither an MCP server instance nor an existing Docker/GCloud execution
-environment.
-
-The first executable release supports macOS 15+ on Apple Silicon only. It uses
-a per-session Linux micro-VM created by `Virtualization.framework`; unsupported
-hosts advertise no executable capability. It does not provide SSH, an ambient
-remote shell, an attachment to an existing tmux server, cloud-side stdio, or an
-arbitrary local-network proxy.
+Paired capability-bearing endpoint running a constrained team sandbox or managed coding session on a user-controlled machine (neither an MCP server instance nor Docker/GCloud). First executable release: **macOS 15+ Apple Silicon only**, per-session Linux micro-VM via `Virtualization.framework`; unsupported hosts advertise no executable capability. Non-goals: SSH, ambient remote shell, attaching existing tmux servers, cloud-side stdio, arbitrary local-network proxy.
 
 ## 2. Trust boundaries
 
 | Principal | Can do | Cannot do |
 | --- | --- | --- |
-| Human user | Pair an executor and manage it when entitled; confirm access or invocation changes. | Expand a locally denied policy or act without current entitlement. |
-| Agent, including Personal Assistant | Invoke an already available operation; prepare a proposed access change for its requesting user. | Administer access, approve itself, select a free-form executor, alter local policy, or apply a prepared change. |
-| Nessie control plane | Resolve availability, bind a run, lease commands, retain redacted audit facts, and send policy narrowing. | Dial a machine, widen local policy, access host credentials, or treat terminal text as an authorization/outcome. |
-| Executor daemon | Enforce local policy, pair outward, run the VM/gateway, and acknowledge commands. | Expand scope, accept stale/replayed work, expose host team/credentials directly, or send raw local data to audit. |
-| Guest VM / guest coding CLI | Work in a COW sandbox through the gateway. | Reach host files/credentials, direct network/DNS, or promote a host change. |
-| Owner-named host-local coding bridge (`coding-sessions`) | Act with the host OS user's full authority: their files, git and SSH credentials and coding-agent login; take follow-ups; write host files directly. Private executor, pairing owner only. | Be driven by anyone but the private executor's pairing owner (`EXECUTOR_CODING_SESSIONS_OWNER_ONLY`), learn its caller from the model, or run a configuration nobody reviewed. |
+| Human user | Pair/manage when entitled; confirm access or invocation changes | Expand locally denied policy or act without current entitlement |
+| Agent (incl. PA) | Invoke available op; prepare proposed access change for requester | Administer access, self-approve, pick free-form executor, alter local policy, apply prepared change |
+| Nessie control plane | Resolve availability, bind run, lease commands, store redacted audit, send policy narrowing | Dial machine, widen local policy, read host creds, treat terminal text as auth/outcome |
+| Executor daemon | Enforce local policy, pair outward, run VM/gateway, ack commands | Expand scope, accept stale/replayed work, expose host team/creds directly, send raw data to audit |
+| Guest VM / guest coding CLI | Work in COW sandbox via gateway | Reach host files/creds, direct network/DNS, or promote host change |
+| Host-local coding bridge (`coding-sessions`) | Act with host OS user's full authority (files, git/SSH creds, coding-agent login); accept follow-ups; write host files directly. Private executor, pairing owner only | Be driven by anyone except pairing owner (`EXECUTOR_CODING_SESSIONS_OWNER_ONLY`), learn caller from model, run unreviewed config |
 
-The guest-coding row is the guest `coding.*` lane, and the sentences below
-that keep the coding CLI away from host files and credentials, give it no
-prompt channel and write the host only by promotion are about it. The
-host-local coding bridge is not a guest principal, and it is the one
-exception to them: a coding agent it runs acts as the machine's own user,
-takes follow-ups through a prompt channel, and writes host files directly.
-So it is offered only on a **private** executor and only to runs whose
-binding was made for that executor's **pairing owner**; the control plane
-refuses any other `mcp.call` to it where the command is created and again
-where the daemon collects it. Its own contract, and why it exists at all, are
-in [host-coding-sessions.md](host-coding-sessions.md).
-
-A descriptor signed by an executor key proves that paired key made the claim;
-it does not prove the host is uncompromised. That limitation is deliberate and
-must be visible in the UI.
+Guest `coding.*` stays isolated from host files/creds/prompt channel and writes host only by promotion; `coding-sessions` is the sole exception, gated at both command creation and daemon poll collection ([host-coding-sessions.md](host-coding-sessions.md)). Signed descriptors prove the paired key made the claim, not that the host is uncompromised (UI must disclose this).
 
 ## 3. Scope, availability, and authority
 
-Every executor has exactly one immutable scope:
-
 | Scope | Invocation rule | Human access management |
 | --- | --- | --- |
-| `private` | Requesting user and exact invoked agent are both named assignees; both required. | An assigned human `admin` only. Agents have `use` only. |
-| `project` | Requesting user is entitled to the exact project and the immutable run project matches it. | Project administrators. |
-| `organization` | Requesting user has organization entitlement. | Organization owner/admin. |
+| `private` | Requesting user AND exact invoked agent are named assignees | Assigned human `admin` only (agents: `use` only) |
+| `project` | User entitled to exact project AND immutable run project matches | Project administrators |
+| `organization` | User has organization entitlement | Organization owner/admin |
 
-An `ExecutorPrivateAssignment` is valid only for `private`. A user has `use`
-or `admin`; an agent has `use` only. At least one active human private admin is
-required while the executor is usable. Direct removal of the final admin fails.
-If an offboarding transaction leaves none, the executor stops new work, drains,
-and revokes. A current organization owner or admin can perform revocation-only
-break-glass (`revoke` or `remove`) within the selected team without seeing private
-roster, sessions, or content; private access is never silently transferred.
-Prepare, confirm and the lifecycle mutation share the same action-specific
-authority. Bound roles come from fresh canonical UOA admission and locked current
-custody, never a local membership mirror or caller role claim. Local installations
-use active local membership and reject UOA-bound user substitution. Pause, resume
-and drain still require ordinary computer-management authority. Disconnect and
-remove retain ordinary confirmation without requiring an additional factor.
-
-Paginated agent lists, atomic agent access changes, and actionable policy
-counts are specified in [Executor management](management.md).
-
-`ExecutorAgentOperationGrant(executorId, agentId, operationKey)` controls one
-exact executor operation. It is required in addition to the stable logical
-tool grant. New descriptor operations start denied. This prevents an allowance
-for one executor from authorizing another and prevents a capability refresh from
-silently granting new power.
-
-The one resolver used by API, worker, UI, realtime, and PA evaluates:
-
-```text
-available(operation, human, agent, immutableRunContext) =
-  human may discover executor
-  ∩ exact executor-agent-operation grant allows operation
-  ∩ stable logical tool grant allows operation
-  ∩ scope matches immutable run context
-  ∩ executor is online and descriptor is approved
-  ∩ local policy permits operation
-```
-
-Connector availability follows its existing `@nessie/mcp-manage` authority and
-adds usable credential state only for the requesting user. The resolver returns
-safe reason codes, never another user's private executor roster or credential
-state. Clients and models receive opaque candidate handles, not a selectable
-executor ID. Consuming a handle creates the binding transactionally.
+- `ExecutorPrivateAssignment`: `private` only (`user`: `use`/`admin`; `agent`: `use` only). ≥1 active human private admin while usable; direct removal of final admin fails. Offboarding leaving none stops new work, drains, revokes.
+- Org owner/admin break-glass: revocation-only (`revoke`/`remove`) inside selected team; no private roster, sessions, or content; never silently transfers private access.
+- Prepare, confirm, and lifecycle mutation share action-specific authority. Bound roles come from fresh canonical UOA admission + locked current custody (never local membership mirror or caller role claim). Local installs use active local membership and reject UOA-bound substitution.
+- Pause, resume, drain: ordinary management authority. Disconnect, remove: ordinary confirmation (no extra factor). Details: [management.md](management.md).
+- `ExecutorAgentOperationGrant(executorId, agentId, operationKey)` required alongside stable logical tool grant; new descriptor operations start denied.
+- Single resolver (API, worker, UI, realtime, PA): `available = discoverable ∩ exactOpGrant ∩ logicalToolGrant ∩ scopeMatchesRun ∩ onlineAndDescriptorApproved ∩ localPolicyPermits`.
+- Connectors reuse `@nessie/mcp-manage` authority + requesting-user credential state. Resolver returns safe reason codes + opaque candidate handles (never executor ID, other users' roster, or credential state); consuming a handle creates the binding transactionally.
 
 ## 4. Pairing and machine identity
 
-### 4.1 Cryptographic choices
-
-- Executor signing keys are Ed25519 key pairs generated on the machine and
-  stored in OS-protected owner-only storage.
-- All signed payloads use RFC 8785 JSON Canonicalization Scheme bytes prefixed
-  with an ASCII domain separator, for example
-  `nessie.executor.descriptor.v1\n`.
-- The server holds only the public key, fingerprint, enrollment verifier, and
-  short-lived certificate metadata. It never stores the private machine key.
-- All transport uses TLS 1.3. Phase 1 claim and heartbeat requests prove
-  possession of the Ed25519 key over a short-lived server challenge or exact
-  connection epoch. The server certificate is validated through the normal
-  public PKI chain; a client must not accept a self-signed Nessie endpoint.
-  Client certificates are required before command dispatch is enabled.
+### 4.1 Cryptography
+- Ed25519 key pair in OS-protected owner-only storage; RFC 8785 JCS + ASCII domain separator; TLS 1.3; public PKI chain only (no self-signed endpoints). Client certificates required before command dispatch.
 
 ### 4.2 Machine-first pairing
-
-The machine registers a key and gets an eight-digit, ten-minute, single-use
-code; a signed-in person enters it in Nessie, and **that claim is the whole
-pairing** — it binds the machine key and activates the executor, with no
-confirmation on the machine. The machine's next signed poll saves the
-connection, starts the daemon and names the team that took it, with a
-one-click Remove. The full contract — claim transaction, legacy decision
-endpoints, the security trade-off of having no machine-side consent, and
-code-row retention — is in [code pairing](code-pairing.md).
+8-digit, 10-min, single-use code binds machine key and activates executor immediately (no machine-side confirmation). Next signed poll saves connection, starts daemon, names team, exposes one-click Remove. Contract: [code-pairing.md](code-pairing.md).
 
 ### 4.3 Phase 1 daemon presence
-
-The daemon obtains a rate-limited, one-minute, HMAC-authenticated server
-challenge for its executor ID. The opaque challenge is a compact signed token
-of two base64url segments separated by one literal `.`; the daemon then signs
-that exact value using
-`nessie.executor.daemon.claim.v1`. The server persists only the challenge's
-SHA-256 digest and atomically consumes it with the successful claim, so a
-captured challenge cannot reconnect or advance a fence twice. A successful
-claim advances the durable connection epoch under the executor advisory lock
-and fences prior daemons. Claiming proves presence but does not override a
-human lifecycle decision: a draining, paused, or error executor keeps that
-state instead of being reopened as online.
-Every heartbeat signs its executor ID, epoch, and timestamp under
-`nessie.executor.daemon.heartbeat.v1`; timestamps outside one minute are
-rejected and a stale epoch cannot update liveness. Replaying an old heartbeat
-therefore cannot extend its last-seen time. Sixty seconds is also the sole
-server-side liveness threshold: once the last authenticated daemon activity is
-older, an online executor is durably marked offline before it can be listed,
-selected, or dispatched. This channel reports availability only: it cannot
-lease or execute a command. The one instruction its response may carry is
-`codingSessionClose`, which asks the daemon to close named owners' host coding
-sessions ([host-coding-sessions.md](host-coding-sessions.md)); it stops work
-and never starts any. Every HTTP control request has a 15-second client
-deadline and is cancelled during daemon shutdown. A heartbeat still in flight
-suppresses the next interval, so network delay cannot accumulate overlapping
-liveness or reconnect requests.
-
-The owner's pause on the computer (heartbeat `ownerPaused`) is in
-[owner pause](owner-pause.md); the computer's connectionless read of its
-teams' names is in [team names](team-names.md).
-
-While it owns the current connection epoch, a daemon may submit a higher
-descriptor revision. The descriptor's own `nessie.executor.descriptor.v1`
-signature is verified against the paired raw Ed25519 key. Reusing a revision
-with different policy facts or sending an older revision fails closed; a newer
-revision is stored as `pending_review`, never immediately activated. This lets
-a human see and approve a narrowed or expanded local policy before it affects
-availability.
+| Mechanism | Contract |
+| --- | --- |
+| Claim | Rate-limited, 1-min, HMAC-authenticated opaque token (`<b64url>.<b64url>`); signed under `nessie.executor.daemon.claim.v1`. Server stores SHA-256 digest, consumes atomically, advances durable connection epoch under executor advisory lock, fences prior daemons. Never reopens `draining`/`paused`/`error` as `online`. |
+| Heartbeat | Signs `{executorId, epoch, timestamp}` under `nessie.executor.daemon.heartbeat.v1`; ±1 min window; stale epoch rejected. **60 s** sole liveness threshold (durably marks offline before list/select/dispatch). Availability-only except `codingSessionClose` (stop-only; [host-coding-sessions.md](host-coding-sessions.md)). |
+| HTTP control client | 15 s deadline; cancelled on shutdown; single in-flight heartbeat suppresses next interval. |
+| Owner pause / team names | Heartbeat `ownerPaused` ([owner-pause.md](owner-pause.md)); connectionless team-name read ([team-names.md](team-names.md)). |
+| Descriptor update | While owning current epoch, higher revision verified via `nessie.executor.descriptor.v1` against paired raw Ed25519 key. Reused revision w/ diff policy or rollback fails closed. Newer stored as `pending_review` until human approves. |
 
 ### 4.4 Rotation and recovery
-
-A key rotation is a two-proof transaction: the old key signs a canonical
-rotation request containing the new key and a fresh connection epoch; the new
-key signs the same request. The server invalidates prior client certificates
-only after both proofs and any policy-required human confirmation succeed. A
-machine that lost its key cannot recover by claiming the executor record: it is
-revoked and re-enrolled as a new executor. Certificate renewal requires a live
-proof from the current key and may not bypass revocation.
+Key rotation: two-proof canonical request (old key + new key) with fresh epoch; invalidates prior client certs only after both proofs and required human confirmation. Lost key cannot reclaim: revoke and re-enroll. Cert renewal requires live current-key proof and cannot bypass revocation.
 
 ## 5. Outbound control connection and descriptors
 
-The daemon makes outbound HTTPS/WSS connections only. Nessie never calls into a
-laptop or uses a catalog endpoint as a machine transport.
-
-Before binding a run, Nessie resolves each logical operation into an opaque,
-short-lived availability candidate. The database keeps only a SHA-256 digest of
-the handle with the selected executor, reviewed capability revision, requester,
-agent, scope context, authorization revision, expiry, and eventual consumption
-receipt. Candidate responses never contain an executor ID. A later binding
-must consume exactly one unexpired digest and revalidate every recorded gate;
-the candidate is not an authorization cache or a caller-selectable machine.
-
-The executor CLI defaults its service and owner-only state location for the
-interactive pairing flow. Operator configuration may select another HTTPS
-service and state directory. The sole exception is the desktop-packaged
-debug build, which injects an internal opt-in for exactly the loopback API
-origin resolved for that worktree (`http://127.0.0.1:${NESSIE_API_PORT}`, or
-`:5454` by default); no user-provided flag enables a non-TLS production origin
-or an arbitrary loopback listener. It prepares and stores the machine key and
-exact signed pairing request locally before submission, and after both human
-confirmations, claims a connection and sends heartbeats. Its initial companion
-profile is deliberately limited to daemon-owned COW team operations:
-`file.list`, `file.read`, `file.write`, `team.review`, and
-`sandbox.stop`. Browser work remains disabled until its owner configures the
-separate guest VM policy. `command.run` is additionally available only through
-its reviewed, exact command bundle; it accepts shell-free argv in a no-egress
-guest. Coding and every remaining unimplemented operation remain refused.
-
-`nessie-executor configure --operations ...` can narrow or restore that fixed
-COW subset in local owner-only state. A proposal that adds `team.promote`
-also requires `--native-helper` to name an absolute, owner-only, non-link,
-owner-executable native binary; the daemon rechecks that binary before every
-apply. It increments the local descriptor revision but does not submit or
-activate it. The daemon must next claim/connect and sign the proposal; its
-**Overview → Local policy proposals** row then lets an entitled person prepare
-and explicitly confirm the review. Activating a revision requires fresh human
-verification. Neither an agent nor the Personal Assistant can activate a
-proposal, and no direct descriptor-review endpoint bypasses this confirmation
-path. The Personal Assistant can inspect the same signature-free proposal
-summary for a manager and prepare the review — a confirmation card in the
-conversation whose press opens it for that person — but it cannot submit the
-confirmation on the person's behalf.
-
-The local file boundary is deliberately **one canonical workspace root**, not
-an implicit set of folders and never their nearest common parent. The desktop
-status exposes only that root's basename as a recognizable local label; the
-full path stays in owner-only machine state and is never sent to Nessie. A
-person may replace the root through the native folder picker only after all
-local drafts and sandboxes have been removed. The replacement travels to the
-packaged CLI over standard input, increments the descriptor revision, and is
-submitted for the same separate human review as an operation-policy change.
-Changing the root never silently widens access to a parent directory.
-
-`nessie-executor configure-browser` is the only local path that can add the
-exact `browser.open`, `browser.observe`, and `browser.act` bundle. It requires exact,
-owner-private initrd-builder, kernel, signed VM-helper, and runtime-bundle
-paths plus one or more exact HTTPS origins. The companion re-verifies the
-artifacts and every runtime digest, canonicalizes the local origin ceiling,
-and enables the three browser operations together with `sandbox.stop` in a new
-descriptor revision. It rejects any browser configuration without that stop
-operation.
-It never uploads a local path or the origin list. The owner must reconnect and
-an entitled human must separately review the proposed descriptor before an
-agent can receive any browser operation. `browser.open` starts one lease-bound VM;
-`browser.observe` returns a bounded accessibility-tree snapshot and optional
-downscaled WebP from only that same run's browser. `browser.act` accepts only
-the closed navigate/click/type/press/scroll actions; element actions name an
-observed accessibility node id, never pixels, selectors, or script. `sandbox.stop`, VM
-exit, daemon shutdown, a fenced control poll, or the ten-minute local session
-limit tears it down. Every user-confirmed access change, descriptor review, and
-lifecycle transition advances the daemon connection epoch; its next one-second
-control poll fails closed and stops every live guest before it can reconnect.
-The local descriptor's `maxSessions` limit is enforced across all run IDs; a
-durable browser-session row consumes a run's one browser-open attempt before
-VM startup, so neither a daemon restart, stopped VM, nor failed start turns the
-browser into a retryable general launcher. The executor manager's read-only
-Recent work, on the computer page's **Activity** tab, explains whether the run
-is awaiting its first navigation, is limited to observation, has ended, or
-failed—without browser content or controls. It links only to an origin channel
-the viewer may already open, and a human manager can prepare a separate
-executor-revocation review to end current activity. The local origin ceiling is
-intentionally not uploaded: the UI names that absence so a launcher confirms the
-target with the human companion owner rather than mistaking Nessie for an origin-policy editor. The guest creates a fresh private browser-profile leaf for
-each VM and rejects one preseeded by the COW team, so the browser starts
-without team-provided cookies, extensions, or other ambient state.
-
-### Connected Chrome tabs (local foundation; not advertised yet)
-
-`browser.connected.open`, `browser.connected.observe`, and
-`browser.connected.act` are a distinct `connected_browser` executor profile.
-They are not an alternate configuration of the guest browser: a connected tab
-may carry the person's existing login, while the guest browser always starts
-with an empty profile. The local daemon source contains the typed
-native-messaging contract and MV3 extension assets, but the companion refuses
-to advertise these operations until the server can prove an interactive private
-originating run and record owner-only disclosure provenance. This keeps the
-foundation inert instead of exposing an incomplete signed-in-browser path.
-
-When that server gate is complete, a person—not an agent—selects one visible
-tab and approves its exact HTTPS origin ceiling and ten-minute lease. The
-native bridge accepts only replay-fenced typed observations and closed
-navigate/click/type/press/scroll actions; it is never a generic DevTools/CDP
-proxy. JavaScript, selectors, DOM/HTML, cookies, storage, clipboard, downloads,
-uploads, raw extension frames, and profile paths are denied. Password, passkey,
-MFA, payment, browser-permission, and file-upload controls are neither
-observed nor actionable. Every observation is owner-scoped before model
-ingestion; tab loss, extension disconnect, origin transition, daemon fence,
-Stop, revocation, and local expiry detach immediately.
-
-On connection, the daemon sends a `hello` frame:
-
-```json
-{
-  "type": "executor.hello.v1",
-  "executorId": "uuid",
-  "connectionId": "uuid",
-  "connectionEpoch": 42,
-  "descriptor": { "revision": 17, "policyDigest": "sha256:..." },
-  "signature": "base64url-ed25519"
-}
-```
-
-The server takes the executor connection advisory lock, accepts one active
-connection epoch only, and fences prior streams. A stale epoch or descriptor
-rollback is rejected. Idle daemons heartbeat with the signed descriptor digest;
-an interactive session holds its outbound control stream while live.
-
-A descriptor lists structural facts only: supported operation schemas,
-resource/network limits, platform facts, and local-policy digest. A revision is
-monotonic for one key. A newly advertised operation is pending review and
-ungranted until an entitled human prepares and confirms its activation. The
-descriptor cannot nominate a host path or create cloud authority.
+- Candidates store SHA-256 digest, executor, reviewed capability revision, requester, agent, scope context, auth revision, expiry, consumption receipt. Never emit executor ID; binding consumes exactly 1 unexpired digest and revalidates all gates.
+- CLI defaults service/state to owner-only dir; operator may select HTTPS service + state dir. Sole non-TLS exception: desktop-packaged debug build injects `http://127.0.0.1:${NESSIE_API_PORT}` (default `:5454`); no user flag allows non-TLS prod or arbitrary loopback.
+- Initial COW subset: `file.list`, `file.read`, `file.write`, `team.review`, `sandbox.stop`. `command.run`: shell-free argv in no-egress guest via reviewed bundle. Browser disabled until configured; coding refused.
+- `nessie-executor configure --operations ...`: narrows/restores COW subset. Adding `team.promote` requires `--native-helper` (absolute, owner-only, non-link, owner-executable binary; rechecked before every apply). Increments revision locally; daemon claims/connects/signs → **Overview → Local policy proposals** review with fresh human verification. No agent/PA activation or bypass endpoint; PA may inspect signature-free summary and emit confirmation card.
+- Local file boundary: **one canonical workspace root** (never nearest common parent). UI shows basename only; full path stays in owner-only state. Replaced only via native folder picker after all local drafts/sandboxes are removed; sent over stdin, increments revision for human review.
+- `nessie-executor configure-browser`: adds exact `browser.open`, `browser.observe`, `browser.act` + `sandbox.stop` (rejects without `sandbox.stop`). Requires owner-private initrd-builder, kernel, signed VM-helper, runtime-bundle, and ≥1 exact HTTPS origin; re-verifies artifacts/digests; never uploads paths or origins. Reconnect + human review required.
+  - `browser.open` starts 1 lease-bound VM; `browser.observe` returns bounded a11y tree + optional downscaled WebP from that run only; `browser.act` allows closed navigate/click/type/press/scroll by observed a11y node ID (no pixels/selectors/script).
+  - Teardown on `sandbox.stop`, VM exit, daemon shutdown, fenced poll, or 10-min local session limit. Access/descriptor/lifecycle changes advance epoch; next 1 s poll fails closed and stops all live guests.
+  - `maxSessions` enforced across all run IDs; durable browser-session row consumes 1 open attempt before VM start (no restart retry loop). Activity tab Recent work shows status only (no content/controls; links entitled origin channel; revoke review; notes origin ceiling is not uploaded). Fresh private browser profile leaf per VM; rejects COW-preseeded profile.
+- **Connected Chrome tabs (`connected_browser`, foundation inert/not advertised):** `browser.connected.open`, `.observe`, `.act` distinct from guest browser (may carry user login). Refused until server proves interactive private originating run + owner-only disclosure provenance. Future contract: human selects visible tab, approves exact HTTPS origin ceiling + 10-min lease; replay-fenced typed obs + closed actions (no CDP proxy, JS, selectors, DOM/HTML, cookies, storage, clipboard, downloads, uploads, raw extension frames, profile paths; password/passkey/MFA/payment/permission/file-upload controls excluded); owner-scoped before model ingestion; immediate detach on tab loss, disconnect, origin change, fence, Stop, revocation, or expiry.
+- On connect, daemon sends `executor.hello.v1` `{type, executorId, connectionId, connectionEpoch, descriptor: {revision, policyDigest}, signature}`. Server takes connection advisory lock, keeps 1 active epoch, rejects stale/rollback. Idle daemons heartbeat signed digest; interactive sessions hold outbound control stream.
+- Descriptor contains structural facts only (schemas, resource/network limits, platform facts, local-policy digest); monotonic revision per key; new ops start `pending_review` and ungranted; cannot nominate host path or grant cloud authority.
 
 ## 6. Binding, queue lifecycle, and command receipts
 
-`ToolCall` and `queue_jobs` remain the sole invocation lifecycle. An
-`ExecutorCommand` is exactly-one protocol metadata attached to that queue job
-and `ToolCall`; it never owns a second poller, lease, retry loop, or terminal
-state.
-
-The server creates `ExecutorBinding` under a PostgreSQL transaction-scoped
-advisory lock derived from `(runOrSessionId, operationKey)`. It reads the opaque
-candidate, then takes the executor lock and rechecks initiating human, agent,
-scope/project membership, approved current descriptor, exact operation grant,
-logical policy grant, online status, and authorization revision. Only then does
-it consume the candidate and advance the executor's separate monotonic binding
-fence. It stores executor, descriptor revision, that fence, and the consumed
-candidate digest. A retry reuses that binding. Before each command dispatch,
-Nessie repeats the same user, agent, scope, membership, descriptor, operation,
-logical-policy, lifecycle, and revision checks under the executor lock. Dispatch
-then advances the existing queue lease; it cannot select another executor after
-retry, policy change, or revocation. The initiating human is the run's own
-message's author — or, for the local-apps pair, a standing policy its author
-(the pairing owner of every executor it names) confirmed with fresh
-verification, for runs of that policy's own trigger on one ticket's work. The
-work must have been started by a person's move. The trigger and host
-configuration must still match what was confirmed. The run must consume only
-that work's system kickoffs. Each such run is bound afresh, and every check
-runs again. Its bindings name the policy and the work, and reach only the
-reviewed coding-sessions bridge ([ticket-work-machine-access.md](../standards/ticket-work-machine-access.md)).
-
-Browser work is an exception to ordinary small bundles: it is exactly
-`browser.open`, `browser.observe`, `browser.act`, and `sandbox.stop` on a fresh
-run, all bound to one durable `ExecutorSession`. The legacy single-bind endpoint
-refuses browser operations, and no later binding can be added to a browser run.
-The worker withholds the browser schemas unless all four bindings reference that
-same session, so a file operation cannot share the browser's COW team.
-`browser.open` atomically changes the session from `pending` to `active` before
-creating its command; `sandbox.stop` changes it to `stopped`. Poll delivery
-re-reads the binding and exact session *after* acquiring the executor lock, and
-will terminalize a stale browser command rather than deliver it after stop or
-revocation. A terminal unavailable result for `browser.open` or
-`browser.observe`, or `browser.act` instead marks only that exact active session
-`failed`, and the worker withholds all four browser-bundle tools once a session is stopped
-or failed. Human access, descriptor, and lifecycle fences persist `stopped`
-for live browser records in the same transaction that advances the daemon
-epoch.
-
-Managed Codex work uses the same durable-fencing shape, but its exact bundle is
-`coding.launch`, `coding.observe`, `team.review`, and `sandbox.stop`.
-It too requires a fresh run with no prior binding and rejects every later or
-mixed binding, including the legacy single-bind route. The worker withholds the
-entire bundle unless all four bindings reference one `coding_session`; a coding
-launch alone may consume a pending row, while observation and review require
-an active or attention row. Delivery repeats the post-lock binding/session
-read, so a concurrent stop, access change, descriptor change, or daemon epoch
-fence cannot launch a guest after it has been revoked. A failed launch marks
-only that session failed; an exited observation moves it to attention; a stop
-is deliverable solely to tear down its exact session.
-
-The only command transition receipts are:
-
-```text
-leased → accepted → started → result-acknowledged
-```
-
-Every frame binds `commandId`, `ToolCall`/run provenance, binding fence,
-capability revision, expiry, idempotency key, canonical argument digest, and
-payload digest. The daemon rejects mismatches, stale policy, replay, and a
-completed command with another digest. It emits structured results only.
-
-The daemon polls `/api/executor-daemon/commands/poll` with a fresh signed
-`poll` payload; this signature domain is separate from claim, heartbeat, and
-receipt. This Nessie hands out one command at a time: a concurrent poll
-(`concurrency: 1` with `capacity`, `activeCommands`, `waiting`,
-`stoppedSessions`; executor `docs/sessions-and-concurrency.md`) is refused with
-`400 VALIDATION_ERROR` naming those fields, and the daemon then polls one
-command at a time for the rest of that connection epoch. Its signature is never
-checked against the old fields, which the daemon could not tell from a real
-refusal. A command is released only while its existing queue job is processing.
-Signature, liveness, connection epoch, and binding-fence checks are linearized
-in the same executor-locked transaction as command selection. Duplicate polls
-for a still-leased command recover the same idempotency-keyed envelope; they
-cannot skip to different work. Receipt signature and epoch authorization are
-likewise in the same transaction as the command receipt transition, so a new
-claim or lifecycle fence cannot interleave between authorization and mutation.
-The queue payload contains only the command id. Raw arguments and terminal
-structured results are AES-256-GCM encrypted under the deployment secret while
-at rest; the database retains only bounded ciphertext and canonical digests.
-The daemon sends each receipt under a distinct signed `receipt` domain, and the
-server recomputes the supplied terminal result digest before accepting it.
-At the wait deadline, the worker takes the receipt lock once and either reads
-the already committed terminal result or marks the command `unknown_outcome`.
-A terminal receipt that wins that ordering is returned, never misreported as
-unknown; a later matching result may still resolve a genuinely unknown outcome.
-Before sending `accepted`, the daemon atomically records the delivered command
-in an owner-only local recovery journal. It durably advances that journal before
-starting local execution and persists the bounded structured result before the
-terminal receipt. A lost HTTP response therefore replays the same monotonic
-transition under the current connection epoch. A restart replays a saved
-accepted, started, or terminal transition; it never polls past pending local
-recovery. If the process died after local execution began but before its result
-was durable, the replacement daemon returns
-`EXECUTOR_COMMAND_UNKNOWN_OUTCOME` and does not run the side effect again.
-A terminal result the server refuses as `EXECUTOR_COMMAND_RESULT_INVALID`
-would be refused on every retry and hold the machine's only command lane, so
-the daemon journals the small terminal failure `EXECUTOR_RESULT_REFUSED` in
-its place and sends that, with its own digest; a lost response replays the
-replacement, never the refused result. Images a terminal result references are
-kept beside the journal and uploaded before its receipt, under their own signed
-`attachment` domain ([command-attachments.md](command-attachments.md)).
-
-Folder sync is a separate lane beside the command poll, not a command. On a
-`private` executor whose owner allowed it in Nessie, the daemon's sync engine
-calls `/api/executor-daemon/sync/*` with JSON bodies signed under one domain,
-`nessie.executor.daemon.sync.v1`, whose signed `operation` field keeps one
-request from being replayed as another; the two byte routes carry the same
-envelope in headers. Every request re-prepares the owner's captured authority
-live, and toggling sync is never a descriptor revision. The wire is
-[folder-sync.md](folder-sync.md); the semantics are
-[the folder sync standard](../standards/folder-sync.md).
-
-Stop and Pause persist cancellation of the exact dispatched command and new
-daemons collect it through a separate signed `cancel` check on this same poll
-endpoint while execution is busy. They stop the command's process tree and
-journal a cancelled result through the existing terminal receipt. Older
-daemons keep their original response shape and TTL behavior. Neither Stop nor
-Pause waits for acknowledgement; the complete wire, fencing and recovery
-contract is [command cancellation](command-cancellation.md).
-
-The initial local backend has `file.list`, `file.read`, `file.write`,
-`team.review`, and `sandbox.stop`. It can execute a server-authored
-`team.promote` command only after its local policy has the separate
-owner-verified native-helper configuration described above; that command is
-not model-facing. Nessie can create it only from the originating user's
-reviewed-draft confirmation flow; there is no general-purpose promotion API.
-Pairing requires one existing absolute
-team directory; the daemon stores only its canonical path in owner-only
-local state. File requests accept only relative paths, reject traversal and
-every symbolic-link component, re-check that the configured root is still an
-ordinary directory, and return bounded structured results without a host path.
-`file.write` first creates a bounded daemon-owned COW tree under the secure
-state directory using the server-provenanced run ID; it never opens the paired
-root for write, and later file reads/lists for that run use the draft tree.
-`team.review` emits at most 100 changed relative paths with kind and byte
-count plus a canonical manifest digest only when the fully encoded result fits
-the command receipt cap; otherwise it fails closed. It never reads the paired
-root for write or applies a change. The file-only backend is not itself a
-micro-VM or network isolation boundary; `command.run`, browser, and coding
-operations use their separately reviewed, lease-bound guest paths. Host promotion remains unavailable
-unless that user-confirmation and server-binding flow creates its exact command.
-
-The receipt remains content-free, but its manifest digest binds the complete
-local manifest: every changed path's base and draft SHA-256 values are included
-in the digest calculation. A later promotion must reconstruct the exact same
-manifest locally, so a same-length post-review edit cannot reuse a review.
-
-The daemon's owner-only runtime directory already contains a per-run COW
-substrate for that later backend. It atomically snapshots a paired root into a
-daemon-owned scratch tree, rejecting every symbolic link, hard-linked file,
-special file, and source tree over the file/byte limits. Scratch writes can
-never touch the paired host root, and `sandbox.stop` can remove only the exact
-derived run directory. `file.write` and the read-only `team.review` are
-the only advertised consumers of this substrate after normal descriptor and
-grant review. The daemon records a hash-only base manifest alongside the draft,
-so review can report its exact COW delta without trusting a mutable host tree.
-It is not a substitute for the required guest VM/forced egress. Its native
-promotion primitive remains unavailable until the separate user-confirmation
-and server-command flow can bind it to the exact review.
-
-Before the worker adds an executor logical schema to a model request, a human
-must bind one opaque candidate to the exact run — either by launching it, or,
-for the local-apps pair only, by a later message of their own in the same
-conversation while their lease is live, under the structural definition in
-[conversation-leases.md](conversation-leases.md). Each such run is bound afresh
-and every check runs again. The user-facing launch endpoint
-`POST /api/v1/executors/threads/:threadId/executor-runs` creates the human message, pending
-run, task, bindings, and `run.execute` job in one transaction for one selected
-bound channel agent. It accepts an agent id, one opaque candidate handle,
-content, and a small exact operation bundle—but never an executor id. Every
-operation is independently rechecked and bound before the candidate is
-consumed, so a failed member rolls back the complete bundle. The older
-`POST /api/v1/executors/runs/:runId/executor-bind` route is limited to binding one
-already-created non-browser run operation. Both paths, and a lease's carry, use the same
-fenced binding helper; the schema carries no executor id (a carry takes its machine from
-the lease row, never from a request), and dispatch only sees that binding.
-The worker creates the regular `ToolCall` before command dispatch and completes
-that same row when the terminal receipt returns. It also creates the existing
-`executor.command` queue job; its worker subscription holds the ordinary queue
-lease while the daemon executes. Loss of the terminal receipt marks the command
-`unknown_outcome` and fails the run retry-safely rather than returning a result
-to the model.
-
-If any acknowledgement is lost, Nessie does not invent at-most-once success.
-It records `unknown_outcome` on the command metadata and follows the existing
-queue/run `needs_setup` recovery path. The already-delivered command can still
-provide its exact terminal receipt, which durably resolves that ambiguity; no
-new logical side effect is created. Cancellation and revocation fence future
-work immediately, signal the daemon, and retain the same ambiguous-outcome rule
-until a terminal receipt is known.
+- **Binding:** `ExecutorBinding` created under PG txn advisory lock on `(runOrSessionId, operationKey)`, then executor lock rechecks initiating human, agent, scope/project membership, approved descriptor, exact op grant, logical grant, online status, auth revision → consumes candidate, advances monotonic binding fence, stores executor/revision/fence/candidate digest. Retry reuses binding. Dispatch repeats all checks under executor lock and advances queue lease; never re-selects executor.
+- **Initiating human:** message author, OR standing policy (confirmed w/ fresh verify by pairing owner of every named executor, for that trigger's ticket work started by a person's move; trigger/host config unchanged; system kickoffs only; bound afresh; `coding-sessions` only; [ticket-work-machine-access.md](../standards/ticket-work-machine-access.md)).
+- **Exclusive 4-op bundles (fresh run, 1 durable session, legacy single-bind & mixed/later binds refused, withheld unless all 4 reference same session, post-lock re-read on poll):**
+  - Browser (`ExecutorSession`): `browser.open`, `browser.observe`, `browser.act`, `sandbox.stop`. `open`: `pending`→`active`; `stop`:→`stopped`; terminal unavailable `open`/`observe`/`act`:→`failed`; fences persist `stopped` in epoch-advance txn.
+  - Managed Codex (`coding_session`): `coding.launch`, `coding.observe`, `team.review`, `sandbox.stop`. Only `launch` consumes `pending`; `observe`/`review` require `active`/`attention`; failed launch→`failed`; exited observe→`attention`; `stop` tears down exact session only.
+- **Receipts & polling:** Transitions: `leased → accepted → started → result-acknowledged`. Frame binds `commandId`, `ToolCall`/run provenance, binding fence, capability revision, expiry, idempotency key, canonical arg digest, payload digest; rejects mismatch, stale policy, replay, changed digest; structured results only.
+  - `POST /api/executor-daemon/commands/poll` (distinct `poll` sig domain): hands out **1 command at a time**. Concurrent poll (`concurrency: 1`, `capacity`, `activeCommands`, `waiting`, `stoppedSessions`) refused `400 VALIDATION_ERROR` naming those fields (sig unchecked against old fields) → daemon polls serially for that epoch. Released only while queue job is processing. Sig/liveness/epoch/binding-fence checks run in same executor-locked txn as selection. Duplicate poll recovers same idempotency-keyed envelope.
+  - Receipt sig (`receipt` domain) + epoch check run in same txn as receipt transition; server recomputes terminal result digest. Queue payload stores command ID only. Raw args/results AES-256-GCM encrypted at rest under deployment secret; DB keeps bounded ciphertext + canonical digests.
+  - At wait deadline, worker takes receipt lock once → returns committed terminal result or marks `unknown_outcome` (matching later receipt resolves).
+  - **Local recovery journal (owner-only):** write before `accepted`; advance before execution; persist bounded structured result before terminal receipt; restart replays pending recovery before polling. Died mid-exec → `EXECUTOR_COMMAND_UNKNOWN_OUTCOME` (no rerun). Result refused as `EXECUTOR_COMMAND_RESULT_INVALID` → journal `EXECUTOR_RESULT_REFUSED` with own digest and replay that. Result images upload first under `attachment` domain ([command-attachments.md](command-attachments.md)).
+- **Folder sync lane:** Separate from command poll. `private` executor, owner-allowed in Nessie → `/api/executor-daemon/sync/*` signed under `nessie.executor.daemon.sync.v1` w/ signed `operation` (headers on 2 byte routes). Re-prepares owner authority live; toggle is not a descriptor revision ([folder-sync.md](folder-sync.md), [../standards/folder-sync.md](../standards/folder-sync.md)).
+- **Cancellation:** Stop/Pause persist exact command cancellation; daemon checks signed `cancel` on poll endpoint while busy, kills process tree, journals cancelled result. Older daemons keep original response/TTL. Stop/Pause do not wait for ack ([command-cancellation.md](command-cancellation.md)).
+- **COW file backend:** `file.list`, `file.read`, `file.write`, `team.review`, `sandbox.stop` (+ non-model-facing server-authored `team.promote`). Relative paths only; rejects traversal, symlinks, hardlinks, special files, non-ordinary root; returns no host path. `file.write` creates bounded daemon-owned COW snapshot using server run ID (paired root never opened for write). `team.review` emits ≤100 changed relative paths (kind, byte count) + canonical manifest digest binding base & draft SHA-256s; fails closed if over receipt cap. Not a micro-VM/network isolation boundary. `sandbox.stop` removes only derived run dir.
+- **Launch routes & recovery:** `POST /api/v1/executors/threads/:threadId/executor-runs` atomically creates human msg, pending run, task, bindings, `run.execute` job (accepts `agentId`, opaque candidate, content, exact small bundle; never executor ID; rolls back bundle on any failure). Legacy `POST /api/v1/executors/runs/:runId/executor-bind`: single non-browser op. Lease carry ([conversation-leases.md](conversation-leases.md)) uses same fenced binder; `executor.command` queue job holds lease during execution. Lost ack → `unknown_outcome` + `needs_setup` (exact later terminal receipt resolves).
 
 ## 7. Approval and access-change continuations
 
-`ExecutorApproval` (invocation) and `ExecutorAccessChange` (access diff) share
-one continuation implementation: canonical subject digest, actor user,
-executor/policy/descriptor revisions, expiry, fencing token, one-time
-consumption, and audit receipt.
+`ExecutorApproval` (invocation) and `ExecutorAccessChange` (access diff) share one continuation: canonical subject digest, actor user, executor/policy/descriptor revisions, expiry, fencing token, one-time consumption, audit receipt.
 
-The PA can prepare an access diff, but only a human can apply one:
+1. `*_prepare` records exact user/agent/op diff, returns opaque single-use token.
+2. Web/companion renders structural confirmation control bound to token (chat text is never confirmation).
+3. Private assignment, elevation, and revocation require fresh server-side password re-proof (passwordless accounts fail closed pending SSO/WebAuthn; opaque binding kept on continuation). Other actions require structural confirmation. Factor material never enters prompts, transcripts, DB, or logs.
+4. Confirmation rechecks entitlement, revision, and digest before commit.
 
-1. `*_prepare` records the exact user/agent/operation diff and returns an
-   opaque single-use confirmation token.
-2. Web or companion renders a structural confirmation control bound to that
-   token; chat text is never confirmation.
-3. Private assignment, elevation, and revocation always require a fresh
-   server-side password re-proof in the Phase 1 control plane; accounts without
-   a password fail closed pending the shared SSO/WebAuthn verifier. The opaque
-   verification binding is retained on the continuation for that upgrade.
-   Other actions still require the structural user confirmation. Factor
-   material never enters a prompt, transcript, database record, or log.
-4. Confirmation rechecks every entitlement, revision, and digest before commit.
-
-PA preparation is valid only in the requesting user's personal-assistant DM,
-never a shared channel, scheduled job, child run, or arbitrary agent run. The
-PA has no confirmation tool: confirmation is a user-owned web or desktop
-control. Audit records the acting user and PA delegation provenance separately.
-For a reviewed COW draft, it can similarly prepare only the current user's
-acknowledged `team.review` receipt. That step decrypts the receipt inside
-the worker, returns the same short-lived web control, and never exposes draft
-content, a host path, or the deployment encryption secret to the model.
+PA prepare is valid only in requester's PA DM (never shared channel, scheduled job, child run, arbitrary agent run). PA has no confirm tool; audit separates acting user and PA delegation provenance. For `team.review`, worker decrypts receipt internally and emits short-lived web control without exposing draft content, host path, or encryption secret.
 
 ## 8. Sandbox, forced egress, and credentials
 
-The initial backend is a per-session Linux micro-VM. The selected team is
-read-only through virtiofs. It has no host shell, home, Docker socket, SSH
-agent, host mount beyond that root, inherited environment, or direct network.
+Per-session Linux micro-VM; team root RO via virtiofs; no host shell/home/Docker socket/SSH agent/extra mount/inherited env/direct network. Full multi-OS details (incl. Firecracker/Hyper-V): [sandbox-forced-egress-and-credentials.md](sandbox-forced-egress-and-credentials.md).
 
-`executor/vm` is the macOS-native bootstrap boundary for that backend. Its
-checked-in Swift package can probe support and validate a proposed Linux boot
-configuration on Apple Silicon/macOS 15+: owner-owned, non-link, single-link
-kernel/initrd/disk files; a bounded CPU/memory allocation; a read-only guest
-disk; and entropy only. Its configuration deliberately contains no virtual
-NIC, host filesystem share, graphics attachment, or host process bridge. It
-does not advertise any executor operation. Normal configuration validation does
-not start a guest; its separate release-candidate smoke command may start and
-stop one signed helper process only to prove the packaging boundary. A later
-guest broker must add the COW share and forced-egress endpoint as one reviewed
-unit; a browser or coding descriptor is forbidden until that unit is live.
-The macOS-native verification command is `swift test --package-path executor/vm`.
-The bootstrap also has a fixed, guest-initiated virtio-socket control port for
-that future broker. It is one connection on one VM's device, rejects replacement
-while live, and is neither a host TCP listener nor a route to another VM. Its
-checked-in `GuestControlSession` owns that connection's non-blocking file
-descriptor but never closes it itself: terminal state returns ownership to the
-matching `VZVirtioSocketConnection`, preventing descriptor reuse from crossing
-VMs. It carries no executable descriptor capability until the guest broker, run
-binding, COW transport, and egress route are delivered together.
-
-Its v1 transport codec is a 4-byte big-endian length plus at most a 64 KiB JSON
-frame, with a 32 KiB payload ceiling; streaming input holds only a partial frame
-plus one fixed read chunk. The guest's first and only token-bearing frame is an
-empty-payload `hello` containing a fresh 32-byte base64url boot token; request,
-response, and close frames cannot carry that token. The host verifies that exact
-hello in constant-time before any request, accepts no guest-initiated request,
-and permits only one host request awaiting a matching response. It closes the
-channel on malformed/unsolicited input, I/O failure, a 10-second handshake
-deadline, or a bounded request deadline (30 seconds by default, never over five
-minutes). The per-session initrd builder remains responsible for provisioning
-the token only to the matching guest. Frames themselves remain capability-free
-until typed browser/coding schemas and a run-bound handler exist.
-
-The later egress channel has a separate session proof, never a replay of the
-control hello. Both ends derive its 43-byte base64url value as
-`HMAC-SHA-256(bootstrapToken, "nessie-executor-egress-v1")`. The control token
-is still accepted only in the first control `hello`; it is not persisted,
-placed in an egress frame, or retained after that hello. The derived value is
-kept only by the guest proxy and the matching host VM broker, which use it to
-authenticate a dedicated guest-initiated tunnel before the broker can connect
-to the owner-only local CONNECT gateway. This derivation is checked in on both
-the Swift host and Linux guest. The host now has the corresponding per-VM
-virtio listener, but no guest proxy, gateway bridge, or browser descriptor
-exists yet.
-
-That future tunnel begins with exactly 48 bytes: ASCII `NEXG`, byte version
-`1`, then the 43-byte derived base64url token. It is a one-way authentication
-prelude, not a control envelope: it has no request ID, payload, operation,
-policy, or bootstrap credential. Any short, long, unknown-version, malformed,
-or non-canonical prelude is rejected before its remaining bytes could reach the
-daemon's CONNECT gateway. The listener rejects a wrong but well-formed session
-proof in constant time, has a maximum of 16 active or admitting tunnels, and
-gives an authenticated descriptor only to its VM-bound bridge callback. It
-does not parse HTTP, resolve a name, create a TCP connection, or point at a
-generic host socket; the descriptor is closed when its exact tunnel owner
-releases it.
-
-`executor/guest` is the first guest image component: a statically linked Linux
-arm64 `/init`, with no shell, package manager, host mount, or network client.
-`build-guest-initrd.sh` accepts the canonical bootstrap token only on standard
-input (never an argument or log), rejects a non-canonical value, and writes a
-one-use uncompressed initrd only into a new file in an owner-only `0700` parent.
-The archive and its private parent are session material and must be removed by
-the VM owner after the VM stops. On boot the guest validates and removes its
-token file before it connects to host CID 2 on the fixed virtio port, sends the
-hello, and clears its mutable token buffer. It implements the reviewed typed
-browser, command, and coding handlers; an unknown or malformed host request
-still receives only `EXECUTOR_GUEST_CAPABILITY_UNAVAILABLE`.
-
-Root exists in the guest only long enough to mount `/proc` and the explicitly
-requested COW virtiofs share and to remove the one-use token file. Before it
-opens a control or egress socket, init drops groups, GID, and UID to the COW
-mount's non-root visible owner (or `65534:65534` when no team is mounted).
-A root-owned share fails boot instead of leaving a privileged workload behind.
-Browser, CLI, and any future child process inherit that unprivileged identity;
-there is no setuid helper or privilege reacquisition path in the guest image.
-
-The VM configuration can now add exactly one `nessie-cow` virtiofs device. It
-is writable only from inside the guest and mounts at `/work` with `nodev`,
-`nosuid`, and `noexec`; the host directory must be an absolute, non-link,
-owner-private ordinary directory. This primitive is intentionally not a generic
-share or a command-line feature. Its eventual launcher must derive that URL
-only from `ensureSandboxTeam` for the exact server-bound run, never from a
-paired root, user request, model value, or descriptor field. The guest exits
-before hello if its explicitly requested COW mount cannot be made. No current
-descriptor attaches this device, so it cannot weaken the existing COW-only
-operation set.
-
-The same configuration has a separate `nessie.egress=1` guest boot flag, but
-it refuses to set that flag unless the matching control socket is enabled. The
-guest then binds its proxy only to `127.0.0.1:8137`, caps itself at 16 streams,
-and opens each only through host-CID virtio port `49153` after writing the
-derived-tunnel prelude. It has no TCP listener outside loopback and no direct
-guest network interface. The matching host bridge accepts only an authenticated
-VM-bound descriptor and an absolute, non-link, current-user-owned Unix socket
-in an owner-only directory (maximum 96 path bytes). It copies bounded buffered
-bytes in each direction to that socket, then closes both ends on EOF, I/O
-failure, or overflow. It has no origin, HTTP, DNS, credential, TCP, or remote
-socket code; those decisions remain inside the already owner-private CONNECT
-gateway. The daemon uses this route only for a reviewed, locally configured,
-exact-run browser session; it still exposes neither a general proxy nor any
-coding operation.
-
-The signed helper now has an internal long-lived `session` command for the
-companion launcher. It requires the lease-derived COW directory, an existing
-owner-private CONNECT-gateway socket, and the boot token on standard input. It
-starts the VM with egress booted but admission closed; only a verified control
-hello opens the egress listener, which then creates one bridge per authenticated
-tunnel. The companion allocates that socket in a distinct short owner-private
-temporary directory—rather than relaxing the 96-byte Unix-socket bound for a
-possibly deep COW path—and deletes it with the session. It emits a sanitized
-ready result and stops every bridge, socket, and VM on signal or control-channel
-termination. A reviewed `browser.open` daemon command can now start this
-session only from a server-bound run and an owner-configured local browser
-policy; the channel composer is its human-only doorway. It is not a general
-browser, proxy, shell, or coding-session facility.
-
-After that ready line, the already private helper stdin/stdout pipes become the
-only companion-to-helper control transport. The helper reads exactly the 43-byte
-bootstrap first (without treating EOF as part of the token), then accepts only
-bounded length-delimited normal request frames and returns only the matching
-response frames. It has no TCP or Unix control listener. A wrong frame, wrong
-response ID, response overflow, pipe close, or request timeout terminates the
-VM session; at most one guest request is outstanding. The first typed request,
-`runtime.inspect`, returns only booleans for declared browser/tmux/Codex/Claude
-entrypoints. It proves the authenticated companion → helper → guest path; typed
-run-bound handlers remain responsible for starting an operation.
-
-The same private seam implements the browser bundle for the exact server-bound
-run whose reviewed local policy contains all browser operations. Its caller must
-pass the local exact HTTPS-origin policy before forwarding; the
-guest independently accepts only a bounded HTTPS URL without credentials or a
-port. It executes only the manifest-declared browser under `/runtime`, never a
-shell or `PATH` lookup, with a fixed no-first-run/no-QUIC proxy argv and an
-environment containing only a COW-local `HOME` and `TMPDIR`. Its profile must
-be owner-private under `/work` and rejects pre-existing links or shared
-directories. The browser can reach only the guest loopback proxy, whose
-authenticated egress bridge still enforces the local origin policy. This is a
-bounded product operation: it has no remote debugging listener, general
-workflow-selection parameter, or agent path outside the exact bound tool, and
-it is stopped with its VM session. Its `browser.observe` request can query only
-the browser's fixed guest-loopback DevTools `/json/list` endpoint through a
-dialer pinned to `127.0.0.1:9222`; it returns at most 32 sanitized page targets,
-a bounded a11y tree (≤200 nodes), and an optional ≤8 KiB downscaled WebP inside
-the 64 KiB control-frame ceiling. `browser.act` cannot evaluate script or accept
-coordinates: it drives the five typed actions over CDP and requires a freshly
-observed node for element actions. It cannot connect to any other address or
-expose a DevTools WebSocket. The daemon keeps the live VM only under the
-server-provenanced run ID, rejects a second browser launch for that run, and
-does not let a browser command select a different VM or executor.
-
-Browser, command, and coding runtimes enter a session only as a complete
-owner-private `nessie-guest-runtime.json` bundle. Its versioned manifest names
-every regular file, its SHA-256 digest, and whether it is executable; it also
-names only declared executable browser, tmux, Codex, and Claude entrypoints.
-The companion rejects symbolic links, hard links, shared permissions, extra or
-missing files, invalid relative paths, non-owner files, a changed digest, and
-a bundle with neither browser nor tmux. Verification produces an artifact
-reference only: it does not execute a host file, search `PATH`, or make the
-bundle an advertised descriptor capability. It hashes runtime artifacts in
-bounded streams rather than loading an executable payload into companion
-memory. Before a session starts, the companion copies the already verified,
-manifest-digest-bound source into a new lease-owned `runtime` directory, hashes
-the copied files again, and makes its files and directories non-writable. The
-VM mounts that session snapshot—not the source bundle—so later source-bundle
-edits cannot change a running guest. Teardown restores only the private
-snapshot directories long enough for the companion to delete them. A later
-guest-image mount must still carry that snapshot into the VM and re-check its
-exact digest.
-
-The VM now mounts that verified bundle on its own `nessie-runtime` virtiofs tag
-at `/runtime`, read-only with `nosuid,nodev`. Unlike the COW team it is
-executable: a `noexec` runtime mount would make a browser, tmux, or CLI
-impossible. The writable `/work` COW mount remains `nodev,nosuid,noexec`, so
-guest execution can originate only from the read-only runtime payload (or the
-fixed initrd `/init`), never from a team edit. A runtime-requested boot
-fails before control hello if its exact mount is unavailable. The companion
-passes the verified manifest's `sha256:` digest in the VM-only boot contract;
-before privilege drop or control hello, the guest hashes that manifest, rejects
-an altered/duplicate/missing digest, validates the declared file set and
-entrypoints, and hashes every runtime file again. A changed bundle therefore
-fails closed across the host-to-guest mount interval rather than relying on the
-host-side check alone.
-
-Before that launch, the companion creates an owner-only `guest-lease.json`
-beside the exact COW draft. It contains the run ID, executor binding fence, and
-server command ID plus a random local lease ID—never a host path, token, or raw
-argument. A second lease or sandbox stop fails while it exists; release requires
-all four exact values. This makes VM teardown/recovery an explicit state change
-instead of allowing a new command to erase a live guest's draft.
-
-`runGuestVmHandshake` is the companion-only bridge between that lease and the
-signed helper. It re-reads the durable lease immediately before each child
-process, verifies owner-private builder/kernel/helper artifacts, creates a
-fresh private VM directory, and sends the random boot token only to each
-child's standard input. Its helper argv contains the lease's COW team and
-no other host root. It discards the token-bearing initrd/console directory and
-releases the lease in `finally`; a child timeout kills the helper first. This
-is still a handshake probe, not a model tool or an `ExecutorSession` launch.
-
-The signed helper's `handshake` command is the release-candidate integration
-check for that exact pair. It reads the same 43-byte token from standard input,
-starts one VM with the control socket enabled, requires the matching guest hello
-within its bounded timeout, invalidates the socket, and stops the VM. It prints
-only a verified/failure status, never the token, guest output, or a local path.
-It creates no `ExecutorSession`, binding, descriptor, or executor operation;
-`EXECUTOR_VM_GUEST_HANDSHAKE_FAILED` is a local packaging/guest failure and must
-keep browser and coding profiles unavailable.
-
-### Desktop-packaged companion
-
-Nessie Desktop packages the executor CLI as a bundled CommonJS entrypoint with
-the exact Node runtime used to build it, that runtime's license, and a
-hash-manifest. The desktop process verifies that each packaged file is ordinary
-and that both executable hashes match the manifest before it launches the
-daemon. A signed release's application signature protects the manifest and
-resources; the hash check makes a damaged or partial local bundle fail closed.
-
-The remote admin webview manages already paired executors through start/stop
-and local policy controls. New pairing belongs to the native executor app;
-the earlier invitation IPC remains for older installed clients. That IPC can
-only pair an existing server invitation, start/stop, or change the initial
-team-operation policy. It cannot name an executable, a state directory, a
-team path, or arbitrary command arguments. Team selection occurs in a
-native folder dialog, the state directory is derived privately from the server
-executor id, and every mutable action is repeated in an OS-native confirmation
-dialog. The pairing challenge is written to the packaged CLI's standard input
-through `--pair-input-stdin` together with the locally selected team,
-never passed in the child argument list. The desktop IPC response reports only
-executor id and daemon state; it never returns the local path, key, auth profile
-path, terminal output, browser data, or secret.
-
-The desktop policy editor currently controls only the COW team bundle.
-Browser/Codex configuration continues to require their separately verified CLI
-artifact inputs and cannot be upgraded into a desktop action by webview input.
-Release IPC is available only to `https://app.nessie.works` after the outer app
-has passed a pinned Developer ID team/signature check; the development build has
-a separate local-only capability and cannot target the production API. On a
-desktop exit, a private parent-liveness pipe makes the daemon stop all guest
-sessions before it drops its owner-only singleton lease, so a restarted desktop
-does not duplicate a still-tearing-down daemon.
-
-### Managed Codex coding sessions
-
-`nessie-executor configure-codex` verifies an owner-private Codex auth-file
-*path* and the exact guest artifacts, then proposes a new descriptor revision
-containing `coding.launch`, `coding.observe`, `team.review`, and
-`sandbox.stop`. The source contents never reach Node, executor state, a
-descriptor, Nessie, logs, or command arguments: the owner-controlled initrd
-builder alone reads it, the guest moves it once into a fresh private home below
-`/run/nessie-executor`, and removes the root-only initrd leaf before dropping
-privileges. VM teardown removes that home and the whole initrd.
-
-Each approved coding run is exactly that four-operation bundle on a fresh,
-otherwise unbound run. `coding.launch` consumes its durable `coding_session`
-row from `pending` to `active`, starts the manifest-pinned Codex executable in
-one dedicated tmux server, and passes the model instruction only after a `--`
-option delimiter. The server has a fixed socket and target (`=nessie:0.0`);
-caller input, display names, and a pre-existing tmux server never become
-targets. The guest can reach only `https://chatgpt.com` through the pinned
-companion gateway. There is no direct DNS, network, host home, keychain,
-global Codex configuration, or API-token environment inheritance.
-
-The authenticated outer Codex process uses its guest-private home, but the
-model-generated child commands run in the named team sandbox. That policy
-denies the whole executor-control directory and network access. Before launch,
-the exact Codex binary must prove that both direct and nested
-dangerously-permissive child sandboxes receive `EACCES`/`EPERM` when attempting
-to read the control/auth canaries, connect to the tmux socket, or reach the
-known-live guest egress listener. A failed proof fails the launch. This makes
-the authenticated parent and its model-controlled children distinct enforced
-principals rather than relying on same-UID modes or an environment variable.
-
-`coding.observe` returns only typed `{ agent, lifecycle, exitStatus? }` state.
-The companion derives that state solely from the fixed tmux dead-pane fields;
-it never captures a terminal pane. An exited session moves to `attention`, where
-the agent may use the bundle's `team.review` operation; `sandbox.stop`, a
-timeout, daemon fencing, VM exit, or revocation stops the guest and erases the
-transient login material. The guest lane has no remote terminal attach,
-prompt channel, or terminal-control API; the host-local coding bridge, a
-separate owner-named server, does have a prompt channel
-([host-coding-sessions.md](host-coding-sessions.md)).
-
-Its optional `--team-cow` argument exists only for the companion's
-lease-derived release probe. It passes that one COW directory into the fixed VM
-configuration, so the guest must mount it before hello can succeed. It is never
-populated from a server command, model tool argument, browser request, or UI
-field; the daemon's lease object is the only supported source.
-The helper carries the `com.apple.security.virtualization` and
-`com.apple.security.hypervisor` entitlements. `sh
-executor/vm/scripts/build-signed-vm-helper.sh` creates an ad-hoc local validator
-only; a runnable release helper must be embedded in the signed companion app
-with its release provisioning profile. An unsigned or improperly signed helper
-fails closed in `Virtualization.framework` before a guest can start. Its `smoke`
-command is therefore a release-candidate integration check, not a host fallback
-or a development-mode substitute for that packaging boundary.
-
-The guest's only virtual NIC terminates at the daemon's authenticated egress
-gateway. There is no NAT bridge or direct DNS resolver; firewall rules deny
-direct TCP, UDP/QUIC, proxy bypass, and alternate DNS. Chromium must use this
-gateway. The gateway enforces HTTP(S), CONNECT, WebSocket, redirect, origin,
-download, and upload policy. It uses `@nessie/runtime` `safeFetch` or
-`pinnedFetch` for HTTP handling and constrained `pinnedConnect` for the raw
-CONNECT transport, rather than implementing a second SSRF policy.
-
-The companion gateway is an owner-only Unix-socket HTTPS CONNECT listener with
-no TCP listener or generic forwarding mode. Its raw socket path uses runtime
-`pinnedConnect`, so URL validation and literal-IP dial occur as one operation
-rather than validating then re-resolving a hostname. Each browser or coding VM
-gets its own bridge, runtime snapshot, and guest profile; browser origins come
-only from the owner-local allowlist, while Codex has its one fixed origin.
-
-The managed runtime can contain Codex and Claude artifacts, but the product
-coding bundle launches only Codex. Neither host `~/.codex`/`~/.claude`, the
-keychain, nor global CLI tokens are mounted. The only supported login source is
-the staged owner-private Codex auth file described above; a CLI-inherited proof,
-environment variable, or same-UID helper would give arbitrary team code a
-delegated provider capability and is forbidden. Executor fencing and teardown
-close the guest route immediately.
-
-Raw local data can reach a model provider only within the explicit bounded run
-consent. Nessie persists only redacted manifests, argument/policy digests,
-result digests, and structured status. Raw file content, terminal output,
-browser DOM, credentials, and factor material are forbidden from database
-records, audit, logs, realtime events, and error reports.
+| Layer | Contract |
+| --- | --- |
+| `executor/vm` (Swift) | Probes/validates macOS 15+ Apple Silicon boot config: owner-owned, non-link, single-link kernel/initrd/disk, bounded CPU/RAM, RO disk, entropy only; no NIC/share/graphics/host bridge. Test: `swift test --package-path executor/vm`. |
+| `GuestControlSession` | Fixed guest-initiated vsock control port (1 conn/VM, no replace, non-TCP); returns fd ownership to `VZVirtioSocketConnection` on close. |
+| Control codec v1 | 4B BE length, ≤64 KiB JSON frame, ≤32 KiB payload. Empty-payload `hello` carries fresh 32B base64url boot token once (constant-time verify); no guest-initiated requests; 1 outstanding host request; 10 s handshake, 30 s default / 5 min max request deadline. |
+| Egress tunnel | Derived 43B base64url `HMAC-SHA-256(bootstrapToken, "nessie-executor-egress-v1")`. Prelude: 48B (`NEXG` + `0x01` + 43B token), constant-time check, ≤16 active/admitting tunnels; descriptor closed on release; no HTTP/DNS/TCP in listener. |
+| `executor/guest` | Static Linux arm64 `/init` (no shell/pkgmgr/mount/net client). `build-guest-initrd.sh`: token on stdin only, writes uncompressed initrd into new file in `0700` parent (remove after VM stop). Guest validates/deletes token, connects host CID 2, sends `hello`, wipes buffer. Unknown/malformed → `EXECUTOR_GUEST_CAPABILITY_UNAVAILABLE`. |
+| Privilege drop | Root only mounts `/proc`, requested COW virtiofs, removes token. Drops groups/GID/UID to COW non-root owner (or `65534:65534` if no team). Root-owned share fails boot; no setuid/reacquisition. |
+| COW & egress boot | Single `nessie-cow` virtiofs at `/work` (`nodev,nosuid,noexec`; host dir from `ensureSandboxTeam` only). `nessie.egress=1` requires control socket; guest proxy on `127.0.0.1:8137`, ≤16 streams, host-CID vsock port `49153`. Host bridge Unix socket ≤96 path bytes, owner-only dir. |
+| Helper `session` & pipes | Takes lease COW dir, CONNECT-gateway socket (short owner-only temp dir), boot token on stdin; opens egress listener only after verified `hello`. Post-ready stdin/stdout pipes carry framed requests (`runtime.inspect` booleans only; 1 outstanding). |
+| Guest browser | Exact HTTPS origin policy (no creds/port); manifest browser under `/runtime` (no shell/`PATH`), COW-local `HOME`/`TMPDIR`, owner-private profile under `/work`. `browser.observe`: pinned `127.0.0.1:9222/json/list`, ≤32 targets, ≤200 a11y nodes, ≤8 KiB WebP. `browser.act`: 5 typed CDP actions on fresh node (no script/coords/WS exposure). 1 launch/run ID. |
+| Runtime bundle | `nessie-guest-runtime.json`: versioned manifest of regular files, SHA-256, exec flag, browser/tmux/Codex/Claude entrypoints (rejects symlinks/hardlinks/shared perms/extras/missing/changed digest/neither browser nor tmux). Copied to lease-owned non-writable `runtime` snapshot, mounted on `nessie-runtime` at `/runtime` (RO, `nosuid,nodev`, exec). Guest re-hashes manifest + every file against VM-only `sha256:` digest before drop/`hello`. |
+| `guest-lease.json` | Beside COW draft: `{runId, bindingFence, serverCommandId, localLeaseId}` (no paths/tokens/args). Blocks 2nd lease or `sandbox.stop`; release requires all 4 exact values. |
+| Handshake probe | `runGuestVmHandshake` (companion-only, not model/`ExecutorSession`) re-reads lease, passes token on stdin, cleans up + releases lease in `finally`. Helper `handshake` checks 43B token→hello; `EXECUTOR_VM_GUEST_HANDSHAKE_FAILED` keeps browser/coding unavailable. |
+| Desktop companion | Bundled CJS + exact Node + license + hash-manifest. Earlier invitation IPC (legacy clients): start/stop, COW policy only; native folder picker; `--pair-input-stdin`; OS confirm dialogs; no path/key/secret in IPC response. Release IPC: `https://app.nessie.works` + pinned Developer ID only; dev build local-only. Parent-liveness pipe stops all guests before dropping singleton lease. |
+| Managed Codex | `nessie-executor configure-codex`: auth-file path only (initrd builder reads → guest `/run/nessie-executor` → deletes initrd leaf pre-drop). Fresh 4-op bundle; `coding.launch` consumes `coding_session`, runs pinned Codex in tmux `=nessie:0.0`, instruction after `--`. Only egress `https://chatgpt.com`; no host `~/.codex`/`~/.claude`/keychain/API env. Pre-launch canary proof: direct + nested child sandboxes get `EACCES`/`EPERM` on control/auth canaries, tmux socket, egress listener. `coding.observe`: dead-pane `{agent, lifecycle, exitStatus?}` only (no capture/prompt channel). Optional `--team-cow` is lease-only. Helper entitlements: `com.apple.security.virtualization`, `com.apple.security.hypervisor` (`executor/vm/scripts/build-signed-vm-helper.sh` is ad-hoc only; release needs provisioning profile). |
+| Egress gateway | Sole virtual NIC → owner-only Unix-socket HTTPS CONNECT listener (no TCP/NAT/DNS/QUIC). Uses `@nessie/runtime` `safeFetch`/`pinnedFetch` + `pinnedConnect` (single validate+dial, no second SSRF policy). Browser: owner-local origin allowlist; Codex: fixed origin. |
 
 ## 9. Promotion is the sole host-write boundary
 
-Guest work—including coding sessions—uses a copy-on-write scratch team.
-`team.promote` is the only host-write operation. It requires its own
-executor-operation grant, logical tool grant, local policy decision, binding,
-approval, fence, and accepted/started/result-acknowledged receipts.
-
-The guest cannot provide host paths or apply changes. The daemon constructs the
-manifest from COW state, verifies the expected base snapshot, validates every
-path beneath the granted root, and rejects symlinks, hardlinks, special files,
-mount crossings, and conflicts. It applies a validated manifest through a root
-directory descriptor with no-follow operations and daemon-owned staging. A
-durable all-or-recover journal ensures a crash finishes the validated manifest
-or restores the base before another promotion begins. Policy may require a
-visible local/human confirmation.
-
-The checked-in native component at `executor/native` keeps both commands
-descriptor-only: it receives the paired root and COW draft exclusively as
-already-open directory descriptors on file descriptors 3 and 4; it receives
-neither path as JSON or an argument. `team-preflight` re-opens every
-manifest component relative to those descriptors with no-follow calls, rejects
-links, special files, mount crossings and malformed relative names, recomputes
-both the host base and draft hashes, and reports only a ready/rejected result.
-It also recomputes the canonical manifest digest rather than trusting a digest
-provided by its caller.
-
-`team-apply` is a daemon-internal native primitive, **not an executor
-descriptor or worker tool**. Before its first host rename it re-runs preflight,
-copies every draft file into a daemon-controlled `.nessie-executor-promotions`
-journal beneath the paired root, and persists the complete manifest plus the
-opaque approval digest and binding fence. It moves base files to that journal
-with no-replace, then moves staged drafts into the existing parent paths with
-no-replace. A later invocation rolls an uncommitted journal back before it
-does any new work; a committed journal is only cleaned up. The journal and
-every descendant must be private to the daemon user, and malformed journals
-fail closed. `.nessie-executor-promotions` is a reserved root path: it is
-denied after normalizing dot segments and both slash spellings, so aliases such
-as `./.nessie-executor-promotions` and Windows backslash paths cannot expose it;
-it is excluded from sandbox snapshots and listings, and all sandbox/native manifest
-operations reject it. New nested paths must already have a safe host parent;
-this primitive does not create host directories.
-
-`team.promote` has no model-facing worker schema. Instead, **Your reviewed
-drafts** (also a computer's Waiting for your approval, on its Activity tab) shows only reviews from runs the
-current user originated. That person prepares a single-use continuation, then
-supplies a fresh password before confirmation. The server rechecks the exact
-acknowledged review result digest, manifest digest, originating run/user/agent,
-executor authorization revision, operation grant, logical grant, active local
-policy, and server-held executor identity. It atomically binds `team.promote`,
-derives an approval digest over the review and binding fence, creates the
-encrypted command plus its normal queue/ToolCall records, and consumes the
-continuation. The daemon rebuilds its local manifest and refuses a changed
-digest before it invokes the native helper. Thus no agent, PA, browser, or
-caller-provided host path can turn a draft write into a host write.
-
-The native primitive cannot mint or independently verify server facts; it only
-records the command-bound approval digest and fence after the companion has
-verified the signed command. A promotion remains unavailable whenever the
-daemon has not proposed and had a human activate its native-helper policy.
+- `team.promote` requires exact op grant, logical grant, local policy, binding, approval, fence, and full receipt chain. No model-facing schema.
+- `executor/native`: descriptor-only (`fd 3` paired root, `fd 4` COW draft; no path args/JSON).
+  - `team-preflight`: no-follow open, rejects links/special files/mount crossings/bad names, recomputes base + draft + canonical manifest digests.
+  - `team-apply` (daemon-internal only, not descriptor/worker tool): re-runs preflight; copies drafts into `.nessie-executor-promotions` journal under paired root w/ manifest, approval digest, binding fence; no-replace moves base→journal then staged→parent. Rolls back uncommitted journal before new work; cleans up committed. Private to daemon user; malformed fails closed. No mkdir (parent must exist).
+- `.nessie-executor-promotions` is reserved: denied after normalizing dot segments + `/` and `\`, excluded from snapshots/listings/manifests.
+- Doorway: **Your reviewed drafts** (Activity tab → Waiting for your approval; requester-originated runs only) → prepare single-use continuation → fresh password confirm. Server rechecks review result digest, manifest digest, run/user/agent, auth revision, op/logical grants, active policy, executor identity → binds `team.promote`, derives approval digest over review + fence, creates command/queue/`ToolCall`, consumes continuation. Daemon rebuilds local manifest and refuses mismatch before native helper.
 
 ## 10. State and error contract
-
-Executor state is:
 
 ```text
 pending_pairing → online ↔ offline
@@ -962,31 +167,10 @@ pending_pairing → online ↔ offline
                        error
 ```
 
-`paused` is an online executor with command acceptance disabled (Nessie's
-own pause, **Turned off**). The owner's pause on the computer is not a state:
-it is `ownerPausedAt` beside an `online` status, and availability answers
-`owner_paused`. `draining`
-accepts no new binding and sends cancellation to active commands. `revoked`
-invalidates client certificates and all candidate handles. `error` exposes a
-sanitized reason but no raw machine diagnostics.
-
-Stable reason/error codes include:
-
-```text
-EXECUTOR_NOT_DISCOVERABLE        EXECUTOR_OFFLINE
-EXECUTOR_SCOPE_MISMATCH          EXECUTOR_OPERATION_UNGRANTED
-EXECUTOR_DESCRIPTOR_UNREVIEWED   EXECUTOR_POLICY_CHANGED
-EXECUTOR_BINDING_FENCED          EXECUTOR_COMMAND_REPLAY
-EXECUTOR_COMMAND_UNKNOWN_OUTCOME EXECUTOR_APPROVAL_STALE
-EXECUTOR_CANDIDATE_INVALID       EXECUTOR_PROMOTION_CONFLICT
-EXECUTOR_PROMOTION_UNSAFE_PATH   EXECUTOR_EGRESS_DENIED
-EXECUTOR_CREDENTIAL_REVOKED      EXECUTOR_RESULT_REFUSED
-EXECUTOR_VM_GUEST_HANDSHAKE_FAILED
-```
-
-Errors are safe for the caller's access level and never disclose a private
-executor, other users, local paths, credentials, or raw output.
+- `paused`: online with command acceptance disabled (**Turned off**). Owner pause is `ownerPausedAt` beside `online` (availability reason: `owner_paused`). `draining`: no new bindings, cancels active. `revoked`: invalidates client certs + candidates. `error`: sanitized reason only.
+- Error/reason codes (never disclose private executor, other users, paths, creds, raw output):
+  `EXECUTOR_NOT_DISCOVERABLE`, `EXECUTOR_OFFLINE`, `EXECUTOR_SCOPE_MISMATCH`, `EXECUTOR_OPERATION_UNGRANTED`, `EXECUTOR_DESCRIPTOR_UNREVIEWED`, `EXECUTOR_POLICY_CHANGED`, `EXECUTOR_BINDING_FENCED`, `EXECUTOR_COMMAND_REPLAY`, `EXECUTOR_COMMAND_UNKNOWN_OUTCOME`, `EXECUTOR_APPROVAL_STALE`, `EXECUTOR_CANDIDATE_INVALID`, `EXECUTOR_PROMOTION_CONFLICT`, `EXECUTOR_PROMOTION_UNSAFE_PATH`, `EXECUTOR_EGRESS_DENIED`, `EXECUTOR_CREDENTIAL_REVOKED`, `EXECUTOR_RESULT_REFUSED`, `EXECUTOR_VM_GUEST_HANDSHAKE_FAILED`.
 
 ## 11. Threat model and mandatory verification
 
-See [the focused guide](threat-model-and-verification.md).
+See [threat-model-and-verification.md](threat-model-and-verification.md).

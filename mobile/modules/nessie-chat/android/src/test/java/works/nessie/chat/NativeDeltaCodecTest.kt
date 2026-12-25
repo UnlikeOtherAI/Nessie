@@ -108,4 +108,15 @@ class NativeDeltaCodecTest {
             assertFalse("expected denied: $method $path", NativeDeltaPolicy.isCacheable(path, method))
         }
     }
+
+    @Test
+    fun applyDeltaClearsFieldToJsonNull() {
+        val base = JSONObject().put("id", "m1").put("note", "old")
+        val patch = JSONObject().put("\$d", "o").put("s", JSONObject().put("note", JSONObject.NULL))
+        val merged = NativeDeltaCodec.applyDelta(base, patch) as? JSONObject
+        assertEquals("m1", merged?.optString("id"))
+        assertTrue(merged?.isNull("note") == true)
+        val escapedNull = JSONObject().put("\$d", "v").put("v", JSONObject.NULL)
+        assertEquals(JSONObject.NULL, NativeDeltaCodec.applyDelta("old", escapedNull))
+    }
 }

@@ -442,7 +442,7 @@ The account gateway works across networks without a desktop executor. Browser wo
 is bound to its requesting person and selected team. Ready devices support visible
 tab control; ready on-device models can collect bounded findings and wake the
 originating agent from a durable wait. The [connectivity contract](standards/kelpie-connectivity.md)
-and [delivery plan](plans/2026-10-11-kelpie-account-connect.md) record configuration,
+and delivery plan record configuration,
 native availability limits and current verification status.
 
 ### 2.0h Screenshots from local apps
@@ -1337,7 +1337,7 @@ type ControlCommandDefinition = {
   via `POST /api/knowledge-base/librarian` (`ensureLibrarianAgent`). See
   [knowledge-base-requirements.md §9d](./knowledge-base-requirements.md#9d-retrieval-tools--librarian-agent-implemented-read-path)
   for the tool contract and
-  [plans/2026-07-06-documents-rag-redesign.md](./plans/2026-07-06-documents-rag-redesign.md)
+  plans/2026-07-06-documents-rag-redesign.md
   §6 for the full Librarian design (write/publish path is Phase 3, not yet built).
 - Knowledge sources must be importable as a first-class tool action in the later external facade tier:
   - folder path,
@@ -1645,7 +1645,7 @@ type ControlCommandDefinition = {
 
 ## 13.10) Workflow builder and agent design (target state)
 
-- Contract status: target-state design. See [docs/plans/2026-04-07-workflow-builder.md](./plans/2026-04-07-workflow-builder.md) for the full spec.
+- Contract status: target-state design. See docs/plans/2026-04-07-workflow-builder.md for the full spec.
 - Workflows are registered as tools in the tool catalog. Any agent with `invoke_workflow` in its tool list can execute any workflow it has policy access to.
 - Workflows do not create new conceptual primitives — they are deterministic tool calls composed from existing node types.
 - Agents replace human users: creating an agent is the equivalent of adding a team member in a Slack-style interface.

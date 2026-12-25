@@ -1,954 +1,205 @@
 # Paired agents — lending an account to an outside program
 
-Authoritative standard, written in the shape [`AGENTS.md`](../../AGENTS.md)
-uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
-**this file is the rule**.
-
-Nessie is an MCP **server** as well as a client. `/api/v1/integrations/mcp/*` manages
-connectors Nessie calls *out* to; this is the other direction — an outside
-program (ChatGPT, Claude, Claude Code, Codex, any MCP client) calling *in* on
-`POST /mcp`, holding a credential a person deliberately lent it. How a person
-connects each client is in [connecting MCP clients](../connecting-mcp-clients.md).
-
-## Account access for paired apps
-
-In **Your settings › Security › Nessie MCP**, a person can turn on **Let
-paired apps use my access** for their own existing and future connections.
-Only their signed-in session can change the setting. Ordinary device-paired
-credentials can then use their current permissions within the connected team.
-Each operation checks the person's live role and access to the resource.
-
-OAuth tokens retain the scopes issued to them, including any narrower scopes
-requested on refresh. Tokens bound to a specific team resource keep their
-existing grants. Eligible connections with effective `mail_read` can use the
-person's supported private mailboxes under the account setting. Mail reads
-recheck the credential, team, account setting and mailbox before returning data.
-Switching inheritance off restores the original grants on the next call.
-Revoking a connection ends that program's access.
-
-## Coding conversation permissions
-
-`coding_sessions_read` and `coding_sessions_execute` are separate opt-in scopes
-in the existing Programs consent panel. A client must explicitly request each
-one. All requested permissions are selected by default. Switching to individual
-permissions starts with an empty list and offers Tick all and Clear all. OAuth requests with no
-recognized scope keep the previous defaults; neither coding permission is added.
-The additive enum migration changes no existing request or credential. Approval
-cannot add an unrequested scope, and token refresh cannot widen the approved set.
-
-Read permits only conversations and files the person may read. Execute permits
-only work the person may operate, potentially changing files or running commands;
-it does not imply unrestricted history access or the read scope. Scope consent
-does not establish original-human continuity, source access, provider custody or
-operation authority. Those are checked by the canonical operation on every call.
-The consent labels and credential summaries keep read and execute independent.
-The [Builderella reads](../testing/builderella-builds.md#discovery) require `coding_sessions_read` and the same access as Dev. Paired programs cannot stop builds or obtain a confirmation proof.
-Team Dev model preferences (`nessie_dev_model_preferences_get` under `coding_sessions_read`, `nessie_dev_model_preferences_set` under `coding_sessions_execute`) live in the `coding-sessions` section and share the page's team-boundary and team-management service functions.
-The registered adapters and currently unbound production prerequisites are in
-[coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
-
-The eight retained issuer/import MCP tools call the same canonical services as
-the computer Sessions review panel. Read/list needs `coding_sessions_read`;
-request/revoke needs `coding_sessions_execute`. Every call refreshes human and
-selected-team admission. Results contain safe review metadata and reconciliation
-IDs, never challenges, recipient details, nonces, keys or lease tokens. There is
-no approval, verification or local-confirmation tool. In-house agents, including
-the PA, require each exact protected tool grant and a live private requester;
-the dispatcher re-reads that policy on every call. Human enrollment approval and
-native source-owner confirmation remain separate affirmative actions.
-
-Internal coding-session dispatch consumes the exact named operation grant and
-the independently selected read/execute grant from protected `Agent.toolPolicy`.
-Both have real registry Access entries and are never callable blanket tools.
-Consumption shares the mutation transaction lock; source-held lease checks
-perform an unlocked negative/liveness read of the same predicate. Every later
-dispatch or pull consumes again, including when the boolean policy has no
-intrinsic expiry. See the transaction grant ABI in the coding-session guide.
+**Scope:** Nessie as an MCP **server** (`POST /mcp`, `/mcp/oauth/*`, `/mcp/auth/*`) where outside programs act under a human-lent credential (`api/src/mcp/`, `api/src/routes/mcp-agent-{auth,oauth}.ts`). Outbound connectors live at `/api/v1/integrations/mcp/*` ([mcp-connectors](mcp-connectors.md)); setup: [connecting-mcp-clients](../connecting-mcp-clients.md).
+**Gate:** `test:mcp-oauth`, `test:mcp-team-admission`, `test:sub-agent-templates`, `test:agent-mcp-edit`, `test:family-calendar`, `test:e2e:agent-pairing`, `test:e2e:mail-programs`; unit/DB suites in `api/test/mcp-*.test.ts`, `uoa-agent-grant.test.ts`.
 
 ## The invariants
 
-- **The credential is never an identity.** It names a human and every tool call
-  runs as that human, against the same service functions the HTTP routes call.
-  An agent therefore cannot reach anything its granting human could not reach by
-  clicking. Scopes only ever narrow that reach; they never widen it. This is the
-  same rule [`personal-assistant-tools.md`](personal-assistant-tools.md) states
-  for the assistant's own tools, and a new tool that re-derives an access
-  decision instead of calling the shared predicate is the way it gets broken.
-- **Liveness is re-read on every call, never trusted from the token.**
-  Revocation, expiry, `User.tokenVersion`, organisation membership and the live
-  role are all checked per request in `verifyAgentAccessCredential`, so
-  "sign me out everywhere", a demotion and a deactivation all land on the next
-  call rather than at expiry. The team a tool call runs in is admitted per call
-  too (`admitAgentTeam`), the way a team switch admits one: for a team bound to
-  UnlikeOtherAI, UOA's live answer for that team's own identity, whose
-  organisation and team roles replace anything stored; for a local team, the
-  person's team and project membership. Leaving a team ends a connection's
-  reach into it on the next call. Both credential verification and per-tool team
-  admission use the API instance's `authorizeUoa` function, which resolves the
-  captured assurance reference through that instance's encrypted custody. A
-  successful connection or tool listing does not skip the per-tool check; missing
-  custody stays unavailable, and revoked proof stays denied.
-- **Publishing is a request, never a grant.** "Agents draft; only a human may
-  publish" is enforced for in-house agents by refusing an `agent` actor
-  outright (`api/src/routes/knowledge-base.ts`). A credential resolves as a
-  `user`, so that refusal cannot catch it. `nessie_doc_publish` therefore opens
-  the same `knowledge.page.publish` approval `kb_publish_request` opens, pinned
-  by `requiredApproverUserId` to the person whose account it borrows.
+- **Credential ≠ identity:** every tool runs as its granting human through the HTTP routes' shared service predicates; scopes only narrow reach, never widen ([personal-assistant-tools](personal-assistant-tools.md)).
+- **Live liveness per call:** `verifyAgentAccessCredential` re-checks revocation, expiry, `User.tokenVersion`, org membership, and live role per request. `admitAgentTeam` re-admits the team per call (UOA live answer replaces stored roles for bound teams; local membership for local teams). Both use the API instance's `authorizeUoa` with encrypted custody (missing custody → unavailable; revoked → denied).
+- **Publishing is a request, never a grant:** **no `documents_publish` scope** (deliberate). `nessie_doc_publish` opens `knowledge.page.publish` approval pinned by `requiredApproverUserId` to the granting human (since credential resolves as `user`, not `agent`).
+- **One asker per approval:** CHECK enforces `ApprovalRequest.agentId` XOR `agentAccessCredentialId`. Credential requests set `requesterId` = credential id (never the human, or `resolveApprovalRequest` would block self-approval); pinned by `api/test/mcp-publish-approval.test.ts`.
+- **Attribution on context:** verifier sets `agentCredentialId` on `actionContext`; `emitAuditEvent` stamps it on every event.
+- **Org pairing switch:** `agents.pairing` rides [scoped-settings](scoped-settings.md) (org → team → person; absent = allowed), checked at **approval** against the exact minted `teamId`. Only org level has a UI (`/admin/security?tab=programs`, locks key when off). Org owners see/revoke all org credentials; personal list stays self-only.
 
-  **There is deliberately no `documents_publish` scope, and adding one back is
-  the defect this standard exists to prevent.** It was tried: a checkbox at
-  pairing time saying "this agent may publish". It decided, once and for ninety
-  days, a question this product asks per document everywhere else — and it
-  decided it *before the document existed*, so the person ticking it could not
-  know what they were agreeing to publish. Every standing grant in this product
-  (`SendAuthorizationGrant`, `ScopeDisclosureGrant`) is per-agent-per-resource with a granter-chosen
-  duration and a visible running count. A pairing-time tick is none of those.
-- **An approval has exactly one asker.** `ApprovalRequest.agentId` and
-  `agentAccessCredentialId` are a one-of, enforced by a CHECK. A credential
-  request sets `requesterId` to the **credential** id, never the human it acts
-  as: `resolveApprovalRequest` refuses a requester who answers their own
-  request, so naming the human would make the one person entitled to decide the
-  one person who cannot. `api/test/mcp-publish-approval.test.ts` pins that.
-- **Attribution rides the actor context, not each tool.** The verifier puts
-  `agentCredentialId` on `actionContext`; `emitAuditEvent` stamps it into
-  metadata for every event. A marker each tool has to remember is a marker the
-  next tool forgets — which is exactly how document writes ended up carrying
-  `via` while board writes carried nothing.
-- **Pairing is an organisation's decision as well as a person's.** The
-  `agents.pairing` key rides the one settings cascade
-  ([`scoped-settings.md`](scoped-settings.md)) — organisation → team → person,
-  absent means allowed — and is checked at **approval** time, not when the agent
-  starts a device request, because nobody is signed in then. The `teamId` used
-  to resolve it must be the same one the credential is minted with; resolving
-  against one and minting against the other was a real bypass, caught in review.
+## Account access for paired apps
 
-  **Only the organisation level has a surface**
-  (Admin › Security › Programs signed in as people,
-  `/admin/security?tab=programs`, which writes the key locked whenever the
-  answer is no). The cascade honours a team or personal row if one appears,
-  but nothing writes them today — do not document those levels as something a
-  team or a person can use until a surface exists.
+- **Your settings › Security › Nessie MCP** toggle (**Let paired apps use my access**, signed-in session only) lets ordinary device-paired credentials use the person's live permissions in the connected team (off restores original grants next call; revoke ends access).
+- OAuth tokens keep issued scopes (including narrower refresh scopes). Resource-bound tokens keep existing grants. Connections with effective `mail_read` reach supported private mailboxes under this setting (rechecking credential, team, setting, mailbox per read).
 
-  An owner sees every credential in the organisation on that same page and can
-  revoke any of them. The personal list stays self-only: a credential list is a
-  list of live footholds, not general reading.
+## Coding conversation permissions
+
+- Scopes: `coding_sessions_read` (readable convs/files, Builderella reads, `nessie_dev_model_preferences_get`, issuer/import read/list) and `coding_sessions_execute` (operable work, `nessie_dev_model_preferences_set`, issuer/import request/revoke).
+- Defaults: all requested ticked; switching to individual starts empty (Tick all/Clear all). Empty-scope OAuth omits both. Approval cannot add unrequested scopes; refresh cannot widen.
+- Consent ≠ original-human continuity, source access, provider custody, or operation authority (each checked canonically per call). Builderella: no stop or confirmation proof.
+- 8 retained issuer/import tools return safe review metadata + reconciliation IDs only (no challenges, recipient details, nonces, keys, lease tokens); no approve/verify/local-confirm tool. In-house agents (incl. PA) need exact protected tool grant + live private requester, re-read per call.
+- Internal dispatch consumes exact named operation grant + independent read/execute grant from protected `Agent.toolPolicy` under the mutation txn lock (source-held lease checks use unlocked read of same predicate); re-consumed on every dispatch/pull.
 
 ## CRM records and fields
 
-See [CRM records and fields in the Clients chapter](paired-agents/clients.md#crm-records-and-fields).
+See [paired-agents/clients.md](paired-agents/clients.md#crm-records-and-fields).
 
 ## Website tools while the person is offline
 
-The separately approved `website_tools` scope exposes the registered Site Agent's
-nine native WebMCP page tools as `nessie_site_<page-tool-name>`. `nessie_site_tools_describe`
-returns their shared argument schemas; `nessie_site_session_list` lists active hosted
-browsers the approving person may control in the selected team. The Programs approval lists it when requested. It can read and operate a signed-in
-website, including destructive page actions, but grants neither a browser nor a login.
-
-Open the hosted browser through the existing Browser surface or an agent's
-`browser_open` tool and its explicit browser grant. An agent can do this in a
-scheduled run without the person's local browser. The MCP adapter drives only a
-session the approving person could control in that same team; observable team
-sessions do not become controllable. A human control lease pauses MCP input.
-Expired sessions must be opened again through the existing browser lifecycle.
-The adapter does not provision a second browser or copy cookies.
-
-Each call names the installation's public id and browser session id. It rechecks
-registration, opt-in, agent access and browser authority under the existing control
-lock, attaches only the owner's selected tab, and invokes a fixed SDK entry point
-on the installation's exact origin. No caller-provided JavaScript, selector, CDP
-method, provider URL or browser credential is accepted. Disconnected or ambiguous
-writes return an unknown outcome without automatic replay. `page_inspect` discovers
-custom page capabilities; `page_tool_execute` runs their observed ref and fingerprint
-through the same SDK authorization and validation used by WebMCP. Screenshot bytes
-remain a chat-only preview and are absent from both WebMCP and these MCP tools.
-
-The business MCP endpoints supplied by a host remain independently scoped server
-APIs, suitable for scheduled reads without any browser. Hosted page tools complement
-them when the operation is an actual page control rather than a server capability.
+- Opt-in `website_tools` exposes the Site Agent's 9 native WebMCP page tools as `nessie_site_<page-tool-name>`, plus `nessie_site_tools_describe` (schemas) and `nessie_site_session_list` (active hosted browsers controllable in selected team).
+- Requires already-open hosted browser (`browser_open` + explicit grant); grants neither browser nor login; observable-only sessions stay non-controllable; human control lease pauses MCP input; no cookie copy or second browser.
+- Per call: public installation id + browser session id; rechecks registration, opt-in, agent access, and browser authority under control lock; attaches owner's selected tab; calls fixed SDK entry point on exact origin.
+- No caller JS/selector/CDP/URL/credential. Ambiguous/disconnected writes return unknown (no auto-replay). `page_inspect`/`page_tool_execute` use observed ref+fingerprint. Screenshots chat-only. Host business MCP endpoints remain independent.
 
 ## Two ways in, one decision
 
-A program reaches the same decision by one of two standard grants, and both
-are recorded in `AgentAuthorizationRequest` (`grant`) and decided by the one
-`decideAgentAuthorization`, under the one set of preconditions
-(`resolveAgentApprovalTenant`: the pairing switch, an active project and team,
-an SSO identity for document scopes). A rule added to one grant and not the
-other is a bypass.
+Both grants record in `AgentAuthorizationRequest` (`grant`) and decide via `decideAgentAuthorization` + `resolveAgentApprovalTenant` (pairing switch, active project+team, SSO identity for document scopes).
 
 ### OAuth 2.1 authorization code with PKCE — ChatGPT, Claude, Claude Code
 
-[The ChatGPT app uses its own MCP resource and scopes](../connecting-mcp-clients.md#the-nessie-app-in-chatgpt).
+1. **Discovery:** 401 from `POST /mcp` points to `/.well-known/oauth-protected-resource` (also `/mcp`); `/.well-known/oauth-authorization-server` (RFC 8414) advertises `S256` PKCE only + `authorization_response_iss_parameter_supported`.
+2. **`POST /mcp/oauth/register`** (RFC 7591): open; redirect URIs must be `https` or loopback `http`. `client_secret_basic`/`client_secret_post` (default) issues + enforces secret. Rate limited (`agentClientRegistrationIp`).
+3. **`GET /mcp/oauth/authorize`**: validate client + exact redirect URI before redirecting (unknown → Nessie error page). Valid `response_type=code`, `S256` `code_challenge`, optional `resource` → redirect to `/settings/security?authorize=<request>`.
+4. **Consent:** Programs panel shows redirect **host**; Allow/Don't allow redirects back with `code` or `access_denied`, `state`, `iss`.
+5. **`POST /mcp/oauth/token`** (form-encoded): `authorization_code` verifies client, redirect URI, PKCE, `resource`, claims code atomically (replay **revokes** produced credential, OAuth 2.1 §4.1.3). `refresh_token` rotates both tokens in one conditional write + live check.
+6. **`POST /mcp/oauth/revoke`** (RFC 7009): revokes whole credential from either token.
 
-These clients can open a browser and speak only the MCP authorization profile;
-none of them can be handed a pasted bearer token. So Nessie runs the
-authorization server the profile describes, at the API origin:
-
-1. Discovery. The 401 from `POST /mcp` names
-   `/.well-known/oauth-protected-resource` (also served at
-   `/.well-known/oauth-protected-resource/mcp`), whose `authorization_servers`
-   is this origin; `/.well-known/oauth-authorization-server` (RFC 8414) names
-   the endpoints below, `S256` as the only PKCE method, and
-   `authorization_response_iss_parameter_supported`.
-2. `POST /mcp/oauth/register` — Dynamic Client Registration (RFC 7591). Open,
-   because it grants nothing: it pins the redirect URIs a code may go to. Each
-   must be `https`, or `http` on a loopback host; anything else is refused.
-   A client that asks for `client_secret_basic`/`client_secret_post` (or names
-   no method, RFC 7591's default) gets a secret and must present it.
-3. `GET /mcp/oauth/authorize`. The client and the exact redirect URI are
-   checked **before anything is sent to that URI** — an unknown client or an
-   unregistered URI gets an error page of ours, never a redirect. A
-   well-formed request (`response_type=code`, an S256 `code_challenge`, a
-   `resource` naming this server if one is sent) is recorded and the browser
-   goes to `/settings/security?authorize=<request>`.
-4. The person decides on the Programs page, on the same panel a device
-   pairing uses, which also names the redirect **host** — the program's name is
-   whatever it calls itself; the host is the one thing it cannot simply claim.
-   Allow or Don't allow, the browser returns to the client's redirect URI with
-   the code or `access_denied`, its `state`, and `iss`.
-5. `POST /mcp/oauth/token`, form-encoded. `authorization_code` checks the
-   client, the redirect URI, the PKCE verifier and the `resource`, and claims
-   the code atomically; a code presented a second time **revokes** the
-   credential it produced (OAuth 2.1 §4.1.3). `refresh_token` replaces both
-   tokens in one conditional write and re-reads the holder's liveness, so a
-   refresh token works exactly once and a revoked person's client stops at its
-   next refresh.
-6. `POST /mcp/oauth/revoke` (RFC 7009) ends the whole credential from either
-   token, as the person's own Revoke does.
-
-An OAuth credential is one `AgentAccessCredential` row like any other —
-listed, revocable, audited the same way — whose access token lives an hour
-(`accessExpiresAt`) beside a rotating `nagr1_` refresh token. Neither token works
-after `expiresAt`. A `nagr1_` token is never a bearer: the global hook only
-recognises `nag1_`.
+- Access token `nag1_` (1 h, `accessExpiresAt`) + rotating refresh `nagr1_` (never a bearer). Neither works after `expiresAt`.
+- Consent continuation (`admin/src/lib/sign-in-continuation.ts`) preserves only program links across sign-in. Sweep `api-maintenance:expired-agent-authorizations` (hourly) deletes lapsed requests after 1 d, and unused clients after 30 d (credential-producing clients kept for refresh). Client ID Metadata Documents not built.
 
 ### Lasting connections
 
-A refreshing connection (every OAuth client, and a device-grant client that
-asked for `refresh: true`) lasts until it is revoked or goes 90 days unused,
-following [the plan](../plans/2026-11-22-lasting-mcp-connections.md):
+Applies to OAuth clients and device clients requesting `refresh: true` (idle 90 d):
 
-- **Grant, not sign-in.** Issuance asks UOA for an agent connection grant per
-  team, from the approver's live proof (`issueAgentConnectionGrant`, request id
-  derived from the approval and team so a retried redemption recovers the same
-  grant). Its handle is sealed as a `uoa_assurance_credentials` row of kind
-  `agent_grant`; the credential's `uoaIdentity` names that row, so everything
-  the program starts signs through the one custody resolver as
-  `agent_grant` instead of `assurance_ref`. UOA admits that only for token
-  exchange and organisation reads, never where a person must be present.
-- **Only its own use keeps it alive.** Each MCP call and refresh renews the
-  grant with `touch: true` (`readDelegatedCredentialAuthority` with `grant`),
-  reads the person's current role from the answer, and slides `expiresAt`
-  forward to UOA's deadline, never back. A call in one of the connection's
-  further teams renews that team's own grant the same way (`admitAgentTeam`),
-  so each team's idle clock follows its own use. The grant handle exists only
-  sealed; the row's `assuranceId` names the UOA request.
-- **Replay ends it.** Every rotated refresh token is kept in
-  `agent_refresh_token_retirements`. Within 120 seconds a retired token gets
-  the same successor back (sealed under `agent.refresh.successor`); later it
-  revokes the connection and its grants (`refresh-replay.ts`). Refresh is
-  serialised per credential with a row lock.
-- **Revoke ends the grants.** The person's Revoke, RFC 7009 revocation and a
-  replayed authorization code also revoke every UOA grant the credential held
-  (`endAgentCredentialGrants`).
-- **No grant, old rules.** Where UOA refuses a grant, or a deployment has no
-  UOA settings or `NESSIE_API_PUBLIC_URL`, the credential stays bound to the
-  approver's sign-in deadline as before; so does a device-grant client that
-  did not ask for refresh. The consent panel says which (`lastsWhileUsed`).
-
-A signed-out person who follows a consent link signs in and lands back on it
-(`admin/src/lib/sign-in-continuation.ts`). Only these program links
-survive sign-in; every other signed-out arrival starts over, because it may be
-the next person on the device signing in.
-
-Registration and authorization write a row for anybody who calls them; rate
-limits bound how fast (`agentClientRegistrationIp` for registration), and the
-hourly `api-maintenance:expired-agent-authorizations` sweep bounds how long:
-requests go a day after they lapse, and a client goes after thirty days only if
-it never produced a credential — one that did is kept, because its refresh is
-honoured for no other client.
-
-Not built: Client ID Metadata Documents. ChatGPT and Claude both fall back to
-registration when an authorization server does not advertise them.
+- **Grant, not sign-in:** `issueAgentConnectionGrant` requests one UOA agent connection grant per team (idempotent id from approval+team), sealed as `uoa_assurance_credentials` kind `agent_grant` (`assuranceId` = UOA request id), named by `uoaIdentity`. Admitted only for token exchange + org reads.
+- **Sliding use:** each MCP call/refresh calls `readDelegatedCredentialAuthority` (`touch: true`, `grant`), reading live role and sliding `expiresAt` forward only. Extra teams renew independently via `admitAgentTeam`.
+- **Replay & revoke:** rotated refresh tokens stored in `agent_refresh_token_retirements` (serialised by row lock; replay within 120 s returns sealed successor `agent.refresh.successor`; later revokes connection + grants via `refresh-replay.ts`). Revoke, RFC 7009, and auth-code replay call `endAgentCredentialGrants`.
+- **Fallback:** no UOA grant / no `NESSIE_API_PUBLIC_URL` / non-refresh device → bound to approver's sign-in deadline (`lastsWhileUsed`).
 
 ### Replace the selected team’s avatar
 
-When a person connects a program through OAuth or a device code that supports
-refresh, the single-team approval offers **Replace the team avatar** unchecked.
-The browser submits the selected team’s review proof only when the person ticks
-it. Approval binds the proof to the request, person and exact local and UOA team.
-Existing connections need a new approval. Revoking the connection withdraws
-permission. Expanding it to **All my teams** also ends the upload grant.
-
-The MCP **Team** section exposes `nessie_team_avatar_upload` through
-`nessie_tool_run_write`. Supply standard Base64 in `contentBase64`, with up to
-1 MiB of PNG, JPEG or WebP bytes. Nessie relays the image without storing it.
-UOA checks live team admission and `teams.manage` and owns the image and replay
-record. Each call signs a fresh, one-use proof for the exact avatar PUT. The
-upload is never automatically replayed after a lost response. A caller can
-retry with backoff, which makes a new attempt and signs a new proof.
-
-Deploy UOA with the grant schema and avatar route from merge `9566327b`
-before enabling this workflow. UOA admits this permission for the verified
-`api.nessie.works` product and `https://api.nessie.works/mcp` resource.
-Nessie requires the explicit permission
-in the issuance response. Older UOA versions cannot create an upload-capable
-connection. The [UOA avatar contract](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/blob/9566327b/Docs/Auth/avatars.md#nessie-mcp-upload-consent-and-proof)
-defines the authority boundary and HTTP responses.
-
-Run the API `test:mcp-team-admission` suite for the browser approval route,
-selected-team runner and signed multipart request. The runtime
-`uoa-agent-grant.test.ts` suite checks grant issuance and recovery.
-The admin `test:e2e:mail-programs` fixture exercises the shared OAuth and
-device-code consent screen, including switching to **All my teams**.
+- Single-team refreshing OAuth/device consent offers unchecked **Replace the team avatar** (binds team review proof to request, person, local + UOA team). Revoke or expanding to **All my teams** ends the grant.
+- **Team** section exposes `nessie_team_avatar_upload` via `nessie_tool_run_write`: standard Base64 `contentBase64` (≤1 MiB PNG/JPEG/WebP), relayed without storage. UOA checks live admission + `teams.manage`, owns image/replay; each call signs one-use proof for exact PUT (no auto-replay). Requires UOA merge `9566327b` (`api.nessie.works`, `https://api.nessie.works/mcp`).
+- Checks: `test:mcp-team-admission`, `uoa-agent-grant.test.ts`, `test:e2e:mail-programs`.
 
 ### Several teams on one connection
 
-Removing pre-consent credentials expires their outstanding action requests and retains
-the credential ID on both expired and completed approvals. People reconnect from their program.
-
-Choosing **All my teams** completes OAuth consent in the current team. UOA-backed
-connections check live team access when the program makes a call. Mail access
-covers only the mailboxes selected. To add mailboxes in another team, open
-the program under **Your settings › Security › Nessie MCP** in that team.
-
-For an explicitly selected set of teams, each further team is
-recorded **only from a session in that team**: a team's UOA identity is proof
-captured at a UOA sign-in to it, which bills that team and signs its model
-calls, and one derived from another team's would be a locally minted identity.
-
-1. Allow carries the chosen teams (`additionalTeams` on
-   `POST /api/v1/integrations/mcp/agent-access/authorization/decide`). The request stays
-   `pending` with `pendingTeams` and mints no code; it is now this person's
-   alone (`approvedByUserId`), and nobody else can read, continue or finish it.
-2. The screen switches into each chosen team the way the team picker does and
-   records it (`POST …/authorization/teams`), re-checking the approval
-   preconditions in that team. A team it cannot open — UOA wants a fresh
-   sign-in for it — can be skipped (`skip`), or the connection cancelled
-   (`POST …/authorization/cancel`, which sends `access_denied`).
-3. `POST …/authorization/finish` mints the code with the teams recorded so far;
-   the screen returns to the team the person started in and the browser goes
-   back to the program. The code exchange copies the recorded teams onto the
-   credential (`AgentAccessCredentialTeam`).
-
-A switch remounts the admin, so the screen keeps nothing of its own: after each
-remount it finds the approval again (`GET …/authorization/in-progress`, within
-the request's ten minutes) and decides the next step from the server's record
-(`authorization-team-steps.ts`).
-
-On a multi-team connection, `nessie_team_list` names the teams whose access
-can be verified and reports `teamAccess` (`all` for **All my teams**,
-`selected` for explicitly approved teams, or `fixed` for a team-bound URL).
-Separately approved teams on an **All my teams** connection resolve their
-display names, transient public-name lookup outages fall back rather than
-failing discovery, and batched JSON-RPC `nessie_team_list` calls resolve the
-same eligible teams. If one team's identity service times out, other verified
-teams remain available. If none can be verified during an outage, retry the call.
-Pass a required `teamId` on a runner call or as a direct tool argument. Each
-call runs in the selected team. Section discovery is available across the
-connection. The device grant pairs from a single team.
+- Removing pre-consent credentials expires pending requests (credential ID retained on expired/completed approvals).
+- **All my teams** completes in current team (live UOA access checked per call; mailboxes added per team in Security › Nessie MCP).
+- **Selected teams:** each extra team requires an active session there:
+  1. `POST /api/v1/integrations/mcp/agent-access/authorization/decide` (`additionalTeams`) holds `pending` + `pendingTeams` + `approvedByUserId`.
+  2. Switch team and `POST …/authorization/teams` (or `skip` / `POST …/authorization/cancel`).
+  3. `POST …/authorization/finish` mints code → writes `AgentAccessCredentialTeam`. Resume across remounts via `GET …/authorization/in-progress` (10 min window, `authorization-team-steps.ts`).
+- `nessie_team_list` reports verified teams + `teamAccess` (`all`\|`selected`\|`fixed`); public-name lookup outages fall back rather than failing; partial team IdP timeouts keep other verified teams. Pass `teamId` per call/runner. Device grant is single-team.
 
 ### RFC 8628 device authorization grant — CLI agents with no browser
 
-A CLI agent controls no browser and can host no callback URL, so the
-authorization-code redirect is unavailable to it.
-
-1. `POST /mcp/auth/device` → `{ device_code, user_code, verification_uri,
-   verification_uri_complete, interval, expires_in }`.
-2. The human opens the URI while signed in, sees **which agent, as whom, until
-   when, and what it will be able to do**, and allows or refuses.
-3. `POST /mcp/auth/token`, polled, honouring `authorization_pending` /
-   `slow_down` / `expired_token` / `access_denied` → the `nag1_` credential.
-   Without `refresh` it lives until the approver's sign-in ends and has no
-   refresh token. A client that started with `"refresh": true` also gets a
-   `refresh_token` and `expires_in` (one hour), and refreshes at the same route
-   with `{ "grantType": "refresh_token", "refreshToken": "…" }`; its connection
-   lasts while used (see Lasting connections).
-
-The device endpoints take JSON (the agent names itself), which RFC 8628's form
-does not, so they are advertised under `x-nessie-device-authorization` in the
-protected-resource document rather than in the standard metadata.
+JSON endpoints advertised under `x-nessie-device-authorization` in protected-resource metadata:
+1. `POST /mcp/auth/device` (optional `"refresh": true`) → `{ device_code, user_code, verification_uri, verification_uri_complete, interval, expires_in }`.
+2. Human allows/denies at `/settings/security?code=<user_code>`.
+3. Poll `POST /mcp/auth/token` (`authorization_pending`/`slow_down`/`expired_token`/`access_denied`) → `nag1_` (plus `refresh_token` + 1 h `expires_in` if `refresh: true`; refresh via `{ "grantType": "refresh_token", "refreshToken": "…" }`).
 
 ## Clients
 
-The Clients tools, their scopes and the person-only steps are in
-[the Clients chapter](paired-agents/clients.md).
+See [paired-agents/clients.md](paired-agents/clients.md).
 
 ## Agents
 
-`agents_read` covers visible agents, instructions, settings, teams, skills, memory settings,
-conversations, triggers, tools and computers. `agents_write` allows creation, authorised edits
-and sub-agent assignments. Clients that request no scopes are offered both. The person owns
-each agent they create. It acts on the team’s work and spends team credits.
+Scopes: `agents_read`, `agents_write` (both offered on empty-scope requests). Tools in `api/src/mcp/tools/agents.ts`, `agent-access.ts`, `agent-settings.ts`, `agent-triggers.ts` call `prepareActorHumanAuthority` before sharing UI services (`agentsCall` returns service code/words).
 
-- `api/src/mcp/tools/agents.ts` shares the UI services. `nessie_agent_create` and `POST /api/v1/agents`
-  use `createAgentForPerson` in `agent-creation.ts`. `nessie_agent_update` and `PUT /api/v1/agents/:agentId`
-  use `updateAgentForPerson` in `agent-configuration.ts`.
-- [Sub-agents](specialist-teams.md#ready-made-sub-agents) share the tab’s services.
-  `nessie_agent_team_get` reads the team. `nessie_agent_sub_agent_write` hires a ready-made agent,
-  sets a role or removes an agent. Connecting two agents requires edit authority over both.
-- For pending instruction drafts, [send the person to About](agent-documents.md#reviewing-instruction-drafts).
-- Each MCP tool prepares its human-authority receipt with `prepareActorHumanAuthority`
-  from the endpoint’s admission before calling a service. Without it, membership appears inactive.
-- Specify the [model level](inference-model-availability.md) and, on creation, `visibility`.
-  A private agent cannot become a team agent.
-- [Telephone voice tools](voice-calling.md#agent-telephone-voice-over-mcp) require `agents_read`
-  for the catalogue and selection, and `agents_write` for changes. The Personal Assistant requires
-  the same organisation admin check as Settings.
-- `agent-access.ts`, `agent-settings.ts` and `agent-triggers.ts` in `api/src/mcp/tools/` use the route services.
-  - `nessie_agent_update` accepts reasoning effort, working context, call voice, the to-dos switch
-    (organisation owner or admin) and the advisory default run credit cap. The cap never stops paid work.
-    `nessie_agent_get` returns these, the fixed delegation mode and surface policy, conversations and
-    `coreDocuments` with the page IDs for `AGENTS.md` and `personality.md`.
-  - `nessie_doc_get` identifies instruction files with `agentInstructions`. `nessie_doc_source_update`
-    saves a version and `nessie_doc_update` changes the summary. Both use the page PATCH’s
-    `agentCoreDocumentEditRefusal` with the prepared receipt. Editing requires agent field authority
-    and the canonical Markdown filename (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`).
-    Notebook write access alone is insufficient.
-  - Read skills and memory with `nessie_agent_config_get` using `aspect`.
-    Change them with `nessie_agent_skills_set` against the policy's revision
-    or `nessie_agent_update` with `memoryEnabled` in a separate call.
-  - Read team conversations with `nessie_agent_config_get` using `aspect: channels`.
-    `nessie_agent_channel_set` uses `add` or `remove` to call
-    `bindAgentToChannelAsPerson` / `unbindAgentFromChannelAsPerson`
-    (`api/src/services/agent-channel-bindings.ts`), the bindings routes'
-    functions: an organisation owner's or admin's, never a DM or a system
-    conversation, and placing an agent does not make the person a member.
-  - List triggers with `nessie_agent_triggers_list`. The `create`, `update`
-    and `delete` actions on `nessie_agent_trigger_write` call `api/src/services/agent-trigger-writes.ts`,
-    which `POST /api/v1/workflows/agents/:agentId/triggers` and `PUT` / `DELETE
-    /api/v1/workflows/triggers/:triggerId` call. A schedule captures the person as its
-    launch origin, as it does from the page. A webhook's signing secret is
-    typed by a person in Nessie and is never a tool input.
-  - Read agent access and computers with `nessie_agent_config_get` using `aspect`.
-    `nessie_agent_access_set` switches ordinary tools through the agent PUT
-    (whoever may edit the agent), and explicit grants and the
-    cloud browser through `setAgentExplicitToolGrantsAsPerson`
-    (`api/src/services/agent-tool-grants.ts`, the Access tab's batch PATCH:
-    organisation owner or admin, all or nothing, a computer's own tools
-    refused). `nessie_agent_computer_access_set` changes a computer's agents
-    through `applyExecutorAgentAccessChange`, the computer page's sequence.
-  - **Granting reach is a person's act.** `nessie_agent_access_set` and
-    `nessie_agent_computer_access_set` refuse an actor that is not a person
-    (`PERSON_REQUIRED`) before anything is read. A paired program acts as
-    the person who lent it `agents_write`, under that person's own standing.
-- **What stays with a person in the browser:** an agent's portrait,
-  transferring it and deleting it, its mailbox and app connection grants, the
-  research service's grant, a ticket trigger's standing machine access, and a
-  webhook's signing secret. The ordinary agent list and editor are for team and
-  personal agents. Hiring a [recruit](nessie-recruits.md) from the Agent Store
-  stays a person's act too.
-- A refusal comes back as a tool result with the service's own code and words
-  (`agentsCall`), so a program can read why and say so.
-- **A platform superuser's connection also reaches agent templates**
-  ([agent templates](agent-templates.md#from-a-connected-program)):
-  `nessie_agent_template_get` lists templates or reads one under `agents_read`.
-  `nessie_agent_template_write` saves or checks a template under `agents_write`. Each re-reads
-  `User.superAdmin`; anybody else is refused with `SUPERUSER_REQUIRED`. A
-  save writes a working copy and starts its safety check. Publishing has no
-  tool: it is a person's press in the admin. The consent screen tells a
-  superuser that Create and change agents covers this too.
-- **`nessie_agent_package_export`** (`agents_read`) returns one of the team's
-  own agents, with the sub-agents it hands work to, as a package: the
-  function behind **Download as a package** on the agent's page, for whoever
-  may publish that agent. It holds no memory, conversation, record or
-  credential; pictures and skill files travel only in the ZIP
-  ([agent templates](agent-templates.md#exporting-an-agent)).
+| Tool | Scope | Service / Rules |
+|---|---|---|
+| `nessie_agent_create` / `nessie_agent_update` | `agents_write` | `POST /api/v1/agents` → `createAgentForPerson` (`agent-creation.ts`, requires [model level](inference-model-availability.md) + `visibility`; private cannot become team) / `PUT /api/v1/agents/:agentId` → `updateAgentForPerson` (`agent-configuration.ts`: reasoning effort, working context, call voice, to-dos switch for org owner/admin, advisory credit cap, `memoryEnabled`) |
+| `nessie_agent_get` | `agents_read` | Settings, fixed delegation mode/surface policy, conversations, `coreDocuments` (`AGENTS.md`, `personality.md` page IDs) |
+| `nessie_agent_team_get` / `nessie_agent_sub_agent_write` | `read` / `write` | [Sub-agents](specialist-teams.md#ready-made-sub-agents); connecting 2 agents needs edit on both |
+| `nessie_doc_get` / `nessie_doc_source_update` / `nessie_doc_update` | docs | `agentInstructions` + `agentCoreDocumentEditRefusal` with receipt; needs agent field authority + canonical MD name (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`) |
+| `nessie_agent_config_get` | `agents_read` | `aspect`: skills/memory, `channels`, access/computers |
+| `nessie_agent_skills_set` | `agents_write` | Against policy revision (`memoryEnabled` separate via `nessie_agent_update`) |
+| `nessie_agent_channel_set` | `agents_write` | `add`/`remove` via `bindAgentToChannelAsPerson`/`unbindAgentFromChannelAsPerson` (`agent-channel-bindings.ts`); org owner/admin only, never DM/system |
+| `nessie_agent_triggers_list` / `nessie_agent_trigger_write` | `read` / `write` | `POST /api/v1/workflows/agents/:agentId/triggers`, `PUT`/`DELETE /api/v1/workflows/triggers/:triggerId` (`agent-trigger-writes.ts`, `create`/`update`/`delete`); schedule captures person origin; webhook secret never tool input |
+| `nessie_agent_access_set` / `nessie_agent_computer_access_set` | `agents_write` | **Person-only** (`PERSON_REQUIRED` for non-person). Ordinary tools via PUT; explicit grants/cloud browser via `setAgentExplicitToolGrantsAsPerson` (`agent-tool-grants.ts`, org owner/admin, all-or-nothing, refuses computer tools); computer agents via `applyExecutorAgentAccessChange` |
+| `nessie_agent_template_get` / `nessie_agent_template_write` | `read` / `write` | Live `User.superAdmin` only (`SUPERUSER_REQUIRED`); saves draft + starts check (publish is admin button only) |
+| `nessie_agent_package_export` | `agents_read` | Publish-capable caller; no memory/conv/record/creds (images/skill files in ZIP only) |
 
-`api/test/mcp-agent-tools-db.test.ts` drives the eight tools through an MCP
-client against Postgres; the focused gate is `test:sub-agent-templates`
-([focused gates](../testing/focused-gates.md)).
-`api/test/mcp-agent-edit-tools.test.ts` holds the editing tools to their
-section, scopes, person-only grants and shared refusals, and
-`api/test/mcp-agent-edit-tools-db.test.ts` edits settings and instruction
-files against Postgres; the focused gate is `test:agent-mcp-edit`.
+- Telephone voice tools: `agents_read` / `agents_write` (PA requires org admin) ([voice-calling](voice-calling.md#agent-telephone-voice-over-mcp)).
+- Browser-only: portrait, transfer, delete, mailbox/app grants, research grant, ticket trigger machine access, webhook signing secret, hiring recruits ([nessie-recruits](nessie-recruits.md)), pending instruction drafts ([agent-documents](agent-documents.md#reviewing-instruction-drafts)).
+- Tests: `api/test/mcp-agent-tools-db.test.ts` (`test:sub-agent-templates`); `mcp-agent-edit-tools{,-db}.test.ts` (`test:agent-mcp-edit`).
 
 ## Mail
 
-See the [mailbox MCP contract](connected-mailboxes/mcp.md) for the separate
-Mail section, per-program mailbox selection, search coverage and read limits.
+See [connected-mailboxes/mcp.md](connected-mailboxes/mcp.md).
 
 ## Calendar
 
-Two scopes reach the team calendar ([the team calendar](team-calendar.md)):
-`calendar_read` sees the team's days as far as each person shows them and the
-person's own working hours and time off; `calendar_write` changes the person's
-own settings and schedules a meeting on their own calendar.
+Scopes: `calendar_read`, `calendar_write` (calls `api/src/services/team-calendar.ts`: `readTeamWeekForPerson`, `scheduleMeetingForPerson`, `commonFreeTimeAnswer`, `writeScopedSettingView`; personal-level rows only).
 
-- **`calendar_write` can send invitations.** A
-  meeting invites its guests: their calendar provider mails people who may be
-  outside the team, at once.
-- **One function each, the page's own.** `api/src/services/team-calendar.ts`
-  holds the functions the Calendar page's routes call
-  (`readTeamWeekForPerson`, `scheduleMeetingForPerson`) and the person's own
-  settings, written through the audited writer the settings route uses
-  (`writeScopedSettingView`). The tools call those as the person who
-  approved the credential, so a program sees of each teammate exactly what
-  that person shows the team, and never more than its person would on the
-  page.
-- **Reading** (`calendar_read`): `nessie_calendar_get` takes `from`, `to`
-  (at most 42 days), `people` (user ids from its `roster`) and `freeMinutes`,
-  which adds the times the people read are free together
-  (`commonFreeTimeAnswer`, the page's own arithmetic). A person whose calendar
-  is hidden, unreadable or not connected is named as unknown and never free.
-  Events carrying the same `meeting` are one meeting on several calendars.
-  `nessie_calendar_availability_get` reads the person's own time zone (the
-  zone, the level that set it and whether it follows their device), working
-  hours in that zone, time off and what the team sees.
-- **Changing** (`calendar_write`): `nessie_calendar_preferences_set` changes
-  working hours, time zone or sharing. `nessie_calendar_time_off_write` adds
-  or removes time off. These tools write
-  only the person's own personal-level rows; there is no tool that changes
-  anybody else's, as there is no control that does. Working hours are a week
-  of `days` in the person's time zone; a `timeZone` given with them that
-  differs becomes the person's zone, as the zone beside the hours on the page
-  does. Setting `timeZone` stores any zone the runtime knows in
-  its canonical spelling and, like Settings › Profile, as chosen rather than
-  following a device ([person settings](person-settings.md#time-zone)).
-- **A meeting** (`calendar_write`, declared open-world):
-  `nessie_calendar_meeting_create` puts one event on the person's own
-  connected calendar and the provider invites the guests. Nobody else's
-  calendar is written. A calendar that cannot take it is refused with the
-  remedy (`reason`: `not_connected`, `needs_permission`,
-  `needs_reauthorization`, `ambiguous`). A provider that does not confirm
-  answers `outcome: "unknown"` and is never retried: the meeting may exist.
-
-- **Calendars kept in Nessie** ([the standard](nessie-calendars.md)) take
-  the same two scopes: `nessie_calendar_list` reads which calendars the
-  person may read and which of their own accounts hold a calendar. `nessie_calendar_write`
-  creates, renames or removes calendars and says who plans them.
-  `nessie_calendar_event_write` creates, changes and removes their events,
-  shifts and journeys, by the `/api/v1/comms/calendars` routes' own functions. Nothing is
-  sent to anybody outside Nessie for these events, so only the meeting tool is open-world.
-- **The team's shifts** take the same two scopes. `nessie_schedule_get` reads a
-  range with its crews, places, vehicles and what does not work;
-  `nessie_calendar_event_get` reads one event whole and
-  `nessie_calendar_linked_get` what is planned for one project, ticket,
-  customer, place, crew, vehicle or person. `nessie_schedule_write` publishes
-  drafts or copies a range, `nessie_schedule_resource_write` keeps crews, places
-  and bookables, and `nessie_calendar_shift_respond` answers, starts, finishes or
-  takes a shift for the person themselves only.
-
-`api/test/mcp-calendar-tools-db.test.ts` drives these tools through an MCP
-client against Postgres with recorded provider answers, and holds every
-calendar tool to its scope; `api/test/nessie-calendars-db.test.ts` covers the
-Nessie calendar tools. Both run in the
-`test:family-calendar` gate
-([focused gates](../testing/focused-gates/family-calendar.md)).
+- `nessie_calendar_get` (`read`): `from`, `to` (≤42 d), `people`, `freeMinutes` (hidden/unreadable = unknown, never free; shared `meeting` = 1 event).
+- `nessie_calendar_availability_get` (`read`): own `timeZone` + level + device-follow flag, working hours, time off, team visibility.
+- `nessie_calendar_preferences_set` / `nessie_calendar_time_off_write` (`write`): own prefs/time off; `timeZone` stored canonical as chosen ([person-settings](person-settings.md#time-zone)).
+- `nessie_calendar_meeting_create` (`write`, open-world): invites external guests on own connected calendar only; errors: `not_connected`, `needs_permission`, `needs_reauthorization`, `ambiguous`; unconfirmed provider → `outcome: "unknown"` (never retry).
+- Nessie calendars ([nessie-calendars](nessie-calendars.md)): `nessie_calendar_list`, `nessie_calendar_write` (calendars + who plans them), `nessie_calendar_event_write` (events, shifts, journeys; via `/api/v1/comms/calendars` services; nothing leaves Nessie, so not open-world).
+- Shifts: `nessie_schedule_get` (range + crews, places, vehicles, checks), `nessie_calendar_event_get`, `nessie_calendar_linked_get` (`read`); `nessie_schedule_write` (publish, copy), `nessie_schedule_resource_write` (crews, places, bookables), `nessie_calendar_shift_respond` (answer, start, finish, take; the person themselves only) (`write`).
+- Gate: `test:family-calendar` (`mcp-calendar-tools-db.test.ts`, `nessie-calendars-db.test.ts`).
 
 ## Finance
 
-`finance_read` and `finance_write` reach the selected team's live Finance
-through the `finance` section; the inventory, classes and checks are in
-[Finance through MCP](../testing/finance-mcp.md).
+Explicit opt-in `finance_read` / `finance_write` (never granted by empty scopes or inheritance; [finance-mcp](../testing/finance-mcp.md)).
 
-- A program must request each Finance scope by name. A person can grant either scope in consent.
-  Omitting scopes or enabling access inheritance grants neither Finance permission.
-- **A scope adds nothing to the person.** Each call runs the Finance route's
-  own service as the person who approved the credential, and still needs their
-  selected-team membership and exact Finance Access rule.
-  `requireFinanceHumanAccess` and `prepareFinanceNativeAccess` read the live
-  credential row, so revocation, expiry or a removed scope ends reach at once.
-  An in-house agent, tool or delegation carrying a credential id is not a paired
-  person and is refused.
-- **A program prepares; the person posts.** `finance-intents.ts` classifies every
-  command. Recording money, importing or signing off statements, supplier bills,
-  every legal, settlement and numbering change, delivery, PDFs and books
-  ownership answer with a navigation handoff. The services refuse those effects
-  for a paired actor themselves: `saveFinanceCash`, `saveFinancePayable` and books.
-  Every non-view admission refuses a program unless that writer declares
-  `pairedPreparation`, which only cash preparation writers may, so a new writer
-  is closed to programs until somebody decides otherwise.
-- **Evidence, then a last check.** An answer is committed to the audit chain
-  before release, and its resources, sources, credential, scopes, team and person
-  are then proved again. This check re-admits the original team's proof, so
-  an audit wait can outlast the first receipt. A saved change that no longer
-  passes keeps its receipt for a later admitted read.
-
-A paired program receives Finance as the person's own program, like mail and
-documents: it enters no Nessie room or agent context, so the in-house
-`ConsumedSourceSink` rules for native Finance are unchanged and still refuse
-agent output without a consumed source.
+- `requireFinanceHumanAccess` / `prepareFinanceNativeAccess` re-read live credential row (in-house agents/delegations carrying a credential id refused).
+- **Prepare, never post:** `finance-intents.ts` classifies commands; posting/imports/sign-offs/bills/legal/settlement/numbering/delivery/PDFs/books return navigation handoff and are refused in `saveFinanceCash`/`saveFinancePayable`/books. Non-view admission refuses paired programs unless writer declares `pairedPreparation` (cash preparation only).
+- Answers commit to audit chain before release, then re-prove resources, sources, credential, scopes, team, and person (`ConsumedSourceSink` rules unchanged for native Finance).
 
 ## Tool sections
 
-`tools/list` holds the discovery and runner tools only, the same for every
-connection.
+`tools/list` exposes discovery + runner tools only, byte-identical across credentials/scopes/teams (MC-S2).
 
-1. Use `nessie_team_list` to find connected teams and `nessie_team_target` to get a team URL and the arguments to use with a fixed client URL.
-2. Call `nessie_tool_section_list` with no arguments to see `domains` and
-   `sections`. Each section has an id, a `domain`, a title, a `when` line,
-   and the scopes its tools ask for (`scopes.read`,
-   `scopes.change`), the ones this credential lacks (`missingScopes`) and its
-   workflow skills. Pass `domain` to list its sections, `section` to see
-   tool names, titles and effects, or `query` to search for tools and sections
-   by keyword.
-3. Use `nessie_tool_section_get` with a `section` id for that section's skill
-   and the same index, or with a `tools` list of names for each tool's
-   description, effect and JSON input schema. A section answer carries no
-   schemas; it says to ask for them by name.
-4. `nessie_skill_get` reads one skill, by section id or workflow skill id, with
-   the schemas of the tools it names.
-5. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
-   according to the effect. Pass `{ name, arguments }` and put `teamId` beside
-   those fields on a multi-team connection. A wrong-effect refusal names the
-   runner to use. A tool whose effect depends on its arguments
-   (`effectForInput`, such as consolidated write/delete tools) runs on the
-   runner its arguments need; the index shows the effect it declares, and its
-   description says which values take which runner.
+1. `nessie_team_list`, `nessie_team_target` (fixed URL + args).
+2. `nessie_tool_section_list` (`domain`, `section`, `query`; returns `domains`, `sections`, `scopes.{read,change}`, `missingScopes` advisory, workflow skills — no tool names on bare list).
+3. `nessie_tool_section_get` (`section` → skill + index, no schemas; `tools` → descriptions, effects, JSON input schemas).
+4. `nessie_skill_get` (section id or workflow skill id + schemas of tools it names).
+5. `nessie_tool_run_read`, `nessie_tool_run_write`, `nessie_tool_run_delete` (`{ name, arguments }`, plus `teamId` on multi-team; argument-dependent `effectForInput` enforces matching runner).
 
-The handshake lists the available domains and their section ids from the same
-registry as `nessie_tool_section_list`. Tables appears where it is enabled.
-The `documents` domain includes the `documents` section for document sharing
-and the `spreadsheets` section for spreadsheet work. The `approvals` section
-exposes the granting person's selected-team queue and the shared decision
-writers. See [human approval decisions](mcp-human-approvals.md).
-
-Scripts can still call a section tool directly by name with `tools/call`.
-Direct calls and runners use the same team, scope, access and result handling.
-Section discovery gives schema information. Running a tool still requires
-the scope it declares, including `clients_send` for customer messages,
-newsletter sending, spending and calls. The `missingScopes` list is advice
-from the credential's scopes; team section access is still checked on each
-call.
-
-A runner call whose arguments do not fit the tool's input schema is answered
-before anything runs, with `MCP_TOOL_INPUT_INVALID`: the tool's `name`, its
-`section`, and one `issues` entry per fault with the parameter's path
-(`rows[2].values.mista`) and the reason. It is a result with `isError`, like
-every tool refusal, not a protocol error: the runner used to throw one, which
-reached the model as a single line that named no parameter. The SDK still
-validates a direct call by a tool's own name itself.
-`api/test/mcp-error-mapping.test.ts` holds the shape and that a refused call
-enters no team; `api/test/mcp-board-writes.test.ts` holds the matched pair,
-where a date-only due date creates nothing and the same call with a date and
-time creates the ticket.
-
-A fixed team URL (`/mcp/teams/<id>`) does not change `tools/list`: every
-tool keeps the one generic `teamId` schema, so two credentials with the same
-scopes list identical bytes (MC-S2). The call adapter (`runAdmittedTool`)
-holds the target instead: no `teamId` means the URL's team, the same id is
-accepted, and another team's id is refused with `TEAM_NOT_CONNECTED` before
-any team context opens. `api/test/mcp-discovery-shapes.test.ts` holds both.
-
-Every result is compact JSON. A tool whose text result passes 50,000
-characters, the point where Claude Code saves a result to a file instead of
-showing it, logs a warning with its name; the answer is not cut.
-
-`api/test/mcp-discovery-shapes.test.ts` builds the server from the whole
-registry, Tables and the bound coding-session operations included, and fails
-when the section list passes 16,000 characters, a section answer 12,000 or the
-instructions 3,000, or when the section list names a tool. It also holds
-`tools/list`, the instructions and every skill byte-identical for credentials
-with different scopes and teams. Version `2.0.0` (`NESSIE_MCP_SERVER`) is the
-release where a section answer stopped carrying schemas.
+- Direct `tools/call` still works through identical checks. `missingScopes` is advisory; `clients_send` required for customer sends/newsletters/spending/calls.
+- Invalid runner input returns `isError` with `MCP_TOOL_INPUT_INVALID` (`name`, `section`, `issues[]` paths) before entering any team (`mcp-error-mapping.test.ts`, `mcp-board-writes.test.ts`).
+- Fixed team URL `/mcp/teams/<id>` leaves `tools/list` unchanged; `runAdmittedTool` accepts omitted/matching `teamId` and refuses others with `TEAM_NOT_CONNECTED`.
+- Compact JSON results; >50,000 chars logs warning (untruncated). `mcp-discovery-shapes.test.ts` pins caps: section list ≤16,000 chars, section answer ≤12,000, instructions ≤3,000; `NESSIE_MCP_SERVER` v`2.0.0`. Tables shown when enabled; `documents` domain holds `documents` + `spreadsheets`; `approvals` holds queue + decision writers ([mcp-human-approvals](mcp-human-approvals.md)).
 
 ### Section skills
 
-Every section has a skill: short, model-facing English that says what the
-section is for, its things and the tools that give each id, its rules
-(authority, the person's own steps, what cannot be undone) and where to look
-next. It is typed code, one file per section in `api/src/mcp/skills/`, and
-`ToolSection.skill` is required, so a section without one does not compile.
-`renderSkill` turns it into Markdown from the skill and the registry alone; it
-takes no connection, team or viewer, so every connection gets the same bytes.
-The title, the team section line and the scope line are generated.
+Typed code per section in `api/src/mcp/skills/` (`ToolSection.skill` required; `renderSkill` viewer-independent, grants nothing). Minimum shape: `when`, `things`, `rules`, `elsewhere`. Backticks for scopes/params only; bare tool names; no counts, viewer text, or URLs.
 
-A skill grants nothing. Reading one needs no scope and reads no team data;
-every tool it names still checks its scope, the team and the section.
-
-Section skills ship in their minimum form (`when`, `things`, `rules`,
-`elsewhere`); workflow skills follow a measured pilot. The pilot,
-`projects.ticket-context`, and its placebo (`NESSIE_MCP_SKILL_EVAL=1` on a
-local stack only) are gated by [the P6 runbook](../plans/2026-12-10-mcp-sections-and-skills/evals/README.md).
-Backticks are reserved for scopes and input parameters; tool names are bare.
-A skill never counts tools, speaks about the viewer or carries an address.
-
-`api/test/mcp-skills.test.ts` holds the drift checks D1 to D11: every named
-tool exists in the section or one it points to; every backticked word is a
-scope or a parameter; every thing names a source tool; the declared scopes
-equal what the section's tools refuse without (probed per scope and per `mode`
-or `action`); sizes (2,600 characters a skill, 110 a `when` line, 32,000 for a
-skill with its schemas); and `toolSetHash`, which fails when a section's tools
-change and prints the new value, so the skill is read again before it is
-updated.
+`api/test/mcp-skills.test.ts` checks D1–D12 (tool existence, backtick hygiene, `things` source tool, probed scopes, ≤2,600 chars/skill, ≤110/`when`, ≤32,000 w/ schemas, `toolSetHash`, `ObjectKind`/`EntityLinkType`). Workflow pilot: `projects.ticket-context` (`NESSIE_MCP_SKILL_EVAL=1`).
 
 ## The tools
 
-For boards and tickets, use `nessie_project_list` to find the `projectId`.
+| Tool | Scope / Runner | Key contract |
+|---|---|---|
+| `nessie_project_list`, `nessie_project_create`, `nessie_project_update` | `boards_*` | `projectId`, `abbreviation`, `sharedTeams` |
+| `nessie_board_create` | `boards_write` / write | `projectId`, `name`, UUID `idempotencyKey`, optional `copyFromBoardId`; returns `board.{id,name,columns}`, `types` (`role: "epic"`), `boardUrl` (omitted for Family); replay-safe per org/team/person/credential (mismatch → conflict; archived → `archived: true`; deleted keeps key spent) ([board-lifecycle](board-lifecycle.md#paired-board-creation)) |
+| `nessie_board_get` | `boards_read` / read | Columns, types, epics w/ progress; NO tickets (`mcp-task-search-db.test.ts` caps ≤20k chars, no `tasks` key) |
+| `nessie_task_search` | `boards_read` / read | `searchTasksForUser` / `TicketSearchFilters` (`GET /api/v1/tasks/search` keeps all-word match; `TASK_SEARCH_EXCLUDED_FILTERS`, parity-tested); limit 25 (max 50); any-word `text` matching `number`/`key` (`ERP-42`); cursor bound to credential (`CURSOR_INVALID`); disclosure-filtered (`board-task-disclosure.test.ts`) |
+| `nessie_task_create` | `boards_write` / write | `POST /api/v1/tasks` / `CreateTicketInputSchema`; required `projectId`, `parentTaskId`/`parentTicketId`, `assigneeUserId`/`assigneeAgentId` (`nessie_task_assignee_list`), `ownerUserId`, `iterationId`, `storyPoints`, `dependsOnTaskIds` (no `attachmentIds` — use `nessie_task_attachment_add`) |
+| `nessie_task_get`, `nessie_task_dependency_list`, `nessie_task_dependency_update` | `boards_read`/`write` | `dependencies`/`blocking`, `addTaskIds`/`removeTaskIds` (atomic, cycle refusal), readable `documents` (`documentsNotRead`) ([ticket-numbers-and-dependencies](ticket-numbers-and-dependencies.md)) |
+| `nessie_task_delete` | `boards_write` / delete | Native tickets only (`taskId`); mirrored managed at source |
+| `nessie_task_document_link_add` | `boards_write`+`documents_read` / write | `POST /api/v1/knowledge/tasks/:taskId/links` (`{ taskId, pageId }`, `addTaskDocumentLink`, `kb.page.ticket_linked` audit); returns `copy_required`+`personStep` if project cannot read page (only creates project Documents space if absent). No unlink tool |
+| `nessie_table_list`, `nessie_table_describe`, `nessie_table_query`, `nessie_table_alter`, `nessie_table_rows_write` | tables | `remove_column`, `delete_table`, `emptyUnconvertible`, `delete`, `deleteWhere` take **delete** runner; rest **write** (`mcp-table-tools.test.ts`) |
+| `nessie_sheet_describe`, `nessie_sheet_read_range` | docs | Spreadsheet by `pageId` |
+| `nessie_doc_create` | `documents_write` | Absent `spaceId` creates My Docs (`ensureMyDocsSpace`) |
+| `nessie_doc_search`, `nessie_doc_list`, `nessie_doc_versions`, `nessie_doc_get` | `documents_read` | `list`: 100/page (max 200); `versions`: 50 newest first; sealed 10 min cursors (`CURSOR_INVALID`); `get` returns `tickets`/`ticketsNotRead`; published-only gets published projection only ([document-search-and-history](document-search-and-history.md)) |
+| `nessie_channels_search` | `channels_read` | Shared search, per-kind coverage, credential-bound cursor |
+| `nessie_doc_sharing_get`, `nessie_doc_sharing_set` | `documents_{read,write}` | `get`: `link`/`list` (org owner/admin)/`policy`. `set`: `revoke` (delete runner), `policy_set` (write runner). Link creation stays in browser ([document-public-links](document-public-links.md)) |
 
-In the `projects` section, run `nessie_board_create` through `nessie_tool_run_write`
-with `projectId`, `name` and a new UUID as `idempotencyKey`. The paired person
-needs `boards_write` and permission to change that project in the selected team.
-Optional `copyFromBoardId` copies columns and ticket types from an active board
-in the same project. The answer contains `board.id`, `board.name`, `board.columns`,
-`types` (use `role: "epic"` for an epic) and `boardUrl` when the app can open
-the board. Family teams share an app address that cannot select a family,
-so the answer omits `boardUrl`. Use `board.id` with `nessie_board_get` in
-the selected team. After a lost reply or a failed update notification,
-repeat the same call on the same connection
-in the same team. OAuth refresh keeps the credential ID. Keys are independent
-across organisations, teams, people and credentials. Within that scope, changing
-the project, name or copy source returns a conflict. An archived board returns
-`archived: true` without a link. A deleted board leaves the key spent.
-See [board creation](board-lifecycle.md#paired-board-creation).
-
-`nessie_task_search` (`boards_read`) calls the Search page's
-`searchTasksForUser`, which runs `ticket_search`'s `searchProjectTasks`. Its
-inputs mirror `TicketSearchFilters` (one `assignee` for a person or agent;
-limit 25, at most 50); `TASK_SEARCH_EXCLUDED_FILTERS` names the ones it leaves
-out, and a parity test fails on a filter that is neither. It returns compact
-cards without description, custom fields or nulls; `nessie_task_get` reads the
-full ticket. Its `text` matches any word ranked by distinct-word coverage
-before activity time (`GET /api/v1/tasks/search` pickers keep requiring every
-word). Its cursor is bound to the person, filters, projects, text mode,
-coverage anchor and issuing credential, and is refused (`CURSOR_INVALID`) for
-any other credential.
-
-`nessie_board_get` (`boards_read`) returns the board with its columns, its
-ticket types and its epics with their progress, and no tickets: the search is
-the one way to enumerate them. `tickets` in the answer says where they went,
-for a client that expected a list. On a board of 400 tickets the answer went
-from about 1,307,000 characters to about 3,300. `api/test/mcp-task-search-db.test.ts`
-fails if the answer carries a `tasks` key or passes 20,000 characters on that
-board, and `api/test/board-task-disclosure.test.ts` holds the search to the
-board list's rule: a ticket a run derived in a room the reader is not in is
-left out.
-
-`nessie_task_create` (`boards_write`) takes the arguments of `POST /api/v1/tasks`,
-parsed by the same schema (`CreateTicketInputSchema` in `@nessie/schemas`;
-[the ticket create sweep](../plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md)).
-`projectId` is required: a program has no conversation to take one from. Beside
-`title`, `purpose`, `detail`, `boardId`, `typeId`, `labelIds`, `priority` and
-`dueDate`, that is `parentTaskId` (or `parentTicketId`, the same argument),
-`assigneeUserId` or `assigneeAgentId` (a person or an agent from
-`nessie_task_assignee_list`), `ownerUserId`, `iterationId`, `storyPoints` and
-`dependsOnTaskIds` (the tickets it waits for). It
-does not take `attachmentIds`: `nessie_task_attachment_add` puts a file on a
-ticket that exists. The project's access is decided before the board, labels,
-type or epic is read. A new ticket is announced to the open boards of its team,
-as one made in Nessie is.
-
-Ticket answers carry `number` and `key` (`ERP-42`), and `text` in
-`nessie_task_search` finds a ticket by either. `nessie_task_get` adds
-`dependencies` and `blocking`. `nessie_task_dependency_list` (`boards_read`)
-reads the same two lists; `nessie_task_dependency_update` (`boards_write`)
-adds or removes dependencies via `addTaskIds` / `removeTaskIds`, one ticket or many
-in a call, whole or not at all. A circle is refused with the tickets it runs
-through. Projects carry `abbreviation`, which `nessie_project_create` and
-`nessie_project_update` accept, and `sharedTeams`. See
-[ticket numbers and dependencies](ticket-numbers-and-dependencies.md).
-
-`documents` on `nessie_task_get` lists the linked pages the person may read
-(`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A
-withheld link, including one whose page or folder access changed, is left out
-and not counted; `documentsNotRead` says why when none could be read.
-
-A paired app with `boards_write` can delete a native ticket by passing its
-`taskId` to `nessie_task_delete` through the delete runner. Deletion removes
-the ticket and its comments. Mirrored tickets are managed at their source.
-
-`nessie_task_document_link_add` links an existing document or folder to a
-ticket through the write runner. It needs both `boards_write` and
-`documents_read`, and takes the route's `{ taskId, pageId }`. It follows
-`POST /api/v1/knowledge/tasks/:taskId/links` step for step: Projects section
-admission in the selected team, the ticket read gate, the `knowledge_page`
-`view` policy, the person's document viewer, the shared `addTaskDocumentLink`
-command, then the `task.activity` event. The link and its one
-`kb.page.ticket_linked` audit record name the person who approved the
-credential; a retry adds neither again. When the ticket's project cannot read
-the document, the answer is `copy_required` with a `personStep`: the person
-makes the copy from the ticket's Documents in Nessie. That answer links,
-copies, audits and announces nothing. Its one permitted write is the shared
-command's own: it creates the project's Documents space, with its journal
-entry, if the project has none. There is no MCP tool to remove a link and no
-built-in agent tool for links; both wait until a use case asks for them.
-
-Pass the project ID to `nessie_table_list` for the project’s own tables.
-Use the returned key with `nessie_table_describe`, then `nessie_table_query`
-to read rows. `nessie_table_alter` and `nessie_table_rows_write` declare
-`write` and name their runner per action or mode: `remove_column`,
-`delete_table`, a type change with `emptyUnconvertible`, `delete` and
-`deleteWhere` take the delete runner; every other action and mode, inserts
-included, takes the write runner. `api/test/mcp-table-tools.test.ts` fails
-when a mode or action the tool offers has no runner, and runs each through
-its runner against a real team database. For a spreadsheet in a document folder, pass its page ID to
-`nessie_sheet_describe`, then request cells with `nessie_sheet_read_range`.
-
-`nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
-provisioned by `ensureMyDocsSpace` under the same policy as the admin's My Docs
-route: spaces are created lazily, so an agent working for somebody who had
-never opened Documents found nowhere to write. Every tool
-declares an `effect` (`read`, `write` or `delete`), which becomes the MCP
-`readOnlyHint` / `destructiveHint` annotations: ChatGPT asks before any tool
-without `readOnlyHint`, so an undeclared read is presented as a write.
-`api/test/mcp-oauth-rules.test.ts` holds every `_list`/`_get`/`_read`/`_export`
-tool to `read`. Every tool also carries a `title`, a few words a person can
-read where a client lists tools; Claude's directory refuses a server whose
-tools have none, and the same test holds each to a short, unique, capitalised
-phrase. No two tools of a section share a description
-(`api/test/mcp-tool-sections.test.ts`): the CRM field tools had one
-description for defining and editing, and so had the timeline and the
-relationship-context tools.
-
-`POST /mcp` takes a body up to `MCP_REQUEST_MAX_BYTES`, the largest inline
-attachment (`MCP_ATTACHMENT_MAX_BYTES`, 10 MiB) base64-encoded plus room for
-the JSON-RPC around it; under Fastify's default 1 MiB every attachment over
-about 750 KB was a 413. `api/test/mcp-request-size.test.ts` keeps the route and
-the nessie.works proxy above that ceiling.
-
-`GET` and `DELETE /mcp` answer 405: the transport is stateless and keeps no
-stream or session, which is the Streamable HTTP specification's answer to both.
-
-### Finding documents and reading their history
-
-`nessie_doc_search`, `nessie_doc_list`, `nessie_doc_versions` and `nessie_doc_get` (with or without a `versionId`) use
-`documents_read` and the Documents routes' search, summary projection, page admission and version check. `nessie_doc_get`
-also returns readable linked `tickets` (or `ticketsNotRead` when `boards_read` or Projects is absent), omitting
-unreadable rows without counting them. `nessie_doc_list` returns 100 summaries per page (max 200); `nessie_doc_versions`
-returns 50 newest first. Cursors are sealed to credential, target and limit for ten minutes (`CURSOR_INVALID` on replay).
-Published-only readers get that projection from `nessie_doc_get` with no history or editing tools; see
-[document search and history](document-search-and-history.md). `nessie_channels_search` (`channels_read`) searches
-readable rooms and messages over the shared search service with per-kind coverage and a credential-bound cursor. Tools
-with a declared `requiredScope` refuse missing scopes before `run`. Skills check `ObjectKind` and `EntityLinkType` (D12).
-
-### Document sharing
-
-- `nessie_doc_sharing_get` uses `documents_read`. Select `link` to read a
-  document the person can open, `list` to see the team's unrevoked links as an
-  organisation owner or admin, or `policy` to read the sharing rules.
-- `nessie_doc_sharing_set` uses `documents_write`. Run `revoke` through the
-  delete runner for a link the person can manage. Run `policy_set` through
-  the write runner. The authority and locks from **Security › Document sharing**
-  apply to policy reads and writes.
-
-Create a link in the document's **Share** dialog or when sending a prepared
-email from **Clients › Outbox**. See [document public links](document-public-links.md).
+- Every tool declares `effect` (`read`/`write`/`delete` → `readOnlyHint`/`destructiveHint`; `mcp-oauth-rules.test.ts` pins `_list`/`_get`/`_read`/`_export` to `read`), unique capitalised `title`, and unique section description (`mcp-tool-sections.test.ts`). Declared `requiredScope` checked before `run`.
+- `POST /mcp` body limit `MCP_REQUEST_MAX_BYTES` (covers base64 `MCP_ATTACHMENT_MAX_BYTES` 10 MiB; `mcp-request-size.test.ts`). `GET`/`DELETE /mcp` → 405.
 
 ## Discovery
 
-What an agent can learn before it has an address, or before it connects, is
-derived from one place: `NESSIE_MCP_SERVER` (`api/src/mcp/server-identity.ts`),
-the identity `initialize` reports, and the origin the request came through.
-
-- `GET /.well-known/ai-catalog.json` — the AI Catalog (MCP Server Cards,
-  SEP-2127), naming the Server Card. The public site serves the same catalog
-  for `nessie.works` as a static file.
-- `GET /mcp/server-card` — the card: reverse-DNS name (`works.nessie/nessie`,
-  the API host without `api.`, reversed), version, the streamable-HTTP URL and
-  the protocol versions the SDK negotiates. Tools are never listed in it; a
-  client reads them from the live server. Checked against the official schema,
-  vendored unchanged in `api/test/fixtures/mcp-server-card.schema.json`.
-- The protected-resource and authorization-server documents above;
-  `resource_documentation` and `service_documentation` name
-  `https://nessie.works/docs/connect`.
-- `GET /.well-known/openai-apps-challenge` — the plain-text token OpenAI's
-  plugin portal asks a publisher to serve, from `NESSIE_OPENAI_APPS_CHALLENGE`;
-  404 while unset.
-- `nessie.works/llms.txt`, and the official MCP Registry entry
-  `works.nessie/nessie`, whose domain proof is
-  `nessie.works/.well-known/mcp-registry-auth`. Publishing it, and the
-  directory submissions, are in
-  [MCP directory submissions](../mcp-directory-submissions.md).
-
-**The short address.** `https://nessie.works/mcp` is the same endpoint: the web
-container proxies `/mcp`, `/mcp/server-card` and both protected-resource paths
-to `nessie-api`, and the API, finding the request came in on an origin listed
-in `NESSIE_MCP_ALIAS_ORIGINS`, names that origin back as the resource, in the
-metadata and in the 401 challenge, and accepts `<alias>/mcp` as the RFC 8707
-`resource` at sign-in (`resolveMcpResourceOrigin`, `mcpResourceOrigins` in
-`api/src/lib/public-origin.ts`). Signing in stays at the API origin. It is a
-proxy and not a redirect because a client refuses protected-resource metadata
-naming any address but the one it was given (RFC 9728 §3.3; the TypeScript
-SDK's `checkResourceAllowed`). Only listed origins are ever named back, read
-from the trust-proxy-scoped host, so a forged `Host` chooses between
-configured origins of this same server and nothing else.
+Derived from `NESSIE_MCP_SERVER` (`api/src/mcp/server-identity.ts`):
+- `GET /.well-known/ai-catalog.json` (SEP-2127; static copy on `nessie.works`).
+- `GET /mcp/server-card` (`works.nessie/nessie`, streamable HTTP URL, protocol versions; no tools listed; checked against `api/test/fixtures/mcp-server-card.schema.json`).
+- Metadata docs name `https://nessie.works/docs/connect`.
+- `GET /.well-known/openai-apps-challenge` (`NESSIE_OPENAI_APPS_CHALLENGE`; 404 unset).
+- `nessie.works/llms.txt`, registry proof `nessie.works/.well-known/mcp-registry-auth` ([mcp-directory-submissions](../mcp-directory-submissions.md)).
+- Short alias `https://nessie.works/mcp` proxies `/mcp`, `/mcp/server-card`, and protected-resource paths; `NESSIE_MCP_ALIAS_ORIGINS` (`resolveMcpResourceOrigin`, `mcpResourceOrigins` in `api/src/lib/public-origin.ts`) echoes origin as RFC 8707 `resource` (sign-in stays at API origin).
 
 ## The surface
 
-- `/settings/security`, its **Programs signed in as you** section — a
-  person's own. Leads with what a paired agent *is* and names the products
-  (Claude Code, Codex); the code entry is the fallback path, because most
-  arrivals come through `verification_uri_complete` with the code already in
-  the query, which the section reads and strips. Each program opens
-  `/settings/security/programs/:id`.
-
-  `verification_uri` is the admin origin's `/settings/security`, and
-  `verification_uri_complete` is `/settings/security?code=<user_code>`
-  (`api/src/routes/mcp-agent-auth.ts`); an OAuth sign-in arrives as
-  `/settings/security?authorize=<request>` (`api/src/routes/mcp-agent-oauth.ts`),
-  and the same section ends with how to connect ChatGPT, Claude and Claude
-  Code: the MCP address to copy and a link to `nessie.works/docs/connect`,
-  which discovery's `resource_documentation` names. No older address forwards
-  here: a URI an agent printed before the page moved no longer resolves, and
-  that pairing is simply started again.
-- `/admin/security?tab=programs` (**Programs signed in as people**) — the
-  same Nessie MCP tab everybody has, where an owner or organisation admin
-  sees, under their own programs, every credential in the organisation, whose
-  account each borrows, and the pairing switch (`OrganizationProgramsSection`);
-  each opens `/admin/security/programs/:id`. There is no organisation copy of
-  Security to switch to.
-
-**Do not call either of these "agent access".** Four other surfaces in the admin
-use "agent access" / "agents with access" to mean *which of Nessie's own agents
-may reach this resource* — the knowledge space dialog, the mailbox panel, the
-workflow-tool panel, the app detail view. This is the inverse, and the collision
-is not theoretical: it is what made the page unreadable to the person who owns
-the product. The vocabulary here is **pair**, **paired agent**, and
-**Allow / Don't allow** — never "approve", which belongs to `ApprovalRequest`.
+- `/settings/security` (**Programs signed in as you**, self-only; `?code=<user_code>`, `?authorize=<request>`, `/settings/security/programs/:id`).
+- `/admin/security?tab=programs` (**Programs signed in as people**, `OrganizationProgramsSection`, `/admin/security/programs/:id`; org owner/admin sees all org credentials + pairing switch).
+- Never label either "agent access": use **pair**, **paired agent**, **Allow / Don't allow** (never "approve").
 
 ### Personal Security navigation
 
-The device-code dialog uses the shared `CodeInput`: typing converts lowercase
-letters to uppercase and advances one position; tapping a filled position
-selects it for replacement. Backspace, Delete and native keyboard deletion
-clear that position without moving later characters. Pasting a whole code
-works from any position, with or without the separator. Mobile autofill may
-deliver the whole code in one input event. The larger pairing fields fit in
-two rows on a phone and one grouped row on a wider screen.
-
-An incomplete code makes no authorization lookup. Allow and Don't allow appear
-after a complete code resolves to a pending request, with the program and
-permissions available to review. Invalid and expired codes show an error;
-failed decisions preserve the code for retry. The shared dialog keeps the
-decision buttons outside its scrolling body. Closing before a request is
-loaded simply dismisses the dialog; it does not refuse an unknown request.
-
-Run the local headless `@nessie/admin test:e2e:agent-pairing` journey for
-desktop, tablet and phone typing, correction, paste, invalid-code recovery,
-decision failure/retry, Allow and Don't allow. Add `--webkit` to exercise
-WebKit. `NESSIE_PAIRING_ARTIFACTS_DIR` selects a durable screenshot directory;
-`--before` captures the same states against the base revision. This fixture
-uses the real Security entry point and controlled API responses; live client
-redemption remains a separate check. A device request appears in Programs only
-after its originating client redeems the approved device code before expiry.
-The runner enables `NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` for source aliases in
-its own hot-reload server; ordinary production bundles keep their normal inputs.
-
-The personal Security page owns Devices and Programs tabs, including its
-`/admin/personal` mirror. Programs retains the self-only list and pairing
-review; `?code=` and `?authorize=` select Programs before their consumed
-intents open the device review or the OAuth consent Dialog, which share one
-decision panel (`PairingDecision`). Each active tab has one bottom pager. Local password changes
-use the shared Dialog from the Security header; SSO passwords remain with the
-identity provider.
+- Shared `CodeInput` (uppercase auto-advance, tap-to-replace, in-place delete, paste w/ or w/o separator, autofill; 2 rows phone / 1 wide). Incomplete code makes no lookup; buttons stay outside scroll body; invalid/expired shows error; failed decision keeps code for retry; closing before load just dismisses.
+- Tabs: Devices and Programs (also `/admin/personal` mirror). `?code=`/`?authorize=` select Programs before opening `PairingDecision` Dialog; one bottom pager per active tab; local password Dialog in header.
+- Gate: `@nessie/admin test:e2e:agent-pairing` (`--webkit` optional, `NESSIE_PAIRING_ARTIFACTS_DIR`, `--before`, `NESSIE_AGENT_PAIRING_E2E_FIXTURE=1`). Device request appears in Programs only after client redeems code before expiry.
 
 ## OAuth credential issuance and recovery
 
-Authorization-code exchange and refresh use the API instance's `authorizeUoa`,
-which resolves captured UOA assurance through that instance's encrypted custody.
-The unbound default cannot resolve a stored assurance reference. The token route
-passes the same authority used by authenticated MCP requests; it never copies
-UOA identity data into a second authority or bypasses live membership checks.
-
-Code redemption, credential creation and additional-team grants commit in one
-transaction. An unavailable authority returns OAuth `temporarily_unavailable`
-with HTTP 503 and rolls back redemption so the same unexpired code can retry.
-Denied access returns `invalid_grant`; expired codes require a fresh connection.
-Refresh likewise preserves its token on temporary failure. Callback addresses
-remain the client's registered URI, whether HTTPS or a same-device loopback.
-
-Run `pnpm exec turbo run test:mcp-oauth --filter=@nessie/api --concurrency=2`
-with an isolated migrated `DATABASE_URL` and `TZ=UTC`. The UOA route regression
-covers hosted and loopback callbacks, issuance, refresh, outage recovery,
-revocation, replay and concurrent exchanges without local membership copies.
+- `/mcp/oauth/token` uses the API instance's `authorizeUoa` (same encrypted custody as MCP requests). Code redemption + credential + extra-team grants commit atomically: `temporarily_unavailable` (HTTP 503) rolls back so unexpired code/refresh retries; denied → `invalid_grant`. Callbacks stay registered URI (HTTPS or loopback).
+- Gate: `pnpm exec turbo run test:mcp-oauth --filter=@nessie/api --concurrency=2` (isolated migrated `DATABASE_URL`, `TZ=UTC`).

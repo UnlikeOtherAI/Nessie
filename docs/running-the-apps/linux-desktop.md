@@ -69,7 +69,7 @@ backend is still outstanding. The delivery design — Ubuntu 26.04 x86_64 `.deb`
 as the supported install, AppImage as an evaluator artifact for the shell only,
 the shared frameless window/notification/sign-in contract, and the desktop app
 enabled as an executor — is
-[docs/plans/2026-09-01-linux-desktop-delivery.md](../plans/2026-09-01-linux-desktop-delivery.md).
+the Linux desktop delivery contract.
 The standalone executor daemon below is built and installed by
 `.github/workflows/desktop-linux.yml`, which also builds the shell's `.deb` and
 AppImage, publishes SHA-256 checksums, and proves both packages install.

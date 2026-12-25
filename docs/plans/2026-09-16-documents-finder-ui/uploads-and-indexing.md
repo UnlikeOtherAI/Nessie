@@ -1,6 +1,6 @@
 # Documents as a Finder — uploads and indexing
 
-Part of [the Finder plan](overview.md). What happens between "I dropped
+Part of the Finder plan. What happens between "I dropped
 five files on this column" and "they are searchable", and what the screen
 says at every step. The pipeline it reports on is the existing one:
 `POST /spaces/:spaceId/files` → `enqueueKnowledgeExtract` →

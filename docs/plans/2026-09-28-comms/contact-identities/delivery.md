@@ -11,10 +11,10 @@ not verified.
 
 Owns:
 
-- `api/prisma/schema.prisma` ([identity model](identity-model.md) §5,
+- `api/prisma/schema.prisma` (identity model §5,
   [suggestions](suggestions.md) §3, [merge](merge.md) §5) and one migration
   `api/prisma/migrations/<ts>_comms_contact_identities/migration.sql`
-  including the backfill ([identity model](identity-model.md) §6);
+  including the backfill (identity model §6);
 - `packages/schemas/src/comms-contacts.ts` (new), edits to
   `comms-customers.ts` (summary `emails`/`phones`; retire the link schemas)
   and `customer-comms.ts` (`contactId`, `customerSeed`, `contact`,
@@ -182,4 +182,4 @@ No live HubSpot portal, DeepCRM instance or messaging provider is touched.
 The HubSpot merge path and search filter names are asserted against the
 stub the adapter tests already use (`api/test/comms-customer-providers.test.ts`)
 and must be confirmed against a real portal before the first pilot merge, as
-[customer facade](../customer-facade.md) says of the adapter tests generally.
+customer facade says of the adapter tests generally.

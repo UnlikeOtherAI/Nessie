@@ -139,4 +139,4 @@ take the last one.
 - `pnpm --filter @nessie/schemas test`: the subscriber footer in every language.
 - The family helpers gates ([family helpers](../testing/focused-gates/family-helpers.md)).
 - Live delivery needs SES production access; while the account is sandboxed
-  only verified identities receive ([agent mail on AWS](../deployment/agent-mail-aws.md)).
+  only verified identities receive ([Agent email (Amazon SES)](../deployment/configuration.md#agent-email-amazon-ses)).

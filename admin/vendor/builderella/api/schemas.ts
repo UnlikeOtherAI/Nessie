@@ -1,6 +1,8 @@
 import { z } from 'zod/v4';
 import { openEnum, u64, u32, millis, opt, list, FleetId, MachineId, PrincipalId, ProjectId, JobId, AttemptId, EnvironmentId, SnapshotId, Tokens, ResourceVector, EnforcementReport, Platform, PlatformSelector, Capability, IsolationLevel, PlacementChoice, CloudMode, LeaseSpec, JobPhase, MachineBlocker, JobView } from './job-schemas';
+import { OptimizationHint, Warning } from './optimization-schemas';
 export * from './job-schemas';
+export * from './optimization-schemas';
 
 // ------------------------------------------------------------ environments
 
@@ -223,6 +225,8 @@ export const FleetOverview = z.object({
   queued: u32,
   running: u32,
   environments: u32,
+  warnings: list(Warning),
+  optimization_hints: list(OptimizationHint),
 });
 export type FleetOverview = z.infer<typeof FleetOverview>;
 
@@ -258,6 +262,7 @@ export type ProjectShare = z.infer<typeof ProjectShare>;
 export const QueueView = z.object({
   entries: z.array(QueueEntry),
   shares: z.array(ProjectShare),
+  optimization_hints: list(OptimizationHint),
 });
 export type QueueView = z.infer<typeof QueueView>;
 

@@ -382,18 +382,19 @@ struct ClientsInboxReader: View {
   }
 
   @MainActor private func refreshEarlierPages(revision: ClientsGrant, generation: UUID) async {
-    var updatedByID: [String: ChatValue] = [:]
+    var rebuilt: [ChatValue] = []
+    var seen: Set<String> = []
     for pageCursor in earlierCursors {
       guard !Task.isCancelled, generation == readGeneration, grant == revision, api.isActive else { return }
-      if let page = try? await api.get(inboxPath(base + "/messages", ["before": pageCursor]), forceNetwork: true) {
-        for item in page["messages"].items where !item.id.isEmpty {
-          updatedByID[item.id] = item
-        }
+      guard let page = try? await api.get(inboxPath(base + "/messages", ["before": pageCursor]), forceNetwork: true)
+      else { return }
+      for item in page["messages"].items where !item.id.isEmpty && seen.insert(item.id).inserted {
+        rebuilt.append(item)
       }
     }
-    guard !updatedByID.isEmpty, generation == readGeneration, grant == revision else { return }
-    let refreshed = earlier.map { updatedByID[$0.id] ?? $0 }
-    if refreshed != earlier { earlier = refreshed }
+    guard generation == readGeneration, grant == revision else { return }
+    rebuilt.sort { $0["occurredAt"].text < $1["occurredAt"].text }
+    if rebuilt != earlier { earlier = rebuilt }
   }
 
   @MainActor private func loadEarlier() async {

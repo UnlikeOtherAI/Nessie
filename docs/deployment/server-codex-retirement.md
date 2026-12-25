@@ -147,7 +147,7 @@ reason; it cannot silently switch to organisation Ledger credits.
 
 The hosted product still does not gain local ChatGPT activation from this
 retirement. Executor SIWC availability and authority follow the approved
-[ChatGPT plan](../plans/2026-10-13-executor-chatgpt.md).
+[personal model subscriptions](../standards/personal-model-subscriptions.md).
 
 ## Focused evidence
 
