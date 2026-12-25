@@ -218,6 +218,7 @@ button.cal-day-open, button.cal-day-head { cursor: pointer; }
 }
 
 .cal-column {
+  container: cal-column / inline-size;
   isolation: isolate;
   position: relative;
   min-width: 0;
@@ -262,6 +263,10 @@ button.cal-day-open, button.cal-day-head { cursor: pointer; }
 }
 .cal-block-line :is(.cal-kind, .cal-mark) { float: left; height: 12px; margin: 1.5px 4px 0 0; }
 .cal-block-line .cal-mark { float: right; margin-inline: 4px 0; }
+/* A day this narrow has room for a word or a picture, and its colour already says the kind. */
+@container cal-column (max-width: 80px) {
+  .cal-block-line .cal-kind { display: none; }
+}
 .cal-block .cal-title { overflow: visible; white-space: normal; }
 .cal-block-note {
   display: block;
