@@ -131,8 +131,11 @@ internal fun DividedColumn(modifier: Modifier, inset: Dp, color: Color, content:
         val free = loose.copy(minWidth = 0)
         val margin = NessieSpace.s16.roundToPx()
         val room = measurables.map { it.nessieMargin?.section?.roundToPx() }
+        val sides = measurables.mapIndexed { index, part ->
+            if (room[index] != null && part.nessieMargin?.sides == true) margin else 0
+        }
         val placeables = measurables.mapIndexed { index, part ->
-            part.measure(if (room[index] == null) loose else free.offset(horizontal = -2 * margin))
+            part.measure(if (sides[index] == 0) loose else free.offset(horizontal = -2 * margin))
         }
         val tops = IntArray(placeables.size)
         val lines = ArrayList<Int>()
@@ -149,11 +152,11 @@ internal fun DividedColumn(modifier: Modifier, inset: Dp, color: Color, content:
         val found = lines.toIntArray()
         if (!found.contentEquals(breaks.value)) breaks.value = found
         val width = placeables.indices.maxOfOrNull { index ->
-            placeables[index].width + if (room[index] == null) 0 else 2 * margin
+            placeables[index].width + 2 * sides[index]
         } ?: 0
         layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
             placeables.forEachIndexed { index, placeable ->
-                placeable.placeRelative(if (room[index] == null) 0 else margin, tops[index])
+                placeable.placeRelative(sides[index], tops[index])
             }
         }
     }

@@ -1,6 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -18,12 +21,14 @@ internal fun CalendarManagement(
     }
     NessieSection(title = session.cal("nessie.title")) {
         calendars.forEach { row ->
-            NessieListRow(session.calendarName(row), onClick = { focus(row.id) })
-            if (row.optBoolean("canChange") && row.text("kind") != "person") {
-                NessieMoreButton(listOf(listOf(
-                    NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },
-                    NessieMenuItem(session.cal("nessie.remove"), destructive = true) { remove = row },
-                )), label = row.text("name"))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NessieListRow(session.calendarName(row), Modifier.weight(1f), onClick = { focus(row.id) })
+                if (row.optBoolean("canChange") && row.text("kind") != "person") {
+                    NessieMoreButton(listOf(listOf(
+                        NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },
+                        NessieMenuItem(session.cal("nessie.remove"), destructive = true) { remove = row },
+                    )), label = row.text("name"))
+                }
             }
         }
         if (!hasProvider && calendars.none { it.optBoolean("mine") }) {

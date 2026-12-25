@@ -336,7 +336,8 @@ requires = ["android-sdk", "jdk>=17"]
 cpu = 2
 memory = "11GiB"
 timeout = "240m"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "android-emulator-gradle", path = "mobile/android/.gradle", scope = "recipe" }]
+# Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",

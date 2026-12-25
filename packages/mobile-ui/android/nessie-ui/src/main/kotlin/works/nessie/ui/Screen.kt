@@ -148,11 +148,14 @@ fun NessieBottomBar(modifier: Modifier = Modifier, content: @Composable ColumnSc
     }
 }
 
-/** Insets a block of a screen to the page margin, its parts a step apart. A part on its own needs none. */
+/**
+ * Insets a block of a screen to the page margin, its parts a step apart. A part on its own needs none.
+ * In a section it also gets the room of a row above and below.
+ */
 @Composable
 fun NessiePageMargin(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().padding(horizontal = NessieSpace.s16),
+        modifier.nessieMargin(NessieMargin.Block).fillMaxWidth().padding(horizontal = NessieSpace.s16),
         verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         content = content,
     )

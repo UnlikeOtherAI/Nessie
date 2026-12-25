@@ -17,11 +17,13 @@ import androidx.compose.ui.unit.offset
  * The margin a part asks for when it stands on its own, among sections and rows that have theirs.
  * `Page`: from a screen or a sheet; in a section it reaches the edges. `Part`: from a section too,
  * which gives it the room of a row. `Row`: the same, for a part that is already as tall as a row.
+ * `Block`: only that room, for `NessiePageMargin`, whose sides have the margin already.
  */
-internal enum class NessieMargin(val section: Dp?) {
+internal enum class NessieMargin(val section: Dp?, val sides: Boolean = true) {
     Page(null),
     Part(NessieSpace.s8),
     Row(NessieSpace.s0),
+    Block(NessieSpace.s8, sides = false),
 }
 
 private data class MarginData(private val margin: NessieMargin) : ParentDataModifier {
@@ -43,7 +45,7 @@ internal fun MarginColumn(modifier: Modifier, spacing: Dp, content: @Composable 
             val margin = NessieSpace.s16.roundToPx()
             val gap = spacing.roundToPx()
             val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
-            val starts = measurables.map { if (it.nessieMargin == null) 0 else margin }
+            val starts = measurables.map { if (it.nessieMargin?.sides == true) margin else 0 }
             val placeables = measurables.mapIndexed { index, part ->
                 part.measure(loose.offset(horizontal = -2 * starts[index]))
             }
