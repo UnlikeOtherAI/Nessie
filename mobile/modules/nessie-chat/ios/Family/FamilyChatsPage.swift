@@ -228,17 +228,20 @@ struct FamilyChatsPage: View {
       async let users = try? api.get("/api/v1/identity/users")
       async let agents = try? api.get("/api/v1/agents?scope=all")
       async let recruits = try? FamilyHelpers.recruits(api)
+      async let roster = try? api.get("/api/v1/tasks/assignees")
       async let assistant = assistantChannel()
       let channels = try await api.get("/api/v1/messaging/channels").items
       let helpers = await agents?.items ?? []
       let people = await users?.items ?? []
+      // Colours are given out over the family's own roster, as on every other screen.
+      let family = await roster?.items ?? []
       let chats = FamilyChats.build(
         channels: channels, users: people, agents: helpers, viewer: api.userID, assistantChannel: await assistant)
       let shelf = await recruits ?? []
       guard !Task.isCancelled, api.isActive else { return }
       let loaded = Loaded(
         chats: chats, agents: helpers, helpers: FamilyHelpers.build(agents: helpers, recruits: shelf),
-        colours: FamilyColours.of(people), viewer: api.userID)
+        colours: FamilyColours.of(family), viewer: api.userID)
       phase = .loaded(loaded)
       async let faces: Void = readPictures(loaded)
       await readLines(loaded)

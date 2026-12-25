@@ -74,7 +74,8 @@
 .family-page-body { display: flex; min-width: 0; flex-direction: column; gap: var(--fam-space-section); padding: 8px var(--page-gutter) 48px; }
 .family-frame[data-navigation='single'] .family-page-body { padding: 4px var(--page-gutter) 32px; }
 
-.family-portrait { display: block; flex: none; border-radius: var(--fam-radius-button); background: var(--fam-surface); object-fit: contain; }
+/* A person at the size the shared screen asks for. */
+.family-person { display: inline-flex; flex: none; }
 
 /* ── The shared dictation button, inside a family field ── */
 :root[data-shell='family'] .fam-field .voice-dictation-button { width: var(--fam-press); height: var(--fam-press); flex: none; border-radius: var(--fam-radius-full); background: none; color: var(--fam-ink); cursor: pointer; }

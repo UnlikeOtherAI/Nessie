@@ -52,6 +52,7 @@ const SUFFIX = 'family-calendar-journey.test'
 const ENTRY = 'Journey: '
 
 const checks = []
+const pages = []
 const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
 const call = async (path, { body, method = 'GET', token } = {}) => {
   const response = await fetch(`${API_URL}${path}`, {
@@ -235,11 +236,13 @@ try {
       }
     }))
     const page = await context.newPage()
-    await page.clock.setFixedTime(MORNING)
+    // Never ahead of the real clock: before nine, that would have the sign-in expired already.
+    await page.clock.setFixedTime(new Date(Math.min(Date.now(), MORNING.getTime())))
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(180_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    pages.push({ errors, page })
     return { context, errors, page }
   }
   const close = async ({ context, errors }) => {
@@ -299,7 +302,8 @@ try {
     const session = await open({ width })
     const { page } = session
     await goto(page, '/family/calendar')
-    await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
+    // The first page of a development server also waits for the server to build it.
+    await page.getByRole('heading', { level: 1, name: en.title }).waitFor({ timeout: 180_000 })
     await page.getByTestId('fcal-hours').waitFor()
     const phone = width === 390
     assert.equal(await page.locator('.fam-hours-day').count(), phone ? 1 : 7)
@@ -488,6 +492,14 @@ try {
   assert.ok(seen.has('Oscar') && seen.has('Ella'))
   assert.deepEqual([...seen].filter((name) => !inTeam.has(name)), [], 'only people of this family')
   check('every week read named only this family\'s people')
+} catch (error) {
+  // The screen as it stood when a check failed, beside the evidence.
+  const last = pages.findLast(({ page }) => !page.isClosed())
+  if (last) {
+    console.error(`family-calendar: failed at ${last.page.url()}`, last.errors)
+    await last.page.screenshot({ path: resolve(evidence, 'failure.png') }).catch(() => {})
+  }
+  throw error
 } finally {
   if (family) {
     setTeamInterface(family.teamId, 'family')

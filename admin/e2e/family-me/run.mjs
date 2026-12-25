@@ -127,8 +127,13 @@ try {
     const { context, errors, page } = await open(width)
     await goto(page, '/family/me')
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    assert.equal(await page.locator('.fme-picture-tile').count(), 13)
     await shot(page, `${width}-me-before`)
+    // A grown-up opens the pictures when they want another one.
+    const chooser = page.getByRole('button', { name: en.picture.title, exact: true })
+    assert.equal(await page.locator('.fme-picture-tile').count(), 0)
+    await chooser.click()
+    assert.equal(await page.locator('.fme-picture-tile').count(), 13)
+    await shot(page, `${width}-me-pictures`)
 
     // A portrait, saved as the person's own picture through the profile-picture path.
     const before = await avatarId()
@@ -137,11 +142,13 @@ try {
     await page.getByRole('button', { name: en.picture.portrait.replace('{{number}}', String(choice.portrait)), exact: true }).click()
     assert.equal((await saved).status(), 200)
     await until(async () => (await avatarId()) !== before, true)
-    assert.equal(await page.locator('.fme-picture-tile[aria-pressed="true"]').count(), 1)
+    await until(() => page.locator('.fme-picture-tile').count(), 0)
+    assert.equal(await chooser.evaluate((button) => button === document.activeElement), true)
     check(`${width} px: a portrait is saved as the person's own picture`)
 
     if (width === 1280) {
       const previous = await avatarId()
+      await chooser.click()
       await page.locator('.fme-pictures input[type="file"]').setInputFiles(PORTRAIT)
       const cropper = page.getByRole('dialog', { name: en.picture.cropTitle })
       await cropper.waitFor()

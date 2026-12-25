@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 export type FamPersonColour = 'orange' | 'blue' | 'green' | 'violet' | 'pink' | 'sun' | 'family'
 
@@ -37,7 +37,7 @@ export const FamSection = ({ action, children, className, title }: {
   </section>
 )
 
-type Press = ButtonHTMLAttributes<HTMLButtonElement>
+type Press = ComponentProps<'button'>
 
 /** A word that leads somewhere. */
 export const FamLink = ({ className, type = 'button', ...rest }: Press) => (

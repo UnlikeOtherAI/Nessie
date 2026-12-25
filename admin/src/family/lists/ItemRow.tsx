@@ -36,7 +36,9 @@ export const ItemRow = ({ formats, item, now, onOpen, onToggle, person }: {
               ? <Icon className="flist-item-photo" name="image" title={t('item.hasPhoto')} /> : null}
             {person ? (
               <span title={t('item.for', { name: person.name })}>
-                <FamDisc person={familyPerson({ colour: person.colour, displayName: person.name, userId: person.userId })} />
+                <FamDisc person={familyPerson({
+                  colour: person.colour, displayName: person.name, userId: person.userId,
+                })} />
               </span>
             ) : null}
           </>

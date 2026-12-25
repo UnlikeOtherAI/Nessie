@@ -20,9 +20,8 @@ final class FamilyThingsTests: FamilyProbeCase {
 
     button("Tick off Milk").tap()
     try eventually("The tick reached the server.") { try server().item("Milk")?.status == "done" }
-    // What is ticked folds away under "Got (2)" until someone opens it.
-    shown(button("Got ("))
-    button("Got (").tap()
+    // What is ticked stands under "Got (2)", where it can be put back.
+    shown(text("Got (2)"))
     shown(button("Put Milk back on the list"))
     picture("42-added-and-ticked")
 
@@ -69,6 +68,12 @@ final class FamilyThingsTests: FamilyProbeCase {
     return format.string(from: date)
   }
 
+  /// Brings one of the seven days forward on a phone; a tablet has them all side by side.
+  private func bring(_ ahead: Int) {
+    let day = marked("fam.day." + Self.day(Date().addingTimeInterval(Double(ahead) * 24 * 60 * 60)))
+    if day.exists { day.tap() }
+  }
+
   private func holdsEntry(_ title: String) throws -> Bool { try server().events.contains { $0.title == title } }
 
   func testCalendar() throws {
@@ -113,7 +118,10 @@ final class FamilyThingsTests: FamilyProbeCase {
     named("Tom").tap()
     shown(text("s week"), 5)
     // One person's week keeps the whole family's entries and leaves out the others'.
+    shown(button("Tea together"))
+    bring(3)
     shown(button("Film night"))
+    bring(1)
     XCTAssertFalse(button("Parents’ evening").exists)
     picture("54-one-persons-week")
     named("Everyone").tap()
@@ -123,8 +131,10 @@ final class FamilyThingsTests: FamilyProbeCase {
     shown(named("Today"), 5)
     picture("55-seven-days-later")
     named("Today").tap()
-    shown(button("Film night"))
+    shown(button("Tea together"))
 
+    bring(3)
+    shown(button("Film night"))
     button("Film night").tap()
     shown(button("Remove"), 10)
     picture("56-entry-open")

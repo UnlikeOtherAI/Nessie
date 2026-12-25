@@ -346,7 +346,7 @@ struct FamilyHomePage: View {
     FamilyScreen(
       base.map { FamilyHome.greeting(name: $0.name, presentation: $0.viewer.presentation, now: Date()) }
         ?? familyText("home.title"),
-      eyebrow: FamilyDay.longDay(Date()), width: .full, onRefresh: { await model.load(api) }, actions: { toMe },
+      eyebrow: eyebrow, width: .full, onRefresh: { await model.load(api) }, actions: { toMe },
       content: {
         FamilyLoad(phase: model.phase, rows: 5, retry: { revision += 1 }, content: { base in
           if isWide { wide(base) } else { cards(FamilyHome.layout(base.viewer).all, base) }
@@ -360,6 +360,12 @@ struct FamilyHomePage: View {
       }
     }
     .task(id: revision) { await model.load(api) }
+  }
+
+  /// The day, and whose Home this is for somebody with more than one family.
+  private var eyebrow: String? {
+    familyDetails(
+      FamilyDay.longDay(Date()), api.teams.count > 1 ? api.teams.first { $0.id == api.teamID }?.label : nil)
   }
 
   /// The person's own picture is their way to Me; a young child has no other.

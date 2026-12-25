@@ -66,7 +66,13 @@ it, each wrapping a shared primitive rather than forking it:
   admin's base path, so it also works under `/app` on the family host.
 
 The signed-in person's own picture is `FamilyPicture`; anybody else is
-`FamDisc` with `familyPerson(…)`. The More sheet is the shared `Sheet`.
+`FamDisc` with `familyPerson(…)`. A shared screen inside the family shell (a
+conversation, a picker) keeps its `UserAvatar`: the shell gives
+`PersonPictureContext`, and it draws the same disc. The More sheet is the
+shared `Sheet`.
+
+The sidebar names the family. A phone has none, so Home's line above the
+greeting names it when the person belongs to more than one.
 
 The native apps draw their screens with the same names from the pod
 `NessieFamilyUI` and the Compose module `nessie-family-ui`. Sheets, menus, form

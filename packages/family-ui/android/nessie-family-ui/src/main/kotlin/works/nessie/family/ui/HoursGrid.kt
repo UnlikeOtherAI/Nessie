@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -89,6 +90,9 @@ private const val WIDE_DAY = 1.8f
 private const val ONE_LINE = 45
 private const val HOUR = 60
 
+/** A narrower block writes its words smaller and leaves its time to the hours beside it. */
+private val ROOMY = 104.dp
+
 /**
  * A day, or seven beside each other, against the clock. Above the hours stands what has none: whole
  * days and jobs. Overlapping entries stand side by side. In a week the day in hand, `wide`, is drawn
@@ -99,11 +103,15 @@ private const val HOUR = 60
 fun FamHours(
     days: List<FamHoursDay>, shelfLabel: String, now: Int?, hourLabel: (Int) -> String, modifier: Modifier = Modifier,
     wide: String? = null,
-) {
+) = BoxWithConstraints(modifier.fillMaxWidth()) {
     val palette = LocalFamPalette.current
     val isWeek = days.size > 1
     val shown = remember(days) { FamHourMath.shown(days.flatMap(::spans)) }
-    Column(modifier.fillMaxWidth()) {
+    val parts = days.fold(0f) { sum, day -> sum + share(days, day, wide) }
+    val roomy = ROOMY * unit
+    // How wide a day is drawn.
+    val across = { day: FamHoursDay -> (maxWidth - FamSize.gutter * unit) * (share(days, day, wide) / parts) }
+    Column(Modifier.fillMaxWidth()) {
         if (isWeek) {
             Tracks(days, wide, Modifier.height(IntrinsicSize.Min), {}) { Heading(it) }
             FamLine()
@@ -114,14 +122,19 @@ fun FamHours(
                     shelfLabel, FamType.Small, Modifier.padding(top = 7.dp, end = FamSpace.tight),
                     colour = palette.inkMuted, maxLines = 2, isHeading = true,
                 )
-            }) { Shelf(it, isWeek) }
+            }) { Shelf(it, isWeek, isTight = across(it) < roomy) }
             if (isWeek) FamLine() else Box(Modifier.height(10.dp))
         }
         val hour = FamSize.hour * unit
         val room = Modifier.padding(top = 9.dp * unit).height(hour * shown.count())
-        Tracks(days, wide, room, { Axis(shown, hour, hourLabel) }) { DayColumn(it, shown, hour, now) }
+        Tracks(days, wide, room, { Axis(shown, hour, hourLabel) }) { day ->
+            DayColumn(day, shown, hour, now) { lanes -> across(day) / lanes < roomy }
+        }
     }
 }
+
+private fun share(days: List<FamHoursDay>, day: FamHoursDay, wide: String?): Float =
+    if (days.size > 1 && day.id == wide) WIDE_DAY else 1f
 
 private fun spans(day: FamHoursDay) = day.entries.map { FamHourMath.Span(it.id, it.start, it.end) }
 
@@ -141,8 +154,7 @@ private fun Tracks(
     Row(modifier.fillMaxWidth()) {
         Box(Modifier.width(FamSize.gutter * unit)) { first() }
         for (one in days) {
-            val weight = if (days.size > 1 && one.id == wide) WIDE_DAY else 1f
-            Box(Modifier.weight(weight).fillMaxHeight().then(edge)) { day(one) }
+            Box(Modifier.weight(share(days, one, wide)).fillMaxHeight().then(edge)) { day(one) }
         }
     }
 }
@@ -160,10 +172,10 @@ private fun Heading(day: FamHoursDay) {
 }
 
 @Composable
-private fun Shelf(day: FamHoursDay, isWeek: Boolean) {
+private fun Shelf(day: FamHoursDay, isWeek: Boolean, isTight: Boolean) {
     val room = if (isWeek) Modifier.padding(FamSpace.tight, 6.dp) else Modifier
     Column(room.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FamSpace.tight)) {
-        for (entry in day.shelf) Block(entry, BlockShape.Shelf, Modifier.fillMaxWidth())
+        for (entry in day.shelf) Block(entry, BlockShape.Shelf, isTight, Modifier.fillMaxWidth())
     }
 }
 
@@ -186,7 +198,7 @@ private const val NOW = "now"
 
 /** The empty day to press, the line of now, and the blocks over them at their hours and lanes. */
 @Composable
-private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?) {
+private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?, isTight: (Int) -> Boolean) {
     val palette = LocalFamPalette.current
     val places = remember(day.entries) { FamHourMath.place(spans(day)) }
     val entries = remember(day.entries) { day.entries.associateBy { it.id } }
@@ -210,7 +222,7 @@ private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?) {
             for (place in places) {
                 entries[place.key]?.let { entry ->
                     val shape = if (place.end - place.start < ONE_LINE) BlockShape.Line else BlockShape.Full
-                    Block(entry, shape, Modifier.layoutId(place))
+                    Block(entry, shape, isTight(place.lanes), Modifier.layoutId(place))
                 }
             }
         },
@@ -251,7 +263,7 @@ private fun NowLine(modifier: Modifier) {
 private enum class BlockShape { Full, Line, Shelf }
 
 @Composable
-private fun Block(entry: FamHourEntry, shape: BlockShape, modifier: Modifier) {
+private fun Block(entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modifier: Modifier) {
     val palette = LocalFamPalette.current
     val ink = entry.colour.ink(palette)
     val corner = RoundedCornerShape(FamRadius.block)
@@ -277,33 +289,39 @@ private fun Block(entry: FamHourEntry, shape: BlockShape, modifier: Modifier) {
     if (entry.onClick != null) {
         val spoken = Modifier.semantics { contentDescription = label }
         Box(tagged.clip(corner).clickable(role = Role.Button, onClick = entry.onClick).then(spoken).then(box)) {
-            Words(entry, shape, Modifier.clearAndSetSemantics {})
+            Words(entry, shape, isTight, Modifier.clearAndSetSemantics {})
         }
     } else {
-        Box(tagged.clearAndSetSemantics { contentDescription = label }.then(box)) { Words(entry, shape, Modifier) }
+        Box(tagged.clearAndSetSemantics { contentDescription = label }.then(box)) {
+            Words(entry, shape, isTight, Modifier)
+        }
     }
 }
 
 @Composable
-private fun Words(entry: FamHourEntry, shape: BlockShape, modifier: Modifier) {
+private fun Words(entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modifier: Modifier) {
     val palette = LocalFamPalette.current
     val isQuiet = shape == BlockShape.Shelf && entry.isDone
     val ink = if (isQuiet) palette.inkMuted else palette.ink
+    val type = if (isTight) FamType.Small else FamType.Strong
+    val strong = FamType.Strong.weight
     val time = @Composable {
-        if (entry.time != null) {
+        if (entry.time != null && !isTight) {
             FamText(entry.time, FamType.Small, colour = palette.inkMuted, maxLines = 1, isNumbers = true)
         }
     }
     when (shape) {
         BlockShape.Full -> Column(modifier.fillMaxSize().padding(top = 5.dp, bottom = FamSpace.tight)) {
-            FamText(entry.title, FamType.Strong, Modifier.weight(1f, fill = false), colour = ink)
+            FamText(entry.title, type, Modifier.weight(1f, fill = false), colour = ink, weight = strong)
             time()
         }
         BlockShape.Line -> Row(
             modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FamText(entry.title, FamType.Strong, Modifier.weight(1f, fill = false), colour = ink, maxLines = 1)
+            FamText(
+                entry.title, type, Modifier.weight(1f, fill = false), colour = ink, weight = strong, maxLines = 1,
+            )
             time()
         }
         BlockShape.Shelf -> Row(
@@ -317,7 +335,7 @@ private fun Words(entry: FamHourEntry, shape: BlockShape, modifier: Modifier) {
                         .border(1.5.dp, ring, CircleShape),
                 )
             }
-            FamText(entry.title, FamType.Strong, Modifier.weight(1f), colour = ink, isStruck = isQuiet)
+            FamText(entry.title, type, Modifier.weight(1f), colour = ink, weight = strong, isStruck = isQuiet)
             time()
         }
     }

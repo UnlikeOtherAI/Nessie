@@ -2,7 +2,9 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
+import { activeTeam, teamsFromMe } from '../../lib/teams'
 import { familyViewer, presentationOf } from '../../navigation/family-sections'
+import { useMobileLayout } from '../../navigation/mobile-shell'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFamilyChats } from '../chat/useFamilyChats'
@@ -55,6 +57,9 @@ export const FamilyHomePage = () => {
   const grownUp = presentation === 'grown-up'
   const title = grownUp ? greeting(partOfDay(now), name, t) : name ? t('greeting.child', { name }) : t('greetingAlone.child')
   const date = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
+  // A wider screen's sidebar names the family. On a phone, somebody with more than one is told whose Home this is.
+  const phone = useMobileLayout()
+  const familyName = phone && teamsFromMe(me, 'family').length > 1 ? activeTeam(me)?.label : undefined
   // The rooms where an agent may follow rules written for this person: their chats with helpers.
   const helperChannelIds = useMemo(() => family.chats
     .filter((chat) => chat.kind === 'helper').map((chat) => chat.channel.id), [family.chats])
@@ -100,7 +105,7 @@ export const FamilyHomePage = () => {
           </button>
         ),
       }]}
-      eyebrow={date}
+      eyebrow={familyName ? `${date} · ${familyName}` : date}
       title={title}
     >
       <div className="fhome" data-viewer={viewer.supervised ? 'child' : viewer.parent ? 'parent' : 'grown-up'}

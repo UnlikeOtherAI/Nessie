@@ -14,7 +14,9 @@ export const entryFaces = (entry: WeekEntry, people: ReadonlyMap<string, FamilyP
 
 /** The people an entry is for as discs, or the family's own when it is everyone's. */
 export const entryDiscs = (faces: readonly FamilyPerson[]): FamPerson[] =>
-  (faces.length ? faces.map(({ colour, displayName, userId }) => familyPerson({ colour, displayName, userId })) : [WHOLE_FAMILY])
+  faces.length
+    ? faces.map(({ colour, displayName, userId }) => familyPerson({ colour, displayName, userId }))
+    : [WHOLE_FAMILY]
 
 /** An entry is drawn in its person's colour; one for several people or everyone in the family's. */
 export const entryColour = (faces: readonly FamilyPerson[]): FamPersonColour =>

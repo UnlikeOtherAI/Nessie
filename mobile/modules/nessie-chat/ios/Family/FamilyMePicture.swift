@@ -21,7 +21,8 @@ enum FamilyPictures {
 
 /// The person's picture: the one everyone in the family sees, and the family's portraits to pick
 /// another from, or a photo. A portrait is saved as the person's ordinary profile picture; there
-/// is no second kind of avatar (`admin/src/family/me/portraits.ts`).
+/// is no second kind of avatar (`admin/src/family/me/portraits.ts`). A child finds the choices open;
+/// a grown-up opens them when they want another picture.
 struct FamilyMePicture: View {
   let api: ChatAPI
   let userID: String
@@ -32,8 +33,12 @@ struct FamilyMePicture: View {
   @State private var saving = false
   @State private var failed = false
   @State private var photo: PhotosPickerItem?
+  @State private var choosing = false
 
   @Environment(\.famPalette) private var palette
+  @Environment(\.famView) private var view
+
+  private var isGrownUp: Bool { view == .grownUp }
 
   private var columns: [GridItem] {
     [GridItem(.adaptive(minimum: 72, maximum: 96), spacing: FamSpace.inner)]
@@ -56,10 +61,18 @@ struct FamilyMePicture: View {
       VStack(alignment: .leading, spacing: FamSpace.hair) {
         Text(name).famText(.lead, \.ink)
         Text(familyText(saving ? "me.picture.saving" : "me.picture.seenByFamily")).famText(.note, \.inkMuted)
+        if isGrownUp {
+          FamLink(familyText("me.picture.title")) { choosing.toggle() }.padding(.top, FamSpace.hair)
+        }
       }
     }
     .nessiePageMargin()
-    FamSection(familyText("me.picture.title")) {
+    .task(id: userID) { await read() }
+    if choosing || !isGrownUp { choices }
+  }
+
+  private var choices: some View {
+    FamSection(isGrownUp ? nil : familyText("me.picture.title")) {
       LazyVGrid(columns: columns, alignment: .leading, spacing: FamSpace.inner) {
         ForEach(Array(FamilyArt.avatars.enumerated()), id: \.element) { index, portrait in
           Button {
@@ -84,7 +97,6 @@ struct FamilyMePicture: View {
     .nessiePageMargin()
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.me.pictures")
-    .task(id: userID) { await read() }
     .onChange(of: photo) { _, picked in
       guard let picked else { return }
       photo = nil
@@ -114,6 +126,7 @@ struct FamilyMePicture: View {
         png, name: "avatar.png", mime: "image/png", path: "/api/auth/me/avatar/uoa", method: "PUT")
       guard api.isActive else { return }
       picture = UIImage(data: png)
+      choosing = false
     } catch {
       guard api.isActive else { return }
       failed = true

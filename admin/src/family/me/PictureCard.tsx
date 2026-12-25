@@ -1,9 +1,11 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamLink } from '@nessie/family-ui'
 
 import { CircleImageCropper } from '../../components/shared/CircleImageCropper'
 import { useMyAvatar } from '../../facades/auth/avatar'
 import { userDisplayLabel } from '../../lib/user-display-label'
+import { familyViewer, presentationOf } from '../../navigation/family-sections'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyCard } from '../shell'
 import { FamilyPicture } from '../shell/FamilyPicture'
@@ -14,7 +16,8 @@ import { FAMILY_PORTRAITS, portraitAsPng, portraitThumbnailUrl, type FamilyPortr
  * change the picture: one of the family's portraits or a photo. Both are saved
  * through the one profile-picture path (`useMyAvatar`), as Settings › Profile
  * saves a photo. The name belongs to the sign-in account and is shown, not
- * edited, here as there.
+ * edited, here as there. A child finds the pictures open; a grown-up opens them
+ * when they want another one.
  */
 export const PictureCard = () => {
   const { t } = useTranslation('family-me')
@@ -24,13 +27,24 @@ export const PictureCard = () => {
   const [photo, setPhoto] = useState<File | null>(null)
   const [chosen, setChosen] = useState<FamilyPortrait | null>(null)
   const [failed, setFailed] = useState(false)
+  const [choosing, setChoosing] = useState(false)
+  const chooserRef = useRef<HTMLButtonElement | null>(null)
   if (!me) return null
+  const grownUp = presentationOf(familyViewer(me)) === 'grown-up'
+
+  /** A saved picture is on the disc above; the choices fold away and focus stays beside it. */
+  const saved = () => {
+    if (!grownUp) return
+    chooserRef.current?.focus()
+    setChoosing(false)
+  }
 
   const choosePortrait = async (portrait: FamilyPortrait) => {
     setFailed(false)
     setChosen(portrait)
     try {
       await avatar.save(await portraitAsPng(portrait))
+      saved()
     } catch {
       setChosen(null)
       setFailed(true)
@@ -49,6 +63,7 @@ export const PictureCard = () => {
       await avatar.save(image)
       setChosen(null)
       setPhoto(null)
+      saved()
     } catch (error) {
       setFailed(true)
       throw error
@@ -61,8 +76,13 @@ export const PictureCard = () => {
         <FamilyPicture size="hero" />
         <p className="fme-identity-name">{userDisplayLabel(me.user.displayName)}</p>
         <p className="fme-identity-note">{t('picture.seenByFamily')}</p>
+        {grownUp ? (
+          <FamLink aria-expanded={choosing} onClick={() => setChoosing((open) => !open)} ref={chooserRef}>
+            {t('picture.title')}
+          </FamLink>
+        ) : null}
       </FamilyCard>
-      <FamilyCard className="fme-pictures" title={t('picture.title')}>
+      {grownUp && !choosing ? null : <FamilyCard className="fme-pictures" title={grownUp ? undefined : t('picture.title')}>
         <div className="fme-picture-grid">
           {FAMILY_PORTRAITS.map((portrait, index) => (
             <button
@@ -94,7 +114,7 @@ export const PictureCard = () => {
         </div>
         {avatar.busy ? <p className="fme-note" role="status">{t('picture.saving')}</p> : null}
         {failed ? <p className="fme-error" role="alert">{t('picture.saveFailed')}</p> : null}
-      </FamilyCard>
+      </FamilyCard>}
       {photo ? (
         <CircleImageCropper
           busy={avatar.busy}

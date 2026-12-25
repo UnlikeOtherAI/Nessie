@@ -78,7 +78,8 @@ private object FamilyPortrait {
 /**
  * The person's picture: the one everyone in the family sees, and the family's portraits to pick
  * another from, or a photo. A portrait is saved as the person's ordinary profile picture; there is
- * no second kind of avatar (`admin/src/family/me/portraits.ts`).
+ * no second kind of avatar (`admin/src/family/me/portraits.ts`). A child finds the choices open; a
+ * grown-up opens them when they want another picture.
  */
 @Composable
 internal fun FamilyMePicture(session: PageSession, userId: String, name: String, colour: FamPersonColour) {
@@ -87,6 +88,8 @@ internal fun FamilyMePicture(session: PageSession, userId: String, name: String,
     var chosen by remember(userId) { mutableStateOf<Painter?>(null) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var choosing by remember { mutableStateOf(false) }
+    val isGrownUp = LocalFamView.current == FamView.GrownUp
     val picture = chosen ?: familyPicture(session, userId)
 
     fun save(read: () -> Bitmap?) {
@@ -105,7 +108,10 @@ internal fun FamilyMePicture(session: PageSession, userId: String, name: String,
                     file.delete()
                 }
             }
-            if (saved) chosen = BitmapPainter(square.asImageBitmap())
+            if (saved) {
+                chosen = BitmapPainter(square.asImageBitmap())
+                choosing = false
+            }
             failed = !saved
             saving = false
         }
@@ -127,11 +133,12 @@ internal fun FamilyMePicture(session: PageSession, userId: String, name: String,
                     session.fam(if (saving) "me.picture.saving" else "me.picture.seenByFamily"), FamType.Note,
                     colour = muted,
                 )
+                if (isGrownUp) FamLink(session.fam("me.picture.title"), { choosing = !choosing })
             }
         }
     }
-    FamilyStack(Modifier.testTag("family.me.pictures")) {
-        FamSection(session.fam("me.picture.title")) {
+    if (choosing || !isGrownUp) FamilyStack(Modifier.testTag("family.me.pictures")) {
+        FamSection(session.fam("me.picture.title").takeUnless { isGrownUp }) {
             // Null is the last tile: a photo of the person's own.
             FamGrid(FamilyArt.avatars.withIndex() + null, 72.dp) { choice ->
                 if (choice == null) {

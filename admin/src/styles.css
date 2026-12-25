@@ -7185,14 +7185,13 @@ select.admin-input:disabled {
   --agent-tile: var(--fam-surface);
   --family-loch: var(--fam-action-soft);
   --family-blue: var(--fam-link);
-  --family-green: var(--fam-good);
-  --family-sun: var(--fam-alert);
   --family-pink: var(--fam-danger);
   --family-on-colour: var(--fam-on-action);
   --family-radius-card: var(--fam-radius-field);
   --family-radius-item: var(--fam-radius-button);
   --family-radius-pill: var(--fam-radius-full);
   --family-font: var(--fam-font);
+  --font-family-body: var(--fam-font);
   --family-scale: var(--fam-scale);
   --family-press: var(--fam-press);
 

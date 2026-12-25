@@ -104,7 +104,12 @@ final class FamilyParentsTests: FamilyProbeCase {
     try server("reset")
     try open("/family/me")
     shown(text("Your colour"))
+    // A grown-up opens the pictures when they want another one.
+    shown(button("Pick a picture"))
     picture("91-me")
+    button("Pick a picture").tap()
+    shown(button("Picture 1"))
+    picture("91-me-pictures")
     button("Green").tap()
     try eventually("The colour was saved.") { try server().settings["parent"]?.contains("\"green\"") == true }
 

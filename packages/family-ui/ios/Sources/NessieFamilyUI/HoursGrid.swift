@@ -102,6 +102,7 @@ private struct FamTracks: Layout {
 public struct FamHours: View {
   @Environment(\.famPalette) private var palette
   @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
+  @State private var width: CGFloat = 0
   private let days: [FamHoursDay]
   private let shelfLabel: String
   private let now: Int?
@@ -110,6 +111,8 @@ public struct FamHours: View {
 
   /// Under this many minutes a block has room for one line.
   private static let oneLine = 45
+  /// A narrower block writes its words smaller and leaves its time to the hours beside it.
+  private static let roomy: CGFloat = 104
 
   /// `hourLabel` says "17:00" for 17. `now` is minutes since midnight, for the line on today.
   /// `wide` is the day drawn wider.
@@ -130,8 +133,12 @@ public struct FamHours: View {
     day.entries.map { FamHourMath.Span(key: $0.id, start: $0.start, end: $0.end) }
   }
 
-  private var tracks: FamTracks {
-    FamTracks(gutter: FamSize.gutter * unit, weights: days.map { isWeek && $0.id == wide ? 1.8 : 1 })
+  private var weights: [CGFloat] { days.map { isWeek && $0.id == wide ? 1.8 : 1 } }
+  private var tracks: FamTracks { FamTracks(gutter: FamSize.gutter * unit, weights: weights) }
+
+  private func isTight(_ day: FamHoursDay, lanes: Int = 1) -> Bool {
+    let share = (day.id == wide && isWeek ? 1.8 : 1) / weights.reduce(0, +)
+    return width > 0 && (width - FamSize.gutter * unit) * share / CGFloat(lanes) < Self.roomy * unit
   }
 
   public var body: some View {
@@ -160,6 +167,11 @@ public struct FamHours: View {
       }
       .padding(.top, 9 * unit)
     }
+    .background {
+      GeometryReader { room in
+        Color.clear.onAppear { width = room.size.width }.onChange(of: room.size.width) { _, next in width = next }
+      }
+    }
     .accessibilityElement(children: .contain)
   }
 
@@ -181,7 +193,7 @@ public struct FamHours: View {
 
   private func shelf(_ day: FamHoursDay) -> some View {
     VStack(spacing: FamSpace.tight) {
-      ForEach(day.shelf) { entry in FamBlock(entry: entry, shape: .shelf) }
+      ForEach(day.shelf) { entry in FamBlock(entry: entry, shape: .shelf, isTight: isTight(day)) }
     }
     .padding(.vertical, isWeek ? 6 : 0)
     .padding(.horizontal, isWeek ? FamSpace.tight : 0)
@@ -215,7 +227,9 @@ public struct FamHours: View {
         ForEach(places, id: \.key) { place in
           if let entry = entries[place.key] {
             let width = room.size.width / CGFloat(place.lanes)
-            FamBlock(entry: entry, shape: place.end - place.start < Self.oneLine ? .line : .full)
+            FamBlock(
+              entry: entry, shape: place.end - place.start < Self.oneLine ? .line : .full,
+              isTight: isTight(day, lanes: place.lanes))
               .frame(width: max(width - 1, 0), height: max(CGFloat(place.end - place.start) / 60 * hour - 1, 0))
               .offset(x: CGFloat(place.lane) * width, y: top(place.start))
           }
@@ -257,15 +271,17 @@ private struct FamBlock: View {
   @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
   let entry: FamHourEntry
   let shape: Shape
+  let isTight: Bool
 
   private var title: some View {
     let quiet = shape == .shelf && entry.isDone
-    return Text(entry.title).famText(.strong, quiet ? \.inkMuted : \.ink).strikethrough(quiet)
-      .multilineTextAlignment(.leading)
+    return Text(entry.title)
+      .famText(isTight ? .small : .strong, quiet ? \.inkMuted : \.ink, weight: FamType.strong.weight)
+      .strikethrough(quiet).multilineTextAlignment(.leading)
   }
 
   @ViewBuilder private var time: some View {
-    if let time = entry.time {
+    if let time = entry.time, !isTight {
       Text(time).famText(.small, \.inkMuted).monospacedDigit().lineLimit(1).layoutPriority(1)
     }
   }

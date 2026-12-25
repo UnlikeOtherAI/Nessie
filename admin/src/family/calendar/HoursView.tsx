@@ -12,10 +12,16 @@ import { entryOpens, minutesOf, type FamilyPerson, type WeekDay, type WeekEntry 
  * hours under "To do". Two things at once for one person are said in a
  * sentence first, then drawn side by side. A press on an empty day adds to it.
  */
-export const HoursView = ({ child, days, formats, markedKey, now, onAdd, onOpen, people, selfId, todayKey, who, wide }: {
+export const HoursView = ({
+  child, days, formats, markedKey, now, onAdd, onOpen, people, selfId, todayKey, who, wide,
+}: {
   child: boolean
   days: readonly WeekDay[]
-  formats: { day: Intl.DateTimeFormat; strip: { date: Intl.DateTimeFormat; weekday: Intl.DateTimeFormat }; time: Intl.DateTimeFormat }
+  formats: {
+    day: Intl.DateTimeFormat
+    strip: { date: Intl.DateTimeFormat; weekday: Intl.DateTimeFormat }
+    time: Intl.DateTimeFormat
+  }
   /** The entry just added, drawn marked. */
   markedKey: string | null
   now: Date

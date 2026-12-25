@@ -35,7 +35,8 @@
 .fam-row-line { display: -webkit-box; overflow: hidden; color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: var(--fam-lines, 1); }
 .fam-row[data-new] .fam-row-title { font-weight: 600; }
 .fam-row[data-new] .fam-row-line { color: var(--fam-ink); }
-.fam-row[aria-current='page'] { border-color: transparent; border-radius: var(--fam-radius-button); background: var(--fam-surface); box-shadow: 0 0 0 8px var(--fam-surface); }
+.fam-row[aria-current='page'] { position: relative; border-color: transparent; isolation: isolate; }
+.fam-row[aria-current='page']::before { position: absolute; z-index: -1; inset: 0 -10px; border-radius: var(--fam-radius-button); background: var(--fam-surface); content: ''; }
 .fam-row > svg { width: 18px; height: 18px; flex: none; color: var(--fam-mark); }
 .fam-badge { display: grid; min-width: 22px; height: 22px; box-sizing: border-box; flex: none; padding: 0 7px; place-items: center; border-radius: var(--fam-radius-full); background: var(--fam-action); color: var(--fam-on-action); font: 600 12px/1 var(--fam-font); font-variant-numeric: tabular-nums; }
 
@@ -56,10 +57,6 @@
 
 .fam-progress { height: 6px; overflow: hidden; margin: 2px 0 6px; border-radius: var(--fam-radius-full); background: var(--fam-surface); }
 .fam-progress > i { display: block; width: var(--fam-part, 0%); height: 100%; border-radius: inherit; background: var(--fam-good); transition: width var(--fam-motion-fold) ease-out; }
-
-/* ── Chat: whose words these are ── */
-.fam-bubble { width: fit-content; max-width: min(78%, 520px); box-sizing: border-box; margin: 0; padding: 9px 15px; border-radius: var(--fam-radius-bubble); background: var(--fam-surface); color: var(--fam-ink); font: var(--fam-text-body); letter-spacing: var(--fam-track-body); overflow-wrap: anywhere; }
-.fam-bubble[data-mine] { margin-inline-start: auto; background: var(--fam-action); color: var(--fam-on-action); }
 
 /* ── Nothing here yet ── */
 .fam-empty { display: flex; max-width: 360px; flex-direction: column; align-items: center; gap: 6px; margin: 32px auto; padding: 0 16px; color: var(--fam-ink); text-align: center; }

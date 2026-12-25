@@ -63,13 +63,27 @@ struct ChatAuthorAvatar: View {
   let identity: ChatIdentity
   var size: CGFloat = 34
 
+  /// Where the product draws its people as discs in their own colours (Nessie Family), so does a
+  /// conversation: one letter on a wash of the colour, as `NessieAvatar` does.
+  private var isDisc: Bool { !identity.isAgent && palette.theme?.look.isOpen == true }
+  private var own: Color? { isDisc ? palette.theme?.look.people[identity.name] : nil }
+
+  private var glyph: String {
+    if identity.isAgent { return identity.glyph.isEmpty ? "⚡" : identity.glyph }
+    return isDisc ? identity.name.first(where: \.isLetter).map { String($0).uppercased() } ?? "" : ""
+  }
+
+  private var background: Color {
+    if let own { return own.opacity(palette.contentScheme == .dark ? 0.21 : 0.13) }
+    return identity.isAgent
+      ? ChatPalette.css(identity.background, default: palette.controlSurface) : palette.controlSurface
+  }
+
   var body: some View {
     ChatAvatar(
       name: identity.name, photo: ChatAvatarSpec(paths: identity.paths, remote: identity.remote).encoded ?? "",
-      glyph: identity.isAgent ? (identity.glyph.isEmpty ? "⚡" : identity.glyph) : "", size: size,
-      background: identity.isAgent
-        ? ChatPalette.css(identity.background, default: palette.controlSurface) : palette.controlSurface,
-      foreground: identity.isAgent && !identity.background.isEmpty ? nil : palette.text
+      glyph: glyph, size: size, background: background,
+      foreground: identity.isAgent && !identity.background.isEmpty ? nil : own ?? palette.text, round: isDisc
     )
     .environment(\.chatAPI, api)
   }

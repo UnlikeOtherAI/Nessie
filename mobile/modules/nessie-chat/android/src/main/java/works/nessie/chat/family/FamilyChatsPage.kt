@@ -155,6 +155,8 @@ private data class FamilyChatsData(
 
 private suspend fun PageSession.familyChats(): FamilyChatsData = coroutineScope {
     val users = async { familyOptional { projRows("/api/v1/identity/users") }.orEmpty() }
+    // Colours are given out over the family's own roster, as on every other screen.
+    val roster = async { familyOptional { familyUsers() }.orEmpty() }
     val agents = async { familyOptional { projRows("/api/v1/agents?scope=all") }.orEmpty() }
     val listings = async { familyOptional { familyRecruits() }.orEmpty() }
     // The person's own assistant's chat, when they have one. Reading it never makes one.
@@ -166,7 +168,7 @@ private suspend fun PageSession.familyChats(): FamilyChatsData = coroutineScope 
     val people = users.await()
     FamilyChatsData(
         FamilyChats.build(channels, people, helpers, route.user, assistant.await()), helpers,
-        FamilyHelpers.build(helpers, listings.await()), FamilyColours.of(people), route.user)
+        FamilyHelpers.build(helpers, listings.await()), FamilyColours.of(roster.await()), route.user)
 }
 
 /**

@@ -349,7 +349,7 @@ internal fun FamilyHomePage(session: PageSession) {
             session,
             base?.let { FamilyHome.greeting(session, it.name, it.viewer.presentation, now) }
                 ?: session.fam("home.title"),
-            eyebrow = FamilyDay.longDay(now, session.copy.locale), isWide = isWide, onRefresh = { state.load() },
+            eyebrow = session.homeEyebrow(now), isWide = isWide, onRefresh = { state.load() },
             mark = { FamilyToMe(session, base) },
         ) {
             FamilyStack {
@@ -360,6 +360,12 @@ internal fun FamilyHomePage(session: PageSession) {
         }
     }
 }
+
+/** The day, and whose Home this is for somebody with more than one family. */
+private fun PageSession.homeEyebrow(now: Date): String? = familyDetails(
+    FamilyDay.longDay(now, copy.locale),
+    route.teams.takeIf { it.size > 1 }?.firstOrNull { it.id == route.team }?.directoryName,
+)
 
 /** From here Home stands in two columns. */
 private val TWO_COLUMNS_FROM = 760.dp

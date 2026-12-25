@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, type ComponentType, type ReactNode } from
 import { useLocation, useOutlet } from 'react-router-dom'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { NativePhoneChat, NativePhoneDestination } from '../../layouts/admin-shell/NativePhoneChat'
+import { PersonPictureContext } from '../../components/shared/person-picture'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAppViewport } from '../../navigation/app-viewport'
@@ -12,6 +13,7 @@ import { ToastProvider } from '../../providers/ToastProvider'
 import { PhoneNavigationViewport } from '../../layouts/admin-shell/PhoneNavigationViewport'
 import { TransientMenuProvider } from '../../layouts/admin-shell/TransientMenuContext'
 import { FamilyNativeMore } from './FamilyNativeMore'
+import { drawFamilyPerson } from './FamilyPersonPicture'
 import { FamilyRail } from './FamilyRail'
 import { FamilyTabBar } from './FamilyTabBar'
 import { useFamilyNativeScreen } from './useFamilyNativeScreen'
@@ -44,7 +46,7 @@ export const FamilyShellFrame = ({ layoutComponent }: { layoutComponent: Compone
   // A cold start seeds the screens beneath the landed route from the same table.
   const seed = (path: string): ReactNode => <SeededRoute pathname={path} routes={routes} />
   return (
-    <ToastProvider>
+    <PersonPictureContext.Provider value={drawFamilyPerson}><ToastProvider>
       <TransientMenuProvider>
         {/* An installed app is told where the page stands, and handed the screens its build draws itself. */}
         {isReactNativeWebView() ? <NativePhoneDestination kind={nativeScreen.shown ? 'chat' : 'web'} /> : null}
@@ -68,6 +70,6 @@ export const FamilyShellFrame = ({ layoutComponent }: { layoutComponent: Compone
         </div>
         {nativePhoneApp ? <FamilyNativeMore /> : null}
       </TransientMenuProvider>
-    </ToastProvider>
+    </ToastProvider></PersonPictureContext.Provider>
   )
 }
