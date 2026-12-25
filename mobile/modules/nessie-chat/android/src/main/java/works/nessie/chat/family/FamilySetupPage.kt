@@ -203,6 +203,13 @@ private fun FamilySetupHero(session: PageSession, title: String) {
     }
 }
 
+/** What each line of the welcome is about. Nothing on it is done yet, so no line has a tick. */
+private val familyWelcomeIcons = mapOf(
+    "maker" to listOf(NessieIconName.Calendar, NessieIconName.Sparkles, NessieIconName.Users),
+    "joined" to listOf(NessieIconName.Calendar, NessieIconName.Message, NessieIconName.Person),
+    "child" to listOf(NessieIconName.Message, NessieIconName.Sparkles, NessieIconName.ShieldCheck),
+)
+
 @Composable
 private fun FamilySetupWelcome(session: PageSession, viewer: FamilyViewer) {
     val kind = when {
@@ -216,10 +223,10 @@ private fun FamilySetupWelcome(session: PageSession, viewer: FamilyViewer) {
         else session.fam("setup.welcome.title", "name" to viewer.teamName),
     )
     NessieSection {
-        listOf("1", "2", "3").forEach { line ->
+        familyWelcomeIcons.getValue(kind).forEachIndexed { index, icon ->
             NessieListRow(
-                session.fam("setup.welcome.$kind.$line"),
-                leading = NessieRowLeading.Icon(NessieIconName.CheckCircle, NessieTone.Accent), titleLines = 4,
+                session.fam("setup.welcome.$kind.${index + 1}"),
+                leading = NessieRowLeading.Icon(icon, NessieTone.Accent), titleLines = 4,
             )
         }
     }

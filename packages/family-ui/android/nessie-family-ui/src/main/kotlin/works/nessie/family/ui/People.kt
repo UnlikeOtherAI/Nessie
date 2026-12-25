@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +51,10 @@ enum class FamDiscSize(internal val dp: Dp) {
 
 private const val MOST_DISC_GROWTH = 1.6f
 
+/** How wide a disc is drawn: it grows with the reader's text. For a picture that stands where a disc does. */
+val FamDiscSize.side: Dp
+    @Composable @ReadOnlyComposable get() = dp * unit.coerceAtMost(MOST_DISC_GROWTH)
+
 /** A person: their picture, or their letter in their colour. `label` is spoken. */
 @Composable
 fun FamDisc(
@@ -57,7 +62,7 @@ fun FamDisc(
     label: String = person.name,
 ) {
     val palette = LocalFamPalette.current
-    val side = size.dp * unit.coerceAtMost(MOST_DISC_GROWTH)
+    val side = size.side
     val ink = person.colour.ink(palette)
     Box(
         modifier

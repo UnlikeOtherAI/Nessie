@@ -94,6 +94,13 @@ struct FamilySetupPage: View {
     }
   }
 
+  /// What each line of the welcome is about. Nothing on it is done yet, so no line has a tick.
+  private static let welcomeIcons: [String: [NessieIconName]] = [
+    "maker": [.calendar, .sparkles, .users],
+    "joined": [.calendar, .message, .person],
+    "child": [.message, .sparkles, .shieldCheck]
+  ]
+
   private func welcome(_ loaded: Loaded) -> some View {
     let viewer = loaded.viewer
     let kind = viewer.supervised ? "child" : viewer.madeTheFamily && viewer.parent ? "maker" : "joined"
@@ -101,9 +108,9 @@ struct FamilySetupPage: View {
     return Group {
       hero(name.isEmpty ? familyText("setup.welcome.titleNoName") : familyText("setup.welcome.title", ["name": name]))
       NessieSection {
-        ForEach(["1", "2", "3"], id: \.self) { line in
+        ForEach(Array((Self.welcomeIcons[kind] ?? []).enumerated()), id: \.offset) { index, icon in
           NessieListRow(
-            familyText("setup.welcome." + kind + "." + line), leading: .icon(.checkCircle, tone: .accent),
+            familyText("setup.welcome." + kind + ".\(index + 1)"), leading: .icon(icon, tone: .accent),
             titleLines: 4)
         }
       }

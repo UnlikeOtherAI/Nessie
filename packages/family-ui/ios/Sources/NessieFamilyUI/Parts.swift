@@ -237,6 +237,8 @@ public struct FamDisc: View {
     }
   }
 
+  static let mostGrowth: CGFloat = 1.6
+
   @Environment(\.famPalette) private var palette
   @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
   private let person: FamPerson
@@ -248,7 +250,7 @@ public struct FamDisc: View {
   }
 
   public var body: some View {
-    let side = size.points * min(unit, 1.6)
+    let side = size.points * min(unit, Self.mostGrowth)
     let ink = person.colour.ink(palette)
     ZStack {
       palette.page
@@ -267,6 +269,21 @@ public struct FamDisc: View {
     .accessibilityElement()
     .accessibilityLabel(person.name)
   }
+}
+
+/// Room as wide as a disc, which grows with the reader's text, for a picture that stands where a disc does.
+private struct FamDiscRoom: ViewModifier {
+  @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
+  let size: FamDisc.Size
+
+  func body(content: Content) -> some View {
+    let side = size.points * min(unit, FamDisc.mostGrowth)
+    content.frame(width: side, height: side)
+  }
+}
+
+public extension View {
+  func famDiscRoom(_ size: FamDisc.Size) -> some View { modifier(FamDiscRoom(size: size)) }
 }
 
 /// Who something is for: overlapping discs, the rest counted.

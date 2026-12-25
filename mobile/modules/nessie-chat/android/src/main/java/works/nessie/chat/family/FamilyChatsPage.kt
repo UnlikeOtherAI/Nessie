@@ -183,13 +183,13 @@ private fun FamilyChatMark(session: PageSession, chat: FamilyChat, data: FamilyC
     val everyone = @Composable { FamDisc(session.wholeFamily(), size = FamDiscSize.Large) }
     // As wide as a person's disc, so every name in the list starts on one line.
     val helper = @Composable { picture: @Composable () -> Unit ->
-        Box(Modifier.size(FamSize.discLarge), contentAlignment = Alignment.Center) { picture() }
+        Box(Modifier.size(FamDiscSize.Large.side), contentAlignment = Alignment.Center) { picture() }
     }
     val agent = chat.helpers.firstOrNull()
     when {
         chat.kind == FamilyChatKind.Family -> everyone()
         chat.personalAssistant -> helper { FamilyNessieAvatar(session) }
-        chat.kind == FamilyChatKind.Group && chat.people.size > 1 -> Box(Modifier.size(FamSize.discLarge)) {
+        chat.kind == FamilyChatKind.Group && chat.people.size > 1 -> Box(Modifier.size(FamDiscSize.Large.side)) {
             person(chat.people[0], FamDiscSize.Regular)
             Box(
                 Modifier.align(Alignment.BottomEnd).background(LocalFamPalette.current.page, CircleShape).padding(2.dp),
