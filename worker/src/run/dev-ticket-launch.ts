@@ -50,7 +50,6 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     ctx.consumedSources,
     19_500,
   )
-  const launchMessage = preparedLaunch.message
   const lineage = await outgoingTicketLineage(
     { prisma, organizationId, teamId, projectId, selfAgentId: ctx.agentId }, ctx.consumedSources, sourceIds,
   )
@@ -132,6 +131,11 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     branch = unit.branch
   }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
+  const stopped = await stoppedCheckout(prisma, { taskId, branch,
+    generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
+  const launchMessage = preparedLaunch.message + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
+    + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
+    + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
   const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId },
     select: { number: true, project: { select: { name: true, abbreviation: true } } } })
   if (!task.project) throw new Error('Ticket authority changed.')
@@ -182,12 +186,18 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) {
         throw new Error('Ticket authority changed.')
       }
-      const sent = await plan.client.launch({ clientRequestId: link.id,
-        ...(input.coordination ? {} : { message: launchMessage }),
-        title: writer.intent.threadTitle ?? input.title,
-        projectId: input.t3ProjectId, modelSelection: plan.checked.modelSelection,
-        workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
-          branch, startFromOrigin: !transfer } })
+      const start = (workspaceStrategy: Parameters<typeof plan.client.launch>[0]['workspaceStrategy']) =>
+        plan.client.launch({ clientRequestId: link.id, ...(input.coordination ? {} : { message: launchMessage }),
+          title: writer.intent.threadTitle ?? input.title,
+          projectId: input.t3ProjectId, modelSelection: plan.checked.modelSelection, workspaceStrategy })
+      const fresh = { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
+        branch, startFromOrigin: !transfer } as const
+      // T3 refuses a new worktree on a branch that exists, and the stopped session's branch does.
+      const sent = await (stopped ? start({ type: 'existing_worktree', worktreePath: stopped, branch }).catch(error => {
+        // The person removed that worktree in T3 Code.
+        if (error instanceof DevT3Refusal && error.code === 'invalid_request') return start(fresh)
+        throw error
+      }) : start(fresh))
       const configured = { ...sent.modelSelection, options: sent.modelSelection.options ?? [] }
       const ordered = (options: typeof configured.options) =>
         [...options].sort((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)
@@ -247,6 +257,18 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     })
     throw error
   }
+}
+
+/** The worktree a stopped session of this ticket left on the same Computer. One branch has one worktree there. */
+async function stoppedCheckout(db: BuiltinToolRuntimeContext['prisma'], at: { taskId: string; branch: string
+  generation: number; machineId: string; t3ProjectId: string; id?: string }) {
+  const [row] = await db.$queryRaw<{ worktree: string | null }[]>`
+    SELECT worktree FROM dev_ticket_writers WHERE task_id = ${at.taskId}::uuid AND generation = ${at.generation}
+      AND branch = ${at.branch} AND machine_id = ${at.machineId}::uuid AND source = 't3' AND released_at IS NOT NULL
+      AND session_id IS NOT NULL AND worktree IS NOT NULL AND intent->>'t3ProjectId' = ${at.t3ProjectId}
+      AND id IS DISTINCT FROM ${at.id ?? null}::uuid
+    ORDER BY created_at DESC, id LIMIT 1`
+  return row?.worktree ?? undefined
 }
 
 export function launchEvidence(writer: NonNullable<Awaited<ReturnType<typeof readWriter>>>) {

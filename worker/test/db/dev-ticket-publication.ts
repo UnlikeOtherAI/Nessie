@@ -184,7 +184,11 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     const target = { ...route, machineId: '10000000-0000-4000-8000-000000000009' }
     const check = () => verifiedTransfer(db, target, writer.taskId, writer.workId, writer.generation, writer.branch,
       async () => request)
-    assert.deepEqual(await check(), { from: writer.id, marker: writer.id, head: state.head, number: 7 })
+    const handedOver = { from: writer.id, marker: writer.id, head: state.head, number: 7 }
+    assert.deepEqual(await check(), handedOver)
+    // The next session on the same Computer takes over the pull request too.
+    assert.deepEqual(await verifiedTransfer(db, route, writer.taskId, writer.workId, writer.generation, writer.branch,
+      async () => request), handedOver)
     state.branchHead = 'd'.repeat(40)
     await assert.rejects(check(), /changed/)
     assert.equal(state.posts, 1)

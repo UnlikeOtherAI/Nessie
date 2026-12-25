@@ -246,7 +246,10 @@ export const runKbPageReadTool = async (
     || originalPage.latestVersion?.id
   if (!selectedVersionId) return refused('This page has no readable version yet.')
   if (publishedOnly && selectedVersionId !== originalPage.publishedVersionId) {
-    return refused('Read this page’s published version in this email review; pending drafts are not admitted.')
+    return refused(publishedOnlyKnowledgeRead(context)
+      ? 'Read this page’s published version in this email review; pending drafts are not admitted.'
+      : originalPage.publishedVersionId ? 'This version is not the published one. Read it without publishedOnly.'
+        : 'This page exists but has never been published. Read it without publishedOnly to see its draft.')
   }
   const version = await loadReadableVersion(context, readable, selectedVersionId)
   if ('refused' in version) return refused(version.refused)

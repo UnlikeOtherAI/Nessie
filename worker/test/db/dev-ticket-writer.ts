@@ -7,6 +7,7 @@ import { currentWriter, recordThreadEvidence } from '../../src/run/dev-ticket-wr
 import { provisionOwner } from '../../src/run/dev-ticket-provision.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import type { Prisma } from '@prisma/client'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
 import { reserveTicketWriter, ticketWriterFence } from '@nessie/executor-manage'
 import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
@@ -241,6 +242,22 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   } } })
   assert.equal((legacyTurn.receipt as Record<string, unknown>)?.audience, undefined)
   assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-3')
+  // New instructions reach a running session as messages. A change to what the trigger may do stops it.
+  const running = (await readWriter(prisma, id))!
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId } })
+  const config = trigger.config as Record<string, unknown>
+  const configure = async (change: Record<string, unknown>) => {
+    await prisma.agentTrigger.update({ where: { id: trigger.id },
+      data: { config: { ...config, ...change } as Prisma.InputJsonValue } })
+  }
+  await configure({ instructions: { general: 'Jedna relace na ticket, review uvnitř ní.' } })
+  assert.notEqual((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).launchRevision,
+    trigger.launchRevision)
+  await currentWriter(prisma, running, link, routes)
+  await configure({ endOn: [{ category: 'done' }] })
+  await assert.rejects(currentWriter(prisma, running, link, routes), /grant changed/)
+  await configure({})
+  await currentWriter(prisma, running, link, routes)
   await grant(false)
   await assert.rejects(runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes), /No access/)
   await grant(true)

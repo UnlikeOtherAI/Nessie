@@ -8,7 +8,7 @@ import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
 
 const id = z.string().min(1).max(200)
-// T3 nests the ids of the run, turn and tool call in the id of an activity item. An approval's id passes 400 characters.
+// T3 nests the ids of the run, turn and tool call in an activity item's id. An approval's id passes 400 characters.
 const itemId = z.string().min(1).max(2048)
 const position = z.number().int().nonnegative().safe()
 const runStatus = z.enum(['preparing', 'queued', 'starting', 'running', 'waiting',
@@ -256,6 +256,7 @@ export class DevT3Client {
   async launch(args: { projectId: string; clientRequestId: string; title: string; message?: string
     modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
     workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: boolean }
+      | { type: 'existing_worktree'; worktreePath: string; branch: string }
   }) {
     // Nobody sits beside a ticket session to approve each command. The access its owner gave this
     // connection in T3 Code is the limit: above it T3 refuses before starting anything.

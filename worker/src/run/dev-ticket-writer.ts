@@ -36,18 +36,35 @@ export async function readWriter(db: Db, id: string) {
   return row
 }
 
+/** What the trigger lets a session do. Better instructions reach a running session as messages, and a new
+ * sign-in of the same person changes no permission, so neither one stops it. */
+const triggerAuthority = ({ config, ...trigger }: { config: Prisma.JsonValue } & Record<string, unknown>) => {
+  const { instructions: _instructions, authorizerOrigin, ...settings } = config as Record<string, unknown>
+  const { uoaIdentity: _identity, ...origin } = (authorizerOrigin ?? {}) as Record<string, unknown>
+  return { ...trigger, settings, origin }
+}
+
 export async function launchGrant(tx: Db, scope: WriterFence, instanceId: string) {
+  return (await launchGrants(tx, scope, instanceId)).current
+}
+
+/** `revision` is how sessions started before the trigger's authority was compared recorded their grant. */
+async function launchGrants(tx: Db, scope: WriterFence, instanceId: string) {
   const { organizationId, agentId } = scope
   const [grant, work, allowed] = await Promise.all([
     tx.toolGrant.findFirst({ where: { agentId, roleId: null,
       tool: { mcpInstanceId: instanceId, organizationId, toolId: `mcp:${instanceId}:${DEV_T3_GRANT.name}` } },
     select: { id: true, updatedAt: true } }),
     tx.agentTicketWork.findFirst({ where: { id: scope.workId, trigger: { enabled: true, status: 'active', agentId } },
-      select: { trigger: { select: { id: true, launchRevision: true } } } }),
+      select: { trigger: { select: { id: true, launchRevision: true, agentId: true, type: true, config: true,
+        targetChannelId: true, targetThreadId: true, scopeProjectId: true, scopeBoardId: true,
+        personalInferenceAuthorizationRevision: true } } } }),
     devThreadGrantees(tx, instanceId, organizationId),
   ])
   if (!grant || !work?.trigger || !allowed.includes(agentId)) throw new WriterWithdrawn('Ticket launch authority was revoked.')
-  return digest([grant.id, grant.updatedAt.toISOString(), work.trigger.id, work.trigger.launchRevision])
+  const { launchRevision, ...trigger } = work.trigger
+  const tool = [grant.id, grant.updatedAt.toISOString()]
+  return { current: digest([...tool, triggerAuthority(trigger)]), revision: digest([...tool, trigger.id, launchRevision]) }
 }
 
 export async function currentWriter(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader,
@@ -75,12 +92,13 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
     writer.machineId, writer.intent.repository)) {
     throw new WriterWithdrawn('Ticket workspace or grant changed.')
   }
+  const grants = await launchGrants(db, writer, writer.intent.instanceId)
   const route = (await readRoutes(writer)).map(r => r.isolation === 'stock'
     ? { ...r, t3ProjectId: writer.intent.t3ProjectId } : r).find(r => digest(r) === writer.intent.policy)
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {
     id: link.environmentId, teamId: writer.teamId, organizationId: writer.organizationId,
     machineId: writer.machineId, instanceId: writer.intent.instanceId,
-  } }) || await launchGrant(db, writer, writer.intent.instanceId) !== writer.intent.grant) {
+  } }) || ![grants.current, grants.revision].includes(writer.intent.grant)) {
     throw new WriterWithdrawn('Ticket workspace or grant changed.')
   }
   return route

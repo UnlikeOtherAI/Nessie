@@ -489,7 +489,7 @@ project in the environment. They get Nessie's own builtins:
 | --- | --- |
 | `dev_thread_start` | Starts a T3 thread for the run's ticket in a granted environment, after admission and the ticket's pin, and records the link |
 | `dev_thread_recover` | Recover the original launch by ticket, environment and request key |
-| `dev_thread_review` | Request a separate T3 review of the verified PR head under the delivery policy |
+| `dev_thread_review` | Request a separate T3 review of the verified PR head under the delivery policy. Without a policy the ticket's own session launches its reviewer ([one session per ticket](ticket-writers.md#one-session-per-ticket)) |
 | `dev_thread_publish` | Reconcile the pushed branch and open or recover the writer's single PR |
 | `dev_thread_provision` | Ask the Computer owner to approve a specific operator setup |
 | `dev_thread_coordinate` | Coordinate specialists, read and answer an eligible question or escalate it to the ticket owner |
