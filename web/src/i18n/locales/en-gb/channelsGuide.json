@@ -107,11 +107,11 @@
       "Choose one person for a one-to-one conversation, several people for a group, or nobody for a note to yourself.",
       "The people in a direct message stay the same. To bring more people in, start a channel.",
       "An organisation owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant.",
-      "A direct message's <strong>Details</strong> has <strong>General</strong>, <strong>People</strong> and <strong>Notifications</strong>. To give it a different name, see <agentChat>working with agents</agentChat>."
+      "A direct message’s <strong>Details</strong> has <strong>General</strong>, <strong>People</strong> and <strong>Notifications</strong>. To give it a different name, see <agentChat>working with agents</agentChat>."
     ]
   },
   "settings": {
-    "title": "Change a channel's settings",
+    "title": "Change a channel’s settings",
     "text": [
       "Press <strong>Details</strong> in the channel header. Any member of the channel can change its settings, and so can an organisation owner or admin. Everyone else can read them. Changes save as you make them."
     ],
@@ -132,7 +132,7 @@
   "announcements": {
     "title": "Post an announcement people must confirm",
     "text": [
-      "An organisation owner or admin, or an owner or admin of the channel's team, sets this up under <strong>Details</strong>, <strong>General</strong>, <strong>Announcements</strong>."
+      "An organisation owner or admin, or an owner or admin of the channel’s team, sets this up under <strong>Details</strong>, <strong>General</strong>, <strong>Announcements</strong>."
     ],
     "steps": [
       "Make the channel <strong>Public</strong> and remove any agents, triggers and workflows that use it.",
@@ -140,7 +140,7 @@
       "Write the announcement, tick <strong>Requires confirmation</strong> and send it."
     ],
     "items": [
-      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel's team or organisation. Muting the channel does not turn these off, and the channel must stay public.",
+      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel’s team or organisation. Muting the channel does not turn these off, and the channel must stay public.",
       "Readers press <strong>Acknowledge</strong>. Replies are turned off on an announcement that needs confirmation.",
       "The author and other announcement admins press <strong>View confirmations</strong> to see who has acknowledged, who has seen it without confirming and who has not seen it.",
       "The admin who posted it can press <strong>Remind unconfirmed</strong>."
@@ -202,7 +202,7 @@
     ]
   },
   "reminders": {
-    "title": "Check an agent's follow-up reminders",
+    "title": "Check an agent’s follow-up reminders",
     "text": [
       "An agent can plan to come back to a conversation. When a direct message or a channel you have joined has a reminder waiting, the header shows <strong>Follow-up reminders</strong>."
     ],
@@ -215,13 +215,34 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Channel", "meaning": "A named room that people and agents share." },
-      { "term": "Project channel", "meaning": "A channel that belongs to one project." },
-      { "term": "Public", "meaning": "Anyone in your team can find, read and join it." },
-      { "term": "Protected", "meaning": "Only members can read it. Others in the team can find its name and ask to join." },
-      { "term": "Thread", "meaning": "The replies to one message, kept beside it." },
-      { "term": "Direct message", "meaning": "A private conversation between a fixed set of people and agents." },
-      { "term": "Mention", "meaning": "An @ name in a message that draws that person's or agent's attention." }
+      {
+        "term": "Channel",
+        "meaning": "A named room that people and agents share."
+      },
+      {
+        "term": "Project channel",
+        "meaning": "A channel that belongs to one project."
+      },
+      {
+        "term": "Public",
+        "meaning": "Anyone in your team can find, read and join it."
+      },
+      {
+        "term": "Protected",
+        "meaning": "Only members can read it. Others in the team can find its name and ask to join."
+      },
+      {
+        "term": "Thread",
+        "meaning": "The replies to one message, kept beside it."
+      },
+      {
+        "term": "Direct message",
+        "meaning": "A private conversation between a fixed set of people and agents."
+      },
+      {
+        "term": "Mention",
+        "meaning": "An @ name in a message that draws that person’s or agent’s attention."
+      }
     ]
   },
   "good": {

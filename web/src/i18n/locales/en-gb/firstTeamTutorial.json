@@ -31,7 +31,7 @@
     ],
     "steps": [
       "Choose <strong>Admin</strong>, then <strong>People</strong>. On the <strong>Members</strong> tab, open <strong>Team section defaults</strong> and set <strong>Dev</strong> to <strong>Deny</strong>, because nobody at the studio writes software. Leave the other sections as they are.",
-      "Press <strong>Invite people</strong> and choose <strong>Invite by email</strong>. Enter <strong>sam@example.com</strong> in <strong>Email</strong>, using your colleague's real address, then type <strong>Sam</strong> in <strong>Name (optional)</strong> and press <strong>Send invitation</strong>. A message says <strong>Invitation sent</strong>.",
+      "Press <strong>Invite people</strong> and choose <strong>Invite by email</strong>. Enter <strong>sam@example.com</strong> in <strong>Email</strong>, using your colleague’s real address, then type <strong>Sam</strong> in <strong>Name (optional)</strong> and press <strong>Send invitation</strong>. A message says <strong>Invitation sent</strong>.",
       "Invite your second colleague the same way, with their address and the name <strong>Priya</strong>.",
       "Open the <strong>Pending invitations</strong> tab. Both invitations are listed until your colleagues accept them by email."
     ]
@@ -46,7 +46,7 @@
       "Under <strong>Role</strong>, choose <strong>Admin</strong>. The change saves as you choose it."
     ],
     "after": [
-      "Sam's row on <strong>Members</strong> now shows <strong>Admin</strong>. Priya stays a <strong>Member</strong>."
+      "Sam’s row on <strong>Members</strong> now shows <strong>Admin</strong>. Priya stays a <strong>Member</strong>."
     ]
   },
   "profile": {
@@ -72,7 +72,7 @@
     "items": [
       "<firstChannel>Start a channel, talk, reply in a thread and call</firstChannel>.",
       "<roles>Choose the right access level</roles> explains every role and section setting.",
-      "<teams>Teams and your organisation</teams> covers the organisation's name, logo, colours and more teams.",
+      "<teams>Teams and your organisation</teams> covers the organisation’s name, logo, colours and more teams.",
       "<yourSettings>Your settings</yourSettings> covers notifications, appearance and connected accounts."
     ]
   }

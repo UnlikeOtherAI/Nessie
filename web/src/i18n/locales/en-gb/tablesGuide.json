@@ -70,7 +70,7 @@
         "Type the <strong>Name</strong> and choose the <strong>Type</strong>.",
         "For a Number or Whole number you can give a <strong>Unit</strong>, such as £ or kg, and for a Number the <strong>Decimal places</strong>, from 0 to 10. For a Choice, list the <strong>Choices</strong> with <strong>Add a choice</strong>, and use the arrows to order them.",
         "Under <strong>What it holds</strong>, say what goes in the column.",
-        "Switch on <strong>Can't be empty</strong> or <strong>No duplicates</strong> if you need them.",
+        "Switch on <strong>Can’t be empty</strong> or <strong>No duplicates</strong> if you need them.",
         "Press <strong>Add column</strong> or <strong>Save</strong>."
       ],
       "after": [

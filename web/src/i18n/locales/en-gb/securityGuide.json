@@ -25,7 +25,7 @@
     "steps": [
       "Open <strong>Admin</strong> → <strong>Security</strong> → <strong>Single sign-on</strong>.",
       "Read the state of each connection under <strong>Identity providers</strong>, and the rule under <strong>Required sign-in</strong>.",
-      "To change either, the organisation's UnlikeOtherAI owner presses <strong>Manage in UnlikeOtherAI</strong>."
+      "To change either, the organisation’s UnlikeOtherAI owner presses <strong>Manage in UnlikeOtherAI</strong>."
     ],
     "after": [
       "Required sign-in is one of three rules: people can still use other permitted methods, people with a verified organisation email domain must use single sign-on, or everyone in the organisation must. An install that does not use UnlikeOtherAI has no organisation single sign-on."
@@ -66,7 +66,7 @@
       "Press <strong>Save secret</strong>."
     ],
     "after": [
-      "Only an organisation owner or admin can save a key for a project, a team or the organisation. Anyone else's key is saved as their own.",
+      "Only an organisation owner or admin can save a key for a project, a team or the organisation. Anyone else’s key is saved as their own.",
       "To show, copy or edit a key, see <showKey>Show or copy a key</showKey> and <editKey>Edit a key</editKey>."
     ]
   },
@@ -122,7 +122,7 @@
     "title": "Control paired programs for the organisation",
     "text": [
       "Organisation admins see <strong>Organisation paired agents</strong> on the <strong>Nessie MCP</strong> tab in Admin. Each entry says who it <strong>Works as</strong> and can be revoked.",
-      "Turning off <strong>Allow agent pairing</strong> stops new programs being approved. Programs already paired also cannot act in the organisation's teams while it is off."
+      "Turning off <strong>Allow agent pairing</strong> stops new programs being approved. Programs already paired also cannot act in the organisation’s teams while it is off."
     ]
   },
   "audit": {
@@ -177,11 +177,26 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Session", "meaning": "One signed-in device or browser." },
-      { "term": "Access key", "meaning": "A saved secret that Nessie and its agents can use." },
-      { "term": "Secret key", "meaning": "The name of an access key, used to decide which one wins." },
-      { "term": "Paired program", "meaning": "A program you allowed to work in Nessie as you." },
-      { "term": "Refused", "meaning": "In the audit log: something was tried and was not allowed." }
+      {
+        "term": "Session",
+        "meaning": "One signed-in device or browser."
+      },
+      {
+        "term": "Access key",
+        "meaning": "A saved secret that Nessie and its agents can use."
+      },
+      {
+        "term": "Secret key",
+        "meaning": "The name of an access key, used to decide which one wins."
+      },
+      {
+        "term": "Paired program",
+        "meaning": "A program you allowed to work in Nessie as you."
+      },
+      {
+        "term": "Refused",
+        "meaning": "In the audit log: something was tried and was not allowed."
+      }
     ]
   }
 }

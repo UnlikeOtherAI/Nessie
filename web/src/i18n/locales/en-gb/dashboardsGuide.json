@@ -180,7 +180,7 @@
       "A widget reads from a source. There are three kinds of data a dashboard can use."
     ],
     "items": [
-      "The project's own tickets. Ask Dashboard Designer; no connection or token is needed.",
+      "The project’s own tickets. Ask Dashboard Designer; no connection or token is needed.",
       "A connected service, read over HTTPS. It can be refreshed on a schedule.",
       "A file you attach in the conversation. It is a static import: it shows the file as it was and does not refresh."
     ],
@@ -196,7 +196,7 @@
       "Type the new name and press Enter. Escape keeps the old name. In the phone and tablet apps, choose <strong>Rename dashboard</strong> in the menu at the top right."
     ],
     "after": [
-      "Renaming is for the person who created the dashboard and for organisation owners and admins. An archived project's dashboards cannot be renamed."
+      "Renaming is for the person who created the dashboard and for organisation owners and admins. An archived project’s dashboards cannot be renamed."
     ]
   }
 }

@@ -51,7 +51,7 @@
   "usage": {
     "title": "5. Find what was used",
     "steps": [
-      "On <strong>Credits and billing</strong>, read <strong>Bill so far</strong> for this period's charges.",
+      "On <strong>Credits and billing</strong>, read <strong>Bill so far</strong> for this period’s charges.",
       "Press <strong>View billing cycles</strong>, then <strong>View cycle</strong> on a month. <strong>Usage charges</strong> lists what consumed credits."
     ],
     "after": [
@@ -61,7 +61,7 @@
   "check": {
     "title": "Check it worked",
     "text": [
-      "On <strong>AI models</strong>, the <strong>Max</strong> and <strong>Ultra</strong> rows show <strong>Admins only</strong>, and your agent's <strong>Model</strong> shows <strong>Medium</strong>."
+      "On <strong>AI models</strong>, the <strong>Max</strong> and <strong>Ultra</strong> rows show <strong>Admins only</strong>, and your agent’s <strong>Model</strong> shows <strong>Medium</strong>."
     ],
     "items": [
       "You cannot change who may choose a level: only organisation owners and admins can set the <strong>Organisation</strong> column. See <access>Who can choose a level</access>.",
@@ -74,7 +74,7 @@
       "<budgets>Credit budgets</budgets> explains what an older budget shows and why it does not stop work.",
       "<topUp>Buy credits or set up automatic top-up</topUp>.",
       "<levels>Model levels</levels> and <thinking>Thinking</thinking> explain what each choice changes.",
-      "<ownModel>Run an agent on a model on your own computer</ownModel>, which does not use your organisation's credits."
+      "<ownModel>Run an agent on a model on your own computer</ownModel>, which does not use your organisation’s credits."
     ]
   }
 }

@@ -8,15 +8,15 @@
     ],
     "items": [
       "An <strong>Owner</strong> or <strong>Admin</strong> of the organisation manages the organisation and its teams. Both have the same management permissions. Only the owner can hand over ownership.",
-      "An owner or admin of one team manages that team's people: its members, guests and supervised members. See <people>People and sign-in</people>.",
-      "A <strong>billing manager</strong> can see the organisation's shared credit balance and make payments. See <billing>Billing</billing>."
+      "An owner or admin of one team manages that team’s people: its members, guests and supervised members. See <people>People and sign-in</people>.",
+      "A <strong>billing manager</strong> can see the organisation’s shared credit balance and make payments. See <billing>Billing</billing>."
     ]
   },
   "where": {
     "title": "Where to find it",
     "items": [
       "Open <strong>Admin</strong> → <strong>People</strong>, then <strong>Overview</strong>, <strong>Teams</strong> or <strong>Organisation</strong> under <strong>People and organisation</strong>.",
-      "To create a team, open the current team's name or picture to open <strong>Teams</strong>, then choose <strong>Add a team or a family</strong>."
+      "To create a team, open the current team’s name or picture to open <strong>Teams</strong>, then choose <strong>Add a team or a family</strong>."
     ],
     "after": [
       "<strong>Overview</strong> and <strong>Organisation</strong> are for organisation owners and admins. Other people can see the list of teams but cannot change them."
@@ -33,7 +33,7 @@
       "Tickets waiting for a computer that is offline.",
       "Company or team accounts that need attention.",
       "Automatic team access rules that need re-authorising.",
-      "DeepCRM no longer keeping a team's agent tools up to date.",
+      "DeepCRM no longer keeping a team’s agent tools up to date.",
       "Agents still using a model that has been turned off.",
       "Credits that have run out, or an automatic top-up that needs attention."
     ],
@@ -47,8 +47,8 @@
       "Organisation owners and admins can add a team to the organisation they are in. This needs a Nessie that signs people in with UnlikeOtherAI."
     ],
     "steps": [
-      "Open the current team's name or picture, then choose <strong>Add a team or a family</strong>.",
-      "Choose the tab <strong>In</strong> your organisation's name.",
+      "Open the current team’s name or picture, then choose <strong>Add a team or a family</strong>.",
+      "Choose the tab <strong>In</strong> your organisation’s name.",
       "Enter a <strong>Name</strong>. Check the <strong>Address</strong>, or type your own.",
       "Press <strong>Create team</strong>."
     ],
@@ -84,9 +84,9 @@
     ]
   },
   "calls": {
-    "title": "Choose where a team's calls open",
+    "title": "Choose where a team’s calls open",
     "text": [
-      "Under <strong>Calls</strong> on the team's <strong>General</strong> tab, choose <strong>Google Meet</strong>, <strong>Jitsi</strong> or <strong>Microsoft Teams</strong>. A provider that is not set up for your Nessie cannot be chosen. See <calls>Calls</calls>."
+      "Under <strong>Calls</strong> on the team’s <strong>General</strong> tab, choose <strong>Google Meet</strong>, <strong>Jitsi</strong> or <strong>Microsoft Teams</strong>. A provider that is not set up for your Nessie cannot be chosen. See <calls>Calls</calls>."
     ]
   },
   "overrides": {
@@ -95,7 +95,7 @@
       "The <strong>Overrides</strong> tab shows the settings in force for one team, where each comes from and whether it is locked. Press a row to open the page where that setting is changed."
     ],
     "steps": [
-      "Switch to the team. Another team's tab asks you to switch to it first.",
+      "Switch to the team. Another team’s tab asks you to switch to it first.",
       "Open the team from <strong>Teams</strong> and choose <strong>Overrides</strong>."
     ],
     "items": [
@@ -110,7 +110,7 @@
     ]
   },
   "profile": {
-    "title": "Set the organisation's name, logo and time zone",
+    "title": "Set the organisation’s name, logo and time zone",
     "steps": [
       "Open <strong>Organisation</strong> in Admin. You are on the <strong>Profile</strong> tab.",
       "Change <strong>Organisation name</strong>, then press Enter or move to another field.",
@@ -119,7 +119,7 @@
     ],
     "after": [
       "The logo is shown in the sidebar and on the sign-in screen. With UnlikeOtherAI, renaming the organisation here renames it everywhere that account is used.",
-      "The default time zone applies to people who have not set their own and to agent work nobody started, such as a schedule. It does not change anyone's own time zone."
+      "The default time zone applies to people who have not set their own and to agent work nobody started, such as a schedule. It does not change anyone’s own time zone."
     ]
   },
   "theme": {
@@ -142,7 +142,7 @@
   "ownAddress": {
     "title": "Use your own team address",
     "text": [
-      "You can point a domain you own at one team. Opening it takes people to the team's usual address, which keeps working."
+      "You can point a domain you own at one team. Opening it takes people to the team’s usual address, which keeps working."
     ],
     "steps": [
       "Switch to the team. Open <strong>Admin</strong> → <strong>Enterprise</strong>, or <strong>Organisation</strong> → <strong>Profile</strong> → <strong>Custom domain for this team</strong>.",
@@ -168,13 +168,13 @@
       "Read the second question and press <strong>Yes, delete team</strong>. To stop at either question, press <strong>Keep team</strong>."
     ],
     "after": [
-      "Only an organisation owner or admin signed in with UnlikeOtherAI can do this. The team's own admins can open <strong>Danger</strong> but cannot delete the team."
+      "Only an organisation owner or admin signed in with UnlikeOtherAI can do this. The team’s own admins can open <strong>Danger</strong> but cannot delete the team."
     ]
   },
   "archived": {
     "title": "After a team is archived",
     "text": [
-      "Nessie shows <strong>Archiving</strong> followed by the team's name while it stops billing. This can take a few minutes. It then confirms that the team is archived, that everyone has been signed out and that billing has stopped. Press <strong>Continue to sign in</strong>.",
+      "Nessie shows <strong>Archiving</strong> followed by the team’s name while it stops billing. This can take a few minutes. It then confirms that the team is archived, that everyone has been signed out and that billing has stopped. Press <strong>Continue to sign in</strong>.",
       "If you see <strong>Archive not confirmed</strong>, billing and access may still be active. Check your connection and press <strong>Try again</strong>. <strong>Leave without confirming</strong> takes you to sign-in without that confirmation.",
       "Other teams and organisation-wide subscriptions are not affected. Payments already made, balances and legal records are kept."
     ]
@@ -182,11 +182,26 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Organisation", "meaning": "Your company or group. It holds the teams, the people and the billing." },
-      { "term": "Team", "meaning": "A separate space for work, with its own projects, conversations and agents." },
-      { "term": "Project", "meaning": "A piece of work inside one team." },
-      { "term": "Organisation-wide", "meaning": "A team that everyone in the organisation is in, including people who join later." },
-      { "term": "Set by organisation, Locked by organisation", "meaning": "On <strong>Overrides</strong>: where a value comes from, and whether the team can change it." }
+      {
+        "term": "Organisation",
+        "meaning": "Your company or group. It holds the teams, the people and the billing."
+      },
+      {
+        "term": "Team",
+        "meaning": "A separate space for work, with its own projects, conversations and agents."
+      },
+      {
+        "term": "Project",
+        "meaning": "A piece of work inside one team."
+      },
+      {
+        "term": "Organisation-wide",
+        "meaning": "A team that everyone in the organisation is in, including people who join later."
+      },
+      {
+        "term": "Set by organisation, Locked by organisation",
+        "meaning": "On <strong>Overrides</strong>: where a value comes from, and whether the team can change it."
+      }
     ]
   }
 }

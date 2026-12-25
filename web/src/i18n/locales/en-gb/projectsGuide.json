@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projects shared with another team",
     "text": [
-      "When a board in a project is shared with another team, that team's small picture appears beside the project's name in lists and at the top of the project. A board you received shows the picture of the team it came from. Sharing is something a person does on purpose; see <share>Share a board with another team</share>."
+      "When a board in a project is shared with another team, that team’s small picture appears beside the project’s name in lists and at the top of the project. A board you received shows the picture of the team it came from. Sharing is something a person does on purpose; see <share>Share a board with another team</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,7 @@
   "general": {
     "title": "Name, description and picture",
     "text": [
-      "Change the project's <strong>Name</strong>, <strong>Description</strong> or <strong>Project picture</strong> under <strong>Settings</strong> → <strong>General</strong>. The menu on the project's row in <strong>Projects</strong> opens the same page with <strong>Project settings</strong>. Changes save as you make them."
+      "Change the project’s <strong>Name</strong>, <strong>Description</strong> or <strong>Project picture</strong> under <strong>Settings</strong> → <strong>General</strong>. The menu on the project’s row in <strong>Projects</strong> opens the same page with <strong>Project settings</strong>. Changes save as you make them."
     ],
     "steps": [
       "Open the project's <strong>Settings</strong> → <strong>General</strong>.",
@@ -220,7 +220,7 @@
       "Live verification keeps a ticket out of Done until a check against the deployed site has passed, so a merged change counts as finished only once it works where people use it."
     ],
     "steps": [
-      "Open the project's <strong>Settings</strong> → <strong>Live verification</strong>.",
+      "Open the project’s <strong>Settings</strong> → <strong>Live verification</strong>.",
       "Under <strong>Deployed site</strong>, enter the HTTPS address of the deployed API. It has to report which revision it is running.",
       "If checks will create tickets, choose a <strong>Test project (optional)</strong> and a <strong>Test board</strong>.",
       "Fill in <strong>Forgejo repository</strong> only if you want to record Forgejo merges by hand.",
@@ -243,9 +243,9 @@
       "Starring keeps the projects you use most at the top of <strong>Projects</strong>. Stars are your own; they do not change what anybody else sees."
     ],
     "steps": [
-      "In <strong>Projects</strong>, choose the star on the project's row. In the phone and tablet apps, open the menu on the row and add it to <strong>Starred</strong> there.",
+      "In <strong>Projects</strong>, choose the star on the project’s row. In the phone and tablet apps, open the menu on the row and add it to <strong>Starred</strong> there.",
       "The project moves into <strong>Starred</strong>, above the other projects.",
-      "To remove the star, open the menu on the project's row in <strong>Starred</strong> and choose to remove it from <strong>Starred</strong>."
+      "To remove the star, open the menu on the project’s row in <strong>Starred</strong> and choose to remove it from <strong>Starred</strong>."
     ],
     "after": [
       "An archived project has no star."
@@ -257,22 +257,22 @@
       "A guest is someone from outside the team who works only in the projects you choose. Team owners and admins can invite one from the project; <guests>Invite a guest to chosen projects</guests> says what a guest can see."
     ],
     "steps": [
-      "Open the project's <strong>Settings</strong> → <strong>People</strong> and choose <strong>Invite a guest</strong>.",
+      "Open the project’s <strong>Settings</strong> → <strong>People</strong> and choose <strong>Invite a guest</strong>.",
       "Enter their email address, check that the right projects are ticked and choose <strong>Send invitation</strong>."
     ]
   },
   "computers": {
     "title": "Share a computer with a project",
     "text": [
-      "A computer connected with Nessie Computer can be shared with a project, so that its members can use it for that project's work. <computers>Nessie Computer</computers> explains how to connect one."
+      "A computer connected with Nessie Computer can be shared with a project, so that its members can use it for that project’s work. <computers>Nessie Computer</computers> explains how to connect one."
     ],
     "steps": [
-      "Open the project's <strong>Settings</strong> → <strong>Computers</strong> and choose <strong>Share a computer</strong>.",
+      "Open the project’s <strong>Settings</strong> → <strong>Computers</strong> and choose <strong>Share a computer</strong>.",
       "Choose one of the computers you connected. It opens on its <strong>People</strong> tab. For a computer someone else shared with you as an administrator, choose <strong>All computers</strong> and open it from there.",
       "Under <strong>Projects</strong>, choose the project in <strong>Choose a project</strong> and then <strong>Add project</strong>."
     ],
     "after": [
-      "Sharing a computer with a project also lets the team's administrators manage it. To stop, choose <strong>Remove</strong> beside the project on the same tab."
+      "Sharing a computer with a project also lets the team’s administrators manage it. To stop, choose <strong>Remove</strong> beside the project on the same tab."
     ]
   },
   "liveEvals": {

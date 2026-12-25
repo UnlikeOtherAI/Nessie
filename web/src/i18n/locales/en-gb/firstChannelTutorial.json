@@ -6,7 +6,7 @@
     ],
     "items": [
       "A team with two colleagues, here Sam and Priya, who have accepted their invitations. See <firstTeam>Set up your team and invite people</firstTeam>.",
-      "A team whose calls use Jitsi, which needs no account. An organisation owner or admin chooses it under <strong>Calls</strong> on the team's page. See <callService>Choose the call service</callService>."
+      "A team whose calls use Jitsi, which needs no account. An organisation owner or admin chooses it under <strong>Calls</strong> on the team’s page. See <callService>Choose the call service</callService>."
     ]
   },
   "create": {
@@ -23,13 +23,13 @@
       "Press <strong>Add people</strong>, then press <strong>Add</strong> beside Sam and beside Priya."
     ],
     "after": [
-      "Close <strong>Details</strong>. The header now counts three members, and the channel appears in Sam's and Priya's list under <strong>Shared channels</strong>."
+      "Close <strong>Details</strong>. The header now counts three members, and the channel appears in Sam’s and Priya’s list under <strong>Shared channels</strong>."
     ]
   },
   "talk": {
     "title": "3. Write a message and reply in a thread",
     "steps": [
-      "In the message box, type <strong>@</strong> and choose Sam, then type <strong>can you send the new photos for the home page?</strong> and press Enter. Your message appears in the channel, and the mention draws Sam's attention to it.",
+      "In the message box, type <strong>@</strong> and choose Sam, then type <strong>can you send the new photos for the home page?</strong> and press Enter. Your message appears in the channel, and the mention draws Sam’s attention to it.",
       "Point at your message and press <strong>Reply in thread</strong>. The <strong>Thread</strong> panel opens beside the channel.",
       "Type <strong>I need them by Friday.</strong> in the panel and press Enter. A bar under your first message says there is one reply."
     ],
@@ -69,7 +69,7 @@
     "title": "What next",
     "items": [
       "<firstAgent>Create your first agent and give it a job</firstAgent>.",
-      "<settings>Change a channel's settings</settings>, such as its topic, who can see it and who is in it.",
+      "<settings>Change a channel’s settings</settings>, such as its topic, who can see it and who is in it.",
       "<respond>How agents respond</respond> explains what happens once an agent is in the channel.",
       "<calls>Calls</calls> covers missed calls and the other call services."
     ]

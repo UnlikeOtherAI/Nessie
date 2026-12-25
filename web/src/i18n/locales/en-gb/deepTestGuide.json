@@ -2,7 +2,7 @@
   "purpose": {
     "title": "What DeepTest is for",
     "text": [
-      "DeepTest reviews the code in a repository for security weaknesses and shows the code behind each one. You connect a repository, DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings before you see them. DeepTest never changes your code."
+      "DeepTest reviews the code in a repository for security weaknesses and shows the code behind each one. You connect a repository, DeepTest’s AI models read it, and a second, independent AI reviewer challenges the serious findings before you see them. DeepTest never changes your code."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
       "Choose <strong>Verify with Stripe</strong> and give Stripe a photo of your passport, driving licence or identity card and a selfie. You do this once. The page says that Stripe is checking your documents and updates by itself when the check has finished.",
       "If the check fails, the page says why (the photo could not be read, the selfie did not match, the document has expired, or the check was closed before it finished). Choose <strong>Try again with Stripe</strong>.",
       "Choose <strong>Read and sign</strong> to open the agreement. One person with the authority to do so signs for the whole organisation, once. It says the organisation will use DeepTest only on software it owns or has written permission to test.",
-      "Type <strong>Your role at</strong> your organisation, tick both boxes and press the <strong>Sign for</strong> button, which ends with your organisation's name.",
+      "Type <strong>Your role at</strong> your organisation, tick both boxes and press the <strong>Sign for</strong> button, which ends with your organisation’s name.",
       "If somebody else should sign, choose <strong>Ask someone else to sign</strong>, pick the person and choose <strong>Send request</strong>. Nessie sends them a message with a link. They verify their identity, then read and sign."
     ],
     "after": [
@@ -39,7 +39,7 @@
       "Choose <strong>New project</strong>. The new project window opens on <strong>Where is the code?</strong>",
       "Keep <strong>Another Git server</strong> selected. It works with any repository you can reach with an address and a token, including repositories on GitHub and GitLab. The GitHub and GitLab choices say that no account is connected.",
       "Enter the <strong>Repository address</strong> (the address you would clone from), a <strong>Read-only access token</strong> that can read that one repository, and the <strong>Branch</strong>. Choose <strong>Continue</strong>.",
-      "Tick the statement that your organisation owns the repository, or has its owner's written permission to test it. Your verified name and the date are recorded with it. Choose <strong>Continue</strong>.",
+      "Tick the statement that your organisation owns the repository, or has its owner’s written permission to test it. Your verified name and the date are recorded with it. Choose <strong>Continue</strong>.",
       "Give the project a <strong>Project name</strong>, add the <strong>People who can open it</strong> and choose <strong>Create project</strong>.",
       "Choose <strong>Open the project</strong>."
     ],
@@ -69,13 +69,34 @@
       "Check <strong>Second opinion</strong>. Findings below High are not sent to a second reviewer."
     ],
     "terms": [
-      { "term": "Critical", "meaning": "Anyone can use it now to reach data or money." },
-      { "term": "High", "meaning": "A serious weakness that takes some access or skill to use." },
-      { "term": "Medium", "meaning": "Limited damage, or hard to reach." },
-      { "term": "Low", "meaning": "Weakens a protection without opening a way in." },
-      { "term": "Confirmed", "meaning": "The code proves it. For Critical and High findings, a second reviewer also agreed." },
-      { "term": "Likely", "meaning": "The code points to it, but one step could not be proven from the code alone." },
-      { "term": "Needs your review", "meaning": "DeepTest could not decide. Somebody who knows the system should look." }
+      {
+        "term": "Critical",
+        "meaning": "Anyone can use it now to reach data or money."
+      },
+      {
+        "term": "High",
+        "meaning": "A serious weakness that takes some access or skill to use."
+      },
+      {
+        "term": "Medium",
+        "meaning": "Limited damage, or hard to reach."
+      },
+      {
+        "term": "Low",
+        "meaning": "Weakens a protection without opening a way in."
+      },
+      {
+        "term": "Confirmed",
+        "meaning": "The code proves it. For Critical and High findings, a second reviewer also agreed."
+      },
+      {
+        "term": "Likely",
+        "meaning": "The code points to it, but one step could not be proven from the code alone."
+      },
+      {
+        "term": "Needs your review",
+        "meaning": "DeepTest could not decide. Somebody who knows the system should look."
+      }
     ]
   },
   "tickets": {
@@ -85,7 +106,7 @@
     ],
     "steps": [
       "Open the finding.",
-      "Choose <strong>Ticket</strong> in the header. Nessie creates a ticket on the security project's board and opens the board at that ticket.",
+      "Choose <strong>Ticket</strong> in the header. Nessie creates a ticket on the security project’s board and opens the board at that ticket.",
       "Later, choose <strong>Open ticket</strong> on the same finding to go back to it."
     ],
     "after": [
@@ -116,13 +137,34 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Not reviewed yet", "meaning": "No review of this project's repository has run." },
-      { "term": "Preparing", "meaning": "DeepTest is fetching the repository and working out what to check." },
-      { "term": "Reviewing", "meaning": "A review is running." },
-      { "term": "Finished", "meaning": "The latest review has finished." },
-      { "term": "Needs you", "meaning": "The review stopped and needs something from you, for example new access to the repository." },
-      { "term": "Stopped", "meaning": "The review was stopped." },
-      { "term": "Failed", "meaning": "The review did not complete." }
+      {
+        "term": "Not reviewed yet",
+        "meaning": "No review of this project’s repository has run."
+      },
+      {
+        "term": "Preparing",
+        "meaning": "DeepTest is fetching the repository and working out what to check."
+      },
+      {
+        "term": "Reviewing",
+        "meaning": "A review is running."
+      },
+      {
+        "term": "Finished",
+        "meaning": "The latest review has finished."
+      },
+      {
+        "term": "Needs you",
+        "meaning": "The review stopped and needs something from you, for example new access to the repository."
+      },
+      {
+        "term": "Stopped",
+        "meaning": "The review was stopped."
+      },
+      {
+        "term": "Failed",
+        "meaning": "The review did not complete."
+      }
     ]
   },
   "good": {

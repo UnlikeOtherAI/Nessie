@@ -345,7 +345,7 @@
     ],
     "after": [
       "To change or end access, choose <strong>Edit access</strong> beside the team, pick another level or <strong>No access</strong>, and choose <strong>Save</strong>.",
-      "Only the team that owns the board can change sharing, and you need to be a full member of it, not a guest. Anyone who can open the project can give <strong>Can view</strong>. The other three levels need permission to change the project's boards."
+      "Only the team that owns the board can change sharing, and you need to be a full member of it, not a guest. Anyone who can open the project can give <strong>Can view</strong>. The other three levels need permission to change the project’s boards."
     ]
   },
   "sharedBoard": {
@@ -353,7 +353,7 @@
     "steps": [
       "Switch to the team the board was shared with, then choose <strong>Projects</strong> → <strong>Browse all projects</strong>.",
       "Under <strong>Boards shared with this team</strong>, choose the board. The section appears only when something has been shared.",
-      "Check the label beside the board's name, which is your access level. The small picture shows the team the board came from.",
+      "Check the label beside the board’s name, which is your access level. The small picture shows the team the board came from.",
       "Choose a ticket to read it. With the right access you can comment, edit it, or choose <strong>New task</strong>."
     ],
     "after": [
@@ -377,9 +377,9 @@
       "The iPhone and Android apps have their own screens for projects and boards."
     ],
     "items": [
-      "Choosing a project in <strong>Projects</strong> opens its board on a phone, and its <strong>Overview</strong> on a tablet. The tabs at the top move between the project's sections, including <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
+      "Choosing a project in <strong>Projects</strong> opens its board on a phone, and its <strong>Overview</strong> on a tablet. The tabs at the top move between the project’s sections, including <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
       "When a project has more than one board, their names sit above the tickets. In the card and line views, choose <strong>All</strong> or a column name below them to narrow the list to that column.",
-      "The plus button adds a ticket. At the top of the board you can filter it, open <strong>Board settings…</strong>, and open a menu for syncing connected sources, archiving finished tickets, the project's members and <strong>New board…</strong>. Which entries appear depends on the board and your access.",
+      "The plus button adds a ticket. At the top of the board you can filter it, open <strong>Board settings…</strong>, and open a menu for syncing connected sources, archiving finished tickets, the project’s members and <strong>New board…</strong>. Which entries appear depends on the board and your access.",
       "A ticket opens as a sheet. After editing its title or description, choose <strong>Save</strong>.",
       "Board settings have the same tabs as on the web. Project settings offer <strong>General</strong>, <strong>People</strong>, <strong>Boards</strong>, <strong>Fields</strong>, <strong>Computers</strong> and <strong>Live verification</strong>.",
       "Boards shared with your team are listed under <strong>Boards shared with this team</strong> on the <strong>All projects</strong> screen."
