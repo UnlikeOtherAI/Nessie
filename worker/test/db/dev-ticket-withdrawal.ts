@@ -157,7 +157,8 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
           mode === 'retire' ? [fresh, kept] : [fresh, kept, fresh], 'a removed worktree starts afresh')
         assert.doesNotMatch(String(starts[0]!.message), /earlier session of this ticket/)
         assert.match(String(starts[1]!.message), /earlier session of this ticket was stopped/)
-        await prisma.devTicketWriter.update({ where: { id }, data: { withdrawnAt: new Date(), releasedAt: new Date() } })
+        await prisma.devTicketWriter.update({ where: { id },
+          data: { withdrawnAt: new Date(), releasedAt: new Date() } })
       }
       continue
     }
