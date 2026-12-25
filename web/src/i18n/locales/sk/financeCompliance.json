@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Na čo slúži súlad a registre",
+    "text": [
+      "<strong>Súlad a registre</strong> uchováva termíny podaní vašich firiem na jednom zozname, pripomína ich tímu pred splatnosťou a zaznamenáva zmeny v úradných obchodných registroch. Žiadne priznanie nepripravuje ani neodosiela."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "V <strong>Financie</strong> zvoľte v ponuke Financií položku <strong>Súlad a registre</strong>.",
+      "Zo zoznamu firiem v <strong>Nastavenia financií</strong> › <strong>Obchodné subjekty</strong> a z výberu firmy na prehľade Financií ju môžete otvoriť pre jednu firmu."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "text": [
+      "Najprv pridajte svoje firmy s krajinou, registračným číslom a registráciou DPH: pozrite si <finance>Financie: začiatok</finance>. Túto stránku môže čítať ktokoľvek s prístupom k peňažnému denníku. Pridávanie, generovanie alebo zmena čohokoľvek vyžaduje rolu <strong>Účtovník</strong> alebo rovnocenné oprávnenie."
+    ]
+  },
+  "deadlines": {
+    "title": "Vygenerujte termíny pre firmu",
+    "steps": [
+      "Na karte <strong>Termíny</strong> vyberte v <strong>Filtrovať podľa subjektu</strong> jednu firmu.",
+      "Vyberte <strong>Daňový rok</strong> (2025, 2026 alebo 2027).",
+      "Zvoľte <strong>Vygenerovať kalendár 2026</strong>, pričom 2026 nahraďte svojím rokom."
+    ],
+    "after": [
+      "Nessie vytvorí termíny podľa krajiny firmy, jej typu, registrácie DPH a finančného roka a začne sledovať jej hlavný národný register. Dátumy si overte s účtovníkom: pochádzajú zo zoznamu pravidiel Nessie a váš prípad môže byť iný, napríklad s predĺžením.",
+      "Opätovné generovanie toho istého roka ponechá dátumy, ktoré ste upravili."
+    ]
+  },
+  "add": {
+    "title": "Pridajte vlastný termín",
+    "steps": [
+      "Zvoľte <strong>Pridať pripomienku / termín</strong>.",
+      "Zadajte <strong>Obchodný subjekt</strong>, <strong>Názov</strong>, <strong>Úrad</strong> a <strong>Dátum splatnosti</strong>. Vyberte <strong>Kategóriu</strong>, <strong>Formát exportu</strong> a <strong>Periodicitu</strong> a ak chcete, pridajte poznámky.",
+      "V časti <strong>Dni pred pripomienkou (oddelené čiarkou)</strong> ponechajte 30, 14, 7, 3, 1 alebo zadajte najviac 12 čísel od 0 do 365.",
+      "Zvoľte <strong>Uložiť termín</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Zmeňte dátum alebo označte podanie ako hotové",
+    "steps": [
+      "Ak chcete posunúť dátum alebo zmeniť jeho pripomienky, zvoľte <strong>Upraviť dátum a pripomienky</strong>, zadajte nový <strong>Dátum splatnosti</strong> a <strong>Dôvod úpravy</strong> a potom zvoľte <strong>Uložiť zmeny</strong>.",
+      "Keď je podanie urobené, zvoľte <strong>Označiť ako odoslané</strong>."
+    ],
+    "after": [
+      "Upravený termín ukazuje svoj nový dátum aj zákonný dátum. <strong>Označiť ako odoslané</strong> to zaznamená iba v Nessie, zastaví jeho pripomienky a na tejto stránke sa to nedá vrátiť späť. Ak chcete podanie samotné uchovať ako dôkaz, pripojte ho z úlohy na stránke konca mesiaca: pozrite si <ledger>Hlavná kniha, reporty a koniec mesiaca</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Pripomienky",
+    "text": [
+      "V dni pripomienok Nessie pošle upozornenie členom tímu, ktorí môžu používať Financie. Zvoľte upozornenie a otvoria sa termíny danej firmy."
+    ]
+  },
+  "registers": {
+    "title": "Sledujte národný register",
+    "steps": [
+      "Otvorte <strong>Národné registre</strong> a zvoľte <strong>Sledovať register</strong>.",
+      "Vyberte <strong>Obchodný subjekt</strong> a zadajte jeho <strong>Externé identifikačné číslo firmy</strong>, teda jeho číslo v tom registri.",
+      "Vyberte <strong>Režim sledovania</strong> a potom zvoľte <strong>Uložiť sledovanie</strong>."
+    ],
+    "after": [
+      "Nessie dokáže sama kontrolovať český register ARES, britský Companies House, francúzsky Annuaire des Entreprises a fínsky PRH (<strong>Auto API</strong>), približne každých šesť hodín; <strong>Skontrolovať teraz</strong> skontroluje okamžite. Pre ostatné krajiny použite <strong>Otvoriť portál</strong>, vyhľadajte firmu a zvoľte <strong>Zaznamenať kontrolu registra</strong>, aby ste zadali úradný názov, stav, stav DPH a ďalšie termíny splatnosti. Ak automatická kontrola zlyhá, zaznamenajte ju ručne rovnakým spôsobom."
+    ]
+  },
+  "changes": {
+    "title": "Kontrola zmien v registri",
+    "text": [
+      "Keď sa kontrola líši od predchádzajúcej, objaví sa v časti <strong>Posledné zmeny v registri</strong> označená ako <strong>Na kontrolu</strong>, so starými a novými hodnotami. Prvá kontrola firmy vypíše každú nájdenú hodnotu.",
+      "Nessie zmenu uplatní hneď: aktualizuje úradný názov firmy a údaje DPH a dátumy splatnosti účtovných závierok alebo potvrdení. <strong>Potvrdiť</strong> iba zaznamenáva, že ste to videli, preto firmu a jej termíny skontrolujte a opravte, čo je zle."
+    ]
+  },
+  "catalogue": {
+    "title": "Pozrite si, čo jednotlivé krajiny požadujú",
+    "text": [
+      "Karta <strong>Exporty pre 28 krajín</strong> uvádza pre 27 krajín EÚ a Spojené kráľovstvo daňový úrad, podania s ich formátom, periodicitou a pravidlom splatnosti a úradné registre s odkazom na každý portál. Ak chcete vidieť iba jednu krajinu, vyberte ju v <strong>Krajina</strong>. Názvy a pravidlá sú v angličtine.",
+      "Zoznam slúži ako referencia. Súbory podaní nevytvára ani nesťahuje. To robí váš účtovník alebo váš softvér na podávanie."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Termíny po splatnosti",
+        "meaning": "Otvorené termíny, ktorých dátum už uplynul."
+      },
+      {
+        "term": "Splatné do 30 dní",
+        "meaning": "Otvorené termíny, ktoré nastanú v najbližšom mesiaci."
+      },
+      {
+        "term": "Nekontrolované zmeny",
+        "meaning": "Zmeny v registri, ktoré nikto nepotvrdil."
+      },
+      {
+        "term": "Aktívne sledovanie",
+        "meaning": "Registre, ktoré sa sledujú."
+      },
+      {
+        "term": "Podané",
+        "meaning": "Niekto označil podanie ako odoslané."
+      },
+      {
+        "term": "Synchronizované z registra",
+        "meaning": "Dátum pochádza z kontroly registra."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Termíny a registre patria vybranému tímu a každý z nich jednej firme.",
+      "Nessie nepodáva priznania a pripomienka nie je zárukou, že zoznam termínov je úplný."
+    ]
+  }
+}

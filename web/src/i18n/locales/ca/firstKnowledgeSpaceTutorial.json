@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Configuraràs una carpeta compartida per als documents de la sala d'un cafè, hi posaràs una pàgina escrita i un fitxer pujat, deixaràs entrar un company i un agent, i faràs que l'agent respongui una pregunta a partir d'ells."
+    ],
+    "items": [
+      "Un company que ja és al teu equip. Vegeu <firstTeam>Configura el teu equip i convida persones</firstTeam>.",
+      "Un agent propi amb qui pots parlar, amb un model escollit. Vegeu <firstAgent>Crea el teu primer agent</firstAgent>.",
+      "Un fitxer de text curt al teu ordinador anomenat <strong>price-list.txt</strong> amb dues línies: <em>Flat white 3.20</em> i <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Crea l'espai",
+    "text": [
+      "Un espai és una carpeta compartida amb el seu propi accés. En crees un perquè aquests documents pertanyin a un grup i no només a tu."
+    ],
+    "steps": [
+      "Tria <strong>Documents</strong> a la barra de l'esquerra. Documents s'obre per a l'equip en què ets.",
+      "Tria <strong>Nou</strong> → <strong>Espai…</strong>. S'obre el diàleg <strong>Crea un espai</strong>.",
+      "Escriu <strong>Sala</strong> a <strong>Nom</strong>, deixa <strong>Visibilitat</strong> en <strong>Privat</strong>, marca el teu agent a <strong>Agents</strong> i tria <strong>Crea l'espai</strong>. <strong>Sala</strong> apareix sota <strong>Espais</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Afegeix els documents",
+    "steps": [
+      "Obre <strong>Sala</strong> i tria <strong>Nou</strong> → <strong>Document</strong>. S'obre un editor.",
+      "Escriu <strong>Horari d'obertura</strong> com a títol i, al text, <em>Obrim de 8 a 17 cada dia. Els dijous i els divendres estem oberts fins a les 21.</em> Després tria <strong>Publica</strong>. La pàgina apareix a la carpeta; un esborrany no es trobaria amb la cerca.",
+      "Torna a la carpeta, tria <strong>Nou</strong> → <strong>Puja…</strong> i selecciona <strong>price-list.txt</strong>. El progrés es mostra a la part inferior de la carpeta, i després el fitxer apareix al costat de la teva pàgina."
+    ]
+  },
+  "share": {
+    "title": "3. Deixa entrar el teu company",
+    "steps": [
+      "Amb <strong>Sala</strong> obert, tria <strong>Compartició & configuració</strong>, el botó de controls de la barra d'eines. S'obre el diàleg <strong>Configuració de l'espai</strong>. El teu agent ja és marcat a <strong>Agents amb accés</strong>.",
+      "Marca el teu company a <strong>Persones amb accés</strong> i tria <strong>Tanca</strong>. El canvi es desa a mesura que el fas, i el teu company ja troba <strong>Sala</strong> a la seva pròpia <strong>Documents</strong>."
+    ],
+    "after": [
+      "Un espai <strong>Privat</strong> és obert a tu i a les persones i agents que hi afegeixes. Vegeu <spaceSettings>Canvia qui hi és en un espai</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Pregunta al teu agent",
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Agents</strong>, tria el teu agent i després <strong>Obre la conversa</strong>.",
+      "Envia: <em>Fent servir els documents de Sala, a quina hora tanquem un divendres i quant costa un flat white amb llet d'avena?</em> L'agent cerca a l'espai i respon."
+    ],
+    "after": [
+      "La resposta hauria de ser <strong>21:00</strong> i <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "L'agent dona les dues xifres dels teus dos documents. Si diu que no les pot trobar:"
+    ],
+    "items": [
+      "Obre <strong>Sala</strong> → <strong>Compartició & configuració</strong> i comprova que el teu agent és marcat a <strong>Agents amb accés</strong>.",
+      "Si la pàgina està marcada com a <strong>Esborrany</strong>, obre-la i tria <strong>Publica</strong>. Un fitxer que acabes de pujar pot trigar una mica a ser cercable, així que torna a preguntar. Vegeu <files>Puja fitxers i obre'ls</files>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<write>Escriu i publica un document</write>: esborranys, etiquetes i enllaços entre pàgines.",
+      "<visibility>Qui pot veure què</visibility> i <ask>Demana a un agent que llegeixi o escrigui</ask>.",
+      "<channel>Obre un canal i parla amb el teu equip</channel>.",
+      "<scheduled>Fes que un agent faci alguna cosa segons un horari</scheduled>."
+    ]
+  }
+}

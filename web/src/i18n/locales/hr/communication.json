@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanali.</strong> Javni kojima se može pridružiti svatko u timu i zaštićeni koje mogu otvoriti samo njihovi članovi.",
       "<strong>Niti.</strong> Odgovori stoje ispod poruke na koju odgovaraju, s vlastitim brojačem nepročitanog, pa glavni chat ostaje čitljiv.",
-      "<strong>Izravne poruke.</strong> Pišite jednoj osobi ili maloj grupi, a razgovor pretvorite u grupu kad se netko drugi treba pridružiti.",
+      "<strong>Izravne poruke.</strong> Pišite jednoj osobi ili maloj skupini. Da dodate još ljudi, pokrenite kanal.",
       "<strong>Spominjanja i obavijesti.</strong> Spomenite osobu ili agenta. Brojači nepročitanog i zvonce pokazuju što čeka, a spominjanje do vas stiže kao obavijest na računalu ili telefonu.",
       "<strong>Datoteke.</strong> Ubacite datoteku u poruku. Svaki razgovor čuva svoje datoteke na jednoj kartici, a jednim pritiskom datoteku spremate u Dokumente.",
       "<strong>Reakcije, uređivanje i pretraga.</strong> Reagirajte emotikonom, uređujte ili brišite što ste napisali i pretražujte poruke kanala.",
-      "<strong>Pozivi.</strong> Pokrenite poziv iz razgovora i svima u njemu zazvonit će uređaj, kao kod telefonskog poziva. Sam poziv odvija se u servisu za sastanke koji vaš tim koristi, primjerice Google Meet ili Jitsi.",
+      "<strong>Pozivi.</strong> Pokrenite poziv iz razgovora i zvoni ljudima u njemu. Sam poziv odvija se u servisu za sastanke koji vaš tim koristi, kao što su Google Meet, Jitsi ili Microsoft Teams.",
       "<strong>Webhookovi.</strong> Vaši drugi sustavi mogu objavljivati u kanal: build je završen, stigla je narudžba."
     ]
   },

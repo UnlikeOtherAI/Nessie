@@ -15,24 +15,29 @@
         "U sustavima iOS i Android odaberite tim prije nego što otvorite <strong>Administracija</strong>. Ako ne vidite tu mogućnost, potražite je pod <strong>Više</strong>. Vaše dozvole u tom timu određuju koje postavke možete mijenjati."
       ],
       "items": [
-        "<strong>Profil</strong> — kako izgledate.",
-        "<strong>Povezani računi</strong> → <strong>E-pošta</strong> — vaši računi e-pošte i kalendara te ono što vaš tim vidi iz vašeg kalendara.",
-        "<strong>Izgled</strong> — boje, navigacija, veličina teksta i druge postavke prikaza.",
-        "<strong>Obavijesti</strong> — koje se obavijesti dostavljaju i kada.",
-        "<strong>Sigurnost</strong> → <strong>Pristupni ključevi</strong> — ključevi i prijave spremljeni za integracije."
+        "<strong>Profil</strong>: vaša fotografija, status, kako se prikazujete, vaš telefonski broj i vaši izbori obavijesti.",
+        "<strong>Obavijesti</strong>: koje obavijesti se isporučuju i kada.",
+        "<strong>Izgled</strong>: teme, navigacija, veličina teksta i portreti agenata.",
+        "<strong>Status</strong>: što radite, prikazano pokraj vašeg imena, i njegovi rasporedi.",
+        "<strong>Google</strong>: vaši Google računi i ono što Nessie smije pristupiti u njima.",
+        "<strong>Povezani računi</strong>: vaši računi za e-poštu, chat, alat za projekte, preglednik, AI i aplikacije.",
+        "<strong>Vaša računala</strong>: računala koja ste povezali. Pogledajte <computers>Nessie Computer</computers>.",
+        "<strong>Sigurnost</strong>: vaši pristupni ključevi, sesije i programi prijavljeni kao vi."
+      ],
+      "after": [
+        "Gost tima ne vidi <strong>Google</strong>, <strong>Povezane račune</strong> ni <strong>Vaša računala</strong>."
       ]
     },
     "appearance": {
       "title": "Promijenite izgled Nessie",
       "items": [
-        "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da biste odabrali <strong>Temu</strong> za svoj račun.",
-        "Tema <strong>Classic</strong> prati način prikaza telefona: tamnosiva pozadina u tamnom načinu i bijela u svijetlom.",
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da odaberete <strong>Temu</strong> za svoj račun. Pogledajte <themes>Odaberite temu</themes>.",
         "U odjeljku <strong>Stilovi</strong> odaberite <strong>Veličinu teksta</strong> ili <strong>Stil navigacije</strong>. <strong>Klasični</strong> prikazuje razgovore agenta uz razgovor. <strong>Stablo</strong> ih prikazuje ispod agenta u lijevom izborniku i otvara dokumente kao stablo.",
         "Ako je podržano, promijenite <strong>Ikonu aplikacije</strong> u odjeljku <strong>Stilovi</strong>.",
         "Da biste promijenili jezik Nessie, otvorite izbornik računa i odaberite <strong>Jezik</strong>."
       ],
       "after": [
-        "<strong>Portreti agenata</strong> prikazuju postavke portreta tima. Vlasnici i administratori organizacije mogu ih promijeniti za tim."
+        "<strong>Portreti agenata</strong> određuje kako se crtaju agenti vašeg tima. Pogledajte <portraits>portreti agenata</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Otvorite <strong>Vaše postavke</strong> → <strong>Obavijesti</strong>. Iste su kontrole dostupne i u odjeljku <strong>Profil</strong>. Promjene se spremaju čim ih napravite."
       ],
       "items": [
-        "U odjeljku <strong>Push</strong> pomoću opcije <strong>Push omogućen</strong> upravljajte dostavom. U odjeljku <strong>Obavijesti me o</strong> odaberite vrste koje želite, primjerice <strong>Poruke kanala</strong> ili <strong>Spominjanja</strong>. Isključite <strong>Prikaži tekst poruke</strong> da biste uklonili tekst poruke iz push obavijesti. U obavijestima o izravnim porukama naziv razgovora prikazuje se samo ako se razlikuje od imena pošiljatelja.",
+        "Pod <strong>Push</strong> koristite <strong>Push omogućen</strong> za upravljanje isporukom i odaberite vrste pod <strong>Obavijesti me o</strong>. Pogledajte <kinds>što svaka vrsta šalje</kinds>.",
+        "Isključite <strong>Prikaži tekst poruke</strong> da tekst poruka ostane izvan push obavijesti. Obavijesti o izravnim porukama prikazuju naziv razgovora samo kada se razlikuje od imena pošiljatelja.",
         "Kad je uključen prikaz teksta poruka, obavijesti o odgovorima duljim od 20 riječi mogu prikazati sažetak agenta u jednom retku. Za kraće odgovore prikazuje se tekst poruke.",
         "Uključite <strong>Tihe sate</strong> i odaberite <strong>Početak</strong>, <strong>Završetak</strong> i <strong>Vremensku zonu</strong> da biste prema rasporedu utišali dostavu.",
         "Za pauzu na svim svojim uređajima Nessie upotrijebite <strong>Način fokusiranja</strong> → <strong>Pauziraj ometanja</strong>. Time se pauziraju push obavijesti, značke aplikacije i isticanje nepročitanog dok to ne isključite.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Povežite Microsoftov kalendar",
       "text": [
-        "Vaš kalendar može biti Googleov ili Microsoftov. Googleov kalendar povezuje se u odjeljku <strong>Kalendar i Meet</strong>. Za Microsoft:"
+        "Vaš kalendar može biti Google ili Microsoft. Google kalendar se povezuje na <googleGuide>Vaše postavke → Google</googleGuide>. Za Microsoft:"
       ],
       "steps": [
         "U odjeljku <strong>E-pošta</strong> pritisnite <strong>Poveži poštanski sandučić</strong>, odaberite <strong>Microsoft</strong> i prijavite se. Račun se povezuje za e-poštu.",
@@ -150,6 +156,9 @@
       "title": "Pristupni ključevi",
       "text": [
         "<strong>Sigurnost</strong> → <strong>Pristupni ključevi</strong> prikazuje ključeve i prijave spremljene za integracije: vaše i one organizacije, tima u kojem radite i njegovih projekata. Njihove vrijednosti ostaju u trezoru."
+      ],
+      "after": [
+        "Da dodate, opozovete ili ograničite ključ, pogledajte <security>Sigurnost i prijava</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Vaša boja, kako vas agenti oslovljavaju i što vaš tim vidi iz vašeg kalendara vrijede u jednoj organizaciji. U drugoj organizaciji birate ponovno.",
         "Google ili Microsoft račun pripada timu u kojem ste ga povezali."
+      ]
+    },
+    "photo": {
+      "title": "Promijenite fotografiju profila",
+      "steps": [
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Profil</strong>.",
+        "Pod <strong>Fotografija profila</strong> pritisnite <strong>Prenesi fotografiju</strong> ili <strong>Zamijeni fotografiju</strong> i odaberite PNG, JPG ili WebP datoteku do 5 MB.",
+        "Povucite sliku da je pomaknete i koristite klizač za zumiranje. Pritisnite <strong>Spremi fotografiju</strong>."
+      ],
+      "after": [
+        "Pritisnite <strong>Ukloni</strong> da uklonite svoju fotografiju.",
+        "Ako se prijavljujete s UnlikeOtherAI, on čuva vašu fotografiju, pa promjena ovdje vrijedi svugdje gdje koristite taj račun."
+      ]
+    },
+    "telephone": {
+      "title": "Dodajte svoj telefonski broj",
+      "text": [
+        "<strong>Telefonski broj</strong> nalazi se na <strong>Profilu</strong> kada se prijavljujete s UnlikeOtherAI. Gosti ga nemaju."
+      ],
+      "steps": [
+        "Upišite broj s pozivnim brojem države, na primjer +385, i pritisnite <strong>Spremi broj</strong>.",
+        "Ako vaš tim ima tekstualni broj u istoj državi, Nessie vam pošalje kod porukom. Ako ne stigne, pritisnite <strong>Provjeri moj broj</strong>.",
+        "Upišite <strong>Šesteroznamenkasti kod</strong> i pritisnite <strong>Potvrdi kod</strong>. Broj se tada prikazuje kao <strong>Provjereno</strong>."
+      ],
+      "after": [
+        "<strong>Vidljivo kolegama</strong> određuje vidi li broj vaš tim. Kada promijenite provjereni broj, stari ostaje aktivan dok ne provjerite novi."
+      ]
+    },
+    "status": {
+      "title": "Postavite svoj status",
+      "text": [
+        "Status kaže što radite. Njegova slika prikazuje se pokraj vašeg imena i vaš je u svim timovima jedne organizacije."
+      ],
+      "steps": [
+        "Otvorite izbornik svog računa i odaberite <strong>Postavi status</strong>, ili <strong>Uredi statuse</strong> kada ga imate. Također možete otvoriti <strong>Vaše postavke</strong> → <strong>Status</strong>.",
+        "Za uobičajeni status pritisnite <strong>Na sastanku</strong>, <strong>Bolovanje</strong> ili <strong>Godišnji odmor</strong> pokraj <strong>Brzo dodavanje</strong>. Stvara se i uključuje se.",
+        "Za vlastiti status pritisnite <strong>Novi status</strong>, odaberite <strong>Ikonu</strong>, upišite <strong>Oznaku</strong> i pritisnite <strong>Dodaj status</strong>.",
+        "Na stranici statusa odaberite <strong>Automatski poništi</strong>: <strong>Nikad</strong> ili vrijeme od 15 minuta do 24 sata. Novi status je postavljen da se poništi nakon 1 sata.",
+        "Uključite <strong>Aktivno</strong> da ga prikažete."
+      ],
+      "after": [
+        "Istovremeno može biti uključen samo jedan status. Vaši statusi navedeni su i u izborniku računa: odaberite jedan da ga prikažete ili upotrijebite <strong>Poništi status</strong> da ga uklonite."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Uključite status po rasporedu",
+      "steps": [
+        "Otvorite status i pritisnite <strong>Dodaj raspored</strong>.",
+        "Odaberite <strong>Vrstu</strong>. Za <strong>Tjedno</strong> odaberite dane, <strong>Vrijeme početka</strong>, <strong>Vrijeme završetka</strong> i <strong>Vremensku zonu</strong>. Za <strong>Raspon datuma</strong> unesite kada <strong>Počinje</strong> i <strong>Završava</strong>.",
+        "Pritisnite <strong>Dodaj raspored</strong>."
+      ],
+      "after": [
+        "Status se sam uključuje u zakazano vrijeme. Ručno isključivanje ne zaustavlja raspored koji se izvodi."
+      ]
+    },
+    "availability": {
+      "title": "Pokažite jeste li dostupni",
+      "text": [
+        "Izbornik vašeg računa prikazuje vašu dostupnost: <strong>Aktivno</strong>, <strong>Odsutan</strong> ili <strong>Izvan mreže</strong>. Ispod njega birate jednu od tri postavke."
+      ],
+      "terms": [
+        {
+          "term": "Automatski",
+          "meaning": "Odlučuje Nessie. Prikazujete se kao odsutni nakon pet minuta bez aktivnosti ili dok je Nessie skriven u pozadini."
+        },
+        {
+          "term": "Aktivno",
+          "meaning": "Prikazujete se kao aktivni dok je Nessie povezan, bez obzira koristite li ga."
+        },
+        {
+          "term": "Odsutan",
+          "meaning": "Prikazujete se kao odsutni dok ne odaberete nešto drugo."
+        }
+      ],
+      "after": [
+        "Kada je Nessie zatvoren ili je izgubio vezu, prikazujete se kao izvan mreže, što god ste odabrali."
+      ]
+    },
+    "themes": {
+      "title": "Odaberite temu",
+      "text": [
+        "Pod <strong>Izgled</strong> → <strong>Boje</strong> odaberite temu. <strong>Koristi zadano za tim</strong> slijedi ono što su postavili vaš tim ili organizacija; tema koju sami odaberete ima prednost nad tom zadanom."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Tamnoplava navigacija uz bijelu radnu površinu."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Tople pješčane površine s terakota kontrolama."
+        },
+        {
+          "term": "Klasična",
+          "meaning": "Ljubičasta navigacija uz gotovo bijelu stranicu. Na telefonu slijedi izgled telefona: tamnosivu pozadinu u tamnom načinu i bijelu u svijetlom."
+        },
+        {
+          "term": "Ponoć",
+          "meaning": "Neutralne površine boje škriljevca s jasnim plavim naglaskom."
+        },
+        {
+          "term": "Dnevna svjetlost",
+          "meaning": "Svijetle površine, tamni tekst i plavi naglasci."
+        },
+        {
+          "term": "Crno-bijela",
+          "meaning": "Bijele površine s crnim i sivim kontrolama."
+        },
+        {
+          "term": "Šuma, Ocean, Zalazak, Ruža, Grafit",
+          "meaning": "Tamne teme u zelenoj, tirkiznoj, narančastoj, ljubičastoj i sivoj boji."
+        },
+        {
+          "term": "Visoki kontrast",
+          "meaning": "Najveće razlikovanje za tekst, kontrole i površine."
+        },
+        {
+          "term": "Sustav",
+          "meaning": "Slijedi svjetlu ili tamnu postavku vašeg uređaja."
+        }
+      ],
+      "after": [
+        "Ako vaša organizacija ima vlastite boje ili ju je netko učitao kao temu, one se pojavljuju na istom popisu. Boje organizacije postavljaju se pod <teams>Timovi i vaša organizacija</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Prenesite vlastitu temu",
+      "text": [
+        "Administratori tima mogu dodati teme za svoj tim. Administratori organizacije mogu ih dodati za tim ili za cijelu organizaciju."
+      ],
+      "steps": [
+        "Na <strong>Boje</strong> pritisnite <strong>Prenesi vlastitu temu</strong>.",
+        "Ako trebate polazište, pritisnite <strong>Preuzmi primjer</strong> i uredite datoteku unutra.",
+        "Odaberite svoju <strong>ZIP datoteku</strong>. Može biti najviše 128 KiB. Nessie prikazuje naziv teme i boje ili kaže što nije u redu s datotekom.",
+        "Pod <strong>Dostupno za</strong> odaberite <strong>Ovaj tim</strong> ili <strong>Organizacija</strong>. Uključite <strong>Postavi kao zadano</strong> ako ljudi koji nisu odabrali temu trebaju je dobiti.",
+        "Pritisnite <strong>Prenesi</strong>."
+      ],
+      "after": [
+        "Da kasnije promijenite zadanu, odaberite je pod <strong>Zadana tema</strong>. Ako upravljate objema razinama, <strong>Zadano za</strong> određuje koju postavljate, a zadana za tim ima prednost nad zadanom za organizaciju.",
+        "Da uklonite prenesenu temu, pritisnite gumb za brisanje u njezinom retku i potvrdite. Svatko tko je koristi dobiva zadanu temu svog tima."
+      ]
+    },
+    "portraits": {
+      "title": "Odaberite kako izgledaju portreti agenata",
+      "text": [
+        "Pod <strong>Izgled</strong> → <strong>Portreti agenata</strong> vlasnici i administratori organizacije biraju <strong>Stil portreta</strong> za tim. Svi ostali mogu vidjeti koji se stil koristi."
+      ],
+      "items": [
+        "Stilovi su <strong>Prijateljski profesionalci</strong>, <strong>Fotorealistični profesionalci</strong>, <strong>Šumski vodiči</strong>, <strong>Retro pomoćnici</strong>, <strong>Začarani stol</strong>, <strong>Mali Nessiji</strong> i <strong>Potpuno prilagođeno</strong>.",
+        "Za <strong>Potpuno prilagođeno</strong> opišite svoj stil u najviše 200 znakova.",
+        "Vlasnici i administratori vide i stil <strong>Za cijelu organizaciju</strong>. Vlastiti izbor tima ima prednost, osim ako je uključeno <strong>Isti stil za sve timove</strong>.",
+        "Promjena stila nudi ponovno crtanje postojećih portreta. Prebacivanje na gotov portret je besplatno, svako novo crtanje naplaćuje se vašem timu, a učitane slike ostaju kakve jesu."
+      ]
+    },
+    "notificationKinds": {
+      "title": "O čemu možete biti obaviješteni",
+      "text": [
+        "Svaka vrsta je isprva uključena."
+      ],
+      "terms": [
+        {
+          "term": "Poruke u kanalima",
+          "meaning": "Nove objave u kanalima kojima pripadate."
+        },
+        {
+          "term": "Spominjanja",
+          "meaning": "Poruke koje vas spominju s @."
+        },
+        {
+          "term": "Upozorenja o proračunu",
+          "meaning": "Proračun koji dostiže razinu upozorenja. Ovu sklopku vide samo vlasnici i administratori organizacije."
+        },
+        {
+          "term": "Neuspjesi zakazanih zadataka",
+          "meaning": "Zakazani zadatak koji je prestao raditi i treba pozornost."
+        },
+        {
+          "term": "Dodijeljeni rad",
+          "meaning": "Rad na projektu koji vam je dodijelila druga osoba."
+        },
+        {
+          "term": "Objavljeno znanje",
+          "meaning": "Stranice znanja koje su nedavno objavljene tamo gdje imate pristup."
+        },
+        {
+          "term": "Klijenti koji traže pozornost",
+          "meaning": "Kanal Klijenti treba ponovno povezati, agent treba pomoć s klijentom ili su automatski odgovori pauzirani."
+        },
+        {
+          "term": "Sesije kodiranja",
+          "meaning": "Sesija kodiranja na vašem vlastitom računalu čeka vaš odgovor, završava svoj krug, ne uspije ili se zatvara."
+        }
+      ],
+      "after": [
+        "Nessie preskače obavijest samo kada je aplikacija u fokusu i već prikazuje upravo taj razgovor ili stranicu. Drugdje u Nessieju dobivate natpis, a vaši registrirani uređaji dobivaju sistemsku obavijest.",
+        "Utišani razgovor ne šalje push obavijest, čak ni kada ste spomenuti. Upozorenje se ipak pojavljuje u vašem zvonu. Objave koje administratori označe kao obvezne dopiru do vas i iz utišanog razgovora; pogledajte <channels>Kanali i izravne poruke</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Upozorenja o osobama koje nadzirete",
+      "text": [
+        "Administratori tima također vide <strong>Članovi pod nadzorom</strong> pod <strong>Obavijesti</strong>. Odaberite koja od <strong>Uznemirenost</strong>, <strong>Vaše smjernice</strong> i <strong>Zaobilaženje pravila</strong> vas upozoravaju. Upozorenja o <strong>Sigurnosti</strong> su uvijek uključena.",
+        "Pogledajte <supervision>što znači svako upozorenje</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Vaši povezani računi",
+      "text": [
+        "<strong>Povezani računi</strong> navodi prijave koje imate kod drugih usluga, s jednom karticom za svrhu. Google ima vlastitu stranicu, <strong>Google</strong>; pogledajte <googleGuide>Povežite Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-pošta",
+          "meaning": "Vaši računi za e-poštu i kalendar, osim Googlea, i ono što vaš tim vidi od vašeg kalendara."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Vaša veza sa Slackom."
+        },
+        {
+          "term": "Alati za projekte",
+          "meaning": "Računi kojima se prijavljuju alati za tikete i kod vaših projekata."
+        },
+        {
+          "term": "Preglednici",
+          "meaning": "<browsers>Pregledavač u oblaku</browsers> koji vaši agenti koriste i stranice na koje ste ih prijavili."
+        },
+        {
+          "term": "Pružatelj AI inferencije",
+          "meaning": "AI paket koji već plaćate ili <localModels>model na vlastitom računalu</localModels>, na kojem agenti koje posjedujete mogu raditi."
+        },
+        {
+          "term": "Aplikacije",
+          "meaning": "Aplikacije koje ste povezali za sebe, a koje svaki agent s kojim razgovarate smije koristiti za vas."
+        }
+      ],
+      "after": [
+        "Otvorite račun da vidite <strong>Agenti s pristupom</strong>, <strong>Provjeri pristup</strong> i <strong>Koristi se u</strong>, što pokazuje što prestaje raditi ako račun nestane. Za Slack, Microsoft i Google račune možete i <strong>Ponovo sinkronizirati</strong>, <strong>Prekinuti vezu</strong> ili <strong>Izbrisati uvezene podatke</strong>. Ono što je uvezeno ostaje dok ga ne izbrišete."
+      ]
+    },
+    "accountStatus": {
+      "title": "Što znači status računa",
+      "terms": [
+        {
+          "term": "Povezano",
+          "meaning": "Radi."
+        },
+        {
+          "term": "Potrebna pozornost",
+          "meaning": "Nešto je stalo, kao što je istekla prijava ili je plan iscrpio kvotu. Rečenica pokraj toga kaže što učiniti."
+        },
+        {
+          "term": "Nije dovršeno",
+          "meaning": "Započeli ste povezivanje aplikacije i niste završili prijavu."
+        },
+        {
+          "term": "Isključeno",
+          "meaning": "Prekinuto ili isključeno. Ništa ga ne koristi dok se ponovno ne uključi ili poveže."
+        },
+        {
+          "term": "Greška",
+          "meaning": "Nije uspjelo. Slijedite rečenicu pokraj toga, obično ponovnom sinkronizacijom ili ponovnim povezivanjem."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Pomozite poboljšati Nessie",
+      "text": [
+        "Na dnu <strong>Profila</strong>, gdje vaš Nessie prikuplja brojke o proizvodu, <strong>Pomozite poboljšati Nessie</strong> ima jednu sklopku: <strong>Dijeli brojanje proizvoda</strong>. Prema zadanom je uključena i vrijedi za preglednik ili aplikaciju koju koristite."
+      ],
+      "items": [
+        "Broje se: otvorena područja, vrijeme aktivnosti, uspješno ili neuspješno slanje poruka, stvaranje zadataka i dokumenata, platforma i približna država.",
+        "Nije uključeno: imena, identifikatori računa ili uređaja, tekst poruka, naslovi dokumenata, adrese stranica ili točna lokacija.",
+        "Isključivanjem se brišu brojke koje još nisu poslane. Dnevni zbrojevi koji su već spojeni ne mogu se ukloniti za jednu osobu."
       ]
     }
   }

@@ -2,7 +2,7 @@
   "what": {
     "heading": "Kas ir API",
     "oneApi": "Nessie HTTP API atgriež JSON. Izmantojiet šeit aprakstītos maršrutus un pieprasījumu formātus integrācijām, kas piesakās kā persona.",
-    "versioning": "Šeit aprakstītie HTTP maršruti izmanto <code>/api</code> bez versijas segmenta. Attālie MCP klienti izmanto <code>POST /mcp</code> un tā atklāšanas dokumentus."
+    "versioning": "Lielākā daļa maršrutu atrodas zem <code>/api/v1/</code>, kam seko sadaļas nosaukums, piemēram, <code>tasks</code> vai <code>knowledge</code>. Pieteikšanās, veselības pārbaudes un ārējo pakalpojumu saņēmēji atrodas zem <code>/api</code> bez versijas segmenta. Attālie MCP klienti izmanto <code>POST /mcp</code> un tā atklāšanas dokumentus."
   },
   "baseUrl": {
     "heading": "Bāzes URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autentifikācija",
     "intro": "Katram pieprasījumam ārpus neliela, tīši publiska maršrutu kopuma ir piekļuves pilnvara standarta galvenē:",
-    "token": "Pēc pieteikšanās API izsniedz īslaicīgu sesijas pilnvaru. Izmantojiet šo pilnvaru kā bearer akreditācijas datus un pēc vajadzības atjaunojiet sesiju. Nessie <strong>Access keys</strong> glabā rīku un integrāciju noslēpumus. HTTP API piekļuvei izmantojiet tālāk aprakstīto pieteikšanās plūsmu.",
+    "token": "API pēc pieteikšanās izdod īslaicīgu sesijas žetonu. Izmantojiet šo žetonu kā savu nesēja akreditāciju un atjaunojiet sesiju, kad vajadzīgs. Personīgās API atslēgas nav: programma, kas darbojas kā jūs, pieslēdzas kā jūs. Nessie ekrānā <strong>Access keys</strong> glabājas akreditācijas dati, ko aģenti un rīki izmanto, lai sasniegtu citus pakalpojumus. Tas neveido atslēgas šim API. Notikumu sūtīšanai caur webhook izmanto to pašu atslēgas, kas aprakstītas sadaļā <hooks>Notikumu sūtīšana Nessie</hooks>.",
     "getting": {
       "heading": "Pilnvaras iegūšana",
       "session": "<code>POST /api/auth/session</code> izveido sesiju. Tas atbild ar piekļuves pilnvaru un izsaucēja identitāti un iestata atjaunošanas pilnvaru kā atsevišķu HTTP-only sīkdatni.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Akreditācijas datnes, kas nav sesijas pilnvaras",
-      "body": "Pastāv divas citas nesēja akreditācijas datnes, un neviena no tām nav vispārējas nozīmes atslēga. Balss ierīces akreditācijas datne tiek pieņemta tikai balss zvanu maršrutos; aģenta piekļuves akreditācijas datne tiek pieņemta tikai MCP galapunktā. Ja tās uzrāda jebkur citur, tiek atteikts ar <code>403</code>, kas nosauc akreditācijas datni, un nav mēģināts atkārtoti kā vājāka sesija — skatiet <mcp>MCP un pievienotie rīki</mcp>, lai redzētu, kā aģenta akreditācijas datne tiek izdota."
+      "body": "Balss ierīču akreditācijas dati un aģentu piekļuves akreditācijas dati arī ir nesēja akreditācijas dati, un neviens no tiem nav vispārējas nozīmes atslēga. Balss ierīces akreditācija tiek pieņemta tikai balss zvanu maršrutos; aģenta piekļuves akreditācija tiek pieņemta tikai MCP galapunktā. Ja kāds no tiem tiek pasniegts citur, tiek atteikts ar <code>403</code>, kas nosauc akreditāciju, un netiek mēģināts kā vājāka sesija. Skatiet <mcp>MCP un savienotie rīki</mcp>, lai uzzinātu, kā tiek izdota aģenta akreditācija. Webhook ir savas atslēgas, kas darbojas tikai <hooks>to saņemšanas adresēs</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Saime",
       "prefix": "Prefikss",
-      "covers": "Ko tā aptver"
+      "covers": "Ko tā aptver",
+      "who": "Kas drīkst to izsaukt"
     },
     "rows": {
       "agents": {
         "covers": "Aģentu definīcijas, to kanālu saistījumi, sarunas, uzdevumi un statuss.",
-        "family": "Aģenti"
+        "family": "Aģenti",
+        "who": "Dalībnieki aģentiem, ko viņi redz. Izmaiņas atkarīgas no jūsu tiesībām pār aģentu."
       },
       "approvals": {
         "covers": "Darbību rinda, ko aģents nedrīkst veikt patstāvīgi, un viens izsaukums, kas tās atrisina.",
-        "family": "Apstiprinājumi"
+        "family": "Apstiprinājumi",
+        "who": "Dalībnieki, kam atļauts izlemt pieprasījumu."
       },
       "audit": {
-        "covers": "Organizācijas ar jaucējkodiem ķēdētais audita žurnāls ar pārbaudes galapunktu. Īpašniekiem un administratoriem.",
-        "family": "Audits"
+        "covers": "Organizācijas audita ķēde ar jaucējfunkcijām un pārbaudes galapunktu.",
+        "family": "Audits",
+        "who": "Organizācijas īpašnieki un administratori."
       },
       "auth": {
         "covers": "Pieteikšanās, atjaunošana, izrakstīšanās, pašreizējā identitāte, personas paša sesijas.",
-        "family": "Autentifikācija"
+        "family": "Autentifikācija",
+        "who": "Pieteikšanās maršruti ir atvērti. Pārējie darbojas ar jūsu pašu pieteikšanos."
       },
       "calls": {
         "covers": "Zvani kanālos un balss asistenta sesija, transkripts un ierīču pilnvaras.",
-        "family": "Zvani un balss"
+        "family": "Zvani un balss",
+        "who": "Dalībnieki kanāliem, kuros viņi ir."
       },
       "channels": {
         "covers": "Sarunu modelis: kanāli satur pavedienus, pavedieni satur ziņas, atbildes ligzdojas zem saknes.",
-        "family": "Kanāli un pavedieni"
+        "family": "Kanāli un pavedieni",
+        "who": "Dalībnieki kanāliem, ko viņi redz."
       },
       "connectedTools": {
         "covers": "MCP serveri, uz kuriem šī instance zvana. Skatiet <mcp>MCP un pievienotie rīki</mcp>.",
-        "family": "Pievienotie rīki"
+        "family": "Pievienotie rīki",
+        "who": "Dalībnieki, ietvaros, ko viņi var pārvaldīt."
       },
       "cost": {
-        "covers": "Pilnvaru un izmaksu uzskaite, budžeti un izpildes laiki; atsevišķi — kredīti un papildinājumi. Īpašniekiem un administratoriem.",
-        "family": "Izmaksas un lietojums"
+        "covers": "Žetonu un izmaksu uzskaite, budžeti un palaidienu ilgumi; atsevišķi plāni, kredīti un papildinājumi.",
+        "family": "Izmaksas un lietojums",
+        "who": "Virsgrāmata: tikai platformas operatori. Norēķini: pieteikušies cilvēki, ciktāl to atļauj norēķinu pakalpojums."
       },
       "executors": {
         "covers": "Datori, ar kuriem strādā aģenti, to vides un kanāls, caur kuru savienojas Nessie Computer.",
-        "family": "Datori"
+        "family": "Datori",
+        "who": "Personas, ar kurām dators ir kopīgots. Nessie Computer savienojas ar savu akreditāciju."
       },
       "health": {
-        "covers": "Dzīvotspēja un gatavība, abas publiskas. <code>/api/health/ready</code> pārbauda arī datubāzi.",
-        "family": "Veselība"
+        "covers": "Dzīvotspēja un gatavība. <code>/api/health/ready</code> pārbauda arī datubāzi.",
+        "family": "Veselība",
+        "who": "Ikviens."
       },
       "knowledge": {
         "covers": "Versionētu lapu un failu telpas ar komentāriem, atpakaļsaitēm un meklēšanu.",
-        "family": "Zināšanas"
+        "family": "Zināšanas",
+        "who": "Dalībnieki, kam tas ir kopīgots."
       },
       "mail": {
         "covers": "Pievienotās pastkastes, aģentu pastkastes un melnraksti, ko aģents sagatavoja personai apstiprināšanai.",
-        "family": "Pasts"
+        "family": "Pasts",
+        "who": "Pastkastes īpašnieks un cilvēki, ar kuriem tā ir kopīgota."
       },
       "organisation": {
-        "covers": "Nomnieka, komandas un dalības administrēšana, ieskaitot uzaicinājumus.",
-        "family": "Organizācija un komandas"
+        "covers": "Organizācijas, komandas un dalības administrēšana, ieskaitot uzaicinājumus.",
+        "family": "Organizācija un komandas",
+        "who": "Dalībnieki var lasīt daļas no tā. Īpašnieki un administratori to pārvalda."
       },
       "projects": {
-        "covers": "Darba izsekošana: projektu dēļi un kolonnas, uzdevumi uz tiem, iterācijas pāri tiem.",
-        "family": "Projekti un dēļi"
+        "covers": "Darba izsekošana: dēļi un kolonnas projektā, un uzdevumi uz tiem.",
+        "family": "Projekti un dēļi",
+        "who": "Dalībnieki projektiem, ko viņi var atvērt."
       },
       "runs": {
         "covers": "Tiešie aģentu izpildes: atcelt, turpināt, restartēt, piesaistīt datoram.",
-        "family": "Izpildes"
+        "family": "Izpildes",
+        "who": "Dalībnieki, kas var redzēt palaidienu. Apturēt vai mainīt to vajag tiesības pār to."
       },
       "search": {
         "covers": "Viena meklēšana izvēlētajā komandā, kas atgriež tikai to, ko drīkstat lasīt, un norāda, kur tā meklēja.",
-        "family": "Meklēšana"
+        "family": "Meklēšana",
+        "who": "Dalībnieki."
       },
       "secrets": {
         "covers": "Tikai rakstāmā akreditācijas datņu glabātuve ar skaidrām piešķirtajām tiesībām un slāņotās konfigurācijas vērtības.",
-        "family": "Noslēpumi un iestatījumi"
+        "family": "Noslēpumi un iestatījumi",
+        "who": "Dalībnieki saviem ierakstiem. Kopīgiem ierakstiem vajadzīgas tiesības pār komandu vai aģentu."
       },
       "triggers": {
         "covers": "Grafiki un webhook, kas palaiž aģentu darbu, kopā ar to izpildes vēsturi.",
-        "family": "Trigeri"
+        "family": "Trigeri",
+        "who": "Dalībnieki trigeriem, ko viņi redz. Izmaiņām vajadzīgas tiesības pār trigeri."
       },
       "uploads": {
         "covers": "Vispirms augšupielādējiet failu, pēc tam saistiet atgriezto id ar ziņu.",
-        "family": "Augšupielādes"
+        "family": "Augšupielādes",
+        "who": "Dalībnieki."
+      },
+      "agentLibrary": {
+        "covers": "Aģentu veikals, aģentu veidnes un prasmes, ko aģenti var izmantot.",
+        "family": "Aģentu bibliotēka",
+        "who": "Dalībnieki. Dažām izmaiņām vajadzīgi administratori vai platformas operatori."
+      },
+      "workPlanning": {
+        "covers": "Pieslēgti ārējie dēļi, mērķi, paketes uzdevumu kopas un kopīgie dēļi.",
+        "family": "Darba plānošana",
+        "who": "Dalībnieki projektiem, ko viņi var atvērt."
+      },
+      "workflows": {
+        "covers": "Darbplūsmu definīcijas, instalācijas un palaidieni.",
+        "family": "Darbplūsmas",
+        "who": "Dalībnieki. Dažām izmaiņām vajadzīgas darbplūsmu administrēšanas tiesības."
+      },
+      "events": {
+        "covers": "Nosaukta notikuma publicēšana. Skatiet <hooks>Notikumu sūtīšana Nessie</hooks>.",
+        "family": "Notikumi",
+        "who": "Organizācijas īpašnieki un administratori."
+      },
+      "policy": {
+        "covers": "Politikas noteikumi un pārbaudes par to, kas ir atļauts.",
+        "family": "Piekļuves noteikumi",
+        "who": "Noteikumi: platformas operatori. Savas piekļuves pārbaude: dalībnieki."
+      },
+      "receivers": {
+        "covers": "Adreses, kas saņem piegādes no citām sistēmām. Skatiet <hooks>Notikumu sūtīšana Nessie</hooks>.",
+        "family": "Ienākošie webhook",
+        "who": "Ikviens, kam ir webhook atslēga, paraksts vai slepenā adrese."
+      },
+      "people": {
+        "covers": "Profili, statusi, uzraudzība un drošības aizsardzība.",
+        "family": "Personas",
+        "who": "Dalībnieki. Dažas daļas ir ierobežotas personai, viņas uzraugam vai pārskatītājam."
+      },
+      "clientWork": {
+        "covers": "Klientu sarunas, kontakti, klienti, importi un Outbox.",
+        "family": "Klienti",
+        "who": "Dalībnieki ar piekļuvi Klientiem, ciktāl to atļauj viņu piekļuves noteikumi."
+      },
+      "clientChannels": {
+        "covers": "Pieslēgtie klientu kanāli, tīmekļa tērzēšana, vietņu aģenti un pakalpojumu sniedzēja iestatīšana.",
+        "family": "Klientu kanāli",
+        "who": "Dalībnieki ar tiesībām pār kanālu. Dažai iestatīšanai vajadzīgi īpašnieki vai administratori."
+      },
+      "crm": {
+        "covers": "CRM ieraksti, profili, ieteikumi un HubSpot sinhronizācija.",
+        "family": "CRM sinhronizācija",
+        "who": "Dalībnieki ar piekļuvi ierakstiem."
+      },
+      "calendars": {
+        "covers": "Nessie kalendāri un pieslēgti Google konti.",
+        "family": "Kalendāri un Google",
+        "who": "Persona, kas pieslēdza kontu, un cilvēki, ar kuriem kalendārs ir kopīgots."
+      },
+      "phone": {
+        "covers": "Numuri, īsziņu iestatījumi un balss.",
+        "family": "Tālrunis un īsziņas",
+        "who": "Dalībnieki ar tiesībām pār numuru. Pirkšana un iestatīšana ir ierobežota vēl vairāk."
+      },
+      "finance": {
+        "covers": "Skaidra nauda, rēķini, piegādātāju rēķini, virsgrāmata, algas un nodokļi.",
+        "family": "Finanses",
+        "who": "Cilvēki ar piekļuvi Finanses. Katra darbība tiek pārbaudīta pēc viņu tiesībām."
+      },
+      "tables": {
+        "covers": "Shēmas, rindas, saglabātie skati un importi komandas datubāzēm, ja tas ir ieslēgts.",
+        "family": "Komandas tabulas",
+        "who": "Dalībnieki tabulām, ko var lasīt vai mainīt."
+      },
+      "models": {
+        "covers": "Pakalpojumu sniedzēji, modeļi, maršrutēšana, līmeņi, personīgie modeļu abonementi un lokālie modeļi.",
+        "family": "AI modeļi",
+        "who": "Pakalpojumu sniedzēji, modeļi un maršrutēšana: organizācijas īpašnieki un administratori. Abonementi: katrs cilvēks savējos."
+      },
+      "apps": {
+        "covers": "Lietotņu veikals, lietotņu savienojumi, produkti un rīki.",
+        "family": "Lietotnes un rīki",
+        "who": "Dalībnieki saviem savienojumiem. Kopīgiem rīkiem un apstiprinājumiem vajadzīgi īpašnieki vai administratori."
+      },
+      "dashboards": {
+        "covers": "Informācijas paneļi, logrīki un to datu avoti.",
+        "family": "Informācijas paneļi",
+        "who": "Dalībnieki informācijas paneļiem, kas ir kopīgoti ar viņiem."
+      },
+      "devSessions": {
+        "covers": "Kodēšanas sesijas un pārlūka sesijas, kas darbojas datorā.",
+        "family": "Kodēšana un pārlūkprogrammas",
+        "who": "Datora īpašnieks un cilvēki, ar kuriem tas ir kopīgots."
+      },
+      "platform": {
+        "covers": "Visa izvietojuma darbības, paziņojumi un push iestatīšana.",
+        "family": "Platformas darbība",
+        "who": "Platformas operatori."
+      },
+      "publicForms": {
+        "covers": "Vietnes aģenta skripts, jaunumu vēstules reģistrācija, kontaktu veidlapas un tīmekļa tērzēšana.",
+        "family": "Publiskā vietne",
+        "who": "Vietnes apmeklētāji, katra maršruta pašu pārbaužu ietvaros."
       }
     },
-    "rights": "Tiesības tiek piemērotas katram maršrutam, nevis katrai saimei. Plaši runājot: audita žurnāls, izmaksu virsgrāmata, politikas noteikumi un secinājumu vadības plakne ir virsmas organizācijas īpašniekiem un administratoriem, kamēr sarunas, projekti, zināšanas un apstiprinājumi ir atvērti katram dalībniekam un ierobežoti ar to, ko šis dalībnieks patiesībā var redzēt."
+    "rights": "Tiesības tiek piemērotas pa maršrutiem, nevis pa saimēm, tāpēc pēdējā kolonna ir kopsavilkums. Izvēlētā komanda ir datu robeža: pieteikts pieprasījums darbojas vienas komandas ietvaros, un organizācijas īpašnieka statuss neatver citas komandas saturu. Platformas operators ir persona, kas vada izvietojumu, un tas nav tas pats, kas organizācijas īpašnieks."
   },
   "examples": {
     "heading": "Darba piemēri",
@@ -208,6 +328,32 @@
       "created": "Jauna ziņa ir <code>201</code>:",
       "replay": "Tā paša idempotences atslēgas atkārtojums atbild ar <code>200</code> un sākotnējo ziņu un tukšu <code>pendingAgentInvites</code>, jo pirmais mēģinājums jau veica brīdināšanu un nosūtīšanu, ko masīvs apraksta.",
       "refusals": "Divi noraidījumi šajā maršrutā ir vērts apstrādāt skaidri. Saturs, kas pārsniedz tērzēšanas garuma ierobežojumu, ir <code>413 MESSAGE_TOO_LARGE</code>, un pareizā atbilde ir augšupielādēt tekstu kā failu. Saturs, kas strukturāli izskatās pēc akreditācijas datnes, ir <code>422 SECRET_INTERCEPTED</code> — serveris noraida pirms ziņas saglabāšanas, nosūtīšanas vai reģistrēšanas, un akreditācijas datne pieder <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Notikumu sūtīšana Nessie",
+    "intro": "Ir trīs veidi, kā cita sistēma var pastāstīt Nessie, ka kaut kas notika. Izvēlieties pēc tā, kas jādara tālāk: ievietot ziņojumu kanālā, palaist aģentu vai izraisīt nosauktu notikumu, uz kuru var reaģēt jebkurš atbilstošs trigeris.",
+    "channel": {
+      "heading": "Ievietot kanālā",
+      "body": "Kanāla webhook ir slepena adrese, kas ievieto nosūtīto kā ziņojumu vienā kanālā. Tas nepamodina nevienu aģentu. Adrese ir akreditācija, tāpēc glabājiet to privātu. Izveidojiet to kanāla informācijā un skatiet <channelDocs>Kanāla webhook</channelDocs>, lai uzzinātu soļus.",
+      "format": "Nosūtiet <code>POST</code> ar JSON vai vienkārša teksta pamattekstu līdz 64 KiB. JSON ziņojums tiek nolasīts no <code>text</code>, <code>content</code>, <code>message</code> vai <code>markdown</code>, ar neobligātu <code>title</code>; ziņojums var būt līdz 8000 rakstzīmēm.",
+      "responses": "Piegāde atbild ar <code>200</code> un <code>duplicate</code>, <code>messageId</code> un <code>ok</code>. Atkārtojot vērtību <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> vai <code>X-GitHub-Delivery</code>, atbild ar <code>duplicate: true</code> un neievieto neko jaunu. Nezināma adrese ir <code>404</code>, arhivēts vai dzēsts kanāls <code>410</code>, tukšs ziņojums <code>400</code>, cits satura tips <code>415</code>, un pārāk daudz pieprasījumu <code>429</code> (60 minūtē katram webhook, 600 minūtē katrai sūtīšanas adresei)."
+    },
+    "trigger": {
+      "heading": "Sāciet aģentu caur tā trigeri",
+      "body": "Aģenta webhook trigeris sāk šo aģentu, kad ierodas piegāde. Iestatiet to, kā aprakstīts sadaļā <automations>Aģentu automatizācija</automations>. Ir divas saņemšanas adreses, un trigeris izmanto vienu no tām.",
+      "key": "Trigeris bez paraksta noslēpuma izmanto kopīgo adresi un savu atslēgu. Atveriet trigeri un zem <strong>Webhook galapunkts</strong> izvēlieties <strong>Izveidot noslēpumu</strong>. Atslēga tiek rādīta vienreiz. Nosūtiet to kā nesēja žetonu vai galvenē <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Trigerim ar paraksta noslēpumu ir sava adrese, un tur tas nepieņem nedz atslēgu, nedz arī to pieņem kopīgajā adresē. Nosūtiet <code>X-Nessie-Signature</code> ar heksadecimālo HMAC-SHA256 no pamatteksta precīziem baitiem, izmantojot paraksta noslēpumu. Priedēklis <code>sha256=</code> ir atļauts. Paraksta noslēpumu, 16 līdz 2048 rakstzīmes, varat dot kā <code>webhookSigningSecret</code>, kad trigeri veidojat caur API. Sentry un repozitoriju trigeri tā vietā pārbauda paša pakalpojumu sniedzēja parakstu.",
+      "address": "Izmantojiet šeit redzētās adreses, kas sākas ar <code>/api/triggers</code>, savā API serverī. Tās nav zem <code>/api/v1</code>.",
+      "accepted": "Pamatteksts jābūt JSON. Piegāde tiek ievietota rindā un atbild ar <code>202</code>, pirms aģents sākas:",
+      "dedupe": "Lai atkārtojums nesāktu divreiz, nosūtiet to pašu vērtību <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> vai <code>X-Request-Id</code>. Atkārtojums atbild ar <code>existing: true</code>. Bez kāda no šiem katrs pieprasījums sāk darbu.",
+      "refusals": "Noraidījumi: <code>401</code> trūkstošai atslēgai vai nederīgam parakstam, <code>403</code> atslēgai, kas neatbilst nevienam trigerim, <code>404</code> parakstītai adresei bez tāda trigera, <code>409</code>, kad trigeris nav pieejams vai aģents nav nevienā kanālā, <code>415</code> pamattekstam, kas nav JSON, un <code>429</code> ar <code>Retry-After</code>, kad pieprasījumu ir par daudz.",
+      "untrusted": "Trigeris, kas iestatīts ņemt ievadi no cilvēkiem vai sistēmām, kurām neuzticaties, pieņem tikai JSON pamattekstu līdz 16 KiB, un atbild ar <code>429</code>, kad tā ievades rinda ir pilna."
+    },
+    "events": {
+      "heading": "Publicējiet nosauktu notikumu",
+      "body": "<code>POST /api/v1/workflows/events</code> izraisa notikumu, uz kuru reaģē sistēmas notikumu trigeri. Tam nepieciešams sesijas žetons, un to var izsaukt tikai organizācijas īpašnieks vai administrators. Nosūtiet <code>eventType</code> un pēc izvēles <code>payload</code> un <code>dedupeKey</code>.",
+      "responses": "Atbilde ir <code>202</code> ar <code>accepted</code>, <code>eventType</code>, <code>existing</code> un <code>source</code>. Atkārtojot <code>dedupeKey</code> tam pašam notikumam, atbild ar <code>existing: true</code>. Nosaukumi, ko Nessie izraisa pats, tiek noraidīti ar <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

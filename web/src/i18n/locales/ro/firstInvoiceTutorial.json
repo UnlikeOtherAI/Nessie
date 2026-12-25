@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți configura o firmă de instalații sanitare, Kettle Lane Plumbing, veți factura cafenelei Marigold Café £120 pentru înlocuirea unei baterii, veți trimite PDF-ul prin e-mail și veți înregistra plata. La final aveți o factură emisă, cu banii alocați pe ea.",
+      "Exemplul este un comerciant persoană fizică din Regatul Unit, neînregistrat în scopuri de TVA, cu un client din Regatul Unit. Dacă afacerea dumneavoastră este înregistrată în scopuri de TVA sau clientul este din străinătate, citiți <countryRules>ce acoperă regulile fiecărei țări</countryRules> înainte de a începe. TVA standard din Regatul Unit necesită o politică a momentului fiscal pe care Finanțe nu o poate înregistra încă. Finanțe verifică ce introduceți; nu oferă consultanță fiscală, deci răspundeți cu ce este adevărat pentru afacerea dumneavoastră."
+    ],
+    "items": [
+      "O echipă care are Finanțe, fără entitate de afaceri încă. Finanțe este testată cu un număr limitat de echipe.",
+      "Permisiune din partea unui administrator al platformei, acordată în Reguli de acces, pentru a gestiona entitățile de afaceri, emitenții, ciornele de facturi, facturile și plățile primite. Proprietarul sau administratorul echipei nu le are implicit. Vezi <access>cine poate folosi registrele contabile</access>.",
+      "O <businesses>fișă de afacere</businesses> pentru Marigold Café și o <contacts>fișă de persoană</contacts> pentru persoana de contact de acolo, cu o adresă de e-mail, în <strong>Clienți</strong>.",
+      "O <mailboxes>cutie poștală partajată cu echipa</mailboxes> în <strong>Mail</strong>.",
+      "Un client care a fost de acord să primească facturi prin e-mail. Finanțe întreabă și nu va emite această factură altfel.",
+      "Trimiteți factura în ziua în care o datați. Finanțe numără ziua în UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Configurați afacerea",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong>. Citiți <terms>Termenii Finanțe</terms> până jos, bifați toate cele patru afirmații și alegeți <strong>Acceptați și continuați</strong>. Dacă le-ați acceptat deja, Finanțe se deschide imediat.",
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Entități de afaceri</strong> și alegeți <strong>Adăugați entitate de afaceri</strong>. Introduceți <strong>Kettle Lane Plumbing</strong> la <strong>Numele entității</strong>, alegeți <strong>Regatul Unit</strong> la <strong>Țară</strong> și <strong>Comerciant persoană fizică</strong> la <strong>Tipul entității</strong>, apoi alegeți <strong>Salvați entitatea</strong>. Afacerea apare în listă.",
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Emitent și numerotare</strong> și alegeți <strong>Completați din entitatea de afaceri</strong>. La <strong>Detalii despre afacere</strong>, adăugați <strong>Adresa, rândul 1</strong>, <strong>Localitate</strong>, <strong>Cod poștal</strong> și <strong>Datele de contact ale emitentului</strong>. La <strong>Taxe și reguli</strong>, verificați că <strong>Înregistrare TVA</strong> spune <strong>Neînregistrat în scopuri de TVA</strong>, introduceți data de la care este adevărat în <strong>Starea TVA valabilă de la</strong> și alegeți <strong>Fără dată de încheiere</strong>. La <strong>Aspect și logo</strong>, introduceți contul dumneavoastră la <strong>Detalii bancare și de plată</strong>, apoi <strong>14</strong> la <strong>Zile implicite de scadență</strong> și <strong>Plată scadentă în 14 zile</strong> la <strong>Termeni de plată impliciți</strong>. Alegeți <strong>Salvați datele emitentului</strong>. Nessie arată <strong>Înregistrat de Finanțe.</strong>",
+      "Pe fila <strong>Numerotare</strong>, alegeți <strong>Factură</strong> ca <strong>Tipul documentului</strong>, introduceți <strong>INV-</strong> la <strong>Prefixul numărului</strong> și <strong>1</strong> la <strong>Primul număr</strong>, apoi alegeți <strong>Creați seria de numerotare</strong>. Seria apare în listă."
+    ]
+  },
+  "draft": {
+    "title": "2. Pregătiți ciorna facturii",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Facturi</strong> și alegeți <strong>Factură nouă</strong>. Pe fila <strong>Părți</strong>, alegeți <strong>Alegeți cui se facturează</strong>, selectați Marigold Café și alegeți <strong>Copiați numele actual în această ciornă</strong>. Completați <strong>Adresa, rândul 1</strong>, <strong>Localitate</strong>, <strong>Cod poștal</strong> și <strong>Codul țării</strong> (<strong>GB</strong>). Apoi alegeți <strong>Alegeți persoana de contact pentru livrare</strong>, selectați persoana dumneavoastră de contact și alegeți butonul <strong>Use</strong> care arată adresa ei de e-mail.",
+      "Pe fila <strong>Document</strong>, verificați că moneda este <strong>GBP</strong>, că data emiterii prevăzută este azi, că data scadenței este cu 14 zile mai târziu și că termenii de plată sunt completați. Pe fila <strong>Lines</strong>, alegeți <strong>Adăugați linie</strong> și introduceți <strong>Înlocuire baterie de bucătărie</strong>, cantitatea <strong>1</strong>, prețul unitar <strong>120.00</strong> și reducerea <strong>0</strong>. Alegeți <strong>Fără calcul de taxă</strong>."
+    ],
+    "after": [
+      "Nu există buton Salvare. Ciorna se salvează singură după ce câmpurile obligatorii sunt valide, iar mesajul de deasupra ei arată atunci <strong>Salvat în Finanțe.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Emiteți și trimiteți",
+    "text": [
+      "Emiterea are verificări proprii. Numărul este rezervat mai întâi, iar factura se consideră emisă după ce Finanțe are o înregistrare că ați trimis-o în data emiterii ei."
+    ],
+    "steps": [
+      "Alegeți <strong>Verificați factura salvată</strong>. Alegeți <strong>Seria de numerotare</strong> și răspundeți la întrebări, lăsând necompletate cele opționale: ambele țări <strong>Regatul Unit (GB)</strong>, tipul destinatarului <strong>Business</strong>, tipul livrării <strong>Servicii</strong>, starea livrării <strong>Finalizată</strong>, tratamentul reducerii <strong>Niciunul</strong>, plata anticipată <strong>Nu</strong> și ziua de azi ca <strong>Data livrării</strong>. Alegeți <strong>Următorul</strong>: tratamentul fiscal <strong>Intern, neînregistrat în scopuri de TVA</strong>, starea identificatorului fiscal <strong>Nealocat</strong> (cafeneaua din acest exemplu nu are unul), baza datei scadenței <strong>Data convenită</strong>, acordul pentru documentul electronic <strong>Da</strong> și ziua de azi ca <strong>Data planificată a disponibilității pentru client</strong>. Alegeți <strong>Următorul</strong>, introduceți <strong>Data de sfârșit a perioadei contabile</strong> pentru perioada curentă și <strong>Nu</strong> pentru blocare legală, apoi alegeți <strong>Verificați aceste fapte</strong>.",
+      "Alegeți <strong>Pregătiți documentul numerotat</strong>, apoi <strong>Deschideți pregătirea numerotată</strong>. Alegeți <strong>Descărcați PDF-ul fix</strong> și verificați-l. Pagina arată că numărul este rezervat și emiterea este în așteptare.",
+      "Alegeți <strong>Trimiteți PDF-ul prin e-mail</strong>, selectați cutia poștală a echipei, alegeți <strong>Verificați e-mailul</strong> și apoi <strong>Trimite e-mail</strong>. Nessie spune că serverul de e-mail a acceptat mesajul și că Finanțe a salvat transmiterea. Dacă în schimb oferă <strong>Înregistrați transmiterea</strong>, alegeți-o.",
+      "Alegeți <strong>Finalizați emiterea</strong>, apoi <strong>Confirmați emiterea</strong>. Alegeți <strong>Deschideți documentul emis</strong>. Factura apare acum sub <strong>Toate emise</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Înregistrați plata",
+    "text": [
+      "Faceți acest lucru când £120 ajung în banca dumneavoastră. Înregistrarea nu mută niciun ban."
+    ],
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Plăți primite</strong> și alegeți <strong>Înregistrați banii primiți</strong>. Alegeți debitorul cu <strong>Alegeți debitorul</strong> și selectați Marigold Café, introduceți <strong>Marigold Café</strong> la <strong>Cine a plătit efectiv</strong>, apoi <strong>120.00</strong>, <strong>GBP</strong> și data la care au ajuns banii. Alegeți <strong>Alegeți dovada</strong>, scrieți referința din extrasul bancar, alegeți <strong>Folosiți această referință</strong>, apoi <strong>Verificați înregistrarea</strong> și <strong>Confirmați înregistrarea</strong>.",
+      "Alegeți <strong>Deschideți plata</strong>, apoi <strong>Alocați la o factură</strong>. Alegeți factura dumneavoastră, introduceți <strong>120.00</strong> și data, lăsați necompletată partea contestată, apoi alegeți <strong>Verificați înregistrarea</strong> și <strong>Confirmați înregistrarea</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Plata nu arată nimic rămas sub <strong>Disponibil pentru alocare sau rambursare</strong>, iar factura dumneavoastră apare sub <strong>Finanțe</strong> › <strong>Facturi</strong> › <strong>Toate emise</strong>."
+    ],
+    "items": [
+      "Dacă faptele sunt refuzate sau emiterea nu este disponibilă, verificați că data emiterii, data livrării și data planificată a disponibilității sunt azi, că ambele adrese sunt complete și că datele de stare a TVA-ului sunt completate. Apoi verificați <access>permisiunile</access>. Mai multe în <issue>pregătirea și emiterea</issue>.",
+      "Dacă <strong>Trimiteți PDF-ul prin e-mail</strong> lipsește sau este blocat, descărcați mai întâi PDF-ul fix, verificați că ciorna avea o persoană de contact pentru livrare cu adresă de e-mail și că echipa are o cutie poștală partajată, apoi trimiteți în data emiterii. Vezi <email>trimiterea PDF-ului prin e-mail</email>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<credits>Creditați sau anulați o factură</credits> dacă ceva din ea a fost greșit.",
+      "<overdue>Vedeți ce este scadent și restant</overdue>.",
+      "<booksTutorial>Țineți un registru de casă și verificați-l cu banca</booksTutorial>."
+    ]
+  }
+}

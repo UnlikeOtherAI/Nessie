@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Pierakstieties ar savu ierasto Nessie kontu, izvēlieties komandu un pārskatiet ChatGPT piešķirtās atļaujas. Izvēlētajā komandā varat lūgt atrast projektu, atjaunināt pieteikumu, parādīt dokumentu sarakstu un lasīt dokumentus, izveidot vai rediģēt dokumenta melnrakstu, rediģēt izklājlapu, atrast klienta ierakstu, izlasīt ienākošos klientu ziņojumus vai sagatavot jaunumu vēstules melnrakstu. Varat arī sagatavot turpmāku ziņojumu izsūtnē vai sameklēt kanālu vai tālruņa numuru, ko komanda jau izmanto.",
     "dev": "Ja piešķirsiet ChatGPT lasīšanas tiesības sadaļā Dev, varēsiet pārbaudīt programmēšanas sesijas statusu vai jautāt: „Kurš dators strādā ar kuru pieteikumu?” Lai sāktu vai mainītu sesiju, atveriet Nessie.",
-    "limits": "ChatGPT lietotne nevar sūtīt ziņas potenciālajiem klientiem, iegādāties tālruņa numurus, veikt maksājumus vai palaist programmēšanas sesijas vai aģentus. Lai to pievienotu pats, pievienojiet ChatGPT jaunu pielāgotu serveri.",
+    "limits": "Tālāk esošie soļi izmanto ChatGPT Nessie lietotnes adresi, kas beidzas ar <code>/mcp/chatgpt</code> un piedāvā īsāku rīku kopu: tā nevar nosūtīt izplatīšanu, iegādāties tālruņa numurus, veikt maksājumus vai palaist kodēšanas sesijas vai aģentus. Vispārējā adrese sadaļā <address>Adrese</address> ir cita, pielāgotiem savienotājiem, ar visām rīku sadaļām. Lai pats savienotu ChatGPT lietotni, ChatGPT pievienojiet jaunu pielāgotu serveri.",
     "steps": [
       "Atveriet <plugins>ChatGPT Plugins</plugins>, izvēlieties plusa pogu un pēc tam <strong>Add custom MCP server</strong>.",
       "Nosauciet to par <strong>Nessie</strong> un sadaļā <strong>Savienojums</strong> ievadiet <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Ko jūs izlemjat, savienojot",
     "intro": "Pārlūkā atlasiet komandu pēc organizācijas nosaukuma un komandas attēla vai iniciāļiem. Sadaļā <strong>Connect a program</strong> pārbaudiet kontu, komandu un atgriešanās adresi. Turpiniet tikai tad, ja savienojumu šajā lietotnē tikko sākāt.",
     "items": [
-      "<strong>Ko tā drīkst darīt.</strong> Sākumā ir atlasītas visas pieprasītās atļaujas. Noņemiet atzīmi, lai tās izvēlētos pa vienai, vai atlasiet visas un noņemiet nevēlamās. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru no tiem.",
+      "<strong>Ko tā drīkst darīt.</strong> Ja lietotne neprasa apstiprinājuma atļaujas, <strong>Visas pieprasītās atļaujas</strong> ir atzīmēta. Noņemiet atzīmi, lai izvēlētos atļaujas pa vienai, sākot no tukša saraksta. Ja lietotne prasa arī apstiprinājuma atļaujas, šī rūtiņa nav redzama: katra atļauja ir uzskaitīta, apstiprinājuma atļaujas ir bez atzīmes, pārējās atzīmētas. <strong>Atzīmēt visu</strong> un <strong>Notīrīt visu</strong> maina katru atļauju, izņemot apstiprinājuma atļaujas. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru pieprasījumu.",
       "<strong>Which teams.</strong> Savienojumiem, kas piedāvā izvēli, sāciet ar pašreizējo komandu vai izvēlieties <strong>All my teams</strong>. Tas ietver komandas, kurām pievienosieties vēlāk. Lietotne vienlaikus darbojas vienā komandā, un tiek piemēroti katras komandas noteikumi."
     ],
     "lifetime": "Savienojums ir spēkā, līdz to atsaucat vai līdz lietotne 90 dienas to neizmanto. Katru reizi, kad lietotne to izmanto, 90 dienas sākas no jauna."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Ko tā var darīt",
     "items": [
-      "<strong>Uzdevumi:</strong> atrast projektus un dēļus, izveidot, rediģēt un pārvietot uzdevumus, komentēt, pievienot failus, piesaistīt dokumentus, kurus varat lasīt, un pārvaldīt etiķetes, uzdevumu veidus un kontrolsarakstus.",
+      "<strong>Projekti un uzdevumi:</strong> atrast projektus un dēļus, izveidot, rediģēt un pārvietot uzdevumus, komentēt, pievienot failus, saistīt dokumentus, ko varat lasīt, un pārvaldīt etiķetes, uzdevumu tipus un kontrolsarakstus.",
       "<strong>Dokumenti:</strong> lasīt jūsu zināšanu telpas, sagatavot un rediģēt dokumentus un spreadsheets un lūgt jums publicēt vienu no tiem.",
-      "<strong>Clients:</strong> lasiet atļautās klientu sarunas un kontaktus, pārvaldiet sarunas un sarakstus, kā arī sagatavojiet jaunumus vai uzrunas. Klientu atbildēm un uzrunu nosūtīšanai nepieciešama <strong>Message customers</strong>. Jaunumus joprojām nosūta persona.",
-      "<strong>Aģenti:</strong> lasiet aģentus, kurus redzat, un to iestatījumus. Ar <strong>Veidot un mainīt aģentus</strong> varat arī izveidot aģentus un mainīt tos, kurus drīkstat rediģēt."
+      "<strong>Tabulas:</strong> lasīt un mainīt komandas tabulas un importēt vai eksportēt CSV vai Excel failus, ja komandas datubāzes ir ieslēgtas.",
+      "<strong>Pasts:</strong> meklēt un lasīt pastkastes, ko atzīmējat, un kārtot, melnrakstīt vai sūtīt tikai tur, kur to arī atļaujat.",
+      "<strong>Kanāli:</strong> lasīt un meklēt nelasītos, pavedienus un tiešās ziņas, atzīmēt tos kā izlasītus un publicēt ziņojumus jūsu vārdā.",
+      "<strong>Kalendārs:</strong> redzēt, kad cilvēki ir brīvi, ciktāl viņi to dala, mainīt savas darba stundas un atvaļinājumus un plānot sapulces un Nessie kalendāra notikumus.",
+      "<strong>Klienti:</strong> lasīt un pārvaldīt atļautās sarunas, kontaktus, sarakstus un kanālus, un ar <strong>Message customers</strong> sūtīt atbildes, izplatīšanu un jaunumus, tostarp sagatavotus Outbox melnrakstus; taču e-pasts no privātas pastkastes vai ar dokumentu, kas vēl nav kopīgots, ir jūs pats sūtāms.",
+      "<strong>Finanses:</strong> lasīt ierakstus un pārskatus, ko atļauj jūsu finanšu tiesības, un sagatavot ierakstus un rēķinu melnrakstus, bet izrakstus importē un finanšu darbības apstiprina cilvēks.",
+      "<strong>Apstiprinājumi:</strong> redzēt pieprasījumus, kas gaida jūs, un, ja atļaujat, apstiprināt vai noraidīt tos jūsu vārdā.",
+      "<strong>Aģenti:</strong> lasīt aģentus, ko redzat, un to iestatījumus, un ar <strong>Veidot un mainīt aģentus</strong> arī veidot aģentus un mainīt tos, ko drīkstat rediģēt.",
+      "<strong>Kodēšanas sesijas:</strong> lasīt kodēšanas sarunas pieslēgtos datoros un, ja atļaujat, sākt un vadīt kodēšanas darbu.",
+      "<strong>Vietne:</strong> izmantot jūsu komandas reģistrētās vietnes lapas hostētā pārlūkprogrammā."
     ],
     "phoneVerification": "Lai apstiprinātu savu tālruņa numuru, atver lietotnes sniegto saiti un ievadi īsziņā saņemto kodu rīkā Nessie.",
-    "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”."
+    "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”.",
+    "sections": "Ko lietotne var sasniegt, atkarīgs arī no jūsu pašu piekļuves un Nessie daļām, kas jums ir komandā. <sections>Rīku jomas un sadaļas</sections> uzskaita katru sadaļu un atļauju, kas tai nepieciešama."
   },
   "tools": {
     "heading": "Kā lietotne atrod rīkus",

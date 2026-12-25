@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Čemu služe tijekovi rada",
+    "text": [
+      "Tijek rada je fiksni niz koraka koje Nessie izvodi redom kojim ih nacrtate: dohvatiti stranicu, provjeriti je li se promijenila, zamoliti agenta da je pogleda, objaviti poruku. Koristite ga kada se isti posao mora uvijek obaviti na isti način.",
+      "Da jedan agent obavi posao po timeru ili nakon događaja, dovoljan je <automations>okidač</automations>."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "<strong>Administracija</strong> → <strong>Automatizacije</strong> → <strong>Tijekovi rada</strong> navodi tijekove rada. <strong>Novi tijek rada</strong> otvara dizajner.",
+      "Otvorite tijek rada na popisu da vidite njegove korake i instalacije, zatim otvorite instalaciju da vidite njezine okidače i pokretanja.",
+      "<strong>Što nije uspjelo?</strong> na vrhu popisa prikazuje neuspjela pokretanja iz svake instalacije koju možete vidjeti.",
+      "Za isporuku softvera postoji drugi dizajner, pod <strong>Dev</strong> → <strong>Rad</strong> → <strong>Tijekovi rada</strong>, s <strong>Objavi</strong> i ovisnostima tiketa. Pogledajte <factory>Software Factory</factory>. Ova stranica obuhvaća tijekove rada u Automatizacijama.",
+      "Aplikacije za telefon i tablet imaju istu karticu Tijekovi rada, s <strong>Novi tijek rada</strong>, <strong>Uvezi</strong> i dizajnerom."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Vlasnik ili administrator organizacije stvara, mijenja, instalira i briše tijekove rada te im dodaje okidače. Ostali članovi mogu otvoriti neuspjela pokretanja kojima imaju pristup.",
+      "Korak agenta treba agenta i kanal u kojem će raditi. Pogledajte <agents>Agenti</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Nacrtajte tijek rada",
+    "steps": [
+      "Otvorite <strong>Administracija</strong> → <strong>Automatizacije</strong> → <strong>Tijekovi rada</strong> i odaberite <strong>Novi tijek rada</strong>.",
+      "Dajte mu naziv u polju na vrhu.",
+      "Dodajte prvi korak iz pločica lijevo na platnu ili desnom tipkom miša kliknite platno. Na ekranu osjetljivom na dodir pritisnite i zadržite. Tijek rada obično počinje korakom okidača.",
+      "Dodajte sljedeći korak pomoću <strong>+</strong> na izlazu prethodnog koraka. Novi korak se postavlja iza njega i povezuje se.",
+      "Odaberite korak da otvorite <strong>Postavke koraka</strong>. Dajte mu <strong>Naziv</strong> i ispunite polja za njegovu vrstu.",
+      "Odaberite <strong>Stvori tijek rada</strong>. Od tada se tijek rada sam sprema dok ga mijenjate."
+    ],
+    "items": [
+      "<strong>Veze:</strong> povucite od izlaza koraka do sljedećeg koraka. Svaki korak mora biti dio jednog lanca. Korak ima jednu vezu prema van, osim klasifikatora, koji ima po jednu za svaki ishod. Grane se ne mogu ponovno spojiti, a lanac se ne može vrtjeti u krug.",
+      "<strong>Kretanje:</strong> <strong>Odaberi (V)</strong> povlači korake, a <strong>Pomicanje (H)</strong> povlači platno. <strong>Prikaži sve korake</strong> stavlja cijeli tijek rada na zaslon.",
+      "<strong>Uklanjanje koraka:</strong> odaberite ga i odaberite <strong>Ukloni korak</strong>, ili pritisnite Delete. Nessie prvo pita, jer nema poništavanja.",
+      "<strong>U aplikacijama za telefon:</strong> povucite korak da ga pomaknete. Da povežete dva koraka, dodirnite izlaz prvog i odaberite sljedeći s popisa."
+    ],
+    "after": [
+      "Ako netko drugi spremi isti tijek rada dok ga uređujete, zaglavlje kaže <strong>Netko drugi je spremio ovaj tijek rada — vaše platno je sačuvano</strong>. Odaberite <strong>Zadrži moje</strong> da spremite svoje ili <strong>Uzmi njihov</strong> da učitate njihov.",
+      "Također možete zamoliti svog osobnog asistenta da nacrta tijek rada, a zatim ga otvorite ovdje."
+    ]
+  },
+  "kinds": {
+    "title": "Vrste koraka",
+    "terms": [
+      {
+        "term": "Okidač",
+        "meaning": "Označava gdje tijek rada počinje: događaj, interval, ručno, zakazano ili webhook. Sam ništa ne pokreće. Dodajte stvarni raspored, webhook ili događaj u <triggers>instalaciju</triggers>."
+      },
+      {
+        "term": "Korak agenta",
+        "meaning": "Agent obavlja dio posla. Odaberite agenta i <strong>Kanal</strong>, napišite <strong>Upute</strong> i, ako želite, <strong>Predmet (neobavezno)</strong>, kratki naziv posla. Predmet ne pokreće novu nit: agent odgovara u kanalu."
+      },
+      {
+        "term": "Web pretraga i Web dohvat",
+        "meaning": "Pretražuje web prema <strong>Upitu za pretraživanje</strong> ili čita jednu stranicu na <strong>URL</strong>-u. Agent nije uključen."
+      },
+      {
+        "term": "Dohvati stanje, Spremi stanje i Otkrij promjenu",
+        "meaning": "Čuvaju vrijednost između pokretanja pod <strong>Ključ stanja</strong>. Dohvati stanje je čita, Spremi stanje je pohranjuje, a Otkrij promjenu uspoređuje <strong>Vrijednost za usporedbu</strong> s onim što je spremljeno prošli put."
+      },
+      {
+        "term": "Slanje poruke",
+        "meaning": "Objavljuje fiksnu poruku bez pokretanja agenta. Nema vlastita polja: dodajte <code>body</code> i <code>channelId</code> pod <strong>Napredni JSON</strong>. ID kanala je posljednji dio njegove adrese."
+      },
+      {
+        "term": "Transformacija",
+        "meaning": "Preoblikuje izlaz ranijeg koraka izrazom JMESPath. Prvo pokrenite probu i panel prikazuje svaki raniji izlaz, pa iz njega možete odabrati polja."
+      },
+      {
+        "term": "Klasifikator",
+        "meaning": "Postavlja modelu jedno pitanje i usmjerava pokretanje na put prema odgovoru. Pogledajte <classify>Postavite pitanje i grananje</classify>."
+      }
+    ],
+    "after": [
+      "Da rezultat prenesete s jednog koraka na sljedeći, koristite <strong>Upotrijebi izlaz ranijeg koraka</strong> ili u polje zalijepite oznaku kao što je <code>steps.STEP.output.result</code> u dvostrukim vitičastim zagradama. Nessie je popunjava kada se pokretanje izvrši.",
+      "Uvezeni tijekovi rada mogu sadržavati i korak <strong>Pokreni okruženje</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Postavite pitanje i grananje",
+    "steps": [
+      "Dodajte korak <strong>Klasifikator</strong> i odaberite vrstu odgovora: <strong>Odaberi jednu opciju</strong>, <strong>Da ili ne</strong> ili <strong>Ocjena</strong>.",
+      "Napišite <strong>Pitanje</strong>. Ostavite <strong>Što čita (neobavezno)</strong> prazno da mu dodate ulaz pokretanja i izlaz svakog ranijeg koraka.",
+      "Za <strong>Odaberi jednu opciju</strong> navedite dva do 16 ishoda i recite kada birati svaki. Postavite <strong>Najmanja pouzdanost (%)</strong> da sumnjive odgovore pošalje na <strong>Nisam siguran</strong>. Pri 0 uvijek se uzima najbolja pretpostavka.",
+      "Za <strong>Da ili ne</strong> postavite <strong>Da od (%)</strong> i, ako pomaže, opišite što se smatra da, a što ne.",
+      "Za <strong>Ocjena</strong> opišite <strong>Ljestvicu</strong> s dvije do deset razina, od najniže, zatim podijelite raspon od 0 do 100 na najviše osam <strong>Rasponi</strong>.",
+      "Za svaki ishod odaberite <strong>Nastavi vlastitim putem</strong> ili <strong>Zaustavi ovdje</strong>. Barem jedan mora nastaviti.",
+      "Dodajte korake iza svakog ishoda pomoću njegova vlastitog <strong>+</strong>."
+    ],
+    "after": [
+      "Izvršavaju se samo koraci na odabranom putu. Ostali su označeni kao <strong>Preskočeno</strong> i pokretanje se nastavlja."
+    ]
+  },
+  "test": {
+    "title": "Testirajte tijek rada",
+    "steps": [
+      "U dizajneru odaberite <strong>Probno pokretanje</strong>. Nessie sprema tijek rada, instalira ga ako još nije instaliran i pokreće pokretanje.",
+      "Pratite korake na platnu. Odaberite korak da vidite njegovo <strong>Posljednje probno pokretanje</strong>, s rezultatom, greškom i izlazom."
+    ],
+    "after": [
+      "Probno pokretanje je pravo pokretanje. Poruke se šalju, agenti rade i spremljene vrijednosti se mijenjaju. Ako je to važno, usmjerite ga na probni kanal."
+    ]
+  },
+  "install": {
+    "title": "Instalirajte i pokrenite ga",
+    "text": [
+      "Spremljeni tijek rada ne radi ništa sam od sebe. Instalacija je primjerak koji se može pokrenuti i kojem se pridružuju okidači."
+    ],
+    "steps": [
+      "Otvorite tijek rada na popisu. Prikazuje <strong>Nacrt</strong> dok nema instalaciju.",
+      "Odaberite <strong>Instaliraj</strong>.",
+      "Na instalaciji odaberite <strong>Pokreni rad</strong>.",
+      "Otvorite pokretanje pod <strong>Pokretanja</strong> da vidite <strong>Ulaz pokretanja</strong>, <strong>Izlaz pokretanja</strong> i što je svaki korak učinio."
+    ],
+    "after": [
+      "Instalacija može biti <strong>Aktivno</strong>, <strong>Pauzirano</strong> ili <strong>Isključeno</strong>. Dok nije aktivna, njezina pokretanja i okidači ne počinju."
+    ]
+  },
+  "triggers": {
+    "title": "Pokrenite ga automatski",
+    "steps": [
+      "Otvorite instalaciju i pod <strong>Okidači</strong> odaberite <strong>Dodaj okidač</strong>.",
+      "Odaberite raspored, interval, webhook, događaj ili ručni okidač i ispunite ga.",
+      "Odaberite <strong>Stvori okidač</strong>. Sada se pojavljuje na instalaciji; otvorite ga da vidite njegovu povijest."
+    ],
+    "after": [
+      "Postavke za svaku vrstu nalaze se u <automations>Okidači i automatizacije</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Popravite neuspjelo ili blokirano pokretanje",
+    "steps": [
+      "Odaberite <strong>Što nije uspjelo?</strong> na popisu tijekova rada ili otvorite pokretanje iz njegove instalacije.",
+      "Pročitajte grešku na pokretanju i na koraku koji nije uspio. <strong>Ulaz</strong> i <strong>Izlaz</strong> pokazuju što je korak primio i vratio.",
+      "Ispravite uzrok, zatim odaberite <strong>Pokušaj ponovo</strong>. Nessie pokreće novo pokretanje i pokazuje koje je pokretanje ponavlja."
+    ],
+    "items": [
+      "<strong>Otkaži</strong> zaustavlja pokretanje koje čeka ili se izvodi. Koraci koji nisu počeli ne počinju.",
+      "<strong>Blokiraj</strong> zadržava korak koji još čeka. Pokretanje čeka kada dođe do njega.",
+      "<strong>Odblokiraj</strong> omogućuje blokiranom koraku da se izvrši.",
+      "<strong>Preskoči</strong> prelazi preko koraka koji čeka ili je blokiran."
+    ],
+    "after": [
+      "Ove kontrole su za vlasnike i administratore organizacije. Pokretanje koje ne uspije s porukom <strong>Ovaj tijek rada radi kao usluga. Osoba mora pokrenuti tijek rada da bi izvršila ovaj korak agenta.</strong> pokrenuto je automatski: odaberite <strong>Pokreni rad</strong> da ga izvršite s vlastitim dopuštenjima."
+    ]
+  },
+  "transfer": {
+    "title": "Izvezite, uvezite i obrišite",
+    "steps": [
+      "Da čuvate kopiju ili premjestite tijek rada, otvorite ga i odaberite <strong>Izvoz</strong>. Dobit ćete datoteku <code>.workflow.json</code>.",
+      "Da uvezete tijek rada, odaberite <strong>Uvezi</strong> pokraj polja za pretragu na popisu tijekova rada i odaberite datoteku. Stiže kao nacrt.",
+      "Da uklonite nacrt, otvorite ga i odaberite <strong>Obriši</strong>. Tijek rada koji je instaliran ne može se obrisati."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Spremljeno, još bez instalacije."
+      },
+      {
+        "term": "Aktivno",
+        "meaning": "Instalirano i spremno za pokretanje. Popis može prikazati i koliko je instalacija aktivno."
+      },
+      {
+        "term": "Status pokretanja",
+        "meaning": "<strong>Na čekanju</strong>, <strong>Pokreće se</strong>, <strong>Završeno</strong>, <strong>Neuspjelo</strong> ili <strong>Otkazan</strong>."
+      },
+      {
+        "term": "Status koraka",
+        "meaning": "Isto, bez Otkazan, uz dodatak <strong>Blokirano</strong>, što čeka nekoga, i <strong>Preskočeno</strong>, što se nije izvelo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Tijekovi rada pripadaju timu koji ste odabrali.",
+      "Koraci agenta u pokretanju koje je pokrenula osoba koriste dopuštenja te osobe.",
+      "Za rad na popisu mnogo zapisa, jedan po jedan, koristite <taskSets>serijske poslove</taskSets>."
+    ]
+  }
+}

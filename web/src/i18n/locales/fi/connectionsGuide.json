@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Ylläpitäjät päättävät, mitä yritys on yhdistänyt agenteilleen, mitkä sovellukset ihmisten on tai pitää yhdistää ja mitä yhdistettyjä työkaluja agentit voivat käyttää. Tämä sivu kattaa nämä tehtävät. Palvelun yhdistämiseen itsellesi katso <connectApp>Yhdistä palvelu Appsissa</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ylläpito</strong> → <strong>Yhtiöyhteydet</strong>: jaetut postilaatikot, selaimen aloitussivu ja lukitut sovellukset. Vain organisaation omistajat ja ylläpitäjät.",
+      "<strong>Ylläpito</strong> → <strong>Apps</strong>: lukitse sovellus tai vaadi se.",
+      "<strong>Ylläpito</strong> → <strong>Tarkemmat</strong> → <strong>Työkalurekisteri</strong>: hyväksy tai poista työkaluja käytöstä. Vain organisaation omistajat ja ylläpitäjät."
+    ]
+  },
+  "company": {
+    "title": "Katso, mitä yritys on yhdistänyt",
+    "text": [
+      "Kohdassa <strong>Tilit</strong> <strong>Yhtiöyhteydet</strong> listaa tiimisi, jossa työskentelet, tilit ja koko organisaation tilit. Jokainen rivi kertoo, kenen tili se on."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Yhtiöyhteydet</strong>.",
+      "Valitse tili avataksesi sen sivun.",
+      "Käytä <strong>Agentit, joilla on pääsy</strong> -kohtaa valitaksesi, mitkä agentit saavat työskennellä sen kanssa, <strong>Tarkista käyttöoikeudet</strong> -kohtaa testataksesi yhden agentin vaihe vaiheelta ja <strong>Käytössä</strong>-kohtaa nähdäksesi, mikä lakkaisi toimimasta, jos tili poistettaisiin."
+    ],
+    "after": [
+      "Nähdäksesi toisen tiimin yhteydet vaihda siihen tiimiin. Jos yhteys lakkaa toimimasta, katso <repair>Korjaa tai katkaise palvelun yhteys</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Yhdistä jaettu postilaatikko",
+    "text": [
+      "Jaettu postilaatikko on sellainen kuin support@ tai hello@, jota tiimi jo käyttää. Agentit lukevat sitä ja vastaavat siitä suoraan; mitään ei kopioida Nessieen."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Yhtiöyhteydet</strong> ja etsi tiimillesi <strong>Jaetut postilaatikot</strong>.",
+      "Kirjoita postilaatikon osoite ja jatka. Nessie hakee postipalvelimen asetukset. Kirjaudu palveluntarjoajalla tai kirjoita salasana tai sovelluskohtainen salasana, jota se pyytää.",
+      "Avaa uusi postilaatikko luettelosta ja kytke päälle agentit, jotka saavat käyttää sitä."
+    ],
+    "after": [
+      "Agentilla on myös oltava postilaatikkotyökalut päällä omassa työkaluluettelossaan. Postilaatikon käyttöoikeus kertoo, mitä postilaatikkoa agentti saa käyttää; työkalun kytkin kertoo, saako se ylipäätään käyttää postilaatikoita.",
+      "Nessien tarjoama yrityksen sähköpostiosoite määritetään muualla; katso <emailAddresses>Yrityksen sähköpostiosoitteet</emailAddresses>. Gmail- ja Drive-tilejä varten katso <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Aseta pilvi-selaimen aloitussivu",
+    "text": [
+      "Nessie tarjoaa pilvi-selaimen, eikä tiliä tarvitse yhdistää. Kohdan <strong>Yhtiöyhteydet</strong> osio <strong>Selain</strong> kertoo, onko pilvi-selaimet yhdistetty ja, jos hinta on asetettu, mitä minuutti maksaa."
+    ],
+    "steps": [
+      "Etsi osiosta <strong>Selain</strong> kohta <strong>Aloitussivu koko organisaatiolle</strong> tai tiimisi aloitussivu.",
+      "Kirjoita julkinen web-osoite. Selain avautuu siihen, ennen kuin agentti menee mihinkään muualle. Jätä kenttä tyhjäksi, jos haluat seurata ylempää tasoa."
+    ],
+    "after": [
+      "Selainaika maksetaan ennakkomaksetuilla hyvityksillä; katso <billing>Hyvitykset ja laskutus</billing>. Selaimen käyttämisestä agentin kanssa katso <browsers>Selaimet</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Lukitse sovellus",
+    "text": [
+      "Jäsenet eivät voi yhdistää lukittua sovellusta itse. Jo yhdistetyt tilit toimivat edelleen, kunnes joku poistaa ne."
+    ],
+    "steps": [
+      "Avaa <strong>Apps</strong>, avaa sovellus ja siirry kohtaan <strong>Hallitse</strong>.",
+      "Paina <strong>Lukitse organisaatiollesi</strong> ja vahvista."
+    ],
+    "after": [
+      "Lukitsemasi sovellukset on listattu kohdassa <strong>Lukitut sovellukset</strong> sivulla <strong>Yhtiöyhteydet</strong>, josta voit avata ne. Nessieä ylläpitävät henkilöt voivat myös lukita sovelluksen jokaiselle siinä olevalle organisaatiolle, ja vain he voivat poistaa sen lukituksen.",
+      "Sovellus, joka kertoo olevansa estetty organisaatiollesi, ei voi yhdistyä lainkaan."
+    ]
+  },
+  "required": {
+    "title": "Vaadi sovellus",
+    "text": [
+      "Jokaiselta pyydetään yhdistämään vaadittu sovellus omalla tilillään. Tiimin omistajat ja ylläpitäjät voivat vaatia sovellusta omalle tiimilleen. Organisaation omistajat ja ylläpitäjät voivat vaatia sitä myös koko organisaatiolle tai projektille."
+    ],
+    "steps": [
+      "Avaa <strong>Apps</strong> ja avaa sovellus.",
+      "Jos sovelluksella on jo tili, avaa <strong>Tilit</strong>. Muuten paina <strong>Yhdistä sinulle</strong> ja jätä kohta <strong>Kuka voi käyttää sitä</strong> arvoon <strong>Vain sinä</strong>.",
+      "Kytke päälle <strong>Pakollinen koko tiimille</strong>, <strong>Pakollinen koko organisaatiolle</strong> tai <strong>Pakollinen projektille</strong>. Projektia varten valitse ensin projekti.",
+      "Halutessasi muuta <strong>Prioriteettia</strong>. Pienemmät numerot listataan ensin."
+    ],
+    "after": [
+      "Kytkin tallentuu heti, riippumatta siitä, yhdistätkö sovelluksen itse. Nessieen sisäänrakennettuja sovelluksia ei voi vaatia.",
+      "Henkilö, joka ei ole yhdistänyt vaadittua sovellusta, näkee kirjautuessaan tai sivua ladatessaan <strong>Pakolliset toimet</strong>, ja jokaisen sovelluksen vieressä on <strong>Yhdistä</strong>. Hän voi sulkea sen, ja näkee sen uudelleen. Projektivaatimus koskee projektin jäseniä. Vieraita ei pyydetä."
+    ]
+  },
+  "registry": {
+    "title": "Selaa työkalurekisteriä",
+    "text": [
+      "Rekisteri listaa jokaisen työkalun, jonka agentille voi antaa: Nessien mukana tulevat, yhdistetyistä sovelluksista tulevat ja pariutetusta istunnosta tulevat."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Tarkemmat</strong> → <strong>Työkalurekisteri</strong>.",
+      "Kavenna luetteloa välilehdillä <strong>Kaikki</strong>, <strong>Sisäänrakennetut</strong>, <strong>Omat</strong>, <strong>Apps</strong> ja <strong>Istunto</strong>, tilasuodattimella tai <strong>Hae työkaluja</strong> -kentällä.",
+      "Valitse työkalu lukeaksesi, mitä se tekee ja mitkä agentit saavat käyttää sitä."
+    ]
+  },
+  "approve": {
+    "title": "Hyväksy tai poista yhdistetty työkalu käytöstä",
+    "text": [
+      "Tiimille, projektille tai organisaatiolle yhdistetystä sovelluksesta tuleva työkalu odottaa tarkistusta, ennen kuin mikään agentti voi kutsua sitä. Jos sovellus myöhemmin muuttaa työkalun toimintaa, se odottaa taas. Sisäänrakennettuja työkaluja ei tarkisteta täällä."
+    ],
+    "steps": [
+      "Valitse rekisterissä tilasuodattimesta <strong>Odottaa tarkistusta</strong>.",
+      "Avaa työkalu, lue mitä se tekee ja paina <strong>Hyväksy</strong> tai <strong>Poista käytöstä</strong>.",
+      "Päätä useista kerralla valitsemalla ne listasta, paina <strong>Tarkista valitut työkalut</strong> ja sitten <strong>Hyväksy valitut</strong> tai <strong>Poista valitut käytöstä</strong>."
+    ],
+    "after": [
+      "Tarkista, mitä kukin työkalu tekee ennen hyväksymistä. Jotkin voivat muuttaa tai poistaa tietoja. Yksikään agentti ei voi kutsua käytöstä poistettua työkalua. Sovelluksen <strong>Hallitse</strong>-välilehti tarjoaa myös uusien ominaisuuksiensa tarkistamista."
+    ]
+  },
+  "agents": {
+    "title": "Valitse, mitkä agentit saavat työkalun",
+    "text": [
+      "Työkalun hyväksyminen ei aina anna sitä agentille. Seuraava vaihe riippuu siitä, mitä työkalun sivu sanoo kohdassa <strong>Agentin käyttöoikeus</strong>."
+    ],
+    "items": [
+      "Jos työkalu on oletuksena pois päältä, kytke päälle sen agentin rivi, jolla pitää olla se. Rivin kytkeminen pois vie vain kyseisen luvan.",
+      "Muuten valitse työkalu jokaisen agentin omalta sivulta muiden työkalujen joukosta. Katso <agentAccess>Anna agentille pääsy</agentAccess>."
+    ],
+    "after": [
+      "Sovelluksen sivu näyttää kohdassa <strong>Agentit, joilla on pääsy</strong>, kuka sitä voi käyttää. Henkilökohtaisella avustajalla on aina jokainen sisäänrakennettu työkalu, johon se on oikeutettu."
+    ]
+  },
+  "overrides": {
+    "title": "Katso, mitä tiimi asettaa itselleen",
+    "text": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Teamsit</strong>, avaa tiimi ja valitse <strong>Ohitukset</strong>. Se näyttää tiimin voimassa olevat arvot, mukaan lukien <strong>Yhdistetyt postilaatikot</strong>, <strong>Selainkäyttö</strong> ja <strong>Etusivu</strong>. Jokainen rivi avaa sivun, jolla asetusta muutetaan. Välilehti täyttyy vain tiimille, jossa työskentelet. Katso <teams>Tiimit ja organisaatiosi</teams>."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Odottaa tarkistusta",
+        "meaning": "Työkalu odottaa ylläpitäjää. Yksikään agentti ei voi kutsua sitä vielä."
+      },
+      {
+        "term": "Aktiivinen",
+        "meaning": "Työkalu on hyväksytty tai tulee Nessien mukana. Agentti, jolle se on annettu, voi kutsua sitä."
+      },
+      {
+        "term": "Pois käytöstä",
+        "meaning": "Yksikään agentti ei voi kutsua työkalua."
+      },
+      {
+        "term": "Lukittu",
+        "meaning": "Jäsenet eivät voi yhdistää sovellusta itse. Olemassa olevat tilit toimivat edelleen."
+      },
+      {
+        "term": "Pakollinen",
+        "meaning": "Jokaista, jota vaatimus koskee, pyydetään yhdistämään oma tilinsä."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Yhtiöyhteydet ovat ne, joihin yritys on kirjautunut. Apps on luettelo palveluista, jotka voi yhdistää.",
+      "Toisen tiimin yhteyksiä ei näytetä, ennen kuin vaihdat siihen.",
+      "Sovelluksen vaatiminen ei yhdistä sitä kenellekään: jokainen kirjautuu omalla tilillään."
+    ]
+  }
+}

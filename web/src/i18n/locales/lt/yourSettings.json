@@ -15,24 +15,29 @@
         "„iOS“ ir „Android“ įrenginiuose pasirinkite komandą, tada atverkite skiltį <strong>Administravimas</strong>. Jei jos nematote, ieškokite skiltyje <strong>Daugiau</strong>. Nuo jūsų teisių toje komandoje priklauso, kuriuos nustatymus galite keisti."
       ],
       "items": [
-        "<strong>Profilis</strong> — kaip atrodote.",
-        "<strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> — jūsų pašto ir kalendoriaus paskyros ir tai, ką jūsų komanda mato iš jūsų kalendoriaus.",
-        "<strong>Išvaizda</strong> — spalvos, navigacija, teksto dydis ir kiti rodymo nustatymai.",
-        "<strong>Pranešimai</strong> — kurie pranešimai pristatomi ir kada.",
-        "<strong>Sauga</strong> → <strong>Prieigos raktai</strong> — integracijoms išsaugoti raktai ir prisijungimo duomenys."
+        "<strong>Profilis</strong>: jūsų nuotrauka, būsena, kaip jūs rodotės, telefono numeris ir pranešimų pasirinkimai.",
+        "<strong>Pranešimai</strong>: kurie pranešimai pristatomi ir kada.",
+        "<strong>Išvaizda</strong>: temos, navigacija, teksto dydis ir agentų portretai.",
+        "<strong>Būsena</strong>: ką darote, rodoma šalia jūsų vardo, ir jūsų tvarkaraščiai.",
+        "<strong>Google</strong>: jūsų Google paskyros ir tai, ką Nessie gali jose pasiekti.",
+        "<strong>Prijungtos paskyros</strong>: jūsų el. pašto, pokalbių, projektų įrankio, naršyklės, DI ir programų paskyros.",
+        "<strong>Jūsų kompiuteriai</strong>: kompiuteriai, kuriuos prijungėte. Žr. <computers>Nessie Computer</computers>.",
+        "<strong>Sauga</strong>: jūsų prieigos raktai, sesijos ir programos, prisijungusios jūsų vardu."
+      ],
+      "after": [
+        "Komandos svečias nemato <strong>Google</strong>, <strong>Prijungtų paskyrų</strong> ar <strong>Jūsų kompiuterių</strong>."
       ]
     },
     "appearance": {
       "title": "Pakeiskite, kaip atrodo Nessie",
       "items": [
-        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Spalvos</strong>, kad pasirinktumėte paskyros <strong>Temą</strong>.",
-        "Tema <strong>Classic</strong> atitinka telefono išvaizdos nuostatą: tamsiuoju režimu fonas tamsiai pilkas, šviesiuoju – baltas.",
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Spalvos</strong>, kad pasirinktumėte savo paskyros <strong>Temą</strong>. Žr. <themes>Pasirinkti temą</themes>.",
         "Skiltyje <strong>Stiliai</strong> pasirinkite <strong>Teksto dydį</strong> arba <strong>Navigacijos stilių</strong>. <strong>Klasikinis</strong> agento pokalbius pateikia greta pokalbio. <strong>Medis</strong> pateikia juos po agentu kairiajame meniu ir atidaro dokumentus kaip medį.",
         "Jei programa tai palaiko, <strong>Programos piktogramą</strong> pakeiskite skiltyje <strong>Stiliai</strong>.",
         "Norėdami pakeisti „Nessie“ kalbą, atidarykite paskyros meniu ir pasirinkite <strong>Kalba</strong>."
       ],
       "after": [
-        "<strong>Agentų portretai</strong> rodo komandos portretų nustatymus. Organizacijos savininkai ir administratoriai gali juos keisti komandai."
+        "<strong>Agentų portretai</strong> nustato, kaip piešiami jūsų komandos agentai. Žr. <portraits>agentų portretai</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>. Tie patys valdikliai yra ir skiltyje <strong>Profilis</strong>. Pakeitimai išsaugomi juos atliekant."
       ],
       "items": [
-        "Skiltyje <strong>Push</strong> naudokite <strong>Push įjungtas</strong>, kad valdytumėte pristatymą. Skiltyje <strong>Pranešti apie</strong> pasirinkite norimus tipus, pavyzdžiui, <strong>Kanalo žinutės</strong> arba <strong>Paminėjimai</strong>. Išjunkite <strong>Rodyti žinutės tekstą</strong>, kad žinutės tekstas nebūtų push pranešimuose. Pranešimuose apie tiesiogines žinutes pokalbio pavadinimas rodomas tik tada, kai skiriasi nuo siuntėjo vardo.",
+        "Skiltyje <strong>Push</strong> naudokite <strong>Push įjungtas</strong>, kad valdytumėte pristatymą, ir skiltyje <strong>Pranešti man apie</strong> pasirinkite tipus. Žr. <kinds>ką siunčia kiekvienas tipas</kinds>.",
+        "Išjunkite <strong>Rodyti žinutės tekstą</strong>, kad žinutės tekstas nepatektų į push pranešimus. Tiesioginių žinučių pranešimuose pokalbio pavadinimas rodomas tik tada, kai jis skiriasi nuo siuntėjo vardo.",
         "Kai rodomas žinutės tekstas, pranešimuose apie ilgesnius nei 20 žodžių atsakymus gali būti rodoma agento parašyta vienos eilutės santrauka. Trumpesnių atsakymų atveju rodomas žinutės tekstas.",
         "Įjunkite <strong>Tylos valandas</strong> ir pasirinkite <strong>Pradžia</strong>, <strong>Pabaiga</strong> bei <strong>Laiko juosta</strong>, kad nutildytumėte pristatymą pagal tvarkaraštį.",
         "Norėdami pristabdyti visus Nessie įrenginius, naudokite <strong>Susikaupimo režimas</strong> → <strong>Pristabdyti trukdžius</strong>. Tai pristabdo push pranešimus, programos ženklelius ir neskaitytų elementų išryškinimą, kol jį išjungsite.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Prijungti Microsoft kalendorių",
       "text": [
-        "Jūsų kalendorius gali būti Google arba Microsoft. Google kalendorius prijungiamas skiltyje <strong>Kalendorius ir Meet</strong>. Microsoft atveju:"
+        "Jūsų kalendorius gali būti Google arba Microsoft. Google kalendorius prijungiamas skiltyje <googleGuide>Jūsų nustatymai → Google</googleGuide>. Microsoft atveju:"
       ],
       "steps": [
         "Skiltyje <strong>El. paštas</strong> spustelėkite <strong>Prijungti pašto dėžutę</strong>, pasirinkite <strong>Microsoft</strong> ir prisijunkite. Paskyra prijungiama el. paštui.",
@@ -150,6 +156,9 @@
       "title": "Prieigos raktai",
       "text": [
         "<strong>Sauga</strong> → <strong>Prieigos raktai</strong> pateikia integracijoms išsaugotus raktus ir prisijungimo duomenis: jūsų, organizacijos, komandos, kurioje dirbate, ir jos projektų. Jų reikšmės lieka saugykloje."
+      ],
+      "after": [
+        "Norėdami pridėti, panaikinti ar apriboti raktą, žr. <security>Sauga ir prisijungimas</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Jūsų spalva, kaip į jus kreipiasi agentai ir ką jūsų komanda mato iš jūsų kalendoriaus, galioja vienoje organizacijoje. Kitoje organizacijoje renkatės iš naujo.",
         "Google ar Microsoft paskyra priklauso komandai, kurioje ją prijungėte."
+      ]
+    },
+    "photo": {
+      "title": "Pakeisti profilio nuotrauką",
+      "steps": [
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Profilis</strong>.",
+        "Skiltyje <strong>Profilio nuotrauka</strong> paspauskite <strong>Įkelti nuotrauką</strong> arba <strong>Pakeisti nuotrauką</strong> ir pasirinkite PNG, JPG ar WebP failą iki 5 MB.",
+        "Vilkite paveikslėlį, kad jį perkeltumėte, ir slankikliu priartinkite. Paspauskite <strong>Išsaugoti nuotrauką</strong>."
+      ],
+      "after": [
+        "Paspauskite <strong>Pašalinti</strong>, kad pašalintumėte savo nuotrauką.",
+        "Jei prisijungiate per UnlikeOtherAI, ji saugo jūsų nuotrauką, todėl pakeitimas čia galioja visur, kur naudojate tą paskyrą."
+      ]
+    },
+    "telephone": {
+      "title": "Pridėti telefono numerį",
+      "text": [
+        "<strong>Telefono numeris</strong> yra skiltyje <strong>Profilis</strong>, kai prisijungiate per UnlikeOtherAI. Svečiai jo neturi."
+      ],
+      "steps": [
+        "Įveskite numerį su šalies kodu, pavyzdžiui +44, ir paspauskite <strong>Išsaugoti numerį</strong>.",
+        "Jei jūsų komandos tekstinis numeris yra toje pačioje šalyje, Nessie jums atsiunčia kodą SMS žinute. Jei jokio neatvyksta, paspauskite <strong>Patvirtinti mano numerį</strong>.",
+        "Įveskite <strong>Šešių skaitmenų kodą</strong> ir paspauskite <strong>Patvirtinti kodą</strong>. Tada numeris rodomas kaip <strong>Patikrinta</strong>."
+      ],
+      "after": [
+        "<strong>Matoma kolegoms</strong> nusprendžia, ar jūsų komanda mato numerį. Pakeitus patvirtintą numerį, senas lieka aktyvus, kol patvirtinate naują."
+      ]
+    },
+    "status": {
+      "title": "Nustatykite savo būseną",
+      "text": [
+        "Būsena parodo, ką darote. Jos paveikslėlis rodomas šalia jūsų vardo ir galioja jums visose vienos organizacijos komandose."
+      ],
+      "steps": [
+        "Atidarykite savo paskyros meniu ir pasirinkite <strong>Nustatyti būseną</strong>, o jau turint bent vieną, <strong>Redaguoti būsenas</strong>. Taip pat galite atidaryti <strong>Jūsų nustatymai</strong> → <strong>Būsena</strong>.",
+        "Dažnai naudojamai būsenai paspauskite <strong>Susitikime</strong>, <strong>Serga</strong> ar <strong>Atostogos</strong> šalia <strong>Greitas pridėjimas</strong>. Ji sukuriama ir įjungiama.",
+        "Savo būsenai paspauskite <strong>Nauja būsena</strong>, pasirinkite <strong>Piktogramą</strong>, įrašykite <strong>Etiketę</strong> ir paspauskite <strong>Pridėti būseną</strong>.",
+        "Būsenos puslapyje pasirinkite <strong>Išvalyti automatiškai</strong>: <strong>Niekada</strong> arba laiką nuo 15 minučių iki 24 valandų. Nauja būsena nustatoma išsivalyti po 1 valandos.",
+        "Įjunkite <strong>Aktyvi</strong>, kad ją rodytumėte."
+      ],
+      "after": [
+        "Vienu metu galima įjungti tik vieną būseną. Jūsų būsenos taip pat išvardytos paskyros meniu: pasirinkite vieną, kad ją rodytumėte, arba naudokite <strong>Išvalyti būseną</strong>, kad ją pašalintumėte."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Įjungti būseną pagal tvarkaraštį",
+      "steps": [
+        "Atidarykite būseną ir paspauskite <strong>Pridėti tvarkaraštį</strong>.",
+        "Pasirinkite <strong>Tipą</strong>. Pasirinkus <strong>Kas savaitę</strong>, nurodykite dienas, <strong>Pradžios laiką</strong>, <strong>Pabaigos laiką</strong> ir <strong>Laiko juostą</strong>. Pasirinkus <strong>Datų intervalas</strong>, įveskite, kada ji <strong>Prasideda</strong> ir <strong>Baigiasi</strong>.",
+        "Paspauskite <strong>Pridėti tvarkaraštį</strong>."
+      ],
+      "after": [
+        "Būsena įsijungia pati suplanuotu laiku. Rankiniu būdu ją išjungus, veikiantis tvarkaraštis nesustoja."
+      ]
+    },
+    "availability": {
+      "title": "Rodyti, ar esate pasiekiami",
+      "text": [
+        "Jūsų paskyros meniu rodoma jūsų pasiekiamumas: <strong>Aktyvi</strong>, <strong>Nėra</strong> arba <strong>Neprisijungusi</strong>. Po juo pasirinkite vieną iš trijų nustatymų."
+      ],
+      "terms": [
+        {
+          "term": "Automatinis",
+          "meaning": "Sprendžia Nessie. Rodote kaip nesantys po penkių minučių be veiklos arba kai Nessie paslėpta fone."
+        },
+        {
+          "term": "Aktyvi",
+          "meaning": "Rodote kaip aktyvūs, kol Nessie prijungta, nepriklausomai nuo to, ar ją naudojate."
+        },
+        {
+          "term": "Nėra",
+          "meaning": "Rodote kaip nesantys, kol nepasirinksite kito."
+        }
+      ],
+      "after": [
+        "Kai Nessie uždaryta arba prarasta ryšys, rodote kaip neprisijungusi, nepaisant to, ką pasirinkote."
+      ]
+    },
+    "themes": {
+      "title": "Pasirinkti temą",
+      "text": [
+        "Skiltyje <strong>Išvaizda</strong> → <strong>Spalvos</strong> pasirinkite temą. <strong>Naudoti komandos numatytąją</strong> seka tai, ką nustatė jūsų komanda ar organizacija; jūsų pačių pasirinkta tema turi pirmenybę prieš tą numatytąją."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Tamsiai mėlyna navigacija aplink baltą darbo paviršių."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Šilti smėlio paviršiai su terakotos spalvos valdikliais."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Slyvų spalvos navigacija šalia beveik balto puslapio. Telefone ji seka telefono išvaizdą: tamsiame režime anglies pilkas fonas, šviesiame — baltas."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutralūs šiferio paviršiai su aiškiu mėlynu akcentu."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Šviesūs paviršiai, tamsus tekstas ir mėlyni akcentai."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Balti paviršiai su juodais ir pilkais valdikliais."
+        },
+        {
+          "term": "Miškas, Vandenynas, Saulėlydis, Rožė, Grafitas",
+          "meaning": "Tamsios temos žaliai, žydrai, oranžiškai, slyviškai ir pilkai."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Didžiausias atskyrimas tekstui, valdikliams ir paviršiams."
+        },
+        {
+          "term": "System",
+          "meaning": "Seka jūsų įrenginio šviesų ar tamsų nustatymą."
+        }
+      ],
+      "after": [
+        "Jei jūsų organizacija turi savo spalvas arba kas nors įkėlė temą, jos rodomos tame pačiame sąraše. Organizacijos spalvos nustatomos skiltyje <teams>Komandos ir jūsų organizacija</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Įkelti savo temą",
+      "text": [
+        "Komandos administratoriai gali pridėti temas savo komandai. Organizacijos administratoriai gali jas pridėti komandai arba visai organizacijai."
+      ],
+      "steps": [
+        "Skiltyje <strong>Spalvos</strong> paspauskite <strong>Įkelti pasirinktinę temą</strong>.",
+        "Jei reikia pradinio taško, paspauskite <strong>Atsisiųsti pavyzdį</strong> ir redaguokite jame esantį failą.",
+        "Pasirinkite savo <strong>ZIP failą</strong>. Jis gali būti ne didesnis kaip 128 KiB. Nessie parodo temos pavadinimą ir spalvas arba pasako, kas su failu negerai.",
+        "Skiltyje <strong>Prieinama</strong> pasirinkite <strong>Ši komanda</strong> arba <strong>Organizacija</strong>. Įjunkite <strong>Padaryti numatytąja</strong>, jei žmonės, kurie nepasirinko temos, turėtų ją gauti.",
+        "Paspauskite <strong>Įkelti</strong>."
+      ],
+      "after": [
+        "Numatytąją vėliau pakeisti galite pasirinkę ją skiltyje <strong>Numatytoji tema</strong>. Jei valdote abu lygius, <strong>Numatytoji tema skirta</strong> nurodo, kurį nustatote, o komandos numatytoji tema turi pirmenybę prieš organizacijos.",
+        "Norėdami pašalinti įkeltą temą, paspauskite šalinimo mygtuką jos eilutėje ir patvirtinkite. Visi, kurie ją naudojo, gauna savo komandos numatytąją."
+      ]
+    },
+    "portraits": {
+      "title": "Pasirinkti, kaip atrodo agentų portretai",
+      "text": [
+        "Skiltyje <strong>Išvaizda</strong> → <strong>Agentų portretai</strong> organizacijos savininkai ir administratoriai komandai pasirenka <strong>Portreto stilių</strong>. Visi kiti mato, koks stilius naudojamas."
+      ],
+      "items": [
+        "Stiliai yra <strong>Draugiški profesionalai</strong>, <strong>Fotorealistiški profesionalai</strong>, <strong>Miško vedliai</strong>, <strong>Retro pagalbininkai</strong>, <strong>Užburtas stalas</strong>, <strong>Mažieji Nessie</strong> ir <strong>Visiškai pritaikytas</strong>.",
+        "<strong>Visiškai pritaikytam</strong> stiliui aprašykite savo stilių iki 200 simbolių.",
+        "Savininkai ir administratoriai taip pat mato stilių <strong>Visai organizacijai</strong>. Komandos pasirinkimas turi pirmenybę, nebent įjungta <strong>Tas pats stilius visoms komandoms</strong>.",
+        "Pakeitus stilių, siūloma perpiešti esamus portretus. Perjungimas į paruoštą portretą nemokamas, kiekvienas naujas piešinys apmokestinamas jūsų komandai, o įkelti paveikslėliai lieka tokie, kokie yra."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Apie ką galite gauti pranešimus",
+      "text": [
+        "Kiekvienas tipas iš pradžių įjungtas."
+      ],
+      "terms": [
+        {
+          "term": "Kanalų žinutės",
+          "meaning": "Nauji įrašai kanaluose, kuriuose esate."
+        },
+        {
+          "term": "Paminėjimai",
+          "meaning": "Žinutės, kuriose jus paminėjo su @."
+        },
+        {
+          "term": "Biudžeto įspėjimai",
+          "meaning": "Biudžetas pasiekia įspėjimo lygį. Šį jungiklį mato tik organizacijos savininkai ir administratoriai."
+        },
+        {
+          "term": "Suplanuotų užduočių klaidos",
+          "meaning": "Suplanuota užduotis nustojo veikti ir reikia dėmesio."
+        },
+        {
+          "term": "Priskirtas darbas",
+          "meaning": "Projekto darbas, kurį jums priskyrė kitas asmuo."
+        },
+        {
+          "term": "Paskelbtos žinios",
+          "meaning": "Žinių puslapiai, neseniai paskelbti ten, kur turite prieigą."
+        },
+        {
+          "term": "Klientai, kuriems reikia dėmesio",
+          "meaning": "Klientų kanalą reikia vėl prijungti, agentui reikia pagalbos su klientu arba automatiniai atsakymai sustabdyti."
+        },
+        {
+          "term": "Kodavimo sesijos",
+          "meaning": "Kodavimo sesija jūsų kompiuteryje laukia jūsų atsakymo, baigia savo etapą, nepavyksta arba užsidaro."
+        }
+      ],
+      "after": [
+        "Nessie praleidžia pranešimą tik tada, kai programa yra fokusuota ir jau rodo tą konkretų pokalbį ar puslapį. Kitur Nessie gausite pranešimo juostą, o jūsų užregistruoti įrenginiai — sistemos pranešimą.",
+        "Nutildytas pokalbis nesiunčia push pranešimo, net kai jus paminėjo. Įspėjimas vis tiek rodomas jūsų varpelyje. Pranešimai, kuriuos administratoriai pažymėjo kaip privalomus, pasiekia jus net iš nutildyto pokalbio; žr. <channels>Kanalai ir tiesioginės žinutės</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Įspėjimai apie prižiūrimus asmenis",
+      "text": [
+        "Komandos administratoriai skiltyje <strong>Pranešimai</strong> taip pat mato <strong>Prižiūrimi nariai</strong>. Pasirinkite, kurie iš <strong>Sielvartas</strong>, <strong>Jūsų nurodymai</strong> ir <strong>Taisyklės apėjimas</strong> jus įspėja. <strong>Saugumas</strong> įspėjimai visada įjungti.",
+        "Žr. <supervision>ką reiškia kiekvienas įspėjimas</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Jūsų prijungtos paskyros",
+      "text": [
+        "<strong>Prijungtos paskyros</strong> išvardija prisijungimus kituose paslaugose, kiekvienam tikslui po skirtuką. Google turi savo puslapį <strong>Google</strong>; žr. <googleGuide>Prijungti Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "El. paštas",
+          "meaning": "Jūsų el. pašto ir kalendoriaus paskyros, kitos nei Google, ir ką jūsų komanda mato iš jūsų kalendoriaus."
+        },
+        {
+          "term": "Pokalbiai",
+          "meaning": "Jūsų Slack ryšys."
+        },
+        {
+          "term": "Projektų įrankiai",
+          "meaning": "Paskyros, per kurias jūsų projektų užduočių ir kodo įrankiai prisijungia."
+        },
+        {
+          "term": "Naršyklės",
+          "meaning": "<browsers>Debesies naršyklė</browsers>, kurią naudoja jūsų agentai, ir svetainės, į kurias juos prisijungėte."
+        },
+        {
+          "term": "DI modelių teikėjas",
+          "meaning": "DI planas, kurį jau mokate, arba <localModels>modelis jūsų kompiuteryje</localModels>, kuriuo turi veikti agentai, kuriuos valdote."
+        },
+        {
+          "term": "Programėlės",
+          "meaning": "Programos, kurias prijungėte sau, ir kurias gali naudoti bet kuris jūsų kalbamas agentas jūsų vardu."
+        }
+      ],
+      "after": [
+        "Atidarę paskyrą, pamatysite <strong>Agentai su prieiga</strong>, <strong>Patikrinti prieigą</strong> ir <strong>Naudojama</strong>, kur rodoma, kas sustos veikti, jei paskyra dings. Slack, Microsoft ir Google paskyroms taip pat galite <strong>Sinchronizuoti iš naujo</strong>, <strong>Atjungti</strong> arba <strong>Ištrinti importuotus duomenis</strong>. Tai, kas buvo importuota, lieka, kol to nepašalinate."
+      ]
+    },
+    "accountStatus": {
+      "title": "Ką reiškia paskyros būsena",
+      "terms": [
+        {
+          "term": "Prijungta",
+          "meaning": "Veikia."
+        },
+        {
+          "term": "Reikia dėmesio",
+          "meaning": "Kažkas sustojo, pavyzdžiui pasibaigęs prisijungimas ar išnaudota plano kvota. Šalia esantis sakinys nurodo, ką daryti."
+        },
+        {
+          "term": "Nebaigta",
+          "meaning": "Pradėjote jungti programą, bet neužbaigėte prisijungimo."
+        },
+        {
+          "term": "Išjungta",
+          "meaning": "Atjungta arba išjungta. Niekas jos nenaudoja, kol ji vėl neįjungta arba neprijungta."
+        },
+        {
+          "term": "Klaida",
+          "meaning": "Nepavyko. Vykdykite šalia esantį sakinį, paprastai sinchronizuodami iš naujo arba prisijungdami iš naujo."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Padėkite tobulinti Nessie",
+      "text": [
+        "Apačioje <strong>Profilis</strong>, kur jūsų Nessie renka produkto skaičius, <strong>Padėkite tobulinti Nessie</strong> turi vieną jungiklį: <strong>Dalytis produkto skaičiais</strong>. Jis įjungtas pagal numatytuosius nustatymus ir galioja naršyklei ar programai, kurią naudojate."
+      ],
+      "items": [
+        "Skaičiuojama: atidarytos sritys, aktyvus laikas, užbaigti ar nepavykę žinučių siuntimai, užduočių ir dokumentų kūrimas, platforma ir apytikslė šalis.",
+        "Neįtraukiama: vardai, paskyros ar įrenginių identifikatoriai, žinučių tekstas, dokumentų pavadinimai, puslapių adresai ar tiksli vieta.",
+        "Jį išjungus, išvalomi dar neišsiųsti skaičiai. Jau apibendrintų dienos sumų vienam asmeniui pašalinti negalima."
       ]
     }
   }

@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Mihin palkanlaskentaa käytetään",
+    "text": [
+      "Palkanlaskenta pitää kirjaa siitä, keille maksat ja millä ehdoilla, kokoaa jokaisen palkkajakson, antaa sen tarkistettavaksi ja hyväksyttäväksi sekä antaa palkkalaskelmat. Maksat palkat omasta pankistasi, ja ilmoitat verot itse tai palkkaohjelmiston toimittajasi kautta. Nessie ei tee kumpaakaan."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Avaa tiimissäsi <strong>Talous</strong>. Valitse <strong>Palkat</strong> palkkajaksoille, <strong>Palkan saajat</strong> ihmisille ja sopimuksille sekä <strong>Aika ja poissaolot</strong> tunneille ja vapaille.",
+      "Omat palkkalaskelmasi, tietosi ja tuntisi ovat kohdassa <strong>Talous</strong> › <strong>Oma palkka ja kulut</strong>.",
+      "Työnantajat, osastot, hyväksyntäsäännöt ja palkanlaskennan roolit ovat kohdassa <strong>Talousasetukset</strong>. Avaa se Talous-valikosta tai kohdasta <strong>Ylläpito</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Hyväksy Talouden ehdot ja tarkista, että Talous on sinulle avoinna: katso <finance>Talous: aloita tästä</finance>. Henkilö, joka näkee Talouden valikossa, ei silti pääse palkkatietoihin ennen kuin hänellä on palkanlaskennan rooli."
+    ]
+  },
+  "setup": {
+    "title": "Määritä työnantajat ja osastot",
+    "text": [
+      "Tarvitset roolin <strong>Palkanlaskennan asetukset</strong>. Jokainen työnantaja on yritys, joka maksaa palkkoja."
+    ],
+    "steps": [
+      "Avaa <strong>Talousasetukset</strong> › <strong>Määritä työnantajat ja osastot</strong> ja valitse <strong>Lisää työnantaja</strong>.",
+      "Valitse <strong>Maa</strong> (yksi 27 EU-maasta tai Iso-Britannia) ja valitse sitten <strong>Jatka</strong>. Työnantajan maata ei voi myöhemmin vaihtaa, vaan lisää toinen työnantaja.",
+      "Kirjoita <strong>Virallinen nimi</strong>, <strong>Palkkarekisteröinti</strong> ja <strong>Palkkaohjelmiston toimittaja</strong> ja valitse sitten <strong>Jatka</strong>.",
+      "Aseta <strong>Palkkajakso</strong> (kuukausittain tai viikoittain), palkanmaksupäivä, mitä tapahtuu, kun <strong>Palkanmaksupäivä osuu viikonlopulle</strong>, ja päivämäärä kohdassa <strong>Voimassa alkaen</strong>. Valitse sitten <strong>Tallenna</strong>.",
+      "Avaa työnantaja uudelleen lisätäksesi osastoja: kirjoita <strong>Nimi</strong> ja <strong>Kustannuspaikka</strong> ja valitse <strong>Lisää osasto</strong>. Kun poistat osaston, jolla on ihmisiä, Nessie kysyy, minne ne siirretään."
+    ],
+    "after": [
+      "Kohdassa <strong>Talousasetukset</strong> › <strong>Palkat</strong> kytke <strong>Toisen henkilön on hyväksyttävä</strong> päälle tai pois, aseta <strong>Eri kuin viime kerralla (%)</strong> ja tallenna <strong>Säännölliset erät</strong> (ansiot, vähennykset tai työnantajan kulut, jotka lisäät palkkajaksoihin nimeltä). Jokainen palkkajakso säilyttää hyväksyntäsäännön, jolla se aloitettiin."
+    ]
+  },
+  "roles": {
+    "title": "Roolit",
+    "text": [
+      "Palkanlaskennan roolit ovat erillään kassakirjan rooleista. Anna rooli avaamalla <strong>Talousasetukset</strong> › <strong>Käyttöoikeudet</strong>, etsi <strong>Palkanlaskennan roolit</strong>, valitse <strong>Tiimin jäsen</strong>, valitse roolit ja valitse <strong>Tallenna rooli</strong>. Hyväksyjälle valitse myös osastot, joista hän vastaa, tai <strong>Kaikki osastot, mukaan lukien henkilöt ilman osastoa</strong>. Poista rooli poistamalla sen valinta ja tallentamalla.",
+      "Tiimin ylläpitäjä, jolle on annettu palkanlaskennan valtuutus, tai alustan ylläpitäjä voi antaa roolit. Palkkarooli voi antaa henkilölle oikeuden nähdä, mitä muut saavat palkkaa."
+    ],
+    "terms": [
+      {
+        "term": "Palkanlaskennan johtaja",
+        "meaning": "Valmistelee palkat: ihmiset, sopimukset ja palkkajaksot."
+      },
+      {
+        "term": "Palkanlaskennan hyväksyjä",
+        "meaning": "Tarkistaa ja hyväksyy palkkajaksot hänelle määrätyille osastoille."
+      },
+      {
+        "term": "Palkanlaskennan asetukset",
+        "meaning": "Perustaa työnantajat, osastot, hyväksyntäsäännöt ja säännölliset erät."
+      },
+      {
+        "term": "Tilitoimisto (vain lukuoikeus)",
+        "meaning": "Lukee palkkatietoja muuttamatta niitä."
+      }
+    ],
+    "after": [
+      "Yhdellä henkilöllä voi olla useita rooleja. Työpapereiden lataaminen vaatii oman vientioikeuden."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Jos olet ainoa ylläpitäjä",
+    "text": [
+      "Jos olet tiimin ainoa omistaja tai ylläpitäjä, voit antaa itsellesi palkanlaskennan roolit."
+    ],
+    "steps": [
+      "Avaa <strong>Talousasetukset</strong> › <strong>Käyttöoikeudet</strong> ja valitse kohdassa <strong>Palkanlaskennan roolit</strong> tiimin jäseneksi <strong>Minä</strong>.",
+      "Valitse <strong>Palkanlaskennan johtaja</strong>, jotta voit valmistella palkkajaksoja, ja <strong>Palkanlaskennan asetukset</strong>, jotta voit määrittää työnantajat. Jos haluat hyväksyä omat jaksosi, valitse myös <strong>Palkanlaskennan hyväksyjä</strong>.",
+      "Valitse <strong>Tallenna rooli</strong>.",
+      "Ennen ensimmäisen palkkajakson aloittamista avaa <strong>Talousasetukset</strong> › <strong>Palkat</strong> ja kytke pois <strong>Toisen henkilön on hyväksyttävä</strong>."
+    ],
+    "after": [
+      "Kun asetus on päällä, palkkajakson valmistellut henkilö ei voi hyväksyä sitä. Asetuksen muuttaminen ei muuta jo olemassa olevia jaksoja."
+    ]
+  },
+  "people": {
+    "title": "Lisää maksettavat henkilöt",
+    "steps": [
+      "Avaa kohdassa <strong>Talous</strong> <strong>Palkan saajat</strong> ja valitse <strong>Lisää henkilö</strong>.",
+      "Valitse työnantaja, kirjoita <strong>Palkkanumero</strong> ja <strong>Nimi palkkalaskelmissa</strong>. Halutessasi käytä <strong>Linkitä tiimin jäsen (valinnainen)</strong>, jotta henkilö voi kirjautua ja nähdä omat tietonsa. Valitse <strong>Lisää henkilö</strong>.",
+      "Avaa henkilön sivu ja valitse <strong>Vaihda palkka tai sopimus</strong>. Kirjoita päivä, jolloin ehdot alkavat, työnimike, maa, valuutta, <strong>Palkan maksutiheys</strong>, <strong>Peruspalkka palkkajaksoa kohden</strong> ja syy, ja valitse sitten <strong>Tallenna sopimusehdot</strong>."
+    ],
+    "after": [
+      "Voit korjata palkkalaskelman nimen myöhemmin valitsemalla <strong>Muokkaa palkkalaskelman nimeä</strong> ja antamalla syyn. Jo annetut palkkalaskelmat säilyttävät nimen, jolla ne annettiin.",
+      "Linkitetty jäsen näkee palkkalaskelmat, jotka on vahvistettu linkityksen aikana. <strong>Vaihda tiimin jäsen</strong> muuttaa linkityksen, ja linkityksen poistaminen päättää hänen käyttöoikeutensa."
+    ]
+  },
+  "payRuns": {
+    "title": "Palkanlaskenta",
+    "steps": [
+      "Valitse kohdassa <strong>Palkat</strong> <strong>Aloita palkkajakso</strong> ja valitse työnantaja. Tarkista ehdotetut viikko- tai kuukausipäivät, muuta jakson ja <strong>Palkanmaksupäivän</strong> päivämäärä tarvittaessa ja valitse valuutta. Brittiläisessä palkanlaskennassa tarkista myös <strong>Palkan maksupäivä verotusta varten</strong>, jota käytetään PAYE-verotuksessa.",
+      "Avaa jokainen henkilö ja kirjaa hänen palkkansa. Valitse <strong>Syötä summat käsin</strong> ja kerro, mistä luvut ovat peräisin. Käytä <strong>Laske palkka</strong> -toimintoa, kun Nessie voi laskea summan, tai tuo summat tiedostosta. Käyttääksesi säännöllistä erää valitse <strong>Lisää säännöllinen palkkaerä</strong> ja syötä sen summa.",
+      "Avaa <strong>Mitä muuttui</strong> vertaillaksesi saatuja palkkoja samaan työnantajaan ja valuuttaan kuuluvaan edelliseen valmiiseen jaksoon, ja <strong>Yhteissummat</strong> osastokohtaisille välisummille. Näet vain ne henkilöt ja summat, joihin sinulla on käyttöoikeus.",
+      "Ennen hyväksyntää lisää kaikki oikeutetut henkilöt tai jätä heidät pois syyn kanssa: <strong>Ei saa palkkaa tältä jaksolta</strong> tai <strong>Maksetaan myöhemmin</strong>, ja lisäksi muistiinpano.",
+      "Valitse <strong>Hyväksy palkkajakso</strong> ja vahvista, että tarkistit summat.",
+      "Valitse <strong>Viimeistele ja anna palkkalaskelmat</strong>. Tämä lukitsee luvut ja antaa palkkalaskelmat."
+    ],
+    "after": [
+      "Palkkasivun välilehti <strong>Vaatii huomiota</strong> listaa jaksot, jotka odottavat hyväksyntääsi, hyväksytyt jaksot, jotka voi viimeistellä, ja henkilöt, joiden tiedot puuttuvat.",
+      "Lykättyä palkkaa varten avaa alkuperäisen jakson seuranta kohdasta <strong>Vaatii huomiota</strong>. Jos palkkalaskelma kattaa jo päällekkäiset päivät, tarkista se ja valitse sitten <strong>Syötä jäljellä oleva palkka</strong> tai <strong>Vahvista, että palkkalaskelmat kattavat kaiken palkan</strong> ja kirjaa syy."
+    ]
+  },
+  "time": {
+    "title": "Kirjaa työtunnit ja poissaolot",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Aika ja poissaolot</strong> ja valitse <strong>Palkkakausi</strong> ja henkilö.",
+      "Syötä jokaiselle päivälle normaalit tunnit, mahdolliset ylityötunnit tai poissaolo ja valitse <strong>Tallenna päivä</strong>. Aseta tuntipalkat kohdasta <strong>Tuntipalkat ja aika</strong> henkilön sopimuksella.",
+      "Tarkista merkinnät ja valitse <strong>Hyväksy tunnit palkkaan</strong>."
+    ],
+    "after": [
+      "Kirjataksesi oman aikasi avaa <strong>Talous</strong> › <strong>Oma palkka ja kulut</strong> › <strong>Aika ja poissaolot</strong> ja valitse <strong>Vahvista omat tuntini</strong>, kun ne ovat valmiit. Välilehti näkyy, kun sinulle on palkkakausi.",
+      "Palkkajakson käyttämä palkkakausi on lukittu.",
+      "Tuntien lataamiseksi tiedostosta valitse <strong>Tuo tunnit</strong> ja seuraa <import>tuonnin vaiheita alla</import>. Sovita palkkanumero, päivämäärä ja tunnit yhteen ja nimeä jokainen ylityötuntisarake sovitun tuntihinnan mukaan."
+    ]
+  },
+  "import": {
+    "title": "Tuo henkilöt, tunnit tai palkkasummat",
+    "text": [
+      "Liitä solut tai valitse UTF-8-muotoinen CSV, TSV tai yhden taulukon XLSX-tiedosto, jossa on sarakeotsikot. Tiedostossa voi olla enintään 200 riviä, 32 saraketta ja 256 KiB. Tallenna kaavat ensin arvoina."
+    ],
+    "steps": [
+      "Henkilöitä ja sopimuksia varten avaa <strong>Palkan saajat</strong> ja valitse <strong>Tuo henkilöt</strong>. Palkkaohjelmistosi summia varten avaa luonnoksena oleva palkkajakso ja valitse <strong>Tuo summat</strong>.",
+      "Valitse tiedosto tai liitä solut, valitse <strong>Yhdistä sarakkeet</strong> ja määritä, mitä kukin sarake sisältää.",
+      "Valitse <strong>Tarkista</strong>, korjaa tai ohita Nessien merkitsemät rivit ja valitse <strong>Tuo</strong>. Riviltä, joka luo uuden henkilön, voit linkittää nykyisen tiimin jäsenen."
+    ],
+    "after": [
+      "<strong>Aiemmat tuonnit</strong> säilyttää alkuperäiset tiedostot. Voit perua henkilötuonnin, kun mikään ei käytä sen tietueita. Jakson historia listaa sen summa- ja tuntituonnit. Valitse <strong>Peru tämä tuonti</strong>, kun tuodut merkinnät ovat muuttumattomia ja jakso on yhä luonnos."
+    ]
+  },
+  "corrections": {
+    "title": "Korjaa virhe",
+    "text": [
+      "Valitse sen mukaan, mikä oli väärin: sopimusehdot tai valmiin jakson luvut."
+    ],
+    "steps": [
+      "Jos ehdot ovat väärin, avaa henkilö kohdassa <strong>Palkan saajat</strong> ja valitse <strong>Korjaa virhe</strong>. Valitse versio, syötä oikeat tiedot ja anna syy. Nessie listaa lukitut palkkajaksot, jotka käyttivät vanhoja ehtoja. Valmiille jaksolle valitse <strong>Valmistele korjaus</strong>.",
+      "Väärien lukujen kohdalla avaa valmis jakso, valitse <strong>Korjaa tämä jakso</strong>, anna syy ja valitse <strong>Luo korjaus</strong>.",
+      "Kirjoita korjausluonnokseen vain ero. Vähennä riviä negatiivisella summalla. Hyväksy ja viimeistele se sitten kuten mikä tahansa jakso."
+    ],
+    "after": [
+      "Alkuperäiset palkkalaskelmat pysyvät annettuina sellaisina kuin ne annettiin. Valitse <strong>Muuttui päivästä lähtien</strong> eikä <strong>Korjaa virhe</strong>, kun ehdot ovat muuttuneet eivätkä ne olleet vääriä."
+    ]
+  },
+  "payments": {
+    "title": "Kirjaa, kuka on maksettu",
+    "text": [
+      "Maksa ensin omasta pankistasi. Nessie ei lähetä rahaa."
+    ],
+    "steps": [
+      "Avaa valmis jakso ja välilehti <strong>Maksut</strong>. Valitse <strong>Lataa maksulista</strong>, jos tarvitset sen pankkiisi.",
+      "Valitse <strong>Merkitse maksetuksi</strong> ja poista valinta niiltä, joille et ole vielä maksanut.",
+      "Kirjoita päivämäärä, nimi käyttämällesi tilille ja maksun viite, jos sinulla on sellainen, ja valitse <strong>Tallenna maksutieto</strong>. Älä kirjoita koko tilinumeroita näihin kenttiin."
+    ],
+    "after": [
+      "Kirjauksen voi peruuttaa valitsemalla <strong>Peru ”Merkitty maksetuksi”</strong> ja antamalla syyn. Alkuperäinen säilyy kohdassa <strong>Maksuhistoria</strong>. Maksupäivä käyttää Talous-kirjan raportoinnin aikavyöhykettä, joka on UTC, kunnes se asetetaan. Viranomaisille maksettavia veroja ja vakuutusmaksuja ei kirjata tähän."
+    ]
+  },
+  "payslips": {
+    "title": "Löydä omat palkkakuitit",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Oma palkka ja kulut</strong> › <strong>Palkkalaskelmat</strong>.",
+      "Kohdassa <strong>Vahvista, että olet sinä</strong> valitse <strong>Lähetä koodi</strong> ja kirjoita kirjautumispalvelusi kuusinumeroinen koodi sekä todennussovelluksen koodi, jos sitä pyydetään.",
+      "Avaa palkkajakso nähdäksesi palkkalaskelman tai valitse <strong>Lataa palkkalaskelma</strong>."
+    ],
+    "after": [
+      "Välilehti ilmestyy, kun sinulle on annettu kirjautumiseesi linkitettyjä palkkalaskelmia. Palkkahenkilöstö voi avata muiden palkkalaskelmat valmiista jaksosta, mutta omansa avaat täällä."
+    ]
+  },
+  "myDetails": {
+    "title": "Tarkista palkkatietosi",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Oma palkka ja kulut</strong> › <strong>Omat tiedot</strong> ja vahvista henkilöllisyytesi.",
+      "Ilmoittaaksesi muutoksesta valitse <strong>Kerro palkanlaskennalle muutoksesta</strong>, valitse <strong>Nimi palkkalaskelmissa</strong>, <strong>Vero tai vakuutus</strong> tai <strong>Jokin muu</strong>, kerro, minkä pitäisi olla, lisää päivämäärä, jos tiedät sen, ja valitse <strong>Lähetä palkanlaskennalle</strong>.",
+      "Seuraa tulosta kohdassa <strong>Muutospyynnöt</strong>. Voit <strong>Peruuttaa</strong> pyynnön, kun se odottaa."
+    ],
+    "after": [
+      "Vain palkanlaskentatiimisi voi lukea pyynnön. Pankki- tai osoitemuutoksissa ota yhteyttä palkanlaskentaan tavallista turvallista kanavaasi käyttäen. Palkanlaskennan henkilöstö tarkistaa pyynnöt kohdassa <strong>Palkan saajat</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Mitä Nessie laskee kullekin maalle",
+    "text": [
+      "Voit aina syöttää palkkaohjelmistosi toimittajan luvut. Nessiellä on myös laskentasäännöt kaikille 27 EU-maalle ja Isolle-Britannialle, mutta jokainen kattaa yhden kapean, yleisen tapauksen vuodelle 2026 (Isossa-Britanniassa verovuodelle 2026–27). Se, että maa on listalla, ei tarkoita, että työntekijäsi sopii siihen.",
+      "Laskenta vaatii koko kalenterikuukauden tai Irlannissa ja Isossa-Britanniassa koko viikon sekä peruspalkan, joka on maksun koko bruttokäteispalkka. Useat maat vaativat lisäksi, että palkanmaksupäivä osuu työskentelykuukaudelle. Ison-Britannian säännöt ottavat huomioon viikko- tai kuukausipalkan henkilöille, jotka eivät ole johtajia, ja jättävät pois eläkkeet, lainat ja epäsäännölliset maksut. Saksan säännöt kattavat Baijerin, veroluokan I ja yhden sairausvakuutusyhtiön."
+    ],
+    "steps": [
+      "Avaa henkilön sivulla <strong>Vero- ja vakuutustiedot</strong>, vastaa hänen maansa kysymyksiin, kerro, mistä tiedot ovat peräisin, ja valitse <strong>Tallenna tiedot</strong>.",
+      "Avaa luonnosjakson kohdalla henkilö ja valitse kohdasta <strong>Laske palkka</strong> <strong>Esikatsele laskelma</strong>.",
+      "Tarkista luvut ja valitse <strong>Käytä näitä summia</strong>. Jos Nessie ei voi laskea, se kertoo syyn tai listaa puuttuvat tiedot. Syötä toimittajan luvut käsin."
+    ],
+    "after": [
+      "Tarkista lasketut luvut ennen hyväksymistä. Osa säännöistä koskee vain osaa vuodesta 2026. Korjausjaksolla laskentaa ei tarjota. Nessie ei lähetä ilmoituksia eikä maksa veroviranomaisille."
+    ]
+  },
+  "papers": {
+    "title": "Anna tilitoimistolle työpaperit",
+    "text": [
+      "Palkanlaskennan johtaja tai tilitoimisto, jolla on rajoittamaton palkkojen vientioikeus, voi käyttää valmiin jakson kohdalla painiketta <strong>Lataa tilitoimistolle</strong> tai <strong>Lataa jakson ZIP</strong>. Jos lataus sisältää omat palkkasi, vahvista ensin henkilöllisyytesi. Koko kuukaudelle käytä kuukauden lopetuksen sivun painiketta <strong>Lataa palkanlaskennan työpaperit</strong>: katso <ledger>Pääkirja, raportit ja kuukauden lopetus</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Luonnos",
+        "meaning": "Jaksoa valmistellaan, ja sen luvut voivat yhä muuttua."
+      },
+      {
+        "term": "Hyväksytty",
+        "meaning": "Hyväksyjä on hyväksynyt jakson. Se odottaa viimeistelyä."
+      },
+      {
+        "term": "Päättynyt",
+        "meaning": "Palkkalaskelmat on annettu, ja luvut on lukittu."
+      },
+      {
+        "term": "Tarvitsee tietoja",
+        "meaning": "Henkilöltä puuttuu ehtoja tai summia."
+      },
+      {
+        "term": "Syötetty käsin",
+        "meaning": "Henkilö kirjoitti luvut."
+      },
+      {
+        "term": "Nessien laskema",
+        "meaning": "Nessie laski luvut maan sääntöjen mukaan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Palkanlaskenta kuuluu valitulle tiimille. Jokaisella tiimillä on omat työnantajansa, henkilönsä ja jaksonsa.",
+      "Nessie ei siirrä rahaa, lähetä ilmoituksia eikä toimita mitään viranomaiselle.",
+      "Palkkakirjanpidon säilyttäminen niin kauan kuin laki vaatii, on sinun vastuullasi. Kysy tilitoimistoltasi, kuinka kauan se on."
+    ]
+  }
+}

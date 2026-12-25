@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Na svojem Macu ali računalniku z Windows boste z Ollamo zagnali majhen model, ga izbrali za enega zasebnega agenta in preverili, ali je odgovor napisal vaš računalnik. Nessie še vedno pošlje zahtevo, zato to, kar agent za to potrebuje prebrati, potuje do vašega računalnika."
+    ],
+    "items": [
+      "Računalnik, že povezan z vašo ekipo prek Nessie Computer, vklopljen. Glejte <firstComputer>Povežite Nessie Computer</firstComputer>.",
+      "Dovolj prostega prostora na disku in pomnilnika za model. Primer, <code>qwen3:8b</code>, je prenos velikosti približno 5 GB.",
+      "Zasebni agent. Ta vadnica ga imenuje <strong>Pomočnik kavarne</strong>. Če ga želite narediti, glejte <firstAgent>Ustvarite prvega agenta</firstAgent>.",
+      "Umetna inteligenca na računalnikih ljudi je v vaši organizaciji dovoljena. Lastnik organizacije ali skrbnik jo vklopi enkrat: glejte <allow>Dovoli umetno inteligenco na računalnikih ljudi</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Zaženite model",
+    "steps": [
+      "Na povezanem računalniku namestite Ollamo s <ollama>strani za prenos Ollame</ollama> in jo odprite. Ollama nato deluje v ozadju.",
+      "Odprite Terminal na Macu ali PowerShell v sistemu Windows, vnesite <code>ollama pull qwen3:8b</code> in pritisnite Enter. Model se prenese, ukaz pa ob koncu javi, da je uspel."
+    ]
+  },
+  "offer": {
+    "title": "2. Preverite, ali ga Nessie Computer vidi",
+    "steps": [
+      "Odprite Nessie Computer, na vrhu izberite svojo ekipo in odprite zavihek <strong>UI</strong>.",
+      "Pod <strong>Strežniki modelov</strong> poiščite <strong>Ollama</strong>. Prikazuje <strong>Na spletu</strong>, naslov na tem računalniku in <code>qwen3:8b</code>. Dodajati je ne rabite: Nessie Computer najde Ollamo na njenih običajnih vratih."
+    ],
+    "after": [
+      "Če model manjka, pritisnite <strong>Preveri povezave</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Izberite ga za enega agenta",
+    "steps": [
+      "V Nessie odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moji</strong> in izberite <strong>Pomočnik kavarne</strong>. Stran agenta se odpre na zavihku <strong>O agentu</strong>.",
+      "Pod <strong>Model</strong> odprite polje za model in vpišite <code>qwen3</code>. Model se prikaže pod <strong>Vaši računalniki</strong>.",
+      "Izberite ga. Izbira se takoj shrani in spremeni se samo ta agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Pogovorite se z agentom",
+    "steps": [
+      "Na strani agenta pritisnite <strong>Odpri pogovor</strong>. Zelena pika ob imenu agenta na vrhu pokaže <strong>Lokalni model na spletu</strong>, ko nanjo postavite kazalec.",
+      "Vpišite „Napišite kratek napis na tablo za današnjo korenčkovo torto, 3 £ za kos.“ in ga pošljite. Agent odgovori. Prvi odgovor lahko traja dlje, medtem ko se model naloži."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Takoj po odgovoru v istem oknu terminala vpišite <code>ollama ps</code>. Prikaže <code>qwen3:8b</code> kot naložen, ker ga je vaš računalnik pravkar zagnal. Agent, nastavljen na model na vašem računalniku, se nikoli ne vrne k modelu v oblaku, zato je odgovor prišel od tam."
+    ],
+    "items": [
+      "Modela ni pod <strong>Vaši računalniki</strong>. Preverite, ali je računalnik vklopljen z Nessie Computer in odprto Ollamo ter ali je umetna inteligenca na računalnikih ljudi dovoljena. Nato na zavihku <strong>UI</strong> pritisnite <strong>Preveri povezave</strong> in ponovno naložite stran agenta.",
+      "Odgovor ne pride, pika ob imenu agenta pa postane rdeča, ko nanjo postavite kazalec, pa piše <strong>Lokalni model ni na spletu</strong>. Odprite Ollamo in Nessie Computer na tem računalniku ter glejte <words>Kaj pomenijo besede</words>."
+    ]
+  },
+  "next": {
+    "title": "Kaj sledi",
+    "items": [
+      "<share>Omogočite ekipi uporabo modela</share>.",
+      "<server>Povežite drug strežnik modelov</server>.",
+      "<models>Primerjajte modele in pazite na stroške</models>."
+    ]
+  }
+}

@@ -36,10 +36,25 @@
       "steps": [
         "Viršutinėje juostoje atidarykite <strong>Paieška</strong> ir įveskite bent du simbolius.",
         "Pasirinkite <strong>Visas tekstas</strong>, kad ieškotumėte įvestų žodžių, arba <strong>Semantinė</strong>, kad, jei galima, įtrauktumėte pagal reikšmę sutampančius rezultatus.",
-        "Iš <strong>Žinių</strong> rezultatų atidarykite dokumentą. Paieška naudoja pasirinktą komandą ir jūsų prieigą."
+        "Atidarykite dokumentą iš rezultatų <strong>Dokumentai</strong>. Paieška naudoja pasirinktą komandą ir jūsų prieigą."
       ],
       "after": [
-        "Jei įkeltas failas nerodomas rezultatuose, dešiniuoju pelės mygtuku spustelėkite jo eilutę ir atidarykite <strong>Gauti informaciją</strong>. <strong>Ieškomas</strong> parodo, ar Nessie jį indeksavo, arba kodėl to padaryti nepavyko."
+        "Jei įkeltas failas nerodomas rezultatuose, atidarykite <getInfo>Gauti informaciją</getInfo>, kad pamatytumėte, ar Nessie jį indeksavo, ar kodėl to padaryti nepavyko."
+      ]
+    },
+    "getInfo": {
+      "title": "Sužinokite, kas gali matyti failą ir ar jį randa paieška",
+      "steps": [
+        "Spustelėkite dešiniuoju pelės mygtuku dokumentą, failą, aplanką ar erdvę ir pasirinkite <strong>Gauti informaciją</strong>, arba pažymėkite jį ir paspauskite Ctrl+I (Mac kompiuteryje Cmd+I).",
+        "Perskaitykite informaciją. Paspauskite kelią šalia <strong>Kur</strong>, kad patektumėte į tą aplanką, arba paspauskite <strong>Bendrinti</strong>, kad pakeistumėte, kas turi prieigą."
+      ],
+      "items": [
+        "<strong>Tipas</strong>, <strong>Dydis</strong>, <strong>Sukurta</strong> ir <strong>Pakeista</strong> apibūdina elementą. Aplankas taip pat rodo, ką jis <strong>Turi viduje</strong>.",
+        "<strong>Diske</strong> atsiranda, kai elementas užima daugiau vietos nei jo dydis, pavyzdžiui todėl, kad saugomos ankstesnės versijos.",
+        "<strong>Bendrinimas</strong> paprastais žodžiais pasako, kas gali jį matyti.",
+        "<strong>Paieška</strong> rodo <strong>Ieškomas</strong>, <strong>Indeksuojama…</strong> arba <strong>Ruošiama paieška…</strong>. Aplankui suskaičiuojama, kas ieškoma, kas dar indeksuojama ir kas neindeksuota.",
+        "<strong>Indeksavimas nepavyko</strong> reiškia, kad Nessie negalėjo jo perskaityti. Paspauskite <strong>Bandyti dar kartą</strong> arba pasirinkite <strong>Bandyti indeksuoti dar kartą</strong> iš elemento meniu, jei galite jį redaguoti.",
+        "<strong>Neindeksuota</strong> nurodo priežastį: dokumentas vis dar juodraštis, failo tipas negali būti ieškomas, jis didesnis nei 128 MiB, jame nerasta teksto arba skaičiuoklė dar neturi išsaugotos versijos."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Rašykite ir skelbkite dokumentą",
       "steps": [
         "Atidarykite dokumentą ir paspauskite <strong>Redaguoti</strong>.",
-        "Rašykite. Antraštės, sąrašai, lentelės, nuorodos ir paveikslėliai veikia, o pakeitimai išsaugomi rašant.",
+        "Rašykite. Jau esančiame dokumente pakeitimai išsaugomi, kai rašote.",
         "Paspauskite <strong>Skelbti</strong>, kai jis paruoštas kitiems, arba palikite kaip juodraštį. Paspauskite <strong>Atlikta</strong>, kad baigtumėte redaguoti."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Juodraščiai.</strong> Dokumentas, pažymėtas <strong>Juodraštis</strong>, dar nepaskelbtas. Paieška jį randa tik tada, kai jis paskelbtas. Iki paskelbimo pakeitimai išsaugomi tame pačiame juodraštyje.",
         "<strong>Žymos.</strong> Rašykite žymas po tekstu; kablelis ar tarpas paverčia kiekvieną į žymą, pagal kurią galima rasti dokumentus.",
         "<strong>Nuorodos tarp dokumentų.</strong> Įveskite <strong>[[</strong> ir kito dokumento pavadinimo pradžią, kad susietumėte jį. Jei jo dar nėra, „Nessie“ siūlo jį sukurti. Dokumentas išvardija dokumentus, kurie į jį veda, skiltyje <strong>Nuoroda iš</strong>.",
-        "<strong>Priedai.</strong> <strong>Pridėti priedą</strong> dokumento apačioje prideda failą prie jo, neįdedant jo į aplanką.",
-        "<strong>Asistentas.</strong> Mygtukas <strong>Asistentas</strong> viršuje dešinėje atveria agentą šalia dokumento. Jis skaito dokumentą, kuriame esate, ir gali jį redaguoti už jus, per tą patį Redaguoti ir išsaugojimą, kurį naudojate jūs."
+        "<strong>Puslapio asistentas.</strong> Mygtukas <strong>Puslapio asistentas</strong> viršuje dešinėje atidaro agentą šalia dokumento. Jis skaito dokumentą, kuriame esate, ir gali jį redaguoti už jus, naudodamas tuos pačius Redaguoti ir išsaugoti veiksmus, kuriuos naudojate jūs."
+      ]
+    },
+    "format": {
+      "title": "Formatuokite tekstą",
+      "text": [
+        "Juostoje virš teksto yra <strong>Paryškinti</strong>, <strong>Kursyvas</strong>, <strong>1 antraštė</strong>, <strong>2 antraštė</strong>, <strong>Sąrašas su ženklais</strong>, <strong>Numeruotas sąrašas</strong>, <strong>Citata</strong>, <strong>Įterptas kodas</strong>, <strong>Kodo blokas</strong>, <strong>Susieti</strong> ir <strong>Susieti dokumentą</strong>."
+      ],
+      "items": [
+        "Norėdami pridėti interneto nuorodą, pažymėkite žodžius, paspauskite <strong>Susieti</strong>, įveskite adresą ir paspauskite Enter. Tuščias adresas nuorodą pašalina.",
+        "Juostoje nėra mygtuko lentelėms ar paveikslėliams. Dokumente jau esančios lentelės ir paveikslėliai rodomi su ja.",
+        "Naujas dokumentas neišsaugomas, kol nepaspausite <strong>Paskelbti</strong> ar <strong>Išsaugoti kaip juodraštį</strong>. Galite pridėti pakeitimo komentarą, kad nurodytumėte, kas pakeista.",
+        "Išsaugotame dokumente <strong>Daugiau dokumento veiksmų</strong> → <strong>Pavadinti šią versiją…</strong> suteikia dabartiniam tekstui pavadinimą."
+      ]
+    },
+    "attachments": {
+      "title": "Pridėkite failą prie dokumento",
+      "steps": [
+        "Atidarykite dokumentą.",
+        "Paspauskite <strong>Pridėti priedą</strong> ir pasirinkite vieną failą.",
+        "Failas išvardytas skiltyje <strong>Priedai</strong>, po tekstu, su prikabintų failų skaičiumi."
+      ],
+      "items": [
+        "Perjunkite tarp <strong>Sąrašo rodinio</strong> ir <strong>Tinklelio rodinio</strong>. Iš sąrašo atidarykite peržiūrą, atsisiųskite failą ar jį ištrinkite. Ištrynimas pirmiausia klausia.",
+        "Kai dokumentas jau turi priedą, galite į sąrašą vilkti ir kitą failą.",
+        "Priedas priklauso dokumentui. Aplanke jis nerodomas. Pridėti ir ištrinti reikia leidimo redaguoti."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Peržiūros.</strong> PDF failai, vaizdai, vaizdo įrašai, garsas ir tekstiniai failai atidaromi Dokumentuose. Kiti Office failai, knygos ir ilgi failai atidaromi kaip ieškoma tekstinė peržiūra; norėdami matyti pradinį išdėstymą, atsisiųskite failą.",
         "<strong>Word dokumentai.</strong> Įkelkite .docx failą, kad jo tekstas ir pagrindinė struktūra būtų importuoti į redaguojamą Nessie dokumentą. Formatavimas gali skirtis. Originalų failą galėsite atsisiųsti net ir redagavę dokumentą.",
         "<strong>Spreadsheet failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa spreadsheet, kurį galite redaguoti čia. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Tekstiniai failai.</strong> Markdown, HTML ir paprasto teksto failus galima redaguoti vietoje su <strong>Redaguoti Markdown</strong>, <strong>Redaguoti HTML</strong> ar <strong>Redaguoti tekstinį failą</strong>.",
+        "<strong>Tekstiniai failai.</strong> Atidarykite Markdown failą ir paspauskite <strong>Redaguoti</strong>, kad jį pakeistumėte. HTML failas atsidaro su savo kodu ir puslapiu, aprašytais skiltyje <websiteCode>puslapio kodas</websiteCode>.",
         "<strong>Failo nauja versija.</strong> Jei redaguojate failą kitoje programoje, failo meniu pasirinkite <strong>Įkelti naują versiją…</strong> ir pasirinkite pakeistą failą. Jo nuoroda ir versijų istorija lieka kartu.",
         "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>View archive contents</strong>. <strong>Unarchive</strong> įdeda juos į naują aplanką šalia jo. ZIP failą galite pasilikti ir atsisiųsti vėliau. Išskleidus turinį, originalus archyvas lieka vietoje."
+      ]
+    },
+    "longFile": {
+      "title": "Ieškokite ilgame faile",
+      "text": [
+        "Knygos, ilgi failai ir Office failai, kurie nebuvo importuoti, atsidaro kaip <strong>Skaitoma peržiūra</strong>: failo tekstas, padalytas į dalis."
+      ],
+      "steps": [
+        "Įveskite <strong>Ieškoti šiame faile</strong> ir paspauskite <strong>Ieškoti</strong>.",
+        "Paspauskite <strong>Atidaryti dalį</strong> šalia atitikmens, kad atvertumėte tą dalį, arba įveskite numerį laukelyje <strong>Dalis</strong> ir paspauskite <strong>Eiti</strong>."
+      ],
+      "after": [
+        "Jei Nessie nepavyko paruošti peržiūros, paspauskite <strong>Bandyti paruošti dar kartą</strong>. Failas, didesnis nei 128 MiB, peržiūros neturi: atsisiųskite jį."
+      ]
+    },
+    "workbooks": {
+      "title": "Sekite tyrimą Excel faile eilutė po eilutės",
+      "text": [
+        "Įkėlus .xlsx failą su <strong>Įkelti…</strong>, jis tampa skaičiuokle. Excel failas, kuris vis dar yra failas, pavyzdžiui išsaugotas iš pokalbio, atsidaro kaip <strong>Sąsiuvinio peržiūra</strong>. Pasirinkite <strong>Lapas</strong> arba įveskite numerį laukelyje <strong>Eiti į eilutę</strong> ir paspauskite <strong>Eiti</strong>. Originalus failas nekeičiamas."
+      ],
+      "steps": [
+        "Paspauskite <strong>Apdoroti eilutes</strong>, kad nustatytumėte paketinę užduotį, kuri apdoroja failą. Žr. <taskSets>paketines užduotis</taskSets>.",
+        "Paspauskite <strong>Susieti eigos skaičiuoklę</strong> ir pasirinkite skaičiuoklę, kurioje agentai įrašo savo tyrimus. Jos pirmajame lape turi būti stulpeliai <strong>Šaltinio eilutė</strong> ir <strong>Tyrimo būsena</strong>, ir jai reikia išsaugotos versijos. Failą redaguoti reikia leidimo.",
+        "Paspauskite <strong>Atnaujinti eigą</strong>, kad perskaitytumėte naujausią išsaugotą versiją. Peržiūra rodo kiekvienos eilutės būseną šalia."
+      ],
+      "items": [
+        "<strong>Šaltinio eilutė</strong> – tai eilutės numeris originaliame Excel faile, skaičiuojant antraštę kaip 1 eilutę.",
+        "<strong>Tyrimo būsena</strong> priima: Nepradėta, Tiriama, Baigta, Dublikatas, Bandyti dar kartą, Užblokuota arba Praleista.",
+        "<strong>Atsisiųsti anotuotą kopiją</strong> išsaugo darbalapio reikšmes su pridėta eiga. Formatavimas, formulės ir kiti darbalapiai lieka originalioje atsisiuntimo versijoje.",
+        "CSV, TSV, SQLite, JSON ar JSONL failas turi <strong>Apdoroti paketine užduotimi</strong> skiltyje <strong>Daugiau failo veiksmų</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Ką daryti, kai saugykla pilna",
+      "text": [
+        "Juosta Dokumentų apačioje rodo, kiek saugyklos panaudojo jūsų organizacija ir, jei nustatyta riba, ribą."
+      ],
+      "items": [
+        "Kai saugykla beveik pilna, įkėlimas įspėja <strong>Tai gali viršyti jūsų saugyklą</strong> ir parodo, kiek liko.",
+        "Failas, kuris netelpa, rodo <strong>Neįkeltas — saugykla pilna</strong>, o už jo laukiantys failai gali rodyti <strong>Praleista — saugykla pilna</strong>. Kopija rodo <strong>Nenukopijuota — saugykla pilna</strong>.",
+        "Norėdami atlaisvinti vietos, ištrinkite įkeltus failus, kurių nebereikia. Jų versijos kartu pašalinamos iš saugyklos. Dokumento archyvavimas palieka tai, ką jis saugo.",
+        "Organizacijos savininkas ar administratorius gali padidinti ribą skiltyje <strong>Administravimas</strong> → <strong>Operacijų naudojimas</strong>, dalyje <strong>Saugyklos kvotos</strong>. Tuščias limitas reiškia neribotą."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Maketai",
       "text": [
         "Maketas — tai paprastas svetainės ar programos eskizas: kas yra kiekviename puslapyje ir kaip puslapiai susieti, kol niekas dar nepasirinko spalvų. Pasirinkite <strong>Naujas</strong> → <strong>Maketas</strong> ir aprašykite jį taip, kaip aprašytumėte svetainę. Puslapiai atsiranda vienas po kito, kai jie braižomi.",
-        "Peržiūroje sekite nuorodas arba pasirinkite puslapį iš šalia esančio sąrašo. <strong>Point & ask</strong>, <strong>Undo</strong> ir <strong>Redo</strong> veikia taip pat kaip svetainėje. <strong>Cards</strong> ir <strong>Lines</strong> pakeičia, kaip maketas braižomas visiems, kurie jį atidaro, o <strong>Fullscreen</strong> parodo puslapį atskirai.",
+        "Sekite nuorodas peržiūroje arba pasirinkite puslapį iš šalia esančio sąrašo. <strong>Point & ask</strong>, <strong>Anuliuoti</strong> ir <strong>Redo</strong> veikia kaip svetainėje. <strong>Cards</strong> ir <strong>Lines</strong> keičia tai, kaip maketas piešiamas visiems, kas jį atidaro, o <strong>Visas ekranas</strong> rodo puslapį atskirai. Siaurame ekrane paspauskite <strong>Failai</strong>, kad atidarytumėte puslapių sąrašą.",
         "Pokalbis privatus jums. Išsaugoti pakeitimai rodomi visiems, galintiems atidaryti maketą."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Kas ką gali matyti",
       "text": [
-        "Tai, kur gyvena dokumentas, nusprendžia, kas gali jį matyti. Atidarykite <strong>Gauti informaciją</strong> arba <strong>Bendrinimas…</strong> jo meniu, kad paprastais žodžiais pamatytumėte atsakymą bet kuriam dokumentui."
+        "Tai, kur gyvena dokumentas, nusprendžia, kas gali jį matyti. Atidarykite <strong>Gauti informaciją</strong> arba <strong>Bendrinti</strong> jo meniu, kad paprastais žodžiais pamatytumėte atsakymą bet kuriam dokumentui."
       ],
       "items": [
         "<strong>Mano dokumentai</strong> — tik jūs, ir visi, su kuriais bendrinate dokumentą.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Bendrinkite dokumentą iš Mano dokumentų",
       "steps": [
-        "Dešiniu pelės mygtuku spustelėkite dokumentą, failą ar aplanką ir pasirinkite <strong>Bendrinimas…</strong>.",
+        "Spustelėkite dešiniuoju pelės mygtuku dokumentą, failą ar aplanką ir pasirinkite <strong>Bendrinti</strong>.",
         "Pasirinkite asmenį skiltyje <strong>Pridėti asmenį…</strong>.",
         "Pasirinkite <strong>Gali peržiūrėti</strong>, kad jis galėtų skaityti ir atsisiųsti, arba <strong>Gali redaguoti</strong>, kad galėtų ir keisti.",
         "Paspauskite <strong>Atlikta</strong>. Jie iš karto mato jį skiltyje <strong>Bendrinami su manimi</strong>; niekam nereikia to patvirtinti."
@@ -216,6 +297,31 @@
       "after": [
         "Kas gali redaguoti jūsų dokumentą, vis tiek negali jo bendrinti, perkelti, skelbti ar ištrinti. Jų pakeitimai išsaugomi kaip versijos jų vardu, o jūs juos paskelbiate. Bendrinamas ir vėliau į aplanką įtrauktas turinys. Bendrinimą tvarkykite dokumento komandoje. Gavėjai mato tik tuos dokumentus ir aplankų pavadinimus, prie kurių turi prieigą. Bendrinami dokumentai nepasirodo kito asmens paieškoje.",
         "Jei bendrinate dokumentą tiesiogiai su kitu asmeniu, jo vardu vykdomas tikslas gali skaityti dokumento tekstą, kol galioja bendrinimas. Gavėjas gali perskaityti išsaugotą atsakymą tikslo pokalbyje, kol dokumentas bendrinamas ir gavėjas turi prieigą prie kitų šaltinių."
+      ]
+    },
+    "removeShared": {
+      "title": "Pašalinkite ką nors iš Bendrinami su manimi",
+      "steps": [
+        "Atidarykite <strong>Bendrinami su manimi</strong> ir spustelėkite elementą dešiniuoju pelės mygtuku.",
+        "Pasirinkite <strong>Pašalinti iš Bendrinami su manimi</strong>."
+      ],
+      "after": [
+        "Tai iš karto nutraukia bendrinimą jums, be papildomo klausimo. Norėdami vėl gauti elementą, paprašykite asmens, kuris jį bendrino, vėl su jumis pasidalinti."
+      ]
+    },
+    "projectRead": {
+      "title": "Leiskite projektui perskaityti paskelbtą versiją",
+      "text": [
+        "Paskelbtą dokumentą projekte galima apriboti asmenims, kurie gali perskaityti tai, iš ko jis sukurtas, pavyzdžiui privatų pokalbį, kurį naudojo agentas. Vien paskelbimas jo neatveria visiems projekto nariams."
+      ],
+      "steps": [
+        "Atidarykite paskelbtą dokumentą.",
+        "Po pavadinimu paspauskite <strong>Leisti … perskaityti šį</strong>, kur įrašytas projekto pavadinimas.",
+        "Perskaitykite rodomą tekstą, tai tiksliai tai, ką matys projektas, ir paspauskite <strong>Bendrinti</strong>."
+      ],
+      "after": [
+        "Tada visi projekto nariai gali perskaityti tą paskelbtą tekstą, o el. laiškų atsakymuose galima jį cituoti, jei tai leidote. Juodraščiai ir failai, iš kurių jis sukurtas, lieka privatūs. Nauja paskelbta versija reikalauja naujos peržiūros.",
+        "Norėdami tai atšaukti, tame pačiame dialoge paspauskite <strong>Nustoti bendrinti</strong>. Reikia galėti valdyti dokumentą ir perskaityti viską, iš ko jis sukurtas."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Bendrinkite dokumentą ar failą su asmeniu, neturinčiu Nessie paskyros. Galite bendrinti komandos ar projekto dokumentą, kurį galite atidaryti ir redaguoti, arba savo dokumentą skiltyje <strong>Mano dokumentai</strong>, jei jūsų komanda leidžia bendrinti nuoroda. Neskelbtini dokumentai ir agento privatūs dokumentai tokiu būdu bendrinti negali."
       ],
       "steps": [
-        "Dokumentuose arba agento failų sąraše spustelėkite failą dešiniuoju pelės mygtuku ir pasirinkite Bendrinti.",
+        "Dokumentuose arba agento failuose spustelėkite failą dešiniuoju pelės mygtuku ir pasirinkite <strong>Bendrinti</strong>.",
         "Apribokite atsisiuntimų skaičių (numatyta trys), nustatykite galiojimo laiką arba suteikite prieigą visiems, turintiems nuorodą, ar vienam gavėjui. Tam gavėjui reikia el. paštu atsiųsto kodo. Nuoroda nustoja galioti praėjus valandai po pirmojo atsisiuntimo.",
-        "Sukurkite nuorodą ir nukopijuokite ją arba išsiųskite el. paštu. Gavėjas atidaro puslapį ir pasirenka Atsisiųsti. Bendrinimą galite sustabdyti tame pačiame lange."
+        "Sukurkite nuorodą, tada ją nukopijuokite arba išsiųskite el. paštu iš dialogo. Gavėjas atidaro puslapį ir pasirenka <strong>Atsisiųsti</strong>. Bendrinti nustoti galite tame pačiame dialoge."
       ],
       "after": [
         "Nuoroda gali rodyti vėlesnes dokumento versijas. Ji nebeatsidaro, jei dokumentas suarchyvuotas, ištrintas arba tapo jautrus. Perkėlus dokumentą į kitą komandą nuoroda atšaukiama.",
-        "Organizacijos savininkas arba administratorius pasirinktoje komandoje gali atidaryti <strong>Sauga</strong> → <strong>Dokumentų bendrinimas</strong>. Ten išjungus nuorodų bendrinimą esamos nuorodos blokuojamos, kol nustatymas išjungtas. Norėdami visam laikui panaikinti konkretų URL, pasirinkite tos nuorodos <strong>Stabdyti bendrinimą</strong>. Dar kartą bendrinant dokumentą sukuriamas naujas URL."
+        "Organizacijos savininkas arba administratorius pasirinktoje komandoje gali atidaryti <strong>Sauga</strong> → <strong>Dokumentų bendrinimas</strong>. Ten išjungus nuorodų bendrinimą esamos nuorodos blokuojamos, kol nustatymas išjungtas. Norėdami visam laikui panaikinti konkretų URL, pasirinkite tos nuorodos <strong>Stabdyti bendrinimą</strong>. Dar kartą bendrinant dokumentą sukuriamas naujas URL.",
+        "Skiltyje <strong>Dokumentų bendrinimas</strong> <strong>Tas pats visoms komandoms</strong> neleidžia komandoms pasirinkti kitaip nei organizacijai. Ten yra ir pasirinktos komandos dokumentų, bendrinamų nuoroda, sąrašas, kiekvienas su <strong>Nustoti bendrinti</strong>."
+      ],
+      "items": [
+        "Rašytas dokumentas taip pat turi jungiklį <strong>Bet kas su nuoroda gali peržiūrėti</strong>, kuris rodo jį kiekvienam, turinčiam adresą, be prisijungimo. Tinklalapio atveju jungiklis yra pirmas, o atsisiuntimo parinktys – skiltyje <strong>Siųsti failą atsisiuntimui</strong>.",
+        "Skaičiuokles, aplankus ir maketus kol kas negalima bendrinti nuoroda. Dialogas tai nurodo ir sako, kada jūsų organizacija išjungė bendrinimą nuoroda.",
+        "Elementas su nuoroda pažymimas <strong>Bendrinama nuoroda</strong> savo aplanke ir skiltyje <strong>Gauti informaciją</strong>.",
+        "Jei nuoroda egzistuoja, bet nebeatsidaro, jungiklis rodo <strong>Palikti šią nuorodą</strong>. Išjunkite jį, kad adresas nebegaliotų.",
+        "Gavėjui paskyros nereikia. Nuorodai, apribotai vienam adresui, jie paspaudžia <strong>Atsiųskite man kodą el. paštu</strong>, įveda <strong>Atsisiuntimo kodas</strong> iš savo gautųjų ir paspaudžia <strong>Atsisiųsti</strong>. Rašytas dokumentas su paveikslėliais atsisiunčiamas kaip ZIP failas."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Pervadinti</strong> (F2) pakeičia jo pavadinimą vietoje.",
         "<strong>Perkelti į…</strong> atveria aplanko pasirinkimo langą. Taip pat galite nutempti elementus ant aplanko. Jei perkėlimas pakeistų, kas jį mato, „Nessie“ praneša, kas jį matys vėliau, ir pirmiausia klausia.",
         "<strong>Ištrinti</strong> vieną dokumentą ar mažą aplanką klausia vieną kartą. Ištrinant aplanką su daugiau turinio arba kelis elementus vienu metu, klausiama antrą kartą, nes tai visiems ištrina viską jame. Ištrynimo atšaukti negalima."
+      ]
+    },
+    "copyItems": {
+      "title": "Kopijuokite dokumentus į kitą aplanką",
+      "text": [
+        "Galite kopijuoti tarp aukščiausio lygio aplankų: Mano dokumentai, projektų aplankai, erdvės ir agentų dokumentai. Viduje vieno iš jų galite perkelti elementus, bet ne kopijuoti."
+      ],
+      "steps": [
+        "Spustelėkite elementą dešiniuoju pelės mygtuku ir pasirinkite <strong>Perkelti į…</strong>, arba iš pradžių pažymėkite kelis.",
+        "Atidarykite kitą aukščiausio lygio aplanką ir pasirinkite, kur elementai turi eiti.",
+        "Perskaitykite, kas ten juos matys, tada paspauskite <strong>Kopijuoti čia</strong>. <strong>Perkelti čia</strong> juos perkelia."
+      ],
+      "items": [
+        "Elementus galite vilkti ir į kitą aplanką – tada pasirodys klausimas <strong>Perkelti čia</strong> arba <strong>Kopijuoti čia</strong>. Numesdami laikykite Alt (Mac kompiuteryje Option), kad iš karto kopijuotumėte. Jei galite tik skaityti originalus, kopijuoti juos galima vilkimu.",
+        "Kopija – tai naujas dokumentas su dabartiniu tekstu, žymomis ir priedais. Ji neturi versijų istorijos, komentarų, pastabų ar bendrinimo. Iš paskelbto dokumento kopijuojamas paskelbtas tekstas.",
+        "Nessie atsisako perkelti, jei tai parodytų apribotą turinį daugiau žmonių, o kai vietos nėra, rodo <strong>Nenukopijuota — saugykla pilna</strong>."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Archyvuokite dokumentą",
+      "steps": [
+        "Atidarykite dokumentą.",
+        "Paspauskite <strong>Daugiau dokumento veiksmų</strong> ir pasirinkite <strong>Archyvuoti dokumentą</strong>.",
+        "Patvirtinkite su <strong>Archyvuoti dokumentą</strong>."
+      ],
+      "after": [
+        "Dokumentas išeina iš savo aplanko, o jo versijų istorija išsaugoma. Dokumentuose nėra mygtuko, kuris jį grąžintų, todėl archyvuokite tik tai, ką jau baigėte. Meniu rodomas, jei galite valdyti dokumentą."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "ZIP faile gali būti iki 500 elementų ir 60 MiB. Jame pateikiamas pasirinkto aplanko, kurį galite skaityti, turinys. Dokumentai pateikiami Markdown arba HTML formatu, spreadsheets – .xlsx, maketai – .wf.zip, o failai – originaliu formatu. Jei pasirinkimas per didelis, atsisiųskite mažesniais paketais."
       ]
     },
+    "keyboard": {
+      "title": "Dirbkite klaviatūra",
+      "text": [
+        "Rodiniuose <strong>Stulpeliai</strong> ir <strong>Sąrašas</strong> pasirinkite elementą ir naudokite šiuos klavišus. Kur parašyta Ctrl, Mac kompiuteryje naudokite Cmd."
+      ],
+      "items": [
+        "Rodyklės Aukštyn ir Žemyn perkelia pažymėjimą, su Shift pažymi intervalą. Home ir End peršoka prie pirmo ir paskutinio elemento.",
+        "Enter atidaro elementą. Rodyklė dešinėn atidaro aplanką, o rodyklė kairėn grįžta atgal.",
+        "Surinkite pavadinimo pradžią, kad peršoktumėte prie jo.",
+        "F2 pervadina, Delete ištrina paklausus, o Escape panaikina pažymėjimą.",
+        "Ctrl+A pažymi viską, Ctrl+I atidaro <strong>Gauti informaciją</strong>, o Ctrl+Shift+N sukuria naują aplanką. Naršyklė gali pasilaikyti Ctrl+Shift+N sau.",
+        "Shift+F10 arba klavišas Menu atidaro elemento meniu."
+      ]
+    },
     "phone": {
       "title": "Jūsų telefone",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Naują dokumentą sukurkite mygtuku +. Meniu kuria aplankus, skaičiuokles, lenteles ir karkasinius eskizus, importuoja skaičiuoklę ir įkelia failus.",
-        "Palieskite eilutę, kad joje rašytumėte. Virš jos esantys mygtukai formatuoja pažymėtus žodžius arba tai, ką rašysite toliau. Galite publikuoti dokumentus ir pavadinti versijas. Neišsaugoti žodžiai lieka telefone. Dokumentas, kurio turinio programėlė negali redaguoti, atveriamas tik peržiūrėti.",
+        "Bakstelėkite eilutę, kad joje rašytumėte. Mygtukai virš jos formatuoja pažymėtus žodžius arba tai, ką įvesite toliau, o redaktorius siūlo ir <strong>Užduočių sąrašas</strong>, <strong>Skirtukas</strong>, <strong>Lentelė</strong>, <strong>Pabraukti</strong> ir <strong>Perbraukti</strong>. Dokumentus galite skelbti ir pervadinti versijas.",
         "Programėlėse skaičiuokles galima kurti, importuoti ir redaguoti. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
         "Tekstinius failus galima redaguoti. Garsas ir vaizdo įrašai leidžiami paties failo puslapyje. PDF ir paveikslai atveriami telefono peržiūros programoje. HTML failas turi <strong>Preview</strong> ir <strong>Code</strong>, o tai, ką pakeičiate Code rodinyje, išsaugoma savaime. Programėlė puslapį nupiešia pati ir niekada nevykdo jo scenarijų, todėl naršyklėje jis gali atrodyti kitaip; kad atvertumėte jį ten, paspauskite <strong>Atsisiųsti</strong> ir išsaugokite failą. SVG failai taip pat nupiešiami, o karkasiniai eskizai atsidaro su veikiančiais puslapiais ir nuorodomis. Palieskite SVG failą, kad priartintumėte.",
         "<strong>Redaguoti su agentu</strong> prie karkasinio eskizo ar HTML failo atveria pokalbį su agentu, galinčiu jį pakeisti. Pokalbis privatus jums. Visi, galintys atverti failą, mato tai, kas išsaugota. Visa kita yra meniu <strong>Daugiau</strong>, skiltyje <strong>Išsami informacija</strong>: versijos, komentarai, bendrinimas, o karkasiniam eskizui – <strong>Cards</strong> arba <strong>Lines</strong>.",
         "Norėdami pridėti pastabą, palieskite ir palaikykite, kad pažymėtumėte žodžius pastraipoje, tada palieskite <strong>Pridėti pastabą</strong>. Palieskite pažymėtą ištrauką, kad perskaitytumėte jos pastabą ir atsakytumėte. Jei pažymėta sritis peržengia eilutės lūžį, pastaba priskiriama prieš jį esantiems žodžiams. Kodo bloke žodžių pastabai pažymėti negalima.",
-        "<strong>Versijų istorija</strong> rodo vieną tekstą, o ne du stulpelius. Pašalinti žodžiai pažymėti minuso ženklu ir perbraukti. Pridėti žodžiai pažymėti pliuso ženklu ir pabraukti."
+        "<strong>Versijų istorija</strong> rodo vieną tekstą, o ne du stulpelius. Pašalinti žodžiai pažymėti minuso ženklu ir perbraukti. Pridėti žodžiai pažymėti pliuso ženklu ir pabraukti.",
+        "Dokumentas su turiniu, kurio programa negali išsaugoti, atsidaro skaitymui. <strong>Vis tiek redaguoti</strong> pirmiausia klausia, nes išsaugojimas pašalina tai, ko redaktorius negali išlaikyti.",
+        "Žodžiai, kurie neišsaugoti, lieka telefone. Jie rodomi kaip <strong>Neįrašyti žodžiai šiame įrenginyje</strong>, kur <strong>Atkurti mano žodžius</strong> juos grąžina.",
+        "Elemento meniu yra <strong>Perkelti arba kopijuoti</strong>. <strong>Bendrinti</strong> apima viešas ir atsisiuntimo nuorodas, o paskelbtas projekto dokumentas siūlo <strong>Leisti projektui perskaityti šį</strong>.",
+        "Excel failas turi <strong>Sąsiuvinio peržiūra</strong>, <strong>Apdoroti eilutes</strong> ir susietą eigos skaičiuoklę."
+      ]
+    },
+    "ownWindow": {
+      "title": "Atidarykite dokumentą atskirame lange",
+      "text": [
+        "<desktop>Nessie darbalaukio programoje</desktop> atidarius dokumentą ar failą, jis gauna atskirą langą, pavadintą savo pavadinimu. Jame yra tie patys priedai, versijų istorija, komentarai ir redaktorius, tik be šoninės juostos. Naršyklėje dokumentai atsidaro šalia jūsų aplankų."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Išsaugotos versijos ir sukūrimas lieka, kol dokumentas egzistuoja. Pervadinimai, perkėlimai, archyvavimai ir paskelbimai saugomi 31 dieną, o sąrašas nurodo, nuo kurios datos gali atsakyti. Sutrumpintas sąrašas tai pasako; jis niekada neatrodo išsamus."
       ]
     },
+    "research": {
+      "title": "Tyrimas su DeepWater",
+      "text": [
+        "DeepWater tiria klausimą ir parašo ataskaitą, kurią galite atidaryti Dokumentuose. Pradėkite ją su <strong>Tyrimas</strong> šalia žinutės lauko pokalbyje arba skiltyje <strong>Docs</strong>. Žr. <deepwater>Tyrimas su DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agentai ir dokumentai",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Žiūrėkite, kas yra dokumente",
       "text": [
         "Kai kiti — žmonės ar agentai — turi atvirą tą patį dokumentą ar spreadsheet, jų nuotraukos atsiranda viršuje, o jų vieta tekste pažymima. Užveskite pelę ant nuotraukos, kad pamatytumėte, kur jie yra."
+      ]
+    },
+    "connected": {
+      "title": "Ką ChatGPT ar Claude gali daryti su jūsų dokumentais",
+      "text": [
+        "Prijungta programa veikia jūsų vardu, pagal leidimus, kuriuos jai suteikiate. Žr. <connect>Prijunkite ChatGPT ir Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT ir Claude gali išvardyti ir skaityti dokumentus, kurti ir redaguoti juodraščius bei keisti skaičiuokles.",
+        "Claude ir kitos programos, prijungtos prie visos Nessie jungties, taip pat gali ieškoti dokumentų, prašyti paskelbti juodraštį jūsų patvirtinimui, įkelti failus, redaguoti maketus ir dirbti su lentelėmis.",
+        "Jie gali matyti, kaip dokumentai bendrinami nuoroda, ir sustabdyti nuorodą, jei tai leidžiama. Sukurti nuorodos negali."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Verta žinoti",
       "items": [
         "Dokumentai priklauso vienai komandai. Niekas iš kitos komandos čia nepasirodo, net organizacijos savininkams ir administratoriams.",
-        "Ištrinto dokumento atkurti negalima. Archyvuotas dingsta iš savo aplanko, bet jo versijos išsaugomos.",
+        "Ištrinto dokumento atkurti negalima. <archive>Archyvuotas</archive> dokumentas išsaugo savo versijas, bet Dokumentuose nėra mygtuko, kuris jį grąžintų.",
         "Agentai laikosi tos pačios prieigos kaip žmonės. Agentas, kuris neleidžiamas į erdvę, negali skaityti jos turinio, kas bebūtų paprašęs.",
         "Prijungtos DI programos, pavyzdžiui ChatGPT ir Claude, gali skaityti ir redaguoti jūsų dokumentus jūsų vardu. Žr. <connect>Prijunkite ChatGPT ir Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Tyrimas su DeepWater",
-      "text": [
-        "Atverkite <strong>Tyrimas</strong> šalia žinutės lauko pokalbyje ar atsakymų gijoje arba skiltyje <strong>Dokumentai</strong>. Jei funkcija nepasiekiama, vadovaukitės sąrankos nurodymais; organizacijos savininkas ar administratorius gali ją įjungti komandai."
-      ],
-      "steps": [
-        "Įveskite klausimą ir aplinkybes, tada planuokite su DeepWater. Atsakydami planuotojui patikslinkite skyrius. Prieš pradėdami patikrinkite pasiūlymus.",
-        "Pasirinkite tyrimo gylį, skyrių išsamumą ir ataskaitos kalbą. Išplėstinės nuostatos apima paieškos kokybę, šaltinių kalbas, aktualumą ir rašymo stilių. Gylis lemia tyrimo apimtį; skyrių išsamumas nenustato tikslaus žodžių skaičiaus. Pakeitimai siunčiami su kitu atsakymu arba pradedant tyrimą.",
-        "Pasirinkite visą ataskaitą arba tik santrauką ir pradėkite. Tyrimo kortelė pokalbyje atnaujinama. Išsaugotą santrauką galite atverti, kol rengiama visa ataskaita. Atverkite rezultatą Dokumentuose, kad patikrintumėte nuorodas į šaltinius, arba atsisiųskite ataskaitą ir šaltinius."
-      ],
-      "items": [
-        "Atšaukimas siunčia prašymą sustabdyti; palaukite patvirtinimo. Sustabdyto tyrimo tęsti negalima. Pakartotinis importavimas dar kartą išsaugo esamą rezultatą, o ne pakartoja tyrimą. Jei pasikeitė prieiga, vadovaukitės nurodymais pradėti naują tyrimą.",
-        "Dar nepradėta užduotis yra privati. Skelbimas svetainėje research.deepwater.live pagal nutylėjimą išjungtas; jį įjungus baigta ataskaita tampa vieša.",
-        "Ataskaitos išsamumo parinktis Disertacija reiškia išsamius skyrius, platesnį teksto rengimą ir įrodymų peržiūrą. Tai gali užtrukti ilgiau, apimtis nėra fiksuota. Tyrimo gylis pasirenkamas atskirai. Tik santrauka praleidžia galutinę ataskaitą, įskaitant disertaciją. Leisti pasirinkti DeepWater grąžina abi išsamumo parinktis planuotojui."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Meniu Naujas: Aplankas, Dokumentas, Spreadsheet, Svetainė, Maketas ir Įkelti.",
-      "caption": "Naujas prideda aplanką, dokumentą, spreadsheet, svetainę ar maketą arba įkelia failus."
+      "caption": "Mygtukas Naujas prideda aplanką, dokumentą, skaičiuoklę, lentelę, svetainę ar maketą arba įkelia failus."
     },
     "website": {
       "alt": "Kavinės svetainė atidaryta šalia pokalbio su Web Designer. Puslapio antraštė pasirinkta, o žinutė „Sutrumpinkite tai ir centruokite“ netrukus bus išsiųsta.",
@@ -442,7 +608,7 @@
       "caption": "Bendrinimas iš Mano dokumentų: pasirinkite asmenį ir ar jis gali peržiūrėti ar redaguoti."
     },
     "menu": {
-      "alt": "Dokumento meniu: Atverti, Redaguoti, Gauti informaciją, Bendrinimas, Versijų istorija, Pervadinti, Perkelti į, Kopijuoti nuorodą ir Ištrinti.",
+      "alt": "Dokumento meniu: Atidaryti, Redaguoti, Gauti informaciją, Bendrinti, Versijų istorija, Pervardyti, Perkelti į, Kopijuoti nuorodą ir Ištrinti.",
       "caption": "Dešiniu pelės mygtuku spustelėkite bet kurį dokumentą ar aplanką, kad gautumėte meniu."
     },
     "select": {

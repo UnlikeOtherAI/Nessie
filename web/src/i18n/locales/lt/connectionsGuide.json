@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Administratoriai nusprendžia, ką įmonė prijungia savo agentams, kurias programas žmonės gali ar privalo prijungti ir kuriuos prijungtus įrankius agentai gali naudoti. Šis puslapis aprašo šias užduotis. Norėdami prijungti paslaugą sau, žr. <connectApp>Paslaugos prijungimas skiltyje Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Administravimas</strong> → <strong>Įmonės jungtys</strong>: bendros pašto dėžutės, naršyklės pradinis puslapis ir užrakintos programos. Tik organizacijos savininkai ir administratoriai.",
+      "<strong>Administravimas</strong> → <strong>Apps</strong>: užrakinti programą arba ją padaryti privalomą.",
+      "<strong>Administravimas</strong> → <strong>Išplėstinė</strong> → <strong>Įrankių registras</strong>: patvirtinti arba išjungti įrankius. Tik organizacijos savininkai ir administratoriai."
+    ]
+  },
+  "company": {
+    "title": "Peržiūrėkite, ką įmonė yra prijungusi",
+    "text": [
+      "Skiltyje <strong>Paskyros</strong> <strong>Įmonės jungtys</strong> išvardija paskyras komandos, su kuria dirbate, ir visos organizacijos. Kiekvienoje eilutėje nurodyta, kieno ji yra."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Įmonės jungtys</strong>.",
+      "Pasirinkite paskyrą, kad atidarytumėte jos puslapį.",
+      "Naudokite <strong>Agentai su prieiga</strong>, kad pasirinktumėte, kurie agentai gali su ja dirbti, <strong>Patikrinti prieigą</strong>, kad žingsnis po žingsnio išbandytumėte vieną agentą, ir <strong>Naudojama</strong>, kad pamatytumėte, kas nustotų veikti, jei paskyra būtų pašalinta."
+    ],
+    "after": [
+      "Norėdami pamatyti kitos komandos jungtis, perjunkite į tą komandą. Jei jungtis nustoja veikti, žr. <repair>Pataisyti arba atjungti paslaugą</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Prijunkite bendrą pašto dėžutę",
+    "text": [
+      "Bendra pašto dėžutė — tai tokia, kaip support@ ar hello@, kurią komanda jau naudoja. Agentai ją skaito ir atsako iš jos tiesiogiai; į Nessie nieko nenukopijuojama."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Įmonės jungtys</strong> ir raskite <strong>Bendros pašto dėžutės</strong>, skirtos jūsų komandai.",
+      "Įveskite pašto dėžutės adresą ir tęskite. Nessie suranda pašto serverio nustatymus. Prisijunkite per paslaugos teikėją arba įveskite slaptažodį ar programos slaptažodį, jei to prašoma.",
+      "Naujoje pašto dėžutėje sąraše įjunkite agentus, kurie ja gali naudotis."
+    ],
+    "after": [
+      "Agentui taip pat reikia įjungti pašto įrankius jo paties įrankių sąraše. Prieiga prie pašto dėžutės nurodo, kurią pašto dėžutę jis gali naudoti; įrankio jungiklis nurodo, ar apskritai gali naudoti pašto dėžutes.",
+      "Įmonės el. pašto adresas, kurį pateikia Nessie, nustatomas kitur; žr. <emailAddresses>Įmonės el. pašto adresai</emailAddresses>. Gmail ir Drive paskyroms žr. <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Nustatykite debesies naršyklės pradinį puslapį",
+    "text": [
+      "Debesies naršyklę pateikia Nessie; jokios paskyros jungti nereikia. Skiltyje <strong>Įmonės jungtys</strong> esanti skiltis <strong>Naršyklė</strong> nurodo, ar debesies naršyklės prijungtos, o jei nustatyta kaina — kiek kainuoja minutė."
+    ],
+    "steps": [
+      "Skiltyje <strong>Naršyklė</strong> raskite <strong>Pradinis puslapis visai organizacijai</strong> arba savo komandos pradinį puslapį.",
+      "Įveskite viešą žiniatinklio adresą. Naršyklė atsidaro ten, kol agentas nueina kur nors kitur. Palikite lauką tuščią, kad būtų laikomasi aukštesnio lygio nustatymo."
+    ],
+    "after": [
+      "Naršyklės laikas apmokamas išankstiniais kreditais; žr. <billing>Kreditai ir atsiskaitymai</billing>. Naršyklės naudojimui su agentu žr. <browsers>Naršyklės</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Užrakinkite programą",
+    "text": [
+      "Nariai negali patys prijungti užrakintos programos. Jau prijungtos paskyros veikia toliau, kol kas nors jas pašalins."
+    ],
+    "steps": [
+      "Atidarykite <strong>Apps</strong>, atidarykite programą ir eikite į <strong>Tvarkyti</strong>.",
+      "Paspauskite <strong>Užrakinti jūsų organizacijai</strong> ir patvirtinkite."
+    ],
+    "after": [
+      "Programos, kurias užrakinote, išvardytos skiltyje <strong>Užrakintos programos</strong>, <strong>Įmonės jungtys</strong>, kur galite jas atrakinti. Asmenys, kurie valdo Nessie, taip pat gali užrakinti programą visoms joje esančioms organizacijoms, ir tik jie gali nuimti tą užraktą.",
+      "Programa, kuri nurodo, kad jūsų organizacijai ji užblokuota, negali būti prijungta visai."
+    ]
+  },
+  "required": {
+    "title": "Padarykite programą privalomą",
+    "text": [
+      "Kiekvieno žmogaus prašoma prijungti privalomą programą savo paskyra. Komandos savininkai ir administratoriai gali padaryti programą privalomą savo komandai. Organizacijos savininkai ir administratoriai taip pat gali padaryti ją privalomą visai organizacijai ar projektui."
+    ],
+    "steps": [
+      "Atidarykite <strong>Apps</strong> ir atidarykite programą.",
+      "Jei programa jau turi paskyrą, atidarykite <strong>Paskyros</strong>. Priešingu atveju paspauskite <strong>Prijungti sau</strong> ir palikite <strong>Kas gali ja naudotis</strong> nustatytą į <strong>Tik jūs</strong>.",
+      "Įjunkite <strong>Privaloma visai komandai</strong>, <strong>Privaloma visai organizacijai</strong> arba <strong>Privaloma projektui</strong>. Projektui pirmiausia pasirinkite projektą.",
+      "Jei norite, pakeiskite <strong>Prioritetą</strong>. Mažesni skaičiai išvardijami pirmi."
+    ],
+    "after": [
+      "Jungiklis išsaugomas iš karto, nepriklausomai nuo to, ar toliau patys prijungiate programą. Į Nessie įdiegtų programų padaryti privalomomis negalima.",
+      "Žmogus, kuris neprijungė privalomos programos, prisijungdamas ar perkraudamas puslapį mato <strong>Privalomi veiksmai</strong>, o prie kiekvienos programos — <strong>Prijungti</strong>. Jis gali tai uždaryti, bet pamatys dar kartą. Projekto reikalavimas pasiekia to projekto narius. Svečių neklausiama."
+    ]
+  },
+  "registry": {
+    "title": "Peržiūrėkite įrankių registrą",
+    "text": [
+      "Registre išvardytas kiekvienas įrankis, kurį agentas gali gauti: tie, kuriuos pateikia Nessie, tie, kurie ateina iš prijungtų programų, ir tie, kurie ateina iš susietos sesijos."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Išplėstinė</strong> → <strong>Įrankių registras</strong>.",
+      "Susiaurinkite sąrašą skirtukais <strong>Visi</strong>, <strong>Įdiegti</strong>, <strong>Pasirinktiniai</strong>, <strong>Apps</strong> ir <strong>Sesija</strong>, būsenos filtru arba <strong>Ieškoti įrankių</strong>.",
+      "Pasirinkite įrankį, kad perskaitytumėte, ką jis daro ir kurie agentai jį gali naudoti."
+    ]
+  },
+  "approve": {
+    "title": "Patvirtinkite arba išjunkite prijungtą įrankį",
+    "text": [
+      "Įrankis iš programos, prijungtos komandai, projektui ar organizacijai, laukia peržiūros, kol bet kuris agentas galės jį iškviesti. Jei programa vėliau pakeičia, ką įrankis daro, jis vėl laukia. Įdiegti įrankiai čia neperžiūrimi."
+    ],
+    "steps": [
+      "Registre būsenos filtre pasirinkite <strong>Laukiama peržiūros</strong>.",
+      "Atidarykite įrankį, perskaitykite, ką jis daro, ir paspauskite <strong>Patvirtinti</strong> arba <strong>Išjungti</strong>.",
+      "Norėdami nuspręsti keliems iš karto, pažymėkite juos sąraše, paspauskite <strong>Peržiūrėti pasirinktus įrankius</strong>, tada <strong>Patvirtinti pasirinktus</strong> arba <strong>Išjungti pasirinktus</strong>."
+    ],
+    "after": [
+      "Prieš patvirtindami, patikrinkite, ką daro kiekvienas įrankis. Kai kurie gali keisti ar trinti duomenis. Jokis agentas negali iškviesti išjungto įrankio. Programos skirtuke <strong>Tvarkyti</strong> taip pat siūloma peržiūrėti naujas jos galimybes."
+    ]
+  },
+  "agents": {
+    "title": "Pasirinkite, kurie agentai gauna įrankį",
+    "text": [
+      "Patvirtinus įrankį, jis ne visada suteikiamas agentui. Tolesnis veiksmas priklauso nuo to, ką įrankio puslapis nurodo skiltyje <strong>Agento prieiga</strong>."
+    ],
+    "items": [
+      "Jei įrankis pagal numatymą išjungtas, įjunkite eilutę kiekvienam agentui, kuris jį turėtų turėti. Išjungus eilutę, atimamas tik tas leidimas.",
+      "Kitu atveju įrankį pasirinkite kiekvieno agento puslapyje kartu su kitais jo įrankiais. Žr. <agentAccess>Suteikite agentui prieigą</agentAccess>."
+    ],
+    "after": [
+      "Programos puslapyje matyti, kas ją gali naudoti, skiltyje <strong>Agentai su prieiga</strong>. Asmeninis asistentas visada turi visus įdiegtus įrankius, kuriems jis tinka."
+    ]
+  },
+  "overrides": {
+    "title": "Peržiūrėkite, ką komanda nustato sau",
+    "text": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Komandos</strong>, atidarykite komandą ir pasirinkite <strong>Nukrypimai</strong>. Čia rodomos komandai galiojančios reikšmės, įskaitant <strong>Prijungtos pašto dėžutės</strong>, <strong>Naršyklės prieiga</strong> ir <strong>Pagrindinis puslapis</strong>. Kiekviena eilutė atveria puslapį, kuriame keičiamas nustatymas. Skirtukas užpildomas tik komandai, su kuria dirbate. Žr. <teams>Komandos ir jūsų organizacija</teams>."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Laukia peržiūros",
+        "meaning": "Įrankis laukia administratoriaus. Jokis agentas dar negali jo iškviesti."
+      },
+      {
+        "term": "Aktyvi",
+        "meaning": "Įrankis patvirtintas arba pateikiamas kartu su Nessie. Agentas, kuriam jis suteiktas, gali jį iškviesti."
+      },
+      {
+        "term": "Išjungtas",
+        "meaning": "Jokis agentas negali iškviesti įrankio."
+      },
+      {
+        "term": "Užrakinta",
+        "meaning": "Nariai patys negali prijungti programos. Esamos paskyros veikia toliau."
+      },
+      {
+        "term": "Privaloma",
+        "meaning": "Kiekvieno žmogaus, kuriam taikomas reikalavimas, prašoma prijungti savo paskyrą."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Įmonės jungtys — tai, prie ko įmonė yra prisijungusi. Apps — tai prijungiamų paslaugų katalogas.",
+      "Kitos komandos jungtys nerodomos, kol nepersijungiate į ją.",
+      "Programos padarymas privalomai niekam jos neprijungia: kiekvienas žmogus prisijungia su savo paskyra."
+    ]
+  }
+}

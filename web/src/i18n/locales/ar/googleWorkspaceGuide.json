@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "ما الغرض منه",
+    "text": [
+      "اربط حساب Google الخاص بك، وسيستطيع الوكلاء الذين تتحدث معهم العمل مع Gmail وGoogle Calendar وMeet وContacts وDrive وDocs وSheets وSlides باسمك: يجدون بريداً إلكترونياً ويكتبون مسودة رد، ويتحققون من أوقات فراغك، ويقرأون ملفاً في Drive أو يضيفون صفوفاً إلى جدول بيانات. تختار كل إذن بنفسك. إرسال بريد إلكتروني، وتغيير مستند أو جدول بيانات، ينتظر موافقتك."
+    ]
+  },
+  "where": {
+    "title": "أين تجدها",
+    "items": [
+      "<strong>إعداداتك</strong> → <strong>Google</strong>: اربط حساباً، واختر ما يحق للوكلاء فعله، وافتح كل حساب.",
+      "<strong>Apps</strong> → <strong>Gmail</strong> أو <strong>Google Calendar</strong> أو <strong>Google Meet</strong> أو <strong>Google Drive</strong> أو <strong>Google Docs</strong> أو <strong>Google Sheets</strong> أو <strong>Google Slides</strong> → <strong>Connect</strong>، ثم <strong>Manage Google services</strong>. تفتح الصفحة نفسها.",
+      "في محادثة: عندما يحتاج وكيل إلى حساب أو إذن لم تمنحه، تأخذك بطاقة عنوانها <strong>Google account needed</strong> أو <strong>Permission needed</strong> إلى هناك، مع <strong>ربط Google</strong> أو <strong>Manage Google services</strong>."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "يجب إعداد تسجيل الدخول عبر Google في Nessie الخاص بك. إذا قالت الصفحة إن Google غير متاح، فاسأل من يديره.",
+      "استخدم حساب Google الخاص بك. في مؤسسة Google Workspace، قد يقيّد مسؤولك الأذونات التي تستطيع منحها.",
+      "الإذن الموسوم بـ<strong>Not available yet</strong> لم يُفعَّل في Nessie الخاص بك. يجب على من يديره تفعيله قبل أن يستطيع أحد منحه. Drive وDocs وSheets وSlides غير مفعّلة افتراضياً.",
+      "يستطيع Personal Assistant الخاص بك استخدام Google فور منحك إذناً. أما أي وكيل آخر فيجب تشغيل أدوات Google الخاصة به أيضاً، تحت <strong>Access</strong> في صفحته."
+    ]
+  },
+  "connect": {
+    "title": "اربط حسابك",
+    "steps": [
+      "افتح <strong>إعداداتك</strong> → <strong>Google</strong>. إذا كان لديك حساب مدرج وتريد آخر، فاختر <strong>ربط Google</strong>.",
+      "كل إذن يبدأ مفعلاً. أوقف الأذونات التي لا تريدها.",
+      "اختر <strong>Grant selected permissions</strong>، أو <strong>Grant all permissions</strong> لكل الأذونات المتاحة.",
+      "وافق على شاشة الموافقة من Google. تعود إلى Nessie، ويظهر حسابك في القائمة."
+    ],
+    "after": [
+      "لتغيير الصلاحيات لاحقاً، افتح الحساب. تحت <strong>Permissions</strong>، اختر <strong>Grant</strong> لطلب إذن من Google، أو <strong>Block</strong> لإيقاف إذن في Nessie دون قطع الاتصال."
+    ]
+  },
+  "gmailAgents": {
+    "title": "اختر الوكلاء الذين يستطيعون استخدام Gmail الخاص بك",
+    "text": [
+      "لدى Gmail قائمة وكلاء خاصة به، فوق أذوناتك. يُسمح لـ Personal Assistant الخاص بك عند ربطك الحساب."
+    ],
+    "steps": [
+      "افتح <strong>إعداداتك</strong> → <strong>Google</strong>، ثم افتح حسابك.",
+      "تحت <strong>Agents with access</strong>، شغّل كل وكيل يحق له استخدام صندوق البريد هذا. يحتاج الوكيل أيضاً إلى تشغيل أدوات Gmail الخاصة به."
+    ],
+    "after": [
+      "ليس لدى Calendar وMeet وContacts وDrive وDocs وSheets وSlides قائمة: يستطيع وكيل تُشغَّل أدوات Google الخاصة به استخدامها في محادثاتك."
+    ]
+  },
+  "products": {
+    "title": "ما يستطيع الوكلاء فعله في كل تطبيق",
+    "items": [
+      "<strong>Gmail</strong>: البحث في بريدك الإلكتروني، وقراءة الرسائل والسلاسل والمرفقات، وحفظ مرفق في Nessie، وكتابة المسودات وتعديلها، وإرسالها بعد موافقتك، ووضع وسم عليها أو أرشفتها أو تعليمها كمقروءة أو نقل سلسلة إلى سلة المهملات.",
+      "<strong>Google Calendar</strong>: عرض تقويماتك، وقراءة الأحداث، ومعرفة متى تكون مشغولاً، وإنشاء الأحداث وتغييرها وإلغاؤها، والرد على الدعوات.",
+      "<strong>Google Meet</strong>: إنشاء رابط Meet، لمكالمة أو لحدث في التقويم. انظر <calls>المكالمات</calls>.",
+      "<strong>جهات الاتصال</strong>: البحث عن اسم تذكره، في جهات اتصالك ودليل مؤسستك، للحصول على عنوان بريده الإلكتروني.",
+      "<strong>Google Drive</strong>: البحث في ملفاتك، وعرض تفاصيلها، وقراءة نصها، وحفظ نسخة من ملف في Nessie. لا يُغيَّر في Drive أي شيء، ولا يُنقل أو يُشارَك أو يُحذف.",
+      "<strong>Google Docs</strong>: قراءة مستند، وإنشاء مستند، وإضافة نص إليه.",
+      "<strong>Google Sheets</strong>: قراءة الخلايا والأوراق، وإضافة صفوف، واستبدال القيم في نطاق.",
+      "<strong>Google Slides</strong>: قراءة نص العرض التقديمي وملاحظات المتحدث."
+    ],
+    "after": [
+      "عند منح <strong>Read your email</strong>، تستطيع أيضاً قراءة Gmail بنفسك في Nessie: اختر <strong>Open mail</strong> في صفحة الحساب."
+    ]
+  },
+  "approvals": {
+    "title": "ما ينتظر موافقتك",
+    "items": [
+      "إرسال بريد إلكتروني ينتظر موافقتك دائماً. لا يوجد إعداد يوقف ذلك.",
+      "إنشاء مستند، وإضافة نص إليه، وإضافة صفوف، واستبدال الخلايا، كلها تنتظر موافقتك. تعرض البطاقة النص أو الخلايا بالضبط، والموافقة تكتب ذلك بالضبط.",
+      "إنشاء حدث تقويم فيه ضيوف، وتغيير قائمة ضيوف الحدث، وإلغاء حدث، كلها تنتظر موافقتك.",
+      "الحدث بلا ضيوف، وتغيير حدث لا يمس قائمة ضيوفه، وردك على دعوة، لا تنتظر. لكن قد يُخبر Google الضيوف بالتغيير مع ذلك.",
+      "كتابة البريد وتنظيمه، وإنشاء رابط Meet، وحفظ ملف في Nessie، لا تنتظر."
+    ],
+    "after": [
+      "لتسمح لوكيل بإجراء تغييرات في التقويم عنك دون أن يسألك، افتح حسابك واستخدم <strong>Calendar assistance</strong> → <strong>Let an agent handle calendar actions…</strong>. اختر <strong>Act whenever I ask, without confirming</strong>، أو <strong>Decide within a note I write</strong> وصف ما يحق له أن يقرره. يشمل ذلك الطلبات التي تقدمها أنت فقط، ولا يشمل الجداول أو الأتمتة أبداً، ولا يشمل إرسال البريد الإلكتروني أبداً."
+    ]
+  },
+  "words": {
+    "title": "ما تعنيه الكلمات",
+    "terms": [
+      {
+        "term": "ممنوح",
+        "meaning": "تسمح به Google، ويستطيع الوكلاء استخدامه."
+      },
+      {
+        "term": "محظور هنا",
+        "meaning": "تسمح به Google، لكنك أوقفته في Nessie. لا تستطيع Google سحب إذن واحد، لذلك اقطع الاتصال بالحساب لإزالته لدى Google."
+      },
+      {
+        "term": "رفضه Google",
+        "meaning": "طلبه Nessie ولم تسمح به في شاشة Google. اختر <strong>Ask again</strong>."
+      },
+      {
+        "term": "غير متاح بعد",
+        "meaning": "لم يفعّله من يدير Nessie الخاص بك، لذلك لا يمكن منحه."
+      },
+      {
+        "term": "يحتاج إلى إعادة تفويض",
+        "meaning": "لم تعد Google تقبل تسجيل الدخول المحفوظ. سجّل الدخول مرة أخرى."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "استعادة الصلاحية أو تغيير حسابات Google",
+    "items": [
+      "إذا قال حسابك <strong>Needs reauthorization</strong>، فافتحه واختر <strong>Sign in to Google again</strong> تحت <strong>Status and data</strong>.",
+      "الإذن الموسوم بـ<strong>Blocked here</strong> يبقى محظوراً بعد تسجيل دخول آخر إلى Google. اختر <strong>Unblock</strong> لتسمح للوكلاء باستخدامه مرة أخرى.",
+      "لإضافة حساب آخر، افتح <strong>إعداداتك</strong> → <strong>Google</strong> واختر <strong>ربط Google</strong>. إذا كان لديك أكثر من حساب، أخبر الوكيل بالعنوان الذي يستخدمه إذا سألك.",
+      "لوقف استخدام Nessie لحساب، افتحه واختر <strong>Disconnect</strong> تحت <strong>Status and data</strong>. <strong>Delete imported data</strong> إجراء منفصل يزيل ما استُورد."
+    ]
+  },
+  "good": {
+    "title": "ما يحسن أن تعرفه",
+    "items": [
+      "لا يرى الوكلاء إلا ما يستطيع حساب Google الخاص بك فتحه. يستخدمونه عندما تطلب منهم، أو وفق جدول تضبطه أنت بنفسك، وما يقرؤونه يُعرض لك وحدك.",
+      "الاتصال ملك لك في الفريق الذي أنشأته فيه. في فريق آخر، اربط الحساب مرة أخرى.",
+      "يقرأ الوكيل الملفات حتى 20 MB كنص. الملف الأكبر، أو الصورة، يعطي تفاصيله فقط. قد تصل النسخة المحفوظة في Nessie إلى 25 MB، وكذلك مرفق البريد المحفوظ.",
+      "يقتصر التغيير الواحد على جدول البيانات على 500 صف و2,000 خلية و20,000 حرف. وتقتصر الإضافة الواحدة إلى المستند على 20,000 حرف.",
+      "لا يستطيع الوكلاء الذين يعملون على تذكرة استخدام Drive أو Docs أو Sheets أو Slides الخاصة بك."
+    ]
+  }
+}

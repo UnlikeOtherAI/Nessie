@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater, herkese açık web üzerinde bir soruyu araştırır ve kaynaklarıyla birlikte bir rapor yazar. Bir sohbetteki hızlı bir yanıtın yetmediği, daha fazla okuma gerektiren sorularda kullanın. Araştırma başlamadan önce neyi inceleyeceğini kabul edersiniz ve rapor Belgeler’de saklanır.",
+  "sections": {
+    "find": {
+      "title": "Nerede bulunur",
+      "items": [
+        "Bir sohbette ya da yanıt dizisinde, mesaj kutusunun yanındaki <strong>DeepWater ile araştırma</strong> düğmesine basın. Yazdığınız her şey soru olur ve sonuç o sohbete geri döner.",
+        "<strong>Belgeler</strong>’i açın ve <strong>Araştırma</strong>’yı seçerek görebileceğiniz her araştırmayı en yeniden eskiye doğru görün. Oradaki <strong>Yeni araştırma</strong> sonucunu <assistant>Kişisel Asistan</assistant> sohbetinize gönderir. <strong>Araştırma</strong> girişi, DeepWater ekibiniz için açık olduğunda görünür.",
+        "Telefon uygulamalarında, bir mesaja ekleyebileceğiniz şeylerin menüsünü açın ve <strong>DeepWater ile araştırma</strong> seçeneğini seçin ya da <strong>Belgeler</strong>’i açıp <strong>Araştırma</strong>’yı seçin."
+      ],
+      "after": [
+        "Bir ekibin misafirlerinde Araştırma düğmesi bulunmaz."
+      ]
+    },
+    "before": {
+      "title": "Başlamadan önce",
+      "text": [
+        "DeepWater, bir ekip sahibi ya da yöneticisi onu ekip için açana kadar kapalıdır. Kapalıysa ya da güncelleme gerekiyorsa Araştırma düğmesi yine açılır ve bunu söyler."
+      ],
+      "steps": [
+        "<strong>Apps</strong>’i açın ve <strong>DeepWater araştırması</strong>nı seçin.",
+        "<strong>DeepWater’ı aç</strong> düğmesine basın. Ekibin eski bir sürümü varsa <strong>DeepWater’ı güncelle</strong> düğmesine basın."
+      ],
+      "after": [
+        "Sayfa DeepWater’ın bu Nessie sunucusunda kurulu olmadığını söylerse, sunucuyu işleten kişinin önce bunu tamamlaması gerekir. Nessie oturum açmanızın bağlı olmadığını söylerse <strong>Yeniden oturum açın</strong> düğmesine basın ve kuruluş hesabınızı kullanın.",
+        "<strong>DeepWater’ı kapat</strong>, ekipteki herkesin araştırma başlatmasını durdurur ve ajanların araştırma araçlarını kaldırır. Tamamlanmış raporlar Belgeler’de kalır. Bir araştırma hâlâ açıkken DeepWater kapatılamaz ya da güncellenemez: bitmesine izin verin ya da iptal edin."
+      ]
+    },
+    "brief": {
+      "title": "Planı kabul edin",
+      "steps": [
+        "Araştırma düğmesine ya da <strong>Yeni araştırma</strong>’ya basın.",
+        "<strong>Neyi araştırmak istiyorsunuz?</strong> altına sorunuzu yazın. <strong>Arka plan</strong> altına raporun kimin için olduğunu, zaten neyi bildiğinizi ve neyi dışarıda bırakmak istediğinizi ekleyebilirsiniz.",
+        "<strong>DeepWater ile planla</strong>’ya basın. Araştırma planlayıcısı sorularla ve ilk planla yanıt verir.",
+        "Yanıt kutusunda yanıtlayın ve <strong>Gönder</strong>’e basın ya da Ctrl+Enter (Mac’te ⌘+Enter) tuşlarına basın. <strong>Farklı bir yaklaşım öner</strong> planlayıcıdan başka bir plan ister.",
+        "Ana başlıkları ve ayarları kontrol edin, sonra araştırmayı başlatın."
+      ],
+      "after": [
+        "Siz başlatana kadar hiçbir şey araştırılmaz. Başlatılmamış bir plan yalnızca size aittir. Soru 3 ila 20,000 karakter, arka plan en fazla 50,000 karakter olabilir. Metninizde bir parola ya da anahtar varmış gibi görünüyorsa Nessie onu kaldırmanızı ister."
+      ]
+    },
+    "pillars": {
+      "title": "Ana başlıkları düzenleyin",
+      "text": [
+        "Ana başlıklar, araştırmanın kapsadığı soru parçalarıdır. Her biri raporda bir bölüm olur."
+      ],
+      "items": [
+        "Yeniden yazmak için bir ana başlığa tıklayın.",
+        "Bir ana başlığı yukarı ya da aşağı taşımak için okları, kaldırmak için çarpıyı kullanın.",
+        "Kendi başlığınızı yazmak için <strong>Ana başlık ekle</strong>’ye basın. Bir planda her biri 500 karakterden kısa en fazla 60 ana başlık olabilir.",
+        "Değişiklikleriniz bir sonraki yanıtınızla ya da başlattığınızda gönderilir. O zamana kadar <strong>Henüz gönderilmedi</strong> olarak işaretlenirler ve <strong>Geri al</strong> onları geri alır."
+      ],
+      "after": [
+        "<strong>Araştırma planlarını karşılaştır</strong>, <strong>Çalışma planı</strong>nı bir <strong>Tek bölümlü çalışma</strong> ve bir <strong>Alternatif tarih aralığı</strong> yanına koyar. Düzenlemek için birini seçin."
+      ]
+    },
+    "settings": {
+      "title": "Derinliği, uzunluğu ve dili seçin",
+      "text": [
+        "Planlayıcı her ayarı önerir. Değiştirdiğiniz bir ayar <strong>Seçim sizin</strong> olarak işaretlenir; <strong>DeepWater seçsin</strong> onu geri verir. Planlayıcı yine de seçiminizi değiştirebilir ve nedenini açıklar."
+      ],
+      "terms": [
+        {
+          "term": "Ne kadar kapsamlı",
+          "meaning": "Ne kadar araştırma yapıldığı: <strong>Açık</strong> (hızlı bir yön bulma), <strong>Standart</strong> (çoğu soru için dengeli kapsam), <strong>Derin</strong> (daha geniş okuma ve daha fazla kontrol) ya da <strong>Ağır</strong> (en geniş araştırma)."
+        },
+        {
+          "term": "Rapor ayrıntısı",
+          "meaning": "Her bölümün ne kadar anlattığı: <strong>Kısa</strong>, <strong>Standart</strong>, <strong>Ayrıntılı</strong>, <strong>Kapsamlı</strong> ya da <strong>Tez</strong>. Tez, daha uzun bir yazım ve kanıtların bir incelemesini ekler; bu yüzden daha uzun sürebilir. Sabit bir uzunluğu yoktur."
+        },
+        {
+          "term": "Rapor dili",
+          "meaning": "Raporun yazıldığı dil."
+        },
+        {
+          "term": "Kaynak dilleri",
+          "meaning": "<strong>Gelişmiş ayarlar</strong> altında. İngilizce kaynaklar her zaman aranır; aramaya ek olarak başka diller ekleyin. Bu, rapor dilini değiştirmez."
+        },
+        {
+          "term": "Kaynak arama",
+          "meaning": "<strong>Gelişmiş ayarlar</strong> altında. <strong>Standart</strong> ya da her aramada daha fazla sonucu okuyan <strong>Premium</strong>."
+        },
+        {
+          "term": "Kaynak tarihi",
+          "meaning": "<strong>Gelişmiş ayarlar</strong> altında. Kaynakların ne kadar güncel olması gerektiği: <strong>Herhangi bir zaman</strong> ya da son bir gün, hafta, ay ya da yıl."
+        },
+        {
+          "term": "Yazım tarzı",
+          "meaning": "<strong>Gelişmiş ayarlar</strong> altında. <strong>Standart</strong>, <strong>Bilimsel</strong>, <strong>Edebi</strong>, <strong>Haftalık haber</strong>, <strong>Düz metin</strong>, <strong>Anlatı</strong>, <strong>Açıklayıcı</strong> ya da <strong>Executive</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Araştırmayı başlatın",
+      "steps": [
+        "<strong>Rapor biçimi</strong> altında <strong>Tam rapor</strong> ya da <strong>Yalnızca özet</strong> seçin. Yalnızca özet, son raporu yazmaz.",
+        "Bağlantısı olan herkesin bitmiş raporu okuyabilmesi gerekmedikçe <strong>research.deepwater.live adresinde yayımla</strong> seçeneğini kapalı bırakın.",
+        "<strong>Tam rapor başlat</strong> ya da <strong>Özet başlat</strong> düğmesine basın."
+      ],
+      "after": [
+        "Planlayıcı yanıt verirken ya da planın ana başlığı yoksa Başlat kullanılamaz; düğmenin altındaki satır nedenini söyler. Nessie araştırma için bir fiyat göstermez. Kuruluşunuzun yeterli kredisi yoksa bir mesaj bunu söyler."
+      ]
+    },
+    "follow": {
+      "title": "İlerlemeyi takip edin",
+      "text": [
+        "Sohbette bir araştırma kartı görünür ve iş ilerledikçe güncellenir; böylece sayfadan ayrılabilirsiniz. Aşamaları, şimdiye kadar bulunan kaynakları ve araştırmanın ne kadar süredir çalıştığını gösterir. Neyin kabul edildiğini görmek için <strong>Özeti görüntüle</strong>’ye basın.",
+        "Tam rapordan önce bir özet hazır olduğunda, geri kalanı sürerken <strong>Özeti aç</strong>’a basın. Araştırma bittiğinde Nessie kartın altında yanıt verir ve sizi uyarır."
+      ]
+    },
+    "read": {
+      "title": "Raporu okuyun ve kaynaklarını kontrol edin",
+      "steps": [
+        "<strong>Tam raporu Belgeler’de aç</strong>’a basın. Yalnızca özet içeren bir araştırma için özeti açın.",
+        "Bilgisayarda, bir paragrafın üzerine gelerek kaynaklarını raporun yanında görün ve orada tutmak için tıklayın. Telefonda ya da dar bir pencerede bir paragrafa ya da referans numarasına dokunun.",
+        "Ne dediğini kontrol etmek için bir kaynağın adresini açın. Raporun üstündeki sayıyla birlikte <strong>Tarama</strong> bunların tümünü listeler."
+      ],
+      "after": [
+        "Bir projenin kanalında başlatılan rapor, o projenin <documents>Belgeleri</documents> içinde saklanır. Doğrudan bir mesajda, Kişisel Asistanınızla ya da <strong>Belgeler</strong> → <strong>Araştırma</strong>’dan başlatılan rapor <strong>Belgelerim</strong>’de saklanır."
+      ]
+    },
+    "download": {
+      "title": "Raporu indirin ya da kopyalayın",
+      "text": [
+        "Araştırma kartı, <strong>Araştırma</strong> altındaki satırı ve sonucu duyuran yanıt aynı düğmeleri sunar."
+      ],
+      "items": [
+        "<strong>Raporu indir (.md)</strong> ya da <strong>Özeti indir (.md)</strong>, metni DeepWater’ın yazdığı haliyle kaydeder.",
+        "<strong>Kaynakları indir (.csv)</strong>, kaynak listesini bir elektronik tablo dosyası olarak kaydeder.",
+        "<strong>Markdown’ı kopyala</strong> raporu kopyalar. Tarayıcınız buna izin vermezse, metin sizin kopyalamanız için seçili olarak gösterilir.",
+        "<strong>research.deepwater.live adresinde aç</strong>, raporu yayımladıysanız görünür."
+      ]
+    },
+    "retry": {
+      "title": "Bir sonuç kaydedilmediğinde ya da bir araştırma bitmediğinde",
+      "items": [
+        "Rapor bittiyse ama Belgeler’e kaydedilemediyse kart nedenini söyler. <strong>İçe aktarmayı yeniden dene</strong>’ye basın. Mevcut sonucu kaydeder ve araştırmayı tekrarlamaz. Bunu yalnızca araştırmayı isteyen kişi yapabilir.",
+        "Araştırma izni artık geçerli değilse <strong>Yeni araştırma</strong> düğmesine basın ve yeni bir özet üzerinde anlaşın.",
+        "Bir araştırma <strong>Tamamlanmadı</strong> diyorsa, aynı soruyla yeni bir özet açmak için <strong>Yeniden başlat</strong> düğmesine basın."
+      ]
+    },
+    "cancel": {
+      "title": "Bir araştırmayı iptal etme",
+      "steps": [
+        "Araştırmayı <strong>Özeti görüntüle</strong> ya da <strong>Özete devam et</strong> ile açın.",
+        "Başlamadan önce <strong>Özeti sil</strong> düğmesine basın, çalışmaya başladıysa <strong>Araştırmayı iptal et</strong> düğmesine basın.",
+        "<strong>Sil</strong> ya da <strong>Araştırmayı durdur</strong> ile onaylayın."
+      ],
+      "after": [
+        "Durdurmak bir an sürer ve gerçekleştiğinde kartta <strong>Cancelled</strong> yazar. Durdurulan bir araştırma sürdürülemez. Bir takım sahibi ya da yöneticisi, açık bir araştırma orada bir değişikliği engelliyorsa, DeepWater sayfasında <strong>Apps</strong> altından onu iptal edebilir."
+      ]
+    },
+    "words": {
+      "title": "Sözcüklerin anlamı",
+      "terms": [
+        {
+          "term": "Özetin kararlaştırılması",
+          "meaning": "Siz ya da bir ajan ile planlayıcı, neyin araştırılacağını hâlâ belirliyor."
+        },
+        {
+          "term": "Başlatma ve Araştırma",
+          "meaning": "Araştırma başlatıldı ve çalışıyor. Çalışırken etiket, <strong>Aranıyor</strong> gibi geçerli aşamayı gösterebilir."
+        },
+        {
+          "term": "Kurulum, Arama, Araştırma, Özet derleme, Nihai rapor derleme",
+          "meaning": "Çalışan bir araştırmanın aşamaları. Her biri beklemede, devam ediyor, tamamlandı, başarısız, durduruldu ya da atlandı durumunda olabilir."
+        },
+        {
+          "term": "Tamamlandı",
+          "meaning": "Sonuç hazır."
+        },
+        {
+          "term": "Tamamlanmadı",
+          "meaning": "Araştırma tamamlanmadan sona erdi."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Biri durdurdu."
+        }
+      ]
+    },
+    "good": {
+      "title": "Bilmeniz iyi olur",
+      "items": [
+        "DeepWater verilmiş bir ajan, özet üzerinde anlaşıp sizin için araştırma başlatabilir. Bu araştırma, sohbeti görebilen kişilere özeldir ve yayımlanamaz. Özetini okuyabilir ve iptal edebilirsiniz.",
+        "Araştırma başladıktan sonra, sohbetteki diğer kişiler neyden oluştuğunu görmeye izinliyse izleyebilir. İzinli değilse, araştırmanın gizlendiğini görür.",
+        "Her takımın kendi araştırmaları vardır. Takım değiştirince o takımınkiler görünür.",
+        "Rapor, DeepWater'ın bulduklarından yazılır. Bir işlem yapmadan önce kaynakları kontrol edin."
+      ]
+    }
+  }
+}

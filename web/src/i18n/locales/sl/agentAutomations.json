@@ -6,12 +6,11 @@
       "<strong>Vprašajte v pogovoru.</strong> Povejte agentu, kaj naj naredi in kdaj – „vsak ponedeljek ob 8:00 povzemi prejšnjetedenske naloge“ – in sam bo shranil urnik.",
       "Stran agenta → <strong>Sprožilci</strong>: kaj prebudi tega agenta. Lastnik ali skrbnik organizacije vidi njegove ekipne sprožilce in svoje zasebne; vsi drugi vidijo sprožilce, ki so jih nastavili v svojih pogovorih z agentom. Enkratni urniki, ki so že tekli, so navedeni pod <strong>Opravljeno</strong>. <strong>Vprašajte … za nov urnik</strong> odpre vaš pogovor z agentom, ki si lahko urnik nastavi sam. Lastnik ali skrbnik organizacije ima tudi <strong>Dodajte sprožilec sami</strong>, ki odpre obrazec za poljubno vrsto sprožilca.",
       "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Urniki in sprožilci</strong> — sprožilci, do katerih imate dostop, s filtri po agentu, projektu, vrsti in stanju.",
-      "V telefonu ali tabličnem računalniku odprite poteke dela in tapnite Uvozi. Izberite datoteko s končnico .workflow.json, preverite njeno ime in znova tapnite Uvozi. Potek dela se odpre kot osnutek.",
-      "V telefonu ali tabličnem računalniku odprite potek dela v urejevalniku. Korak premaknete tako, da ga povlečete. Če želite povezati dva koraka, tapnite izhod prvega in s seznama izberite naslednjega.",
+      "<workflows>Delovni tokovi</workflows> in <batchJobs>skupinska opravila</batchJobs> imajo svoja zavihka ob sprožilcih v <strong>Avtomatizacije</strong>.",
       "Pogovor z vašim <strong>Osebnim pomočnikom</strong>, ki ni njegov glavni → <strong>Sprožilci</strong>: sprožilci, ki ste jih nastavili in pišejo tja. Vidite jih samo vi.",
       "Ko sta samo vi in agent, odprite kateri koli pogovor razen glavnega in izberite <strong>Sprožilci</strong>, da vidite sprožilce, ki pišejo tja. Vse drugo, kar piše tja, je navedeno pod <strong>Tukaj objavlja tudi</strong>.",
       "V kanalu odprite <strong>Podrobnosti</strong> → <strong>Avtomatizacije</strong>, da vidite, kaj je nastavljeno za ta kanal.",
-      "Nastavitve stolpca na projektni tabli, mapa dokumentov in e-poštne nastavitve poštnega predala ponujajo sprožilce, ki sodijo tja: sprememba naloge, sprememba dokumenta in prejeta e-pošta."
+      "Mapa dokumentov in nastavitve e-pošte nabiralnika ponujata sprožilce, ki sodijo tja: sprememba dokumenta in prejeta e-pošta. Tabla projekta ponuja <strong>Nastavi z Vodjo projekta</strong> za <tickets>delo na nalogah</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Urnik</strong> – enkrat ob določenem času ali po ponavljajočem se urniku, na primer <strong>Delavniki 9:00</strong>, v časovnem pasu, ki ga izberete.",
       "<strong>Interval</strong> – vsakih toliko minut, od prvega zagona, ki ga izberete, po želji do časa <strong>Ustavi po</strong>.",
       "<strong>Dogodek</strong> – ko se v Nessie nekaj zgodi, na primer ko se stanje naloge spremeni, delovni tok konča, na strani Facebook ali računu Instagram ekipe se pojavi nov komentar ali prejemniki odprejo e-novico.",
-      "<strong>Webhook</strong> – ko drugi servis pokliče Nessie s ključem tega sprožilca. Izberite nezaupanja vreden vnos za razvrščanje brez zagona agenta. Sumljivi vnosi čakajo na pregled. Če kategorijo in sklic shranite v DeepCRM, se lahko sprožijo vaše avtomatizacije.",
+      "<strong>Webhook</strong>: ko drug servis pokliče Nessie s ključem tega sprožilca. Za podatke od ljudi ali storitev, ki jim ne zaupate, glejte <untrusted>Razvrstite nezaupljive vhodne podatke</untrusted>.",
       "<strong>Sprememba naloge</strong> — ko oseba nalogo dodeli agentu ali jo premakne v stolpec za začetek dela. Vsaka naloga dobi svojo nit dela. Njena kartica <strong>Delo se je začelo</strong> in novice gredo v pogovor projekta: lastniku pri zasebnem agentu ali osebi, ki je delo začela, pri deljenem agentu.",
       "<strong>Sprememba dokumenta</strong> – potem ko oseba shrani projektni dokument, ki ga agent spremlja. Spremembo pregleda v niti.",
       "<strong>Prejeta e-pošta</strong> – ko v poštni predal prispe sporočilo: <strong>Pregledaj e-pošto</strong>, <strong>Pripravi odgovor</strong> ali <strong>Samodejno odgovori</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Prejemajte posodobitve agenta po e-pošti",
     "steps": [
-      "Na strani skupnega agenta odprite <strong>Dostop</strong> in vklopite <strong>Pošlji mi, kar pošlje</strong>. Stikalo je na voljo za agente, ki lahko pošiljajo e-pošto naročnikom.",
+      "Na strani deljenega agenta odprite <strong>Napredno</strong> → <strong>Dostop</strong> in vklopite <strong>Pošlji mi, kar pošlje</strong>. Stikalo je na voljo za agente, ki smejo pošiljati e-pošto naročnikom.",
       "Ko agent pošlje posodobitev naročnikom, ta pride z agentovega lastnega e-poštnega naslova. Če posodobitev uporablja gradivo, ki ga ne morejo prebrati vsi naročniki, agent pred pošiljanjem v pogovoru zaprosi za pregled.",
-      "Vrnite se v <strong>Dostop</strong> in izklopite stikalo, da ustavite svoje posodobitve. Vsak član ekipe upravlja svojo naročnino."
+      "Vrnite se na <strong>Napredno</strong> → <strong>Dostop</strong> in stikalo izklopite, da ustavite svoje posodobitve. Vsak sodelavec upravlja svojo naročnino."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Sprožilci na vašem Osebnem pomočniku so samo vaši. Objavljajo v vašem pogovoru z njim, razen če ga prosite, naj načrtuje delo ali sporočilo za kanal, katerega član ste.",
       "Stran sprožilca pod <strong>Cilj</strong> poveže pogovor, v katerega piše, razen če je to agentov glavni pogovor ali pogovor, ki ga ne morete odpreti. Če je ta pogovor naveden pod <strong>V teku</strong>, v njegovem meniju uporabite <strong>Premakni posodobitve v nov pogovor</strong>; če želite premakniti eno rutino ali enkraten opomnik, to povejte agentu. Glejte <conversations>delo z agentom</conversations>.",
       "Poleg vašega Osebnega pomočnika vgrajenim agentom sprožilcev ne morete dodati prek obrazca. Vgrajenega agenta pa lahko v pogovoru še vedno prosite, naj načrtuje delo: na primer prosite Dashboard Designer, naj po urniku posodablja nadzorno ploščo. Za webhook, dogodek ali drugo vrsto sprožilca uporabite svojega Osebnega pomočnika ali enega od svojih agentov.",
-      "Delovni tokovi in paketne naloge so na <strong>Admin</strong> → <strong>Avtomatizacije</strong> poleg sprožilcev. Zaženite potek dela v urejevalniku, da osvežite primere rezultatov korakov za izbrano ekipo. Paketno opravilo odprite v ekipi, v kateri ste ga ustvarili. Katalog delovnih tokov šteje namestitve, ki si jih lahko ogledate v izbrani ekipi.",
+      "Odprite skupinsko opravilo v ekipi, kjer ste ga ustvarili. Seznam delovnih tokov šteje le namestitve, ki jih vidite v izbrani ekipi.",
       "Ko potek dela doseže blokiran korak, počaka. Skrbnik lahko odpre podrobnosti izvajanja in korak odblokira ali preskoči. Ob preklicu izvajanja se čakajoči koraki ne zaženejo.",
       "Če dogodek zažene potek dela s korakom agenta, ki ga mora zagnati oseba, izvajanje ne uspe. Odprite izvajanje, da vidite razlog. Novo izvajanje zaženite ročno s svojimi dovoljenji.",
       "Za pogovore, odobritve in ustavitev zagona glejte <conversations>delo z agentom</conversations>."
     ]
   },
-  "repository": "Najprej izberite kanal projekta. Če se čas za nastavitev izteče, počakajte 90 sekund in pred popravilom ali zamenjavo skrivnega ključa prosite tehničnega direktorja, naj znova vzpostavi povezavo. Med sprožilci izberite GitHub ali Forgejo in zaženite lokalne aplikacije na svojem Nessie Computer. Ko tehnični direktor odgovori, sami odgovorite na začetno sporočilo ter navedite repozitorij, zahtevo za združitev in nalogo. Za Forgejo lokalno shranite žeton aplikacije z ukazom fj auth add-token. Uporabite Nessie Computer z aplikacijo za repozitorije in pravicami za upravljanje spletnih kavljev. Po podpisanem preizkusu odprite sprožilec in nadaljujte. Preizkus ne začne dela. Tehničnega direktorja prosite za popravilo povezave ali zamenjavo skrivnega ključa. Po vklopu Nessie preveri repozitorij in pošlje novosti iz pregledov in preverjanj v prvotno sejo T3 Code. Redna preverjanja poiščejo zamujene posodobitve. Rezultate najdete v zgodovini sprožilca. Sprožilec prejema dogodke za vse zahteve za združitev v repozitoriju. Izbrana zahteva je namenjena samo preverjanju. Po izbrisu sprožilca iz repozitorija posebej odstranite navedeni spletni kavelj.",
   "sentry": {
     "title": "Spremenite težave v Sentryju v napake v nalogah",
     "steps": [
@@ -164,7 +162,7 @@
       "Izberite <strong>projekt Nessie</strong>, <strong>Tablo</strong> in <strong>Vrsto naloge</strong> Napaka. Pod <strong>Usmeri projekte Sentry v epike</strong> vnesite kratico vsakega projekta Sentry in izberite njegov epik.",
       "Da omejite promet, pustite <strong>Nove in ponovno odprte težave</strong>. Možnost <strong>Vsak dogodek napake</strong> zahteva Sentry Business ali Enterprise in naročnino na webhook za napake.",
       "V Sentryju ustvarite notranjo integracijo. Njeno skrivnost za odjemalca prilepite v <strong>Skrivnost odjemalca Sentry</strong> in pritisnite <strong>Ustvari sprožilec</strong>. Dobljeni <strong>URL webhooka</strong> skopirajte v Sentry in se naročite na webhooke za težave.",
-      "V Nessie <strong>Aplikacijah</strong> povežite bralni žeton za Sentry integracijo, ki je deljena na ravni projekta, in agentu dodelite pregledana bralna orodja. Na zavihku <strong>Dostop</strong> agenta vklopite <strong>Preberi nalogo</strong> in <strong>Posodobi nalogo</strong>. Uporabite kanal ciljnega projekta in agentu povejte, naj pri dodajanju ugotovitev ohrani obstoječi opis."
+      "V Nessie <strong>Apps</strong> povežite za projekt deljen žeton integracije Sentry samo za branje in agentu dodelite njegova pregledana orodja za branje. Pod agentovim <strong>Napredno</strong> → <strong>Dostop</strong> vklopite <strong>Preberi nalogo</strong> in <strong>Posodobi nalogo</strong>. Uporabite kanal ciljnega projekta in agentu povejte, naj pri dodajanju ugotovitev ohrani obstoječ opis."
     ],
     "limits": "Vsaka težava v Sentryju dobi eno nalogo in začetno analizo. Ponovljeni dogodki posodobijo njen zapis brez novega zagona modela; ponovitve dovolijo eno nadaljnjo analizo na težavo na dan UTC. Človekove spremembe naloge ostanejo. Veliko različnih težav lahko še vedno sproži veliko analiz, zato po potrebi uporabite nadzor porabe za agenta in ekipo.",
     "recovery": "Če se naloga ne pojavi, preverite zgodovino dostav pri sprožilcu. Obnovite dostop ali popravite cilj, pa lahko shranjena dostava poskusi znova. Preizkusite iz Sentryja; Zaženi zdaj ni na voljo. Za zamenjavo skrivnosti prilepite novo in pritisnite Shrani skrivnost odjemalca. Shranjena skrivnost se nikoli več ne prikaže."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Premor po napakah",
     "text": "Načrtovani sprožilec se ustavi po treh zaporednih napakah. V razdelku Sprožilci si oglejte napako in po popravku nadaljujte."
+  },
+  "events": {
+    "title": "Izberite dogodek",
+    "text": [
+      "Dogodkovni sprožilec zbudi agenta, ko se nekaj zgodi. V obrazcu za vašega ali deljenega agenta ga izberete pod <strong>Kaj se zgodi</strong>. Vaš osebni pomočnik in <workflows>delovni tokovi</workflows> imajo krajše obrazce."
+    ],
+    "terms": [
+      {
+        "term": "Prejeta e-pošta",
+        "meaning": "E-pošta pride v nabiralnik. Prikaže se, kadar imate na voljo nabiralnik."
+      },
+      {
+        "term": "Nekdo komentira objavo",
+        "meaning": "Vsak nov javni komentar pod eno objavo na strani Facebook ali računu Instagram, v niti te objave. Račun povežite pod <strong>Clients</strong> → <strong>Kanali</strong>, izberite ga pod <strong>Kanal</strong> in nato izberite <strong>Predlagaj odgovore za odobritev</strong> ali <strong>Odgovori samodejno</strong>."
+      },
+      {
+        "term": "Prejemniki odprejo, kliknejo ali se odjavijo od e-novice",
+        "meaning": "Kaj so prejemniki naredili, odkar je bil agent nazadnje obveščen, z nitjo za vsako kampanjo. E-novice, ki jim sledi, izberete pod <strong>Clients</strong> → <strong>E-novica</strong>."
+      },
+      {
+        "term": "Nova težava na GitHubu",
+        "meaning": "Izberite <strong>Projekt</strong> in <strong>GitHub vir</strong> ter napišite <strong>Navodila</strong>. Repozitorij mora biti povezan pod <strong>Povezani viri</strong> v nastavitvah table z <strong>Branje in pisanje</strong>, agent pa mora že biti v javnem kanalu tega projekta. Obstoječe težave se preskočijo. Oznake, komentarji in zapiranje se zapišejo nazaj na GitHub; prioriteta ostane v Nessieju."
+      },
+      {
+        "term": "Tehnična triaža za podporo",
+        "meaning": "Agent oceni težave, ki jih podpora poveže z nalogo, medtem ko podpora odgovarja stranki. Izberite <strong>Kanal</strong>, <strong>Projekt</strong> in <strong>Tabla</strong>."
+      },
+      {
+        "term": "Drug dogodek (napredno)",
+        "meaning": "Napišite <strong>Navodila</strong>, nato odprite <strong>Napredno</strong> in navedite <strong>Imena dogodkov</strong>, eno na vrstico. <strong>Filter dogodkov JSON</strong> je izbiren."
+      }
+    ],
+    "after": [
+      "Ti dogodki so vedno za vso ekipo in nimajo <strong>Zaženi zdaj</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Zbudite agenta, ko se dokument spremeni",
+    "steps": [
+      "V <documents>Dokumentih</documents> odprite meni mape, dokumenta ali datoteke in izberite <strong>Povej agentu, ko se to spremeni…</strong>. Lahko tudi odprete stran agenta → <strong>Sprožilci</strong> → <strong>Dodajte sprožilec sami</strong> → <strong>Sprememba dokumenta</strong>.",
+      "Izberite javni kanal projekta in <strong>Preslednica</strong>. Zožite z <strong>Mapa</strong>, <strong>Strani</strong> (do 50) ali <strong>Oznake</strong>.",
+      "Pod <strong>Zbudi agenta ob</strong> izberite <strong>Dokumenti</strong>, <strong>Datoteke</strong> ali oboje.",
+      "Pod <strong>Zbudi ga ob</strong> izberite <strong>Vsako shranjevanje</strong> ali <strong>Objava</strong>. Vklopite <strong>Zbudi tudi ob shranjevanju drugega agenta</strong>, če želite tudi te.",
+      "Nastavite <strong>Čas mirovanja (sekunde)</strong>. Privzeto je 180, sicer od 10 do 3600. Vsa shranjevanja znotraj tega časa zbudijo agenta enkrat.",
+      "Napišite <strong>Navodila</strong> in ustvarite sprožilec."
+    ],
+    "items": [
+      "Vnos v meniju se prikaže v prostoru, ki ga lahko bere vsak v kanalu, za ljudi, ki lahko ustvarjajo sprožilce.",
+      "Preglednice ga nikoli ne zbudijo, prav tako ne agentova lastna shranjevanja.",
+      "Agent pregleda vsak dokument v svoji niti. Dokument pokaže, da je bil poslan v pregled, pozneje pa, da je bil pregledan.",
+      "Če agent izgubi dostop ali se prostor zoži glede na kanal, se sprožilec ustavi. Popravite dostop in izberite <strong>Nadaljuj</strong>. Nima <strong>Zaženi zdaj</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Začnite delo iz naloge",
+    "steps": [
+      "Na tabli izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong> → <strong>Splošno</strong> → <strong>Nastavi z Vodjo projekta</strong>. Če želite obrazec izpolniti sami, odprite stran agenta → <strong>Sprožilci</strong> → <strong>Dodajte sprožilec sami</strong> → <strong>Sprememba naloge</strong>.",
+      "Izberite <strong>Tabla</strong> in po želji <strong>Vrste nalog</strong>.",
+      "Vklopite <strong>Začni, ko je naloga dodeljena temu agentu</strong>, označite stolpce pod <strong>Začni delo, ko naloga vstopi</strong> ali oboje.",
+      "Pod <strong>Delo konča, ko naloga vstopi</strong> izberite stolpce, ki delo končajo.",
+      "Napišite <strong>Navodila za delovni tok</strong> in ustvarite sprožilec."
+    ],
+    "items": [
+      "Delo začne samo oseba, ki lahko ureja tablo, s premikom naloge. Premik agenta, API žetona ali povezane table ga ne začne.",
+      "<strong>Dodeli nalogo agentu, ko se delo začne</strong> prevzame nalogo, ki je nihče nima.",
+      "Če želite zaganjati samo ročno, izberite <strong>Samo ko potrdim Zaženi zdaj</strong>. Nato odprite nalogo, pri pravilu izberite <strong>Zaženi zdaj</strong> in potrdite z <strong>Začni to nalogo</strong>.",
+      "Za zasebnega agenta izberete <strong>Delovni projekt</strong>, delo pa se začne šele, ko mu oseba dodeli nalogo.",
+      "Stolpec, ki ga uporablja pravilo, prikaže značko <strong>Delovni tok agenta</strong>. Glejte <boards>nastavitev delovnega toka z Vodjo projekta</boards>.",
+      "Agent za delo na nalogi potrebuje orodja za naloge, ta so izklopljena, dokler jih ne dodelite. Odprite njegov <strong>Napredno</strong> → <strong>Dostop</strong> in preverite, ali so vklopljeni <strong>Preberi nalogo</strong>, <strong>Komentiraj nalogo</strong> in <strong>Premakni nalogo</strong>."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Delu na nalogah dodelite računalnik",
+    "text": [
+      "Delo na nalogah, ki potrebuje kodo ali terminal, teče na <computers>Nessie Computer</computers>. Agent mora biti dodan zasebnemu računalniku."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Računalniki</strong> in odprite računalnik.",
+      "Na njegovem zavihku <strong>Agenti</strong> dodajte agenta."
+    ],
+    "after": [
+      "Če odstranite agenta, se ustavijo nadaljnji ukazi in zaprejo se njegove seje za naloge na tem računalniku. Če je računalnik brez povezave, se zaprejo, ko se znova poveže. Ni omejitve ur ali porabe, ki bi delo ustavila."
+    ]
+  },
+  "workflowStart": {
+    "title": "Zaženite delovni tok s sprožilcem",
+    "steps": [
+      "Odprite <workflows>delovni tok</workflows> in nato njegovo namestitev.",
+      "Pod <strong>Sprožilci</strong> izberite <strong>Dodaj sprožilec</strong>. Nov sprožilec lahko ustvarite tudi drugje in nastavite <strong>Vrsta cilja</strong> na <strong>Delovni tok</strong>.",
+      "Izberite <strong>Urnik</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Dogodek</strong> ali <strong>Ročno</strong> in ga izpolnite."
+    ],
+    "after": [
+      "Sprožilec delovnega toka velja za vso ekipo. Samodejno začet zagon ne more izvesti koraka agenta, ki potrebuje osebo; ta delovni tok zaženite sami."
+    ]
+  },
+  "untrusted": {
+    "title": "Razvrstite nezaupljive vhodne podatke",
+    "text": [
+      "To uporabite za webhook, ki prejema besedilo od neznancev, na primer javni obrazec. Jev preveri in razvrsti vsako dostavo, ne da bi zagnal agenta, odpiral povezave ali bral vaše datoteke."
+    ],
+    "steps": [
+      "Odprite stran agenta → <strong>Sprožilci</strong> → <strong>Dodajte sprožilec sami</strong> in izberite <strong>Webhook</strong>.",
+      "Pod <strong>Webhook source</strong> izberite <strong>Nezaupanja vreden vnos</strong>.",
+      "Vpišite od 2 do 8 kategorij, ločenih z vejicami.",
+      "Če želite hraniti zapis jasnega vnosa, obkljukajte <strong>Ustvari zapis DeepCRM za jasen vnos</strong> in izpolnite <strong>Object slug</strong>, <strong>Title field slug</strong> in <strong>Category field slug</strong>. Nato lahko delujejo vaše avtomatizacije CRM.",
+      "Ustvarite sprožilec in naslov dajte pošiljatelju. Preberite, kaj prispe v zgodovini dostav sprožilca."
+    ],
+    "terms": [
+      {
+        "term": "Razvrščeno",
+        "meaning": "Vnos je bil jasen in ima kategorijo."
+      },
+      {
+        "term": "Možna manipulacija in Potrebno pregledati",
+        "meaning": "Ostane v zgodovini dostav, da jo lahko pregledate."
+      },
+      {
+        "term": "Ogled izvirnega vnosa · shranjeno 7 dni",
+        "meaning": "Odpre se poslano. Potem izvirnik ni več na voljo."
+      }
+    ],
+    "after": [
+      "Sprožilec je vedno zaseben in nikoli ne zažene zagona. Kategorije in polja CRM so po ustvarjanju fiksna.",
+      "Sprejema JSON do 16 KiB in 30 novih dostav na minuto. Enake dostave se štejejo samo enkrat."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Preglede z GitHuba ali Forgejo pošljite nazaj v sejo kodiranja",
+    "text": [
+      "Ta sprožilec pošilja posodobitve pregledov in CI za zahtevek za združitev (pull request) nazaj v sejo T3 Code, ki na njem dela."
+    ],
+    "steps": [
+      "Preverite, da ste lastnik Nessie Computer, imate dostop do projekta in ste lastnik ali skrbnik organizacije. Agent potrebuje odobritev Project operator in dostop do računalnika ter mora biti v kanalu.",
+      "Na tem računalniku se prijavite v GitHub ali Forgejo iz ukazne vrstice, z računom, ki lahko upravlja webhooke repozitorija. Za Forgejo shranite žeton aplikacije.",
+      "Odprite stran agenta → <strong>Sprožilci</strong> → <strong>Dodajte sprožilec sami</strong>, izberite <strong>Webhook</strong> in nato pod <strong>Webhook source</strong> izberite <strong>GitHub / Forgejo</strong>.",
+      "Izberite kanal projekta in zaženite <strong>Lokalne aplikacije</strong> na svojem Nessie Computer.",
+      "Ko CTO odgovori, sami odgovorite na sporočilo zagona z repozitorijem, zahtevkom za združitev in nalogo.",
+      "Počakajte, da se podpisani test preveri, nato odprite sprožilec in izberite <strong>Nadaljuj</strong>. Test ne začne nobenega dela."
+    ],
+    "items": [
+      "Če nastavitev poteče, počakajte 90 sekund in prosite CTO, naj se znova poveže, preden popravite pošiljatelja ali zamenjate njegovo skrivnost.",
+      "Sprožilec prejema dogodke za vsak zahtevek za združitev v repozitoriju. Tisti, ki ga navedete, se uporabi za preverjanje povezave.",
+      "Nessie repozitorij tudi redno preverja, da obnovi posodobitve, ki jih je zamudila.",
+      "Zgodovina dostav sprožilca pokaže, kaj je prispelo in ali ga je računalnik lahko preveril.",
+      "Ko izbrišete sprožilec, webhook, ki ga navaja, odstranite iz repozitorija sami."
+    ]
+  },
+  "takeOver": {
+    "title": "Ponovno odobrite ali prevzemite sprožilec",
+    "steps": [
+      "Odprite sprožilec z oznako <strong>Potrebna ponovna odobritev</strong> in preberite, zakaj se je ustavil.",
+      "Odpravite vzrok in izberite <strong>Ponovno odobri</strong>.",
+      "Če je sprožilec za vso ekipo odobril nekdo drug, Nessie to pove. Izberite <strong>Prevzemi in ponovno odobri</strong>, da ga znova zaženete z dostopom agenta. Pri webhooku Sentry prevzem uporabi vaš dostop do ciljnega projekta."
+    ],
+    "after": [
+      "To lahko naredi samo lastnik ali skrbnik organizacije, v ekipi, kjer je bil sprožilec nastavljen."
+    ]
   }
 }

@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "Kanál je spoločná miestnosť pre tému, časť práce alebo skupinu ľudí. Priama správa je súkromná konverzácia s jednou osobou alebo s niekoľkými. Agenti sa môžu zúčastniť oboch, takže odpoveď na otázku zostane tam, kde ju váš tím vidí.",
+      "Táto stránka popisuje tímový chat. Práci s agentom má <agentChat>vlastného sprievodcu</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "text": [
+      "Otvorte <strong>Kanály</strong>. Vedľa nich ponuka uvádza vaše miestnosti v častiach <strong>Projekty</strong>, <strong>Zdieľané kanály</strong> a <strong>Priame správy</strong>. Miestnosti, ktoré označíte hviezdičkou, sú v časti <strong>S hviezdičkou</strong> a <strong>Doručená pošta</strong> obsahuje <strong>Vlákna</strong> a <strong>Neprečítané správy</strong>."
+    ],
+    "items": [
+      "Ak chcete začať kanál, stlačte <strong>Vytvoriť</strong> a vyberte <strong>Kanál</strong>, alebo stlačte <strong>Vytvoriť kanál</strong> vedľa <strong>Zdieľané kanály</strong>.",
+      "Ak chcete začať kanál v projekte, vyberte pod daným projektom možnosť <strong>Pridať kanál do projektu</strong>.",
+      "Ak chcete niekomu napísať, stlačte <strong>Vytvoriť</strong> a vyberte <strong>Správa</strong>, alebo stlačte <strong>Začať nový chat</strong> vedľa <strong>Priame správy</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "text": [
+      "Musíte byť prihlásený do tímu, v ktorom chcete hovoriť. Kanály patria jednému tímu, takže prepnutie tímu zmení zoznam.",
+      "<guests>Hostia</guests> vidia len kanály projektov, do ktorých boli pozvaní, a svoje vlastné priame správy. Hosť môže vytvoriť kanál len v jednom zo svojich projektov."
+    ]
+  },
+  "createChannel": {
+    "title": "Vytvorenie kanála",
+    "steps": [
+      "Stlačte <strong>Vytvoriť</strong> a vyberte <strong>Kanál</strong>. Otvorí sa okno <strong>Vytvoriť kanál</strong>.",
+      "Napíšte <strong>Názov</strong>. Používajte malé písmená, čísla a pomlčky. Medzery sa zmenia na pomlčky.",
+      "V časti <strong>Viditeľnosť</strong> vyberte <strong>Verejné</strong> alebo <strong>Chránený</strong>.",
+      "Stlačte <strong>Vytvoriť kanál</strong>. Kanál sa otvorí a vy ste jeho prvým členom."
+    ],
+    "items": [
+      "<strong>Verejný.</strong> Každý v tíme môže kanál nájsť, čítať ho a pripojiť sa k nemu.",
+      "<strong>Chránený.</strong> Ľudia mimo kanála vidia jeho názov a môžu požiadať o pripojenie. Nemôžu čítať jeho správy, vidieť jeho popis ani to, kto je v ňom."
+    ],
+    "after": [
+      "Názov kanála možno použiť len raz medzi zdieľanými kanálmi a raz v každom projekte. Každý tím začína s #general a #random."
+    ]
+  },
+  "join": {
+    "title": "Pripojenie ku kanálu alebo žiadosť o prístup",
+    "text": [
+      "Každý verejný kanál vo vašom tíme je uvedený v časti <strong>Zdieľané kanály</strong> alebo v jeho projekte, bez ohľadu na to, či ste sa pripojili. Najprv si ho môžete prečítať."
+    ],
+    "steps": [
+      "Otvorte verejný kanál.",
+      "V hlavičke stlačte <strong>Pripojiť sa</strong>. Teraz môžete v kanáli písať."
+    ],
+    "after": [
+      "Chránený kanál, do ktorého nie ste pripojený, zobrazuje zámok. Otvorte ho a stlačte <strong>Požiadať o prístup</strong>. Ktorýkoľvek člen kanála môže stlačiť <strong>Udeliť prístup</strong> a žiadosť aj odpoveď sa zaznamenajú v konverzácii. Člen vás môže pridať aj priamo."
+    ]
+  },
+  "write": {
+    "title": "Písanie správ a reakcie na ne",
+    "steps": [
+      "Otvorte kanál a píšte do poľa správy.",
+      "Stlačením Enter správu odošlete alebo stlačte <strong>Odoslať správu</strong>. Klávesy Shift a Enter spolu začnú nový riadok."
+    ],
+    "items": [
+      "<strong>Označenie osoby.</strong> Napíšte @ a vyberte osobu alebo agenta. Šípkami nahor a nadol sa pohybujete v zozname, Enter alebo Tab vyberie položku a Escape zoznam zatvorí. Pozri <mention>čo sa stane, keď nie sú v kanáli</mention>.",
+      "<strong>Označenie kanála.</strong> Napíšte # a vyberte kanál.",
+      "<strong>Pridanie súborov.</strong> Stlačte <strong>Priložiť súbory</strong>, pretiahnite súbory do konverzácie alebo vložte snímku obrazovky.",
+      "<strong>Reakcie.</strong> Pri správe stlačte <strong>Pridať emoji reakciu</strong>. Stlačením reakcie pod správou pridáte svoju alebo ju odoberiete."
+    ],
+    "after": [
+      "Ak agent, ktorého označíte, nie je v kanáli, neodpovie, kým ho nepridáte. Nessie ponúkne, že ho pridá a odpovie."
+    ]
+  },
+  "change": {
+    "title": "Úprava alebo odstránenie správy",
+    "text": [
+      "Ukážte na správu, aby sa zobrazili jej akcie, alebo na dotykovej obrazovke otvorte jej ponuku. Môžete tiež <strong>Kopírovať správu</strong>, <strong>Kopírovať odkaz na správu</strong> a ak ste členom, <strong>Označiť ako neprečítané</strong>."
+    ],
+    "steps": [
+      "Pri vlastnej správe stlačte <strong>Upraviť správu</strong>.",
+      "Zmeňte text a stlačte <strong>Uložiť</strong>. Správa sa označí ako upravená."
+    ],
+    "after": [
+      "Ak chcete odstrániť vlastnú správu, stlačte <strong>Odstrániť správu</strong> a potvrďte to tlačidlom <strong>Odstrániť</strong>. Toto sa nedá vrátiť späť a konverzácia ukáže, že správa bola odstránená.",
+      "Oznámenia, ktoré vyžadujú potvrdenie, odpovede na kartách agentov a karty výskumu sa nedajú upraviť. V kanáli len na čítanie môžu oznámenia upravovať alebo odstraňovať len ľudia, ktorí smú zverejňovať oznámenia."
+    ]
+  },
+  "threads": {
+    "title": "Odpoveď vo vlákne",
+    "steps": [
+      "Pri správe stlačte <strong>Odpovedať vo vlákne</strong>. Otvorí sa panel <strong>Vlákno</strong>.",
+      "Napíšte odpoveď. Ak sa má zobraziť aj v kanáli, zaškrtnite <strong>Odoslať aj do</strong> a potom názov kanála.",
+      "Odošlite odpoveď. Lišta pod prvou správou ukazuje, koľko je odpovedí a kedy prišla posledná."
+    ],
+    "items": [
+      "Vlákno sledujete, keď v ňom napíšete prvú správu, odpoviete alebo ste v ňom označený.",
+      "Ak chcete vidieť svoje vlákna spolu, otvorte <strong>Doručená pošta</strong> a potom <strong>Vlákna</strong>. Môžete zobraziť len <strong>Neprečítané</strong>, stlačiť <strong>Označiť všetko ako prečítané</strong> alebo <strong>Označiť ako prečítané</strong> a stlačiť <strong>Otvoriť vlákno</strong>.",
+      "Vlákna majú len jednu úroveň. Ak sa prvá správa odstráni, odpovede zostanú, ale nikto nemôže pridať ďalšie."
+    ]
+  },
+  "direct": {
+    "title": "Odoslanie priamej správy",
+    "steps": [
+      "Stlačte <strong>Vytvoriť</strong> a vyberte <strong>Správa</strong>. Otvorí sa stránka <strong>Nová správa</strong>.",
+      "V poli <strong>Komu</strong> vyhľadajte ľudí alebo agentov a vyberte ich.",
+      "Napíšte správu a odošlite ju. Konverzácia sa zobrazí v časti <strong>Priame správy</strong>."
+    ],
+    "items": [
+      "Pre rozhovor jeden na jedného vyberte jednu osobu, pre skupinu viacero ľudí alebo nikoho, ak ide o poznámku pre seba.",
+      "Ľudia v priamej správe zostávajú rovnakí. Ak chcete pridať ďalších, začnite kanál.",
+      "Vlastník alebo správca organizácie môže začať konverzáciu, v ktorej sú agenti spolu s inými ľuďmi. Ktokoľvek môže napísať jeden na jedného zdieľanému agentovi, ktorého môže používať, alebo svojmu vlastnému asistentovi.",
+      "Časť <strong>Podrobnosti</strong> priamej správy obsahuje <strong>Všeobecné</strong>, <strong>Ľudia</strong> a <strong>Upozornenia</strong>. Ak jej chcete dať iný názov, pozri <agentChat>prácu s agentmi</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Zmena nastavení kanála",
+    "text": [
+      "Stlačte <strong>Podrobnosti</strong> v hlavičke kanála. Nastavenia môže zmeniť ktorýkoľvek člen kanála a rovnako vlastník alebo správca organizácie. Ostatní ich môžu čítať. Zmeny sa ukladajú hneď, ako ich urobíte."
+    ],
+    "steps": [
+      "Otvorte <strong>Podrobnosti</strong> a zostaňte na <strong>Všeobecné</strong>.",
+      "Zmeňte <strong>Názov</strong>, <strong>Tému</strong> alebo <strong>Popis</strong>, alebo v časti <strong>Kto ho môže vidieť</strong> vyberte, kto kanál uvidí."
+    ],
+    "items": [
+      "<strong>Ľudia.</strong> Vyhľadajte členov, stlačte <strong>Pridať ľudí</strong> alebo <strong>Odstrániť z kanála</strong>. Počet členov v hlavičke otvorí rovnaký zoznam.",
+      "<strong>Agenti.</strong> Vlastník alebo správca organizácie pridáva a odstraňuje agentov. Členovia môžu použiť <strong>Pridať môjho asistenta</strong>. Súkromný agent sa nemôže pripojiť k zdieľanému kanálu a kanál len na čítanie nepríjma agentov.",
+      "<strong>Upozornenia.</strong> Členovia môžu stlačiť <strong>Stlmiť túto konverzáciu</strong>. Vaše zariadenia potom zostanú pri nových správach ticho, ale spomenutia vás stále dosiahnu k vašim upozorneniam. Pozri <mute>stlmenie konverzácie</mute>.",
+      "<strong>Webhooky.</strong> Nechajte iný systém písať do kanála. Pozri <webhooks>webhooky kanála</webhooks>."
+    ],
+    "after": [
+      "V časti <strong>Archivovať alebo odstrániť</strong> <strong>Archivovať</strong> skryje kanál zo zoznamu a <strong>Obnoviť z archívu</strong> ho vráti. Počas archivácie môže názov použiť iný kanál a potom sa pod týmto názvom nedá obnoviť. <strong>Odstrániť</strong> odstráni kanál pre všetkých v ňom a nedá sa to vrátiť späť."
+    ]
+  },
+  "announcements": {
+    "title": "Zverejnenie oznámenia, ktoré ľudia musia potvrdiť",
+    "text": [
+      "Vlastník alebo správca organizácie alebo vlastník či správca tímu kanála to nastaví v časti <strong>Podrobnosti</strong>, <strong>Všeobecné</strong>, <strong>Oznámenia</strong>."
+    ],
+    "steps": [
+      "Nastavte kanál na <strong>Verejný</strong> a odstráňte agentov, spúšťače a pracovné postupy, ktoré ho používajú.",
+      "Zapnite <strong>Len na čítanie pre členov</strong>. Po pripojení ku kanálu teraz môžu zverejňovať len správcovia organizácie a tímu.",
+      "Napíšte oznámenie, zaškrtnite <strong>Vyžaduje potvrdenie</strong> a odošlite ho."
+    ],
+    "items": [
+      "<strong>Povinné oznámenia správcov</strong> pošlú upozornenie pri každej správcovskej správe každej aktívnej osobe v tíme alebo organizácii kanála. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
+      "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie.",
+      "Autor a ďalší správcovia oznámení stlačia <strong>Zobraziť potvrdenia</strong>, aby videli, kto oznámenie potvrdil, kto ho videl bez potvrdenia a kto ho ešte nevidel.",
+      "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>."
+    ],
+    "after": [
+      "Zoznam ľudí, ktorí majú potvrdiť oznámenie, sa pri zverejnení uzamkne a vy v ňom nie ste. Pri zdieľanom kanáli je to organizácia; pri kanáli projektu je to tím. Títo ľudia sa nemusia pripájať ku kanálu."
+    ]
+  },
+  "respond": {
+    "title": "Ako agenti reagujú",
+    "text": [
+      "Bez vlastných nastavení funguje kanál takto. Agent, ktorého označíte menom, vždy odpovie. Správa, ktorá označuje len ľudí, nedostane odpoveď agenta. Pri ostatných správach Nessie posúdi, či má agent odpovedať, zareagovať alebo zostať mimo. Správy napísané agentmi nikdy nespustia odpoveď. V kanáli s viacerými ľuďmi agent odpovie vo vlákne pod vašou správou.",
+      "Toto môžete zmeniť pre jeden kanál. Tieto nastavenia môžu upravovať členovia kanála a vlastníci a správcovia organizácie."
+    ],
+    "steps": [
+      "Otvorte kanál a stlačte <strong>Podrobnosti</strong>.",
+      "Vyberte <strong>Ako agenti reagujú</strong>.",
+      "Zapnite <strong>Použiť Jev pre tento kanál</strong>. Jev pomáha agentom vybrať, kedy odpovedať, potvrdiť správu alebo vykonať nadväzujúcu prácu.",
+      "Do <strong>Pokynov pre kanál</strong> napíšte, na čom záleží.",
+      "Nastavte <strong>Minimálna istota (%)</strong>. Pod touto hodnotou Nessie nekoná automaticky, hoci agent, ktorému ste napísali, môže aj tak odpovedať."
+    ],
+    "items": [
+      "<strong>Potvrdenia.</strong> Vyberte <strong>Reakciu</strong> a opíšte, <strong>Kedy ju použiť</strong>. <strong>Pridať reakciu</strong> pridá ďalšiu, najviac šestnásť.",
+      "<strong>Rozhodnutia a nadväzujúca práca.</strong> Stlačte <strong>Pridať rozhodnutie</strong>, najviac osem. Zadajte <strong>Názov rozhodnutia</strong>, napíšte <strong>Čo sa má rozhodnúť?</strong> a uveďte 2 až 16 výsledkov, každý s pravidlom <strong>Kedy zvoliť tento výsledok</strong>.",
+      "Pri každom výsledku nastavte <strong>Ďalší krok</strong> na <strong>Žiadna ďalšia práca</strong> alebo na požiadanie agenta a opíšte <strong>Prácu pre agenta</strong>. Aspoň jeden výsledok každého rozhodnutia musí nerobiť nič. Kanál potrebuje agenta, kým ho o niečo požiadate."
+    ],
+    "after": [
+      "Nastavenia sa ukladajú pri každej zmene. Vypnutie Jevu zachová vaše voľby na neskôr. Nadväzujúca práca beží s prístupom osoby, ktorá nastavenia naposledy uložila; schválenia platia ďalej a práca sa zastaví, ak tej osobe prístup zanikne. Váš osobný asistent môže tieto nastavenia čítať a meniť aj za vás."
+    ]
+  },
+  "automations": {
+    "title": "Zobrazenie automatizácií v kanáli",
+    "steps": [
+      "Otvorte kanál a stlačte <strong>Podrobnosti</strong>.",
+      "Vyberte <strong>Automatizácie</strong>. Každý pracovný postup nainštalovaný v kanáli je uvedený so svojím stavom a posledným spustením."
+    ],
+    "items": [
+      "<strong>Spustiť teraz</strong> spustí pracovný postup, ktorý je <strong>Aktívny</strong>.",
+      "Vlastníci a správcovia organizácie môžu stlačiť <strong>Pozastaviť</strong> alebo <strong>Obnoviť</strong>.",
+      "<strong>Otvorené</strong> zobrazí pracovný postup. Pozri <workflows>pracovné postupy</workflows>, ak chcete jeden vytvoriť."
+    ]
+  },
+  "search": {
+    "title": "Hľadanie v kanáli",
+    "steps": [
+      "V hlavičke kanála stlačte <strong>Hľadať správy</strong>.",
+      "Píšte do poľa <strong>Hľadať správy v tomto kanáli</strong>. Každý výsledok ukazuje autora, čas a časť správy.",
+      "Stlačte výsledok, ak sa naň chcete presunúť. Hľadanie zatvoríte klávesom Escape."
+    ]
+  },
+  "star": {
+    "title": "Mať kanál po ruke",
+    "steps": [
+      "Otvorte kanál a v hlavičke stlačte <strong>Pridať medzi obľúbené</strong>. Presunie sa do časti <strong>S hviezdičkou</strong> v ponuke.",
+      "Ak ho chcete znovu odstrániť, stlačte <strong>Odstrániť z obľúbených</strong>."
+    ],
+    "after": [
+      "Hviezdičky patria vám a tímu, v ktorom ste."
+    ]
+  },
+  "reminders": {
+    "title": "Kontrola pripomienok nadväzujúcich krokov agenta",
+    "text": [
+      "Agent môže naplánovať, že sa ku konverzácii vráti. Ak má priama správa alebo kanál, do ktorého ste sa pripojili, čakajúcu pripomienku, hlavička zobrazí <strong>Pripomienky nadväzujúcich krokov</strong>."
+    ],
+    "steps": [
+      "Stlačte <strong>Pripomienky nadväzujúcich krokov</strong>. Otvorí sa <strong>Podrobnosti</strong> so zoznamom.",
+      "Prečítajte si poznámku a čas, kedy má byť pripomienka vykonaná.",
+      "Pri pripomienke, ktorú už nechcete, stlačte <strong>Zrušiť</strong>. Pripomienka, ktorá sa už začala, sa nemusí zastaviť."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Kanál",
+        "meaning": "Pomenovaná miestnosť, ktorú zdieľajú ľudia a agenti."
+      },
+      {
+        "term": "Kanál projektu",
+        "meaning": "Kanál, ktorý patrí jednému projektu."
+      },
+      {
+        "term": "Verejný",
+        "meaning": "Ktokoľvek v tíme ho môže nájsť, čítať a pripojiť sa k nemu."
+      },
+      {
+        "term": "Chránený",
+        "meaning": "Čítať ho môžu len členovia. Ostatní v tíme môžu vidieť jeho názov a požiadať o pripojenie."
+      },
+      {
+        "term": "Vlákno",
+        "meaning": "Odpovede na jednu správu, zobrazené vedľa nej."
+      },
+      {
+        "term": "Priama správa",
+        "meaning": "Súkromná konverzácia pevne určenej skupiny ľudí a agentov."
+      },
+      {
+        "term": "Označenie",
+        "meaning": "Meno so znakom @ v správe, ktoré upozorní danú osobu alebo agenta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Webová aplikácia nemá tlačidlo, ktorým by ste sa sami odhlásili z kanála. Požiadajte člena alebo vlastníka či správcu organizácie, aby vás odstránil. Aplikácie pre iPhone a Android ponúkajú <strong>Opustiť kanál</strong>.",
+      "Kanály len na čítanie to uvádzajú nad poľom správy. Pripojenie k nim neumožní členovi písať v nich.",
+      "Ak chcete zavolať ľuďom v konverzácii, pozri <calls>hovory</calls>.",
+      "Ak chcete vybrať, ako sa dozviete o správach, pozri <notifications>predvoľby upozornení</notifications>."
+    ]
+  }
+}

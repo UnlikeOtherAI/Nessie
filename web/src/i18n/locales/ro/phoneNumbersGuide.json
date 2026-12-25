@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Afacerea dumneavoastră poate avea propriile numere de telefon în Nessie, pentru SMS-uri, apeluri sau ambele. SMS-urile clienților pot ajunge în căsuța Clienți sau la un agent, iar un agent poate răspunde la apeluri."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Admin</strong> › <strong>Numere de telefon</strong> are trei file: <strong>Numbers</strong>, <strong>Aplicații</strong> și <strong>Calls</strong>, cu <strong>Add number</strong> sus. Este pentru proprietarii și administratorii organizației.",
+      "<strong>Admin</strong> › <strong>Teams</strong> › echipa dumneavoastră › <strong>Numere de telefon</strong> listează numerele echipei selectate și cine răspunde la fiecare.",
+      "Apelurile la care ați participat sunt sub <strong>Apelurile mele</strong> din <strong>Setările dvs.</strong> › <strong>Profil</strong>.",
+      "Ca să citiți și să răspundeți la SMS-urile din Clienți, adăugați numărul ca un canal. Vedeți <channels>Canale cu clienții</channels>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Persoana care adaugă un număr trebuie să fie proprietar sau administrator al organizației.",
+      "Serverul dumneavoastră Nessie are nevoie de conexiunea la furnizorul de SMS. Dacă nu are una, ecranul o spune, iar cel care administrează serverul o poate configura.",
+      "Aveți nevoie de denumirea juridică, numărul de înregistrare și adresa afacerii care va deține numărul, precum și de documentele cerute de țară.",
+      "SMS-urile și apelurile de pe un număr al echipei se plătesc din creditele plătite în avans ale echipei. Vedeți <billing>Credite și facturare</billing>."
+    ]
+  },
+  "add": {
+    "title": "Adăugați un număr",
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Numere de telefon</strong> și apăsați <strong>Add number</strong>.",
+      "Alegeți țara la <strong>Where should the number be from?</strong> Țările care cer o adresă locală sau ale căror reguli nu sunt confirmate apar când porniți <strong>Show all countries</strong>. Dacă o afacerie a cerut deja, o puteți alege la <strong>Legal business</strong>.",
+      "Dacă țara oferă o alegere, alegeți apeluri, SMS-uri sau ambele, apoi <strong>Number type</strong>: <strong>Mobile</strong>, <strong>Local</strong>, <strong>National</strong> sau <strong>Toll-free</strong>. <strong>Preview numbers</strong> arată până la trei exemple. Ele nu sunt rezervate. Apăsați <strong>Next</strong>.",
+      "Completați datele afacerii și încărcați documentele cerute de țară. Fiecare fișier este un PDF, JPEG sau PNG de sub 5 MB. Răspunsurile dumneavoastră se salvează pe parcurs.",
+      "Dacă se cere o verificare a identității, finalizați-o. Vedeți secțiunea despre identitate de mai jos.",
+      "Introduceți o <strong>Application contact email</strong> și apăsați <strong>Submit application</strong>. Furnizorul trimite actualizările de stare la această adresă.",
+      "Odată ce cererea este aprobată, alegeți numărul sau numerele. Dați-le un nume dacă doriți, alegeți o adresă a afacerii dacă numărul o cere și verificați prețul lunar.",
+      "Apăsați butonul care arată câte numere adăugați și prețul lunar, apoi plătiți. Fiecare număr are o plată lunară separată."
+    ],
+    "after": [
+      "Dacă prețurile nu apar, alegeți regiunea de facturare a organizației când vă întreabă Nessie."
+    ]
+  },
+  "status": {
+    "title": "Urmăriți cererea dumneavoastră",
+    "text": [
+      "Deschideți <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Aplicații</strong> și apăsați o cerere. Puteți ieși cât timp furnizorul o analizează. Apăsați <strong>Check status</strong> ca să întrebați din nou. Ca să opriți o cerere, alegeți <strong>Cancel application</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Ciornă",
+        "meaning": "Nu a fost trimisă încă. Puteți continua de unde ați rămas."
+      },
+      {
+        "term": "Submitted sau Under review",
+        "meaning": "Furnizorul o analizează."
+      },
+      {
+        "term": "Provisionally approved",
+        "meaning": "Analiza nu s-a încheiat. Așteptați Approved înainte să alegeți un număr."
+      },
+      {
+        "term": "Action needed",
+        "meaning": "Trebuie corectat ceva. Deschideți cererea, schimbați ce se cere și trimiteți-o din nou."
+      },
+      {
+        "term": "Aprobat",
+        "meaning": "Puteți alege un număr."
+      },
+      {
+        "term": "Expired",
+        "meaning": "Aprobarea a expirat. Întrebați cine administrează serverul dumneavoastră Nessie."
+      },
+      {
+        "term": "Cancelled",
+        "meaning": "Închisă. Puteți începe o cerere nouă pentru aceeași afacere și aceeași țară."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Verificați identitatea reprezentantului",
+    "text": [
+      "Unele cereri cer ca persoana care reprezintă afacerea să-și dovedească identitatea, sub <strong>Verify the representative’s identity</strong>. Această verificare este separată de aprobarea cererii."
+    ],
+    "steps": [
+      "Pregătiți actul de identitate original cerut și folosiți un dispozitiv cu cameră.",
+      "Apăsați <strong>Start identity verification</strong>.",
+      "Apăsați <strong>Open on this device</strong> sau scanați codul cu alt dispozitiv.",
+      "Urmați instrucțiunile furnizorului și citiți anunțul de consimțământ înainte să partajați ceva.",
+      "Reveniți în Nessie și apăsați <strong>Check status</strong>. Închiderea paginii furnizorului nu înseamnă că ați fost verificat."
+    ],
+    "after": [
+      "Linkul expiră. Dacă se întâmplă asta, apăsați <strong>Get a new verification link</strong>. Nu trimiteți linkul nimănui."
+    ]
+  },
+  "team": {
+    "title": "Dați numărul unei echipe și configurați mesageria",
+    "text": [
+      "Un număr aparține unei singure echipe. Când deschideți un număr care nu are echipă, cu o echipă selectată, Nessie îl atribuie acelei echipe și apoi configurează singură mesageria. Pagina arată <strong>Getting your number ready</strong> cât timp rulează, iar configurarea continuă dacă ieșiți.",
+      "Dacă configurarea se oprește cu un mesaj, apăsați <strong>Continue setup</strong>. Până când configurarea se termină, numărul arată <strong>Setup needed</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Alegeți al cui este numărul",
+    "text": [
+      "Cu echipa numărului selectată, deschideți numărul și alegeți la <strong>Who owns this number?</strong>: <strong>Team number</strong>, <strong>My personal number</strong> sau <strong>Another teammate’s number</strong>. Ca să mutați un număr personal la altcineva, mai întâi faceți din nou un număr al echipei."
+    ]
+  },
+  "answering": {
+    "title": "Alegeți cine răspunde la SMS-uri și apeluri",
+    "steps": [
+      "Cu echipa numărului selectată, deschideți numărul.",
+      "La <strong>Where should incoming texts go?</strong>, alegeți <strong>Clients inbox</strong> sau un agent. Un număr personal oferă Asistentul personal al acelei persoane, în locul căsuței Clienți.",
+      "La <strong>Which agent should answer calls?</strong>, alegeți un agent sau <strong>Texts only</strong> (<strong>Calls off</strong> pe un număr doar pentru apeluri), ca să nu preia apeluri."
+    ],
+    "after": [
+      "Doar colegii care și-au verificat propriul număr de telefon pot trimite SMS-uri către număr.",
+      "Alegerea unui agent pentru SMS-uri îl lasă să răspundă singur și îl autorizează să cheltuie creditele plătite în avans ale echipei pentru aceste răspunsuri.",
+      "Apelurile pornesc oprite. Pornirea lor nu costă nimic în sine. Apelurile și audio-ul în direct se facturează pe minut, iar folosirea modelului se facturează pe tokeni."
+    ]
+  },
+  "countries": {
+    "title": "În ce țări poate trimite SMS-uri un număr",
+    "text": [
+      "Un număr trimite SMS-uri în propria țară. Ca să trimiteți SMS-uri în alte țări, scrieți la <email/>. Mesajele de la numere străine pot totuși sosi, în funcție de operatori, dar primirea unui mesaj nu vă permite să răspundeți."
+    ]
+  },
+  "calls": {
+    "title": "Vedeți și inițiați apeluri",
+    "text": [
+      "Deschideți numărul din <strong>Admin</strong> › <strong>Teams</strong> › echipa dumneavoastră › <strong>Numere de telefon</strong>. Persoanele care administrează numărul văd lista lui de <strong>Calls</strong>: celălalt număr, <strong>Status</strong>, <strong>Time</strong>, <strong>Caller</strong>, <strong>Duration</strong> și <strong>Phone credits</strong>."
+    ],
+    "items": [
+      "Cu apelurile pornite, introduceți un <strong>Number to call</strong> și apăsați <strong>Call</strong>. Numărul pe care îl sunați trebuie să fie din aceeași țară ca al dumneavoastră.",
+      "Cât timp un apel sună sau este conectat, puteți apăsa <strong>Încheie apelul</strong>. Un apel conectat poate fi trecut mai departe cu <strong>Transfer</strong>.",
+      "<strong>Call history</strong> arată ce a spus agentul, persoanelor care au participat la apel. Vorbirea apelantului nu se înregistrează și nu există redare.",
+      "<strong>Apelurile mele</strong> din <strong>Setările dvs.</strong> › <strong>Profil</strong> listează apelurile la care ați participat."
+    ]
+  },
+  "usage": {
+    "title": "Verificați folosirea apelurilor și creditul",
+    "text": [
+      "La <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Calls</strong>, alegeți o <strong>Luna</strong> ca să vedeți numărul de apeluri, timpul conectat, minutele facturate și creditele de telefon pentru fiecare persoană. Tokenii modelului se facturează separat."
+    ],
+    "items": [
+      "Nu există o limită de apeluri de stabilit. Un apel durează cât acoperă creditele plătite în avans ale echipei, până la patru ore.",
+      "Dacă se termină creditele, apelantul aude trei bipuri scurte cu aproximativ un minut înainte de sfârșit, agentul își ia rămas-bun, iar lista arată <strong>Ended: credits ran out</strong>. Un apel care ajunge la patru ore arată <strong>Ended: longest call length reached</strong>.",
+      "Sub <strong>Prepaid texts</strong> pe un număr al echipei, puteți pune deoparte credite existente ale echipei pentru SMS-urile primite: introduceți o sumă la <strong>Additional credits for incoming texts</strong> și apăsați <strong>Set aside credits</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Puneți pe pauză sau eliberați un număr",
+    "steps": [
+      "Deschideți numărul din <strong>Admin</strong> › <strong>Numere de telefon</strong>.",
+      "La <strong>Pause or release</strong>, apăsați <strong>Pause sending</strong> sau, pe un număr doar pentru apeluri, <strong>Pause calls</strong>. Închirierea lunară continuă.",
+      "Ca să renunțați la număr, apăsați <strong>Release number</strong>. Apelurile și mesajele viitoare se opresc, iar este posibil să nu puteți recupera același număr."
+    ],
+    "after": [
+      "<strong>Edit number</strong> sub <strong>Number details</strong> schimbă numele și descrierea lui. Modificările se salvează singure."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un număr se taxează în fiecare lună. SMS-urile și apelurile se taxează în plus.",
+      "Un SMS lung poate fi împărțit în mai multe segmente facturate.",
+      "Un număr eliberat nu poate primi apeluri și nu poate trimite sau primi SMS-uri.",
+      "Apelurile de urgență și identificarea apelantului sunt setări ale furnizorului. Nu se gestionează în Nessie."
+    ]
+  }
+}

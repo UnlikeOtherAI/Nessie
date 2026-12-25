@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Čo urobíte",
+    "text": [
+      "Pripojíte svoj vlastný Mac alebo počítač s Windows k svojmu tímu v Nessie, necháte jedného agenta, aby ho používal, a požiadate agenta, aby tam napísal súbor. Agent zapíše súbor do samostatnej kópie, takže vaše vlastné súbory zostanú také, aké sú, kým ich neschválite."
+    ],
+    "items": [
+      "Mac s čipom Apple (M1 alebo novší) s macOS 15 alebo novším, alebo 64-bitový počítač s Windows 10 alebo 11. Návod na inštaláciu má podrobnosti pre <mac>Mac</mac> a <windows>Windows</windows>.",
+      "Účet Nessie v tíme, pre ktorý bude počítač pracovať, otvorený vo webovom prehliadači s vybraným týmom. Na pripojenie vlastného počítača nepotrebujete žiadnu osobitnú úlohu.",
+      "Vlastný súkromný agent. Tento návod ho volá <strong>Pomocník kaviarne</strong>. Ak ho chcete vytvoriť, pozrite si <agent>Vytvorenie prvého agenta</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Nainštalujte a pripojte Nessie Computer",
+    "steps": [
+      "Na počítači, ktorý pripájate, otvorte <strong>Admin</strong> → <strong>Počítače</strong> a stlačte <strong>Stiahnuť pre Mac</strong> alebo <strong>Stiahnuť pre Windows</strong>. Inštalátor sa stiahne.",
+      "Nainštalujte ho. Na Macu otvorte súbor, presuňte <strong>Nessie Computer</strong> do Aplikácií, otvorte ho a ak sa macOS opýta, povoľte jeho pomocný proces na pozadí v Nastaveniach systému. Vo Windows spustite inštalátor, skontrolujte, že vydavateľ je UnlikeOtherAI s.r.o., a potom otvorte <strong>Nessie Computer</strong> z ponuky Štart. Aplikácia zobrazí osemmiestny kód.",
+      "V Nessie Computer stlačte <strong>Otvoriť Nessie a dokončiť</strong>. Nessie sa otvorí vo vašom prehliadači s oknom <strong>Pridať počítač</strong>, ktoré ukazuje počítač, ku ktorému kód patrí.",
+      "Skontrolujte názov počítača a tím a potom stlačte <strong>Pripojiť</strong>. Nessie otestuje pripojenie a zobrazí <strong>Počítač pripojený</strong> so zložkou, ktorú môžu agenti používať: zložkou s názvom Nessie vo vašom domovskom priečinku.",
+      "Stlačte <strong>Pokračovať</strong>, nezdieľajte ho s nikým a stlačte <strong>Uložiť a vybrať agentov</strong>. Stránka počítača sa otvorí na karte <strong>Agenti</strong>."
+    ],
+    "after": [
+      "Kód funguje iba raz a platí desať minút. Ak vypršal, získajte nový v Nessie Computer. <connect>Kroky pripojenia</connect> pokrývajú ostatné prípady."
+    ]
+  },
+  "allow": {
+    "title": "2. Nechajte jedného agenta, aby ho používal",
+    "steps": [
+      "Zapnite prepínač vedľa <strong>Pomocník kaviarne</strong>. Uloží sa hneď a agent môže tento počítač teraz používať v rámci toho, čo tam Nessie Computer povoľuje.",
+      "Otvorte <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moje</strong>, vyberte <strong>Pomocník kaviarne</strong> a stlačte <strong>Otvoriť konverzáciu</strong>. Otvorí sa vaša súkromná konverzácia s agentom."
+    ]
+  },
+  "ask": {
+    "title": "3. Požiadajte agenta, aby niečo urobil",
+    "text": [
+      "Prácu na počítači začínate z konverzácie. Pre túto jednu požiadavku vyberiete, čo na ňom agent smie robiť."
+    ],
+    "steps": [
+      "Stlačte tlačidlo <strong>Spustiť na počítači</strong> v okne správy. Otvorí sa okno s rovnakým názvom a pod <strong>Agent</strong> bude <strong>Pomocník kaviarne</strong>.",
+      "V časti <strong>Čo smie robiť</strong> vyberte <strong>Napísať a skontrolovať koncept</strong>. Váš počítač sa pod <strong>Počítač</strong> zobrazí ako <strong>Súkromný počítač</strong>; ak nie je vybraný, vyberte ho.",
+      "Do poľa <strong>Pokyn</strong> napíšte: „Napíš súbor specials.txt s dnešnými špeciálmi: mrkvový koláč 3 £ a paradajková polievka 4,50 £. Potom vypíš, čo si zmenil.“",
+      "Stlačte <strong>Spustiť beh na počítači</strong>. Váš pokyn sa zobrazí v konverzácii a agent pracuje a odpovie, že vytvoril <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Pozrite si, čo urobil",
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Počítače</strong>, vyberte svoj počítač a zvoľte <strong>Aktivita</strong>. Pod <strong>Čaká na vaše schválenie</strong> uvidíte <strong>Úpravy jedného súboru</strong>.",
+      "Otvorte zložku Nessie vo svojom domovskom priečinku. Nie je tam <code>specials.txt</code>, pretože agent zapísal do kópie a vy ste to ešte neschválili."
+    ],
+    "after": [
+      "Zatiaľ nechajte úpravu tak, ako je. Jej schválenie vás požiada potvrdiť, kto ste; <activity>časť o aktivite počítača</activity> popisuje kontrolu úprav."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Funguje to, ak odpoveď agenta uvádza <code>specials.txt</code> a karta <strong>Aktivita</strong> počítača zobrazuje <strong>Úpravy jedného súboru</strong>."
+    ],
+    "items": [
+      "<strong>Žiadny pripravený počítač</strong> a za ním dôvod v okne <strong>Spustiť na počítači</strong>. Ak sa tam píše, že žiadny počítač nie je s týmto agentom zdieľaný, zapnite prepínač agenta na karte <strong>Agenti</strong> na počítači. Ak sa píše, že počítače, ktoré mohol použiť, sú offline, prebuďte počítač a otvorte Nessie Computer: pozrite si <offline>Obnovenie počítača do online stavu</offline>.",
+      "Agent odpovedal, ale nič nečaká na schválenie. Pýtajte sa znova s <strong>Napísať a skontrolovať koncept</strong> a v pokyne nechajte „vypíš, čo si zmenil“, aby agent skontroloval svoju kópiu."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<whoCanUse>Rozhodnite, kto ďalší smie počítač používať</whoCanUse>.",
+      "<operations>Pozrite si, čo ešte môže agent robiť s počítačom</operations>.",
+      "<codingTicket>Nechajte agenta napísať kód k úlohe</codingTicket>.",
+      "<ownModel>Spustite agenta na modeli vo vlastnom počítači</ownModel>."
+    ]
+  }
+}

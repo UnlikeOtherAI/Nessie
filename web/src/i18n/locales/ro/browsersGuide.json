@@ -11,21 +11,54 @@
       "Pentru a schimba computerele, redeschideți selectorul și alegeți altul. <strong>Șterge alegerea browserului</strong> elimină selecția pentru mesajele viitoare. Utilizați <strong>Activity în această conversație</strong> pentru a verifica o lucrare de browser sau apăsați <strong>Stop</strong> în timp ce funcționează."
     ]
   },
+  "manage": {
+    "title": "Gestionați browserele conectate",
+    "text": [
+      "Fiecare Mac sau PC Windows pe care sunteți conectat la Nessie și fiecare browser Kelpie conectat cu contul dvs. apare în listă pentru dvs. Doar dvs. vedeți lista."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Browsere</strong>. Din <strong>Alegeți un browser</strong>, puteți apăsa și pe <strong>Gestionați browserele</strong>.",
+      "Sub <strong>Browserele dvs.</strong>, apăsați <strong>Disconnect</strong> lângă un browser pe care nu mai doriți să-l folosească Nessie, apoi confirmați. Acesta nu mai primește sarcini de la Nessie, iar lucrul deja pornit acolo se oprește.",
+      "Ca să-l reactivați, apăsați <strong>Permiteți conexiunea</strong>. Apare ca offline până când calculatorul respectiv se conectează din nou.",
+      "Sub <strong>Activitatea browserelor dvs.</strong>, verificați ce au făcut browserele dvs. în echipa în care sunteți și apăsați <strong>Stop</strong> lângă lucrul care încă rulează."
+    ],
+    "terms": [
+      {
+        "term": "Ready",
+        "meaning": "Browserul este conectat și poate primi sarcini."
+      },
+      {
+        "term": "Disponibil pentru deschidere",
+        "meaning": "Calculatorul este conectat, iar Nessie poate deschide fereastra browserului atunci când este nevoie."
+      },
+      {
+        "term": "Pus pe pauză, Deconectat, Offline",
+        "meaning": "Browserul nu poate primi sarcini acum. Reluați-l, conectați-vă sau deschideți aplicația pe acel calculator."
+      },
+      {
+        "term": "Deconectat",
+        "meaning": "Ați deconectat browserul. Apăsați <strong>Permiteți conexiunea</strong> ca să-l folosiți din nou."
+      }
+    ],
+    "after": [
+      "Oprirea lucrului nu anulează ce s-a întâmplat deja pe o pagină web."
+    ]
+  },
   "where": {
     "title": "Unde îl găsiți",
     "items": [
       "<strong>În conversație.</strong> Cât timp agentul folosește browserul, o imagine live a acestuia se află în colțul din dreapta jos al conversației, deasupra casetei de mesaje.",
       "<strong>Coloana Răsfoițir.</strong> Apăsați <strong>Răsfoițir</strong> din bara din dreapta unei conversații cu agentul. Pe telefon, <strong>Răsfoițir</strong> se află în antetul conversației.",
       "<strong>Propriul dvs. browser.</strong> Deschideți conversația cu dvs. înșivă și apăsați <strong>Răsfoițir</strong>. Aici vă autentificați în conturile pe care le folosesc agenții.",
-      "<strong>Cine poate folosi un browser.</strong> Deschideți agentul, apoi <strong>Acces</strong>, și găsiți comutatorul <strong>Răsfoițir</strong> de sub <strong>Răsfoițir în cloud</strong>."
+      "<strong>Cine poate folosi un browser.</strong> Deschideți agentul, apoi <strong>Avansat</strong> → <strong>Acces</strong> și căutați comutatorul <strong>Răsfoițir</strong> sub <strong>Cloud browser</strong>."
     ]
   },
   "before": {
     "title": "Înainte de a folosi browserul din cloud",
     "steps": [
-      "Un superutilizator al întregii instanțe Nessie configurează contul Browserbase comun în <strong>Superutilizatori → Browsere în cloud</strong>. Nu aveți nevoie de o cheie API. Verificați soldul preplătit în <strong>Facturare</strong>. Timpul în browser este facturat pentru fiecare minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix.",
+      "Un superutilizator al instanței Nessie configurează contul comun Browserbase la <strong>Superutilizatori → Browsere în cloud</strong>. Nessie furnizează acest cont, deci nu conectați unul și nu aveți nevoie de o cheie API. Verificați soldul prepaid la <strong>Credite și facturare</strong>. Timpul de browser se facturează pe minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix.",
       "Dacă browserul indică faptul că facturarea necesită atenție, alegeți <strong>Deschide facturarea</strong> sau contactați administratorul organizației.",
-      "Activați <strong>Răsfoițir</strong> pe fila <strong>Acces</strong> a agentului. Un agent fără el nu deschide niciodată un browser.",
+      "Activați <strong>Răsfoițir</strong> din <strong>Avansat</strong> → <strong>Acces</strong> al agentului, ca să permiteți navigarea cloud cu plată.",
       "Autentificați-vă o dată în conturile pe care trebuie să le folosească agentul, cum este descris la <signIn>Autentificări și parole</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Dacă controlul a expirat, apăsați <strong>Preia controlul</strong> din nou. Dacă o altă fereastră a dvs. deține controlul, apăsați <strong>Preia controlul aici</strong> pentru a o muta."
     ]
   },
+  "controls": {
+    "title": "Folosiți comenzile browserului",
+    "text": [
+      "Coloana Browser arată filele în care a rămas browserul și când au fost văzute ultima dată. Apăsați <strong>Deschideți browserul</strong> ca să le aduceți înapoi. Ca să conduceți pagina, apăsați <strong>Ecran complet</strong> și preluați controlul. Bara de acolo are:"
+    ],
+    "items": [
+      "<strong>Back</strong>, <strong>Înainte</strong> și <strong>Reîncarcă</strong>.",
+      "O listă a filelor, când sunt mai multe deschise.",
+      "Câmpul de adresă. Acceptă doar adrese <code>https</code>; apăsați Enter ca să mergeți.",
+      "<strong>Dimensiunea ferestrei</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Wide</strong>, <strong>Tablet</strong> sau <strong>Phone</strong>. Dacă altcineva folosește browserul, dimensiunea se poate schimba când rămâneți singurul utilizator al lui.",
+      "<strong>Home</strong>, care duce la pagina de pornire."
+    ],
+    "after": [
+      "Un browser nou se deschide pe pagina de pornire. Ca s-o setați pe a dvs., deschideți <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Browsere</strong> și completați <strong>Pagina de pornire</strong>. Proprietarii și administratorii organizației setează paginile de pornire ale organizației și ale echipei la <strong>Conexiuni cu companiile</strong> și le pot bloca. Lăsați câmpul gol ca să folosiți nivelul de deasupra."
+    ]
+  },
   "handoff": {
     "title": "Conectați-vă când agentul vă înmânează browserul",
     "steps": [
@@ -85,12 +134,52 @@
       "Alegeți butonul <strong>Înapoi la </strong> cu numele agentului dvs. Acesta răspunde cardului, astfel încât agentul să poată continua."
     ]
   },
+  "reset": {
+    "title": "Deconectați și resetați un browser",
+    "text": [
+      "Resetarea șterge toate conectările din browser și îl pornește din nou, fără file salvate. Nu puteți șterge un singur site separat."
+    ],
+    "steps": [
+      "Pentru browserul personal sau browserul echipei, deschideți conversația cu dvs. înșivă, apăsați <strong>Răsfoițir</strong> și alegeți <strong>Personal</strong> sau <strong>Echipă</strong>. Pentru browserul unui agent, puteți deschide și agentul, apoi <strong>Avansat</strong> → <strong>Acces</strong>.",
+      "Închideți browserul dacă este deschis.",
+      "Apăsați <strong>Deconectare și resetare</strong> și confirmați."
+    ],
+    "items": [
+      "Doar dvs. puteți reseta browserul personal.",
+      "Browserul echipei poate fi resetat de oricine s-a conectat la un site din el sau de un proprietar ori administrator al organizației. Resetarea afectează fiecare agent al echipei.",
+      "Resetarea nu vă deconectează de la serviciile în sine. Pentru asta, folosiți pagina de securitate a fiecărui serviciu.",
+      "<strong>Conectările dvs. la browser</strong>, sub <strong>Conturi conectate</strong> › <strong>Browsere</strong>, listează serviciile la care v-ați conectat și browserul care ține fiecare conectare."
+    ]
+  },
   "signIn": {
     "title": "Autentificări și parole",
     "items": [
       "<strong>Autentificați-vă o dată.</strong> Deschideți conversația cu dvs. înșivă, apăsați <strong>Răsfoițir</strong>, alegeți <strong>Echipă</strong> și autentificați-vă în contul respectiv, așa cum faceți întotdeauna. Nessie vă cere să confirmați că autentificarea este partajată cu toată echipa. De atunci, agenții cu acces la browser lucrează în acel cont.",
       "<strong>Personalul rămâne personal.</strong> Alegeți <strong>Personal</strong> pentru conturile dvs. proprii. Ele sunt folosite doar în conversațiile dvs. private cu propriii agenți.",
       "<strong>Parolele rămân la oameni.</strong> Când o pagină cere o parolă sau un cod, agentul vi le cere printr-un card în conversație. Ce tastați ajunge direct în câmpul din pagina respectivă; agentul nu îl vede niciodată, iar acesta nu este păstrat în conversație."
+    ]
+  },
+  "which": {
+    "title": "Alegeți browserul personal, browserul echipei sau o fereastră privată",
+    "text": [
+      "În conversația cu dvs. înșivă, apăsați <strong>Răsfoițir</strong> și alegeți unul înainte de a apăsa <strong>Deschideți browserul</strong>. <strong>Personal</strong> este selectat implicit."
+    ],
+    "terms": [
+      {
+        "term": "Personal",
+        "meaning": "Browserul dvs. propriu din această echipă. Site-urile la care vă conectați rămân conectate pentru Asistentul dvs. personal și pentru agenții personali din conversațiile private, și pentru nimeni altcineva."
+      },
+      {
+        "term": "Echipă",
+        "meaning": "Browserul echipei. Fiecare agent al acestei echipe poate folosi site-urile la care vă conectați. Înainte să preluați controlul, Nessie vă întreabă <strong>Partajați conectările dvs. cu toată echipa?</strong> Apăsați <strong>Partajați cu echipa</strong> ca să continuați."
+      },
+      {
+        "term": "Privat",
+        "meaning": "O fereastră pentru un site în care nu aveți încredere. Nu se salvează nimic: nici conectări, nici file."
+      }
+    ],
+    "after": [
+      "Când ați terminat într-un browser pe care l-ați deschis singur, apăsați <strong>Gata</strong>."
     ]
   },
   "words": {

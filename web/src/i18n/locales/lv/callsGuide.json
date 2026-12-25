@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Sākot videozvanu sarunā, Nessie zvana tās dalībniekiem. Pats zvans notiek sapulču pakalpojumā, ko jūsu komanda izmanto: Google Meet, Jitsi vai Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "text": [
+      "Atveriet kanālu vai tiešo ziņu un galvenē nospiediet <strong>Sākt zvanu</strong>. Kamēr zvans notiek, tā pati poga rāda <strong>Pievienoties zvanam</strong>. Varat arī lūgt savam personiskajam asistentam sākt zvanu."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jums jābūt sarunas dalībniekam, un tajā jābūt vismaz vienam citam cilvēkam. Piezīmei sev zvana pogas nav.",
+      "Sarunā ar aģentu poga ir <strong>Zvanīt savam asistentam</strong>, un tas ir balss zvans ar aģentu. Skatiet <voice>balss zvanus</voice>.",
+      "Jūsu komandai ir nepieciešams zvanu pakalpojums, un dažiem pakalpojumiem jūsu konts jāsavieno. Skatiet tālāk esošās sadaļas."
+    ]
+  },
+  "start": {
+    "title": "Sākt zvanu",
+    "steps": [
+      "Atveriet sarunu un nospiediet <strong>Sākt zvanu</strong>.",
+      "Logā <strong>Zvans sākts</strong> redzams izmantotais pakalpojums, un <strong>Gaida atbildes</strong> rāda, ka citi tiek zvanīti.",
+      "Nospiediet <strong>Pievienoties zvanam</strong>, lai atvērtu sapulci. <strong>Kopēt saiti</strong> nokopē tās adresi."
+    ],
+    "items": [
+      "<strong>Atbildes</strong> rāda katru personu kā <strong>Gaida atbildi</strong>, <strong>Pieņemts</strong>, <strong>Noraidīts</strong>, <strong>Neatbildēts</strong> vai <strong>Atcelts</strong>.",
+      "<strong>Atcelt zvanu</strong> aptur zvanīšanu, pirms kāds ir pievienojies. <strong>Beigt zvanu</strong> beidz zvanu, kas jau notiek.",
+      "Kanālā vienlaikus var būt tikai viens zvans. Ja tāds jau notiek, <strong>Zvans jau notiek</strong> piedāvā <strong>Pievienoties esošajam zvanam</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Atbildēt uz zvanu vai to noraidīt",
+    "text": [
+      "Visi pārējie sarunas dalībnieki tiek zvanīti. Logs <strong>Ienākošais zvans</strong> parādās katrā Nessie ekrānā, ko viņi ir atvēruši, ar zvana signālu, un viņu tālrunis vai pārlūkprogramma var parādīt brīdinājumu."
+    ],
+    "steps": [
+      "Izlasiet, kas sāka zvanu un kurā kanālā.",
+      "Nospiediet <strong>Pieņemt</strong>, lai atvērtu sapulci, vai <strong>Noraidīt</strong>, lai pateiktu, ka nepievienosieties."
+    ],
+    "after": [
+      "Zvana signāls klusē fokusa režīmā un klusajās stundās. Ja zvans jau ir atvērts, logs to norāda, un jūs joprojām varat pievienoties pa saiti."
+    ]
+  },
+  "missed": {
+    "title": "Atrast neatbildētu zvanu",
+    "text": [
+      "Zvans zvana 45 sekundes, ja vien jūsu instalācija nav iestatīta citādi. Ja tajā laikā neviens nepieņem, zvans tiek atzīmēts kā neatbildēts: kanālā parādās ziņa <strong>Neatbildēts zvans</strong>, un tie, kas neatbildēja, saņem brīdinājumu. Saite paliek pieejama, kamēr sapulce vēl notiek."
+    ]
+  },
+  "provider": {
+    "title": "Izvēlieties zvanu pakalpojumu",
+    "text": [
+      "Organizācijas īpašnieks vai administrators katrai komandai izvēlas pakalpojumu. Jaunā komanda sākas ar Google Meet, tāpēc, kamēr kāds to nemaina, personai, kas sāk zvanu, nepieciešams savienots Google konts."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong>, tad <strong>Teams</strong> un izvēlieties komandu.",
+      "Sadaļā <strong>General</strong> atrodiet <strong>Calls</strong>.",
+      "Izvēlieties pakalpojumu. Jauni zvani šajā komandā to izmantos."
+    ],
+    "after": [
+      "Jitsi nav vajadzīgs konts. Google Meet un Microsoft Teams tiek piedāvāti tikai tad, ja jūsu Nessie instalācija ir iestatīta šiem pakalpojumiem."
+    ]
+  },
+  "connect": {
+    "title": "Savienot Google vai Microsoft",
+    "text": [
+      "Kad jūsu komanda izmanto Google Meet vai Microsoft Teams, personai, kas sāk zvanu, jābūt savienotam savam kontam, jo sapulce tiek izveidota šajā kontā. Cilvēkiem, kuri ir tikai uzaicināti, vajag tikai saiti."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Ja Nessie to prasa, nospiediet <strong>Savienot Google</strong> un atļaujiet izveidot Google Meet saites. Skatiet <accounts>savienotos kontus</accounts>.",
+      "<strong>Microsoft Teams.</strong> Nospiediet <strong>Savienot Microsoft</strong>. Teams sapulcēm vajag darba vai skolas kontu. Katra sapulce tiek rezervēta uz vienu stundu, un pēc tam tai var pievienoties.",
+      "Ja esat savienojis vairāk nekā vienu Microsoft kontu, atvienojiet to, kuru nevēlaties izmantot."
+    ]
+  },
+  "meetings": {
+    "title": "Lasīt sapulces kartīti",
+    "text": [
+      "Sapulce, ko aģents publicē sarunā, parādās kā kartīte ar atzīmi <strong>Tiešsaistē</strong> vai <strong>Klātienē</strong>. Kartītē atbildes tiek saskaitītas kā <strong>Pieņemts</strong>, <strong>Noraidīts</strong>, <strong>Varbūt</strong> un <strong>Nav atbildēts</strong>. Lai pats organizētu sapulci, izmantojiet <calendar>komandas kalendāru</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Zvans",
+        "meaning": "Tiešraides videosapulce, kas sākta sarunā."
+      },
+      {
+        "term": "Zvanu pakalpojums",
+        "meaning": "Google Meet, Jitsi vai Microsoft Teams, kur notiek sapulce."
+      },
+      {
+        "term": "Zvana signāls",
+        "meaning": "Īsais laiks, kurā citiem cilvēkiem jautā, vai pieņemt vai noraidīt zvanu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Nessie izveido saiti un veic zvanīšanu. Sapulce tiek atvērta zvanu pakalpojumā, tāpēc Nessie nenes un neieraksta tās skaņu vai attēlu. Ierakstīšana, ja tāda ir, ir šā pakalpojuma funkcija.",
+      "Nessie glabā atzīmi par to, kas uzaicināts uz zvanu un kā viņi atbildēja.",
+      "Lai runātu ar aģentu balsī, skatiet <voice>balss zvanus</voice>."
+    ]
+  }
+}

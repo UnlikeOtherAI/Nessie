@@ -8,17 +8,23 @@
   "where": {
     "title": "Kur rasti",
     "items": [
-      "Atverkite <strong>Kanalai</strong>. <strong>Gautieji</strong> yra pirmasis meniu skyrius, virš <strong>Pažymėti žvaigždute</strong>, <strong>Projektai</strong>, <strong>Kanalai</strong> ir <strong>Tiesioginės žinutės</strong>.",
+      "Atidarykite <strong>Kanalai</strong>. <strong>Gautieji</strong> yra pirmoji meniu skiltis, virš <strong>Pažymėtas žvaigždute</strong>, <strong>Projektai</strong>, <strong>Bendri kanalai</strong> ir <strong>Tiesioginės žinutės</strong>.",
       "<strong>Gijos</strong> ir neskaitytos žinutės dabar yra <strong>Gautuosiuose</strong>, o ne atskirose eilutėse meniu viršuje. Senos nuorodos į paštą, gijas ir neskaitytus atsiveria ten.",
-      "Skiltyje <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong> arba <strong>Administravimas</strong> → <strong>El. pašto adresai</strong> pasirinkite <strong>Atverti paštą</strong>."
+      "Skiltyje <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong> arba <strong>Administravimas</strong> → <strong>El. pašto adresai</strong> pasirinkite <strong>Atverti paštą</strong>.",
+      "Kai pašto dėžutė prijungta, tas pats paštas taip pat rodomas skiltyje <clients>Klientai</clients> › <strong>Pašto dėžutės</strong> › <strong>Visi</strong>."
     ]
   },
   "connect": {
     "title": "El. pašto paskyros prijungimas",
+    "text": [
+      "Pradėti galite nuo <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> → <strong>Prijungti pašto dėžutę</strong>, arba iš <strong>Klientai</strong> › <strong>Pašto dėžutės</strong> su <strong>Prijungti pašto dėžutę</strong>. Kol nėra prijungtos pašto dėžutės, skiltyje <strong>Kanalai</strong> po <strong>Gautieji</strong> rodomas ir <strong>Prijungti el. paštą</strong>."
+    ],
     "steps": [
-      "Šalia <strong>Gautųjų</strong> paspauskite <strong>+</strong> ir pasirinkite <strong>Prijungti pašto dėžutę</strong>.",
-      "Pasirinkite Gmail, Microsoft 365 arba kitą adresą. Gmail ir Microsoft 365 paprašys prisijungti pas teikėją. Kiti adresai naudoja savo IMAP ir SMTP serverius bei slaptažodį.",
-      "Pašto dėžutė atsiranda po <strong>Gautaisiais</strong>. Jos meniu <strong>⋯</strong> yra <strong>Dėžutės nustatymai</strong> ir <strong>Sinchronizuoti dabar</strong>."
+      "Jei paklaususi <strong>Kur yra jūsų el. paštas?</strong>, pasirinkite <strong>Gmail</strong>, <strong>iCloud Mail</strong> arba <strong>Kitas el. pašto adresas</strong>. Kitu atveju įveskite savo el. pašto adresą ir paspauskite <strong>Tęsti</strong>. Nessie ieško nustatymų.",
+      "Google ar Microsoft atveju saugiai prisijunkite per paslaugos teikėją. Kitiems adresams įveskite savo slaptažodį. Kai kuriems teikėjams, įskaitant iCloud, reikia programai skirto slaptažodžio, kurį sukuriate savo paskyroje pas tą teikėją.",
+      "Jei norite, suteikite ryšiui pavadinimą, tada paspauskite <strong>Prijungti</strong>.",
+      "Jei nustatymų rasti nepavyksta, įveskite <strong>Pašto serveris</strong> arba pasirinkite <strong>Įveskite visus nustatymus</strong> ir užpildykite <strong>El. paštas</strong>, <strong>Vartotojo vardas</strong>, <strong>Slaptažodis</strong> bei gaunamojo ir siunčiamojo <strong>Pašto serveris</strong>, <strong>Prievadas</strong> ir <strong>Sauga</strong>. Prievadus ir saugą palikite <strong>Automatiškai</strong>, kad būtų išbandyti standartiniai. Palaikomi tik šifruoti ryšiai.",
+      "Pašto dėžutė atsiranda skiltyje <strong>Gautieji</strong>. Norėdami pasirinkti, kurie agentai gali ja naudotis, atidarykite jos paskyros puslapį iš <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong> ir eikite į <strong>Agentai su prieiga</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agentas skaito dėžutę tik gavęs prieigą prie jos.",
       "Tai, ką agentas perskaito <strong>Tik jūs</strong> dėžutėje, kolegoms nerodoma.",
       "Išmetimą galima anuliuoti iš <strong>Šiukšlinės</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Redaguokite, tikrinkite arba atjunkite pašto dėžutę",
+    "items": [
+      "Atidarykite pašto dėžutės paskyros puslapį iš <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong>. Šie valdikliai skirti pašto serveriams, kuriuos įvedėte su slaptažodžiu.",
+      "<strong>Redaguoti</strong> pakeičia pavadinimą, slaptažodį ar serverius ir prieš išsaugodami patikrina naują prisijungimą. Palikite slaptažodžio lauką tuščią, jei norite jį išsaugoti.",
+      "<strong>Tikrinti</strong> patikrina ryšį ir praneša <strong>Pašto dėžutės ryšys veikia.</strong> arba kodėl ne.",
+      "<strong>Atjungti</strong> iš karto panaikina jūsų agentų prieigą. Pačiam pašto dėžutei niekas nekeičiama.",
+      "Asmeninę pašto dėžutę tvarko tas, kas ją prijungė. Bendrą pašto dėžutę tvarko savininkas arba administratorius."
+    ]
+  },
+  "problems": {
+    "title": "Kai pašto dėžutei reikia dėmesio",
+    "text": [
+      "Meniu prie pašto dėžutės rodomas įspėjimo ženklas su užrašu <strong>Reikia dėmesio</strong>. Skiltyje <strong>Pašto dėžutės</strong> pašto dėžutė gali rodyti <strong>Atsijungta</strong> su <strong>Prijungti iš naujo</strong>, arba <strong>Patikrinti pašto dėžutės nustatymus</strong>, kai pašto prieiga išjungta arba skaityti neleidžiama."
+    ],
+    "items": [
+      "<strong>Prisijunkite iš naujo, kad sinchronizavimas tęstųsi.</strong>: prijunkite pašto dėžutę iš naujo.",
+      "<strong>Pašto dėžutės sinchronizavimas išjungtas.</strong> arba <strong>Ši pašto dėžutė neleidžia skaityti.</strong>: patikrinkite pašto dėžutės nustatymus.",
+      "Teikėjas riboja užklausų skaičių arba baigėsi laikas: palaukite šiek tiek ir atnaujinkite.",
+      "Jei rašoma, kad aplanko rodinys pasikeitė, atnaujinkite. Jei teikėjas nepalaiko paieškos filtro, pašalinkite jį.",
+      "Atmestas slaptažodis arba atmestas saugus ryšys rodomas jungiantis ar tikrinant. Patikrinkite slaptažodį arba naudokite programai skirtą slaptažodį.",
+      "Jei jūsų organizacija neleidžia šiai programai pasiekti el. pašto, paklauskite savo el. pašto administratoriaus."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail juodraščiai, kuriems reikia Gmail",
+    "items": [
+      "Gmail juodraštį su priedais arba su turiniu, kurio Nessie negali saugiai redaguoti, reikia siųsti iš Gmail. Naudokite <strong>Atidaryti Gmail, kad išsiųstumėte šį juodraštį</strong>.",
+      "Jei ankstesnė versija gali jau būti Gmail juodraštis, bandykite originalų tekstą atkurti pakartodami arba prieš siųsdami savo pakeitimus pasirinkite <strong>Sukurti naują Gmail juodraštį</strong>.",
+      "Jei juodraščio atnaujinimo ar siuntimo nepavyksta patvirtinti, patikrinkite savo Gmail juodraštius arba Išsiųsti laiškai. Nessie jo nesiunčia dar kartą. Tada pradėkite naują el. laišką."
     ]
   }
 }

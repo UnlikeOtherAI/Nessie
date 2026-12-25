@@ -173,5 +173,30 @@
     "after": [
       "Túto akciu uvidia iba ľudia s povolením odstrániť tabuľu. Odstránením sa natrvalo odstráni tabuľa, jej zdieľaná konverzácia a naplánované aktualizácie."
     ]
+  },
+  "dataSources": {
+    "title": "Odkiaľ prichádzajú údaje nástenky",
+    "text": [
+      "Widget číta zo zdroja. Nástenka môže používať tri druhy údajov."
+    ],
+    "items": [
+      "Vlastné úlohy projektu. Opýtajte sa Dashboard Designer; nie je potrebné žiadne pripojenie ani token.",
+      "Pripojená služba, čítaná cez HTTPS. Môže sa obnovovať podľa plánu.",
+      "Súbor, ktorý priložíte v konverzácii. Je to statický import: zobrazuje súbor tak, ako bol, a neobnovuje sa."
+    ],
+    "after": [
+      "Ak pridávate widget sami a nie je z čoho vyberať, panel napíše <strong>Zatiaľ nie sú pripojené žiadne zdroje údajov</strong>. Požiadajte Dashboard Designer, aby vytvoril zdroj, alebo najprv vyberte <strong>Otvoriť Apps a pripojenia</strong> a <connections>pripojte aplikáciu</connections>.",
+      "Keď je nástenka otvorená vedľa konverzácie, <strong>Poznámky o zdrojoch</strong> pod ňou uvádza každý zdroj, ktorý smiete vidieť, a označuje ho ako <strong>Zdroj HTTPS</strong> alebo <strong>statický import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Premenovanie nástenky",
+    "steps": [
+      "Otvorte nástenku a vyberte jej názov hore.",
+      "Napíšte nový názov a stlačte Enter. Escape ponechá starý názov. V aplikáciách pre telefón a tablet vyberte v ponuke vpravo hore <strong>Premenovať nástenku</strong>."
+    ],
+    "after": [
+      "Premenovať môže osoba, ktorá nástenku vytvorila, a vlastníci a správcovia organizácie. Nástenky archivovaného projektu sa nedajú premenovať."
+    ]
   }
 }

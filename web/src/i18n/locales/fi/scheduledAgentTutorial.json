@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Saat agentin julkaisemaan lyhyen yhteenvedon kahvilan kanavalle #keittio joka arkiaamu. Lopuksi sinulla on aikataulu, jonka olet testannut kerran, ja tiedät, mistä sen ajot löytyvät."
+    ],
+    "items": [
+      "Agentti, joka on jo kanavalla. Tässä opastuksessa käytetään agenttia Ruokalistan kirjoittaja kanavalla #keittio, luotu kohdassa <firstAgent>Luo ensimmäinen agenttisi</firstAgent>.",
+      "Sinun on oltava organisaation omistaja tai ylläpitäjä. Tarvitset tätä, jotta voit ajaa aikataulun käsin agentin sivulta. Katso <roles>käyttöoikeustasot</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Pyydä aikataulu",
+    "steps": [
+      "Avaa kanava #keittio ja lähetä tavallinen viesti, esimerkiksi: ”Basilikaa on vähän. Kuka voi tilata lisää?” Yhteenvedolla on nyt jotain raportoitavaa.",
+      "Kirjoita @, valitse listasta Ruokalistan kirjoittaja ja lisää: ”Joka arkipäivä kello 8.00 julkaise tähän lyhyt yhteenveto siitä, mitä tässä kanavassa on kirjoitettu edellisestä työpäivästä lähtien, ja listaa kysymykset, joihin kukaan ei vastannut. Nimeä aikataulu Keittiön yhteenveto.” Paina <strong>Lähetä viesti</strong>.",
+      "Lue vastaus. Ruokalistan kirjoittaja kertoo, että aikataulu on tallennettu ja milloin se ajetaan seuraavan kerran. Jos se kysyy jotain, esimerkiksi aikavyöhykettäsi, vastaa siihen."
+    ],
+    "after": [
+      "Koska pyysit sitä, aikataulu on sinun yksityinen: se toimii sinun oikeuksillasi, ja vain sinä näet sen ja voit muuttaa sitä."
+    ]
+  },
+  "review": {
+    "title": "2. Tarkista, mitä tallennettiin",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong>, sitten <strong>Agentit</strong>, valitse <strong>Jaetut</strong> ja valitse Ruokalistan kirjoittaja. Sen sivu aukeaa.",
+      "Valitse <strong>Triggerit</strong>. Listassa on trigger nimeltä Keittiön yhteenveto.",
+      "Paina sen nimeä. Triggerin sivu näyttää, milloin se ajetaan, ja kohdan <strong>Seuraava ajo</strong>, jonka pitäisi olla kello 8.00 seuraavana arkipäivänä."
+    ]
+  },
+  "test": {
+    "title": "3. Aja se kerran",
+    "steps": [
+      "Paina triggerin sivulla <strong>Suorita nyt</strong>. Rivi kohdassa <strong>Viimeisimmät toimitukset</strong> näyttää yrityksen, ja <strong>Toimitettu</strong> tarkoittaa, että Ruokalistan kirjoittaja aloitti työn.",
+      "Palaa kanavalle #keittio ja odota julkaisua. Siinä pitäisi mainita basilikakysymys vastaamattomana."
+    ],
+    "after": [
+      "Jokainen myöhempi ajo lisätään samalle sivulle kohtaan <strong>Viimeisimmät toimitukset</strong>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Aikataulu toimii, kun <strong>Viimeisimmät toimitukset</strong> näyttää testiajon ja yhteenveto on kanavalla #keittio. Jos ei, tarkista nämä."
+    ],
+    "items": [
+      "Toimitus sanoo <strong>Epäonnistui</strong> tai <strong>Ohitettu</strong>. Lue sen vieressä oleva syy. Katso <history>miksi trigger ajoi tai ei ajanut</history>.",
+      "Triggeriä Keittiön yhteenveto ei ole. Ruokalistan kirjoittaja ei tallentanut aikataulua. Lähetä pyyntö uudelleen, ja kerro päivä, kellonaika ja mitä julkaistaan. Katso <conversation>aikataulu keskustelusta</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<manage>Keskeytä, muuta tai poista trigger</manage>. Keskeytä se heti, jos loit sen vain tämän kokeilemiseksi.",
+      "<types>Katso, mikä muu voi herättää agentin</types>.",
+      "<approvals>Saa agentti kysymään ennen kuin se toimii</approvals>."
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Nustatysite prenumeratos formą, patys prisijungsite prie jos sąrašo, sukursite el. laišką, jį išbandysite, išsiųsite ir perskaitysite rezultatus. Pavyzdys – kavinė „Juniper Café“, siunčianti naujienas apie pavasario meniu. Jūs būsite pirmasis skaitytojas, todėl niekas kitas nieko negaus."
+    ],
+    "items": [
+      "Komandos pašto dėžutė siuntimui. Ją prideda organizacijos savininkas ar administratorius; žr. <mailbox>Pridėkite komandos adresą</mailbox>.",
+      "Jūsų komandai nustatyti klientų įrašai, tai daroma automatiškai. Jei puslapyje rašoma kitaip, žr. <crm>Kontaktai ir CRM</crm>.",
+      "Jūsų pačių el. pašto adresas, kuriuo prisiregistruosite."
+    ]
+  },
+  "sender": {
+    "title": "1. Nustatykite siuntėją",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> ir raskite <strong>Siuntimas</strong>. Jūsų komandos pašto dėžutė įrašyta skiltyje <strong>Siuntimo adresai</strong>.",
+      "Įveskite kavinės pašto adresą lauke <strong>Pašto adresas</strong> ir spustelėkite už langelio ribų. Nessie jį įrašo kiekvieno laiško poraštėje, ir pasirodo <strong>Išsaugota.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Sukurkite prenumeratos formą ir prisijunkite prie jos",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Prenumeratos formos</strong> ir paspauskite <strong>Nauja prenumeratos forma</strong>. Įveskite <strong>Juniper news</strong> lauke <strong>Pavadinimą</strong>, palikite <strong>Žmonės prisijungia</strong> su jų pačių nauju sąrašu ir paspauskite <strong>Sukurti formą</strong>.",
+      "Skirtuke <strong>Forma</strong> patikrinkite, ar <strong>Patvirtinimo laiškas iš</strong> rodo jūsų komandos pašto dėžutę. Jei ne, ją pasirinkite.",
+      "Atidarykite <strong>Pridėti į savo svetainę</strong> ir skiltyje <strong>Nuoroda į formą</strong> paspauskite <strong>Atvira</strong>. Puslapyje įveskite savo el. pašto adresą ir jį pateikite, tada paspauskite mygtuką gautame laiške. Dabar esate sąraše, o po trumpo laiko formos skirtuke <strong>Prenumeratos</strong> jūs rodomi kaip <strong>Sąraše</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Suprojektuokite laišką",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Kampanijos</strong> ir paspauskite <strong>Nauja kampanija</strong>. Lauke <strong>Pavadinimą</strong> įveskite <strong>Pavasario meniu</strong> ir skiltyje <strong>Siųsti gavėjams</strong> pasirinkite savo naują sąrašą.",
+      "Skiltyje <strong>Pradėti nuo</strong> pasirinkite <strong>Dizainai</strong> ir paspauskite <strong>Naršyti 51 dizainą</strong>. Pasirinkite <strong>Maistas ir gėrimai</strong>, atidarykite jums patinkantį dizainą, paspauskite <strong>Naudoti šį dizainą</strong>, tada <strong>Sukurti kampaniją</strong>.",
+      "Kampanijos puslapyje, skiltyje <strong>Patikrinti prieš siunčiant</strong>, raskite <strong>Nuo</strong>: lauke <strong>Address</strong> pasirinkite savo pašto dėžutę, o lauke <strong>Pavadinimas</strong> įveskite <strong>Juniper Café</strong>. Tada nustatykite <strong>Temos eilutė</strong> kaip <strong>Our spring menu is here</strong>.",
+      "Paspauskite <strong>Redaguoti laišką</strong>. Pažymėkite dizaino antraštę, įveskite savo, pavyzdžiui <strong>Pavasaris ant stalo</strong>, ir paspauskite <strong>Atlikta</strong>. Redaktorius išsaugo pakeitimus pats, kai dirbate."
+    ],
+    "after": [
+      "Prieš siųsdami tikriems skaitytojams, pakeiskite visus kitus pavyzdinius žodžius dizaine."
+    ]
+  },
+  "send": {
+    "title": "4. Išbandykite, išsiųskite ir perskaitykite rezultatus",
+    "steps": [
+      "Paspauskite <strong>Siųsti bandymą į mano gautuosius</strong>. Nessie praneša, kuriuo adresu jis išsiųstas. Atidarykite laišką ir perskaitykite jį taip, kaip skaitytų gavėjas.",
+      "Paspauskite <strong>Siųsti…</strong>. Nessie nustato, kas jį gaus, tada paspauskite <strong>Siųsti 1 asmeniui</strong>. Išsiųsto laiško atšaukti nebegalima.",
+      "Atidarykite laišką, kuris atkeliavo į adresą, kuriuo prisiregistravote, ir paspauskite jame esančią nuorodą. Tada vėl atidarykite kampaniją skiltyje <strong>Kampanijos</strong> ir perskaitykite <strong>Apžvalga</strong>, kurioje matyti atidarymai, paspaudimai, atsisakymai gauti laiškus ir grąžinti laiškai."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar viskas veikia",
+    "text": [
+      "Kampanija pažymėta <strong>Išsiųsta</strong>, o <strong>Gavėjai</strong> rodo jūsų adresą ir tai, ką padarėte. Atidarymai ir paspaudimai gali užtrukti, kol pasirodys."
+    ],
+    "items": [
+      "<strong>Nėra patvirtinimo laiško.</strong> Pažiūrėkite šlamšto aplanke ir patikrinkite pašto dėžutę, pasirinktą lauke <strong>Patvirtinimo laiškas iš</strong>. Skirtukas <strong>Prenumeratos</strong> gali patvirtinimo laišką išsiųsti iš naujo. Žr. <signups>Rinkite prenumeratas savo svetainėje</signups>.",
+      "<strong>Negalite paspausti Siųsti.</strong> Puslapyje rašoma <strong>Dar reikia</strong> ir nurodoma, ko trūksta: sąrašo, siuntėjo, temos ar laiško."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<site>Įdėkite prenumeratos formą į savo svetainę</site>",
+      "<builder>Naudokite daugiau redaktoriaus blokų</builder>",
+      "<contact>Priimkite žinutes per kontaktų formą</contact>",
+      "<workflow>Automatizuokite rutinos darbą su darbo eiga</workflow>"
+    ]
+  }
+}

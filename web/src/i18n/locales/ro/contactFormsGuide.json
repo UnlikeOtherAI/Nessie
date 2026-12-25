@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Un formular de contact le permite oamenilor să scrie echipei dvs. de pe site-ul dvs., dintr-o aplicație sau dintr-un link. Fiecare mesaj se păstrează în Nessie, expeditorul se adaugă în CRM și în lista proprie a formularului, iar o cutie poștală a echipei poate fi anunțată despre el."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Formulare de contact</strong> listează formularele echipei, cu <strong>Formular de contact nou</strong> în partea de sus.",
+      "Fiecare formular are trei file: <strong>Formular</strong>, <strong>Adăugați pe site-ul dvs.</strong> și <strong>Mesaje</strong>.",
+      "Un formular activ pe un site web apare și sub <strong>Canale</strong>, cât timp <strong>Afișați sub Canale</strong> este activat."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Oricine din echipă poate crea și modifica formularele echipei.",
+      "Ca să fiți anunțat despre mesaje prin e-mail și ca să trimiteți confirmarea de marketing, conectați o cutie poștală a echipei. Vedeți <email>Adresele de e-mail ale companiei</email>.",
+      "Ca expeditorii să fie adăugați în CRM-ul dvs., echipa dvs. are nevoie de CRM-ul ei. Fără el, mesajul se păstrează oricum. Vedeți <crm>Contactele și CRM-ul</crm>."
+    ]
+  },
+  "build": {
+    "title": "Construiți un formular",
+    "steps": [
+      "Apăsați <strong>Formular de contact nou</strong>.",
+      "Dați-i un <strong>Nume</strong> pentru echipa dvs., alegeți <strong>Persoanele se alătură</strong> (propria listă nouă sau lista altui formular de contact) și <strong>Limba</strong>, apoi apăsați <strong>Creați formular</strong>.",
+      "Pe fila <strong>Formular</strong>, scrieți ce spune formularul: titlul, rândul de sub titlu, butonul și cuvintele afișate după trimitere. O setare goală folosește cuvintele afișate cu gri.",
+      "Setați <strong>Câmpurile</strong>. Alegeți <strong>Adăugați un câmp…</strong>, dați fiecărui câmp o <strong>Etichetă</strong> și un <strong>Tip</strong>, marcați-l <strong>Obligatoriu</strong> dacă trebuie completat și mutați câmpurile în sus sau în jos.",
+      "Sub <strong>Anunță această cutie poștală</strong>, alegeți cine primește un e-mail pentru fiecare mesaj sau lăsați <strong>Nimeni nu este anunțat prin e-mail</strong>.",
+      "Sub <strong>Ajung la</strong>, alegeți pagina de mulțumire a Nessie sau o pagină de pe site-ul dvs. Asta se aplică atunci când site-ul dvs. trimite formularul direct.",
+      "Verificați <strong>Previzualizarea</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Alegeți câmpurile",
+    "text": [
+      "Acestea sunt tipurile de câmp:"
+    ],
+    "items": [
+      "<strong>E-mail</strong>, adresa de e-mail a expeditorului.",
+      "<strong>Text</strong> și <strong>Mesaj</strong>, o singură linie sau o notă mai lungă.",
+      "<strong>Telefon</strong>.",
+      "<strong>Listă derulantă</strong> și <strong>Butoane radio</strong>, o singură alegere din opțiunile dvs. Scrieți câte o opțiune pe fiecare rând.",
+      "<strong>Casetă de bifare</strong> și <strong>Mai multe casete de bifare</strong>.",
+      "<strong>Casetă de bifare pentru marketing</strong>, care cere acordul de a trimite marketing."
+    ],
+    "after": [
+      "<strong>Salvat în</strong> numește câmpul din CRM în care se scrie un răspuns. Un câmp poate fi și <strong>Păstrat doar cu mesajul</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Cereți acordul pentru marketing",
+    "text": [
+      "Caseta de bifare pentru marketing nu este niciodată obligatorie. A scrie către dvs. nu înseamnă acord pentru marketing, deci un formular completează doar listele care cer acordul.",
+      "Cine bifează caseta primește un e-mail de confirmare. Campaniile către listă ajung la el doar după ce apasă linkul. Dacă nu îl apasă în 30 de zile, mesajul arată <strong>Niciodată confirmat</strong>."
+    ]
+  },
+  "install": {
+    "title": "Adăugați formularul pe site-ul dvs.",
+    "steps": [
+      "Deschideți formularul și alegeți <strong>Adăugați pe site-ul dvs.</strong>.",
+      "Sub <strong>Cod de încorporare</strong>, apăsați <strong>Copiați codul</strong> și lipiți-l pe site-ul dvs. acolo unde trebuie să apară formularul.",
+      "Sau trimiteți <strong>Linkul către formular</strong>, care deschide formularul pe o pagină proprie. Se potrivește pentru o aplicație, un mesaj sau un cod QR.",
+      "Dacă lucrul îl face un dezvoltator sau un asistent de cod, apăsați <strong>Copiați instrucțiunile</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Ce vede vizitatorul",
+    "text": [
+      "Vizitatorul completează câmpurile dvs. și apasă butonul dvs. Formularul arată apoi cuvintele dvs. de după trimitere, în locul câmpurilor. Un formular simplu trimis de pe site-ul dvs. le duce la pagina de mulțumire a Nessie sau la pagina pe care ați ales-o.",
+      "Dacă un câmp obligatoriu este gol sau adresa de e-mail nu este validă, formularul o spune. Dacă de la o singură adresă vin prea multe mesaje, îi cere să încerce mai târziu.",
+      "Ca să oprească boții, fiecare formular are un câmp-capcană ascuns, o verificare pe care o face singur browserul și limite privind de câte ori poate trimite un loc."
+    ]
+  },
+  "messages": {
+    "title": "Citiți mesajele",
+    "steps": [
+      "Deschideți formularul și alegeți <strong>Mesaje</strong>.",
+      "Căutați sau folosiți <strong>Afișați</strong> ca să listați <strong>Toate</strong>, <strong>Necitite</strong> sau <strong>Cerute pentru marketing</strong>.",
+      "Apăsați un mesaj. Din el puteți <strong>Răspunde prin e-mail</strong>, <strong>Deschide fișa</strong> din CRM sau <strong>Ștergeți mesajul</strong>."
+    ],
+    "after": [
+      "Ștergerea unui mesaj îl elimină pentru toți. Fișa din CRM și locul ei în listă rămân.",
+      "E-mailul către cutia poștală a echipei listează fiecare răspuns, iar răspunsul la el scrie către persoană."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Primește mesaje",
+        "meaning": "Formularul funcționează."
+      },
+      {
+        "term": "Nu mai primește mesaje",
+        "meaning": "Lista formularului a fost ștearsă. Alegeți altă listă pe fila <strong>Formular</strong>."
+      },
+      {
+        "term": "Confirmare trimisă",
+        "meaning": "Persoana a bifat caseta de marketing și nu a confirmat încă."
+      },
+      {
+        "term": "Marketing confirmat",
+        "meaning": "Persoana a confirmat prin e-mail."
+      },
+      {
+        "term": "Niciodată confirmat",
+        "meaning": "Confirmarea nu a fost apăsată la timp."
+      },
+      {
+        "term": "Adresă de unică folosință",
+        "meaning": "Adresa vine de la un serviciu de e-mail temporar."
+      },
+      {
+        "term": "Trimis neobișnuit de repede",
+        "meaning": "Formularul a fost completat mai repede decât o face de obicei o persoană."
+      },
+      {
+        "term": "Trimis de multe ori",
+        "meaning": "Aceeași adresă a scris deja formularelor de contact ale echipei în ultima zi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "O echipă poate avea până la 50 de formulare de contact.",
+      "Un răspuns pe o singură linie poate avea până la 500 de caractere, iar un mesaj până la 5.000.",
+      "Mesajele se șterg după un an. Fișele din CRM rămân.",
+      "Ștergerea unui formular îl oprește de pe site-ul dvs. și de la link și îi șterge mesajele. Persoanele deja pe lista lui rămân acolo.",
+      "Ca să strângeți înscrieri la buletinul informativ, folosiți un formular de înscriere. Vedeți <newsletters>Buletine informative</newsletters>."
+    ]
+  }
+}

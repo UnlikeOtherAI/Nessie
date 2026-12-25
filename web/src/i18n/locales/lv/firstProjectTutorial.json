@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs plānosiet kafejnīcas pavasara ēdienkarti dēlī: projektu, dēli, trīs uzdevumus un vienu no tiem, ko izpilda aģents."
+    ],
+    "items": [
+      "Jums jābūt organizācijas īpašniekam vai administratoram (skatiet <roles>Piekļuves līmeņi</roles>), jo tikai viņi var dot aģentam uzdevumu rīkus un noteikumu, kas to aktivizē.",
+      "Jums vajag privātu aģentu, kas pieder jums, ar izvēlētu modeli. Skatiet <firstAgent>Izveidojiet savu pirmo aģentu</firstAgent> un, lai uzzinātu atšķirību starp privātu un kopīgu, <sharing>Kas to var izmantot un kas var to mainīt</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Izveidojiet projektu un tā dēli",
+    "steps": [
+      "Sadaļā <strong>Projekti</strong> izvēlieties <strong>Jauns projekts</strong>. Atveras dialogs <strong>Izveidojiet projektu</strong>.",
+      "Laukā <strong>Nosaukumu</strong> ierakstiet <strong>Pavasara ēdienkarte</strong> un izvēlieties <strong>Izveidot projektu</strong>. Projekts atveras ar vienu dēli, <strong>Galvenais dēlis</strong>.",
+      "Sadaļā <strong>Projekti</strong> zem <strong>Pavasara ēdienkarte</strong> izvēlieties <strong>Jauns dēlis</strong> — plusa pogu blakus <strong>Dēļi</strong>. Atveras dialogs <strong>Jauns dēlis</strong>.",
+      "Laukā <strong>Nosaukumu</strong> ierakstiet <strong>Ēdienkartes palaišana</strong>, atstājiet <strong>Sākt ar noklusējuma kolonnām</strong> un izvēlieties <strong>Izveidot dēli</strong>. Jaunais dēlis atveras ar kolonnām <strong>Darāmais</strong>, <strong>Procesā</strong>, <strong>Review</strong> un <strong>Pabeigts</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Pievienojiet trīs uzdevumus un pārvietojiet vienu",
+    "steps": [
+      "Dēlī <strong>Ēdienkartes palaišana</strong> izvēlieties <strong>New task</strong>, laukā <strong>Nosaukumu</strong> ierakstiet <strong>Ieteikt trīs pavasara ēdienus</strong> un izvēlieties <strong>Izveidot uzdevumu</strong>. Uzdevums parādās kolonnā <strong>Darāmais</strong>.",
+      "Pievienojiet vēl divus tāpat, ar nosaukumiem <strong>Cenot jaunos ēdienus</strong> un <strong>Drukāt ēdienkartes kartītes</strong>. Kolonnā <strong>Darāmais</strong> tagad ir trīs kartītes.",
+      "Pavelciet kartīti <strong>Cenot jaunos ēdienus</strong> uz <strong>Procesā</strong>. Tā paliek tur, un tās statuss tagad ir tas, kas pieder šai kolonnai."
+    ],
+    "after": [
+      "Skatiet <columns>Kolonnas</columns>, lai uzzinātu, ko nozīmē katra kolonna."
+    ]
+  },
+  "agent": {
+    "title": "3. Iestatiet aģentu strādāt ar uzdevumiem",
+    "text": [
+      "Aģents nesāk strādāt pie uzdevuma, kamēr tam nav rīku, ko izmantot, un noteikuma, kas liek sākt."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Mani</strong>, izvēlieties savu aģentu, tad <strong>Papildu</strong> → <strong>Piekļuve</strong>. Zem <strong>Rīki un lietotnes</strong>, sadaļā <strong>Projekti un uzdevumi</strong>, ieslēdziet <strong>Lasīt uzdevumu</strong>, <strong>Komentēt uzdevumu</strong> un <strong>Pārvietot uzdevumu</strong>. Katrs slēdzis saglabājas, tiklīdz to nospiežat.",
+      "Izvēlieties cilni <strong>Trigeri</strong>, tad <strong>Pievienot trigeri pašam</strong>. Laukā <strong>Trigera nosaukums</strong> ierakstiet <strong>Spring menu tickets</strong> un izvēlieties trigera veidu <strong>Uzdevuma izmaiņa</strong>. Forma rāda uzdevuma iestatījumus.",
+      "Zem <strong>Darba projekts</strong> izvēlieties <strong>Pavasara ēdienkarte</strong>, bet zem <strong>Dēlis</strong> — <strong>Ēdienkartes palaišana</strong>. Laukā <strong>Darbplūsmas norādījumi</strong> ierakstiet: <em>Izlasi uzdevumu. Pievieno komentāru ar trīs pavasara ēdienu idejām, katra vienā rindā. Tad pārvieto uzdevumu uz Review.</em> Izvēlieties <strong>Izveidot trigeri</strong>. Trigeris ir uzskaitīts cilnē <strong>Trigeri</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Nododiet uzdevumu aģentam",
+    "steps": [
+      "Atgriezieties <strong>Projekti</strong> → <strong>Pavasara ēdienkarte</strong> → <strong>Ēdienkartes palaišana</strong> un atveriet <strong>Ieteikt trīs pavasara ēdienus</strong>. Zem <strong>Assignee</strong> izvēlieties savu aģentu. Izvēle saglabājas uzreiz un sāk darbu.",
+      "Tajā pašā uzdevumā izvēlieties <strong>Atvērt darba pavedienu</strong>. Redzat, kā aģents strādā, un tas tur publicē savu progresu."
+    ],
+    "after": [
+      "Kartīte <strong>Darbs sākts</strong> parādās arī jūsu sarunā ar aģentu, sadaļā <strong>Notiekošie</strong>. Skatiet <started>Kad aģents sāk strādāt pie jūsu uzdevuma</started>."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai viss izdevās",
+    "text": [
+      "Uzdevumam ir jauns komentārs ar trim ēdienu idejām, un tā kartīte ir kolonnā <strong>Review</strong>. Ja nav:"
+    ],
+    "items": [
+      "Uzdevumā rakstīts <strong>Šim uzdevumam nav konfigurēts trigeris.</strong> Noteikums trūkst vai nosauc citu dēli. Pārbaudiet <strong>Darba projekts</strong> un <strong>Dēlis</strong> trigerī, tad vēlreiz izvēlieties aģentu zem <strong>Assignee</strong>. Skatiet <trigger>Sāciet darbu no uzdevuma</trigger>.",
+      "Aģents strādāja, bet nepievienoja komentāru vai nepārvietoja kartīti. Pārbaudiet trīs rīku slēdžus 3. solī; skatiet <access>Izvēlieties, ko tas drīkst izmantot</access>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<trigger>Sāciet darbu no uzdevuma</trigger>: sāciet darbu, kad uzdevums nonāk kolonnā, un izvēlieties, kas to pabeidz.",
+      "<projectCreate>Izveidojiet projektu</projectCreate>: redzamība, dalībnieki un iestatījumi.",
+      "<knowledge>Ievietojiet savus dokumentus vietā, kur tos var izmantot komanda un aģenti</knowledge>.",
+      "<coding>Liciet aģentam rakstīt kodu uzdevumam</coding>."
+    ]
+  }
+}

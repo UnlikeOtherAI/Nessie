@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "Agenti píšu odpovede pomocou modelov AI. Z modelov vašej organizácie nikdy nevyberáte podľa mena: vyberiete úroveň a úroveň určí model a to, ako veľmi premýšľa. Táto stránka popisuje, na čom beží každá úroveň, kde sa žiadosti spracúvajú, kto môže vybrať ktorú úroveň a čo ďalšie môžete používať."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Admin</strong> → <strong>Modely AI</strong>. Otvoriť ju môže každý. Vlastníci a správcovia organizácie tam menia nastavenia, vlastníci a správcovia tímu menia časť tímu a ostatní vidia, čo platí a koho sa opýtať.",
+      "Stránka má dve karty: <strong>Modely</strong> pre úrovne a miesta a <strong>Hlas a zvuk</strong> pre diktovanie na zariadení, ktoré používate.",
+      "Úroveň pre jedného agenta vyberiete tak, že otvoríte agenta a prejdete na <strong>Model</strong>. Pozrite si <agentModel>Vyberte jeho model</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Úrovne modelov",
+    "text": [
+      "Pod <strong>Úrovne, z ktorých ľudia vyberajú</strong> je každý riadok jedna úroveň. Ukazuje, na čo je úroveň určená, koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov a model, na ktorom beží pre tím, v ktorom pracujete."
+    ],
+    "terms": [
+      {
+        "term": "Nízka",
+        "meaning": "Rýchla rutinná práca za najnižšiu cenu."
+      },
+      {
+        "term": "Stredná",
+        "meaning": "Dobrý pomer ceny a kvality pre väčšinu práce."
+      },
+      {
+        "term": "Vysoká",
+        "meaning": "Silnejšie uvažovanie pre náročnejšie otázky, za vyššiu cenu."
+      },
+      {
+        "term": "Extra vysoká",
+        "meaning": "Zložitá práca, ktorá vyžaduje dôkladné premýšľanie v mnohých krokoch."
+      },
+      {
+        "term": "Max",
+        "meaning": "Najťažšie problémy. Pomalšie a drahšie."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Najschopnejší model na najvyššej úrovni úsilia. Najpomalší a najdrahší."
+      }
+    ],
+    "after": [
+      "Ľudia, ktorí spravujú Nessie, vyberajú model za každou úrovňou a to, koľko premýšľa. Keď ho zmenia, agenti používajú nový model od svojho ďalšieho behu.",
+      "Jeden agent môže byť nastavený na viac alebo menej premýšľania, než má jeho úroveň. Pozrite si <thinking>Premýšľanie</thinking>.",
+      "Úroveň, ktorá zobrazuje <strong>Tu nedostupné.</strong>, sa nedá vybrať: pre ňu nie je nastavený žiadny model tam, kde bežia modely vášho tímu, alebo ju správca vypol."
+    ]
+  },
+  "prices": {
+    "title": "Čo úroveň stojí",
+    "text": [
+      "Práca s modelmi vašej organizácie sa platí kreditmi. Vyššia úroveň stojí za rovnakú prácu viac.",
+      "Úrovne porovnávajte podľa odhadu na každom riadku: koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov. Počíta sa z aktuálnych cien modelov, takže je to orientačné, nie ponuka. Úroveň bez zverejnenej ceny nemá odhad.",
+      "Stránka neuvádza ceny jednotlivých modelov. Na nákup kreditov, kontrolu zostatku alebo prehľad účtovaných položiek otvorte <strong>Admin</strong> → <strong>Kredity a fakturácia</strong>; pozrite si <billing>Kredity a fakturácia</billing>."
+    ],
+    "after": [
+      "Beh v jednom regióne zvyšuje cenu, ako vysvetľuje ďalšia časť. Vlastný AI plán alebo model na vašom počítači nepoužíva kredity vašej organizácie."
+    ]
+  },
+  "residency": {
+    "title": "Kde bežia modely",
+    "text": [
+      "Vlastníci a správcovia organizácie vyberajú, kde sa spracúvajú žiadosti na modely AI. Nemení to, kde Nessie ukladá vaše dokumenty alebo konverzácie."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Modely AI</strong>.",
+      "Pod <strong>Kde bežia modely</strong> vyberte <strong>Kdekoľvek</strong>, <strong>Iba Spojené štáty</strong> alebo <strong>Iba Európska únia</strong>. Každá karta zobrazuje svoju cenu a modely, ktoré na nej bežia.",
+      "Prečítajte si dialóg, ktorý uvádza, čo sa zmení, a potom potvrďte tlačidlom s názvom miesta."
+    ],
+    "items": [
+      "<strong>Kdekoľvek</strong>: každý poskytovateľ spracuje žiadosť v ktoromkoľvek svojom regióne, ktorý zvolí, za <strong>Štandardnú cenu</strong>. Platí to, kým niekto nezvolí inak. Nezahŕňa Čínu: Nessie neponúka modely čínskych poskytovateľov.",
+      "<strong>Iba Spojené štáty</strong> alebo <strong>Iba Európska únia</strong>: každá žiadosť sa spracuje tam. Tím, ktorý beží iba v jednom regióne, stojí o 10 % viac ako Kdekoľvek. Túto sumu účtujú poskytovatelia modelov a ide im, nie Nessie.",
+      "<strong>Nedostupné</strong>: pre toto miesto na vašom Nessie nie sú nastavené žiadne modely, takže ho nemožno vybrať. Opýtajte sa ľudí, ktorí ho spravujú."
+    ],
+    "after": [
+      "Každý agent sa zmení pri svojom ďalšom behu. Behy, ktoré už bežia, dokončia tam, kde začali. Úroveň môže na jednom mieste bežať na inom modeli ako na druhom, lebo model je ponúkaný iba tam, kde ho jeho poskytovateľ môže spracovať."
+    ]
+  },
+  "require": {
+    "title": "Vyžadovať to pre každý tím",
+    "text": [
+      "Miesto organizácie je len predvolené, pokiaľ ho nevyžadujete."
+    ],
+    "steps": [
+      "Zapnite <strong>Vyžadovať tieto nastavenia pre každý tím</strong>. Dialóg uvádza, koľko tímov sa presunie.",
+      "Potvrďte. Každý tím teraz beží na mieste organizácie s nastaveniami úrovní organizácie a žiadny tím ich nemôže meniť."
+    ],
+    "after": [
+      "Pri vypnutom prepínači môže tím bežať inde a môže úrovne sprísniť. Ak chcete vybrať pre jeden tím, prepnite na ten tím a pod <strong>Kde bežia modely pre</strong> a názvom tímu vyberte <strong>Podľa organizácie</strong> alebo jedno z troch miest. Môžu to robiť vlastníci a správcovia organizácie a vlastníci a správcovia tímu. Opätovné vypnutie prepínača vráti každému tímu to, čo si predtým zvolil."
+    ]
+  },
+  "access": {
+    "title": "Kto môže vybrať úroveň",
+    "text": [
+      "Každá úroveň je otvorená pre <strong>Všetkých</strong>, pre <strong>Iba správcov</strong> alebo pre <strong>Nikoho</strong>. Určuje to, kto môže vybrať úroveň pre agenta, nie to, kto s agentom môže hovoriť."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Modely AI</strong> a prejdite na <strong>Úrovne, z ktorých ľudia vyberajú</strong>.",
+      "Na konci riadku úrovne vyberte, kto ju môže používať. Stĺpec <strong>Organizácia</strong> platí pre každý tím. Stĺpec s názvom vášho tímu platí iba pre tento tím.",
+      "Ak agenti už používajú úroveň, ktorú ste nastavili na <strong>Nikto</strong>, prečítajte si dialóg, ktorý uvádza, koľko ich je a na akej úrovni budú bežať, a potom potvrďte."
+    ],
+    "after": [
+      "Tím môže úroveň sprísniť oproti organizácii, nikdy ju uvoľniť. Aspoň jedna úroveň musí zostať dostupná. Správcami tu sú vlastníci a správcovia organizácie a vlastníci a správcovia tímu.",
+      "Agent na úrovni, ktorá sa zmení na <strong>Iba správcov</strong>, si ju ponechá. Agent na úrovni, ktorá sa zmení na <strong>Nikto</strong>, beží na najbližšej nižšej úrovni, ktorá je ešte ponúkaná, alebo na najnižšej vyššej, a keď bude znova ponúkaná, vráti sa na svoju uloženú úroveň."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI na počítačoch ľudí",
+    "text": [
+      "Ľudia môžu spúšťať agentov na modeli hostovanom na ich vlastnom počítači alebo na Codex či Claude Code nainštalovanom tam. Vlastníci a správcovia organizácie rozhodujú, či je to povolené, v <strong>Admin</strong> → <strong>Modely AI</strong> pod <strong>AI na počítačoch ľudí</strong>.",
+      "Povolenie nevyberá nikomu počítač ani model. Ako to zapnúť, uzamknúť pre každý tím a pripojiť počítač, pozrite si <localModels>Modely AI na vašich počítačoch</localModels>."
+    ]
+  },
+  "personalPlan": {
+    "title": "Použite vlastný AI plán",
+    "steps": [
+      "Otvorte <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong> → <strong>Poskytovateľ inferencie AI</strong>.",
+      "Pod <strong>Osobné predplatné modelov</strong> stlačte tlačidlo <strong>Prepojiť</strong> pri svojom poskytovateľovi, vložte kľúč do <strong>Kľúč predplatného</strong> a stlačte <strong>Prepojiť predplatné</strong>.",
+      "Otvorte agenta, prejdite na <strong>Model</strong> a pod <strong>Ďalšie možnosti</strong> ho spustite na svojom vlastnom modeli."
+    ],
+    "after": [
+      "Vaše pripojenie zostáva súkromné. Iní ľudia môžu používať agenta, ktorému ste ho priradili, alebo zmeniť model toho agenta, ale nemôžu spravovať ani znova použiť vaše pripojenie. Ak predplatné odpojíte, agenti nastavení na jeho používanie sa zastavia, kým ho znova nepripojíte alebo nevyberiete iný model.",
+      "Plán ChatGPT sa namiesto toho pripája cez Nessie Computer; pozrite si <chatgpt>Pripojenie plánu ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktujte modelom na vašom zariadení",
+    "text": [
+      "Na karte <strong>Hlas a zvuk</strong> <strong>Miestne diktovanie v angličtine</strong> premení reč na text na vašom vlastnom zariadení bez poplatkov za používanie. Tieto nastavenia patria k tomuto zariadeniu a nemenia modely vášho tímu."
+    ],
+    "steps": [
+      "Otvorte aplikáciu Nessie na zariadení a potom <strong>Admin</strong> → <strong>Modely AI</strong> → <strong>Hlas a zvuk</strong>.",
+      "Stlačte <strong>Stiahnuť bezplatný model</strong>. Stiahnutie má 663 MB a potrebuje aspoň 2 GB voľného miesta.",
+      "Keď stránka uvedie, že diktovanie v angličtine je pripravené, stlačte mikrofón v konverzácii, hovorte a pred odoslaním skontrolujte text."
+    ],
+    "after": [
+      "Miestne diktovanie potrebuje 64-bitové zariadenie s aspoň 8 GB pamäte. Prehliadač model stiahnuť nemôže. Viac o aplikáciách pre počítač a telefón je v <dictation>Miestnom diktovaní v angličtine</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Úroveň",
+        "meaning": "Čo vyberiete pre agenta namiesto modelu. Je ich až šesť, od Nízka po Ultra."
+      },
+      {
+        "term": "Beží na",
+        "meaning": "Model, ktorý odpovedá za úroveň vo vašom tíme."
+      },
+      {
+        "term": "Podľa organizácie",
+        "meaning": "Tím používa miesto organizácie a mení sa spolu s ním."
+      },
+      {
+        "term": "Vyžadované organizáciou",
+        "meaning": "Vlastník alebo správca organizácie nastavil miesto pre každý tím."
+      },
+      {
+        "term": "Vlastný model človeka",
+        "meaning": "Model na počítači niekoho, alebo AI plán, ktorý platí. Organizácia ho nevyberá ani neplatí."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Kde bežia modely sa vzťahuje na modely, za ktoré platí vaša organizácia. Nezastaví model na počítači človeka.",
+      "Ak chcete zmeniť nastavenia iného tímu, najprv prepnite na ten tím."
+    ]
+  }
+}

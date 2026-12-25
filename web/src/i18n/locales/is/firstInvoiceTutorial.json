@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú setur upp pípulagningafyrirtækið Kettle Lane Plumbing, sendir Marigold Café reikning upp á £120 fyrir að skipta um krana, sendir PDF-skjalið í tölvupósti og skráir greiðsluna. Í lokin ertu með útgefinn reikning með greiðslunni úthlutaðri á hann.",
+      "Dæmið er einyrki í Bretlandi sem er ekki skráður í virðisaukaskatt, með viðskiptavin í Bretlandi. Ef fyrirtækið þitt er skráð í virðisaukaskatt eða viðskiptavinurinn er erlendis, lestu <countryRules>hvað landsreglurnar ná yfir</countryRules> áður en þú byrjar. Venjulegur virðisaukaskattur í Bretlandi þarf skattadagsetningarreglu sem Fjármál geta ekki skráð enn. Fjármál athuga það sem þú slærð inn; þau veita ekki skattaráðgjöf, svo svaraðu með því sem er satt fyrir fyrirtækið þitt."
+    ],
+    "items": [
+      "Teymi sem hefur Fjármál, án rekstrareiningar enn. Fjármál eru prófuð með takmörkuðum fjölda teyma.",
+      "Leyfi frá kerfisstjóra, veitt í Aðgangsreglum, til að stjórna rekstrareiningum, útgefendum, drögum að reikningum, reikningum og móttekinna greiðslna. Eigandi eða stjórnandi teymis hefur þetta ekki sjálfgefið. Sjá <access>hver getur notað bókhaldið</access>.",
+      "<businesses>Fyrirtækisskrá</businesses> fyrir Marigold Café og <contacts>tengiliðaskrá</contacts> fyrir tengiliðinn þinn þar, með netfangi, í <strong>Clients</strong>.",
+      "<mailboxes>Pósthólf sem deilt er með teyminu</mailboxes> í <strong>Mail</strong>.",
+      "Viðskiptavinur sem hefur samþykkt að fá reikninga í tölvupósti. Fjármál spyrja um það og gefa ekki út þennan reikning án þess.",
+      "Tími til að senda reikninginn þann dag sem hann er dagsettur. Fjármál telja þann dag í UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Settu upp fyrirtækið þitt",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong>. Lestu <terms>skilmála Fjármála</terms> til enda, hakaðu við allar fjórar yfirlýsingarnar og veldu <strong>Samþykkja og halda áfram</strong>. Ef þú hefur samþykkt þá áður opnast Fjármál strax.",
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Rekstrareiningar</strong> og veldu <strong>Bæta við rekstrareiningu</strong>. Sláðu inn <strong>Kettle Lane Plumbing</strong> sem <strong>Heiti einingar</strong>, veldu <strong>Bretland</strong> undir <strong>Land</strong> og <strong>Einyrki</strong> undir <strong>Tegund einingar</strong>, og veldu síðan <strong>Vista einingu</strong>. Fyrirtækið birtist í listanum.",
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Útgefandi og númerun</strong> og veldu <strong>Fylla út úr rekstrareiningu</strong>. Undir <strong>Upplýsingar um fyrirtæki</strong> bætir þú við <strong>Heimilisfang, lína 1</strong>, <strong>Bær eða borg</strong>, <strong>Póstnúmer</strong> og <strong>Tengiliðaupplýsingar útgefanda</strong>. Undir <strong>Skattar og reglur</strong> athugar þú að <strong>Skráning í virðisaukaskatt</strong> segi <strong>Ekki skráð í virðisaukaskatt</strong>, slærð inn dagsetninguna sem það hefur verið satt frá í <strong>Virðisaukaskattsstaða gildir frá</strong> og velur <strong>Engin lokadagsetning</strong>. Undir <strong>Útlit og merki</strong> slærðu inn reikninginn þinn undir <strong>Banka- og greiðsluupplýsingar</strong>, síðan <strong>14</strong> í <strong>Sjálfgefnir gjalddagadagar</strong> og <strong>Payment due within 14 days</strong> í <strong>Sjálfgefnir greiðsluskilmálar</strong>. Veldu <strong>Vista upplýsingar útgefanda</strong>. Nessie sýnir <strong>Skráð af Fjármálum.</strong>",
+      "Á flipanum <strong>Númerun</strong> velur þú <strong>Reikningur</strong> sem <strong>Tegund skjals</strong>, slærð inn <strong>INV-</strong> í <strong>Forskeyti númers</strong> og <strong>1</strong> í <strong>Fyrsta númer</strong>, og velur síðan <strong>Búa til númeraröð</strong>. Röðin birtist í listanum."
+    ]
+  },
+  "draft": {
+    "title": "2. Gerðu drög að reikningnum",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Reikningar</strong> og veldu <strong>Nýr reikningur</strong>. Á flipanum <strong>Aðilar</strong> velur þú <strong>Velja hver skal rukka</strong>, velur Marigold Café og velur <strong>Afrita núverandi nafn í þessi drög</strong>. Fylltu út <strong>Heimilisfang, lína 1</strong>, <strong>Bær eða borg</strong>, <strong>Póstnúmer</strong> og <strong>Landskóði</strong> (<strong>GB</strong>). Veldu síðan <strong>Velja tengilið fyrir afhendingu</strong>, veldu tengiliðinn þinn og veldu hnappinn <strong>Use</strong> sem sýnir netfangið hans.",
+      "Á flipanum <strong>Document</strong> athugar þú að gjaldmiðillinn sé <strong>GBP</strong>, ætlaður útgáfudagur sé í dag, gjalddaginn sé 14 dögum síðar og greiðsluskilmálarnir séu fylltir út. Á flipanum <strong>Lines</strong> velur þú <strong>Bæta við línu</strong> og slærð inn <strong>Skipta um eldhúskrana</strong>, magn <strong>1</strong>, einingarverð <strong>120.00</strong> og afslátt <strong>0</strong>. Veldu <strong>Enginn skattútreikningur</strong>."
+    ],
+    "after": [
+      "Það er enginn Vista-hnappur. Drögin vistast sjálfkrafa þegar nauðsynlegir reitir eru gildir, og skilaboðin fyrir ofan þau segja þá <strong>Vistað í Fjármálum.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Gefðu út og sendu",
+    "text": [
+      "Útgáfa hefur sínar eigin athuganir. Númerið er fyrst tekið frá, og reikningurinn telst útgefinn þegar Fjármál hafa skráningu um að þú hafir sent hann á útgáfudegi hans."
+    ],
+    "steps": [
+      "Veldu <strong>Yfirfara vistaðan reikning</strong>. Veldu <strong>Númeraröð</strong> og svaraðu spurningunum, og skildu valfrjálsu reitina eftir auða: bæði löndin <strong>Bretland (GB)</strong>, tegund viðtakanda <strong>Fyrirtæki</strong>, tegund afhendingar <strong>Þjónusta</strong>, staða afhendingar <strong>Lokið</strong>, afsláttarmeðferð <strong>None</strong>, fyrri greiðsla <strong>Nei</strong> og í dag sem <strong>Supply date</strong>. Veldu <strong>Næsta</strong>: skattameðferð <strong>Innanlands, ekki skráð í virðisaukaskatt</strong>, staða skattanúmers <strong>Ekki úthlutað</strong> (kaffihúsið í þessu dæmi hefur ekkert), grundvöllur gjalddaga <strong>Umsamin dagsetning</strong>, samþykki rafræns skjals <strong>Já</strong> og í dag sem <strong>Planned customer availability date</strong>. Veldu <strong>Næsta</strong>, sláðu inn <strong>Accounting period end</strong> fyrir núverandi tímabil og <strong>Nei</strong> fyrir lagalega stöðvun, og veldu síðan <strong>Athuga þessar staðreyndir</strong>.",
+      "Veldu <strong>Undirbúa númerað skjal</strong>, og síðan <strong>Opna undirbúning númerunar</strong>. Veldu <strong>Sækja fast PDF</strong> og athugaðu það. Síðan segir að númerið sé frátekið og útgáfa bíði.",
+      "Veldu <strong>Senda PDF í tölvupósti</strong>, veldu sameiginlegt pósthólf teymisins, veldu <strong>Yfirfara tölvupóst</strong> og síðan <strong>Senda tölvupóst</strong>. Nessie segir að póstþjónninn hafi tekið við tölvupóstinum og Fjármál hafi vistað sendinguna. Ef það býður <strong>Skrá sendingu</strong> í staðinn, veldu hana.",
+      "Veldu <strong>Ljúka útgáfu</strong>, og síðan <strong>Staðfesta útgáfu</strong>. Veldu <strong>Opna útgefið skjal</strong>. Reikningurinn birtist nú undir <strong>Allt útgefið</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Skráðu greiðsluna",
+    "text": [
+      "Gerðu þetta þegar £120 berast á bankareikninginn þinn. Skráning hreyfir enga peninga."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Móttekar greiðslur</strong> og veldu <strong>Skrá móttekna peninga</strong>. Veldu Marigold Café með <strong>Velja skuldara</strong>, sláðu inn <strong>Marigold Café</strong> undir <strong>Hver greiddi í raun</strong>, síðan <strong>120.00</strong>, <strong>GBP</strong> og dagsetninguna sem peningarnir komu. Veldu <strong>Velja fylgiskjal</strong>, skrifaðu tilvísunina af bankayfirlitinu þínu, veldu <strong>Nota þessa tilvísun</strong>, síðan <strong>Yfirfara færslu</strong> og <strong>Staðfesta færslu</strong>.",
+      "Veldu <strong>Opna greiðslu</strong>, og síðan <strong>Úthluta á reikning</strong>. Veldu reikninginn þinn, sláðu inn <strong>120.00</strong> og dagsetninguna, skildu umdeilda hlutann eftir auðan, og veldu síðan <strong>Yfirfara færslu</strong> og <strong>Staðfesta færslu</strong>."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Greiðslan sýnir ekkert eftir undir <strong>Tiltækt til úthlutunar eða endurgreiðslu</strong>, og reikningurinn þinn er á listanum undir <strong>Fjármál</strong> › <strong>Reikningar</strong> › <strong>Allt útgefið</strong>."
+    ],
+    "items": [
+      "Ef staðreyndirnar eru hafnaðar eða útgáfa er ekki tiltæk, athugaðu að útgáfudagur, afhendingardagur og áætlaður aðgengisdagur séu í dag, að bæði heimilisföngin séu fullgerð og að dagsetningar virðisaukaskattsstöðunnar séu fylltar út. Athugaðu síðan <access>heimildir</access> þínar. Meira í <issue>undirbúningi og útgáfu</issue>.",
+      "Ef <strong>Senda PDF í tölvupósti</strong> vantar eða er lokað, sæktu fast PDF fyrst, athugaðu að drögin hafi haft tengilið fyrir afhendingu með netfangi og að teymið hafi sameiginlegt pósthólf, og sendu á útgáfudegi. Sjá <email>sendingu PDF í tölvupósti</email>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<credits>Gefðu út kredit eða afturkallaðu reikning</credits> ef eitthvað á honum var rangt.",
+      "<overdue>Sjáðu hvað er á gjalddaga og komið fram yfir gjalddaga</overdue>.",
+      "<booksTutorial>Haltu sjóðsbók og athugaðu hana við bankann</booksTutorial>."
+    ]
+  }
+}

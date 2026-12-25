@@ -30,15 +30,44 @@
         "Norėdami naudoti spreadsheet kaip sąrašą su tipizuotais stulpeliais, pasirinkite <strong>Sukurti iš jo lentelę</strong>. <tables>Importuoti į Lenteles</tables>, kad dirbtumėte su atskira paskutinės išsaugotos versijos kopija."
       ]
     },
+    "openFile": {
+      "title": "Atidaryti failą, kuris jau yra Dokumentuose",
+      "text": [
+        "Failas .xlsx, .csv ar .tsv gali būti Dokumentuose kaip failas, o ne spreadsheet, pavyzdžiui, įrašytas iš pokalbio. Ten galite jį perskaityti, o norėdami keisti, paverskite jį spreadsheet."
+      ],
+      "steps": [
+        "Atidarykite failo meniu arba atidarykite patį failą.",
+        "Pasirinkite <strong>Atidaryti kaip spreadsheet</strong>. Nessie perskaito failą ir tame pačiame aplanke atidaro naują spreadsheet."
+      ],
+      "after": [
+        "Originalus failas lieka savo vietoje, nepakeistas. Tai skiriasi nuo failo įkėlimo iš kompiuterio: tai iš karto sukuria spreadsheet. Norėdami pasirinkti failą vienam aplankui, dešiniuoju pelės klavišu spustelėkite tuščią aplanko vietą ir pasirinkite <strong>Iš .xlsx, .csv ar .tsv</strong>.",
+        "Turite turėti teisę redaguoti aplanką. Senas failas .xls turi pasirinkimą pilkai, todėl įrašykite jį kaip .xlsx ir įkelkite tą."
+      ]
+    },
     "edit": {
       "title": "Dirbkite tinklelyje",
       "items": [
         "<strong>Formulės ir formatavimas.</strong> Veikia formulės, skaičių formatai, šriftai, spalvos, rėmeliai, užšaldytos eilutės ir stulpeliai bei keli lapai vienoje spreadsheet. <strong>Formatas</strong> rodo ar slepia formatavimo įrankių juostą.",
         "<strong>Rikiavimas.</strong> Pažymėkite intervalą ir paspauskite <strong>Rikiuoti…</strong>. Rikiuokite pagal vieną ar kelis stulpelius ir pažymėkite <strong>Duomenys turi antraštės eilutę</strong>, kad antraštės liktų viršuje.",
-        "<strong>Filtras.</strong> <strong>Filtras</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal pažymėtas reikšmes arba pagal sąlygą, pavyzdžiui <strong>Didesnis nei</strong> ar <strong>Tekstas apima</strong>. Juosta virš tinklelio išvardija naudojamus filtrus; <strong>Išvalyti viską</strong> juos pašalina.",
+        "<strong>Filtras.</strong> <strong>Filtras</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal reikšmes, kurias pažymite, arba pagal sąlygą, pavyzdžiui <strong>Daugiau nei</strong> ar <strong>Tekstas turi</strong>. Juosta virš tinklelio rodo naudojamus filtrus; <strong>Išvalyti visus</strong> juos pašalina. Pakeitus reikšmes, <strong>Taikyti iš naujo</strong> dar kartą patikrina eilutes pagal filtrus.",
         "<strong>Ieškoti ir pakeisti.</strong> Ieškokite šiame lape, visuose lapuose ar intervale, su parinktimis atitikti didžiąsias ir mažąsias raides, atitikti visas langelių reikšmes, ieškoti formulių viduje ar naudoti reguliariuosius reiškinius.",
         "<strong>Visas ekranas.</strong> Užpildo langą tinkleliu.",
         "<strong>Telefone ar planšetėje.</strong> Programėlėse bakstelėkite langelį, kad jį pažymėtumėte, ir bakstelėkite dar kartą, kad redaguotumėte. Vilkite apvalias rankenėles intervalui pažymėti arba bakstelėkite antraštę visai eilutei ar stulpeliui. Rašant formulę, bakstelėjus langelį įterpiamas jo adresas. Norėdami pakeisti stulpelio plotį, pažymėkite stulpelį ir vilkite jo antraštės rankenėlę."
+      ]
+    },
+    "formulas": {
+      "title": "Naudoti formules ir kelis lapus",
+      "text": [
+        "Įrašykite formulę į langelį arba į formulių juostą virš tinklelio, pradėdami ženklu =. Ji gali nurodyti langelius kituose lapuose."
+      ],
+      "items": [
+        "<strong>Naršyklėje.</strong> Skirtukai apačioje yra lapai. Mygtuku su pliuso ženklu pridėkite lapą, o dukart spustelėkite skirtuką, kad jį pervadintumėte.",
+        "Dešiniuoju pelės klavišu spustelėkite skirtuką arba paspauskite jo rodyklę, kad perkeltumėte lapą kairėn ar dešinėn, pervadintumėte, pakeistumėte spalvą, dubliuotumėte, paslėptumėte ar ištrintumėte. Paskutinio matomo lapo paslėpti ar ištrinti negalima.",
+        "Mygtukas su lapų sąrašu šalia pliuso rodo visus lapus. Pasirinkite ten paslėptą lapą, kad jis vėl būtų rodomas.",
+        "<strong>Programose.</strong> Skiltyje <strong>Lapai</strong> po tinkleliu yra <strong>Pridėti lapą</strong>, <strong>Pervadinti…</strong>, <strong>Dubliuoti</strong>, <strong>Skirtuko spalva</strong>, <strong>Perkelti kairėn</strong>, <strong>Perkelti dešinėn</strong>, <strong>Slėpti</strong>, <strong>Rodyti</strong> ir <strong>Ištrinti</strong>."
+      ],
+      "after": [
+        "Programos pačios neskaičiuoja formulių. Ten įrašyta formulė rodoma taip, kaip įvedėte, kol Nessie grąžina rezultatą, todėl kol esate neprisijungę, ji taip ir lieka."
       ]
     },
     "together": {

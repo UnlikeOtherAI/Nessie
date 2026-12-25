@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Til hvers hópverk eru",
+    "text": [
+      "Hópverk vinnur sig í gegnum lista eitt atriði í einu: rannsakar hvert fyrirtæki í spreadsheet, eða tekur saman hverja skráningu í skrá. Eitt líkan vinnur sama verkið fyrir hvert atriði og Nessie geymir hverja niðurstöðu.",
+      "Valmyndin kallar eiginleikann <strong>Hópverk</strong>. Síðurnar kalla hvert þeirra verkhóp. Þetta er það sama."
+    ]
+  },
+  "where": {
+    "title": "Hvar þau eru",
+    "items": [
+      "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Hópverk</strong> → <strong>Nýr verkhópur</strong>.",
+      "Í Skjölum, opnaðu CSV-, TSV-, SQLite-, JSON- eða JSON Lines-skrá, og síðan <strong>Fleiri aðgerðir á skrá</strong> → <strong>Vinna úr með hópverki</strong>. Á upphlaðinni Excel-vinnubók, veldu <strong>Vinna úr línum</strong>.",
+      "Opnaðu verkhóp í listanum til að sjá framvindu hans og atriðin.",
+      "Forrit fyrir síma og spjaldtölvur eru líka með Hópverk undir Sjálfvirkni."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Þú þarft líkan til að vinna verkið: eitt af líkönum stofnunarinnar þinnar, eitt í þinni eigin líkanaáætlun, eða staðbundið líkan á tölvu sem er tengd við Nessie. Sjá <models>Staðbundin líkön</models>.",
+      "Fyrir skrá sem inntak, hladdu henni fyrst upp í <documents>Skjöl</documents>.",
+      "Verkhópur er þinn. Hann tilheyrir teyminu sem þú hefur valið, og aðeins þú getur séð hann og keyrt hann."
+    ]
+  },
+  "create": {
+    "title": "Búðu til verkhóp",
+    "steps": [
+      "Veldu <strong>Nýr verkhópur</strong>.",
+      "Gefðu honum <strong>Heiti</strong> og <strong>Markmið</strong>.",
+      "Undir <strong>Sameiginlegar leiðbeiningar</strong>, segðu hvað eigi að gera við hvert atriði, hvernig niðurstaðan eigi að líta út og hvernig skrá eigi að þegar ekkert finnst.",
+      "Veldu vinnsluaðilann, inntakið, úttakið og, ef þú vilt, umboðsmann sem tekur við á eftir.",
+      "Veldu <strong>Búa til verkhóp</strong>. Hann er vistaður sem <strong>Drög</strong>; ekkert keyrir fyrr en þú ræsir hann."
+    ],
+    "after": [
+      "Meðan verkhópur er ókláraður, opnaðu <strong>Breyta verkhóp</strong> á síðu hans til að breyta honum. Breytingar vistast um leið og þú gerir þær. Þú getur ekki breytt meðan atriði er í keyrslu, og inntaksskránni er ekki hægt að breyta þegar hópurinn er kominn með atriði."
+    ]
+  },
+  "processor": {
+    "title": "Veldu hver vinnur hvert atriði",
+    "terms": [
+      {
+        "term": "Vinnslulíkan",
+        "meaning": "Líkanið sem vinnur í gegnum atriðin. Staðbundið líkan fellur aldrei yfir í líkan í skýinu."
+      },
+      {
+        "term": "Rannsóknarverkfæri",
+        "meaning": "<strong>Engin vefleit</strong>, eða <strong>Leit vinnsluaðila eins og hún er stillt</strong>. Staðbundið líkan þarf Ollama-leit uppsetta á tölvu sinni; án hennar stöðvast verkið og segir það."
+      },
+      {
+        "term": "Samhliða beiðnir milli verkhópa",
+        "meaning": "Hver verkhópur keyrir eitt atriði í einu. Þetta takmarkar hversu margir verkhópar nota sama vinnsluaðila í einu. Sjálfgefið er 1."
+      },
+      {
+        "term": "Hámarksfjöldi tilrauna á hvert atriði",
+        "meaning": "Hversu oft atriði sem mistekst er reynt áður en hópurinn stöðvast. Sjálfgefið er 3 og mest 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Veldu inntakið",
+    "text": [
+      "Veldu skrá undir <strong>Inntaksskrá</strong>, eða skildu hana eftir og bættu við atriðum sjálf/ur. Hópurinn notar útgáfuna sem þú valdir, jafnvel þótt skráin sé breytt síðar."
+    ],
+    "terms": [
+      {
+        "term": "Skráarsnið",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON eða JSON Lines. Nessie fyllir þetta inn úr skránni; breyttu því ef það giskaði vitlaust."
+      },
+      {
+        "term": "Vinnublað, tafla og slóð að skráningum",
+        "meaning": "Hvar skráningarnar eru: <strong>Vinnublaðið</strong> í vinnubók, <strong>Taflan</strong> í SQLite (skylda), eða <strong>Slóð að skráningum</strong> í JSON. Skildu slóð að skráningum eftir auða ef skráin er listi á efsta stigi."
+      },
+      {
+        "term": "Hausröð, fyrsta röð og síðasta röð",
+        "meaning": "Röðin með reitaheitunum, venjulega 1, og bilið sem á að vinna úr. Skildu fyrstu og síðustu röð eftir auðar til að vinna úr öllu."
+      },
+      {
+        "term": "Lykilreitur",
+        "meaning": "Valfrjálst. Reitur sem auðkennir hverja skráningu, eins og company_id."
+      },
+      {
+        "term": "Inntaksreitir",
+        "meaning": "Hvaða reiti hvert atriði fær, einn á línu sem <code>name = source field or column number</code>. Skildu eftir autt til að taka með alla."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Bættu við atriðum sjálf/ur",
+    "steps": [
+      "Búðu til verkhópinn án inntaksskráar.",
+      "Á síðu hans, veldu <strong>Bæta við atriði</strong> meðan hann er ennþá drög.",
+      "Skrifaðu <strong>Leiðbeiningar fyrir atriði</strong>. Stilltu <strong>Gerð inntaks</strong> á Texti eða JSON og fylltu út <strong>Inntaksgögn</strong> ef atriðið þarfnast þeirra.",
+      "Ef atriðið byggir á fyrri atriðum, veldu þau undir <strong>Bæta við forsendu</strong>. Niðurstöður þeirra eru sendar á þetta atriði.",
+      "Veldu <strong>Bæta við atriði</strong>. Atriðin keyra í þeirri röð sem sýnd er."
+    ]
+  },
+  "output": {
+    "title": "Veldu hvert niðurstöðurnar fara",
+    "text": [
+      "Sérhver niðurstaða er geymd á verkhópnum. <strong>Vista niðurstöður sem</strong> ákveður hvort Nessie skrifi líka skrá."
+    ],
+    "terms": [
+      {
+        "term": "Niðurstöður í þessum verkhópi",
+        "meaning": "Engin skrá. Opnaðu hvert atriði til að lesa niðurstöðu þess."
+      },
+      {
+        "term": "Skrár í Skjölum",
+        "meaning": "<strong>Texta</strong>- eða <strong>JSON Lines</strong>-skrá í <strong>Úttaksmöppunni</strong> sem þú velur."
+      },
+      {
+        "term": "Ný Excel-vinnubók",
+        "meaning": "Ný vinnubók í úttaksmöppunni. Undir <strong>Niðurstöðudálkar</strong>, skrifaðu einn dálk á línu sem <code>column name = result field</code>; líkanið verður að skila þessum reitum."
+      },
+      {
+        "term": "Halda upprunalegum dálkum",
+        "meaning": "Afritar hverja línu úr Excel-inntakinu yfir í nýju vinnubókina og bætir við dálki fyrir rannsóknarstöðu og dálkunum með niðurstöðunum þínum. Það þarf vinnublað og hausröð. Önnur blöð, snið og formúlur eru ekki afrituð og skráin þín breytist ekki."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Afhentu niðurstöðurnar umboðsmanni",
+    "steps": [
+      "Undir <strong>Móttakandi (valfrjálst)</strong>, veldu <strong>Umboðsmann móttakanda</strong>.",
+      "Veldu <strong>Samtal móttakanda</strong> þar sem hann á að halda áfram.",
+      "Skrifaðu <strong>Leiðbeiningar móttakanda</strong>. Þegar hópurinn lýkur fær umboðsmaðurinn niðurstöðurnar ásamt þeim."
+    ],
+    "after": [
+      "Síða verkhópsins sýnir afhendinguna sem <strong>Ekki sent</strong>, <strong>Bíður</strong>, <strong>Afhent</strong> eða <strong>Stöðvað</strong>. Ef hún er stöðvuð, athugaðu samtalið og veldu <strong>Reyna afhendingu aftur</strong>. Fullgerð atriði eru ekki keyrð aftur. Það að vera í samtali gefur umboðsmanni ekki sjálfkrafa heimild til að deila þar gögnum sem hinir gætu ekki séð."
+    ]
+  },
+  "run": {
+    "title": "Ræstu, gerðu hlé og hættu við",
+    "steps": [
+      "Veldu <strong>Ræsa vinnslu</strong>. Skrá er fyrst flutt inn, síðan keyra atriðin eitt af öðru.",
+      "Fylgstu með fjölda lokinna atriða. <strong>Opna núverandi atriði</strong> sýnir það sem keyrir núna, og <strong>Endurnýja</strong> les nýjustu stöðuna.",
+      "Til að stoppa um stund, veldu <strong>Gera hlé á verkhóp</strong>. Núverandi atriði stöðvast, síðan bíður hópurinn. <strong>Halda áfram með verkhóp</strong> heldur áfram og geymir þær niðurstöður sem eru lokið.",
+      "Til að stoppa fyrir fullt og allt, veldu <strong>Hætta við verkhóp</strong>. Hættur verkhópur er ekki hægt að taka upp aftur."
+    ],
+    "after": [
+      "Þegar hann lýkur, <strong>Opna vistað úttak</strong> opnar skrána, og <strong>Opna inntaksskrá</strong> og <strong>Opna samtal móttakanda</strong> fara með þig á hina tvo endana."
+    ]
+  },
+  "items": {
+    "title": "Reyndu aftur eða sleppa atriði",
+    "steps": [
+      "Opnaðu atriðið í töflunni <strong>Atriði</strong>. Hún sýnir stöðuna, ástæðuna, fjölda tilrauna, inntakið og allar niðurstöður.",
+      "Ef það mistókst eða bíður eftir forsendu, veldu <strong>Reyna atriði aftur</strong> eða <strong>Sleppa atriði</strong>. Aðeins næsta ólokna atriði er hægt að reyna aftur eða sleppa.",
+      "Eftir að atriði er sleppt er verkhópurinn í bið. Veldu <strong>Halda áfram með verkhóp</strong>."
+    ],
+    "after": [
+      "Þú getur breytt leiðbeiningum, inntaki og forsendum atriðis sem ekki er lokið. Atriði sem forsenda þess var sleppt er áfram stöðvað þar til þú breytir forsendum þess."
+    ]
+  },
+  "attention": {
+    "title": "Þegar verkhópur þarfnast athygli",
+    "text": [
+      "Síða verkhópsins sýnir ástæðuna. Lagfærðu hana, og haltu síðan áfram með hópinn eða reyndu atriðið aftur."
+    ],
+    "terms": [
+      {
+        "term": "Vinnsluaðilinn",
+        "meaning": "Hann er ótengdur, í bið eða án lausra plássa; tenging hans eða heimild hefur breyst; eða hann náði ekki að ljúka atriðinu. Ræstu eða haltu áfram tölvunni, tengdu líkanið eða áskriftina aftur, eða veldu vinnsluaðilann aftur. Staðbundinn vinnsluaðili sem hefur verið ótengdur í meira en 30 mínútur sendir aðvörun."
+      },
+      {
+        "term": "Tækið getur ekki staðfest að myndun hafi stöðvast",
+        "meaning": "Leystu upptekna plássið á þeirri tölvu áður en eitthvað annað keyrir þar."
+      },
+      {
+        "term": "Þetta atriði passar ekki í samhengi valins líkans",
+        "meaning": "Veldu færri reiti eða líkan með stærra samhengi. Nessie styttir ekki inntakið."
+      },
+      {
+        "term": "Líkanið endurtók sömu skref, eða bað um verkfæri sem það getur ekki notað",
+        "meaning": "Farðu yfir leiðbeiningarnar og rannsóknarstillinguna, reyndu síðan atriðið aftur eða sleppðu því."
+      },
+      {
+        "term": "Niðurstaða síðustu beiðni týndist",
+        "meaning": "Líkanið kann þegar að hafa unnið verkið. Reyndu aftur aðeins ef óhætt er að keyra atriðið aftur."
+      },
+      {
+        "term": "Þetta atriði náði hámarksfjölda tilrauna",
+        "meaning": "Lestu atriðið, reyndu það síðan aftur eða sleppa því."
+      },
+      {
+        "term": "Ollama-leit",
+        "meaning": "Settu hana upp á tölvunni, eða skiptu út innskráningu sem var hafnað. Ef kvótinn er búinn, bíddu þar til hann endurstillist. Ef svar er of stórt, spurðu þrengri spurningar."
+      },
+      {
+        "term": "Niðurstaðan passar ekki við töflureikninn",
+        "meaning": "Niðurstaðan er ekki gilt JSON, reit sem var tengt vantar, eða gildi er of langt fyrir Excel-reit. Breyttu leiðbeiningunum eða tengingunni, eða vistaðu sem JSON Lines, og reyndu síðan aftur."
+      },
+      {
+        "term": "Inntak eða úttak er ekki tiltækt eða hefur breyst",
+        "meaning": "Endurheimtu aðganginn þinn eða skrána. Ef skráin sjálf breyttist, búðu til nýjan verkhóp úr þeirri útgáfu sem þú vilt. Ef úttaksmöppan er horfin, veldu aðra."
+      },
+      {
+        "term": "Ekki náðist í móttakandann",
+        "meaning": "Niðurstöðurnar eru vistaðar. Athugaðu samtal umboðsmannsins og heimild hans til að lesa þær, reyndu síðan afhendingu aftur."
+      },
+      {
+        "term": "Aðgangurinn þinn þarf endurheimild",
+        "meaning": "Endurheimtu aðganginn þinn að stofnuninni og inntakinu, og reyndu síðan aftur."
+      },
+      {
+        "term": "Biddu stjórnanda um að fara yfir þennan verkhóp",
+        "meaning": "Ekki var hægt að staðfesta skráningu eða heimild. Stjórnandi stofnunarinnar þarf að líta á hann."
+      }
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Staða verkhóps",
+        "meaning": "<strong>Drög</strong>, <strong>Flutt inn</strong>, <strong>Tilbúið</strong>, <strong>Í vinnslu</strong>, <strong>Bíður</strong> (eftir afkastagetu eða tölvu), <strong>Í bið</strong>, <strong>Þarfnast athygli</strong>, <strong>Lokið</strong> eða <strong>Hætt við</strong>."
+      },
+      {
+        "term": "Staða atriðis",
+        "meaning": "<strong>Bíður</strong>, <strong>Í vinnslu</strong>, <strong>Lokið</strong>, <strong>Mistókst</strong>, <strong>Sleppt</strong> eða <strong>Bíður eftir forsendu</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Tímabundin bið eftir tölvu eða lausu plássi eyðir ekki tilraunum.",
+      "Markmið fyrir útgjöld stöðva aldrei næsta atriði og skipta aldrei um líkan. Notkun er samt skráð, og veitandi án inneignar getur ekki svarað.",
+      "Fyrir fasta röð af ólíkum skrefum, notaðu <workflows>vinnuflæði</workflows>."
+    ]
+  }
+}

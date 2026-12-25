@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Models d'IA</strong> › <strong>IA als ordinadors de les persones</strong>: si les persones poden fer servir IA als seus propis ordinadors. Només propietaris i administradors de l'organització.",
       "Al Mac i al Windows, obre Nessie Computer, tria l’equip a la part superior i obre la pestanya <strong>IA</strong>. Troba Claude Code i Codex a <strong>En aquest ordinador</strong>, i els servidors a <strong>Servidors de models</strong>.",
-      "La pestanya <strong>Configuració</strong> de l'agent › <strong>Model</strong>, sota <strong>Els teus ordinadors</strong>: on el tries.",
+      "La pestanya <strong>Quant a</strong> de l'agent › <strong>Model</strong>, sota <strong>Els teus ordinadors</strong>: aquí és on el tries.",
       "<strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Proveïdor d'inferència d'IA</strong>: els models locals de cada ordinador, amb <strong>Posa en pausa els models locals</strong> i <strong>Desconnecta els models locals</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "A l'ordinador, inicia sessió a Codex o Claude Code una vegada: executa <code>codex</code> o <code>claude</code> en un terminal.",
       "Obre Nessie Computer, tria l'equip i obre <strong>IA</strong>. Sota <strong>En aquest ordinador</strong>, el programa mostra el compte amb què té sessió iniciada, i l'interruptor està activat.",
-      "A Nessie, obre la <strong>Configuració</strong> › <strong>Model</strong> de l'agent. Sota <strong>Els teus ordinadors</strong>, tria <strong>Codex a</strong> o <strong>Claude Code a</strong> i el nom de l'ordinador.",
-      "Llegeix la nota sota el camp —les teves instruccions i respostes van a OpenAI o Anthropic segons el teu pla— i desa."
+      "A Nessie, obre la pestanya <strong>Quant a</strong> de l'agent › <strong>Model</strong>. Sota <strong>Els teus ordinadors</strong>, tria <strong>Codex a</strong> o <strong>Claude Code a</strong> i el nom de l'ordinador.",
+      "Llegeix la nota sota el camp: els teus missatges i les respostes van a OpenAI o Anthropic segons el teu pla. L'elecció es desa sola."
     ],
     "after": [
       "Més detall, incloent què fer quan s'ha tancat la sessió: <agents>Executa'l amb Codex o Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Tria'l per a un agent",
     "steps": [
-      "Obre la pestanya <strong>Configuració</strong> de l'agent i ves a <strong>Model</strong>.",
+      "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
       "Obre el camp del model. Sota <strong>Els teus ordinadors</strong>, tria el model; un model d'un servidor que has afegit porta el nom del servidor, com «Studio GPU · qwen3:8b». Escriure al camp cerca per qualsevol dels dos noms.",
-      "Desa. La pàgina de l'agent llavors indica on s'executa."
+      "L'elecció es desa sola."
     ],
     "after": [
-      "A l'ordinador no hi ha cap aprovació: triar i desar és l'aprovació, i només el pot fer el propietari de l'ordinador."
+      "A l'ordinador no hi ha cap aprovació: triar el model ja és l'aprovació, i només ho pot fer el propietari de l'ordinador."
     ]
   },
   "check": {
     "title": "Comprova que funciona",
     "steps": [
       "Pregunta a l'agent alguna cosa curta a la seva conversa.",
-      "Comprova que respon, i que la capçalera de la conversa o la seva pàgina indiquen l'ordinador on s'executa.",
+      "Comprova que respon. Assenyala el punt al costat del nom de l'agent a la conversa: diu <strong>Model local en línia</strong>.",
       "Si no respon, llegeix el missatge sota el seu camp de model, la <strong>IA que s'executa en aquest ordinador</strong> de l'ordinador a <strong>Admin</strong> › <strong>Ordinadors</strong>, i el <strong>Proveïdor d'inferència d'IA</strong> de la teva configuració. Les paraules s'expliquen més avall."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Un agent d'equip que s'executa al teu ordinador només respon als teus companys mentre comparteixis aquell ordinador amb tot l'equip: <strong>Tothom de</strong> el teu equip, al menú <strong>Accés</strong> de l'ordinador a la llista d'ordinadors o a la seva pestanya <strong>Persones</strong>. Els teus companys llavors veuen «S'executa a» l'ordinador, compartit amb el teu equip. Si desactives la compartició, el seu proper missatge espera que hi siguis.",
       "Tothom comparteix la capacitat de l'ordinador. Un servidor de models respon una petició alhora, tret que el propietari la pugui augmentar. Claude Code o Codex en un ordinador en responen quatre alhora, i un pla de ChatGPT, dues. Les peticions que superin això esperen el seu torn; ningú no va primer."
+    ]
+  },
+  "pause": {
+    "title": "Posa en pausa, reprèn o desconnecta",
+    "text": [
+      "Fes servir això quan vulguis els models d'un ordinador per al teu propi treball, o quan els agents han de deixar de fer-los servir."
+    ],
+    "steps": [
+      "Obre <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Proveïdor d'inferència d'IA</strong> i troba l'ordinador sota <strong>Local Ollama</strong>. Els models dels teus altres servidors de models també hi apareixen.",
+      "Prem <strong>Posa en pausa els models locals</strong>. Nessie deixa d'enviar peticions a tots els models locals d'aquest ordinador fins que els reprenguis.",
+      "Prem <strong>Reprèn els models locals</strong> quan l'ordinador estigui a punt per rebre peticions de nou."
+    ],
+    "items": [
+      "<strong>Desconnecta els models locals</strong> et demana confirmació. Després, els agents deixen de fer servir els models locals d'aquest ordinador, i l'ordinador es queda connectat a Nessie amb els seus altres permisos. La fila diu aleshores <strong>Revocat: torna a connectar-lo abans que un agent el pugui fer servir.</strong>",
+      "Sota <strong>Avançat</strong>, <strong>Peticions alhora</strong> defineix quantes peticions respon l'ordinador a la vegada, d'1 a 16. Tots els seus models locals comparteixen aquest nombre.",
+      "Els mateixos controls són a la pàgina de l'ordinador: <strong>Admin</strong> › <strong>Ordinadors</strong>, obre l'ordinador, i després <strong>Desactiva'ls o activa'ls</strong> sota <strong>IA que s'executa en aquest ordinador</strong>. Claude Code i Codex tenen allà els seus botons de pausa i desconnexió.",
+      "A les aplicacions del telèfon i la tauleta, els trobes a <strong>Admin</strong> › <strong>Models d'IA</strong>.",
+      "Els plans de ChatGPT tenen els seus propis botons <strong>Posa en pausa ChatGPT</strong> i <strong>Desconnecta ChatGPT de Nessie</strong>.",
+      "Si <strong>Reprèn els models locals</strong> està en gris i la fila diu <strong>Confirma en aquest ordinador que la petició anterior d'Ollama s'ha aturat abans de reprendre els models locals.</strong>, Nessie no ha pogut saber si una petició anterior ha acabat. Assegura't que s'ha aturat, per exemple tancant Ollama i tornant-lo a obrir, i després executa aquesta comanda en aquest ordinador i reprèn."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Tria <strong>Afegeix un pla de ChatGPT</strong>. Posa a la connexió un nom que reconeguis, com ara «ChatGPT OR Main» o «Compte de feina».",
       "Tria <strong>Inicia sessió amb ChatGPT</strong> i segueix qualsevol confirmació que mostri la versió instal·lada.",
       "El navegador obre l'inici de sessió d'OpenAI. Tria el compte amb el pla que vols fer servir i acaba d'iniciar sessió.",
-      "Torna a Nessie Computer. Quan el pla mostri <strong>Amb sessió iniciada</strong>, obre a Nessie <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Plans d'IA</strong>.",
+      "Torna a Nessie Computer. Quan el pla mostri <strong>Sessió iniciada</strong>, obre a Nessie <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Proveïdor d'inferència d'IA</strong>.",
       "Busca la teva connexió de ChatGPT amb el nom que li has posat i tria el <strong>Model</strong>. La llista ve del compte amb sessió iniciada a l'ordinador; per exemple, Sol, Terra o Luna només apareixen si aquest compte les ofereix."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Dictat local en anglès",
     "text": [
       "A l’aplicació nativa de Nessie, obre <strong>Admin</strong> › <strong>Models d’IA</strong> › <strong>Veu i àudio</strong>. Si el <strong>Dictat local en anglès</strong> està disponible al dispositiu, descarrega’n el model i permet l’accés al micròfon quan gravis per primera vegada. Fes servir el micròfon en una conversa per dictar i revisa el text abans d’enviar-lo.",
+      "El model ocupa 663 MB en descarregar-se i només és en anglès. Necessita almenys 2 GB d'espai lliure i un dispositiu de 64 bits amb almenys 8 GB de memòria. En un dispositiu que no compleix això, l'aplicació ho diu i no ofereix la descàrrega.",
       "A les versions de Mac i Windows amb <strong>Nessie Dictation</strong> al menú de l’avatar, tria’l per obrir la finestra de dictat. Al Mac també pots buscar <strong>Nessie</strong> › <strong>Eines</strong> i triar <strong>Dictat</strong>. Fes servir una aplicació nativa per configurar el dictat local des del navegador.",
       "El reconeixement s’executa al teu dispositiu. Una baixada continua mentre l’aplicació està oberta i es reprèn quan la tornes a obrir. L’aplicació comprova els fitxers abans de posar el model a disposició.",
       "Amb el dictat local desactivat, el model de l’equip envia l’enregistrament al servei de veu del vostre equip. Revisa el text abans d’enviar-lo.",
-      "En un telèfon o una tauleta, pots eliminar el model baixat a la mateixa pàgina per alliberar espai i tornar-lo a baixar més endavant."
+      "En un telèfon o una tauleta, <strong>Veu i àudio</strong> té <strong>Obre el dictat i l’historial</strong>. S'obre la pantalla <strong>Dictat</strong>, on descarregues el model i actives o desactives el dictat amb <strong>Activa el dictat</strong>.",
+      "A Mac i Windows, tria <strong>Desactiva el dictat local</strong> sota <strong>Veu i àudio</strong> per deixar de fer servir el model, i <strong>Activa el dictat local</strong> per tornar-hi. Per eliminar un model descarregat, obre <strong>Configuració</strong> › <strong>Models</strong> a la finestra de Dictat i prem <strong>Elimina</strong> al costat."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Si l’aplicació Nessie instal·lada ofereix <strong>Configuració del teclat</strong> a Dictat, descarrega el model i permet primer l’accés al micròfon a Nessie. Obre <strong>Configuració del teclat</strong> per activar-lo.",
       "A Android, activa <strong>Nessie Dictation</strong> a la configuració del teclat del telèfon i selecciona’l en un camp de text. Toca <strong>Dicta</strong>, parla i després toca <strong>Atura i insereix</strong>. Si veus <strong>Permet el micròfon</strong> o <strong>Configura el dictat</strong>, obre-ho per acabar la configuració a Nessie.",
       "A l’iPhone, afegeix <strong>Nessie Dictation</strong> a <strong>Configuració</strong> › <strong>General</strong> › <strong>Teclat</strong> › <strong>Teclats</strong> i activa <strong>Permet l’accés complet</strong> per al dictat. Selecciona’l amb la tecla del globus en un camp de text normal. Tria <strong>Dicta a Nessie</strong>, grava a Nessie i torna a tocar la transcripció en un termini de dos minuts per inserir-la."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Fes servir el telèfon com a teclat d'un ordinador",
+    "text": [
+      "Parla o escriu al telèfon i les paraules apareixen a l'aplicació que tingui el focus a l'ordinador. Un telèfon Android es connecta per Bluetooth com un teclat. Un iPhone o un iPad envien el text per la teva xarxa local a la finestra de dictat de Nessie en un Mac o un PC amb Windows.",
+      "Obre la pantalla de dictat a l'aplicació de Nessie: <strong>Admin</strong> › <strong>Models d'IA</strong> › <strong>Veu i àudio</strong> › <strong>Obre el dictat i l’historial</strong>. Després prem <strong>Teclat de l’ordinador</strong>.",
+      "Per dictar, primer <dictation>descarrega el model en anglès</dictation> al telèfon. Pots escriure sense ell."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: connecta per Bluetooth",
+    "text": [
+      "Necessites Android 9 o posterior i un ordinador amb Bluetooth. No instal·les res a l'ordinador."
+    ],
+    "steps": [
+      "Activa el Bluetooth al telèfon i a l'ordinador.",
+      "A la pantalla <strong>Teclat de l’ordinador</strong>, prem <strong>Inicia el teclat</strong> i permet els permisos que demana Android.",
+      "Per a un ordinador que no has emparellat, prem <strong>Fes-lo visible durant 2 minuts</strong>, afegeix el telèfon a la configuració de Bluetooth de l'ordinador i aprova les peticions d'emparellament.",
+      "De tornada a Nessie, tria el teu ordinador de la llista.",
+      "A l'ordinador, selecciona la disposició de teclat dels EUA i desactiva el bloqueig de majúscules i els mètodes d'entrada. Després activa <strong>He triat la disposició estàndard de teclat dels EUA, he desactivat el bloqueig de majúscules i he desactivat els mètodes d'entrada en aquest ordinador.</strong>",
+      "Fes clic al camp de text de l'ordinador.",
+      "Mantén premut el botó gran per parlar, o toca'l per començar i torna a tocar-lo per acabar. Revisa i edita el text de la caixa, i després prem <strong>Escriu a l’ordinador</strong>."
+    ],
+    "items": [
+      "Només es poden escriure els caràcters imprimibles de la disposició dels EUA. Si el text conté accents, emojis, salts de línia o tabuladors, no s'envia res.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> i les tecles de fletxa premen aquelles tecles a l'ordinador.",
+      "Mantén la pantalla oberta mentre escrius. Nessie no pot veure el camp de l'ordinador, així que comprova-ho abans d'enviar res una altra vegada."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone i iPad: escriu per la teva xarxa",
+    "text": [
+      "Necessites un Mac o un PC amb Windows amb la finestra de dictat de Nessie, a la mateixa xarxa Wi-Fi que el telèfon. Vegeu <desktop>L'aplicació d'escriptori de Nessie</desktop>."
+    ],
+    "steps": [
+      "A l'ordinador, obre la finestra de Dictat i ves a <strong>Configuració</strong> › <strong>Telèfon</strong>. Activa <strong>Telèfon com a teclat</strong> i prem <strong>Mostra el codi d'emparellament</strong>.",
+      "A la pantalla <strong>Teclat de l’ordinador</strong> del telèfon, prem <strong>Escaneja el codi d'emparellament</strong> i apunta la càmera al codi.",
+      "Si no el pots escanejar, prem <strong>Introdueix el codi a mà</strong> i tria l'ordinador. Comprova que les dues pantalles mostren la mateixa empremta, escriu el codi de 6 dígits i prem <strong>Empareja</strong>.",
+      "Fes clic al camp de text de l'ordinador.",
+      "Mantén premut el botó gran per parlar, o toca'l per començar i torna a tocar-lo per acabar. El text s'escriu a l'ordinador tan bon punt es reconeix. També pots escriure a la caixa i prémer <strong>Escriu a l’ordinador</strong>."
+    ],
+    "items": [
+      "Cada codi d'emparellament funciona una sola vegada, durant dos minuts. Permet l'accés a la xarxa local al telèfon quan ho demani.",
+      "En un Mac, permet l'aplicació a <strong>Configuració del sistema</strong> › <strong>Privadesa i seguretat</strong> › <strong>Accessibilitat</strong>, o no podrà escriure.",
+      "El text va a l'aplicació que és al davant a l'ordinador, mai a Nessie mateix. Passa pel porta-retalls de l'ordinador, que el conserva després.",
+      "La teva veu es converteix en text al telèfon, i el text va directament a l'ordinador per la teva xarxa.",
+      "Per desemparellar, prem <strong>Oblida l'ordinador</strong> al telèfon, o <strong>Elimina</strong> al costat del telèfon sota <strong>Telèfons emparellats</strong> a l'ordinador."
     ]
   },
   "dictationAppearance": "Al Windows i al Mac, trieu un tema a La vostra configuració → Aparença → Colors. La finestra de dictat i la barra d’enregistrament s’actualitzen mentre són obertes. El dictat també fa servir el mateix tema quan l’obriu des de Nessie a iOS o Android.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Fes servir <strong>Historial</strong> per trobar i copiar una transcripció. Per canviar quant de temps es conserva, obre <strong>Configuració</strong>. En les versions compatibles d’Apple, la pantalla de l’historial mostra si el text se sincronitza mitjançant iCloud. Les eliminacions també se sincronitzen. L’àudio es queda al dispositiu.",
-      "Al Mac i al Windows, les aplicacions locals compatibles poden fer servir el servei de dictat. A <strong>Veu i àudio</strong> › <strong>Altres aplicacions</strong>, desactiva l’accés o crea una clau nova."
+      "A Mac i Windows, les aplicacions locals compatibles poden fer servir el servei de dictat. Obre <strong>Veu i àudio</strong> i troba <strong>Altres aplicacions d'aquest ordinador</strong>. Desactiva <strong>Comparteix amb altres aplicacions</strong> per deixar de compartir, o tria <strong>Fes una clau nova</strong> per tallar les aplicacions que usen l'actual. <strong>Mostra la clau d'accés</strong> la revela."
     ],
     "text": [
       "Quan vegis <strong>Activa a qualsevol aplicació</strong> al Mac o al Windows, pots configurar el dictat a l’aplicació on tens el cursor."

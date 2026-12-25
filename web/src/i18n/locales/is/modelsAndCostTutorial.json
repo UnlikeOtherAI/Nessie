@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú ákveður hvað gervigreind kostar hjá Juniper Studio, hönnunarstofu sem er uppspuni. Í lokin eru tvö dýrustu líkanastigin opin aðeins stjórnendum, einn umboðsmaður keyrir á stigi sem þú valdir, þú veist hvað takmarkar kostnað og veist hvar þú sérð hvað var notað.",
+      "Nessie er ekki með kostnaðarþak sem stöðvar vinnu við tiltekna upphæð sem þú setur. Inneign er greidd fyrirfram og vinna sem þarf hana stöðvast þegar hún klárast."
+    ],
+    "items": [
+      "Þú átt stofnunina eða ert einn af stjórnendum hennar, og þú sérð um reikninga hennar. Sjá <whoBills>Hver getur séð reikninga</whoBills>.",
+      "Reikningar eru settir upp fyrir stofnunina. Sjá <setUp>Setja upp reikninga</setUp>.",
+      "Einn umboðsmaður til að prófa stig á. Sjá <firstAgent>Búðu til fyrsta umboðsmanninn og gefðu honum verk</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Berðu saman hvað stigin kosta",
+    "steps": [
+      "Veldu <strong>Admin</strong> í hliðarstikunni vinstra megin, og síðan <strong>Gervigreindarlíkön</strong>. Finndu <strong>Levels people choose from</strong>, sem listar stigin frá <strong>Low</strong> til <strong>Ultra</strong>.",
+      "Lestu línuna í hverri röð sem sýnir hversu mörg svör eða lengri verk fást fyrir ákveðinn fjölda inneignar. Hærra stig fær minna af hvoru."
+    ],
+    "after": [
+      "Tölurnar eru áætlanir út frá núverandi verði líkana, ekki tilboð. Stig sem sýnir <strong>Ekki í boði hér.</strong> er ekki hægt að velja, og þú getur sleppt því hér fyrir neðan."
+    ]
+  },
+  "limit": {
+    "title": "2. Hafðu dýru stigin fyrir stjórnendur",
+    "steps": [
+      "Í lok <strong>Max</strong>-raðarinnar, undir <strong>Organisation</strong>, velur þú <strong>Aðeins stjórnendur</strong>.",
+      "Gerðu það sama í <strong>Ultra</strong>-röðinni. Hver breyting vistast um leið og þú velur hana."
+    ],
+    "after": [
+      "Nú geta aðeins stjórnendur valið <strong>Max</strong> eða <strong>Ultra</strong> fyrir umboðsmann. Þeir sem gátu talað við umboðsmann áður geta það enn."
+    ]
+  },
+  "agent": {
+    "title": "3. Veldu stig fyrir einn umboðsmann",
+    "steps": [
+      "Veldu <strong>Admin</strong>, síðan <strong>Umboðsmenn</strong>, og ýttu á umboðsmanninn þinn. Hann opnast á flipanum <strong>Um</strong>.",
+      "Undir <strong>Líkan</strong> velur þú <strong>Medium</strong>, sem hentar flestum verkum. Valið vistast og umboðsmaðurinn notar það frá næstu keyrslu."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Ákveddu hvað takmarkar kostnað",
+    "steps": [
+      "Veldu <strong>Admin</strong>, síðan <strong>Usage + Billing</strong>. <strong>Credits and billing</strong> opnast. Lestu <strong>Credit balance</strong>: þetta er það sem verk geta notað áður en þau stöðvast.",
+      "Lestu línuna undir <strong>Buy credits</strong> og <strong>Automatic top-up</strong>, sem segir hvort sjálfvirk áfylling sé kveikt. Hafðu hana slökkta, svo ekkert bæti inneign við án þín."
+    ],
+    "after": [
+      "Ef þú kveikir síðar á sjálfvirkri áfyllingu segir hver valkostur sem þú getur valið hámarkið sem hann bætir við á mánuði."
+    ]
+  },
+  "usage": {
+    "title": "5. Finndu hvað var notað",
+    "steps": [
+      "Á <strong>Credits and billing</strong> lestu <strong>Reikningur hingað til</strong> til að sjá gjöld þessa tímabils.",
+      "Ýttu á <strong>View billing cycles</strong>, og síðan á <strong>Skoða tímabil</strong> við mánuð. <strong>Notkunargjöld</strong> listar það sem notaði inneign."
+    ],
+    "after": [
+      "Ný stofnun gæti ekki verið með neitt tímabil enn. Þá segir síðan <strong>No billing cycles are available yet.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Á <strong>Gervigreindarlíkön</strong> sýna <strong>Max</strong>- og <strong>Ultra</strong>-raðirnar <strong>Aðeins stjórnendur</strong>, og <strong>Líkan</strong> hjá umboðsmanninum þínum sýnir <strong>Medium</strong>."
+    ],
+    "items": [
+      "Þú getur ekki breytt því hverjir mega velja stig: aðeins eigendur og stjórnendur stofnunar geta stillt dálkinn <strong>Organisation</strong>. Sjá <access>Hver getur valið stig</access>.",
+      "Ekki er hægt að ýta á <strong>Buy credits</strong> og <strong>Automatic top-up</strong>, eða síðan sést ekki: spurðu þann sem sér um reikninga. Sjá <whoBills>Hver getur séð reikninga</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<budgets>Credit budgets</budgets> útskýrir hvað eldri kostnaðarmörk sýna og af hverju þau stöðva ekki vinnu.",
+      "<topUp>Kauptu inneign eða settu upp sjálfvirka áfyllingu</topUp>.",
+      "<levels>Stig líkana</levels> og <thinking>Thinking</thinking> útskýra hvað hvert val breytir.",
+      "<ownModel>Láttu umboðsmann keyra á líkani í þinni eigin tölvu</ownModel>, sem notar ekki inneign stofnunarinnar."
+    ]
+  }
+}

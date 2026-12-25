@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Til hvers launakerfið er",
+    "text": [
+      "Í launakerfinu heldurðu utan um hverja þú greiðir og á hvaða kjörum, setur saman hverja launakeyrslu, lætur yfirfara hana og samþykkja, og gefur út launaseðla. Þú greiðir af bankareikningnum þínum og skilar skattframtölum sjálf/ur eða í gegnum launaþjónustuna þína; Nessie gerir hvorugt."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Í teyminu þínu skaltu opna <strong>Fjármál</strong>. Veldu <strong>Laun</strong> fyrir launakeyrslur, <strong>Starfsmenn á launaskrá</strong> fyrir fólk og samninga, og <strong>Tími og fjarvistir</strong> fyrir vinnustundir og leyfi.",
+      "Eigin launaseðlar, upplýsingar og vinnustundir eru undir <strong>Fjármál</strong> › <strong>Launin mín og útgjöld</strong>.",
+      "Vinnuveitendur, deildir, samþykkjareglur og launahlutverk eru í <strong>Fjármálastillingar</strong>, sem þú opnar úr Fjármálavalmyndinni eða undir <strong>Stjórnun</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Samþykktu skilmála Fjármála og athugaðu að Fjármál séu opin þér: sjá <finance>Fjármál: byrjaðu hér</finance>. Sá sem sér Fjármál í valmyndinni hefur samt ekki aðgang að launum fyrr en hann fær launahlutverk."
+    ]
+  },
+  "setup": {
+    "title": "Uppsetning vinnuveitenda og deilda",
+    "text": [
+      "Þú þarft hlutverkið <strong>Uppsetning launa</strong>. Hver vinnuveitandi er eitt fyrirtæki sem greiðir fólki."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármálastillingar</strong> › <strong>Uppsetning vinnuveitenda og deilda</strong> og veldu <strong>Bæta við vinnuveitanda</strong>.",
+      "Veldu <strong>Land</strong> (eitt af 27 ESB-löndum eða Bretlandi), og síðan <strong>Halda áfram</strong>. Land vinnuveitanda er ekki hægt að breyta síðar; bættu þá við öðrum vinnuveitanda.",
+      "Sláðu inn <strong>Lögheiti</strong>, <strong>Launaskráningarnúmer</strong> og <strong>Launaþjónusta</strong>, og veldu síðan <strong>Halda áfram</strong>.",
+      "Stilltu <strong>Launatímabil</strong> (mánaðarlega eða vikulega), launadaginn, hvað gerist <strong>Þegar launadagur lendir á helgi</strong> og dagsetninguna í <strong>Gildir frá</strong>, og veldu síðan <strong>Vista</strong>.",
+      "Opnaðu vinnuveitandann aftur til að bæta við deildum: sláðu inn <strong>Heiti</strong> og <strong>Kostnaðarnúmer</strong> og veldu <strong>Bæta við deild</strong>. Þegar þú fjarlægir deild sem hefur fólk spyr kerfið hvert eigi að flytja það."
+    ],
+    "after": [
+      "Undir <strong>Fjármálastillingar</strong> › <strong>Laun</strong> kveikirðu eða slekkur á <strong>Annar einstaklingur verður að samþykkja</strong>, stillir <strong>Frábrugðið síðast (%)</strong> og vistar <strong>Reglulega liði</strong> (tekjur, frádrátt eða kostnað vinnuveitanda sem þú bætir við launakeyrslur eftir heiti). Hver launakeyrsla geymir þá samþykkjareglu sem hún byrjaði með."
+    ]
+  },
+  "roles": {
+    "title": "Hlutverk",
+    "text": [
+      "Launahlutverk eru aðskilin frá hlutverkum sjóðsbókarinnar. Til að veita eitt skaltu opna <strong>Fjármálastillingar</strong> › <strong>Aðgangur</strong>, finna <strong>Launahlutverk</strong>, velja <strong>Liðsmaður</strong>, haka við hlutverkin og velja <strong>Vista hlutverk</strong>. Fyrir samþykkjanda skaltu líka velja deildirnar sem hann ber ábyrgð á, eða <strong>Allar deildir, þar á meðal fólk án deildar</strong>. Til að taka hlutverk af skaltu afhaka það og vista.",
+      "Liðsstjórnandi sem hefur fengið framsal launaheimilda, eða kerfisstjórnandi, getur úthlutað hlutverkum. Ef hlutverk í launum er veitt getur viðkomandi séð hvað annað fólk fær greitt."
+    ],
+    "terms": [
+      {
+        "term": "Launastjóri",
+        "meaning": "Undirbýr launin: fólk, samninga og launakeyrslur."
+      },
+      {
+        "term": "Samþykkjandi launa",
+        "meaning": "Yfirfer og samþykkir launakeyrslur fyrir þær deildir sem hann er úthlutað."
+      },
+      {
+        "term": "Uppsetning launa",
+        "meaning": "Setur upp vinnuveitendur, deildir, samþykkjareglur og reglulega liði."
+      },
+      {
+        "term": "Bókari (aðeins lesaðgangur)",
+        "meaning": "Les launagögn án þess að breyta þeim."
+      }
+    ],
+    "after": [
+      "Einn einstaklingur getur haft nokkur hlutverk. Að sækja vinnugögn krefst sérstakrar útflutningsheimildar."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Ef þú ert eini stjórnandinn",
+    "text": [
+      "Ef þú ert eini eigandi eða stjórnandi teymisins getur þú veitt sjálfum/sjálfri þér launahlutverk."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármálastillingar</strong> › <strong>Aðgangur</strong> og veldu undir <strong>Launahlutverk</strong> <strong>Sjálfan þig</strong> sem liðsmann.",
+      "Hakaðu við <strong>Launastjóri</strong> til að undirbúa launakeyrslur og <strong>Uppsetning launa</strong> til að setja upp vinnuveitendur. Til að samþykkja þínar eigin keyrslur skaltu líka haka við <strong>Samþykkjandi launa</strong>.",
+      "Veldu <strong>Vista hlutverk</strong>.",
+      "Áður en þú byrjar fyrstu launakeyrsluna skaltu opna <strong>Fjármálastillingar</strong> › <strong>Laun</strong> og slökkva á <strong>Annar einstaklingur verður að samþykkja</strong>."
+    ],
+    "after": [
+      "Þegar þessi stilling er á getur sá sem undirbjó keyrslu ekki samþykkt hana. Ef stillingunni er breytt breytast keyrslur sem þegar eru til ekki."
+    ]
+  },
+  "people": {
+    "title": "Bættu við fólkinu sem þú greiðir",
+    "steps": [
+      "Opnaðu <strong>Starfsmenn á launaskrá</strong> undir <strong>Fjármál</strong> og veldu <strong>Bæta við einstaklingi</strong>.",
+      "Veldu vinnuveitandann, sláðu inn <strong>Launanúmer</strong> og <strong>Nafn á launaseðlum</strong>, og ef þú vilt notaðu <strong>Tengja liðsmann (valfrjálst)</strong> svo að viðkomandi geti skráð sig inn og séð eigin gögn. Veldu <strong>Bæta við einstaklingi</strong>.",
+      "Á síðu viðkomandi skaltu velja <strong>Breyta launum eða samningi</strong>. Sláðu inn dagsetninguna sem skilmálarnir taka gildi, starfsheitið, landið, gjaldmiðilinn, <strong>Launatíðni</strong>, <strong>Grunnlaun á launatímabil</strong> og ástæðu, og veldu síðan <strong>Vista samningsskilmála</strong>."
+    ],
+    "after": [
+      "Til að leiðrétta nafnið á launaseðlinum síðar skaltu velja <strong>Breyta nafni á launaseðli</strong> og gefa upp ástæðu. Launaseðlar sem þegar hafa verið gefnir út halda nafninu sem þeir voru gefnir út með.",
+      "Tengdur liðsmaður getur séð launaseðla sem hafa verið lokaðir meðan hann er tengdur. <strong>Breyta liðsmanni</strong> breytir tenglinum og ef hann er fjarlægður lýkur aðgangi viðkomandi."
+    ]
+  },
+  "payRuns": {
+    "title": "Launavinnsla",
+    "steps": [
+      "Í <strong>Laun</strong> skaltu velja <strong>Hefja launakeyrslu</strong> og velja vinnuveitandann. Athugaðu tillögur að vikulegum eða mánaðarlegum dagsetningum, breyttu tímabilinu og <strong>Launadagur</strong> ef þörf krefur, og veldu gjaldmiðilinn. Fyrir breska launavinnslu skaltu líka athuga <strong>Launadagsetning fyrir breska skatt</strong>, sem er notuð fyrir PAYE.",
+      "Opnaðu hvern einstakling og skráðu laun hans. Veldu <strong>Slá inn upphæðir handvirkt</strong> og segðu hvaðan tölurnar koma, notaðu <strong>Reikna út laun</strong> þar sem Nessie getur reiknað, eða fluttu inn upphæðir úr skrá. Til að nota reglulegan lið skaltu velja <strong>Bæta við reglulegum launalið</strong> og slá inn upphæðina hans.",
+      "Opnaðu <strong>Hvað breyttist</strong> til að bera saman laun sem greidd eru við síðustu lokuðu keyrslu fyrir sama vinnuveitanda og gjaldmiðil, og <strong>Samtölur</strong> fyrir undirsamtölur deilda. Þú sérð aðeins það fólk og þær samtölur sem þú hefur aðgang að.",
+      "Áður en keyrslan er samþykkt skaltu annaðhvort taka með alla sem eiga rétt á launum eða sleppa þeim með ástæðu: <strong>Ekki skuldað laun fyrir þetta tímabil</strong> eða <strong>Verður greitt síðar</strong>, auk athugasemdar.",
+      "Veldu <strong>Samþykkja launakeyrslu</strong> og staðfestu að þú hafir yfirfarið upphæðirnar.",
+      "Veldu <strong>Ljúka og gefa út launaseðla</strong>. Þetta læsir tölunum og gefur út launaseðlana."
+    ],
+    "after": [
+      "Flipinn <strong>Þarfnast athygli</strong> á launasíðunni sýnir keyrslur sem bíða samþykkis þíns, samþykktar keyrslur sem eru tilbúnar til að ljúka og fólk sem þarf upplýsingar.",
+      "Fyrir frestuð laun skaltu opna eftirfylgnina fyrir upphaflega tímabilið úr <strong>Þarfnast athygli</strong>. Ef launaseðill nær nú þegar yfir skarandi dagsetningar skaltu yfirfara hann og velja síðan <strong>Skrá eftirstandandi laun</strong> eða <strong>Staðfesta að launaseðlar nái yfir öll laun</strong> og skrá ástæðuna."
+    ]
+  },
+  "time": {
+    "title": "Skráning vinnutíma og fjarveru",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Tími og fjarvistir</strong> og veldu <strong>Launatímabil</strong> og einstakling.",
+      "Sláðu inn venjulegar vinnustundir, auka vinnustundir eða fjarvist fyrir hvern dag og veldu <strong>Vista dag</strong>. Stilltu tímagjöld með <strong>Tímagjöld og tími</strong> í samningi viðkomandi.",
+      "Athugaðu færslurnar og veldu <strong>Samþykkja tíma til launa</strong>."
+    ],
+    "after": [
+      "Til að skrá þinn eigin tíma skaltu opna <strong>Fjármál</strong> › <strong>Launin mín og útgjöld</strong> › <strong>Tími og fjarvistir</strong> og velja <strong>Staðfesta tímana mína</strong> þegar þeir eru fullkláraðir. Flipinn birtist þegar er launatímabil fyrir þig.",
+      "Launatímabil sem launakeyrsla hefur notað er læst.",
+      "Til að hlaða tímum úr skrá skaltu velja <strong>Flytja inn tíma</strong> og fylgja síðan <import>innflutningsskrefunum hér að neðan</import>. Paraðu launanúmerið, dagsetninguna og tímana, og nefndu hvern dálk fyrir auka vinnustundir eftir umsömdu gjaldi."
+    ]
+  },
+  "import": {
+    "title": "Flytja inn fólk, tíma eða launaupphæðir",
+    "text": [
+      "Límdu reiti eða veldu UTF-8 CSV-, TSV- eða XLSX-skrá með einu blaði og dálkahausum. Skrá getur innihaldið allt að 200 línur, 32 dálka og 256 KiB. Vistaðu formúlur sem gildi fyrst."
+    ],
+    "steps": [
+      "Fyrir fólk og samninga skaltu opna <strong>Starfsmenn á launaskrá</strong> og velja <strong>Flytja inn fólk</strong>. Fyrir tölur frá launaþjónustunni þinni skaltu opna launakeyrsluuppkast og velja <strong>Flytja inn upphæðir</strong>.",
+      "Veldu skrána eða límdu reitina, veldu síðan <strong>Para dálka</strong> og stilltu hvað hver dálkur inniheldur.",
+      "Veldu <strong>Athuga</strong>, lagaðu eða slepptu línunum sem Nessie merkir, og veldu <strong>Flytja inn</strong>. Fyrir línu sem býr til nýjan einstakling getur þú tengt liðsmann úr núverandi teymi."
+    ],
+    "after": [
+      "<strong>Fyrri innflutningar</strong> geymir upprunalegu skrárnar. Þú getur afturkallað innflutning fólks á meðan engin gögn nota færslur hans. Saga keyrslu sýnir innflutning upphæða og tíma þess; veldu <strong>Afturkalla þennan innflutning</strong> meðan innfluttu færslurnar eru óbreyttar og keyrslan er enn uppkast."
+    ]
+  },
+  "corrections": {
+    "title": "Leiðrétta villu",
+    "text": [
+      "Veldu eftir því hvað var rangt: skilmálar samnings eða tölurnar í lokinni keyrslu."
+    ],
+    "steps": [
+      "Fyrir rangt skilmála skaltu opna viðkomandi undir <strong>Starfsmenn á launaskrá</strong> og velja <strong>Laga villu</strong>. Veldu útgáfuna, sláðu inn réttu upplýsingarnar og gefðu upp ástæðu. Nessie listar læstar launakeyrslur sem notuðu gömlu skilmálana; fyrir lokna keyrslu skaltu velja <strong>Undirbúa leiðréttingu</strong>.",
+      "Fyrir rangar tölur skaltu opna lokið keyrsluna, velja <strong>Leiðrétta þessa keyrslu</strong>, gefa upp ástæðu og velja <strong>Búa til leiðréttinguna</strong>.",
+      "Í drögum leiðréttingarinnar skaltu aðeins slá inn mismuninn, með neikvæðri upphæð til að lækka línu, og samþykkja og ljúka henni síðan eins og hverri annarri keyrslu."
+    ],
+    "after": [
+      "Upprunalegu launaseðlarnir haldast eins og þeir voru gefnir út. Veldu <strong>Breyttist frá ákveðinni dagsetningu</strong> í stað <strong>Laga villu</strong> þegar skilmálarnir breyttust og voru ekki rangir."
+    ]
+  },
+  "payments": {
+    "title": "Skrá hverjum hefur verið greitt",
+    "text": [
+      "Greiddu fyrst af bankareikningnum þínum. Nessie sendir engan pening."
+    ],
+    "steps": [
+      "Opnaðu lokið keyrsluna og flipann <strong>Greiðslur</strong>. Veldu <strong>Sækja greiðslulista</strong> ef þú vilt hann fyrir bankann þinn.",
+      "Veldu <strong>Merkja sem greitt</strong> og afhakaðu alla sem þú átt eftir að greiða.",
+      "Sláðu inn dagsetninguna, heiti á reikningnum sem þú notaðir og greiðslutilvísun ef þú átt hana, og veldu síðan <strong>Vista greiðsluskráningu</strong>. Ekki setja heil reikningsnúmer í þessa reiti."
+    ],
+    "after": [
+      "Til að afturkalla skráningu skaltu velja <strong>Afturkalla „merkt greitt“</strong> og gefa upp ástæðu. Upprunalega skráningin er áfram í <strong>Greiðslusögu</strong>. Dagsetning greiðslunnar notar tímabelti skýrslna í Fjármálabókinni, sem er UTC þar til það er stillt. Skattar og tryggingar sem skuldað er til yfirvalda eru ekki skráðir hér."
+    ]
+  },
+  "payslips": {
+    "title": "Skoða launaseðla",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Launin mín og útgjöld</strong> › <strong>Launaseðlar</strong>.",
+      "Undir <strong>Staðfesta að þetta sért þú</strong> skaltu velja <strong>Senda kóða</strong> og slá inn sex stafa kóðann frá innskráningarþjónustunni þinni, auk auðkenniskóðans þíns ef beðið er um hann.",
+      "Opnaðu launatímabil til að skoða launaseðilinn, eða veldu <strong>Sækja launaseðil</strong>."
+    ],
+    "after": [
+      "Flipinn birtist þegar þú hefur fengið útgefna launaseðla sem tengjast innskráningunni þinni. Launafólk getur opnað launaseðla annarra úr lokinni keyrslu; sína eigin opna þeir hér."
+    ]
+  },
+  "myDetails": {
+    "title": "Athugaðu launaupplýsingarnar þínar",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Launin mín og útgjöld</strong> › <strong>Upplýsingar mínar</strong> og staðfestu auðkenni þitt.",
+      "Til að tilkynna breytingu skaltu velja <strong>Segja launadeild að eitthvað hafi breyst</strong>, velja <strong>Nafn á launaseðlum</strong>, <strong>Skattar eða tryggingar</strong> eða <strong>Eitthvað annað</strong>, segja hvað það ætti að vera og bæta við dagsetningu ef þú veist hana, og velja síðan <strong>Senda til launadeildar</strong>.",
+      "Fylgstu með niðurstöðunni undir <strong>Beiðnir um breytingar</strong>. Þú getur <strong>Afturkallað</strong> beiðni meðan hún bíður."
+    ],
+    "after": [
+      "Aðeins launateymið þitt getur lesið beiðnina. Fyrir breytingar á bankareikningi eða heimilisfangi skaltu hafa samband við launadeild um þá öruggu leið sem þú notar venjulega. Launafólk yfirfer beiðnir undir <strong>Starfsmenn á launaskrá</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Hvað Nessie reiknar fyrir hvert land",
+    "text": [
+      "Þú getur alltaf slegið inn tölur launaþjónustunnar þinnar. Nessie hefur líka útreikningsreglur fyrir öll 27 ESB-löndin og Bretland, en hver nær aðeins yfir eitt þröngt, algengt tilvik fyrir árið 2026 (skattárið 2026–27 í Bretlandi). Að land sé á listanum þýðir ekki að starfsmaðurinn þinn falli undir hann.",
+      "Útreikningur þarf heilan almanaksmánuð, eða heila viku fyrir Írland og Bretland, og grunnlaun sem eru öll brúttólaun í reiðufé fyrir þá greiðslu. Mörg lönd krefjast líka að launadagurinn falli í mánuðinn sem unnið var. Reglur fyrir Bretland taka venjuleg vikulaun eða mánaðarlaun fyrir fólk sem er ekki stjórnarmenn, og sleppa lífeyri, lánum og óreglulegum greiðslum. Reglur fyrir Þýskaland ná yfir Bæjaraland, skattflokk I og eitt sjúkratryggingafélag."
+    ],
+    "steps": [
+      "Á síðu viðkomandi skaltu opna <strong>Upplýsingar um skatt og tryggingar</strong>, svara spurningunum fyrir land hans, segja hvaðan upplýsingarnar komu og velja <strong>Vista upplýsingar</strong>.",
+      "Í uppkastskeyrslu skaltu opna viðkomandi og velja <strong>Forskoða útreikning</strong> undir <strong>Reikna út laun</strong>.",
+      "Athugaðu tölurnar og veldu <strong>Nota þessar upphæðir</strong>. Ef Nessie getur ekki reiknað segir það hvers vegna eða listar hvað vantar; sláðu þá inn tölur þjónustuaðilans handvirkt."
+    ],
+    "after": [
+      "Athugaðu reiknaðar tölur áður en þú samþykkir þær. Sumar reglur gilda aðeins um hluta ársins 2026. Útreikningur er ekki í boði í leiðréttingarkeyrslu. Nessie skilar ekki framtölum og greiðir ekki skattyfirvöldum."
+    ]
+  },
+  "papers": {
+    "title": "Gefðu bókaranum vinnugögnin",
+    "text": [
+      "Launastjóri eða bókari með ótakmarkaða útflutningsheimild fyrir laun getur notað <strong>Sækja fyrir bókara</strong> eða <strong>Sækja ZIP fyrir keyrslu</strong> á lokinni keyrslu. Ef niðurhalið inniheldur þín eigin laun staðfestirðu auðkenni þitt fyrst. Fyrir heilan mánuð skaltu nota <strong>Sækja vinnugögn launa</strong> á síðu mánaðarloka: sjá <ledger>Fjárhagsbók, skýrslur og mánaðarlok</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Drög",
+        "meaning": "Keyrslan er í undirbúningi og tölurnar geta breyst."
+      },
+      {
+        "term": "Samþykkt",
+        "meaning": "Samþykkjandi hefur skrifað undir keyrsluna; hún bíður þess að vera kláruð."
+      },
+      {
+        "term": "Lokið",
+        "meaning": "Launaseðlar eru gefnir út og tölurnar læstar."
+      },
+      {
+        "term": "Vantar upplýsingar",
+        "meaning": "Viðkomandi vantar skilmála eða upphæðir."
+      },
+      {
+        "term": "Slegið inn handvirkt",
+        "meaning": "Einhver sló inn tölurnar."
+      },
+      {
+        "term": "Reiknað af Nessie",
+        "meaning": "Nessie reiknaði tölurnar út frá reglum landsins."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Launin tilheyra völdu teymi. Hvert teymi hefur sína eigin vinnuveitendur, fólk og keyrslur.",
+      "Nessie flytur ekki peninga, sendir ekki framtöl og skilar ekki neinu til yfirvalda.",
+      "Það er á þína ábyrgð að geyma launagögn eins lengi og lögin krefjast; spurðu bókarann þinn hversu lengi það er."
+    ]
+  }
+}

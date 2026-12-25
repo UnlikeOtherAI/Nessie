@@ -36,10 +36,25 @@
       "steps": [
         "Açın <strong>arama</strong> içinde top bar ve type at least two characters.",
         "Seçiçinde <strong>Full metin</strong> içiçinde look for words siz entered, veya <strong>Semantic</strong> içiçinde içer matches by meaning where kullanılabilir.",
-        "Açın bir belge şuradan <strong>Knowledge</strong> sonuçlar. arama uses selected ekip ve sizin erişim."
+        "<strong>Belgeler</strong> sonuçlarından bir belge açın. Arama, seçili takımı ve sizin erişiminizi kullanır."
       ],
       "after": [
-        "Eğer bir uploaded dosya olur missing şuradan sonuçlar, right-click its row ve open <strong>Get Info</strong>. <strong>Searchable</strong> shows whether Nessie has indexed it veya why it could not."
+        "Yüklenen bir dosya sonuçlarda yoksa, Nessie'nin onu dizinlemiş olup olmadığını ya da neden dizinlenemediğini görmek için <getInfo>Bilgi al</getInfo> seçeneğini açın."
+      ]
+    },
+    "getInfo": {
+      "title": "Bir dosyayı kimin görebildiğini ve aramanın onu bulup bulmadığını görün",
+      "steps": [
+        "Bir belgeye, dosyaya, klasöre ya da alana sağ tıklayın ve <strong>Bilgi al</strong> seçeneğini seçin ya da seçip Ctrl+I (Mac'te Cmd+I) tuşlarına basın.",
+        "Ayrıntıları okuyun. <strong>Nerede</strong>'nin yanındaki yola basarak o klasöre gidin ya da erişimi kimin değiştirebileceğini değiştirmek için <strong>Paylaş</strong> düğmesine basın."
+      ],
+      "items": [
+        "<strong>Tür</strong>, <strong>Boyut</strong>, <strong>Oluşturulma</strong> ve <strong>Değiştirilme</strong> öğeyi tanımlar. Bir klasör ayrıca <strong>İçerir</strong> bölümünde neyi içerdiğini gösterir.",
+        "<strong>Diskte</strong> öğe, boyutundan daha fazla depolama kullandığında görünür; örneğin eski sürümler tutulduğu için.",
+        "<strong>Paylaşım</strong>, bunu kimin görebildiğini sade sözcüklerle söyler.",
+        "<strong>arama</strong> şunlardan birini söyler: <strong>Aranabilir</strong>, <strong>Dizinleniyor…</strong> ya da <strong>Arama hazırlanıyor…</strong>. Bir klasör için aranabilir, hâlâ dizinlenen ve dizinlenmemiş olanları sayar.",
+        "<strong>Dizinleme başarısız</strong>, Nessie'nin onu okuyamadığı anlamına gelir. <strong>Yeniden dene</strong>ye basın ya da düzenleyebiliyorsanız öğenin menüsünden <strong>Dizinlemeyi yeniden dene</strong> seçeneğini seçin.",
+        "<strong>Dizinlenmedi</strong> nedenini verir: belge hâlâ taslak, dosya aranamayan bir türde, 128 MiB'ın üzerinde, içinde hiç metin bulunamadı ya da bir spreadsheet'in henüz kayıtlı bir sürümü yok."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Bir belge yazın ve yayınlayın",
       "steps": [
         "Belgeyi açın ve <strong>Düzenle</strong>’ye basın.",
-        "Yazın. Başlıklar, listeler, tablolar, bağlantılar ve resimler çalışır; değişiklikleriniz yazdıkça kaydedilir.",
+        "Yazın. Var olan bir belgede, değişiklikleriniz yazdıkça kaydedilir.",
         "Başkaları için hazır olduğunda <strong>Yayınla</strong>’ya basın ya da bir taslak olarak tutun. Düzenlemeyi bırakmak için <strong>Bitti</strong>’ye basın."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Taslaklar.</strong> <strong>Taslak</strong> olarak işaretlenmiş bir belge henüz yayınlanmamıştır. Arama, ancak yayınlandığında onu bulur. Düzenlemeler yayımlanana kadar aynı taslağa kaydedilir.",
         "<strong>Etiketler.</strong> Metnin altına etiket yazın; bir virgül ya da boşluk her birini, belgeleri bulmak için kullanabileceğiniz bir etikete dönüştürür.",
         "<strong>Belgeler arasındaki bağlantılar.</strong> Başka bir belgeye bağlanmak için <strong>[[</strong> ve başlığın başını yazın. Henüz yoksa, Nessie onu oluşturmayı önerir. Bir belge, ona bağlanan belgeleri <strong>Buradan bağlanan</strong> altında listeler.",
-        "<strong>Ekler.</strong> Bir belgenin altındaki <strong>Ek ekle</strong>, bir dosyayı klasöre koymadan ona ekler.",
-        "<strong>Asistan.</strong> Sağ üstteki <strong>Asistan</strong> düğmesi, belgenin yanında bir ajan açar. Üzerinde bulunduğunuz belgeyi okur ve sizin kullandığınız Düzenle ve kaydet ile sizin yerinize düzenleyebilir."
+        "<strong>Sayfa asistanı.</strong> Sağ üstteki <strong>Sayfa asistanı</strong> düğmesi belgenin yanında bir ajan açar. Bulunduğunuz belgeyi okur ve sizin kullandığınız aynı Düzenle ve kaydetme yöntemiyle sizin yerinize düzenleyebilir."
+      ]
+    },
+    "format": {
+      "title": "Metni biçimlendirin",
+      "text": [
+        "Metnin üstündeki çubukta <strong>Kalın</strong>, <strong>İtalik</strong>, <strong>Başlık 1</strong>, <strong>Başlık 2</strong>, <strong>Madde listesi</strong>, <strong>Numaralı liste</strong>, <strong>Alıntı</strong>, <strong>Satır içi kod</strong>, <strong>Kod bloğu</strong>, <strong>Bağlantı</strong> ve <strong>Belgeye bağlantı</strong> bulunur."
+      ],
+      "items": [
+        "Bir web bağlantısı eklemek için kelimeleri seçin, <strong>Bağlantı</strong> düğmesine basın, adresi yazın ve Enter tuşuna basın. Boş bir adres bağlantıyı kaldırır.",
+        "Çubukta tablolar ya da resimler için bir düğme yoktur. Bir belgede zaten bulunan tablolar ve resimler onunla birlikte gösterilir.",
+        "Yeni bir belge, <strong>Yayınla</strong> ya da <strong>Taslak olarak kaydet</strong> düğmesine basana kadar kaydedilmez. Ne olduğunu söylemek için bir değişiklik notu ekleyebilirsiniz.",
+        "Kaydedilmiş bir belgede, <strong>Diğer belge işlemleri</strong> → <strong>Bu sürüme ad ver…</strong> mevcut metne bir ad verir."
+      ]
+    },
+    "attachments": {
+      "title": "Bir belgeye dosya ekleyin",
+      "steps": [
+        "Belgeyi açın.",
+        "<strong>Ek ekle</strong> düğmesine basın ve bir dosya seçin.",
+        "Dosya, metnin altında <strong>Ekler</strong> başlığı altında, eklenen dosya sayısıyla birlikte listelenir."
+      ],
+      "items": [
+        "<strong>Liste görünümü</strong> ile <strong>Izgara görünümü</strong> arasında geçiş yapın. Listeden bir önizleme açın, bir dosyayı indirin ya da silin. Silme önce sorar.",
+        "Bir belgenin eki olduktan sonra, listeye başka bir dosya da sürükleyebilirsiniz.",
+        "Bir ek belgeye aittir. Klasörde görünmez. Ekleme ve silme için düzenleme izni gerekir."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Önizlemeler.</strong> PDF’ler, görseller, video, ses ve metin dosyaları Belgeler’de açılır. Diğer Office dosyaları, kitaplar ve uzun dosyalar aranabilir metin önizlemesi olarak açılır; özgün düzeni için dosyayı indirin.",
         "<strong>Word belgeleri.</strong> Metnini ve temel yapısını düzenlenebilir bir Nessie belgesine aktarmak için .docx dosyası yükleyin. Biçimlendirme farklı olabilir. Belgeyi düzenledikten sonra da özgün dosyayı indirebilirsiniz.",
         "<strong>Spreadsheet dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir spreadsheet olur. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
-        "<strong>Metin dosyaları.</strong> Markdown, HTML ve düz metin dosyaları, <strong>Markdown’ı düzenle</strong>, <strong>HTML’yi düzenle</strong> ya da <strong>Metin dosyasını düzenle</strong> ile yerinde düzenlenebilir.",
+        "<strong>Metin dosyaları.</strong> Bir Markdown dosyasını açın ve değiştirmek için <strong>Düzenle</strong> düğmesine basın. Bir HTML dosyası kendi kodu ve sayfasıyla açılır; bu, <websiteCode>sayfanın kodu</websiteCode> altında anlatılmıştır.",
         "<strong>A yeni sürüm of bir dosya.</strong> Eğer siz edit bir dosya içinde another app, choose <strong>Upload yeni sürüm…</strong> şuradan dosya’s menu ve select revised dosya. Its link ve sürüm history stay ile it.",
         "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>View archive contents</strong> ile gösterir. <strong>Unarchive</strong>, içeriği yanında yeni bir klasöre koyar. ZIP dosyasını daha sonra indirmek üzere saklayabilirsiniz. İçeriği çıkardıktan sonra özgün arşiv yerinde kalır."
+      ]
+    },
+    "longFile": {
+      "title": "Uzun bir dosyanın içinde arama yapın",
+      "text": [
+        "Kitaplar, uzun dosyalar ve içe aktarılmamış Office dosyaları, <strong>Okunabilir önizleme</strong> olarak açılır: dosyanın metni, bölümlere ayrılmış hâlde."
+      ],
+      "steps": [
+        "<strong>Bu dosyada arama</strong> alanına yazın ve <strong>arama</strong> düğmesine basın.",
+        "Bir eşleşmenin yanındaki <strong>Bölümü oku</strong> düğmesine basarak o bölümü açın ya da <strong>Bölüm</strong> alanına bir numara yazıp <strong>Git</strong> düğmesine basın."
+      ],
+      "after": [
+        "Nessie önizlemeyi hazırlamayı bitiremediyse, <strong>Hazırlamayı yeniden dene</strong> düğmesine basın. 128 MiB'ı aşan bir dosyanın önizlemesi yoktur: bunun yerine onu indirin."
+      ]
+    },
+    "workbooks": {
+      "title": "Bir Excel dosyasında araştırmayı satır satır izleyin",
+      "text": [
+        "<strong>Yükle…</strong> ile bir .xlsx dosyası yüklemek onu bir spreadsheet yapar. Hâlâ dosya olan bir Excel dosyası, örneğin bir sohbetten kaydedilmiş olan, <strong>Çalışma kitabı önizlemesi</strong> olarak açılır. Bir <strong>Çalışma sayfası</strong> seçin ya da <strong>Satıra git</strong> alanına bir numara girip <strong>Git</strong> düğmesine basın. Özgün dosya değişmeden kalır."
+      ],
+      "steps": [
+        "Dosyayı işleyen bir toplu iş kurmak için <strong>Satırları işle</strong> düğmesine basın. Bkz. <taskSets>toplu işler</taskSets>.",
+        "<strong>İlerleme spreadsheet'i bağla</strong> düğmesine basın ve ajanlarınızın araştırmalarını kaydettiği spreadsheet'i seçin. İlk çalışma sayfasında <strong>Kaynak satır</strong> ve <strong>Araştırma durumu</strong> sütunları olmalı ve kayıtlı bir sürümü bulunmalıdır. Dosyayı düzenleme izniniz olmalı.",
+        "En son kaydedilmiş sürümü okumak için <strong>İlerlemeyi yenile</strong> düğmesine basın. Önizleme her satırın yanında durumu gösterir."
+      ],
+      "items": [
+        "<strong>Kaynak satır</strong>, özgün Excel dosyasındaki satır numarasıdır; başlık 1. satır sayılır.",
+        "<strong>Araştırma durumu</strong>, Başlamadı, Araştırılıyor, Tamamlandı, Yinelenen, Yeniden dene, Engellendi ya da Atlandı değerlerini kabul eder.",
+        "<strong>Ek notlu kopyayı indir</strong>, çalışma sayfasının değerlerini eklenen ilerlemeyle birlikte kaydeder. Biçimlendirme, formüller ve diğer çalışma sayfaları özgün indirmede kalır.",
+        "CSV, TSV, SQLite, JSON ya da JSONL dosyasında <strong>Diğer dosya işlemleri</strong> altında <strong>Toplu İşle ile işle</strong> bulunur."
+      ]
+    },
+    "storage": {
+      "title": "Depolama dolduğunda ne yapılmalı",
+      "text": [
+        "Documents'ın altındaki şerit, kuruluşunuzun ne kadar depolama kullandığını ve bir sınır belirlenmişse sınırı gösterir."
+      ],
+      "items": [
+        "Depolama neredeyse dolduğunda bir yükleme <strong>Bu, depolamanızı aşabilir</strong> uyarısı verir ve ne kadar yer kaldığını söyler.",
+        "Sığmayan bir dosya <strong>Yüklenmedi — depolama dolu</strong> gösterir, arkasında bekleyen dosyalar <strong>Atlandı — depolama dolu</strong> gösterebilir. Bir kopya <strong>Kopyalanmadı — depolama dolu</strong> gösterir.",
+        "Yer açmak için artık ihtiyacınız olmayan yüklenmiş dosyaları silin. Sürümleri onlarla birlikte depolamadan kaldırılır. Bir belgeyi arşivlemek, sakladığını tutar.",
+        "Bir kuruluş sahibi ya da yöneticisi, <strong>Yönetici</strong> → <strong>İşletim kullanımı</strong> altında, <strong>Depolama kotaları</strong> bölümünden sınırı yükseltebilir. Boş bir sınır sınırsız anlamına gelir."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Arayüz taslakları",
       "text": [
         "Wireframe, bir web sitesinin ya da uygulamanın sade bir taslağıdır: renklere karar verilmeden önce her sayfada neyin olduğunu ve sayfaların birbirine nasıl bağlandığını gösterir. <strong>Yeni</strong> → <strong>Wireframe</strong> seçeneğini seçin ve bir web sitesini anlatır gibi anlatın. Sayfalar çizildikçe birbiri ardına görünür.",
-        "Önizlemedeki bağlantıları izleyin ya da yanındaki listeden bir sayfa seçin. <strong>Point & ask</strong>, <strong>Undo</strong> ve <strong>Redo</strong> web sitesindekiyle aynı çalışır. <strong>Cards</strong> ve <strong>Lines</strong>, wireframe’in nasıl çizileceğini onu açan herkes için değiştirir; <strong>Fullscreen</strong> bir sayfayı tek başına gösterir.",
+        "Önizlemedeki bağlantıları izleyin ya da yanındaki listeden bir sayfa seçin. <strong>Point & ask</strong>, <strong>Geri al</strong> ve <strong>Redo</strong> bir web sitesindeki gibi çalışır. <strong>Cards</strong> ve <strong>Lines</strong>, tel çerçevenin onu açan herkes için nasıl çizildiğini değiştirir; <strong>Tam ekran</strong> bir sayfayı tek başına gösterir. Dar bir ekranda, sayfaların listesini açmak için <strong>Dosyalar</strong> düğmesine basın.",
         "Sohbeti yalnızca siz görebilirsiniz. Kaydedilen değişiklikleri wireframe’i açabilen herkes görebilir."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Kimin neyi görebildiği",
       "text": [
-        "Bir belgenin nerede durduğu, onu kimin görebileceğine karar verir. Herhangi bir belge için yanıtı sade bir dille görmek üzere <strong>Bilgi al</strong>’ı ya da menüsündeki <strong>Paylaşım…</strong>’ı açın."
+        "Bir belgenin nerede durduğu, onu kimin göreceğine karar verir. Herhangi bir belgenin cevabını sade sözcüklerle görmek için <strong>Bilgi al</strong> ya da menüsündeki <strong>Paylaş</strong> seçeneğini açın."
       ],
       "items": [
         "<strong>Belgelerim</strong> — yalnızca siz ve belgeyi paylaştığınız kişiler.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Belgelerim’den bir belgeyi paylaşın",
       "steps": [
-        "Belgeye, dosyaya ya da klasöre sağ tıklayın ve <strong>Paylaşım…</strong>’ı seçin.",
+        "Belgeye, dosyaya ya da klasöre sağ tıklayın ve <strong>Paylaş</strong> seçeneğini seçin.",
         "<strong>Bir kişi ekle…</strong> altından bir kişi seçin.",
         "Okuyup indirebilmesi için <strong>Görüntüleyebilir</strong>’i, değiştirebilmesi için de <strong>Düzenleyebilir</strong>’i seçin.",
         "<strong>Bitti</strong>’ye basın. Kişi, <strong>Benimle paylaşılan</strong> altında hemen görür; kimsenin onaylaması gerekmez."
@@ -216,6 +297,31 @@
       "after": [
         "Belgenizi düzenleyebilen biri yine de paylaşamaz, taşıyamaz, yayınlayamaz ya da silemez. Değişiklikleri kendi adına sürüm olarak kaydedilir ve siz yayınlarsınız. Klasör paylaşımı sonradan eklenen öğeleri de kapsar. Paylaşımı belgenin ait olduğu ekipte yönetin. Alıcılar yalnızca erişebildikleri belgeleri ve klasör adlarını görür. Paylaşılan belgeler diğer kişinin aramasında görünmez.",
         "Bir belgeyi doğrudan biriyle paylaşırsanız o kişi adına yürütülen bir hedef, paylaşım etkin olduğu sürece belgenin metnini okuyabilir. Belge paylaşıldığı ve alıcının diğer kaynaklara erişimi olduğu sürece alıcı, hedefin konuşmasında kaydedilen yanıtı okuyabilir."
+      ]
+    },
+    "removeShared": {
+      "title": "Benimle paylaşılanlardan bir şeyi kaldırın",
+      "steps": [
+        "<strong>Benimle paylaşılan</strong> bölümünü açın ve öğeye sağ tıklayın.",
+        "<strong>Benimle paylaşılandan kaldır</strong> seçeneğini seçin."
+      ],
+      "after": [
+        "Bu, paylaşımı hemen sizin için sonlandırır, yeniden sormadan. Öğeyi geri almak için, onu paylaşan kişiden size yeniden paylaşmasını isteyin."
+      ]
+    },
+    "projectRead": {
+      "title": "Projenin yayımlanmış bir sürümü okumasına izin verin",
+      "text": [
+        "Bir projedeki yayımlanmış bir belge, bir ajanın kullandığı özel bir sohbet gibi, neden oluşturulduğunu okuyabilecek kişilerle sınırlanabilir. Yalnızca yayımlamak, onu projedeki herkese açmaz."
+      ],
+      "steps": [
+        "Yayımlanmış belgeyi açın.",
+        "Başlığın altında, projenin adını taşıyan <strong>… bunu okusun</strong> düğmesine basın.",
+        "Gösterilen metni okuyun; projenin göreceği metin tam olarak budur ve <strong>Paylaş</strong> düğmesine basın."
+      ],
+      "after": [
+        "Projedeki herkes artık o yayımlanmış metni okuyabilir ve izin verdiğiniz e-posta yanıtları ondan alıntı yapabilir. Taslaklar ve ondan çıktığı dosyalar özel kalır. Yeni bir yayımlanmış sürüm yeni bir inceleme gerektirir.",
+        "Geri almak için aynı iletişim kutusunda <strong>Paylaşımı durdur</strong> düğmesine basın. Belgeyi yönetebiliyor ve ondan oluşturulan her şeyi okuyabiliyor olmanız gerekir."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Nessie hesabı olmayan biriyle bir belge ya da dosya paylaşın. Ekibiniz bağlantıyla paylaşıma izin veriyorsa, açabildiğiniz ve düzenleyebildiğiniz bir ekip ya da proje belgesini, ya da <strong>Belgelerim</strong> içindeki kendi belgenizi paylaşabilirsiniz. Hassas belgeler ve bir ajana özel belgeler bu yolla paylaşılamaz."
       ],
       "steps": [
-        "Belgeler veya bir ajanın dosyaları içinde dosyaya sağ tıklayıp Paylaş’ı seçin.",
+        "Belgeler'de ya da bir ajanın dosyalarında, dosyaya sağ tıklayın ve <strong>Paylaş</strong> seçeneğini seçin.",
         "İndirme sayısını sınırlayın (varsayılan üç), son kullanma tarihini belirleyin ya da bağlantıya sahip herkese veya tek bir alıcıya erişim verin. Belirli alıcının e-postasına gönderilen kodu girmesi gerekir. Bağlantı ilk indirmeden bir saat sonra sona erer.",
-        "Bağlantıyı oluşturup kopyalayın veya e-postayla gönderin. Alıcı sayfayı açıp İndir’i seçer. Paylaşımı aynı pencereden durdurabilirsiniz."
+        "Bağlantıyı oluşturun, sonra iletişim kutusundan kopyalayın ya da e-posta ile gönderin. Alıcı sayfayı açar ve <strong>İndir</strong> seçeneğini seçer. Aynı iletişim kutusundan paylaşımı durdurabilirsiniz."
       ],
       "after": [
         "A link ebilir göster later sürümler of belge. It stops opening if belge olur archived, deleted veya made sensitive. Moving belge içiçinde another ekip revokes link.",
-        "An kuruluş sahip veya yönetici ebilir open <strong>Security</strong> → <strong>belge sharing</strong> içinde selected ekip. Turning off link sharing there blocks existing links while setting olur off. To retire bir specific URL permanently, choose <strong>durdur sharing</strong> for that link. Sharing belge again creates bir yeni URL."
+        "An kuruluş sahip veya yönetici ebilir open <strong>Security</strong> → <strong>belge sharing</strong> içinde selected ekip. Turning off link sharing there blocks existing links while setting olur off. To retire bir specific URL permanently, choose <strong>durdur sharing</strong> for that link. Sharing belge again creates bir yeni URL.",
+        "<strong>Belge paylaşımı</strong> altında, <strong>Her ekip için aynı</strong> ayarı, ekiplerin kuruluştan farklı seçim yapmasını durdurur. Seçili takımda bağlantıyla paylaşılan belgelerin listesi de oradadır; her birinin yanında <strong>Paylaşımı durdur</strong> bulunur."
+      ],
+      "items": [
+        "Yazılı bir belgenin ayrıca <strong>Bağlantısı olan herkes görüntüleyebilir</strong> anahtarı vardır; bu, adresi bilen herkese, giriş yapmadan gösterir. Bir web sayfası için anahtar önce gelir ve indirme seçenekleri <strong>Bunun yerine dosyayı indirmek için gönder</strong> altındadır.",
+        "Spreadsheet'ler, klasörler ve tel çerçeveler henüz bağlantıyla paylaşılamaz. İletişim kutusu bunu söyler ve kuruluşunuzun bağlantıyla paylaşımı kapattığını da söyler.",
+        "Bağlantısı olan bir öğe, klasöründe ve <strong>Bilgi al</strong> bölümünde <strong>Bağlantıyla paylaşıldı</strong> ile işaretlenir.",
+        "Bir bağlantı var ama artık açılamıyorsa, anahtar <strong>Bu bağlantıyı tut</strong> yazar. Adresi emekliye ayırmak için kapatın.",
+        "Alıcının bir hesaba ihtiyacı yoktur. Yalnızca bir adrese sınırlı bir bağlantı için <strong>Bana kod e-posta et</strong> düğmesine basar, gelen kutusundan <strong>İndirme kodu</strong>nu girer ve <strong>İndir</strong> düğmesine basar. Resimli yazılı bir belge bir ZIP dosyası olarak iner."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Yeniden adlandır</strong> (F2) adını yerinde değiştirir.",
         "<strong>Taşı…</strong> bir klasör seçiciyi açar. Öğeleri bir klasöre sürükleyerek de taşıyabilirsiniz. Taşıma kimin göreceğini değiştirecekse, Nessie sonrasında kimin göreceğini söyler ve önce sorar.",
         "<strong>Sil</strong>, tek bir belge ya da küçük bir klasör için bir kez sorar. İçinde daha fazlası olan bir klasörü ya da birden fazla öğeyi aynı anda silmek ikinci kez sorar; çünkü herkes için içindeki her şeyi siler. Silme geri alınamaz."
+      ]
+    },
+    "copyItems": {
+      "title": "Belgeleri başka bir klasöre kopyalayın",
+      "text": [
+        "En üst düzey klasörler arasında kopyalayabilirsiniz: Belgelerim, proje klasörleri, alanlar ve ajanların belgeleri. Bunlardan birinin içinde öğeleri taşıyabilirsiniz ama kopyalayamazsınız."
+      ],
+      "steps": [
+        "Bir öğeye sağ tıklayın ve <strong>Taşı…</strong> seçeneğini seçin ya da önce birkaç tane seçin.",
+        "Başka bir en üst düzey klasörü açın ve öğelerin gitmesi gereken yeri seçin.",
+        "Orada kimlerin göreceğini okuyun, sonra <strong>Buraya kopyala</strong> düğmesine basın. <strong>Buraya taşı</strong> onları bunun yerine taşır."
+      ],
+      "items": [
+        "Öğeleri başka klasöre sürükleyebilirsiniz; bu <strong>Buraya taşı</strong> ya da <strong>Buraya kopyala</strong> sorar. Bırakırken Alt tuşunu basılı tutun (Mac'te Option) ve hemen kopyalayın. Yalnızca özgün dosyaları okuyabiliyorsanız, kopyalamanın yolu sürüklemektir.",
+        "Kopya, güncel metni, etiketleri ve ekleriyle birlikte yeni bir belgedir. Sürüm geçmişi, yorumlar, notlar ya da paylaşım yoktur. Yayımlanmış bir belgeden, yayımlanmış metin kopyalanır.",
+        "Nessie, kısıtlı içeriği daha fazla kişiye gösterecek bir aktarımı reddeder ve yer olmadığında <strong>Kopyalanmadı — depolama dolu</strong> yazar."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Bir belgeyi arşivleyin",
+      "steps": [
+        "Belgeyi açın.",
+        "<strong>Diğer belge işlemleri</strong> düğmesine basın ve <strong>Belgeyi arşivle</strong> seçeneğini seçin.",
+        "<strong>Belgeyi arşivle</strong> ile onaylayın."
+      ],
+      "after": [
+        "Belge klasöründen çıkar ve sürüm geçmişi korunur. Belgeler, onu geri getiren bir düğme içermez; bu yüzden yalnızca işiniz bittiğinde arşivleyin. Menü, belgeyi yönetebiliyorsanız görünür."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "A ZIP holds up içiçinde 500 items ve 60 MiB. It includes contents of selected folders that siz ebilir read. belgeler arrive as Markdown veya HTML, spreadsheets as.xlsx, wireframes as.wf.zip ve dosyalar içinde their original format. Eğer selection olur too large, download it içinde smaller batches."
       ]
     },
+    "keyboard": {
+      "title": "Klavyeyle çalışın",
+      "text": [
+        "<strong>Sütunlar</strong> ve <strong>Liste</strong> görünümlerinde bir öğe seçin ve bu tuşları kullanın. Ctrl yazan yerde Mac'te Cmd kullanın."
+      ],
+      "items": [
+        "Yukarı ve Aşağı seçimi taşır; bir aralık seçmek için Shift ile birlikte kullanılır. Home ve End ilk ve son öğeye atlar.",
+        "Enter öğeyi açar. Sağ ok bir klasörü açar, sol ok geri döner.",
+        "Bir adın başını yazarak ona atlayın.",
+        "F2 yeniden adlandırır, Delete sorduktan sonra siler ve Escape seçimi temizler.",
+        "Ctrl+A her şeyi seçer, Ctrl+I <strong>Bilgi al</strong> bölümünü açar ve Ctrl+Shift+N yeni bir klasör oluşturur. Bir tarayıcı Ctrl+Shift+N'yi kendine ayırabilir.",
+        "Shift+F10 ya da Menu tuşu öğenin menüsünü açar."
+      ]
+    },
     "phone": {
       "title": "Telefonunuzda",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Yeni belge için + düğmesini kullanın. Menü klasör, elektronik tablo, tablo ve tel çerçeve oluşturur, elektronik tablo içe aktarır ve dosya yükler.",
-        "İçine yazmak için bir satıra dokunun. Üstündeki düğmeler, seçtiğiniz sözcükleri veya ardından yazacağınız metni biçimlendirir. Belgeleri yayımlayabilir ve sürümlere ad verebilirsiniz. Kaydedilmemiş sözcükler telefonda kalır. Uygulamanın düzenleyemediği içerik barındıran belge salt okunur açılır.",
+        "Yazmak için bir satıra dokunun. Üstteki düğmeler, seçtiğiniz kelimeleri ya da bundan sonra yazacağınızı biçimlendirir; düzenleyici ayrıca <strong>Görev listesi</strong>, <strong>Ayırıcı</strong>, <strong>Tablo</strong>, <strong>Altı çizili</strong> ve <strong>Üstü çizili</strong> seçeneklerini de sunar. Belgeleri yayımlayabilir ve sürümlere ad verebilirsiniz.",
         "Uygulamalarda elektronik tablolar oluşturulabilir, içe aktarılabilir ve düzenlenebilir. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
         "Metin dosyaları düzenlenebilir. Ses ve video, dosyanın kendi sayfasında oynatılır. PDF’ler ve resimler telefonun görüntüleyicisinde açılır. Bir HTML dosyasında <strong>Preview</strong> ve <strong>Code</strong> vardır; Code’da değiştirdikleriniz kendiliğinden kaydedilir. Uygulama sayfayı kendisi çizer ve betiklerini asla çalıştırmaz, bu yüzden sayfa tarayıcıda farklı görünebilir; orada açmak için <strong>İndir</strong>’e basıp dosyayı kaydedin. SVG dosyaları da çizilir, tel çerçeveler ise sayfaları ve bağlantıları çalışır durumda açılır. Yakınlaştırmak için bir SVG dosyasına dokunun.",
         "Bir tel çerçevede veya HTML dosyasında <strong>Edit with agent</strong>, onu değiştirebilen bir ajanla sohbet açar. Sohbet size özeldir. Dosyayı açabilen herkes kaydedilenleri görür. Geri kalan her şey <strong>More</strong> menüsünde <strong>Details</strong> altındadır: sürümler, yorumlar, paylaşım ve tel çerçeve için <strong>Cards</strong> veya <strong>Lines</strong>.",
         "Not eklemek için bir paragrafta sözcükleri seçmek üzere dokunup basılı tutun, ardından <strong>Not ekle</strong>’ye dokunun. İşaretli bir pasajın notunu okumak ve yanıtlamak için ona dokunun. Seçim bir satır sonunu aşarsa not, satır sonundan önceki sözcükleri alır. Not için bir kod bloğundaki sözcükleri seçemezsiniz.",
-        "<strong>Sürüm geçmişi</strong> iki sütun yerine tek bir metin gösterir. Kaldırılan sözcüklerde eksi işareti vardır ve üstleri çizilidir. Eklenen sözcüklerde artı işareti vardır ve altları çizilidir."
+        "<strong>Sürüm geçmişi</strong> iki sütun yerine tek bir metin gösterir. Kaldırılan sözcüklerde eksi işareti vardır ve üstleri çizilidir. Eklenen sözcüklerde artı işareti vardır ve altları çizilidir.",
+        "Uygulamanın tutamadığı içeriği olan bir belge, okumak için açılır. <strong>Yine de düzenle</strong> önce sorar, çünkü kaydetmek, düzenleyicinin tutamadığı şeyleri siler.",
+        "Kaydedilmemiş kelimeler telefonda kalır. Bunlar <strong>Bu cihazdaki kaydedilmemiş kelimeler</strong> olarak görünür; burada <strong>Kelimelerimi geri yükle</strong> onları geri getirir.",
+        "Bir öğenin menüsünde <strong>Taşı veya kopyala</strong> bulunur. <strong>Paylaş</strong>, genel ve indirme bağlantılarını içerir; yayımlanmış bir proje belgesi <strong>Projenin bunu okumasına izin ver</strong> seçeneğini sunar.",
+        "Bir Excel dosyasında <strong>Çalışma kitabı önizlemesi</strong>, <strong>Satırları işle</strong> ve bağlı ilerleme spreadsheet'i bulunur."
+      ]
+    },
+    "ownWindow": {
+      "title": "Bir belgeyi kendi penceresinde açın",
+      "text": [
+        "<desktop>Nessie masaüstü uygulamasında</desktop>, bir belge ya da dosya açmak ona adıyla başlık verilmiş kendi penceresini verir. Aynı eklere, sürüm geçmişine, yorumlara ve düzenleyiciye sahiptir; kenar çubuğu olmadan. Bir tarayıcıda belgeler klasörlerinizin yanında açılır."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Kayıtlı sürümler ve oluşturma, belge var olduğu sürece kalır. Yeniden adlandırma, taşıma, arşivleme ve yayımlama 31 gün saklanır ve liste hangi tarihten itibaren yanıt verebildiğini söyler. Kısaltılmış liste bunu söyler; hiçbir zaman eksiksiz görünmez."
       ]
     },
+    "research": {
+      "title": "DeepWater ile araştırma",
+      "text": [
+        "DeepWater bir soruyu araştırır ve Belgeler'de açabileceğiniz bir rapor yazar. Bunu bir sohbette mesaj kutusunun yanındaki <strong>Araştırma</strong> ile ya da <strong>Belgeler</strong> altından başlatın. Bkz. <deepwater>DeepWater ile araştırma</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Ajanlar ve belgeler",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Bir belgede kimin olduğunu görün",
       "text": [
         "Başkaları — insanlar ya da ajanlar — aynı belgeyi ya da spreadsheet’i açtığında, resimleri üstte görünür ve metindeki yerleri işaretlenir. Nerede olduklarını görmek için bir resmin üzerine gelin."
+      ]
+    },
+    "connected": {
+      "title": "ChatGPT ya da Claude belgelerinizle ne yapabilir",
+      "text": [
+        "Bağladığınız bir program sizin adınıza, verdiğiniz izinler dahilinde çalışır. Bkz. <connect>ChatGPT ve Claude'u bağlama</connect>."
+      ],
+      "items": [
+        "ChatGPT ve Claude belgeleri listeleyebilir ve okuyabilir, taslak oluşturup düzenleyebilir ve spreadsheet'leri değiştirebilir.",
+        "Nessie'nin tam bağlayıcısına bağlı Claude ve diğer programlar da belgeleri arayabilir, onayınız için bir taslağın yayımlanmasını isteyebilir, dosya yükleyebilir, tel çerçeveleri düzenleyebilir ve tablolarla çalışabilir.",
+        "Bağlantıyla nasıl paylaşıldıklarını görebilir ve izniniz varsa bir bağlantıyı durdurabilirler. Bir bağlantı oluşturamazlar."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Bilmeniz iyi olur",
       "items": [
         "Belgeler tek bir ekibe aittir. Başka bir ekipten hiçbir şey burada görünmez; kuruluş sahipleri ve yöneticiler için de öyle.",
-        "Silinen bir belge geri yüklenemez. Arşivlenen bir belge klasöründen kalkar, ama sürümleri korunur.",
+        "Silinmiş bir belge geri getirilemez. <archive>Arşivlenmiş</archive> bir belge sürümlerini tutar, ancak Belgeler onu geri getiren bir düğme içermez.",
         "Ajanlar, insanlarla aynı erişimi izler. Bir alana girmesine izin verilmeyen bir ajan, kim isterse istesin içindekileri okuyamaz.",
         "ChatGPT ve Claude gibi bağlı yapay zekâ uygulamaları, belgelerinizi sizin adınıza okuyabilir ve düzenleyebilir. Bkz. <connect>ChatGPT ve Claude’u bağlayın</connect>."
-      ]
-    },
-    "research": {
-      "title": "DeepWater ile araştırma",
-      "text": [
-        "Bir konuşma veya yanıt dizisinde mesaj kutusunun yanındaki ya da <strong>Belgeler</strong> altındaki <strong>Araştırma</strong> seçeneğini açın. Kullanılamıyorsa kurulum yönergelerini izleyin; kuruluş sahibi veya yöneticisi bu özelliği ekip için etkinleştirebilir."
-      ],
-      "steps": [
-        "Sorunuzu ve arka planı girin, ardından DeepWater ile plan yapın. Bölümleri netleştirmek için planlayıcıya yanıt verin. Başlamadan önce önerilerini inceleyin.",
-        "Araştırma derinliğini, bölüm ayrıntısını ve rapor dilini seçin. Gelişmiş ayarlar arama kalitesi, kaynak dilleri, güncellik ve yazım biçimini içerir. Derinlik araştırma çabasını belirler; bölüm ayrıntısı kesin bir kelime sayısı değildir. Değişiklikler sonraki yanıtınızla veya başlatırken gönderilir.",
-        "Tam rapor veya yalnızca özet seçin ve başlatın. Araştırma kartı konuşmada güncellenir. Tam rapor hazırlanırken kaydedilmiş özeti açabilirsiniz. Alıntıları incelemek için sonucu Belgeler’de açın ya da raporu ve kaynakları indirin."
-      ],
-      "items": [
-        "İptal, durdurma isteği gönderir; onay bekleyin. Durdurulan araştırma sürdürülemez. İçe aktarmayı yeniden denemek mevcut sonucu tekrar kaydeder, araştırmayı tekrarlamaz. Erişiminiz değiştiyse yeni araştırma başlatmak için mesajdaki yönergeleri izleyin.",
-        "Henüz başlatılmamış araştırma talebiniz özeldir. research.deepwater.live üzerinde yayınlama varsayılan olarak kapalıdır; açıldığında tamamlanan rapor herkese açık olur.",
-        "Rapor ayrıntısında Tez, kapsamlı bölümlerle daha geniş yazım ve kanıt incelemesini seçer. Daha uzun sürebilir; sabit bir uzunluğu yoktur. Araştırma derinliği bağımsız kalır. Yalnızca özet, tez dâhil nihai raporun yazımını atlar. DeepWater seçsin, her iki ayrıntı ayarını da planlayıcıya geri verir."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Yeni menüsü: Klasör, Belge, Spreadsheet, Web sitesi, Wireframe ve Yükle.",
-      "caption": "Yeni, bir klasör, belge, spreadsheet, web sitesi ya da wireframe ekler ya da dosya yükler."
+      "caption": "Yeni, bir klasör, belge, spreadsheet, tablo, web sitesi ya da tel çerçeve ekler ya da dosya yükler."
     },
     "website": {
       "alt": "Bir kafenin web sitesi, Web Designer ile yapılan sohbetin yanında açık. Sayfanın başlığı seçili ve “Bunu kısalt ve ortala” mesajı gönderilmek üzere.",
@@ -442,7 +608,7 @@
       "caption": "Belgelerim’den paylaşın: bir kişi seçin ve görüntüleyebilsin mi yoksa düzenleyebilsin mi, belirleyin."
     },
     "menu": {
-      "alt": "Bir belgenin menüsü: Aç, Düzenle, Bilgi al, Paylaşım, Sürüm geçmişi, Yeniden adlandır, Taşı, Bağlantıyı kopyala ve Sil.",
+      "alt": "Bir belgenin menüsü: Açın, Düzenle, Bilgi al, Paylaş, Sürüm geçmişi, Yeniden adlandır, Taşı, Bağlantıyı kopyala ve Sil.",
       "caption": "Herhangi bir belgeye ya da klasöre menüsü için sağ tıklayın."
     },
     "select": {

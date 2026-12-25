@@ -1,0 +1,207 @@
+{
+  "intro": "Fyrirtækið þitt heldur utan um teymin þín, og hvert teymi geymir sína eigin vinnu. Eigendur og stjórnendur stofnunar nota þessa síðu til að búa til teymi, gefa þeim heiti og vefslóðir, stilla útlit stofnunarinnar og setja teymi í skjalasafn þegar ekki er lengur þörf á því.",
+  "how": {
+    "title": "Hvernig stofnunin, teymi og verkefni tengjast",
+    "text": [
+      "Stofnunin þín hefur eitt eða fleiri teymi. Hvert teymi hefur sín eigin verkefni, samtöl, umboðsmenn, skjöl og tengingar. Verkefni tilheyrir einu teymi.",
+      "Teymi eru aðskilin. Það sem eitt teymi býr til birtist ekki í öðru, ekki einu sinni fyrir eiganda eða stjórnanda stofnunar. Til að vinna í öðru teymi, skiptu yfir í það. Stofnunin deilir fólkinu sínu, eigendum sínum og stjórnendum, stillingum sínum og reikningum."
+    ],
+    "items": [
+      "<strong>Eigandi</strong> eða <strong>Stjórnandi</strong> stofnunarinnar stýrir stofnuninni og teymum hennar. Báðir hafa sömu stjórnunarheimildir. Aðeins eigandinn getur afhent eignarhaldið.",
+      "Eigandi eða stjórnandi eins teymis stýrir fólkinu í því teymi: meðlimum þess, gestum og þeim sem eru undir eftirliti. Sjá <people>Fólk og innskráning</people>.",
+      "<strong>Reikningsstjóri</strong> getur séð sameiginlega inneignarstöðu stofnunarinnar og greitt. Sjá <billing>Reikningar</billing>."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Fólk</strong>, síðan <strong>Yfirlit</strong>, <strong>Teymi</strong> eða <strong>Fyrirtæki</strong> undir <strong>Fólk og fyrirtæki</strong>.",
+      "Til að búa til teymi, opnaðu heiti eða mynd núverandi teymis til að opna <strong>Teymi</strong>, veldu síðan <strong>Bæta við teymi eða fjölskyldu</strong>."
+    ],
+    "after": [
+      "<strong>Yfirlit</strong> og <strong>Fyrirtæki</strong> eru fyrir eigendur og stjórnendur stofnunar. Aðrir geta séð lista yfir teymi en geta ekki breytt þeim."
+    ]
+  },
+  "overview": {
+    "title": "Athugaðu hvað þarfnast ákvörðunar",
+    "text": [
+      "<strong>Yfirlit</strong> listar aðeins það sem bíður ákvörðunar. Ýttu á línu til að opna síðuna þar sem þú tekur ákvörðunina."
+    ],
+    "items": [
+      "Boð sem enginn hefur samþykkt, þar á meðal þau sem bíða samþykkis hjá innskráningaraðilanum þínum.",
+      "Áætlanir sem hafa hætt að keyra.",
+      "Miðar sem bíða eftir tölvu sem er ótengd.",
+      "Fyrirtækja- eða teymisreikningar sem þarfnast athygli.",
+      "Sjálfvirkar reglur um aðgang teyma sem þarf að endurheimila.",
+      "DeepCRM heldur ekki lengur verkfærum umboðsmanna teymis uppfærðum.",
+      "Umboðsmenn sem nota enn líkan sem hefur verið slökkt á.",
+      "Inneignir sem eru búnar, eða sjálfvirk áfylling sem þarfnast athygli."
+    ],
+    "after": [
+      "Þegar ekkert bíður, segir síðan <strong>Ekkert þarfnast ákvörðunar</strong>. Ef hún getur ekki athugað eitthvað segir hún það, svo tómur listi sé ekki ruglaður saman við að allt sé í lagi."
+    ]
+  },
+  "create": {
+    "title": "Búðu til teymi",
+    "text": [
+      "Eigendur og stjórnendur stofnunar geta bætt teymi við stofnunina sem þeir eru í. Þetta krefst Nessie sem skráir fólk inn með UnlikeOtherAI."
+    ],
+    "steps": [
+      "Opnaðu heiti eða mynd núverandi teymis, veldu síðan <strong>Bæta við teymi eða fjölskyldu</strong>.",
+      "Veldu flipann <strong>Í</strong> með nafni stofnunarinnar þinnar.",
+      "Sláðu inn <strong>Heiti</strong>. Athugaðu <strong>Vefslóð</strong>, eða skrifaðu þína eigin.",
+      "Ýttu á <strong>Búa til teymi</strong>."
+    ],
+    "after": [
+      "Nessie opnar nýja teymið. Til að búa til sérstaka stofnun í staðinn, sjá <install>Byrjaðu með Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Endurnefndu teymi og breyttu vefslóð þess",
+    "text": [
+      "Opnaðu <strong>Teymi</strong> í Stjórnun og ýttu á teymið. Flipinn <strong>Almennt</strong> geymir heiti þess, vefslóð, mynd og símtalsþjónustu."
+    ],
+    "steps": [
+      "Skiptu yfir í teymið sem þú vilt breyta. Með UnlikeOtherAI er aðeins hægt að endurnefna teymi innan úr því.",
+      "Skrifaðu nýtt <strong>Heiti teymis</strong>, ýttu síðan á Enter eða farðu í annan reit. Heitið vistast.",
+      "Til að breyta vefslóðinni, skrifaðu nýja <strong>Vefslóð teymis</strong>. Lestu línuna sem sýnir gömlu og nýju vefslóðina, ýttu síðan á <strong>Breyta vefslóð</strong>."
+    ],
+    "items": [
+      "Gamla vefslóðin hættir að virka um leið og þú breytir henni.",
+      "Vefslóð er 2 til 63 stafir: bókstafir, tölustafir og bandstrik. Hún byrjar og endar á bókstaf eða tölustaf, hefur ekki tvö bandstrik í röð og er ekki eingöngu tölustafir. Sum orð eru frátekin.",
+      "Heitið tilheyrir UnlikeOtherAI-teyminu þínu, svo að endurnefna það hér endurnefnir það í öðrum UnlikeOtherAI-forritum."
+    ]
+  },
+  "picture": {
+    "title": "Settu mynd á teymið",
+    "steps": [
+      "Skiptu yfir í teymið, opnaðu það úr <strong>Teymi</strong> í Stjórnun og finndu <strong>Auðkennismynd teymis</strong> á flipanum <strong>Almennt</strong>.",
+      "Ýttu á <strong>Hlaða upp mynd</strong> og veldu PNG-, JPEG- eða WebP-mynd allt að 1 MB. Ferkantaðar myndir henta best.",
+      "Til að fara aftur í sjálfvirkt búna mynd, ýttu á <strong>Fjarlægja</strong>."
+    ],
+    "after": [
+      "Aðeins eigendur og stjórnendur stofnunar geta breytt henni. UnlikeOtherAI geymir myndina, svo hún birtist líka fyrir þetta teymi í öðrum UnlikeOtherAI-forritum. Hún er aðskilin frá lógói stofnunarinnar."
+    ]
+  },
+  "calls": {
+    "title": "Veldu hvar símtöl teymis opnast",
+    "text": [
+      "Undir <strong>Símtöl</strong> á flipanum <strong>Almennt</strong> hjá teyminu, veldu <strong>Google Meet</strong>, <strong>Jitsi</strong> eða <strong>Microsoft Teams</strong>. Ekki er hægt að velja þjónustuveitu sem er ekki sett upp fyrir Nessie þitt. Sjá <calls>Símtöl</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Athugaðu hverju teymi breytir",
+    "text": [
+      "Flipinn <strong>Breytingar</strong> sýnir stillingarnar sem gilda fyrir eitt teymi, hvaðan hver kemur og hvort hún er læst. Ýttu á línu til að opna síðuna þar sem þeirri stillingu er breytt."
+    ],
+    "steps": [
+      "Skiptu yfir í teymið. Flipi annars teymis biður þig fyrst um að skipta yfir í það.",
+      "Opnaðu teymið úr <strong>Teymi</strong> og veldu <strong>Breytingar</strong>."
+    ],
+    "items": [
+      "<strong>Líkön</strong>: <strong>Hvar líkön keyra</strong> og <strong>Staðbundnar tölvur</strong>.",
+      "<strong>Umboðsmenn</strong>: <strong>Stíll umboðsmannsmynda</strong> og <strong>Tímabelti</strong>.",
+      "<strong>Tengingar</strong>: <strong>Tengd pósthólf</strong>, <strong>Aðgangur að vafra</strong> og <strong>Forsíða</strong>.",
+      "<strong>Skjöl</strong>: <strong>Deiling skjala</strong>.",
+      "<strong>Leyndarmál</strong>: <strong>Tiltækir lyklar</strong>."
+    ],
+    "after": [
+      "Grá lína segir hver getur opnað þá stillingu."
+    ]
+  },
+  "profile": {
+    "title": "Stilltu heiti, lógó og tímabelti stofnunarinnar",
+    "steps": [
+      "Opnaðu <strong>Fyrirtæki</strong> í Stjórnun. Þú ert á flipanum <strong>Prófíll</strong>.",
+      "Breyttu <strong>Heiti fyrirtækis</strong>, ýttu síðan á Enter eða farðu í annan reit.",
+      "Undir <strong>Lógó</strong>, ýttu á <strong>Hlaða upp lógói</strong> eða <strong>Skipta út lógói</strong>, staðsettu myndina og ýttu á <strong>Vista lógó</strong>. Ferkantað PNG eða JPG hentar best.",
+      "Undir <strong>Tímabelti</strong>, veldu sjálfgefið fyrir stofnunina, og ef þú vilt einnig fyrir teymið sem þú ert í."
+    ],
+    "after": [
+      "Lógóið birtist í hliðarstikunni og á innskráningarskjánum. Með UnlikeOtherAI endurnefnir breyting á heiti stofnunarinnar hér það alls staðar þar sem þessi reikningur er notaður.",
+      "Sjálfgefna tímabeltið gildir um fólk sem hefur ekki stillt sitt eigið og um verk umboðsmanna sem enginn ræsti, svo sem áætlun. Það breytir ekki tímabelti neins."
+    ]
+  },
+  "theme": {
+    "title": "Gefðu stofnuninni þinni eigin liti",
+    "text": [
+      "Þema stofnunar er boðið öllum í stofnuninni og er sjálfgefið fyrir þá sem hafa ekki valið þema. Fólk getur samt valið hvaða annað þema sem er í <yourSettings>Stillingum þínum</yourSettings>."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fyrirtæki</strong> í Stjórnun og veldu flipann <strong>Útlit</strong>.",
+      "Undir <strong>Útlit</strong>, veldu <strong>Ljóst</strong> eða <strong>Dökkt</strong>.",
+      "Veldu <strong>Áherslulit</strong>, síðan <strong>Bakgrunn</strong>. Slökktu á <strong>Reikna út úr áherslulitnum</strong> ef þú vilt velja litinn á <strong>Hliðarstikunni</strong> sjálf/ur.",
+      "Lestu <strong>Athuganir</strong> við hliðina á reitunum."
+    ],
+    "after": [
+      "Forritið sýnir liti þína meðan þú ert á þessari síðu, og þitt eigið þema kemur aftur þegar þú ferð. Til að halda þema stofnunarinnar, veldu það undir Útlit í <yourSettings>Stillingum þínum</yourSettings>.",
+      "Breytingar vistast um leið og þú gerir þær. Samsetning sem stenst ekki lokandi athugun, eins og áherslulitur sem sker sig ekki úr á bakgrunninum, er ekki vistuð fyrr en þú lagar hana. <strong>Athuganir</strong> vara líka við því sem er leyft en erfitt er að lesa.",
+      "Til að fara aftur í staðlaðu þemun, ýttu á <strong>Fjarlægja þema</strong>. Allir sem hafa ekki valið þema fara aftur í Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Notaðu eigið lén fyrir teymið",
+    "text": [
+      "Þú getur beint léni sem þú átt á eitt teymi. Þegar það er opnað fer fólk á venjulegu vefslóð teymisins, sem heldur áfram að virka."
+    ],
+    "steps": [
+      "Skiptu yfir í teymið. Opnaðu <strong>Stjórnun</strong> → <strong>Fyrirtækjalausnir</strong>, eða <strong>Fyrirtæki</strong> → <strong>Prófíll</strong> → <strong>Sérsníðað lén fyrir þetta teymi</strong>.",
+      "Sláðu inn lénið án samskiptareglu, gáttar eða slóðar, og ýttu á <strong>Vista lén</strong>.",
+      "Hjá léninu þínu, bættu við CNAME- og TXT-færslunum sem Nessie sýnir. Notaðu DNS-only-stillingu. Fyrir rótarlén, notaðu flattened CNAME eða ALIAS.",
+      "Ýttu á <strong>Prófa DNS</strong>. Þegar báðar færslurnar eru réttar segir síðan <strong>Báðar DNS-færslurnar eru réttar.</strong> og sýnir tengda vefslóð."
+    ],
+    "after": [
+      "Breytingar á DNS geta tekið tíma að ná til allra leysa. Ef próf mistekst segir síðan hvaða færslu eigi að laga. Til að hætta að nota lénið þitt, ýttu á <strong>Aftengja lén</strong>.",
+      "Aðeins eigendur og stjórnendur stofnunar á Nessie með UnlikeOtherAI-innskráningu sjá þessa síðu. Ef þar stendur að sérsniðin lén séu ekki stillt, býður Nessie þitt þau ekki."
+    ]
+  },
+  "delete": {
+    "title": "Eyddu teymi",
+    "text": [
+      "Þegar teymi er eytt er það sett í skjalasafn og greiðslur þess hætta. Allir missa aðgang, þar á meðal tengdar tölvur og forrit sem eru skráð inn sem fólk. Það setur líka teymið í skjalasafn í UnlikeOtherAI og í öllum forritum sem tengjast því.",
+      "Ekkert er eytt. Teymið er merkt til endanlegrar eyðingar og sú eyðing er í bið."
+    ],
+    "steps": [
+      "Skiptu yfir í teymið sem þú vilt eyða.",
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Ítarlegt</strong> og veldu <strong>Hættusvæði</strong>.",
+      "Ýttu á <strong>Eyða teymi</strong>, síðan á <strong>Já, halda áfram</strong>.",
+      "Lestu seinni spurninguna og ýttu á <strong>Já, eyða teymi</strong>. Til að stoppa við hvora spurninguna sem er, ýttu á <strong>Halda teymi</strong>."
+    ],
+    "after": [
+      "Aðeins eigandi eða stjórnandi stofnunar sem er skráður inn með UnlikeOtherAI getur gert þetta. Stjórnendur teymisins sjálfs geta opnað <strong>Hættusvæði</strong> en geta ekki eytt teyminu."
+    ]
+  },
+  "archived": {
+    "title": "Eftir að teymi hefur verið sett í skjalasafn",
+    "text": [
+      "Nessie sýnir <strong>Set í skjalasafn</strong> og síðan heiti teymisins meðan greiðslur þess hætta. Þetta getur tekið nokkrar mínútur. Síðan staðfestir að teymið sé komið í skjalasafn, að öllum hafi verið skráð út og að greiðslum sé hætt. Ýttu á <strong>Halda áfram til innskráningar</strong>.",
+      "Ef þú sérð <strong>Skjalasafn ekki staðfest</strong>, geta greiðslur og aðgangur verið enn virk. Athugaðu tenginguna þína og ýttu á <strong>Reyna aftur</strong>. <strong>Fara án staðfestingar</strong> fer með þig í innskráningu án þessarar staðfestingar.",
+      "Önnur teymi og áskriftir á vegum stofnunarinnar hafa ekki áhrif. Greiðslur sem þegar hafa verið gerðar, stöður og lagaleg gögn eru geymd."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Fyrirtæki",
+        "meaning": "Fyrirtækið þitt eða hópurinn þinn. Það heldur utan um teymin, fólkið og greiðslurnar."
+      },
+      {
+        "term": "Teymi",
+        "meaning": "Aðskilið vinnusvæði með eigin verkefnum, samtölum og umboðsmönnum."
+      },
+      {
+        "term": "Verkefni",
+        "meaning": "Verk innan eins teymis."
+      },
+      {
+        "term": "Fyrir alla stofnunina",
+        "meaning": "Teymi sem allir í stofnuninni eru í, þar á meðal fólk sem bætist við síðar."
+      },
+      {
+        "term": "Sett af fyrirtæki, læst af fyrirtæki",
+        "meaning": "Á <strong>Breytingar</strong>: hvaðan gildi kemur, og hvort teymið getur breytt því."
+      }
+    ]
+  }
+}

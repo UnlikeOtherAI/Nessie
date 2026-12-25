@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú skipuleggur vormatseðil kaffihússins á borði: verkefni, borð, þrjá verkmiða, og einn af þeim verkmiðum er kláraður af umboðsmanni."
+    ],
+    "items": [
+      "Þú þarft að vera eigandi eða stjórnandi stofnunar (sjá <roles>Aðgangsstig</roles>), því aðeins þau geta veitt umboðsmanni verkfærin fyrir verkmiða og regluna sem ræsir hann.",
+      "Þú þarft einkaumboðsmann sem þú átt, með völdu líkani. Sjá <firstAgent>Búðu til fyrsta umboðsmanninn þinn</firstAgent> og, fyrir muninn á einkamálum og sameiginlegum, <sharing>Hver getur notað hann og hver getur breytt honum</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Búðu til verkefnið og borðið þess",
+    "steps": [
+      "Undir <strong>Verkefni</strong> velurðu <strong>Nýtt verkefni</strong>. Glugginn <strong>Búðu til verkefni</strong> opnast.",
+      "Skrifaðu <strong>Vormatseðill</strong> í <strong>Heiti</strong> og veldu <strong>Búa til verkefni</strong>. Verkefnið opnast með einu borði þegar til staðar, <strong>Aðalborð</strong>.",
+      "Í listanum <strong>Verkefni</strong>, undir <strong>Vormatseðill</strong>, velurðu <strong>Nýtt borð</strong>, plúshnappinn við hliðina á <strong>Borð</strong>. Glugginn <strong>Nýtt borð</strong> opnast.",
+      "Skrifaðu <strong>Matseðilskynning</strong> í <strong>Heiti</strong>, hafðu <strong>Start with the default columns</strong> og veldu <strong>Búa til borð</strong>. Nýja borðið opnast með dálkunum <strong>Á að gera</strong>, <strong>Í vinnslu</strong>, <strong>Yfirferð</strong> og <strong>Lokið</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Bættu við þremur verkmiðum og færðu einn",
+    "steps": [
+      "Á <strong>Matseðilskynning</strong> velurðu <strong>Nýtt verkefni</strong>, skrifar <strong>Leggja til þrjá vorrétti</strong> í <strong>Titil</strong> og velur <strong>Búa til verkefni</strong>. Verkmiðinn birtist í <strong>Á að gera</strong>.",
+      "Bættu við tveimur til á sama hátt, með titlunum <strong>Verðleggja nýju réttina</strong> og <strong>Print the menu cards</strong>. <strong>Á að gera</strong> heldur nú þremur spjöldum.",
+      "Dragðu spjaldið <strong>Verðleggja nýju réttina</strong> yfir í <strong>Í vinnslu</strong>. Það situr þar og staða þess er nú sú sem fylgir þeim dálki."
+    ],
+    "after": [
+      "Sjá <columns>Dálkar</columns> til að sjá hvað dálkur stendur fyrir."
+    ]
+  },
+  "agent": {
+    "title": "3. Settu umboðsmanninn upp til að vinna verkmiða",
+    "text": [
+      "Umboðsmaður byrjar ekki á verkmiða fyrr en hann hefur verkfærin til að nota hann og reglu sem segir að byrja."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Mine</strong>, veldu umboðsmanninn þinn og síðan <strong>Ítarlegt</strong> → <strong>Aðgangur</strong>. Undir <strong>Verkfæri og forrit</strong>, í <strong>Verkefni og verkmiðar</strong>, kveikir þú á <strong>Read Ticket</strong>, <strong>Skrifa athugasemd við verkmiða</strong> og <strong>Færa verkmiða</strong>. Hver rofi vistast um leið og þú ýtir á hann.",
+      "Veldu flipann <strong>Kveikjur</strong>, síðan <strong>Bæta við kveikju sjálfur</strong>. Í <strong>Trigger name</strong> skrifarðu <strong>Spring menu tickets</strong> og velur kveikjutegundina <strong>Breyting á verkmiða</strong>. Eyðublaðið sýnir stillingar verkmiðans.",
+      "Veldu <strong>Vormatseðill</strong> undir <strong>Vinnuverkefni</strong> og <strong>Matseðilskynning</strong> undir <strong>Tafla</strong>. Undir <strong>Fyrirmæli vinnuflæðis</strong> skrifarðu: <em>Read the ticket. Add a comment with three spring dish ideas, one line each. Then move the ticket to Review.</em> Veldu <strong>Búa til kveikju</strong>. Kveikjan birtist á flipanum <strong>Kveikjur</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Afhentu umboðsmanninum verkmiðann",
+    "steps": [
+      "Farðu aftur í <strong>Verkefni</strong> → <strong>Vormatseðill</strong> → <strong>Matseðilskynning</strong> og opnaðu <strong>Leggja til þrjá vorrétti</strong>. Undir <strong>Assignee</strong> velurðu umboðsmanninn þinn. Valið vistast strax og verkið hefst.",
+      "Á sama verkmiða velurðu <strong>Opna vinnuþráðinn</strong>. Þú sérð umboðsmanninn vinna, og hann birtir framvinduna þar."
+    ],
+    "after": [
+      "Spjaldið <strong>Vinna hafin</strong> birtist líka í samtalinu þínu við umboðsmanninn, undir <strong>Í gangi</strong>. Sjá <started>Þegar umboðsmaður byrjar á verkmiðanum þínum</started>."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Verkmiðinn er með nýja athugasemd með þremur réttahugmyndum, og spjald hans er í <strong>Yfirferð</strong>. Ef það er ekki svo:"
+    ],
+    "items": [
+      "Verkmiðinn segir <strong>No trigger was configured for this assignment.</strong> Reglan vantar, eða hún nefnir annað borð. Athugaðu <strong>Vinnuverkefni</strong> og <strong>Tafla</strong> á kveikjunni og veldu síðan umboðsmanninn aftur undir <strong>Assignee</strong>. Sjá <trigger>Byrjaðu vinnu út frá verkmiða</trigger>.",
+      "Umboðsmaðurinn keyrði en bætti engri athugasemd við eða færði ekki spjaldið. Athugaðu þrjá verkfærarofana í skrefi 3; sjá <access>Veldu hvað hann má nota</access>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<trigger>Byrjaðu vinnu út frá verkmiða</trigger>: byrjaðu vinnu þegar verkmiði fer í dálk, og veldu hvað klárar hann.",
+      "<projectCreate>Búðu til verkefni</projectCreate>: sýnileiki, meðlimir og stillingar.",
+      "<knowledge>Settu skjölin þín þar sem teymið og umboðsmenn geta notað þau</knowledge>.",
+      "<coding>Láttu umboðsmann skrifa kóða fyrir verkmiða</coding>."
+    ]
+  }
+}

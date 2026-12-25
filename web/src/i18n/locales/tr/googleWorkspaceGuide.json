@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Google hesabınızı bağlayın; konuştuğunuz ajanlar sizin adınıza Gmail, Google Takvim, Meet, Kişiler, Drive, Docs, Sheets ve Slides ile çalışabilir: bir e-posta bulup yanıt taslağı yazabilir, ne zaman boş olduğunuzu kontrol edebilir, Drive'daki bir dosyayı okuyabilir veya bir spreadsheet'e satır ekleyebilir. Her izni siz seçersiniz. E-posta göndermek ve bir belgeyi ya da spreadsheet'i değiştirmek onayınızı bekler."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Ayarlarınız</strong> → <strong>Google</strong>: bir hesap bağlayın, ajanların neler yapabileceğini seçin ve her hesabı açın.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Takvim</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> veya <strong>Google Slides</strong> → <strong>Bağla</strong>, ardından <strong>Google hizmetlerini yönet</strong>. Aynı sayfayı açar.",
+      "Bir konuşmada: bir ajan bir hesaba veya vermediğiniz bir izne ihtiyaç duyduğunda, <strong>Google hesabı gerekli</strong> ya da <strong>İzin gerekli</strong> başlıklı bir kart sizi oraya götürür; kartta <strong>Google'ı bağla</strong> veya <strong>Google hizmetlerini yönet</strong> bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Google oturum açması Nessie'nizde kurulmuş olmalıdır. Sayfa Google'ın kullanılamadığını söylüyorsa, bunu yönetene sorun.",
+      "Kendi Google hesabınızı kullanın. Bir Google Workspace kuruluşunda, yöneticiniz verebileceğiniz izinleri sınırlayabilir.",
+      "<strong>Not available yet</strong> işaretli bir izin Nessie'nizde henüz etkinleştirilmemiştir. Bunu yöneten kişinin etkinleştirmesi gerekir, aksi halde kimse veremez. Drive, Docs, Sheets ve Slides varsayılan olarak etkin değildir.",
+      "Kişisel Asistanınız, bir izni verdiğiniz anda Google'ı kullanabilir. Diğer her ajanın da sayfasındaki <strong>Erişim</strong> altında Google araçlarının açık olması gerekir."
+    ]
+  },
+  "connect": {
+    "title": "Hesabınızı bağlayın",
+    "steps": [
+      "<strong>Ayarlarınız</strong> → <strong>Google</strong>'ı açın. Listede zaten bir hesap varsa ve başka bir hesap eklemek istiyorsanız <strong>Google'ı bağla</strong>'yı seçin.",
+      "Her izin açık başlar. İstemediklerinizi kapatın.",
+      "<strong>Grant selected permissions</strong> seçeneğini seçin veya kullanılabilen tüm izinler için <strong>Grant all permissions</strong>'ı seçin.",
+      "Google'ın onay ekranında kabul edin. Nessie'ye geri dönersiniz ve hesabınız listelenir."
+    ],
+    "after": [
+      "Erişimi daha sonra değiştirmek için hesabı açın. <strong>Permissions</strong> altında, Google'dan bir izin istemek için <strong>Grant</strong>'ı, ya da bağlantıyı kesmeden Nessie'de birini kapatmak için <strong>Block</strong>'u seçin."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Gmail'inizi hangi ajanların kullanabileceğini seçin",
+    "text": [
+      "Gmail'in, izinlerinize ek olarak kendi ajan listesi vardır. Kişisel Asistanınız, bağlandığınızda izinlidir."
+    ],
+    "steps": [
+      "<strong>Ayarlarınız</strong> → <strong>Google</strong>'ı açın, ardından hesabınızı açın.",
+      "<strong>Erişimi olan ajanlar</strong> altında, bu posta kutusunu kullanabilecek her ajanı açın. Ajanın Gmail araçlarının da açık olması gerekir."
+    ],
+    "after": [
+      "Takvim, Meet, Kişiler, Drive, Docs, Sheets ve Slides için liste yoktur: Google araçları açık olan bir ajan bunları konuşmalarınızda kullanabilir."
+    ]
+  },
+  "products": {
+    "title": "Ajanlar her üründe neler yapabilir",
+    "items": [
+      "<strong>Gmail</strong>: e-postanızda arama yapabilir, iletileri, konuşmaları ve ekleri okuyabilir, bir eki Nessie'ye kaydedebilir, taslakları yazıp düzenleyebilir, onayladığınızda gönderebilir ve bir konuşmaya etiket koyabilir, arşivleyebilir, okundu olarak işaretleyebilir veya çöp kutusuna taşıyabilir.",
+      "<strong>Google Takvim</strong>: takvimlerinizi listeleyebilir, etkinlikleri okuyabilir, ne zaman meşgul olduğunuzu görebilir, etkinlik oluşturabilir, değiştirebilir ve iptal edebilir ve davetlere yanıt verebilir.",
+      "<strong>Google Meet</strong>: bir arama için veya bir takvim etkinliği için Meet bağlantısı oluşturabilir. Bkz. <calls>Aramalar</calls>.",
+      "<strong>Kişiler</strong>: bahsettiğiniz bir adı, kişilerinizde ve kuruluşunuzun rehberinde arayarak e-posta adresini bulabilir.",
+      "<strong>Google Drive</strong>: dosyalarınızda arama yapabilir, ayrıntılarını görebilir, metinlerini okuyabilir ve bir dosyanın kopyasını Nessie'ye kaydedebilir. Drive'da hiçbir şey değiştirilmez, taşınmaz, paylaşılmaz veya silinmez.",
+      "<strong>Google Docs</strong>: bir belgeyi okuyabilir, yeni bir tane oluşturabilir ve içine metin ekleyebilir.",
+      "<strong>Google Sheets</strong>: hücreleri ve sekmeleri okuyabilir, satır ekleyebilir ve bir aralıktaki değerleri değiştirebilir.",
+      "<strong>Google Slides</strong>: bir sunumun metnini ve konuşmacı notlarını okuyabilir."
+    ],
+    "after": [
+      "<strong>Read your email</strong> izni verildiğinde, Gmail'inizi Nessie içinde kendiniz de okuyabilirsiniz: hesabın sayfasında <strong>Open mail</strong>'ı seçin."
+    ]
+  },
+  "approvals": {
+    "title": "Onayınızı neyin beklediği",
+    "items": [
+      "Bir e-posta göndermek her zaman sizi bekler. Bunu kapatan bir ayar yoktur.",
+      "Bir belge oluşturmak, içine metin eklemek, satır eklemek ve hücreleri değiştirmek her biri sizi bekler. Kart tam metni veya hücreleri gösterir ve onaylamak tam olarak onu yazar.",
+      "Misafirli bir takvim etkinliği oluşturmak, bir etkinliğin misafir listesini değiştirmek ve bir etkinliği iptal etmek sizi bekler.",
+      "Misafirsiz bir etkinlik, misafir listesine dokunmayan bir etkinlik değişikliği ve bir davete verdiğiniz yanıt beklemez. Google yine de değişikliği misafirlere bildirebilir.",
+      "E-postayı taslaklama ve düzenleme, bir Meet bağlantısı oluşturma ve bir dosyayı Nessie'ye kaydetme beklemez."
+    ],
+    "after": [
+      "Bir ajanın sormadan sizin için takvim değişikliği yapmasına izin vermek için hesabınızı açın ve <strong>Takvim yardımı</strong> → <strong>Bir ajanın takvim işlemlerini yürütmesine izin ver…</strong> seçeneğini kullanın. <strong>Act whenever I ask, without confirming</strong> veya <strong>Decide within a note I write</strong> seçeneğini seçin ve neye karar verebileceğini yazın. Bu, sizin yaptığınız istekleri kapsar; hiçbir zaman zamanlamaları veya otomasyonları ve hiçbir zaman e-posta göndermeyi kapsamaz."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Verildi",
+        "meaning": "Google buna izin verir ve ajanlar bunu kullanabilir."
+      },
+      {
+        "term": "Burada engellendi",
+        "meaning": "Google buna izin verir, ama siz bunu Nessie'de kapattınız. Google tek bir izni geri alamaz; bu yüzden onu Google'dan kaldırmak için hesabın bağlantısını kesin."
+      },
+      {
+        "term": "Google'da reddedildi",
+        "meaning": "Nessie bunu istedi, ama Google'ın ekranında izin vermediniz. <strong>Ask again</strong>'i, yani yeniden sor seçeneğini seçin."
+      },
+      {
+        "term": "Henüz kullanılamıyor",
+        "meaning": "Nessie'nizi yöneten kişi bunu etkinleştirmemiş, bu yüzden verilemez."
+      },
+      {
+        "term": "Yeniden yetkilendirme gerekli",
+        "meaning": "Google kayıtlı oturum açmayı artık kabul etmiyor. Yeniden oturum açın."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Erişimi geri yükleyin veya Google hesaplarını değiştirin",
+    "items": [
+      "Hesabınız <strong>Yeniden yetkilendirme gerekli</strong> diyorsa, hesabı açın ve <strong>durum ve data</strong> altında <strong>Google'da yeniden oturum açın</strong> seçeneğini seçin.",
+      "<strong>Burada engellendi</strong> işaretli bir izin, başka bir Google oturum açmasından sonra da engelli kalır. Ajanların onu yeniden kullanmasına izin vermek için <strong>Unblock</strong>'u seçin.",
+      "Başka bir hesap eklemek için <strong>Ayarlarınız</strong> → <strong>Google</strong>'ı açın ve <strong>Google'ı bağla</strong>'yı seçin. Birden fazla hesabınız varsa ve ajan sorarsa, hangi adresi kullanacağını söyleyin.",
+      "Nessie'nin bir hesabı kullanmasını durdurmak için hesabı açın ve <strong>durum ve data</strong> altında <strong>Disconnect</strong>'i seçin. <strong>İçe aktarılan verileri sil (Delete imported data)</strong> ayrı bir işlemdir ve içe aktarılanları kaldırır."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Ajanlar yalnızca Google hesabınızın açabildiği şeyleri görür. Siz istediğinizde veya kendiniz kurduğunuz bir programa göre kullanırlar; okudukları şey yalnızca size gösterilir.",
+      "Bağlantı, onu yaptığınız takımda size aittir. Başka bir takımda yeniden bağlanın.",
+      "Bir ajan 20 MB'a kadar olan dosyaları metin olarak okur. Daha büyük bir dosya veya bir resim yalnızca ayrıntılarını verir. Nessie'ye kaydedilen bir kopya 25 MB'a kadar olabilir; kaydedilen bir e-posta eki de öyle.",
+      "Bir spreadsheet'teki tek değişiklik 500 satır, 2,000 hücre ve 20,000 karakterle sınırlıdır. Bir belgeye yapılan tek ekleme 20,000 karakterle sınırlıdır.",
+      "Bir görev üzerinde çalışan ajanlar Drive, Docs, Sheets veya Slides'ınızı kullanamaz."
+    ]
+  }
+}

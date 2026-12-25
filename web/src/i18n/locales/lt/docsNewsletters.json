@@ -21,7 +21,7 @@
       "Komandos pašto dėžutė, iš kurios siųsti, prijungta skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Atsakymai grįžta į ją.",
       "Pasirinktos komandos kontaktų sąrašas. Žr. <lists>Kontaktai ir CRM</lists>. Prieš suplanuodami kampaniją patikrinkite, ar galite skaityti gavėjus ir siųsti iš pašto dėžutės.",
       "Jūsų pašto adresas skiltyje <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> › <strong>Siuntimas</strong>. Jis spausdinamas kiekvieno laiško poraštėje.",
-      "Siuntėjo adresus taip pat galite tvarkyti tiesiai iš naujienlaiškio nustatymų.",
+      "Siuntimo adresus taip pat galite tvarkyti skiltyje <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong>, dalyje <strong>Siunčiama</strong>.",
       "Jei nėra galimo siuntėjo, prijunkite pašto dėžutę juodraštyje arba prenumeratos formoje."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Eikite į <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Kampanijos</strong> ir paspauskite <strong>Nauja kampanija</strong>.",
       "Suteikite <strong>Pavadinimą</strong>, skirtą jūsų komandai, pasirinkite, kam <strong>Siųsti</strong>, ir skiltyje <strong>Pradėti nuo</strong> pasirinkite dizainą, išdėstymą, vieną iš savo šablonų ar ankstesnę kampaniją. Paspauskite <strong>Sukurti kampaniją</strong>.",
-      "Kampanijos puslapyje skiltyje <strong>Patikrinkite prieš siuntimą</strong> išvardyta, kas dar trūksta. Pasirinkite adresą <strong>Nuo</strong> ir parašykite <strong>Temą</strong> bei <strong>Peržiūros tekstą</strong>.",
+      "Kampanijos puslapyje dalyje <strong>Patikrinti prieš siunčiant</strong> išvardyta, kas dar reikalinga. Pasirinkite adresą <strong>Nuo</strong>, šalia jo įrašykite siuntėjo <strong>Pavadinimą</strong>, o taip pat parašykite <strong>Tema</strong> ir <strong>Peržiūros tekstas</strong>. <strong>Siųsti…</strong> lieka neprieinama, kol neįrašytas pavadinimas.",
       "Paspauskite <strong>Rašyti laišką</strong>. Atsidaro redaktorius.",
       "Pridėkite blokus iš sąrašo kairėje ir nustatykite šriftus bei spalvas skiltyje <strong>Laiško stilius</strong>. Jis išsaugomas dirbant. Paspauskite <strong>Atlikta</strong>, kad grįžtumėte.",
       "Paspauskite <strong>Siųsti bandymą į mano gautuosius</strong> ir perskaitykite jį taip, kaip jį skaitys gavėjas.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Priimkite žinutes kontaktų forma",
-    "steps": [
-      "Eikite į <strong>Kontaktai</strong> › <strong>Kontaktų formos</strong> ir paspauskite <strong>Nauja kontaktų forma</strong>.",
-      "Pasirinkite sąrašą, į kurį žmonės prisijungia, ir <strong>Kalbą</strong>, tada paspauskite <strong>Sukurti formą</strong>.",
-      "Skirtuke <strong>Forma</strong> nustatykite <strong>Laukus</strong> — el. paštą, vardą, telefoną, žinutę, pasirinkimus, žymimuosius langelius — ir skiltyje <strong>Pranešti šiai pašto dėžutei</strong> pasirinkite, kas gauna laišką apie kiekvieną žinutę.",
-      "Nukopijuokite kodą iš <strong>Pridėti į savo svetainę</strong> arba bendrinkite nuorodą."
-    ],
-    "after": [
-      "Kiekviena žinutė išsaugoma skirtuke <strong>Žinutės</strong>, o asmuo suderinamas su įrašu jūsų CRM arba įtraukiamas kaip naujas. Rinkodaros žymimasis langelis niekada nėra privalomas. Kas jį pažymi, gauna patvirtinimo laišką, o kampanijos pasiekia juos tik tada, kai jie patvirtina."
+    "text": [
+      "Kontaktų forma įdedama į jūsų svetainę arba veikia kaip nuoroda. Kiekviena žinutė išsaugoma, jos siuntėjas pridedamas prie jūsų CRM ir formos sąrašo, o komandos pašto dėžutė gali būti apie tai informuojama. Formas rasite skiltyje <strong>Klientai</strong> › <strong>Kontaktai</strong> › <strong>Kontaktų formos</strong>. <contactForms>Kontaktų formos</contactForms> paaiškina, kaip jas sukurti, įdėti į svetainę ir skaityti jų žinutes."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Bet kas komandoje gali rašyti ir siųsti jos sąrašams iš pašto dėžutės, iš kurios leidžiama siųsti.",
       "Jūsų paveikslėliai ateina iš vieno aplanko Dokumentuose, kurį pasirenkate skiltyje <strong>Nustatymai</strong> › <strong>Paveikslėliai</strong>. „Nessie“ stokiniams paveikslėliams aplankas nereikalingas.",
       "Mygtukai, nuorodos, poraštė ir tekstas spalvotoje juostoje ar kortelėje įgauna spalvą, kuri gerai matoma prieš tai, kas yra už jų, nebent pasirinkote spalvą patys.",
-      "Kad jūsų formose nebūtų robotų, pridėkite Cloudflare Turnstile ar hCaptcha skiltyje <strong>Nustatymai</strong> › <strong>Apsauga nuo šlamšto</strong>."
+      "Kad į savo formas įtrauktumėte roboto patikrą iš savo paslaugų teikėjo, žr. <strong>Apsauga nuo šlamšto</strong> skiltyje <strong>Nustatymai</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Nustatykite naujienlaiškio nustatymus",
+    "text": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong>. Nustatymai taikomi pasirinktai komandai. Pranešimai apie naujus prenumeratorius – jūsų pasirinkimas."
+    ],
+    "items": [
+      "<strong>Siunčiama</strong>: skiltyje <strong>Siuntimo adresai</strong> pamatysite komandos pašto dėžutes, iš kurių galite siųsti, arba prijunkite vieną. Įveskite savo <strong>Pašto adresas</strong>. Jis spausdinamas kiekvieno laiško poraštėje, kaip reikalauja įstatymai.",
+      "<strong>Paveikslėliai</strong>: paspauskite <strong>Pasirinkti aplanką</strong>, pasirinkite aplanką Dokumentuose ir paspauskite <strong>Naudoti šį aplanką</strong>. Įkėlimai iš kūrėjo taip pat ten keliauja.",
+      "<strong>Apsauga nuo šlamšto</strong>: formos jau turi įmontuotą apsaugą. Norėdami pridėti Cloudflare Turnstile ar hCaptcha, pasirinkite <strong>Iššūkio teikėjas</strong>, įveskite <strong>Svetainės raktas</strong> ir <strong>Slapto rakto pavadinimas</strong> iš savo paskyros ir paspauskite <strong>Išsaugoti apsaugą</strong>. Slaptas raktas daugiau nerodomas. Turnstile atveju į valdiklio serverių pavadinimus pridėkite kiekvieną svetainę, kurioje yra forma. Tada kiekvienoje registracijos formoje, kuri turi klausti, įjunkite <strong>Valdomas iššūkis</strong> skiltyje <strong>Apsauga</strong>."
+    ],
+    "after": [
+      "Laiške esanti atsisakymo nuoroda atveria puslapį, kuriame skaitytojas pasirenka <strong>Šis laiškų sąrašas</strong> arba visus jūsų komandos naujienlaiškius, gali nurodyti priežastį ir paspaudžia <strong>Atsisakyti prenumeratos</strong>. Tai įsigalioja iš karto. Puslapis tada siūlo <strong>Prenumeruoti dar kartą</strong>, jei tai buvo klaida."
     ]
   }
 }

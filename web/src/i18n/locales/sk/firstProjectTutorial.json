@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Naplánujete jarné menu kaviarne na nástenke: projekt, nástenku, tri tikety a jeden z nich vybaví agent."
+    ],
+    "items": [
+      "Musíte byť vlastník alebo správca organizácie (pozri <roles>Úrovne prístupu</roles>), pretože len oni môžu agentovi dať nástroje pre tikety a pravidlo, ktoré ho spustí.",
+      "Potrebujete súkromného agenta, ktorého vlastníte, s vybraným modelom. Pozri <firstAgent>Vytvorte svojho prvého agenta</firstAgent> a rozdiel medzi súkromným a zdieľaným agentom v <sharing>Kto ho môže používať a kto ho môže meniť</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Vytvorte projekt a jeho nástenku",
+    "steps": [
+      "V <strong>Projekty</strong> vyberte <strong>Nový projekt</strong>. Otvorí sa dialóg <strong>Vytvorte projekt</strong>.",
+      "Do poľa <strong>Názov</strong> napíšte <strong>Jarné menu</strong> a vyberte <strong>Vytvoriť projekt</strong>. Projekt sa otvorí s jednou nástenkou, <strong>Hlavnú nástenku</strong>.",
+      "V zozname <strong>Projekty</strong> pod <strong>Jarné menu</strong> vyberte <strong>Nová nástenka</strong>, tlačidlo plus vedľa <strong>Nástenky</strong>. Otvorí sa dialóg <strong>Nová nástenka</strong>.",
+      "Do poľa <strong>Názov</strong> napíšte <strong>Spustenie menu</strong>, nechajte <strong>Začať so štandardnými stĺpcami</strong> a vyberte <strong>Vytvoriť nástenku</strong>. Nová nástenka sa otvorí so stĺpcami <strong>Na spracovanie</strong>, <strong>Prebieha</strong>, <strong>Kontrola</strong> a <strong>Hotovo</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Pridajte tri tikety a presuňte jeden",
+    "steps": [
+      "Na <strong>Spustenie menu</strong> vyberte <strong>Nová úloha</strong>, do poľa <strong>Názov</strong> napíšte <strong>Navrhnúť tri jarné jedlá</strong> a vyberte <strong>Vytvoriť úlohu</strong>. Tiket sa objaví v <strong>Na spracovanie</strong>.",
+      "Rovnakým spôsobom pridajte ďalšie dva s názvami <strong>Ocenenie nových jedál</strong> a <strong>Vytlačiť karty s menu</strong>. <strong>Na spracovanie</strong> teraz obsahuje tri karty.",
+      "Presuňte kartu <strong>Ocenenie nových jedál</strong> do <strong>Prebieha</strong>. Zostane tam a jej stav je teraz stav tohto stĺpca."
+    ],
+    "after": [
+      "Čo ktorý stĺpec znamená, pozri v časti <columns>Stĺpce</columns>."
+    ]
+  },
+  "agent": {
+    "title": "3. Nastavte agenta na prácu s tiketmi",
+    "text": [
+      "Agent nezačne pracovať na tikete, kým nemá nástroje na jeho použitie a pravidlo, ktoré mu povie, aby začal."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moje</strong>, vyberte svojho agenta a potom <strong>Rozšírené</strong> → <strong>Prístup</strong>. Pod <strong>Nástroje a aplikácie</strong>, v časti <strong>Projekty a tikety</strong>, zapnite <strong>Čítať tiket</strong>, <strong>Komentovať tiket</strong> a <strong>Presunúť tiket</strong>. Každý prepínač sa uloží hneď, ako ho stlačíte.",
+      "Vyberte kartu <strong>Spúšťače</strong> a potom <strong>Pridať spúšťač sami</strong>. Do poľa <strong>Názov spúšťača</strong> napíšte <strong>Tikety jarného menu</strong> a vyberte typ spúšťača <strong>Zmena tiketu</strong>. Formulár zobrazí nastavenia tiketu.",
+      "Pod <strong>Pracovný projekt</strong> vyberte <strong>Jarné menu</strong> a pod <strong>Tabuľa</strong> vyberte <strong>Spustenie menu</strong>. Do poľa <strong>Pokyny pracovného postupu</strong> napíšte: <em>Prečítajte tiket. Pridajte komentár s tromi nápadmi na jarné jedlá, po jednom na riadok. Potom presuňte tiket do Kontrola.</em> Vyberte <strong>Vytvoriť spúšťač</strong>. Spúšťač sa zobrazí na karte <strong>Spúšťače</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Odovzdajte tiket agentovi",
+    "steps": [
+      "Vráťte sa do <strong>Projekty</strong> → <strong>Jarné menu</strong> → <strong>Spustenie menu</strong> a otvorte <strong>Navrhnúť tri jarné jedlá</strong>. Pod <strong>Zodpovedný</strong> vyberte svojho agenta. Výber sa uloží hneď a práca sa spustí.",
+      "V tom istom tikete vyberte <strong>Otvoriť vlákno práce</strong>. Uvidíte agenta pri práci a on tam uverejňuje svoj postup."
+    ],
+    "after": [
+      "Karta <strong>Práca začatá</strong> sa tiež objaví vo vašej konverzácii s agentom, pod <strong>Prebiehajúce</strong>. Pozri <started>Keď agent začne pracovať na vašom tikete</started>."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Tiket má nový komentár s tromi nápadmi na jedlá a jeho karta je v <strong>Kontrola</strong>. Ak nie je:"
+    ],
+    "items": [
+      "Tiket hovorí <strong>Pre toto priradenie nebolo nastavené žiadne spustenie.</strong> Pravidlo chýba alebo uvádza iný projekt. Skontrolujte <strong>Pracovný projekt</strong> a <strong>Tabuľa</strong> v spúšťači a potom znova vyberte agenta pod <strong>Zodpovedný</strong>. Pozri <trigger>Spustenie práce z tiketu</trigger>.",
+      "Agent bežal, ale nepridal komentár alebo nepresunul kartu. Skontrolujte tri prepínače nástrojov z kroku 3; pozri <access>Vyberte, čo môže používať</access>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<trigger>Spustenie práce z tiketu</trigger>: začnite prácu, keď tiket vstúpi do stĺpca, a vyberte, čo ju ukončí.",
+      "<projectCreate>Vytvorte projekt</projectCreate>: viditeľnosť, členovia a nastavenia.",
+      "<knowledge>Uložte svoje dokumenty tam, kde ich tím a agenti môžu používať</knowledge>.",
+      "<coding>Nechajte agenta napísať kód pre tiket</coding>."
+    ]
+  }
+}

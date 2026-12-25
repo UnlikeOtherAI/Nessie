@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Ievietojiet sava tīmekļa vietnē tērzēšanas burbuli, ļaujiet aģentam atbildēt apmeklētājam no jūsu pašu piezīmēm un pēc tam pārņemiet sarunu un atbildiet pats. Jums būs viens darbojošs kanāls, kura ziņojumi nonāk Klientu iesūtnē. Piemērs ir kafejnīca Juniper Café."
+    ],
+    "items": [
+      "Tīmekļa vietne, ko varat rediģēt, vai kāds, kas tajā var ielīmēt vienu koda rindiņu.",
+      "Vieta sadaļā Dokumenti ar <strong>Redzamību</strong> iestatītu uz <strong>Organizācija</strong>, kurā ir publicēta lapa ar jūsu darba laiku. Skatiet <space>Izveidot vietu</space> un <publish>Rakstīt un publicēt</publish>.",
+      "Jebkurš komandas dalībnieks var veikt pārējos šos soļus."
+    ]
+  },
+  "create": {
+    "title": "1. Izveidojiet tērzēšanu",
+    "steps": [
+      "Atveriet <strong>Klienti</strong> un blakus <strong>Iesūtne</strong> nospiediet <strong>+</strong>. Atveras dialogs <strong>Pievienot kanālu</strong>.",
+      "Sadaļā <strong>Tērzēšana vietnē</strong> nospiediet <strong>Pievienot tērzēšanu vietnē</strong>. Īsa forma aizstāj kanālu sarakstu.",
+      "Nosauciet to <strong>Juniper Café website</strong>, zem <strong>Kurai vietnei tas ir paredzēts?</strong> ievadiet savas vietnes adresi un nospiediet <strong>Izveidot</strong>. Ierakstiet adresi tieši tā, kā to redz apmeklētāji, bez https://, jo www.juniper.example un juniper.example tiek skaitītas kā divas vietnes. Atveras tērzēšanas dizaina lapa ar priekšskatījumu."
+    ]
+  },
+  "agent": {
+    "title": "2. Ļaujiet aģentam atbildēt",
+    "text": [
+      "Nessie ir iebūvēts atbalsta aģents. Tas atbild tikai no mapēm, ko jūs tam dodat, un nodod sarunu jūsu komandai, ja atbildes tajās nav."
+    ],
+    "steps": [
+      "Sadaļā <strong>Kas atbild</strong> nospiediet <strong>Ļaut Atbalstam atbildēt automātiski</strong>. Atbalsts parādās sadaļā <strong>Aģenti</strong> ar lomu <strong>Atbild automātiski</strong>.",
+      "Sadaļā <strong>Atbildes no šīm mapēm</strong> zem <strong>Pievienot mapi</strong> izvēlieties savu vietu. Tās nosaukums parādās virs saraksta."
+    ]
+  },
+  "install": {
+    "title": "3. Ievietojiet to savā tīmekļa vietnē",
+    "steps": [
+      "Sadaļā <strong>Ievietojiet to savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindiņu savā vietnē tieši pirms beigu body tagu, pēc tam publicējiet vietni. To var izdarīt jebkurš, kas pārvalda vietni.",
+      "Atveriet savu tīmekļa vietni, noklikšķiniet uz tērzēšanas burbuļa un nosūtiet <strong>Vai jūs esat atvērti svētdienās?</strong>. Atbalsta atbilde parādās tērzēšanā, un dizaina lapas statuss mainās, norādot, ka tērzēšana ir aktīva jūsu vietnē."
+    ]
+  },
+  "answer": {
+    "title": "4. Atbildiet pats",
+    "steps": [
+      "Atveriet <strong>Klienti</strong> › <strong>Iesūtne</strong> › <strong>Nepiešķirtie</strong> un atveriet sarunu. Sarunas augšdaļā rindiņa norāda, ka automātiskās atbildes ir ieslēgtas.",
+      "Nospiediet <strong>Pārņemt</strong>. Aģents šajā sarunā vairs neatbild.",
+      "Sadaļā <strong>Atbildēt</strong> ierakstiet <strong>Jā, svētdienās esam atvērti no deviņiem līdz diviem.</strong> un nospiediet <strong>Sūtīt</strong>. Apmeklētājs redz jūsu ziņojumu tērzēšanā jūsu vietnē."
+    ],
+    "after": [
+      "Lai atdotu sarunu Atbalstam, nospiediet <strong>Atsākt automātiskās atbildes</strong>."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādāja",
+    "text": [
+      "Apmeklētāja jautājums, aģenta atbilde un jūsu atbilde visi ir vienā sarunā sadaļā <strong>Iesūtne</strong>. Ja kaut kas trūkst:"
+    ],
+    "items": [
+      "<strong>Tīmekļa vietnē nav burbuļa.</strong> Adresei sadaļā <strong>Glabājiet drošībā</strong> jāsakrīt ar vietni precīzi. Kad lapa tiek noraidīta, dizaina lapā tā ir nosaukta un ir poga to pievienot. <website>Ievietojiet tērzēšanu savā tīmekļa vietnē</website> ir sīkāk.",
+      "<strong>Atbalsts neatbild.</strong> Dizaina lapas statusā ir teikts, kad nav izvēlēta neviena mape vai neviens aģents neatbild. Pārbaudiet, vai lapa jūsu vietā ir publicēta, lai Nessie varētu to meklēt."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<services>Kas var atbildēt un ko aģenti drīkst darīt</services>",
+      "<inbox>Piešķirt, atrisināt un rakstīt sarunas</inbox>",
+      "<crm>Glabāt ierakstus par cilvēkiem, kas raksta</crm>",
+      "<outreach>Nosūtīt vienu ziņojumu kontaktu sarakstam</outreach>"
+    ]
+  }
+}

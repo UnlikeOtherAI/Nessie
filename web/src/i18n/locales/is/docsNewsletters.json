@@ -21,7 +21,7 @@
       "Sameiginlegt pósthólf teymisins til að senda úr, tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>. Svör fara aftur þangað.",
       "Tengiliðalisti í völdu teyminu þínu. Sjá <lists>tengiliði og CRM</lists>. Athugaðu að þú getir lesið viðtakendur og sent úr pósthólfinu áður en þú tímasetur herferð.",
       "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti.",
-      "Þú getur líka stjórnað netföngum sendenda beint í stillingum fréttabréfsins.",
+      "Þú getur líka stjórnað sendandanetföngum í <strong>Fréttabréf</strong> › <strong>Stillingar</strong>, undir <strong>Sendist</strong>.",
       "Ef enginn sendandi er tiltækur geturðu tengt pósthólf úr drögunum eða skráningareyðublaðinu."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Farðu í <strong>Viðskiptavinir</strong> › <strong>Fréttabréf</strong> › <strong>Herferðir</strong> og ýttu á <strong>Ný herferð</strong>.",
       "Gefðu henni <strong>Heiti</strong> fyrir teymið þitt, veldu hverjum á að <strong>Senda til</strong>, og undir <strong>Byrja frá</strong> veldu hönnun, útlit, eitt af þínum sniðmátum eða fyrri herferð. Ýttu á <strong>Búa til herferð</strong>.",
-      "Herferðarsíðan listar það sem enn vantar undir <strong>Athugaðu áður en sent er</strong>. Veldu <strong>Frá</strong>-netfangið og skrifaðu <strong>Efnislínuna</strong> og <strong>Forskoðunartextann</strong>.",
+      "Herferðarsíðan sýnir það sem enn vantar undir <strong>Athuga áður en sent er</strong>. Veldu <strong>Frá</strong>-netfangið, fylltu inn <strong>Heiti</strong> sendandans við hliðina á því, og skrifaðu <strong>Efni</strong> og <strong>Forskoðunartexti</strong>. <strong>Senda…</strong> er óvirkt þar til nafnið er komið inn.",
       "Ýttu á <strong>Skrifa tölvupóstinn</strong>. Smíðaritillinn opnast.",
       "Bættu við einingum úr listanum vinstra megin og stilltu leturgerðir og liti undir <strong>Stíll tölvupósts</strong>. Hann vistast jafnóðum. Ýttu á <strong>Lokið</strong> til að fara til baka.",
       "Ýttu á <strong>Senda prófun í pósthólfið mitt</strong> og lestu hann eins og móttakandi myndi gera.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Taktu við skilaboðum með tengiliðaeyðublaði",
-    "steps": [
-      "Farðu í <strong>Tengiliðir</strong> › <strong>Tengiliðaeyðublöð</strong> og ýttu á <strong>Nýtt tengiliðaeyðublað</strong>.",
-      "Veldu listann sem fólk skráir sig á og <strong>Tungumál</strong>, og ýttu síðan á <strong>Búa til eyðublað</strong>.",
-      "Á flipanum <strong>Eyðublað</strong> stillirðu <strong>Reitina</strong> — netfang, nafn, síma, skilaboð, valkosti, gátreiti — og undir <strong>Segja þessu pósthólfi</strong> velurðu hver fær tölvupóst fyrir hver skilaboð.",
-      "Afritaðu kóðann undir <strong>Bæta á vefsíðuna þína</strong>, eða deildu tenglinum."
-    ],
-    "after": [
-      "Hver skilaboð eru geymd á flipanum <strong>Skilaboð</strong>, og manneskjan er pöruð við skrá í CRM-kerfinu þínu eða bætt við sem ný skrá. Markaðsgátreiturinn er aldrei skylda. Sá sem hakar við hann fær staðfestingarpóst, og herferðir ná til hans fyrst eftir að hann staðfestir."
+    "text": [
+      "Tengiliðaeyðublað fer á vefsíðuna þína eða virkar sem tengill. Hvert skilaboð er geymt, sendandinn er bættur við CRM þitt og lista eyðublaðsins, og hægt er að senda tilkynningu á pósthólf teymisins. Eyðublöðin finnur þú undir <strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> › <strong>Tengiliðaeyðublöð</strong>. <contactForms>Tengiliðaeyðublöð</contactForms> útskýrir hvernig á að búa eitt til, bæta því á vefsíðuna þína og lesa skilaboðin."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Hver sem er í teyminu getur skrifað og sent á lista teymisins, úr pósthólfi sem viðkomandi má senda úr.",
       "Þínar myndir koma úr einni möppu í Skjölum, sem þú velur undir <strong>Stillingar</strong> › <strong>Myndir</strong>. Lagermyndir Nessie þurfa enga möppu.",
       "Hnappar, tenglar, fóturinn og texti á litaðri rönd eða spjaldi fá lit sem sést vel á því sem er á bak við þá, nema þú veljir lit sjálf/ur.",
-      "Til að stöðva vélmenni á eyðublöðunum þínum skaltu bæta við Cloudflare Turnstile eða hCaptcha undir <strong>Stillingar</strong> › <strong>Ruslpóstsvörn</strong>."
+      "Til að bæta vélmennaprófi frá þínum eigin þjónustuaðila við eyðublöðin, sjá <strong>Vörn gegn ruslpósti</strong> undir <strong>Stillingar</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Settu upp stillingar fréttabréfs",
+    "text": [
+      "Opnaðu <strong>Viðskiptavinir</strong> › <strong>Fréttabréf</strong> › <strong>Stillingar</strong>. Stillingarnar gilda fyrir valið teymi. Tilkynningar um nýja áskrifendur eru þitt eigið val."
+    ],
+    "items": [
+      "<strong>Sendist</strong>: undir <strong>Netföng til sendingar</strong> sérðu pósthólf teymisins sem þú getur sent úr, eða tengir eitt. Sláðu inn <strong>Póstfang</strong>. Það er prentað í fótinn á hverjum tölvupósti, eins og lögin krefjast.",
+      "<strong>Myndir</strong>: ýttu á <strong>Veldu möppu</strong>, veldu möppu í Skjölum og ýttu á <strong>Nota þessa möppu</strong>. Innhleðslur úr byggingartólinu fara þangað líka.",
+      "<strong>Vörn gegn ruslpósti</strong>: eyðublöð eru nú þegar með innbyggðri vörn. Til að bæta við Cloudflare Turnstile eða hCaptcha skaltu velja <strong>Áskorunarveita</strong>, slá inn <strong>Síðulykil</strong> og <strong>Leyndarlykil</strong> úr þínum eigin reikningi og ýta á <strong>Vista vörn</strong>. Leyndarlykillinn er aldrei sýndur aftur. Fyrir Turnstile skaltu bæta öllum síðum sem eyðublaðið fer á við hýsingarheiti græjunnar. Kveiktu síðan á <strong>Stýrð áskorun</strong> undir <strong>Vörn</strong> á hverju skráningareyðublaði sem á að biðja um hana."
+    ],
+    "after": [
+      "Afskráningartengillinn í tölvupósti opnar síðu þar sem lesandinn velur <strong>Þennan póstlista</strong> eða öll fréttabréf frá teyminu þínu, getur sagt af hverju og ýtir á <strong>Afskrá</strong>. Það tekur gildi strax. Síðan býður þá <strong>Skrá aftur</strong> ef þetta var mistök."
     ]
   }
 }

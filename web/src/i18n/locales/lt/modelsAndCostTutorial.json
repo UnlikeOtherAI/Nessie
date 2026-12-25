@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Nuspręsite, kiek DI kainuoja Juniper Studio, išgalvotoje dizaino studijoje. Pabaigoje du brangiausi modelių lygiai bus atviri tik administratoriams, vienas agentas veiks pasirinktu lygiu, žinosite, kas riboja išlaidas, ir žinosite, kur pamatyti, kiek kas buvo naudota.",
+      "Nessie neturi biudžeto, kuris sustabdytų darbą pagal jūsų nustatytą sumą. Kreditai mokami iš anksto, o darbas, kuriam jų reikia, sustoja, kai jie baigiasi."
+    ],
+    "items": [
+      "Jums priklauso organizacija arba esate vienas iš jos administratorių, ir tvarkote jos atsiskaitymus. Žr. <whoBills>Kas mato atsiskaitymus</whoBills>.",
+      "Organizacijai nustatyti atsiskaitymai. Žr. <setUp>Nustatyti atsiskaitymus</setUp>.",
+      "Vienas agentas, kuriame išbandysite lygį. Žr. <firstAgent>Sukurkite pirmąjį agentą ir duokite jam darbą</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Palyginkite, kiek kainuoja lygiai",
+    "steps": [
+      "Kairėje juostoje pasirinkite <strong>Administravimas</strong>, tada <strong>AI models</strong>. Raskite <strong>Lygiai, iš kurių žmonės renkasi</strong>, kur išvardyti lygiai nuo <strong>Žema</strong> iki <strong>Ultra</strong>.",
+      "Perskaitykite kiekvienos eilutės tekstą, kuriame parodyta, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį. Aukštesnis lygis nupirks jų mažiau."
+    ],
+    "after": [
+      "Skaičiai yra dabartinių modelių kainų įvertinimai, o ne pasiūlymas. Lygis, kuriame rodoma <strong>Čia nesiūloma.</strong>, negali būti pasirinktas, ir žemiau galite jį ignoruoti."
+    ]
+  },
+  "limit": {
+    "title": "2. Brangius lygius palikite tik administratoriams",
+    "steps": [
+      "<strong>Max</strong> eilutės pabaigoje, skiltyje <strong>Organizacija</strong>, pasirinkite <strong>Tik administratoriai</strong>.",
+      "Tą patį padarykite <strong>Ultra</strong> eilutėje. Kiekvienas pakeitimas išsaugomas, kai jį pasirenkate."
+    ],
+    "after": [
+      "Dabar agentui <strong>Max</strong> ar <strong>Ultra</strong> gali pasirinkti tik administratoriai. Visi, kurie anksčiau galėjo kalbėtis su agentu, vis dar gali."
+    ]
+  },
+  "agent": {
+    "title": "3. Pasirinkite lygį vienam agentui",
+    "steps": [
+      "Pasirinkite <strong>Administravimas</strong>, tada <strong>Agentai</strong>, ir paspauskite savo agentą. Jis atsidaro skirtuke <strong>Apie</strong>.",
+      "Skiltyje <strong>Modelis</strong> pasirinkite <strong>Vidutinė</strong>, tinkantį daugumai darbų. Pasirinkimas išsaugomas, ir agentas jį naudoja nuo kito paleidimo."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Nustatykite, kas riboja išlaidas",
+    "steps": [
+      "Pasirinkite <strong>Administravimas</strong>, tada <strong>Usage + Billing</strong>. Atsidaro <strong>Kreditai ir atsiskaitymai</strong>. Perskaitykite <strong>Kreditų likutis</strong>: tai, ką darbai gali panaudoti, kol sustos.",
+      "Perskaitykite eilutę po <strong>Pirkti kreditus</strong> ir <strong>Automatinis papildymas</strong>, kur nurodyta, ar automatinis papildymas įjungtas. Palikite jį išjungtą, kad niekas nepridėtų kreditų be jūsų žinios."
+    ],
+    "after": [
+      "Jei vėliau įjungsite automatinį papildymą, kiekvienoje pasirinktinoje parinktyje bus nurodyta, daugiausia kiek per mėnesį ji pridės."
+    ]
+  },
+  "usage": {
+    "title": "5. Raskite, kas buvo panaudota",
+    "steps": [
+      "Puslapyje <strong>Kreditai ir atsiskaitymai</strong> perskaitykite <strong>Sąskaita iki šiol</strong>, kad sužinotumėte šio laikotarpio mokesčius.",
+      "Paspauskite <strong>Peržiūrėti atsiskaitymų ciklus</strong>, tada ties mėnesiu – <strong>Peržiūrėti ciklą</strong>. <strong>Naudojimo mokesčiai</strong> išvardija, kas sunaudojo kreditus."
+    ],
+    "after": [
+      "Nauja organizacija dar gali neturėti ciklo. Tada puslapyje rodoma <strong>No billing cycles are available yet.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Puslapyje <strong>AI models</strong> eilutėse <strong>Max</strong> ir <strong>Ultra</strong> rodoma <strong>Tik administratoriai</strong>, o jūsų agento <strong>Modelis</strong> rodo <strong>Vidutinė</strong>."
+    ],
+    "items": [
+      "Negalite keisti, kas gali rinktis lygį: tik organizacijos savininkai ir administratoriai gali nustatyti stulpelį <strong>Organizacija</strong>. Žr. <access>Kas gali pasirinkti lygį</access>.",
+      "<strong>Pirkti kreditus</strong> ir <strong>Automatinis papildymas</strong> negalima paspausti, arba šis puslapis jums nerodomas: kreipkitės į asmenį, kuris tvarko atsiskaitymus. Žr. <whoBills>Kas mato atsiskaitymus</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<budgets>Kreditų biudžetai</budgets> paaiškina, ką rodo senesnis biudžetas ir kodėl jis darbo nesustabdo.",
+      "<topUp>Pirkite kreditus arba nustatykite automatinį papildymą</topUp>.",
+      "<levels>Modelių lygiai</levels> ir <thinking>Mąstymas</thinking> paaiškina, ką keičia kiekvienas pasirinkimas.",
+      "<ownModel>Paleiskite agentą modeliu savo kompiuteryje</ownModel>. Tai nenaudoja jūsų organizacijos kreditų."
+    ]
+  }
+}

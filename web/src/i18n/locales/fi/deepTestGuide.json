@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Mihin DeepTestiä käytetään",
+    "text": [
+      "DeepTest tarkistaa repositorion koodin tietoturvaheikkouksien varalta ja näyttää jokaisen heikkouden taustalla olevan koodin. Yhdistät repositorion, DeepTestin tekoälymallit lukevat sen, ja erillinen toinen tekoälyarvioija haastaa vakavat löydökset ennen kuin näet ne. DeepTest ei koskaan muuta koodiasi."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Valitse <strong>Dev</strong> ja sitten <strong>DeepTest</strong>.",
+      "Tietoturvaprojektit näkyvät myös <strong>Projektit</strong>-valikossa varoituskolmiolla merkittyinä. Lukko tarkoittaa sen sijaan, että henkilöllisyyttäsi ei ole vielä vahvistettu.",
+      "iPhonella ja Androidilla DeepTest on kohdassa <strong>Lisää</strong> ja sitten <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Luettelo ohjelmistosi heikoista kohdista on vaarallinen väärissä käsissä. DeepTest siksi tarkistaa, kuka sitä käyttää, ja organisaatiosi sopii, mihin sitä saa käyttää. Sinun täytyy olla kirjautunut sisään UnlikeOtherAI Authenticatorilla, ja DeepTest pitää olla asennettu Nessie-palvelimellesi.",
+      "Ennen kuin sinulla on käyttöoikeus, sivu tarjoaa <strong>Avaa esimerkkiraportti</strong>: valmiin arvioinnin kuvitteellisesta maksupalvelusta seitsemällä löydöksellä, jotta näet, millainen arviointi on."
+    ],
+    "steps": [
+      "Valitse <strong>Vahvista Stripella</strong> ja anna Stripelle kuva passistasi, ajokortistasi tai henkilökortistasi sekä selfie. Teet tämän kerran. Sivu kertoo, että Stripe tarkistaa asiakirjasi, ja päivittyy itsestään, kun tarkistus on valmis.",
+      "Jos tarkistus epäonnistuu, sivu kertoo syyn (kuvaa ei voitu lukea, selfie ei täsmännyt, asiakirja on vanhentunut tai tarkistus suljettiin ennen valmistumista). Valitse <strong>Yritä uudelleen Stripella</strong>.",
+      "Valitse <strong>Lue ja allekirjoita</strong> avataksesi sopimuksen. Yksi henkilö, jolla on siihen valtuudet, allekirjoittaa koko organisaation puolesta kerran. Sopimuksessa sanotaan, että organisaatio käyttää DeepTestiä vain ohjelmistoon, joka on sen omaa tai johon sillä on kirjallinen lupa testata.",
+      "Kirjoita <strong>Roolisi organisaatiossa</strong> organisaatiosi kohdalle, valitse molemmat ruudut ja paina <strong>Allekirjoita puolesta</strong> -painiketta, joka päättyy organisaatiosi nimeen.",
+      "Jos joku muu pitää allekirjoittaa, valitse <strong>Pyydä joku muu allekirjoittamaan</strong>, valitse henkilö ja paina <strong>Lähetä pyyntö</strong>. Nessie lähettää hänelle viestin linkillä. Hän vahvistaa henkilöllisyytensä, lukee sopimuksen ja allekirjoittaa."
+    ],
+    "after": [
+      "<strong>Lue sopimus</strong> avaa sen milloin tahansa. Kun henkilöllisyytesi on vahvistettu ja sopimus allekirjoitettu, voit aloittaa tietoturvaprojektin."
+    ]
+  },
+  "create": {
+    "title": "Luo tietoturvaprojekti",
+    "text": [
+      "Jokainen tietoturvaprojekti arvioi yhden repositorion. Projektin luominen on neljä vaihetta: repositorio, lupa, ihmiset ja valmis."
+    ],
+    "steps": [
+      "Valitse <strong>Uusi projekti</strong>. Uuden projektin ikkuna avautuu kohdasta <strong>Missä koodi on?</strong>",
+      "Pidä <strong>Toinen Git-palvelin</strong> valittuna. Se toimii minkä tahansa repositorion kanssa, johon pääset osoitteella ja tunnuksella, myös GitHubin ja GitLabin repositorioilla. GitHubin ja GitLabin valinnat kertovat, että tiliä ei ole yhdistetty.",
+      "Kirjoita <strong>Repositorion osoite</strong> (osoite, josta kloonaisit), <strong>Vain luku -käyttötunnus</strong>, joka voi lukea juuri tuon repositorion, ja <strong>Haara</strong>. Valitse <strong>Jatka</strong>.",
+      "Valitse ruutu, jossa sanotaan, että organisaatiosi omistaa repositorion tai on saanut sen omistajalta kirjallisen luvan testata sitä. Vahvistettu nimesi ja päivämäärä tallennetaan sen yhteyteen. Valitse <strong>Jatka</strong>.",
+      "Anna projektille <strong>Projektin nimi</strong>, lisää <strong>Ihmiset, jotka voivat avata sen</strong> ja valitse <strong>Luo projekti</strong>.",
+      "Valitse <strong>Avaa projekti</strong>."
+    ],
+    "after": [
+      "Projektin luominen yrittää myös aloittaa sen ensimmäisen arvioinnin. Jos projekti yhä sanoo <strong>Ei vielä arvioitu</strong>, valitse <strong>Aloita arviointi</strong>."
+    ]
+  },
+  "review": {
+    "title": "Seuraa arviointia",
+    "steps": [
+      "Avaa projekti. Ylhäällä oleva tila kertoo, missä arviointi on.",
+      "Kun arviointi on käynnissä, seuraa kohtaa <strong>Tarkistukset tehty</strong> nähdäksesi, kuinka pitkällä se on. Löydökset ilmestyvät alle, kun DeepTest vahvistaa ne.",
+      "Voit poistua sivulta. Arviointi jatkuu, ja suuren repositorion arviointi voi kestää tunteja.",
+      "Kun arviointi on valmis, valitse <strong>Tarkista uudelleen</strong> ajaaksesi toisen. Valitse <strong>Arvostelut</strong> nähdäksesi kaikki repositorion arvioinnit, milloin ne alkoivat, niiden tulokset ja montako löydöstä niissä oli."
+    ],
+    "after": [
+      "DeepTestin etusivulla on välilehti <strong>Projektit</strong>, joka listaa jokaisen tietoturvaprojektin viimeisimmän arvioinnin, kuinka suuri osa repositoriosta tarkistettiin ja avoimet löydökset."
+    ]
+  },
+  "findings": {
+    "title": "Lue löydökset",
+    "steps": [
+      "Avaa projekti ja valitse <strong>Löydökset</strong>. Jokaisella rivillä on vakavuus, löydös, DeepTestin varmuus ja sen tiketti.",
+      "Valitse löydös. Sivu alkaa siitä, mikä on vialla, sitten <strong>Missä</strong>, <strong>Löydetty</strong> ja <strong>Rikottu sääntö</strong>.",
+      "Lue <strong>Mitä DeepTest löysi</strong> ja <strong>Todisteet</strong>, eli koodi, johon löydös perustuu. Siinä kerrotaan, vastaako koodi arvioitua committia vai ei voitu verrata sitä siihen.",
+      "Lue <strong>Miksi tällä on merkitystä</strong> ja <strong>Miten korjata</strong>.",
+      "Tarkista <strong>Toinen mielipide</strong>. Korkeaa alemmilla löydöksillä ei lähetetä toiselle arvioijalle."
+    ],
+    "terms": [
+      {
+        "term": "Kriittinen",
+        "meaning": "Kuka tahansa voi käyttää sitä nyt päästäkseen dataan tai rahaan."
+      },
+      {
+        "term": "Korkea",
+        "meaning": "Vakava heikkous, jonka käyttämiseen tarvitaan jonkin verran pääsyä tai taitoa."
+      },
+      {
+        "term": "Keskitaso",
+        "meaning": "Rajoitettu vahinko tai vaikea saavuttaa."
+      },
+      {
+        "term": "Matala",
+        "meaning": "Heikentää suojausta avaamatta sisäänpääsyä."
+      },
+      {
+        "term": "Vahvistettu",
+        "meaning": "Koodi todistaa sen. Kriittisten ja korkeiden löydösten kohdalla toinen arvioija on myös samaa mieltä."
+      },
+      {
+        "term": "Todennäköinen",
+        "meaning": "Koodi viittaa siihen, mutta yhtä vaihetta ei voitu todistaa pelkästä koodista."
+      },
+      {
+        "term": "Tarvitsee sinun arviointisi",
+        "meaning": "DeepTest ei pystynyt päättämään. Järjestelmän tuntevan henkilön pitäisi katsoa sitä."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Muuta löydös tiketiksi",
+    "text": [
+      "Löydöksestä ei tule tikettiä, ennen kuin joku pyytää sitä."
+    ],
+    "steps": [
+      "Avaa löydös.",
+      "Valitse yläpalkista <strong>Tiketti</strong>. Nessie luo tiketin tietoturvaprojektin tauluun ja avaa taulun kyseisen tiketin kohdalta.",
+      "Myöhemmin valitse saman löydöksen kohdalta <strong>Avaa tiketti</strong> palataksesi siihen."
+    ],
+    "after": [
+      "Tiketti-sarakkeessa näkyy <strong>Tehtävä</strong>, <strong>Työn alla</strong> tai <strong>Korjattu, ei tarkistettu uudelleen</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Katso, mitä tarkistettiin",
+    "steps": [
+      "Avaa projekti ja valitse <strong>Mitä tarkistettiin</strong>.",
+      "Lue <strong>Tiedostot</strong>. <strong>Tarkistetut</strong> tiedostot ovat lähdekooditiedostoja, joihin jokainen sääntö sovellettiin. <strong>Luettu taustaksi</strong> kattaa asetukset, dokumentaation ja testit, ja <strong>Jätetty pois</strong> kattaa riippuvuudet, generoidun koodin, kuvat ja muut tiedostot, joissa ei ole arvioitavaa.",
+      "Lue <strong>Säännöt</strong>. Jokaisen säännön kohdalla näkyy tarkistetut, läpäisseet, epäonnistuneet ja ratkaisemattomat kohdat.",
+      "Lue <strong>Mitä tämä arvostelu ei voi kertoa</strong> ennen kuin pidät puhdasta tulosta todisteena."
+    ]
+  },
+  "people": {
+    "title": "Valitse, kuka voi avata projektin",
+    "steps": [
+      "Avaa projekti ja paina <strong>Jäsenet</strong>-painiketta, joka näyttää, montako jäsentä on.",
+      "Lisätäksesi jonkun, etsi hänet kohdasta <strong>Ihmiset, jotka voivat avata sen</strong> ja valitse <strong>Lisää projektiin</strong>.",
+      "Poistaaksesi jonkun, valitse <strong>Poista projektista</strong> hänen nimensä vierestä. Projektissa on oltava vähintään yksi henkilö."
+    ],
+    "after": [
+      "Jokainen lisätty henkilö vahvistaa henkilöllisyytensä ennen kuin projekti aukeaa hänelle. Projektiin lisätty henkilö, joka ei ole vahvistettu, näkee vain sivun, joka pyytää vahvistamaan henkilöllisyyden.",
+      "Kohta <strong>Käyttöoikeudet</strong> DeepTestin etusivulla näyttää allekirjoitetun sopimuksen, oman henkilöllisyytesi ja jokaisen tietoturvaprojektin henkilön sekä sen, onko hän vahvistettu."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Ei vielä arvioitu",
+        "meaning": "Projektin repositoriolle ei ole vielä ajettu arviointia."
+      },
+      {
+        "term": "Valmistellaan",
+        "meaning": "DeepTest hakee repositorion ja selvittää, mitä tarkistetaan."
+      },
+      {
+        "term": "Arvioidaan",
+        "meaning": "Arviointi on käynnissä."
+      },
+      {
+        "term": "Päättynyt",
+        "meaning": "Viimeisin arviointi on valmis."
+      },
+      {
+        "term": "Tarvitsee sinua",
+        "meaning": "Arviointi pysähtyi ja tarvitsee sinulta jotain, esimerkiksi uutta pääsyä repositorioon."
+      },
+      {
+        "term": "Pysäytetty",
+        "meaning": "Arviointi pysäytettiin."
+      },
+      {
+        "term": "Epäonnistui",
+        "meaning": "Arviointi ei valmistunut."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "DeepTest vain lukee repositorion. Se ei koskaan työnnä, avaa pull requesteja eikä muuta asetuksia. Luettu koodi lähetetään sopimuksessa nimettyjen tekoälypalveluntarjoajien palvelimille, eikä se lähetä mitään omille palvelimillesi, ellei organisaatiosi allekirjoita erillistä testaamislupaa.",
+      "Nessie tallentaa käyttötunnuksen salattuna ja käyttää sitä vain koodin hakemiseen arviointeja varten.",
+      "Vain tietoturvaprojektin jäsenet näkevät sen löydökset, ja jokaisen täytyy olla vahvistettu. Projektin ulkopuoliset tiimin ja organisaation ylläpitäjät eivät näe niitä. Löydökset eivät koskaan näy haussa, kohdassa <strong>Kanavat</strong> tai muissa projekteissa.",
+      "Stripe säilyttää henkilöllisyystarkistuksen kuvat. Nessie saa vain tuloksen: vahvistetun nimesi ja päivämäärän.",
+      "Tietoturvaprojektit kuuluvat valittuun tiimiin. Vahvistettu henkilöllisyytesi ja allekirjoitettu sopimus koskevat koko organisaatiota."
+    ]
+  }
+}

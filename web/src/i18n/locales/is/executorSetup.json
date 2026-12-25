@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Skipanalína úr frumkóða",
     "heading": "macOS",
-    "body": "Krefst Apple silicon og macOS 15 eða nýrra. Opnaðu DMG-skrána, dragðu Nessie Computer í Applications og opnaðu forritið. Leyfðu hjálparþjónustunni að keyra í bakgrunni í kerfisstillingum þegar beðið er um það."
+    "body": "Krefst Apple-kísils og macOS 15 eða nýrra. Opnaðu DMG-skrána, dragðu Nessie Computer í Forrit og opnaðu það. Leyfðu bakgrunnshjálparanum í Kerfisstillingum þegar beðið er um það. Forritið styður ekki Intel-Mac-tölvur. Á Intel-Mac með macOS 12 eða nýrra geturðu byggt skipanalínuna úr frumkóða með tenglinum hér að neðan; vinna sem þarf sýndarvél með sandkassa verður að fara fram á annarri tölvu."
   },
   "windows": {
     "heading": "Nessie Computer fyrir Windows",
@@ -27,7 +27,7 @@
       "Sláðu inn kóðann og veldu <strong>Continue</strong>. Athugaðu heiti tölvunnar og valið teymi og veldu síðan <strong>Connect</strong>. Kóðinn virkar einu sinni og rennur út eftir tíu mínútur. Ef hann rennur út skaltu velja <strong>Get a new code</strong> í Nessie Computer.",
       "Hafðu Nessie Computer opið og vélina vakandi meðan Nessie prófar tenginguna. Þegar þú sérð <strong>Computer connected</strong> skaltu fara yfir möppurnar og forritin sem sýnd eru."
     ],
-    "desktop": "Í Nessie Desktop á Windows eða Linux skaltu velja <strong>Connect this computer</strong> ef uppsetningarflipinn býður upp á það, til að tengja vélina sem þú ert að nota."
+    "desktop": "Í Nessie Desktop á Windows, ef uppsetningarflipinn býður <strong>Connect this computer</strong>, veldu hann til að tengja vélina sem þú notar."
   },
   "startupHeading": "Ræsing, staða og uppfærslur",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Vandamál",
         "meaning": "Opnaðu Nessie Computer á vélinni sem á í vanda og lestu skilaboðin fyrir það teymi. Ef breyting á staðbundnum stillingum mistókst skaltu nota <strong>Try again</strong> þegar beðið er um það."
+      },
+      {
+        "term": "Að ljúka",
+        "meaning": "Það er að ljúka þeirri vinnu sem það hefur og tekur ekkert nýtt."
+      },
+      {
+        "term": "Ekki lokið",
+        "meaning": "Nessie Computer á henni hefur ekki haft samband síðan hún var bætt við. Hafðu forritið opið þar; þessi síða uppfærist sjálf."
       }
     ],
     "after": [
       "Ef þú bætir við teymi sem er þegar tengt opnar Nessie Computer núverandi tengingu þess og heldur heimildunum. Ef þú hættir við pörun án nettengingar geturðu lokað glugganum. Afturköllun lýkur þegar tengingin kemur aftur."
     ]
   },
-  "startup": "Á Mac og Windows skaltu nota <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong> ef þú vilt að það ræsist við innskráningu. <strong>Restart a team if it stops</strong> endurræsir rofna tengingu. Teymi sem þú setur í bið helst í bið þar til þú heldur áfram."
+  "startup": "Á Mac og Windows skaltu nota <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong> ef þú vilt að það ræsist við innskráningu. <strong>Restart a team if it stops</strong> endurræsir rofna tengingu. Teymi sem þú setur í bið helst í bið þar til þú heldur áfram.",
+  "share": {
+    "title": "Deildu tölvu meðan þú tengir hana",
+    "text": [
+      "Eftir <strong>Computer connected</strong> velurðu <strong>Halda áfram</strong>. Næsta skref spyr hvort deila eigi tölvunni með teyminu. Enn sem komið er getur aðeins þú notað hana."
+    ],
+    "steps": [
+      "Ef allt teymið á að geta notað hana, kveiktu á <strong>Allir í</strong> og nafni teymisins þíns.",
+      "Eða, undir <strong>Eða nefndu fólk</strong>, bættu við þeim sem eiga að nota hana. Hver þeirra fær <strong>Getur notað</strong>.",
+      "Veldu <strong>Vista og velja umboðsmenn</strong>. Nessie vistar deilinguna og opnar flipann <strong>Umboðsmenn</strong> tölvunnar, þar sem þú velur hvaða umboðsmenn mega nota hana.",
+      "Til að hafa hana bara fyrir þig velurðu <strong>Bara ég í bili</strong>. Síða tölvunnar opnast."
+    ],
+    "after": [
+      "Þú getur breytt þessu síðar á flipanum <strong>Fólk</strong> tölvunnar. Ef ekki tekst að vista deilinguna segir skrefið það, og þú getur reynt aftur eða deilt henni síðar af síðu tölvunnar."
+    ]
+  }
 }

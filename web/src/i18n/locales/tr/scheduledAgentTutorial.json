@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Bir ajanın her hafta içi sabahı bir kafenin #mutfak kanalında kısa bir özet paylaşmasını sağlayacaksınız. Sonunda bir kez test ettiğiniz bir planınız olacak ve çalışmalarının nerede listelendiğini bileceksiniz."
+    ],
+    "items": [
+      "Zaten bir kanalda olan bir ajan. Bu öğretici, <firstAgent>İlk ajanınızı oluşturun</firstAgent> bölümündeki Menü yazarı’nı #mutfak kanalında kullanır.",
+      "Bir kuruluş sahibi ya da yöneticisi olun. Planı ajanın sayfasından elle çalıştırmak için bunu kullanmanız gerekir. Bkz. <roles>erişim düzeyleri</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Plan isteyin",
+    "steps": [
+      "#mutfak kanalını açın ve olağan bir mesaj gönderin, örneğin: “Fesleğen azalıyor. Daha fazla kim sipariş edebilir?” Özetin bildireceği bir şey artık var.",
+      "@ yazın, listeden Menü yazarı’nı seçin ve şunu ekleyin: “Her hafta içi saat 8:00’de, son iş gününden beri bu kanalda yazılanların kısa bir özetini buraya gönderin ve kimsenin yanıtlamadığı soruları listeleyin. Planın adı Mutfak özeti olsun.” <strong>Mesajı gönder</strong> düğmesine basın.",
+      "Yanıtı okuyun. Menü yazarı planın kaydedildiğini ve bir sonraki çalışmasının ne zaman olacağını söyler. Saat dilimi gibi bir şey sorarsa, yanıtlayın."
+    ],
+    "after": [
+      "Bunu siz istediğiniz için plan size özeldir: sizin erişiminizle çalışır ve yalnızca siz görebilir ve değiştirebilirsiniz."
+    ]
+  },
+  "review": {
+    "title": "2. Kaydedilenleri denetleyin",
+    "steps": [
+      "<strong>Yönetici</strong>, ardından <strong>Ajanlar</strong> yolunu açın, <strong>Paylaşılan</strong> seçin ve Menü yazarı’nı seçin. Sayfası açılır.",
+      "<strong>Tetikleyiciler</strong> seçeneğini seçin. Mutfak özeti adlı bir tetikleyici listelenir.",
+      "Adına basın. Tetikleyicinin sayfası ne zaman çalışacağını ve <strong>Sonraki çalışma</strong> zamanını gösterir; bu, bir sonraki iş gününde saat 8:00 olmalıdır."
+    ]
+  },
+  "test": {
+    "title": "3. Bir kez çalıştırın",
+    "steps": [
+      "Tetikleyicinin sayfasında <strong>Şimdi çalıştır</strong> düğmesine basın. <strong>Son teslimler</strong> altındaki bir satır denemeyi gösterir ve <strong>Teslim edildi</strong> Menü yazarı’nın işe başladığı anlamına gelir.",
+      "#mutfak kanalına dönün ve gönderiyi bekleyin. Fesleğen sorusunu yanıtsız olarak anmalıdır."
+    ],
+    "after": [
+      "Sonraki her çalışma, aynı sayfadaki <strong>Son teslimler</strong> listesine eklenir."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını doğrulayın",
+    "text": [
+      "Plan, <strong>Son teslimler</strong> sizin test çalışmanızı gösterdiğinde ve özet #mutfak kanalındayken çalışır. Değilse şunları denetleyin."
+    ],
+    "items": [
+      "Teslim <strong>Başarısız</strong> ya da <strong>Atlandı</strong> diyor. Yanındaki nedeni okuyun. Bkz. <history>bir tetikleyicinin neden çalışıp çalışmadığı</history>.",
+      "Mutfak özeti tetikleyicisi yok. Menü yazarı planı kaydetmedi. İsteği gün, saat ve ne gönderileceğiyle birlikte yeniden gönderin. Bkz. <conversation>bir konuşmadan plan oluşturma</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<manage>Tetikleyiciyi duraklatın, değiştirin ya da silin</manage>. Bunu yalnızca denemek için yaptıysanız şimdi duraklatın.",
+      "<types>Bir ajanı uyandırabilecek başka şeyleri görün</types>.",
+      "<approvals>Bir ajanın harekete geçmeden önce sormasını sağlayın</approvals>."
+    ]
+  }
+}

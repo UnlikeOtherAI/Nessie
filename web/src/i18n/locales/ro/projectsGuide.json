@@ -9,9 +9,9 @@
     "title": "Unde le găsiți",
     "items": [
       "<strong>Proiecte</strong> din navigarea principală listează proiectele echipei dvs. Extindeți unul ca să ajungeți la <strong>Prezentare generală</strong>, <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong> și <strong>Setări</strong>.",
-      "<strong>Răsfoiește toate proiectele</strong>, sub listă, arată proiectele din echipa ta actuală, inclusiv proiectele publice la care nu te-ai alăturat.",
+      "<strong>Răsfoiește toate proiectele</strong>, sub listă, deschide pagina <strong>Toate proiectele</strong>. Arată proiectele publice ale echipei dumneavoastră curente, inclusiv cele la care nu v-ați alăturat, și proiectele în care sunteți. Proiectele protejate în care nu sunteți nu apar în listă, decât dacă sunteți proprietar sau administrator al organizației.",
       "<strong>Proiect nou</strong>, sub listă, și <strong>Creați nou</strong> → <strong>Proiect</strong> încep unul nou.",
-      "Pe un telefon, utilizați proiectul extins din <strong>Projects</strong> pentru a-și alege secțiunea."
+      "Pe telefon, folosiți proiectul extins din <strong>Proiecte</strong> ca să alegeți secțiunea lui; vedeți <phone>Panouri și proiecte pe telefon</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Proiecte partajate cu altă echipă",
     "text": [
-      "Când un panou dintr-un proiect este partajat cu altă echipă, imaginea mică a acelei echipe apare lângă numele proiectului în liste și în partea de sus a proiectului. Un panou primit arată imaginea echipei de la care provine."
+      "Când un panou dintr-un proiect este partajat cu altă echipă, imaginea mică a acelei echipe apare lângă numele proiectului, în liste și în partea de sus a proiectului. Un panou primit arată imaginea echipei de unde vine. Partajarea este ceva ce face o persoană intenționat; vedeți <share>Partajați un panou cu altă echipă</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nume, descriere și imagine",
     "text": [
-      "Sub <strong>Settings</strong> → <strong>General</strong>, modificați <strong>Name</strong>, <strong>Description</strong> sau <strong>Imaginea proiectului</strong>. Alegeți un emoji sau încărcați o imagine. Modificările se salvează pe măsură ce le faci."
+      "Schimbați <strong>Nume</strong>, <strong>Descriere</strong> sau <strong>Imaginea proiectului</strong> la <strong>Setări</strong> → <strong>General</strong>. Meniul de pe rândul proiectului din <strong>Proiecte</strong> deschide aceeași pagină, cu <strong>Project settings</strong>. Modificările se salvează pe măsură ce le faceți."
+    ],
+    "steps": [
+      "Deschideți <strong>Setări</strong> → <strong>General</strong> al proiectului.",
+      "Ca să-l redenumiți, scrieți noul <strong>Nume</strong>.",
+      "Pentru o imagine cu emoji, alegeți <strong>Choose emoji</strong>, sau <strong>Change emoji</strong> dacă are deja una, și alegeți una.",
+      "Pentru o fotografie, alegeți <strong>Încărcați fotografia</strong>, sau <strong>Înlocuiți fotografia</strong>. Trageți imaginea ca s-o poziționați, măriți cu glisorul și alegeți <strong>Use photo</strong>."
+    ],
+    "after": [
+      "Un proiect are un emoji sau o fotografie, nu ambele: alegerea uneia o înlocuiește pe cealaltă. Fotografiile pot fi fișiere PNG sau JPG, iar imaginile pătrate funcționează cel mai bine."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Verificare în mediul publicat",
-    "text": "În setările proiectului, alege site-ul HTTPS publicat și, opțional, un panou de test al echipei. Tichetul rămâne deschis până când verificările reușesc."
+    "text": [
+      "Verificarea live ține un tichet departe de Done până când o verificare pe site-ul publicat trece, deci o modificare îmbinată contează ca terminată doar când funcționează acolo unde o folosesc oamenii."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările</strong> proiectului → <strong>Verificare live</strong>.",
+      "La <strong>Site publicat</strong>, introduceți adresa HTTPS a API-ului publicat. Trebuie să arate ce revizie rulează.",
+      "Dacă verificările vor crea tichete, alegeți un <strong>Test project (optional)</strong> și un <strong>Test board</strong>.",
+      "Completați <strong>Forgejo repository</strong> doar dacă vreți să înregistrați manual îmbinările de pe Forgejo.",
+      "Alegeți <strong>Salvează</strong>."
+    ],
+    "after": [
+      "Ca să salvați aceste setări, trebuie să fiți proprietar sau administrator al echipei care poate schimba și proiectul. Odată ce primul site este salvat, proiectul cere verificare live. <strong>Clear target</strong> elimină site-ul, iar tichetele care cer o verificare așteaptă până când setați altul."
+    ]
   },
   "qualityReadiness": {
     "title": "Lipsuri în trasabilitatea software și semnale de inginerie",
     "text": [
       "În proiectele software, <strong>Prezentare generală</strong> afișează patru carduri operaționale calme atunci când ceva necesită atenție — <strong>Necesită acțiunea ta</strong>, <strong>Puls de inginerie live</strong>, <strong>Presiune de la clienți și producție</strong> și <strong>Greșeli repetate ale agenților</strong> (cu acțiuni cu un singur clic <strong>Marchează drept respectată</strong> și <strong>Retrage</strong>) — plus verificările lipsă pentru urmărirea erorilor, rapoarte de crash (precum Sentry), monitorizare servere, analiză de produs sau feedback de la clienți, țintă de verificare live și <code>development.md</code>. Fiecare rând duce direct la ecranul de configurare.",
       "Alege <strong>Nu este necesar</strong> pentru orice element neaplicabil sau ascunde verificările pentru proiectele non-software. Poți restaura elementele ascunse sau activa verificările pentru un proiect nou în <strong>Setări</strong> → <strong>General</strong>. Consultă <cto>CTO și inginerie</cto> pentru ghidul complet de playbook-uri, retrospective și MCP."
+    ]
+  },
+  "star": {
+    "title": "Marcați un proiect cu stea",
+    "text": [
+      "Steaua ține proiectele pe care le folosiți cel mai des în partea de sus a <strong>Proiecte</strong>. Stelele sunt ale dumneavoastră; nu schimbă ce vede altcineva."
+    ],
+    "steps": [
+      "În <strong>Proiecte</strong>, alegeți steaua de pe rândul proiectului. În aplicațiile pentru telefon și tabletă, deschideți meniul rândului și adăugați-l la <strong>Starred</strong> de acolo.",
+      "Proiectul se mută în <strong>Starred</strong>, deasupra celorlalte proiecte.",
+      "Ca să scoateți steaua, deschideți meniul de pe rândul proiectului din <strong>Starred</strong> și alegeți să-l scoateți din <strong>Starred</strong>."
+    ],
+    "after": [
+      "Un proiect arhivat nu are stea."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Invitați un oaspete într-un proiect",
+    "text": [
+      "Un oaspete este cineva din afara echipei, care lucrează doar în proiectele alese de dumneavoastră. Proprietarii și administratorii echipei pot invita un oaspete din proiect; <guests>Invitați un oaspete în proiectele alese</guests> spune ce poate vedea un oaspete."
+    ],
+    "steps": [
+      "Deschideți <strong>Setări</strong> → <strong>Persoane</strong> ale proiectului și alegeți <strong>Invită un oaspete</strong>.",
+      "Introduceți adresa lor de e-mail, verificați că sunt bifate proiectele potrivite și alegeți <strong>Trimiteți invitația</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Partajați un calculator cu un proiect",
+    "text": [
+      "Un calculator conectat cu Nessie Computer poate fi partajat cu un proiect, ca membrii lui să-l poată folosi pentru lucrul la acel proiect. <computers>Nessie Computer</computers> explică cum se conectează unul."
+    ],
+    "steps": [
+      "Deschideți <strong>Setări</strong> → <strong>Computere</strong> ale proiectului și alegeți <strong>Partajați un computer</strong>.",
+      "Alegeți unul dintre calculatoarele pe care le-ați conectat. Se deschide la fila sa <strong>People</strong>. Pentru un calculator pe care altcineva l-a partajat cu dumneavoastră ca administrator, alegeți <strong>All computers</strong> și deschideți-l de acolo.",
+      "La <strong>Proiecte</strong>, alegeți proiectul din <strong>Choose a project</strong>, apoi <strong>Add project</strong>."
+    ],
+    "after": [
+      "Partajarea unui calculator cu un proiect le permite și administratorilor echipei să-l gestioneze. Ca să opriți, alegeți <strong>Remove</strong> lângă proiect, pe aceeași filă."
+    ]
+  },
+  "liveEvals": {
+    "title": "Adăugați o verificare live la un tichet",
+    "steps": [
+      "Deschideți tichetul și găsiți <strong>Evals</strong>.",
+      "Scrieți verificarea în <strong>New eval</strong>.",
+      "Alegeți o <strong>Eval method</strong>.",
+      "Alegeți <strong>Add eval</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Listă de verificare",
+        "meaning": "O verificare obișnuită pe care o bifează o persoană sau un agent. Nu este o verificare live."
+      },
+      {
+        "term": "Răspuns HTTPS",
+        "meaning": "Nessie cere <strong>Request path</strong> pe site-ul publicat și caută <strong>Expected response text</strong> într-un răspuns reușit."
+      },
+      {
+        "term": "Creați și arhivați un tichet de test",
+        "meaning": "Nessie creează un tichet provizoriu pe panoul de test prin site-ul publicat, îl citește și îl arhivează. Funcționează doar când site-ul publicat este același Nessie în care lucrați."
+      },
+      {
+        "term": "Flux observat",
+        "meaning": "Cineva care nu a scris modificarea o încearcă și notează ce s-a întâmplat. La <strong>Possible blocked step</strong> puteți spune că poate <strong>Needs a person to click</strong>, <strong>Needs a device</strong> sau <strong>Needs an external account or key</strong>."
+      }
+    ],
+    "after": [
+      "Oricine poate schimba proiectul poate adăuga o verificare live. Schimbarea sau eliminarea uneia este pentru proprietarii și administratorii echipei. Un tichet deja în Done trebuie redeschis mai întâi. O verificare live face ca tichetul să ceară verificare chiar înainte ca proiectul să aibă un site publicat."
+    ]
+  },
+  "liveResults": {
+    "title": "Rulați verificarea și citiți rezultatul",
+    "text": [
+      "Caseta <strong>Live verification</strong> de pe tichet arată starea, site-ul publicat, comiturile îmbinate și publicate și rezultatul fiecărei verificări."
+    ],
+    "steps": [
+      "Așteptați până când site-ul publicat servește modificarea îmbinată, apoi alegeți <strong>Check again</strong>. Oricine poate edita tichetul poate face asta.",
+      "Pentru un flux observat, alegeți rezultatul, scrieți <strong>Observed result</strong> și alegeți <strong>Record result</strong>. Proprietarii și administratorii echipei, precum și agentul tester desemnat, o pot înregistra.",
+      "Dacă un pas este blocat, faceți singur acel pas, alegeți <strong>Check again</strong> și înregistrați noul rezultat."
+    ],
+    "terms": [
+      {
+        "term": "Configurați verificarea",
+        "meaning": "Proiectul nu are încă un site publicat. Tichetul rămâne în afara Done."
+      },
+      {
+        "term": "Se așteaptă publicarea",
+        "meaning": "Site-ul nu servește încă modificarea îmbinată."
+      },
+      {
+        "term": "Se așteaptă verificarea live",
+        "meaning": "Revizia publicată este confirmată. Verificările live încă trebuie trecute."
+      },
+      {
+        "term": "Verificarea live a eșuat",
+        "meaning": "Tichetul revine în In progress. Citiți eșecul înainte să pregătiți o remediere."
+      },
+      {
+        "term": "Blocat live",
+        "meaning": "Cineva trebuie să finalizeze un pas. Tichetul rămâne în afara Done."
+      },
+      {
+        "term": "Verificat live",
+        "meaning": "Verificările au trecut, iar tichetul poate trece în Done."
+      }
+    ],
+    "after": [
+      "Proprietarii și administratorii echipei văd și <strong>Merge record and tester</strong> pe tichet. Acolo aleg <strong>Writer agent</strong> și un <strong>Independent tester agent</strong>, apoi <strong>Assign tester</strong>. Un agent care a scris modificarea nu o poate testa.",
+      "Pentru un tichet a cărui lucrare nu a fost livrată printr-un depozit conectat, și într-un proiect cu un depozit Forgejo setat, ei pot introduce și <strong>Merged Forgejo pull request</strong> și <strong>Merged commit</strong> complet, apoi pot alege <strong>Record merge</strong>. Tichetul arată cine l-a înregistrat și spune <strong>Merge not confirmed with the host</strong>."
     ]
   }
 }

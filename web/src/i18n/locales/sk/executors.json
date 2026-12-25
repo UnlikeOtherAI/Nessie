@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Zápisy idú do kópie a iba osoba ich zverejní",
       "draft": "Agent nikdy nezapisuje do vašich súborov. <code>file.write</code> vytvorí ohraničený strom kópií pri zápise v adresári stavu Nessie Computer, viazaný na beh, a neskoršie čítania a výpisy pre tento beh vidia koncept. Práca v hosťovi, vrátane programátorských relácií, používa ten istý dočasný priestor kópie pri zápise.",
-      "promote": "Aplikovanie konceptu na skutočný pracovný priestor je jedna operácia — <code>workspace.promote</code> — a je to jediný zápis na hostiteľa v systéme. Nemá vôbec žiadnu schému určenú pre model: žiaden agent, žiaden asistent ani žiadna cesta zadaná volajúcim nemôže premeniť koncept na zápis na hostiteľa. Namiesto toho osoba otvorí <strong>Vaše skontrolované koncepty</strong>, stlačí <strong>Skontrolovať zverejnenie</strong> a potvrdí aktuálnym heslom. Server potom znova skontroluje potvrdený digest kontroly, digest manifestu, pôvodný beh, používateľa a agenta, revíziu autorizácie, grant operácie a aktívnu lokálnu politiku skôr, než vytvorí príkaz. Na stroji Nessie Computer sám znova zostaví manifest a odmietne digest, ktorý sa zmenil — takže úprava urobená po kontrole sa nemôže dostať dnu na schválení kontroly.",
+      "promote": "Použitie konceptu v skutočnom pracovnom priestore je jedna operácia — <code>workspace.promote</code> — a je to jediný zápis do počítača v celom systéme. Nemá vôbec žiadnu schému pre model: žiadny agent, žiadny asistent ani cesta zadaná volajúcim nemôže z konceptu urobiť zápis do počítača. Namiesto toho osoba otvorí <strong>Vaše skontrolované koncepty</strong>, stlačí <strong>Skontrolovať a použiť</strong> a potvrdí to svojím aktuálnym heslom. Server potom overí potvrdený odtlačok kontroly, odtlačok manifestu, pôvodný beh, používateľa a agenta, revíziu oprávnení, grant operácie a aktívnu lokálnu politiku, až potom vytvorí príkaz. Na počítači Nessie Computer manifest znovu zostaví sám a odmietne odtlačok, ktorý sa zmenil, takže úprava urobená po kontrole nemôže prejsť s jej schválením.",
       "apply": "Samotné použitie je založené na deskriptoroch a zapisuje sa do žurnálu. Natívny pomocník dostane koreň pracovného priestoru a koncept ako už otvorené deskriptory adresárov, nikdy nie ako cesty; overí každú komponentu operáciami bez nasledovania odkazov, odmieta symbolické odkazy, pevné odkazy, špeciálne súbory a prechody cez pripojenia, a vedie žurnál typu všetko-alebo-obnovu, takže pád buď dokončí overený manifest, alebo obnoví pôvodný stav skôr, než sa čokoľvek ďalšie spustí."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Čo operátor udeľuje a ako to zase odoberá",
       "exact": "Oprávnenie používať počítač nie je jeden prepínač. Agent môže vyvolať operáciu iba vtedy, keď drží grant pre <em>presný</em> počítač a <em>presnú</em> operáciu, <em>a</em> bežná logická politika nástrojov to povoľuje, <em>a</em> rozsah behu sa zhoduje, <em>a</em> vlastná lokálna politika stroja to dovoľuje. Udelenie operácie jednému počítaču teda nič neautorizuje na inom a nič nedosiahne ďalej, než čo vlastník stroja na ňom povolí.",
       "immediate": "Prístup agenta aj zdieľanie sa prejavia okamžite priamo na stránke, bez pokračovania schválením, výzvy na heslo ani kroku čerstvej autentifikácie. Na karte <strong>Agenti</strong> počítača správca zapne alebo vypne prístup agenta k stroju priamo; na karte <strong>Ľudia</strong> dajú osobe Môže používať alebo Správca, alebo rozšíria používanie na projekt či na všetkých v aktuálnom tíme rovnakým spôsobom. Vo vašej vlastnej konverzácii s asistentom — iba tam, nikdy v zdieľanom kanáli, naplánovanej úlohe ani v behu iného agenta — môže asistent namiesto toho pripraviť zmenu prístupu agenta alebo priradenia, ktorá zverejní potvrdzovaciu kartu v tej konverzácii; nič sa nezmení, kým na nej nestlačíte Povoliť prístup, a text chatu sa nikdy nepovažuje za potvrdenie.",
-      "password": "Dve zmeny stále vyžadujú, aby ste v okamihu potvrdenia znova zadali svoje aktuálne heslo: priradenie pripravené asistentom, ktoré dáva stroj osobe a nie agentovi; a trvalá politika, ktorá kolegom dovolí spúšťať na ňom príkazy ako jeho vlastníkovi — politika práce s tiketmi bez dozoru. Odpojenie alebo odstránenie stroja úmyselne nič z toho nežiada, pretože vypínač nesmie byť ťažšie dosiahnuteľný než to, čo zastavuje. Zverejnenie skontrolovaného konceptu to vždy vyžaduje. Auditný záznam uvádza konajúcu osobu a zapojenie asistenta oddelene.",
+      "password": "Dve zmeny stále vyžadujú, aby ste v momente potvrdenia znovu zadali svoje aktuálne heslo: priradenie pripravené asistentom, ktoré dáva počítač osobe a nie agentovi, a uvoľnenie skontrolovaného konceptu. Odpojenie alebo odstránenie počítača úmyselne nič takéto nevyžaduje, pretože vypínač nesmie byť ťažšie dostupný než to, čo zastavuje. Záznam o činnosti uvádza osobu, ktorá konala, a účasť asistenta oddelene.",
       "states": "Počítač prechádza malou, explicitnou množinou stavov:",
       "lifecycle": "Na stránke počítača otvorte <strong>Vypnúť alebo odstrániť</strong>. Pomocou <strong>Dočasne vypnúť</strong> zastavíte novú prácu a pomocou <strong>Zapnúť</strong> ju obnovíte. <strong>Odpojiť</strong> ukončí párovanie. <strong>Odstrániť z Nessie</strong> odstráni počítač aj zo zoznamu. Ak ste ho pozastavili na počítači, obnovte ho tam."
     }
@@ -258,6 +258,46 @@
       "Otvorte riadok a zobrazte <strong>Prehľad</strong>, stav pripojenia počítača a jeho možnosti. Pomocou <strong>Sedenia</strong> v hlavičke nájdite sedenia naprieč svojimi počítačmi.",
       "Pri počítačoch projektu otvorte <strong>Nastavenia</strong> projektu › <strong>Počítače</strong>. Ak zmena miestneho priečinka vyžaduje vaše schválenie, použite nad zoznamom <strong>Skontrolovať úpravy</strong>.",
       "<strong>Online</strong> znamená, že počítač je pripojený. Na stránke počítača skontrolujte <strong>Ľudia</strong> a <strong>Agenti</strong> a overte prístup. Ak je počítač <strong>Offline</strong> alebo <strong>Vypnuté</strong>, postupujte podľa <recovery>Obnoviť počítač online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Skontrolujte počítač a premenujte ho",
+    "text": [
+      "Každý počítač má vlastnú stránku s kartami <strong>Prehľad</strong>, <strong>Agenti</strong>, <strong>Ľudia</strong>, <strong>Sedenia</strong> a <strong>Aktivita</strong> a s kartou <strong>Synchronizácia</strong>, ak vidíte synchronizáciu dokumentov. Hore na stránke je vidieť, či je počítač online, jeho operačný systém, kedy ho naposledy videli a ako ho môžete používať."
+    ],
+    "steps": [
+      "Otvorte počítač v časti <strong>Počítače</strong>.",
+      "Ak ho chcete premenovať, stlačte názov hore na stránke, napíšte nový názov a potvrďte ho. Premenovať ho môžu iba správcovia počítača.",
+      "Na karte <strong>Prehľad</strong> si prečítajte <strong>Práve teraz</strong>: stav počítača a počet bežiacich sedení. <strong>Zobraziť sedenia</strong> ich otvorí.",
+      "Prečítajte si <strong>Nastavené v Nessie</strong>, kde uvidíte názov, <strong>Agenti, ktorí ho môžu používať</strong> a <strong>Kto ho môže používať</strong>. Správcovia ich môžu zmeniť tlačidlami <strong>Vybrať agentov</strong> a <strong>Zmeniť</strong>.",
+      "Prečítajte si časť s nadpisom <strong>Nastavené na</strong> a za ním názov počítača, kde je uvedené, čo bolo povolené priamo na stroji: <strong>Priečinky, ktoré môžu agenti čítať</strong>, <strong>Programy, ktoré môžu agenti spúšťať (nástroje príkazového riadka)</strong>, <strong>Aplikácie, ktoré môžu agenti používať</strong> a <strong>AI, ktorá beží na tomto počítači</strong>. Tieto nastavenia meníte v Nessie Computer na danom stroji, nie v Nessie, a zoznamy vidia iba správcovia počítača."
+    ],
+    "after": [
+      "V Nessie Desktop ponúka počítač, ktorý používate, aj možnosť <strong>Spustiť alebo zastaviť Nessie Computer na tomto zariadení</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Pozrite si, čo počítač urobil",
+    "steps": [
+      "Otvorte počítač a zvoľte <strong>Aktivita</strong>.",
+      "V časti <strong>Čaká na vaše schválenie</strong> zvoľte <strong>Skontrolovať úpravy</strong>, ak chcete pozrieť zmeny, ktoré agent urobil na kópii jedného z vašich priečinkov. Vaše skutočné súbory zostanú nezmenené, kým ich neschválite.",
+      "V časti <strong>Nedávno</strong>, ktorú vidia správcovia počítača, si prečítajte, čo bežalo: <strong>Prehliadač vo vašom Chrome</strong>, <strong>Kódovacie sedenie</strong> alebo <strong>Práca v kópiách priečinkov</strong> a či sa spúšťa, beží, skončilo, zlyhalo, stratilo spojenie alebo potrebuje pozornosť.",
+      "Zvoľte <strong>Otvoriť konverzáciu</strong>, ak chcete vidieť, kde sa práca zadala."
+    ]
+  },
+  "localApps": {
+    "title": "Používanie miestnych aplikácií na počítači",
+    "text": [
+      "Miestne aplikácie sú ďalšie programy na počítači, ktoré agentom ponúkajú nástroje, napríklad Kelpie, T3 Code a nástrojové servery už nastavené pre Claude Code alebo Codex, ktoré bežia priamo na stroji. V novo pripojenom tíme je zapnutá každá nainštalovaná miestna aplikácia, kým ju niekto nevypne. Tím pripojený skôr si ponecháva iba to, čo jeho vlastník určil. Počítač ponúka najviac osem aplikácií."
+    ],
+    "steps": [
+      "V Nessie Computer na stroji otvorte <strong>Prístup</strong> › <strong>Miestne aplikácie</strong> a vypnite všetko, čo agenti nemajú používať.",
+      "V Nessie na stránke počítača v časti <strong>Prehľad</strong> správcovia vidia, ktoré miestne aplikácie sú dostupné a ktoré nie sú nainštalované alebo sa nepodarilo ich spustiť.",
+      "V konverzácii zvoľte <strong>Spustiť na počítači</strong>. Vyberte <strong>Agenta</strong>, nastavte <strong>Čo smie robiť</strong> na <strong>Miestne aplikácie na tomto počítači</strong>, vyberte <strong>Počítač</strong>, napíšte <strong>Pokyn</strong> a zvoľte <strong>Spustiť beh na počítači</strong>.",
+      "Kým agent má miestne aplikácie, v poli správy sa zobrazuje názov počítača a čas, kedy skončia. Ak ich chcete ukončiť skôr, zvoľte <strong>Ukončiť</strong>."
+    ],
+    "after": [
+      "Agent si miestne aplikácie ponecháva pre vaše ďalšie správy v tejto konverzácii. To sa skončí, keď zvolíte <strong>Ukončiť</strong>, po dvoch hodinách bez použitia alebo dvanástich hodinách celkovo, alebo keď sa počítač vypne či odpojí alebo sa vám odoberie prístup. <strong>Ukončiť</strong> môže iba osoba, ktorá to spustila. Nastavenia programu zostávajú na počítači a Nessie dostane iba názov aplikácie."
     ]
   }
 }

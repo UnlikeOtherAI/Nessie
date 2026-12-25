@@ -59,6 +59,96 @@
         "Ylläpidossa ja Omissa asetuksissa on samat sivut kuin verkkosovelluksessa; näkymäsi riippuu roolistasi. Agentin vastauksessa tai kortissa olevat linkit Nessien sivuille avautuvat sovelluksessa. Jaetut linkit ja julkiset lomakkeet avautuvat selaimessa.",
         "Ilmoita ongelmasta ravistamalla puhelinta tai tablettia. Palaute avautuu, ja siihen on liitetty kuva näytöstä. Voit poistaa kuvan ennen lähettämistä. Mitään ei tapahdu, kun näytöllä on salasana tai avain."
       ]
+    },
+    "searchCovers": {
+      "title": "Mitä haku kattaa",
+      "text": [
+        "Koko haun sivu etsii näistä ryhmistä ja näyttää vain ne, jotka saat avata: Agentit, Sovellukset, Työtaulut, Kanavat, Tietokoneet, Yhdistetyt tilit, Keskustelut, Asiakastietueet, Kojelaudat, Dokumentit, Agentin sähköposti, Yhdistetty sähköposti, Muisti, Viestit, Ihmiset, Projektit, Asiakirjatilat, Eräajot, Tietokonesessiot, Tiketit ja Liipaisimet.",
+        "<strong>Koko teksti</strong> löytää kirjoittamasi sanat. <strong>Semanttinen</strong> säilyttää nämä osumat ja lisää osumia merkityksen perusteella viesteistä, tiketeistä, asiakirjoista ja muistista."
+      ],
+      "after": [
+        "Tulosten yläpuolella oleva rivi kertoo, kun ryhmä antoi vain osan tuloksistaan, kesti liian kauan, ei ollut tavoitettavissa, ei ole vielä yhdistetty tai sitä ei haeta, koska sen osio on sinulle kytketty pois päältä."
+      ]
+    },
+    "alertKinds": {
+      "title": "Mitä Hälytyksiin tulee",
+      "text": [
+        "Näistä näet riippuen roolistasi ja siitä, mihin osallistut."
+      ],
+      "terms": [
+        {
+          "term": "Keskustelut",
+          "meaning": "Joku mainitsee sinut, julkaisee ilmoituksen tai soittaa sinulle, ja jäät ilman vastausta. Katso <calls>Puhelut</calls>."
+        },
+        {
+          "term": "Kutsut",
+          "meaning": "Sinut kutsutaan tiimiin. Paina riviltä <strong>Hyväksy</strong>."
+        },
+        {
+          "term": "Hyväksynnät",
+          "meaning": "Henkilö tai agentti tarvitsee hyväksyntääsi."
+        },
+        {
+          "term": "Työ",
+          "meaning": "Sinulle on annettu työ, tehtävämuistutus erääntyy tai seuraamasi tiketti muuttuu."
+        },
+        {
+          "term": "Asiakirjat",
+          "meaning": "Sinulle julkaistaan tietoa, asiakirja jaetaan kanssasi tai synkronoitu tiedosto tarvitsee päätöksesi."
+        },
+        {
+          "term": "Automaatiot",
+          "meaning": "Aikataulutettu tehtävä pysähtyy, työnkulun ajo epäonnistuu, eräajo tarvitsee huomiota, taulun lähde lakkaa synkronoimasta tai tiketin liipaisin tarvitsee koneen käyttöoikeuden."
+        },
+        {
+          "term": "Tietokoneet ja koodaus",
+          "meaning": "Koodaussessio tarvitsee sinua tai on päättynyt, tai asiakirjan synkronointi tai tietokoneesi paikallinen malli tarvitsee huomiota."
+        },
+        {
+          "term": "Yhteydet",
+          "meaning": "Sinun sähköposti- tai kalenteritilisi lakkaa toimimasta, tai Asiakasviestien kanava tarvitsee huomiota."
+        },
+        {
+          "term": "Hallinto",
+          "meaning": "Budjetit, tiimin laskutus, automaattinen tiimin pääsy, puhelinnumeroiden hakemukset ja huolet henkilöstä, jota valvot, niille, jotka ovat niistä vastuussa."
+        }
+      ],
+      "after": [
+        "Keskustelun mykistäminen pysäyttää sen push-ilmoitukset, ei hälytyksiä. Valitaksesi, mikä saavuttaa laitteesi, katso <kinds>mistä voit saada ilmoituksia</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Lähetä palautetta",
+      "steps": [
+        "Avaa tilivalikko ja valitse <strong>Lähetä palautetta</strong>. Sivu <strong>Palaute</strong> aukeaa.",
+        "Paina <strong>Lähetä palautetta</strong>.",
+        "Täytä <strong>Otsikko</strong> ja <strong>Tiedot</strong>. Kerro, mitä tapahtui ja mitä odotit.",
+        "Lisätäksesi kuvakaappauksen tai muun tiedoston paina <strong>Liitä tiedosto</strong>.",
+        "Paina <strong>Lähetä palautetta</strong>."
+      ],
+      "text": [
+        "Palaute tallennetaan GitHub-ongelmana, johon liitetään nimesi ja sähköpostiosoitteesi. Oletuksena se menee Nessien julkiseen repositorioon, joten älä kirjoita siihen mitään yksityistä. Liitettyä tiedostoa ei kopioida sinne, vain sen nimi."
+      ],
+      "after": [
+        "<strong>Palautteesi</strong> luettelee lähettämäsi. <strong>Lähetetty GitHubiin</strong> -kohdassa on linkki <strong>Näytä ongelma</strong>. <strong>Kirjattu</strong> tarkoittaa, että Nessie tallensi palautteen ilman ongelman luomista, ja <strong>Lähetys epäonnistui</strong> tarkoittaa, että ongelman luominen epäonnistui, vaikka Nessie säilytti tekstisi."
+      ]
+    },
+    "strip": {
+      "title": "Sovelluksen yläpuolella oleva viesti",
+      "text": [
+        "Nessien ylläpitäjät voivat näyttää lyhyen viestin sovelluksen yläpuolella olevassa palkissa. Jos siinä on linkki, valitse palkki avataksesi sen. Piilota viesti painamalla ×-merkkiä tällä laitteella. Uusi versio viestistä tulee näkyviin uudelleen."
+      ]
+    },
+    "accounts": {
+      "title": "Käytä useita tilejä",
+      "steps": [
+        "Avaa tilivalikko.",
+        "Paina nimesi vieressä olevaa <strong>+</strong>-merkkiä (<strong>Lisää toinen tili</strong>) ja kirjaudu sisään.",
+        "Vaihtaaksesi tiliä avaa valikko uudelleen ja valitse toinen."
+      ],
+      "after": [
+        "Yksi laite voi pitää enintään kuusi tiliä. Lisätäksesi seuraavan, kirjaudu ulos yhdestä. Kun useampi on kirjautuneena, uloskirjautumisen kohta kertoo, minkä tilin se kirjaa ulos."
+      ]
     }
   }
 }

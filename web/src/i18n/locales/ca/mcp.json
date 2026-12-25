@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Donar una eina a un agent",
-      "projection": "Connectar un servidor no lliura les seves eines a ningú. Quan s'instal·la una instància, Nessie la sondeja i projecta cada eina que anuncia al registre d'eines, que és el que mostra l'administració a <code>/admin/advanced/tools</code> —eines integrades, eines MCP, eines de paquet i eines d'ordinador en una sola llista, cadascuna amb la seva font i el seu estat.",
+      "projection": "Connectar un servidor no lliura les seves eines a ningú. Quan s’instal·la una instància, Nessie la prova i projecta cada eina que anuncia al registre d’eines. Els propietaris i els administradors la veuen a <strong>Admin</strong>, <strong>Avançat</strong>, <strong>Registre d’eines</strong>: eines integrades, eines MCP, eines de paquets i eines de l’ordinador en una sola llista, cadascuna amb el seu origen i estat.",
       "status": "Una eina projectada té un de tres estats: <code>active</code>, <code>pending_review</code> o <code>disabled</code>. Les eines d'una instal·lació d'àmbit compartit arriben com a <code>pending_review</code> i s'han d'aprovar en aquella pàgina abans que un agent les vegi; les eines de la teva pròpia instal·lació d'àmbit <code>user</code> estan actives de seguida, perquè l'única persona exposada ets tu. La revisió és recurrent, no una cerimònia única: si un sondeig posterior troba que la descripció o l'esquema d'una eina ha canviat, torna a <code>pending_review</code> i deixa d'oferir-se fins que algú revisu el canvi.",
       "whoMayCall": "Quins agents poden cridar després una eina activa es decideix de dues maneres:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Si no, l'eina està activada per defecte per als agents a l'abast del seu àmbit, i els agents individuals es desactiven des del panell de detall de l'eina."
       ],
       "grants": "Una concessió nomena exactament un principal —un rol o un agent, mai els dos—, i una denegació guanya a una permissió. Per a una connexió d'àmbit <code>user</code> la pregunta no es planteja: qualsevol agent amb què parli aquella persona pot fer-la servir, i un desactivament explícit és l'única cosa que la reté.",
-      "wrongPlace": "Una cosa fàcil de buscar al lloc equivocat: <code>/settings/accounts</code> a l'administració són <em>comptes connectats</em> —Slack, bústies, subscripcions de models i els enllaços OAuth a Linear, Jira, GitHub i Trello que donen suport als taulers externs. Els connectors MCP són a <code>/admin/apps</code>, i les eines que produeixen són a <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Els connectors sovint es busquen al lloc equivocat. <strong>Comptes connectats</strong> dins de la vostra configuració conté Slack, els correus, les subscripcions de models i els inicis de sessió a Linear, Jira, GitHub i Trello que donen suport als taulers externs. Els connectors MCP són a <strong>Apps</strong>, i les eines que generen són al <strong>Registre d’eines</strong>."
     },
     "approvals": {
       "heading": "Portes d'aprovació a les crides d'eines",
@@ -79,9 +79,8 @@
       "intro": "Hi ha dues portes diferents, i es configuren de manera diferent.",
       "items": [
         "Les <strong>portes estructurals</strong> són una propietat de certes eines integrades i no són configurables. Enviar correu des de la bústia d'un agent o des d'una connectada, enviar un esborrany de Gmail, desconnectar un compte de correu, crear, canviar o cancel·lar un esdeveniment del calendari, i una acció del navegador que escriuria en un lloc on el navegador no té sessió iniciada, estan tots controlats d'aquesta manera. Tenen una finestra de 24 hores per respondre's, en lloc dels 30 minuts habituals.",
-        "Les <strong>portes de política</strong> provenen de regles de política sobre el parell <code>tool</code>/<code>invoke</code>. Una regla que permet una invocació pot portar <code>requiresApproval</code>, i sense una aprovació verificada l'avaluació retorna <code>APPROVAL_REQUIRED</code> en lloc d'executar-se. Les regles s'avaluen primer les denegacions i s'ordenen per àmbit."
-      ],
-      "gap": "No podem confirmar quina pantalla de l'administració crea una regla de política <code>requiresApproval</code> per a una eina: el model de dades i l'aplicació estan tots dos implementats, però no hem pogut confirmar la pantalla que escriu aquesta regla."
+        "Les <strong>portes de política</strong> surten de les regles de política sobre el parell <code>tool</code>/<code>invoke</code>. Una regla que permet una invocació pot portar <code>requiresApproval</code>, i sense una aprovació verificada l’avaluació retorna <code>APPROVAL_REQUIRED</code> en lloc d’executar-se. Les regles s’avaluen primer les de denegació i s’ordenen per àmbit. Cap pantalla de Nessie no escriu aquesta configuració: un operador de la plataforma afegeix una regla així mitjançant l’API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Obriu <strong>Apps</strong> i trieu <strong>Verified by Nessie</strong>. A <strong>Every app Nessie supports</strong> podeu cercar qualsevol servei que Nessie connecta; <strong>Load more</strong> mostra la resta de la llista. <strong>Made by Nessie</strong> indica una aplicació que Nessie executa ell mateix, <strong>Built into Nessie</strong> un dels connectors propis de Nessie i <strong>Reviewed by Nessie</strong> el connector propi d’un proveïdor: Nessie ha comprovat que el proveïdor el publica i com s’inicia la sessió, però no l’ha provat amb un compte real.",
       "audience": "Quan connecteu una aplicació, trieu qui pot utilitzar el compte. L’opció personalitzada permet afegir persones, projectes o tots els projectes. Podeu canviar l’accés més endavant a la pestanya de comptes de l’aplicació.",
       "accounts": "Qualsevol aplicació pot tenir tants comptes connectats com necessiteu, fins i tot dins del mateix públic. Introduïu una etiqueta de compte opcional en connectar — com Proves o Producció — o editeu-la més endavant mitjançant Edita el públic. Per a Odoo, Google Analytics, Stripe i Fermentea, cada compte també té un interruptor <strong>Basic tools</strong> i <strong>Full toolset</strong> a <strong>Accounts</strong>: Basic dona als agents les eines habituals, i Full hi afegeix totes les operacions que documenta el servei.",
-      "required": "Cada membre connecta un compte personal a cada aplicació obligatòria. Els administradors de l’equip poden fer obligatòria una aplicació per a l’equip, i els de l’organització també per a l’organització o un projecte. En iniciar la sessió o actualitzar la pàgina, trieu Connecta al costat de cada aplicació obligatòria. Els números de prioritat més baixos apareixen primer."
+      "required": "Cada membre connecta un compte personal per a cada app obligatòria. Els administradors de l’equip poden fer obligatòria una app per a l’equip. Els administradors de l’organització també la poden fer obligatòria per a l’organització o per a un projecte. En iniciar la sessió o després d’una actualització, trieu Connecta al costat de cada app obligatòria. Els números de prioritat més baixos apareixen primer. Vegeu <connections>Connexions</connections> per saber què connecta cada persona i on."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
       "purpose": "Connecta el teu compte de Google perquè els agents amb qui parles puguin treballar amb el teu Gmail, Google Calendar, Meet, contactes, Drive, Docs, Sheets i Slides. Tu tries cada permís, i els agents fan servir el teu compte només a les teves converses.",
       "where": "A la configuració, selecciona <strong>Google</strong>. A <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets i Google Slides també hi porten: selecciona <strong>Connect</strong> i després <strong>Manage Google services</strong>.",
-      "before": "Fes servir el teu propi compte de Google. En una organització de Google Workspace, l’administrador decideix quins permisos es poden concedir.",
-      "steps": [
-        "A <strong>Permissions</strong>, activa què poden fer els agents, per exemple <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> o <strong>Add and change rows in your Google Sheets</strong>.",
-        "Selecciona <strong>Grant selected permissions</strong>, o <strong>Grant all permissions</strong> per a tota la llista.",
-        "Aprova els permisos a la pantalla de consentiment de Google. Tornes a Nessie, on apareix el teu compte.",
-        "Per afegir un permís més endavant, obre el compte i selecciona <strong>Grant</strong> al costat. Per aturar-ne un sense desconnectar, selecciona <strong>Block</strong>."
-      ],
-      "goodToKnow": "Els agents actuen en nom teu i només veuen el que pot obrir el teu compte de Google. Abans que un agent creï un document de Google, hi afegeixi text o canviï un full de càlcul de Google, Nessie et mostra el text exacte o cada cel·la i espera la teva aprovació. Els agents no canvien, mouen, comparteixen ni eliminen fitxers a Drive. Si un agent necessita un permís que no has concedit, posa un botó a la teva configuració de Google a la conversa amb el teu Assistent personal. Un permís marcat com a <strong>Not available yet</strong> encara no està activat a la teva instal·lació de Nessie; qui la gestiona el pot habilitar."
+      "more": "Cada permís l’atorgueu vosaltres, i Nessie us demana permís abans que un agent escrigui en un document o full de Google. Els agents no canvien, no mouen, no comparteixen i no eliminen fitxers a Drive. Per als passos, els permisos i què fer quan en falti un, llegiu <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Dues maneres de connectar",
-      "browser": "Una aplicació que pot obrir un navegador —ChatGPT, Claude, Claude Code, Codex— utilitza el perfil d'autorització MCP: OAuth 2.1 amb PKCE (S256), registre dinàmic de clients a <code>POST /mcp/oauth/register</code>, testimonis de renovació i indicadors de recurs. L'aplicació envia la persona a <code>/settings/security</code>, ella tria què pot fer i a quins dels seus equips arriba, i el navegador torna a l'aplicació amb un codi. El seu testimoni d'accés dura una hora, i cada testimoni de renovació funciona una sola vegada; la connexió dura fins que es revoca o passen 90 dies sense ús.",
+      "browser": "Una app que pot obrir un navegador (ChatGPT, Claude, Claude Code, Codex) utilitza el perfil d’autorització MCP: OAuth 2.1 amb PKCE (S256), registre dinàmic de clients a <code>POST /mcp/oauth/register</code>, testimonis d’actualització i indicadors de recurs. L’app envia la persona a la seva configuració de <strong>Seguretat</strong>, la persona tria què pot fer i a quins dels seus equips arriba, i el navegador torna a l’app amb un codi. El seu testimoni d’accés dura una hora, i cada testimoni d’actualització funciona només una vegada; la connexió dura fins que es revoca o fins que passen 90 dies sense ús.",
       "device": "Un agent de línia d'ordres no controla cap navegador i no pot allotjar cap URL de retorn, de manera que s'aparella amb el flux d'autorització de dispositiu (RFC 8628).",
       "steps": [
         "L'agent crida <code>POST /mcp/auth/device</code> amb un <code>clientName</code> i els <code>scopes</code> que vol. Rep un <code>device_code</code>, un <code>user_code</code> curt, un <code>verification_uri</code> i un <code>verification_uri_complete</code> amb el codi ja a la consulta, més l'<code>interval</code> de sondeig i un <code>expires_in</code>. Mostra la URI.",
-        "Una persona obre aquella URI amb la sessió iniciada, a <code>/settings/security</code>. Veu quin agent ho demana, com a quin compte treballaria, fins quan, i exactament què podria fer —i tria <strong>Permet</strong> o <strong>No permetis</strong>.",
+        "Una persona obre aquest URI mentre té la sessió iniciada, a la seva configuració de <strong>Seguretat</strong>. Veuen quin agent ho demana, en nom de quin compte treballaria, fins quan, i exactament què podria fer, i trien <strong>Permet</strong> o <strong>No permetis</strong>.",
         "L'agent sondeja <code>POST /mcp/auth/token</code> amb el <code>deviceCode</code>, respectant <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. En cas d'èxit, rep <code>{ access_token, token_type, scope, expires_at }</code>. Un agent que ha començat amb <code>\"refresh\": true</code> rep també <code>refresh_token</code> i <code>expires_in</code>, es renova a la mateixa ruta i manté la connexió mentre s'usa."
       ],
-      "humanStep": "Tots els permisos sol·licitats estan seleccionats. Desmarca la casella per triar-los un per un, o marca’ls tots i treu els que no vulguis concedir. En el mode de selecció individual no hi ha cap permís marcat al principi. En qualsevol cas hi ha un pas humà, perquè la credencial hereta els drets d'una persona, de manera que una persona ha de triar deixar-los. Aquí no es crea accés de la nada. Connectar també es pot desactivar per a tota una organització a <code>/admin/security?tab=programs</code>, i aquesta resposta es comprova quan algú permet una connexió, no quan un agent en comença una."
+      "humanStep": "Si l’app no demana permisos d’aprovació, <strong>Tots els permisos demanats</strong> està marcat. Desmarqueu-lo per triar els permisos un per un, començant per una llista buida. Si l’app també demana permisos d’aprovació, aquesta casella no es mostra: cada permís apareix a la llista, amb els d’aprovació desmarcats i els altres marcats. <strong>Marca-ho tot</strong> i <strong>Esborra-ho tot</strong> canvien tots els permisos excepte els d’aprovació. En tots dos casos hi ha un pas humà, perquè la credencial hereta els drets d’una persona, i per tant una persona ha de decidir cedir-los. Aquí no es crea accés de la nada. La connexió també es pot desactivar per a tota una organització a <strong>Admin › Seguretat › Nessie MCP</strong>, i aquesta resposta es comprova quan algú permet una connexió, no quan un agent en comença una."
     },
     "discovery": {
       "heading": "Descoberta",
@@ -406,7 +398,9 @@
         "mailWrite": "Organitzar el correu d’aquestes bústies, preparar esborranys i actuar sobre un correu",
         "mailSend": "Enviar des d’aquestes bústies sense preguntar cada vegada. Cada correu es pot desfer durant 15 segons",
         "channelsRead": "El resum de no llegits, fils, canals i missatges directes",
-        "channelsWrite": "Marcar converses com a llegides i publicar missatges en nom teu"
+        "channelsWrite": "Marcar converses com a llegides i publicar missatges en nom teu",
+        "approvalsRead": "Sol·licituds que esperen la vostra decisió a l’equip",
+        "approvalsWrite": "Aprovar o rebutjar aquestes sol·licituds en nom vostre"
       },
       "missingScope": "Una crida sense l'àmbit que necessita torna com a resultat d'eina que nomena l'àmbit que cal demanar, no com a error de transport, perquè el model pugui informar de quelcom útil en lloc de tornar a intentar-ho contra una paret.",
       "trackers": "No hi ha una família separada d'eines per a sistemes de seguiment externs. Un tauler és un tauler tant si les seves tasques s'originen a Nessie com si es reflecteixen des de Linear, Jira, GitHub o Trello, de manera que un sol conjunt d'eines cobreix tots dos, i cada tasca indica de quin és. El que canvia és l'escriptura: un tauler reflectit d'una font de només lectura rebutja una escriptura amb paraules, i diu a l'agent que l'altre sistema és propietari del tiquet i que tornar a intentar-ho no ajudarà."
@@ -436,6 +430,186 @@
         "Els informes del butlletí són només de lectura. Resol la nova audiència abans del lliurament.",
         "Aprova la publicació de documents a Nessie. Les accions Financeres com registrar diners, validar extractes i emetre o enviar factures encara requereixen una persona."
       ]
+    },
+    "sections": {
+      "heading": "Dominis i seccions d’eines",
+      "intro": "Nessie agrupa les seves eines MCP en dominis, i cada domini en seccions, perquè una app carregui només el que necessita. L’app llista les seccions, llegeix una i executa una eina d’ella. Executar una eina necessita el permís següent, la part corresponent de Nessie a aquest equip quan se n’indica una, i el vostre propi accés al registre.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> llista els dominis, les seccions, les guies per a feines llargues i els permisos que encara no s’han atorgat. També pot cercar.",
+        "<code>nessie_tool_section_get</code> llegeix la guia d’una secció i els noms de les seves eines, o els formats d’entrada d’eines concretes.",
+        "<code>nessie_skill_get</code> llegeix una guia de secció o una guia per a una feina llarga, amb els formats de les eines que esmenta.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> i <code>nessie_tool_run_delete</code> executen una eina, segons si llegeix, canvia o elimina.",
+        "<code>nessie_team_list</code> llista els equips connectats, i <code>nessie_team_target</code> dona l’adreça d’un d’ells."
+      ],
+      "columns": {
+        "section": "Secció",
+        "covers": "Què cobreix",
+        "read": "Per llegir",
+        "change": "Per canviar",
+        "needs": "Part de l’equip necessària"
+      },
+      "none": "Cap",
+      "areas": {
+        "projects": "Projectes",
+        "clients": "Clients",
+        "admin": "Admin",
+        "computers": "Ordinadors",
+        "finance": "Finances"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projectes i tiquets",
+          "covers": "Projectes, taulers, tiquets, llistes de verificació, avaluacions, etiquetes, tipus, dependències, preparació de qualitat i correccions d’enginyeria."
+        },
+        "documents": {
+          "title": "Documents",
+          "covers": "Espais de coneixement, documents, fitxers, esquemes, compartició amb enllaç públic i sol·licituds de publicació."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Fulls, rangs, fórmules, cerca de cel·les, files, columnes i format."
+        },
+        "tables": {
+          "title": "Taules",
+          "covers": "Taules de l’equip: files, columnes, vistes desades, i importació i exportació de CSV o Excel. Només apareix on les bases de dades d’equip estan activades."
+        },
+        "mail": {
+          "title": "Correu",
+          "covers": "Correus connectats: cercar, llegir, organitzar, redactar, enviar amb opció de desfer, i arxivar el correu a Nessie."
+        },
+        "channelsInbox": {
+          "title": "Safata de canals",
+          "covers": "Sense llegir, sales, missatges directes, fils i cerca; marcar com a llegit i respondre."
+        },
+        "calendar": {
+          "title": "Calendari",
+          "covers": "Qui està ocupat, fora o lliure, el vostre horari i les vacances, reunions i calendaris de Nessie."
+        },
+        "clientsInbox": {
+          "title": "Clients: Safata d’entrada",
+          "covers": "Converses amb clients per correu, SMS, Facebook, Instagram i xat: respondre, traduir i definir les etapes de venda."
+        },
+        "clientsOutbox": {
+          "title": "Clients: Safata de sortida",
+          "covers": "Revisar, editar, programar i enviar els correus i SMS preparats. Un correu amb un document que encara no està compartit, o des d’una safata privada, l’envia una persona."
+        },
+        "clientsSignatures": {
+          "title": "Clients: Signatures de correu",
+          "covers": "La signatura de l’empresa, els seus camps, els valors dels membres i els valors per defecte de les safates."
+        },
+        "clientsContacts": {
+          "title": "Clients: Contactes",
+          "covers": "Clients, llistes de contactes, enllaços d’identitat i fusions de duplicats."
+        },
+        "clientsCrm": {
+          "title": "Clients: CRM",
+          "covers": "Registres del CRM, camps, relacions, diaris, perfils, decisions i suggeriments."
+        },
+        "clientsImports": {
+          "title": "Clients: Importacions",
+          "covers": "Fonts d’importació, i preparació, mapeig i execució de les importacions de contactes."
+        },
+        "clientsFollowups": {
+          "title": "Clients: Seguiments",
+          "covers": "Tasques de seguiment dels clients."
+        },
+        "clientsOutreach": {
+          "title": "Clients: Campanyes",
+          "covers": "Lots de campanyes i plantilles de missatges reutilitzables, inclosos l’enviament i la cancel·lació."
+        },
+        "clientsNewsletters": {
+          "title": "Clients: Butlletins",
+          "covers": "Disseny, enviament i programació de butlletins, i els seus públics, recursos i configuració."
+        },
+        "clientsForms": {
+          "title": "Clients: Formularis",
+          "covers": "Formularis d’inscripció a butlletins, formularis de contacte del web, inscripcions i enviaments."
+        },
+        "clientsChannels": {
+          "title": "Clients: Canals",
+          "covers": "Comptes de correu de clients, Facebook i Instagram, xats del web, accés, agents i serveis."
+        },
+        "clientsPhone": {
+          "title": "Clients: Telèfon",
+          "covers": "Sol·licitar i comprar números, qui els contesta, fer i transferir trucades."
+        },
+        "financeCash": {
+          "title": "Finances: Caixa i rebuts",
+          "covers": "Moviments de caixa, rebuts, extractes bancaris i categories."
+        },
+        "financeBilling": {
+          "title": "Finances: Facturació",
+          "covers": "Clients de finances, factures, abonaments, PDF, liquidacions i disputes. Alguns detalls també necessiten permís de lectura del tauler, dels Clients o del correu."
+        },
+        "financePayables": {
+          "title": "Finances: Factures de proveïdors",
+          "covers": "Factures de proveïdors i canvis proposats en elles."
+        },
+        "financeLedger": {
+          "title": "Finances: Llibre major i comptabilitat",
+          "covers": "Esdeveniments i extractes del llibre major, i assentaments i tancaments proposats."
+        },
+        "financeReports": {
+          "title": "Finances: Informes i canvi de divises",
+          "covers": "Informes de caixa, exportacions, calendaris de cobraments, configuració d’informes i tipus de canvi."
+        },
+        "approvals": {
+          "title": "Aprovacions",
+          "covers": "Sol·licituds que esperen una decisió, incloses la publicació de documents i els esborranys d’instruccions d’agents. Els esborranys d’agents també necessiten <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agents",
+          "covers": "Agents i la seva configuració, accés, ordinadors, habilitats, memòria, sales, activadors, subagents i plantilles."
+        },
+        "builds": {
+          "title": "Dev: Compilacions",
+          "covers": "Capacitat dels treballadors de compilació, retards de la cua i progrés de les compilacions."
+        },
+        "codingSessions": {
+          "title": "Sessions de programació",
+          "covers": "Sessions de programació en ordinadors connectats, iniciar-les i organitzar-les, preferències de model i traces de revisió."
+        },
+        "website": {
+          "title": "Web",
+          "covers": "Un navegador allotjat al lloc web registrat de l’equip."
+        },
+        "team": {
+          "title": "Equip",
+          "covers": "Canviar l’avatar de l’equip. No necessita cap àmbit, només la casella <strong>Substitueix l’avatar de l’equip</strong> a la pantalla d’aprovació."
+        }
+      },
+      "filing": "Alguns canvis arriben a una altra àrea i necessiten també aquest permís: arxivar el correu en un tauler, un espai de documents o Finances, i crear un tiquet a partir d’una conversa amb un client.",
+      "teamAddress": "Un programa que només ha de funcionar en un equip pot usar l’adreça pròpia d’aquest equip: <code>/mcp/teams/</code> seguit de l’identificador de l’equip, al mateix servidor. <code>nessie_team_target</code> la retorna, i un identificador d’un altre equip s’hi rebutja. L’equip ha de ser un dels que s’han donat a la connexió.",
+      "chatgpt": "<code>/mcp/chatgpt</code> serveix un catàleg més curt per a l’app de Nessie per a ChatGPT. Totes aquestes adreces només accepten <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Connectar una app que demana un agent",
+    "text": [
+      "Quan un agent amb què parleu necessita una app, pot posar una targeta <strong>Connecta una app</strong> a la conversa."
+    ],
+    "steps": [
+      "Comproveu quin agent ho demana i què diu la targeta que usarà. Després trieu el botó <strong>Connecta</strong> i el nom de l’app.",
+      "Acabeu l’inici de sessió del proveïdor. Si el navegador ha bloquejat la finestra, trieu <strong>Obre l’inici de sessió ↗</strong>. Si l’app necessita una clau, introduïu-la i trieu <strong>Desa i verifica la clau</strong>.",
+      "Si la targeta diu <strong>Tria què connectar</strong>, trieu en quina organització ha de treballar l’agent."
+    ],
+    "after": [
+      "La connexió és per a ús propi, i només la persona que l’ha demanat pot usar la targeta. Una sol·licitud caduca als 30 minuts. Demaneu a l’agent que la torni a demanar per obtenir una targeta nova. Una targeta que diu <strong>No s’ha pogut connectar</strong> ofereix <strong>Ho torna a provar</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Afegeix una app que no és a la botiga",
+    "text": [
+      "Si un proveïdor us dona l’adreça d’un servidor MCP remot, podeu afegir-lo vosaltres mateixos."
+    ],
+    "steps": [
+      "Obriu <strong>Apps</strong> i trieu <strong>Afegeix una app personalitzada</strong>.",
+      "Enganxeu l’adreça segura a <strong>Adreça de l’app</strong>, poseu-li un <strong>Nom</strong> si voleu, i trieu <strong>Afegeix l’app</strong>.",
+      "Nessie comprova com es connecta l’app i us mostra les dades d’inici de sessió abans de crear un compte.",
+      "Trieu <strong>Connect for you</strong>, o <strong>Connect for a project or channel</strong> per configurar-la per a un públic compartit, i acabeu l’inici de sessió."
+    ],
+    "after": [
+      "Afegiu només adreces d’un proveïdor de confiança: els agents als quals doneu l’app poden enviar-li informació. En una connexió compartida, les noves capacitats no es poden usar fins que un propietari o administrador de l’organització les revisi amb <strong>Revisa les noves capacitats</strong> a la pestanya <strong>Gestiona</strong> de l’app."
+    ]
   }
 }

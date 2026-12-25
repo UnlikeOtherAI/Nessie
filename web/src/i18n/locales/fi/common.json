@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM ja asiakaskanavat"
         },
+        "teamFinance": {
+          "label": "Tiimin talous"
+        },
         "softwareFactory": {
           "label": "Ohjelmistotehdas"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Toimialat",
           "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
-        },
-        "teamFinance": {
-          "label": "Tiimin talous"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Ratkaisut",
       "sales": "Myyntiosasto",
       "crm": "CRM ja asiakaskanavat",
+      "teamFinance": "Tiimin talous",
       "softwareFactory": "Ohjelmistotehdas",
       "projectManagement": "Projektinhallinta",
       "localAi": "Omat tekoälymallit",
@@ -161,8 +162,7 @@
       "support": "Asiakastuki",
       "sharedDocuments": "Jaetut dokumentit",
       "employees": "Digitaaliset työntekijät",
-      "industries": "Toimialat",
-      "teamFinance": "Tiimin talous"
+      "industries": "Toimialat"
     },
     "documentation": {
       "title": "Dokumentaatio"

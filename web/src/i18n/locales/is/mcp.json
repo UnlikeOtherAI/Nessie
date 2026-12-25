@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Að gefa umboðsmanni verkfæri",
-      "projection": "Að tengja þjón afhendir ekki verkfæri hans neinum. Þegar tilvik er sett upp athugar Nessie það og varpar hverju verkfæri sem það auglýsir inn í verkfærasafnið, sem stjórnandinn sýnir á <code>/admin/advanced/tools</code> — innbyggð verkfæri, MCP-verkfæri, búntaverkfæri og tölvuverkfæri á einum lista, hvert með uppruna sínum og stöðu.",
+      "projection": "Að tengja þjón afhendir verkfærin hans engum. Þegar tilvik er sett upp prófar Nessie það og skráir hvert verkfæri sem það auglýsir í verkfæraskránni. Eigendur og stjórnendur sjá það undir <strong>Stjórnun</strong>, <strong>Ítarlegt</strong>, <strong>Verkfæraskrá</strong>: innbyggð verkfæri, MCP-verkfæri, pakkaverkfæri og tölvuverkfæri á einum lista, hvert með uppruna sínum og stöðu.",
       "status": "Varpað verkfæri hefur eina af þremur stöðum: <code>active</code>, <code>pending_review</code> eða <code>disabled</code>. Verkfæri úr sameiginlegu umfangi uppsetningu koma sem <code>pending_review</code> og þarf að samþykkja á þeirri síðu áður en umboðsmaður sér þau; verkfæri úr þinni eigin <code>user</code>-uppsetningu eru virk strax, því eina manneskjan sem verður fyrir áhrifum ert þú. Yfirferð er endurtekin, ekki einskiptis athöfn: ef síðari athugun finnur að lýsing eða skema verkfæris hefur breyst, fer það aftur í <code>pending_review</code> og er ekki boðið fyrr en einhver skoðar breytinguna.",
       "whoMayCall": "Hvaða umboðsmenn mega þá kalla á virkt verkfæri er ákveðið á einn af tveimur vegu:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Annars er verkfærið sjálfgefið á fyrir umboðsmenn innan seilingar umfangs þess, og einstökum umboðsmönnum er slökkt á því á smáatriðaspjaldi verkfærisins."
       ],
       "grants": "Veiting nefnir nákvæmlega einn aðila — hlutverk eða umboðsmann, aldrei hvort tveggja — og höfnun vinnur heimild. Fyrir tengingu á <code>user</code>-umfangi kemur spurningin ekki upp: sérhver umboðsmaður sem sú manneskja talar við getur notað hana, og skýr slökkvun er eina sem heldur henni frá.",
-      "wrongPlace": "Eitt sem er auðvelt að leita að á röngum stað: <code>/settings/accounts</code> í stjórnuninni eru <em>tengdir reikningar</em> — Slack, pósthólf, gervigreindaráskriftir og OAuth-tenglar við Linear, Jira, GitHub og Trello sem styðja ytri borð. MCP-tengi eru á <code>/admin/apps</code>, og verkfærin sem þau búa til eru á <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Tengingar er auðvelt að leita að á röngum stað. <strong>Tengdir reikningar</strong> í stillingunum þínum geymir Slack, pósthólf, áskriftir að gerðarlíkönum og innskráningar í Linear, Jira, GitHub og Trello sem styðja ytri spjöld. MCP-tengingar eru undir <strong>Apps</strong> og verkfærin sem þær búa til eru í <strong>Verkfæraskrá</strong>."
     },
     "approvals": {
       "heading": "Samþykkishlið á verkfærakköllum",
@@ -79,9 +79,8 @@
       "intro": "Hliðin eru tvenns konar, og þær eru stilltar á ólíkan hátt.",
       "items": [
         "<strong>Byggingarhlið</strong> eru eiginleiki ákveðinna innbyggðra verkfæra og eru ekki stillanleg. Að senda póst úr eigin pósthólfi umboðsmanns eða úr tengdu pósthólfi, senda Gmail-drög, aftengja póstreikning, búa til, breyta eða hætta við dagatalsatburð, og vafraaðgerð sem myndi skrifa á vefsíðu sem vafrinn er ekki innskráður á, eru öll hliðuð þannig. Þau fá 24 klukkustunda glugga til að vera svarað í stað venjulegra 30 mínútna.",
-        "<strong>Stefnuhlið</strong> koma úr stefnureglum á <code>tool</code>/<code>invoke</code>-parinu. Regla sem leyfir kall getur borið <code>requiresApproval</code>, og án staðfests samþykkis skilar matið <code>APPROVAL_REQUIRED</code> í stað þess að keyra. Reglur eru metnar með höfnun fyrst og raðaðar eftir umfangi."
-      ],
-      "gap": "Hvaða stjórnskjár skrifar <code>requiresApproval</code>-stefnureglu fyrir verkfæri — gagnalíkanið og framfylgdin eru bæði til staðar, en við gátum ekki staðfest skjáinn sem skrifar slíka reglu."
+        "<strong>Stefnuhlið</strong> koma frá stefnureglum á parinu <code>tool</code>/<code>invoke</code>. Regla sem leyfir kall getur haft <code>requiresApproval</code>, og án staðfestrar samþykktar skilar matið <code>APPROVAL_REQUIRED</code> í stað þess að keyra. Reglur eru metnar með neitun fyrst og raðast eftir gildissviði. Engin skjámynd í Nessie skrifar þessa stillingu; stjórnandi kerfisins bætir slíkri reglu við í gegnum API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Opnaðu <strong>Apps</strong> og veldu <strong>Verified by Nessie</strong>. Undir <strong>Every app Nessie supports</strong> geturðu leitað að hverri þjónustu sem Nessie tengist; <strong>Load more</strong> sýnir restina af listanum. <strong>Made by Nessie</strong> merkir forrit sem Nessie keyrir sjálft, <strong>Built into Nessie</strong> eitt af eigin tengjum Nessie og <strong>Reviewed by Nessie</strong> eigið tengi söluaðila: Nessie athugaði að söluaðilinn gefi það út og hvernig þú skráir þig inn, en hefur ekki prófað það með raunverulegum reikningi.",
       "audience": "Þegar þú tengir forrit velurðu hver má nota reikninginn. Með sérsniðnu vali geturðu bætt við fólki, verkefnum eða öllum verkefnum. Þú getur breytt aðganginum síðar á reikningaflipa forritsins.",
       "accounts": "Hvert forrit getur haldið eins mörgum tengdum reikningum og þú þarft, jafnvel innan sama markhóps. Sláðu inn valfrjálst heiti reiknings þegar þú tengir — til dæmis Prófun eða Raunvirkt — eða breyttu því síðar í Breyta markhópi. Fyrir Odoo, Google Analytics, Stripe og Fermentea er hver reikningur einnig með rofa á milli <strong>Basic tools</strong> og <strong>Full toolset</strong> undir <strong>Accounts</strong>: Basic gefur fulltrúum hversdagsverkfærin og Full bætir við öllum aðgerðum sem þjónustan skjalfestir.",
-      "required": "Hver meðlimur tengir eigin reikning við hvert skylduforrit. Teymisstjórar geta gert forrit að skyldu fyrir teymið. Stjórnendur skipulagsheildar geta líka krafist þess fyrir alla heildina eða tiltekið verkefni. Eftir innskráningu eða endurhleðslu síðunnar skaltu velja Tengja við hvert skylduforrit. Lægri forgangstölur birtast fyrst."
+      "required": "Hver meðlimur tengir persónulegan reikning fyrir hvert nauðsynlegt app. Stjórnendur teyma geta krafist apps fyrir teymið. Stjórnendur stofnunar geta líka krafist þess fyrir stofnunina eða verkefni. Við innskráningu eða eftir endurnýjun velurðu Tengja við hvert nauðsynlegt app. Lægri forgangsnúmer birtast fyrst. Sjá <connections>Tengingar</connections> um hvað hver og einn tengir og hvar."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets og Slides",
       "purpose": "Tengdu Google-reikninginn þinn svo að fulltrúarnir sem þú talar við geti unnið með Gmail, Google Calendar, Meet, tengiliði, Drive, Docs, Sheets og Slides hjá þér. Þú velur hverja heimild og fulltrúar nota reikninginn þinn aðeins í þínum eigin samtölum.",
       "where": "Veldu <strong>Google</strong> í stillingunum. Í <strong>Apps</strong> leiða Gmail, Google Drive, Google Docs, Google Sheets og Google Slides þangað líka: veldu <strong>Connect</strong> og síðan <strong>Manage Google services</strong>.",
-      "before": "Notaðu þinn eigin Google-reikning. Í Google Workspace-fyrirtæki ákveður kerfisstjórinn hvaða heimildir má veita.",
-      "steps": [
-        "Undir <strong>Permissions</strong> kveikirðu á því sem fulltrúar mega gera, til dæmis <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> eða <strong>Add and change rows in your Google Sheets</strong>.",
-        "Veldu <strong>Grant selected permissions</strong>, eða <strong>Grant all permissions</strong> fyrir allan listann.",
-        "Samþykktu heimildirnar á samþykkisskjá Google. Þú kemur aftur í Nessie, þar sem reikningurinn þinn er á listanum.",
-        "Til að bæta við heimild síðar opnarðu reikninginn og velur <strong>Grant</strong> við hliðina á henni. Til að stöðva eina án þess að aftengja velurðu <strong>Block</strong>."
-      ],
-      "goodToKnow": "Fulltrúar vinna sem þú og sjá aðeins það sem Google-reikningurinn þinn getur opnað. Áður en fulltrúi býr til Google-skjal, bætir texta við það eða breytir Google-töflureikni sýnir Nessie þér nákvæman texta eða hvert hólf og bíður eftir samþykki þínu. Fulltrúar breyta hvorki, færa, deila né eyða skrám í Drive. Ef fulltrúi þarf heimild sem þú hefur ekki veitt setur hann hnapp á Google-stillingarnar þínar í samtalið þitt við persónulega aðstoðarmanninn. Heimild merkt <strong>Not available yet</strong> er ekki enn virk í Nessie-uppsetningunni þinni; sá sem rekur hana getur virkjað hana."
+      "more": "Þú veitir hverja heimild sjálfur, og Nessie spyr áður en umboðsmaður skrifar í Google-skjal eða -töflu. Umboðsmenn breyta, færa, deila eða eyða ekki skrám í Drive. Skrefin, heimildirnar og það sem gera skal ef heimild vantar eru í <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Tvær leiðir til að tengjast",
-      "browser": "Forrit sem getur opnað vafra — ChatGPT, Claude, Claude Code, Codex — notar MCP-auðkenningarsniðið: OAuth 2.1 með PKCE (S256), kraftmikla biðlaraskráningu á <code>POST /mcp/oauth/register</code>, endurnýjunarmerki og resource indicators. Forritið sendir manneskjuna á <code>/settings/security</code>, hún velur hvað það má gera og hvaða teymi hennar það nær til, og vafrinn skilar henni til forritsins með kóða. Aðgangsmerki þess gildir í eina klukkustund, og hvert endurnýjunarmerki virkar aðeins einu sinni; tengingin gildir þar til hún er afturkölluð eða hefur verið ónotuð í 90 daga.",
+      "browser": "App sem getur opnað vafra (ChatGPT, Claude, Claude Code, Codex) notar MCP-heimildarsniðið: OAuth 2.1 með PKCE (S256), kraftmikla skráningu viðskiptavinar á <code>POST /mcp/oauth/register</code>, endurnýjunartákn og resource indicators. Appið sendir manneskjuna í <strong>Öryggi</strong>-stillingarnar, hún velur hvað það má gera og hvaða teymi það nær til, og vafrinn fer aftur í appið með kóða. Aðgangstáknið gildir í eina klukkustund og hvert endurnýjunartákn virkar einu sinni; tengingin gildir þar til hún er afturkölluð eða hefur verið ónotuð í 90 daga.",
       "device": "Skipanalínuumboðsmaður stjórnar engum vafra og getur ekki hýst endurkallsvefslóð, þannig að hann parar sig í staðinn með tækjaauðkenningarveitingu (RFC 8628).",
       "steps": [
         "Umboðsmaðurinn kallar <code>POST /mcp/auth/device</code> með <code>clientName</code> og <code>scopes</code> sem hann vill. Hann fær til baka <code>device_code</code>, stuttan <code>user_code</code>, <code>verification_uri</code> og <code>verification_uri_complete</code> með kóðanum þegar í fyrirspurninni, auk <code>interval</code> fyrir könnun og <code>expires_in</code>. Hann prentar vefslóðina.",
-        "Manneskja opnar þá vefslóð á meðan hún er innskráð, á <code>/settings/security</code>. Hún sér hvaða umboðsmaður biður, undir hvaða reikningi hann myndi vinna, til hvenær, og nákvæmlega hvað hann gæti gert — og velur <strong>Leyfa</strong> eða <strong>Ekki leyfa</strong>.",
+        "Manneskja opnar þá slóð meðan hún er innskráð, í <strong>Öryggi</strong>-stillingunum sínum. Hún sér hvaða umboðsmaður biður um aðganginn, fyrir hvaða reikning hann myndi vinna, til hvenær og nákvæmlega hvað hann gæti gert, og velur <strong>Allow</strong> eða <strong>Ekki leyfa</strong>.",
         "Umboðsmaðurinn kannar <code>POST /mcp/auth/token</code> með <code>deviceCode</code>, og virðir <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Við árangur fær hann <code>{ access_token, token_type, scope, expires_at }</code>. Umboðsmaðurinn sem byrjaði með <code>\"refresh\": true</code> fær einnig <code>refresh_token</code> og <code>expires_in</code>, endurnýjar á sömu leið og heldur tengingu sinni meðan hún er í notkun."
       ],
-      "humanStep": "Allar umbeðnar heimildir eru valdar í upphafi. Taktu hakið úr til að velja þær hverja fyrir sig eða veldu allar og fjarlægðu þær sem þú vilt ekki veita. Þegar heimildir eru valdar hver fyrir sig er engin heimild valin í upphafi. Hvort sem er er mannlegt skref, því skilríkið erfir réttindi manneskju, þannig að manneskja þarf að velja að lána þau. Ekkert hér býr til aðgang úr engu. Tengingar má líka slökkva fyrir heilt fyrirtæki á <code>/admin/security?tab=programs</code>, og það svar er athugað þegar einhver samþykkir tengingu, ekki þegar umboðsmaður byrjar hana."
+      "humanStep": "Ef appið biður um engar samþykktarheimildir er <strong>Allar beðnar heimildir</strong> hakað. Taktu hakið af til að velja heimildir eina í einu, frá tómum lista. Ef appið biður líka um samþykktarheimildir sést þessi reitur ekki: hver heimild er á listanum, samþykktarheimildirnar afhakaðar og hinar hakaðar. <strong>Velja allt</strong> og <strong>Hreinsa allt</strong> breyta öllum heimildum nema samþykktarheimildunum. Í báðum tilvikum þarf manneskju til, því skilríkin erfa réttindi hennar, þannig að hún þarf að velja að lána þau. Hér er ekkert veitt að óþörfu. Hægt er líka að slökkva á tengingum fyrir heila stofnun undir <strong>Admin › Security › Nessie MCP</strong>, og það svar er athugað þegar einhver leyfir tengingu, ekki þegar umboðsmaður byrjar hana."
     },
     "discovery": {
       "heading": "Uppgötvun",
@@ -406,7 +398,9 @@
         "mailWrite": "Skipulag pósts í þessum pósthólfum, drög og aðgerðir á pósti",
         "mailSend": "Sending úr þessum pósthólfum án þess að spyrja í hvert sinn. Hvern póst má afturkalla í 15 sekúndur",
         "channelsRead": "Yfirlit ólesinna, þræðir, rásir og bein skilaboð",
-        "channelsWrite": "Merkja samtöl lesin og birta skilaboð í þínu nafni"
+        "channelsWrite": "Merkja samtöl lesin og birta skilaboð í þínu nafni",
+        "approvalsRead": "Beiðnir sem bíða ákvörðunar þinnar í teyminu",
+        "approvalsWrite": "Samþykkja eða hafna þeim beiðnum fyrir þína hönd"
       },
       "missingScope": "Kall án þess umfangs sem það þarf kemur til baka sem niðurstaða verkfæris sem nefnir umfangið sem á að biðja um, ekki sem flutningsvilla, þannig að líkanið geti skilað einhverju gagnlegu í stað þess að reyna aftur á vegg.",
       "trackers": "Það er engin sér fjölskylda verkfæra fyrir ytri rakningarkerfi. Borð er borð hvort sem verkefni þess eiga uppruna í Nessie eða eru speglaðir úr Linear, Jira, GitHub eða Trello, þannig að eitt verkfærasett nær yfir hvort tveggja, og sérhvert verkefni segir hvort það er. Það sem er ólíkt er skrifun: borð sem er speglað úr lesaðgangsgjafa hafnar skrifi með orðum, og segir umboðsmanninum að hitt kerfið eigi verkmiðann og að endurreyna muni ekki hjálpa."
@@ -436,6 +430,186 @@
         "Tíðindabréfaskýrslur eru lesningar. Leystu nýjan markhóp áður en afhending fer fram.",
         "Samþykkja skjöl birtingu í Nessie. Fjármálaaðgerðir eins og skráning peninga, staðfesting yfirlita og útgáfa eða sending reikninga krefja enn manns."
       ]
+    },
+    "sections": {
+      "heading": "Verkfæraflokkar og hlutar",
+      "intro": "Nessie raðar MCP-verkfærum sínum í flokka og hvern flokk í hluta, svo app hleður aðeins því sem það þarf. Appið listar hlutana, les einn þeirra og keyrir síðan verkfæri úr honum. Að keyra verkfæri þarf heimildina hér að neðan, samsvarandi hluta Nessie í því teymi þar sem hann er tilgreindur, og þinn eigin aðgang að skránni.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> listar flokka, hluta, leiðbeiningar fyrir lengri verk og heimildirnar sem ekki hafa verið veittar. Það getur líka leitað.",
+        "<code>nessie_tool_section_get</code> les leiðbeiningar eins hluta og heiti verkfæra hans, eða innsláttarsnið tiltekinna verkfæra.",
+        "<code>nessie_skill_get</code> les leiðbeiningar hluta eða leiðbeiningar fyrir lengra verk, með sniðum þeirra verkfæra sem þær nefna.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> og <code>nessie_tool_run_delete</code> keyra verkfæri, eftir því hvort það les, breytir eða eyðir.",
+        "<code>nessie_team_list</code> listar tengd teymi og <code>nessie_team_target</code> gefur vistfangið fyrir eitt þeirra."
+      ],
+      "columns": {
+        "section": "Hluti",
+        "covers": "Hvað hún nær yfir",
+        "read": "Til lestrar",
+        "change": "Til breytinga",
+        "needs": "Hluti teymis sem þarf"
+      },
+      "none": "Ekkert",
+      "areas": {
+        "projects": "Verkefni",
+        "clients": "Viðskiptavini",
+        "admin": "Stjórnun",
+        "computers": "Tölvur",
+        "finance": "Fjármál"
+      },
+      "rows": {
+        "projects": {
+          "title": "Verkefni og verkmiðar",
+          "covers": "Verkefni, spjöld, verkmiðar, gátlistar, matsprófanir, merki, gerðir, háð, gæðaviðbúnaður og leiðréttingar í verkfræði."
+        },
+        "documents": {
+          "title": "Skjöl",
+          "covers": "Þekkingarsvæði, skjöl, skrár, vírrammar, opinber hlekkjadeiling og beiðnir um birtingu."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheet",
+          "covers": "Spreadsheet-blöð, svið, formúlur, leit í reitum, línur, dálkar og snið."
+        },
+        "tables": {
+          "title": "Gagnatöflur",
+          "covers": "Gagnatöflur teymisins: línur, dálkar, vistaðar sýnir og innflutningur og útflutningur á CSV eða Excel. Birtist aðeins þar sem gagnatöflur teymis eru virkar."
+        },
+        "mail": {
+          "title": "Póstur",
+          "covers": "Tengd pósthólf: leit, lestur, skipulag, uppkast, sending með afturköllun og færsla pósts inn í Nessie."
+        },
+        "channelsInbox": {
+          "title": "Innhólf rása",
+          "covers": "Ólesin skilaboð, rásir, bein skilaboð, þræðir og leit; merkja sem lesið og svara."
+        },
+        "calendar": {
+          "title": "Dagatal",
+          "covers": "Hver er upptekinn, fjarverandi eða laus, vinnutími þinn og frí, fundir og Nessie-dagatöl."
+        },
+        "clientsInbox": {
+          "title": "Viðskiptavinir: Innhólf",
+          "covers": "Samtöl við viðskiptavini í tölvupósti, textaskilaboðum, Facebook, Instagram og spjalli: svara, þýða og setja söluþrep."
+        },
+        "clientsOutbox": {
+          "title": "Viðskiptavinir: Úthólf",
+          "covers": "Yfirfara, breyta, tímasetja og senda tilbúin tölvupóst og textaskilaboð. Tölvupóst með skjali sem ekki er búið að deila, eða úr einkapósthólfi, sendir manneskja."
+        },
+        "clientsSignatures": {
+          "title": "Viðskiptavinir: Undirskriftir í tölvupósti",
+          "covers": "Undirskrift fyrirtækisins, reitir hennar, gildi meðlima og sjálfgefnar stillingar pósthólfa."
+        },
+        "clientsContacts": {
+          "title": "Viðskiptavinir: Tengiliðir",
+          "covers": "Viðskiptavinir, tengiliðalistar, auðkennatengsl og sameiningar tvítekinna."
+        },
+        "clientsCrm": {
+          "title": "Viðskiptavinir: CRM",
+          "covers": "CRM-skrár, reitir, tengsl, dagbækur, snið, ákvarðanir og tillögur."
+        },
+        "clientsImports": {
+          "title": "Viðskiptavinir: Innflutningur",
+          "covers": "Innflutningsuppsprettur, og uppsetning, kortlagning og keyrsla tengiliðainnflutnings."
+        },
+        "clientsFollowups": {
+          "title": "Viðskiptavinir: Eftirfylgni",
+          "covers": "Eftirfylgniverkefni vegna viðskiptavina."
+        },
+        "clientsOutreach": {
+          "title": "Viðskiptavinir: Útrás",
+          "covers": "Útrásarlotur og endurnýtanleg skilaboðasniðmát, þar á meðal sending og afturköllun."
+        },
+        "clientsNewsletters": {
+          "title": "Viðskiptavinir: Fréttabréf",
+          "covers": "Hönnun, sending og tímasetning fréttabréfa, og viðtakendur þeirra, efni og stillingar."
+        },
+        "clientsForms": {
+          "title": "Viðskiptavinir: Eyðublöð",
+          "covers": "Eyðublöð fyrir áskrift að fréttabréfi, tengiliðaeyðublöð á vefsíðu, áskriftir og innsendingar."
+        },
+        "clientsChannels": {
+          "title": "Viðskiptavinir: Rásir",
+          "covers": "Netföng viðskiptavina, Facebook og Instagram, spjall á vefsíðu, aðgangur, umboðsmenn og þjónustur."
+        },
+        "clientsPhone": {
+          "title": "Viðskiptavinir: Sími",
+          "covers": "Sótt um og keypt númer, hver svarar þeim, og símtöl hringd og flutt."
+        },
+        "financeCash": {
+          "title": "Fjármál: Reiðufé og kvittanir",
+          "covers": "Hreyfingar á reiðufé, kvittanir, bankayfirlit og flokkar."
+        },
+        "financeBilling": {
+          "title": "Fjármál: Reikningagerð og reikningar",
+          "covers": "Fjármálaviðskiptavinir, reikningar, inneignir, PDF-skjöl, uppgjör og ágreiningsmál. Sumar upplýsingar þurfa líka lesheimild í spjaldi, Clients eða pósti."
+        },
+        "financePayables": {
+          "title": "Fjármál: Reikningar birgja",
+          "covers": "Reikningar birgja og tillögur um breytingar á þeim."
+        },
+        "financeLedger": {
+          "title": "Fjármál: Höfuðbók og bókhald",
+          "covers": "Höfuðbókarfærslur og yfirlit, og tillögur um dagbókarfærslur og lokanir."
+        },
+        "financeReports": {
+          "title": "Fjármál: Skýrslur og gjaldeyrir",
+          "covers": "Reiðufjárskýrslur, útflutningur, kröfuáætlanir, stillingar skýrsluskila og gengi gjaldmiðla."
+        },
+        "approvals": {
+          "title": "Samþykki",
+          "covers": "Beiðnir sem bíða ákvörðunar, þar á meðal birting skjala og drög að fyrirmælum umboðsmanna. Drög umboðsmanna þurfa líka <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Umboðsmenn",
+          "covers": "Umboðsmenn og stillingar þeirra, aðgangur, tölvur, færni, minni, rými, kveikjur, undirumboðsmenn og sniðmát."
+        },
+        "builds": {
+          "title": "Dev: Smíðar",
+          "covers": "Afkastageta smíðaþjóna, tafir í biðröð og framvinda smíða."
+        },
+        "codingSessions": {
+          "title": "Kóðunarlotur",
+          "covers": "Kóðunarlotur á tengdum tölvum, ræsing og skipulag þeirra, líkanastillingar og rekjaslóðir."
+        },
+        "website": {
+          "title": "Vefsíða",
+          "covers": "Hýstur vafri á skráðri vefsíðu teymisins þíns."
+        },
+        "team": {
+          "title": "Teymi",
+          "covers": "Skipti á auðkenni teymisins. Það þarf enga heimild, aðeins hakið <strong>Skipta um auðkenni teymisins</strong> á samþykktarskjánum."
+        }
+      },
+      "filing": "Sumar breytingar ná inn í annað svæði og þurfa þá þá heimild líka: skráning pósts í spjald, skjalarými eða fjármál, og að búa til verkmiðju úr samtali við viðskiptavin.",
+      "teamAddress": "Forrit sem á aðeins að vinna í einu teymi getur notað vistfang þess teymis: <code>/mcp/teams/</code> og á eftir auðkenni teymisins, á sama hýsil. <code>nessie_team_target</code> skilar því, og auðkenni annars teymis er hafnað þar. Teymið verður að vera eitt þeirra sem tengingin fékk.",
+      "chatgpt": "<code>/mcp/chatgpt</code> þjónar styttri verkfæraskrá fyrir ChatGPT-app Nessie. Öll þessi vistföng taka aðeins við <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Tengdu app sem umboðsmaður biður um",
+    "text": [
+      "Þegar umboðsmaður sem þú ert að tala við þarf app getur hann sett <strong>Tengja app</strong>-spjald í samtalið."
+    ],
+    "steps": [
+      "Athugaðu hvaða umboðsmaður biður og hvað spjaldið segir að hann noti. Veldu síðan hnappinn <strong>Tengja</strong> og heiti appsins.",
+      "Ljúktu innskráningu hjá þjónustuveitunni. Ef vafrinn lokaði glugganum skaltu velja <strong>Open sign-in ↗</strong>. Ef appið þarf lykil skaltu slá hann inn og velja <strong>Vista og staðfesta lykil</strong>.",
+      "Ef spjaldið segir <strong>Veldu hvað á að tengja</strong>, veldu þá hvaða stofnun umboðsmaðurinn á að vinna í."
+    ],
+    "after": [
+      "Tengingin er til þinnar eigin nota og aðeins sú manneskja sem bað um hana getur notað spjaldið. Beiðnin rennur út eftir 30 mínútur. Biddu umboðsmanninn aftur um nýtt spjald. Ef spjaldið segir <strong>Could not connect</strong> er boðið upp á <strong>Try again</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Bættu við appi sem er ekki í versluninni",
+    "text": [
+      "Ef þjónustuveitandi gefur þér vistfang MCP-þjóns í fjarska geturðu bætt honum við sjálfur."
+    ],
+    "steps": [
+      "Opnaðu <strong>Apps</strong> og veldu <strong>Add a custom app</strong>.",
+      "Límdu örugga vistfangið í <strong>App address</strong>, gefðu því <strong>Name</strong> ef þú vilt og veldu <strong>Add app</strong>.",
+      "Nessie athugar hvernig appið tengist og sýnir þér innskráningarupplýsingarnar áður en aðgangur er búinn til.",
+      "Veldu <strong>Connect for you</strong>, eða <strong>Connect for a project or channel</strong> til að setja það upp fyrir sameiginlegan hóp, og ljúktu innskráningunni."
+    ],
+    "after": [
+      "Bættu aðeins við vistföngum frá þjónustuveitanda sem þú treystir: umboðsmenn sem þú gefur appinu aðgang geta sent því upplýsingar. Á sameiginlegri tengingu er ekki hægt að nota nýja getu fyrr en eigandi eða stjórnandi stofnunar hefur yfirfarið hana með <strong>Review new capabilities</strong> á flipanum <strong>Manage</strong> hjá appinu."
+    ]
   }
 }

@@ -15,24 +15,29 @@
         "Pe iOS și Android, alegeți echipa înainte de a deschide <strong>Admin</strong>. Dacă nu vedeți opțiunea, căutați-o în <strong>Mai multe</strong>. Permisiunile din acea echipă stabilesc ce setări puteți modifica."
       ],
       "items": [
-        "<strong>Profil</strong> — cum apăreți.",
-        "<strong>Conturi conectate</strong> → <strong>E-mail</strong> — conturile dvs. de e-mail și calendar și ce vede echipa din calendarul dvs.",
-        "<strong>Aspect</strong> — culori, navigare, dimensiunea textului și alte setări de afișare.",
-        "<strong>Notificări</strong> — ce notificări sunt livrate și când.",
-        "<strong>Securitate</strong> → <strong>Chei de acces</strong> — chei și date de conectare salvate pentru integrări."
+        "<strong>Profil</strong>: fotografia dvs., starea, cum apăreți, numărul de telefon și alegerile de notificare.",
+        "<strong>Notificări</strong>: ce notificări se livrează și când.",
+        "<strong>Aspect</strong>: teme, navigare, dimensiunea textului și portretele agenților.",
+        "<strong>Stare</strong>: ce faceți, afișat lângă numele dvs., și programările ei.",
+        "<strong>Google</strong>: conturile dvs. Google și ce poate accesa Nessie în ele.",
+        "<strong>Conturi conectate</strong>: conturile dvs. de e-mail, chat, instrument de proiect, browser, AI și aplicații.",
+        "<strong>Computerele dvs.</strong>: computerele pe care le-ați conectat. Vedeți <computers>Nessie Computer</computers>.",
+        "<strong>Securitate</strong>: cheile dvs. de acces, sesiunile și programele conectate ca dvs."
+      ],
+      "after": [
+        "Un oaspete al unei echipe nu vede <strong>Google</strong>, <strong>Conturi conectate</strong> sau <strong>Computerele dvs.</strong>."
       ]
     },
     "appearance": {
       "title": "Schimbați cum arată Nessie",
       "items": [
-        "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Colours</strong> pentru a alege o <strong>Theme</strong> pentru contul dvs.",
-        "Tema <strong>Classic</strong> urmează setarea de afișare a telefonului: fundal gri antracit în modul întunecat și alb în modul luminos.",
+        "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Culori</strong> ca să alegeți o <strong>Temă</strong> pentru contul dvs. Vedeți <themes>Alegeți o temă</themes>.",
         "Sub <strong>Styles</strong>, alegeți <strong>Mărimea textului</strong> sau <strong>Stilul de navigare</strong>. <strong>Classic</strong> listează conversațiile unui agent lângă chat. <strong>Tree</strong> le listează sub agentul din meniul din stânga și deschide documentele ca arbore.",
         "Acolo unde aplicația o acceptă, schimbați pictograma <strong>App</strong> sub <strong>Styles</strong>.",
         "Pentru a schimba limba Nessie, deschideți meniul contului și alegeți <strong>Limbă</strong>."
       ],
       "after": [
-        "<strong>Portrete agent </strong> arată setările pentru portrete ale echipei. Proprietarii și administratorii organizației le pot schimba pentru echipă."
+        "<strong>Portretele agenților</strong> stabilește cum sunt desenați agenții echipei dvs. Vedeți <portraits>portretele agenților</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong>. Aceleași controale sunt pe <strong>Profile</strong>. Modificările se salvează pe măsură ce le faci."
       ],
       "items": [
-        "Sub <strong>Push</strong>, utilizați <strong>Push activat</strong> pentru a controla livrarea. Sub <strong>Anunțați-mă despre</strong>, alegeți tipurile pe care le doriți, cum ar fi <strong>Mesaje de canal</strong> sau <strong>Mențiuni</strong>. Dezactivați <strong>Afișați textul mesajului</strong> pentru a împiedica textul mesajului din notificările push. În notificările pentru mesaje directe, numele conversației apare doar dacă diferă de numele expeditorului.",
+        "Sub <strong>Push</strong>, folosiți <strong>Push activat</strong> ca să controlați livrarea, iar sub <strong>Notifică-mă despre</strong> alegeți tipurile. Vedeți <kinds>ce trimite fiecare tip</kinds>.",
+        "Dezactivați <strong>Arată textul mesajului</strong> ca textul mesajelor să rămână în afara notificărilor push. Notificările pentru mesajele directe arată numele conversației doar când diferă de numele expeditorului.",
         "Când este afișat textul mesajului, notificările pentru răspunsurile de peste 20 de cuvinte pot afișa un rezumat de un rând scris de agent. Pentru răspunsurile mai scurte se afișează textul mesajului.",
         "Activați <strong>Orele de liniște</strong> și alegeți <strong>Start</strong>, <strong>End</strong> și <strong>Fus orar</strong> pentru livrarea liniștită într-un program.",
         "Pentru o pauză pe dispozitivele dvs. Nessie, utilizați <strong>Modul focalizare</strong> → <strong>Întrerupeți distracția </strong>. Întrerupe notificările push, insignele aplicației și accentul necitit până când îl dezactivați.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Conectați un calendar Microsoft",
       "text": [
-        "Calendarul poate fi Google sau Microsoft. Un calendar Google se conectează la <strong>Calendar și Meet</strong>. Pentru Microsoft:"
+        "Calendarul dvs. poate fi Google sau Microsoft. Un calendar Google se conectează la <googleGuide>Setările dvs. → Google</googleGuide>. Pentru Microsoft:"
       ],
       "steps": [
         "La <strong>E-mail</strong>, apăsați <strong>Conectați căsuța poștală</strong>, alegeți <strong>Microsoft</strong> și autentificați-vă. Contul se conectează pentru e-mail.",
@@ -150,6 +156,9 @@
       "title": "Chei de acces",
       "text": [
         "<strong>Securitate</strong> → <strong>Chei de acces</strong> afișează cheile și datele de conectare salvate pentru integrări: ale dvs. și cele ale organizației, ale echipei în care lucrați și ale proiectelor ei. Valorile rămân în seif."
+      ],
+      "after": [
+        "Ca să adăugați, să revocați sau să limitați o cheie, vedeți <security>Securitate și conectare</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Culoarea dvs., cum vă spun agenții și ce vede echipa din calendarul dvs. se aplică într-o organizație. Într-o altă organizație alegeți din nou.",
         "Un cont Google sau Microsoft aparține echipei în care l-ați conectat."
+      ]
+    },
+    "photo": {
+      "title": "Schimbați fotografia de profil",
+      "steps": [
+        "Deschideți <strong>Setările dvs.</strong> → <strong>Profil</strong>.",
+        "Sub <strong>Fotografia de profil</strong>, apăsați <strong>Încărcați fotografia</strong> sau <strong>Înlocuiți fotografia</strong> și alegeți un fișier PNG, JPG sau WebP de până la 5 MB.",
+        "Trageți imaginea ca s-o mutați și folosiți glisorul ca s-o măriți. Apăsați <strong>Salvați fotografia</strong>."
+      ],
+      "after": [
+        "Apăsați <strong>Elimină</strong> ca să vă scoateți fotografia.",
+        "Dacă vă conectați cu UnlikeOtherAI, acesta păstrează fotografia dvs., deci o schimbare de aici se aplică oriunde folosiți acel cont."
+      ]
+    },
+    "telephone": {
+      "title": "Adăugați numărul dvs. de telefon",
+      "text": [
+        "<strong>Numărul de telefon</strong> se află la <strong>Profil</strong> când vă conectați cu UnlikeOtherAI. Oaspeții nu îl au."
+      ],
+      "steps": [
+        "Scrieți numărul cu prefixul țării, precum +44, și apăsați <strong>Salvează numărul</strong>.",
+        "Dacă echipa dvs. are un număr pentru mesaje text în aceeași țară, Nessie vă trimite un cod prin SMS. Dacă nu sosește niciunul, apăsați <strong>Verifică-mi numărul</strong>.",
+        "Scrieți <strong>Codul din șase cifre</strong> și apăsați <strong>Confirmă codul</strong>. Numărul apare apoi ca <strong>Verificată</strong>."
+      ],
+      "after": [
+        "<strong>Vizibil colegilor</strong> decide dacă echipa vede numărul. Când schimbați un număr verificat, cel vechi rămâne activ până verificați noul."
+      ]
+    },
+    "status": {
+      "title": "Setați-vă starea",
+      "text": [
+        "O stare arată ce faceți. Imaginea ei apare lângă numele dvs. și vă aparține în toate echipele unei organizații."
+      ],
+      "steps": [
+        "Deschideți meniul contului dvs. și alegeți <strong>Setează o stare</strong>, sau <strong>Editează stările</strong> după ce aveți una. Puteți deschide și <strong>Setările dvs.</strong> → <strong>Stare</strong>.",
+        "Pentru una obișnuită, apăsați <strong>În ședință</strong>, <strong>Bolnav</strong> sau <strong>Concediu</strong> lângă <strong>Adăugare rapidă</strong>. Se creează și se activează.",
+        "Pentru una a dvs., apăsați <strong>Stare nouă</strong>, alegeți o <strong>Pictogramă</strong>, scrieți o <strong>Etichetă</strong> și apăsați <strong>Adaugă starea</strong>.",
+        "Pe pagina stării, alegeți <strong>Șterge automat</strong>: <strong>Niciodată</strong> sau un interval de la 15 minute la 24 de ore. O stare nouă este setată să se șteargă după 1 oră.",
+        "Activați <strong>Activă</strong> ca s-o afișați."
+      ],
+      "after": [
+        "Doar o stare poate fi activată deodată. Stările dvs. sunt listate și în meniul contului: selectați una ca s-o afișați sau folosiți <strong>Șterge starea</strong> ca s-o eliminați."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Activați o stare după program",
+      "steps": [
+        "Deschideți starea și apăsați <strong>Adaugă program</strong>.",
+        "Alegeți un <strong>Tip</strong>. Pentru <strong>Săptămânal</strong>, alegeți zilele, o <strong>Oră de început</strong>, o <strong>Oră de sfârșit</strong> și un <strong>Fus orar</strong>. Pentru <strong>Interval de date</strong>, introduceți când <strong>Începe</strong> și când <strong>Se termină</strong>.",
+        "Apăsați <strong>Adaugă program</strong>."
+      ],
+      "after": [
+        "Starea se activează singură la ora programată. Dezactivarea manuală nu oprește un program care rulează."
+      ]
+    },
+    "availability": {
+      "title": "Arătați dacă sunteți disponibil",
+      "text": [
+        "Meniul contului dvs. arată disponibilitatea: <strong>Activă</strong>, <strong>Plecat</strong> sau <strong>Offline</strong>. Alegeți una dintre cele trei setări de sub ea."
+      ],
+      "terms": [
+        {
+          "term": "Automat",
+          "meaning": "Decide Nessie. Apăreți ca plecat după cinci minute fără activitate sau cât timp Nessie este ascuns în fundal."
+        },
+        {
+          "term": "Activă",
+          "meaning": "Apăreți ca activ cât timp Nessie este conectat, indiferent dacă îl folosiți sau nu."
+        },
+        {
+          "term": "Plecat",
+          "meaning": "Apăreți ca plecat până alegeți altceva."
+        }
+      ],
+      "after": [
+        "Când Nessie este închis sau și-a pierdut conexiunea, apăreți offline, indiferent ce ați ales."
+      ]
+    },
+    "themes": {
+      "title": "Alegeți o temă",
+      "text": [
+        "Sub <strong>Aspect</strong> → <strong>Culori</strong>, selectați o temă. <strong>Folosește tema echipei</strong> urmează ce a setat echipa sau organizația dvs.; o temă pe care o alegeți singur are prioritate față de implicita aceasta."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Navigare bleumarin în jurul unei suprafețe de lucru albe."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Suprafețe calde de nisip cu comenzi terracotă."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Navigare prună lângă o pagină aproape albă. Pe telefon urmează în schimb aspectul telefonului: fundal cărbune în mod întunecat și alb în mod luminos."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Suprafețe ardezie neutre cu un accent albastru clar."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Suprafețe luminoase, text întunecat și accente albastre."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Suprafețe albe cu comenzi negre și gri."
+        },
+        {
+          "term": "Pădure, Ocean, Apus, Trandafir, Grafit",
+          "meaning": "Teme întunecate în verde, turcoaz, portocaliu, prună și gri."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Separare maximă pentru text, comenzi și suprafețe."
+        },
+        {
+          "term": "System",
+          "meaning": "Urmează setarea luminos sau întunecat a dispozitivului dvs."
+        }
+      ],
+      "after": [
+        "Dacă organizația dvs. are propriile culori sau cineva a încărcat o temă, acestea apar în aceeași listă. Culorile organizației se setează la <teams>Echipe și organizația dvs.</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Încărcați propria temă",
+      "text": [
+        "Administratorii echipei pot adăuga teme pentru echipa lor. Administratorii organizației le pot adăuga pentru o echipă sau pentru întreaga organizație."
+      ],
+      "steps": [
+        "La <strong>Culori</strong>, apăsați <strong>Încarcă tema personalizată</strong>.",
+        "Dacă aveți nevoie de un punct de plecare, apăsați <strong>Descarcă exemplul</strong> și editați fișierul din interior.",
+        "Alegeți <strong>fișierul ZIP</strong>. Poate avea cel mult 128 KiB. Nessie arată numele temei și culorile sau spune ce nu este bine în fișier.",
+        "Sub <strong>Disponibil pentru</strong>, alegeți <strong>Această echipă</strong> sau <strong>Organizație</strong>. Activați <strong>Fă implicită</strong> dacă cei care nu și-au ales o temă trebuie s-o primească.",
+        "Apăsați <strong>Încarcă</strong>."
+      ],
+      "after": [
+        "Ca să schimbați implicita mai târziu, alegeți-o la <strong>Tema implicită</strong>. Dacă gestionați ambele niveluri, <strong>Implicită pentru</strong> alege pe care îl setați, iar implicita unei echipe are prioritate față de cea a organizației.",
+        "Ca să eliminați o temă încărcată, apăsați butonul de ștergere de pe rândul ei și confirmați. Cei care o folosesc primesc implicita echipei lor."
+      ]
+    },
+    "portraits": {
+      "title": "Alegeți cum arată portretele agenților",
+      "text": [
+        "Sub <strong>Aspect</strong> → <strong>Portrete agent</strong>, proprietarii și administratorii organizației aleg <strong>Stilul portretului</strong> pentru o echipă. Toți ceilalți pot vedea ce stil este folosit."
+      ],
+      "items": [
+        "Stilurile sunt <strong>Profesioniști prietenoși</strong>, <strong>Profesioniști fotorealiști</strong>, <strong>Ghizii pădurii</strong>, <strong>Ajutoare retro</strong>, <strong>Biroul fermecat</strong>, <strong>Mici Nessies</strong> și <strong>Complet personalizat</strong>.",
+        "Pentru <strong>Complet personalizat</strong>, descrieți stilul dvs. în cel mult 200 de caractere.",
+        "Proprietarii și administratorii mai văd un stil <strong>Pentru întreaga organizație</strong>. Alegerea proprie a unei echipe are prioritate, dacă <strong>Același stil pentru fiecare echipă</strong> nu este activat.",
+        "Schimbarea stilului oferă să redeseneze portretele existente. Trecerea la un portret gata făcut este gratuită, fiecare desen nou se taxează echipei dvs., iar imaginile încărcate rămân cum sunt."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Despre ce puteți fi notificat",
+      "text": [
+        "Fiecare tip începe activat."
+      ],
+      "terms": [
+        {
+          "term": "Mesaje din canale",
+          "meaning": "Postări noi în canalele din care faceți parte."
+        },
+        {
+          "term": "Mențiuni",
+          "meaning": "Mesaje care vă @menționează."
+        },
+        {
+          "term": "Alerte de buget",
+          "meaning": "Un buget ajunge la nivelul lui de avertizare. Doar proprietarii și administratorii organizației văd acest comutator."
+        },
+        {
+          "term": "Eșecuri ale sarcinilor programate",
+          "meaning": "O sarcină programată care s-a oprit din rulat și are nevoie de atenție."
+        },
+        {
+          "term": "Muncă atribuită",
+          "meaning": "Munca de proiect pe care altcineva v-a atribuit-o."
+        },
+        {
+          "term": "Cunoștințe publicate",
+          "meaning": "Pagini de cunoștințe nou publicate acolo unde aveți acces."
+        },
+        {
+          "term": "Clienți care au nevoie de atenție",
+          "meaning": "Un canal Clienți trebuie reconectat, un agent are nevoie de ajutor cu un client sau răspunsurile automate sunt oprite."
+        },
+        {
+          "term": "Sesiuni de programare",
+          "meaning": "O sesiune de programare pe propriul dvs. calculator așteaptă răspunsul dvs., își încheie tura, eșuează sau se închide."
+        }
+      ],
+      "after": [
+        "Nessie omite o notificare doar când aplicația este în prim-plan și arată deja exact acea conversație sau pagină. În rest, în Nessie primiți un banner, iar dispozitivele înregistrate primesc notificarea sistemului.",
+        "O conversație pusă pe mut nu trimite push, chiar dacă sunteți menționat. Alerta apare totuși în clopoțel. Anunțurile pe care administratorii le marchează ca obligatorii vă ajung chiar și dintr-o conversație pusă pe mut; vedeți <channels>Canale și mesaje directe</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Alerte despre persoanele pe care le supravegheați",
+      "text": [
+        "Administratorii echipei mai văd <strong>Membri supravegheați</strong> la <strong>Notificări</strong>. Alegeți care dintre <strong>Suferință</strong>, <strong>Instrucțiunile dvs.</strong> și <strong>Ocolirea unei reguli</strong> vă alertează. Alertele de <strong>Siguranță</strong> sunt mereu active.",
+        "Vedeți <supervision>ce înseamnă fiecare alertă</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Conturile dvs. conectate",
+      "text": [
+        "<strong>Conturi conectate</strong> listează conectările pe care le aveți la alte servicii, cu câte o filă pentru fiecare scop. Google are propria pagină, <strong>Google</strong>; vedeți <googleGuide>Conectați Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-mail",
+          "meaning": "Conturile dvs. de e-mail și calendar, altele decât Google, și ce vede echipa dvs. din calendarul dvs."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Conexiunea dvs. Slack."
+        },
+        {
+          "term": "Instrumente de proiect",
+          "meaning": "Conturile cu care se conectează instrumentele de tichete și de cod ale proiectelor dvs."
+        },
+        {
+          "term": "Răsfoițire",
+          "meaning": "<browsers>Browserul din cloud</browsers> pe care îl folosesc agenții dvs. și site-urile în care i-ați conectat."
+        },
+        {
+          "term": "Furnizor de inferență AI",
+          "meaning": "Un plan AI pe care îl plătiți deja sau un <localModels>model de pe propriul calculator</localModels>, pe care să ruleze agenții pe care îi dețineți."
+        },
+        {
+          "term": "Aplicații",
+          "meaning": "Aplicații pe care le-ați conectat pentru dvs., pe care le poate folosi pentru dvs. orice agent cu care vorbiți."
+        }
+      ],
+      "after": [
+        "Deschideți un cont ca să vedeți <strong>Agenți cu acces</strong>, <strong>Verificați accesul</strong> și <strong>Folosit în</strong>, care arată ce se oprește dacă contul dispare. Pentru conturile Slack, Microsoft și Google puteți folosi și <strong>Resincronizează</strong>, <strong>Disconnect</strong> sau <strong>Ștergeți datele importate</strong>. Ce a fost importat rămâne până îl ștergeți."
+      ]
+    },
+    "accountStatus": {
+      "title": "Ce înseamnă starea unui cont",
+      "terms": [
+        {
+          "term": "Conectat",
+          "meaning": "Funcționează."
+        },
+        {
+          "term": "Necesită atenție",
+          "meaning": "Ceva s-a oprit, de exemplu o conectare expirată sau un plan fără cotă. Propoziția de lângă ea spune ce trebuie făcut."
+        },
+        {
+          "term": "Neterminat",
+          "meaning": "Ați început să conectați o aplicație și nu ați terminat conectarea."
+        },
+        {
+          "term": "Dezactivat",
+          "meaning": "Deconectat sau oprit. Nimic nu îl folosește până nu este pornit sau conectat din nou."
+        },
+        {
+          "term": "Eroare",
+          "meaning": "A eșuat. Urmați propoziția de lângă ea, de obicei resincronizând sau reconectând."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Ajutați la îmbunătățirea Nessie",
+      "text": [
+        "La baza paginii <strong>Profil</strong>, unde Nessie-ul dvs. colectează numărătoarea produsului, <strong>Ajutați la îmbunătățirea Nessie</strong> are un singur comutator: <strong>Trimite numărătoarea produsului</strong>. Este activat implicit și se aplică browserului sau aplicației pe care o folosiți."
+      ],
+      "items": [
+        "Se numără: secțiunile deschise, timpul activ, trimiterile de mesaje reușite sau eșuate, crearea de sarcini și documente, platforma și țara aproximativă.",
+        "Nu sunt incluse: nume, identificatori de cont sau de dispozitiv, textul mesajelor, titlurile documentelor, adresele paginilor sau locația precisă.",
+        "Dezactivarea șterge numărătoarea care nu a fost trimisă încă. Totalurile zilnice deja combinate nu pot fi eliminate pentru o singură persoană."
       ]
     }
   }

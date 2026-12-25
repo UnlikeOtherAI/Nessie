@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Što ćete učiniti",
+    "text": [
+      "Postavit ćete zajedničku mapu za dokumente prednjeg dijela kafića, u nju staviti napisanu stranicu i učitanu datoteku, pustiti jednog kolegu i jednog agenta unutra te dati agentu da iz njih odgovori na pitanje."
+    ],
+    "items": [
+      "Kolega koji je već u vašem timu. Pogledajte <firstTeam>Postavite tim i pozovite ljude</firstTeam>.",
+      "Vlastiti agent s kojim možete razgovarati, s odabranim modelom. Pogledajte <firstAgent>Stvorite svog prvog agenta</firstAgent>.",
+      "Kratka tekstualna datoteka na vašem računalu, nazvana <strong>price-list.txt</strong>, s dva retka: <em>Flat white 3.20</em> i <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Stvorite prostor",
+    "text": [
+      "Prostor je zajednička mapa s vlastitim pristupom. Stvarate ga da dokumenti pripadaju skupini, a ne samo vama."
+    ],
+    "steps": [
+      "Odaberite <strong>Dokumenti</strong> u lijevoj traci. Dokumenti se otvaraju za tim u kojem ste.",
+      "Odaberite <strong>Novo</strong> → <strong>Prostor…</strong>. Otvara se dijaloški okvir <strong>Stvorite prostor</strong>.",
+      "Upišite <strong>Sala</strong> pod <strong>Naziv</strong>, ostavite <strong>Vidljivost</strong> na <strong>Privatno</strong>, označite svog agenta pod <strong>Agenti</strong> i odaberite <strong>Stvori prostor</strong>. <strong>Sala</strong> se pojavljuje pod <strong>Prostori</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Dodajte dokumente",
+    "steps": [
+      "Otvorite <strong>Sala</strong> i odaberite <strong>Novo</strong> → <strong>Dokument</strong>. Otvara se uređivač.",
+      "Upišite <strong>Radno vrijeme</strong> kao naslov, a u tekst <em>Radimo od 8 do 17 svaki dan. U četvrtak i petak ostajemo otvoreni do 21.</em> Zatim odaberite <strong>Objavi</strong>. Stranica se navodi u mapi; nacrt pretraga ne bi pronašla.",
+      "Vratite se u mapu, odaberite <strong>Novo</strong> → <strong>Učitaj…</strong> i odaberite <strong>price-list.txt</strong>. Napredak se prikazuje na dnu mape, zatim se datoteka navodi pokraj vaše stranice."
+    ]
+  },
+  "share": {
+    "title": "3. Pustite kolegu unutra",
+    "steps": [
+      "Dok je <strong>Sala</strong> otvorena, odaberite <strong>Dijeljenje &amp; postavke</strong>, gumb s klizačima na alatnoj traci. Otvara se dijaloški okvir <strong>Postavke prostora</strong>. Vaš agent je već označen pod <strong>Agenti s pristupom</strong>.",
+      "Označite svog kolegu pod <strong>Osobe s pristupom</strong>, zatim odaberite <strong>Zatvori</strong>. Promjena se sprema čim je napravite, a vaš kolega sada pronalazi <strong>Salu</strong> u svojim <strong>Dokumentima</strong>."
+    ],
+    "after": [
+      "Otvoreni prostor <strong>Privatno</strong> dostupan je vama i ljudima i agentima koje dodate. Pogledajte <spaceSettings>Promijenite tko je u prostoru</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Pitajte svog agenta",
+    "steps": [
+      "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong>, odaberite svog agenta, zatim <strong>Otvori razgovor</strong>.",
+      "Pošaljite: <em>Prema dokumentima iz Sale, koliko dugo smo otvoreni u petak i koliko košta flat white s zobenim mlijekom?</em> Agent pretražuje prostor i odgovara."
+    ],
+    "after": [
+      "Odgovor bi trebao biti <strong>21:00</strong> i <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Agent navodi obje brojke iz vaša dva dokumenta. Ako kaže da ih ne može pronaći:"
+    ],
+    "items": [
+      "Otvorite <strong>Sala</strong> → <strong>Dijeljenje &amp; postavke</strong> i provjerite je li vaš agent označen pod <strong>Agenti s pristupom</strong>.",
+      "Ako je stranica označena kao <strong>Nacrt</strong>, otvorite je i odaberite <strong>Objavi</strong>. Datoteka koju ste upravo učitali može trebati trenutak prije nego što se može pretraživati, pa pitajte ponovno. Pogledajte <files>Učitajte datoteke i otvorite ih</files>."
+    ]
+  },
+  "next": {
+    "title": "Što dalje",
+    "items": [
+      "<write>Napišite i objavite dokument</write>: nacrti, oznake i poveznice između stranica.",
+      "<visibility>Tko što može vidjeti</visibility> i <ask>Zamolite agenta da čita ili piše</ask>.",
+      "<channel>Pokrenite kanal i razgovarajte s timom</channel>.",
+      "<scheduled>Neka agent nešto radi prema rasporedu</scheduled>."
+    ]
+  }
+}

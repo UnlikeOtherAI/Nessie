@@ -2,7 +2,7 @@
   "what": {
     "heading": "Ce este API",
     "oneApi": "API-ul HTTP Nessie returnează JSON. Utilizați rutele și formatele de solicitare descrise aici pentru integrările care se conectează ca persoană.",
-    "versioning": "Rutele HTTP descrise aici folosesc <code>/api</code> fără niciun segment de versiune. Clienții MCP la distanță folosesc <code>POST /mcp</code> și documentele sale de descoperire."
+    "versioning": "Majoritatea rutelor se află sub <code>/api/v1/</code>, urmat de numele unei secțiuni, cum ar fi <code>tasks</code> sau <code>knowledge</code>. Autentificarea, verificările de stare și receptorii pentru servicii externe se află sub <code>/api</code>, fără segment de versiune. Clienții MCP de la distanță folosesc <code>POST /mcp</code> și documentele lui de descoperire."
   },
   "baseUrl": {
     "heading": "URL de bază",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autentificarea",
     "intro": "Fiecare cerere în afara unui set mic de rute deliberat publice poartă un token de acces în antetul standard:",
-    "token": "API-ul emite un token de sesiune de scurtă durată după conectare. Folosiți acel token ca autentificare la purtător și reînnoiți-vă sesiunea după cum este necesar. <strong>Cheile de acces</strong> în Nessie stochează secrete pentru instrumente și integrări. Pentru acces HTTP API, utilizați fluxul de conectare de mai jos.",
+    "token": "API-ul emite un token de sesiune cu valabilitate scurtă după autentificare. Folosiți acel token ca acreditare de tip bearer și reînnoiți sesiunea atunci când este nevoie. Nu există cheie API personală: un program care acționează în numele dumneavoastră se autentifică ca dumneavoastră. Ecranul <strong>Cheile de acces</strong> din Nessie păstrează acreditările pe care le folosesc agenții și uneltele ca să ajungă la alte servicii. Nu creează chei pentru acest API. Trimiterea evenimentelor printr-un webhook folosește propriile chei, descrise la <hooks>Trimiterea evenimentelor în Nessie</hooks>.",
     "getting": {
       "heading": "Obținerea unui token",
       "session": "<code>POST /api/auth/session</code> creează o sesiune. Răspunde cu tokenul de acces și identitatea apelantului și setează tokenul de reînnoire într-un cookie separat, HTTP-only.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Credențiale care nu sunt tokenuri de sesiune",
-      "body": "Mai există două alte credențiale de tip bearer, dar niciuna nu este o cheie de uz general. O credențială de dispozitiv vocal este acceptată doar pe rutele apelurilor vocale; o credențială de acces pentru agent este acceptată doar pe endpoint-ul MCP. Prezentarea oricăreia în altă parte este refuzată cu un <code>403</code> care numește credențiala, nu este reîncercată ca o sesiune mai slabă — vedeți <mcp>MCP și instrumentele conectate</mcp> pentru cum se emite credențiala agentului."
+      "body": "Acreditările dispozitivelor de voce și acreditările de acces ale agenților sunt tot acreditări de tip bearer, iar niciuna nu este o cheie de uz general. O acreditare a dispozitivului de voce este acceptată doar pe rutele apelurilor vocale; o acreditare de acces a agentului este acceptată doar pe endpoint-ul MCP. Prezentarea oricăreia în alt loc este refuzată cu <code>403</code>, care numește acreditarea, și nu este reîncercată ca o sesiune mai slabă. Vedeți <mcp>MCP și uneltele conectate</mcp> pentru cum se emite acreditarea agentului. Webhook-urile au propriile chei, care funcționează doar la <hooks>adresele lor de primire</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Familia",
       "prefix": "Prefixul",
-      "covers": "Ce acoperă"
+      "covers": "Ce acoperă",
+      "who": "Cine o poate apela"
     },
     "rows": {
       "agents": {
         "covers": "Definițiile agenților, legăturile lor cu canalele, conversațiile, to-do-urile și starea.",
-        "family": "Agenți"
+        "family": "Agenți",
+        "who": "Membrii, pentru agenții pe care îi pot vedea. Modificările depind de drepturile asupra agentului."
       },
       "approvals": {
         "covers": "Coada acțiunilor pe care un agent nu le poate face unilateral și apelul unic care le rezolvă.",
-        "family": "Aprobări"
+        "family": "Aprobări",
+        "who": "Membrii autorizați să decidă cererea."
       },
       "audit": {
-        "covers": "Jurnalul de audit cu lanț de hash-uri al organizației, cu un endpoint de verificare. Proprietari și administratori.",
-        "family": "Audit"
+        "covers": "Jurnalul de audit al organizației, cu lanț de hash-uri, și un punct de verificare.",
+        "family": "Audit",
+        "who": "Proprietarii și administratorii organizației."
       },
       "auth": {
         "covers": "Autentificare, reînnoire, deconectare, identitatea curentă, sesiunile proprii ale unei persoane.",
-        "family": "Autentificare"
+        "family": "Autentificare",
+        "who": "Rutele de autentificare sunt deschise. Restul acționează pe autentificarea dumneavoastră."
       },
       "calls": {
         "covers": "Apeluri în canal și sesiunea, transcrierea și tokenurile de dispozitiv ale asistentului vocal.",
-        "family": "Apeluri și voce"
+        "family": "Apeluri și voce",
+        "who": "Membrii, pentru canalele în care se află."
       },
       "channels": {
         "covers": "Modelul conversației: canalele conțin fire, firele conțin mesaje, iar răspunsurile se cuibăresc sub o rădăcină.",
-        "family": "Canale și fire"
+        "family": "Canale și fire",
+        "who": "Membrii, pentru canalele pe care le pot vedea."
       },
       "connectedTools": {
         "covers": "Serverele MCP la care apelează această instanță. Vedeți <mcp>MCP și instrumentele conectate</mcp>.",
-        "family": "Instrumente conectate"
+        "family": "Instrumente conectate",
+        "who": "Membrii, în limitele a ceea ce pot gestiona."
       },
       "cost": {
-        "covers": "Contabilizarea tokenurilor și a costurilor, bugetele și duratele rulărilor; separat, creditele și reîncărcările. Proprietari și administratori.",
-        "family": "Costuri și utilizare"
+        "covers": "Contabilizarea token-urilor și a costurilor, bugetele și duratele rulărilor; separat, planurile, creditele și reîncărcările.",
+        "family": "Costuri și utilizare",
+        "who": "Registrul contabil: doar operatorii platformei. Facturarea: persoanele autentificate, în limitele permise de serviciul de facturare."
       },
       "executors": {
         "covers": "Computerele pe care lucrează agenții, mediile lor și canalul prin care se conectează Nessie Computer.",
-        "family": "Computere"
+        "family": "Computere",
+        "who": "Persoanele cu care este partajat un computer. Nessie Computer se conectează cu propria acreditare."
       },
       "health": {
-        "covers": "Verificări de viabilitate și de disponibilitate, ambele publice. <code>/api/health/ready</code> verifică și baza de date.",
-        "family": "Sănătate"
+        "covers": "Disponibilitate și pregătire. <code>/api/health/ready</code> verifică și baza de date.",
+        "family": "Sănătate",
+        "who": "Oricine."
       },
       "knowledge": {
         "covers": "Spații de pagini și fișiere versionate, cu comentarii, legături inverse și căutare.",
-        "family": "Cunoștințe"
+        "family": "Cunoștințe",
+        "who": "Membrii, pentru ce este partajat cu ei."
       },
       "mail": {
         "covers": "Cutii poștale conectate, cutii poștale ale agenților și ciorne scrise de un agent pentru ca o persoană să le aprobe.",
-        "family": "Mail"
+        "family": "Mail",
+        "who": "Proprietarul casetei poștale și persoanele cu care este partajată."
       },
       "organisation": {
-        "covers": "Administrarea organizației, a echipelor și a apartenențelor, inclusiv invitațiile.",
-        "family": "Organizație și echipe"
+        "covers": "Administrarea organizației, a echipelor și a apartenenței, inclusiv invitațiile.",
+        "family": "Organizație și echipe",
+        "who": "Membrii pot citi unele părți. Proprietarii și administratorii o gestionează."
       },
       "projects": {
-        "covers": "Urmărirea lucrului: panouri și coloane sub un proiect, sarcini pe ele, iterații peste acestea.",
-        "family": "Proiecte și panouri"
+        "covers": "Urmărirea lucrului: tablele și coloanele dintr-un proiect și sarcinile de pe ele.",
+        "family": "Proiecte și panouri",
+        "who": "Membrii, pentru proiectele pe care le pot deschide."
       },
       "runs": {
         "covers": "Rulările live ale agenților: anulare, continuare, repornire, legare de un computer.",
-        "family": "Rulări"
+        "family": "Rulări",
+        "who": "Membrii care pot vedea rularea. Oprirea sau modificarea uneia cere drepturi asupra ei."
       },
       "search": {
         "covers": "O singură căutare în echipa selectată, care returnează doar ce puteți citi și arată unde a căutat.",
-        "family": "Căutare"
+        "family": "Căutare",
+        "who": "Membrii."
       },
       "secrets": {
         "covers": "Stocarea credențialelor doar în scriere, cu permisiuni explicite, și valori de configurare pe straturi.",
-        "family": "Secrete și setări"
+        "family": "Secrete și setări",
+        "who": "Membrii, pentru propriile intrări. Cele partajate cer drepturi asupra echipei sau agentului respectiv."
       },
       "triggers": {
         "covers": "Programe și webhook-uri care pornesc lucrul agenților, cu istoricul declanșărilor.",
-        "family": "Declanșatoare"
+        "family": "Declanșatoare",
+        "who": "Membrii, pentru declanșatoarele pe care le pot vedea. Modificările cer drepturi asupra declanșatorului."
       },
       "uploads": {
         "covers": "Încărcați mai întâi un fișier, apoi legați identificatorul returnat de un mesaj.",
-        "family": "Încărcări"
+        "family": "Încărcări",
+        "who": "Membrii."
+      },
+      "agentLibrary": {
+        "covers": "Magazinul de agenți, șabloanele de agenți și abilitățile pe care le pot folosi agenții.",
+        "family": "Biblioteca de agenți",
+        "who": "Membrii. Unele modificări cer administratori sau operatorii platformei."
+      },
+      "workPlanning": {
+        "covers": "Tablele externe conectate, obiectivele, seturile de sarcini în lot și tablele partajate.",
+        "family": "Planificarea lucrului",
+        "who": "Membrii, pentru proiectele pe care le pot deschide."
+      },
+      "workflows": {
+        "covers": "Definițiile fluxurilor de lucru, instalările și rulările.",
+        "family": "Fluxuri de lucru",
+        "who": "Membrii. Unele modificări cer drepturi de administrare a fluxurilor de lucru."
+      },
+      "events": {
+        "covers": "Publicarea unui eveniment cu nume. Vedeți <hooks>Trimiterea evenimentelor în Nessie</hooks>.",
+        "family": "Evenimente",
+        "who": "Proprietarii și administratorii organizației."
+      },
+      "policy": {
+        "covers": "Regulile politicii și verificările a ceea ce este permis.",
+        "family": "Reguli de acces",
+        "who": "Reguli: operatorii platformei. Verificarea accesului propriu: membrii."
+      },
+      "receivers": {
+        "covers": "Adrese care primesc livrări de la alte sisteme. Vedeți <hooks>Trimiterea evenimentelor în Nessie</hooks>.",
+        "family": "Webhook-uri de intrare",
+        "who": "Oricine deține cheia, semnătura sau adresa secretă a webhook-ului."
+      },
+      "people": {
+        "covers": "Profiluri, stări, supraveghere și protecție.",
+        "family": "Persoane",
+        "who": "Membrii. Unele părți sunt limitate la persoana respectivă, la supervizorul ei sau la un evaluator."
+      },
+      "clientWork": {
+        "covers": "Conversațiile cu clienții, contactele, clienții, importurile și Outbox-ul.",
+        "family": "Clienți",
+        "who": "Membrii cu acces la Clienți, pentru ce permit regulile lor de acces."
+      },
+      "clientChannels": {
+        "covers": "Canalele conectate cu clienții, chatul de pe site, agenții de pe site și configurarea furnizorilor.",
+        "family": "Canale cu clienții",
+        "who": "Membrii cu drepturi asupra canalului. Unele configurări cer proprietari sau administratori."
+      },
+      "crm": {
+        "covers": "Înregistrările CRM, profilurile, sugestiile și sincronizarea cu HubSpot.",
+        "family": "Sincronizare CRM",
+        "who": "Membrii cu acces la înregistrări."
+      },
+      "calendars": {
+        "covers": "Calendarele Nessie și conturile Google conectate.",
+        "family": "Calendare și Google",
+        "who": "Persoana care a conectat contul și persoanele cu care este partajat un calendar."
+      },
+      "phone": {
+        "covers": "Numere, configurarea mesajelor text și vocea.",
+        "family": "Telefon și mesaje text",
+        "who": "Membrii cu drepturi asupra numărului. Cumpărarea și configurarea sunt limitate și mai mult."
+      },
+      "finance": {
+        "covers": "Numerar, facturare, facturile furnizorilor, registrul contabil, salarizarea și taxele.",
+        "family": "Finanțe",
+        "who": "Persoanele cărora li s-a dat acces la Finanțe. Fiecare acțiune este verificată după permisiunile lor."
+      },
+      "tables": {
+        "covers": "Scheme, rânduri, vederi salvate și importuri pentru bazele de date ale echipei, acolo unde sunt activate.",
+        "family": "Tabele ale echipei",
+        "who": "Membrii, pentru tabelele pe care le pot citi sau modifica."
+      },
+      "models": {
+        "covers": "Furnizori, modele, rutare, niveluri, abonamente personale la modele și modele locale.",
+        "family": "Modele AI",
+        "who": "Furnizori, modele și rutare: proprietarii și administratorii organizației. Abonamente: fiecare persoană pentru ale sale."
+      },
+      "apps": {
+        "covers": "Magazinul de aplicații, conexiunile aplicațiilor, produsele și uneltele.",
+        "family": "Aplicații și unelte",
+        "who": "Membrii, pentru propriile conexiuni. Uneltele partajate și aprobările cer proprietari sau administratori."
+      },
+      "dashboards": {
+        "covers": "Tablouri de bord, widget-uri și sursele lor de date.",
+        "family": "Panouri de control",
+        "who": "Membrii, pentru tablourile de bord partajate cu ei."
+      },
+      "devSessions": {
+        "covers": "Sesiunile de cod și sesiunile de browser care rulează pe un computer.",
+        "family": "Cod și browsere",
+        "who": "Proprietarul computerului și persoanele cu care este partajat."
+      },
+      "platform": {
+        "covers": "Operațiuni la nivelul întregii instalări, anunțuri și configurarea notificărilor push.",
+        "family": "Operarea platformei",
+        "who": "Operatorii platformei."
+      },
+      "publicForms": {
+        "covers": "Scriptul agentului de pe site, abonarea la buletinul informativ, formularele de contact și chatul de pe site.",
+        "family": "Site public",
+        "who": "Vizitatorii site-ului, în limitele verificărilor proprii fiecărei rute."
       }
     },
-    "rights": "Drepturile se aplică pe fiecare rută, nu pe familie. În linii mari: jurnalul de audit, registrul de costuri, regulile de politică și planul de control al inferenței sunt suprafețe pentru proprietarii și administratorii organizației, în timp ce conversațiile, proiectele, cunoștințele și aprobările sunt deschise oricărui membru și restrânse la ceea ce poate vedea efectiv acel membru."
+    "rights": "Drepturile sunt aplicate pentru fiecare rută, nu pentru fiecare familie, așa că ultima coloană este un rezumat. Echipa selectată este limita datelor: o cerere autentificată lucrează într-o singură echipă, iar a fi proprietar al organizației nu deschide conținutul altei echipe. Un operator al platformei este persoana care rulează instalarea, ceea ce nu înseamnă același lucru cu un proprietar al organizației."
   },
   "examples": {
     "heading": "Exemple lucrate",
@@ -208,6 +328,32 @@
       "created": "Un mesaj nou primește <code>201</code>:",
       "replay": "O reluare cu aceeași cheie de idempotență răspunde cu <code>200</code>, cu mesajul original și cu un <code>pendingAgentInvites</code> gol, deoarece prima încercare a făcut deja alertarea și expedierea pe care le descrie tabloul.",
       "refusals": "Două refuzuri ale acestei rute merită tratate explicit. Un conținut care depășește limita de lungime a chatului primește <code>413 MESSAGE_TOO_LARGE</code>, iar răspunsul potrivit este să încărcați textul ca fișier. Un conținut care arată structural ca o credențială primește <code>422 SECRET_INTERCEPTED</code> — serverul refuză înainte ca mesajul să fie stocat, expediat sau înregistrat, iar credențiala aparține <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Trimiterea evenimentelor în Nessie",
+    "intro": "Există trei moduri prin care un alt sistem îi poate spune Nessie că s-a întâmplat ceva. Alegeți după ce ar trebui să urmeze: puneți un mesaj într-un canal, porniți un agent sau ridicați un eveniment cu nume, pe care îl poate prelua orice declanșator potrivit.",
+    "channel": {
+      "heading": "Postați într-un canal",
+      "body": "Un webhook de canal este o adresă secretă care postează ce trimiteți ca mesaj într-un singur canal. Nu trezește niciun agent. Adresa este acreditarea, deci păstrați-o privată. Creați-o în detaliile canalului și citiți <channelDocs>Webhook-urile de canal</channelDocs> pentru pași.",
+      "format": "Trimiteți <code>POST</code> cu un corp JSON sau text simplu de până la 64 KiB. În JSON, mesajul se citește din <code>text</code>, <code>content</code>, <code>message</code> sau <code>markdown</code>, cu un <code>title</code> opțional; un mesaj poate avea până la 8.000 de caractere.",
+      "responses": "O livrare răspunde cu <code>200</code> și cu <code>duplicate</code>, <code>messageId</code> și <code>ok</code>. Repetarea unei valori <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> sau <code>X-GitHub-Delivery</code> răspunde cu <code>duplicate: true</code> și nu postează nimic nou. O adresă necunoscută primește <code>404</code>, un canal arhivat sau șters primește <code>410</code>, un mesaj gol primește <code>400</code>, un alt tip de conținut primește <code>415</code>, iar prea multe cereri primesc <code>429</code> (60 pe minut pentru fiecare webhook, 600 pe minut pentru fiecare adresă de trimitere)."
+    },
+    "trigger": {
+      "heading": "Porniți un agent prin declanșatorul său",
+      "body": "Un declanșator webhook al unui agent pornește acel agent când sosește o livrare. Configurați-l așa cum este descris la <automations>Automatizările agenților</automations>. Există două adrese de primire, iar un declanșator folosește una dintre ele.",
+      "key": "Un declanșator fără secret de semnare folosește adresa comună și propria cheie. Deschideți declanșatorul și, sub <strong>Punctul de primire webhook</strong>, alegeți <strong>Creează un secret</strong>. Cheia se afișează o singură dată. Trimiteți-o ca token bearer sau în <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Un declanșator cu secret de semnare are o adresă proprie și nu acceptă nicio cheie acolo sau pe adresa comună. Trimiteți <code>X-Nessie-Signature</code> cu HMAC-SHA256 în hexazecimal al octeților exacți ai corpului, folosind secretul de semnare. Prefixul <code>sha256=</code> este permis. Puteți da un secret de semnare, de la 16 la 2.048 de caractere, ca <code>webhookSigningSecret</code> când creați declanșatorul prin API. Declanșatoarele Sentry și ale depozitelor își verifică în schimb propria semnătură a furnizorului.",
+      "address": "Folosiți adresele afișate aici, care încep cu <code>/api/triggers</code>, pe gazda dumneavoastră de API. Ele nu se află sub <code>/api/v1</code>.",
+      "accepted": "Corpul trebuie să fie JSON. O livrare este pusă în coadă și primește răspunsul <code>202</code> înainte ca agentul să pornească:",
+      "dedupe": "Ca o reîncercare să nu pornească de două ori, trimiteți aceeași valoare în <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> sau <code>X-Request-Id</code>. O repetare răspunde cu <code>existing: true</code>. Fără niciuna dintre acestea, fiecare cerere pornește declanșatorul.",
+      "refusals": "Refuzuri: <code>401</code> pentru o cheie lipsă sau o semnătură greșită, <code>403</code> pentru o cheie care nu se potrivește cu niciun declanșator, <code>404</code> pentru o adresă semnată fără un astfel de declanșator, <code>409</code> când declanșatorul nu este disponibil sau agentul nu se află în niciun canal, <code>415</code> pentru un corp care nu este JSON, și <code>429</code> cu <code>Retry-After</code> când sunt prea multe cereri.",
+      "untrusted": "Un declanșator setat să ia date de la persoane sau sisteme în care nu aveți încredere acceptă doar un corp JSON de până la 16 KiB și răspunde cu <code>429</code> când coada lui de intrare este plină."
+    },
+    "events": {
+      "heading": "Publicați un eveniment cu nume",
+      "body": "<code>POST /api/v1/workflows/events</code> ridică un eveniment la care reacționează declanșatoarele de evenimente ale sistemului. Necesită un token de sesiune, iar doar un proprietar sau administrator al organizației îl poate apela. Trimiteți <code>eventType</code> și, opțional, <code>payload</code> și un <code>dedupeKey</code>.",
+      "responses": "Răspunsul este <code>202</code> cu <code>accepted</code>, <code>eventType</code>, <code>existing</code> și <code>source</code>. Repetarea unui <code>dedupeKey</code> pentru același eveniment răspunde cu <code>existing: true</code>. Numele pe care le ridică singur Nessie sunt refuzate cu <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Juniper Studio adlı, uydurma bir tasarım stüdyosundaki bir iş için bir kanal açacak, iki meslektaşınızı ekleyecek, orada kısa bir sohbet yapacak ve onları arayacaksınız. Sonunda kanalda, bir ileti dizisinde yanıtı olan mesajınız, bir doğrudan mesajınız ve başlattığınız bir aramanız olacak."
+    ],
+    "items": [
+      "İki meslektaşı olan bir ekip (burada Sam ve Priya); davetlerini kabul etmişler. Bkz. <firstTeam>ekibinizi kurun ve kişileri davet edin</firstTeam>.",
+      "Aramaları Jitsi kullanan bir ekip; Jitsi için hesap gerekmez. Bir kuruluş sahibi ya da yöneticisi, ekibin sayfasında <strong>Aramalar</strong> altından bunu seçer. Bkz. <callService>arama hizmetini seçin</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Kanalı oluşturun",
+    "steps": [
+      "Sol şeritte <strong>Kanallar</strong> bölümünü açın. <strong>Paylaşılan kanallar</strong>ın yanındaki artı işaretine, sonra <strong>Kanal oluştur</strong> seçeneğine basın. <strong>Kanal oluştur</strong> penceresi açılır.",
+      "<strong>Ad</strong> alanına <strong>client-website</strong> yazın, <strong>Görünürlüğünü</strong> <strong>herkese açık</strong> bırakın ve <strong>Kanal oluştur</strong> düğmesine basın. Kanal açılır ve ilk üyesi sizsiniz."
+    ]
+  },
+  "people": {
+    "title": "2. Meslektaşlarınızı ekleyin",
+    "steps": [
+      "Kanal başlığında <strong>Üyeler (1)</strong> düğmesine basın. <strong>Ayrıntılar</strong> <strong>Kişiler</strong> sekmesinde açılır.",
+      "<strong>Kişi ekle</strong> seçeneğine basın, sonra Sam'in ve Priya'nın yanındaki <strong>Ekle</strong> düğmelerine basın."
+    ],
+    "after": [
+      "<strong>Ayrıntılar</strong> penceresini kapatın. Başlıkta artık üç üye sayılır ve kanal, Sam'in ve Priya'nın listesinde <strong>Paylaşılan kanallar</strong> altında görünür."
+    ]
+  },
+  "talk": {
+    "title": "3. Bir mesaj yazın ve bir ileti dizisinde yanıtlayın",
+    "steps": [
+      "Mesaj kutusuna <strong>@</strong> yazın ve Sam'i seçin, ardından <strong>Ana sayfa için yeni fotoğrafları gönderebilir misin?</strong> yazıp Enter tuşuna basın. Mesajınız kanalda görünür ve bahsetme Sam'in dikkatini ona çeker.",
+      "Mesajınızın üzerine gelin ve <strong>İleti dizisinde yanıtla</strong> düğmesine basın. <strong>İleti dizisi</strong> paneli kanalın yanında açılır.",
+      "Panele <strong>Cuma gününe kadar ihtiyacım var.</strong> yazın ve Enter tuşuna basın. İlk mesajınızın altındaki bir çubuk, bir yanıt olduğunu gösterir."
+    ],
+    "after": [
+      "Bir ileti dizisi takibi soruyla birlikte tutar; böylece kanal okunaklı kalır."
+    ]
+  },
+  "direct": {
+    "title": "4. Doğrudan mesaj gönderin",
+    "steps": [
+      "<strong>Doğrudan mesajlar</strong>ın yanındaki artı işaretine, sonra <strong>Yeni sohbet başlat</strong> seçeneğine basın. <strong>Yeni mesaj</strong> sayfası açılır.",
+      "<strong>Kime</strong> alanında Priya'yı arayın ve seçin. <strong>Sam fotoğrafları göndermeden önce renklere bakabilir misin?</strong> yazın ve Enter tuşuna basın. Sohbet <strong>Doğrudan mesajlar</strong> altında görünür."
+    ]
+  },
+  "call": {
+    "title": "5. Bir arama başlatın",
+    "steps": [
+      "<strong>client-website</strong> kanalını yeniden açın ve başlıktaki <strong>Arama başlat</strong> düğmesine basın. <strong>Arama başladı</strong> penceresi açılır ve Sam ile Priya aranır.",
+      "Toplantıyı açmak için <strong>Aramaya katıl</strong> düğmesine basın."
+    ],
+    "after": [
+      "Her meslektaşınız, açık olan herhangi bir Nessie ekranında bir <strong>Gelen arama</strong> penceresi görür ve katılmak için <strong>Kabul et</strong>, ya da <strong>Reddet</strong> düğmesine basar. <strong>Arama başladı</strong> penceresi her yanıtı <strong>Yanıtlar</strong> altında gösterir."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "<strong>client-website</strong> üç üye listeler ve mesajınızı ileti dizisiyle birlikte gösterir; Priya'ya gönderdiğiniz mesaj ise <strong>Doğrudan mesajlar</strong> altındadır."
+    ],
+    "items": [
+      "Kişi eklerken Sam ya da Priya önerilmiyorsa, davetlerini henüz kabul etmemişlerdir. Bkz. <pending>ekibinizde kimin olduğuna bakın</pending>.",
+      "<strong>Arama başlat</strong> düğmesi <strong>Arama başlatmak için bir kişi daha ekleyin</strong> diyorsa: önce kanala birini ekleyin.",
+      "Arama başlamıyor ve bir hesabı bağlamanızı istiyorsa: ekibiniz Google Meet ya da Microsoft Teams kullanıyor demektir. Jitsi'yi seçin ya da <callAccount>hesabı bağlayın</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<firstAgent>İlk ajanınızı oluşturun ve ona bir iş verin</firstAgent>.",
+      "<settings>Bir kanalın ayarlarını değiştirin</settings>; konusu, kimin görebileceği ve kimin üye olduğu gibi.",
+      "<respond>Ajanların nasıl yanıt verdiği</respond>, bir ajan kanala girdikten sonra ne olduğunu açıklar.",
+      "<calls>Aramalar</calls> cevapsız aramaları ve diğer arama hizmetlerini kapsar."
+    ]
+  }
+}

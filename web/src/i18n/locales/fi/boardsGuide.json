@@ -9,7 +9,7 @@
     "title": "Mistä ne löytyvät",
     "items": [
       "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Taulut</strong>. Jokainen taulu on luetteloitu alla; projektin oletustaulu aukeaa ensin.",
-      "Puhelimella avaa projekti; taulut ovat palkkina taulun yläreunassa.",
+      "Puhelimella avaa projekti; taulut ovat nauhana taulun yläreunassa. Katso <phone>Taulut ja projektit puhelimella</phone>.",
       "<strong>Luo uusi</strong> → <strong>Tiketti</strong> lisää tiketin mihin tahansa projektiin ja tauluun mistä tahansa sovelluksessa.",
       "Tiketin etsiminen otsikon perusteella avaa sen sen taululta."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Taulun asetukset",
     "text": [
-      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong> ja <strong>Yhdistetyt lähteet</strong>. Välilehdellä <strong>Yleiset</strong> nimeät taulun uudelleen, vaihdat sen kuvakkeen ja valitset <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tälle taululle.",
-      "Avaa taulun asetuksista Jakaminen ja valitse tiimi ja käyttöoikeus. Vaihtoehdot ovat katselu, katselu ja kommentointi, tikettien luonti ja itselle osoitettujen tikettien muokkaus sekä kaikkien muokattavien tikettien muokkaus. Omien tikettien oikeudella uusi tiketti osoitetaan sen luojalle. Kun vastuuhenkilö vaihtuu tai poistetaan, lukeminen ja kommentointi onnistuvat edelleen. Muuta tai poista oikeus tiimin riviltä. Jaettu taulu löytyy projektiluettelosta."
+      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Sen välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong>, <strong>Yhdistetyt lähteet</strong> ja <strong>Jakaminen</strong>. Kohdassa <strong>Yleiset</strong> voit nimetä taulun uudelleen, vaihtaa sen kuvakkeen ja valita <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tähän tauluun.",
+      "Vieras ei näe välilehteä <strong>Jakaminen</strong>. Katso, mitä se välilehti tekee, kohdasta <share>Jaa taulu toiselle tiimille</share>."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Tarkistuskohdat eivät koskaan siirrä tikettiä: voit siirtää tiketin Valmis-sarakkeeseen, vaikka tarkistuskohdat ovat vielä rastittamatta. Dokumenttilinkin valitseminen avaa dokumentin Dokumenteissa, josta tiedoston voi ladata; linkki ei anna kenellekään pääsyä dokumenttiin, jota hän ei jo voinut avata.",
-      "Työnkulku on tiukempi. Se ei voi siirtää tikettiä kohtaan Valmis, kun tarkistuskohta on rastittamatta, ellei vaiheessa ole sallittu sitä ja annettu perustelu, joka kirjataan tikettiin. Julkaistua sivustoa tarkistavat tarkistuskohdat pitävät tiketin poissa kohdasta Valmis poikkeuksetta kaikkien osalta, kunnes ne läpäistään."
+      "Työnkulku on tiukempi. Se ei voi siirtää tikettiä kohtaan Valmis, kun jokin Eval on ruksaamatta, ellei työnkulussa ole sallittu sitä syyn kanssa, ja syy kirjoitetaan tikettiin. Live-sivustoa tarkistavat Evalit pitävät tiketin poissa kohdasta Valmis kaikilta, kunnes ne läpäisevät tarkistuksen. <live>Live-tarkistus</live> kertoo, miten ne määritetään."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Taulun asetusten Yleiset-välilehti taulun nimellä, kuvakkeella, huomautuksella että tämä on oletustaulu, Project Manager -osio painikkeella Aseta Project Managerilla sekä Poista taulu.",
       "caption": "Taulun asetukset → Yleiset, missä Project Manager on."
     }
+  },
+  "shareBoard": {
+    "title": "Jaa taulu toiselle tiimille",
+    "text": [
+      "Tiimit ovat erillisiä: toinen tiimi ei näe mitään sinun sisällöstäsi, ellei joku jaa sitä. Jaat kerrallaan yhden taulun tarkoituksella toiselle tiimille, johon kuulut. Tiimi saa vain tämän taulun, ei projektia eikä sen muita tauluja."
+    ],
+    "steps": [
+      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong> → <strong>Jakaminen</strong>. Jos näet taulun, mutta et voi muuttaa sen asetuksia, valitse <strong>Määritä</strong> → <strong>Jakaminen</strong>.",
+      "Valitse <strong>Jaa ensimmäiselle tiimillesi</strong> tai <strong>Jaa taulu</strong>, jos taulu on jo jaettu.",
+      "Valitse kohdasta <strong>Tiimi</strong> tiimi. Luettelossa ovat muut tiimit, joihin kuulut, myös muiden organisaatioiden tiimit.",
+      "Valitse kohdasta <strong>Käyttöoikeudet</strong>, mitä tiimi saa tehdä.",
+      "Valitse <strong>Jaa taulu</strong>. Tiimi näkyy kohdassa <strong>Tiimit, joilla on pääsy</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Voi katsella",
+        "meaning": "Lukea taulun, sen tiketit ja niiden kommentit."
+      },
+      {
+        "term": "Voi katsella ja kommentoida",
+        "meaning": "Lisäksi kommentoida tikettejä."
+      },
+      {
+        "term": "Voi luoda ja muokata omia tikettejä",
+        "meaning": "Lisäksi luoda tikettejä, jotka osoitetaan luojalle, ja muokata itselleen osoitettujen tikettien otsikkoa, kuvausta, saraketta ja prioriteettia. Muissa tiketeissä, myös sellaisissa, jotka on osoitettu uudelleen tai jätetty osoittamatta, he voivat katsella ja kommentoida."
+      },
+      {
+        "term": "Voi muokata",
+        "meaning": "Lisäksi luoda tikettejä ja muokata minkä tahansa jaetulta taululta muokattavissa olevan tiketin otsikkoa, kuvausta, saraketta ja prioriteettia."
+      }
+    ],
+    "after": [
+      "Voit muuttaa tai lopettaa käyttöoikeuden valitsemalla tiimin vierestä <strong>Muokkaa käyttöoikeuksia</strong>, valitsemalla toisen tason tai <strong>Ei käyttöoikeutta</strong> ja valitsemalla <strong>Tallenna</strong>.",
+      "Vain taulun omistava tiimi voi muuttaa jakamista, ja sinun on oltava sen täysi jäsen, et vieras. Kuka tahansa, joka voi avata projektin, voi antaa tason <strong>Voi katsella</strong>. Kolme muuta tasoa vaativat oikeuden muuttaa projektin tauluja."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Avaa tiimillesi jaettu taulu",
+    "steps": [
+      "Vaihda tiimiin, jonka kanssa taulu jaettiin, ja valitse sitten <strong>Projektit</strong> → <strong>Selaa kaikkia projekteja</strong>.",
+      "Valitse kohdasta <strong>Tiimin kanssa jaetut taulut</strong> taulu. Osio näkyy vain, kun jotain on jaettu.",
+      "Tarkista taulun nimen vieressä oleva merkintä, joka on käyttöoikeustasosi. Pieni kuva näyttää tiimin, josta taulu tuli.",
+      "Valitse tiketti lukeaksesi sen. Oikealla käyttöoikeudella voit kommentoida, muokata sitä tai valita <strong>Uusi tehtävä</strong>."
+    ],
+    "after": [
+      "Jaettu taulu näkyy listana, myös arkistoidut tiketit mukaan lukien. Tiketti näyttää otsikon, kuvauksen, sarakkeen, prioriteetin ja kommentit. Vastuuhenkilöitä, tunnisteita, tyyppejä, liitteitä ja linkitettyjä dokumentteja ei näytetä.",
+      "Osaa tiketeistä voi vain lukea: arkistoituja, joihin ei voi myöskään kommentoida, GitHubiin, Jiraan, Linearihin tai Trelloon linkitettyjä tikettejä sekä tikettejä, joissa on ollut hyväksyntä tai työnkulun vaihe. Tiketti, joka tarvitsee <live>live-tarkistuksen</live>, ei voi siirtyä kohtaan Valmis ennen kuin tarkistus on läpäisty.",
+      "Projekti itse pysyy tiimillesi suljettuna. Tiimisi vieraat eivät saa jaettuja tauluja."
+    ]
+  },
+  "clientTicket": {
+    "title": "Tiketti Clients-keskustelusta",
+    "text": [
+      "Tiketti, joka luotiin asiakkaan kanssa käydystä keskustelusta, sanoo <strong>Luotu Clients-keskustelusta</strong>. Sen vieressä oleva <strong>Avaa keskustelu</strong> vie sinut keskusteluun, jos saat lukea sen."
+    ],
+    "after": [
+      "Tiketin luominen: katso <clients>Muuta keskustelu tiketiksi</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Taulut ja projektit puhelimella",
+    "text": [
+      "iPhone- ja Android-sovelluksissa on omat näkymät projekteille ja tauluille."
+    ],
+    "items": [
+      "Kun valitset projektin kohdasta <strong>Projektit</strong>, puhelimessa avautuu sen taulu ja tabletissa <strong>Yleiskatsaus</strong>. Yläreunan välilehdet vaihtavat projektin osioiden välillä, mukaan lukien <strong>Yleiskatsaus</strong>, <strong>Taulut</strong>, <strong>Dokumentit</strong>, <strong>Koontinäytöt</strong> ja <strong>Asetukset</strong>.",
+      "Kun projektissa on useampi taulu, niiden nimet ovat tikettien yläpuolella. Kortti- ja riirinäkymissä valitse <strong>Kaikki</strong> tai jonkin sarakkeen nimi niiden alta, niin lista rajautuu siihen sarakkeeseen.",
+      "Plus-painike lisää tiketin. Taulun yläreunassa voit suodattaa sitä, avata <strong>Taulun asetukset…</strong>-valinnan ja avata valikon, jossa synkronoidaan yhdistetyt lähteet, arkistoidaan valmiit tiketit, näytetään projektin jäsenet ja luodaan <strong>Uusi taulu…</strong>. Näkyvät kohdat riippuvat taulusta ja käyttöoikeudestasi.",
+      "Tiketti avautuu paneelina. Muokattuasi sen otsikkoa tai kuvausta valitse <strong>Tallenna</strong>.",
+      "Taulun asetuksissa on samat välilehdet kuin verkossa. Projektin asetuksissa ovat <strong>Yleiset</strong>, <strong>Ihmiset</strong>, <strong>Taulut</strong>, <strong>Kentät</strong>, <strong>Tietokoneet</strong> ja <strong>Live-tarkistus</strong>.",
+      "Tiimisi kanssa jaetut taulut luetellaan näytöllä <strong>Kaikki projektit</strong> kohdan <strong>Tiimin kanssa jaetut taulut</strong> alla."
+    ]
   }
 }
