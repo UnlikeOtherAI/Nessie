@@ -11,8 +11,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
@@ -104,17 +106,19 @@ internal fun ChannelsPage(
     LaunchedEffect(session.route.revision) {
         var cursor = ""
         var backoff = 1000L
-        var refresh = 0L
+        // A first connection replays what the server still holds: a burst lands as one read a second.
+        val changed = Channel<Unit>(Channel.CONFLATED)
+        launch {
+            for (signal in changed) {
+                actions.refresh()
+                delay(1000)
+            }
+        }
         while (isActive && session.active()) {
             try {
                 session.events("/api/v1/messaging/events/stream", cursor).collect { event ->
                     if (event.cursor.isNotBlank()) cursor = event.cursor
-                    if (event.name != "connected") {
-                        val now = android.os.SystemClock.elapsedRealtime()
-                        if (now < refresh) delay(refresh - now)
-                        actions.refresh()
-                        refresh = android.os.SystemClock.elapsedRealtime() + 1000
-                    }
+                    if (event.name != "connected") changed.trySend(Unit)
                     backoff = 1000
                 }
             } catch (cancel: CancellationException) { throw cancel }

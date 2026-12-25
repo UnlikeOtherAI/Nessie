@@ -41,7 +41,11 @@ class NessieChatModule : Module() {
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
     private val meetingClient by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
-    private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
+    /** Live connections stay open, a few for every page kept: OkHttp's five a host would leave a later one waiting. */
+    private val streaming by lazy {
+        val dispatcher = okhttp3.Dispatcher().apply { maxRequestsPerHost = maxRequests }
+        client.newBuilder().dispatcher(dispatcher).readTimeout(0, TimeUnit.MILLISECONDS).build()
+    }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {

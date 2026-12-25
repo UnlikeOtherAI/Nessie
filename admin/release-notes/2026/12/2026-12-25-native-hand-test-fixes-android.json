@@ -29,6 +29,7 @@
     "New ticket shows the priority and the other choices again when you open it a second time, so Create works.",
     "Back closes the search above your channels instead of leaving the app, and an empty conversation says that it has no messages yet.",
     "Every entry in a message's menu and in the message box's tools has an icon.",
-    "In Focus mode, you can see which tab you are on."
+    "In Focus mode, you can see which tab you are on.",
+    "After you open the app, the Channels list no longer reads everything again once a second, and new messages show at once."
   ]
 }
