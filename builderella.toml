@@ -384,6 +384,7 @@ requires = ["xcode>=16"]
 cpu = 4
 memory = "12GiB"
 timeout = "90m"
+caches = [{ name = "ios-derived-data", path = ".artifacts/ios-app/derived", scope = "recipe" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
