@@ -407,6 +407,11 @@
       "navLabel": "Connections and tools",
       "title": "Manage company connections, apps and tools",
       "summary": "For admins: see what the company has connected, lock or require apps, and choose which tools agents may use."
+    },
+    "personalAssistant": {
+      "navLabel": "Personal Assistant",
+      "title": "Work with your Personal Assistant",
+      "summary": "Ask your own assistant to find, write, schedule and follow up on things, with your permissions."
     }
   }
 }

@@ -45,6 +45,7 @@ import { McpPage } from './mcp'
 import { Microsoft365GuidePage } from './microsoft-365-guide'
 import { docsGuide, type Page } from './page'
 import { PeopleGuidePage } from './people-guide'
+import { PersonalAssistantGuidePage } from './personal-assistant-guide'
 import { PhoneNumbersGuidePage } from './phone-numbers-guide'
 import { ProjectsGuidePage } from './projects-guide'
 import { SalesAgentGuidePage } from './sales-agent-guide'
@@ -65,6 +66,7 @@ export const docsGuides: Page[] = [
   // Agents
   docsGuide('/docs/agents', 'agentsGuide', AgentsGuidePage, 'agents'),
   docsGuide('/docs/agent-conversations', 'agentConversations', AgentConversationsPage, 'agents'),
+  docsGuide('/docs/personal-assistant', 'personalAssistant', PersonalAssistantGuidePage, 'agents'),
   docsGuide('/docs/agent-automations', 'agentAutomations', AgentAutomationsPage, 'agents', { namespaces: ['docsClients'] }),
   docsGuide('/docs/workflows', 'workflowsGuide', WorkflowsGuidePage, 'agents'),
   docsGuide('/docs/task-sets', 'taskSetsGuide', TaskSetsGuidePage, 'agents'),

@@ -45,6 +45,7 @@ import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
 import type financeLedger from './locales/en-gb/financeLedger.json'
 import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
+import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
 import type taskSetsGuide from './locales/en-gb/taskSetsGuide.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
@@ -136,6 +137,7 @@ export type Catalogs = {
   financeLedger: typeof financeLedger
   financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
+  personalAssistant: typeof personalAssistant
   phoneNumbersGuide: typeof phoneNumbersGuide
   taskSetsGuide: typeof taskSetsGuide
   teamFinance: typeof teamFinance
