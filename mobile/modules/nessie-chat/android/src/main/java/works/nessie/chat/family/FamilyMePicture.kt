@@ -12,17 +12,32 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /** Every profile picture is a square PNG: a photo keeps its middle. */
@@ -66,18 +81,13 @@ private object FamilyPortrait {
  * no second kind of avatar (`admin/src/family/me/portraits.ts`).
  */
 @Composable
-internal fun FamilyMePicture(session: PageSession, userId: String, name: String) {
+internal fun FamilyMePicture(session: PageSession, userId: String, name: String, colour: FamPersonColour) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current.applicationContext
     var chosen by remember(userId) { mutableStateOf<Painter?>(null) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    val stored = produceState("", userId) {
-        if (userId.isNotEmpty()) {
-            value = familyOptional { session.avatar("/api/v1/identity/users/${segment(userId)}/avatar") }.orEmpty()
-        }
-    }.value
-    val picture = chosen ?: menuPicture(stored)
+    val picture = chosen ?: familyPicture(session, userId)
 
     fun save(read: () -> Bitmap?) {
         if (saving) return
@@ -105,35 +115,61 @@ internal fun FamilyMePicture(session: PageSession, userId: String, name: String)
         if (uri != null) save { FamilyPortrait.photo(context, uri) }
     }
 
-    val status: (@Composable () -> Unit)? =
-        if (saving) ({ NessieSpinner(label = session.fam("me.picture.saving")) }) else null
-    NessieSection {
-        NessieRowLayout(
-            leading = { NessieAvatar(name, image = picture, size = NessieAvatarSize.Xl) }, trailing = status,
+    val muted = LocalFamPalette.current.inkMuted
+    NessiePageMargin {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(FamSpace.page), verticalAlignment = Alignment.CenterVertically,
         ) {
-            NessieText(name, role = NessieTextRole.Title)
-            NessieText(
-                session.fam("me.picture.seenByFamily"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
-        }
-    }
-    NessieSection(Modifier.testTag("family.me.pictures"), title = session.fam("me.picture.title")) {
-        FamilyCardBlock {
-            NessieButtonRow {
-                FamilyArt.avatars.forEachIndexed { index, portrait ->
-                    val label = session.fam("me.picture.portrait", "number" to index + 1)
-                    NessiePressable(
-                        { save { FamilyArt.bytes(context, portrait)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } } },
-                        feedback = NessieFeedback.Fade, enabled = !saving, label = label,
-                    ) { NessieAvatar(label, image = familyArt(portrait), size = NessieAvatarSize.Xl) }
-                }
-                NessiePressable(
-                    { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    feedback = NessieFeedback.Fade, enabled = !saving, label = session.fam("me.picture.photo"),
-                ) {
-                    NessieAvatar(session.fam("me.picture.photo"), icon = NessieIconName.Camera, size = NessieAvatarSize.Xl)
-                }
+            FamDisc(FamPerson(userId, name, colour, picture), size = FamDiscSize.Hero)
+            Column(verticalArrangement = Arrangement.spacedBy(FamSpace.hair)) {
+                FamText(name, FamType.Lead)
+                FamText(
+                    session.fam(if (saving) "me.picture.saving" else "me.picture.seenByFamily"), FamType.Note,
+                    colour = muted,
+                )
             }
         }
-        if (failed) FamilyRefusalLine(session.fam("me.picture.saveFailed"), inCard = true)
+    }
+    FamilyStack(Modifier.testTag("family.me.pictures")) {
+        FamSection(session.fam("me.picture.title")) {
+            // Null is the last tile: a photo of the person's own.
+            FamGrid(FamilyArt.avatars.withIndex() + null, 72.dp) { choice ->
+                if (choice == null) {
+                    FamilyPictureTile(session.fam("me.picture.photo"), enabled = !saving, onClick = {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }) { NessieIcon(NessieIconName.Camera, size = NessieIconSize.Lg) }
+                } else {
+                    val art = familyArt(choice.value)
+                    FamilyPictureTile(
+                        session.fam("me.picture.portrait", "number" to choice.index + 1), enabled = !saving,
+                        onClick = {
+                            save {
+                                FamilyArt.bytes(context, choice.value)
+                                    ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                            }
+                        },
+                    ) { if (art != null) Image(art, contentDescription = null, Modifier.fillMaxSize()) }
+                }
+            }
+            if (failed) FamilyRefusal(session.fam("me.picture.saveFailed"))
+        }
+    }
+}
+
+/** One picture to choose, square, on the same quiet tile as a helper's portrait. */
+@Composable
+private fun FamilyPictureTile(label: String, enabled: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val palette = LocalFamPalette.current
+    val shape = RoundedCornerShape(FamRadius.field)
+    NessiePressable(onClick, feedback = NessieFeedback.Fade, enabled = enabled, label = label) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(shape)
+                .background(palette.surface)
+                .border(1.dp, palette.line, shape),
+            contentAlignment = Alignment.Center,
+        ) { content() }
     }
 }

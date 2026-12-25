@@ -35,6 +35,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import works.nessie.family.ui.FamPersonColour
+import works.nessie.family.ui.FamSize
+import works.nessie.family.ui.LocalFamView
 
 /** One screen of a section's stack. Its address can change in place (`?new=`), keeping the screen. */
 @Stable
@@ -179,8 +182,11 @@ private fun Modifier.covered(): Modifier = layout { measurable, constraints ->
     layout(placeable.width, placeable.height) {}
 }
 
-private val COLUMN_WIDTH = 288.dp
 private val WIDE_FROM = 700.dp
+
+/** Under this the column keeps its icons alone, so a week still has room beside it. */
+private val NARROW_BELOW = 1000.dp
+private val NARROW_COLUMN = 76.dp
 
 /** What is waiting on Home and in Chat (`FamilyShellController.readWaiting`). */
 private suspend fun PageSession.familyWaiting(viewer: FamilyViewer): Map<FamilyTab, Int> = coroutineScope {
@@ -200,9 +206,12 @@ private suspend fun PageSession.familyWaiting(viewer: FamilyViewer): Map<FamilyT
 /**
  * The signed-in app: every screen is a native family page drawing a family address, so a row, an
  * alert or a link opens a screen the same way wherever it stands.
+ * `coloured` is told everybody's colour, by the name they are shown under, once it has been read.
  */
 @Composable
-internal fun FamilyShell(host: FamilyHost, copy: PageCopy, viewer: FamilyViewer) {
+internal fun FamilyShell(
+    host: FamilyHost, copy: PageCopy, viewer: FamilyViewer, coloured: (Map<String, FamPersonColour>) -> Unit,
+) {
     val account = host.account
     val scope = rememberCoroutineScope()
     val teams = remember(account.account) {
@@ -212,9 +221,17 @@ internal fun FamilyShell(host: FamilyHost, copy: PageCopy, viewer: FamilyViewer)
     }
     var menu by remember { mutableStateOf(FamilyMenu.of(viewer, keepsSafe = false)) }
     var waiting by remember { mutableStateOf(emptyMap<FamilyTab, Int>()) }
+    var colour by remember { mutableStateOf<FamPersonColour?>(null) }
     val own = remember(account.revision, copy, teams) {
         val route = host.route("family-shell", FamilyPaths.HOME, teams)
-        PageSession(route, copy, { account.generation.isNotEmpty() }, host.requests(route)) { name, _ -> if (name == "renew") account.refused() }
+        PageSession(route, copy, { account.generation.isNotEmpty() }, host.requests(route)) { name, _ ->
+            if (name == "renew") account.refused()
+        }
+    }
+    LaunchedEffect(own) {
+        val users = familyOptional { own.familyUsers() } ?: return@LaunchedEffect
+        colour = FamilyColours.of(users)[viewer.userId]
+        coloured(FamilyColours.byName(users))
     }
     // The device's push address is registered for whoever is signed in.
     val context = LocalContext.current.applicationContext
@@ -223,6 +240,7 @@ internal fun FamilyShell(host: FamilyHost, copy: PageCopy, viewer: FamilyViewer)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= WIDE_FROM
+        val isNarrow = maxWidth < NARROW_BELOW
         val navigation = remember(viewer) { FamilyNavigation(menu, wide, viewer::mayOpen) }
         LaunchedEffect(menu, wide) { navigation.shape(menu, wide) }
         LaunchedEffect(Unit) {
@@ -266,7 +284,7 @@ internal fun FamilyShell(host: FamilyHost, copy: PageCopy, viewer: FamilyViewer)
                 navigation.screens.forEach { (entry, pushed, top) ->
                     key(entry.id) {
                         Box(if (top) Modifier.fillMaxSize() else Modifier.fillMaxSize().covered()) {
-                            FamilyScreen(host, copy, teams, entry, pushed, top, navigation::holds) { name, value ->
+                            FamilyEntryScreen(host, copy, teams, entry, pushed, top, navigation::holds) { name, value ->
                                 perform(entry, name, value)
                             }
                         }
@@ -278,9 +296,12 @@ internal fun FamilyShell(host: FamilyHost, copy: PageCopy, viewer: FamilyViewer)
         val select: (FamilyTab) -> Unit = { navigation.select(it, userAsked = true) }
         if (wide) {
             Row(Modifier.fillMaxSize()) {
-                Box(Modifier.width(COLUMN_WIDTH).fillMaxHeight()) {
-                    FamilySideColumn(copy, menu, navigation.selection, waiting, account.user.text("displayName"), select)
-                }
+                // A child's column is wider, as everything written in it is larger.
+                val column = if (isNarrow) NARROW_COLUMN
+                else FamSize.sidebar + 100.dp * (LocalFamView.current.scale - 1f)
+                FamilySideColumn(
+                    own, menu, navigation.selection, waiting, account.user.text("displayName"), colour, isNarrow,
+                    Modifier.width(column), select)
                 screens(Modifier.weight(1f).fillMaxHeight())
             }
         } else {
@@ -302,7 +323,7 @@ internal fun FamilyShell(host: FamilyHost, copy: PageCopy, viewer: FamilyViewer)
 
 /** One family address, drawn by its page with a session of its own. */
 @Composable
-private fun FamilyScreen(
+private fun FamilyEntryScreen(
     host: FamilyHost, copy: PageCopy, teams: List<JSONObject>, entry: FamilyEntry, pushed: Boolean, top: Boolean,
     kept: (FamilyEntry) -> Boolean, action: (String, String) -> Unit,
 ) {

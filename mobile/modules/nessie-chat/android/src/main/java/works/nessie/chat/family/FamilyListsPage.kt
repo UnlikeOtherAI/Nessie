@@ -6,6 +6,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 private data class FamilyListsData(
@@ -74,44 +75,40 @@ internal fun FamilyListsPage(session: PageSession) {
         }
     }
 
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        onRefresh = { actions.refresh() },
-        topBar = { NessieTopBar(session.fam("lists.title"), leading = familyLeading(session)) },
+    FamilyScreen(
+        session, session.fam("lists.title"), onRefresh = { actions.refresh() },
+        action = if (data?.projectId == null) null else FamilyHeaderAction(
+            session.fam("lists.newList"), tag = "family.lists.new",
+        ) {
+            createError = null
+            newName = ""
+            showCreate = true
+        },
     ) {
-        when {
-            data == null && read.failed -> NessieErrorState(session.fam("lists.error"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton()
-            data.projectId == null ->
-                NessieEmptyState(session.fam("lists.noFamilyProject"), icon = NessieIconName.Checklist)
-            else -> NessieSection(title = session.fam("lists.allLists")) {
-                data.lists.forEach { list ->
-                    val left = data.left[list.id]
-                    NessieListRow(
+        FamilyStack {
+            FamilyLoad(session, read, session.fam("lists.error"), rows = 4, retry = actions::refresh) { loaded ->
+                if (loaded.projectId == null) {
+                    FamEmpty(session.fam("lists.noFamilyProject"), icon = NessieIconName.Checklist)
+                } else FamRows(loaded.lists) { list ->
+                    val left = loaded.left[list.id]
+                    FamRow(
                         list.name,
-                        subtitle = when (left) {
+                        line = when (left) {
                             null -> null
                             0 -> session.fam("lists.count.none")
                             else -> session.famCount("lists.count.left", left)
                         },
-                        leading = NessieRowLeading.Icon(
-                            if (list.kind == FamilyListKind.ToDo) NessieIconName.Checklist else NessieIconName.List,
-                            NessieTone.Accent,
-                        ),
-                        accessory = NessieRowAccessory.Chevron,
-                        isEmphasized = true,
                         onClick = { session.open(FamilyPaths.list(list.id)) },
+                        mark = {
+                            FamRowIcon(when (list.kind) {
+                                FamilyListKind.Shopping -> NessieIconName.ShoppingBasket
+                                FamilyListKind.ToDo -> NessieIconName.Check
+                                FamilyListKind.Other -> NessieIconName.List
+                            })
+                        },
+                        trailing = { FamChevron() },
                     )
                 }
-                NessieListRow(
-                    session.fam("lists.newList"),
-                    leading = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent),
-                    onClick = {
-                        createError = null
-                        newName = ""
-                        showCreate = true
-                    },
-                )
             }
         }
     }

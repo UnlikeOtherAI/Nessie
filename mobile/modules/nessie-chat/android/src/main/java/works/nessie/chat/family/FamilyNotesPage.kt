@@ -1,14 +1,22 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import java.text.SimpleDateFormat
+import java.util.Date
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Date
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /**
@@ -116,36 +124,17 @@ internal fun FamilyNotesPage(session: PageSession) {
         }
     }
 
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        onRefresh = { actions.refresh() },
-        topBar = {
-            NessieTopBar(session.fam("notes.title"), leading = familyLeading(session), actions = listOf(
-                NessieBarAction(NessieIconName.Plus, session.fam("notes.newNote"), enabled = !making && data != null) {
-                    if (data?.spaces?.family == null) make(FamilyNotes.Shelf.Mine) else choosing = true
-                },
-            ))
+    FamilyScreen(
+        session, session.fam("notes.title"), onRefresh = { actions.refresh() },
+        action = FamilyHeaderAction(
+            session.fam("notes.newNote"), tag = "family.notes.new", enabled = !making && data != null,
+        ) {
+            if (data?.spaces?.family == null) make(FamilyNotes.Shelf.Mine) else choosing = true
         },
     ) {
-        when {
-            data == null && read.failed -> NessieErrorState(session.fam("notes.error"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton()
-            else -> {
-                NessiePageMargin {
-                    NessieSearchField(query, { query = it }, placeholder = session.fam("notes.search.placeholder"))
-                }
-                refusal?.let { FamilyRefusalLine(it) }
-                val family = data.family.filter { FamilyNotes.matches(it, query) }
-                val mine = data.mine.filter { FamilyNotes.matches(it, query) }
-                val searching = query.isNotBlank()
-                if (searching && family.isEmpty() && mine.isEmpty()) {
-                    NessiePageMargin { NessieText(session.fam("notes.search.none"), color = NessieColorRole.InkMuted) }
-                } else {
-                    if (data.spaces.family != null && (!searching || family.isNotEmpty())) {
-                        FamilyNotesShelf(session, FamilyNotes.Shelf.Family, family)
-                    }
-                    if (!searching || mine.isNotEmpty()) FamilyNotesShelf(session, FamilyNotes.Shelf.Mine, mine)
-                }
+        FamilyStack(spacing = FamSpace.section) {
+            FamilyLoad(session, read, session.fam("notes.error"), rows = 6, retry = actions::refresh) { loaded ->
+                FamilyNotesShelves(session, loaded, query, { query = it }, refusal)
             }
         }
     }
@@ -161,27 +150,46 @@ internal fun FamilyNotesPage(session: PageSession) {
     ))
 }
 
+/** The search and what it finds on each shelf. */
+@Composable
+private fun FamilyNotesShelves(
+    session: PageSession, data: FamilyNotesData, query: String, search: (String) -> Unit, refusal: String?,
+) = Column(verticalArrangement = Arrangement.spacedBy(FamSpace.section)) {
+    FamField(
+        query, search, session.fam("notes.search.placeholder"), label = session.fam("notes.search.label"),
+        icon = NessieIconName.Search, action = ImeAction.Search,
+    )
+    refusal?.let { FamilyRefusal(it) }
+    val family = data.family.filter { FamilyNotes.matches(it, query) }
+    val mine = data.mine.filter { FamilyNotes.matches(it, query) }
+    val searching = query.isNotBlank()
+    if (searching && family.isEmpty() && mine.isEmpty()) {
+        FamQuiet(session.fam("notes.search.none"))
+    } else {
+        if (data.spaces.family != null && (!searching || family.isNotEmpty())) {
+            FamilyNotesShelf(session, FamilyNotes.Shelf.Family, family)
+        }
+        if (!searching || mine.isNotEmpty()) FamilyNotesShelf(session, FamilyNotes.Shelf.Mine, mine)
+    }
+}
+
 @Composable
 private fun FamilyNotesShelf(session: PageSession, shelf: FamilyNotes.Shelf, notes: List<JSONObject>) {
     val key = "notes.shelf.${shelf.key}"
-    NessieSection(
-        Modifier.testTag("family.notes.${shelf.key}"), title = session.fam("$key.title"), footer = session.fam("$key.who"),
-    ) {
-        if (notes.isEmpty()) {
-            FamilyCardBlock { NessieText(session.fam("$key.empty"), color = NessieColorRole.InkMuted) }
-        }
-        notes.forEach { note ->
-            key(note.id) {
-                NessieListRow(
-                    note.text("title").ifEmpty { session.fam("notes.untitled") },
-                    subtitle = note.text("summary").ifEmpty { null },
-                    meta = FamilyNotes.changed(session, note.text("updatedAt")),
-                    leading = NessieRowLeading.Icon(NessieIconName.Note),
-                    accessory = NessieRowAccessory.Chevron,
-                    titleLines = 1,
-                    onClick = { session.open(FamilyPaths.note(note.id)) },
-                )
-            }
+    val muted = LocalFamPalette.current.inkMuted
+    FamSection(session.fam("$key.title"), Modifier.testTag("family.notes.${shelf.key}")) {
+        FamText(session.fam("$key.who"), FamType.Note, colour = muted)
+        if (notes.isEmpty()) FamQuiet(session.fam("$key.empty"), Modifier.padding(top = FamSpace.small))
+        FamRows(notes) { note ->
+            val changed = FamilyNotes.changed(session, note.text("updatedAt"))
+            FamRow(
+                note.text("title").ifEmpty { session.fam("notes.untitled") }, line = note.text("summary"),
+                onClick = { session.open(FamilyPaths.note(note.id)) },
+                mark = { FamRowIcon(NessieIconName.Note) },
+                trailing = if (changed == null) null else ({
+                    FamText(changed, FamType.Small, Modifier.widthIn(max = 110.dp), muted, align = TextAlign.End)
+                }),
+            )
         }
     }
 }

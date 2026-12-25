@@ -5,6 +5,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import works.nessie.family.ui.FamEmpty
+import works.nessie.family.ui.FamSpace
 import works.nessie.ui.*
 
 /** Who is looking, and the parents' project; the project is null when this person may not open the Safe. */
@@ -26,24 +28,23 @@ internal fun FamilySafePage(session: PageSession, asked: String) {
     val read = readPage(session.route.owner, actions.version) { session.familySafe() }
     val data = read.value
     var chosen by remember { mutableStateOf<String?>(null) }
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        topBar = { NessieTopBar(session.fam("safe.title"), leading = familyLeading(session)) },
+    val project = data?.projectId
+    val opens = data != null && project != null && !data.viewer.supervised
+    FamilyScreen(
+        session, session.fam("safe.title"), spacing = FamSpace.pad,
+        note = if (!opens) null
+            else session.fam(if (data?.viewer?.parent == true) "safe.subtitleParent" else "safe.subtitleGrownUp"),
     ) {
-        val project = data?.projectId
         when {
-            data == null && read.failed -> NessieErrorState(session.fam("safe.error"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton()
+            data == null ->
+                FamilyStack { FamilyLoad(session, read, session.fam("safe.error"), retry = actions::refresh) {} }
             project == null || data.viewer.supervised ->
-                NessieEmptyState(session.fam("safe.closed"), icon = NessieIconName.Lock)
+                FamilyStack { FamEmpty(session.fam("safe.closed"), icon = NessieIconName.Lock) }
             else -> {
                 val parent = data.viewer.parent
                 val tabs = if (parent) listOf("logins", "documents", "people") else listOf("logins", "documents")
                 val tab = chosen ?: asked.takeIf { it in tabs } ?: "logins"
-                FamilyStack {
-                    NessieText(
-                        session.fam(if (parent) "safe.subtitleParent" else "safe.subtitleGrownUp"),
-                        role = NessieTextRole.Label, color = NessieColorRole.InkMuted)
+                NessiePageMargin {
                     NessieSegmentedControl(
                         session.fam("safe.tabs.label"), tab, { chosen = it },
                         tabs.map { NessieOption(it, session.fam("safe.tabs.$it")) })

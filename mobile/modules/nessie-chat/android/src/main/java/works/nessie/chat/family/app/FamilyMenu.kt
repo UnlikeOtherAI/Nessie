@@ -1,27 +1,21 @@
 package works.nessie.chat
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import works.nessie.family.ui.FamChevron
+import works.nessie.family.ui.FamDiscSize
+import works.nessie.family.ui.FamPersonColour
+import works.nessie.family.ui.FamRow
+import works.nessie.family.ui.FamRowIcon
+import works.nessie.family.ui.FamRows
+import works.nessie.family.ui.FamSidebar
+import works.nessie.family.ui.FamSidebarFoot
+import works.nessie.family.ui.FamTabBar
+import works.nessie.family.ui.FamTabItem
 import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieIconName
-import works.nessie.ui.NessieListRow
-import works.nessie.ui.NessieRowAccessory
-import works.nessie.ui.NessieRowLeading
-import works.nessie.ui.NessieScope
-import works.nessie.ui.NessieScopeKind
-import works.nessie.ui.NessieScreen
-import works.nessie.ui.NessieScreenSurface
-import works.nessie.ui.NessieScreenWidth
-import works.nessie.ui.NessieSection
-import works.nessie.ui.NessieSkeleton
-import works.nessie.ui.NessieTabBar
-import works.nessie.ui.NessieTabItem
-import works.nessie.ui.NessieTone
-import works.nessie.ui.NessieTopBar
 
 /** A place the family's tab bar or side column leads to. Kept in step with `FamilyMenu.swift`. */
 internal enum class FamilyTab(val key: String, val icon: NessieIconName) {
@@ -96,84 +90,66 @@ internal val LocalFamilyPushed = compositionLocalOf { false }
 internal fun familyLeading(session: PageSession): NessieBarLeading? =
     if (LocalFamilyPushed.current) NessieBarLeading.Back { session.emit("back") } else null
 
+/** What stands at a place in the bar or the column, with what waits there. */
+private fun FamilyTab.item(copy: PageCopy, waiting: Map<FamilyTab, Int>, place: String): FamTabItem<FamilyTab> {
+    val count = waiting[this] ?: 0
+    val title = title(copy)
+    return FamTabItem(
+        this, title, icon, count,
+        spoken = if (count > 0) title + ", " + copy.familyCount("chat.unread", count) else null, tag = place + key,
+    )
+}
+
 /** The phone's tab bar: the person's own tabs, and More when anything sits behind it. */
 @Composable
 internal fun FamilyTabBar(
     copy: PageCopy, menu: FamilyMenu, selection: FamilyTab, waiting: Map<FamilyTab, Int>, select: (FamilyTab) -> Unit,
 ) {
     val shown = menu.tabs + listOfNotNull(FamilyTab.More.takeIf { menu.more.isNotEmpty() })
-    Box(Modifier.testTag("family.tabs")) {
-        NessieTabBar(
-            value = if (selection in menu.tabs) selection else FamilyTab.More,
-            onChange = select,
-            items = shown.map { NessieTabItem(it, it.title(copy), it.icon, badge = waiting[it] ?: 0) },
-        )
-    }
+    FamTabBar(
+        shown.map { it.item(copy, waiting, "family.tabs.") },
+        chosen = if (selection in menu.tabs) selection else FamilyTab.More, onChoose = select,
+        modifier = Modifier.testTag("family.tabs"),
+    )
 }
 
 /** A tablet's side column: every section at once, and the person at the foot. */
 @Composable
 internal fun FamilySideColumn(
-    copy: PageCopy, menu: FamilyMenu, selection: FamilyTab, waiting: Map<FamilyTab, Int>, name: String,
-    select: (FamilyTab) -> Unit,
+    session: PageSession, menu: FamilyMenu, selection: FamilyTab, waiting: Map<FamilyTab, Int>, name: String,
+    colour: FamPersonColour?, isNarrow: Boolean, modifier: Modifier = Modifier, select: (FamilyTab) -> Unit,
 ) {
-    @Composable
-    fun row(tab: FamilyTab, title: String = tab.title(copy)) {
-        val selected = selection == tab
-        val count = waiting[tab] ?: 0
-        key(tab) {
-            NessieListRow(
-                title,
-                modifier = Modifier.testTag("family.column.${tab.key}"),
-                leading = NessieRowLeading.Icon(tab.icon, if (selected) NessieTone.Accent else NessieTone.Neutral),
-                accessory = if (count > 0) NessieRowAccessory.Badge(count) else null,
-                isEmphasized = selected,
-                isSelected = selected,
-                titleLines = 1,
-                onClick = { select(tab) },
-            )
-        }
-    }
-    NessieScope(NessieScopeKind.Navigation) {
-        NessieScreen(
-            modifier = Modifier.testTag("family.column"),
-            surface = NessieScreenSurface.Grouped,
-            width = NessieScreenWidth.Full,
-            topBar = { NessieTopBar(copy.text("Family", "shell.navigation.logo")) },
-        ) {
-            NessieSection { (menu.tabs + menu.more).filter { it != FamilyTab.Myself }.forEach { row(it) } }
-            NessieSection { row(FamilyTab.Myself, name.ifEmpty { FamilyTab.Myself.title(copy) }) }
-        }
+    val copy = session.copy
+    FamSidebar(
+        session.fam("shell.navigation.logo"), familyArt("mark"),
+        (menu.tabs + menu.more).filter { it != FamilyTab.Myself }.map { it.item(copy, waiting, "family.column.") },
+        chosen = selection, isNarrow = isNarrow, onChoose = select, modifier = modifier.testTag("family.column"),
+    ) {
+        FamSidebarFoot(
+            name.ifEmpty { FamilyTab.Myself.title(copy) }, isChosen = selection == FamilyTab.Myself,
+            isNarrow = isNarrow,
+            onClick = { select(FamilyTab.Myself) }, modifier = Modifier.testTag("family.column.me"),
+        ) { FamilyDisc(session, session.route.user, name, colour, FamDiscSize.Regular) }
     }
 }
 
 /** `/family/more` — the list behind the phone's last tab: what does not fit on the bar. */
 @Composable
 internal fun FamilyMorePage(session: PageSession) {
-    val read = readPage(session.route.owner, 0) {
+    val actions = rememberActions()
+    val read = readPage(session.route.owner, actions.version) {
         val viewer = session.familyViewer()
         FamilyMenu.of(viewer, session.familyKeepsSafe(viewer))
     }
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        topBar = { NessieTopBar(session.fam("shell.navigation.more"), leading = familyLeading(session)) },
-    ) {
-        val menu = read.value
-        if (menu == null) {
-            NessieSkeleton(count = 4)
-        } else {
-            NessieSection {
-                menu.more.forEach { tab ->
-                    key(tab) {
-                        NessieListRow(
-                            tab.title(session.copy),
-                            modifier = Modifier.testTag("family.more.${tab.key}"),
-                            leading = NessieRowLeading.Icon(tab.icon, NessieTone.Accent),
-                            accessory = NessieRowAccessory.Chevron,
-                            titleLines = 1,
-                            onClick = { session.open(tab.path) },
-                        )
-                    }
+    FamilyScreen(session, session.fam("shell.navigation.more")) {
+        FamilyStack {
+            FamilyLoad(session, read, session.fam("home.card.failed"), rows = 4, retry = actions::refresh) { menu ->
+                FamRows(menu.more) { tab ->
+                    FamRow(
+                        tab.title(session.copy), Modifier.testTag("family.more.${tab.key}"),
+                        onClick = { session.open(tab.path) }, mark = { FamRowIcon(tab.icon) },
+                        trailing = { FamChevron() },
+                    )
                 }
             }
         }

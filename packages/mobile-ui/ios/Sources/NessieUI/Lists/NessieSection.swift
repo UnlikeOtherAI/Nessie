@@ -3,12 +3,14 @@ import SwiftUI
 /// Puts a hairline between the views it is given, and none after the last.
 struct NessieDividedLayout: _VariadicView_MultiViewRoot {
   let inset: CGFloat
+  /// A group on the page itself keeps its lines off both edges.
+  let insetEnd: CGFloat
 
   @ViewBuilder func body(children: _VariadicView.Children) -> some View {
     let last = children.last?.id
     ForEach(children) { child in
       child
-      if child.id != last { NessieDivider(inset: inset) }
+      if child.id != last { NessieDivider(inset: inset).padding(.trailing, insetEnd) }
     }
   }
 }
@@ -112,7 +114,9 @@ public struct NessieSection<Content: View>: View {
     VStack(alignment: .leading, spacing: NessieSpace.s4) {
       if let title { NessieSectionHeader(title) }
       VStack(spacing: NessieSpace.s0) {
-        _VariadicView.Tree(NessieDividedLayout(inset: look.margin)) { content }
+        _VariadicView.Tree(
+          NessieDividedLayout(inset: look.margin, insetEnd: look.isOpen ? look.margin : 0)
+        ) { content }
       }
       .background(ground)
       .clipShape(RoundedRectangle.nessie(framed ? look.cardRadius : NessieSpace.s0))

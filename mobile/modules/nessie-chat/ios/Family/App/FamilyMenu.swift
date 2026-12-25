@@ -86,7 +86,7 @@ final class FamilyChrome: ObservableObject {
   @Published var selection: FamilyTab = .home
   @Published var waiting: [FamilyTab: Int] = [:]
   /// The person themselves, at the foot of a tablet's column.
-  @Published var me: FamPerson?
+  @Published var reader: FamPerson?
   var select: (FamilyTab) -> Void = { _ in }
 
   init(menu: FamilyMenu) { self.menu = menu }
@@ -141,12 +141,13 @@ struct FamilySideColumn: View {
   }
 
   @ViewBuilder private var foot: some View {
-    if let me = chrome.me {
+    if let reader = chrome.reader {
       Button { chrome.select(.myself) } label: {
         HStack(spacing: FamSpace.inner) {
-          FamDisc(me)
+          FamDisc(reader)
           if !isNarrow {
-            Text(me.name).famText(.item, \.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+            Text(reader.name).famText(.item, \.ink).lineLimit(1)
+              .frame(maxWidth: .infinity, alignment: .leading)
           }
         }
         .padding(.horizontal, isNarrow ? 0 : 10)
@@ -155,7 +156,7 @@ struct FamilySideColumn: View {
       }
       .buttonStyle(FamPressStyle())
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel(me.name)
+      .accessibilityLabel(reader.name)
       .accessibilityAddTraits(chrome.selection == .myself ? [.isButton, .isSelected] : .isButton)
       .accessibilityIdentifier("family.column.me")
     }

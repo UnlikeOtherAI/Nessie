@@ -86,7 +86,7 @@ fun NessieTopBar(
                 if (overflow.isNotEmpty()) NessieMoreButton(overflow)
                 if (primary != null) BarButton(primary)
             }
-            NessieDivider()
+            if (!look.isOpen) NessieDivider()
         }
     }
 }

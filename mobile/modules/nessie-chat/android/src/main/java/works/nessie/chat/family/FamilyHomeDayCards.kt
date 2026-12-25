@@ -1,93 +1,84 @@
 package works.nessie.chat
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.util.Date
-import works.nessie.ui.NessieColorRole
+import works.nessie.family.ui.*
 import works.nessie.ui.NessieIconName
-import works.nessie.ui.NessieLink
-import works.nessie.ui.NessieListRow
-import works.nessie.ui.NessieLoadPhase
-import works.nessie.ui.NessieLoadState
-import works.nessie.ui.NessiePageMargin
-import works.nessie.ui.NessieProgressBar
-import works.nessie.ui.NessieRowAccessory
-import works.nessie.ui.NessieRowLeading
-import works.nessie.ui.NessieSection
-import works.nessie.ui.NessieSectionHeader
-import works.nessie.ui.NessieSkeletonVariant
-import works.nessie.ui.NessieText
-import works.nessie.ui.NessieTextRole
-import works.nessie.ui.NessieTone
 
 /** How much of tomorrow a grown-up's card shows once today is listed. */
 private const val TOMORROW_ROWS = 3
 
-/** A card's one quiet line: nothing on today, nothing left to do. */
-@Composable
-private fun FamilyQuietLine(text: String, role: NessieTextRole = NessieTextRole.Body) {
-    FamilyCardBlock { NessieText(text, role = role, color = NessieColorRole.InkMuted) }
-}
+/** The next entry says how long until it starts inside this many minutes. */
+private const val SOON = 60
 
 /**
- * Today: the day's entries from the week the family shares, earliest first, with the Calendar's
- * own row. A grown-up sees the whole family's day, the start of tomorrow, and can add an entry; a
- * child sees what is theirs and what is everyone's.
+ * Today: the day's entries from the week the family shares, earliest first, as rows. A grown-up sees
+ * the whole family's day, then the start of tomorrow, and can add an entry; a child sees what is
+ * theirs and what is everyone's.
  */
 @Composable
 internal fun FamilyTodayCard(session: PageSession, state: FamilyHomeState, viewer: FamilyViewer, limit: Int) {
+    val scope = rememberCoroutineScope()
     val own = viewer.presentation != FamilyPresentation.GrownUp
-    NessieSectionHeader(session.fam("home.today.title"), trailing = {
-        NessieLink(
-            session.fam(if (viewer.presentation == FamilyPresentation.Young) "home.today.day" else "home.today.week"),
-            onClick = { session.open(FamilyPaths.CALENDAR) },
-        )
-    })
-    NessieSection(Modifier.testTag("family.home.today")) {
-        NessieLoadState(state.day, skeleton = NessieSkeletonVariant.List) { day ->
+    val now by familyClock()
+    val week = session.fam(if (viewer.presentation == FamilyPresentation.Young) "home.today.day" else "home.today.week")
+    FamSection(
+        session.fam("home.today.title"), Modifier.testTag("family.home.today"),
+        trailing = { FamLink(week, { session.open(FamilyPaths.CALENDAR) }) },
+    ) {
+        FamilyLoad(session, state.day, retry = { scope.launch { state.readDay() } }) { day ->
             val days = day.days.map { if (own) it.shownFor(viewer.userId) else it }
             val today = days.firstOrNull()?.entries.orEmpty().take(if (own) limit else Int.MAX_VALUE)
             val tomorrow = if (own) emptyList() else days.getOrNull(1)?.entries.orEmpty().take(TOMORROW_ROWS)
-            if (today.isEmpty()) FamilyQuietLine(session.fam("home.today.empty"))
-            today.forEach { entry ->
-                key(entry.id) {
-                    FamilyCalendarEntryRow(session, entry, day.faces, marked = false) { session.open(FamilyPaths.CALENDAR) }
+            Column {
+                if (today.isEmpty()) FamQuiet(session.fam("home.today.empty"))
+                FamilyDayRows(session, today, day.days.firstOrNull()?.entries.orEmpty(), day.faces, now)
+                if (tomorrow.isNotEmpty()) {
+                    FamText(
+                        session.fam("home.today.tomorrow"), FamType.Strong,
+                        Modifier.padding(top = 14.dp, bottom = FamSpace.hair),
+                        colour = LocalFamPalette.current.inkMuted, isHeading = true)
+                    FamilyDayRows(session, tomorrow, day.days.getOrNull(1)?.entries.orEmpty(), day.faces, now)
                 }
+                if (!own) FamilyTodayLinks(session, viewer, day, now)
             }
-            if (tomorrow.isNotEmpty()) {
-                FamilyQuietLine(session.fam("home.today.tomorrow"), NessieTextRole.LabelStrong)
-                tomorrow.forEach { entry ->
-                    key(entry.id) {
-                        FamilyCalendarEntryRow(session, entry, day.faces, marked = false) {
-                            session.open(FamilyPaths.CALENDAR)
-                        }
-                    }
-                }
-            }
-            if (!own) {
-                NessieListRow(
-                    session.fam("home.today.add"), leading = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent),
-                    onClick = { session.open(FamilyPaths.CALENDAR + "?new=" + FamilyDay.key(Date())) },
-                )
-            }
-            val mine = day.week.rows("people").firstOrNull { it.optBoolean("self") }
-            if (!viewer.supervised && mine?.text("calendar") == "not_connected") {
-                NessieListRow(
-                    session.fam("home.today.connect"),
-                    leading = NessieRowLeading.Icon(NessieIconName.Calendar, NessieTone.Info),
-                    accessory = NessieRowAccessory.Chevron, titleLines = 3,
-                    onClick = { session.open(FamilyPaths.MYSELF) },
-                )
-            }
+        }
+    }
+}
+
+@Composable
+private fun FamilyTodayLinks(session: PageSession, viewer: FamilyViewer, day: FamilyHomeState.Day, now: Date) {
+    val apart = Modifier.padding(top = FamSpace.inner)
+    FamLink(
+        session.fam("home.today.add"), { session.open(FamilyPaths.CALENDAR + "?new=" + FamilyDay.key(now)) }, apart)
+    val mine = day.week.rows("people").firstOrNull { it.optBoolean("self") }
+    if (!viewer.supervised && mine?.text("calendar") == "not_connected") {
+        FamLink(session.fam("home.today.connect"), { session.open(FamilyPaths.MYSELF) }, apart)
+    }
+}
+
+/** `whole` is the day they belong to, for what an entry stands against. */
+@Composable
+private fun FamilyDayRows(
+    session: PageSession, entries: List<FamilyWeekEntry>, whole: List<FamilyWeekEntry>,
+    faces: Map<String, FamilyFace>, now: Date,
+) {
+    val next = entries.firstOrNull { !it.allDay && it.kind != FamilyEntryKind.Item && it.start.after(now) }
+    entries.forEach { entry ->
+        key(entry.id) {
+            val minutes = ((entry.start.time - now.time + 59_999) / 60_000).toInt()
+            FamilyCalendarEntryRow(
+                session, entry, faces, now,
+                soon = if (entry === next && minutes <= SOON) session.famCount("home.today.soon", minutes) else null,
+                clash = FamilyClashWords.against(session, entry, whole),
+            ) { session.open(FamilyPaths.CALENDAR) }
         }
     }
 }
@@ -121,6 +112,19 @@ internal object FamilyHomeItems {
 
     fun urgentFirst(items: List<FamilyListItem>, limit: Int, now: Date): List<FamilyListItem> =
         items.withIndex().sortedWith(compareBy({ urgency(it.value, now) }, { it.index })).take(limit).map { it.value }
+
+    /**
+     * A person's jobs for today, done of all: what is given to them and still open, and what of
+     * theirs was ticked today.
+     */
+    fun jobs(open: List<FamilyListItem>, ticked: List<FamilyListItem>, person: String, now: Date): Pair<Int, Int> {
+        val today = FamilyDay.startOfDay(now)
+        fun mine(item: FamilyListItem) = item.task.text("assigneeUserId") == person
+        val done = ticked.count {
+            mine(it) && FamilyDay.instant(it.task.text("updatedAt"))?.before(today) == false
+        }
+        return done to done + open.count(::mine)
+    }
 }
 
 /** Ticks made on a Home card since it opened, so a ticked row stays where it stood. */
@@ -134,48 +138,68 @@ private class FamilyTicks(private val list: FamilyListState) {
     }
 }
 
-/** Your jobs: what on To do is given to this person, with how many of today's are done. */
+/**
+ * Your jobs: what on To do is given to this person, with how many of today's are done. A young
+ * child's are cards with one large tick each.
+ */
 @Composable
 internal fun FamilyJobsCard(session: PageSession, list: FamilyListState, viewer: FamilyViewer, limit: Int) {
-    if (list.phase !is NessieLoadPhase.Loaded) return
+    val scope = rememberCoroutineScope()
     val ticks = remember(list) { FamilyTicks(list) }
-    fun mine(item: FamilyListItem) = item.task.text("assigneeUserId") == viewer.userId
+    val young = viewer.presentation == FamilyPresentation.Young
     val now = Date()
-    val today = FamilyDay.startOfDay(now)
-    val done = list.ticked.count { mine(it) && FamilyDay.instant(it.task.text("updatedAt"))?.before(today) == false }
-    val total = done + list.open.count(::mine)
+    val (done, total) = FamilyHomeItems.jobs(list.open, list.ticked, viewer.userId, now)
+    val words = session.fam("home.jobs.progress", "done" to done, "total" to total)
     val rows = FamilyHomeItems.urgentFirst(
-        FamilyHomeItems.inPlace(list.open, list.ticked, ticks.here).filter(::mine), limit, now)
-    NessieSection(Modifier.testTag("family.home.jobs"), title = session.fam("home.jobs.title")) {
-        if (total > 0) {
-            FamilyCardBlock {
-                NessieProgressBar(
-                    done.toFloat() / total, session.fam("home.jobs.progress", "done" to done, "total" to total),
-                    tone = if (done == total) NessieTone.Success else NessieTone.Accent,
-                )
+        FamilyHomeItems.inPlace(list.open, list.ticked, ticks.here)
+            .filter { it.task.text("assigneeUserId") == viewer.userId }, limit, now)
+    FamSection(
+        session.fam("home.jobs.title"), Modifier.testTag("family.home.jobs"),
+        trailing = {
+            if (total > 0) FamText(words, FamType.Note, colour = LocalFamPalette.current.inkMuted, isNumbers = true)
+        },
+    ) {
+        FamilyLoad(session, list.phase, retry = { scope.launch { list.load() } }) {
+            if (total == 0) FamQuiet(session.fam("home.jobs.empty"))
+            if (total > 0 && !young) FamProgress(done.toFloat() / total, words, Modifier.padding(bottom = 6.dp))
+            if (total > 0 && done == total) {
+                FamNotice(session.fam("home.jobs.allDone"), icon = NessieIconName.Check, tone = FamNoticeTone.Good)
+            }
+            if (young) {
+                Column(verticalArrangement = Arrangement.spacedBy(FamSpace.inner)) {
+                    rows.forEach { item ->
+                        val title = item.title.ifEmpty { session.fam("lists.untitled") }
+                        val tick = if (item.ticked) "lists.item.untick" else "lists.item.tick"
+                        key(item.id) {
+                            FamJobCard(title, session.fam(tick, "title" to title), item.ticked, { ticks.toggle(item) })
+                        }
+                    }
+                }
+            } else {
+                FamRows(rows) { item ->
+                    FamilyListItemRow(
+                        session, item, null, onToggle = { ticks.toggle(item) },
+                        onOpen = { session.open(FamilyPaths.list(list.boardId)) })
+                }
             }
         }
-        if (rows.isEmpty()) FamilyQuietLine(session.fam(if (total > 0) "home.jobs.allDone" else "home.jobs.empty"))
-        rows.forEach { item ->
-            key(item.id) {
-                FamilyListItemRow(session, item, null, onToggle = { ticks.toggle(item) }, onOpen = { ticks.toggle(item) })
-            }
-        }
+        list.refusal?.let { FamilyRefusal(it) }
     }
-    list.refusal?.let { FamilyRefusalLine(it) }
 }
 
 /**
- * Shopping or To do on Home: its first open items with one-tap ticks, a field to add, and the way
- * to the whole list. To do shows what is this person's or nobody's, urgent first.
+ * Shopping or To do on Home: its first open items with one-tap ticks and the way to the whole list.
+ * Shopping has a field to add; To do shows what is this person's or nobody's, urgent first.
  */
 @Composable
-internal fun FamilyHomeListCard(session: PageSession, state: FamilyListState, list: FamilyList, viewer: FamilyViewer) {
+internal fun FamilyHomeListCard(
+    session: PageSession, state: FamilyListState, kind: FamilyListKind, viewer: FamilyViewer,
+) {
     val scope = rememberCoroutineScope()
     val ticks = remember(state) { FamilyTicks(state) }
     var draft by remember { mutableStateOf("") }
-    val shopping = list.kind == FamilyListKind.Shopping
-    val title = list.name.ifEmpty { session.fam(if (shopping) "home.lists.shopping" else "home.lists.toDo") }
+    val shopping = kind == FamilyListKind.Shopping
+    val path = FamilyPaths.list(state.boardId)
 
     fun add() {
         val item = draft.trim()
@@ -184,32 +208,36 @@ internal fun FamilyHomeListCard(session: PageSession, state: FamilyListState, li
         state.add(item)
     }
 
-    NessieSectionHeader(title, trailing = {
-        NessieLink(session.fam("home.lists.open"), onClick = { session.open(FamilyPaths.list(list.id)) })
-    })
-    NessieSection(Modifier.testTag(if (shopping) "family.home.shopping" else "family.home.toDo")) {
-        NessieLoadState(
-            state.phase, skeleton = NessieSkeletonVariant.List, onRetry = { scope.launch { state.load() } },
-        ) {
+    FamSection(
+        session.fam(if (shopping) "home.lists.shopping" else "home.lists.toDo"),
+        Modifier.testTag(if (shopping) "family.home.shopping" else "family.home.toDo"),
+        trailing = {
+            FamLink(
+                session.fam(if (shopping) "home.lists.open" else "home.lists.all"),
+                { session.open(if (shopping) path else FamilyPaths.LISTS) })
+        },
+    ) {
+        FamilyLoad(session, state.phase, retry = { scope.launch { state.load() } }) { loaded ->
             val placed = FamilyHomeItems.inPlace(state.open, state.ticked, ticks.here)
             val rows = if (shopping) placed.take(FamilyHomeItems.PREVIEW_LIMIT) else FamilyHomeItems.urgentFirst(
                 placed.filter { item -> item.task.text("assigneeUserId").let { it.isEmpty() || it == viewer.userId } },
                 FamilyHomeItems.PREVIEW_LIMIT, Date())
             if (rows.isEmpty()) {
-                FamilyQuietLine(session.fam(if (shopping) "home.lists.shoppingEmpty" else "home.lists.toDoEmpty"))
+                FamQuiet(session.fam(if (shopping) "home.lists.shoppingEmpty" else "home.lists.toDoEmpty"))
             }
-            rows.forEach { item ->
-                key(item.id) {
-                    FamilyListItemRow(
-                        session, item, null, onToggle = { ticks.toggle(item) },
-                        onOpen = { session.open(FamilyPaths.list(list.id)) },
-                    )
-                }
+            FamRows(rows) { item ->
+                FamilyListItemRow(
+                    session, item, loaded.people.firstOrNull { it.id == item.task.text("assigneeUserId") },
+                    onToggle = { ticks.toggle(item) }, onOpen = { session.open(path) })
             }
-            FamilyAddItemField(session, draft, { draft = it }, session.fam("home.lists.add"), state.adding, ::add)
+            if (shopping) {
+                FamilyAddItemField(
+                    session, draft, { draft = it }, session.fam("home.lists.add"), state.adding, ::add,
+                    Modifier.padding(top = 6.dp))
+            }
         }
+        state.refusal?.let { FamilyRefusal(it) }
     }
-    state.refusal?.let { FamilyRefusalLine(it) }
 }
 
 /** A child's one field to put something on the shopping list, and that it is on it. */
@@ -236,11 +264,21 @@ internal fun FamilyAddShoppingCard(session: PageSession, state: FamilyListState)
         }
     }
 
-    NessieSection(Modifier.testTag("family.home.addShopping")) {
+    FamSection(
+        session.fam("home.lists.shopping"), Modifier.testTag("family.home.addShopping"),
+        trailing = {
+            FamLink(session.fam("home.lists.open"), { session.open(FamilyPaths.list(state.boardId)) })
+        },
+    ) {
         FamilyAddItemField(session, draft, { draft = it }, session.fam("home.lists.addChild"), state.adding, ::add)
-        added?.takeIf { state.refusal == null }?.let {
-            FamilyQuietLine(session.fam("home.lists.added", "title" to it), NessieTextRole.Footnote)
+        val refusal = state.refusal
+        val title = added
+        if (refusal != null) {
+            FamilyRefusal(refusal)
+        } else if (title != null) {
+            FamText(
+                session.fam("home.lists.added", "title" to title), FamType.Note,
+                colour = LocalFamPalette.current.inkMuted)
         }
     }
-    state.refusal?.let { FamilyRefusalLine(it) }
 }

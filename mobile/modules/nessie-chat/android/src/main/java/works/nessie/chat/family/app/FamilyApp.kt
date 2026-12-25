@@ -10,14 +10,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,9 +40,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,27 +57,27 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import org.json.JSONObject
-import java.security.MessageDigest
-import java.io.File
-import java.util.concurrent.ConcurrentHashMap
+import works.nessie.family.ui.FamAppearance
+import works.nessie.family.ui.FamNotice
+import works.nessie.family.ui.FamNoticeTone
+import works.nessie.family.ui.FamPersonColour
+import works.nessie.family.ui.FamSpace
+import works.nessie.family.ui.FamText
+import works.nessie.family.ui.FamType
+import works.nessie.family.ui.FamView
+import works.nessie.family.ui.LocalFamPalette
+import works.nessie.family.ui.style
+import works.nessie.family.ui.theme
 import works.nessie.ui.NessieButton
 import works.nessie.ui.NessieButtonVariant
-import works.nessie.ui.NessieColorRole
 import works.nessie.ui.NessieFormField
+import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieLink
-import works.nessie.ui.NessieNotice
-import works.nessie.ui.NessiePageHeader
-import works.nessie.ui.NessiePageMargin
-import works.nessie.ui.NessieScreen
-import works.nessie.ui.NessieScreenSurface
-import works.nessie.ui.NessieSize
-import works.nessie.ui.NessieSpace
 import works.nessie.ui.NessieSpinner
-import works.nessie.ui.NessieText
 import works.nessie.ui.NessieTextField
-import works.nessie.ui.NessieTextRole
-import works.nessie.ui.NessieTheme
-import works.nessie.ui.NessieTone
+
+/** From here the page has room for a wider margin. */
+private const val WIDE_MARGIN_FROM = 700
 
 /**
  * This installation's push address, as the system gave it. Registering it tells Nessie where to
@@ -106,16 +120,18 @@ internal fun Activity.browse(page: Uri): Boolean = runCatching {
 }.isSuccess
 
 /**
- * What the app's activity gives the family's screens: where Nessie is, the signed-in account, and
- * the browser, for the one step that is a web page: signing in, or consenting to connect an account.
+ * What the app's activity gives the family's screens: where Nessie is, the signed-in account, the
+ * window's bars, and the browser, for the one step that is a web page: signing in, or consenting to
+ * connect an account.
  */
 internal class FamilyHost(
     context: Context,
     val endpoint: HttpUrl,
     private val scope: CoroutineScope,
     store: FamilyCredentialStore = FamilyCredentialStore.keystore(context, "session"),
-    private val browse: (Uri) -> Boolean,
+    private val activity: () -> Activity?,
 ) {
+    private val browse = { page: Uri -> activity()?.browse(page) == true }
     val account = FamilyAccount(endpoint, store, FamilyCredentialStore.keystore(context, "sign-in"), scope, browse)
     val transport = FamilyTransport(context.applicationContext, endpoint) { account.token }
 
@@ -128,6 +144,15 @@ internal class FamilyHost(
     var link by mutableStateOf<String?>(null)
     var device by mutableStateOf<FamilyDevice?>(null)
     var onSession: (Boolean) -> Unit = {}
+
+    /** The clock and the gesture bar stand on the page itself, so they take its ink. */
+    fun inkBars(dark: Boolean) {
+        val window = activity()?.window ?: return
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
 
     /** Consent pages that are open in the browser: their state, and the screen that asked. */
     private val consents = ConcurrentHashMap<String, String>()
@@ -225,27 +250,32 @@ internal fun FamilyApp(host: FamilyHost) {
     val words = copy ?: return
     val viewer = remember(account.account) { account.viewer() }
     val signedIn = account.phase == FamilyAccount.Phase.SignedIn && viewer != null
-    // The paper of who is looking: a child's is warmer.
-    val child = viewer != null && viewer.presentation != FamilyPresentation.GrownUp
-    val values = remember(dark, child, language) { FamilyAppearance.values(dark, child, language) }
-    val theme = remember(values, dark) { FamilyAppearance.theme(values, dark) }
+    val palette = FamilyAppearance.palette(dark)
+    val values = remember(palette, language) { FamilyAppearance.values(palette, language) }
+    // Everybody's colour, by the name they are shown under, once it has been read.
+    var people by remember(account.generation) { mutableStateOf(emptyMap<String, FamPersonColour>()) }
+    val isWide = LocalConfiguration.current.screenWidthDp >= WIDE_MARGIN_FROM
+    val theme = remember(palette, people, isWide) {
+        palette.theme(people = people.mapValues { it.value.ink(palette) }, isWide = isWide)
+    }
     LaunchedEffect(signedIn) { host.onSession(signedIn) }
+    LaunchedEffect(host, dark) { host.inkBars(dark) }
     // A family made a moment ago starts with its first steps.
     LaunchedEffect(account.generation) {
         if (signedIn && account.takeNewFamily()) host.link = FamilyPaths.SETUP
     }
     PagesTheme(words, values, theme) {
-        // The welcome has no bar of its own, so its paper also lies behind the clock.
-        val paper = if (signedIn) NessieTheme.palette.surface else NessieTheme.palette.surfaceSunken
-        Box(Modifier.fillMaxSize().background(paper).semantics { testTagsAsResourceId = true }) {
-            if (signedIn) {
-                // The person, their family, how it is drawn for them and the language it speaks:
-                // a change in any of them is a different app.
-                key(account.generation, viewer.presentation, viewer.parent, language) {
-                    FamilyShell(host, words, viewer)
+        FamAppearance(palette, if (signedIn) viewer.presentation.view else FamView.GrownUp) {
+            Box(Modifier.fillMaxSize().background(palette.page).semantics { testTagsAsResourceId = true }) {
+                if (signedIn) {
+                    // The person, their family, how it is drawn for them and the language it speaks:
+                    // a change in any of them is a different app.
+                    key(account.generation, viewer.presentation, viewer.parent, language) {
+                        FamilyShell(host, words, viewer) { people = it }
+                    }
+                } else {
+                    FamilyWelcome(account, words)
                 }
-            } else {
-                FamilyWelcome(account, words)
             }
         }
     }
@@ -261,19 +291,34 @@ private fun FamilyWelcome(account: FamilyAccount, copy: PageCopy) {
     val headline = rememberSaveable { (1..20).random() }
     var familyName by rememberSaveable { mutableStateOf("") }
     var making by remember { mutableStateOf(false) }
-    NessieScreen(
-        modifier = Modifier.testTag("family.welcome").windowInsetsPadding(WindowInsets.statusBars),
-        surface = NessieScreenSurface.Grouped,
+    val palette = LocalFamPalette.current
+    BoxWithConstraints(
+        Modifier.fillMaxSize().testTag("family.welcome").windowInsetsPadding(WindowInsets.safeDrawing),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        NessiePageMargin {
-            Column(
-                Modifier.fillMaxWidth().padding(top = NessieSpace.s40),
-                verticalArrangement = Arrangement.spacedBy(NessieSpace.s24),
-                horizontalAlignment = Alignment.CenterHorizontally,
+        Column(
+            Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(horizontal = FamSpace.page + FamSpace.tight, vertical = FamSpace.section),
+            verticalArrangement = Arrangement.spacedBy(FamSpace.section),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(FamSpace.inner),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                familyArt("mark")?.let { Image(it, contentDescription = null, Modifier.size(NessieSize.avatarXxl)) }
-                NessiePageHeader(fam("signIn.brand"), subtitle = fam("signIn.headlines.%02d".format(headline)))
-                account.problem?.let { NessieNotice(fam("app.signIn.problem.${it.key}"), tone = NessieTone.Danger) }
+                familyArt("mark")?.let { Image(it, contentDescription = null, Modifier.size(36.dp)) }
+                FamText(fam("signIn.brand"), FamType.Section)
+            }
+            Spacer(Modifier.weight(1f))
+            BasicText(
+                fam("signIn.headlines.%02d".format(headline)), Modifier.semantics { heading() },
+                style = FamType.Title.style.copy(color = palette.ink, fontSize = 36.sp, lineHeight = 43.sp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(FamSpace.pad)) {
+                account.problem?.let {
+                    FamNotice(
+                        fam("app.signIn.problem.${it.key}"), icon = NessieIconName.Warning, tone = FamNoticeTone.Danger)
+                }
                 when (account.phase) {
                     FamilyAccount.Phase.Starting, FamilyAccount.Phase.SignedIn ->
                         NessieSpinner(label = fam("app.starting"))
@@ -283,10 +328,7 @@ private fun FamilyWelcome(account: FamilyAccount, copy: PageCopy) {
                             modifier = Modifier.testTag("family.sign-in"), variant = NessieButtonVariant.Primary,
                             fullWidth = true, isLoading = account.phase == FamilyAccount.Phase.SigningIn,
                         )
-                        NessieText(
-                            fam("app.signIn.note"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
-                            textAlign = TextAlign.Center,
-                        )
+                        FamText(fam("app.signIn.note"), FamType.Note, colour = palette.inkMuted)
                     }
                     FamilyAccount.Phase.Naming -> {
                         val name = familyName.trim()

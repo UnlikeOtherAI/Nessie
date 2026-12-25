@@ -73,6 +73,7 @@ internal fun ConversationMessage(
         .groupBy { it.text("emoji") }.map { (emoji, entries) ->
             NessieReaction(emoji, entries.size, entries.any { it.text("userId") == session.route.user })
         } else emptyList()
+    val side = transcriptSide(channel, mine && role == "user")
     NessieMessageRow(
         name, t.date(message.transcriptTime()),
         {
@@ -92,12 +93,14 @@ internal fun ConversationMessage(
             else -> null
         },
         note = if (readable && message.text("editedAt").isNotEmpty()) t("(edited)") else null,
-        isHighlighted = highlight, menu = menu, onAuthor = if (readable) ({ showAuthor = true }) else null,
+        isHighlighted = highlight, side = side, menu = menu, onAuthor = if (readable) ({ showAuthor = true }) else null,
     ) {
         if (readable) {
             if (!conversationCardsReplaceText(message)) {
-                TranscriptText(session, t.messageText(message))
-                TranscriptMentions(session, route, message, agents, people)
+                TranscriptBubble(side) {
+                    TranscriptText(session, t.messageText(message))
+                    TranscriptMentions(session, route, message, agents, people)
+                }
             }
             ConversationCards(session, message, route.channel, route.thread, onRefresh)
             if (message.optBoolean("requiresConfirmation") || message.optBoolean("restrictedSources")) {
@@ -127,6 +130,24 @@ internal fun ConversationMessage(
     if (ticket) NewTicket(session, t.messageText(message)) { ticket = false }
 }
 
+/**
+ * Where messages stand in bubbles: the reader's own on the right, and with one other in the chat
+ * nobody's name, which the screen's title already says.
+ */
+@Composable
+internal fun transcriptSide(channel: JSONObject, isMine: Boolean): NessieMessageSide = when {
+    !NessieTheme.look.isOpen -> NessieMessageSide.Row
+    isMine -> NessieMessageSide.Mine
+    channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") -> NessieMessageSide.Theirs
+    else -> NessieMessageSide.TheirsNamed
+}
+
+/** The words of a message: in a bubble where the conversation has sides. */
+@Composable
+internal fun TranscriptBubble(side: NessieMessageSide, content: @Composable () -> Unit) {
+    if (side == NessieMessageSide.Row) content() else NessieBubble(side == NessieMessageSide.Mine) { content() }
+}
+
 @Composable
 internal fun ConversationMessageFiles(session: PageSession, message: JSONObject) {
     val actions = rememberActions()
@@ -138,17 +159,21 @@ internal fun ConversationMessageFiles(session: PageSession, message: JSONObject)
 }
 
 @Composable
-internal fun ConversationReply(session: PageSession, data: JSONObject, agents: List<JSONObject>) {
+internal fun ConversationReply(
+    session: PageSession, channel: JSONObject, data: JSONObject, agents: List<JSONObject>,
+) {
     val agent = agents.firstOrNull { it.id == data.text("agentId") }
     val name = agent?.conversationLabel()?.ifEmpty { null } ?: session.copy("Assistant")
-    NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") }) {
-        TranscriptText(session, data.text("content"))
+    val side = transcriptSide(channel, isMine = false)
+    NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") }, side = side) {
+        TranscriptBubble(side) { TranscriptText(session, data.text("content")) }
     }
 }
 
 @Composable
 internal fun ConversationRun(
     session: PageSession,
+    channel: JSONObject,
     data: JSONObject,
     agents: List<JSONObject>,
     actions: PageActions,
@@ -163,6 +188,7 @@ internal fun ConversationRun(
     var input by remember(id) { mutableStateOf("") }
     val canSteer = data.text("steeringRequesterUserId") == session.route.user
     NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") },
+        side = transcriptSide(channel, isMine = false),
         menu = if (!canSteer) emptyList() else listOf(listOf(
             NessieMenuItem(copy("conversation.steer"), onClick = { steering = true }),
             NessieMenuItem(copy("Pause"), onClick = {

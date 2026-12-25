@@ -58,7 +58,7 @@ final class FamilyHomeModel: ObservableObject {
     let lists: [FamilyList]
     /// Everybody's colour, by user id.
     let colours: [String: FamPersonColour]
-    var me: FamPerson
+    var reader: FamPerson
   }
 
   struct Day {
@@ -119,7 +119,7 @@ final class FamilyHomeModel: ObservableObject {
       guard !Task.isCancelled, api.isActive else { return }
       phase = .loaded(Base(
         viewer: viewer, name: name, lists: lists, colours: colours,
-        me: FamPerson(id: viewer.userID, name: name, colour: colours[viewer.userID] ?? .family)))
+        reader: FamPerson(id: viewer.userID, name: name, colour: colours[viewer.userID] ?? .family)))
       let cards = FamilyHome.layout(viewer).all
       await withTaskGroup(of: Void.self) { group in
         group.addTask { await self.readPicture(api, person: viewer.userID) }
@@ -144,7 +144,8 @@ final class FamilyHomeModel: ObservableObject {
 
   private func readPicture(_ api: ChatAPI, person: String) async {
     guard let picture = await FamilyPictures.read(api, user: person), case .loaded(var base) = phase else { return }
-    base.me = FamPerson(id: base.me.id, name: base.me.name, colour: base.me.colour, picture: picture)
+    let reader = base.reader
+    base.reader = FamPerson(id: reader.id, name: reader.name, colour: reader.colour, picture: picture)
     phase = .loaded(base)
   }
 
@@ -345,7 +346,7 @@ struct FamilyHomePage: View {
     FamilyScreen(
       base.map { FamilyHome.greeting(name: $0.name, presentation: $0.viewer.presentation, now: Date()) }
         ?? familyText("home.title"),
-      eyebrow: FamilyDay.longDay(Date()), width: .full, onRefresh: { await model.load(api) }, actions: { me },
+      eyebrow: FamilyDay.longDay(Date()), width: .full, onRefresh: { await model.load(api) }, actions: { toMe },
       content: {
         FamilyLoad(phase: model.phase, rows: 5, retry: { revision += 1 }, content: { base in
           if isWide { wide(base) } else { cards(FamilyHome.layout(base.viewer).all, base) }
@@ -362,10 +363,10 @@ struct FamilyHomePage: View {
   }
 
   /// The person's own picture is their way to Me; a young child has no other.
-  private var me: some View {
+  private var toMe: some View {
     Button { navigate(FamilyRoute.myself) } label: {
       Group {
-        if let base { FamDisc(base.me, size: .large) } else { NessieIcon(.person) }
+        if let base { FamDisc(base.reader, size: .large) } else { NessieIcon(.person) }
       }
       .frame(minWidth: 44, minHeight: 44)
       .contentShape(Rectangle())

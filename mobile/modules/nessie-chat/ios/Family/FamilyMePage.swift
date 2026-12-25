@@ -40,8 +40,8 @@ struct FamilyMePage: View {
 
   var body: some View {
     FamilyScreen(
-      familyText("me.title"), note: familyText("me.subtitle"), spacing: FamSpace.pad, onRefresh: { await load() }
-    ) {
+      familyText("me.title"), note: familyText("me.subtitle"), spacing: FamSpace.pad, onRefresh: { await load() },
+      content: {
       switch phase {
       case .loaded(let mine):
         if let refusal { FamilyRefusal(refusal).nessiePageMargin() }
@@ -59,7 +59,7 @@ struct FamilyMePage: View {
       default:
         FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: { _ in EmptyView() }).nessiePageMargin()
       }
-    }
+    })
     .nessieConfirm(
       familyText("me.account.signOut"), isPresented: $leaving, confirmTitle: familyText("me.account.signOut"),
       cancelTitle: familyText("parents.invite.cancel"), destructive: false

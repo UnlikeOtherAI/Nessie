@@ -33,7 +33,7 @@ class FamilyProbe : ComponentActivity() {
         }
         // The stored sign-in lives for this launch only: a walk never reads or writes the Keystore.
         val store = FamilyCredentialStore.memory(intent.getStringExtra("familyCredential")?.takeIf { it.isNotEmpty() })
-        val made = FamilyHost(this, endpoint, scope, store) { page -> browse(page) }
+        val made = FamilyHost(this, endpoint, scope, store) { this }
         made.link = intent.getStringExtra("path")?.takeIf { it.isNotEmpty() }
         host = made
         made.account.start()

@@ -70,7 +70,7 @@ final class FamilyChildTests: FamilyProbeCase {
     XCTAssertFalse(button("Parents’ evening").exists)
     picture("105-child-week")
 
-    app.navigationBars.buttons["Add"].firstMatch.tap()
+    app.buttons["Add"].firstMatch.tap()
     write("Chess club", into: app.textFields.firstMatch)
     shown(text("This goes in your week."), 5)
     picture("106-child-new-entry")
@@ -103,7 +103,7 @@ final class FamilyChildTests: FamilyProbeCase {
     try open("/family/calendar", person: "mia")
     shown(text("My day"))
     shown(button("Piano lesson"))
-    XCTAssertFalse(app.navigationBars.buttons["Add"].exists)
+    XCTAssertFalse(named("Add").exists)
     XCTAssertFalse(button("Football").exists)
     picture("108-young-day")
     button("Tomorrow").tap()

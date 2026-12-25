@@ -225,8 +225,8 @@ class FamilyProbeCase: XCTestCase {
   }
 
   /// A switch is pressed on its knob: the middle of its row is only its name.
-  func flip(_ words: String) {
-    let row = app.switches.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+  func flip(_ words: String, in part: XCUIElement? = nil) {
+    let row = (part ?? app).switches.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
     shown(row)
     row.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
   }

@@ -1,13 +1,16 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import java.util.Date
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
-import java.util.Date
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /** What a parent may read of a child's chats with helpers (`…/supervision/conversations`). */
@@ -56,61 +59,59 @@ internal fun FamilyParentsPage(session: PageSession) {
     val read = readPage(session.route.owner, actions.version) { session.familyParents() }
     // Read again when the person comes back to this screen: what it shows may have changed.
     RefreshVisiblePage(session, read.loading) { actions.refresh() }
-    val data = read.value
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
+    FamilyScreen(
+        session, session.fam("parents.title"), note = session.fam("parents.subtitle"),
         onRefresh = { actions.refresh() },
-        topBar = { NessieTopBar(session.fam("parents.title"), leading = familyLeading(session)) },
     ) {
-        when {
-            data == null && read.failed -> NessieErrorState(session.fam("parents.error"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton()
-            else -> {
-                NessiePageMargin {
-                    NessieText(session.fam("parents.subtitle"), role = NessieTextRole.Label, color = NessieColorRole.InkMuted)
-                }
-                NessieSection(
-                    Modifier.testTag("family.parents.children"), title = session.fam("parents.children.title"),
-                    footer = session.fam("parents.children.told"),
-                ) {
-                    if (data.children.isEmpty()) {
-                        FamilyCardBlock {
-                            NessieText(session.fam("parents.children.empty"), color = NessieColorRole.InkMuted)
-                        }
-                    }
-                    data.children.forEach { child ->
-                        NessieListRow(
-                            child.member.name, subtitle = child.line, meta = session.memberAge(child.member),
-                            leading = NessieRowLeading.Avatar(child.member.name),
-                            accessory = if (child.unchecked) {
-                                NessieRowAccessory.Pill(session.fam("parents.children.unchecked"), NessieTone.Warning)
-                            } else {
-                                NessieRowAccessory.Chevron
-                            },
-                            onClick = { session.open(FamilyPaths.child(child.member.userId)) },
-                        )
-                    }
-                }
-                NessieSection {
-                    NessieListRow(
-                        session.fam("parents.links.people"),
-                        subtitle = session.fam(
-                            "parents.links.peopleHint",
-                            "adults" to session.famCount("parents.links.adults", data.people.adults.size),
-                            "children" to session.famCount("parents.links.children", data.people.children.size)),
-                        leading = NessieRowLeading.Icon(NessieIconName.Users, NessieTone.Accent),
-                        accessory = NessieRowAccessory.Chevron, onClick = { session.open(FamilyPaths.PEOPLE) },
-                    )
-                    NessieListRow(
-                        session.fam("parents.links.plan"), subtitle = session.fam("parents.links.planHint"),
-                        leading = NessieRowLeading.Icon(NessieIconName.Credits, NessieTone.Accent),
-                        accessory = NessieRowAccessory.Chevron, onClick = { session.open(FamilyPaths.PLAN) },
-                    )
-                }
+        FamilyStack(spacing = FamSpace.section) {
+            FamilyLoad(session, read, session.fam("parents.error"), rows = 5, retry = actions::refresh) { loaded ->
+                FamilyParentsCorner(session, loaded)
             }
         }
     }
 }
+
+@Composable
+private fun FamilyParentsCorner(session: PageSession, data: FamilyParentsData) =
+    Column(verticalArrangement = Arrangement.spacedBy(FamSpace.section)) {
+        FamSection(session.fam("parents.children.title"), Modifier.testTag("family.parents.children")) {
+            if (data.children.isEmpty()) FamQuiet(session.fam("parents.children.empty"))
+            FamRows(data.children) { child ->
+                FamRow(
+                    child.member.name, line = familyDetails(session.memberAge(child.member), child.line), lines = 2,
+                    onClick = { session.open(FamilyPaths.child(child.member.userId)) },
+                    mark = { NessieAvatar(child.member.name) },
+                    trailing = {
+                        if (child.unchecked) {
+                            NessiePill(session.fam("parents.children.unchecked"), tone = NessieTone.Warning)
+                        }
+                        FamChevron()
+                    },
+                )
+            }
+        }
+        val ways = listOf(
+            FamilyParentsWay(
+                session.fam("parents.links.people"),
+                session.fam(
+                    "parents.links.peopleHint",
+                    "adults" to session.famCount("parents.links.adults", data.people.adults.size),
+                    "children" to session.famCount("parents.links.children", data.people.children.size)),
+                NessieIconName.Users, FamilyPaths.PEOPLE),
+            FamilyParentsWay(
+                session.fam("parents.links.plan"), session.fam("parents.links.planHint"), NessieIconName.Credits,
+                FamilyPaths.PLAN),
+        )
+        FamRows(ways) { way ->
+            FamRow(
+                way.title, line = way.line, onClick = { session.open(way.path) }, mark = { FamRowIcon(way.icon) },
+                trailing = { FamChevron() },
+            )
+        }
+        FamText(session.fam("parents.children.told"), FamType.Note, colour = LocalFamPalette.current.inkMuted)
+    }
+
+private class FamilyParentsWay(val title: String, val line: String, val icon: NessieIconName, val path: String)
 
 /** The plan as it was read; `overview` is null when this parent is not the one who looks after payments. */
 private class FamilyPlan(val overview: JSONObject?)

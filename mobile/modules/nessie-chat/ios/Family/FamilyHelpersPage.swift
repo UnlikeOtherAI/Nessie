@@ -56,8 +56,8 @@ struct FamilyHelpersPage: View {
 
   var body: some View {
     FamilyScreen(
-      familyText("helpers.title"), note: note, width: .full, spacing: FamSpace.pad, onRefresh: { await load() }
-    ) {
+      familyText("helpers.title"), note: note, width: .full, spacing: FamSpace.pad, onRefresh: { await load() },
+      content: {
       FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: { loaded in
         if !loaded.viewer.supervised {
           NessieSegmentedControl(
@@ -73,7 +73,7 @@ struct FamilyHelpersPage: View {
         if tab.wrappedValue == "add", !loaded.viewer.supervised { shelf(loaded) } else { mine(loaded) }
       })
       .nessiePageMargin()
-    }
+    })
     .sheet(item: $offer) { offer in
       FamilyAddHelperSheet(api: api, offer: offer) { added in
         self.offer = nil

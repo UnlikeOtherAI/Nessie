@@ -1,21 +1,26 @@
 package works.nessie.chat
 
 import android.net.Uri
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.Date
-import works.nessie.ui.*
+import works.nessie.family.ui.FamSpace
+import works.nessie.ui.NessieToast
 
 private const val KEEP_FRESH_MS = 5 * 60_000L
 private const val UNDO_SECONDS = 20
+
+/** From here seven days fit beside each other. */
+private val WEEK_FROM = 600.dp
 
 private class FamilyWeekData(
     val week: JSONObject,
@@ -37,12 +42,12 @@ private suspend fun PageSession.familyCanConnect(): Boolean =
 /**
  * The family's next seven days on one screen (docs/plans/2026-12-22-family-redesign/calendar.md):
  * the family's own calendar, each person's connected calendar as far as they show the family, and
- * the family's dated to-dos, from today (`GET /api/v1/comms/calendar/team-week`). A strip of the
- * days, names to choose whose week, one list, and a line that says when it was last checked and
- * what it covers. A child's screen is "My week": what is theirs and the whole family's, with
- * nobody else to choose. An entry opens; the family's own can be changed and removed.
+ * the family's dated to-dos, from today (`GET /api/v1/comms/calendar/team-week`). Names to choose
+ * whose week, a strip of the days, the day against the clock (a tablet's whole week), and a line
+ * that says when it was last checked and what it covers. A child's screen is "My week": what is
+ * theirs and the whole family's, with nobody else to choose. An entry opens; the family's own can
+ * be changed and removed.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
     val actions = rememberActions()
@@ -59,17 +64,17 @@ internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
     }
     // Whose week: never remembered, so the screen always opens on everyone.
     var chosen by remember { mutableStateOf<String?>(null) }
+    // The day in hand: a phone shows it alone, a week draws it wider.
     var selected by remember { mutableStateOf(FamilyDay.key(asked ?: today)) }
     var target by remember { mutableStateOf<FamilyEntryTarget?>(null) }
     var facts by remember { mutableStateOf<FamilyWeekEntry?>(null) }
     var askedOpen by remember { mutableStateOf(false) }
-    // The entry just added, marked in the list until the next press, and the one the list went to.
+    // The entry just added, marked until the next press, and the one the screen has gone to.
     var added by remember { mutableStateOf<JSONObject?>(null) }
     var shownAdded by remember { mutableStateOf<String?>(null) }
     var toast by remember { mutableStateOf<NessieToast?>(null) }
     // Whether this installation offers a calendar to connect; read once.
     var canConnect by remember { mutableStateOf<Boolean?>(null) }
-    val anchors = remember { mutableMapOf<String, BringIntoViewRequester>() }
     val start = FamilyDay.adding(offset, today)
 
     // Other days' entries are never drawn under these dates: the read is keyed by its first day.
@@ -88,10 +93,9 @@ internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
     val data = read.value
     // The one person whose week is drawn: a child's own, or the one chosen. Null is everyone's.
     val who = if (child) data?.people?.firstOrNull { it.isSelf }?.id ?: viewer.userId else chosen
-    val days = remember(data, who) { data?.days.orEmpty().map { it.shownFor(who) } }
-    // Today and tomorrow always have a heading, so an empty one still says so.
-    val groups = remember(days, today) {
-        FamilyWeek.groups(days, setOf(FamilyDay.key(today), FamilyDay.key(FamilyDay.adding(1, today))))
+    // The seven days as they are known: with nothing on them until they have been read.
+    val days = remember(data, who, start) {
+        data?.days?.map { it.shownFor(who) } ?: List(7) { FamilyWeekDay(FamilyDay.adding(it, start), emptyList()) }
     }
 
     /** "Added" and its mark stay until the next press anywhere else. */
@@ -101,12 +105,9 @@ internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
     }
     fun move(next: Int) {
         settle()
-        if (next == offset) return
         offset = next
         selected = FamilyDay.key(FamilyDay.adding(next, today))
     }
-    /** Where a day is in the list: its section, or its place in a line of empty days. */
-    fun anchor(day: String): BringIntoViewRequester? = groups.firstOrNull { it.holds(day) }?.let { anchors[it.id] }
     fun add(day: Date) {
         settle()
         target = FamilyEntryTarget.New(day, who)
@@ -173,14 +174,13 @@ internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
         target = FamilyEntryTarget.New(day, who)
         askedOpen = true
     }
-    // A new entry: the list goes to its day once the days that hold it have been read.
+    // A new entry: the screen goes to its day once the days that hold it have been read.
     LaunchedEffect(data, added) {
         val event = added ?: return@LaunchedEffect
         if (shownAdded == event.id || data?.holds(event) != true) return@LaunchedEffect
         val day = FamilyDay.instant(event.text("start"))?.let(FamilyDay::key) ?: return@LaunchedEffect
         shownAdded = event.id
         selected = day
-        anchor(day)?.bringIntoView()
     }
     // The days are read again when the person comes back to them and every five minutes while
     // they can be seen, so a screen left open overnight moves on to the new day.
@@ -200,61 +200,49 @@ internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
         person.isSelf -> session.fam("calendar.whose.headingYou")
         else -> session.fam("calendar.whose.heading", "name" to person.said)
     }
+    val isHome = offset == 0 && selected == FamilyDay.key(today)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth >= NessieSize.readableWidth
-        // As many columns of days as fit: two on a tablet held upright, three or more turned.
-        val columns = if (wide) (maxWidth / (NessieSize.readableWidth / 2)).toInt().coerceIn(2, 7) else 1
-        NessieScreen(
-            surface = NessieScreenSurface.Grouped,
-            width = if (wide) NessieScreenWidth.Full else NessieScreenWidth.Readable,
-            onRefresh = { actions.refresh() },
-            topBar = {
-                NessieTopBar(title, leading = familyLeading(session), actions = listOfNotNull(
-                    NessieBarAction(NessieIconName.Calendar, session.fam("calendar.today")) { move(0) }
-                        .takeIf { offset != 0 },
-                    NessieBarAction(NessieIconName.Plus, session.fam("calendar.entry.open")) { add(start) },
-                ))
+        val wide = maxWidth >= WEEK_FROM
+        FamilyScreen(
+            session, title, isWide = true, spacing = FamSpace.pad, onRefresh = { actions.refresh() },
+            action = FamilyHeaderAction(session.fam("calendar.entry.open"), tag = "family.calendar.add") {
+                add(FamilyDay.dateOf(selected) ?: start)
             },
-            toast = toast,
-            onDismissToast = { toast = null },
+            toast = toast, onDismissToast = { toast = null },
         ) {
-            FamilyWeekRange(
-                session, start, moveBy = { move(offset + it) },
-                jump = { move(FamilyDay.daysBetween(today, it)) },
-            )
-            when {
-                data == null && read.failed ->
-                    NessieErrorState(session.fam("calendar.weekError"), onRetry = actions::refresh)
-                data == null -> NessieSkeleton()
-                else -> {
-                    NessieTabStrip(
-                        selected,
-                        { day ->
-                            settle()
-                            selected = day
-                            scope.launch { anchor(day)?.bringIntoView() }
-                        },
-                        days.map { NessieTab(it.id, FamilyDay.weekdayAndDay(it.date, locale), it.entries.size) },
+            if (!child && data != null && data.people.size > 1) {
+                FamilyWhoseWeek(session, data.people, chosen) {
+                    settle()
+                    chosen = it
+                }
+            }
+            FamilyStack {
+                FamilyWeekStrip(
+                    session, days, data?.faces.orEmpty(), today, chosen = if (wide) null else selected,
+                    choose = {
+                        settle()
+                        selected = it
+                    },
+                    moveBy = { move(offset + it) }, jump = { move(FamilyDay.daysBetween(today, it)) },
+                    backToToday = if (isHome) null else ({ move(0) }),
+                )
+            }
+            FamilyStack(spacing = FamSpace.section) {
+                FamilyLoad(
+                    session, read, session.fam("calendar.weekError"), rows = 6, retry = actions::refresh,
+                ) { loaded ->
+                    FamilyWeekHours(
+                        session, if (wide) days else days.filter { it.id == selected }, loaded.faces, who, child, today,
+                        marked = added?.let { "entry:" + it.id }, wide = selected, add = ::add, open = ::open,
                     )
-                    if (!child && data.people.size > 1) {
-                        FamilyWhoseWeek(session, data.people, chosen) {
-                            settle()
-                            chosen = it
-                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(FamSpace.inner)) {
+                        // A check that failed leaves the days that are showing, and says so.
+                        FamilyWeekFreshness(
+                            session, loaded.week, loaded.checkedAt, failed = read.failed, checking = read.loading,
+                            retry = actions::refresh,
+                        )
+                        if (!viewer.supervised) FamilyCalendarSettingsRow(session, loaded.week, loaded.canConnect)
                     }
-                    // A check that failed leaves the days that are showing, and says so.
-                    FamilyWeekFreshness(
-                        session, data.week, data.checkedAt, failed = read.failed, checking = read.loading,
-                        retry = actions::refresh,
-                    )
-                    FamilyWeekAgenda(
-                        FamilyAgendaScope(
-                            session, data.faces, who, child, today, marked = added?.let { "entry:" + it.id },
-                            anchors, ::add, ::open,
-                        ),
-                        groups, columns,
-                    )
-                    if (!viewer.supervised) FamilyCalendarSettingsRow(session, data.week, data.canConnect)
                 }
             }
         }

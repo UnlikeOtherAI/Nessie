@@ -141,9 +141,9 @@ struct FamilyYoungDayPage: View {
   @StateObject private var voice = FamilyVoice()
 
   var body: some View {
-    FamilyScreen(familyText("calendar.myDay"), spacing: FamSpace.page, onRefresh: { await load() }) {
+    FamilyScreen(familyText("calendar.myDay"), spacing: FamSpace.page, onRefresh: { await load() }, content: {
       FamilyLoad(phase: phase, retry: { revision += 1 }, content: { day($0) }).nessiePageMargin()
-    }
+    })
     .task(id: revision) { await load() }
     .task(id: scenePhase) { await keepFresh() }
     .onChange(of: scenePhase) { _, phase in

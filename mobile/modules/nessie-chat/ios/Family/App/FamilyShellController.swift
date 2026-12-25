@@ -40,7 +40,7 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
     self.palette = palette
     self.coloured = coloured
     let chrome = FamilyChrome(menu: FamilyMenu.of(viewer, keepsSafe: false))
-    chrome.me = FamPerson(id: viewer.userID, name: session.account["user"]["displayName"].text, colour: .family)
+    chrome.reader = FamPerson(id: viewer.userID, name: session.account["user"]["displayName"].text, colour: .family)
     self.chrome = chrome
     bar = UIHostingController(rootView: Self.barView(chrome, palette, floor: 0))
     column = UIHostingController(rootView: Self.columnView(chrome, palette, isNarrow: false))
@@ -282,8 +282,8 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
   private func readPeople() async {
     guard let users = try? await api.get("/api/v1/tasks/assignees").items, api.isActive else { return }
     coloured(FamilyColours.byName(users))
-    if let me = chrome.me, let colour = FamilyColours.of(users)[viewer.userID] {
-      chrome.me = FamPerson(id: me.id, name: me.name, colour: colour, picture: me.picture)
+    if let reader = chrome.reader, let colour = FamilyColours.of(users)[viewer.userID] {
+      chrome.reader = FamPerson(id: reader.id, name: reader.name, colour: colour, picture: reader.picture)
     }
   }
 

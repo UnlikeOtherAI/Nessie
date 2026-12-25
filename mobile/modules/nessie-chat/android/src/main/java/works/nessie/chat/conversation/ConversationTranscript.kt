@@ -408,7 +408,7 @@ internal fun ConversationTranscript(
                 title = copy("Earlier messages"),
             )
             if (state.olderFailed) NessieErrorState(copy("Could not load this message."))
-            replies[-1]?.forEach { ConversationReply(session, it, agents) }
+            replies[-1]?.forEach { ConversationReply(session, channel, it, agents) }
         }
         itemsIndexed(rows, key = { _, message -> "message:${message.id}" }) { index, message ->
             val zone = java.util.TimeZone.getDefault()
@@ -446,19 +446,20 @@ internal fun ConversationTranscript(
                     }
                 },
             )
-            replies[index]?.forEach { ConversationReply(session, it, agents) }
+            replies[index]?.forEach { ConversationReply(session, channel, it, agents) }
         }
         pending?.let { attempt ->
             item("pending") {
-                NessieMessageRow(copy("You"), "", { NessieAvatar(copy("You")) },
+                val side = transcriptSide(channel, isMine = true)
+                NessieMessageRow(copy("You"), "", { NessieAvatar(copy("You")) }, side = side,
                     state = if (draft.sending) NessieMessageState.Sending
                     else NessieMessageState.Failed(copy("conversation.couldNotSendMessage"))) {
-                    TranscriptText(session, attempt.text("content"))
+                    TranscriptBubble(side) { TranscriptText(session, attempt.text("content")) }
                 }
             }
         }
         runs.forEach { (id, data) ->
-            item("run:$id") { ConversationRun(session, data, agents, actions) { activity = id } }
+            item("run:$id") { ConversationRun(session, channel, data, agents, actions) { activity = id } }
         }
         state.documents.forEach { (id, document) ->
             item("document:$id") { NessieListRow(document.text("title"), subtitle = copy("Thinking…")) }

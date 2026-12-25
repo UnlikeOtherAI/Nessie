@@ -16,10 +16,13 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import works.nessie.ui.NessieNotice
+import works.nessie.family.ui.FamNotice
+import works.nessie.family.ui.FamNoticeTone
+import works.nessie.family.ui.FamPerson
+import works.nessie.family.ui.FamPersonColour
+import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePageMargin
 import works.nessie.ui.NessieSpace
-import works.nessie.ui.NessieTone
 
 /**
  * Text from `Family.xcstrings`, the catalogue built from the family web section's own wording
@@ -28,15 +31,18 @@ import works.nessie.ui.NessieTone
 internal fun PageSession.fam(key: String, vararg values: Pair<String, Any?>): String =
     copy.text("Family", key, *values)
 
+internal fun PageSession.famCount(key: String, count: Int, vararg values: Pair<String, Any?>): String =
+    copy.familyCount(key, count, *values)
+
 /** A counted line (`key_one`, `key_few`, `key_other`), in the reader's language. */
-internal fun PageSession.famCount(key: String, count: Int, vararg values: Pair<String, Any?>): String {
+internal fun PageCopy.familyCount(key: String, count: Int, vararg values: Pair<String, Any?>): String {
     val form = when {
         count == 1 -> "one"
-        copy.locale.language == "cs" && count in 2..4 -> "few"
+        locale.language == "cs" && count in 2..4 -> "few"
         else -> "other"
     }
-    val specific = fam("${key}_$form", "count" to count, *values)
-    return if (specific != "${key}_$form") specific else fam("${key}_other", "count" to count, *values)
+    val specific = text("Family", "${key}_$form", "count" to count, *values)
+    return if (specific != "${key}_$form") specific else text("Family", "${key}_other", "count" to count, *values)
 }
 
 /** Names as a sentence says them: "Sarah, Tom and Jo". */
@@ -59,12 +65,6 @@ internal suspend fun <T> familyOptional(read: suspend () -> T): T? =
 /** One write; false when the server refused it. */
 internal suspend fun familyTry(write: suspend () -> Unit): Boolean = familyOptional { write() } != null
 
-/** Several things at the page margin, a step apart: `NessiePageMargin` alone sets them flush. */
-@Composable
-internal fun FamilyStack(content: @Composable ColumnScope.() -> Unit) = NessiePageMargin {
-    Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content)
-}
-
 /**
  * Words, a field or buttons standing in a section card where a row would: set in from the card's
  * edges as a row is, a step apart. A section sets its children flush, as rows want.
@@ -75,11 +75,15 @@ internal fun FamilyCardBlock(content: @Composable ColumnScope.() -> Unit) = Colu
     verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content,
 )
 
-/** A plain line under a control: what was refused, in the family's words. `inCard` inside a section. */
+/** What was refused, in the family's words. */
+@Composable
+internal fun FamilyRefusal(text: String, modifier: Modifier = Modifier) =
+    FamNotice(text, modifier, icon = NessieIconName.Warning, tone = FamNoticeTone.Danger)
+
+/** The same under a control of a shared form. `inCard` inside a section. */
 @Composable
 internal fun FamilyRefusalLine(text: String, inCard: Boolean = false) {
-    if (inCard) FamilyCardBlock { NessieNotice(text, tone = NessieTone.Danger) }
-    else NessiePageMargin { NessieNotice(text, tone = NessieTone.Danger) }
+    if (inCard) FamilyCardBlock { FamilyRefusal(text) } else NessiePageMargin { FamilyRefusal(text) }
 }
 
 /**
@@ -155,8 +159,11 @@ internal object FamilyDay {
     /** "Thursday 24 December". */
     fun longDay(date: Date, locale: Locale) = shaped("EEEEdMMMM", date, locale)
 
-    /** "Thu 24", a day of the week strip. */
-    fun weekdayAndDay(date: Date, locale: Locale) = shaped("EEEd", date, locale)
+    /** "Thu", a day of the week strip. */
+    fun weekday(date: Date, locale: Locale): String = SimpleDateFormat("EEE", locale).format(date)
+
+    /** "24", under it. */
+    fun dayNumber(date: Date, locale: Locale): String = SimpleDateFormat("d", locale).format(date)
 
     /** "24 Dec". */
     fun dayAndMonth(date: Date, locale: Locale) = shaped("dMMM", date, locale)
@@ -314,9 +321,14 @@ internal fun PageSession.familyDayLine(task: JSONObject, now: Date): Pair<String
 }
 
 /** Whom an item can be for (`GET /api/v1/tasks/assignees`), the reader first. */
-internal data class FamilyPerson(val id: String, val name: String, val isSelf: Boolean)
+internal data class FamilyPerson(val id: String, val name: String, val isSelf: Boolean, val colour: FamPersonColour) {
+    val disc: FamPerson get() = FamPerson(id, name, colour)
+}
 
 internal fun familyRoster(users: List<JSONObject>, me: String): List<FamilyPerson> {
-    val people = users.map { FamilyPerson(it.id, it.text("displayName"), it.id == me) }
+    val colours = FamilyColours.of(users)
+    val people = users.map {
+        FamilyPerson(it.id, it.text("displayName"), it.id == me, colours[it.id] ?: FamPersonColour.Family)
+    }
     return people.filter { it.isSelf } + people.filter { !it.isSelf }
 }

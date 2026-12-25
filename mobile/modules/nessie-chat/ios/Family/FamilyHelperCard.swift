@@ -123,11 +123,11 @@ struct FamilyHelperCard: View {
   }
 
   private var emailRow: some View {
-    let on = emails?["subscribed"].yes == true
+    let isOn = emails?["subscribed"].yes == true
     return FamSwitchRow(
       familyText("helpers.emails.label", ["name": helper.name]),
-      note: on ? familyText("helpers.emails.on") : familyText("helpers.emails.off", ["name": helper.name]),
-      isOn: on, isBusy: busy.contains("emails"), change: subscribe)
+      note: isOn ? familyText("helpers.emails.on") : familyText("helpers.emails.off", ["name": helper.name]),
+      isOn: isOn, isBusy: busy.contains("emails"), change: subscribe)
   }
 
   private var newName: String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)) }

@@ -48,8 +48,8 @@ struct FamilyParentsPage: View {
 
   var body: some View {
     FamilyScreen(
-      familyText("parents.title"), note: familyText("parents.subtitle"), onRefresh: { await load() }
-    ) {
+      familyText("parents.title"), note: familyText("parents.subtitle"), onRefresh: { await load() },
+      content: {
       FamilyLoad(phase: phase, rows: 5, retry: { revision += 1 }, content: { loaded in
         FamSection(familyText("parents.children.title")) {
           if loaded.children.isEmpty { FamQuiet(familyText("parents.children.empty")) }
@@ -73,7 +73,7 @@ struct FamilyParentsPage: View {
           .fixedSize(horizontal: false, vertical: true)
       })
       .nessiePageMargin()
-    }
+    })
     .task(id: revision) { await load() }
   }
 

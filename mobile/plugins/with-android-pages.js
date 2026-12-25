@@ -1,13 +1,19 @@
 const { AndroidConfig, withAndroidManifest, withSettingsGradle } = require('expo/config-plugins')
 
-// The Android host is generated. Include only the library, never its gallery or its app.
+// The Android host is generated. Include only the libraries, never a gallery or its app.
+const LIBRARIES = {
+  'nessie-ui': '../../packages/mobile-ui/android/nessie-ui',
+  'nessie-family-ui': '../../packages/family-ui/android/nessie-family-ui',
+}
+
 const withNessieUI = config => withSettingsGradle(config, mod => {
   const settings = mod.modResults
   if (settings.language !== 'groovy') throw new Error('Expected Android settings.gradle')
-  if (!settings.contents.includes("include ':nessie-ui'")) {
+  for (const [name, folder] of Object.entries(LIBRARIES)) {
+    if (settings.contents.includes(`include ':${name}'`)) continue
     settings.contents += `
-include ':nessie-ui'
-project(':nessie-ui').projectDir = new File(rootDir, '../../packages/mobile-ui/android/nessie-ui')
+include ':${name}'
+project(':${name}').projectDir = new File(rootDir, '${folder}')
 `
   }
   return mod

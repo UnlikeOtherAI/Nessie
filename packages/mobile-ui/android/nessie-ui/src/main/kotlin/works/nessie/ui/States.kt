@@ -107,7 +107,7 @@ fun NessieErrorState(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = NessieSize.rowMinHeight)
-                .padding(horizontal = NessieSpace.s16)
+                .padding(horizontal = look.margin)
                 .then(alert),
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
             verticalAlignment = Alignment.CenterVertically,
@@ -203,7 +203,7 @@ fun NessieSkeleton(
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = NessieSpace.s16)
+            .padding(horizontal = look.margin)
             .alpha(pulse)
             .clearAndSetSemantics { contentDescription = loading },
     ) {

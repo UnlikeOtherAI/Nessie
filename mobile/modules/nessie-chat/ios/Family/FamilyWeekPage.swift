@@ -6,8 +6,9 @@ import SwiftUI
 /// the family's own calendar, each person's connected calendar as far as they show the family,
 /// and the family's dated to-dos, from today (`GET /api/v1/comms/calendar/team-week`). Names to
 /// choose whose week, a strip of the days, the day against the clock (a tablet's whole week), and
-/// a line that says when it was last checked and what it covers. A child's screen is "My week": what is theirs and the whole family's, with
-/// nobody else to choose. An entry opens; the family's own can be changed and removed.
+/// a line that says when it was last checked and what it covers. A child's screen is "My week": what
+/// is theirs and the whole family's, with nobody else to choose. An entry opens; the family's own can
+/// be changed and removed.
 struct FamilyWeekPage: View {
   let api: ChatAPI
   let viewer: FamilyViewer

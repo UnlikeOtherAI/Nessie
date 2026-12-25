@@ -1,0 +1,33 @@
+package works.nessie.family.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** The cases of `tests/hours.json`, which the web and iOS halves are checked with too. */
+class FamHourMathTest {
+    private val span = Regex("""\["(\w+)", *(-?\d+), *(-?\d+)]""")
+    private val place = Regex("""\["(\w+)", *(\d+), *(\d+), *(\d+), *(\d+)]""")
+    private val shown = Regex(""""shown": *\[(\d+), *(\d+)]""")
+
+    @Test
+    fun everySharedCase() {
+        val cases = File(System.getProperty("family.hours")!!).readText().split("\"name\": ").drop(1)
+        assertTrue(cases.isNotEmpty())
+        for (case in cases) {
+            val name = case.substringBefore(',')
+            val spans = span.findAll(case).map { found ->
+                val (key, start, end) = found.destructured
+                FamHourMath.Span(key, start.toInt(), end.toInt())
+            }.toList()
+            val places = place.findAll(case).map { found ->
+                val (key, start, end, lane, lanes) = found.destructured
+                FamHourMath.Place(key, start.toInt(), end.toInt(), lane.toInt(), lanes.toInt())
+            }.toList()
+            val (from, until) = shown.find(case)!!.destructured
+            assertEquals(name, places, FamHourMath.place(spans))
+            assertEquals(name, from.toInt() until until.toInt(), FamHourMath.shown(spans))
+        }
+    }
+}

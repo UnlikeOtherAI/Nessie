@@ -125,19 +125,22 @@ final class FamilyHomeTests: FamilyProbeCase {
     picture("30-helpers")
 
     // What a helper may do is on its card, and changes there.
-    app.buttons["What Basil may do"].firstMatch.tap()
+    let basil = marked("family.helper.basil")
+    reach(basil)
     shown(anything("Keep the family’s lists"))
     picture("31-helper-card")
-    flip("See the family’s week")
+    flip("See the family’s week", in: basil)
     try eventually("What Basil may do reached the server.") {
       try server().helpers.contains { $0.key == "basil" && $0.access.contains("calendar_read") }
     }
-    topmost("Dismiss").tap()
 
+    app.swipeDown(velocity: .fast)
     button("Add a helper").tap()
     shown(anything("Calendar keeper"))
     picture("32-helper-shelf")
-    button("Tick").tap()
+    let tick = named("Add Tick")
+    reach(tick)
+    tick.tap()
     shown(text("Tick will be able to:"))
     picture("33-add-helper")
     topmost("Add Tick").tap()

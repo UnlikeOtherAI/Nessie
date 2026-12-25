@@ -1,17 +1,18 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.Composable
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import org.json.JSONArray
-import org.json.JSONObject
 import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import org.json.JSONArray
+import org.json.JSONObject
 import works.nessie.ui.NessieAvatar
+import works.nessie.ui.NessieAvatarShape
 import works.nessie.ui.NessieAvatarSize
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieRowLeading
@@ -33,27 +34,35 @@ internal data class FamilyHelper(
 internal fun PageSession.helperJob(helper: FamilyHelper): String =
     helper.key?.let { fam("helpers.helper.$it.job") } ?: helper.agent.text("role")
 
-internal fun PageSession.helperAbout(helper: FamilyHelper): String =
-    helper.key?.let { fam("helpers.helper.$it.about") }.orEmpty()
-
 @Composable
 internal fun FamilyHelperAvatar(name: String, key: String?, size: NessieAvatarSize = NessieAvatarSize.Md) {
-    NessieAvatar(name, image = familyHelperPortrait(key), icon = if (key == null) NessieIconName.Bot else null, size = size)
+    NessieAvatar(
+        name, image = familyHelperPortrait(key), icon = if (key == null) NessieIconName.Bot else null, size = size,
+        shape = NessieAvatarShape.Tile,
+    )
 }
 
 @Composable
 internal fun familyHelperLeading(name: String, key: String?): NessieRowLeading =
-    NessieRowLeading.Avatar(name, image = familyHelperPortrait(key), icon = if (key == null) NessieIconName.Bot else null)
+    NessieRowLeading.Avatar(
+        name, image = familyHelperPortrait(key), icon = if (key == null) NessieIconName.Bot else null,
+        shape = NessieAvatarShape.Tile,
+    )
 
 /** The person's own Nessie, drawn as the family's. */
 @Composable
 internal fun FamilyNessieAvatar(session: PageSession, size: NessieAvatarSize = NessieAvatarSize.Md) {
-    NessieAvatar(session.fam("chat.nessie"), image = familyHelperPortrait("nessie"), icon = NessieIconName.Sparkles, size = size)
+    NessieAvatar(
+        session.fam("chat.nessie"), image = familyHelperPortrait("nessie"), icon = NessieIconName.Sparkles, size = size,
+        shape = NessieAvatarShape.Tile,
+    )
 }
 
 @Composable
 internal fun familyNessieLeading(session: PageSession): NessieRowLeading = NessieRowLeading.Avatar(
-    session.fam("chat.nessie"), image = familyHelperPortrait("nessie"), icon = NessieIconName.Sparkles)
+    session.fam("chat.nessie"), image = familyHelperPortrait("nessie"), icon = NessieIconName.Sparkles,
+    shape = NessieAvatarShape.Tile,
+)
 
 internal object FamilyHelpers {
     /** The listings a family is offered: every one this app has a portrait and words for. */

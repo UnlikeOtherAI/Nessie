@@ -1,6 +1,12 @@
 package works.nessie.chat
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -11,6 +17,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -18,19 +31,14 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.UUID
-import works.nessie.ui.NessieBarAction
+import works.nessie.family.ui.FamPersonColour
+import works.nessie.family.ui.FamSpace
+import works.nessie.ui.NessieFeedback
+import works.nessie.ui.NessieIcon
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieLoadPhase
-import works.nessie.ui.NessieLoadState
-import works.nessie.ui.NessiePageHeader
-import works.nessie.ui.NessieScreen
-import works.nessie.ui.NessieScreenSurface
-import works.nessie.ui.NessieSkeletonVariant
-import works.nessie.ui.NessieTopBar
+import works.nessie.ui.NessiePressable
+import works.nessie.ui.NessieTheme
 
 /**
  * What Home shows, and in which order (`homeLayout` in `admin/src/family/home/home-model.ts`): what
@@ -38,21 +46,33 @@ import works.nessie.ui.NessieTopBar
  * children, then the lists and what helpers said. A child: their helpers, their jobs and their
  * day. A young child: helpers, jobs and the day, and nothing else.
  */
-internal enum class FamilyHomeCard { Ask, ForYou, ChildHelpers, Jobs, Today, HelperReplies, Shopping, ToDo, Children, AddShopping }
+internal enum class FamilyHomeCard {
+    Ask, ForYou, ChildHelpers, Jobs, Today, HelperReplies, Shopping, ToDo, Children, AddShopping
+}
+
+/** The cards above both columns of a wide screen, then each column. A phone takes them in turn. */
+internal class FamilyHomeLayout(
+    val top: List<FamilyHomeCard>, val left: List<FamilyHomeCard>, val right: List<FamilyHomeCard>,
+) {
+    val all: List<FamilyHomeCard> get() = top + left + right
+}
 
 internal object FamilyHome {
     /** The notice a person dismisses once (`MEMBER_GUIDANCE_NOTICE`, kept in `person.dismissedNotices`). */
     const val RULES_NOTICE = "member-guidance"
 
-    fun cards(viewer: FamilyViewer): List<FamilyHomeCard> = when (viewer.presentation) {
-        FamilyPresentation.Young -> listOf(FamilyHomeCard.ChildHelpers, FamilyHomeCard.Jobs, FamilyHomeCard.Today)
-        FamilyPresentation.Child -> listOf(
-            FamilyHomeCard.ChildHelpers, FamilyHomeCard.Jobs, FamilyHomeCard.Today, FamilyHomeCard.ForYou,
-            FamilyHomeCard.AddShopping)
-        FamilyPresentation.GrownUp -> listOfNotNull(
-            FamilyHomeCard.Ask, FamilyHomeCard.ForYou, FamilyHomeCard.Today,
-            FamilyHomeCard.Children.takeIf { viewer.parent && !viewer.supervised },
-            FamilyHomeCard.Shopping, FamilyHomeCard.ToDo, FamilyHomeCard.HelperReplies)
+    fun layout(viewer: FamilyViewer): FamilyHomeLayout = when (viewer.presentation) {
+        FamilyPresentation.Young -> FamilyHomeLayout(
+            top = listOf(FamilyHomeCard.ChildHelpers), left = listOf(FamilyHomeCard.Jobs),
+            right = listOf(FamilyHomeCard.Today))
+        FamilyPresentation.Child -> FamilyHomeLayout(
+            top = listOf(FamilyHomeCard.ChildHelpers), left = listOf(FamilyHomeCard.Jobs, FamilyHomeCard.Today),
+            right = listOf(FamilyHomeCard.ForYou, FamilyHomeCard.AddShopping))
+        FamilyPresentation.GrownUp -> FamilyHomeLayout(
+            top = listOf(FamilyHomeCard.Ask, FamilyHomeCard.ForYou),
+            left = listOfNotNull(
+                FamilyHomeCard.Today, FamilyHomeCard.Children.takeIf { viewer.parent && !viewer.supervised }),
+            right = listOf(FamilyHomeCard.Shopping, FamilyHomeCard.ToDo, FamilyHomeCard.HelperReplies))
     }
 
     /** How many rows a card shows: fewer, and larger, the younger the reader. */
@@ -79,7 +99,11 @@ internal object FamilyHome {
 
 /** What Home has read. Each card reads and fails on its own, so one slow answer holds up nothing. */
 internal class FamilyHomeState(var session: PageSession, private val scope: CoroutineScope) {
-    class Base(val viewer: FamilyViewer, val name: String, val lists: List<FamilyList>)
+    class Base(
+        val viewer: FamilyViewer, val name: String, val lists: List<FamilyList>,
+        /** Everybody's colour, by user id. */
+        val colours: Map<String, FamPersonColour>,
+    )
     class Day(val week: JSONObject, val days: List<FamilyWeekDay>, val faces: Map<String, FamilyFace>)
     class Door(val helper: FamilyHelper, val channel: String?)
     class Reply(val channel: String, val helper: FamilyHelper, val text: String)
@@ -121,6 +145,7 @@ internal class FamilyHomeState(var session: PageSession, private val scope: Coro
         try {
             coroutineScope {
                 val project = async { session.familyProjectId() }
+                val users = async { familyOptional { session.familyUsers() }.orEmpty() }
                 val account = session.projObj("/api/auth/me")
                 val viewer = session.familyViewer(account)
                 val lists = project.await()?.let {
@@ -128,8 +153,9 @@ internal class FamilyHomeState(var session: PageSession, private val scope: Coro
                 }.orEmpty()
                 shopping = list(FamilyListKind.Shopping, lists, shopping)
                 toDo = list(FamilyListKind.ToDo, lists, toDo)
-                phase = NessieLoadPhase.Loaded(Base(viewer, account.obj("user").text("displayName"), lists))
-                val cards = FamilyHome.cards(viewer)
+                phase = NessieLoadPhase.Loaded(
+                    Base(viewer, account.obj("user").text("displayName"), lists, FamilyColours.of(users.await())))
+                val cards = FamilyHome.layout(viewer).all
                 if (FamilyHomeCard.ForYou in cards) launch { readForYou(viewer) }
                 if (FamilyHomeCard.Today in cards) launch { readDay() }
                 if (FamilyHomeCard.ChildHelpers in cards) launch { readDoors() }
@@ -313,27 +339,65 @@ internal fun FamilyHomePage(session: PageSession) {
     LaunchedEffect(state, revision, LocalGrantRevision.current) { state.load() }
     // Home is read again when the person comes back to it: a list, a chat or the day may have changed.
     RefreshVisiblePage(session, false) { revision++ }
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        onRefresh = { state.load() },
-        topBar = {
-            NessieTopBar(session.fam("home.title"), leading = familyLeading(session), actions = listOf(
-                NessieBarAction(NessieIconName.Person, session.fam("home.me")) { session.open(FamilyPaths.MYSELF) },
-            ))
-        },
-    ) {
-        NessieLoadState(state.phase, skeleton = NessieSkeletonVariant.Cards, onRetry = { revision++ }) { base ->
-            val now = remember(base) { Date() }
-            val date = FamilyDay.longDay(now, session.copy.locale)
-            NessiePageHeader(
-                FamilyHome.greeting(session, base.name, base.viewer.presentation, now),
-                subtitle = if (base.viewer.presentation == FamilyPresentation.GrownUp && base.viewer.teamName.isNotEmpty()) {
-                    session.fam("home.subtitle", "date" to date, "family" to base.viewer.teamName)
-                } else {
-                    date
-                },
-            )
-            FamilyHome.cards(base.viewer).forEach { card -> key(card) { FamilyHomeCardView(session, state, base, card) } }
+    val phase = state.phase
+    val base = (phase as? NessieLoadPhase.Loaded)?.value
+    val now by familyClock()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // A tablet with room for them has two columns; a phone, and a tablet held upright, one.
+        val isWide = maxWidth - NessieTheme.look.margin * 2 > TWO_COLUMNS_FROM
+        FamilyScreen(
+            session,
+            base?.let { FamilyHome.greeting(session, it.name, it.viewer.presentation, now) }
+                ?: session.fam("home.title"),
+            eyebrow = FamilyDay.longDay(now, session.copy.locale), isWide = isWide, onRefresh = { state.load() },
+            mark = { FamilyToMe(session, base) },
+        ) {
+            FamilyStack {
+                FamilyLoad(session, phase, rows = 5, retry = { revision++ }) {
+                    FamilyHomeCards(session, state, it, isWide)
+                }
+            }
+        }
+    }
+}
+
+/** From here Home stands in two columns. */
+private val TWO_COLUMNS_FROM = 760.dp
+private val COLUMN_GAP = 64.dp
+private const val LEFT_SHARE = 1.4f
+
+/** The person's own picture is their way to Me; a young child has no other. */
+@Composable
+private fun FamilyToMe(session: PageSession, base: FamilyHomeState.Base?) = NessiePressable(
+    { session.open(FamilyPaths.MYSELF) }, Modifier.testTag("family.home.me"), feedback = NessieFeedback.Fade,
+    label = session.fam("home.me"),
+) {
+    if (base == null) NessieIcon(NessieIconName.Person)
+    else FamilyDisc(session, base.viewer.userId, base.name, base.colours[base.viewer.userId])
+}
+
+@Composable
+private fun FamilyHomeCards(session: PageSession, state: FamilyHomeState, base: FamilyHomeState.Base, isWide: Boolean) {
+    val layout = FamilyHome.layout(base.viewer)
+
+    @Composable
+    fun cards(cards: List<FamilyHomeCard>, modifier: Modifier = Modifier) =
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(FamSpace.section)) {
+            cards.forEach { card -> key(card) { FamilyHomeCardView(session, state, base, card) } }
+        }
+    if (!isWide) return cards(layout.all)
+    Column(verticalArrangement = Arrangement.spacedBy(FamSpace.section)) {
+        if (base.viewer.presentation == FamilyPresentation.GrownUp) {
+            Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP)) {
+                cards(layout.top, Modifier.weight(LEFT_SHARE))
+                Spacer(Modifier.weight(1f))
+            }
+        } else {
+            cards(layout.top)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP)) {
+            cards(layout.left, Modifier.weight(LEFT_SHARE))
+            cards(layout.right, Modifier.weight(1f))
         }
     }
 }

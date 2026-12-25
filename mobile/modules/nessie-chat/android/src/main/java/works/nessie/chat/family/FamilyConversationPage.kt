@@ -1,15 +1,27 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /** What one chat's screen draws from. */
@@ -150,15 +162,26 @@ internal fun FamilyConversationPage(session: PageSession, channelId: String, rep
         }),
     ) {
         when {
-            data == null && read.failed -> NessieErrorState(session.fam("chat.error"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton()
-            chat == null -> NessieEmptyState(session.fam("chat.missing"), icon = NessieIconName.Conversations) {
-                NessieButton(session.fam("chat.backToChats"), { session.replace(FamilyPaths.CHATS) })
+            data == null -> FamilyStack {
+                FamilyLoad(session, read, session.fam("chat.error"), rows = 6, retry = actions::refresh) {}
+            }
+            chat == null -> FamilyStack {
+                FamEmpty(session.fam("chat.missing"), icon = NessieIconName.Conversations) {
+                    FamButton(
+                        session.fam("chat.backToChats"), { session.replace(FamilyPaths.CHATS) },
+                        tone = FamButtonTone.Quiet,
+                    )
+                }
             }
             thread.isEmpty() -> NessieEmptyState(session.copy("Conversation unavailable"))
             else -> {
                 data?.notice?.let {
-                    NessiePageMargin(Modifier.padding(vertical = NessieSpace.s8)) { NessieNotice(it, tone = NessieTone.Info) }
+                    NessiePageMargin(Modifier.padding(vertical = 6.dp)) {
+                        FamText(
+                            it, FamType.Small, Modifier.fillMaxWidth(), colour = LocalFamPalette.current.inkMuted,
+                            align = TextAlign.Center,
+                        )
+                    }
                 }
                 val starters = familyStarterKey(chat, helpers).takeIf {
                     replyRoot.isEmpty() && controller.ready && !controller.failed && controller.rows.isEmpty()
@@ -185,30 +208,50 @@ private fun FamilyChatStarters(session: PageSession, key: String, thread: String
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }
     var refusal by remember { mutableStateOf<String?>(null) }
-    refusal?.let { FamilyRefusalLine(it) }
-    NessieSection(Modifier.testTag("family.conversation.starters"), title = session.fam("chat.starters.title")) {
-        listOf("one", "two", "three").forEach { which ->
-            val line = session.fam("chat.starters.$key.$which")
-            NessieListRow(
-                line,
-                leading = NessieRowLeading.Icon(NessieIconName.Message, NessieTone.Accent),
-                onClick = if (sending) null else ({
-                    sending = true
-                    refusal = null
-                    scope.launch {
-                        try {
-                            session.familySay(line, thread)
-                            said()
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            refusal = session.fam("chat.manage.failed")
-                        } finally {
-                            sending = false
-                        }
-                    }
-                }),
-            )
+    fun say(line: String) {
+        sending = true
+        refusal = null
+        scope.launch {
+            try {
+                session.familySay(line, thread)
+                said()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                refusal = session.fam("chat.manage.failed")
+            } finally {
+                sending = false
+            }
+        }
+    }
+
+    refusal?.let { NessiePageMargin { FamilyRefusal(it) } }
+    NessiePageMargin(Modifier.testTag("family.conversation.starters")) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 480.dp).padding(vertical = FamSpace.pad),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                familyHelperPortrait(key)?.let {
+                    Image(it, contentDescription = null, Modifier.height(FamSize.discHero))
+                }
+                FamText(
+                    session.fam(if (key == "nessie") "chat.nessieRole" else "helpers.helper.$key.about"), FamType.Body,
+                    Modifier.widthIn(max = 420.dp).padding(top = FamSpace.inner),
+                    colour = LocalFamPalette.current.inkMuted, align = TextAlign.Center,
+                )
+                FamText(
+                    session.fam("chat.starters.title"), FamType.Strong,
+                    Modifier.padding(top = FamSpace.page, bottom = FamSpace.tight).semantics { heading() },
+                )
+                listOf("one", "two", "three").forEach { which ->
+                    val line = session.fam("chat.starters.$key.$which")
+                    FamButton(
+                        line, { say(line) }, Modifier.padding(top = FamSpace.small), tone = FamButtonTone.Quiet,
+                        isWide = true, enabled = !sending,
+                    )
+                }
+            }
         }
     }
 }

@@ -11,12 +11,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import java.util.Date
 import java.util.Locale
-import works.nessie.ui.*
+import works.nessie.family.ui.*
+import works.nessie.ui.NessieFeedback
+import works.nessie.ui.NessieIconName
+import works.nessie.ui.NessiePressable
 
 private const val KEEP_FRESH_MS = 5 * 60_000L
 
@@ -105,60 +112,56 @@ internal fun FamilyYoungDayPage(session: PageSession, viewer: FamilyViewer) {
     RefreshVisiblePage(session, read.loading, KEEP_FRESH_MS) { actions.refresh() }
     val data = read.value
 
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        onRefresh = { actions.refresh() },
-        topBar = { NessieTopBar(session.fam("calendar.myDay"), leading = familyLeading(session)) },
+    FamilyScreen(
+        session, session.fam("calendar.myDay"), spacing = FamSpace.page, onRefresh = { actions.refresh() },
     ) {
-        when {
-            data == null && read.failed ->
-                NessieErrorState(session.fam("calendar.weekError"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton(variant = NessieSkeletonVariant.Cards)
-            else -> {
-                val moments = FamilyWeek.youngMoments(data.today.entries, data.now)
-                if (moments.isEmpty()) {
-                    // An evening with the day behind it is not a day with nothing on.
-                    val hadSomething = data.today.entries.any { it.kind != FamilyEntryKind.Item }
-                    NessieEmptyState(
-                        session.fam(if (hadSomething) "calendar.young.allDone" else "calendar.young.nothingToday"),
-                        icon = if (hadSomething) NessieIconName.CheckCircle else NessieIconName.Sun,
-                    )
-                } else {
-                    moments.forEach { moment ->
-                        key(moment.entry.id) { FamilyYoungCard(session, moment, false, data.faces, voice::say) }
-                    }
-                }
-                NessieDisclosure(session.fam("calendar.tomorrow"), showsTomorrow, { showsTomorrow = it }) {
-                    FamilyYoungTomorrow(session, data, voice::say)
-                }
-                NessiePageMargin {
-                    NessieButton(
-                        session.fam("calendar.young.ask"), onClick = { session.open(data.chat) },
-                        icon = NessieIconName.Message, variant = NessieButtonVariant.Primary, fullWidth = true,
-                    )
-                }
-                if (data.others.isNotEmpty()) FamilySeenBy(session, data.others, voice::say)
+        FamilyStack(spacing = FamSpace.page) {
+            FamilyLoad(session, read, session.fam("calendar.weekError"), retry = actions::refresh) { data ->
+                FamilyYoungDay(session, data, showsTomorrow, { showsTomorrow = it }, voice::say)
             }
         }
     }
 }
 
 @Composable
-private fun FamilyYoungTomorrow(session: PageSession, data: FamilyYoungData, say: (String) -> Unit) {
-    val later = data.tomorrow.entries.filter { it.kind != FamilyEntryKind.Item }.map {
-        FamilyYoungMoment(it, if (it.allDay) FamilyYoungMoment.Stage.AllDay else FamilyYoungMoment.Stage.Later)
+private fun FamilyYoungDay(
+    session: PageSession, data: FamilyYoungData, showsTomorrow: Boolean, showTomorrow: (Boolean) -> Unit,
+    say: (String) -> Unit,
+) {
+    val moments = FamilyWeek.youngMoments(data.today.entries, data.now)
+    if (moments.isEmpty()) {
+        // An evening with the day behind it is not a day with nothing on.
+        val hadSomething = data.today.entries.any { it.kind != FamilyEntryKind.Item }
+        FamEmpty(
+            session.fam(if (hadSomething) "calendar.young.allDone" else "calendar.young.nothingToday"),
+            icon = if (hadSomething) NessieIconName.CheckCircle else NessieIconName.Sun,
+        )
+    } else {
+        FamilyYoungCards(session, moments, false, data.faces, say)
     }
-    if (later.isEmpty()) {
-        NessiePageMargin {
-            NessieText(session.fam("calendar.young.nothingTomorrow"), color = NessieColorRole.InkMuted)
+    FamButton(
+        session.fam("calendar.tomorrow"), { showTomorrow(!showsTomorrow) },
+        Modifier.testTag("family.young.tomorrow").semantics { selected = showsTomorrow },
+        icon = if (showsTomorrow) NessieIconName.ChevronUp else NessieIconName.ChevronDown, tone = FamButtonTone.Quiet,
+    )
+    if (showsTomorrow) {
+        val later = data.tomorrow.entries.filter { it.kind != FamilyEntryKind.Item }.map {
+            FamilyYoungMoment(it, if (it.allDay) FamilyYoungMoment.Stage.AllDay else FamilyYoungMoment.Stage.Later)
         }
-        return
+        if (later.isEmpty()) FamQuiet(session.fam("calendar.young.nothingTomorrow"))
+        else FamilyYoungCards(session, later, true, data.faces, say)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
-        later.forEach { moment ->
-            key(moment.entry.id) { FamilyYoungCard(session, moment, true, data.faces, say) }
-        }
-    }
+    FamButton(
+        session.fam("calendar.young.ask"), { session.open(data.chat) }, Modifier.testTag("family.young.ask"))
+    if (data.others.isNotEmpty()) FamilySeenBy(session, data.others, say)
+}
+
+@Composable
+private fun FamilyYoungCards(
+    session: PageSession, moments: List<FamilyYoungMoment>, tomorrow: Boolean, faces: Map<String, FamilyFace>,
+    say: (String) -> Unit,
+) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    moments.forEach { key(it.entry.id) { FamilyYoungCard(session, it, tomorrow, faces, say) } }
 }
 
 private fun PageSession.said(part: FamilyDayPart): String = fam(
@@ -203,49 +206,26 @@ private fun FamilyYoungCard(
     val spoken = listOfNotNull(label, title, words, entry.location, company).filter { it.isNotEmpty() }
         .joinToString(". ")
     val daylight = entry.allDay || FamilyDayPart.of(entry.start).isDaylight
-    NessiePageMargin {
-        NessiePressable({ say(spoken) }, label = spoken) {
-            // The press says the whole card, so its parts are not read a second time.
-            NessieCard(Modifier.clearAndSetSemantics { }) {
-                Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12), verticalAlignment = Alignment.Top) {
-                    NessieIcon(
-                        if (daylight) NessieIconName.Sun else NessieIconName.Moon, size = NessieIconSize.Xl,
-                        color = if (daylight) NessieColorRole.Warning else NessieColorRole.Info,
-                    )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
-                        if (label != null) {
-                            val now = moment.stage == FamilyYoungMoment.Stage.Now
-                            NessiePill(label, tone = if (now) NessieTone.Success else NessieTone.Accent)
-                        }
-                        NessieText(title, role = NessieTextRole.Title)
-                        NessieText(words, color = NessieColorRole.InkMuted)
-                        if (entry.location.isNotEmpty()) NessieText(entry.location, color = NessieColorRole.InkMuted)
-                    }
-                    if (people.isEmpty()) {
-                        NessieAvatar(session.fam("calendar.wholeFamily"), icon = NessieIconName.Users)
-                    } else {
-                        NessieAvatarStack(people.map { it.name }, size = NessieAvatarSize.Md)
-                    }
-                }
-            }
-        }
-    }
+    FamMoment(
+        title, words, spoken, icon = if (daylight) NessieIconName.Sun else NessieIconName.Moon,
+        colour = people.singleOrNull()?.colour ?: FamPersonColour.Family,
+        people = people.map { it.person }.ifEmpty { listOf(session.wholeFamily()) }, onClick = { say(spoken) },
+        modifier = Modifier.testTag("family.young.card"), stage = label, place = entry.location,
+        isNow = !tomorrow && moment.stage == FamilyYoungMoment.Stage.Now,
+    )
 }
 
 /** Who can see this day, by their faces; pressing it says so aloud. */
 @Composable
 private fun FamilySeenBy(session: PageSession, others: List<FamilyFace>, say: (String) -> Unit) {
     val seen = session.fam("calendar.young.seenBy", "names" to session.famList(others.map { it.said }))
-    NessiePageMargin {
-        NessiePressable({ say(seen) }, feedback = NessieFeedback.Fade, label = seen) {
-            Row(
-                Modifier.fillMaxWidth().clearAndSetSemantics { },
-                horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                NessieAvatarStack(others.map { it.name }, limit = 5)
-                NessieText(seen, Modifier.weight(1f), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
-            }
+    NessiePressable({ say(seen) }, feedback = NessieFeedback.Fade, label = seen) {
+        Row(
+            Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FamPeople(others.map { it.person }, most = 6)
+            FamText(seen, FamType.Note, Modifier.weight(1f), colour = LocalFamPalette.current.inkMuted)
         }
     }
 }

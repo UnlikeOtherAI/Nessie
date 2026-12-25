@@ -87,7 +87,7 @@ fun NessieDateField(
     minuteLabel: String? = null,
 ) {
     val palette = LocalNessiePalette.current
-    var draft by remember { mutableStateOf<Date?>(null) }
+    var isOpen by remember { mutableStateOf(false) }
     val shownValue = formatValue(value, mode, locale)
     Row(
         modifier.fillMaxWidth().heightIn(min = NessieSize.rowMinHeight),
@@ -96,7 +96,7 @@ fun NessieDateField(
     ) {
         NessieText(label, Modifier.weight(1f))
         NessiePressable(
-            { draft = value },
+            { isOpen = true },
             Modifier
                 .semantics { stateDescription = shownValue }
                 .background(palette.surfaceRaised, RoundedCornerShape(look.controlRadius))
@@ -108,10 +108,40 @@ fun NessieDateField(
             NessieText(shownValue, color = NessieColorRole.Link)
         }
     }
-    val shown = draft ?: return
+    if (isOpen) {
+        NessieDateDialog(
+            label, value,
+            onChange = {
+                isOpen = false
+                onChange(it)
+            },
+            onClose = { isOpen = false },
+            mode = mode, min = min, max = max, locale = locale, weekStartsOn = weekStartsOn,
+            hourLabel = hourLabel, minuteLabel = minuteLabel,
+        )
+    }
+}
+
+/** The calendar a date field opens, for something else that asks for a day. */
+@Composable
+fun NessieDateDialog(
+    label: String,
+    value: Date,
+    onChange: (Date) -> Unit,
+    onClose: () -> Unit,
+    mode: NessieDateMode = NessieDateMode.Date,
+    min: Date? = null,
+    max: Date? = null,
+    locale: Locale = Locale.getDefault(),
+    weekStartsOn: Int = 1,
+    hourLabel: String? = null,
+    minuteLabel: String? = null,
+) {
+    val palette = LocalNessiePalette.current
+    var shown by remember { mutableStateOf(value) }
     val allowed = { date: Date -> (min == null || !date.before(min)) && (max == null || !date.after(max)) }
-    Dialog(onDismissRequest = { draft = null }) {
-        val shape = RoundedCornerShape(NessieRadius.xl)
+    Dialog(onDismissRequest = onClose) {
+        val shape = RoundedCornerShape(look.sheetRadius)
         Column(
             Modifier
                 .nessieElevation(NessieElevation.Modal, shape)
@@ -120,7 +150,7 @@ fun NessieDateField(
             verticalArrangement = Arrangement.spacedBy(NessieSpace.s12),
         ) {
             if (mode != NessieDateMode.Time) {
-                MonthPicker(shown, locale, weekStartsOn, allowed) { draft = it }
+                MonthPicker(shown, locale, weekStartsOn, allowed) { shown = it }
             }
             if (mode != NessieDateMode.Date) {
                 Row(
@@ -131,7 +161,7 @@ fun NessieDateField(
                     NessieStepper(
                         hourLabel ?: label,
                         shown.part(Calendar.HOUR_OF_DAY),
-                        { hour -> draft = shown.changed { set(Calendar.HOUR_OF_DAY, hour) } },
+                        { hour -> shown = shown.changed { set(Calendar.HOUR_OF_DAY, hour) } },
                         min = 0,
                         max = LAST_HOUR,
                     )
@@ -139,7 +169,7 @@ fun NessieDateField(
                     NessieStepper(
                         minuteLabel ?: label,
                         shown.part(Calendar.MINUTE),
-                        { minute -> draft = shown.changed { set(Calendar.MINUTE, minute) } },
+                        { minute -> shown = shown.changed { set(Calendar.MINUTE, minute) } },
                         min = 0,
                         max = LAST_MINUTE,
                     )
@@ -147,11 +177,8 @@ fun NessieDateField(
             }
             DialogButtons(
                 enabled = allowed(shown),
-                onCancel = { draft = null },
-                onDone = {
-                    onChange(shown)
-                    draft = null
-                },
+                onCancel = onClose,
+                onDone = { onChange(shown) },
             )
         }
     }

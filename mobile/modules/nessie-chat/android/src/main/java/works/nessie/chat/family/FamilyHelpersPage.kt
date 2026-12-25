@@ -1,15 +1,18 @@
 package works.nessie.chat
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /** A helper on Nessie's shelf the family has not added yet. */
@@ -64,7 +67,6 @@ internal fun FamilyHelpersPage(session: PageSession, tab: String) {
     val actions = rememberActions()
     val scope = rememberCoroutineScope()
     var chosen by remember { mutableStateOf<String?>(null) }
-    var opened by remember { mutableStateOf<FamilyHelper?>(null) }
     var offer by remember { mutableStateOf<FamilyShelfOffer?>(null) }
     var opening by remember { mutableStateOf(false) }
     var refusal by remember { mutableStateOf<String?>(null) }
@@ -87,60 +89,46 @@ internal fun FamilyHelpersPage(session: PageSession, tab: String) {
         }
     }
 
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        onRefresh = { actions.refresh() },
-        topBar = { NessieTopBar(session.fam("helpers.title"), leading = familyLeading(session)) },
-        toast = toast,
-        onDismissToast = { toast = null },
+    FamilyScreen(
+        session, session.fam("helpers.title"), isWide = true, spacing = FamSpace.pad, onRefresh = { actions.refresh() },
+        note = data?.takeIf { !it.viewer.supervised }
+            ?.let { session.famCount("helpers.subtitle", it.helpers.size + 1) },
+        toast = toast, onDismissToast = { toast = null },
     ) {
-        when {
-            data == null && read.failed -> NessieErrorState(session.fam("helpers.error"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton()
-            else -> {
-                if (!data.viewer.supervised) {
-                    FamilyStack {
-                        NessieText(
-                            session.famCount("helpers.subtitle", data.helpers.size + 1), role = NessieTextRole.Label,
-                            color = NessieColorRole.InkMuted,
-                        )
-                        NessieSegmentedControl(
-                            session.fam("helpers.tabs.label"), shown, { chosen = it },
-                            listOf(
-                                NessieOption("mine", session.fam("helpers.tabs.mine")),
-                                NessieOption("add", session.fam("helpers.tabs.add")),
-                            ),
-                        )
-                    }
-                }
-                refusal?.let { FamilyRefusalLine(it) }
-                if (shown == "add" && !data.viewer.supervised) {
-                    FamilyShelf(session, data.shelf, retry = actions::refresh) { offer = it }
+        FamilyStack(spacing = FamSpace.pad) {
+            if (data != null && !data.viewer.supervised) {
+                NessieSegmentedControl(
+                    session.fam("helpers.tabs.label"), shown, { chosen = it },
+                    listOf(
+                        NessieOption("mine", session.fam("helpers.tabs.mine")),
+                        NessieOption("add", session.fam("helpers.tabs.add")),
+                    ),
+                    Modifier.widthIn(max = 420.dp),
+                )
+            }
+            refusal?.let { FamilyRefusal(it) }
+            FamilyLoad(session, read, session.fam("helpers.error"), rows = 6, retry = actions::refresh) { loaded ->
+                if (shown == "add" && !loaded.viewer.supervised) {
+                    FamilyShelf(session, loaded.shelf, retry = actions::refresh) { offer = it }
                 } else {
-                    NessieSection(Modifier.testTag("family.helpers.mine")) {
-                        FamilyHelperRow(
-                            session, session.fam("chat.nessie"), session.fam("helpers.nessie.job"), enabled = !opening,
-                            portrait = { FamilyNessieAvatar(session, NessieAvatarSize.Lg) }, detail = null,
-                        ) { open(session.fam("chat.nessie")) { session.familyAssistantChat().id } }
-                        data.helpers.forEach { helper ->
-                            key(helper.id) {
-                                FamilyHelperRow(
-                                    session, helper.name, session.helperJob(helper), enabled = !opening,
-                                    portrait = { FamilyHelperAvatar(helper.name, helper.key, NessieAvatarSize.Lg) },
-                                    detail = { opened = helper },
-                                ) { open(helper.name) { session.familyHelperChat(helper.id) } }
+                    // The person's own Nessie first, then the family's helpers.
+                    FamGrid(
+                        listOf(null) + loaded.helpers, HELPER_CARD, Modifier.testTag("family.helpers.mine"),
+                        gap = FamSpace.pad,
+                    ) { helper ->
+                        if (helper == null) {
+                            FamilyNessieCard(session, opening) {
+                                open(session.fam("chat.nessie")) { session.familyAssistantChat().id }
                             }
+                        } else key(helper.id) {
+                            FamilyHelperCard(
+                                session, helper, parent = loaded.viewer.parent, opening = opening,
+                                chat = { open(helper.name) { session.familyHelperChat(helper.id) } },
+                                changed = actions::refresh,
+                            )
                         }
                     }
                 }
-            }
-        }
-    }
-    opened?.let { helper ->
-        key(helper.id) {
-            FamilyHelperSheet(session, helper, parent = data?.viewer?.parent == true) { changed ->
-                opened = null
-                if (changed) actions.refresh()
             }
         }
     }
@@ -158,27 +146,20 @@ internal fun FamilyHelpersPage(session: PageSession, tab: String) {
     }
 }
 
-/** One helper: the row opens its chat, and the button at its end what it may do. */
+/** The narrowest a helper's card is drawn; as many stand beside each other as have room. */
+private val HELPER_CARD = 300.dp
+
 @Composable
-private fun FamilyHelperRow(
-    session: PageSession, name: String, job: String, enabled: Boolean, portrait: @Composable () -> Unit,
-    detail: (() -> Unit)?, chat: () -> Unit,
-) {
-    val more: (@Composable () -> Unit)? = if (detail == null) null else ({
-        NessieIconButton(
-            NessieIconName.Ellipsis, session.fam("helpers.access.cardHeading", "name" to name), detail,
-            size = NessieButtonSize.Compact,
-        )
-    })
-    NessieRowLayout(leading = portrait, trailing = more) {
-        NessiePressable(
-            chat, Modifier.fillMaxWidth(), feedback = NessieFeedback.Fade, enabled = enabled,
-            label = session.fam("helpers.card.chatWith", "name" to name),
+private fun FamilyNessieCard(session: PageSession, opening: Boolean, chat: () -> Unit) {
+    val nessie = session.fam("chat.nessie")
+    FamCard(Modifier.testTag("family.helper.nessie")) {
+        FamilyHelperHead(
+            nessie, session.fam("helpers.nessie.job"), portrait = { FamilyNessieAvatar(session, NessieAvatarSize.Lg) },
         ) {
-            androidx.compose.foundation.layout.Column {
-                NessieText(name, role = NessieTextRole.BodyStrong)
-                if (job.isNotEmpty()) NessieText(job, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
-            }
+            FamButton(
+                session.fam("helpers.card.chat"), chat, tone = FamButtonTone.Quiet, isCompact = true,
+                enabled = !opening, label = session.fam("helpers.card.chatWith", "name" to nessie),
+            )
         }
     }
 }
@@ -189,27 +170,33 @@ private fun FamilyShelf(
 ) {
     when {
         shelf == null ->
-            NessieErrorState(session.fam("helpers.storeError"), layout = NessieStateLayout.Inline, onRetry = retry)
-        shelf.isEmpty() -> NessieEmptyState(session.fam("helpers.store.allAdded"), icon = NessieIconName.CheckCircle)
-        else -> NessieSection(Modifier.testTag("family.helpers.shelf")) {
-            shelf.forEach { offer ->
-                key(offer.key) {
-                    val name = session.offerName(offer)
-                    val ready = offer.recruit.optBoolean("available")
-                    val hires = ready && offer.recruit.optBoolean("canHire")
-                    NessieListRow(
-                        name, subtitle = familyDetails(session.offerJob(offer), session.helperAudience(offer.recruit)),
-                        leading = familyHelperLeading(name, offer.key),
-                        accessory = when {
-                            !ready -> NessieRowAccessory.Pill(session.fam("helpers.store.notReady"), NessieTone.Neutral)
-                            hires -> NessieRowAccessory.Pill(session.fam("helpers.store.add"), NessieTone.Accent)
-                            else -> null
-                        },
-                        onClick = if (hires) ({ add(offer) }) else null,
-                    )
-                }
+            FamFailed(session.fam("helpers.storeError"), retryLabel = session.copy("Try again"), retry = retry)
+        shelf.isEmpty() -> FamEmpty(session.fam("helpers.store.allAdded"), icon = NessieIconName.CheckCircle)
+        else -> FamGrid(shelf, HELPER_CARD, Modifier.testTag("family.helpers.shelf"), gap = FamSpace.pad) { offer ->
+            FamilyShelfCard(session, offer) { add(offer) }
+        }
+    }
+}
+
+@Composable
+private fun FamilyShelfCard(session: PageSession, offer: FamilyShelfOffer, add: () -> Unit) {
+    val name = session.offerName(offer)
+    val muted = LocalFamPalette.current.inkMuted
+    FamCard(Modifier.testTag("family.helper.offer.${offer.key}")) {
+        FamilyHelperHead(
+            name, session.offerJob(offer), portrait = { FamilyHelperAvatar(name, offer.key, NessieAvatarSize.Lg) },
+        ) {
+            if (!offer.recruit.optBoolean("available")) {
+                FamText(session.fam("helpers.store.notReady"), FamType.Note, colour = muted)
+            } else if (offer.recruit.optBoolean("canHire")) {
+                FamButton(
+                    session.fam("helpers.store.add"), add, isCompact = true,
+                    label = session.fam("helpers.store.addNamed", "name" to name),
+                )
             }
         }
+        FamText(session.fam("helpers.helper.${offer.key}.about"), FamType.Note, colour = muted)
+        FamText(session.helperAudience(offer.recruit), FamType.Small, colour = muted, weight = FontWeight.W500)
     }
 }
 
@@ -286,170 +273,4 @@ internal fun FamilyAddHelperSheet(session: PageSession, offer: FamilyShelfOffer,
         }
         refusal?.let { FamilyRefusalLine(it) }
     }
-}
-
-/**
- * One helper's card: what it does, what it has been allowed to do, whether it emails this person
- * what it finds, and for a parent its name and the way to remove it. Each switch saves when
- * pressed. The access rows are the helper's own setup list, so someone who may not change one sees
- * how it stands and that a parent can. `close` gets true when the helper was renamed or removed.
- */
-@Composable
-internal fun FamilyHelperSheet(session: PageSession, helper: FamilyHelper, parent: Boolean, close: (Boolean) -> Unit) {
-    val scope = rememberCoroutineScope()
-    val agent = segment(helper.id)
-    var access by remember { mutableStateOf<NessieLoadPhase<List<JSONObject>>>(NessieLoadPhase.Loading) }
-    var emails by remember { mutableStateOf<JSONObject?>(null) }
-    var busy by remember { mutableStateOf(emptySet<String>()) }
-    var name by remember { mutableStateOf(helper.name) }
-    var saving by remember { mutableStateOf(false) }
-    var confirmRemove by remember { mutableStateOf(false) }
-    var refusal by remember { mutableStateOf<String?>(null) }
-    val job = session.helperJob(helper)
-    val about = session.helperAbout(helper)
-    val newName = name.trim().take(80)
-
-    suspend fun readAccess() {
-        val setup = familyOptional { session.projObj("/api/v1/agents/recruits/agents/$agent/setup") }
-        if (setup != null) {
-            access = NessieLoadPhase.Loaded(setup.rows("items").filter { it.text("kind") == "access" })
-        } else if (access !is NessieLoadPhase.Loaded) {
-            access = NessieLoadPhase.Failed(session.fam("helpers.access.error"))
-        }
-    }
-
-    LaunchedEffect(helper.id) {
-        launch { emails = familyOptional { session.projObj("/api/v1/comms/agents/$agent/email-subscription") } }
-        if (helper.key != null) readAccess()
-    }
-
-    fun allow(kind: String, enabled: Boolean) {
-        busy = busy + kind
-        refusal = null
-        scope.launch {
-            val done = familyTry {
-                session.exchange(
-                    "/api/v1/agents/recruits/agents/$agent/access/${segment(kind)}", "PUT",
-                    JSONObject().put("enabled", enabled))
-            }
-            if (!done) refusal = session.fam("helpers.access.failed")
-            readAccess()
-            busy = busy - kind
-        }
-    }
-
-    fun subscribe(subscribed: Boolean) {
-        busy = busy + "emails"
-        refusal = null
-        scope.launch {
-            val answer = familyOptional {
-                session.exchange(
-                    "/api/v1/comms/agents/$agent/email-subscription", "PUT", JSONObject().put("subscribed", subscribed),
-                ).obj("data")
-            }
-            if (answer != null) emails = answer else refusal = session.fam("helpers.emails.failed")
-            busy = busy - "emails"
-        }
-    }
-
-    fun rename() {
-        saving = true
-        refusal = null
-        scope.launch {
-            val saved = familyTry { session.exchange("/api/v1/agents/$agent", "PUT", JSONObject().put("name", newName)) }
-            saving = false
-            if (saved) close(true) else refusal = session.fam("helpers.rename.failed")
-        }
-    }
-
-    fun remove() {
-        scope.launch {
-            val removed = familyTry { session.exchange("/api/v1/agents/$agent?deleteDocuments=true", "DELETE") }
-            if (removed) close(true) else refusal = session.fam("helpers.remove.failed", "name" to helper.name)
-        }
-    }
-
-    NessieSheet(
-        helper.name, isPresented = true, onClose = { close(false) }, subtitle = job.ifEmpty { null },
-    ) {
-        if (about.isNotEmpty()) {
-            NessieRowLayout(leading = { FamilyHelperAvatar(helper.name, helper.key, NessieAvatarSize.Xl) }) {
-                NessieText(about)
-            }
-        }
-        refusal?.let { FamilyRefusalLine(it) }
-        if (helper.key != null) {
-            when (val rows = access) {
-                is NessieLoadPhase.Loading -> NessieSkeleton(count = 2)
-                is NessieLoadPhase.Failed -> NessiePageMargin {
-                    NessieText(rows.message, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
-                }
-                is NessieLoadPhase.Loaded -> if (rows.value.isNotEmpty()) {
-                    NessieSection(title = session.fam("helpers.access.cardHeading", "name" to helper.name)) {
-                        rows.value.forEach { row ->
-                            val kind = row.text("access")
-                            val done = row.optBoolean("done")
-                            if (row.optBoolean("canAct")) {
-                                NessieSwitchRow(
-                                    session.helperAccessLine(kind), done, { allow(kind, it) },
-                                    detail = session.fam(if (done) "helpers.access.allowed" else "helpers.access.notAllowed"),
-                                    isBusy = kind in busy,
-                                )
-                            } else {
-                                NessieListRow(
-                                    session.helperAccessLine(kind),
-                                    subtitle = session.fam(if (done) "helpers.access.allowed" else "helpers.access.askParent"),
-                                    leading = NessieRowLeading.Icon(if (done) NessieIconName.Check else NessieIconName.Lock),
-                                    titleLines = 3,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        // Shown when the helper can email its finds, or already does.
-        emails?.takeIf { it.isNull("unavailable") || it.optBoolean("subscribed") }?.let { finds ->
-            val subscribed = finds.optBoolean("subscribed")
-            NessieSection {
-                NessieSwitchRow(
-                    session.fam("helpers.emails.label", "name" to helper.name), subscribed, ::subscribe,
-                    detail = if (subscribed) session.fam("helpers.emails.on")
-                        else session.fam("helpers.emails.off", "name" to helper.name),
-                    icon = NessieIconName.Mail, isBusy = "emails" in busy,
-                )
-            }
-        }
-        if (parent) {
-            NessieSection {
-                FamilyStack {
-                    NessieFormField(session.fam("helpers.rename.label")) {
-                        NessieTextField(name, { name = it }, helper.name)
-                    }
-                    NessieButton(
-                        session.fam(if (saving) "helpers.rename.saving" else "helpers.rename.save"), ::rename,
-                        isLoading = saving, enabled = !saving && newName.isNotEmpty() && newName != helper.name,
-                    )
-                }
-            }
-            NessiePageMargin {
-                NessieButton(
-                    session.fam("helpers.card.removeNamed", "name" to helper.name), { confirmRemove = true },
-                    icon = NessieIconName.Trash, variant = NessieButtonVariant.Plain, destructive = true,
-                )
-            }
-        }
-    }
-    NessieConfirm(
-        isPresented = confirmRemove,
-        title = session.fam("helpers.remove.title", "name" to helper.name),
-        confirmTitle = session.fam("helpers.remove.confirm"),
-        cancelTitle = session.fam("helpers.remove.cancel"),
-        onConfirm = {
-            confirmRemove = false
-            remove()
-        },
-        onDismiss = { confirmRemove = false },
-        message = session.fam("helpers.remove.body", "name" to helper.name),
-    )
 }

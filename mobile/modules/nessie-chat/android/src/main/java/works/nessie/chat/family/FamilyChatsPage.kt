@@ -1,12 +1,22 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import java.util.UUID
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import java.util.UUID
-import works.nessie.ui.*
+import works.nessie.family.ui.*
 
 internal enum class FamilyChatKind { Family, Group, Person, Helper }
 
@@ -138,19 +148,51 @@ internal fun PageSession.familyLastLine(
     return if (name.isEmpty()) text else fam("chat.lastLine.theirs", "name" to name, "text" to text)
 }
 
-private data class FamilyChatsData(val chats: List<FamilyChat>, val agents: List<JSONObject>, val viewer: String)
+private data class FamilyChatsData(
+    val chats: List<FamilyChat>, val agents: List<JSONObject>, val helpers: List<FamilyHelper>,
+    val colours: Map<String, FamPersonColour>, val viewer: String,
+)
 
 private suspend fun PageSession.familyChats(): FamilyChatsData = coroutineScope {
     val users = async { familyOptional { projRows("/api/v1/identity/users") }.orEmpty() }
     val agents = async { familyOptional { projRows("/api/v1/agents?scope=all") }.orEmpty() }
+    val listings = async { familyOptional { familyRecruits() }.orEmpty() }
     // The person's own assistant's chat, when they have one. Reading it never makes one.
     val assistant = async {
         familyOptional { projObj("/api/v1/messaging/personal-assistant").obj("channel").id }.orEmpty()
     }
     val channels = projRows("/api/v1/messaging/channels")
     val helpers = agents.await()
+    val people = users.await()
     FamilyChatsData(
-        FamilyChats.build(channels, users.await(), helpers, route.user, assistant.await()), helpers, route.user)
+        FamilyChats.build(channels, people, helpers, route.user, assistant.await()), helpers,
+        FamilyHelpers.build(helpers, listings.await()), FamilyColours.of(people), route.user)
+}
+
+/**
+ * A chat's picture: the whole family for the family chat, the other person or the helper for a
+ * one-to-one chat, and the first two in it for a group chat, one over the other's corner.
+ */
+@Composable
+private fun FamilyChatMark(session: PageSession, chat: FamilyChat, data: FamilyChatsData) {
+    val person = @Composable { user: JSONObject, size: FamDiscSize ->
+        FamilyDisc(session, user.id, user.text("displayName"), data.colours[user.id], size)
+    }
+    val everyone = @Composable { FamDisc(session.wholeFamily(), size = FamDiscSize.Large) }
+    val agent = chat.helpers.firstOrNull()
+    when {
+        chat.kind == FamilyChatKind.Family -> everyone()
+        chat.personalAssistant -> FamilyNessieAvatar(session)
+        chat.kind == FamilyChatKind.Group && chat.people.size > 1 -> Box(Modifier.size(FamSize.discLarge)) {
+            person(chat.people[0], FamDiscSize.Regular)
+            Box(
+                Modifier.align(Alignment.BottomEnd).background(LocalFamPalette.current.page, CircleShape).padding(2.dp),
+            ) { person(chat.people[1], FamDiscSize.Regular) }
+        }
+        chat.people.isNotEmpty() -> person(chat.people[0], FamDiscSize.Large)
+        agent != null -> FamilyHelperAvatar(agent.text("name"), data.helpers.firstOrNull { it.id == agent.id }?.key)
+        else -> everyone()
+    }
 }
 
 /**
@@ -183,45 +225,26 @@ internal fun FamilyChatsPage(session: PageSession) {
         }
     }
 
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        onRefresh = { actions.refresh() },
-        topBar = {
-            NessieTopBar(session.fam("chat.title"), leading = familyLeading(session), actions = listOf(
-                NessieBarAction(NessieIconName.Plus, session.fam("chat.newChat")) {
-                    session.open(FamilyPaths.NEW_CHAT)
-                },
-            ))
+    FamilyScreen(
+        session, session.fam("chat.title"), onRefresh = { actions.refresh() },
+        action = FamilyHeaderAction(session.fam("chat.newChat"), tag = "family.chats.new") {
+            session.open(FamilyPaths.NEW_CHAT)
         },
     ) {
-        when {
-            data == null && read.failed -> NessieErrorState(session.fam("chat.error"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton()
-            data.chats.isNotEmpty() -> NessieSection {
-                data.chats.forEach { chat ->
-                    key(chat.id) {
-                        val name = session.familyChatName(chat)
-                        val unread = chat.unread
-                        NessieListRow(
-                            name,
-                            subtitle = lines[chat.id],
-                            // A person's chat shows their initials; every other kind says what it is.
-                            leading = NessieRowLeading.Avatar(name, icon = when (chat.kind) {
-                                FamilyChatKind.Family -> NessieIconName.Home
-                                FamilyChatKind.Group -> NessieIconName.Users
-                                FamilyChatKind.Helper ->
-                                    if (chat.personalAssistant) NessieIconName.Sparkles else NessieIconName.Bot
-                                FamilyChatKind.Person -> null
-                            }),
-                            accessory = if (unread > 0) NessieRowAccessory.Badge(unread) else NessieRowAccessory.Chevron,
-                            isEmphasized = unread > 0,
-                            titleLines = 1,
-                            subtitleLines = 1,
-                            accessibilityLabel = familyDetails(
-                                name, lines[chat.id], if (unread > 0) session.famCount("chat.unread", unread) else null),
-                            onClick = { session.open(FamilyPaths.conversation(chat.id)) },
-                        )
-                    }
+        FamilyStack {
+            FamilyLoad(session, read, session.fam("chat.error"), rows = 6, retry = actions::refresh) { loaded ->
+                FamRows(loaded.chats) { chat ->
+                    val name = session.familyChatName(chat)
+                    val unread = chat.unread
+                    val waiting = if (unread > 0) session.famCount("chat.unread", unread) else null
+                    FamRow(
+                        name,
+                        if (waiting == null) Modifier else Modifier.semantics { stateDescription = waiting },
+                        line = lines[chat.id], isNew = unread > 0,
+                        onClick = { session.open(FamilyPaths.conversation(chat.id)) },
+                        mark = { FamilyChatMark(session, chat, loaded) },
+                        trailing = if (unread > 0) ({ FamBadge(unread) }) else null,
+                    )
                 }
             }
         }

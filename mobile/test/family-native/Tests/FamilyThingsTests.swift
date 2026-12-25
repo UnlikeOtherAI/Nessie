@@ -59,8 +59,14 @@ final class FamilyThingsTests: FamilyProbeCase {
   }
 
   private func startEntry(_ title: String) {
-    app.navigationBars.buttons["Add"].firstMatch.tap()
+    app.buttons["Add"].firstMatch.tap()
     write(title, into: app.textFields.firstMatch)
+  }
+
+  private static func day(_ date: Date) -> String {
+    let format = DateFormatter()
+    format.dateFormat = "yyyy-MM-dd"
+    return format.string(from: date)
   }
 
   private func holdsEntry(_ title: String) throws -> Bool { try server().events.contains { $0.title == title } }
@@ -70,9 +76,9 @@ final class FamilyThingsTests: FamilyProbeCase {
     try open("/family/calendar")
     shown(named("Everyone"))
     shown(text("Last checked"))
-    // The days at the top are a named group, and each day in it keeps its own name.
-    let weekday = Date.FormatStyle(locale: Locale(identifier: "en_GB")).weekday(.abbreviated).day()
-    shown(button(Date().addingTimeInterval(24 * 60 * 60).formatted(weekday)), 5)
+    // A phone chooses a day from the strip; a tablet has all seven side by side.
+    let tomorrow = Self.day(Date().addingTimeInterval(24 * 60 * 60))
+    shown(marked((isPad ? "fam.hours." : "fam.day.") + tomorrow), 5)
     // Two things at once for one person are said in words.
     shown(text("Tom has Football and Tom’s dentist at the same time"))
     picture("50-calendar")
@@ -105,7 +111,7 @@ final class FamilyThingsTests: FamilyProbeCase {
     try open("/family/calendar")
     shown(named("Tom"))
     named("Tom").tap()
-    shown(app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS %@", "s week")).firstMatch, 5)
+    shown(text("s week"), 5)
     // One person's week keeps the whole family's entries and leaves out the others'.
     shown(button("Film night"))
     XCTAssertFalse(button("Parents’ evening").exists)
@@ -114,9 +120,9 @@ final class FamilyThingsTests: FamilyProbeCase {
     shown(button("Parents’ evening"), 5)
 
     button("Seven days later").tap()
-    shown(app.navigationBars.buttons["Today"].firstMatch, 5)
+    shown(named("Today"), 5)
     picture("55-seven-days-later")
-    app.navigationBars.buttons["Today"].firstMatch.tap()
+    named("Today").tap()
     shown(button("Film night"))
 
     button("Film night").tap()
@@ -127,9 +133,7 @@ final class FamilyThingsTests: FamilyProbeCase {
   /// `?new=` opens the form on that day, as Home's "Add" does.
   func testAskedDay() throws {
     try server("reset")
-    let format = DateFormatter()
-    format.dateFormat = "yyyy-MM-dd"
-    try open("/family/calendar?new=" + format.string(from: Date().addingTimeInterval(24 * 60 * 60)))
+    try open("/family/calendar?new=" + Self.day(Date().addingTimeInterval(24 * 60 * 60)))
     shown(text("Add to the family calendar"))
     picture("57-asked-day")
   }

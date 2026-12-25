@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -9,12 +10,18 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /** What the Me page reads once: the account, and the person's own settings. */
-private data class FamilyMe(val account: JSONObject, val viewer: FamilyViewer, val settings: Map<String, Any?>) {
+private data class FamilyMe(
+    val account: JSONObject, val viewer: FamilyViewer, val settings: Map<String, Any?>,
+    /** The one the family has given them while they have not chosen. */
+    val given: FamPersonColour,
+) {
     val userId: String get() = account.obj("user").id
     val name: String get() = account.obj("user").text("displayName")
+    val chosen: FamPersonColour? get() = FamPersonColour.named(text("person.colour"))
 
     /** The two languages the family speaks; anything else reads as English. */
     val language: String
@@ -24,7 +31,6 @@ private data class FamilyMe(val account: JSONObject, val viewer: FamilyViewer, v
     fun text(key: String): String = settings[key] as? String ?: ""
 
     companion object {
-        val colours = listOf("orange", "blue", "green", "violet", "pink", "sun")
         val keys = arrayOf("person.colour", "person.formOfAddress", "calendar.teamVisibility", "person.firstRun")
     }
 }
@@ -54,8 +60,11 @@ internal fun FamilyMePage(session: PageSession) {
         val read = familyOptional {
             coroutineScope {
                 val kept = async { familyOptional { session.familyStoredSettings(*FamilyMe.keys) } }
+                val users = async { familyOptional { session.familyUsers() }.orEmpty() }
                 val account = session.projObj("/api/auth/me")
-                FamilyMe(account, session.familyViewer(account), kept.await().orEmpty())
+                val given = FamilyColours.of(users.await())[account.obj("user").id]
+                FamilyMe(
+                    account, session.familyViewer(account), kept.await().orEmpty(), given ?: FamPersonColour.Family)
             }
         }
         if (read == null) {
@@ -123,26 +132,22 @@ internal fun FamilyMePage(session: PageSession) {
         }
     }
 
-    NessieScreen(
-        Modifier.testTag("family.me"),
-        surface = NessieScreenSurface.Grouped,
-        onRefresh = { load() },
-        topBar = { NessieTopBar(session.fam("me.title"), leading = familyLeading(session)) },
+    FamilyScreen(
+        session, session.fam("me.title"), Modifier.testTag("family.me"), note = session.fam("me.subtitle"),
+        spacing = FamSpace.pad, onRefresh = { load() },
     ) {
-        NessieLoadState(phase, skeleton = NessieSkeletonVariant.Detail, onRetry = { revision++ }) { me ->
-            NessiePageMargin {
-                NessieText(session.fam("me.subtitle"), role = NessieTextRole.Label, color = NessieColorRole.InkMuted)
-            }
-            refusal?.let { FamilyRefusalLine(it) }
-            FamilyMePicture(session, me.userId, me.name)
-            NessieSection(
-                Modifier.testTag("family.me.colour"), title = session.fam("me.colour.title"),
-                footer = session.fam("me.colour.hint"),
-            ) {
-                FamilyMe.colours.forEach { colour ->
-                    NessieChoiceRow(
-                        session.fam("me.colour.names.$colour"), me.text("person.colour") == colour,
-                        { write("person.colour", colour, "me.colour.saveFailed") },
+        if (mine == null) {
+            FamilyStack { FamilyLoad(session, phase, rows = 6, retry = { revision++ }) {} }
+        } else {
+            val me = mine
+            refusal?.let { NessiePageMargin { FamilyRefusal(it) } }
+            FamilyMePicture(session, me.userId, me.name, me.chosen ?: me.given)
+            FamilyStack(Modifier.padding(top = FamSpace.inner)) {
+                FamSection(session.fam("me.colour.title"), Modifier.testTag("family.me.colour")) {
+                    FamText(session.fam("me.colour.hint"), FamType.Note, colour = LocalFamPalette.current.inkMuted)
+                    FamColourChoice(
+                        me.chosen, { session.fam("me.colour.names.${it.name.lowercase()}") },
+                        { write("person.colour", it.name.lowercase(), "me.colour.saveFailed") },
                     )
                 }
             }
@@ -292,24 +297,20 @@ internal fun FamilyHelpPage(session: PageSession) {
         val viewer = session.familyViewer()
         FamilyHelp.shown(viewer, FamilyMenu.of(viewer, session.familyKeepsSafe(viewer)))
     }.value.orEmpty()
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        topBar = { NessieTopBar(session.fam("help.title"), leading = familyLeading(session)) },
-    ) {
-        NessiePageMargin {
-            NessieText(session.fam("help.subtitle"), role = NessieTextRole.Label, color = NessieColorRole.InkMuted)
-        }
-        NessieSection(Modifier.testTag("family.help"), footer = session.fam("help.opensSite")) {
-            chapters.forEach { chapter ->
-                NessieListRow(
+    val muted = LocalFamPalette.current.inkMuted
+    FamilyScreen(session, session.fam("help.title"), note = session.fam("help.subtitle")) {
+        FamilyStack {
+            FamRows(chapters, Modifier.testTag("family.help")) { chapter ->
+                FamRow(
                     session.fam("help.chapters.${chapter.key}.title"),
-                    subtitle = session.fam("help.chapters.${chapter.key}.line"),
-                    leading = NessieRowLeading.Icon(NessieIconName.ExternalLink),
+                    line = session.fam("help.chapters.${chapter.key}.line"), lines = 3,
                     onClick = {
                         runCatching { browser.openUri(FamilyHelp.page(chapter, session.copy.locale.toLanguageTag())) }
                     },
+                    trailing = { NessieIcon(NessieIconName.ExternalLink, size = NessieIconSize.Sm, tint = muted) },
                 )
             }
+            FamText(session.fam("help.opensSite"), FamType.Note, colour = muted)
         }
     }
 }

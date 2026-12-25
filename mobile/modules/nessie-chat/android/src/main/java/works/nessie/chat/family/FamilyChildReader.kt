@@ -229,9 +229,10 @@ private fun FamilyChildMessage(
             deleted -> session.copy("Message deleted")
             else -> null
         },
+        side = NessieMessageSide.TheirsNamed,
     ) {
         if (!restricted && !deleted) {
-            TranscriptText(session, session.copy.messageText(message))
+            NessieBubble(isMine = false) { TranscriptText(session, session.copy.messageText(message)) }
             if (message.optInt("attachmentCount") >= 1) {
                 val files = produceState(emptyList<JSONObject>(), message.id) {
                     value = familyOptional { session.projRows("$base/messages/${segment(message.id)}/attachments") }

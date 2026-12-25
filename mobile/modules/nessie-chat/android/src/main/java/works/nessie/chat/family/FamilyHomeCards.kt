@@ -6,48 +6,24 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.Date
 import java.util.Locale
-import works.nessie.ui.NessieAttachmentPill
-import works.nessie.ui.NessieAvatarSize
-import works.nessie.ui.NessieButton
-import works.nessie.ui.NessieButtonSize
-import works.nessie.ui.NessieButtonVariant
-import works.nessie.ui.NessieColorRole
-import works.nessie.ui.NessieErrorState
-import works.nessie.ui.NessieIcon
-import works.nessie.ui.NessieIconButton
-import works.nessie.ui.NessieIconButtonVariant
+import works.nessie.family.ui.*
 import works.nessie.ui.NessieIconName
-import works.nessie.ui.NessieLink
-import works.nessie.ui.NessieListRow
 import works.nessie.ui.NessieLoadPhase
-import works.nessie.ui.NessieLoadState
-import works.nessie.ui.NessieNotice
-import works.nessie.ui.NessiePageMargin
-import works.nessie.ui.NessiePressable
-import works.nessie.ui.NessieRowAccessory
-import works.nessie.ui.NessieRowLayout
-import works.nessie.ui.NessieRowLeading
-import works.nessie.ui.NessieSection
-import works.nessie.ui.NessieStateLayout
-import works.nessie.ui.NessieText
-import works.nessie.ui.NessieTextField
-import works.nessie.ui.NessieTextRole
-import works.nessie.ui.NessieTone
 
 /**
  * Home's cards. Each is its own view over what `FamilyHomeState` read for it, so a card that is
@@ -62,18 +38,15 @@ internal fun FamilyHomeCardView(
     when (card) {
         FamilyHomeCard.Ask -> FamilyAskCard(session)
         FamilyHomeCard.ForYou -> FamilyForYouCard(session, state, viewer, limit)
-        FamilyHomeCard.ChildHelpers ->
-            FamilyChildHelpersCard(session, state, young = viewer.presentation == FamilyPresentation.Young)
+        FamilyHomeCard.ChildHelpers -> FamilyChildHelpersCard(session, state)
         FamilyHomeCard.Jobs -> state.toDo?.let { FamilyJobsCard(session, it, viewer, limit) }
         FamilyHomeCard.Today -> FamilyTodayCard(session, state, viewer, limit)
-        FamilyHomeCard.HelperReplies -> FamilyHelperRepliesCard(session, state)
-        FamilyHomeCard.Shopping -> state.shopping?.let { list ->
-            base.lists.firstOrNull { it.kind == FamilyListKind.Shopping }?.let { FamilyHomeListCard(session, list, it, viewer) }
+        FamilyHomeCard.HelperReplies -> FamilyHelperRepliesCard(session, state, viewer)
+        FamilyHomeCard.Shopping -> state.shopping?.let {
+            FamilyHomeListCard(session, it, FamilyListKind.Shopping, viewer)
         }
-        FamilyHomeCard.ToDo -> state.toDo?.let { list ->
-            base.lists.firstOrNull { it.kind == FamilyListKind.ToDo }?.let { FamilyHomeListCard(session, list, it, viewer) }
-        }
-        FamilyHomeCard.Children -> FamilyChildrenCard(session, state)
+        FamilyHomeCard.ToDo -> state.toDo?.let { FamilyHomeListCard(session, it, FamilyListKind.ToDo, viewer) }
+        FamilyHomeCard.Children -> FamilyChildrenCard(session, state, base.colours)
         FamilyHomeCard.AddShopping -> state.shopping?.let { FamilyAddShoppingCard(session, it) }
     }
 }
@@ -137,162 +110,53 @@ private fun FamilyAskCard(session: PageSession) {
         }
     }
 
-    NessieSection(Modifier.testTag("family.home.ask")) {
-        NessieRowLayout(
-            leading = { FamilyNessieAvatar(session, NessieAvatarSize.Sm) },
-            trailing = {
-                NessieIconButton(
-                    NessieIconName.ArrowUp, session.fam("home.ask.button"), ::ask,
-                    variant = NessieIconButtonVariant.Filled, size = NessieButtonSize.Compact,
-                    enabled = !busy && (text.isNotBlank() || photo != null),
-                )
-            },
+    val ready = !busy && (text.isNotBlank() || photo != null)
+    Column(Modifier.testTag("family.home.ask"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FamField(
+            text, { text = it }, session.fam("home.ask.placeholder"), label = session.fam("home.ask.label"),
+            icon = NessieIconName.Sparkles, action = ImeAction.Send, onSubmit = ::ask,
         ) {
-            NessieTextField(text, { text = it }, session.fam("home.ask.placeholder"), onSubmit = ::ask)
-        }
-        NessiePageMargin {
-            if (photo != null) {
-                NessieAttachmentPill(
-                    session.fam("home.ask.photoAdded", "name" to session.fam("home.ask.photo")),
-                    icon = NessieIconName.Image, onRemove = { photo = null },
-                )
-            } else {
-                NessieButton(
-                    session.fam("home.ask.photo"),
-                    onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    icon = NessieIconName.Camera, variant = NessieButtonVariant.Plain, size = NessieButtonSize.Compact,
-                )
+            FamRoundButton(
+                NessieIconName.Camera, session.fam("home.ask.photo"),
+                { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                enabled = !busy,
+            )
+            // The send button comes with something to send: an empty field stays quiet.
+            if (busy || ready) {
+                FamRoundButton(
+                    NessieIconName.ArrowUp, session.fam("home.ask.button"), ::ask, tone = FamRoundTone.Action,
+                    enabled = ready)
             }
         }
+        if (photo != null) {
+            FamilyBeside(Modifier.padding(horizontal = FamSpace.pad)) {
+                FamText(
+                    session.fam("home.ask.photoAdded", "name" to session.fam("home.ask.photo")), FamType.Note,
+                    colour = LocalFamPalette.current.inkMuted, maxLines = 1)
+                FamLink(session.fam("home.ask.photoRemove"), { photo = null })
+            }
+        }
+        if (failed) FamilyRefusal(session.fam("home.ask.failed"))
     }
-    if (failed) FamilyRefusalLine(session.fam("home.ask.failed"))
 }
+
+/** One tile of a child's Home: a helper, or the child's own Nessie. */
+private class FamilyDoorTile(val id: String, val name: String, val job: String, val key: String?, val open: () -> Unit)
 
 /**
- * For you: what waits on this person and nothing else. That parents set rules for helpers, the
- * setup steps still to do, and each unread alert with its one action. With nothing waiting the
- * card is not there.
+ * A child's helpers, each a tile one tap from its chat, and Nessie for anything else. Outside the
+ * hours a parent set the tiles stay and say when helpers are back.
  */
 @Composable
-private fun FamilyForYouCard(session: PageSession, state: FamilyHomeState, viewer: FamilyViewer, limit: Int) {
+private fun FamilyChildHelpersCard(session: PageSession, state: FamilyHomeState) {
     val scope = rememberCoroutineScope()
-    var all by remember { mutableStateOf(false) }
-    var refusal by remember { mutableStateOf<String?>(null) }
-    val alerts = state.alerts
-    val waiting = (alerts as? NessieLoadPhase.Loaded)?.value.orEmpty().filter { it.text("readAt").isEmpty() }
-    val failed = alerts is NessieLoadPhase.Failed
-    val fixed = (if (state.setupWaiting) 1 else 0) + (if (state.rulesNotice) 1 else 0)
-
-    /** A family has jobs, not assigned work: its own words for the two alerts about them. */
-    fun describe(alert: JSONObject): String = when {
-        alert.text("kind") == "task_assigned" -> alert.text("actorDisplayName").let { name ->
-            if (name.isEmpty()) session.fam("home.forYou.job") else session.fam("home.forYou.jobFrom", "name" to name)
-        }
-        alert.text("kind") == "task_due" && alert.text("taskId").isNotEmpty() -> session.fam("home.forYou.jobDue")
-        else -> alertTitle(alert, session.copy)
-    }
-
-    fun open(alert: JSONObject) {
-        refusal = null
-        scope.launch {
-            val read = familyTry {
-                session.post("/api/v1/messaging/alerts/read", JSONObject().put("ids", JSONArray(listOf(alert.id))))
-            }
-            if (read) {
-                (state.alerts as? NessieLoadPhase.Loaded)?.let { loaded ->
-                    state.alerts = NessieLoadPhase.Loaded(loaded.value.filter { it.id != alert.id })
-                }
-                session.emit("changed")
-            } else {
-                refusal = session.fam("home.forYou.readFailed")
-            }
-        }
-        alertDestination(alert)?.let(FamilyAddresses::family)?.let(session::open)
-    }
-
-    fun dismissRules() {
-        state.rulesNotice = false
-        scope.launch {
-            val known = familyOptional { session.familySettings("person.dismissedNotices") }
-                ?.get("person.dismissedNotices")?.strings("notices").orEmpty().filter { it != FamilyHome.RULES_NOTICE }
-            familyTry {
-                session.familyWriteSetting("person.dismissedNotices",
-                    JSONObject().put("notices", JSONArray((known + FamilyHome.RULES_NOTICE).takeLast(32))))
-            }
-        }
-    }
-
-    if (state.rulesNotice) {
-        NessiePageMargin {
-            NessieNotice(session.fam("home.rules.line"), tone = NessieTone.Info) {
-                NessieButton(session.fam("home.rules.dismiss"), ::dismissRules, size = NessieButtonSize.Compact)
-            }
-        }
-    }
-    if (state.setupWaiting) {
-        NessiePageMargin {
-            NessieNotice(session.fam("home.forYou.setup"), tone = NessieTone.Info) {
-                NessieButton(
-                    session.fam("home.forYou.finish"), onClick = { session.open(FamilyPaths.SETUP) },
-                    variant = NessieButtonVariant.Primary, size = NessieButtonSize.Compact,
-                )
-            }
-        }
-    }
-    if (failed || waiting.isNotEmpty()) {
-        val shown = if (all) waiting else waiting.take(maxOf(1, limit - fixed))
-        val now = remember(waiting) { Date() }
-        NessieSection(Modifier.testTag("family.home.forYou"), title = session.fam("home.forYou.title")) {
-            if (failed) {
-                NessieErrorState(session.fam("home.card.failed"), layout = NessieStateLayout.Inline) {
-                    scope.launch { state.readForYou(viewer) }
-                }
-            }
-            shown.forEach { alert ->
-                key(alert.id) {
-                    NessieListRow(
-                        describe(alert),
-                        subtitle = FamilyDay.instant(alert.text("createdAt"))?.let { familyAgo(it, now, session.copy.locale) },
-                        leading = NessieRowLeading.Dot(NessieTone.Accent), accessory = NessieRowAccessory.Chevron,
-                        titleLines = 3, onClick = { open(alert) },
-                    )
-                }
-            }
-            if (waiting.size > shown.size) {
-                FamilyCardBlock {
-                    NessieLink(session.famCount("home.forYou.more", waiting.size - shown.size), onClick = { all = true })
-                }
-            }
-        }
-    }
-    refusal?.let { FamilyRefusalLine(it) }
-}
-
-/** A helper's door on a child's Home: the portrait large, the whole row one target. */
-@Composable
-private fun FamilyDoorRow(
-    name: String, job: String, young: Boolean, enabled: Boolean, portrait: @Composable (NessieAvatarSize) -> Unit,
-    open: () -> Unit,
-) {
-    NessiePressable(open, enabled = enabled, label = name) {
-        NessieRowLayout(
-            leading = { portrait(if (young) NessieAvatarSize.Xl else NessieAvatarSize.Lg) },
-            trailing = { NessieIcon(NessieIconName.ChevronRight, color = NessieColorRole.InkSubtle) },
-        ) {
-            NessieText(name, role = NessieTextRole.BodyStrong)
-            if (job.isNotEmpty()) NessieText(job, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
-        }
-    }
-}
-
-/** A child's helpers, each one tap from its chat, and Nessie for anything else. */
-@Composable
-private fun FamilyChildHelpersCard(session: PageSession, state: FamilyHomeState, young: Boolean) {
-    val scope = rememberCoroutineScope()
+    // A young child's tile is the portrait and the name alone.
+    val hasJobs = LocalFamView.current != FamView.Young
     var opening by remember { mutableStateOf<String?>(null) }
     var refusal by remember { mutableStateOf<String?>(null) }
 
     fun start(name: String, find: suspend () -> String) {
+        if (opening != null) return
         opening = name
         refusal = null
         scope.launch {
@@ -303,78 +167,87 @@ private fun FamilyChildHelpersCard(session: PageSession, state: FamilyHomeState,
         }
     }
 
-    NessieSection(
-        Modifier.testTag("family.home.helpers"), title = session.fam("home.childHelpers.title"), footer = state.asleep,
-    ) {
-        NessieLoadState(state.doors, onRetry = { scope.launch { state.readDoors() } }) { doors ->
-            doors.forEach { door ->
-                key(door.helper.id) {
-                    FamilyDoorRow(
-                        door.helper.name, session.helperJob(door.helper), young, enabled = opening == null,
-                        portrait = { FamilyHelperAvatar(door.helper.name, door.helper.key, it) },
-                    ) {
-                        val channel = door.channel
-                        if (channel != null) session.open(FamilyPaths.conversation(channel))
-                        else start(door.helper.name) { session.familyHelperChat(door.helper.id) }
-                    }
-                }
-            }
-            FamilyDoorRow(
-                session.fam("chat.nessie"), session.fam("home.childHelpers.nessie"), young, enabled = opening == null,
-                portrait = { FamilyNessieAvatar(session, it) },
-            ) { start(session.fam("chat.nessie")) { session.familyAssistantChat().id } }
+    val nessie = session.fam("chat.nessie")
+    FamSection(session.fam("home.childHelpers.title"), Modifier.testTag("family.home.helpers")) {
+        state.asleep?.let {
+            FamNotice(it, Modifier.padding(bottom = 6.dp), icon = NessieIconName.Moon, tone = FamNoticeTone.Info)
         }
+        FamilyLoad(session, state.doors, retry = { scope.launch { state.readDoors() } }) { doors ->
+            val tiles = doors.map { door ->
+                FamilyDoorTile(door.helper.id, door.helper.name, session.helperJob(door.helper), door.helper.key) {
+                    val channel = door.channel
+                    if (channel != null) session.open(FamilyPaths.conversation(channel))
+                    else start(door.helper.name) { session.familyHelperChat(door.helper.id) }
+                }
+            } + FamilyDoorTile("nessie", nessie, session.fam("home.childHelpers.nessie"), "nessie") {
+                start(nessie) { session.familyAssistantChat().id }
+            }
+            FamHelperGrid(tiles, Modifier.alpha(if (state.asleep == null) 1f else 0.6f)) { tile ->
+                FamHelperTile(
+                    tile.name, familyHelperPortrait(tile.key), tile.open, job = tile.job.takeIf { hasJobs })
+            }
+        }
+        refusal?.let { FamilyRefusal(it) }
     }
-    refusal?.let { FamilyRefusalLine(it) }
 }
 
 /**
- * From your helpers: the newest thing each helper said, one row a chat. A family with no helper
- * yet is offered one.
+ * From your helpers: the newest thing each helper said, one row a chat. A parent in a family with
+ * no helper yet is offered one.
  */
 @Composable
-private fun FamilyHelperRepliesCard(session: PageSession, state: FamilyHomeState) {
+private fun FamilyHelperRepliesCard(session: PageSession, state: FamilyHomeState, viewer: FamilyViewer) {
     val replies = (state.replies as? NessieLoadPhase.Loaded)?.value ?: return
-    if (replies.isEmpty() && !state.noHelpers) return
-    NessieSection(Modifier.testTag("family.home.replies"), title = session.fam("home.helpers.title")) {
-        replies.forEach { reply ->
-            key(reply.channel) {
-                NessieListRow(
-                    reply.helper.name, subtitle = reply.text,
-                    leading = familyHelperLeading(reply.helper.name, reply.helper.key),
-                    accessory = NessieRowAccessory.Chevron, titleLines = 1, subtitleLines = 2,
-                    onClick = { session.open(FamilyPaths.conversation(reply.channel)) },
-                )
-            }
+    if (replies.isEmpty() && !(state.noHelpers && viewer.parent)) return
+    FamSection(session.fam("home.helpers.title"), Modifier.testTag("family.home.replies")) {
+        FamRows(replies) { reply ->
+            FamRow(
+                reply.helper.name, line = reply.text,
+                onClick = { session.open(FamilyPaths.conversation(reply.channel)) },
+                mark = { FamilyHelperAvatar(reply.helper.name, reply.helper.key) },
+            )
         }
         if (replies.isEmpty()) {
-            NessieListRow(
-                session.fam("home.helpers.none"), leading = NessieRowLeading.Icon(NessieIconName.Sparkles, NessieTone.Accent),
-                accessory = NessieRowAccessory.Chevron, titleLines = 3,
-                onClick = { session.open(FamilyPaths.HELPERS + "?tab=add") },
-            )
+            FamLink(session.fam("home.helpers.none"), { session.open(FamilyPaths.HELPERS + "?tab=add") })
         }
     }
 }
 
-/** Children: a row a child with how their chats with helpers went today. Only parents see it. */
+/**
+ * Children: a row a child with today's jobs and how their chats with helpers went. Only parents see
+ * it.
+ */
 @Composable
-private fun FamilyChildrenCard(session: PageSession, state: FamilyHomeState) {
+private fun FamilyChildrenCard(session: PageSession, state: FamilyHomeState, colours: Map<String, FamPersonColour>) {
     val children = (state.children as? NessieLoadPhase.Loaded)?.value?.takeIf { it.isNotEmpty() } ?: return
-    NessieSection(
-        Modifier.testTag("family.home.children"), title = session.fam("home.children.title"),
-        footer = session.fam("home.children.onlyParents"),
+    val palette = LocalFamPalette.current
+    val jobs = state.toDo
+    FamSection(
+        session.fam("home.children.title"), Modifier.testTag("family.home.children"),
+        trailing = { FamText(session.fam("home.children.onlyParents"), FamType.Note, colour = palette.inkMuted) },
     ) {
-        children.forEach { child ->
-            key(child.member.id) {
-                NessieListRow(
-                    child.member.firstName, subtitle = child.line, leading = NessieRowLeading.Avatar(child.member.name),
-                    accessory = NessieRowAccessory.Chevron,
-                    accessibilityLabel = familyDetails(
-                        session.fam("home.children.readNamed", "name" to child.member.firstName), child.line),
-                    onClick = { session.open(FamilyPaths.child(child.member.userId)) },
-                )
-            }
+        FamRows(children) { child ->
+            val member = child.member
+            val (done, total) = if (jobs == null) 0 to 0
+                else FamilyHomeItems.jobs(jobs.open, jobs.ticked, member.userId, Date())
+            FamRow(
+                member.firstName, line = child.line, lines = 2,
+                mark = { FamilyDisc(session, member.userId, member.name, colours[member.userId]) },
+                trailing = {
+                    FamilyBeside {
+                        if (total > 0) {
+                            FamText(
+                                session.fam("home.children.jobs", "done" to done, "total" to total), FamType.Note,
+                                colour = palette.inkMuted)
+                        }
+                        val label = session.fam("home.children.readNamed", "name" to member.firstName)
+                        FamButton(
+                            session.fam("home.children.read"), { session.open(FamilyPaths.child(member.userId)) },
+                            Modifier.semantics { contentDescription = label }, tone = FamButtonTone.Quiet,
+                            isCompact = true)
+                    }
+                },
+            )
         }
     }
 }

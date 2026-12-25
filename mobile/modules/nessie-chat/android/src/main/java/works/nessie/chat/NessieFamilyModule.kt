@@ -92,9 +92,7 @@ class FamilyAppView(context: Context, appContext: AppContext) : ExpoView(context
         host?.retire()
         val running = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = running
-        val next = FamilyHost(context, endpoint, running) { page ->
-            appContext.currentActivity?.browse(page) == true
-        }
+        val next = FamilyHost(context, endpoint, running) { appContext.currentActivity }
         next.onSession = { signedIn -> onSession(mapOf("signedIn" to signedIn)) }
         next.device = device
         next.link = asked
