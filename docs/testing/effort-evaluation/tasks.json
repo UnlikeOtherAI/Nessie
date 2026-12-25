@@ -1,0 +1,12 @@
+[
+  {"id": "C1", "kind": "code", "size": "small fix", "base": "8dda83341f", "accepted": "b7beb07fe7", "tests": [{"cwd": "worker", "files": ["src/run/dev-machine-report.test.ts"]}]},
+  {"id": "C2", "kind": "code", "size": "feature", "base": "028b745508", "accepted": "312588cdb4", "tests": [{"cwd": "api", "files": ["test/rate-limit-client-id.test.ts", "test/mcp-resource-metadata.test.ts"]}]},
+  {"id": "C3", "kind": "code", "size": "small fix", "base": "88cdc0b642", "accepted": "02f9d8f8cd", "tests": [{"cwd": "packages/runtime", "files": ["test/tool-catalog-search.test.ts"]}]},
+  {"id": "C4", "kind": "code", "size": "feature", "base": "689e9a3b6b", "accepted": "5513780d2c", "tests": [{"cwd": "packages/board-source-trello", "files": ["test/comments-labels-attachments.test.ts"]}, {"cwd": "packages/board-source-jira", "files": ["test/comments-labels-attachments.test.ts"]}]},
+  {"id": "C5", "kind": "code", "size": "small fix", "base": "3a155a6d0a", "accepted": "56fee915d9", "tests": [{"cwd": "worker", "files": ["src/run/finance-compliance-recipients.test.ts"]}]},
+  {"id": "C6", "kind": "code", "size": "feature", "base": "5513780d2c", "accepted": "396c1e4b90", "tests": [{"cwd": "cli", "files": ["src/local-storage-recovery.test.ts"]}]},
+  {"id": "C7", "kind": "code", "size": "feature", "base": "95c5fcb592", "accepted": "a785b3973c", "tests": [{"cwd": "packages/runtime", "files": ["test/queue-disposition.test.ts"]}]},
+  {"id": "R1", "kind": "review", "size": "feature review", "base": "d9109025de", "candidate": "a4dab78384"},
+  {"id": "R2", "kind": "review", "size": "feature review", "base": "d9109025de", "candidate": "80648462fd"},
+  {"id": "R3", "kind": "review", "size": "feature review", "base": "d9109025de", "candidate": "4cdc73d357"}
+]
