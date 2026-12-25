@@ -10,17 +10,22 @@
     "access": "UOA needs public HTTPS access to the API’s signed configuration and public keys. If the API only has a private address, test the services separately and tell me what blocks sign-in."
   },
   "needs": {
-    "heading": "Run Nessie on your own machine",
-    "intro": "To connect a computer to an existing team, <computers>install Nessie Computer</computers>. To run the whole platform, follow the steps below.",
-    "open": "Once the services are ready, open <app>Nessie</app> on this machine. Use the private setup link from the API to create the first owner account. Keep this local installation off the public internet.",
+    "heading": "Install Nessie on your own computer",
+    "intro": "This runs the whole platform on one machine, for you to use on that machine. To connect a computer to an existing team instead, <computers>install Nessie Computer</computers>. You need:",
+    "open": "Open <app>Nessie</app> on this machine. To create the first account, open the one-time setup link written to the private log. Keep this installation off the public internet. The log is at:",
     "production": "Deploying on a server",
     "items": [
       "<strong>PostgreSQL with <code>pgvector</code>.</strong> Not optional, and not substitutable — the migrations run <code>CREATE EXTENSION vector</code> and create <code>vector(1024)</code> columns. Production runs <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 and pnpm.</strong> Every Dockerfile in <code>infrastructure/docker/</code> builds on <code>node:22-slim</code>, and the repository pins its package manager in the root <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 or 24 and pnpm.</strong> Every Dockerfile in <code>infrastructure/docker/</code> builds on <code>node:22-slim</code>, and the repository pins its package manager in the root <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>An OpenAI-compatible model endpoint and a key for it.</strong> Agents and embeddings both go through it. See “Configuring inference” below.",
       "<strong>S3-compatible object storage</strong>, for any deployment that is not the local developer one. Uploads on local disk are refused outside <code>local</code> mode, and that refusal is a start-up failure rather than a degraded boot — see “One machine, or a managed cloud”."
     ],
-    "tooling": "Docker and a reverse proxy are needed for the container path described further down, and a domain plus TLS for anything reachable from the internet."
+    "tooling": "Docker and a reverse proxy are needed for the container path described further down, and a domain plus TLS for anything reachable from the internet.",
+    "ports": "Ports 5454 and 5455 must be free, or set <code>NESSIE_API_PORT</code> and <code>NESSIE_ADMIN_PORT</code> to two other free ports and use the address the script prints. Run it as an ordinary user, not as root, and as the same user every time. Use a fresh checkout and a terminal that holds no credentials from another deployment. You do not need a GitHub account or a Remember account.",
+    "run": "Clone the repository and run the install script. It installs the pinned packages, builds Nessie, starts PostgreSQL in Docker, prepares the database and starts the app. Leave the terminal open:",
+    "ready": "Wait for the message that Nessie is ready. Then check it from a second terminal. A working installation answers with <code>\"ready\":true</code>. This checks Nessie and its database, not any model or other service you connect:",
+    "owner": "Create the owner account with your own email address and a password you use nowhere else. Never share the link or the log. If the link has expired, stop the app and start it again to get a new one.",
+    "failed": "If the script stops before Nessie is ready, read the same log."
   },
   "components": {
     "heading": "The components, and how they fit together",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Configuring inference",
     "chat": "Chat is OpenAI-compatible. <code>NESSIE_MODEL_BASE_URL</code> is the endpoint, <code>NESSIE_MODEL_API_KEY</code> the bearer, and <code>NESSIE_MODEL_PROVIDER</code> names the adapter — Nessie compiles adapters for <code>openai</code>, <code>kimi</code> and <code>deepseek</code>, and reaches anything else through the generic OpenAI-compatible connector. <code>NESSIE_MODEL_NAME</code> sets the deployment’s default model, which an individual agent’s own model selection still outranks.",
-    "embeddings": "<strong>Embeddings are routed separately</strong>, because the chat provider may not serve them at all — DeepSeek, for instance, has no embeddings endpoint. Every unset <code>NESSIE_EMBEDDING_*</code> field inherits the chat provider, so a deployment that sets none of them embeds through the chat endpoint. Set <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> and, on a proxy that routes by service, the service segment, when the chat provider cannot embed. Getting this wrong fails quietly rather than loudly: memory recall and knowledge-base search degrade to a lexical channel and carry on, logging <code>kb_search: query embedding failed</code> as they go."
+    "embeddings": "<strong>Embeddings are routed separately</strong>, because the chat provider may not serve them at all — DeepSeek, for instance, has no embeddings endpoint. Every unset <code>NESSIE_EMBEDDING_*</code> field inherits the chat provider, so a deployment that sets none of them embeds through the chat endpoint. Set <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> and, on a proxy that routes by service, the service segment, when the chat provider cannot embed. Getting this wrong fails quietly rather than loudly: memory recall and knowledge-base search degrade to a lexical channel and carry on, logging <code>kb_search: query embedding failed</code> as they go.",
+    "local": "A single-computer installation uses Ollama on the same machine unless you set these. See <local>Give agents a model</local>."
   },
   "signIn": {
     "mobileLaunch": "If you need to sign in again, the app opens sign-in for you. Use the team selector at the top to change teams across the app. When you change your theme or Focus mode on one device, your other signed-in devices update too.",
@@ -150,6 +156,52 @@
     "title": "Find the team you were invited to",
     "text": [
       "If you cannot see the team after signing in, check that you used the invited account and open the original invitation again. If you still cannot get in, ask the person who invited you to check the address and your team access."
+    ]
+  },
+  "choose": {
+    "title": "Choose how to run Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "We run it and you sign in from your browser. Start with <cloud>Get started with Nessie Cloud</cloud>."
+      },
+      {
+        "term": "One computer of your own",
+        "meaning": "The whole platform on a Linux or macOS machine, for use on that machine. See <local>Install Nessie on your own computer</local>."
+      },
+      {
+        "term": "A server for your team",
+        "meaning": "You run it on your own infrastructure with single sign-on, a domain and object storage. See <server>Deploying on a server</server>."
+      },
+      {
+        "term": "Only connect a computer",
+        "meaning": "Your team already has Nessie and you want its agents to work on your machine. <computers>Install Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "If you run Nessie yourself, the <licence>Nessie Source License</licence> sets the terms: you get every feature with any number of people and agents, you pay for your own hosting and the services you connect, and some organisations need a paid licence."
+    ]
+  },
+  "localModel": {
+    "title": "Give agents a model",
+    "text": [
+      "Nessie starts and you can create the owner account without a model, but agents need one to answer. By default a local installation uses <ollama>Ollama</ollama> on the same machine, at this address:"
+    ],
+    "steps": [
+      "Install and start Ollama.",
+      "In another terminal, pull the chat model and the embedding model. The install script does not download them."
+    ],
+    "after": [
+      "To use another provider, set <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> and <code>NESSIE_MODEL_API_KEY</code> before you start Nessie. The embedding model must return 1,024 numbers. See <inference>Configuring inference</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Stop, restart and back up",
+    "text": [
+      "Press Ctrl+C in the first terminal to stop Nessie. To start it again, run this from the checkout:"
+    ],
+    "after": [
+      "Before you update, back up two things together: the database, which is in its own Docker volume, and the whole <code>~/.nessie/self-host</code> folder, which holds your uploaded files and the keys that unlock protected data. Keep the backups private. If you remove the volume or lose the keys, the data may not be recoverable."
     ]
   }
 }
