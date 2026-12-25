@@ -5,6 +5,7 @@ import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-t
 import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
 import { retrySetupCards } from '../run/execute/approval-suspend.js'
+import { followSession } from '../run/dev-ticket-follow.js'
 import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
@@ -117,6 +118,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   // Request identity and status suffice. Never include a prompt, answer, secret
   // or command in the delivery, work thread, or worker logs.
   const raw = await client.read(link.threadId, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+  if (writer) Object.assign(writer, await followSession(db, client, writer, link, raw))
   const page = await ticketTimeline(db, link, raw)
   const { thread } = page
   if (writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
