@@ -53,7 +53,7 @@ prerequisites on `3dfeb83bcd9004f288f56a52ee5dca3c453eef5c`. The historical
 result is not a test pass for this new delivery tree. The combined delivery at
 `826ba8af8507afc605962dce9140680ef5aaf675` subsequently passed this gate 2/2,
 with zero failures/skips/cancellations, against a new isolated PostgreSQL
-database with 604 migrations. See the [combined delivery verification](../plans/2026-10-15-remediation-recovery-delivery.md#combined-delivery-verification-2026-10-15)
+database with 604 migrations. See the combined delivery verification
 for the frozen tree, raw log hash, resource release and other allocated checks.
 Required CI and parent acceptance remain pending; no broader boundary,
 document, identity or UI suite is implied by this task.

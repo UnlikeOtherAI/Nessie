@@ -5,7 +5,7 @@ has an id-based address, receiving is team-only by default, and Jev screens all
 received mail before anything reads it. The final section records the
 implementation, verification requirements and external rollout dependencies
 separately. The transport and disclosure rules in [the email standard](standards/agent-email.md)
-still apply. Deployment instructions live in [agent-email.md](agent-email.md).
+still apply. Deployment instructions live in agent-email.md.
 
 ## Who has an address
 

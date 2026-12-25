@@ -34,6 +34,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
   seed: Parameters<typeof fixtureRoute>[0], environmentId: string) {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, triggerId, channelId } = seed
+  const project = await prisma.project.findUniqueOrThrow({ where: { id: projectId }, select: { name: true } })
   const taskId = (await newTask(prisma, seed)).id
   const thread = await prisma.thread.create({ data: { channelId, agentId } })
   const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId,
@@ -64,8 +65,9 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       await prisma.agentTicketWork.update({ where: { id: work.id }, data: { taskId: activeTask } })
     }
     const args = fixtureStart(seed, activeTask, environmentId)
-    const threadId = randomUUID()
+    let threadId = randomUUID()
     let id = ''
+    const starts: { workspace: unknown; message: unknown }[] = []
     let archived = false
     let title = ''
     const actions: string[] = []
@@ -80,7 +82,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
         snoozed: false, snoozedUntil: null, parentThreadId: null, relationshipToParent: null,
         itemCount: 0, createdAt: at, updatedAt: at }
       if (name === 't3_thread_list') {
-        assert.equal(input.titleContains, '[' + id + ']')
+        assert.equal(input.titleContains, title)
         return { isError: false, content: [], structuredContent: { projectId: 'demo', total: 1,
           currentThreadId: null, nextCursor: null, threads: [summary] } }
       }
@@ -102,10 +104,12 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       assert.equal(name, 't3_thread_launch')
       id = String(input.clientRequestId)
       launches++
+      starts.push({ workspace: input.workspaceStrategy, message: input.message })
       title = String(input.title)
-      assert.match(title, /^Nessie: /)
+      assert.equal(title, project.name + ': Check the fixture')
       if (lost) throw new Error('Lost start response')
-      if (mode === 'accepted' || retiring) return { isError: false, content: [], structuredContent: {
+      const removed = mode === 'retire-review' && starts.length === 2
+      if ((mode === 'accepted' || retiring) && !removed) return { isError: false, content: [], structuredContent: {
         threadId, projectId: 'demo', modelSelection: input.modelSelection, runId: 'running-now', status: 'running' } }
       return { isError: true, content: [], structuredContent: { _tag: 'OrchestratorMcpFailure',
         code: 'invalid_request', message: 'Unknown base. No thread was created. Pass a branch, tag, or commit that exists there.' } }
@@ -140,6 +144,23 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       assert.equal(retired.pendingTurn, null)
       await reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect)
       assert.ok((await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })).releasedAt)
+      if (retiring) {
+        // T3 refuses a new worktree on the stopped session's branch, so the next one continues in that worktree.
+        await prisma.task.update({ where: { id: activeTask }, data: { status: 'in_progress' } })
+        const stopped = id
+        const branch = 'nessie/' + activeTask + '/' + work.id
+        const fresh = { type: 'worktree', baseRef: 'origin/main', branch, startFromOrigin: true }
+        const kept = { type: 'existing_worktree', worktreePath: '/fixture', branch }
+        threadId = randomUUID()
+        const next = await runDevThread('dev_thread_start', { ...args, requestKey: randomUUID() }, ctx, connect)
+        assert.ok('sessionId' in next && next.sessionId === id && id !== stopped)
+        assert.deepEqual(starts.map(start => start.workspace),
+          mode === 'retire' ? [fresh, kept] : [fresh, kept, fresh], 'a removed worktree starts afresh')
+        assert.doesNotMatch(String(starts[0]!.message), /earlier session of this ticket/)
+        assert.match(String(starts[1]!.message), /earlier session of this ticket was stopped/)
+        await prisma.devTicketWriter.update({ where: { id },
+          data: { withdrawnAt: new Date(), releasedAt: new Date() } })
+      }
       continue
     }
     await assert.rejects(runDevThread('dev_thread_start', args, ctx, connect),
@@ -159,5 +180,5 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
     assert.deepEqual(actions, lost ? ['t3_thread_launch', 't3_thread_list', 't3_thread_read', 't3_thread_interrupt',
       't3_thread_organize', 't3_thread_read'] : ['t3_thread_launch'])
   }
-  assert.equal(launches, 5)
+  assert.equal(launches, 8)
 }

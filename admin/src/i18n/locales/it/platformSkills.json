@@ -94,8 +94,8 @@
   },
   "checkHelp": {
     "blocked": "Apri i documenti, rivedi le istruzioni e ripeti la verifica.",
-    "uncertain": "La verifica completa non è riuscita. Rivedi le istruzioni e ripeti la verifica.",
-    "unavailable": "La verifica non è terminata. Riprova Verifica contenuto.",
+    "uncertain": "La verifica completa non è riuscita. Rivedi le istruzioni e ripeti la verifica. Se vanno bene così, approva questa versione in Dettagli della competenza e pubblicala.",
+    "unavailable": "La verifica non è terminata. Riprova Verifica contenuto. Se resta non disponibile, leggi le istruzioni, approva questa versione in Dettagli della competenza e pubblicala.",
     "oversized": "Dividi il contenuto in competenze più piccole e indipendenti o accorcia le istruzioni, poi ripeti la verifica."
   },
   "unsupportedSkills": "Questa connessione a un agente esterno non supporta ancora le competenze. Configura le istruzioni nell’app collegata.",
@@ -107,7 +107,7 @@
     "public_unverified": "Pubblico, non verificato"
   },
   "endorseSkill": "Approva questa versione per Nessie",
-  "endorsementHelp": "L’approvazione riguarda le istruzioni e i dettagli attuali. Dopo una modifica occorre approvare la nuova versione.",
+  "endorsementHelp": "L’approvazione riguarda le istruzioni e i dettagli attuali. Una versione approvata si può pubblicare anche se la verifica è incerta o non disponibile, ma mai se trova un problema. Dopo una modifica occorre approvare la nuova versione.",
   "licenseNotices": "Licenza e avvisi",
   "distribution": "Versione distribuita",
   "canUse": "{{name}} può usarla",

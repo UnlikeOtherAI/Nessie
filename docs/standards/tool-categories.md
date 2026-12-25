@@ -1,9 +1,5 @@
 # A tool declares where it belongs; no surface guesses
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
-so it is read when the work touches this area rather than loaded into every
-session. `AGENTS.md` carries the one-line invariant and points here; **this
-file is the rule**.
 
 - **A tool declares where it belongs; no surface guesses.**
   `BuiltinToolDefinition.category` is **required** and its vocabulary is

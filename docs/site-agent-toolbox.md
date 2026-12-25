@@ -338,7 +338,7 @@ resource-specific cancellation and entitlement, and a quote for the prorated
 first paid interval to the existing team invoice date. The proposed trial would
 cover the agent fee only; current inference already uses normal signed team
 billing. No trial is active. See the detailed
-[pricing plan](plans/2026-10-17-site-agent-toolbox-pricing.md).
+pricing plan.
 
 The site key cannot be a disposable installation or agent UUID. It must come
 from an ownership-verified canonical site identity and account for alias

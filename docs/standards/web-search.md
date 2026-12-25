@@ -1,9 +1,5 @@
 # Builtin `web_search` — Ledger-routed, provider-agnostic, and showable
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md) so
-it is read when the work touches the search builtin rather than loaded into
-every session. `AGENTS.md` → "Architecture" carries the one-line summary and
-points here; **this file is the rule.**
 
 ## Ledger owns the provider; Nessie owns the shape
 

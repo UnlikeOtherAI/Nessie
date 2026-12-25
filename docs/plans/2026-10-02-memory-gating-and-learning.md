@@ -671,16 +671,16 @@ browser-experience designs describe machinery this plan deliberately simplifies.
 | [MemoryBank](https://arxiv.org/abs/2305.10250) | Persistent personal context needs updates, not endless append-only notes; relevance can change over time | Human-inspired forgetting does not justify expiring an explicit standing preference |
 | [Lost in the Middle](https://arxiv.org/abs/2307.03172) | Context volume and placement affect use of evidence; test selective loading | Results on the studied models do not quantify current Nessie providers |
 
-Nessie's [memory pipeline](../memory-pipeline-design.md),
-[reasoning and experience](../memory-reasoning-and-experience.md),
-[retrieval research](../research/memory-retrieval-and-reranking-in-multi-agent-systems.md),
-[knowledge and memory fabric](2026-05-30-knowledge-memory-fabric-plan.md),
-and [agent documents and learning](2026-09-08-agent-documents-and-learning.md)
+Nessie's memory pipeline,
+reasoning and experience,
+retrieval research,
+knowledge and memory fabric,
+and agent documents and learning
 provide the prior design context. They contain historical or proposed behavior;
 the code table above is the baseline. Retain artifact-linked reasons and the
 warning that non-use is not negative evidence. Do not adopt their optional
 rerankers, verification passes or second learning stores by implication.
-The [OB1 comparison](../ob1-memory-concepts-for-nessie.md) says Nessie has no
+The OB1 comparison says Nessie has no
 embeddings; that description is historical and is contradicted by current code.
 
 This plan supersedes incompatible learning/retrieval proposals in those older

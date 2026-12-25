@@ -12,8 +12,7 @@ by that exact provider, object and record. **Add next step** creates work for
 that record; every task links back to the canonical CRM record page, where its
 business, location, people and relationships remain available.
 
-Nessie's existing `Task` is the work authority, as decided in the
-[Clients architecture](../plans/2026-09-28-comms/architecture.md). DeepCRM also
+Nessie's existing `Task` is the work authority. DeepCRM also
 has native `crm_task_create`, `crm_task_update` and `crm_tasks_list`; those are
 provider records, not a second copy of Nessie operational work. This workflow
 neither writes nor mirrors those records. The Task stores a typed stable CRM

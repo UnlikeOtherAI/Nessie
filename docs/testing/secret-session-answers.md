@@ -1,6 +1,6 @@
 # T13 request and secret qualification
 
-The [implementation boundary](../plans/2026-11-07-t3-coding-sessions/session-answers.md)
+The implementation boundary
 is source-only. Run only in the coordinator's serial Maxis window with at least
 12 GiB free, concurrency one, compiler heaps at most 5,120 MiB and test heaps at
 most 512 MiB. The coordinator qualifies one combined integrated graph. Workers

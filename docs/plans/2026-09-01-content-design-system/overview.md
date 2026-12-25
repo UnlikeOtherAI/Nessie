@@ -20,33 +20,33 @@ overview is the synthesis. The audit was code-only: this environment has no
 database, so no page was rendered. Before any migration lands, the Playwright
 verification rule in `AGENTS.md` applies as usual.
 
-Reports: [governance](audit/01-governance.md) ·
-[ops & billing](audit/02-ops-billing.md) ·
-[personal settings](audit/03-settings-personal.md) ·
-[org settings](audit/04-settings-org.md) · [projects](audit/05-projects.md) ·
-[knowledge base](audit/06-knowledge.md) · [agents](audit/07-agents.md) ·
-[automation](audit/08-automation.md) ·
-[apps & integrations](audit/09-apps-integrations.md) ·
-[dashboards, search, auth](audit/10-dashboards-search-auth.md) ·
-[shared dialogs & stylesheet](audit/11-shared-dialogs-css.md).
+Reports: governance ·
+ops & billing ·
+personal settings ·
+org settings · projects ·
+knowledge base · agents ·
+automation ·
+apps & integrations ·
+dashboards, search, auth ·
+shared dialogs & stylesheet.
 
 ## Table of Contents
 
 - [The content kit — reference](kit.md) — what a content page is made of, and
   the built primitives to reach for.
 - Audit reports, filed unedited, one per content area:
-  [the shared brief](audit/00-brief.md) ·
-  [governance](audit/01-governance.md) ·
-  [ops & billing](audit/02-ops-billing.md) ·
-  [personal settings](audit/03-settings-personal.md) ·
-  [org settings](audit/04-settings-org.md) ·
-  [projects](audit/05-projects.md) ·
-  [knowledge base](audit/06-knowledge.md) ·
-  [agents](audit/07-agents.md) ·
-  [automation](audit/08-automation.md) ·
-  [apps & integrations](audit/09-apps-integrations.md) ·
-  [dashboards, search & auth](audit/10-dashboards-search-auth.md) ·
-  [shared components, dialogs & CSS](audit/11-shared-dialogs-css.md).
+  the shared brief ·
+  governance ·
+  ops & billing ·
+  personal settings ·
+  org settings ·
+  projects ·
+  knowledge base ·
+  agents ·
+  automation ·
+  apps & integrations ·
+  dashboards, search & auth ·
+  shared components, dialogs & CSS.
 
 ## 1. The one-paragraph diagnosis
 

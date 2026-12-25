@@ -51,9 +51,9 @@ that every handler, query or security decision was exhaustively reviewed.
 | Tests | Fastify injection, typed/fake dependencies, PostgreSQL tests, source guards | Useful focused seams; broad dependency casts and real app construction limit stronger checks |
 
 The detailed evidence is in the
-[transport/contracts map](2026-10-16-api-architecture-transport.md),
-[domain/composition map](2026-10-16-api-architecture-domains.md) and
-[identity/mutation map](2026-10-16-api-architecture-authority.md). The composition
+transport/contracts map,
+domain/composition map and
+identity/mutation map. The composition
 walkthrough includes every registered route family, including the five surfaces
 registered directly by `buildApp`; it is not an endpoint-by-endpoint audit.
 Sampled domains include auth, organisation/team administration, projects,
@@ -108,9 +108,9 @@ roles afterwards, so this is **not evidence of privilege escalation**; stale
 local standing can instead prevent a valid live decision from being reached.
 
 This revalidates the existing
-[UOA identity authority debt](../plans/2026-10-13-uoa-identity-authority-debt.md)
+UOA identity authority debt
 and the [team model's migration boundary](../standards/team-model.md). The
-[authority review](2026-10-16-api-architecture-authority.md) traces writers,
+authority review traces writers,
 readers and detailed acceptance tests. Preserve stable subject/org/team bindings
 and genuinely Nessie-owned extension data. Do not add compatibility tables,
 profile fallbacks or another durable hierarchy.
@@ -166,7 +166,7 @@ A local-password use case has the same coupling:
 hands HTTP handling into that service.
 A transport helper is legitimate; putting it in the service layer makes the
 boundary and reuse contract misleading. The expanded
-[domain review](2026-10-16-api-architecture-domains.md) distinguishes adapters
+domain review distinguishes adapters
 to move from domain decisions to retain.
 
 - [ ] Move HTTP error mapping, request/reply handling and stream framing to the
@@ -187,7 +187,7 @@ it. SNS acknowledgements, MCP JSON-RPC, redirects and live streams have delibera
 protocol contracts and should keep them. A different transport is not itself a
 REST consistency defect.
 
-The [transport review](2026-10-16-api-architecture-transport.md) records the
+The transport review records the
 validation/failure walkthrough. Three additional inconsistencies have concrete
 source paths:
 
@@ -258,7 +258,7 @@ The manually checked cycle is
 `contacts/read.ts → assignment.ts → suggestion-rekey.ts → suggestion-rows.ts → read.ts`.
 The read path calls `identityAssignmentViews` from the assignment mutation
 module; evidence maintenance calls presentation code which reads summaries.
-See [domain evidence](2026-10-16-api-architecture-domains.md) for every edge and
+See domain evidence for every edge and
 caller. Values are called after initialization; no current uninitialized-binding
 failure was established.
 

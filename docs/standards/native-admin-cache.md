@@ -177,5 +177,4 @@ The separate Developer ID signed macOS capability probe is
 never reads or clears daily Nessie's profile. Its `serve.py` fixture is loopback
 only. Set `NESSIE_CACHE_PROBE_URL`, `NESSIE_CACHE_PROBE_OUTPUT` and the server's
 `NESSIE_CACHE_PROBE_PORT` explicitly. Preserve results before removing the
-worktree. The native platform matrix, raw before/after measurements and remaining
-verification are recorded in the [implementation ledger](../plans/2026-11-05-native-admin-cache.md).
+worktree.

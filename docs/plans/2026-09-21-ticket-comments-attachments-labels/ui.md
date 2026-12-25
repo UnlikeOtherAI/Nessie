@@ -1,6 +1,6 @@
 # UI
 
-Part of [ticket comments, attachments and labels](overview.md).
+Part of ticket comments, attachments and labels.
 
 ## 5. UI, to the element
 

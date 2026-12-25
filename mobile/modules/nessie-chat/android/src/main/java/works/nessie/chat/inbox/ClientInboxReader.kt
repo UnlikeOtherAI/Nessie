@@ -36,19 +36,17 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     var olderCursor by remember(path, grant, value == null) { mutableStateOf<String?>(null) }
     LaunchedEffect(path, grant, actions.version, activity) {
         if (earlierCursors.isEmpty() || client) return@LaunchedEffect
-        val refreshedById = LinkedHashMap<String, JSONObject>()
+        val rebuiltById = LinkedHashMap<String, JSONObject>()
         for (pageCursor in earlierCursors) {
             val page = runCatching {
                 kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) {
                     if (senderMode) session.get(clientsQuery("$base/sender", args + ("before" to pageCursor)))
                     else session.get(clientsQuery("$base/messages", mapOf("before" to pageCursor)))
                 }
-            }.getOrNull() ?: continue
-            page.rows("messages").forEach { msg -> if (msg.id.isNotEmpty()) refreshedById[msg.id] = msg }
+            }.getOrNull() ?: return@LaunchedEffect
+            page.rows("messages").forEach { msg -> if (msg.id.isNotEmpty()) rebuiltById[msg.id] = msg }
         }
-        if (refreshedById.isNotEmpty()) {
-            earlier = earlier.map { refreshedById[it.id] ?: it }
-        }
+        earlier = rebuiltById.values.sortedBy { it.text("occurredAt") }
     }
     val cursor = olderCursor ?: value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() }
     val messages = (earlier + value?.rows("messages").orEmpty()).associateBy { it.id }.values
