@@ -119,6 +119,8 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
         calendars: shown.calendars.map((calendar) => ({
           ref: lease({ kind: 'calendar', calendarId: calendar.id }),
           kind: calendar.kind, ...(calendar.name ? { name: calendar.name } : {}), canChange: calendar.canChange,
+          // The team's one calendar for shifts: the Shifts tab plans on it.
+          ...(calendar.schedule ? { shifts: true } : {}),
           // The page is narrowed to this calendar: its row in the menu was pressed, or calendar_show named it.
           ...(calendar.id === shown.calendarId ? { shownAlone: true } : {}),
           events: calendar.events.slice(0, MAX_EVENTS).map((event) => ({

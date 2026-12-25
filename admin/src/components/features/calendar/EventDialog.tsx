@@ -128,14 +128,14 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
           <FormField error={state.problem === 'time' ? t('problem.time') : undefined} id="cal-event-start" label={t('field.start')} required>
             <span className="cal-form-moment">
               <Input onChange={(event) => set(withStart(form, { startDay: event.target.value }))} type="date" value={form.startDay} />
-              {form.allDay ? null : <Input aria-label={t('field.startTime')} onChange={(event) => set(withStart(form, { startTime: event.target.value }))}
+              {form.allDay ? null : <Input aria-label={t('field.startTime')} id="cal-event-start-time" onChange={(event) => set(withStart(form, { startTime: event.target.value }))}
                 step={300} type="time" value={form.startTime} />}
             </span>
           </FormField>
           <FormField id="cal-event-end" label={t('field.end')} required>
             <span className="cal-form-moment">
               <Input min={form.startDay} onChange={(event) => set({ endDay: event.target.value })} type="date" value={form.endDay} />
-              {form.allDay ? null : <Input aria-label={t('field.endTime')} onChange={(event) => set({ endTime: event.target.value })}
+              {form.allDay ? null : <Input aria-label={t('field.endTime')} id="cal-event-end-time" onChange={(event) => set({ endTime: event.target.value })}
                 step={300} type="time" value={form.endTime} />}
             </span>
           </FormField>

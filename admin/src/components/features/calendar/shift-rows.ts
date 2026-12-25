@@ -1,6 +1,7 @@
 import {
   busyIntervalsOf, markRepeatedChecks, openPlaces, peopleOnEvent, plannedTime, scheduleChecks,
-  type CalendarSchedule, type NessieCalendarEvent, type NessieEventPatch, type ScheduleCheck, type TeamCalendarPerson,
+  type CalendarSchedule, type NessieCalendarEvent, type NessieEventPatch, type ScheduleCheck, type ScheduleCheckPerson,
+  type TeamCalendarPerson,
 } from '@nessie/schemas'
 
 import { addDays, dayKey, localDate } from '../team-calendar/days'
@@ -134,6 +135,17 @@ export const cellStart = (row: string, by: ShiftRowsBy): Partial<{
   return { bookableIds: [row] }
 }
 
+/** The plan's people with the time their own calendars show the reader as busy. */
+export const peopleWithBusy = (
+  schedule: CalendarSchedule, week: readonly TeamCalendarPerson[] | undefined,
+): ScheduleCheckPerson[] => {
+  const nessie = new Set(scheduledEvents(schedule).map((event) => event.id))
+  const busy = new Map((week ?? []).map((person) => [person.userId, busyIntervalsOf({
+    events: person.events.filter((event) => !event.eventId && !nessie.has(event.id)), timeOff: [],
+  }, localDate)]))
+  return schedule.people.map((person) => ({ ...person, busy: busy.get(person.userId) ?? [] }))
+}
+
 /**
  * The plan's warnings, with what people's own calendars add. The schedule is
  * answered without asking a connected calendar, so clashes with one are worked
@@ -143,14 +155,8 @@ export const checksWithBusy = (
   schedule: CalendarSchedule, week: readonly TeamCalendarPerson[] | undefined,
 ): ScheduleCheck[] => {
   if (!week) return schedule.checks
-  const nessie = new Set(scheduledEvents(schedule).map((event) => event.id))
-  const busy = new Map(week.map((person) => [person.userId, busyIntervalsOf({
-    events: person.events.filter((event) => !event.eventId && !nessie.has(event.id)), timeOff: [],
-  }, localDate)]))
-  const found = scheduleChecks({
-    events: scheduledEvents(schedule),
-    people: schedule.people.map((person) => ({ ...person, busy: busy.get(person.userId) ?? [] })),
-  }).filter((check) => check.kind === 'busy')
+  const found = scheduleChecks({ events: scheduledEvents(schedule), people: peopleWithBusy(schedule, week) })
+    .filter((check) => check.kind === 'busy')
   return markRepeatedChecks([...schedule.checks, ...found], scheduledEvents(schedule))
 }
 

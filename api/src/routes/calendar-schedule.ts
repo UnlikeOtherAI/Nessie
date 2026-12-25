@@ -3,8 +3,8 @@ import {
   CalendarBookablePatchSchema, CalendarBookableSchema, CalendarBookableWriteSchema, CalendarCopySchema,
   CalendarCrewPatchSchema, CalendarCrewSchema, CalendarCrewWriteSchema, CalendarLinkedQuerySchema, CalendarLinkedSchema,
   CalendarPlacePatchSchema, CalendarPlaceSchema, CalendarPlaceWriteSchema, CalendarPublishSchema,
-  CalendarScheduleQuerySchema, CalendarScheduleSchema, NessieEventAnswerWriteSchema, NessieEventDetailSchema,
-  NessieEventProgressWriteSchema,
+  CalendarScheduleQuerySchema, CalendarScheduleSchema, CalendarTriedSchema, CalendarTrySchema,
+  NessieEventAnswerWriteSchema, NessieEventDetailSchema, NessieEventProgressWriteSchema,
 } from '@nessie/schemas'
 import type { ZodType, ZodTypeDef } from 'zod'
 
@@ -12,7 +12,7 @@ import { createApiResponse, parseInput } from '../lib/api.js'
 import { routeParams } from '../lib/request-input.js'
 import {
   answerForPerson, bookablesForPerson, copyForPerson, crewsForPerson, listLinkedForPerson, placesForPerson,
-  progressForPerson, publishForPerson, readEventForPerson, readScheduleForPerson, takePlaceForPerson,
+  progressForPerson, publishForPerson, readEventForPerson, readScheduleForPerson, takePlaceForPerson, tryPlanForPerson,
   type CalendarResourceService,
 } from '../services/calendar-schedule.js'
 import { calendarRouteKit } from './calendar-route-kit.js'
@@ -36,6 +36,18 @@ export const registerCalendarScheduleRoutes = (app: FastifyInstance, deps: Route
     if (!answered(reply, outcome)) return reply
     reply.header('cache-control', 'private, no-store')
     return createApiResponse(CalendarScheduleSchema.parse(outcome.value))
+  })
+
+  // What a shift or journey would run into, asked while it is being written. It saves nothing.
+  app.post('/api/v1/comms/calendar/schedule/try', async (request, reply) => {
+    const actorContext = person(request, reply)
+    if (!actorContext) return reply
+    const input = parseInput(CalendarTrySchema, request.body ?? {}, reply)
+    if (!input) return reply
+    const outcome = await tryPlanForPerson(deps, actorContext, input)
+    if (!answered(reply, outcome)) return reply
+    reply.header('cache-control', 'private, no-store')
+    return createApiResponse(CalendarTriedSchema.parse(outcome.value))
   })
 
   app.post('/api/v1/comms/calendar/schedule/publish', async (request, reply) => {

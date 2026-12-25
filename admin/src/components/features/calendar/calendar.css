@@ -8,6 +8,8 @@
   --cal-who: 160px;
   --cal-line: 34px;
   display: grid;
+  /* Never wider than the page: a strip that does not fit becomes a list to choose from. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
 }
@@ -81,7 +83,7 @@
 
 /* ── Dates and views ─────────────────────────────────────────────────── */
 .cal-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-.cal-dates, .cal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.cal-dates, .cal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 .cal-heading { min-width: 11ch; font-size: 15px; font-weight: 600; color: var(--tx); text-align: center; }
 .cal-arrow { padding-inline: 8px; }
 .cal[data-layout='single'] :is(.cal-dates, .cal-controls) { width: 100%; }
@@ -140,9 +142,8 @@
 .cal-todos { display: grid; gap: 6px; }
 .cal-todo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -150,12 +151,14 @@
   font-size: 13px;
 }
 .cal-todo[data-late] { border-left: 3px solid var(--danger); }
-.cal-todo[data-ask] { grid-template-columns: minmax(0, 1fr); border-left: 3px solid var(--accent); }
+.cal-todo[data-ask] { border-left: 3px solid var(--accent); }
 .cal-todo-grip { display: grid; gap: 1px; min-width: 0; color: var(--tx); text-decoration: none; }
 .cal-todo:not([data-ask]) .cal-todo-grip { cursor: grab; }
 .cal-todo .cal-title { overflow-wrap: anywhere; white-space: normal; }
 .cal-todo-open { font-size: 12px; }
-.cal-todo-actions { display: flex; gap: 8px; }
+.cal-todo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* The first of a ticket's actions has no edge of its own, so its words line up with the title. */
+.cal-todo:not([data-ask]) .cal-todo-actions { margin-left: -10px; }
 
 /* ── Days with hours down the side ───────────────────────────────────── */
 .cal-days {
@@ -195,7 +198,7 @@ button.cal-day-open, button.cal-day-head { cursor: pointer; }
 .cal-day-name { font-size: 12px; color: var(--tx2); }
 .cal-day-date { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cal-day-head[data-today] :is(.cal-day-name, .cal-day-date) { color: var(--accent); }
-.cal-day-free { min-height: 16px; font-size: 11px; color: var(--success-text); white-space: nowrap; }
+.cal-day-free { min-height: 16px; font-size: 11px; line-height: 1.3; color: var(--success-text); overflow-wrap: anywhere; }
 .cal-day-free[data-none] { color: var(--tx2); }
 
 .cal-whole { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 26px; padding: 3px; border-left: 1px solid var(--line); }
@@ -576,7 +579,7 @@ a.cal-check:hover { background: var(--warning-soft); }
 .cal-planned { display: grid; align-content: start; gap: 8px; min-width: 0; }
 .cal-planned-card { padding: 12px 16px; }
 .cal-planned-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.cal-planned-head .cal-plan-title { margin-right: auto; }
+.cal-planned-head > :first-child { margin-right: auto; }
 .cal-crew-name { display: inline-flex; align-items: center; gap: 8px; }
 .cal-crew-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cal-c, var(--tx3)); }
 .cal-planners-section { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -640,6 +643,7 @@ a.cal-check:hover { background: var(--warning-soft); }
 @media (pointer: coarse) {
   .cal-weekday, .cal-pick { min-height: 44px; }
   .cal-planbar-checks, .cal-plan-all { min-height: 44px; }
+  .cal button.cal-who-name { min-height: 44px; }
   .cal-todo-open { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {

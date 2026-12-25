@@ -17,6 +17,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { calendarEventPath } from '../calendar/calendar-address'
 import type { EventStart } from '../calendar/event-form'
+import { useCalendarWords } from '../calendar/useCalendarWords'
 import { useNow } from '../calendar/useCalendarPlan'
 import { AvailabilityGrid, type AvailabilityFormats, type TeamPerson } from './AvailabilityGrid'
 import {
@@ -144,8 +145,9 @@ export const TeamCalendarView = ({ onNew }: {
   const calendarLanes = useMemo(() => layoutCalendars(calendars, address.days, hours), [address.days, calendars, hours])
   const ownCalendar = calendars.find((calendar) => calendar.mine)
   const ownEvents = useMemo(() => new Set(ownCalendar?.events.map((event) => event.id) ?? []), [ownCalendar])
+  const words = useCalendarWords()
   const calendarName = useCallback((calendar: NessieCalendar) =>
-    (calendar.kind === 'person' ? t('nessie.kind.person') : calendar.name ?? ''), [t])
+    (calendar.kind === 'person' ? t('nessie.kind.person') : words.calendarName(calendar)), [t, words])
   const openRoute = useOpenRoute()
   const openEvent = (eventId: string) => { void openRoute(calendarEventPath(eventId)) }
   // One calendar, when the menu's row for it was pressed: its own lane, and the people its events name.
@@ -295,7 +297,7 @@ export const TeamCalendarView = ({ onNew }: {
             colours={colours}
             days={address.days}
             formats={formats.grid}
-            calendars={{ lanes: shownLanes, onAdd: addEvent }}
+            calendars={{ lanes: shownLanes, nameOf: calendarName, onAdd: addEvent }}
             // When everyone is free together is the overview's question, not one calendar's.
             free={focused ? undefined : { blocks: freeBlocks, checked: free.checked.length, total: people.length }}
             onOpenEvent={openEvent}

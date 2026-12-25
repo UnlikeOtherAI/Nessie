@@ -14,7 +14,7 @@ func calendarReason(_ error: Error, loading: Bool = false) -> String {
 }
 
 func calendarName(_ calendar: ChatValue) -> String {
-  calendar["kind"].text == "person" ? calendarText("nessie.kind.person") : calendar.label
+  calendar["kind"].text == "person" ? calendarText("nessie.kind.person") : planCalendarName(calendar)
 }
 
 func calendarPerson(_ person: ChatValue) -> String {

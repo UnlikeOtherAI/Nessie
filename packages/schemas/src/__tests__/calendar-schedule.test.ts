@@ -5,7 +5,7 @@ import { CalendarRepeatSchema, repeatDates, type CalendarRepeat } from '../calen
 import { calendarRecordKey, CalendarScheduleQuerySchema, parseCalendarRecordKey } from '../calendar-schedule.js'
 import type { NessieCalendarEvent } from '../nessie-calendar.js'
 import {
-  markRepeatedChecks, openPlaces, plannedTime, scheduleChecks, type ScheduleCheckPerson,
+  candidateChecks, markRepeatedChecks, openPlaces, plannedTime, scheduleChecks, type ScheduleCheckPerson,
 } from '../schedule-checks.js'
 
 /** Repeats and the checks of a plan, from facts alone (docs/standards/nessie-calendars.md). */
@@ -83,6 +83,21 @@ test('a clash is one thing to put right, however many shifts and journeys carry 
   // Two people in one clash are two things to put right.
   const both = [shift, other].map((entry) => ({ ...entry, attendees: [JANA, PETR] }))
   assert.equal(markRepeatedChecks(scheduleChecks({ events: both, people }), both).filter((check) => !check.repeats).length, 2)
+})
+
+test('what is being written is checked as if it were planned, and never against itself', () => {
+  const now = event('shift', at(23, 8), at(23, 16), { attendees: [JANA, PETR], headcount: 5,
+    answers: [{ userId: PETR, answer: 'declined' }] })
+  const there = event('there', at(23, 7), at(23, 8), { kind: 'journey', shiftId: 'shift', leg: 'there', attendees: [JANA, PETR] })
+  const other = event('other', at(23, 17), at(23, 20))
+  const plan = { events: [now, there, other], people }
+  const said = (candidate: NessieCalendarEvent) =>
+    candidateChecks(candidate, plan).map((check) => [check.kind, check.userId, check.otherEventId ?? null])
+  // Moved over its own journey it clashes with nothing; who is missing is in the form already.
+  const { answers: _, ...form } = now
+  assert.deepEqual(said({ ...form, start: at(23, 7) }), [['declined', PETR, null]], 'and what people said still counts')
+  assert.deepEqual(said({ ...form, attendees: [JANA], end: at(23, 18) }), [['double_booked', JANA, 'other']])
+  assert.deepEqual(said(event('new', at(23, 19), at(23, 21))), [['double_booked', JANA, 'other']], 'nor does it have to exist')
 })
 
 test('away, busy elsewhere and outside working hours are told apart', () => {

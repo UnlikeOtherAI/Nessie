@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
-  markRepeatedChecks, scheduleChecks, type CalendarSchedule, type NessieCalendarEvent, type NessieEventDetail,
-  type NessieEventKind, type NessieEventScope, type ScheduleCheck,
+  candidateChecks, type CalendarSchedule, type NessieCalendarEvent, type NessieEventDetail, type NessieEventKind,
+  type NessieEventScope, type ScheduleCheck,
 } from '@nessie/schemas'
 
 import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
@@ -13,7 +13,7 @@ import {
   formOf, kindsFor, newForm, nothingChanged, patchOf, spanOf, writeOf,
   type EventForm, type EventStart, type FormProblem,
 } from './event-form'
-import { checksWithBusy, scheduledEvents } from './shift-rows'
+import { peopleWithBusy, scheduledEvents } from './shift-rows'
 
 /** The event the form describes, as the plan's checks read one: enough of it to be checked, and nothing more. */
 const CANDIDATE = 'candidate'
@@ -73,16 +73,10 @@ export const useEventForm = ({ teamId, start, detail }: {
   const checks = useMemo((): ScheduleCheck[] => {
     const candidate = around && !personal ? candidateOf(form, id, around) : null
     if (!around || !candidate || !(form.kind === 'shift' || form.kind === 'journey')) return []
-    // The shift's own journeys move with it, so they are not something it clashes with.
-    const others = scheduledEvents(around).filter((event) => event.id !== id && event.shiftId !== id)
-    const events = [...others, candidate]
-    const plan = { ...around, mine: [], calendars: [{ ...around.calendars[0]!, events }] }
-    const found = scheduleChecks({ events, people: around.people, bookables: around.bookables, travel: around.travel })
-    const busy = around.calendars.length > 0 ? checksWithBusy({ ...plan, checks: [] }, week.data?.people) : []
-    // Who is still missing is on the form already, and a journey is offered under Travel.
-    const about = [...found, ...busy].filter((check) =>
-      check.eventId === id && check.kind !== 'short' && check.kind !== 'no_journey')
-    return markRepeatedChecks(about, events).filter((check) => !check.repeats)
+    return candidateChecks(candidate, {
+      events: scheduledEvents(around), people: peopleWithBusy(around, week.data?.people),
+      bookables: around.bookables, travel: around.travel,
+    })
   }, [around, form, id, personal, week.data])
 
   const set = (next: Partial<EventForm>) => { setProblem(null); setForm((current) => ({ ...current, ...next })) }

@@ -2,14 +2,14 @@ import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type {
   AuthorizedActionContext, CalendarBookable, CalendarBookablePatch, CalendarBookableWrite, CalendarCopy, CalendarCrew,
   CalendarCrewPatch, CalendarCrewWrite, CalendarLinked, CalendarLinkedQuery, CalendarPlace, CalendarPlacePatch,
-  CalendarPlaceWrite, CalendarPublish, CalendarPublished, CalendarSchedule, NessieEventAnswerWrite, NessieEventDetail,
-  NessieEventProgressWrite,
+  CalendarPlaceWrite, CalendarPublish, CalendarPublished, CalendarSchedule, CalendarTried, CalendarTry,
+  NessieEventAnswerWrite, NessieEventDetail, NessieEventProgressWrite,
 } from '@nessie/schemas'
 import {
   answerNessieEvent, copyCalendarRange, createCalendarBookable, createCalendarCrew, createCalendarPlace,
   listLinkedNessieEvents, patchCalendarBookable, patchCalendarCrew, patchCalendarPlace, progressNessieEvent,
   publishCalendarDrafts, readCalendarSchedule, readNessieEventDetail, removeCalendarBookable, removeCalendarCrew,
-  removeCalendarPlace, takeNessieEventPlace,
+  removeCalendarPlace, takeNessieEventPlace, tryCalendarPlan,
 } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
@@ -32,6 +32,11 @@ export const readScheduleForPerson = (
   deps: CalendarScheduleServiceDeps, actorContext: Actor, range: { from: string; to: string },
 ): Outcome<CalendarSchedule> => asCalendarPerson(actorContext, (viewer) => readCalendarSchedule(
   domainDeps(deps), { actorContext, viewer, from: new Date(range.from), to: new Date(range.to) }))
+
+export const tryPlanForPerson = (
+  deps: CalendarScheduleServiceDeps, actorContext: Actor, input: CalendarTry,
+): Outcome<CalendarTried> => asCalendarPerson(actorContext, (viewer) =>
+  tryCalendarPlan(domainDeps(deps), { actorContext, viewer }, input))
 
 export const readEventForPerson = (
   deps: CalendarScheduleServiceDeps, actorContext: Actor, eventId: string,

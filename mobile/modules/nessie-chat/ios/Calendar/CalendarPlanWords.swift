@@ -34,7 +34,9 @@ func planNames(_ event: ChatValue, _ people: [ChatValue], reader: String) -> Str
 
 func planCalendarName(_ calendar: ChatValue) -> String {
   if calendar["kind"].text == "person" { return planText("calendar.mine") }
-  return calendar["schedule"].yes ? planText("calendar.schedule") : calendar["name"].text
+  // The calendar for shifts is named by what it is until somebody names it.
+  let name = calendar["name"].text
+  return name.isEmpty && calendar["schedule"].yes ? planText("calendar.schedule") : name
 }
 
 /// Dates, times and lengths as the calendar writes them, in the reader's language.

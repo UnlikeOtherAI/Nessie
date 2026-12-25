@@ -12,7 +12,7 @@ import type { CalendarWords } from './useCalendarWords'
  * A row says everything the other views leave to a press, so the list is the
  * view that hides nothing.
  */
-export const EntryRow = ({ entry, day, people, words, warning, open, onOpen, action }: {
+export const EntryRow = ({ entry, day, people, words, warning, open, known, onOpen, action }: {
   entry: PlanEntry
   /** The day it is listed under; absent in a list with no days. */
   day?: Date | undefined
@@ -21,15 +21,20 @@ export const EntryRow = ({ entry, day, people, words, warning, open, onOpen, act
   warning?: string | undefined
   /** People it still needs, as a sentence. */
   open?: string | undefined
+  /** What the page it is listed on is about, by id: a row does not say that again. */
+  known?: ReadonlySet<string> | undefined
   onOpen: (entry: PlanEntry, anchor: HTMLElement) => void
   action?: ReactNode
 }) => {
   const { t } = words
   const { event } = entry
   const whole = spansDay(entry)
-  const about = [entry.where, event?.project?.name,
-    event?.task && event.task.title !== entry.title ? event.task.title : undefined,
-    event?.crew?.name, ...event?.bookables?.map((bookable) => bookable.name) ?? []].filter(Boolean)
+  const nameOf = (thing: { id: string; name: string } | undefined) =>
+    (thing && !known?.has(thing.id) ? thing.name : undefined)
+  const ticket = event?.task && { id: event.task.id, name: event.task.title }
+  const about = [event?.place ? nameOf(event.place) : entry.where, nameOf(event?.project),
+    ticket?.name !== entry.title ? nameOf(ticket) : undefined,
+    nameOf(event?.crew), ...event?.bookables?.map(nameOf) ?? []].filter(Boolean)
   return (
     <li className="cal-row" {...entryLook(entry, event?.crew?.colour)}>
       <button className="cal-row-press" onClick={(press) => onOpen(entry, press.currentTarget)} type="button">

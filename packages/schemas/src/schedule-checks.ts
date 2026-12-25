@@ -254,6 +254,25 @@ export const markRepeatedChecks = (
   return checks.map((check, index) => (first.get(keys[index]!)!.index === index ? check : { ...check, repeats: true }))
 }
 
+/**
+ * What planning `candidate` would run into, before it is saved: `events` is
+ * the plan around it, with the event as it is now when it is being changed.
+ * Its own journeys move with it, so it does not clash with them. Who is still
+ * missing is in the form already, and a journey is offered beside it.
+ */
+export const candidateChecks = (
+  candidate: NessieCalendarEvent, plan: Parameters<typeof scheduleChecks>[0],
+): ScheduleCheck[] => {
+  const answers = plan.events.find((event) => event.id === candidate.id)?.answers
+  const events = [
+    ...plan.events.filter((event) => event.id !== candidate.id && event.shiftId !== candidate.id),
+    { ...candidate, ...(answers ? { answers } : {}) },
+  ]
+  const about = scheduleChecks({ ...plan, events }).filter((check) =>
+    check.eventId === candidate.id && check.kind !== 'short' && check.kind !== 'no_journey')
+  return markRepeatedChecks(about, events).filter((check) => !check.repeats)
+}
+
 export type PlannedTime = {
   userId: string
   /** Shifts, less their breaks. */

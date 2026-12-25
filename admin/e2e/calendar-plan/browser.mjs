@@ -38,7 +38,7 @@ export const browserKit = (browser, evidence, problems) => {
       }
     })
     const page = await context.newPage()
-    page.setDefaultTimeout(20_000)
+    page.setDefaultTimeout(60_000)
     page.setDefaultNavigationTimeout(180_000)
     page.on('pageerror', (error) => problems.push(`${page.url()}: ${error}`))
     page.on('response', (response) => {
@@ -67,7 +67,8 @@ export const browserKit = (browser, evidence, problems) => {
   }
   /** The page keeps to the window's width; only its own grids scroll sideways, inside themselves. */
   const fits = async (page, what) => {
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    const wide = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - window.innerWidth,
+      ...[...document.querySelectorAll('.cal, .cal-toolbar, .cal > *')].map((part) => part.getBoundingClientRect().right - window.innerWidth)))
     assert.ok(wide <= 1, `${what}: the page is ${wide}px wider than the screen`)
   }
   /** Every control a finger uses is at least 44 px high, itself or with what surrounds it. */

@@ -52,7 +52,9 @@ export const useCalendarWords = () => {
         : view === 'month' ? month.format(shown)
           : t('between', { start: short.format(days[0]!), end: short.format(days[days.length - 1]!) })),
       calendarName: (calendar: Pick<NessieCalendar, 'kind' | 'name'> & { schedule?: boolean | undefined }): string =>
-        (calendar.kind === 'person' ? t('calendar.mine') : calendar.schedule ? t('calendar.schedule') : calendar.name ?? ''),
+        (calendar.kind === 'person' ? t('calendar.mine')
+          // The calendar for shifts is named by what it is until somebody names it.
+          : calendar.name || (calendar.schedule ? t('calendar.schedule') : '')),
       dueDate: (value: string): string => day.format(localDate(value)),
     }
   }, [locale, t])

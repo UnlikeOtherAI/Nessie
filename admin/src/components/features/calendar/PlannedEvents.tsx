@@ -6,6 +6,7 @@ import { useLinkedEvents, usePlanningSetup, type LinkedThing } from '../../../fa
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useSectionFeatures } from '../../../providers/useSectionFeatures'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { TabBar } from '../../primitives/TabBar'
 import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { CalendarProblem } from './CalendarProblem'
@@ -34,11 +35,12 @@ type PlannedEventsProps = {
   thing: LinkedThing
   /** What an event planned from here already knows. */
   start: Partial<EventStart>
-  heading?: string | undefined
+  /** The project whose page this is on, for a thing that belongs to one: rows leave its name out. */
+  within?: string | null | undefined
   className?: string | undefined
 }
 
-const Planned = ({ thing, start, heading, className = '' }: PlannedEventsProps) => {
+const Planned = ({ thing, start, within, className = '' }: PlannedEventsProps) => {
   const { t } = useTranslation('calendarPlan')
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? null
@@ -50,6 +52,7 @@ const Planned = ({ thing, start, heading, className = '' }: PlannedEventsProps) 
   const linked = useLinkedEvents(teamId, { ...thing, when })
   const setup = usePlanningSetup(teamId)
   const [creating, setCreating] = useState<EventStart | null>(null)
+  const known = new Set([...Object.values(thing), ...(within ? [within] : [])])
 
   // Somebody who does not plan the team's shifts can still set aside time of
   // their own for a project, a ticket or a customer.
@@ -62,9 +65,9 @@ const Planned = ({ thing, start, heading, className = '' }: PlannedEventsProps) 
     })
   }
   return (
-    <section aria-label={heading ?? t('planned.title')} className={`cal cal-planned ${className}`}>
+    <section aria-label={t('planned.title')} className={`cal cal-planned ${className}`}>
       <div className="cal-planned-head">
-        <h2 className="cal-plan-title">{heading ?? t('planned.title')}</h2>
+        <SectionLabel as="h2" size="sm">{t('planned.title')}</SectionLabel>
         <TabBar ariaLabel={t('planned.when')} collapse="never" items={WHEN.map((value) => ({ label: t(`planned.${value}`), value }))}
           onChange={setWhen} role="radiogroup" value={when} />
         {kind ? (
@@ -75,7 +78,7 @@ const Planned = ({ thing, start, heading, className = '' }: PlannedEventsProps) 
         {linked.events.length === 0 ? <p className="cal-empty">{t(`planned.none.${when}`)}</p> : (
           <ul className="cal-rows">
             {linked.events.map((event) => (
-              <EntryRow entry={entryOfEvent(event, { userId, canChange: false, now })} key={event.id}
+              <EntryRow entry={entryOfEvent(event, { userId, canChange: false, now })} key={event.id} known={known}
                 onOpen={(entry) => { if (entry.to) void openRoute(entry.to) }} people={linked.people} words={words} />
             ))}
           </ul>

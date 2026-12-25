@@ -1,8 +1,8 @@
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import {
-  markRepeatedChecks, scheduleChecks, zonedClockOf, zonedDaysBetween,
+  candidateChecks, markRepeatedChecks, scheduleChecks, zonedClockOf, zonedDaysBetween,
   type AuthorizedActionContext, type CalendarCopy, type CalendarPublish, type CalendarSchedule,
-  type CalendarSchedulePerson, type CalendarTravelTime, type NessieCalendarEvent,
+  type CalendarSchedulePerson, type CalendarTravelTime, type CalendarTried, type CalendarTry, type NessieCalendarEvent,
 } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
@@ -130,6 +130,33 @@ export const readCalendarSchedule = async (
     checks: markRepeatedChecks(scheduleChecks({ events, people, bookables: resources.bookables, travel })
       .filter((check) => shown.has(check.eventId)), events),
   }
+}
+
+/**
+ * What a shift or journey would run into if it were planned as `plan` says,
+ * from what this reader may see. Nothing is saved. People's own connected
+ * calendars are not asked, as for the schedule itself.
+ */
+export const tryCalendarPlan = async (
+  deps: CalendarScheduleDeps, input: { actorContext: AuthorizedActionContext; viewer: NessieCalendarViewer },
+  plan: CalendarTry,
+): Promise<CalendarTried> => {
+  const around = await readCalendarSchedule(deps, {
+    ...input,
+    from: new Date(Date.parse(plan.start) - CHECK_MARGIN_MS), to: new Date(Date.parse(plan.end) + CHECK_MARGIN_MS),
+  })
+  const events = [...around.calendars.flatMap((calendar) => calendar.events), ...around.mine]
+  const place = around.places.find((entry) => entry.id === plan.placeId)
+  const checks = candidateChecks({
+    id: plan.eventId ?? 'new', calendarId: around.scheduleCalendarId ?? 'schedule', title: '', away: false,
+    kind: plan.kind, start: plan.start, end: plan.end, allDay: plan.allDay, everyone: plan.everyone,
+    attendees: plan.everyone ? [] : plan.attendees,
+    ...(place ? { place: { id: place.id, name: place.name, address: place.address } } : {}),
+    bookables: around.bookables.filter((entry) => plan.bookableIds.includes(entry.id))
+      .map(({ id, name, kind }) => ({ id, name, kind })),
+  }, { events, people: around.people, bookables: around.bookables, travel: around.travel })
+  const named = new Set(checks.map((check) => check.otherEventId))
+  return { checks, events: events.filter((event) => named.has(event.id)) }
 }
 
 /** The calendars of the team this person may change, as the ids a range write is held to. */

@@ -12,7 +12,7 @@ import works.nessie.ui.*
 internal const val CALENDARS = "/api/v1/comms/calendars"
 internal fun PageSession.cal(key: String) = copy.text("ClientsCalendar", key)
 internal fun PageSession.calendarName(calendar: JSONObject) =
-    if (calendar.text("kind") == "person") cal("nessie.kind.person") else calendar.text("name")
+    if (calendar.text("kind") == "person") cal("nessie.kind.person") else planCalendarName(calendar)
 
 private fun dayFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
 

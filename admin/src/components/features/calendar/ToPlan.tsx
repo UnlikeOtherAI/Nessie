@@ -33,9 +33,11 @@ const Ticket = ({ ticket, late, words, onPlan }: {
             {t(late ? 'plan.wasDue' : 'plan.dueOn', { day: words.dueDate(ticket.dueDate) })}</span>
         ) : null}
       </span>
-      {path ? <Link className="cal-todo-open" to={path}>{t('open')}</Link> : null}
-      <button aria-label={t('plan.planTicket', { title })} className="admin-button admin-button-compact" onClick={() => onPlan(ticket)}
-        type="button">{t('plan.plan')}</button>
+      <span className="cal-todo-actions">
+        <button aria-label={t('plan.planTicket', { title })} className="admin-button admin-button-compact"
+          onClick={() => onPlan(ticket)} type="button">{t('plan.plan')}</button>
+        {path ? <Link className="cal-todo-open" to={path}>{t('open')}</Link> : null}
+      </span>
     </li>
   )
 }

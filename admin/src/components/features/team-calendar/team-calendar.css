@@ -414,11 +414,6 @@
 .tcal[data-layout='single'] .tcal-controls > * { min-width: 0; }
 .tcal[data-layout='single'] .tcal-controls .admin-button { justify-content: center; width: 100%; min-height: 40px; }
 
-/* The reader's own hours fit a phone: the day, then its two times. */
-.tcal[data-layout='single'] .tcal-yours { padding: 12px; }
-.tcal[data-layout='single'] .weekly-hours-day { grid-template-columns: minmax(0, 1fr) auto; }
-.tcal[data-layout='single'] .weekly-hours-time { width: 6.6em; }
-
 /* Scheduling a meeting. */
 .tcal-created {
   margin: 0;

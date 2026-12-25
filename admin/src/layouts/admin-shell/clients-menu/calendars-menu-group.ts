@@ -11,7 +11,7 @@ export const CALENDAR_PATH = '/calendar'
  */
 export type ClientsMenuCalendars = {
   accounts: readonly { id: string; account: string }[]
-  calendars: readonly { id: string; name: string | null }[]
+  calendars: readonly { id: string; name: string | null; schedule?: boolean | undefined }[]
   labels: { mine: string; shifts: string; team: string; title: string; unnamed: string }
   readerId: string | null
 }
@@ -27,6 +27,7 @@ const calendarPath = (query?: Record<string, string>): string =>
  * shifts, then each of the reader's own accounts and each calendar kept in
  * Nessie they may read. An account opens the reader's own week; a calendar
  * narrows the team's to it, a week at a time (docs/standards/team-calendar.md).
+ * The calendar the shifts are on is the Shifts row, so it is not listed again.
  */
 export const calendarsMenuGroup = (
   { accounts, calendars, labels, readerId }: ClientsMenuCalendars, pathname: string, search: string,
@@ -51,7 +52,7 @@ export const calendarsMenuGroup = (
         ...accounts.map((held) => row(`calendar-account-${held.id}`, held.account,
           calendarPath({ tab: 'team', account: held.id, view: 'week', ...(readerId ? { people: readerId } : {}) }),
           account === held.id)),
-        ...calendars.map((held) => row(`calendar-${held.id}`, held.name ?? labels.unnamed,
+        ...calendars.filter((held) => !held.schedule).map((held) => row(`calendar-${held.id}`, held.name ?? labels.unnamed,
           calendarPath({ tab: 'team', calendar: held.id, view: 'week' }), calendar === held.id)),
       ],
       status: 'ready',

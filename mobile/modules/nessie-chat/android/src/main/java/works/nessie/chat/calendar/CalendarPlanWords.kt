@@ -30,8 +30,8 @@ internal fun PageSession.planName(person: JSONObject?): String = when {
 
 internal fun PageSession.planCalendarName(calendar: JSONObject): String = when {
     calendar.text("kind") == "person" -> plan("calendar.mine")
-    calendar.optBoolean("schedule") -> plan("calendar.schedule")
-    else -> calendar.text("name")
+    // The calendar for shifts is named by what it is until somebody names it.
+    else -> calendar.text("name").ifEmpty { if (calendar.optBoolean("schedule")) plan("calendar.schedule") else "" }
 }
 
 private fun dayStamp() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }

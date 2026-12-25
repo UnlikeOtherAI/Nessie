@@ -227,8 +227,10 @@ their selected team. They are called by:
   is asked to answer it.
 - **The plan's routes** (`api/src/routes/calendar-schedule.ts`):
   `GET /api/v1/comms/calendar/schedule?from&to` reads what Shifts and Mine draw in one
-  answer (at most 42 days, and no provider is asked), `POST …/schedule/publish` and
-  `…/schedule/copy`, `POST`, `PATCH` and `DELETE` on `…/calendar/crews`, `/places` and
+  answer (at most 42 days, and no provider is asked), `POST …/schedule/try` says what a
+  shift or journey would run into and saves nothing (the apps ask it while one is being
+  written; the web dialog works it out itself with the same `candidateChecks`),
+  `POST …/schedule/publish` and `…/schedule/copy`, `POST`, `PATCH` and `DELETE` on `…/calendar/crews`, `/places` and
   `/bookables`, and `GET …/calendar/linked`, which lists what is planned for exactly one
   project, ticket, customer, place, crew, bookable or person.
 - **Paired agents** (`calendar_read`, `calendar_write`):

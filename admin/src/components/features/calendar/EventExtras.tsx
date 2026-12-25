@@ -31,7 +31,8 @@ export const PlaceField = ({ id, label, places, placeId, location, onChange }: {
         </Select>
       ) : null}
       {placeId ? null : (
-        <Input aria-label={label} autoComplete="off" onChange={(event) => onChange({ placeId: '', location: event.target.value })}
+        <Input aria-label={label} autoComplete="off" id={places.length > 0 ? `${id}-written` : id}
+          onChange={(event) => onChange({ placeId: '', location: event.target.value })}
           placeholder={t('place.write')} value={location} />
       )}
     </FormField>

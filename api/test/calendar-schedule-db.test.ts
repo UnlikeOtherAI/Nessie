@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type {
-  CalendarBookable, CalendarCrew, CalendarLinked, CalendarPlace, NessieCalendar, NessieCalendarEvent, TeamCalendarWeek,
+  CalendarBookable, CalendarCrew, CalendarLinked, CalendarPlace, CalendarTried, NessieCalendar, NessieCalendarEvent,
+  TeamCalendarWeek,
 } from '@nessie/schemas'
 
 import { at, calendarTeam, dayAfter, MONDAY } from './calendar-schedule-support.js'
@@ -212,6 +213,28 @@ dbTest('a crew brings its people and vehicles, and its shifts follow it', async 
   assert.equal((await team.call('DELETE', `/api/v1/comms/calendar/crews/${crew.id}`)).status, 200)
   const kept = await team.detail(made.id)
   assert.deepEqual([kept.event.crew, kept.event.attendees.length], [undefined, 2], 'the shift outlives its crew')
+})
+
+dbTest('what a shift would run into is said before it is saved, from what its writer may see', async (t) => {
+  const team = await calendarTeam(t)
+  const { users } = team
+  const ask = async (body: Record<string, unknown>) =>
+    team.call<CalendarTried>('POST', '/api/v1/comms/calendar/schedule/try', body)
+  team.as('jana')
+  const roof = await team.plan({ draft: true, attendees: [users.petr, users.eva] })
+  const boiler = { kind: 'shift', start: at('14:00'), end: at('18:00'), attendees: [users.petr] }
+  const said = await ask(boiler)
+  assert.equal(said.status, 200, said.message)
+  assert.deepEqual(said.data.checks, [{ kind: 'double_booked', eventId: 'new', userId: users.petr, otherEventId: roof.id }])
+  assert.deepEqual(said.data.events.map((event) => event.title), ['Roof install'], 'with what it clashes with, to name it')
+  assert.deepEqual((await ask({ ...boiler, start: at('15:00') })).data, { checks: [], events: [] })
+  assert.deepEqual((await ask({ ...boiler, eventId: roof.id })).data.checks, [], 'a shift does not clash with itself')
+  assert.equal(team.eventsIn(await team.schedule()).length, 1, 'asking saves nothing')
+  assert.equal((await ask({ ...boiler, end: at('13:00') })).status, 400)
+
+  await team.call('PATCH', `/api/v1/comms/calendars/${roof.calendarId}`, { planners: { only: true, userIds: [users.jana] } })
+  team.as('eva')
+  assert.deepEqual((await ask(boiler)).data.checks, [], 'a draft is not hinted at to somebody who cannot see it')
 })
 
 dbTest('people answer, start and take open places for themselves', async (t) => {

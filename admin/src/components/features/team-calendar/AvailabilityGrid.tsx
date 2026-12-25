@@ -69,6 +69,7 @@ export const AvailabilityGrid = ({
   /** The team's and projects' calendars kept in Nessie, drawn above the people in the same lanes. */
   calendars?: {
     lanes: readonly CalendarLane[]
+    nameOf: (calendar: NessieCalendar) => string
     onAdd: (calendar: NessieCalendar) => void
   }
   /** The reader's own events kept in Nessie, by id: on their own row a block is one of these. */
@@ -161,7 +162,7 @@ export const AvailabilityGrid = ({
       when: timesOf(new Date(event.start), new Date(event.end), event.allDay),
       ...(event.location ? { where: event.location } : {}),
       ...whereOf(event.location, /^https?:\/\//iu.test(event.location?.trim() ?? '')),
-      owner: calendar.name ?? '',
+      owner: calendars?.nameOf(calendar) ?? '',
       people: event.attendees.flatMap((userId) => {
         const known = byId.get(userId)
         return known ? [teammate(known)] : []
@@ -250,7 +251,7 @@ export const AvailabilityGrid = ({
 
       {calendars ? (
         <CalendarLanes bind={(calendar, event) => cards.handlers(() => cardOfCalendarEvent(calendar, event))}
-          lanes={calendars.lanes} onAdd={calendars.onAdd} />
+          lanes={calendars.lanes} nameOf={calendars.nameOf} onAdd={calendars.onAdd} />
       ) : null}
 
       {rows.map((row) => {

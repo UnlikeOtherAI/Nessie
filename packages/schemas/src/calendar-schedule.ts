@@ -121,6 +121,27 @@ export const CalendarScheduleSchema = z.object({
 }).strict()
 export type CalendarSchedule = z.infer<typeof CalendarScheduleSchema>
 
+/** Work as somebody is writing it down: enough of it to say what it would run into. Nothing is saved. */
+export const CalendarTrySchema = z.object({
+  /** The event being changed; left out for a new one. */
+  eventId: id.optional(),
+  kind: z.enum(['shift', 'journey']),
+  start: instant,
+  end: instant,
+  allDay: z.boolean().default(false),
+  everyone: z.boolean().default(false),
+  attendees: z.array(id).max(NESSIE_EVENT_MAX_ATTENDEES).default([]),
+  placeId: id.nullable().default(null),
+  bookableIds: z.array(id).max(NESSIE_EVENT_MAX_BOOKABLES).default([]),
+}).strict().superRefine(({ start, end }, context) => rangeIsSound({ from: start, to: end }, context))
+export type CalendarTry = z.infer<typeof CalendarTrySchema>
+export const CalendarTriedSchema = z.object({
+  checks: z.array(ScheduleCheckSchema),
+  /** The events the checks name, for what they are called and when they are. */
+  events: z.array(NessieCalendarEventSchema),
+}).strict()
+export type CalendarTried = z.infer<typeof CalendarTriedSchema>
+
 /** Publish what is a draft: everything in a range, or the events named. */
 export const CalendarPublishSchema = z.union([
   z.object({ from: instant, to: instant }).strict().superRefine(rangeIsSound),
