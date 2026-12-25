@@ -41,8 +41,19 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
     ['too little rest', 'Priya Nair: only 7 h of rest'], ['a place short', '1 more person needed.'],
   ]) assert.ok(said.some((line) => line.includes(words)), `${what} is said: ${JSON.stringify(said)}`)
   await kit.shot(page, '1280-shifts-checks')
-  await checksButton.click()
-  check('1280 px: double bookings, declines, short rest and open places are listed, each a way to its shift')
+  check('1280 px: double bookings, declines, short rest and open places are listed')
+
+  // Each is a way to its shift, whose own page names what it clashes with, a day earlier here, and leads there.
+  const tired = page.locator('.cal-checks').getByRole('link', { name: 'Priya Nair: only 7 h of rest since “Seal the floor”' })
+  await tired.click()
+  await page.waitForURL(new RegExp(`/calendar/events/${events.early.id}`, 'u'))
+  await page.locator('.cal-facts').waitFor()
+  await tired.click()
+  await page.waitForURL(new RegExp(`/calendar/events/${events.late.id}`, 'u'))
+  await page.getByRole('heading', { name: 'Seal the floor' }).first().waitFor()
+  check('1280 px: a warning opens its shift, and there the shift it clashes with')
+  await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
+  await page.locator('.cal-board .cal-shift').first().waitFor()
 
   // The same week by crew, project, place and vehicle.
   await by(en.rows.by.crew)
@@ -166,14 +177,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   assert.equal((await bells(people.tom.id))[0].metadata.reason, 'changed')
   check('1280 px: a whole repeat is moved at once, its journeys with it, and its people are told')
 
-  // A shift's own page names what it clashes with, a day earlier here, and leads to it.
-  await kit.goto(page, `/calendar/events/${events.early.id}`)
-  await page.locator('.cal-checks').getByRole('link', { name: 'Priya Nair: only 7 h of rest since “Seal the floor”' }).click()
-  await page.waitForURL(new RegExp(`/calendar/events/${events.late.id}`, 'u'))
-  await page.getByRole('heading', { name: 'Seal the floor' }).first().waitFor()
-  check('1280 px: a warning on a shift’s own page opens what it clashes with')
-
   // Removing asks first, and says who is told.
+  await kit.goto(page, `/calendar/events/${events.late.id}`)
   await page.locator('.cal-facts').waitFor()
   const removeAction = page.getByRole('button', { name: en.edit.remove, exact: true })
   if (await removeAction.count() === 0) await page.getByRole('button', { name: /more/iu }).last().click()
