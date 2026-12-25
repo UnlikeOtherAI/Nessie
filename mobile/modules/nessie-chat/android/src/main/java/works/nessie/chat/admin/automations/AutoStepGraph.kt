@@ -240,8 +240,7 @@ private class AutoStepReader(
 
 /** A workflow somebody has started and not created yet, kept on this phone for its own person and team. */
 internal class AutoStepDraft(context: Context, session: AdminSession) {
-    private val store =
-        context.applicationContext.getSharedPreferences("nessie-workflow-designer", Context.MODE_PRIVATE)
+    private val store = PersonStore.preferences(context, PersonPreferences.WorkflowDrafts)
     private val key = listOf("draft", session.page.route.origin, session.viewer.userId, session.viewer.organizationId,
         session.viewer.teamId).joinToString(":")
 

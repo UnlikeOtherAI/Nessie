@@ -94,7 +94,7 @@ internal fun agentTemplateChanges(live: JSONObject?, draft: JSONObject): List<Ag
         for (checklist in agent.rows("checklists")) {
             val earlier = before.rows("checklists").firstOrNull { it.text("name") == checklist.text("name") }
             if (earlier != null) {
-                text(
+                changed(
                     name, "checklist", checklist.text("name"), agentTemplateChecklist(earlier),
                     agentTemplateChecklist(checklist),
                 )

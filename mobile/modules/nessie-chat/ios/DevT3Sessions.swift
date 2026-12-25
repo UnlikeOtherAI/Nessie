@@ -78,7 +78,7 @@ struct DevCatalog: View {
       }
       .pickerStyle(.segmented)
       .onChange(of: filter) { _, next in
-        guard api.isAdminPage, next != (ChatPath.query(api.path, "source") ?? "all") else { return }
+        guard api.isAdminPage, machine == nil, next != (ChatPath.query(api.path, "source") ?? "all") else { return }
         navigate(next == "all" ? "/admin/computers/sessions" : "/admin/computers/sessions?source=" + next)
       }
       .onAppear {

@@ -8,13 +8,10 @@ struct DevPage: View {
   let path: String
   let action: ChatAction
   @State private var visible = false
-  @State private var catalogRevision = 0
 
   var body: some View {
     Group {
-      if api.isAdminPage, let view = api.adminScreen?.screen.sessionView {
-        adminSessions(view).navigationBarTitleDisplayMode(.inline)
-      } else if let route = DevRoute(path: path) {
+      if let route = DevRoute(path: path) {
         page(route).navigationBarTitleDisplayMode(.inline)
       } else {
         ClientsUnavailableView()
@@ -34,22 +31,6 @@ struct DevPage: View {
   private func navigate(_ path: String) {
     guard api.isActive, path.hasPrefix("/"), !path.hasPrefix("//") else { return }
     action("navigate", path)
-  }
-
-  @ViewBuilder private func adminSessions(_ view: AdminSnapshot.SessionView) -> some View {
-    let parts = ChatPath.parts(path)
-    if view == .catalog && parts == ["admin", "computers", "sessions"] {
-      NativeAdminPage(api: api, action: action) {
-        DevCatalog(api: api, machine: nil, revision: catalogRevision, navigate: navigate)
-      }
-      .refreshable { catalogRevision += 1 }
-    } else if view == .detail, parts.count == 5, parts[0] == "admin", parts[1] == "computers",
-      parts[3] == "sessions", let machine = parts[2].removingPercentEncoding,
-      let identifier = parts[4].removingPercentEncoding {
-      session(machine, identifier, source: ChatPath.query(path, "source"))
-    } else {
-      ClientsUnavailableView()
-    }
   }
 
   @ViewBuilder private func session(_ machine: String, _ identifier: String, source: String?) -> some View {

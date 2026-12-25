@@ -1,6 +1,5 @@
 package works.nessie.chat
 
-import android.content.Context
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import java.util.UUID
@@ -120,8 +119,8 @@ private fun Recruit(session: AdminSession, agentId: String) {
 @Composable
 private fun RecruitReady(session: AdminSession, agentId: String, channel: String) {
     val context = LocalContext.current
-    val store = remember { context.getSharedPreferences("nessie-admin-agents", Context.MODE_PRIVATE) }
-    val name = "recruitSetupReady.$agentId"
+    val store = remember { PersonStore.preferences(context, PersonPreferences.AdminAgents) }
+    val name = "${session.viewer.userId}.recruitSetupReady.$agentId"
     val first = remember(agentId) { store.getString(name, "").orEmpty() in setOf("", RecruitVisit.current) }
     if (!first) return
     LaunchedEffect(agentId) { store.edit().putString(name, RecruitVisit.current).apply() }

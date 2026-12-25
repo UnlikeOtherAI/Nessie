@@ -9,22 +9,19 @@ import org.junit.Test
 class PageReadTest {
     private val current = Read(value = "previous", loading = false)
 
-    @Test fun financeSettingsPaintWithoutAnAdminSnapshot() {
-        val page = PageRoute("owner", "/admin/agents", "team", "user", "org", 1, adminPage = "agents")
-        assertTrue(page.waitingForAdmin)
+    @Test fun financeSettingsUseFinanceRatherThanAdminPage() {
+        val page = PageRoute("owner", "/admin/agents", "team", "user", "org", 1)
+        assertTrue(page.isAdminPage)
         for (address in listOf("/admin/finance", "/admin/finance?section=labels")) {
-            val finance = page.copy(address = address, adminPage = null)
-            assertFalse(finance.usesAdminScreen)
-            assertFalse(finance.waitingForAdmin)
+            val finance = page.copy(address = address)
+            assertFalse(finance.isAdminPage)
         }
     }
 
-    @Test fun yourSettingsDrawTheirAdminScreen() {
-        val page = PageRoute("owner", "/settings/profile", "team", "user", "org", 1, adminPage = "settingsProfile")
-        assertTrue(page.usesAdminScreen)
-        assertTrue(page.waitingForAdmin)
-        assertFalse(page.copy(adminPage = null).usesAdminScreen)
-        assertFalse(page.copy(address = "/channels/one").usesAdminScreen)
+    @Test fun yourSettingsDrawTheirNativeAdminPage() {
+        val page = PageRoute("owner", "/settings/profile", "team", "user", "org", 1)
+        assertTrue(page.isAdminPage)
+        assertFalse(page.copy(address = "/channels/one").isAdminPage)
     }
 
     @Test fun meetingInvitationsAreNeverAutomaticallyRepeated() {

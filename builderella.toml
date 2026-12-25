@@ -214,15 +214,10 @@ name = "lint"
 needs = ["packages"]
 run = "pnpm --filter @nessie/mobile lint"
 
-[[recipes.mobile-check.steps]]
-name = "admin-host"
-needs = ["packages"]
-run = "node mobile/scripts/check-admin-bundle.mjs"
-
 # What the two apps really ship: Metro's own bundle, compiled by Hermes. Both app builds do this last, after an hour.
 [[recipes.mobile-check.steps]]
 name = "bundle-ios"
-needs = ["packages", "admin-host"]
+needs = ["packages"]
 run = "pnpm --filter @nessie/mobile check:app-bundle ios"
 
 [[recipes.mobile-check.steps]]

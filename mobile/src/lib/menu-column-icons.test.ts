@@ -96,13 +96,9 @@ test('no list sends a name that a platform would leave blank', () => {
   }
 })
 
-test('page help and the workflow canvas send names of the design system, which iOS reads as they are', () => {
+test('page help sends names of the design system, which iOS reads as they are', () => {
   const help = read('../../../admin/src/facades/page-help/model.ts').split('export type HelpIcon =')[1].split('\n')[0]
-  const canvas = read('../../../admin/src/pages/admin/native-admin/WorkflowCanvas.ts')
-  const sent = [
-    ...[...help.matchAll(/'([^']+)'/g)].map(match => match[1]),
-    ...[...canvas.matchAll(/\bicon: '([^']+)'/g)].map(match => match[1]),
-  ]
-  assert.ok(sent.length >= 11, 'the names were not read')
+  const sent = [...help.matchAll(/'([^']+)'/g)].map(match => match[1])
+  assert.ok(sent.length >= 1, 'the names were not read')
   assert.deepEqual(sent.filter(name => !designNames.includes(name)), [])
 })

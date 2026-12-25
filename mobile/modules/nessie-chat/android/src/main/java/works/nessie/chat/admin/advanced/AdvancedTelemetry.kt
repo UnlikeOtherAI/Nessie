@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private const val LEDGER = "/api/v1/billing-platform/ledger/"
+private const val TELEMETRY_LEDGER = "/api/v1/billing-platform/ledger/"
 
 /** Numbers of the usage pages, written the way a person reads them. */
 private class AdvancedUsage(private val session: AdminSession) {
@@ -82,7 +82,7 @@ private fun TokenUsage(session: AdminSession, usage: AdvancedUsage, version: Int
     )
     AdvancedRead(
         session, group, session.adminText("operations.telemetry.tokenLoadFailed"), version = version,
-        load = { session.get(LEDGER + "tokens/summary?groupBy=" + group) },
+        load = { session.get(TELEMETRY_LEDGER + "tokens/summary?groupBy=" + group) },
     ) { found ->
         val unpriced = (found.advancedNumber("totalUnpricedTokens") ?: 0.0) > 0
         NessiePageMargin {
@@ -117,7 +117,7 @@ private fun TokenUsage(session: AdminSession, usage: AdvancedUsage, version: Int
 private fun Month(session: AdminSession, usage: AdvancedUsage, version: Int) {
     AdvancedRead(
         session, "month", session.adminText("operations.telemetry.tokenLoadFailed"), version = version,
-        load = { session.get(LEDGER + "tokens/monthly-estimate") },
+        load = { session.get(TELEMETRY_LEDGER + "tokens/monthly-estimate") },
     ) { month ->
         NessieSection {
             NessieListRow(
@@ -138,7 +138,7 @@ private fun OutcomeUsage(session: AdminSession, usage: AdvancedUsage, version: I
     AdvancedText(session.adminText("operations.telemetry.details.outcomeDescription"))
     AdvancedRead(
         session, "outcomes", session.adminText("operations.telemetry.details.outcomeError"), version = version,
-        load = { session.get(LEDGER + "tokens/by-outcome").rows("outcomes") },
+        load = { session.get(TELEMETRY_LEDGER + "tokens/by-outcome").rows("outcomes") },
     ) { outcomes ->
         if (outcomes.isEmpty()) NessieEmptyState(session.adminText("operations.telemetry.details.noRuns"))
         else NessieSection {
@@ -160,7 +160,7 @@ private fun FileUsage(session: AdminSession, usage: AdvancedUsage, version: Int)
     NessieSectionHeader(session.adminText("operations.telemetry.details.files"))
     AdvancedRead(
         session, "files", session.adminText("operations.telemetry.fileLoadFailed"), version = version,
-        load = { session.get(LEDGER + "files/summary") },
+        load = { session.get(TELEMETRY_LEDGER + "files/summary") },
     ) { found ->
         NessieSection {
             NessieListRow(
@@ -219,7 +219,7 @@ private fun ConnectorUsage(session: AdminSession, usage: AdvancedUsage, version:
     )
     AdvancedRead(
         session, group, session.adminText("operations.telemetry.connectorLoadFailed"), version = version,
-        load = { session.get(LEDGER + "connectors/summary?groupBy=" + group) },
+        load = { session.get(TELEMETRY_LEDGER + "connectors/summary?groupBy=" + group) },
     ) { found ->
         NessiePageMargin {
             NessieStatGrid {

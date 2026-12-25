@@ -1,4 +1,3 @@
-import type { AdminHostHandle } from '../../admin-host'
 import type { SignedInSession, SignedInAccount } from '../contract'
 import type { AccessGate } from '../services'
 import type { Setting } from '../services/settings'
@@ -27,7 +26,6 @@ export type ActionHost = {
   signOut(): Promise<void>
   /** Asks for a newer bearer, and for `me` as it is now. */
   renew(): Promise<void>
-  admin(): AdminHostHandle | null
   /** A web address in what a person reads: a page of the app, or the browser. */
   follow(url: string): void
   /** Opens an external URL in the system browser. */
@@ -78,8 +76,6 @@ export class ScreenActions {
       case 'back': return this.back(key)
       case 'close': return this.close(key)
       case 'confirm': return this.confirm(key)
-      case 'admin': return host.admin()?.perform(value)
-      case 'refresh': return this.run(host.admin()?.refresh() ?? Promise.resolve())
       case 'open-or-missing': return this.openOrMissing(key, value)
       // The screen knows no page for its own address: it says so, as for any other.
       case 'missing': return host.navigation.markMissing(key)
@@ -107,12 +103,7 @@ export class ScreenActions {
   create(value: string): void { this.openIf(creationAddress(value)) }
 
   /** The system's Back, or a screen's own. True when something closed. */
-  leave(): boolean {
-    const { state } = this.host.navigation.getView()
-    // A step inside an Admin screen closes before the screen does. UIKit has already popped by now.
-    if (!state.sheet && state.layout.platform === 'android' && this.host.admin()?.back() === true) return true
-    return this.host.navigation.back()
-  }
+  leave(): boolean { return this.host.navigation.back() }
 
   private openIf(address: string | null): void {
     if (address !== null) this.host.navigation.open(address)

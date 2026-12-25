@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { AdminHostNotice } from '../admin-host'
+import type { ShellNotice } from './navigation/admin-shell'
 import type { CoreServiceContext } from './contract'
 import { answer, faults, id, IPHONE, sessionOf, settled } from './core-fixtures'
 import { NavigationController } from './navigation/controller'
@@ -22,7 +22,7 @@ const setUp = (shared = false) => {
       return { send: () => undefined, close: () => undefined }
     },
   })
-  const notices: AdminHostNotice[] = []
+  const notices: ShellNotice[] = []
   const watch = new SessionWatch(feed, report)
   watch.attach({ adminShell: { notice: notice => { notices.push(notice) } }, navigation })
   const context: CoreServiceContext = {

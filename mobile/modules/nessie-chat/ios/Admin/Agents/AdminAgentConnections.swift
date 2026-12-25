@@ -106,7 +106,7 @@ private struct AdminAgentRecruit: View {
   init(session: AdminSession, agentID: String) {
     self.session = session
     self.agentID = agentID
-    _seen = AppStorage(wrappedValue: "", "nessie.recruitSetupReady." + agentID)
+    _seen = AppStorage(wrappedValue: "", PersonStore.key("recruitSetupReady." + agentID, user: session.viewer.userID))
   }
 
   private var base: String { "/api/v1/agents/recruits/agents/" + AdminAgentPath.part(agentID) }

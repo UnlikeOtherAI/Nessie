@@ -276,8 +276,9 @@ struct AutoStepGraph {
 /// A workflow somebody has started and not created yet, kept on this phone for its own person and team.
 enum AutoStepDraft {
   @MainActor private static func key(_ session: AdminSession) -> String {
-    ["nessie.workflow-designer.draft", session.viewer.userID, session.viewer.organizationID, session.viewer.teamID]
-      .joined(separator: ":")
+    PersonStore.key(
+      "workflow-designer.draft." + session.viewer.organizationID + "." + session.viewer.teamID,
+      user: session.viewer.userID)
   }
 
   @MainActor static func load(_ session: AdminSession) -> (name: String, graph: AutoStepGraph)? {

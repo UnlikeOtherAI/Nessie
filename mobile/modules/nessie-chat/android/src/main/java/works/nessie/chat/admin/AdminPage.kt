@@ -10,7 +10,9 @@ import works.nessie.ui.*
  */
 @Composable
 internal fun AdminPage(session: PageSession) {
-    val route = remember(session.route.address) { AdminRoute.parse(session.route.address) }
+    val route = remember(session.route.address, session.route.intent) {
+        AdminRoute.parse(session.route.intent ?: session.route.address)
+    }
     if (route == null) {
         LaunchedEffect(session.route.owner) { session.emit("open-or-missing") }
         return
