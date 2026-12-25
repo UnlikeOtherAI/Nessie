@@ -147,7 +147,7 @@
       "Bağlı bilgisayarlarınızda planlama, uygulama, hızlı düzeltmeler ve bağımsız incelemeleri hangi modellerin ve çaba düzeylerinin yürüteceğini belirlemek için <dev>Geliştirme → Model tercihleri</dev> bölümünü açın.",
       "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın.",
       "Varsayılan olarak bir CTO ajanı, geri alması kolay küçük bir değişiklik için tek bir bağımsız inceleyici ister. Değişiklik oturum açma, izinler, faturalandırma, gizli bilgiler veya saklanan verilerle ilgiliyse ya da risk belirsizse farklı model ailelerinden iki inceleyici ister. Kendi inceleme kurallarınız her zaman önce gelir.",
-      "Projeniz başka bir sınır belirlemedikçe inceleme üç turdan sonra durur. Ciddi bir sorun kalırsa ajan yeni bir tur başlatmak yerine sorunu bir öneriyle birlikte size getirir."
+      "Projeniz bir sınır koymadıkça inceleme, ciddi hiçbir sorun kalmayana ve kararlaştırılan tüm kontroller geçene kadar yinelenir. Aynı sorun sürekli geri gelirse ajan farklı bir yol dener. Size yalnızca karar sizin olduğunda gelir."
     ]
   },
   "learning": {

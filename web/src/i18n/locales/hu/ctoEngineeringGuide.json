@@ -91,7 +91,7 @@
       "Nyissa meg a <dev>Dev → Modellbeállítások</dev> oldalt annak meghatározásához, hogy mely modellek és gondolkodási szintek kezeljék a tervezést, a megvalósítást, a gyors javításokat és a független felülvizsgálatokat a csatlakoztatott számítógépeken.",
       "Ha az egyik modellcsaládot kódírásra, egy másikat pedig ellenvető felülvizsgálatra párosít, az olyan vakfoltokat is elkap, amelyeket egyetlen modell nem vesz észre. Frissítse a beállításokat, amikor új modellek jelennek meg a gépein — vagy módosítsa őket közvetlenül MCP-n keresztül.",
       "Alapértelmezés szerint a CTO-ügynök egy független felülvizsgálót kér egy kis, könnyen visszavonható módosításhoz. Kettőt kér, különböző modellcsaládokból, ha a módosítás a bejelentkezést, a jogosultságokat, a számlázást, a titkokat vagy a tárolt adatokat érinti, vagy ha a kockázat nem egyértelmű. Az Ön saját felülvizsgálati szabályai mindig elsőbbséget élveznek.",
-      "A felülvizsgálat három kör után leáll, hacsak a projekt nem ad meg más korlátot. Ha súlyos probléma marad, az ügynök javaslattal együtt Ön elé tárja, és nem kezd új kört."
+      "A felülvizsgálat addig ismétlődik, amíg nem marad súlyos probléma, és minden megbeszélt ellenőrzés sikeres, hacsak a projekt nem szab korlátot. Ha ugyanaz a probléma újra és újra visszatér, az ügynök más megközelítést próbál. Csak akkor fordul Önhöz, ha a döntés az Öné."
     ]
   },
   "learning": {

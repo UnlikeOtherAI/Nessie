@@ -91,7 +91,7 @@
       "Ouvrez <dev>Dev → Préférences de modèle</dev> pour décider quels modèles et niveaux d’effort assurent la planification, l’implémentation, les corrections rapides et les revues indépendantes sur vos ordinateurs connectés.",
       "Associer une famille de modèles pour écrire le code à une autre famille pour la revue critique permet de repérer des angles morts qu’un seul modèle manque. Mettez à jour vos préférences dès que de nouveaux modèles apparaissent sur vos ordinateurs — ou ajustez-les directement depuis MCP.",
       "Par défaut, un agent CTO demande un relecteur indépendant pour une petite modification facile à annuler. Il en demande deux, de familles de modèles différentes, lorsqu’une modification touche à la connexion, aux autorisations, à la facturation, aux secrets ou aux données enregistrées, ou lorsque le risque n’est pas clair. Vos propres règles de revue passent toujours en premier.",
-      "Une revue s’arrête après trois tours, sauf si votre projet fixe une autre limite. S’il reste un problème grave, l’agent vous le soumet avec une recommandation au lieu de lancer un nouveau tour."
+      "La revue se répète jusqu’à ce qu’il ne reste aucun problème grave et que toutes les vérifications convenues réussissent, sauf si votre projet fixe une limite. Si le même problème revient sans cesse, l’agent change d’approche. Il ne s’adresse à vous que lorsque la décision vous revient."
     ]
   },
   "learning": {
