@@ -414,10 +414,7 @@ fun NessieToastHost(toast: NessieToast?, onDismiss: () -> Unit, modifier: Modifi
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NessieText(
-            toast.message, Modifier.weight(1f).padding(vertical = NessieSpace.s8),
-            role = NessieTextRole.Label, tint = palette.surface,
-        )
+        NessieText(toast.message, Modifier.weight(1f), role = NessieTextRole.Label, tint = palette.surface)
         if (toast.actionTitle != null) {
             NessiePressable(
                 {

@@ -5,11 +5,11 @@ import SwiftUI
 struct DocsFileScreen: View {
   let api: ChatAPI
   let page: DocsPage
-  let pin: DocsPin?
+  var pin: DocsPin?
   let navigate: (String) -> Void
   let changed: () -> Void
   /// Asks to create the page an unwritten wikilink names.
-  let create: (String) -> Void
+  var create: (String) -> Void = { _ in }
 
   @State private var writable = false
   @State private var pinned: DocsVersion?
@@ -27,25 +27,9 @@ struct DocsFileScreen: View {
   /// Whether a web page is shown as its source.
   @State private var code = false
   @State private var detailed = false
-  /// Whether the person is telling the designer what to change.
-  @State private var asking = false
-  @ObservedObject private var turn: DocsDesignTurn
   @StateObject private var presence = DocsPresence()
   @StateObject private var live = DocsLiveDraft()
   @Environment(\.dismiss) private var dismiss
-
-  init(
-    api: ChatAPI, page: DocsPage, pin: DocsPin? = nil, navigate: @escaping (String) -> Void,
-    changed: @escaping () -> Void, create: @escaping (String) -> Void = { _ in }
-  ) {
-    self.api = api
-    self.page = page
-    self.pin = pin
-    self.navigate = navigate
-    self.changed = changed
-    self.create = create
-    turn = DocsDesignChats.turn(page: page.id)
-  }
 
   private var kind: DocsFileKind { DocsFileKind(name: page.title) }
   /// Sound and video play on the page, by the name the file is kept under.
@@ -58,7 +42,7 @@ struct DocsFileScreen: View {
   private var isPageFirst: Bool { isDrawnWeb && pin == nil && version != nil }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: changed) {
+    NessieScreen(surface: .grouped, onRefresh: { changed() }) {
       if let version, isPageFirst {
         // Whoever changes the source has to know who else is in it.
         if code { DocsPresenceSection(peers: presence.peers) }
@@ -67,16 +51,13 @@ struct DocsFileScreen: View {
         parts
       }
     }
-    // In this order a toast stands above what floats.
-    .nessieToast($toast)
     .nessieFloating {
       if isPageFirst, !code, writable, DocsFileNames.isEditableWeb(page) {
-        let title = docsText(turn.question == nil ? "wireframe.edit" : "design.changing")
-        NessieFAB(turn.question == nil ? .message : .sparkles, label: title, title: title, action: { asking = true })
+        NessieFAB(.message, label: docsText("wireframe.edit"), title: docsText("wireframe.edit")) {
+          Task { await askDesigner() }
+        }
       }
     }
-    .modifier(DocsDesignAsk(
-      api: api, page: page, turn: turn, isPresented: $asking, toast: $toast, navigate: navigate))
     .nessieSheet(docsText("action.details"), isPresented: $detailed, size: .large) {
       if let version { details(version) }
     }
@@ -94,6 +75,7 @@ struct DocsFileScreen: View {
     }
     .filePreview($preview, api: api)
     .sheet(item: $shared) { DocsShareSheet(url: $0.url) }
+    .nessieToast($toast)
     .task(id: page.id) { await allow() }
     // A version another person saved is read as soon as they are done.
     .task(id: page.id) {
@@ -205,6 +187,19 @@ struct DocsFileScreen: View {
     .nessiePageMargin()
   }
 
+  /// The designer changes the page; this person says how. Words typed here are saved as the screen goes.
+  @MainActor private func askDesigner() async {
+    guard !busy else { return }
+    busy = true
+    defer { busy = false }
+    do {
+      navigate(try await DocsDesignChats.open(api, page: page))
+    } catch {
+      guard api.isActive else { return }
+      toast = NessieToast(reason(error, "wireframe.chatError"))
+    }
+  }
+
   @ViewBuilder private func content(_ version: DocsVersion) -> some View {
     switch kind {
     case .archive:
@@ -213,8 +208,7 @@ struct DocsFileScreen: View {
       if isDrawnWeb {
         DocsWebView(
           api: api, page: page, version: version, writable: writable && DocsFileNames.isEditableWeb(page),
-          code: $code, presence: presence, live: live, waits: turn.question != nil, navigate: navigate,
-          changed: changed
+          code: $code, presence: presence, live: live, navigate: navigate, changed: changed
         )
         .id(page.id)
       } else {

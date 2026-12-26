@@ -227,7 +227,7 @@
       ],
       "after": [
         "Chat je privatan za vas. Stranicu deli svako ko može da otvori fajl i vidi kako se menja.",
-        "U aplikacijama za telefon i tablet izaberite <strong>New website</strong> u meniju fascikle. I tamo gledate kako se stranica crta, a <strong>Уреди с агентом</strong> pita šta želite da promenite. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> postoje samo u pregledaču i u aplikaciji za računar."
+        "U aplikacijama za telefon i tablet izaberite <strong>New website</strong> u meniju fascikle. I tamo gledate kako se stranica crta, a <strong>Уреди с агентом</strong> otvara chat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> postoje samo u pregledaču i u aplikaciji za računar."
       ]
     },
     "websiteCode": {
@@ -427,7 +427,7 @@
         "Dodirnite red da pišete u njemu. Dugmad iznad njega oblikuju reči koje izaberete, ili ono što sledeće ukucate, a uređivač nudi i <strong>Lista zadataka</strong>, <strong>Razdelnik</strong>, <strong>Tabela</strong>, <strong>Podvučeno</strong> i <strong>Precrtano</strong>. Dokumente možete objavljivati i imenovati verzije.",
         "Радне табеле се у апликацијама могу правити, увозити и уређивати. Погледајте <spreadsheets>Spreadsheeti</spreadsheets>.",
         "Текстуалне датотеке могу се уређивати. Звук и видео се репродукују на страници саме датотеке. PDF-ови и слике отварају се у прегледачу телефона. Датотека HTML има <strong>Preview</strong> и <strong>Code</strong>, а оно што промените у приказу Code чува се само. Апликација сама исцртава страницу и никада не покреће њене скрипте, па у прегледачу може изгледати другачије; притисните <strong>Преузми</strong> да сачувате датотеку и тамо је отворите. Исцртавају се и SVG датотеке, а жичани модели се отварају са страницама и линковима који раде. Додирните SVG датотеку да је увећате.",
-        "<strong>Уреди с агентом</strong> на жичаном моделу или HTML датотеци пита шта желите да промените. Агент то мења док гледате, а цело ћаскање са њим отварате са истог места. Ћаскање је приватно за вас. Свако ко може да отвори датотеку види оно што је сачувано. Све остало је у менију <strong>Više</strong> под <strong>Detalji</strong>: верзије, коментари, дељење, а за жичани модел и <strong>Cards</strong> или <strong>Lines</strong>.",
+        "<strong>Уреди с агентом</strong> на жичаном моделу или HTML датотеци отвара ћаскање са агентом који их може изменити. Ћаскање је приватно за вас. Свако ко може да отвори датотеку види оно што је сачувано. Све остало је у менију <strong>Više</strong> под <strong>Detalji</strong>: верзије, коментари, дељење, а за жичани модел и <strong>Cards</strong> или <strong>Lines</strong>.",
         "Да бисте додали белешку, додирните и задржите да бисте изабрали речи у пасусу, а затим додирните <strong>Додај белешку</strong>. Додирните означени одломак да прочитате његову белешку и одговорите. Ако избор прелази преко прелома реда, белешка узима речи пре њега. Не можете изабрати речи у блоку кода за белешку.",
         "<strong>Историја верзија</strong> приказује један текст уместо две колоне. Уклоњене речи имају знак минус и прецртане су. Додате речи имају знак плус и подвучене су.",
         "Dokument sa sadržajem koji aplikacija ne može da zadrži otvara se za čitanje. <strong>Ipak izmeni</strong> prvo pita, jer čuvanje uklanja ono što uređivač ne može da zadrži.",

@@ -171,17 +171,6 @@ struct DocsContent: Hashable {
 
   var words: String { blocks.map(\.words).joined(separator: "\n") }
 
-  /// The words on one line to be read in passing, cut between two of them.
-  func line(atMost longest: Int) -> String {
-    var line = ""
-    for word in words.split(whereSeparator: \.isWhitespace) {
-      let next = line.isEmpty ? String(word) : line + " " + word
-      if !line.isEmpty, next.utf16.count > longest { return line + "…" }
-      line = next
-    }
-    return line
-  }
-
   static let empty = DocsContent(blocks: [], source: .html, editable: true)
 
   /// Each source format reaches its own parser; Markdown never enters the HTML reader.

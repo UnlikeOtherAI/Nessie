@@ -227,7 +227,7 @@
       ],
       "after": [
         "Tērzēšana ir privāta jums. Lapa ir kopīga visiem, kas var atvērt failu, un viņi redz, kā tā mainās.",
-        "Tālruņa un planšetdatora lietotnēs mapes izvēlnē izvēlieties <strong>New website</strong>. Arī tur redzat, kā lapa tiek zīmēta, un <strong>Edit with agent</strong> jautā, ko vēlaties mainīt. <strong>Point & ask</strong>, <strong>Undo</strong> un <strong>Redo</strong> ir tikai pārlūkā un datora lietotnē."
+        "Tālruņa un planšetdatora lietotnēs mapes izvēlnē izvēlieties <strong>New website</strong>. Arī tur redzat, kā lapa tiek zīmēta, un <strong>Edit with agent</strong> atver tērzēšanu. <strong>Point & ask</strong>, <strong>Undo</strong> un <strong>Redo</strong> ir tikai pārlūkā un datora lietotnē."
       ]
     },
     "websiteCode": {
@@ -427,7 +427,7 @@
         "Pieskarieties rindai, lai tajā rakstītu. Virs tās esošās pogas formatē atlasītos vārdus vai to, ko ierakstīsiet tālāk, un redaktors piedāvā arī <strong>Uzdevumu saraksts</strong>, <strong>Atdalītājs</strong>, <strong>Tabula</strong>, <strong>Pasvītrojums</strong> un <strong>Pārsvītrojums</strong>. Dokumentus var publicēt un nosaukt versijas.",
         "Lietotnēs izklājlapas var izveidot, importēt un rediģēt. Skatiet <spreadsheets>Spreadsheets</spreadsheets>.",
         "Teksta failus var rediģēt. Skaņa un video tiek atskaņoti paša faila lapā. PDF faili un attēli atveras tālruņa skatītājā. HTML failam ir <strong>Preview</strong> un <strong>Code</strong>, un tas, ko maināt skatā Code, saglabājas pats. Lietotne lapu uzzīmē pati un nekad nepalaiž tās skriptus, tāpēc pārlūkā tā var izskatīties citādi; lai to atvērtu tur, nospiediet <strong>Download</strong> un saglabājiet failu. Arī SVG faili tiek uzzīmēti, un karkasa skices atveras ar strādājošām lapām un saitēm. Pieskarieties SVG failam, lai to tuvinātu.",
-        "<strong>Edit with agent</strong> karkasa skicei vai HTML failam jautā, ko vēlaties mainīt. Aģents to maina, kamēr skatāties, un visu tērzēšanu ar to varat atvērt tajā pašā vietā. Tērzēšana ir privāta jums. Visi, kas var atvērt failu, redz saglabāto. Viss pārējais ir izvēlnē <strong>More</strong> sadaļā <strong>Details</strong>: versijas, komentāri, kopīgošana un karkasa skicei <strong>Cards</strong> vai <strong>Lines</strong>.",
+        "<strong>Edit with agent</strong> karkasa skicei vai HTML failam atver tērzēšanu ar aģentu, kas to var mainīt. Tērzēšana ir privāta jums. Visi, kas var atvērt failu, redz saglabāto. Viss pārējais ir izvēlnē <strong>More</strong> sadaļā <strong>Details</strong>: versijas, komentāri, kopīgošana un karkasa skicei <strong>Cards</strong> vai <strong>Lines</strong>.",
         "Lai pievienotu piezīmi, pieskarieties un turiet, lai atlasītu vārdus rindkopā, un pēc tam pieskarieties <strong>Pievienot piezīmi</strong>. Pieskarieties iezīmētam fragmentam, lai izlasītu tā piezīmi un atbildētu. Ja atlase iet pāri rindas pārtraukumam, piezīme attiecas uz vārdiem pirms tā. Koda blokā vārdus piezīmei atlasīt nevar.",
         "<strong>Versiju vēsture</strong> rāda vienu tekstu, nevis divas kolonnas. Noņemtajiem vārdiem ir mīnusa zīme, un tie ir pārsvītroti. Pievienotajiem vārdiem ir plusa zīme, un tie ir pasvītroti.",
         "Dokuments ar saturu, ko lietotne nevar saglabāt, atveras lasīšanai. <strong>Tomēr rediģēt</strong> jautā vispirms, jo saglabāšana noņem to, ko redaktors nevar paturēt.",

@@ -344,18 +344,5 @@ for (address, want) in packageAddresses where DocsPlace.packageFile(in: address,
   print("FAIL wireframe file of \(address)")
 }
 failures += htmlEditFailures()
-// android/src/test/.../docs/DocsContentLineTest.kt holds the same cases.
-let lines: [(String, Int, String)] = [
-  ("**Done.** The heading is bigger:\n\n- hours below\n- a [map](https://example.com)", 80,
-    "Done. The heading is bigger: hours below a map"),
-  ("one two three", 13, "one two three"),
-  ("one two three", 12, "one two…"),
-  ("Donaudampfschifffahrt", 5, "Donaudampfschifffahrt"),
-  ("  \n ", 10, "")
-]
-for (message, longest, want) in lines where DocsContent.read(message).line(atMost: longest) != want {
-  failures += 1
-  print("FAIL line: want \(want), got \(DocsContent.read(message).line(atMost: longest))")
-}
 print(failures == 0 ? "docs-native: all \(cases.count) cases match" : "docs-native: \(failures) failure(s)")
 exit(failures == 0 ? 0 : 1)
