@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Vyberte <strong>Nový projekt</strong>. Okno nového projektu sa otvorí na <strong>Kde je kód?</strong>",
-      "Nechajte vybraný <strong>Iný server Git</strong>. Funguje s akýmkoľvek repozitárom, ku ktorému máte prístup adresou a tokenom, vrátane repozitárov na GitHub a GitLab. Voľby GitHub a GitLab uvádzajú, že žiadny účet nie je pripojený.",
+      "Vyberte, kde je repozitár: <strong>GitHub</strong>, <strong>GitLab</strong> alebo <strong>Iný server Git</strong>. Všetky tri sa zadávajú rovnako: adresou a tokenom.",
       "Zadajte <strong>Adresu repozitára</strong> (adresu, z ktorej by ste klonovali), <strong>Prístupový token len na čítanie</strong>, ktorý dokáže čítať iba tento jeden repozitár, a <strong>Vetvu</strong>. Vyberte <strong>Pokračovať</strong>.",
       "Zaškrtnite vyhlásenie, že vaša organizácia repozitár vlastní alebo má od jeho vlastníka písomné povolenie na jeho testovanie. Spolu s ním sa zaznamená vaše overené meno a dátum. Vyberte <strong>Pokračovať</strong>.",
       "Dajte projektu <strong>Názov projektu</strong>, pridajte <strong>Ľudí, ktorí ho môžu otvoriť</strong> a vyberte <strong>Vytvoriť projekt</strong>.",
       "Vyberte <strong>Otvoriť projekt</strong>."
     ],
     "after": [
-      "Pri vytváraní projektu sa tiež pokúsi spustiť jeho prvú kontrolu. Ak projekt stále hlási <strong>Ešte nebolo skontrolované</strong>, vyberte <strong>Spustiť kontrolu</strong>."
+      "Vytvorením projektu sa spustí aj jeho prvá kontrola. Ak posledný krok hovorí, že kontrolu nebolo možné spustiť, otvorte projekt a vyberte <strong>Spustiť kontrolu</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Čítanie nálezov",
     "steps": [
       "Otvorte projekt a vyberte <strong>Nálezy</strong>. Každý riadok má závažnosť, nález, aké istý je DeepTest a jeho tiket.",
-      "Vyberte nález. Stránka začína tým, čo nie je v poriadku, potom <strong>Kde</strong>, <strong>Nájdené</strong> a <strong>Porušené pravidlo</strong>.",
+      "Vyberte nález. Stránka začína tým, čo je zle, potom <strong>Kde</strong>, <strong>Opraviť do</strong>, <strong>Nájdené</strong> a <strong>Porušené pravidlo</strong>.",
       "Prečítajte si <strong>Čo DeepTest našiel</strong> a <strong>Dôkazy</strong>, teda kód, na ktorom nález stojí. Uvádza, či kód zodpovedá skontrolovanému commitu, alebo sa s ním nedal porovnať.",
       "Prečítajte si <strong>Prečo na tom záleží</strong> a <strong>Ako to opraviť</strong>.",
       "Skontrolujte <strong>Druhý názor</strong>. Nálezy pod úrovňou Vysoká sa druhému recenzentovi neposielajú."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritická",
-        "meaning": "Ktokoľvek ju môže hneď použiť na prístup k údajom alebo peniazom."
+        "meaning": "Ktokoľvek ho môže teraz použiť na prístup k údajom alebo peniazom. Opravte do 48 hodín."
       },
       {
         "term": "Vysoká",
-        "meaning": "Vážna slabina, ktorej použitie vyžaduje určitý prístup alebo zručnosť."
+        "meaning": "Vážna slabina, ktorej využitie vyžaduje určitý prístup alebo zručnosť. Opravte do 7 dní."
       },
       {
         "term": "Stredná",
-        "meaning": "Obmedzená škoda alebo ťažko dosiahnuteľné miesto."
+        "meaning": "Obmedzené škody alebo ťažko dosiahnuteľné. Opravte do 30 dní."
       },
       {
         "term": "Nízka",
-        "meaning": "Oslabuje ochranu, ale neotvára cestu dnu."
+        "meaning": "Oslabuje ochranu, no neotvára cestu dovnútra. Opravte do nasledujúceho štvrťroka."
       },
       {
         "term": "Potvrdené",
@@ -110,7 +110,7 @@
       "Neskôr vyberte pri tom istom náleze <strong>Otvoriť tiket</strong>, aby ste sa k nemu vrátili."
     ],
     "after": [
-      "Stĺpec tiketu zobrazuje <strong>Na vybavenie</strong>, <strong>Prebieha</strong> alebo <strong>Opravené, neoverené</strong>."
+      "Stĺpec tiketov dovtedy zobrazuje <strong>Ešte bez tiketu</strong> a potom <strong>Na vykonanie</strong>, <strong>Prebieha</strong> alebo <strong>Opravené, neoverené</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Potrebuje vás",
-        "meaning": "Kontrola sa zastavila a potrebuje od vás niečo, napríklad nový prístup k repozitáru."
+        "meaning": "Kontrola sa zastavila skôr, než skončila, alebo ju niekto v DeepTest pozastavil. Sama od seba nepokračuje. Ak chcete spustiť novú, vyberte Spustiť kontrolu znova."
       },
       {
         "term": "Zastavené",

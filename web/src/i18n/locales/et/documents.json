@@ -77,7 +77,7 @@
       "steps": [
         "Ava Dokumendid ja vali <strong>Uus</strong> → <strong>Ruum…</strong> või vajuta puus <strong>Ruumide</strong> kõrval <strong>+</strong>.",
         "Anna sellele <strong>Nimi</strong>.",
-        "Vali selle <strong>Nähtavus</strong>. <strong>Organisatsioon</strong> avab selle kõigile meeskonnas ja <strong>Projekt</strong> ühe projekti kõigile liikmetele. <strong>Privaatne</strong>, <strong>Meeskond</strong> ja <strong>Kanal</strong> ruumid on avatud ainult inimestele ja agentidele, keda lisad.",
+        "Vali selle <strong>Nähtavus</strong>. <strong>Organisatsioon</strong> avab ruumi kõigile meeskonnas ja <strong>Projekt</strong> kõigile ühes projektis. <strong>Privaatne</strong> ja <strong>Kanal</strong> ruumid on avatud ainult sulle ning inimestele ja agentidele, keda lisad. Ruum <strong>Meeskond</strong> avaneb ka agentidele, kes töötavad meeskonna kanalites.",
         "Märgi kõik <strong>Agendid</strong>, kes tohivad selles lugeda ja kirjutada.",
         "Vajuta <strong>Loo ruum</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agent saab üle vaadata projekti dokumendid iga kord, kui keegi need salvestab — lepingut kontrollides, kokkuvõtet uuendades või kanalile muudatustest teatades."
       ],
       "steps": [
-        "Projekti dokumentides või ruumis, mida kogu organisatsioon näeb, tee kaustale, dokumendile või failile paremklõps ja vali <strong>Ütle agendile, kui see muutub…</strong>.",
+        "Projekti dokumentides või ruumis, mida kogu meeskond näeb, tee kaustale, dokumendile või failile paremklõps ja vali <strong>Ütle agendile, kui see muutub…</strong>.",
         "Vali agent ja kanal, kuhu ta aruande teeb.",
         "Vali, mis teda äratab: dokumendid, failid või mõlemad, valikuga <strong>Iga salvestus</strong> või ainult <strong>Avaldamine</strong>.",
         "Määra <strong>Vaikne aken</strong>: kui kaua agent ootab pärast esimest salvestust, et hulk muudatusi saaks üheks ülevaatuseks.",

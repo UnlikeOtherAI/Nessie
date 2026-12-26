@@ -9,7 +9,7 @@
     "title": "Sådan finder du den",
     "items": [
       "<strong>Admin</strong> › <strong>Mailadresser</strong> viser dine egne tilsluttede konti og, for virksomhedens ejere og administratorer, de valgte teams delte adresser. Tryk på en adresse for at åbne dens side.",
-      "Fanen <strong>E-mailsignaturer</strong> på samme side indeholder signaturerne. Den vises for virksomhedens ejere og administratorer og for personer, der administrerer teamets signaturer.",
+      "Fanen <strong>E-mailsignaturer</strong> på samme side indeholder signaturerne. Den vises for organisationsejere og admins samt for ejere og admins i det valgte team.",
       "Dine egne signaturoplysninger og dit valg finder du under <strong>Dine indstillinger</strong> › <strong>Profil</strong>.",
       "Hvis du vil svare kunder fra en adresse, skal du tilføje den til Clients. Se <channels>Kundekanaler</channels>. Hvis du vil læse din egen mail, se <inbox>Mailindbakke</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Gem flere signaturer",
     "text": [
-      "Listen <strong>E-mailsignaturer</strong> øverst på fanen indeholder <strong>Virksomhedens standard</strong>, <strong>Virksomhedssignaturer</strong> og <strong>Teamsignaturer</strong>. Vælg <strong>Tilføj en signatur</strong> under den gruppe, du vil have, giv den et navn, og gem den. Når du sletter en, går de personer, der brugte den, tilbage til virksomhedens standard."
+      "Listen <strong>E-mailsignaturer</strong> øverst på fanen indeholder <strong>Virksomhedens standard</strong>, <strong>Organisationssignaturer</strong> og <strong>Teamsignaturer</strong>. Vælg <strong>Tilføj en signatur</strong> under den gruppe, du vil have, giv den et navn og gem. Hvis du sletter en, går de personer, der brugte den, tilbage til virksomhedens standard. Organisationsejere og admins kan tilføje organisations- og teamsignaturer. Et teams ejere og admins kan tilføje signaturer til deres eget team."
     ]
   },
   "mine": {

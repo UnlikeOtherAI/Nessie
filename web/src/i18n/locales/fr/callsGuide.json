@@ -15,7 +15,7 @@
     "title": "Avant de commencer",
     "items": [
       "Vous devez être membre de la conversation, et il faut au moins une autre personne. Une note pour vous-même n’a pas de bouton d’appel.",
-      "Dans une conversation avec un agent, le bouton est <strong>Appeler votre assistant</strong>, qui est un appel vocal avec l’agent. Voir <voice>appels vocaux</voice>.",
+      "Dans une conversation avec un agent, le bouton lance un appel vocal avec cet agent. Dans votre conversation avec l’assistant personnel, il indique <strong>Appeler votre assistant</strong> ; avec un autre agent, il indique <strong>Appel vocal</strong>. Voir <voice>appels vocaux</voice>.",
       "Votre équipe a besoin d’un service d’appel, et certains services exigent que votre compte soit connecté. Voir les sections ci-dessous."
     ]
   },

@@ -53,7 +53,7 @@
       },
       {
         "term": "Passaggio con agente",
-        "meaning": "Un agente svolge un pezzo di lavoro. Scegli l’agente e il <strong>Canale</strong>, scrivi l’<strong>Istruzione</strong> e, se vuoi, un <strong>Oggetto (facoltativo)</strong>, un nome breve per il lavoro. L’oggetto non avvia un nuovo thread: l’agente risponde nel canale."
+        "meaning": "Un agente svolge un pezzo di lavoro. Scegli l’agente e il <strong>Canale</strong>, scrivi l’<strong>Istruzione</strong> e, se vuoi, un <strong>Nome attività (facoltativo)</strong>, un nome breve per il lavoro. Il nome non avvia una nuova discussione: l’agente risponde nel canale."
       },
       {
         "term": "Web Search e Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Pubblica un messaggio fisso senza eseguire un agente. Per ora non ha campi propri: aggiungi <code>body</code> e <code>channelId</code> sotto <strong>JSON avanzato</strong>. L’id del canale è l’ultima parte del suo indirizzo."
+        "meaning": "Pubblica un messaggio fisso senza eseguire un agente. Scegli il <strong>Canale</strong> e scrivi il <strong>Messaggio</strong>. Un’esecuzione che avvii pubblica come te, quindi devi essere membro di quel canale."
       },
       {
         "term": "Transform",

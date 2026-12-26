@@ -44,7 +44,7 @@
     "heading": "Kaj odločite, ko se povežete",
     "intro": "V brskalniku izberite ekipo glede na ime organizacije ter sliko ali začetnice ekipe. Na strani <strong>Poveži program</strong> preverite račun, ekipo in povratni naslov. Nadaljujte samo, če ste povezavo v tej aplikaciji pravkar začeli.",
     "items": [
-      "<strong>Kaj sme početi.</strong> Če aplikacija ne zahteva nobenih odobritvenih pravic, je označena možnost <strong>Vse zahtevane pravice</strong>. Odznačite jo, če želite pravice izbrati eno za drugo, začenši s praznim seznamom. Če aplikacija zahteva tudi odobritvene pravice, to polje ni prikazano: vsaka pravica je navedena, odobritvene so neoznačene, ostale pa označene. <strong>Označi vse</strong> in <strong>Počisti vse</strong> spremenita vsako pravico razen odobritvenih. Objava dokumenta nikoli ni pravica: aplikacija lahko samo vpraša, vi pa odobrite vsakega posebej.",
+      "<strong>Kaj sme početi.</strong> Če aplikacija ne zahteva nobenih pravic za odobritve, je označeno <strong>Vse zahtevane pravice</strong>. Odznačite ga, če želite pravice izbrati posamezno, začenši s praznim seznamom. Če aplikacija zahteva tudi pravice za odobritve, to polje ni prikazano: vsaka pravica je navedena, pravice za odobritve so neoznačene, ostale pa označene. <strong>Označi vse</strong> in <strong>Počisti vse</strong> spremenita vse pravice razen tistih za odobritve. Objava dokumenta ni samostojna pravica: aplikacija vpraša, zahtevek pa potrebuje odobritev. Odobritev dajete vi, razen če ste označili <strong>Odločanje o odobritvah namesto vas</strong>, s čimer aplikaciji dovolite, da odobri zahtevke sama, tudi svoje.",
       "<strong>Katere ekipe.</strong> Pri povezavah, ki ponujajo izbiro, začnite s trenutno ekipo ali izberite <strong>Vse moje ekipe</strong>. To vključuje ekipe, ki se jim pridružite pozneje. Aplikacija deluje v eni ekipi naenkrat in veljajo pravila vsake ekipe."
     ],
     "lifetime": "Povezava traja, dokler je ne prekličete ali dokler aplikacija povezave 90 dni ne uporablja. Vsaka uporaba znova začne 90-dnevno obdobje."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Pregled in odklop tistega, kar ste povezali",
-    "body": "Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong> in izberite program, da pregledate njegova dovoljenja in ekipe. Izberite <strong>Prekliči</strong>, da končate njegov dostop. Lastniki in skrbniki organizacije lahko povezave organizacije upravljajo v <strong>Skrbništvo › Varnost › Nessie MCP</strong>."
+    "body": "Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong> in izberite program, da preglejte njegove pravice in ekipe. Izberite <strong>Prekliči</strong> in potrdite, da končate njegov dostop. Lastniki in skrbniki organizacije upravljajo povezave organizacije pod <strong>Skrbništvo › Varnost › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Če nekaj gre narobe",

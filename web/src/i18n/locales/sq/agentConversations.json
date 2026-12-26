@@ -12,7 +12,7 @@
       "Në menynë e mesazhit, kopjoni lidhjen për ta hapur në ekipin dhe bisedën përkatëse, ose shënojeni si të palexuar për vete.",
       "Hapni <strong>Kutinë hyrëse</strong> në krye të <strong>Kanaleve</strong> për të parë të palexuarat sipas projektit, <strong>Direkte</strong> dhe <strong>të Përbashkëta</strong>. Prekni një mesazh për ta hapur në bisedë. Numërohen vetëm kanalet ku bëni pjesë. Sa herë hyni në një kanal, numri nis nga zero.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
-      "Në aplikacionet e telefonit, hapni <strong>Kanalet</strong> dhe prekni <strong>+</strong> lundruese mbi skedat e poshtme. Zgjidhni <strong>Mesazhi</strong> ose <strong>Kanalin</strong>. <strong>Projekt</strong>, <strong>Agjent</strong> dhe <strong>Biletë</strong> shfaqen nëse keni leje t’i krijoni.",
+      "Në aplikacionet e telefonit, hapni <strong>Kanalet</strong> dhe prekni <strong>+</strong> që del mbi shiritin e poshtëm. Zgjidhni <strong>Mesazhi</strong> ose <strong>Kanalin</strong>. <strong>Projekt</strong>, <strong>Sajt</strong>, <strong>Agjent</strong> dhe <strong>Biletë</strong> shfaqen nëse keni leje t'i krijoni.",
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
@@ -20,7 +20,7 @@
       "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
       "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit.",
       "Për të telefonuar një agjent, hapni bisedën me të në ekipin e zgjedhur dhe shtypni butonin e telefonatës. Për të ruajtur transkriptin, duhet të keni leje të shkruani në atë bisedë.",
-      "Te të preferuarat shihni personat, agjentët dhe dhomat ku keni qasje në ekipin e zgjedhur.",
+      "<strong>Me yll</strong> shfaq personat, agjentët dhe dhomat që mund t'i qaseni në ekipin e zgjedhur.",
       "Në listën e kanaleve, hap menynë pranë emrit të projektit dhe zgjidh cilësimet e projektit."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Hapni një kanal publik dhe zgjidhni të bashkoheni. Gjeni kanalin privat përmes kërkimit dhe kërkoni qasje. Çdo anëtar i kanalit mund ta miratojë kërkesën. Në bisedë shënohet kush kërkoi qasje dhe kush e miratoi.",
+    "access": "Hapni një kanal publik dhe zgjidhni Bashkohu. Për një kanal të mbrojtur, gjeni atë në Kërkim dhe zgjidhni Kërko qasje. Çdo anëtar i kanalit mund të japë qasje. Biseda regjistron kush kërkoi dhe kush dha qasjen.",
     "title": "Agjentët në një kanal",
     "items": [
       "Nëse një kanal duket bosh, hap <strong>Mesazhet e palexuara</strong> në kanal për të gjetur bisedat me mesazhe të palexuara.",
@@ -98,7 +98,7 @@
       "Një email që shkruan aty dërgohet vetëm pasi ta miratojë një person.",
       "Nga aty nuk përdor shfletuesin e ekipit.",
       "Një kujtesë e njëhershme që vendos aty kthehet në atë bisedë. Një orar që përsëritet merr bisedën e vet, nën <strong>Në vazhdim</strong>.",
-      "Në një kanal privat ose një bisedë grupi, agjenti punon njësoj për këdo që i kërkon: përdor atë që mund ta lexojë ai person, përfshirë atë që kanë shkruar të tjerët aty. Përjashtim është kërkimi: ai nis vetëm nga ajo që ka shkruar vetë personi që kërkon."
+      "Në një kanal të mbrojtur ose bisedë grupi, agjenti punon njësoj për kushdo që pyet: përdor atë që ai person mund ta lexojë, përfshirë edhe atë që kanë shkruar të tjerët aty. Kërkimi është përjashtimi: fillon vetëm nga ajo që vetë personi që pyet ka shkruar."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Disa kartela ofrojnë më shumë se një përgjigje. Propozimi i Dizajnuesit të agjentëve, për shembull, ka <strong>Prano</strong>, <strong>Redakto</strong> dhe <strong>Refuzo</strong>.",
       "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
       "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
-      "Në Nessie nuk ka një listë të veçantë miratimesh. Ato janë në bisedën nga erdhën. Karta për një email nga adresa e vetë agjentit mbyllet kur ia përgjigjeni, dhe regjistri i auditimit e ruan vendimin. Një program që keni lidhur mund t’i listojë dhe t’i vendosë ato që presin për ju, nëse e keni lejuar; shihni <connect>Lidhni një aplikacion</connect>.",
+      "Në Nessie nuk ka listë të veçantë miratimesh. Ato janë në bisedën nga e cila dolën. Pasi të përgjigjeni, kartela mbetet dhe thotë çfarë u vendos. Në web, kartela e një emaili thotë edhe kush vendosi dhe kur. Regjistri i auditimit e ruan edhe vendimin. Një program që keni lidhur mund të listojë dhe të vendosë për ato që presin për ju, nëse e keni lejuar; shihni <connect>Lidhni një aplikacion</connect>.",
       "Përgjigjuni një karte miratimi ose lejeje me butonat në vetë kartën. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta.",
       "Faqen ose listën e detyrave mund ta hapni nga karta e publikimit edhe pasi të keni marrë vendimin."
     ],

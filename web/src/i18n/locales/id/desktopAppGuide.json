@@ -92,7 +92,7 @@
       "Ketika Nessie menampilkan <strong>Komputer terhubung</strong>, pilih <strong>Lanjutkan</strong> lalu tentukan siapa lagi yang boleh menggunakannya."
     ],
     "after": [
-      "Komputer yang terhubung dengan cara ini hanya berfungsi selama Nessie Desktop berjalan. Setelah Anda menutup dan membuka lagi aplikasi, buka komputer di <strong>Komputer</strong>, pilih <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>, lalu <strong>Mulai komputer</strong>.",
+      "Komputer yang tersambung dengan cara ini hanya bekerja selama Nessie Desktop berjalan. Saat Anda membuka aplikasi lagi, ia tersambung ulang dengan sendirinya kecuali Anda telah menghentikannya. Jika komputer masih tampak offline, versi Anda mungkin lebih lama: buka komputer di <strong>Komputer</strong>, pilih <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>, lalu <strong>Mulai komputer</strong>.",
       "Untuk komputer yang harus tetap tersedia, atau untuk mengizinkan program dan folder lain, pasang <setup>Nessie Computer</setup> dan hubungkan itu sebagai gantinya."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Jaga agar tetap mutakhir",
     "text": [
       "Perubahan pada Nessie sendiri sampai ke aplikasi dengan cara yang sama seperti ke browser: saat aplikasi dimuat ulang.",
-      "Aplikasi ini juga punya versinya sendiri. Ketika menemukan versi yang lebih baru, aplikasi menanyakan <strong>Perbarui Nessie?</strong> Pilih <strong>Perbarui sekarang</strong>, <strong>Ingatkan besok</strong>, atau <strong>Lewati versi ini</strong>. Pembaruan memulai ulang aplikasi.",
-      "Anda juga dapat mengunduh versi terbaru dari <download>halaman unduhan</download> dan memasangnya menimpa versi yang ada. Aplikasi yang dipasang dari berkas MSI tidak memperbarui dirinya sendiri."
+      "Aplikasi juga memiliki versinya sendiri, dan belum memasangnya sendiri. Unduh versi terbaru dari <download>halaman unduh</download> dan pasang di atas versi yang Anda miliki. Komputer yang sudah Anda sambungkan tetap tersambung.",
+      "Jika sebuah jendela bertanya <strong>Perbarui Nessie?</strong>, pilih <strong>Perbarui sekarang</strong>, <strong>Ingatkan saya besok</strong> atau <strong>Lewati versi ini</strong>. Memperbarui memulai ulang aplikasi."
     ]
   },
   "deploy": {

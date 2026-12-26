@@ -53,7 +53,7 @@
       },
       {
         "term": "Pass ta’ aġent",
-        "meaning": "Aġent jagħmel biċċa xogħol. Agħżel l-aġent u l-<strong>Kanal</strong>, ikteb l-<strong>Istruzzjoni</strong> u, jekk trid, <strong>Suġġett (fakultattiv)</strong>, isem qasir għax-xogħol. Is-suġġett ma jibdiex thread ġdid: l-aġent iwieġeb fil-kanal."
+        "meaning": "Aġent jagħmel parti minn xogħol. Agħżel l-aġent u l-<strong>Kanal</strong>, ikteb l-<strong>Istruzzjoni</strong> u, jekk trid, <strong>Isem tal-kompitu (mhux obbligatorju)</strong>, isem qasir għax-xogħol. L-isem ma jibdiex ħajt ġdid: l-aġent iwieġeb fil-kanal."
       },
       {
         "term": "Web Search u Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Jibgħat messaġġ fiss mingħajr ma jmexxi aġent. Għadu m’għandux oqsma tiegħu: żid <code>body</code> u <code>channelId</code> taħt <strong>Advanced JSON</strong>. L-ID tal-kanal huwa l-aħħar parti mill-indirizz tiegħu."
+        "meaning": "Jibgħat messaġġ fiss mingħajr ma jmexxi aġent. Agħżel il-<strong>Kanal</strong> u ikteb il-<strong>Messaġġ</strong>. Run li tibda jibgħat bismek, għalhekk trid tkun membru ta’ dak il-kanal."
       },
       {
         "term": "Trasforma",

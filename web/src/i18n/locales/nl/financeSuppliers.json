@@ -14,7 +14,7 @@
   "before": {
     "title": "Voordat je begint",
     "text": [
-      "Voor het toevoegen van leveranciers en het vastleggen van rekeningen heb je de rol <strong>Boekhouder</strong> nodig. Om een betaling vast te leggen, heb je een rekening nodig in de valuta van de rekening: zie het <financeCash>kasboek</financeCash>. Heeft je team meer dan één bedrijf, dan zie je het standaardbedrijf."
+      "Leveranciers toevoegen en leveranciersfacturen registreren vraagt de rol <strong>Boekhouder</strong>. Om een betaling te registreren heb je een bankrekening in de valuta van de leveranciersfactuur nodig: zie het <financeCash>kasboek</financeCash>. Heeft je team meer dan één bedrijf, dan zie je de leveranciers van het bedrijf dat je op het Financieel overzicht hebt gekozen."
     ]
   },
   "suppliers": {

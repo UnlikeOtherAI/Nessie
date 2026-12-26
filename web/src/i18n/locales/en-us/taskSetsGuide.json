@@ -2,16 +2,15 @@
   "purpose": {
     "title": "What batch jobs are for",
     "text": [
-      "A batch job works through a list one item at a time: research each company in a spreadsheet, or summarize each record in a file. One model does the same job for every item and Nessie keeps every result.",
-      "The menu calls the feature <strong>Batch jobs</strong>. Its pages call each one a task set. They are the same thing."
+      "A batch job works through a list one item at a time: research each company in a spreadsheet, or summarize each record in a file. One model does the same work for every item and Nessie keeps every result."
     ]
   },
   "where": {
     "title": "Where to find them",
     "items": [
-      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Batch jobs</strong> → <strong>New task set</strong>.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Batch jobs</strong> → <strong>New batch job</strong>.",
       "In Documents, open a CSV, TSV, SQLite, JSON, or JSON Lines file, then <strong>More file actions</strong> → <strong>Process with Batch Job</strong>. On an uploaded Excel workbook, choose <strong>Process rows</strong>.",
-      "Open a task set in the list to see its progress and its items.",
+      "Open a batch job in the list to see its progress and its items.",
       "The phone and tablet apps have Batch jobs under Automations too."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "You need a model to do the work: one of your organization’s models, one on your own model plan, or a local model on a computer connected to Nessie. See <models>Local models</models>.",
       "For a file as input, upload it to <documents>Documents</documents> first.",
-      "A task set is yours. It belongs to the team you have selected, and only you can see and run it."
+      "A batch job is yours. It belongs to the team you have selected, and only you can see and run it."
     ]
   },
   "create": {
-    "title": "Create a task set",
+    "title": "Create a batch job",
     "steps": [
-      "Choose <strong>New task set</strong>.",
+      "Choose <strong>New batch job</strong>.",
       "Give it a <strong>Name</strong> and an <strong>Objective</strong>.",
       "Under <strong>Shared instructions</strong>, say what to do with every item, what the result should look like, and how to record that nothing was found.",
       "Choose the processor, the input, the output, and, if you want, an agent to take over afterwards.",
-      "Choose <strong>Create task set</strong>. It is saved as a <strong>Draft</strong>; nothing runs until you start it."
+      "Choose <strong>Create batch job</strong>. It is saved as a <strong>Draft</strong>; nothing runs until you start it."
     ],
     "after": [
-      "While a task set is unfinished, open <strong>Edit task set</strong> on its page to change it. Changes save as you make them. You cannot edit while an item is running, and the input file is fixed once the set has items."
+      "While a batch job is unfinished, open <strong>Edit batch job</strong> on its page to change it. Changes save as you make them. You cannot edit while an item is running, and the input file is fixed once the job has items."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>No web research</strong>, or <strong>Processor’s configured search</strong>. A local model needs Ollama search set up on its computer; without it, the job stops and says so."
       },
       {
-        "term": "Parallel requests across task sets",
-        "meaning": "Each task set runs one item at a time. This limits how many task sets use the same processor at once. The default is 1."
+        "term": "Parallel requests across batch jobs",
+        "meaning": "Each batch job runs one item at a time. This limits how many batch jobs use the same processor at once. The default is 1."
       },
       {
         "term": "Maximum attempts per item",
-        "meaning": "How often a failing item is tried before the set stops. The default is 3 and the most is 10."
+        "meaning": "How often a failing item is tried before the job stops. The default is 3 and the most is 10."
       }
     ]
   },
   "input": {
     "title": "Choose the input",
     "text": [
-      "Pick a file under <strong>Input file</strong>, or leave it out and add items yourself. The set uses the version you picked, even if the file is edited later."
+      "Pick a file under <strong>Input file</strong>, or leave it out and add items yourself. The job uses the version you picked, even if the file is edited later."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Add items yourself",
     "steps": [
-      "Create the task set without an input file.",
+      "Create the batch job without an input file.",
       "On its page, choose <strong>Add item</strong> while it is still a draft.",
       "Write the <strong>Item instructions</strong>. Set <strong>Input type</strong> to Text or JSON and fill in <strong>Input data</strong> if the item needs it.",
       "If the item builds on earlier ones, choose them under <strong>Add a prerequisite</strong>. Their results are passed to this item.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Choose where results go",
     "text": [
-      "Every result is kept on the task set. <strong>Save results as</strong> decides whether Nessie also writes a file."
+      "Every result is kept on the batch job. <strong>Save results as</strong> decides whether Nessie also writes a file."
     ],
     "terms": [
       {
-        "term": "Results in this task set",
+        "term": "Results in this batch job",
         "meaning": "No file. Open each item to read its result."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Under <strong>Receiver (optional)</strong>, choose a <strong>Receiver agent</strong>.",
       "Choose the <strong>Receiver conversation</strong> where it should carry on.",
-      "Write the <strong>Receiver instructions</strong>. When the set finishes, the agent gets the results with them."
+      "Write the <strong>Receiver instructions</strong>. When the job finishes, the agent gets the results with them."
     ],
     "after": [
-      "The set page shows the delivery as <strong>Not sent</strong>, <strong>Pending</strong>, <strong>Delivered</strong>, or <strong>Blocked</strong>. If it is blocked, check the conversation and choose <strong>Retry delivery</strong>. The finished items are not run again. Being in a conversation does not by itself let an agent share data there that the others may not see."
+      "The job page shows the delivery as <strong>Not sent</strong>, <strong>Pending</strong>, <strong>Delivered</strong>, or <strong>Blocked</strong>. If it is blocked, check the conversation and choose <strong>Retry delivery</strong>. The finished items are not run again. Being in a conversation does not by itself let an agent share data there that the others may not see."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Choose <strong>Start processing</strong>. A file is imported first, then items run one by one.",
       "Follow the count of completed items. <strong>Open current item</strong> shows the one running now, and <strong>Refresh</strong> reads the latest state.",
-      "To stop for a while, choose <strong>Pause task set</strong>. The current item stops, then the set waits. <strong>Resume task set</strong> carries on and keeps finished results.",
-      "To stop for good, choose <strong>Cancel task set</strong>. A canceled set cannot be resumed."
+      "To stop for a while, choose <strong>Pause batch job</strong>. The current item stops, then the job waits. <strong>Resume batch job</strong> carries on and keeps finished results.",
+      "To stop for good, choose <strong>Cancel batch job</strong>. A cancelled job cannot be resumed."
     ],
     "after": [
       "When it finishes, <strong>Open saved output</strong> opens the file, and <strong>Open input file</strong> and <strong>Open receiver conversation</strong> take you to the other two ends."
@@ -147,16 +146,16 @@
     "steps": [
       "Open the item in the <strong>Items</strong> table. It shows the status, the reason, the number of attempts, the input, and any result.",
       "If it failed or is waiting for a prerequisite, choose <strong>Retry item</strong> or <strong>Skip item</strong>. Only the next unfinished item can be retried or skipped.",
-      "After a skip the set is paused. Choose <strong>Resume task set</strong>."
+      "After a skip the job is paused. Choose <strong>Resume batch job</strong>."
     ],
     "after": [
       "You can edit the instructions, input, and prerequisites of an item that has not completed. An item whose prerequisite was skipped stays blocked until you change its prerequisites."
     ]
   },
   "attention": {
-    "title": "When a set needs attention",
+    "title": "When a job needs attention",
     "text": [
-      "The set page shows the reason. Fix it, then resume the set or retry the item."
+      "The job page shows the reason. Fix it, then resume the job or retry the item."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Input or output is unavailable or changed",
-        "meaning": "Restore your access or the file. If the file itself changed, create a new set from the version you want. If the output folder is gone, choose another."
+        "meaning": "Restore your access or the file. If the file itself changed, create a new job from the version you want. If the output folder is gone, choose another."
       },
       {
         "term": "The receiver could not be reached",
@@ -204,7 +203,7 @@
         "meaning": "Restore your access to the organization and to the input, then retry."
       },
       {
-        "term": "Ask an administrator to review this set",
+        "term": "Ask an administrator to review this job",
         "meaning": "A record or permission could not be verified. An organization admin needs to look at it."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "What the words mean",
     "terms": [
       {
-        "term": "Set status",
+        "term": "Job status",
         "meaning": "<strong>Draft</strong>, <strong>Importing</strong>, <strong>Ready</strong>, <strong>Processing</strong>, <strong>Waiting</strong> (for capacity or a computer), <strong>Paused</strong>, <strong>Needs attention</strong>, <strong>Completed</strong>, or <strong>Canceled</strong>."
       },
       {

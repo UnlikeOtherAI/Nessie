@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Fluxul de numerar</strong> arată încasările, plățile și mișcarea netă în fiecare monedă originală. Transferurile apar în înregistrările sursă și rămân în afara totalurilor fluxului de numerar. Corecturile se numără în data corecturii.",
-      "Totalurile convertite folosesc cursul salvat pentru data de înregistrare a fiecărei înregistrări și arată câte înregistrări au fost lăsate afară. Butonul <strong>Preferințe</strong> de lângă acest mesaj deschide <strong>Setările financiare</strong> › <strong>Raportare</strong>, unde puteți adăuga cursurile lipsă."
+      "Totalurile convertite folosesc cursul salvat pentru data contabilizării fiecărei înregistrări și arată câte înregistrări au fost lăsate deoparte. Alegeți <strong>Setările financiare › Raportare</strong> lângă acest mesaj ca să adăugați cursurile lipsă. În aplicațiile pentru iOS și Android, atingeți chiar mesajul."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Rezolvați verificările: <strong>Chitanțe în așteptarea înregistrării</strong>, <strong>Linii bancare nepotrivite</strong> și <strong>Înregistrări sursă neînregistrate până la sfârșitul lunii</strong>. Alegeți un rând ca să deschideți ce a rămas.",
       "Alegeți <strong>Închiderea perioadei</strong> dacă vreți să blocați luna în registru.",
       "Pentru a include o confirmare de depunere sau altă dovadă, atașați-o unui tichet din această echipă, alegeți <strong>Legați dovada depunerii dintr-un tichet</strong> și alegeți fișierul.",
-      "Dacă apare o alegere de țară sub <strong>Pachet pentru</strong>, alegeți o țară sau <strong>Verificare internă</strong>. Pachetele pe țări acoperă lunile din 2026.",
+      "Dacă apare o alegere de țară sub <strong>Pachet pentru</strong>, alegeți o țară sau <strong>Revizuire internă</strong>. Pachetele pe țară acoperă lunile din 2026. Pentru orice altă lună, descărcați pachetul de revizuire internă.",
       "Dacă puteți exporta salarizarea, bifați <strong>Include salarizarea finalizată</strong>, ca să fie pusă în același ZIP.",
       "Alegeți <strong>Descărcați ZIP-ul lunar</strong>."
     ],

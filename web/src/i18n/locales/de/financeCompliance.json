@@ -46,7 +46,7 @@
       "Wenn die Meldung abgegeben wurde, wählen Sie <strong>Als eingereicht markieren</strong>."
     ],
     "after": [
-      "Eine angepasste Frist zeigt sowohl ihr neues Datum als auch das gesetzliche. <strong>Als eingereicht markieren</strong> hält es nur in Nessie fest, beendet seine Erinnerungen und lässt sich auf dieser Seite nicht rückgängig machen. Um die Meldung selbst als Nachweis zu behalten, verknüpfen Sie sie von einem Ticket auf der Seite des Monatsabschlusses aus: siehe <ledger>Hauptbuch, Berichte und Monatsabschluss</ledger>."
+      "Eine angepasste Frist zeigt sowohl ihr neues Datum als auch das gesetzliche. <strong>Als eingereicht markieren</strong> hält dies nur in Nessie fest und stoppt die Erinnerungen. Wenn Sie es versehentlich gewählt haben, öffnet <strong>Als nicht eingereicht markieren</strong> die Frist wieder mit ihren Erinnerungen. Um die Einreichung selbst als Nachweis zu behalten, verknüpfen Sie sie von einem Ticket auf der Seite zum Monatsabschluss aus: siehe <ledger>Hauptbuch, Berichte und Monatsabschluss</ledger>."
     ]
   },
   "reminders": {

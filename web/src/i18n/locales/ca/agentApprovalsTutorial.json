@@ -24,7 +24,7 @@
     "steps": [
       "A la part superior de la pàgina de l’agent, prem <strong>Obre la conversa</strong>. Envia això, posant la teva adreça on diu [your address]: «Envia un correu a [your address] amb l’assumpte La teva comanda de càtering. Digues que lliurarem 20 dinars el divendres a les 12:00, i signa’l com a la cafeteria.»",
       "Espera la targeta amb el títol <strong>Correu per enviar</strong>. Llegeix a qui va, l’assumpte i el missatge. Encara no s’ha enviat res.",
-      "Prem <strong>Envia el correu</strong>. La targeta es tanca, Menu writer continua i el correu va a la teva adreça."
+      "Prem <strong>Envia el correu</strong>. La targeta passa a <strong>Acció aprovada</strong>, Menu writer continua i el correu arriba a la teva adreça."
     ],
     "after": [
       "Una targeta que ningú respon caduca al cap de 30 minuts, i no s’envia res."
@@ -34,13 +34,13 @@
     "title": "3. Rebutja’n una",
     "steps": [
       "A la mateixa conversa, envia: «Envia de nou un correu a la mateixa adreça per dir que a partir d’ara l’enviament és gratuït.» Apareix una nova targeta <strong>Correu per enviar</strong>.",
-      "Prem <strong>Cancel·la</strong>. La targeta es tanca i el correu no s’envia. Per obtenir un missatge diferent, digues a Menu writer què cal canviar."
+      "Prem <strong>Cancel·la</strong>. La targeta passa a <strong>Rebutjat</strong> i el correu no s'envia. Per obtenir un missatge diferent, digues a Menu writer què ha de canviar."
     ]
   },
   "history": {
     "title": "4. Troba les teves decisions",
     "text": [
-      "La targeta no es queda a la conversa després que hi responguis. El registre d’auditoria en guarda el registre."
+      "La targeta es queda a la conversa i diu què s'ha decidit. A la web també diu qui ho ha decidit i quan. El registre d'auditoria guarda el registre complet."
     ],
     "steps": [
       "Obre <strong>Admin</strong>, després <strong>Seguretat</strong>, després <strong>Registre d’auditoria</strong>. Això requereix ser propietari o administrador de l’organització.",

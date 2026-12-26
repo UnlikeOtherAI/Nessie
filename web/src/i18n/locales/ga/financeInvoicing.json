@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Cad atá clúdaithe ag rialacha na tíre",
     "text": [
-      "Leanann an tír eisithe an t-aonán gnó. Tá rialacha sonrascaidh ag Nessie do na 27 tír de chuid an AE agus don Ríocht Aontaithe. Ní mór dátaí eisiúna agus soláthair cáipéise a bheith in 2026 nó 2027, nó in 2026 mura n-úsáideann tú ceann de na dhá thacar rialacha níos sine (RA nó Seice) atá marcáilte 2026. Nuair a roghnaíonn tú tír, taispeánann cárta faoi <strong>Cáin agus rialacha</strong> a airgeadra, na rátaí CBL caighdeánacha agus laghdaithe, formáid uimhir CBL, clár na gcuideachtaí, cé chomh fada is gá taifid a choinneáil agus a staid sonrascaithe leictreonaí do 2026."
+      "Leanann an tír eisithe an t-aonán gnó. Tá rialacha sonrasc ag Nessie do 27 tír an AE agus don Ríocht Aontaithe. Taispeánann gach rogha faoi <strong>Rialacha doiciméad</strong> na dátaí a chlúdaíonn sé. Caithfidh dátaí eisiúna agus soláthair an tsonraisc araon a bheith laistigh díobh: 2026 agus 2027 le haghaidh rialacha an AE agus na RA, agus 2026 amháin le haghaidh an dá thacar rialacha níos sine don RA agus don tSeic. Nuair a roghnaíonn tú tír, taispeánann cárta faoi <strong>Cáin agus rialacha</strong> a airgeadra, na rátaí CBL caighdeánacha agus laghdaithe, formáid uimhir CBL, clár na cuideachta, cé chomh fada is gá taifid a choinneáil agus an éilíonn sé sonrasca leictreonacha.",
+      "Má úsáideann do ghnólacht fós tacar rialacha níos sine don RA nó don tSeic, athraigh é sula dtugann tú sonrasc do 2027. Osclaíonn riarthóir Finance <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Eisitheoir agus uimhriú</strong> › <strong>Cáin agus rialacha</strong>, roghnaíonn sé na rialacha nua faoi <strong>Rialacha doiciméad</strong> agus roghnaíonn sé <strong>Sábháil sonraí an eisitheora</strong>. Ullmhaigh aon nótaí creidmheasa do shonrasca a eisíodh faoi na rialacha níos sine ar dtús. Teastaíonn na rialacha a bhí ag an sonrasc chun nóta creidmheasa a eisiúint, agus ní chlúdaíonn na rialacha sin nóta creidmheasa dátaithe tar éis 31 Nollaig 2026."
     ],
     "items": [
-      "Clúdaíonn na rialacha sonraisc caighdeánacha, laghdaithe, ráta nialasach agus díolmhaithe, sonraisc ó ghnó nach bhfuil clárúchán CBL aige, cúlchúiteamh idir gnólachtaí AE, easpórtálacha lasmuigh de raon CBL, agus tiontú áitiúil CBL ar shonraisc in airgeadra eachtrach.",
+      "Clúdaíonn rialacha an AE agus na RA sonrasca caighdeánacha, laghdaithe agus nialasacha, sonrasca ó ghnólacht nach bhfuil cláraithe le haghaidh CBL, athchuir idir gnólachtaí an AE, easportálacha lasmuigh de raon CBL, agus tiontú áitiúil CBL ar shonrasc in airgeadra eachtrach. Clúdaíonn rialacha níos sine an RA agus na Seice ach sonrasca baile ag an ráta caighdeánach nó ó ghnólacht nach bhfuil cláraithe le haghaidh CBL. Níl soláthairtí díolmhaithe clúdaithe.",
       "Ní féidir le roghanna atá marcáilte <strong>(unsupported)</strong>, mar shampla cuntasaíocht airgid, an ráta cuibhe, scéimeanna corrlaigh, grúpaí CBL, féinbhilleáil agus Tuaisceart Éireann, cáipéis a eisiúint.",
       "An Ríocht Aontaithe: teastaíonn polasaí dátaithe pointe cánach le fianaise le haghaidh CBL ar an ráta caighdeánach freisin. Taispeánann an leathanach seo an bhfuil ceann taifeadta, ach ní féidir leis ceann a chur leis. Gan é, ní féidir leat sonraisc UK ar ráta caighdeánach a eisiúint.",
       "Poblacht na Seice: caithfidh na daoine atá freagrach as an idirbheart agus as an iontráil chuntasaíochta dearbhú a thaifeadadh sula bhféadfar cáipéis a eisiúint.",
-      "Nuair a éilíonn tír sonraisc leictreonacha struchtúrtha, deir an cárta sin. Seiceáil é seo sula dtugann tú muinín do PDF ansin."
+      "Nuair a éilíonn tír sonrasca leictreonacha struchtúrtha, deir an cárta sin agus ní féidir le Nessie an sonrasc a ullmhú mar PDF. Maidir le sonrasca baile ó ghnólachtaí cláraithe le haghaidh CBL, cuireann Nessie é seo i bhfeidhm don Ghearmáin agus don tSlóvaic ón 1 Eanáir 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Oscail an nóta creidmheasa eisithe ó <strong>Airgeadas</strong> › <strong>Nótaí creidmheasa</strong>. Roghnaigh <strong>Leithdháil ar shonrasc</strong> chun an creidmheas a úsáid, nó <strong>Taifead aisíocaíocht a breathnaíodh</strong> le haghaidh airgid a d’aisíoc tú cheana féin."
     ],
     "after": [
-      "Is céimeanna ar leith iad eisiúint nóta creidmheasa, creidmheas a chur i bhfeidhm agus airgead a aisíoc. Ní íocann creidmheas nach leithdháiltear sonrasc, agus ní sheolann taifead aisíocaíochta aon airgead."
+      "Mura ndiúltaíonn Nessie dáta nóta creidmheasa, léigh an chuid thuas faoi rialacha na dtíortha. Is céimeanna ar leith iad nóta creidmheasa a eisiúint, a chur i bhfeidhm agus airgead a thabhairt ar ais. Ní íocann creidmheas nach ndearnadh leithdháileadh air sonrasc, agus ní sheolann taifead aisíocaíochta airgead ar bith."
     ]
   },
   "payments": {

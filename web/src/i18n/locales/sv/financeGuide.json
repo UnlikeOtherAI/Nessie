@@ -82,7 +82,8 @@
     ],
     "after": [
       "I listan kan du öppna <strong>Fakturainställningar</strong>, öppna företagets efterlevnadskalender, och välja <strong>Ange som standard</strong> eller <strong>Arkivera</strong>. Det går inte att redigera ett sparat företag på den här skärmen. Det första företag du lägger till tar över de register som fördes före det.",
-      "<strong>Konton</strong>, <strong>Transaktioner</strong>, <strong>Kvitton</strong>, leverantörer och bankavstämning visar böckerna för standardföretaget. Om du väljer ett annat företag på översikten ändras fakturainställningarna och vyerna för fakturor och efterlevnad, inte kassaboken. <strong>Ange som standard</strong> ändrar vilken kassabok hela teamet ser."
+      "Varje företag för sina egna böcker. Det företag du väljer på översikten är det vars konton, transaktioner, kvitton, leverantörer, bankutdrag, rapporter och huvudbok du ser och ändrar. När teamet har fler än ett företag anger dessa sidor namnet överst. Valet är bara ditt och ändrar inget för andra.",
+      "Standardföretaget är det du ser tills du väljer ett annat. Personalutlägg, lön och poster som förberetts av en agent går alltid till dess böcker."
     ]
   },
   "phone": {

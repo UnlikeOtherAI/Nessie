@@ -82,7 +82,8 @@
     ],
     "after": [
       "Dans la liste, vous pouvez ouvrir les <strong>Paramètres de facturation</strong>, ouvrir le calendrier de conformité de l’entreprise, ou choisir <strong>Définir par défaut</strong> ou <strong>Archiver</strong>. Il n’est pas possible de modifier une entreprise enregistrée sur cet écran. La première entreprise que vous ajoutez reprend les données tenues avant elle.",
-      "<strong>Comptes</strong>, <strong>Transactions</strong>, <strong>Reçus</strong>, fournisseurs et rapprochement bancaire affichent les comptes de l’entreprise par défaut. Choisir une autre entreprise dans la vue d’ensemble change les paramètres de facturation et les vues de facturation et de conformité, pas le livre de caisse. <strong>Définir par défaut</strong> change le livre de caisse que voit toute l’équipe."
+      "Chaque entreprise tient ses propres livres. L’entreprise que vous choisissez dans l’aperçu est celle dont vous voyez et modifiez les comptes, transactions, reçus, fournisseurs, relevés bancaires, rapports et grand livre. Lorsque l’équipe a plusieurs entreprises, ces pages la nomment en haut. Ce choix ne vous appartient qu’à vous et ne change rien pour les autres.",
+      "L’entreprise par défaut est celle que vous voyez tant que vous n’en choisissez pas une autre. Les notes de frais du personnel, la paie et les écritures préparées par un agent vont toujours dans ses livres."
     ]
   },
   "phone": {

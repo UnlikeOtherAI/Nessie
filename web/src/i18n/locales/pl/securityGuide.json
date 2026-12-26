@@ -100,7 +100,7 @@
       "Otwórz <strong>Bezpieczeństwo</strong> → <strong>Nessie MCP</strong>.",
       "Przeczytaj <strong>Programy zalogowane na Twoje konto</strong>: każdy program, czy jest <strong>Aktywna</strong>, <strong>Wygasłe</strong> czy <strong>Odwołany</strong>, i kiedy wygasa.",
       "Naciśnij program, aby zobaczyć, co może robić, do jakich zespołów i skrzynek ma dostęp i kiedy był ostatnio używany.",
-      "Aby zakończyć jego dostęp, naciśnij <strong>Odwołaj</strong>."
+      "Aby zakończyć jego dostęp, naciśnij <strong>Cofnij dostęp</strong> i potwierdź."
     ],
     "after": [
       "Dostęp trwa do pokazanej daty albo do odwołania, albo do 90 dni bez użycia.",

@@ -127,7 +127,7 @@
       "Åbn <strong>Admin</strong> › <strong>Clients</strong> og den mailkanal eller det telefonnummer, beskederne skal gå ud fra.",
       "Under <strong>Agenter</strong> trykker du på <strong>Vælg en agent</strong> og vælger den. På en mailkanal vælger du <strong>Efter anmodning</strong>: „Læser og udkaster, når der bliver bedt om det. Gennemgå mailen, og tryk selv på Send.“ På andre kanaler hedder den samme rolle <strong>Hjælper, når der bliver bedt om det</strong>.",
       "Tryk på <strong>Tilføj agent</strong>. Behold enhver agent, der allerede svarer på kanalen; denne hjælper kun, når den bliver bedt om det.",
-      "På agentens fane <strong>Adgang</strong> søger du i værktøjerne efter <strong>client</strong> og kontrollerer, at <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong> er slået til."
+      "Under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> søger du efter <strong>client</strong> blandt værktøjerne og kontrollerer, at <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong> er slået til."
     ],
     "after": [
       "Værktøjerne og kanalen er to adskilte trin. Med værktøjerne slået til, men agenten ikke på kanalen, har den intet sted at forberede beskeder fra.",

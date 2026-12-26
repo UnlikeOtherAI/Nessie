@@ -92,7 +92,7 @@
       "Kai Nessie parodys <strong>Kompiuteris prijungtas</strong>, pasirinkite <strong>Tęsti</strong> ir nuspręskite, kas dar gali juo naudotis."
     ],
     "after": [
-      "Kompiuteris, prijungtas tokiu būdu, veikia tik tol, kol veikia Nessie Desktop. Uždarius ir vėl atidarius programą, atidarykite kompiuterį <strong>Kompiuteriai</strong> skiltyje, pasirinkite <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>, tada <strong>Paleisti kompiuterį</strong>.",
+      "Kompiuteris, prijungtas šiuo būdu, veikia tik tada, kai veikia Nessie Desktop. Atidarius programą iš naujo, ji prisijungia pati, nebent buvo sustabdyta. Jei kompiuteris vis dar rodomas kaip neprisijungęs, jūsų versija gali būti senesnė: atidarykite kompiuterį skiltyje <strong>Kompiuteriai</strong>, pasirinkite <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>, tada <strong>Paleisti kompiuterį</strong>.",
       "Kompiuteriui, kuris turi likti pasiekiamas, arba norint leisti programas ir daugiau aplankų, įdiekite <setup>Nessie Computer</setup> ir prijunkite jį."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Laikykite atnaujintą",
     "text": [
       "Pakeitimai pačiame Nessie pasiekia programą tuo pačiu būdu, kaip pasiekia naršyklę: kai programa persikrauna.",
-      "Programa taip pat turi savo versijas. Kai ji randa naujesnę, paklausia <strong>Atnaujinti Nessie?</strong> Pasirinkite <strong>Atnaujinti dabar</strong>, <strong>Priminti rytoj</strong> arba <strong>Praleisti šią versiją</strong>. Atnaujinimas paleidžia programą iš naujo.",
-      "Naujausią versiją taip pat galite atsisiųsti iš <download>atsisiuntimo puslapio</download> ir įdiegti ją vietoj turimos. Programa, įdiegta iš MSI failo, savęs neatnaujina."
+      "Programa taip pat turi savo versijas, o kol kas jų pati neįdiegia. Atsisiųskite naujausią versiją iš <download>atsisiuntimo puslapio</download> ir įdiekite ją virš esamos. Prijungtas kompiuteris lieka prijungtas.",
+      "Jei langas klausia <strong>Atnaujinti Nessie?</strong>, pasirinkite <strong>Atnaujinti dabar</strong>, <strong>Priminti rytoj</strong> arba <strong>Praleisti šią versiją</strong>. Atnaujinimas paleidžia programą iš naujo."
     ]
   },
   "deploy": {

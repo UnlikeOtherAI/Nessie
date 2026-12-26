@@ -357,7 +357,7 @@
   "phones": {
     "title": "Klienti tālruņa lietotnēs",
     "items": [
-      "iPhone, iPad un Android ierīcēs Klienti atveras kā vietējie ekrāni, tostarp Dashboard, Inbox, Outbox, kontakti, uzņēmumi, jaunumu vēstules, kontaktu veidlapas, outreach, pasts un kalendārs.",
+      "iPhone, iPad un Android lietotnes vēl nav izlaistas: tās ir tikai cilvēkiem, kam dota testa versija. Tajās Clients atveras kā vietējie ekrāni, tostarp Infopanelis, Iesūtne, Izsūtne, kontakti, uzņēmumi, jaunumu vēstules, kontaktformas, sazināšanās, pasts un kalendārs.",
       "Lai atvērtu pastkastes iestatījumus, pieskarieties trim punktiņiem blakus pastkastei Klientu izvēlnē."
     ]
   }

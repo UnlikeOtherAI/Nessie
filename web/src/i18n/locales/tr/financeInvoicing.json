@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Ülke kurallarının kapsadıkları",
     "text": [
-      "Düzenleyen ülke, işletme birimini izler. Nessie, 27 AB ülkesi ve Birleşik Krallık için fatura kuralları içerir. Bir belgenin düzenlenme ve tedarik tarihleri 2026 ya da 2027 içinde olmalıdır; 2026 olarak işaretlenmiş iki eski Birleşik Krallık ya da Çek kural setinden birini kullanıyorsanız 2026 içinde olmalıdır. Bir ülke seçtiğinizde, <strong>Vergi ve kurallar</strong> altındaki bir kart, o ülkenin para birimini, standart ve indirimli KDV oranlarını, KDV numarası biçimini, şirket sicilini, kayıtların ne kadar süreyle saklanması gerektiğini ve 2026 elektronik fatura durumunu gösterir."
+      "Düzenleyen ülke, işletme tüzel kişiliğini izler. Nessie, 27 AB ülkesi ve Birleşik Krallık için fatura kuralları içerir. <strong>Belge kuralları</strong> altındaki her seçenek kapsadığı tarihleri gösterir. Bir faturanın düzenlenme ve tedarik tarihlerinin ikisi de bunların içinde olmalıdır: AB ve Birleşik Krallık kuralları için 2026 ve 2027, iki eski Birleşik Krallık ve Çek kural setinde ise yalnızca 2026. Bir ülke seçtiğinizde <strong>Vergi ve kurallar</strong> altındaki bir kart para birimini, standart ve indirimli KDV oranlarını, KDV numarası biçimini, şirket sicilini, kayıtların ne kadar süre tutulması gerektiğini ve elektronik fatura gerekip gerekmediğini gösterir.",
+      "İşletmeniz hâlâ eski bir Birleşik Krallık ya da Çek kural setini kullanıyorsa, 2027 için fatura kesmeden önce değiştirin. Bir Finans yöneticisi <strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Düzenleyen ve numaralandırma</strong> › <strong>Vergi ve kurallar</strong>’ı açar, <strong>Belge kuralları</strong> altında daha yeni kuralları seçer ve <strong>Düzenleyen bilgilerini kaydet</strong>’i seçer. Önce eski kurallara göre düzenlenmiş faturalar için kredi notlarını hazırlayın. Kredi notu, faturasının düzenlendiği kurallara ihtiyaç duyar ve bu kurallar 31 Aralık 2026’dan sonra tarihli bir kredi notunu kapsamaz."
     ],
     "items": [
-      "Kurallar; standart, indirimli, sıfır oranlı ve muaf faturaları, KDV kaydı olmayan bir işletmenin faturalarını, AB işletmeleri arasında ters ücretlendirmeyi, KDV kapsamı dışındaki ihracatı ve yabancı para birimli bir faturada yerel KDV çevrimini kapsar.",
+      "AB ve Birleşik Krallık kuralları standart, indirimli ve sıfır oranlı faturaları, KDV kayıtlı olmayan bir işletmenin faturalarını, AB işletmeleri arasında ters yüklemeyi, KDV kapsamı dışındaki ihracatı ve yabancı para birimli bir faturada yerel KDV dönüşümünü kapsar. Eski Birleşik Krallık ve Çek kuralları yalnızca standart oranlı yurt içi faturaları ya da KDV kayıtlı olmayan bir işletmenin faturalarını kapsar. Muaf teslimler kapsam dışındadır.",
       "<strong>(desteklenmiyor)</strong> olarak işaretlenmiş seçenekler; örneğin nakit esasına göre muhasebe, sabit oran, marj düzenleri, KDV grupları, öz faturalandırma ve Kuzey İrlanda, bir belge düzenlemek için kullanılamaz.",
       "Birleşik Krallık: standart oranlı KDV, ayrıca tarihli bir vergi noktası politikası ve kanıt gerektirir. Bu sayfa böyle bir politikanın kayıtlı olup olmadığını gösterir ve onu ekleyemez. Olmadan standart oranlı bir Birleşik Krallık faturası düzenleyemezsiniz.",
       "Çek Cumhuriyeti: işlemden ve muhasebe kaydından sorumlu kişilerin her biri, bir belge düzenlenmeden önce kendi beyanını kaydeder.",
-      "Bir ülke yapılandırılmış elektronik fatura gerektiriyorsa kart bunu belirtir. Orada bir PDF’e güvenmeden önce bunu kontrol edin."
+      "Bir ülke yapılandırılmış elektronik fatura istediğinde kart bunu belirtir ve Nessie faturayı PDF olarak hazırlayamaz. KDV kayıtlı işletmelerin yurt içi faturaları için Nessie bunu 1 Ocak 2027’den itibaren Almanya ve Slovakya’ya uygular."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "<strong>Finans</strong> › <strong>Kredi notları</strong> bölümünden düzenlenmiş kredi notunu açın. Krediyi kullanmak için <strong>Bir faturaya tahsis et</strong> seçeneğini, zaten geri verdiğiniz para için ise <strong>Gözlemlenen iadeyi kaydet</strong> seçeneğini seçin."
     ],
     "after": [
-      "Kredi notu düzenlemek, krediyi uygulamak ve para iade etmek ayrı adımlardır. Tahsis edilmemiş kredi bir faturayı ödemez ve bir iade kaydı hiçbir parayı göndermez."
+      "Nessie bir kredi notunun tarihini reddederse, yukarıdaki ülke kuralları bölümünü okuyun. Kredi notu düzenlemek, uygulamak ve parayı geri ödemek ayrı adımlardır. Tahsis edilmemiş kredi bir faturayı ödemez ve bir iade kaydı hiçbir para göndermez."
     ]
   },
   "payments": {

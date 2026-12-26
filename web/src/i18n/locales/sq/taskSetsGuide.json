@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Për çfarë shërbejnë punët në grup",
     "text": [
-      "Një punë në grup kalon një listë një artikull në herë: heton çdo kompani në një spreadsheet, ose përmbledh çdo regjistrim në një skedar. Një model e bën të njëjtën punë për çdo artikull dhe Nessie mban çdo rezultat.",
-      "Menyja e quan veçorinë <strong>Punët në grup</strong>. Faqet e saj e quajnë çdo punë grup detyrash. Janë e njëjta gjë."
+      "Një punë në grup kalon një listë me një artikull në çdo herë: heton çdo kompani në një spreadsheet, ose përmbledh çdo regjistrim në një skedar. Një model bën të njëjtën punë për çdo artikull dhe Nessie i ruan të gjitha rezultatet."
     ]
   },
   "where": {
     "title": "Ku t’i gjeni",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Punët në grup</strong> → <strong>Grup i ri detyrash</strong>.",
+      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Punët në grup</strong> → <strong>Punë e re në grup</strong>.",
       "Te Dokumentet, hapni një skedar CSV, TSV, SQLite, JSON ose JSON Lines, pastaj <strong>Më shumë veprime për skedarin</strong> → <strong>Përpuno me Punën në grup</strong>. Te një libër Excel i ngarkuar, zgjidhni <strong>Përpuno rreshtat</strong>.",
-      "Hapni një grup detyrash në listë për të parë progresin dhe artikujt e tij.",
+      "Hapni një punë në grup te lista për të parë progresin dhe artikujt e saj.",
       "Aplikacionet për telefon dhe tablet kanë gjithashtu Punët në grup te Automatizimet."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Ju duhet një model për të bërë punën: një nga modelet e organizatës suaj, një nga plani juaj i modeleve, ose një model lokal në një kompjuter të lidhur me Nessie. Shihni <models>Modelet lokale</models>.",
       "Për një skedar si hyrje, ngarkojeni fillimisht te <documents>Dokumentet</documents>.",
-      "Një grup detyrash është i juaji. I takon ekipit që keni zgjedhur, dhe vetëm ju mund ta shihni dhe ta ekzekutoni."
+      "Një punë në grup është e juaja. I përket ekipit që keni zgjedhur, dhe vetëm ju mund ta shihni dhe ta nisni."
     ]
   },
   "create": {
-    "title": "Krijoni një grup detyrash",
+    "title": "Krijo një punë në grup",
     "steps": [
-      "Zgjidhni <strong>Grup i ri detyrash</strong>.",
+      "Zgjidhni <strong>Punë e re në grup</strong>.",
       "Jepini një <strong>Emër</strong> dhe një <strong>Qëllim</strong>.",
       "Te <strong>Udhëzimet e përbashkëta</strong>, thoni çfarë të bëhet me çdo artikull, si duhet të duket rezultati dhe si të regjistrohet që nuk u gjet asgjë.",
       "Zgjidhni përpunuesin, hyrjen, daljen dhe, nëse dëshironi, një agjent që ta marrë përsipër më pas.",
-      "Zgjidhni <strong>Krijo grupin e detyrave</strong>. Ruhet si <strong>Draft</strong>; asgjë nuk ekzekutohet derisa ta nisni."
+      "Zgjidhni <strong>Krijo punën në grup</strong>. Ruhet si <strong>Draft</strong>; asgjë nuk nis derisa ta filloni."
     ],
     "after": [
-      "Ndërsa një grup detyrash nuk është i përfunduar, hapni <strong>Redakto grupin e detyrave</strong> te faqja e tij për ta ndryshuar. Ndryshimet ruhen ndërsa bëni. Nuk mund të redaktoni ndërsa një artikull po ekzekutohet, dhe skedari hyrës është i fiksuar pasi grupi ka artikuj."
+      "Ndërsa një punë në grup nuk ka mbaruar, hapni <strong>Ndrysho punën në grup</strong> te faqja e saj për ta ndryshuar. Ndryshimet ruhen ndërsa i bëni. Nuk mund të ndryshoni ndërsa një artikull po punon, dhe skedari hyrës është i fiksuar pasi punës i janë shtuar artikuj."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Pa kërkim në web</strong>, ose <strong>Kërkimi i konfiguruar i përpunuesit</strong>. Një model lokal ka nevojë për kërkimin e Ollama të konfiguruar te kompjuteri i tij; pa të, puna ndalon dhe e thotë këtë."
       },
       {
-        "term": "Kërkesa paralele në të gjitha grupet e detyrave",
-        "meaning": "Çdo grup detyrash ekzekuton një artikull në herë. Kjo kufizon sa grupe detyrash përdorin të njëjtin përpunues njëkohësisht. Parazgjedhja është 1."
+        "term": "Kërkesa paralele në punët në grup",
+        "meaning": "Çdo punë në grup punon një artikull në çdo herë. Kjo kufizon sa punë në grup përdorin të njëjtin procesor në të njëjtën kohë. Parazgjedhja është 1."
       },
       {
         "term": "Përpjekjet maksimale për artikull",
-        "meaning": "Sa herë provohet një artikull që dështon përpara se grupi të ndalojë. Parazgjedhja është 3 dhe maksimumi është 10."
+        "meaning": "Sa herë provohet një artikull që dështon përpara se puna të ndalet. Parazgjedhja është 3 dhe maksimumi është 10."
       }
     ]
   },
   "input": {
     "title": "Zgjidhni hyrjen",
     "text": [
-      "Zgjidhni një skedar te <strong>Skedari hyrës</strong>, ose lëreni bosh dhe shtoni artikujt vetë. Grupi përdor versionin që zgjodhët, edhe nëse skedari redaktohet më vonë."
+      "Zgjidhni një skedar nën <strong>Skedari hyrës</strong>, ose lëreni bosh dhe shtoni vetë artikujt. Puna përdor versionin që zgjodhët, edhe nëse skedari ndryshohet më vonë."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Shtoni artikujt vetë",
     "steps": [
-      "Krijoni grupin e detyrave pa skedar hyrës.",
+      "Krijoni punën në grup pa skedar hyrës.",
       "Te faqja e tij, zgjidhni <strong>Shto artikull</strong> ndërsa është ende draft.",
       "Shkruani <strong>Udhëzimet e artikullit</strong>. Vendosni <strong>Lloji i hyrjes</strong> në Tekst ose JSON dhe plotësoni <strong>Të dhënat hyrëse</strong> nëse artikulli i duhet.",
       "Nëse artikulli mbështetet në të mëparshmit, zgjidhini te <strong>Shto një kusht paraprak</strong>. Rezultatet e tyre i kalohen këtij artikulli.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Zgjidhni ku shkojnë rezultatet",
     "text": [
-      "Çdo rezultat mbahet te grupi i detyrave. <strong>Ruaj rezultatet si</strong> vendos nëse Nessie shkruan edhe një skedar."
+      "Çdo rezultat ruhet te puna në grup. <strong>Ruaj rezultatet si</strong> vendos nëse Nessie shkruan edhe një skedar."
     ],
     "terms": [
       {
-        "term": "Rezultatet në këtë grup detyrash",
+        "term": "Rezultatet në këtë punë në grup",
         "meaning": "Pa skedar. Hapni çdo artikull për të lexuar rezultatin e tij."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Te <strong>Marrësi (opsionale)</strong>, zgjidhni një <strong>Agjent marrës</strong>.",
       "Zgjidhni <strong>Bisedën e marrësit</strong> ku duhet të vazhdojë.",
-      "Shkruani <strong>Udhëzimet e marrësit</strong>. Kur grupi përfundon, agjenti i merr rezultatet bashkë me to."
+      "Shkruani <strong>Udhëzimet e marrësit</strong>. Kur puna mbaron, agjenti merr rezultatet bashkë me to."
     ],
     "after": [
-      "Faqja e grupit e shfaq dorëzimin si <strong>Nuk u dërgua</strong>, <strong>Në pritje</strong>, <strong>Dorëzuar</strong> ose <strong>E bllokuar</strong>. Nëse është e bllokuar, kontrolloni bisedën dhe zgjidhni <strong>Provo përsëri dërgimin</strong>. Artikujt e përfunduar nuk ekzekutohen përsëri. Të jesh në një bisedë nuk i lejon vetvetiu një agjenti të ndajë atje të dhëna që të tjerët mund të mos i shohin."
+      "Faqja e punës tregon dorëzimin si <strong>Nuk u dërgua</strong>, <strong>Në pritje</strong>, <strong>Dorëzuar</strong> ose <strong>E bllokuar</strong>. Nëse është e bllokuar, kontrolloni bisedën dhe zgjidhni <strong>Provo përsëri dorëzimin</strong>. Artikujt e mbaruar nuk ekzekutohen përsëri. Të qenit në një bisedë nuk e lejon vetvetiu një agjent të ndajë aty të dhëna që të tjerët mund të mos i shohin."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Zgjidhni <strong>Fillo përpunimin</strong>. Së pari importohet një skedar, pastaj artikujt ekzekutohen një nga një.",
       "Ndiqni numrin e artikujve të përfunduar. <strong>Hap artikullin aktual</strong> shfaq atë që po ekzekutohet tani, dhe <strong>Rifresko</strong> lexon gjendjen më të fundit.",
-      "Për të ndaluar përkohësisht, zgjidhni <strong>Vendos grupin në pauzë</strong>. Artikulli aktual ndalon, pastaj grupi pret. <strong>Rifillo grupin e detyrave</strong> vazhdon dhe ruan rezultatet e përfunduara.",
-      "Për të ndaluar përfundimisht, zgjidhni <strong>Anulo grupin e detyrave</strong>. Një grup i anuluar nuk mund të rifillohet."
+      "Për të ndaluar për ca kohë, zgjidhni <strong>Vendos punën në grup në pauzë</strong>. Artikulli aktual ndalon, pastaj puna pret. <strong>Vazhdo punën në grup</strong> vazhdon dhe ruan rezultatet e mbaruara.",
+      "Për të ndaluar përfundimisht, zgjidhni <strong>Anulo punën në grup</strong>. Një punë e anuluar nuk mund të vazhdohet."
     ],
     "after": [
       "Kur përfundon, <strong>Hap daljen e ruajtur</strong> hap skedarin, ndërsa <strong>Hap skedarin e hyrjes</strong> dhe <strong>Hap bisedën e marrësit</strong> ju çojnë te dy skajet e tjera."
@@ -147,16 +146,16 @@
     "steps": [
       "Hapni artikullin te tabela <strong>Artikujt</strong>. Ai tregon statusin, arsyen, numrin e përpjekjeve, hyrjen dhe çdo rezultat.",
       "Nëse dështoi ose pret një kusht paraprak, zgjidhni <strong>Provo përsëri artikullin</strong> ose <strong>Kalo artikullin</strong>. Vetëm artikulli i radhës i pa përfunduar mund të provohet përsëri ose të kalohet.",
-      "Pas një kalimi, grupi vihet në pauzë. Zgjidhni <strong>Rifillo grupin e detyrave</strong>."
+      "Pas një kapërcimi, puna vihet në pauzë. Zgjidhni <strong>Vazhdo punën në grup</strong>."
     ],
     "after": [
       "Mund të redaktoni udhëzimet, hyrjen dhe kushtet paraprake të një artikulli që nuk ka përfunduar. Një artikull kushtet paraprake e të cilit u kalua mbetet i bllokuar derisa t’i ndryshoni kushtet paraprake."
     ]
   },
   "attention": {
-    "title": "Kur një grup kërkon vëmendje",
+    "title": "Kur një punë ka nevojë për vëmendje",
     "text": [
-      "Faqja e grupit e tregon arsyen. Rregulloni atë, pastaj rifilloni grupin ose provoni përsëri artikullin."
+      "Faqja e punës tregon arsyen. Rregulloni, pastaj vazhdoni punën ose provoni përsëri artikullin."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Hyrja ose dalja nuk është e disponueshme ose ka ndryshuar",
-        "meaning": "Rikthejeni qasjen tuaj ose skedarin. Nëse vetë skedari ndryshoi, krijoni një grup të ri nga versioni që dëshironi. Nëse dosja e daljes mungon, zgjidhni një tjetër."
+        "meaning": "Rikthejeni qasjen tuaj ose skedarin. Nëse vetë skedari ndryshoi, krijoni një punë të re nga versioni që dëshironi. Nëse dosja e daljes nuk ekziston më, zgjidhni një tjetër."
       },
       {
         "term": "Marrësi nuk mund të arrihej",
@@ -204,7 +203,7 @@
         "meaning": "Rikthejeni qasjen tuaj te organizata dhe te hyrja, pastaj provoni përsëri."
       },
       {
-        "term": "Kërkoni një administratori ta shqyrtojë këtë grup",
+        "term": "Kërkojini një administratori ta rishikojë këtë punë",
         "meaning": "Një regjistrim ose leje nuk mund të verifikohej. Një administrator i organizatës duhet ta shikojë."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Çfarë do të thonë fjalët",
     "terms": [
       {
-        "term": "Statusi i grupit",
+        "term": "Statusi i punës",
         "meaning": "<strong>Draft</strong>, <strong>Duke u importuar</strong>, <strong>Gati</strong>, <strong>Duke u përpunuar</strong>, <strong>Në pritje</strong> (për kapacitetin ose një kompjuter), <strong>Në pauzë</strong>, <strong>Kërkon vëmendje</strong>, <strong>Përfunduar</strong> ose <strong>Anulua</strong>."
       },
       {

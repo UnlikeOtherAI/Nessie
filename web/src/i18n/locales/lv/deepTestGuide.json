@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Izvēlieties <strong>New project</strong>. Jaunā projekta logs atveras ar <strong>Where is the code?</strong>",
-      "Paturiet atlasītu <strong>Another Git server</strong>. Tas darbojas ar jebkuru repozitoriju, kuram varat piekļūt ar adresi un marķieri, tostarp repozitorijiem GitHub un GitLab. GitHub un GitLab izvēlēs norādīts, ka neviens konts nav savienots.",
+      "Izvēlieties, kur atrodas repozitorijs: <strong>GitHub</strong>, <strong>GitLab</strong> vai <strong>Cits Git serveris</strong>. Visi trīs tiek nolasīti vienādi, ar adresi un pilnvaru.",
       "Ievadiet <strong>Repozitorija adrese</strong> (adresi, no kuras klonētu), <strong>Tikai lasīšanas piekļuves marķieris</strong>, kas var lasīt tikai šo repozitoriju, un <strong>Zars</strong>. Izvēlieties <strong>Turpināt</strong>.",
       "Atzīmējiet apgalvojumu, ka jūsu organizācijai pieder repozitorijs vai tai ir tā īpašnieka rakstiska atļauja to testēt. Ar to tiek ierakstīts jūsu pārbaudītais vārds un datums. Izvēlieties <strong>Turpināt</strong>.",
       "Dodiet projektam <strong>Projekta nosaukums</strong>, pievienojiet <strong>Cilvēki, kas var to atvērt</strong> un izvēlieties <strong>Izveidot projektu</strong>.",
       "Izvēlieties <strong>Atvērt projektu</strong>."
     ],
     "after": [
-      "Projekta izveide arī mēģina sākt tā pirmo pārskatu. Ja projekts vēl saka <strong>Vēl nav pārskatīts</strong>, izvēlieties <strong>Sākt pārskatu</strong>."
+      "Projekta izveide arī sāk tā pirmo pārskatu. Ja pēdējais solis saka, ka pārskatu nevarēja sākt, atveriet projektu un izvēlieties <strong>Sākt pārskatu</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Lasīt atradumus",
     "steps": [
       "Atveriet projektu un izvēlieties <strong>Findings</strong>. Katrā rindā ir smagums, atradums, cik pārliecināts ir DeepTest, un tā uzdevums.",
-      "Izvēlieties atradumu. Lapa sākas ar to, kas nav kārtībā, tad <strong>Kur</strong>, <strong>Atrasts</strong> un <strong>Pārkāptais noteikums</strong>.",
+      "Izvēlieties atradumu. Lapa sākas ar to, kas nav kārtībā, pēc tam ar <strong>Kur</strong>, <strong>Labot līdz</strong>, <strong>Atrasts</strong> un <strong>Pārkāpts noteikums</strong>.",
       "Izlasiet <strong>Ko DeepTest atrada</strong> un <strong>Pierādījumi</strong>, kodu, uz kura balstās atradums. Tur teikts, vai kods atbilst pārskatītajai revīzijai vai to nevarēja salīdzināt ar to.",
       "Izlasiet <strong>Kāpēc tas ir svarīgi</strong> un <strong>Kā to novērst</strong>.",
       "Pārbaudiet <strong>Otrs viedoklis</strong>. Atradumi zemāk par Augstu otram pārskatītājam netiek nosūtīti."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritisks",
-        "meaning": "Ikviens to var tagad izmantot, lai piekļūtu datiem vai naudai."
+        "meaning": "Ikviens tagad var to izmantot, lai piekļūtu datiem vai naudai. Labot 48 stundu laikā."
       },
       {
         "term": "Augsta",
-        "meaning": "Nopietna vājā vieta, kuras izmantošanai vajag zināmu piekļuvi vai prasmes."
+        "meaning": "Nopietns trūkums, kura izmantošanai vajadzīga zināma piekļuve vai prasme. Labot 7 dienu laikā."
       },
       {
         "term": "Vidēja",
-        "meaning": "Ierobežots kaitējums vai grūti sasniedzams."
+        "meaning": "Ierobežots kaitējums vai grūti sasniedzams. Labot 30 dienu laikā."
       },
       {
         "term": "Zema",
-        "meaning": "Vājina aizsardzību, bet neatver ceļu iekšā."
+        "meaning": "Vājina aizsardzību, neatverot ceļu iekšā. Labot nākamajā ceturksnī."
       },
       {
         "term": "Apstiprināts",
@@ -110,7 +110,7 @@
       "Vēlāk tajā pašā atradumā izvēlieties <strong>Atvērt uzdevumu</strong>, lai atgrieztos pie tā."
     ],
     "after": [
-      "Uzdevumu kolonnā redzams <strong>Jāizdara</strong>, <strong>Procesā</strong> vai <strong>Novērsts, nav pārbaudīts atkārtoti</strong>."
+      "Uzdevumu kolonnā līdz tam ir redzams <strong>Vēl nav uzdevuma</strong>, pēc tam <strong>Darāms</strong>, <strong>Procesā</strong> vai <strong>Labots, nav pārbaudīts atkārtoti</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Nepieciešams jūs",
-        "meaning": "Pārskats apstājās un kaut ko prasa no jums, piemēram, jaunu piekļuvi repozitorijam."
+        "meaning": "Pārskats apstājās, pirms tas bija pabeigts, vai kāds to apturēja DeepTest. Tas neturpinās pats. Izvēlieties Pārskatīt vēlreiz, lai palaistu jaunu."
       },
       {
         "term": "Apturēts",

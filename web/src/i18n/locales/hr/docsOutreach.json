@@ -69,7 +69,7 @@
       "Ispunite <strong>Naziv</strong>, <strong>Čemu služi</strong> i <strong>Prvo napisano na</strong>, zatim pritisnite <strong>Stvori predložak</strong>.",
       "Napišite tekst za svaki kanal. Tekst može imati do 1.600 znakova; e-pošta ima predmet i poruku.",
       "Pritisnite <strong>Dodaj jezik</strong>, ili upotrijebite <strong>Prevedi…</strong> na prvom jeziku, da dodate ostale.",
-      "Predložak WhatsApp teksta ima <strong>Pošalji na odobrenje</strong> u svom izborniku. Ne radi s WhatsApp brojem povezanim pod <channels>Kanali kupaca</channels>."
+      "Predložak za WhatsApp služi za odgovore. Broj za WhatsApp povezan pod <channels>Kanali za klijente</channels> ne može slati predloške na odobrenje."
     ],
     "after": [
       "Predložak se može staviti i u odgovor u sandučiću pomoću <strong>Umetni predložak</strong>."

@@ -53,7 +53,7 @@
     "title": "4. Sett opp profilen din",
     "steps": [
       "Åpne kontomenyen din og velg <strong>Dine innstillinger</strong>, deretter <strong>Profil</strong> hvis den ikke allerede er åpen.",
-      "Under bildet ditt trykker du på <strong>Bytt bilde</strong> (det står <strong>Last opp bilde</strong> hvis det ikke finnes noe), velger filen din, justerer den og trykker på <strong>Lagre bilde</strong>. Det nye bildet ditt vises.",
+      "Under bildet ditt trykker du <strong>Last opp bilde</strong>, velger filen, plasserer den og trykker <strong>Lagre bilde</strong>. Det nye bildet ditt vises.",
       "Under <strong>Hvordan du vises</strong> skriver du hva agentene skal kalle deg i <strong>Navn eller tiltale</strong>, for eksempel <strong>Alex</strong>, og trykker på <strong>Lagre</strong>. Siden sier <strong>Lagret.</strong>"
     ]
   },

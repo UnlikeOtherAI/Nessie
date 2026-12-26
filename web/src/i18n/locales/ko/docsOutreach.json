@@ -69,7 +69,7 @@
       "<strong>이름</strong>, <strong>용도</strong>, <strong>처음 작성한 곳</strong>을 입력한 다음 <strong>템플릿 만들기</strong>를 누르세요.",
       "채널마다 문구를 쓰세요. 문자는 최대 1,600자까지 쓸 수 있으며, 이메일에는 제목과 메시지가 있습니다.",
       "<strong>언어 추가</strong>를 누르거나, 첫 번째 언어에서 <strong>번역…</strong>을 사용해 다른 언어를 추가하세요.",
-      "WhatsApp 문구의 메뉴에는 <strong>승인 요청</strong>이 있습니다. 이 기능은 <channels>고객 채널</channels>에서 연결한 WhatsApp 번호와는 작동하지 않습니다."
+      "WhatsApp 문구는 답장용입니다. <channels>고객 채널</channels> 아래에 연결된 WhatsApp 번호는 승인을 위해 템플릿을 제출할 수 없습니다."
     ],
     "after": [
       "템플릿은 받은편지함의 답장에 <strong>템플릿 삽입</strong>으로도 넣을 수 있습니다."

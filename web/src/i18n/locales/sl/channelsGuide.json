@@ -140,7 +140,7 @@
       "Napišite obvestilo, obkljukajte <strong>Zahteva potrditev</strong> in ga pošljite."
     ],
     "items": [
-      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi ali organizaciji kanala. Utišanje kanala tega ne izklopi, kanal pa mora ostati javen.",
+      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom. Utišanje kanala tega ne izklopi, kanal pa mora ostati javen.",
       "Bralci pritisnejo <strong>Potrdi prejem</strong>. Odgovori so izklopljeni pri obvestilu, ki zahteva potrditev.",
       "Avtor in drugi skrbniki objav pritisnejo <strong>Poglej potrditve</strong>, da vidijo, kdo je potrdil, kdo je obvestilo videl, a ga ni potrdil, in kdo ga še ni videl.",
       "Skrbnik, ki je objavo objavil, lahko pritisne <strong>Opomni nepotrjene</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Imejte kanal pri roki",
     "steps": [
-      "Odprite kanal in v glavi pritisnite <strong>Dodaj med priljubljene</strong>. Premakne se v <strong>Označen z zvezdico</strong> v meniju.",
-      "Če ga želite spet odstraniti, pritisnite <strong>Odstrani iz priljubljenih</strong>."
+      "Odprite kanal in v glavi pritisnite <strong>Dodaj med označene</strong>. Kanal se v meniju premakne med <strong>Označen z zvezdico</strong>.",
+      "Če ga želite znova odstraniti, pritisnite <strong>Odstrani iz označenih</strong>."
     ],
     "after": [
       "Zvezdice pripadajo vam in ekipi, v kateri ste."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Dobro je vedeti",
     "items": [
-      "Spletna aplikacija nima gumba, s katerim bi kanal zapustili sami. Prosite člana ali lastnika ali skrbnika organizacije, naj vas odstrani. Aplikaciji za iPhone in Android ponujata <strong>Zapusti kanal</strong>.",
+      "Kanal na spletu zapustite tako, da v glavi pritisnete <strong>Podrobnosti</strong>, nato na dnu razdelka <strong>Splošno</strong> pritisnete <strong>Zapusti kanal</strong>. Aplikaciji za iPhone in Android prav tako ponujata <strong>Zapusti kanal</strong>. Če se želite znova pridružiti zaščitenemu kanalu, zaprosite za dostop.",
       "Kanali samo za branje to povedo nad poljem za sporočilo. Pridružitev takemu kanalu ne omogoča objavljanja članu.",
       "Za klic ljudi v pogovoru glejte <calls>klice</calls>.",
       "Za izbiro, kako vas obveščamo o sporočilih, glejte <notifications>nastavitve obvestil</notifications>."

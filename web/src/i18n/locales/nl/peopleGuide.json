@@ -462,7 +462,7 @@
       "title": "Automatische toegang beheren",
       "items": [
         "Zet <strong>Mensen automatisch toevoegen</strong> uit om alle domeinen tegelijk te pauzeren. Bevestig met <strong>Toevoegen pauzeren</strong>.",
-        "Een domein toont <strong>Wacht op DNS</strong>, <strong>Geverifieerd, nog niet aan</strong>, <strong>Aan</strong>, <strong>Gepauzeerd</strong> of <strong>Vrijgegeven</strong>. Persoonlijke e-mailproviders kunnen niet worden gebruikt, en elk subdomein wordt apart geverifieerd.",
+        "Een domein toont <strong>Wacht op DNS</strong>, <strong>Geverifieerd, nog niet aan</strong>, <strong>Aan</strong>, <strong>Gepauzeerd</strong> of <strong>Vrijgegeven</strong>. Persoonlijke e-mailproviders kunnen niet worden gebruikt, en elk subdomein wordt afzonderlijk geverifieerd.",
         "Als een DNS-record niet meer werkt, druk dan op <strong>Een nieuw record aanmaken</strong>.",
         "Druk op <strong>Mensen die er al zijn toevoegen</strong> om passende mensen toe te voegen die eerder zijn gekomen. De run toont hoeveel er zijn gecontroleerd, gevonden, toegevoegd, al toegang hadden of mislukten. <strong>Toevoegen stoppen</strong> beëindigt hem en <strong>Opnieuw uitvoeren</strong> herhaalt hem.",
         "Als je inlogprovider de beheerder die een domein heeft ingesteld niet langer accepteert, druk dan op <strong>Opnieuw autoriseren</strong>, gevolgd door de teamnaam.",

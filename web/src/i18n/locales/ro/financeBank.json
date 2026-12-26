@@ -16,7 +16,7 @@
   "before": {
     "title": "Înainte de a începe",
     "text": [
-      "Adăugați contul în <financeCash>registrul de casă</financeCash>. Asocierea, importul și conectarea unei bănci necesită rolul <strong>Contabil</strong>; un cititor poate doar să vadă. Dacă echipa dvs. are mai multe afaceri, aceste pagini arată afacerea implicită."
+      "Adăugați contul în <financeCash>registrul de numerar</financeCash>. Potrivirea, importul și conectarea unei bănci cer rolul <strong>Contabil</strong>; un cititor poate doar să se uite. Dacă echipa dvs. are mai multe afaceri, aceste pagini arată cea pe care ați ales-o în prezentarea generală Finanțe și o numesc în partea de sus."
     ]
   },
   "connect": {

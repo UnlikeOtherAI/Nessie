@@ -44,7 +44,7 @@
     "heading": "Wat je beslist wanneer je verbindt",
     "intro": "Kies in de browser je team aan de hand van de organisatienaam en de teamafbeelding of initialen. Controleer bij <strong>Een programma verbinden</strong> het account, team en retouradres. Ga alleen verder als je de verbinding zojuist in die app bent gestart.",
     "items": [
-      "<strong>Wat hij mag doen.</strong> Als de app geen goedkeuringsmachtigingen vraagt, staat <strong>Alle gevraagde machtigingen</strong> aangevinkt. Haal het vinkje weg om machtigingen één voor één te kiezen, te beginnen met een lege lijst. Als de app ook goedkeuringsmachtigingen vraagt, wordt dat vakje niet getoond: elke machtiging staat in de lijst, met de goedkeuringsmachtigingen uitgevinkt en de andere aangevinkt. <strong>Alles aanvinken</strong> en <strong>Alles wissen</strong> wijzigen elke machtiging behalve de goedkeuringsmachtigingen. Het publiceren van een document is nooit een machtiging: de app kan alleen vragen, en jij keurt elk verzoek goed.",
+      "<strong>Wat het mag doen.</strong> Vraagt de app geen goedkeuringsmachtigingen, dan is <strong>Alle gevraagde machtigingen</strong> aangevinkt. Vink het uit om machtigingen een voor een te kiezen, beginnend met een lege lijst. Vraagt de app ook goedkeuringsmachtigingen, dan wordt dat vakje niet getoond: elke machtiging staat op de lijst, de goedkeuringsmachtigingen niet aangevinkt en de andere wel. <strong>Alles aanvinken</strong> en <strong>Alles wissen</strong> wijzigen elke machtiging behalve de goedkeuringsmachtigingen. Een document publiceren is geen eigen machtiging: de app vraagt erom, en het verzoek heeft een goedkeuring nodig. Jij geeft die, tenzij je <strong>Goedkeuringen voor jou beslissen</strong> hebt aangevinkt; dan mag de app verzoeken zelf goedkeuren, ook die van zichzelf.",
       "<strong>Welke teams.</strong> Begin bij verbindingen met een keuze met je huidige team of selecteer <strong>Al mijn teams</strong>. Daaronder vallen ook teams waarvan je later lid wordt. De app werkt met één team tegelijk en de regels van elk team gelden."
     ],
     "lifetime": "Een verbinding duurt tot je haar intrekt, of tot de app 90 dagen niet gebruikt wordt. Elke keer dat de app haar gebruikt, begint de periode van 90 dagen opnieuw."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Zien en verbreken wat je hebt verbonden",
-    "body": "Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong> en selecteer het programma om de machtigingen en teams te controleren. Kies <strong>Intrekken</strong> om de toegang te beëindigen. Eigenaren en beheerders van de organisatie kunnen organisatieverbindingen beheren in <strong>Admin › Beveiliging › Nessie MCP</strong>."
+    "body": "Open <strong>Jouw instellingen › Beveiliging › Nessie MCP</strong> en kies het programma om de machtigingen en teams te bekijken. Kies <strong>Intrekken</strong> en bevestig om de toegang te beëindigen. Organisatie-eigenaren en beheerders beheren koppelingen van de organisatie via <strong>Admin › Beveiliging › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Als er iets misgaat",

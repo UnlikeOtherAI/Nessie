@@ -53,7 +53,7 @@
     "title": "4. Configura el teu perfil",
     "steps": [
       "Obre el menú del teu compte i tria <strong>La teva configuració</strong>, i després <strong>Perfil</strong> si no està obert ja.",
-      "Sota la teva foto, prem <strong>Substitueix la foto</strong> (diu <strong>Puja la foto</strong> si no n'hi ha cap), tria el teu fitxer, posiciona'l i prem <strong>Desa la foto</strong>. La teva foto nova apareix.",
+      "Sota la teva foto, prem <strong>Puja la foto</strong>, tria el fitxer, posiciona'l i prem <strong>Desa la foto</strong>. Apareix la teva foto nova.",
       "Sota <strong>Com apareixes</strong>, escriu com han de dir-te els agents a <strong>Nom o forma de tractament</strong>, per exemple <strong>Alex</strong>, i prem <strong>Desa</strong>. La pàgina diu <strong>Desat.</strong>"
     ]
   },

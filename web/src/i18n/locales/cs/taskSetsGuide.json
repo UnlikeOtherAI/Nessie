@@ -2,16 +2,15 @@
   "purpose": {
     "title": "K čemu slouží dávkové úlohy",
     "text": [
-      "Dávková úloha prochází seznam položku po položce: prověří každou firmu v tabulce nebo shrne každý záznam v souboru. Jeden model dělá stejnou práci pro každou položku a Nessie si uchová každý výsledek.",
-      "V nabídce se funkce jmenuje <strong>Dávkové úlohy</strong>. Její stránky každou z nich nazývají sada úkolů. Je to totéž."
+      "Dávková úloha postupně projde seznam položku po položce: prozkoumá každou firmu v tabulce nebo shrne každý záznam v souboru. Jeden model dělá stejnou práci pro každou položku a Nessie uchovává každý výsledek."
     ]
   },
   "where": {
     "title": "Kde je najdete",
     "items": [
-      "<strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Dávkové úlohy</strong> → <strong>Nová sada úkolů</strong>.",
+      "<strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Dávkové úlohy</strong> → <strong>Nová dávková úloha</strong>.",
       "V Dokumentech otevřete soubor CSV, TSV, SQLite, JSON nebo JSON Lines a pak zvolte <strong>Další akce souboru</strong> → <strong>Zpracovat dávkovou úlohou</strong>. U nahraného sešitu Excelu zvolte <strong>Zpracovat řádky</strong>.",
-      "Chcete-li vidět postup a položky, otevřete sadu úkolů v seznamu.",
+      "Dávkovou úlohu v seznamu otevřete a uvidíte její průběh a položky.",
       "Aplikace pro telefon a tablet mají také Dávkové úlohy v části Automatizace."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Potřebujete model, který práci provede: jeden z modelů vaší organizace, jeden z modelů ve vašem vlastním plánu modelů, nebo místní model na počítači připojeném k Nessie. Viz <models>Místní modely</models>.",
       "Jako vstup použijete-li soubor, nejdřív ho nahrajte do <documents>Dokumentů</documents>.",
-      "Sada úkolů patří vám. Patří do týmu, který jste vybrali, a vidět a spouštět ji může jen vy."
+      "Dávková úloha je vaše. Patří vybranému týmu a vidíte ji a spouštíte ji jen vy."
     ]
   },
   "create": {
-    "title": "Vytvořte sadu úkolů",
+    "title": "Vytvoření dávkové úlohy",
     "steps": [
-      "Zvolte <strong>Nová sada úkolů</strong>.",
+      "Zvolte <strong>Nová dávková úloha</strong>.",
       "Zadejte <strong>Název</strong> a <strong>Cíl</strong>.",
       "V části <strong>Sdílené pokyny</strong> napište, co se má udělat s každou položkou, jak má výsledek vypadat a jak zapsat, že nic nebylo nalezeno.",
       "Zvolte zpracovatele, vstup, výstup a případně agenta, který to převezme potom.",
-      "Zvolte <strong>Vytvořte sadu úkolů</strong>. Uloží se jako <strong>Návrh</strong>; dokud ji nespustíte, nic se nespustí."
+      "Zvolte <strong>Vytvořit dávkovou úlohu</strong>. Uloží se jako <strong>Návrh</strong>; nic neběží, dokud ji nespustíte."
     ],
     "after": [
-      "Dokud je sada úkolů nedokončená, otevřete na její stránce <strong>Upravit sadu úkolů</strong> a změňte ji. Změny se ukládají hned, jak je uděláte. Během běhu položky upravovat nelze a vstupní soubor je po přidání položek pevný."
+      "Dokud je dávková úloha nedokončená, otevřete na její stránce <strong>Upravit dávkovou úlohu</strong> a změňte ji. Změny se ukládají hned, jak je děláte. Upravovat nelze, dokud běží nějaká položka, a vstupní soubor je pevný, jakmile úloha obsahuje položky."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Žádný webový průzkum</strong>, nebo <strong>Konfigurované vyhledávání procesoru</strong>. Místní model potřebuje na svém počítači nastavené vyhledávání Ollama; bez něj úloha skončí a řekne to."
       },
       {
-        "term": "Paralelní požadavky napříč sadami úkolů",
-        "meaning": "Každá sada úkolů běží vždy jednu položku. Tím se omezuje, kolik sad úkolů používá stejného zpracovatele najednou. Výchozí hodnota je 1."
+        "term": "Paralelní požadavky napříč dávkovými úlohami",
+        "meaning": "Každá dávková úloha zpracovává jednu položku najednou. Tím se omezuje, kolik dávkových úloh využívá stejný procesor současně. Výchozí hodnota je 1."
       },
       {
         "term": "Nejvyšší počet pokusů na položku",
-        "meaning": "Kolikrát se selhávající položka zkusí, než sada skončí. Výchozí hodnota je 3 a nejvyšší 10."
+        "meaning": "Kolikrát se selhavší položka zkusí znovu, než úloha skončí. Výchozí hodnota je 3, nejvyšší 10."
       }
     ]
   },
   "input": {
     "title": "Zvolte vstup",
     "text": [
-      "Vyberte soubor v části <strong>Vstupní soubor</strong>, nebo ho vynechte a položky přidejte sami. Sada používá verzi, kterou jste vybrali, i kdyby se soubor později upravil."
+      "Vyberte soubor v <strong>Vstupní soubor</strong>, nebo jej nechte prázdný a položky přidejte sami. Úloha používá verzi, kterou jste vybrali, i když se soubor později upraví."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Přidejte položky sami",
     "steps": [
-      "Vytvořte sadu úkolů bez vstupního souboru.",
+      "Vytvořte dávkovou úlohu bez vstupního souboru.",
       "Na její stránce zvolte <strong>Přidat položku</strong>, dokud je ještě návrh.",
       "Napište <strong>Pokyny k položce</strong>. Nastavte <strong>Typ vstupu</strong> na Text nebo JSON a pokud položka potřebuje, vyplňte <strong>Vstupní data</strong>.",
       "Pokud položka navazuje na dřívější, zvolte je v části <strong>Přidejte předpoklad</strong>. Jejich výsledky se předají této položce.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Zvolte, kam výsledky půjdou",
     "text": [
-      "Každý výsledek se uchovává u sady úkolů. <strong>Uložit výsledky jako</strong> určuje, zda Nessie zapíše také soubor."
+      "Každý výsledek se uchovává v dávkové úloze. <strong>Uložit výsledky jako</strong> určuje, zda Nessie zapíše také soubor."
     ],
     "terms": [
       {
-        "term": "Výsledky v této sadě úkolů",
+        "term": "Výsledky v této dávkové úloze",
         "meaning": "Žádný soubor. Otevřete každou položku a přečtěte si její výsledek."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "V části <strong>Přijímač (volitelný)</strong> zvolte <strong>Agent přijímače</strong>.",
       "Zvolte <strong>Konverzaci s přijímačem</strong>, ve které má pokračovat.",
-      "Napište <strong>Pokyny k přijímači</strong>. Když sada skončí, agent dostane výsledky spolu s nimi."
+      "Napište <strong>Pokyny k přijímači</strong>. Když úloha skončí, agent dostane výsledky spolu s těmito pokyny."
     ],
     "after": [
-      "Stránka sady ukazuje doručení jako <strong>Neodesláno</strong>, <strong>Čeká</strong>, <strong>Doručeno</strong> nebo <strong>Blokováno</strong>. Pokud je blokováno, zkontrolujte konverzaci a zvolte <strong>Opakovat doručení</strong>. Hotové položky se znovu nespustí. Samotné členství v konverzaci agentovi nedovolí sdílet tam data, která ostatní nemusí vidět."
+      "Stránka úlohy zobrazuje doručení jako <strong>Neodesláno</strong>, <strong>Čeká</strong>, <strong>Doručeno</strong> nebo <strong>Blokováno</strong>. Pokud je blokováno, zkontrolujte konverzaci a zvolte <strong>Opakovat doručení</strong>. Dokončené položky se znovu nespouštějí. Členství v konverzaci samo o sobě nedovolí agentovi sdílet tam data, která ostatní nesmějí vidět."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Zvolte <strong>Spusťte zpracování</strong>. Nejdřív se soubor naimportuje, pak položky běží jedna po druhé.",
       "Sledujte počet dokončených položek. <strong>Otevřít aktuální položku</strong> ukáže tu, která právě běží, a <strong>Obnovit</strong> načte nejnovější stav.",
-      "Chcete-li na chvíli zastavit, zvolte <strong>Pozastavit sadu úkolů</strong>. Aktuální položka se zastaví a sada počká. <strong>Obnovit sadu úkolů</strong> pokračuje a zachová hotové výsledky.",
-      "Chcete-li zastavit natrvalo, zvolte <strong>Zrušit sadu úkolů</strong>. Zrušenou sadu nelze obnovit."
+      "Chcete-li na chvíli zastavit, zvolte <strong>Pozastavit dávkovou úlohu</strong>. Aktuální položka se zastaví a úloha počká. <strong>Obnovit dávkovou úlohu</strong> pokračuje a zachová dokončené výsledky.",
+      "Chcete-li ji zastavit natrvalo, zvolte <strong>Zrušit dávkovou úlohu</strong>. Zrušenou úlohu nelze obnovit."
     ],
     "after": [
       "Po dokončení <strong>Otevřete uložený výstup</strong> otevře soubor a <strong>Otevřete vstupní soubor</strong> a <strong>Otevřete konverzaci s přijímačem</strong> vás přesunou na další dva konce."
@@ -147,16 +146,16 @@
     "steps": [
       "Otevřete položku v tabulce <strong>Položky</strong>. Ukáže stav, důvod, počet pokusů, vstup a případný výsledek.",
       "Pokud selhala nebo čeká na předpoklad, zvolte <strong>Zkuste položku znovu</strong> nebo <strong>Přeskočit položku</strong>. Opakovat nebo přeskočit lze jen další nedokončenou položku.",
-      "Po přeskočení se sada pozastaví. Zvolte <strong>Obnovit sadu úkolů</strong>."
+      "Po přeskočení je úloha pozastavena. Zvolte <strong>Obnovit dávkovou úlohu</strong>."
     ],
     "after": [
       "Pokyny, vstup a předpoklady položky, která se nedokončila, můžete upravit. Položka, jejíž předpoklad byl přeskočen, zůstane blokovaná, dokud její předpoklady neupravíte."
     ]
   },
   "attention": {
-    "title": "Když sada potřebuje pozornost",
+    "title": "Když úloha potřebuje pozornost",
     "text": [
-      "Stránka sady ukazuje důvod. Opravte ho, pak sadu obnovte nebo položku zkuste znovu."
+      "Stránka úlohy ukazuje důvod. Opravte jej a pak úlohu obnovte, nebo položku zkuste znovu."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Vstup nebo výstup není dostupný nebo se změnil",
-        "meaning": "Obnovte svůj přístup nebo soubor. Pokud se samotný soubor změnil, vytvořte novou sadu z verze, kterou chcete. Pokud výstupní složka zmizela, vyberte jinou."
+        "meaning": "Obnovte svůj přístup nebo soubor. Pokud se sám soubor změnil, vytvořte novou úlohu z verze, kterou chcete. Pokud výstupní složka zmizela, zvolte jinou."
       },
       {
         "term": "Přijímač nebyl dosažitelný",
@@ -204,7 +203,7 @@
         "meaning": "Obnovte svůj přístup k organizaci a ke vstupu, pak zkuste znovu."
       },
       {
-        "term": "Požádejte správce, aby sadu zkontroloval",
+        "term": "Požádat správce o kontrolu této úlohy",
         "meaning": "Záznam nebo oprávnění nebylo možné ověřit. Musí se na to podívat správce organizace."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Co znamenají pojmy",
     "terms": [
       {
-        "term": "Stav sady",
+        "term": "Stav úlohy",
         "meaning": "<strong>Návrh</strong>, <strong>Importuje se</strong>, <strong>Připraveno</strong>, <strong>Zpracovává se</strong>, <strong>Čekající</strong> (na kapacitu nebo počítač), <strong>Pozastaveno</strong>, <strong>Vyžaduje pozornost</strong>, <strong>Dokončeno</strong> nebo <strong>Zrušeno</strong>."
       },
       {

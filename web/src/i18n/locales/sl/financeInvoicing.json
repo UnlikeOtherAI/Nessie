@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Kaj zajemajo pravila države",
     "text": [
-      "Država izdajatelja sledi poslovnemu subjektu. Nessie ima pravila za fakturiranje za 27 držav EU in Združeno kraljestvo. Datum izdaje in datum dobave dokumenta morata biti v letih 2026 ali 2027, ali v letu 2026, če uporabljate enega od obeh starejših nizov pravil za Združeno kraljestvo ali Češko, označenih z 2026. Ko izberete državo, kartica pod <strong>Davki in pravila</strong> prikaže njeno valuto, standardno in znižano stopnjo DDV, obliko številke DDV, register podjetij, koliko časa je treba hraniti zapise in njen položaj za elektronsko fakturiranje v letu 2026."
+      "Država izdajatelja sledi subjektu podjetja. Nessie ima pravila za izdajanje računov za 27 držav EU in Združeno kraljestvo. Vsaka izbira pod <strong>Pravila dokumenta</strong> prikazuje datume, ki jih pokriva. Datum izdaje in datum dobave računa morata biti oba znotraj teh: 2026 in 2027 za pravila EU in UK, le 2026 za dva starejša niza pravil za UK in Češko. Ko izberete državo, kartica v <strong>Davki in pravila</strong> prikaže njeno valuto, standardne in znižane stopnje DDV, obliko davčne številke, poslovni register, koliko časa je treba hraniti zapise in ali zahteva elektronske račune.",
+      "Če vaše podjetje še vedno uporablja starejši niz pravil za UK ali Češko, ga spremenite, preden izdate račun za leto 2027. Skrbnik financ odpre <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Izdajatelj in številčenje</strong> › <strong>Davki in pravila</strong>, pod <strong>Pravila dokumenta</strong> izbere novejša pravila in izbere <strong>Shrani podatke izdajatelja</strong>. Najprej pripravite dobropise za račune, izdane po starejših pravilih. Dobropis potrebuje pravila, po katerih je bil izdan njegov račun, ta pravila pa ne pokrivajo dobropisa z datumom po 31. decembru 2026."
     ],
     "items": [
-      "Pravila zajemajo račune s standardno, znižano, ničelno in oproščeno stopnjo, račune podjetja, ki ni registrirano za DDV, obrnjeno obdavčitev med podjetji EU, izvoze, ki so zunaj področja DDV, in lokalno pretvorbo DDV na račun v tuji valuti.",
+      "Pravila EU in UK pokrivajo standardne, znižane in ničelne račune, račune podjetja, ki ni zavezanec za DDV, obratno obdavčitev med podjetji v EU, izvoze zunaj območja DDV in lokalno pretvorbo DDV pri računu v tuji valuti. Starejša pravila za UK in Češko pokrivajo samo domače račune po standardni stopnji ali od podjetja, ki ni zavezanec za DDV. Oproščene dobave niso zajete.",
       "Možnosti, označene z <strong>(ni podprto)</strong>, kot so obračun po denarnem toku, pavšalna stopnja, marža, skupine DDV, samofakturiranje in Severna Irska, ni mogoče uporabiti za izdajo dokumenta.",
       "Združeno kraljestvo: račun s standardno stopnjo DDV zahteva tudi datirano politiko davčne točke z dokazili. Ta stran pokaže, ali je zabeležena, in je ne more dodati. Brez nje ni mogoče izdati računa za Združeno kraljestvo s standardno stopnjo.",
       "Češka republika: osebe, odgovorne za transakcijo in za knjižbo, vsaka zabeleži izjavo, preden je dokument mogoče izdati.",
-      "Kjer država zahteva strukturirane elektronske račune, kartica to pove. To preverite, preden se tam zanesete na PDF."
+      "Kjer država zahteva strukturirane elektronske račune, kartica to pove in Nessie računa ne more pripraviti kot PDF. Za domače račune podjetij, ki so zavezanci za DDV, Nessie to od 1. januarja 2027 uporablja za Nemčijo in Slovaško."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Odprite izdani dobropis pod <strong>Finance</strong> › <strong>Dobropisi</strong>. Izberite <strong>Dodeli računu</strong>, če želite dobropis uporabiti, ali <strong>Zabeleži opaženo vračilo</strong> za denar, ki ste ga že vrnili."
     ],
     "after": [
-      "Izdaja dobropisa, njegova uporaba in vračilo denarja so ločeni koraki. Neporabljen dobropis ne plača računa, zapis o vračilu pa ne pošlje denarja."
+      "Če Nessie zavrne datum dobropisa, preberite zgornji razdelek o pravilih za državo. Izdaja dobropisa, njegova uporaba in vračilo denarja so ločeni koraki. Dobropis, ki ga niste dodelili, ne plača računa, zapis o vračilu pa ne pošlje denarja."
     ]
   },
   "payments": {

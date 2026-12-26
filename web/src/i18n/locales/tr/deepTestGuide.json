@@ -37,14 +37,14 @@
     ],
     "steps": [
       "<strong>Yeni proje</strong> seçeneğini seçin. Yeni proje penceresi <strong>Kod nerede?</strong> ekranında açılır.",
-      "<strong>Başka bir Git sunucusu</strong> seçili kalsın. Adres ve belirteçle erişebildiğiniz her depoyla çalışır; GitHub ve GitLab’daki depolar dahil. GitHub ve GitLab seçenekleri, bağlı bir hesap olmadığını söyler.",
+      "Deponun nerede olduğunu seçin: <strong>GitHub</strong>, <strong>GitLab</strong> ya da <strong>Başka bir Git sunucusu</strong>. Üçü de aynı şekilde okunur: bir adres ve bir belirteçle.",
       "<strong>Depo adresi</strong>ni (klonlayacağınız adres), yalnızca o depoyu okuyabilen bir <strong>Yalnızca okuma erişim belirteci</strong>ni ve <strong>Dal</strong>ı girin. <strong>Devam et</strong> seçeneğini seçin.",
       "Kuruluşunuzun depoya sahip olduğunu ya da sahibinden test etmek için yazılı izin aldığını belirten ifadeyi işaretleyin. Doğrulanmış adınız ve tarih onunla birlikte kaydedilir. <strong>Devam et</strong> seçeneğini seçin.",
       "Projeye bir <strong>Proje adı</strong> verin, <strong>Açabilen kişiler</strong> ekleyin ve <strong>Proje oluştur</strong> seçeneğini seçin.",
       "<strong>Projeyi aç</strong> seçeneğini seçin."
     ],
     "after": [
-      "Proje oluşturulduğunda ilk incelemesini de başlatmayı dener. Proje hâlâ <strong>Henüz incelenmedi</strong> diyorsa <strong>İncelemeyi başlat</strong> seçeneğini seçin."
+      "Projeyi oluşturmak ilk incelemesini de başlatır. Son adım incelemenin başlatılamadığını söylerse projeyi açın ve <strong>Bir inceleme başlat</strong>’ı seçin."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Bulguları okuyun",
     "steps": [
       "Projeyi açın ve <strong>Bulgular</strong> seçeneğini seçin. Her satırda bir önem derecesi, bulgu, DeepTest’in ne kadar emin olduğu ve bileti bulunur.",
-      "Bir bulgu seçin. Sayfa önce neyin yanlış olduğunu, sonra <strong>Nerede</strong>, <strong>Bulundu</strong> ve <strong>İhlal edilen kural</strong> bilgilerini gösterir.",
+      "Bir bulguyu seçin. Sayfa önce neyin yanlış olduğunu, sonra <strong>Nerede</strong>, <strong>Düzeltme tarihi</strong>, <strong>Bulunma tarihi</strong> ve <strong>İhlal edilen kural</strong> alanlarını gösterir.",
       "<strong>DeepTest’in bulduğu</strong> ve bulgunun dayandığı kod olan <strong>Kanıt</strong>’ı okuyun. Kodun incelenen commit ile eşleşip eşleşmediğini ya da onunla karşılaştırılamadığını söyler.",
       "<strong>Neden önemli</strong> ve <strong>Nasıl düzeltilir</strong> bölümlerini okuyun.",
       "<strong>İkinci görüş</strong>’ü kontrol edin. Yüksek seviyesinin altındaki bulgular ikinci bir incelemeciye gönderilmez."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritik",
-        "meaning": "Şu anda herkes veriye ya da paraya ulaşmak için kullanabilir."
+        "meaning": "Şu anda herkes veri ya da para ulaşmak için kullanabilir. 48 saat içinde düzeltin."
       },
       {
         "term": "Yüksek",
-        "meaning": "Bazı erişim ya da beceri gerektiren ciddi bir zayıflık."
+        "meaning": "Ciddi bir zayıflık; kullanmak için biraz erişim ya da beceri gerekir. 7 gün içinde düzeltin."
       },
       {
         "term": "Orta",
-        "meaning": "Sınırlı zarar ya da ulaşması zor."
+        "meaning": "Sınırlı zarar ya da ulaşması zor. 30 gün içinde düzeltin."
       },
       {
         "term": "Düşük",
-        "meaning": "İçeri bir yol açmadan bir korumayı zayıflatır."
+        "meaning": "Bir korumayı zayıflatır ama içeri bir yol açmaz. Önümüzdeki çeyrek içinde düzeltin."
       },
       {
         "term": "Doğrulanmış",
@@ -110,7 +110,7 @@
       "Daha sonra, geri dönmek için aynı bulguda <strong>Bileti aç</strong> seçeneğini seçin."
     ],
     "after": [
-      "Bilet sütunu <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong> gösterir."
+      "Görev sütunu o zamana kadar <strong>Henüz görev yok</strong> gösterir; sonrasında <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Sizi bekliyor",
-        "meaning": "İnceleme durdu ve sizden bir şey istiyor; örneğin depoya yeni erişim."
+        "meaning": "İnceleme bitmeden durdu ya da birisi DeepTest’te duraklattı. Kendiliğinden devam etmez. Yeni bir inceleme çalıştırmak için Yeniden incele’yi seçin."
       },
       {
         "term": "Durduruldu",

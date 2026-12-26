@@ -77,7 +77,7 @@
       "steps": [
         "Otvorite Dokumente i izaberite <strong>Novo</strong> → <strong>Prostor…</strong>, ili pritisnite <strong>+</strong> pored <strong>Prostori</strong> u stablu.",
         "Dajte mu <strong>Naziv</strong>.",
-        "Izaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekat</strong> svima u jednom projektu. Prostori <strong>Privatno</strong>, <strong>Tim</strong> i <strong>Kanal</strong> otvoreni su samo osobama i agentima koje dodate.",
+        "Izaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekat</strong> svima u jednom projektu. Prostori <strong>Privatni</strong> i <strong>Kanal</strong> otvoreni su samo vama i osobama i agentima koje dodate. Prostor <strong>Tim</strong> otvara se i agentima koji rade u kanalima tima.",
         "Označite sve <strong>Agente</strong> koji treba da mogu čitati i pisati u njemu.",
         "Pritisnite <strong>Kreiraj prostor</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agent može pregledati dokumente projekta svaki put kad ih neko sačuva — provjeravajući ugovor, ažurirajući sažetak ili javljajući kanalu šta se promijenilo."
       ],
       "steps": [
-        "U Dokumentima projekta, ili u prostoru koji sva organizacija može vidjeti, desnim klikom kliknite fasciklu, dokument ili datoteku i izaberite <strong>Javi agentu kad se ovo promijeni…</strong>.",
+        "U Dokumentima projekta ili u prostoru koji svi u timu mogu vidjeti, desnim tasterom kliknite fasciklu, dokument ili datoteku i izaberite <strong>Javi agentu kad se ovo promijeni…</strong>.",
         "Izaberite agenta i kanal na koji izvještava.",
         "Izaberite šta ga budi: dokumenti, datoteke ili oboje, na <strong>Svako čuvanje</strong> ili samo na <strong>Objavljivanje</strong>.",
         "Podesite <strong>Tihi prozor</strong>: koliko agent čeka nakon prvog čuvanja, tako da nalet izmjena postane jedan pregled.",

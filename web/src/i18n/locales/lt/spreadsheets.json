@@ -40,7 +40,7 @@
         "Pasirinkite <strong>Atidaryti kaip spreadsheet</strong>. Nessie perskaito failą ir tame pačiame aplanke atidaro naują spreadsheet."
       ],
       "after": [
-        "Originalus failas lieka savo vietoje, nepakeistas. Tai skiriasi nuo failo įkėlimo iš kompiuterio: tai iš karto sukuria spreadsheet. Norėdami pasirinkti failą vienam aplankui, dešiniuoju pelės klavišu spustelėkite tuščią aplanko vietą ir pasirinkite <strong>Iš .xlsx, .csv ar .tsv</strong>.",
+        "Pradinis failas lieka savo vietoje nepakeistas. Tai skiriasi nuo failo įkėlimo iš kompiuterio: tas veiksmas iš karto sukuria spreadsheet. Norėdami pasirinkti failą vienam aplankui, dešiniuoju pelės mygtuku spustelėkite tuščią aplanko dalį ir pasirinkite <strong>Importuoti spreadsheet…</strong>.",
         "Turite turėti teisę redaguoti aplanką. Senas failas .xls turi pasirinkimą pilkai, todėl įrašykite jį kaip .xlsx ir įkelkite tą."
       ]
     },

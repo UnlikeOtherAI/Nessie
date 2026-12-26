@@ -77,7 +77,7 @@
       "steps": [
         "Deschideți Documente și alegeți <strong>Nou</strong> → <strong>Spațiu…</strong>, sau apăsați <strong>+</strong> lângă <strong>Spații</strong> din arbore.",
         "Dați-i un <strong>Nume</strong>.",
-        "Alegeți <strong>Vizibilitate</strong>. <strong>Organizație</strong> îl deschide pentru toată lumea din echipă, iar <strong>Proiect</strong> pentru toată lumea dintr-un proiect. Spațiile <strong>Privat</strong>, <strong>Echipă</strong> și <strong>Canal</strong> sunt deschise doar persoanelor și agenților pe care îi adăugați.",
+        "Alegeți <strong>Vizibilitate</strong>. <strong>Organizație</strong> îl deschide pentru toți din echipă, iar <strong>Proiect</strong> pentru toți dintr-un singur proiect. Spațiile <strong>Privat</strong> și <strong>Canal</strong> sunt deschise doar pentru dvs. și pentru persoanele și agenții pe care îi adăugați. Un spațiu <strong>Echipă</strong> se deschide și agenților care lucrează în canalele echipei.",
         "Bifați orice <strong>Agenți</strong> care trebuie să poată citi și scrie în el.",
         "Apăsați <strong>Creați spațiu</strong>."
       ]
@@ -533,7 +533,7 @@
         "Un agent poate verifica documentele unui proiect de fiecare dată când cineva le salvează — verificând un contract, actualizând un rezumat sau spunând unui canal ce s-a schimbat."
       ],
       "steps": [
-        "În Documente-ul unui proiect, sau într-un spațiu pe care îl poate vedea toată organizația, faceți clic dreapta pe un dosar, document sau fișier și alegeți <strong>Spuneți unui agent când se schimbă…</strong>.",
+        "În Documentele unui proiect sau într-un spațiu pe care îl pot vedea toți din echipă, faceți clic dreapta pe un dosar, document sau fișier și alegeți <strong>Spuneți unui agent când se schimbă…</strong>.",
         "Alegeți agentul și canalul în care raportează.",
         "Alegeți ce îl trezește: documente, fișiere sau ambele, la fiecare <strong>La fiecare salvare</strong> sau doar la <strong>O publicare</strong>.",
         "Stabiliți <strong>Fereastră liniștită</strong>: cât așteaptă agentul după prima salvare, astfel încât o serie de modificări să devină o singură verificare.",

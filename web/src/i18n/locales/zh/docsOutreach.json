@@ -69,7 +69,7 @@
       "填写<strong>名称</strong>、<strong>用途</strong>和<strong>最先撰写于</strong>，然后按下<strong>创建模板</strong>。",
       "为每个渠道撰写措辞。短信最多可达 1,600 个字符；电子邮件则包含主题和正文。",
       "按下<strong>添加语言</strong>，或在第一种语言上使用<strong>翻译…</strong>，以添加其他语言。",
-      "WhatsApp 文案的菜单中有<strong>提交审批</strong>。它不适用于在<channels>客户渠道</channels>下连接的 WhatsApp 号码。"
+      "WhatsApp 文案仅用于回复。在<channels>客户渠道</channels>下连接的 WhatsApp 号码不能提交模板以供审批。"
     ],
     "after": [
       "模板还可以通过<strong>插入模板</strong>放入收件箱中的回复里。"

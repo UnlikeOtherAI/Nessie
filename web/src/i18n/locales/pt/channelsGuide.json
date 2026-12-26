@@ -140,7 +140,7 @@
       "Escreva o anúncio, marque <strong>Requer confirmação</strong> e envie-o."
     ],
     "items": [
-      "Os <strong>Anúncios obrigatórios dos administradores</strong> enviam um alerta por cada publicação de administrador a cada pessoa ativa na equipa ou organização do canal. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
+      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa na equipa do canal, exceto convidados. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
       "Quem lê carrega em <strong>Confirmar leitura</strong>. As respostas ficam desativadas num anúncio que requer confirmação.",
       "O autor e os outros administradores de anúncios carregam em <strong>Ver confirmações</strong> para ver quem confirmou a leitura, quem a viu sem confirmar e quem ainda não a viu.",
       "O administrador que o publicou pode carregar em <strong>Lembrar os que não confirmaram</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Manter um canal à mão",
     "steps": [
-      "Abra o canal e carregue em <strong>Adicionar aos favoritos</strong> no cabeçalho. Passa para <strong>Com estrela</strong> no menu.",
-      "Para o retirar outra vez, carregue em <strong>Remover dos favoritos</strong>."
+      "Abra o canal e carregue em <strong>Adicionar a Com estrela</strong> no cabeçalho. O canal passa a estar em <strong>Com estrela</strong> no menu.",
+      "Para o retirar, carregue em <strong>Remover de Com estrela</strong>."
     ],
     "after": [
       "As estrelas são suas e da equipa em que está."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Bom saber",
     "items": [
-      "A aplicação web não tem um botão para sair de um canal. Peça a um membro ou a um proprietário ou administrador da organização que o remova. As aplicações para iPhone e Android oferecem <strong>Sair do canal</strong>.",
+      "Para sair de um canal na web, carregue em <strong>Detalhes</strong> no cabeçalho e depois em <strong>Sair do canal</strong>, no fim de <strong>Geral</strong>. As aplicações para iPhone e Android também oferecem <strong>Sair do canal</strong>. Para voltar a entrar num canal protegido, peça acesso.",
       "Os canais só de leitura indicam-no acima da caixa de mensagens. Juntar-se a um deles não permite que um membro publique nele.",
       "Para tocar às pessoas de uma conversa, veja <calls>chamadas</calls>.",
       "Para escolher como é avisado das mensagens, veja <notifications>preferências de notificação</notifications>."

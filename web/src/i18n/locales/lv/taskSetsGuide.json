@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Kam paredzēti paketes darbi",
     "text": [
-      "Paketes darbs apstrādā sarakstu pa vienam vienumam: izpēta katru uzņēmumu izklājlapā vai apkopo katru ierakstu failā. Viens modelis veic to pašu darbu katram vienumam, un Nessie saglabā visus rezultātus.",
-      "Izvēlnē šo funkciju sauc par <strong>Paketes darbi</strong>. Tās lapās katru no tiem sauc par uzdevumu kopu. Tā ir tā pati lieta."
+      "Paketes darbs pēc kārtas apstrādā sarakstu pa vienam vienumam: izpēta katru uzņēmumu spreadsheet vai apkopo katru ierakstu failā. Viens modelis veic to pašu darbu katram vienumam, un Nessie saglabā katru rezultātu."
     ]
   },
   "where": {
     "title": "Kur tos atrast",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Paketes darbi</strong> → <strong>Jauna uzdevumu kopa</strong>.",
+      "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Paketes darbi</strong> → <strong>Jauns paketes darbs</strong>.",
       "Sadaļā Dokumenti atveriet failu CSV, TSV, SQLite, JSON vai JSON Lines, tad izvēlieties <strong>Vairāk failu darbību</strong> → <strong>Apstrādāt ar paketes darbu</strong>. Augšupielādētai Excel darbgrāmatai izvēlieties <strong>Apstrādāt rindas</strong>.",
-      "Atveriet uzdevumu kopu sarakstā, lai redzētu tās gaitu un vienumus.",
+      "Atveriet paketes darbu sarakstā, lai redzētu tā gaitu un vienumus.",
       "Tālruņa un planšetdatora lietotnēs paketes darbi ir arī zem Automatizācijas."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Jums vajag modeli, kas veic darbu: vienu no jūsu organizācijas modeļiem, vienu no sava modeļu plāna vai lokālu modeli datorā, kas savienots ar Nessie. Skatiet <models>Lokālie modeļi</models>.",
       "Ja ievades fails ir fails, vispirms augšupielādējiet to sadaļā <documents>Dokumenti</documents>.",
-      "Uzdevumu kopa ir jūsu. Tā pieder komandai, kuru esat izvēlējies, un tikai jūs to varat redzēt un palaist."
+      "Paketes darbs ir jūsu. Tas pieder izvēlētajai komandai, un tikai jūs to varat redzēt un palaist."
     ]
   },
   "create": {
-    "title": "Izveidot uzdevumu kopu",
+    "title": "Paketes darba izveide",
     "steps": [
-      "Izvēlieties <strong>Jauna uzdevumu kopa</strong>.",
+      "Izvēlieties <strong>Jauns paketes darbs</strong>.",
       "Piešķiriet tai <strong>Nosaukumu</strong> un <strong>Mērķi</strong>.",
       "Sadaļā <strong>Kopīgie norādījumi</strong> pateiciet, ko darīt ar katru vienumu, kādam jābūt rezultātam un kā ierakstīt, ka nekas netika atrasts.",
       "Izvēlieties apstrādātāju, ievadi, izvadi un, ja vēlaties, aģentu, kas pēc tam pārņems darbu.",
-      "Izvēlieties <strong>Izveidot uzdevumu kopu</strong>. Tā tiek saglabāta kā <strong>Melnraksts</strong>; nekas nesākas, kamēr to nesāksiet."
+      "Izvēlieties <strong>Izveidot paketes darbu</strong>. Tas tiek saglabāts kā <strong>Melnraksts</strong>; nekas nesākas, kamēr to nepalaižat."
     ],
     "after": [
-      "Kamēr uzdevumu kopa nav pabeigta, lai to mainītu, atveriet tās lapā <strong>Rediģēt uzdevumu kopu</strong>. Izmaiņas saglabājas, kamēr veicat tās. Rediģēt nevar, kamēr vienums ir procesā, un ievades fails ir fiksēts, kad kopai ir vienumi."
+      "Kamēr paketes darbs nav pabeigts, lai to mainītu, atveriet tā lapā <strong>Rediģēt paketes darbu</strong>. Izmaiņas saglabājas, kad tās veicat. Rediģēt nevar, kamēr vienums darbojas, un ievades fails ir fiksēts, kad darbam ir vienumi."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Bez tīmekļa meklēšanas</strong> vai <strong>Apstrādātāja iestatītā meklēšana</strong>. Lokālajam modelim datorā jābūt iestatītai Ollama meklēšanai; bez tās darbs apstājas un to saka."
       },
       {
-        "term": "Paralēlie pieprasījumi starp uzdevumu kopām",
-        "meaning": "Katra uzdevumu kopa apstrādā vienu vienumu vienlaikus. Tas ierobežo, cik uzdevumu kopu vienlaikus izmanto to pašu apstrādātāju. Noklusējums ir 1."
+        "term": "Paralēlie pieprasījumi starp paketes darbiem",
+        "meaning": "Katrs paketes darbs apstrādā vienu vienumu vienlaikus. Tas ierobežo, cik paketes darbu vienlaikus izmanto to pašu procesoru. Noklusējums ir 1."
       },
       {
         "term": "Lielākais mēģinājumu skaits vienumam",
-        "meaning": "Cik reizes neveiksmīgs vienums tiek mēģināts, pirms kopa apstājas. Noklusējums ir 3, bet lielākais ir 10."
+        "meaning": "Cik reizes neveiksmīgs vienums tiek mēģināts vēlreiz, pirms darbs apstājas. Noklusējums ir 3, un lielākais skaits ir 10."
       }
     ]
   },
   "input": {
     "title": "Izvēlieties ievadi",
     "text": [
-      "Izvēlieties failu sadaļā <strong>Ievades fails</strong> vai atstājiet to tukšu un pievienojiet vienumus pats. Kopa izmanto versiju, ko izvēlējāties, pat ja fails vēlāk tiek rediģēts."
+      "Izvēlieties failu zem <strong>Ievades fails</strong> vai atstājiet to tukšu un pievienojiet vienumus paši. Darbs izmanto to versiju, kuru izvēlējāties, pat ja fails vēlāk tiek rediģēts."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Pievienot vienumus pašam",
     "steps": [
-      "Izveidojiet uzdevumu kopu bez ievades faila.",
+      "Izveidojiet paketes darbu bez ievades faila.",
       "Tās lapā, kamēr tā vēl ir melnraksts, izvēlieties <strong>Pievienot vienumu</strong>.",
       "Uzrakstiet <strong>Vienuma norādījumus</strong>. Iestatiet <strong>Ievades tipu</strong> uz Teksts vai JSON un aizpildiet <strong>Ievades datus</strong>, ja vienumam tie vajadzīgi.",
       "Ja vienums balstās uz iepriekšējiem, izvēlieties tos sadaļā <strong>Pievienot priekšnosacījumu</strong>. To rezultāti tiek nodoti šim vienumam.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Izvēlieties, kur iet rezultāti",
     "text": [
-      "Katrs rezultāts tiek glabāts uzdevumu kopā. <strong>Saglabāt rezultātus kā</strong> nosaka, vai Nessie vēl raksta failu."
+      "Katrs rezultāts tiek saglabāts pie paketes darba. <strong>Saglabāt rezultātus kā</strong> nosaka, vai Nessie raksta arī failu."
     ],
     "terms": [
       {
-        "term": "Rezultāti šajā uzdevumu kopā",
+        "term": "Rezultāti šajā paketes darbā",
         "meaning": "Faila nav. Atveriet katru vienumu, lai izlasītu tā rezultātu."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Sadaļā <strong>Saņēmējs (pēc izvēles)</strong> izvēlieties <strong>Saņēmēja aģentu</strong>.",
       "Izvēlieties <strong>Saņēmēja sarunu</strong>, kurā tam jāturpinās.",
-      "Uzrakstiet <strong>Saņēmēja norādījumus</strong>. Kad kopa ir pabeigta, aģents saņem rezultātus kopā ar tiem."
+      "Uzrakstiet <strong>Saņēmēja norādījumus</strong>. Kad darbs ir pabeigts, aģents kopā ar tiem saņem rezultātus."
     ],
     "after": [
-      "Kopas lapā piegāde ir redzama kā <strong>Nav nosūtīts</strong>, <strong>Gaida</strong>, <strong>Piegādāts</strong> vai <strong>Bloķēts</strong>. Ja tā ir bloķēta, pārbaudiet sarunu un izvēlieties <strong>Mēģināt piegādi vēlreiz</strong>. Pabeigtie vienumi netiek palaisti no jauna. Tas, ka aģents atrodas sarunā, pats par sevi neļauj tam tur kopīgot datus, ko citi var neredzēt."
+      "Darba lapā piegāde tiek rādīta kā <strong>Nav nosūtīts</strong>, <strong>Gaida</strong>, <strong>Piegādāts</strong> vai <strong>Bloķēts</strong>. Ja tā ir bloķēta, pārbaudiet sarunu un izvēlieties <strong>Mēģināt piegādi atkārtoti</strong>. Pabeigtie vienumi netiek palaisti vēlreiz. Tas, ka aģents ir sarunā, pats par sevi neļauj tam kopīgot datus, ko citi neredz."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Izvēlieties <strong>Sākt apstrādi</strong>. Vispirms fails tiek importēts, tad vienumi tiek palaisti pa vienam.",
       "Sekojiet pabeigto vienumu skaitam. <strong>Atvērt pašreizējo vienumu</strong> parāda tekošo, un <strong>Atsvaidzināt</strong> nolasa jaunāko stāvokli.",
-      "Lai uz brīdi apstātos, izvēlieties <strong>Pauzēt uzdevumu kopu</strong>. Pašreizējais vienums apstājas, tad kopa gaida. <strong>Atsākt uzdevumu kopu</strong> turpina un saglabā pabeigtos rezultātus.",
-      "Lai apstātos uz visiem laikiem, izvēlieties <strong>Atcelt uzdevumu kopu</strong>. Atcelto kopu nevar atsākt."
+      "Lai uz laiku apturētu, izvēlieties <strong>Pauzēt paketes darbu</strong>. Pašreizējais vienums apstājas, pēc tam darbs gaida. <strong>Atsākt paketes darbu</strong> turpina un saglabā pabeigtos rezultātus.",
+      "Lai apturētu pavisam, izvēlieties <strong>Atcelt paketes darbu</strong>. Atcelts darbu nevar atsākt."
     ],
     "after": [
       "Kad tā ir pabeigta, <strong>Atvērt saglabāto izvadi</strong> atver failu, un <strong>Atvērt ievades failu</strong> un <strong>Atvērt saņēmēja sarunu</strong> ved uz abiem pārējiem galiem."
@@ -147,16 +146,16 @@
     "steps": [
       "Atveriet vienumu tabulā <strong>Vienumi</strong>. Tajā redzams statuss, iemesls, mēģinājumu skaits, ievade un rezultāts, ja tāds ir.",
       "Ja vienums neizdevās vai gaida priekšnosacījumu, izvēlieties <strong>Mēģināt vienumu vēlreiz</strong> vai <strong>Izlaist vienumu</strong>. Vēlreiz var mēģināt vai izlaist tikai nākamo nepabeigto vienumu.",
-      "Pēc izlaišanas kopa tiek pauzēta. Izvēlieties <strong>Atsākt uzdevumu kopu</strong>."
+      "Pēc izlaišanas darbs tiek apturēts. Izvēlieties <strong>Atsākt paketes darbu</strong>."
     ],
     "after": [
       "Varat rediģēt vienuma norādījumus, ievadi un priekšnosacījumus, ja tas nav pabeigts. Vienums, kura priekšnosacījums tika izlaists, paliek bloķēts, līdz maināt tā priekšnosacījumus."
     ]
   },
   "attention": {
-    "title": "Kad kopai vajag uzmanību",
+    "title": "Kad darbam nepieciešama uzmanība",
     "text": [
-      "Kopas lapā ir redzams iemesls. Novērsiet to un pēc tam atsāciet kopu vai mēģiniet vienumu vēlreiz."
+      "Darba lapā ir redzams iemesls. Novērsiet to un pēc tam atsāciet darbu vai mēģiniet vienumu vēlreiz."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Ievade vai izvade nav pieejama vai ir mainīta",
-        "meaning": "Atjaunojiet savu piekļuvi vai failu. Ja pats fails ir mainīts, izveidojiet jaunu kopu no versijas, kuru vēlaties. Ja izvades mape ir pazudusi, izvēlieties citu."
+        "meaning": "Atjaunojiet savu piekļuvi vai failu. Ja pats fails ir mainījies, izveidojiet jaunu darbu no versijas, kuru vēlaties. Ja izvades mape ir pazudusi, izvēlieties citu."
       },
       {
         "term": "Saņēmējam nevarēja piekļūt",
@@ -204,7 +203,7 @@
         "meaning": "Atjaunojiet savu piekļuvi organizācijai un ievadei, tad mēģiniet vēlreiz."
       },
       {
-        "term": "Lūdziet administratoram pārskatīt šo kopu",
+        "term": "Lūdziet administratoram pārskatīt šo darbu",
         "meaning": "Ierakstu vai atļauju nevarēja pārbaudīt. Organizācijas administratoram tas jāapskata."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Ko nozīmē vārdi",
     "terms": [
       {
-        "term": "Kopas statuss",
+        "term": "Darba statuss",
         "meaning": "<strong>Melnraksts</strong>, <strong>Importē</strong>, <strong>Gatavs</strong>, <strong>Apstrādā</strong>, <strong>Gaida</strong> (ietilpības vai datora dēļ), <strong>Pauzēts</strong>, <strong>Nepieciešama uzmanība</strong>, <strong>Pabeigts</strong> vai <strong>Atcelts</strong>."
       },
       {

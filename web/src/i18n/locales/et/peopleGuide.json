@@ -462,7 +462,7 @@
       "title": "Automaatse juurdepääsu haldamine",
       "items": [
         "Lülita <strong>Lisa inimesed automaatselt</strong> välja, et peatada kõik domeenid korraga. Kinnita nupuga <strong>Peata inimeste lisamine</strong>.",
-        "Domeen näitab <strong>Ootab DNS-i</strong>, <strong>Kinnitatud — pole veel sisse lülitatud</strong>, <strong>Sisse lülitatud</strong>, <strong>Peatatud</strong> või <strong>Vabastatud</strong>. Isiklikke e-posti teenuseid ei saa kasutada ja iga alamdomeen kinnitatakse eraldi.",
+        "Domeen näitab olekut <strong>Ootab DNS-i</strong>, <strong>Kinnitatud, pole veel sisse lülitatud</strong>, <strong>Sisse lülitatud</strong>, <strong>Peatatud</strong> või <strong>Vabastatud</strong>. Isiklikke e-posti teenuse pakkujaid ei saa kasutada ning iga alamdomeen kinnitatakse eraldi.",
         "Kui DNS-kirje enam ei tööta, vajuta <strong>Väljasta uus kirje</strong>.",
         "Vajuta <strong>Lisa juba siin olevad inimesed</strong>, et lisada varem liitunud sobivaid inimesi. Käivitus näitab, mitu kontrolliti, sobitati, lisati, neil oli juba juurdepääs või mis ebaõnnestus. <strong>Lõpeta lisamine</strong> lõpetab selle ja <strong>Käivita uuesti</strong> kordab seda.",
         "Kui sinu sisselogimisteenus ei võta enam vastu administraatorit, kes domeeni seadistas, vajuta <strong>Autoriseeri uuesti</strong> ja seejärel meeskonna nime.",

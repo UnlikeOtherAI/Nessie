@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Peněžní toky</strong> ukazují příjmy, platby a čistý pohyb v každé původní měně. Převody se objeví mezi zdrojovými pohyby a do součtů peněžních toků se nezapočítávají. Opravy se počítají k datu opravy.",
-      "Přepočtené součty používají kurz uložený pro datum zaúčtování každého pohybu a uvedou, kolik pohybů bylo vynecháno. Tlačítko <strong>Předvolby</strong> vedle této zprávy otevře <strong>Nastavení financí</strong> › <strong>Výkaznictví</strong>, kde můžete doplnit chybějící kurzy."
+      "Přepočtené součty používají kurz uložený pro datum účtování každého záznamu a uvádějí, kolik záznamů bylo vynecháno. Vedle této zprávy zvolte <strong>Nastavení financí › Reporting</strong>, abyste doplnili chybějící kurzy. V aplikacích pro iOS a Android zvolte samotnou zprávu."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Vyřešte kontroly: <strong>Účtenky čekající na zaúčtování</strong>, <strong>Nespárované bankovní položky</strong> a <strong>Nezaúčtované podklady ke konci měsíce</strong>. Zvolením řádku otevřete, co zbylo.",
       "Pokud chcete měsíc v účetnictví zamknout, zvolte <strong>Účetní uzávěrka</strong>.",
       "Chcete-li přiložit potvrzení o podání nebo jiný doklad, připojte jej k úkolu v tomto týmu, zvolte <strong>Připojit doklad o podání z úkolu</strong> a vyberte soubor.",
-      "Pokud se pod <strong>Balíček pro</strong> objeví volba země, vyberte zemi nebo <strong>Interní kontrola</strong>. Balíčky pro země pokrývají měsíce v roce 2026.",
+      "Pokud se pod <strong>Balíček pro</strong> objeví volba země, vyberte zemi nebo <strong>Interní kontrola</strong>. Balíčky pro země pokrývají měsíce roku 2026. Pro jiné měsíce stáhněte balíček interní kontroly.",
       "Pokud můžete exportovat mzdy, zaškrtněte <strong>Zahrnout uzavřená mzdová období</strong>, aby byla ve stejném ZIPu.",
       "Zvolte <strong>Stáhnout měsíční balíček ZIP</strong>."
     ],

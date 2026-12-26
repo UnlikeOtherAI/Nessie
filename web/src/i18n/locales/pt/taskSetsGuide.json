@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Para que servem as tarefas em lote",
     "text": [
-      "Uma tarefa em lote percorre uma lista, um item de cada vez: pesquisa cada empresa numa spreadsheet ou resume cada registo de um ficheiro. Um só modelo faz o mesmo trabalho para cada item, e o Nessie guarda todos os resultados.",
-      "No menu, a funcionalidade chama-se <strong>Tarefas em lote</strong>. As suas páginas chamam a cada uma conjunto de tarefas. É a mesma coisa."
+      "Uma tarefa em lote percorre uma lista um item de cada vez: pesquisar cada empresa numa folha de cálculo, ou resumir cada registo num ficheiro. Um modelo faz o mesmo trabalho para cada item, e o Nessie guarda todos os resultados."
     ]
   },
   "where": {
     "title": "Onde os encontrar",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Tarefas em lote</strong> → <strong>Novo conjunto de tarefas</strong>.",
+      "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Tarefas em lote</strong> → <strong>Nova tarefa em lote</strong>.",
       "Em Documentos, abra um ficheiro CSV, TSV, SQLite, JSON ou JSON Lines e, depois, <strong>Mais ações do ficheiro</strong> → <strong>Processar com tarefa em lote</strong>. Num livro Excel carregado, escolha <strong>Processar linhas</strong>.",
-      "Abra um conjunto de tarefas na lista para ver o seu progresso e os seus itens.",
+      "Abra uma tarefa em lote na lista para ver o seu progresso e os seus itens.",
       "As aplicações para telemóvel e tablet também têm as Tarefas em lote em Automatizações."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Precisa de um modelo para fazer o trabalho: um dos modelos da sua organização, um do seu próprio plano de modelos, ou um modelo local num computador ligado ao Nessie. Veja <models>Modelos locais</models>.",
       "Para usar um ficheiro como entrada, carregue-o primeiro para <documents>Documentos</documents>.",
-      "Um conjunto de tarefas é seu. Pertence à equipa que selecionou, e só você o pode ver e executar."
+      "Uma tarefa em lote é sua. Pertence à equipa que selecionou, e só você a pode ver e executar."
     ]
   },
   "create": {
-    "title": "Criar um conjunto de tarefas",
+    "title": "Criar uma tarefa em lote",
     "steps": [
-      "Escolha <strong>Novo conjunto de tarefas</strong>.",
+      "Escolha <strong>Nova tarefa em lote</strong>.",
       "Dê-lhe um <strong>Nome</strong> e um <strong>Objetivo</strong>.",
       "Em <strong>Instruções partilhadas</strong>, diga o que fazer com cada item, como deve ser o resultado e como registar que nada foi encontrado.",
       "Escolha o processador, a entrada, a saída e, se quiser, um agente que assuma depois.",
-      "Escolha <strong>Criar conjunto de tarefas</strong>. Fica guardado como <strong>Rascunho</strong>; nada é executado até o iniciar."
+      "Escolha <strong>Criar tarefa em lote</strong>. Fica guardada como <strong>Rascunho</strong>; nada é executado até a iniciar."
     ],
     "after": [
-      "Enquanto um conjunto de tarefas não estiver concluído, abra <strong>Editar conjunto de tarefas</strong> na sua página para o alterar. As alterações são guardadas à medida que as faz. Não pode editar enquanto um item estiver a ser executado, e o ficheiro de entrada fica fixo quando o conjunto tiver itens."
+      "Enquanto uma tarefa em lote não estiver concluída, abra <strong>Editar tarefa em lote</strong> na sua página para a alterar. As alterações são guardadas à medida que as faz. Não pode editar enquanto um item estiver a correr, e o ficheiro de entrada fica fixo depois de a tarefa ter itens."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Sem pesquisa na web</strong>, ou <strong>Pesquisa configurada do processador</strong>. Um modelo local precisa de a pesquisa Ollama configurada no seu computador; sem ela, a tarefa para e indica-o."
       },
       {
-        "term": "Pedidos em paralelo entre conjuntos de tarefas",
-        "meaning": "Cada conjunto de tarefas executa um item de cada vez. Isto limita quantos conjuntos usam o mesmo processador ao mesmo tempo. O valor predefinido é 1."
+        "term": "Pedidos em paralelo entre tarefas em lote",
+        "meaning": "Cada tarefa em lote executa um item de cada vez. Isto limita quantas tarefas em lote usam o mesmo processador ao mesmo tempo. O valor predefinido é 1."
       },
       {
         "term": "Número máximo de tentativas por item",
-        "meaning": "Quantas vezes um item que falha é tentado antes de o conjunto parar. O valor predefinido é 3 e o máximo é 10."
+        "meaning": "Quantas vezes um item que falha é tentado antes de a tarefa parar. O valor predefinido é 3 e o máximo é 10."
       }
     ]
   },
   "input": {
     "title": "Escolher a entrada",
     "text": [
-      "Escolha um ficheiro em <strong>Ficheiro de entrada</strong>, ou deixe-o de fora e acrescente os itens você mesmo. O conjunto usa a versão que escolheu, mesmo que o ficheiro seja editado mais tarde."
+      "Escolha um ficheiro em <strong>Ficheiro de entrada</strong>, ou deixe-o de fora e adicione os itens você mesmo. A tarefa usa a versão que escolheu, mesmo que o ficheiro seja editado depois."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Acrescentar os itens você mesmo",
     "steps": [
-      "Crie o conjunto de tarefas sem ficheiro de entrada.",
+      "Crie a tarefa em lote sem ficheiro de entrada.",
       "Na sua página, escolha <strong>Adicionar item</strong> enquanto ainda for um rascunho.",
       "Escreva as <strong>Instruções do item</strong>. Defina o <strong>Tipo de entrada</strong> como Texto ou JSON e preencha os <strong>Dados de entrada</strong> se o item precisar deles.",
       "Se o item se basear em itens anteriores, escolha-os em <strong>Adicionar um pré-requisito</strong>. Os seus resultados são passados para este item.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Escolher para onde vão os resultados",
     "text": [
-      "Cada resultado fica guardado no conjunto de tarefas. <strong>Guardar resultados como</strong> decide se o Nessie também escreve um ficheiro."
+      "Cada resultado fica guardado na tarefa em lote. <strong>Guardar resultados como</strong> decide se o Nessie também escreve um ficheiro."
     ],
     "terms": [
       {
-        "term": "Resultados neste conjunto de tarefas",
+        "term": "Resultados nesta tarefa em lote",
         "meaning": "Sem ficheiro. Abra cada item para ler o seu resultado."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Em <strong>Destinatário (opcional)</strong>, escolha um <strong>Agente destinatário</strong>.",
       "Escolha a <strong>Conversa do destinatário</strong> onde deve continuar.",
-      "Escreva as <strong>Instruções ao destinatário</strong>. Quando o conjunto terminar, o agente recebe os resultados com elas."
+      "Escreva as <strong>Instruções ao destinatário</strong>. Quando a tarefa terminar, o agente recebe os resultados com elas."
     ],
     "after": [
-      "A página do conjunto mostra a entrega como <strong>Não enviado</strong>, <strong>Pendente</strong>, <strong>Entregue</strong> ou <strong>Bloqueado</strong>. Se estiver bloqueada, verifique a conversa e escolha <strong>Tentar enviar de novo</strong>. Os itens já concluídos não são executados outra vez. Estar numa conversa não permite, por si só, que um agente partilhe lá dados que os outros possam não ver."
+      "A página da tarefa mostra a entrega como <strong>Não enviado</strong>, <strong>Pendente</strong>, <strong>Entregue</strong> ou <strong>Bloqueado</strong>. Se estiver bloqueada, veja a conversa e escolha <strong>Tentar entrega novamente</strong>. Os itens concluídos não são executados outra vez. Estar numa conversa não permite, por si só, que um agente partilhe ali dados que os outros possam não ver."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Escolha <strong>Iniciar processamento</strong>. Primeiro o ficheiro é importado e depois os itens são executados um a um.",
       "Acompanhe a contagem dos itens concluídos. <strong>Abrir item atual</strong> mostra o que está a ser executado agora, e <strong>Atualizar</strong> lê o estado mais recente.",
-      "Para parar durante algum tempo, escolha <strong>Pausar conjunto de tarefas</strong>. O item atual para e depois o conjunto espera. <strong>Retomar conjunto de tarefas</strong> continua e mantém os resultados concluídos.",
-      "Para parar de vez, escolha <strong>Cancelar conjunto de tarefas</strong>. Um conjunto cancelado não pode ser retomado."
+      "Para parar por algum tempo, escolha <strong>Pausar tarefa em lote</strong>. O item atual para e depois a tarefa fica à espera. <strong>Retomar tarefa em lote</strong> continua e mantém os resultados concluídos.",
+      "Para parar de vez, escolha <strong>Cancelar tarefa em lote</strong>. Uma tarefa cancelada não pode ser retomada."
     ],
     "after": [
       "Quando terminar, <strong>Abrir o resultado guardado</strong> abre o ficheiro, e <strong>Abrir o ficheiro de entrada</strong> e <strong>Abrir a conversa do destinatário</strong> levam-no às outras duas pontas."
@@ -147,16 +146,16 @@
     "steps": [
       "Abra o item na tabela <strong>Itens</strong>. Mostra o estado, o motivo, o número de tentativas, a entrada e qualquer resultado.",
       "Se falhou ou está à espera de um pré-requisito, escolha <strong>Tentar item de novo</strong> ou <strong>Saltar item</strong>. Só o próximo item por concluir pode ser tentado de novo ou saltado.",
-      "Depois de saltar um item, o conjunto fica em pausa. Escolha <strong>Retomar conjunto de tarefas</strong>."
+      "Depois de um salto, a tarefa fica em pausa. Escolha <strong>Retomar tarefa em lote</strong>."
     ],
     "after": [
       "Pode editar as instruções, a entrada e os pré-requisitos de um item que não tenha concluído. Um item cujo pré-requisito foi saltado fica bloqueado até alterar os seus pré-requisitos."
     ]
   },
   "attention": {
-    "title": "Quando um conjunto precisa de atenção",
+    "title": "Quando uma tarefa precisa de atenção",
     "text": [
-      "A página do conjunto mostra o motivo. Corrija-o e depois retome o conjunto ou tente o item de novo."
+      "A página da tarefa mostra o motivo. Corrija-o e depois retome a tarefa ou tente o item novamente."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "A entrada ou a saída está indisponível ou foi alterada",
-        "meaning": "Restaure o seu acesso ou o ficheiro. Se o próprio ficheiro mudou, crie um novo conjunto a partir da versão que quer. Se a pasta de saída desapareceu, escolha outra."
+        "meaning": "Restaure o seu acesso ou o ficheiro. Se o próprio ficheiro mudou, crie uma nova tarefa a partir da versão que quiser. Se a pasta de saída já não existir, escolha outra."
       },
       {
         "term": "Não foi possível contactar o destinatário",
@@ -204,7 +203,7 @@
         "meaning": "Restaure o seu acesso à organização e à entrada, e depois tente de novo."
       },
       {
-        "term": "Peça a um administrador que reveja este conjunto",
+        "term": "Peça a um administrador para rever esta tarefa",
         "meaning": "Não foi possível verificar um registo ou uma permissão. Um administrador da organização tem de o analisar."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "O que significam as palavras",
     "terms": [
       {
-        "term": "Estado do conjunto",
+        "term": "Estado da tarefa",
         "meaning": "<strong>Rascunho</strong>, <strong>A importar</strong>, <strong>Pronta</strong>, <strong>A processar</strong>, <strong>A aguardar</strong> (por capacidade ou por um computador), <strong>Em pausa</strong>, <strong>Requer atenção</strong>, <strong>Concluído</strong> ou <strong>Cancelado</strong>."
       },
       {

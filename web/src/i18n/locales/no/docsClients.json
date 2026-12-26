@@ -357,7 +357,7 @@
   "phones": {
     "title": "Bruk Clients i telefonappene",
     "items": [
-      "På iPhone, iPad og Android åpnes Clients som native skjermer, inkludert Dashbord, Innboks, Utboks, kontakter, virksomheter, nyhetsbrev, kontaktskjemaer, utsendelser, mail og kalender.",
+      "iPhone-, iPad- og Android-appene er ikke ute ennå: bare personer som har fått en testversjon, har dem. I dem åpnes Clients som egne skjermbilder, blant annet Dashboard, Inbox, Outbox, kontakter, virksomheter, nyhetsbrev, kontaktskjemaer, outreach, e-post og kalender.",
       "Trykk på de tre prikkene ved siden av en postboks i Clients-menyen for å åpne innstillingene."
     ]
   }

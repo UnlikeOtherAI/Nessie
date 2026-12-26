@@ -44,7 +44,7 @@
     "heading": "Çfarë vendosni kur lidheni",
     "intro": "Në shfletues, zgjidhni ekipin tuaj sipas emrit të organizatës dhe fotos ose inicialeve të ekipit. Te <strong>Lidh një program</strong>, kontrolloni llogarinë, ekipin dhe adresën e kthimit. Vazhdoni vetëm nëse sapo e nisët lidhjen në atë aplikacion.",
     "items": [
-      "<strong>Çfarë mund të bëjë.</strong> Nëse aplikacioni nuk kërkon leje miratimi, <strong>Të gjitha lejet e kërkuara</strong> është e shënuar. Hiqe shenjën për të zgjedhur lejet një nga një, duke filluar nga një listë bosh. Nëse aplikacioni kërkon edhe leje miratimi, ai kuti nuk shfaqet: çdo leje listohet, ato të miratimit pa shenjë dhe të tjerat me shenjë. <strong>Shëno të gjitha</strong> dhe <strong>Pastro të gjitha</strong> ndryshojnë çdo leje përveç atyre të miratimit. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ti miraton çdo kërkesë.",
+      "<strong>Çfarë mund të bëjë.</strong> Nëse aplikacioni nuk kërkon leje miratimi, <strong>Të gjitha lejet e kërkuara</strong> është e shënuar. Hiqeni shenjën për të zgjedhur lejet një nga një, duke nisur nga një listë bosh. Nëse aplikacioni kërkon edhe leje miratimi, ai kutizë nuk shfaqet: çdo leje listohet, ato të miratimit pa shenjë dhe të tjerat me shenjë. <strong>Shëno të gjitha</strong> dhe <strong>Pastro të gjitha</strong> ndryshojnë çdo leje përveç atyre të miratimit. Botimi i një dokumenti nuk është leje e veçantë: aplikacioni pyet, dhe kërkesa ka nevojë për miratim. Ju e jepni, përveçse nëse keni shënuar <strong>Vendos miratimet për ju</strong>, që lejon aplikacionin të miratojë vetë kërkesat, përfshirë edhe të veten.",
       "<strong>Cilët ekipe.</strong> Për lidhjet që ofrojnë zgjedhje, nisni me ekipin aktual ose zgjidhni <strong>Të gjithë ekipet e mi</strong>. Kjo përfshin ekipet ku bashkoheni më vonë. Aplikacioni punon me një ekip në një kohë dhe rregullat e secilit ekip zbatohen."
     ],
     "lifetime": "Një lidhje zgjat derisa ta shfuqizoni, ose derisa aplikacioni ta mos e përdorë për 90 ditë. Çdo përdorim i aplikacionit i fillon 90 ditët nga e para."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Shikimi dhe shkëputja e asaj që lidhët",
-    "body": "Hapni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong> dhe zgjidhni programin për të rishikuar lejet dhe ekipet e tij. Zgjidhni <strong>Anulo</strong> për t’i dhënë fund qasjes. Pronarët dhe administratorët e organizatës mund të menaxhojnë lidhjet e organizatës te <strong>Administrimi › Siguria › Nessie MCP</strong>."
+    "body": "Hapni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong> dhe zgjidhni programin për të parë lejet dhe ekipet e tij. Zgjidhni <strong>Revoko</strong> dhe konfirmoni për t'i marrë qasjen. Pronarët dhe administratorët e organizatës mund t'i menaxhojnë lidhjet e organizatës te <strong>Administrimi › Siguria › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Nëse diçka shkon keq",

@@ -14,7 +14,7 @@
   "before": {
     "title": "Prije nego što počnete",
     "text": [
-      "Dodavanje dobavljača i evidentiranje računa zahtijeva ulogu <strong>Knjigovođa</strong>. Da evidentirate plaćanje, potreban vam je račun u valuti računa: pogledajte <financeCash>knjigu gotovine</financeCash>. Ako vaš tim ima više poslovnih subjekata, vidite podrazumijevani poslovni subjekt."
+      "Dodavanje dobavljača i evidentiranje računa zahtijeva ulogu <strong>Knjigovođa</strong>. Da zabilježite plaćanje, potreban vam je račun u valuti računa: pogledajte <financeCash>knjigu gotovine</financeCash>. Ako vaš tim ima više firmi, vidite dobavljače one koju ste izabrali na pregledu finansija."
     ]
   },
   "suppliers": {

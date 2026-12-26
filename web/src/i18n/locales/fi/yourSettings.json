@@ -197,7 +197,7 @@
       "title": "Vaihda profiilikuvasi",
       "steps": [
         "Avaa <strong>Asetuksesi</strong> → <strong>Profiili</strong>.",
-        "Kohdassa <strong>Profiilikuva</strong> paina <strong>Lataa kuva</strong> tai <strong>Vaihda kuva</strong> ja valitse PNG-, JPG- tai WebP-tiedosto, joka on enintään 5 MB.",
+        "Kohdassa <strong>Profiilikuva</strong> paina <strong>Lataa kuva</strong> ja valitse PNG-, JPG- tai WebP-tiedosto, jonka koko on enintään 5 Mt.",
         "Vedä kuva siirtääksesi sitä ja käytä liukusäädintä zoomaukseen. Paina <strong>Tallenna kuva</strong>."
       ],
       "after": [

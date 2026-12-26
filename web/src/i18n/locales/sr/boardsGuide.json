@@ -127,7 +127,7 @@
       "<strong>Prilozi</strong>: <strong>Otpremi fajl</strong>, ili prevucite fajlove na spisak. Uklanjanje fajla ga označava kao uklonjenog, sa vašim imenom i opcionim razlogom; i dalje se može preuzeti. Izaberite fajl da ga pregledate; zvuk i video se puštaju u pregledu.",
       "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite fajl, ili pokrenite <strong>Nova beleška</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku. Izaberite povezani dokument da se otvori u Dokumentima, gde se fajl može preuzeti. Svaki povezani dokument zatim navodi zadatak pod <strong>Povezani zadaci</strong>.",
       "<strong>Oznake</strong>: izaberite postojeće ili ukucajte novo ime i napravite ga. <strong>Upravljaj oznakama…</strong> otvara podešavanja oznaka table.",
-      "<strong>Активност</strong>: трећа картица захтева приказује шта се променило и ко је то променио, од најновијег, док захтев постоји. Ако промена именује нешто што више не можете да отворите, списак ту стаје и то каже."
+      "<strong>Aktivnost</strong>: treća kartica zadatka navodi šta je na njemu promenjeno, najnovije prvo, i ko je promenio, dokle god zadatak postoji. Ako promena pominje nešto što više ne možete da otvorite, spisak se tu zaustavlja i to kaže."
     ]
   },
   "checklist": {
@@ -249,7 +249,7 @@
       "Privatni agent govori samo svom vlasniku.",
       "Agent poseduje zadatak dok nije završen. Dok je rad u toku, proverava ga najmanje jednom na sat.",
       "Ako rad zahteva računar, a nijedan nije dostupan agentu, agent na zadatku komentariše šta nedostaje i pokušava ponovo u roku od sat vremena.",
-      "Ако рад није започео и поред обавештења се појави дугме за доделу, њиме доделите задатак агенту."
+      "Ako rad nije počeo, a obaveštenje nudi dugme za dodelu, koristite ga da dodelite zadatak agentu."
     ],
     "after": [
       "Programerski rad na vašim računarima, uključujući to koji programski agent se koristi, opisan je u <development>Razvoju</development>."

@@ -100,7 +100,7 @@
       "Buka <strong>Keamanan</strong> → <strong>Nessie MCP</strong>.",
       "Buka <strong>Program yang masuk sebagai Anda</strong>: setiap program, apakah <strong>Aktif</strong>, <strong>Kedaluwarsa</strong> atau <strong>Dicabut</strong>, dan kapan masa berlakunya berakhir.",
       "Tekan sebuah program untuk melihat apa yang bisa dilakukannya, tim dan kotak surat mana yang bisa dijangkaunya, dan kapan terakhir digunakan.",
-      "Untuk mengakhiri aksesnya, tekan <strong>Cabut</strong>."
+      "Untuk mengakhiri aksesnya, tekan <strong>Cabut</strong> dan konfirmasi."
     ],
     "after": [
       "Akses berlaku sampai tanggal yang ditampilkan, atau sampai dicabut, atau sampai 90 hari tidak digunakan.",

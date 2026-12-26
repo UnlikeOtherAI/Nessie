@@ -14,7 +14,7 @@
   "before": {
     "title": "Para se të filloni",
     "text": [
-      "Shtimi i furnitorëve dhe regjistrimi i faturave kërkon rolin <strong>Kontabilisti</strong>. Për të regjistruar një pagesë ju duhet një llogari në monedhën e faturës: shihni <financeCash>librin e arkës</financeCash>. Nëse ekipi juaj ka më shumë se një biznes, do të shihni biznesin e parazgjedhur."
+      "Shtimi i furnizuesve dhe regjistrimi i faturave kërkojnë rolin <strong>Kontabilisti</strong>. Për të regjistruar një pagesë ju duhet një llogari në monedhën e faturës: shihni <financeCash>librin e arkës</financeCash>. Nëse ekipi juaj ka më shumë se një biznes, shihni furnizuesit e atij që keni zgjedhur te përmbledhja e Financave."
     ]
   },
   "suppliers": {

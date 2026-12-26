@@ -140,7 +140,7 @@
       "Napisz ogłoszenie, zaznacz <strong>Requires confirmation</strong> i wyślij je."
     ],
     "items": [
-      "<strong>Mandatory admin announcements</strong> wysyła alert za każdą wiadomość administratora do każdej aktywnej osoby w zespole albo organizacji kanału. Wyciszenie kanału nie wyłącza tego, a kanał musi pozostać publiczny.",
+      "<strong>Obowiązkowe ogłoszenia administratorów</strong> wysyła powiadomienie o każdym poście administratora do każdej aktywnej osoby w zespole kanału, z wyjątkiem gości. Wyciszenie kanału nie wyłącza tych powiadomień, a kanał musi pozostać publiczny.",
       "Czytelnicy naciskają <strong>Potwierdź</strong>. Odpowiedzi są wyłączone w ogłoszeniu, które wymaga potwierdzenia.",
       "Autor i inni administratorzy ogłoszeń naciskają <strong>Zobacz potwierdzenia</strong>, aby zobaczyć, kto potwierdził, kto widział ogłoszenie bez potwierdzenia i kto go jeszcze nie widział.",
       "Administrator, który je opublikował, może nacisnąć <strong>Przypomnij o niepotwierdzonych</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Trzymaj kanał pod ręką",
     "steps": [
-      "Otwórz kanał i naciśnij <strong>Dodaj do ulubionych</strong> w nagłówku. Kanał trafi do <strong>Oznaczone gwiazdką</strong> w menu.",
-      "Aby go usunąć, naciśnij <strong>Usuń z ulubionych</strong>."
+      "Otwórz kanał i naciśnij w nagłówku <strong>Dodaj do oznaczonych gwiazdką</strong>. Kanał przechodzi do <strong>Oznaczone gwiazdką</strong> w menu.",
+      "Aby go usunąć, naciśnij <strong>Usuń z oznaczonych gwiazdką</strong>."
     ],
     "after": [
       "Gwiazdki należą do Ciebie i do zespołu, w którym jesteś."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Warto wiedzieć",
     "items": [
-      "Aplikacja webowa nie ma przycisku, który pozwala samodzielnie opuścić kanał. Poproś członka albo właściciela lub administratora organizacji, aby Cię usunął. Aplikacje na iPhone i Android oferują <strong>Opuść kanał</strong>.",
+      "Aby opuścić kanał w wersji internetowej, naciśnij <strong>Szczegóły</strong> w jego nagłówku, a potem <strong>Opuść kanał</strong> na dole sekcji <strong>Ogólne</strong>. Aplikacje na iPhone i Androida też oferują <strong>Opuść kanał</strong>. Aby wrócić do chronionego kanału, poproś o dostęp.",
       "Kanały tylko do odczytu mówią o tym nad polem wiadomości. Dołączenie do takiego kanału nie pozwala członkowi pisać w nim.",
       "Aby zadzwonić do osób w rozmowie, zobacz <calls>połączenia</calls>.",
       "Aby wybrać, jak być informowanym o wiadomościach, zobacz <notifications>ustawienia powiadomień</notifications>."

@@ -97,7 +97,7 @@
     ],
     "after": [
       "Le <strong>Flux de trésorerie</strong> affiche les encaissements, les décaissements et le mouvement net dans chaque devise d’origine. Les virements apparaissent dans les écritures sources et restent en dehors des totaux des flux. Les corrections comptent à la date de la correction.",
-      "Les totaux convertis utilisent le taux enregistré pour la date de comptabilisation de chaque écriture et indiquent combien d’écritures ont été exclues. Le bouton <strong>Préférences</strong> à côté de ce message ouvre <strong>Paramètres financiers</strong> › <strong>Rapports</strong>, où vous pouvez ajouter les taux manquants."
+      "Les totaux convertis utilisent le taux enregistré pour la date de comptabilisation de chaque écriture et indiquent combien d’écritures ont été omises. Choisissez <strong>Paramètres financiers › Rapports</strong> à côté de ce message pour ajouter les taux manquants. Dans les applications iOS et Android, touchez le message lui-même."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Effectuez les contrôles : <strong>Reçus à saisir</strong>, <strong>Lignes bancaires non rapprochées</strong> et <strong>Pièces non comptabilisées à la fin du mois</strong>. Choisissez une ligne pour ouvrir ce qui reste.",
       "Choisissez <strong>Clôture de période</strong> si vous voulez verrouiller le mois dans le grand livre.",
       "Pour inclure un accusé de dépôt ou une autre preuve, joignez-le à un ticket de cette équipe, choisissez <strong>Lier un justificatif de dépôt depuis un ticket</strong>, puis sélectionnez le fichier.",
-      "Si un choix de pays apparaît sous <strong>Dossier pour</strong>, choisissez un pays ou <strong>Contrôle interne</strong>. Les dossiers par pays couvrent les mois de 2026.",
+      "Si un choix de pays apparaît sous <strong>Dossier pour</strong>, choisissez un pays ou <strong>Contrôle interne</strong>. Les packages par pays couvrent les mois de 2026. Pour tout autre mois, téléchargez le package de contrôle interne.",
       "Si vous pouvez exporter la paie, cochez <strong>Inclure les paies clôturées</strong> pour la placer dans le même ZIP.",
       "Choisissez <strong>Télécharger le dossier mensuel (ZIP)</strong>."
     ],

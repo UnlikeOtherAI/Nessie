@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Telefono programėlės",
       "items": [
+        "iPhone, iPad ir Android programos dar nepasirodė: jas turi tik žmonės, kuriems duotas bandomasis leidimas.",
         "Atnaujinus į naujas telefono programėles visi dar kartą prisijungia. Ištrynus ir vėl įdiegus programėlę taip pat būsite atjungti.",
         "Viename telefone telpa iki šešių paskyrų; pridėkite ir keiskite jas paskyros meniu. Atsijungus iš telefono pašalinami tos paskyros įrašyti duomenys ir pranešimai.",
         "Programėlės saugo pokalbių, projektų, užduočių, dokumentų, lentelių, skydelių, klientų sąrašų ir Šeimos kopiją, todėl ekranai atsiveria iškart ir tada atsinaujina.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizavimas",
-          "meaning": "Suplanuota užduotis sustoja, darbo eigos vykdymas nepavyksta, paketinei užduočiai reikia dėmesio, lentos šaltinis nustoja sinchronizuotis arba užduoties trigeriui reikia mašininės prieigos."
+          "meaning": "Suplanuota užduotis sustoja, darbo eigos vykdymas nepavyksta, paketinė užduotis reikalauja dėmesio arba lentos šaltinis nustoja sinchronizuotis."
         },
         {
           "term": "Kompiuteriai ir kodavimas",
@@ -127,7 +128,7 @@
         "Paspauskite <strong>Siųsti atsiliepimą</strong>."
       ],
       "text": [
-        "Atsiliepimas įrašomas kaip GitHub problema su jūsų vardu ir el. pašto adresu. Pagal numatytuosius nustatymus jis siunčiamas į viešą Nessie saugyklą, todėl nerašykite jame nieko privataus. Pridėtas failas į ją nekopijuojamas, nukopijuojamas tik jo pavadinimas."
+        "Jūsų pavadinimas ir aprašymas įrašomi kaip GitHub problema, pagal numatymą Nessie viešoje saugykloje, todėl į juos nerašykite nieko privataus. Problemoje nėra jūsų vardo, el. pašto adreso ar organizacijos. Pridėtas failas lieka Nessie; nei failas, nei jo pavadinimas nekopijuojami į GitHub."
       ],
       "after": [
         "<strong>Jūsų atsiliepimai</strong> rodo, ką išsiuntėte. <strong>Išsiųsta į GitHub</strong> turi nuorodą <strong>Peržiūrėti problemą</strong>. <strong>Įrašyta</strong> reiškia, kad Nessie jį išsaugojo, nesukūrusi problemos, o <strong>Siuntimas nepavyko</strong> reiškia, kad sukurti nepavyko, nors Nessie jūsų tekstą išsaugojo."

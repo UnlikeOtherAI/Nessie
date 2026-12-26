@@ -9,7 +9,7 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Admin</strong> › <strong>E-postadresser</strong> listar dina egna anslutna konton och, för organisationens ägare och administratörer, det valda teamets delade adresser. Tryck på en adress för att öppna dess sida.",
-      "Fliken <strong>E-postsignaturer</strong> på samma sida innehåller signaturerna. Den visas för organisationens ägare och administratörer och för personer som hanterar teamets signaturer.",
+      "Fliken <strong>E-postsignaturer</strong> på samma sida innehåller signaturerna. Den visas för organisationsägare och administratörer, och för ägare och administratörer i det valda teamet.",
       "Dina egna signaturuppgifter och ditt val finns under <strong>Dina inställningar</strong> › <strong>Profil</strong>.",
       "För att svara kunder från en adress lägger du till den i Clients. Se <channels>Kundkanaler</channels>. För att läsa din egen post, se <inbox>E-postinkorgen</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Ha fler än en signatur",
     "text": [
-      "Listan <strong>E-postsignaturer</strong> överst på fliken innehåller <strong>Företagsstandard</strong>, <strong>Organisationssignaturer</strong> och <strong>Teamsignaturer</strong>. Välj <strong>Lägg till en signatur</strong> under den grupp du vill ha, ge den ett namn och spara. Om du tar bort en signatur får de som använde den företagsstandarden i stället."
+      "Listan <strong>E-postsignaturer</strong> överst på fliken innehåller <strong>Företagets standard</strong>, <strong>Organisationens signaturer</strong> och <strong>Teamsignaturer</strong>. Välj <strong>Lägg till en signatur</strong> under den grupp du vill ha, ge den ett namn och spara. Om du tar bort en signatur återgår de som använde den till företagets standard. Organisationsägare och administratörer kan lägga till organisations- och teamsignaturer. Ett teams ägare och administratörer kan lägga till signaturer för sitt eget team."
     ]
   },
   "mine": {

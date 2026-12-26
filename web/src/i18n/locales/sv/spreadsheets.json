@@ -40,7 +40,7 @@
         "Välj <strong>Öppna som spreadsheet</strong>. Nessie läser filen och öppnar en ny spreadsheet i samma mapp."
       ],
       "after": [
-        "Originalfilen ligger kvar där den är, oförändrad. Detta skiljer sig från att hämta en fil från din dator: det skapar en spreadsheet direkt. För att välja en fil för en mapp, högerklicka på en tom del av mappen och välj <strong>Från en .xlsx-, .csv- eller .tsv-fil</strong>.",
+        "Den ursprungliga filen finns kvar där den är, oförändrad. Detta skiljer sig från att ta in en fil från din dator: det skapar ett kalkylblad direkt. Om du vill välja en fil för en enda mapp högerklickar du på en tom yta i mappen och väljer <strong>Importera kalkylblad…</strong>.",
         "Du måste kunna redigera mappen. En gammal .xls-fil har alternativet gråtonat: spara den som .xlsx och ladda upp den."
       ]
     },

@@ -21,7 +21,7 @@
     "title": "Pre nego što počnete",
     "text": [
       "Prihvatite uslove Finansija i imajte ulogu za blagajnu: pogledajte <finance>Finansije</finance>. Čitalac može da gleda; knjigovođa može da evidentira i menja.",
-      "Ako vaš tim ima više poslovanja, blagajnička knjiga prikazuje podrazumevano poslovanje."
+      "Ako vaš tim ima više firmi, gotovinska knjiga prikazuje onu koju ste izabrali na pregledu finansija i navodi je na vrhu."
     ]
   },
   "accounts": {

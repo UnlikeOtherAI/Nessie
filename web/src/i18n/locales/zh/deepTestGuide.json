@@ -37,14 +37,14 @@
     ],
     "steps": [
       "选择<strong>新建项目</strong>。新建项目窗口会打开在<strong>代码在哪里？</strong>一步。",
-      "保持选中<strong>另一台 Git 服务器</strong>。它适用于你能通过地址和令牌访问的任何代码仓库，包括 GitHub 和 GitLab 上的仓库。GitHub 和 GitLab 选项会说明尚未连接账户。",
+      "选择仓库所在位置：<strong>GitHub</strong>、<strong>GitLab</strong>或<strong>另一台 Git 服务器</strong>。三者的处理方式相同：都需要填写地址和令牌。",
       "输入<strong>代码仓库地址</strong>（即你用来克隆的地址）、一个只能读取该代码仓库的<strong>只读访问令牌</strong>，以及<strong>分支</strong>。选择<strong>继续</strong>。",
       "勾选声明：你的组织拥有该代码仓库，或已获得其所有者的书面测试许可。你经过验证的姓名和日期会随之记录。选择<strong>继续</strong>。",
       "为项目填写<strong>项目名称</strong>，添加<strong>可打开的人员</strong>，然后选择<strong>创建项目</strong>。",
       "选择<strong>打开项目</strong>。"
     ],
     "after": [
-      "创建项目时也会尝试启动其第一次审阅。如果项目仍显示<strong>尚未审阅</strong>，请选择<strong>开始审阅</strong>。"
+      "创建项目时也会开始其第一次审查。如果最后一步提示无法开始审查，请打开项目并选择<strong>开始审查</strong>。"
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "阅读发现",
     "steps": [
       "打开项目并选择<strong>发现</strong>。每一行都包括严重程度、发现的内容、DeepTest 的可信度以及其工单。",
-      "选择某项发现。页面首先说明问题所在，然后是<strong>位置</strong>、<strong>发现时间</strong>和<strong>违反的规则</strong>。",
+      "选择一个问题。页面先说明出了什么问题，然后是<strong>位置</strong>、<strong>修复期限</strong>、<strong>发现时间</strong>和<strong>违反的规则</strong>。",
       "阅读<strong>DeepTest 发现的内容</strong>和<strong>证据</strong>，即该发现所依据的代码。页面会说明该代码是否与已审阅的提交一致，或者无法与之比较。",
       "阅读<strong>重要性</strong>和<strong>如何修复</strong>。",
       "查看<strong>第二意见</strong>。低于“高”的发现不会发送给第二位审阅者。"
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "严重",
-        "meaning": "任何人现在都可以利用它获取数据或资金。"
+        "meaning": "任何人现在都可以利用它获取数据或资金。请在 48 小时内修复。"
       },
       {
         "term": "高",
-        "meaning": "一项严重弱点，利用它需要一定的访问权限或技能。"
+        "meaning": "一个严重的弱点，利用它需要一定的访问权限或技能。请在 7 天内修复。"
       },
       {
         "term": "中",
-        "meaning": "危害有限，或难以触及。"
+        "meaning": "造成的损害有限，或较难触及。请在 30 天内修复。"
       },
       {
         "term": "低",
-        "meaning": "削弱某项防护，但不会打开入侵途径。"
+        "meaning": "削弱某项防护，但不会打开入侵途径。请在下个季度内修复。"
       },
       {
         "term": "已确认",
@@ -110,7 +110,7 @@
       "之后，若要返回该工单，请在同一发现上选择<strong>打开工单</strong>。"
     ],
     "after": [
-      "工单列会显示<strong>待办</strong>、<strong>进行中</strong>或<strong>已修复，未复查</strong>。"
+      "在此之前，工单列显示<strong>尚无工单</strong>，之后则显示<strong>待办</strong>、<strong>进行中</strong>或<strong>已修复，未复查</strong>。"
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "需要你处理",
-        "meaning": "审阅已停止，需要你提供某些内容，例如对代码仓库的新访问权限。"
+        "meaning": "审查在完成前停止，或有人在 DeepTest 中将其暂停。它不会自行继续。请选择重新审查以运行一次新的审查。"
       },
       {
         "term": "已停止",

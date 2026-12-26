@@ -9,7 +9,7 @@
     "items": [
       "Un <strong>Propietario</strong> o <strong>Admin</strong> de la organización gestiona la organización y sus equipos. Ambos tienen los mismos permisos de gestión. Solo el propietario puede ceder la propiedad.",
       "Un propietario o administrador de un equipo gestiona las personas de ese equipo: sus miembros, invitados y miembros supervisados. Consulta <people>Personas e inicio de sesión</people>.",
-      "Un <strong>gestor de facturación</strong> puede ver el saldo de créditos compartido de la organización y hacer pagos. Consulta <billing>Facturación</billing>."
+      "Cuando Nessie dice <strong>gestor de facturación</strong>, se refiere a un propietario o administrador de la organización. Solo ellos pueden ver el saldo de crédito compartido y hacer pagos. Consulta <billing>Facturación</billing>."
     ]
   },
   "where": {

@@ -21,7 +21,7 @@
     "title": "Abans de començar",
     "text": [
       "Accepta les condicions de Finances i ten un rol del llibre de caixa: vegeu <finance>Finances</finance>. Un lector només pot mirar; un comptable pot registrar i editar.",
-      "Si el teu equip té més d’una empresa, el llibre de caixa mostra l’empresa predeterminada."
+      "Si el teu equip té més d'un negoci, el llibre de caixa mostra el que has triat a la visió general de Finances i el diu a la part superior."
     ]
   },
   "accounts": {

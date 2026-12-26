@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev у застосунках для телефона",
-    "intro": "У застосунках для телефону відкрийте <strong>More</strong> і виберіть <strong>Dev</strong>. Він відкривається зі свого меню (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> і <strong>Model preferences</strong>, далі тікети, які потребують вашої уваги, і тікети в роботі), і ви можете потягнути вниз на будь-якому екрані, щоб оновити його.",
+    "intro": "Застосунки для iPhone, iPad і Android ще не вийшли: їх мають лише люди, яким дали тестову збірку. У них відкрийте <strong>Ще</strong> і оберіть <strong>Dev</strong>. Він відкривається зі свого меню (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> і <strong>Налаштування моделей</strong>, потім завдання, що потребують вас, і завдання в роботі). Щоб прочитати його знову, потягніть униз на будь-якому екрані.",
     "items": [
       "<strong>Work</strong>: перемикайтеся між <strong>In progress</strong> (У роботі) і <strong>Done</strong> (Готові) та відкривайте завдання.",
       "Завдання: читайте його етап, його сеанси програмування і <strong>What happened</strong> (Що сталося), а платформу чи машину вибирайте в <strong>Where it runs</strong> (Де виконується). Коли сеанс чекає на вас, натисніть <strong>Answer in T3 Code</strong> (Відповісти в T3 Code).",

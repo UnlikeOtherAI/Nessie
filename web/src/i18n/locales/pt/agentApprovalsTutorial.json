@@ -24,7 +24,7 @@
     "steps": [
       "No topo da página do agente, carregue em <strong>Abrir conversa</strong>. Envie isto, pondo o seu próprio endereço onde está [your address]: «Envia um email para [your address] com o assunto A sua encomenda de catering. Diz que vamos entregar 20 almoços na sexta-feira às 12:00 e assina em nome do café.»",
       "Aguarde o cartão com o título <strong>Email a enviar</strong>. Leia para quem vai, o assunto e a mensagem. Ainda não foi enviado nada.",
-      "Carregue em <strong>Enviar email</strong>. O cartão fecha, o Menu writer continua e o email vai para o seu endereço."
+      "Carregue em <strong>Enviar email</strong>. O cartão passa a <strong>Ação aprovada</strong>, o Menu writer continua o trabalho e o email segue para o seu endereço."
     ],
     "after": [
       "Um cartão sem resposta expira ao fim de 30 minutos, e nada é enviado."
@@ -34,13 +34,13 @@
     "title": "3. Recusar um",
     "steps": [
       "Na mesma conversa, envie: «Envia outra vez um email para o mesmo endereço a dizer que a entrega passa a ser gratuita.» Aparece um novo cartão <strong>Email a enviar</strong>.",
-      "Carregue em <strong>Cancelar</strong>. O cartão fecha e o email não é enviado. Para obter outra mensagem, diga ao Menu writer o que deve mudar."
+      "Carregue em <strong>Cancelar</strong>. O cartão passa a <strong>Rejeitado</strong> e o email não é enviado. Para obter outra mensagem, diga ao Menu writer o que deve mudar."
     ]
   },
   "history": {
     "title": "4. Encontrar as suas decisões",
     "text": [
-      "O cartão não fica na conversa depois de responder. O registo de auditoria guarda o histórico."
+      "O cartão fica na conversa e indica o que foi decidido. Na web, indica também quem decidiu e quando. O registo de auditoria guarda o histórico completo."
     ],
     "steps": [
       "Abra <strong>Admin</strong>, depois <strong>Segurança</strong>, depois <strong>Registo de auditoria</strong>. Isto exige ser proprietário ou administrador da organização.",

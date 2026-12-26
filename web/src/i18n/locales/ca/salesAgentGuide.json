@@ -127,7 +127,7 @@
       "Obre <strong>Admin</strong> › <strong>Clients</strong> i el canal de correu o el número de telèfon des dels quals sortiran els missatges.",
       "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong> i selecciona'l. En un canal de correu, tria <strong>A petició</strong>: «Llegeix i redacta quan se li demana. Revisa el correu i prem Envia tu mateix.» En altres canals, el mateix rol es diu <strong>Ajuda quan se li demana</strong>.",
       "Prem <strong>Afegeix l'agent</strong>. Mantén qualsevol agent que ja respongui al canal; aquest només ajuda quan se li demana.",
-      "A la pestanya <strong>Accés</strong> de l'agent, cerca les eines per <strong>client</strong> i comprova que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> estiguin activades."
+      "Sota <strong>Avançat</strong> → <strong>Accés</strong> de l'agent, cerca a les eines <strong>client</strong> i comprova que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> estan activades."
     ],
     "after": [
       "Les eines i el canal són dos passos separats. Amb les eines activades però sense l'agent al canal, no té des d'on preparar missatges.",

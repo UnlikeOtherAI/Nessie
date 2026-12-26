@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Toplu işler ne için kullanılır",
     "text": [
-      "Toplu iş, bir listeyi öğe öğe baştan sona işler: bir spreadsheet'teki her şirketi araştırmak veya bir dosyadaki her kaydı özetlemek gibi. Tek bir model her öğe için aynı işi yapar ve Nessie her sonucu saklar.",
-      "Menü bu özelliğe <strong>Toplu işler</strong> adını verir. Sayfalarında her birine görev kümesi denir. Bunlar aynı şeydir."
+      "Toplu iş, bir listeyi öğe öğe, tek tek işler: bir elektronik tablodaki her şirketi araştırmak ya da bir dosyadaki her kaydı özetlemek gibi. Bir model her öğe için aynı işi yapar ve Nessie her sonucu tutar."
     ]
   },
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Toplu işler</strong> → <strong>Yeni görev kümesi</strong>.",
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Toplu işler</strong> → <strong>Yeni toplu iş</strong>.",
       "Belgeler'de bir CSV, TSV, SQLite, JSON veya JSON Lines dosyasını açın, ardından <strong>Diğer dosya işlemleri</strong> → <strong>Toplu İşle ile işle</strong> seçeneğini seçin. Yüklenmiş bir Excel çalışma kitabında <strong>Satırları işle</strong> seçeneğini seçin.",
-      "İlerlemesini ve öğelerini görmek için listedeki bir görev kümesini açın.",
+      "İlerlemesini ve öğelerini görmek için listede bir toplu işi açın.",
       "Telefon ve tablet uygulamalarında da Otomasyonlar altında Toplu işler bulunur."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "İşi yapacak bir modele ihtiyacınız var: kuruluşunuzun modellerinden biri, kendi model planınızdaki bir model veya Nessie'ye bağlı bir bilgisayardaki yerel bir model. Bkz. <models>Yerel modeller</models>.",
       "Girdi olarak bir dosya kullanacaksanız önce onu <documents>Belgeler</documents> bölümüne yükleyin.",
-      "Görev kümesi size aittir. Seçtiğiniz ekibe bağlıdır ve yalnızca siz görebilir ve çalıştırabilirsiniz."
+      "Bir toplu iş sizindir. Seçili ekibinize aittir ve yalnızca siz görebilir ve çalıştırabilirsiniz."
     ]
   },
   "create": {
-    "title": "Görev kümesi oluşturun",
+    "title": "Bir toplu iş oluşturun",
     "steps": [
-      "<strong>Yeni görev kümesi</strong> seçeneğini seçin.",
+      "<strong>Yeni toplu iş</strong>’i seçin.",
       "Ona bir <strong>Ad</strong> ve bir <strong>Hedef</strong> verin.",
       "<strong>Ortak talimatlar</strong> altında her öğeyle ne yapılacağını, sonucun nasıl görünmesi gerektiğini ve hiçbir şey bulunamadığında bunun nasıl kaydedileceğini yazın.",
       "İşlemciyi, girdiyi, çıktıyı ve isterseniz sonradan devralacak bir ajanı seçin.",
-      "<strong>Görev kümesi oluştur</strong> seçeneğini seçin. <strong>Taslak</strong> olarak kaydedilir; siz başlatana kadar hiçbir şey çalışmaz."
+      "<strong>Toplu iş oluştur</strong>’u seçin. <strong>Taslak</strong> olarak kaydedilir; siz başlatana kadar hiçbir şey çalışmaz."
     ],
     "after": [
-      "Görev kümesi tamamlanmamışken değiştirmek için sayfasındaki <strong>Görev kümesini düzenle</strong> seçeneğini açın. Değişiklikler yaptıkça kaydedilir. Bir öğe çalışırken düzenleyemezsiniz; küme öğe içerdikten sonra girdi dosyası değiştirilemez."
+      "Tamamlanmamış bir toplu iş varken, değiştirmek için sayfasındaki <strong>Toplu işi düzenle</strong>’yi açın. Değişiklikler yaptıkça kaydedilir. Bir öğe çalışırken düzenleyemezsiniz ve toplu işin öğeleri olduktan sonra giriş dosyası sabitlenir."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Web araştırması yok</strong> veya <strong>İşlemcinin ayarlı araması</strong>. Yerel bir model, bilgisayarında kurulu Ollama araması gerektirir; yoksa iş durur ve bunu söyler."
       },
       {
-        "term": "Görev kümeleri arasında paralel istekler",
-        "meaning": "Her görev kümesi bir seferde bir öğe çalıştırır. Bu, aynı işlemciyi aynı anda kaç görev kümesinin kullanabileceğini sınırlar. Varsayılan değer 1'dir."
+        "term": "Toplu işler arasında paralel istekler",
+        "meaning": "Her toplu iş bir seferde bir öğe çalıştırır. Bu, aynı işlemciyi aynı anda kaç toplu işin kullanabileceğini sınırlar. Varsayılan 1’dir."
       },
       {
         "term": "Öğe başına en fazla deneme",
-        "meaning": "Başarısız olan bir öğe, küme durmadan önce kaç kez denenir. Varsayılan 3, en fazla ise 10'dur."
+        "meaning": "Başarısız bir öğe, iş durmadan önce kaç kez yeniden denenir. Varsayılan 3, en fazla 10’dur."
       }
     ]
   },
   "input": {
     "title": "Girdiyi seçin",
     "text": [
-      "<strong>Giriş dosyası</strong> altında bir dosya seçin ya da bunu boş bırakıp öğeleri kendiniz ekleyin. Küme, dosya sonradan değiştirilse bile seçtiğiniz sürümü kullanır."
+      "<strong>Giriş dosyası</strong> altında bir dosya seçin ya da bırakıp öğeleri kendiniz ekleyin. İş, seçtiğiniz sürümü kullanır; dosya daha sonra düzenlense bile."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Öğeleri kendiniz ekleyin",
     "steps": [
-      "Görev kümesini girdi dosyası olmadan oluşturun.",
+      "Toplu işi giriş dosyası olmadan oluşturun.",
       "Sayfasında, hâlâ taslak durumdayken <strong>Öğe ekle</strong> seçeneğini seçin.",
       "<strong>Öğe talimatları</strong> alanını yazın. <strong>Giriş türü</strong> değerini Metin veya JSON olarak ayarlayın ve öğenin ihtiyacı varsa <strong>Giriş verisi</strong> alanını doldurun.",
       "Öğe önceki öğelere dayanıyorsa bunları <strong>Ön koşul ekle</strong> altında seçin. Onların sonuçları bu öğeye aktarılır.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Sonuçların nereye gideceğini seçin",
     "text": [
-      "Her sonuç görev kümesinde saklanır. <strong>Sonuçları şöyle kaydet</strong> ayarı, Nessie'nin ayrıca bir dosya yazıp yazmayacağını belirler."
+      "Her sonuç toplu işte tutulur. <strong>Sonuçları şöyle kaydet</strong>, Nessie’nin ayrıca bir dosya yazıp yazmayacağını belirler."
     ],
     "terms": [
       {
-        "term": "Bu görev kümesindeki sonuçlar",
+        "term": "Bu toplu işteki sonuçlar",
         "meaning": "Dosya yok. Sonucunu okumak için her öğeyi açın."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "<strong>Alıcı (isteğe bağlı)</strong> altında bir <strong>Alıcı ajan</strong> seçin.",
       "İşin devam etmesi gereken <strong>Alıcı sohbet</strong> seçeneğini seçin.",
-      "<strong>Alıcı talimatları</strong> alanını yazın. Küme bittiğinde ajan sonuçları bu talimatlarla birlikte alır."
+      "<strong>Alıcı talimatları</strong>nı yazın. İş bittiğinde ajan sonuçları bunlarla birlikte alır."
     ],
     "after": [
-      "Küme sayfası teslimi <strong>Gönderilmedi</strong>, <strong>Bekliyor</strong>, <strong>Teslim edildi</strong> veya <strong>Engellendi</strong> olarak gösterir. Engellendiyse sohbeti kontrol edin ve <strong>Teslimi yeniden dene</strong> seçeneğini seçin. Tamamlanan öğeler yeniden çalıştırılmaz. Bir sohbette bulunmak, bir ajanın orada diğerlerinin görmeyebileceği verileri paylaşmasına tek başına izin vermez."
+      "Toplu iş sayfası teslimatı <strong>Gönderilmedi</strong>, <strong>Bekliyor</strong>, <strong>Teslim edildi</strong> ya da <strong>Engellendi</strong> olarak gösterir. Engellenmişse sohbeti kontrol edin ve <strong>Teslimi yeniden dene</strong>’yi seçin. Tamamlanan öğeler yeniden çalıştırılmaz. Bir sohbette olmak, bir ajanın diğerlerinin göremeyeceği verileri orada paylaşmasına tek başına izin vermez."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "<strong>İşlemeyi başlat</strong> seçeneğini seçin. Önce bir dosya içe aktarılır, ardından öğeler tek tek çalışır.",
       "Tamamlanan öğe sayısını izleyin. <strong>Geçerli öğeyi aç</strong> şu anda çalışanı gösterir, <strong>Yenile</strong> ise en son durumu okur.",
-      "Bir süreliğine durmak için <strong>Görev kümesini duraklat</strong> seçeneğini seçin. Geçerli öğe durur, ardından küme bekler. <strong>Görev kümesini sürdür</strong> devam eder ve tamamlanmış sonuçları korur.",
-      "Kalıcı olarak durmak için <strong>Görev kümesini iptal et</strong> seçeneğini seçin. İptal edilen bir küme sürdürülemez."
+      "Bir süre durdurmak için <strong>Toplu işi duraklat</strong>’ı seçin. Geçerli öğe durur, sonra iş bekler. <strong>Toplu işi sürdür</strong> devam eder ve bitmiş sonuçları korur.",
+      "Kalıcı olarak durdurmak için <strong>Toplu işi iptal et</strong>’i seçin. İptal edilen bir toplu iş sürdürülemez."
     ],
     "after": [
       "Bittiğinde <strong>Kaydedilen çıktıyı aç</strong> dosyayı açar; <strong>Giriş dosyasını aç</strong> ve <strong>Alıcı sohbeti aç</strong> ise sizi diğer iki uca götürür."
@@ -147,16 +146,16 @@
     "steps": [
       "<strong>Öğeler</strong> tablosunda öğeyi açın. Durumunu, nedenini, deneme sayısını, girdisini ve varsa sonucunu gösterir.",
       "Başarısız olduysa veya bir ön koşulu bekliyorsa <strong>Öğeyi yeniden dene</strong> veya <strong>Öğeyi atla</strong> seçeneğini seçin. Yalnızca bir sonraki tamamlanmamış öğe yeniden denenebilir ya da atlanabilir.",
-      "Bir öğe atlandıktan sonra küme duraklatılır. <strong>Görev kümesini sürdür</strong> seçeneğini seçin."
+      "Atladıktan sonra iş duraklatılır. <strong>Toplu işi sürdür</strong>’ü seçin."
     ],
     "after": [
       "Tamamlanmamış bir öğenin talimatlarını, girdisini ve ön koşullarını düzenleyebilirsiniz. Ön koşulu atlanmış bir öğe, siz ön koşullarını değiştirene kadar engelli kalır."
     ]
   },
   "attention": {
-    "title": "Bir küme dikkat gerektirdiğinde",
+    "title": "Bir iş dikkat gerektirdiğinde",
     "text": [
-      "Küme sayfası nedenini gösterir. Sorunu düzeltin, ardından kümeyi sürdürün veya öğeyi yeniden deneyin."
+      "İş sayfası nedenini gösterir. Düzeltin, sonra işi sürdürün ya da öğeyi yeniden deneyin."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Girdi veya çıktı kullanılamıyor ya da değişmiş",
-        "meaning": "Erişiminizi veya dosyayı geri yükleyin. Dosyanın kendisi değiştiyse istediğiniz sürümden yeni bir küme oluşturun. Çıktı klasörü yoksa başka bir klasör seçin."
+        "meaning": "Erişiminizi ya da dosyayı geri yükleyin. Dosyanın kendisi değiştiyse istediğiniz sürümden yeni bir iş oluşturun. Çıktı klasörü yoksa başka birini seçin."
       },
       {
         "term": "Alıcıya ulaşılamadı",
@@ -204,7 +203,7 @@
         "meaning": "Kuruluşa ve girdiye erişiminizi geri yükleyin, ardından yeniden deneyin."
       },
       {
-        "term": "Bu kümeyi bir yöneticiyle gözden geçirin",
+        "term": "Bu işi bir yöneticinin incelemesini isteyin",
         "meaning": "Bir kayıt veya izin doğrulanamadı. Bir kuruluş yöneticisinin buna bakması gerekir."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Sözcüklerin anlamı",
     "terms": [
       {
-        "term": "Küme durumu",
+        "term": "İş durumu",
         "meaning": "<strong>Taslak</strong>, <strong>İçe aktarılıyor</strong>, <strong>Hazır</strong>, <strong>İşleniyor</strong>, <strong>Bekleniyor</strong> (kapasite veya bir bilgisayar için), <strong>Duraklatıldı</strong>, <strong>Dikkat gerekiyor</strong>, <strong>Tamamlandı</strong> veya <strong>İptal edildi</strong>."
       },
       {

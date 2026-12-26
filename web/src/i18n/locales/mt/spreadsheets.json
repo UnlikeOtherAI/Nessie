@@ -40,7 +40,7 @@
         "Agħżel <strong>Iftaħ bħala spreadsheet</strong>. Nessie taqra l-fajl u tiftaħ spreadsheet ġdid fl-istess folder."
       ],
       "after": [
-        "Il-fajl oriġinali jibqa’ fejn hu, bla bidla. Dan huwa differenti mit-tlugħ ta’ fajl mill-kompjuter tiegħek: dak jagħmel spreadsheet minnufih. Biex tagħżel fajl għal folder wieħed, ikklikkja bil-lemin fuq parti vojta tal-folder u agħżel <strong>Minn .xlsx, .csv jew .tsv</strong>.",
+        "Il-fajl oriġinali jibqa’ fejn hu, bla bidla. Dan huwa differenti minn meta ġġib fajl mill-kompjuter tiegħek: dak jagħmel spreadsheet minnufih. Biex tagħżel fajl għal folder wieħed, ikklikkja bil-lemin fuq parti vojta mill-folder u agħżel <strong>Importa spreadsheet…</strong>.",
         "Trid tkun tista’ teditja l-folder. Fajl .xls qadim għandu l-għażla griża: salvah bħala .xlsx u itlgħu dak."
       ]
     },

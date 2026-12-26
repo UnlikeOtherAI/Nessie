@@ -46,7 +46,7 @@
       "Až bude podání učiněno, zvolte <strong>Označit jako podané</strong>."
     ],
     "after": [
-      "Upravený termín ukazuje své nové datum i zákonné. <strong>Označit jako podané</strong> to jen zaznamená v Nessie, zastaví jeho připomínky a na této stránce to nelze vrátit zpět. Chcete-li samotné podání uchovat jako důkaz, připojte ho z úkolu na stránce měsíční uzávěrky: viz <ledger>Hlavní kniha, přehledy a měsíční uzávěrka</ledger>."
+      "Upravený termín ukazuje své nové datum i zákonné datum. <strong>Označit jako podané</strong> jen zaznamená podání v Nessie a zastaví jeho připomínky. Pokud jste to zvolili omylem, <strong>Označit jako nepodáno</strong> otevře termín znovu s jeho připomínkami. Chcete-li podání uchovat jako důkaz, připojte je z úkolu na stránce konce měsíce: viz <ledger>Hlavní kniha, přehledy a konec měsíce</ledger>."
     ]
   },
   "reminders": {

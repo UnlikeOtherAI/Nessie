@@ -53,7 +53,7 @@
       },
       {
         "term": "Krok agenta",
-        "meaning": "Agent wykonuje jakąś pracę. Wybierz agenta i <strong>Kanał</strong>, wpisz <strong>Instrukcję</strong> i, jeśli chcesz, <strong>Temat (opcjonalnie)</strong>, czyli krótką nazwę zadania. Temat nie zaczyna nowego wątku: agent odpowiada w kanale."
+        "meaning": "Agent wykonuje część pracy. Wybierz agenta i <strong>Kanał</strong>, napisz <strong>Instrukcja</strong> i, jeśli chcesz, <strong>Nazwa zadania (opcjonalnie)</strong>, krótką nazwę zadania. Nazwa nie zaczyna nowego wątku: agent odpowiada w kanale."
       },
       {
         "term": "Wyszukiwanie w sieci i Pobieranie strony",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Wysłanie wiadomości",
-        "meaning": "Publikuje stałą wiadomość bez uruchamiania agenta. Nie ma jeszcze własnych pól: dodaj <code>body</code> i <code>channelId</code> w <strong>Zaawansowanym JSON</strong>. Identyfikator kanału to ostatnia część jego adresu."
+        "meaning": "Publikuje stałą wiadomość bez uruchamiania agenta. Wybierz <strong>Kanał</strong> i napisz <strong>Wiadomość</strong>. Uruchomienie, które zaczynasz, publikuje w twoim imieniu, więc musisz być członkiem tego kanału."
       },
       {
         "term": "Przekształcenie",

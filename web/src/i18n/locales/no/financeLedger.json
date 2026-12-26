@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Kontantstrøm</strong> viser inn- og utbetalinger og netto bevegelse i hver opprinnelige valuta. Overføringer vises i kildepostene og holdes utenfor summene for kontantstrøm. Rettelser telles på datoen for rettelsen.",
-      "Omregnede summer bruker kursen som er lagret for hver postens bokføringsdato, og sier hvor mange poster som er utelatt. Knappen <strong>Innstillinger</strong> ved siden av meldingen åpner <strong>Økonomiinnstillinger</strong> › <strong>Rapportering</strong>, der du kan legge til de manglende kursene."
+      "Omregnede summer bruker kursen lagret for hver oppførings bokføringsdato, og sier hvor mange oppføringer som ble utelatt. Velg <strong>Økonomiinnstillinger › Rapportering</strong> ved siden av den meldingen for å legge til de manglende kursene. I iOS- og Android-appene velger du selve meldingen."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Fullfør kontrollene: <strong>Kvitteringer som venter på registrering</strong>, <strong>Ikke-matchede banklinjer</strong> og <strong>Ubokførte kilder til og med månedsslutt</strong>. Velg en rad for å åpne det som gjenstår.",
       "Velg <strong>Periodeavslutning</strong> hvis du vil låse måneden i hovedboken.",
       "For å ta med en innleveringskvittering eller et annet bevis, legger du det ved en oppgave i dette teamet, velger <strong>Koble innleveringsbevis fra en oppgave</strong> og velger filen.",
-      "Hvis et landsvalg vises under <strong>Pakke for</strong>, velger du et land eller <strong>Intern gjennomgang</strong>. Landspakker dekker måneder i 2026.",
+      "Hvis et landsvalg vises under <strong>Pakke for</strong>, velg et land eller <strong>Intern gjennomgang</strong>. Landspakker dekker måneder i 2026. For andre måneder laster du ned pakken for intern gjennomgang.",
       "Hvis du kan eksportere lønn, huker du av for <strong>Ta med ferdigstilt lønn</strong> for å legge den i samme ZIP-fil.",
       "Velg <strong>Last ned månedlig ZIP-fil</strong>."
     ],

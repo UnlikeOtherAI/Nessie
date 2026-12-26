@@ -127,7 +127,7 @@
       "Otvorte <strong>Admin</strong> › <strong>Clients</strong> a e-mailový kanál alebo telefónne číslo, z ktorého budú správy odchádzať.",
       "Pod <strong>Agenti</strong> stlačte <strong>Vybrať agenta</strong> a vyberte ho. Na e-mailovom kanáli vyberte <strong>Na žiadosť</strong>: „Číta a pripravuje, keď je požiadaný. Skontrolujte e-mail a odošlite ho sami stlačením Odoslať.“ Na ostatných kanáloch sa rovnaká rola volá <strong>Pomáha na požiadanie</strong>.",
       "Stlačte <strong>Pridať agenta</strong>. Ponechajte každého agenta, ktorý už na kanál odpovedá; tento pomáha iba na požiadanie.",
-      "Na karte <strong>Prístup</strong> agenta vyhľadajte medzi nástrojmi výraz <strong>client</strong> a skontrolujte, že sú zapnuté <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>."
+      "V sekcii agenta <strong>Rozšírené</strong> → <strong>Prístup</strong> vyhľadajte v nástrojoch slovo <strong>client</strong> a skontrolujte, že sú zapnuté <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Nástroje a kanál sú dva samostatné kroky. Ak sú nástroje zapnuté, ale agent nie je na kanáli, nemá odkiaľ pripravovať správy.",

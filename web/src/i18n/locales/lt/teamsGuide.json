@@ -9,7 +9,7 @@
     "items": [
       "<strong>Savininkas</strong> arba <strong>Administratorius</strong> tvarko organizaciją ir jos komandas. Abu turi tas pačias valdymo teises. Perduoti nuosavybę gali tik savininkas.",
       "Vienos komandos savininkas arba administratorius tvarko tos komandos žmones: jos narius, svečius ir prižiūrimus narius. Žr. <people>Žmonės ir prisijungimas</people>.",
-      "<strong>Atsiskaitymo tvarkytojas</strong> mato bendrą organizacijos kreditų likutį ir gali atlikti mokėjimus. Žr. <billing>Atsiskaitymas</billing>."
+      "Kur Nessie rašo <strong>atsiskaitymo tvarkytojas</strong>, tai reiškia organizacijos savininką ar administratorių. Tik jie gali matyti bendrą kredito likutį ir atlikti mokėjimus. Žr. <billing>Atsiskaitymas</billing>."
     ]
   },
   "where": {

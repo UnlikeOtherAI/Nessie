@@ -197,7 +197,7 @@
       "title": "Canvia la teva foto de perfil",
       "steps": [
         "Obre <strong>La teva configuració</strong> → <strong>Perfil</strong>.",
-        "A <strong>Foto de perfil</strong>, prem <strong>Puja la foto</strong> o <strong>Substitueix la foto</strong> i tria un fitxer PNG, JPG o WebP de fins a 5 MB.",
+        "Sota <strong>Foto de perfil</strong>, prem <strong>Puja la foto</strong> i tria un fitxer PNG, JPG o WebP de fins a 5 MB.",
         "Arrossega la imatge per moure-la i fes servir el control lliscant per fer-hi zoom. Prem <strong>Desa la foto</strong>."
       ],
       "after": [

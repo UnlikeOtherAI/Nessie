@@ -19,7 +19,7 @@
       "Hyrja në Google duhet të jetë konfiguruar në Nessie juaj. Nëse faqja thotë se Google nuk është e disponueshme, pyesni atë që e administron.",
       "Përdorni llogarinë tuaj Google. Në një organizatë Google Workspace, administratori juaj mund të kufizojë cilat leje mund të jepni.",
       "Një leje e shënuar <strong>Not available yet</strong> nuk është aktivizuar ende në Nessie juaj. Kush e administron duhet ta aktivizojë përpara se dikush ta japë. Drive, Docs, Sheets dhe Slides nuk janë aktivizuar si parazgjedhje.",
-      "Asistenti juaj personal mund të përdorë Google sapo të keni dhënë një leje. Çdo agjent tjetër ka nevojë gjithashtu që mjetet e tij Google të jenë të ndezura, te <strong>Qasja</strong> në faqen e tij."
+      "Asistenti juaj Personal mund të përdorë Google sapo të keni dhënë një leje. Çdo agjent tjetër duhet edhe të ketë ndezur mjetet e tij të Google, nën <strong>Të avancuara</strong> → <strong>Qasja</strong> në faqen e tij."
     ]
   },
   "connect": {

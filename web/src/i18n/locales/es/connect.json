@@ -44,7 +44,7 @@
     "heading": "Qué decides al conectar",
     "intro": "En el navegador, elige tu equipo por el nombre de la organización y la imagen o las iniciales del equipo. En <strong>Conectar un programa</strong>, comprueba la cuenta, el equipo y la dirección de retorno. Continúa solo si acabas de iniciar la conexión en esa aplicación.",
     "items": [
-      "<strong>Lo que puede hacer.</strong> Si la aplicación no pide permisos de aprobación, <strong>Todos los permisos solicitados</strong> está marcada. Desmárcala para elegir los permisos uno a uno, empezando por una lista vacía. Si la aplicación también pide permisos de aprobación, esa casilla no aparece: cada permiso se muestra, con los de aprobación desmarcados y los demás marcados. <strong>Marcar todos</strong> y <strong>Desmarcar todos</strong> cambian todos los permisos excepto los de aprobación. Publicar un documento nunca es un permiso: la aplicación solo puede pedirlo, y tú apruebas cada solicitud.",
+      "<strong>Qué puede hacer.</strong> Si la app no pide permisos de aprobación, <strong>Todos los permisos solicitados</strong> está marcada. Desmárcala para elegir los permisos uno a uno, empezando por una lista vacía. Si la app también pide permisos de aprobación, esa casilla no aparece: cada permiso se muestra, con los de aprobación desmarcados y los demás marcados. <strong>Marcar todos</strong> y <strong>Desmarcar todos</strong> cambian todos los permisos excepto los de aprobación. Publicar un documento no es un permiso propio: la app lo pide, y la petición necesita una aprobación. La das tú, a menos que hayas marcado <strong>Decidir sobre solicitudes por ti</strong>, lo que permite a la app aprobar las peticiones por sí misma, incluidas las suyas.",
       "<strong>Qué equipos.</strong> Para las conexiones que ofrecen una elección, empieza por tu equipo actual o selecciona <strong>Todos mis equipos</strong>. Esto incluye los equipos a los que te unas más adelante. La aplicación funciona en un equipo cada vez y se aplican las reglas de cada equipo."
     ],
     "lifetime": "Una conexión dura hasta que la revoques o hasta que la aplicación pase 90 días sin usarla. Cada vez que la aplicación la usa, los 90 días vuelven a empezar."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Ver y desconectar lo que conectaste",
-    "body": "Abre <strong>Tus ajustes › Seguridad › Nessie MCP</strong> y selecciona el programa para revisar sus permisos y equipos. Selecciona <strong>Revocar</strong> para finalizar su acceso. Los propietarios y administradores de la organización pueden gestionar las conexiones de la organización en <strong>Administración › Seguridad › Nessie MCP</strong>."
+    "body": "Abre <strong>Tus ajustes › Seguridad › Nessie MCP</strong> y selecciona el programa para revisar sus permisos y equipos. Selecciona <strong>Revocar</strong> y confirma para terminar su acceso. Los propietarios y administradores de la organización pueden gestionar las conexiones de la organización en <strong>Administración › Seguridad › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Si algo sale mal",

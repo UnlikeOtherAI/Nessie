@@ -44,7 +44,7 @@
     "heading": "Čo rozhodujete pri pripájaní",
     "intro": "V prehliadači vyberte tím podľa názvu organizácie a obrázka alebo iniciál tímu. Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
     "items": [
-      "<strong>Čo smie robiť.</strong> Ak aplikácia nežiada žiadne schvaľovacie oprávnenia, je označené <strong>Všetky požadované oprávnenia</strong>. Odznačte ho, ak chcete vyberať oprávnenia jedno po druhom, od prázdneho zoznamu. Ak aplikácia žiada aj schvaľovacie oprávnenia, toto políčko sa nezobrazí: každé oprávnenie je uvedené, schvaľovacie sú odznačené a ostatné označené. <strong>Označiť všetko</strong> a <strong>Zrušiť všetko</strong> menia každé oprávnenie okrem schvaľovacích. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia môže len požiadať a vy schválite každú žiadosť.",
+      "<strong>Čo smie robiť.</strong> Ak aplikácia nežiada žiadne oprávnenia na schvaľovanie, je označené <strong>Všetky požadované oprávnenia</strong>. Zrušte označenie, ak chcete vybrať oprávnenia jedno po druhom, počnúc prázdnym zoznamom. Ak aplikácia žiada aj oprávnenia na schvaľovanie, toto políčko sa nezobrazí: každé oprávnenie je uvedené, schvaľovacie sú neoznačené a ostatné označené. <strong>Označiť všetko</strong> a <strong>Zrušiť všetko</strong> menia každé oprávnenie okrem schvaľovacích. Zverejnenie dokumentu nie je samostatné oprávnenie: aplikácia sa spýta a žiadosť vyžaduje schválenie. Schválite ju vy, pokiaľ ste neoznačili <strong>Rozhodovať schválenia za vás</strong>, čo umožňuje aplikácii schvaľovať žiadosti samostatne, vrátane vlastných.",
       "<strong>Ktoré tímy.</strong> Pri pripojeniach, ktoré ponúkajú výber, začnite svojím aktuálnym tímom alebo vyberte <strong>Všetky moje tímy</strong>. Zahŕňa to aj tímy, ku ktorým sa pridáte neskôr. Aplikácia pracuje vždy v jednom tíme a platia pravidlá daného tímu."
     ],
     "lifetime": "Pripojenie trvá, kým ho zrušíte, alebo kým aplikácia pripojenie 90 dní nepoužíva. Každé použitie aplikáciou začne 90 dní odznova."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Pozrite si a odpojte to, čo ste pripojili",
-    "body": "Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong> a vyberte program, aby ste skontrolovali jeho povolenia a tímy. Výberom možnosti <strong>Odvolať</strong> ukončíte jeho prístup. Vlastníci a správcovia organizácie môžu spravovať pripojenia organizácie v časti <strong>Správa › Zabezpečenie › Nessie MCP</strong>."
+    "body": "Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong> a vyberte program, ak chcete skontrolovať jeho oprávnenia a tímy. Vyberte <strong>Odobrať</strong> a potvrďte, čím ukončíte jeho prístup. Vlastníci a správcovia organizácie môžu spravovať pripojenia organizácie v <strong>Správa › Zabezpečenie › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Ak sa niečo pokazí",

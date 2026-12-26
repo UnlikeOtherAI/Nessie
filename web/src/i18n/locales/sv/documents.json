@@ -77,7 +77,7 @@
       "steps": [
         "Öppna Dokument och välj <strong>Ny</strong> → <strong>Utrymme…</strong>, eller tryck på <strong>+</strong> bredvid <strong>Utrymmen</strong> i trädet.",
         "Ge det ett <strong>Namn</strong>.",
-        "Välj dess <strong>Synlighet</strong>. <strong>Organisation</strong> öppnar det för alla i teamet, och <strong>Projekt</strong> för alla i ett projekt. <strong>Privat</strong>, <strong>Team</strong> och <strong>Kanal</strong> är bara öppna för de personer och agenter du lägger till.",
+        "Välj dess <strong>Synlighet</strong>. <strong>Organisation</strong> öppnar det för alla i teamet, och <strong>Projekt</strong> för alla i ett projekt. Utrymmen av typen <strong>Privat</strong> och <strong>Kanal</strong> är öppna bara för dig och de personer och agenter du lägger till. Ett utrymme av typen <strong>Team</strong> öppnas också för agenter som arbetar i teamets kanaler.",
         "Bocka i de <strong>Agenter</strong> som ska kunna läsa och skriva i det.",
         "Tryck på <strong>Skapa utrymme</strong>."
       ]
@@ -533,7 +533,7 @@
         "En agent kan granska ett projekts dokument varje gång någon sparar dem — kontrollera ett avtal, uppdatera en sammanfattning eller berätta för en kanal vad som ändrats."
       ],
       "steps": [
-        "I ett projekts Dokument, eller i ett utrymme alla i organisationen kan se, högerklickar du på en mapp, ett dokument eller en fil och väljer <strong>Låt en agent veta när den här ändras…</strong>.",
+        "I ett projekts Dokument, eller i ett utrymme som alla i teamet kan se, högerklickar du på en mapp, ett dokument eller en fil och väljer <strong>Låt en agent veta när den här ändras…</strong>.",
         "Välj agenten och kanalen där den rapporterar.",
         "Välj vad som väcker den: dokument, filer eller båda, vid <strong>Varje sparning</strong> eller bara vid <strong>En publicering</strong>.",
         "Ställ in <strong>Lugnt fönster</strong>: hur länge agenten väntar efter den första sparningen, så att en skur av redigeringar blir en granskning.",

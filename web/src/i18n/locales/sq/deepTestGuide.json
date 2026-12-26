@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Zgjidh <strong>Projekt i ri</strong>. Dritarja e projektit të ri hapet te <strong>Ku është kodi?</strong>",
-      "Lëre të zgjedhur <strong>Një server tjetër Git</strong>. Funksionon me çdo depo ku arrin me një adresë dhe një token, përfshirë depot në GitHub dhe GitLab. Zgjedhjet për GitHub dhe GitLab thonë që nuk është lidhur asnjë llogari.",
+      "Zgjidhni ku ndodhet depoja: <strong>GitHub</strong>, <strong>GitLab</strong> ose <strong>Një server tjetër Git</strong>. Të tre lexohen në të njëjtën mënyrë, me një adresë dhe një token.",
       "Fut <strong>Adresën e depos</strong> (adresën nga e klonon), një <strong>Token qasjeje vetëm për lexim</strong> që mund ta lexojë vetëm atë depo, dhe <strong>Degën</strong>. Zgjidh <strong>Vazhdo</strong>.",
       "Shëno deklaratën që organizata jote e zotëron depon, ose ka leje me shkrim nga pronari për ta testuar. Emri yt i verifikuar dhe data regjistrohen bashkë me të. Zgjidh <strong>Vazhdo</strong>.",
       "Jepi projektit një <strong>Emër projekti</strong>, shto <strong>Personat që mund ta hapin</strong> dhe zgjidh <strong>Krijo projektin</strong>.",
       "Zgjidh <strong>Hap projektin</strong>."
     ],
     "after": [
-      "Krijimi i projektit gjithashtu provon të nisë shqyrtimin e parë. Nëse projekti ende thotë <strong>Nuk është shqyrtuar ende</strong>, zgjidh <strong>Nis një shqyrtim</strong>."
+      "Krijimi i projektit nis edhe rishikimin e parë. Nëse hapi i fundit thotë se rishikimi nuk mund të nisej, hapni projektin dhe zgjidhni <strong>Nis një rishikim</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Lexo gjetjet",
     "steps": [
       "Hap projektin dhe zgjidh <strong>Gjetjet</strong>. Çdo rresht ka një ashpërsi, gjetjen, sa i sigurt është DeepTest dhe biletën e vet.",
-      "Zgjidh një gjetje. Faqja fillon me atë që nuk shkon, pastaj <strong>Ku</strong>, <strong>Gjetur</strong> dhe <strong>Rregulli i thyer</strong>.",
+      "Zgjidhni një gjetje. Faqja fillon me atë që është e gabuar, pastaj <strong>Ku</strong>, <strong>Rregulloje deri më</strong>, <strong>Gjetur</strong> dhe <strong>Rregulli i thyer</strong>.",
       "Lexo <strong>Çfarë gjeti DeepTest</strong> dhe <strong>Provat</strong>, kodin mbi të cilin mbështetet gjetja. Thotë nëse kodi përputhet me commit-in e shqyrtuar ose nuk mund të krahasohej me të.",
       "Lexo <strong>Pse ka rëndësi</strong> dhe <strong>Si ta rregullosh</strong>.",
       "Kontrollo <strong>Mendimin e dytë</strong>. Gjetjet nën High nuk dërgohen te një shqyrtues i dytë."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritike",
-        "meaning": "Kushdo mund ta përdorë tani për të arritur të dhëna ose para."
+        "meaning": "Kushdo mund ta përdorë tani për të arritur te të dhënat ose paratë. Rregulloje brenda 48 orësh."
       },
       {
         "term": "E lartë",
-        "meaning": "Një dobësi serioze që kërkon disa qasje ose aftësi për t'u përdorur."
+        "meaning": "Një dobësi serioze që kërkon pak qasje ose aftësi për t'u përdorur. Rregulloje brenda 7 ditësh."
       },
       {
         "term": "Mesatare",
-        "meaning": "Dëm i kufizuar, ose e vështirë për t'u arritur."
+        "meaning": "Dëm i kufizuar, ose e vështirë për t'u arritur. Rregulloje brenda 30 ditësh."
       },
       {
         "term": "E ulët",
-        "meaning": "Dobëson një mbrojtje pa hapur një rrugë hyrjeje."
+        "meaning": "Dobëson një mbrojtje pa hapur një rrugë hyrjeje. Rregulloje brenda tremujorit të ardhshëm."
       },
       {
         "term": "I konfirmuar",
@@ -110,7 +110,7 @@
       "Më vonë, zgjidh <strong>Hap biletën</strong> te e njëjta gjetje për t'u kthyer te ajo."
     ],
     "after": [
-      "Kolona e biletës tregon <strong>Për të bërë</strong>, <strong>Në punë</strong> ose <strong>Rregulluar, pa u rikontrolluar</strong>."
+      "Kolona e biletave shfaq <strong>Ende pa biletë</strong> deri atëherë, dhe më pas <strong>Për të bërë</strong>, <strong>Në punë</strong> ose <strong>Rregulluar, pa u rikontrolluar</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Ka nevojë për ju",
-        "meaning": "Shqyrtimi u ndal dhe ka nevojë për diçka nga ti, për shembull qasje të re te depoja."
+        "meaning": "Rishikimi u ndal përpara se të mbaronte, ose dikush e pauzoi në DeepTest. Nuk vazhdon vetë. Zgjidhni Rishiko përsëri për të nisur një të ri."
       },
       {
         "term": "Ndaluar",

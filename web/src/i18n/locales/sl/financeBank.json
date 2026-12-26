@@ -16,7 +16,7 @@
   "before": {
     "title": "Preden začnete",
     "text": [
-      "Račun dodajte v <financeCash>blagajniški knjigi</financeCash>. Za ujemanje, uvoz in povezavo banke potrebujete vlogo <strong>Knjigovodja</strong>; bralec lahko samo gleda. Če ima vaša ekipa več podjetij, te strani prikažejo privzeto podjetje."
+      "Račun dodajte v <financeCash>blagajniški knjigi</financeCash>. Ujemanje, uvoz in povezavo z banko potrebuje vloga <strong>Knjigovodja</strong>; bralec lahko samo gleda. Če ima vaša ekipa več podjetij, te strani prikažejo tisto, ki ste ga izbrali na pregledu financ, in ga navedejo na vrhu."
     ]
   },
   "connect": {

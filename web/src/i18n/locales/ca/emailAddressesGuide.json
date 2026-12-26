@@ -9,7 +9,7 @@
     "title": "On trobar-ho",
     "items": [
       "<strong>Admin</strong> › <strong>Adreces de correu</strong> mostra els teus comptes connectats i, per als propietaris i administradors de l’organització, les adreces compartides de l’equip seleccionat. Prem una adreça per obrir-ne la pàgina.",
-      "La pestanya <strong>Signatures de correu</strong> d’aquesta mateixa pàgina conté les signatures. Hi apareix per als propietaris i administradors de l’organització i per a les persones que gestionen les signatures de l’equip.",
+      "La pestanya <strong>Signatures de correu</strong> de la mateixa pàgina conté les signatures. Apareix per als propietaris i administradors de l'organització, i per als propietaris i administradors de l'equip seleccionat.",
       "Les teves dades de signatura i la teva elecció són a <strong>La teva configuració</strong> › <strong>Perfil</strong>.",
       "Per respondre als clients des d’una adreça, afegeix-la a Clients. Vegeu <channels>Canals de clients</channels>. Per llegir el teu propi correu, vegeu <inbox>Safata d’entrada del correu</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Guarda més d’una signatura",
     "text": [
-      "La llista <strong>Signatures de correu</strong> a la part superior de la pestanya conté la <strong>Predeterminada de l’empresa</strong>, les <strong>Signatures de l’organització</strong> i les <strong>Signatures de l’equip</strong>. Tria <strong>Afegeix una signatura</strong> sota el grup que vulguis, posa-li un nom i desa-la. En eliminar-ne una, les persones que l’usaven tornen a la predeterminada de l’empresa."
+      "La llista <strong>Signatures de correu</strong> a la part superior de la pestanya conté la <strong>Predeterminada de l'empresa</strong>, les <strong>Signatures de l'organització</strong> i les <strong>Signatures de l'equip</strong>. Tria <strong>Afegeix una signatura</strong> sota el grup que vulguis, posa-li nom i desa-la. En esborrar-ne una, les persones que la feien servir tornen a la predeterminada de l'empresa. Els propietaris i administradors de l'organització poden afegir signatures de l'organització i de l'equip. Els propietaris i administradors d'un equip poden afegir signatures per al seu propi equip."
     ]
   },
   "mine": {

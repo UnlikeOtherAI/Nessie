@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Mire valók a kötegelt feladatok",
     "text": [
-      "A kötegelt feladat egy listát dolgoz fel tételenként: minden céget kikeres egy spreadsheetben, vagy minden rekordot összefoglal egy fájlban. Egy modell ugyanazt a munkát végzi el minden tételnél, a Nessie pedig minden eredményt megőriz.",
-      "A menüben a funkció neve <strong>Kötegelt feladatok</strong>. Az oldalakon minden egyes feladat egy feladatsor. Ez ugyanaz a dolog."
+      "A kötegelt feladat listát dolgoz fel egyesével: például minden cégről kutat egy spreadsheetben, vagy összefoglal minden bejegyzést egy fájlban. Egy modell ugyanazt a munkát végzi minden elemre, a Nessie pedig minden eredményt megtart."
     ]
   },
   "where": {
     "title": "Hol találja őket",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Kötegelt feladatok</strong> → <strong>Új feladatsor</strong>.",
+      "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Kötegelt feladatok</strong> → <strong>Új kötegelt feladat</strong>.",
       "A Dokumentumokban nyisson meg egy CSV, TSV, SQLite, JSON vagy JSON Lines fájlt, majd a <strong>További fájlműveletek</strong> → <strong>Feldolgozás kötegelt feladattal</strong> lehetőséget. Egy feltöltött Excel-munkafüzeten válassza a <strong>Sorok feldolgozása</strong> lehetőséget.",
-      "A listában nyisson meg egy feladatsort, hogy lássa az előrehaladását és a tételeit.",
+      "A listában nyisson meg egy kötegelt feladatot, hogy lássa az előrehaladását és az elemeit.",
       "A telefonos és táblagépes alkalmazásokban a Kötegelt feladatok szintén az Automatizálás alatt található."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Szükséges egy modell a munka elvégzéséhez: a szervezete egyik modellje, a saját modellcsomagja egyike, vagy a Nessie-hez csatlakoztatott számítógépen futó helyi modell. Lásd: <models>Helyi modellek</models>.",
       "Ha bemeneti fájlként használ egy fájlt, előbb töltse fel a <documents>Dokumentumok</documents> közé.",
-      "A feladatsor az Öné. A kiválasztott csapathoz tartozik, és csak Ön láthatja és futtathatja."
+      "A kötegelt feladat Öné. A kiválasztott csapathoz tartozik, és csak Ön láthatja és futtathatja."
     ]
   },
   "create": {
-    "title": "Feladatsor létrehozása",
+    "title": "Kötegelt feladat létrehozása",
     "steps": [
-      "Válassza az <strong>Új feladatsor</strong> lehetőséget.",
+      "Válassza az <strong>Új kötegelt feladat</strong> lehetőséget.",
       "Adjon neki <strong>Nevet</strong> és <strong>Célt</strong>.",
       "A <strong>Közös utasítások</strong> alatt írja le, mit kell tenni minden tétellel, milyen legyen az eredmény, és hogyan rögzítse, ha nincs találat.",
       "Válassza ki a feldolgozót, a bemenetet, a kimenetet, és ha szeretné, azt az ügynököt, amely utána átveszi a munkát.",
-      "Válassza a <strong>Feladatsor létrehozása</strong> lehetőséget. A rendszer <strong>Piszkozatként</strong> menti; semmi nem fut, amíg el nem indítja."
+      "Válassza a <strong>Kötegelt feladat létrehozása</strong> lehetőséget. A <strong>Piszkozat</strong> állapotban mentődik; addig nem fut semmi, amíg el nem indítja."
     ],
     "after": [
-      "Amíg a feladatsor nincs kész, az oldalán nyissa meg a <strong>Feladatsor szerkesztése</strong> lehetőséget a módosításhoz. A változások a szerkesztéskor mentődnek. Tétel futása közben nem szerkeszthet, a bemeneti fájl pedig a feladatsor tételeinek létrejötte után rögzített."
+      "Amíg egy kötegelt feladat befejezetlen, az oldalán nyissa meg a <strong>Kötegelt feladat szerkesztése</strong> részt a módosításhoz. A változások a szerkesztéssel együtt mentődnek. Elem futása közben nem szerkeszthet, a bemeneti fájl pedig rögzített, amint a feladatnak vannak elemei."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Nincs webes kutatás</strong>, vagy a <strong>Feldolgozó beállított keresése</strong>. A helyi modellhez az Ollama keresést be kell állítani a számítógépén; enélkül a feladat leáll, és ezt jelzi."
       },
       {
-        "term": "Párhuzamos kérések a feladatsorok között",
-        "meaning": "Minden feladatsor egyszerre egy tételt futtat. Ez korlátozza, hány feladatsor használhatja egyszerre ugyanazt a feldolgozót. Az alapérték 1."
+        "term": "Párhuzamos kérések a kötegelt feladatok között",
+        "meaning": "Minden kötegelt feladat egyszerre egy elemen dolgozik. Ez korlátozza, hány kötegelt feladat használja ugyanazt a feldolgozót egyszerre. Az alapérték 1."
       },
       {
         "term": "Maximális próbálkozások tételenként",
-        "meaning": "Hányszor próbálják meg újra a hibás tételt, mielőtt a feladatsor leáll. Az alapérték 3, a legnagyobb 10."
+        "meaning": "Hányszor próbálkozik újra egy hibás elem, mielőtt a feladat leáll. Az alapérték 3, a legtöbb 10."
       }
     ]
   },
   "input": {
     "title": "Válassza ki a bemenetet",
     "text": [
-      "Válasszon fájlt a <strong>Bemeneti fájl</strong> alatt, vagy hagyja ki, és vegyen fel tételeket kézzel. A feladatsor azt a verziót használja, amelyet kiválasztott, még akkor is, ha a fájlt később szerkesztik."
+      "Válasszon egy fájlt a <strong>Bemeneti fájl</strong> alatt, vagy hagyja ki, és adja hozzá az elemeket maga. A feladat az Ön által választott verziót használja, akkor is, ha a fájlt később szerkesztik."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Tételek kézi felvétele",
     "steps": [
-      "Hozza létre a feladatsort bemeneti fájl nélkül.",
+      "Hozza létre a kötegelt feladatot bemeneti fájl nélkül.",
       "Az oldalán, amíg még piszkozat, válassza a <strong>Tétel hozzáadása</strong> lehetőséget.",
       "Írja meg a <strong>Tételutasításokat</strong>. Állítsa a <strong>Bemenet típusát</strong> Szöveg vagy JSON értékre, és töltse ki a <strong>Bemeneti adatokat</strong>, ha a tételnek szüksége van rájuk.",
       "Ha a tétel korábbi tételekre épül, válassza ki őket az <strong>Előfeltétel hozzáadása</strong> alatt. Az eredményeik ebbe a tételbe kerülnek.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Válassza ki, hova kerüljenek az eredmények",
     "text": [
-      "Minden eredmény megmarad a feladatsorban. A <strong>Eredmények mentése ide</strong> mező dönti el, hogy a Nessie ír-e fájlt is."
+      "Minden eredmény megmarad a kötegelt feladaton. Az <strong>Eredmények mentése ide</strong> döntés arról, hogy a Nessie fájlt is írjon-e."
     ],
     "terms": [
       {
-        "term": "Eredmények ebben a feladatsorban",
+        "term": "Eredmények ebben a kötegelt feladatban",
         "meaning": "Nincs fájl. Nyissa meg az egyes tételeket az eredményük olvasásához."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "A <strong>Fogadó (nem kötelező)</strong> alatt válasszon <strong>Fogadó ügynököt</strong>.",
       "Válassza ki a <strong>Fogadó beszélgetését</strong>, ahol a munkát folytatnia kell.",
-      "Írja meg a <strong>Fogadó utasításait</strong>. Amikor a feladatsor befejeződik, az ügynök ezekkel együtt kapja meg az eredményeket."
+      "Írja meg a <strong>Fogadó utasításait</strong>. Amikor a feladat befejeződik, az ügynök ezekkel együtt kapja meg az eredményeket."
     ],
     "after": [
-      "A feladatsor oldalán a kézbesítés <strong>Nem ment ki</strong>, <strong>Függőben</strong>, <strong>Kézbesítve</strong> vagy <strong>Elakadt</strong> állapotban látszik. Ha elakadt, nézze meg a beszélgetést, és válassza a <strong>Kézbesítés újrapróbálása</strong> lehetőséget. A kész tételek nem futnak újra. Attól, hogy valaki egy beszélgetésben van, az ügynök nem oszthat meg ott olyan adatot, amelyet a többiek nem látnak."
+      "A feladat oldala a kézbesítést <strong>Nem ment ki</strong>, <strong>Függőben</strong>, <strong>Kézbesítve</strong> vagy <strong>Elakadt</strong> állapotban mutatja. Ha elakadt, nézze meg a beszélgetést, és válassza a <strong>Kézbesítés újrapróbálása</strong> lehetőséget. A kész elemeket nem futtatja újra. Attól, hogy egy beszélgetésben van, az ügynök önmagában még nem oszthat meg ott olyan adatot, amelyet mások esetleg nem látnak."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Válassza a <strong>Feldolgozás indítása</strong> lehetőséget. Előbb a fájl importálódik, majd a tételek egyenként futnak.",
       "Kövesse a kész tételek számát. Az <strong>Aktuális tétel megnyitása</strong> megmutatja azt, amely most fut, a <strong>Frissítés</strong> pedig a legfrissebb állapotot tölti be.",
-      "Ha egy időre le akar állni, válassza a <strong>Feladatsor szüneteltetése</strong> lehetőséget. Az aktuális tétel leáll, majd a feladatsor vár. A <strong>Feladatsor folytatása</strong> lehetőség továbbviszi, és megtartja a kész eredményeket.",
-      "Ha véglegesen le akar állni, válassza a <strong>Feladatsor visszavonása</strong> lehetőséget. Egy visszavont feladatsor nem folytatható."
+      "Ha egy idere meg szeretné állítani, válassza a <strong>Kötegelt feladat szüneteltetése</strong> lehetőséget. Az aktuális elem leáll, majd a feladat vár. A <strong>Kötegelt feladat folytatása</strong> gombbal folytatja, és megtartja a kész eredményeket.",
+      "Ha véglegesen le szeretné állítani, válassza a <strong>Kötegelt feladat megszakítása</strong> lehetőséget. A megszakított feladat nem folytatható."
     ],
     "after": [
       "Befejezéskor az <strong>Mentett kimenet megnyitása</strong> megnyitja a fájlt, az <strong>Bemeneti fájl megnyitása</strong> és a <strong>Fogadó beszélgetésének megnyitása</strong> pedig a másik két végére visz."
@@ -147,16 +146,16 @@
     "steps": [
       "Nyissa meg a tételt a <strong>Tételek</strong> táblázatában. Itt látszik az állapot, az ok, a próbálkozások száma, a bemenet és az eredmény.",
       "Ha hibázott vagy előfeltételre vár, válassza a <strong>Tétel újrapróbálása</strong> vagy a <strong>Tétel kihagyása</strong> lehetőséget. Csak a következő, be nem fejezett tétel próbálható újra vagy hagyható ki.",
-      "Kihagyás után a feladatsor szünetel. Válassza a <strong>Feladatsor folytatása</strong> lehetőséget."
+      "Átugrás után a feladat szünetel. Válassza a <strong>Kötegelt feladat folytatása</strong> lehetőséget."
     ],
     "after": [
       "Egy be nem fejezett tétel utasításait, bemenetét és előfeltételeit módosíthatja. Az a tétel, amelynek előfeltételét kihagyták, addig elakadt marad, amíg nem módosítja az előfeltételeit."
     ]
   },
   "attention": {
-    "title": "Amikor egy feladatsor figyelmet igényel",
+    "title": "Amikor a feladatnak figyelem kell",
     "text": [
-      "A feladatsor oldala megmutatja az okot. Javítsa ki, majd folytassa a feladatsort, vagy próbálja újra a tételt."
+      "A feladat oldala megmutatja az okát. Javítsa ki, majd folytassa a feladatot, vagy próbálja újra az elemet."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "A bemenet vagy a kimenet nem érhető el, vagy megváltozott",
-        "meaning": "Állítsa vissza a hozzáférését vagy a fájlt. Ha maga a fájl változott, hozzon létre új feladatsort a kívánt verzióból. Ha a kimeneti mappa eltűnt, válasszon másikat."
+        "meaning": "Állítsa vissza a hozzáférését vagy a fájlt. Ha maga a fájl változott meg, hozzon létre új feladatot a kívánt verzióból. Ha a kimeneti mappa eltűnt, válasszon másikat."
       },
       {
         "term": "A fogadót nem sikerült elérni",
@@ -204,7 +203,7 @@
         "meaning": "Állítsa vissza a hozzáférését a szervezethez és a bemenethez, majd próbálja újra."
       },
       {
-        "term": "Kérjen rendszergazdát, hogy nézze át ezt a feladatsort",
+        "term": "Kérje meg egy adminisztrátort, hogy vizsgálja át ezt a feladatot",
         "meaning": "Egy rekordot vagy engedélyt nem lehetett ellenőrizni. A szervezet rendszergazdájának meg kell néznie."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "A szavak jelentése",
     "terms": [
       {
-        "term": "Feladatsor állapota",
+        "term": "Feladat állapota",
         "meaning": "<strong>Piszkozat</strong>, <strong>Importálás</strong>, <strong>Kész</strong>, <strong>Feldolgozás alatt</strong>, <strong>Várakozik</strong> (kapacitásra vagy számítógépre), <strong>Szüneteltetve</strong>, <strong>Figyelmet igényel</strong>, <strong>Befejezve</strong> vagy <strong>Visszavonva</strong>."
       },
       {

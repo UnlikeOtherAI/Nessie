@@ -24,7 +24,7 @@
     "steps": [
       "Druk bovenaan de pagina van de agent op <strong>Gesprek openen</strong>. Stuur dit bericht, waarbij je je eigen adres invult waar [jouw adres] staat: „Stuur een e-mail naar [jouw adres] met het onderwerp Uw cateringbestelling. Schrijf dat we op vrijdag om 12:00 20 lunches leveren, en onderteken hem namens het café.”",
       "Wacht op de kaart met de kop <strong>E-mail om te verzenden</strong>. Lees aan wie hij gaat, het onderwerp en het bericht. Er is nog niets verstuurd.",
-      "Druk op <strong>E-mail verzenden</strong>. De kaart sluit, Menu writer gaat verder en de e-mail gaat naar jouw adres."
+      "Druk op <strong>E-mail verzenden</strong>. De kaart verandert in <strong>Actie goedgekeurd</strong>, Menu writer gaat verder en de e-mail gaat naar je adres."
     ],
     "after": [
       "Een kaart waar niemand op antwoordt, verloopt na 30 minuten. Er wordt dan niets verstuurd."
@@ -34,13 +34,13 @@
     "title": "3. Wijs er één af",
     "steps": [
       "Stuur in hetzelfde gesprek: „Stuur opnieuw een e-mail naar hetzelfde adres om te zeggen dat de levering vanaf nu gratis is.” Er verschijnt een nieuwe kaart <strong>E-mail om te verzenden</strong>.",
-      "Druk op <strong>Annuleren</strong>. De kaart sluit en de e-mail wordt niet verstuurd. Wil je een ander bericht, vertel Menu writer dan wat er moet veranderen."
+      "Druk op <strong>Annuleren</strong>. De kaart verandert in <strong>Afgewezen</strong> en de e-mail wordt niet verzonden. Om een ander bericht te krijgen, vertel je Menu writer wat er moet veranderen."
     ]
   },
   "history": {
     "title": "4. Zoek je beslissingen terug",
     "text": [
-      "De kaart blijft niet in het gesprek staan nadat je hebt geantwoord. Het auditlogboek bewaart de registratie."
+      "De kaart blijft in het gesprek staan en laat zien wat er is besloten. Op het web staat er ook bij wie het besloot en wanneer. Het auditlogboek bewaart het volledige overzicht."
     ],
     "steps": [
       "Open <strong>Admin</strong>, dan <strong>Beveiliging</strong>, dan <strong>Auditlog</strong>. Dit vereist een eigenaar of beheerder van de organisatie.",

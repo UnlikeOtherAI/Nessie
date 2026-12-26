@@ -19,7 +19,7 @@
       "La inicialització de sessió amb Google s'ha de configurar al teu Nessie. Si la pàgina diu que Google no està disponible, pregunta a qui el gestiona.",
       "Fes servir el teu propi compte de Google. En una organització de Google Workspace, el teu administrador pot limitar quins permisos pots concedir.",
       "Un permís marcat com a <strong>Encara no disponible</strong> no s'ha activat al teu Nessie. Qui el gestiona l'ha d'activar abans que ningú el pugui concedir. Drive, Docs, Sheets i Slides no estan activats per defecte.",
-      "El teu Assistent Personal pot fer servir Google tan bon punt hagis concedit un permís. Qualsevol altre agent també necessita les seves eines de Google activades, a <strong>Accés</strong> a la seva pàgina."
+      "El teu Assistent personal pot fer servir Google tan bon punt hagis concedit un permís. Qualsevol altre agent també necessita tenir activades les seves eines de Google, sota <strong>Avançat</strong> → <strong>Accés</strong> a la seva pàgina."
     ]
   },
   "connect": {

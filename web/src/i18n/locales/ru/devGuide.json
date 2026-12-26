@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev в приложениях для телефона",
-    "intro": "В мобильных приложениях откройте <strong>Ещё</strong> и выберите <strong>Dev</strong>. Откроется его меню (<strong>Работа</strong>, <strong>Машины</strong>, <strong>Builderella</strong>, <strong>Сбои CI</strong>, <strong>DeepTest</strong> и <strong>Предпочтения моделей</strong>, затем задачи, которые нужно решить, и задачи в работе), и открыть его снова можно, потянув вниз на любом экране.",
+    "intro": "Приложения для iPhone, iPad и Android ещё не вышли: их есть только у людей, которым дали тестовую сборку. В них откройте <strong>Ещё</strong> и выберите <strong>Dev</strong>. Он открывается на своём меню (<strong>Работа</strong>, <strong>Машины</strong>, <strong>Builderella</strong>, <strong>Сбои CI</strong>, <strong>DeepTest</strong> и <strong>Предпочтения моделей</strong>, затем задачи, которые ждут вас, и задачи в работе), а на любом экране можно потянуть вниз, чтобы снова его открыть.",
     "items": [
       "<strong>Работа</strong>: переключайтесь между <strong>В работе</strong> и <strong>Готово</strong> и открывайте задачу.",
       "Задача: читайте её этап, её сеансы программирования и <strong>Что произошло</strong>, а платформу или машину выбирайте в разделе <strong>Где выполняется</strong>. Когда сеанс ждёт вас, нажмите <strong>Ответить в T3 Code</strong>.",

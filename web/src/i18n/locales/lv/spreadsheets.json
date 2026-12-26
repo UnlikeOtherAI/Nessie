@@ -40,7 +40,7 @@
         "Izvēlieties <strong>Atvērt kā izklājlapu</strong>. Nessie nolasa failu un atver jaunu izklājlapu tajā pašā mapē."
       ],
       "after": [
-        "Oriģinālais fails paliek tur, kur bija, nemainīts. Tas atšķiras no faila ievietošanas no datora: tas uzreiz izveido izklājlapu. Lai izvēlētos failu vienai mapei, ar peles labo pogu noklikšķiniet uz tukšas mapes daļas un izvēlieties <strong>No .xlsx, .csv vai .tsv</strong>.",
+        "Sākotnējais fails paliek savā vietā, nemainīts. Tas atšķiras no faila ievietošanas no datora: tas uzreiz izveido spreadsheet. Lai izvēlētos failu vienai mapei, ar peles labo pogu noklikšķiniet uz mapes tukšās daļas un izvēlieties <strong>Importēt spreadsheet…</strong>.",
         "Jums jāspēj rediģēt mapi. Vecs fails .xls ar šo iespēju ir pelēks: saglabājiet to kā .xlsx un augšupielādējiet šo."
       ]
     },

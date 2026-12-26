@@ -46,7 +46,7 @@
       "Kun ilmoitus on tehty, valitse <strong>Merkitse lähetetyksi</strong>."
     ],
     "after": [
-      "Muutettu määräaika näyttää sekä uuden päivänsä että lakisääteisen päivänsä. <strong>Merkitse lähetetyksi</strong> kirjaa sen vain Nessieen, pysäyttää sen muistutukset eikä sitä voi perua tällä sivulla. Jos haluat säilyttää itse ilmoituksen todisteena, liitä se tiketistä kuukauden lopetus -sivulla: katso <ledger>Pääkirja, raportit ja kuukauden lopetus</ledger>."
+      "Muutettu määräaika näyttää sekä uuden päivämäärän että lakisääteisen päivämäärän. <strong>Merkitse lähetetyksi</strong> kirjaa vain Nessieen, että ilmoitus on tehty, ja pysäyttää sen muistutukset. Jos valitsit sen vahingossa, <strong>Merkitse lähettämättömäksi</strong> avaa määräajan uudelleen muistutuksineen. Jos haluat säilyttää itse ilmoituksen todisteena, linkitä se kuukauden lopun sivun tiketistä: katso <ledger>Pääkirja, raportit ja kuukauden lopun käsittely</ledger>."
     ]
   },
   "reminders": {

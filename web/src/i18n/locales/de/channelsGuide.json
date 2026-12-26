@@ -140,7 +140,7 @@
       "Schreiben Sie die Ankündigung, setzen Sie das Häkchen bei <strong>Bestätigung erforderlich</strong> und senden Sie sie."
     ],
     "items": [
-      "<strong>Verbindliche Admin-Ankündigungen</strong> sendet für jeden Admin-Beitrag eine Benachrichtigung an jede aktive Person im Team oder in der Organisation des Kanals. Das Stummschalten des Kanals schaltet diese nicht ab, und der Kanal muss öffentlich bleiben.",
+      "<strong>Verbindliche Admin-Ankündigungen</strong> sendet für jeden Admin-Beitrag eine Benachrichtigung an jede aktive Person im Team des Kanals, außer Gäste. Stummschalten des Kanals schaltet sie nicht ab, und der Kanal muss öffentlich bleiben.",
       "Leser drücken <strong>Bestätigen</strong>. Bei einer Ankündigung, die eine Bestätigung verlangt, sind Antworten ausgeschaltet.",
       "Der Verfasser und andere Ankündigungs-Admins drücken auf <strong>Bestätigungen anzeigen</strong>, um zu sehen, wer bestätigt hat, wer sie gesehen, aber nicht bestätigt hat, und wer sie noch nicht gesehen hat.",
       "Der Admin, der sie veröffentlicht hat, kann <strong>Nicht bestätigte erinnern</strong> drücken."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Einen Kanal griffbereit halten",
     "steps": [
-      "Öffnen Sie den Kanal und drücken Sie im Kopfbereich <strong>Zu Favoriten hinzufügen</strong>. Er wandert im Menü zu <strong>Mit Stern markiert</strong>.",
-      "Um ihn wieder herauszunehmen, drücken Sie <strong>Aus Favoriten entfernen</strong>."
+      "Öffnen Sie den Kanal und drücken Sie im Kopfbereich <strong>Mit Stern markieren</strong>. Er wandert im Menü nach <strong>Mit Stern markiert</strong>.",
+      "Um ihn wieder zu entfernen, drücken Sie <strong>Stern entfernen</strong>."
     ],
     "after": [
       "Sterne gehören Ihnen und dem Team, in dem Sie sich befinden."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Die Web-App hat keine Schaltfläche, mit der Sie selbst einen Kanal verlassen können. Bitten Sie ein Mitglied oder einen Inhaber oder Administrator der Organisation, Sie zu entfernen. Die iPhone- und Android-Apps bieten <strong>Kanal verlassen</strong> an.",
+      "Um einen Kanal im Web zu verlassen, drücken Sie im Kopfbereich <strong>Details</strong> und dann unten bei <strong>Allgemein</strong> <strong>Kanal verlassen</strong>. Die Apps für iPhone und Android bieten ebenfalls <strong>Kanal verlassen</strong> an. Um einem geschützten Kanal erneut beizutreten, fragen Sie Zugriff an.",
       "Schreibgeschützte Kanäle sagen das über dem Nachrichtenfeld. Der Beitritt erlaubt einem Mitglied nicht, darin zu schreiben.",
       "Um die Personen in einer Unterhaltung anzurufen, siehe <calls>Anrufe</calls>.",
       "Um festzulegen, wie Sie über Nachrichten informiert werden, siehe <notifications>Benachrichtigungseinstellungen</notifications>."

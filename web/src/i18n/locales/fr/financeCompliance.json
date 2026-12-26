@@ -46,7 +46,7 @@
       "Lorsque le dépôt a été fait, choisissez <strong>Marquer déposé</strong>."
     ],
     "after": [
-      "Une échéance ajustée affiche sa nouvelle date et la date légale. <strong>Marquer déposé</strong> l’enregistre seulement dans Nessie, arrête ses rappels et ne peut pas être annulé sur cette page. Pour garder le dépôt lui-même comme preuve, rattachez-le depuis un ticket sur la page de clôture mensuelle : voir <ledger>Grand livre général, rapports et clôture mensuelle</ledger>."
+      "Une échéance modifiée affiche sa nouvelle date et la date légale. <strong>Marquer déposé</strong> l’enregistre seulement dans Nessie et arrête ses rappels. Si vous l’avez choisi par erreur, <strong>Marquer comme non soumis</strong> rouvre l’échéance avec ses rappels. Pour garder la déclaration elle-même comme preuve, reliez-la à un ticket depuis la page de clôture du mois : voir <ledger>Grand livre, rapports et clôture du mois</ledger>."
     ]
   },
   "reminders": {

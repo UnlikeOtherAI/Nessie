@@ -16,7 +16,7 @@
   "before": {
     "title": "Enne alustamist",
     "text": [
-      "Lisa konto <financeCash>kassaraamatusse</financeCash>. Sobitamiseks, importimiseks ja panga ühendamiseks on vaja rolli <strong>Raamatupidaja</strong>; lugeja saab ainult vaadata. Kui su meeskonnal on mitu ettevõtet, näitavad need lehed vaikimisi ettevõtet."
+      "Lisa konto <financeCash>kassaraamatus</financeCash>. Panga sobitamine, importimine ja ühendamine nõuavad rolli <strong>Raamatupidaja</strong>; lugeja saab ainult vaadata. Kui sinu meeskonnal on rohkem kui üks ettevõte, näitavad need lehed seda, mille valisid rahanduse ülevaatel, ning nimetavad seda lehe ülaosas."
     ]
   },
   "connect": {

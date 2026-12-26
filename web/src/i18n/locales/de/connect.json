@@ -44,7 +44,7 @@
     "heading": "Was Sie beim Verbinden entscheiden",
     "intro": "Wählen Sie im Browser Ihr Team anhand des Organisationsnamens und des Teambilds oder der Initialen aus. Prüfen Sie unter <strong>Programm verbinden</strong> das Konto, das Team und die Rücksprungadresse. Fahren Sie nur fort, wenn Sie die Verbindung gerade in dieser App gestartet haben.",
     "items": [
-      "<strong>Was sie tun darf.</strong> Wenn die App keine Genehmigungsberechtigungen verlangt, ist <strong>Alle angeforderten Berechtigungen</strong> angehakt. Entfernen Sie den Haken, um Berechtigungen einzeln auszuwählen, beginnend mit einer leeren Liste. Verlangt die App auch Genehmigungsberechtigungen, wird dieses Kästchen nicht angezeigt: Jede Berechtigung ist aufgelistet, die Genehmigungsberechtigungen sind nicht angehakt, die übrigen sind angehakt. <strong>Alle auswählen</strong> und <strong>Alle löschen</strong> ändern jede Berechtigung außer den Genehmigungsberechtigungen. Ein Dokument zu veröffentlichen ist nie eine Berechtigung: Die App kann nur fragen, und Sie genehmigen jede Anfrage einzeln.",
+      "<strong>Was sie tun darf.</strong> Fordert die App keine Genehmigungsberechtigungen an, ist <strong>Alle angeforderten Berechtigungen</strong> angehakt. Entfernen Sie den Haken, um Berechtigungen einzeln zu wählen, beginnend mit einer leeren Liste. Fordert die App auch Genehmigungsberechtigungen an, wird dieses Kästchen nicht angezeigt: Jede Berechtigung ist aufgelistet, die Genehmigungsberechtigungen sind nicht angehakt, die anderen angehakt. <strong>Alle auswählen</strong> und <strong>Auswahl aufheben</strong> ändern jede Berechtigung außer den Genehmigungsberechtigungen. Ein Dokument zu veröffentlichen ist keine eigene Berechtigung: Die App fragt nach, und die Anfrage braucht eine Genehmigung. Sie erteilen sie, es sei denn, Sie haben <strong>Für Sie über Anfragen entscheiden</strong> angehakt; dann darf die App Anfragen selbst genehmigen, auch ihre eigenen.",
       "<strong>Welche Teams?</strong> Wenn die Verbindung eine Auswahl anbietet, beginnen Sie mit Ihrem aktuellen Team oder wählen Sie <strong>Alle meine Teams</strong>. Das umfasst auch Teams, denen Sie später beitreten. Die App arbeitet jeweils in einem Team; für jedes Team gelten dessen eigene Regeln."
     ],
     "lifetime": "Eine Verbindung besteht, bis Sie sie widerrufen oder die App 90 Tage lang nicht genutzt wird. Jede Nutzung durch die App beginnt die 90 Tage von vorn."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Einsehen und Trennen, was Sie verbunden haben",
-    "body": "Öffnen Sie <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong> und wählen Sie das Programm aus, um seine Berechtigungen und Teams zu prüfen. Wählen Sie <strong>Widerrufen</strong>, um den Zugriff zu beenden. Organisationsinhaber und Administratoren verwalten Organisationsverbindungen unter <strong>Admin › Sicherheit › Nessie MCP</strong>."
+    "body": "Öffnen Sie <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong> und wählen Sie das Programm, um seine Berechtigungen und Teams zu prüfen. Wählen Sie <strong>Widerrufen</strong> und bestätigen Sie, um seinen Zugriff zu beenden. Organisationsinhaber und Admins verwalten Organisationsverbindungen unter <strong>Admin › Sicherheit › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Wenn etwas schiefgeht",

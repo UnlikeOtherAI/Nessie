@@ -53,7 +53,7 @@
       },
       {
         "term": "Agentstap",
-        "meaning": "Een agent voert een stuk werk uit. Kies de agent en het <strong>Kanaal</strong>, schrijf de <strong>Instructie</strong> en, als je wilt, een <strong>Onderwerp (optioneel)</strong>, een korte naam voor de taak. Het onderwerp start geen nieuwe draad: de agent antwoordt in het kanaal."
+        "meaning": "Een agent voert een stuk werk uit. Kies de agent en het <strong>Kanaal</strong>, schrijf de <strong>Instructie</strong> en, als je wilt, een <strong>Taaknaam (optioneel)</strong>, een korte naam voor de taak. De naam start geen nieuwe draad: de agent antwoordt in het kanaal."
       },
       {
         "term": "Webzoeken en Web ophalen",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Bericht verzenden",
-        "meaning": "Plaatst een vast bericht zonder een agent te laten draaien. Het heeft nog geen eigen velden: voeg <code>body</code> en <code>channelId</code> toe onder <strong>Geavanceerde JSON</strong>. De id van het kanaal is het laatste deel van zijn adres."
+        "meaning": "Plaatst een vast bericht zonder dat een agent werkt. Kies het <strong>Kanaal</strong> en schrijf het <strong>Bericht</strong>. Een run die je start, plaatst het bericht als jou, dus je moet lid zijn van dat kanaal."
       },
       {
         "term": "Transformeren",

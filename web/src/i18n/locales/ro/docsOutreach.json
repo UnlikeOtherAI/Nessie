@@ -69,7 +69,7 @@
       "Completați <strong>Nume</strong>, <strong>Pentru ce este</strong> și <strong>Scris mai întâi în</strong>, apoi apăsați <strong>Creați șablonul</strong>.",
       "Scrieți formularea pentru fiecare canal. Un text poate avea până la 1.600 de caractere; un e-mail are un subiect și un mesaj.",
       "Apăsați <strong>Adăugați o limbă</strong>, sau folosiți <strong>Traduceți…</strong> pentru prima limbă, ca să le adăugați pe celelalte.",
-      "O formulare WhatsApp are <strong>Trimite spre aprobare</strong> în meniul ei. Nu funcționează cu un număr WhatsApp conectat sub <channels>Canale Clienți</channels>."
+      "Un text WhatsApp este pentru răspunsuri. Un număr WhatsApp conectat în <channels>Canale clienți</channels> nu poate trimite șabloane spre aprobare."
     ],
     "after": [
       "Un șablon poate fi pus și într-un răspuns din Căsuța de intrare cu <strong>Inserează șablonul</strong>."

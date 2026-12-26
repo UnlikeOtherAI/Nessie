@@ -77,7 +77,7 @@
       "steps": [
         "Otvorite Dokumente i odaberite <strong>Novo</strong> → <strong>Prostor…</strong>, ili pritisnite <strong>+</strong> pokraj <strong>Prostori</strong> u stablu.",
         "Dajte mu <strong>Naziv</strong>.",
-        "Odaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekt</strong> svima u jednom projektu. Prostori <strong>Privatno</strong>, <strong>Tim</strong> i <strong>Kanal</strong> otvoreni su samo osobama i agentima koje dodate.",
+        "Odaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekt</strong> svima u jednom projektu. Prostori <strong>Privatno</strong> i <strong>Kanal</strong> otvoreni su samo vama te osobama i agentima koje dodate. Prostor <strong>Tim</strong> otvara se i agentima koji rade u kanalima tima.",
         "Označite sve <strong>Agenti</strong> koji u njemu smiju čitati i pisati.",
         "Pritisnite <strong>Stvori prostor</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agent može pregledavati dokumente projekta svaki put kad ih netko spremi — provjeravajući ugovor, ažurirajući sažetak ili javljajući kanalu što se promijenilo."
       ],
       "steps": [
-        "U Docs projekta ili u prostoru koji svi u organizaciji mogu vidjeti desnom tipkom kliknite mapu, dokument ili datoteku i odaberite <strong>Reci agentu kad se ovo promijeni…</strong>.",
+        "U Dokumentima projekta ili u prostoru koji svi u timu mogu vidjeti desnom tipkom miša kliknite mapu, dokument ili datoteku i odaberite <strong>Reci agentu kad se ovo promijeni…</strong>.",
         "Odaberite agenta i kanal u koji javlja.",
         "Odaberite što ga budi: dokumenti, datoteke ili oboje, na <strong>Svako spremanje</strong> ili samo na <strong>Objavu</strong>.",
         "Postavite <strong>Tihi prozor</strong>: koliko agent čeka nakon prvog spremanja, da se niz izmjena pretvori u jedan pregled.",

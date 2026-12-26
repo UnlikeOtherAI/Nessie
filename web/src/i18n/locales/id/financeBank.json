@@ -16,7 +16,7 @@
   "before": {
     "title": "Sebelum Anda mulai",
     "text": [
-      "Tambahkan akun di <financeCash>buku kas</financeCash>. Pencocokan, impor, dan menghubungkan bank memerlukan peran <strong>Bookkeeper</strong>; pembaca hanya dapat melihat. Jika tim Anda memiliki lebih dari satu usaha, halaman ini menampilkan usaha utama."
+      "Tambahkan rekening di <financeCash>buku kas</financeCash>. Mencocokkan, mengimpor dan menghubungkan bank memerlukan peran <strong>Bookkeeper</strong>; pembaca hanya dapat melihat. Jika tim Anda memiliki lebih dari satu bisnis, halaman ini menampilkan bisnis yang Anda pilih di ikhtisar Keuangan dan menyebutkannya di bagian atas."
     ]
   },
   "connect": {

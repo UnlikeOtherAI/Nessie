@@ -140,7 +140,7 @@
       "Schrijf de aankondiging, vink <strong>Bevestiging vereist</strong> aan en verstuur hem."
     ],
     "items": [
-      "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elke beheerdersbijdrage naar iedere actieve persoon in het team of de organisatie van het kanaal. Dempen van het kanaal zet dit niet uit, en het kanaal moet openbaar blijven.",
+      "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elk bericht van een beheerder naar iedere actieve persoon in het team van het kanaal, behalve gasten. Het kanaal dempen zet die niet uit, en het kanaal moet openbaar blijven.",
       "Lezers drukken op <strong>Bevestigen</strong>. Bij een aankondiging die bevestiging vraagt, zijn antwoorden uitgeschakeld.",
       "De auteur en andere beheerders van aankondigingen drukken op <strong>Bevestigingen bekijken</strong> om te zien wie heeft bevestigd, wie het heeft gezien zonder te bevestigen, en wie het nog niet heeft gezien.",
       "De beheerder die de aankondiging heeft geplaatst, kan op <strong>Niet-bevestigden herinneren</strong> drukken."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Een kanaal binnen handbereik houden",
     "steps": [
-      "Open het kanaal en druk in de koptekst op <strong>Favoriet toevoegen</strong>. Het gaat naar <strong>Met ster</strong> in het menu.",
-      "Om het weer te verwijderen, druk je op <strong>Favoriet verwijderen</strong>."
+      "Open het kanaal en druk in de kop op <strong>Toevoegen aan Met ster</strong>. Het verschijnt dan onder <strong>Met ster</strong> in het menu.",
+      "Wil je het er weer uit halen, druk dan op <strong>Verwijderen uit Met ster</strong>."
     ],
     "after": [
       "Sterren horen bij jou en bij het team waarin je zit."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "De webapp heeft geen knop om zelf een kanaal te verlaten. Vraag een lid of een eigenaar of beheerder van de organisatie om je te verwijderen. De iPhone- en Android-apps bieden <strong>Kanaal verlaten</strong> aan.",
+      "Om een kanaal op het web te verlaten, druk je in de kop op <strong>Details</strong> en daarna op <strong>Kanaal verlaten</strong> onderaan <strong>Algemeen</strong>. De iPhone- en Android-apps bieden ook <strong>Kanaal verlaten</strong> aan. Om weer lid te worden van een beschermd kanaal, vraag je toegang aan.",
       "Kanalen met alleen-lezen zeggen dat boven het berichtveld. Deelnemen aan zo'n kanaal laat een lid niet schrijven.",
       "Om de mensen in een gesprek te laten bellen, zie <calls>gesprekken</calls>.",
       "Om te kiezen hoe je over berichten wordt geïnformeerd, zie <notifications>voorkeuren voor meldingen</notifications>."

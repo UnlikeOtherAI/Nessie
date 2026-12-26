@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Telefonapps",
       "items": [
+        "iPhone-, iPad- og Android-apperne er ikke udgivet endnu: kun personer, der har fået en testversion, har dem.",
         "Efter opdateringen til de nye telefonapps logger alle ind én gang til. Du logges også ud, hvis du sletter og geninstallerer en app.",
         "Én telefon kan rumme op til seks konti; tilføj og skift dem i kontomenuen. Når du logger ud, fjernes kontoens gemte data og notifikationer fra telefonen.",
         "Apps gemmer en kopi af chats, projekter, tickets, dokumenter, tabeller, dashboards, kundelister og Familie, så skærme åbner med det samme og derefter opdateres.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatiseringer",
-          "meaning": "En planlagt opgave holder op, en arbejdsgangskørsel fejler, et batchjob kræver opmærksomhed, en tavlekilde holder op med at synkronisere, eller en tickettrigger kræver adgang til maskinen."
+          "meaning": "En planlagt opgave stopper, en workflow-kørsel fejler, et batchjob kræver opmærksomhed, eller en boardkilde stopper med at synkronisere."
         },
         {
           "term": "Computere og kodning",
@@ -127,7 +128,7 @@
         "Tryk på <strong>Send feedback</strong>."
       ],
       "text": [
-        "Feedback oprettes som et GitHub-issue, der bærer dit navn og din e-mailadresse. Som standard går det til Nessies offentlige repository, så skriv ikke noget privat i det. Den vedhæftede fil selv kopieres ikke derhen, kun dens navn."
+        "Din titel og dine detaljer oprettes som en GitHub-issue, som standard i Nessies offentlige repository, så skriv ikke noget privat i dem. Issuen indeholder ikke dit navn, din e-mailadresse eller din organisation. En vedhæftet fil bliver i Nessie; hverken filen eller dens navn kopieres til GitHub."
       ],
       "after": [
         "<strong>Din feedback</strong> lister det, du har sendt. <strong>Sendt til GitHub</strong> har et link <strong>Se issue</strong>. <strong>Registreret</strong> betyder, at Nessie gemte det uden at oprette et issue, og <strong>Afsendelse mislykkedes</strong> betyder, at oprettelsen mislykkedes, selvom Nessie gemte din tekst."

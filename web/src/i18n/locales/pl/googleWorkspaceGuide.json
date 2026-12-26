@@ -19,7 +19,7 @@
       "Logowanie przez Google musi być skonfigurowane w twoim Nessie. Jeśli strona mówi, że Google jest niedostępne, zapytaj osobę, która to prowadzi.",
       "Użyj swojego własnego konta Google. W organizacji Google Workspace administrator może ograniczyć, jakie uprawnienia możesz nadać.",
       "Uprawnienie oznaczone <strong>Not available yet</strong> nie zostało jeszcze włączone w twoim Nessie. Osoba, która to prowadzi, musi je włączyć, zanim ktokolwiek je nada. Dysk, Dokumenty, Arkusze i Prezentacje nie są włączone domyślnie.",
-      "Twój Personal Assistant może korzystać z Google od razu po nadaniu uprawnienia. Każdy inny agent potrzebuje też włączonych narzędzi Google w sekcji <strong>Dostęp</strong> na swojej stronie."
+      "Twój Asystent osobisty może korzystać z Google, gdy tylko przyznasz uprawnienie. Każdy inny agent też musi mieć włączone narzędzia Google, w <strong>Zaawansowane</strong> → <strong>Dostęp</strong> na jego stronie."
     ]
   },
   "connect": {

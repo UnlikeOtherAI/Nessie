@@ -21,7 +21,7 @@
     "title": "Antes de empezar",
     "text": [
       "Acepta las condiciones de Finanzas y ten un rol del libro de caja: consulta <finance>Finanzas</finance>. Un lector puede mirar; un contable puede registrar y editar.",
-      "Si tu equipo tiene más de un negocio, el libro de caja muestra el negocio predeterminado."
+      "Si tu equipo tiene más de un negocio, el libro de caja muestra el que elegiste en la vista general de Finanzas y lo indica en la parte superior."
     ]
   },
   "accounts": {

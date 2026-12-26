@@ -72,7 +72,7 @@
       "<strong>Beri peran di saluran Klien</strong> — dengan peran di sebuah saluran, ia membaca saluran itu, dan dengan peran yang menyusun draf atau membalas, ia menjawab pelanggan di sana. Manajer saluran memberi peran. Jika baris menyebut peran perlu diperbarui, buka saluran dan perbarui.",
       "<strong>Izinkan menjalankan riset</strong> — memungkinkannya meneliti perusahaan dan pasar. Pemilik atau admin organisasi mengizinkannya di halaman layanan riset. Jika riset belum aktif untuk tim, baris menyuruh mengaktifkannya dulu.",
       "<strong>Hubungkan catatan klien tim Anda</strong> — tim memilih tempat catatan kliennya disimpan. Ditampilkan sampai pilihan itu dibuat.",
-      "<strong>Izinkan agen ini membaca catatan klien</strong> — mengaktifkan alat yang membaca catatan klien. Pemilik atau admin organisasi yang melakukannya; baris ini membuka sakelar di akses agen."
+      "<strong>Izinkan agen ini membaca catatan klien</strong> — menyalakan alat yang membaca catatan klien. Pemilik atau admin organisasi yang melakukannya; baris ini membuka sakelar di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> milik agen."
     ],
     "rowsAfter": "Baris yang tidak dapat Anda kerjakan sendiri menyebut siapa yang bisa, dan tidak memiliki tautan. Setelah semua baris selesai, daftar diganti satu baris: <strong>Siap.</strong> <strong>Buka percakapan proyeknya untuk memberinya pekerjaan.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen. Preferensi yang dipelajari agen dari percakapan tersimpan dalam memori. Untuk mengubah instruksi tetap agen, edit instruksi tersebut di sini.",
       "Instruksi boleh sepanjang yang dibutuhkan pekerjaan: agen selalu membacanya secara utuh. Jika panjang, <strong>Tentang</strong> akan menyebutkannya, karena instruksi yang lebih pendek menyisakan lebih banyak ruang untuk pekerjaan itu sendiri.",
-      "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: di bawah <strong>Cara agen berbicara kepada Anda</strong>, pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kata-katanya. Gaya kerjanya disimpan di <code>personality.md</code>. Suara yang dipakainya dalam panggilan diatur di bawah <strong>Model</strong>.",
+      "<strong>Opsi lainnya</strong> di bawah instruksi memuat <strong>Suara dan gaya</strong>: di bawah <strong>Cara agen berbicara kepada Anda</strong>, pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kata-katanya. Gaya kerjanya disimpan di <code>personality.md</code>. Suara yang dipakainya dalam panggilan diatur di bawah <strong>Model</strong> → <strong>Opsi lainnya</strong>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jika <strong>Tentang</strong> menampilkan <strong>Pulihkan petunjuk yang diperlukan</strong>, seseorang telah mengarsipkan file yang dibutuhkan agen. Orang yang mengelola agen dapat memilih <strong>Pulihkan file yang diperlukan</strong> untuk mengembalikannya beserta riwayat yang tersimpan.",
       "Jika ada draf yang lebih baru di tab <strong>Tentang</strong>, pilih <strong>Buka draf</strong> untuk meninjaunya. Pilih <strong>Gunakan draf v…</strong> atau <strong>Pertahankan versi saat ini</strong>, lalu konfirmasi pilihan Anda. Kedua versi tetap ada di riwayat. Untuk memilih versi, Anda harus dapat mengedit agen dan membaca semua versi berkas.",
@@ -246,7 +246,7 @@
       "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
       "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang bisa dibeli sejumlah kredit; tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama. Tingkat yang tidak boleh Anda pilih akan abu-abu dan menjelaskan alasannya; lihat <levelAccess>Siapa yang bisa memilih tingkat</levelAccess>.",
       "Di bawah <strong>Berpikir</strong>, pertahankan <strong>Standar</strong>, atau pilih <strong>Cepat</strong> untuk balasan yang lebih cepat atau <strong>Mendalam</strong> untuk balasan yang lebih cermat; lihat <thinking>Berpikir</thinking>.",
-      "Buka <strong>Opsi lainnya</strong> untuk mengatur <strong>Konteks kerja</strong> dan <strong>Suara</strong> panggilan. Pada salah satu model Anda sendiri, juga muncul <strong>Berpikir</strong>, yang mengatur seberapa keras model itu berpikir."
+      "Buka <strong>Opsi lainnya</strong> untuk mengatur <strong>Konteks kerja</strong> dan <strong>Suara</strong> panggilan. Pada salah satu model Anda sendiri, juga muncul <strong>Upaya penalaran</strong>, yang mengatur seberapa keras model itu berpikir."
     ],
     "notes": [
       "Anda memilih tingkat, tidak pernah model menurut nama. Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa keras ia berpikir. Ketika mereka mengubahnya, agen Anda memakai model baru mulai dari eksekusi berikutnya.",
@@ -270,7 +270,7 @@
         "Orang yang menjalankan Nessie menentukan arti Standar dan Mendalam di setiap tingkat. Pilihan Anda tetap bermakna ketika Anda memindahkan agen ke tingkat lain.",
         "Jika suatu tingkat berhenti menawarkan pilihan agen, agen memakai Standar, dan kolom modelnya menyebutkan hal itu.",
         "Cepat atau Mendalam tampil di samping tingkat pada tab <strong>Tentang</strong> agen dan di laci agen saluran, misalnya <strong>Tinggi · Berpikir mendalam</strong>. Standar tidak menambahkan apa pun.",
-        "Pada salah satu model Anda sendiri, pilihan <strong>Berpikir</strong> tingkat diganti: <strong>Opsi lainnya</strong> menampilkan <strong>Berpikir</strong> pada skala penyedia sendiri, dari <strong>Nonaktif</strong> sampai <strong>Ultra</strong>."
+        "Pada salah satu model Anda sendiri, pilihan <strong>Berpikir</strong> pada tingkat digantikan: <strong>Opsi lainnya</strong> menampilkan <strong>Upaya penalaran</strong> dengan skala penyedia, dari <strong>Nonaktif</strong> sampai <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agen di aplikasi ponsel",
     "text": [
-      "Aplikasi iPhone, iPad, dan Android memiliki layar agen sendiri. Buka <strong>Admin</strong>, di bilah bawah atau di bawah <strong>Lainnya</strong>, lalu <strong>Agen</strong>."
+      "Aplikasi iPhone, iPad dan Android belum tersedia: hanya orang yang telah diberi build uji yang memilikinya. Aplikasi tersebut memiliki layar sendiri untuk agen. Buka <strong>Admin</strong>, di bilah bawah atau di bawah <strong>Lainnya</strong>, lalu <strong>Agen</strong>."
     ],
     "items": [
       "Gunakan chip <strong>Milik saya</strong>, <strong>Bersama</strong>, dan <strong>Bawaan</strong>, dan <strong>Agen baru</strong> untuk menambah satu. <strong>Toko Agen</strong> adalah tab di samping <strong>Agen</strong>.",

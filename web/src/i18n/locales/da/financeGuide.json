@@ -82,7 +82,8 @@
     ],
     "after": [
       "På listen kan du åbne <strong>Fakturaindstillinger</strong>, åbne virksomhedens compliance-kalender eller vælge <strong>Angiv som standard</strong> eller <strong>Arkivér</strong>. Der er ingen måde at redigere en gemt virksomhed på denne skærm. Den første virksomhed, du tilføjer, overtager de poster, der blevført før den.",
-      "<strong>Konti</strong>, <strong>Transaktioner</strong>, <strong>Kvitteringer</strong>, leverandører og bankafstemning viser bøgerne for standardvirksomheden. Hvis du vælger en anden virksomhed på oversigten, ændres fakturaindstillingerne samt faktura- og compliance-visningerne, ikke kassebogen. <strong>Angiv som standard</strong> ændrer, hvilken kassebog hele teamet ser."
+      "Hver virksomhed fører sit eget regnskab. Den virksomhed, du vælger i oversigten, er den, hvis konti, transaktioner, kvitteringer, leverandører, kontoudtog, rapporter og hovedbog du ser og ændrer. Når teamet har mere end én virksomhed, nævner siderne den øverst. Valget er kun dit og ændrer intet for andre.",
+      "Standardvirksomheden er den, du ser, indtil du vælger en anden. Personaleudgifter, lønninger og posteringer forberedt af en agent går altid til dens regnskab."
     ]
   },
   "phone": {

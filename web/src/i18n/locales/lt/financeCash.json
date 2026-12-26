@@ -21,7 +21,7 @@
     "title": "Prieš pradedant",
     "text": [
       "Priimkite Finansų sąlygas ir turėkite kasos knygos vaidmenį: žr. <finance>Finansai</finance>. Skaitytojas gali tik žiūrėti; buhalteris gali įrašyti ir redaguoti.",
-      "Jei jūsų komandai priklauso daugiau nei vienas verslas, kasos knygoje rodomas numatytasis verslas."
+      "Jei jūsų komanda turi daugiau nei vieną verslą, kasos knygoje rodomas tas, kurį pasirinkote Finansų apžvalgoje, ir jo pavadinimas nurodomas viršuje."
     ]
   },
   "accounts": {

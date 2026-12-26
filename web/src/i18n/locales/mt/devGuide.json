@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev fl-apps tal-mowbajl",
-    "intro": "Fl-apps tat-telefon, iftaħ <strong>Aktar</strong> u agħżel <strong>Dev</strong>. Jinfetaħ fuq il-menu tiegħu (<strong>Xogħol</strong>, <strong>Magni</strong>, <strong>Builderella</strong>, <strong>CI li qed tfalli</strong>, <strong>DeepTest</strong> u <strong>Preferenzi tal-mudelli</strong>, imbagħad tickets li jistennew lilek u tickets li qed isiru), u tista’ tiġbed ’l isfel fuq kull skrin biex terġa’ taqra dan.",
+    "intro": "L-apps tal-iPhone, iPad u Android għadhom mhux ħierġa: biss dawk in-nies li ngħataw verżjoni tat-test għandhom aċċess għalihom. Fihom, iftaħ <strong>Aktar</strong> u agħżel <strong>Dev</strong>. Tiftaħ fuq il-menu tagħha (<strong>Xogħol</strong>, <strong>Magni</strong>, <strong>Builderella</strong>, <strong>CI li qed tfalli</strong>, <strong>DeepTest</strong> u <strong>Preferenzi tal-mudelli</strong>, imbagħad il-biljetti li jeħtieġu lilek u l-biljetti għaddejjin), u tista’ tiġbed ’l isfel fuq kull skrin biex terġa’ taqrah.",
     "items": [
       "<strong>Xogħol</strong>: aqleb bejn <strong>Għaddej</strong> u <strong>Lest</strong> u iftaħ biljett.",
       "Biljett: aqra l-fażi tiegħu, is-sessjonijiet ta’ kodifikazzjoni tiegħu u <strong>X’ġara</strong>, u agħżel il-pjattaforma jew il-magna taħt <strong>Fejn jaħdem</strong>. Meta sessjoni qed tistennik, agħfas <strong>Wieġeb f’T3 Code</strong>.",

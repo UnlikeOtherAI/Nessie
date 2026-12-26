@@ -127,7 +127,7 @@
       "<strong>एडमिन</strong> › <strong>Clients</strong> खोलिए, और वह ईमेल चैनल या फ़ोन नंबर जहाँ से संदेश जाएँगे।",
       "<strong>एजेंट</strong> के अंतर्गत <strong>एजेंट चुनें</strong> दबाइए और उसे चुनिए। ईमेल चैनल पर <strong>अनुरोध पर</strong> चुनिए: “पूछे जाने पर पढ़ता और ड्राफ़्ट बनाता है। ईमेल की समीक्षा कीजिए और खुद भेजें दबाइए।” दूसरे चैनलों पर वही भूमिका <strong>पूछे जाने पर मदद करता है</strong> कहलाती है।",
       "<strong>एजेंट जोड़ें</strong> दबाइए। जो एजेंट पहले से चैनल का जवाब देता है, उसे रहने दीजिए; यह वाला सिर्फ़ पूछे जाने पर मदद करता है।",
-      "एजेंट के <strong>पहुँच</strong> टैब पर टूलों में <strong>client</strong> खोजिए और जाँचिए कि <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> और <strong>Rewrite Client Messages</strong> चालू हैं।"
+      "एजेंट के <strong>उन्नत</strong> → <strong>एक्सेस</strong> के अंतर्गत टूल में <strong>client</strong> खोजिए और जाँचिए कि <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> और <strong>Rewrite Client Messages</strong> चालू हैं।"
     ],
     "after": [
       "टूल और चैनल दो अलग कदम हैं। टूल चालू हों पर एजेंट चैनल पर न हो, तो उसके पास संदेश तैयार करने की कोई जगह नहीं होती।",

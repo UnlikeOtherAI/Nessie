@@ -82,7 +82,8 @@
     ],
     "after": [
       "În listă puteți deschide <strong>Setările facturii</strong>, puteți deschide calendarul de conformitate al afacerii sau alege <strong>Setați ca implicit</strong> ori <strong>Arhivează</strong>. Nu există o modalitate de a edita o afacere salvată pe acest ecran. Prima afacere pe care o adăugați preia înregistrările ținute înainte de ea.",
-      "<strong>Conturile</strong>, <strong>Tranzacțiile</strong>, <strong>Chitanțele</strong>, furnizorii și reconcilierea bancară arată registrele afacerii implicite. Alegerea altei afaceri din prezentarea generală schimbă setările facturilor și vederile de facturi și conformitate, nu registrul de casă. <strong>Setați ca implicit</strong> schimbă ce registru de casă vede întreaga echipă."
+      "Fiecare afacere își ține propriile cărți. Afacerea pe care o alegeți în prezentare este cea ale cărei conturi, tranzacții, chitanțe, furnizori, extrase bancare, rapoarte și registru le vedeți și le modificați. Când echipa are mai multe afaceri, aceste pagini o numesc în partea de sus. Alegerea vă aparține doar dvs. și nu schimbă nimic pentru alții.",
+      "Afacerea implicită este cea pe care o vedeți până alegeți alta. Cheltuielile personalului, salarizarea și înregistrările pregătite de un agent merg întotdeauna în cărțile ei."
     ]
   },
   "phone": {

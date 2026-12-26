@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Ce acoperă regulile țărilor",
     "text": [
-      "Țara emiterii urmează entitatea de afaceri. Nessie are reguli de facturare pentru cele 27 de țări din UE și pentru Regatul Unit. Datele de emitere și de livrare ale unui document trebuie să cadă în 2026 sau 2027, sau în 2026 dacă folosiți unul dintre cele două seturi mai vechi de reguli pentru Regatul Unit sau Cehia, marcate 2026. Când alegeți o țară, un card din <strong>Taxe și reguli</strong> arată moneda ei, cotele standard și reduse de TVA, formatul numărului de TVA, registrul firmelor, cât timp trebuie păstrate evidențele și situația ei de facturare electronică din 2026."
+      "Țara emitentă urmează entitatea afacerii. Nessie are reguli de facturare pentru cele 27 de țări UE și pentru Regatul Unit. Fiecare alegere de sub <strong>Reguli pentru documente</strong> arată datele pe care le acoperă. Data emiterii și data livrării unei facturi trebuie amândouă să se încadreze în ele: 2026 și 2027 pentru regulile UE și Regatul Unit, iar 2026 doar pentru cele două seturi mai vechi de reguli din Regatul Unit și Cehia. Când alegeți o țară, un card din <strong>Taxe și reguli</strong> arată moneda, cotele TVA standard și redusă, formatul numărului de TVA, registrul comerțului, cât timp trebuie păstrate evidențele și dacă se cer facturi electronice.",
+      "Dacă afacerea dvs. încă folosește un set mai vechi de reguli din Regatul Unit sau Cehia, schimbați-l înainte de a factura pentru 2027. Un administrator Finanțe deschide <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Emitent și numerotare</strong> › <strong>Taxe și reguli</strong>, alege regulile mai noi sub <strong>Reguli pentru documente</strong> și apasă <strong>Salvați datele emitentului</strong>. Pregătiți mai întâi toate notele de credit pentru facturile emise sub regulile mai vechi. O notă de credit are nevoie de regulile sub care a fost emisă factura ei, iar acele reguli nu acoperă o notă de credit datată după 31 decembrie 2026."
     ],
     "items": [
-      "Regulile acoperă facturile cu cotă standard, redusă, cu cotă zero și scutite, facturile de la o afacere care nu este înregistrată în scopuri de TVA, taxarea inversă între afaceri din UE, exporturile în afara sferei TVA și conversia locală a TVA-ului la o factură în altă monedă.",
+      "Regulile UE și ale Regatului Unit acoperă facturile standard, reduse și cu cotă zero, facturile de la o afacere neînregistrată în scopuri de TVA, taxarea inversă între afaceri din UE, exporturile în afara sferei TVA și conversia locală a TVA-ului la o factură în altă monedă. Regulile mai vechi din Regatul Unit și Cehia acoperă doar facturile interne la cota standard sau de la o afacere neînregistrată în scopuri de TVA. Livrările scutite nu sunt acoperite.",
       "Opțiunile marcate <strong>(nesuportat)</strong>, cum ar fi contabilitatea de casă, regimul forfetar, regimurile pe marjă, grupurile de TVA, autofacturarea și Irlanda de Nord, nu pot fi folosite pentru emiterea unui document.",
       "Regatul Unit: TVA-ul cu cotă standard cere și o politică datată a momentului fiscal, cu dovezi. Această pagină arată dacă există una înregistrată și nu o poate adăuga. Fără ea, nu puteți emite o factură britanică cu cotă standard.",
       "Cehia: persoanele responsabile de tranzacție și de înregistrarea contabilă declară fiecare o declarație înainte ca un document să poată fi emis.",
-      "Acolo unde o țară cere facturi electronice structurate, cardul o spune. Verificați acest lucru înainte să vă bazați pe un PDF acolo."
+      "Acolo unde o țară cere facturi electronice structurate, cardul o spune, iar Nessie nu poate pregăti factura ca PDF. Pentru facturile interne de la afaceri înregistrate în scopuri de TVA, Nessie aplică aceasta pentru Germania și Slovacia de la 1 ianuarie 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Deschideți nota de credit emisă din <strong>Finanțe</strong> › <strong>Note de credit</strong>. Alegeți <strong>Alocați unei facturi</strong> ca să folosiți creditul sau <strong>Înregistrați o rambursare observată</strong> pentru banii pe care i-ați returnat deja."
     ],
     "after": [
-      "Emiterea unei note de credit, aplicarea ei și returnarea banilor sunt pași separați. Creditul nealocat nu plătește o factură, iar o înregistrare de rambursare nu trimite niciun ban."
+      "Dacă Nessie refuză data unei note de credit, citiți secțiunea de mai sus despre regulile țării. Emiterea unei note de credit, aplicarea ei și returnarea banilor sunt pași separați. Creditul pe care nu l-ați alocat nu plătește o factură, iar o înregistrare de rambursare nu trimite niciun ban."
     ]
   },
   "payments": {

@@ -16,7 +16,7 @@
   "before": {
     "title": "Abans de començar",
     "text": [
-      "Afegeix el compte al <financeCash>llibre de caixa</financeCash>. Per conciliar, importar i connectar un banc cal el rol de <strong>Comptable</strong>; un lector només pot mirar. Si el teu equip té més d’una empresa, aquestes pàgines mostren l’empresa predeterminada."
+      "Afegeix el compte al <financeCash>llibre de caixa</financeCash>. Per fer la conciliació, importar i connectar un banc cal el rol <strong>Comptable</strong>; un lector només pot mirar. Si el teu equip té més d'un negoci, aquestes pàgines mostren el que has triat a la visió general de Finances i el diuen a la part superior."
     ]
   },
   "connect": {

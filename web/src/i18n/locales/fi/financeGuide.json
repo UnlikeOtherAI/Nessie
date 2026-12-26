@@ -82,7 +82,8 @@
     ],
     "after": [
       "Luettelossa voit avata <strong>Laskutuksen asetukset</strong>, avata yrityksen vaatimustenmukaisuuskalenterin tai valita <strong>Aseta oletukseksi</strong> tai <strong>Arkistoi</strong>. Tallennettua yritystä ei voi muokata tällä näytöllä. Ensimmäinen lisäämäsi yritys ottaa haltuunsa sitä ennen säilytetyt tietueet.",
-      "<strong>Tilit</strong>, <strong>Tapahtumat</strong>, <strong>Kuitit</strong>, toimittajat ja pankkitäsmäytys näyttävät oletusyrityksen kirjanpidon. Toisen yrityksen valitseminen yleiskatsauksessa muuttaa laskutuksen asetuksia sekä lasku- ja vaatimustenmukaisuusnäkymiä, ei kassakirjaa. <strong>Aseta oletukseksi</strong> muuttaa sitä, minkä kassakirjan koko tiimi näkee."
+      "Jokainen yritys pitää omat kirjansa. Talouden yleiskatsauksessa valitsemasi yritys on se, jonka tilejä, tapahtumia, kuitteja, toimittajia, pankkitiliotteita, raportteja ja pääkirjaa näet ja muokkaat. Kun tiimissä on useampi yritys, nämä sivut nimeävät sen yläreunassa. Valinta on vain sinun, eikä se muuta mitään muille.",
+      "Oletusyritys on se, jonka näet, kunnes valitset toisen. Henkilöstön kulut, palkanlaskenta ja agentin valmistelemat kirjaukset menevät aina sen kirjoihin."
     ]
   },
   "phone": {

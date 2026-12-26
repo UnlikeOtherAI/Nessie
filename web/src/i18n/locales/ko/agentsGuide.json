@@ -72,7 +72,7 @@
       "<strong>Clients 채널에서 역할 주기</strong> — 채널에서 역할이 있으면 그 채널을 읽고, 초안을 쓰거나 답하는 역할이면 그곳에서 고객에게 답합니다. 채널 관리자가 역할을 줍니다. 역할을 갱신해야 한다고 나오면 채널을 열어 갱신하세요.",
       "<strong>조사를 실행할 수 있게 하기</strong> — 회사와 시장을 조사할 수 있게 합니다. 조직 소유자나 관리자가 조사 서비스 페이지에서 허용합니다. 팀에서 조사가 켜져 있지 않으면 먼저 켜라고 안내합니다.",
       "<strong>팀의 고객 기록 연결하기</strong> — 팀이 고객 기록을 보관할 곳을 고릅니다. 고르기 전까지 표시됩니다.",
-      "<strong>이 에이전트가 고객 기록을 읽게 하기</strong> — 고객 기록을 읽는 도구를 켭니다. 조직 소유자나 관리자가 합니다. 이 행을 누르면 에이전트의 접근 권한에 있는 스위치가 열립니다."
+      "<strong>이 에이전트가 고객 기록을 읽도록 허용</strong> — 고객 기록을 읽는 도구를 켭니다. 조직 소유자나 관리자가 하며, 이 행을 누르면 에이전트의 <strong>고급</strong> → <strong>접근</strong> 아래에 있는 스위치가 열립니다."
     ],
     "rowsAfter": "직접 할 수 없는 행에는 할 수 있는 사람이 표시되고 링크는 없습니다. 모든 행이 끝나면 목록이 한 줄로 바뀝니다. <strong>준비되었습니다.</strong> <strong>프로젝트 대화를 열어 일을 맡기세요.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>지침</strong>은 <strong>정보</strong> 탭에 있으며, 모든 실행이 여기서 시작됩니다. 에이전트의 목적, 작업 방식, 질문해야 할 때를 적으세요. 지침은 에이전트의 <code>AGENTS.md</code> 문서로 저장됩니다. 대화에서 알게 된 선호 사항은 메모리에 저장됩니다. 에이전트가 항상 따를 지침을 바꾸려면 여기에서 편집하세요.",
       "지침은 작업에 필요한 만큼 길어도 됩니다. 에이전트는 항상 지침 전체를 읽습니다. 지침이 길면 <strong>정보</strong>에 그렇게 표시됩니다. 지침이 짧을수록 작업 자체에 쓸 공간이 늘어나기 때문입니다.",
-      "지침 아래의 <strong>추가 옵션</strong>에는 <strong>음성과 말투</strong>가 있습니다. <strong>에이전트가 나에게 말하는 방식</strong> 아래에서 <strong>간결하고 직접적으로</strong>처럼 스타일을 고른 다음 문구를 편집합니다. 작업 방식은 <code>personality.md</code>에 저장됩니다. 통화에서 사용하는 음성은 <strong>모델</strong> 아래에서 설정합니다.",
+      "지침 아래의 <strong>추가 옵션</strong>에는 <strong>음성과 말투</strong>가 있습니다. <strong>에이전트가 말하는 방식</strong> 아래에서 <strong>간결하고 직접적으로</strong> 같은 스타일을 고른 다음 문구를 고치세요. 작업 방식은 <code>personality.md</code>에 저장됩니다. 통화에서 쓰는 음성은 <strong>모델</strong> → <strong>추가 옵션</strong>에서 정합니다.",
       "<strong>고급</strong> → <strong>문서</strong>는 에이전트 자신의 문서 공간입니다. 참고 자료를 넣어 두면 에이전트가 작업할 때 읽습니다. 문서는 에이전트보다 더 좁은 범위로 공유할 수 있습니다.",
       "<strong>소개</strong>에 <strong>필수 안내 복원</strong>이 표시되면 누군가 에이전트에 필요한 파일을 보관 처리한 것입니다. 에이전트를 관리하는 사람이 <strong>필수 파일 복원</strong>을 선택하면 저장된 기록과 함께 복원할 수 있습니다.",
       "<strong>소개</strong> 탭에 새 초안이 표시되면 <strong>초안 열기</strong>를 선택해 검토하세요. <strong>초안 v… 사용</strong> 또는 <strong>현재 버전 유지</strong>를 선택하고 확인하세요. 두 버전 모두 기록에 남습니다. 버전을 선택하려면 에이전트를 편집하고 파일의 모든 버전을 읽을 수 있어야 합니다.",
@@ -246,7 +246,7 @@
       "에이전트의 <strong>정보</strong> 탭을 열고 <strong>모델</strong>로 이동합니다.",
       "<strong>얼마나 유능해야 하나요?</strong> 아래에서 <strong>낮음</strong>부터 <strong>최고</strong>까지 수준을 고르세요. 각 수준에는 실행되는 모델과, 크레딧 몇 개로 대략 몇 번의 답변이나 더 긴 작업을 할 수 있는지가 표시됩니다. 수준이 높을수록 같은 작업에도 비용이 더 듭니다. 고를 수 없는 수준은 회색으로 표시되며 그 이유가 적혀 있습니다. 자세한 내용은 <levelAccess>수준을 고를 수 있는 사람</levelAccess>을 참고하세요.",
       "<strong>생각 시간</strong> 아래에서 <strong>표준</strong>을 그대로 두거나, 더 빠른 답변을 원하면 <strong>빠름</strong>, 더 신중한 답변을 원하면 <strong>깊게</strong>를 고르세요. 자세한 내용은 <thinking>생각 시간</thinking>을 참고하세요.",
-      "<strong>추가 옵션</strong>을 열어 <strong>Working context</strong>와 통화 <strong>음성</strong>을 설정합니다. 본인이 가진 모델 중 하나를 사용하면 그 모델이 얼마나 깊이 생각할지 정하는 <strong>생각 시간</strong>도 표시됩니다."
+      "<strong>추가 옵션</strong>을 열어 <strong>Working context</strong>와 통화 <strong>음성</strong>을 설정하세요. 직접 가진 모델 중 하나를 쓰면 <strong>추론 강도</strong>도 보이며, 이는 그 모델이 얼마나 열심히 생각할지 정합니다."
     ],
     "notes": [
       "모델 이름이 아니라 수준으로 고릅니다. Nessie를 운영하는 사람들이 각 수준 뒤의 모델과 생각하는 강도를 정합니다. 그것이 바뀌면 에이전트는 다음 실행부터 새 모델을 사용합니다.",
@@ -270,7 +270,7 @@
         "표준과 깊게가 각 수준에서 무엇을 뜻하는지는 Nessie를 운영하는 사람들이 정합니다. 여러분의 선택은 에이전트를 다른 수준으로 옮겨도 같은 의미를 유지합니다.",
         "수준이 에이전트의 선택을 더 이상 제공하지 않으면 에이전트는 표준을 사용하고, 모델 항목에 그렇게 표시됩니다.",
         "빠름이나 깊게는 에이전트의 <strong>정보</strong> 탭과 채널의 에이전트 서랍에서 수준 옆에 표시됩니다(예: <strong>높음 · 깊게 생각</strong>). 표준은 아무것도 덧붙이지 않습니다.",
-        "본인 모델 중 하나에서는 수준의 <strong>생각 시간</strong> 선택지가 대체됩니다. <strong>추가 옵션</strong>에는 공급업체 자체 척도의 <strong>생각 시간</strong>이 <strong>끔</strong>부터 <strong>Ultra</strong>까지 표시됩니다."
+        "직접 가진 모델의 경우 레벨의 <strong>생각 시간</strong> 선택지는 대신 바뀝니다. <strong>추가 옵션</strong>에 제공자 고유 척도의 <strong>추론 강도</strong>가 나타나며, <strong>끔</strong>부터 <strong>Ultra</strong>까지 있습니다."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "휴대폰 앱의 에이전트",
     "text": [
-      "iPhone, iPad, Android 앱에는 에이전트를 위한 별도 화면이 있습니다. 하단 바 또는 <strong>더 보기</strong> 아래에서 <strong>관리</strong>를 열고 <strong>에이전트</strong>를 누르세요."
+      "iPhone, iPad, Android 앱은 아직 출시되지 않았습니다. 테스트 빌드를 받은 사람만 사용할 수 있습니다. 이 앱에는 에이전트용 별도 화면이 있습니다. 아래 막대 또는 <strong>더 보기</strong> 아래의 <strong>관리</strong>를 연 다음 <strong>에이전트</strong>를 여세요."
     ],
     "items": [
       "<strong>내 것</strong>, <strong>공유</strong>, <strong>기본 제공</strong> 칩을 사용하고, 하나를 추가하려면 <strong>새 에이전트</strong>를 누릅니다. <strong>에이전트 스토어</strong>는 <strong>에이전트</strong> 옆의 탭입니다.",

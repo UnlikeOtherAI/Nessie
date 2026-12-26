@@ -44,7 +44,7 @@
     "heading": "Què decideixes en connectar",
     "intro": "Al navegador, trieu l’equip pel nom de l’organització i la imatge o les inicials de l’equip. A <strong>Connecta un programa</strong>, comprova el compte, l'equip i l'adreça de retorn. Continua només si acabes d'iniciar la connexió en aquesta aplicació.",
     "items": [
-      "<strong>Què pot fer.</strong> Si l’aplicació no demana permisos d’aprovació, <strong>Tots els permisos demanats</strong> està marcat. Desmarca’l per triar els permisos un a un, començant per una llista buida. Si l’aplicació també demana permisos d’aprovació, aquesta casella no es mostra: cada permís apareix a la llista, amb els d’aprovació desmarcats i la resta marcats. <strong>Marca-ho tot</strong> i <strong>Desmarca-ho tot</strong> canvien tots els permisos excepte els d’aprovació. Publicar un document mai no és un permís: l’aplicació només pot demanar-ho, i tu aproves cada cas.",
+      "<strong>Què pot fer.</strong> Si l'aplicació no demana permisos d'aprovació, <strong>Tots els permisos demanats</strong> està marcat. Desmarca'l per triar els permisos un per un, començant per una llista buida. Si l'aplicació també demana permisos d'aprovació, aquesta casella no es mostra: cada permís apareix a la llista, amb els d'aprovació desmarcats i la resta marcada. <strong>Marca-ho tot</strong> i <strong>Esborra-ho tot</strong> canvien tots els permisos excepte els d'aprovació. Publicar un document no és un permís propi: l'aplicació ho demana, i la sol·licitud necessita una aprovació. Tu la dones, tret que hagis marcat <strong>Decidir les aprovacions per a tu</strong>, que permet que l'aplicació aprovi les sol·licituds ella mateixa, també les seves.",
       "<strong>Quins equips.</strong> Per a les connexions que ofereixen una opció, comença pel teu equip actual o selecciona <strong>Tots els meus equips</strong>. Això inclou els equips als quals t'incorporis més endavant. L'aplicació funciona en un equip cada vegada i s'apliquen les regles de cada equip."
     ],
     "lifetime": "Una connexió dura fins que la revoquis, o fins que l'aplicació passi 90 dies sense usar-la. Cada vegada que l'aplicació l'usa, els 90 dies tornen a començar."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Veure i desconnectar el que has connectat",
-    "body": "Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong> i selecciona el programa per revisar-ne els permisos i els equips. Selecciona <strong>Revoca</strong> per finalitzar-ne l'accés. Els propietaris i administradors de l'organització poden administrar les connexions de l'organització a <strong>Administració › Seguretat › Nessie MCP</strong>."
+    "body": "Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong> i selecciona el programa per revisar els seus permisos i equips. Selecciona <strong>Revoca</strong> i confirma per acabar el seu accés. Els propietaris i administradors de l'organització poden gestionar les connexions de l'organització a <strong>Admin › Seguretat › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Si alguna cosa va malament",

@@ -92,7 +92,7 @@
       "Keď Nessie oznámi <strong>Počítač pripojený</strong>, zvoľte <strong>Pokračovať</strong> a rozhodnite, kto ho môže ďalej používať."
     ],
     "after": [
-      "Počítač pripojený týmto spôsobom funguje, iba kým beží Nessie Desktop. Po zatvorení a znovuotvorení aplikácie otvorte počítač v <strong>Počítače</strong>, zvoľte <strong>Spustiť alebo zastaviť Nessie Computer na tomto zariadení</strong> a potom <strong>Spustiť počítač</strong>.",
+      "Počítač pripojený takto funguje iba vtedy, keď beží Nessie Desktop. Keď aplikáciu znovu otvoríte, pripojí sa sama, ak ste ju nezastavili. Ak počítač stále ukazuje ako offline, vaša verzia môže byť staršia: otvorte počítač v <strong>Počítače</strong>, vyberte <strong>Spustiť alebo zastaviť Nessie Computer na tomto zariadení</strong> a potom <strong>Spustiť počítač</strong>.",
       "Pre počítač, ktorý má zostať dostupný, alebo ak chcete povoliť programy a ďalšie priečinky, nainštalujte <setup>Nessie Computer</setup> a pripojte ten."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Udržujte to aktuálne",
     "text": [
       "Zmeny samotnej Nessie sa do aplikácie dostanú rovnako ako do prehliadača: keď sa aplikácia znovu načíta.",
-      "Aplikácia má aj vlastné verzie. Keď nájde novšiu, opýta sa <strong>Aktualizovať Nessie?</strong> Zvoľte <strong>Aktualizovať teraz</strong>, <strong>Pripomenúť zajtra</strong> alebo <strong>Preskočiť túto verziu</strong>. Aktualizácia aplikáciu reštartuje.",
-      "Najnovšiu verziu môžete stiahnuť aj zo <download>stránky na stiahnutie</download> a nainštalovať ju nad tú, ktorú máte. Aplikácia nainštalovaná zo súboru MSI sa sama neaktualizuje."
+      "Aplikácia má aj vlastné verzie a zatiaľ ich sama neinštaluje. Stiahnite si najnovšiu verziu zo <download>stránky na stiahnutie</download> a nainštalujte ju cez tú, ktorú máte. Pripojený počítač zostane pripojený.",
+      "Ak sa zobrazí okno <strong>Aktualizovať Nessie?</strong>, vyberte <strong>Aktualizovať teraz</strong>, <strong>Pripomenúť zajtra</strong> alebo <strong>Preskočiť túto verziu</strong>. Aktualizácia aplikáciu reštartuje."
     ]
   },
   "deploy": {

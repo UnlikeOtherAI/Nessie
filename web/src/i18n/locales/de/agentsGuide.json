@@ -72,7 +72,7 @@
       "<strong>Geben Sie ihm eine Rolle in einem Kunden-Kanal</strong> – mit einer Rolle auf einem Kanal liest er diesen Kanal, und mit einer Rolle, die entwirft oder antwortet, antwortet er dort Kunden. Ein Verwalter des Kanals vergibt die Rolle. Wenn die Zeile sagt, dass die Rolle erneuert werden muss, öffnen Sie den Kanal und erneuern Sie sie.",
       "<strong>Erlauben Sie ihm Recherchen</strong> – erlaubt ihm, Unternehmen und Märkte zu recherchieren. Ein Organisationsinhaber oder Administrator erlaubt das auf der Seite des Recherchedienstes. Ist die Recherche für das Team nicht eingeschaltet, sagt die Zeile, dass Sie sie zuerst einschalten müssen.",
       "<strong>Verbinden Sie die Kundendatensätze Ihres Teams</strong> – das Team wählt, wo seine Kundendatensätze gespeichert werden. Wird angezeigt, bis diese Wahl getroffen ist.",
-      "<strong>Erlauben Sie diesem Agenten, Kundendatensätze zu lesen</strong> – schaltet das Werkzeug ein, das Kundendatensätze liest. Das tun ein Organisationsinhaber oder Administrator; die Zeile öffnet den Schalter unter „Zugriff“ des Agenten."
+      "<strong>Erlauben Sie diesem Agenten, Kundendatensätze zu lesen</strong> – schaltet das Werkzeug ein, das Kundendatensätze liest. Ein Organisationsinhaber oder Admin tut das; die Zeile öffnet den Schalter unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten."
     ],
     "rowsAfter": "Eine Zeile, die Sie nicht selbst erledigen können, sagt, wer es kann, und hat keinen Link. Sind alle Zeilen erledigt, ersetzt eine einzige Zeile die Liste: <strong>Bereit.</strong> <strong>Öffnen Sie seine Projektunterhaltung, um ihm Arbeit zu geben.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Anweisungen</strong> auf dem Tab <strong>Info</strong> sind der Ausgangspunkt jedes Laufs. Sagen Sie, wofür der Agent da ist, wie er arbeiten soll und wann er nachfragen soll. Sie werden als das Dokument <code>AGENTS.md</code> des Agenten gespeichert. Vorlieben, die der Agent im Gespräch kennenlernt, bleiben im Gedächtnis. Seine dauerhaften Anweisungen ändern Sie hier.",
       "Anweisungen dürfen so lang sein, wie die Arbeit es verlangt: Der Agent liest sie immer vollständig. Sind sie lang, weist <strong>Info</strong> darauf hin, denn kürzere Anweisungen lassen mehr Raum für die eigentliche Arbeit.",
-      "<strong>Weitere Optionen</strong> unter den Anweisungen enthält <strong>Stimme und Ausdruck</strong>: Unter <strong>So spricht der Agent mit dir</strong> wählen Sie einen Stil wie <strong>Kurz und direkt</strong> und bearbeiten dann den Wortlaut. Sein Arbeitsstil wird in <code>personality.md</code> gespeichert. Die Stimme, die er bei Anrufen nutzt, legen Sie unter <strong>Modell</strong> fest.",
+      "<strong>Weitere Optionen</strong> unter den Anweisungen enthält <strong>Stimme und Ausdruck</strong>: Wählen Sie unter <strong>So spricht der Agent mit dir</strong> einen Stil wie <strong>Kurz und direkt</strong> und bearbeiten Sie danach den Wortlaut. Sein Arbeitsstil wird in <code>personality.md</code> gespeichert. Die Stimme für Anrufe stellen Sie unter <strong>Modell</strong> → <strong>Weitere Optionen</strong> ein.",
       "<strong>Erweitert</strong> → <strong>Dokumente</strong> ist der eigene Dokumentenbereich des Agenten. Legen Sie dort Referenzmaterial ab; er liest es, wenn er arbeitet. Ein Dokument lässt sich enger teilen als der Agent selbst.",
       "Wenn unter <strong>Über</strong> die Option <strong>Erforderliche Anweisungen wiederherstellen</strong> angezeigt wird, hat jemand eine benötigte Datei archiviert. Die verwaltende Person kann <strong>Erforderliche Datei wiederherstellen</strong> wählen, um sie mitsamt dem gespeicherten Verlauf wiederherzustellen.",
       "Wenn im Tab <strong>Über</strong> ein neuerer Entwurf vorliegt, prüfen Sie ihn mit <strong>Entwurf öffnen</strong>. Wählen Sie <strong>Entwurf v… verwenden</strong> oder <strong>Aktuelle Version behalten</strong> und bestätigen Sie Ihre Wahl. Beide Versionen bleiben im Verlauf. Um eine Version auszuwählen, müssen Sie den Agenten bearbeiten und alle Versionen der Datei lesen dürfen.",
@@ -246,7 +246,7 @@
       "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
       "Wählen Sie unter <strong>Wie leistungsstark soll er sein?</strong> eine Stufe, von <strong>Niedrig</strong> bis <strong>Ultra</strong>. Jede zeigt das Modell, auf dem sie läuft, und ungefähr, wie viele Antworten oder längere Aufgaben eine Anzahl Credits erlaubt; eine höhere Stufe kostet für dieselbe Arbeit mehr. Eine Stufe, die Sie nicht wählen dürfen, ist ausgegraut und zeigt den Grund; siehe <levelAccess>Wer eine Stufe wählen kann</levelAccess>.",
       "Behalten Sie unter <strong>Denken</strong> die Einstellung <strong>Standard</strong>, oder wählen Sie <strong>Schnell</strong> für schnellere Antworten oder <strong>Gründlich</strong> für sorgfältigere; siehe <thinking>Denken</thinking>.",
-      "Öffnen Sie <strong>Weitere Optionen</strong>, um den <strong>Arbeitskontext</strong> und die <strong>Stimme</strong> für Anrufe festzulegen. Bei einem eigenen Modell zeigt es außerdem <strong>Denken</strong>, das festlegt, wie stark dieses Modell nachdenkt."
+      "Öffnen Sie <strong>Weitere Optionen</strong>, um den <strong>Arbeitskontext</strong> und die <strong>Stimme</strong> für Anrufe einzustellen. Bei einem eigenen Modell zeigt sie außerdem den <strong>Denkaufwand</strong>, der festlegt, wie stark dieses Modell nachdenkt."
     ],
     "notes": [
       "Sie wählen eine Stufe, nie ein Modell beim Namen. Die Betreiber von Nessie wählen das Modell hinter jeder Stufe und wie gründlich es denkt. Wenn sie es ändern, nutzt Ihr Agent ab dem nächsten Lauf das neue Modell.",
@@ -270,7 +270,7 @@
         "Die Betreiber von Nessie legen fest, was Standard und Gründlich auf jeder Stufe bedeuten. Ihre Wahl behält ihre Bedeutung, wenn Sie den Agenten auf eine andere Stufe verschieben.",
         "Bietet eine Stufe die Wahl des Agenten nicht mehr an, nutzt der Agent Standard, und sein Modellfeld sagt das.",
         "Schnell oder Gründlich steht neben der Stufe auf dem Tab <strong>Info</strong> des Agenten und im Agentenpanel eines Kanals, zum Beispiel <strong>Hoch · Gründliches Denken</strong>. Standard fügt nichts hinzu.",
-        "Bei einem eigenen Modell werden die Auswahlmöglichkeiten <strong>Denken</strong> der Stufe ersetzt: <strong>Weitere Optionen</strong> zeigt <strong>Denken</strong> auf der eigenen Skala des Anbieters, von <strong>Aus</strong> bis <strong>Ultra</strong>."
+        "Bei einem eigenen Modell werden die Stufen für <strong>Denken</strong> ersetzt: <strong>Weitere Optionen</strong> zeigt den <strong>Denkaufwand</strong> auf der Skala des Anbieters, von <strong>Aus</strong> bis <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenten in den Telefon-Apps",
     "text": [
-      "Die Apps für iPhone, iPad und Android haben eigene Bildschirme für Agenten. Öffnen Sie <strong>Admin</strong> in der unteren Leiste oder unter <strong>Mehr</strong> und dann <strong>Agenten</strong>."
+      "Die Apps für iPhone, iPad und Android sind noch nicht veröffentlicht: Nur Personen mit einem Testbuild haben sie. Sie haben eigene Bildschirme für Agenten. Öffnen Sie <strong>Admin</strong> in der unteren Leiste oder unter <strong>Mehr</strong>, dann <strong>Agenten</strong>."
     ],
     "items": [
       "Nutzen Sie die Chips <strong>Meine</strong>, <strong>Geteilt</strong> und <strong>Integriert</strong>, und mit <strong>Neuer Agent</strong> legen Sie einen an. Der <strong>Agenten-Store</strong> ist ein Reiter neben <strong>Agenten</strong>.",

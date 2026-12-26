@@ -9,7 +9,7 @@
     "items": [
       "组织的<strong>所有者</strong>或<strong>管理员</strong>管理组织及其团队。两者拥有相同的管理权限。只有所有者可以移交所有权。",
       "某个团队的所有者或管理员管理该团队的人员：其成员、访客和受监督的成员。参见<people>人员与登录</people>。",
-      "<strong>计费管理员</strong>可以查看组织共享的积分余额并进行付款。参见<billing>计费</billing>。"
+      "Nessie 中显示<strong>计费管理员</strong>的地方，指的是组织所有者或管理员。只有他们可以查看共享的额度余额并付款。参见<billing>计费</billing>。"
     ]
   },
   "where": {

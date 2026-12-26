@@ -127,7 +127,7 @@
       "Otvorite <strong>Administracija</strong> › <strong>Clients</strong> i kanal e-pošte ili telefonski broj s kojeg će poruke odlaziti.",
       "Pod <strong>Agenti</strong> pritisnite <strong>Odaberi agenta</strong> i odaberite ga. Na kanalu e-pošte odaberite <strong>Na zahtjev</strong>: „Čita i priprema nacrte na zahtjev. Pregledajte e-poruku i sami pritisnite Pošalji.” Na drugim kanalima ista uloga zove se <strong>Pomaže na zahtjev</strong>.",
       "Pritisnite <strong>Dodaj agenta</strong>. Zadržite svakog agenta koji već odgovara na kanal; ovaj samo pomaže na zahtjev.",
-      "Na kartici <strong>Pristup</strong> agenta potražite <strong>client</strong> i provjerite jesu li <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> uključeni."
+      "Pod agentovim <strong>Napredno</strong> → <strong>Pristup</strong> među alatima potražite <strong>client</strong> i provjerite jesu li uključeni <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Alati i kanal su dva zasebna koraka. S uključenim alatima, ali bez agenta na kanalu, nema odakle pripremati poruke.",

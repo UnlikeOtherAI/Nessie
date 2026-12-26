@@ -69,7 +69,7 @@
       "Renseignez le <strong>Nom</strong>, <strong>À quoi il sert</strong> et <strong>Rédigé en premier en</strong>, puis appuyez sur <strong>Créer le modèle</strong>.",
       "Rédigez la formulation pour chaque canal. Un SMS peut compter jusqu’à 1 600 caractères ; un e-mail comporte un objet et un message.",
       "Appuyez sur <strong>Ajouter une langue</strong>, ou utilisez <strong>Traduire…</strong> sur la première langue, pour ajouter les autres.",
-      "Un texte WhatsApp a <strong>Soumettre pour validation</strong> dans son menu. Cela ne fonctionne pas avec un numéro WhatsApp connecté sous <channels>Canaux clients</channels>."
+      "Un texte WhatsApp sert aux réponses. Un numéro WhatsApp connecté sous <channels>Canaux clients</channels> ne peut pas soumettre de modèles pour approbation."
     ],
     "after": [
       "Un modèle peut aussi être inséré dans une réponse de la boîte de réception avec <strong>Insérer un modèle</strong>."

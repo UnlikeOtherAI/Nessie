@@ -77,7 +77,7 @@
       "steps": [
         "Nyissa meg a Dokumentumokat, és válassza az <strong>Új</strong> → <strong>Tér…</strong> lehetőséget, vagy nyomja meg a <strong>Terek</strong> melletti <strong>+</strong> gombot a fában.",
         "Adjon neki <strong>Nevet</strong>.",
-        "Válassza ki a <strong>Láthatóságát</strong>. A <strong>Szervezet</strong> a csapat mindenki számára nyitja meg, a <strong>Projekt</strong> pedig egy projekt minden tagjának. A <strong>Privát</strong>, a <strong>Csapat</strong> és a <strong>Csatorna</strong> terek csak azok számára nyitottak, akiket Ön hozzáad, akár emberek, akár ügynökök.",
+        "Válassza ki a <strong>Láthatóságát</strong>. A <strong>Szervezet</strong> mindenki számára megnyitja a csapatban, a <strong>Projekt</strong> pedig egy projekt minden tagja számára. A <strong>Privát</strong> és a <strong>Csatornát</strong> típusú terek csak Önnek és az Ön által hozzáadott személyeknek és ügynököknek nyíltak meg. A <strong>Csapat</strong> típusú tér azoknak az ügynököknek is megnyílik, amelyek a csapat csatornáiban dolgoznak.",
         "Jelölje be azokat az <strong>Ügynököket</strong>, amelyek olvashatnak és írhatnak benne.",
         "Nyomja meg a <strong>Tér létrehozása</strong> gombot."
       ]
@@ -533,7 +533,7 @@
         "Egy ügynök minden alkalommal átnézheti egy projekt dokumentumait, amikor valaki elmenti őket — szerződést ellenőrizve, összefoglalót frissítve, vagy egy csatornának megmondva, mi változott."
       ],
       "steps": [
-        "Egy projekt Dokumentumai részben, vagy egy olyan térben, amelyet a szervezet minden tagja láthat, kattintson jobb gombbal egy mappára, dokumentumra vagy fájlra, és válassza a <strong>Szóljon egy ügynöknek, ha ez változik…</strong> lehetőséget.",
+        "A projekt Dokumentumaiban, vagy olyan térben, amelyet a csapat minden tagja láthat, kattintson jobb gombbal egy mappára, dokumentumra vagy fájlra, és válassza a <strong>Szóljon egy ügynöknek, ha ez változik…</strong> lehetőséget.",
         "Válassza ki az ügynököt és azt a csatornát, ahová jelent.",
         "Válassza ki, mi ébreszti fel: dokumentumok, fájlok vagy mindkettő, a <strong>Minden mentésnél</strong>, vagy csak a <strong>Közzétételnél</strong>.",
         "Állítsa be a <strong>Csendes időszakot</strong>: mennyit vár az ügynök az első mentés után, hogy a szerkesztések egy átnézésbe kerüljenek.",

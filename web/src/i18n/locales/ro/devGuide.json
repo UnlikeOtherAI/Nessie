@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev în aplicațiile pentru telefon",
-    "intro": "În aplicațiile de telefon, deschideți <strong>Mai multe</strong> și alegeți <strong>Dev</strong>. Se deschide la meniul lui (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> și <strong>Preferințe modele</strong>, apoi tickete care necesită atenția dvs. și tickete în lucru), iar puteți trage în jos pe orice ecran ca să-l reîncărcați.",
+    "intro": "Aplicațiile pentru iPhone, iPad și Android nu sunt încă disponibile: doar persoanele cărora li s-a dat o versiune de test le au. În ele, deschideți <strong>Mai multe</strong> și alegeți <strong>Dev</strong>. Se deschide la meniul său (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> și <strong>Preferințe modele</strong>, apoi tichetele care necesită atenția dvs. și tichetele în lucru), iar pe orice ecran puteți trage în jos ca să-l citiți din nou.",
     "items": [
       "<strong>Work</strong>: comutați între <strong>In progress</strong> (În lucru) și <strong>Done</strong> (Finalizate) și deschideți un tichet.",
       "Un tichet: citiți etapa lui, sesiunile lui de programare și <strong>What happened</strong> (Ce s-a întâmplat), apoi alegeți platforma sau mașina la <strong>Where it runs</strong> (Unde rulează). Când o sesiune vă așteaptă, apăsați <strong>Answer in T3 Code</strong> (Răspunde în T3 Code).",

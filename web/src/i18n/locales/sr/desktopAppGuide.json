@@ -92,7 +92,7 @@
       "Kad Nessie kaže <strong>Računalo povezano</strong>, izaberite <strong>Nastavi</strong> i odlučite ko još može da ga koristi."
     ],
     "after": [
-      "Računar povezan na ovaj način radi samo dok je Nessie Desktop pokrenut. Posle zatvaranja i ponovnog otvaranja aplikacije otvorite računar u <strong>Računari</strong>, izaberite <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>, pa <strong>Pokreni računar</strong>.",
+      "Računar povezan na ovaj način radi samo dok je Nessie Desktop pokrenut. Kada ponovo otvorite aplikaciju, sam se ponovo povezuje, osim ako ste je zaustavili. Ako računar i dalje prikazuje da je van mreže, vaša verzija može biti starija: otvorite računar u <strong>Računari</strong>, izaberite <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>, pa <strong>Pokreni računar</strong>.",
       "Za računar koji treba da ostane dostupan, ili da dozvolite programe i još fascikli, instalirajte <setup>Nessie Computer</setup> i povežite njega."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Držite ga ažurnim",
     "text": [
       "Izmene u samom Nessie-ju stižu do aplikacije na isti način kao do pregledača: kad se aplikacija ponovo učita.",
-      "Aplikacija ima i sopstvene verzije. Kad pronađe noviju, pita <strong>Ažurirati Nessie?</strong> Izaberite <strong>Ažuriraj sada</strong>, <strong>Podseti me sutra</strong> ili <strong>Preskoči ovu verziju</strong>. Ažuriranje ponovo pokreće aplikaciju.",
-      "Najnoviju verziju možete preuzeti i sa <download>stranice za preuzimanje</download> i instalirati je preko postojeće. Aplikacija instalirana iz MSI datoteke ne ažurira se sama."
+      "Aplikacija ima i sopstvene verzije i još ih sama ne instalira. Preuzmite najnoviju verziju sa <download>stranice za preuzimanje</download> i instalirajte je preko postojeće. Povezani računar ostaje povezan.",
+      "Ako prozor pita <strong>Ažurirati Nessie?</strong>, izaberite <strong>Ažuriraj sada</strong>, <strong>Podseti me sutra</strong> ili <strong>Preskoči ovu verziju</strong>. Ažuriranje ponovo pokreće aplikaciju."
     ]
   },
   "deploy": {

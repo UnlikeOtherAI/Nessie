@@ -53,7 +53,7 @@
       },
       {
         "term": "Agentenschritt",
-        "meaning": "Ein Agent erledigt einen Teil der Arbeit. Wählen Sie den Agenten und den <strong>Kanal</strong>, schreiben Sie die <strong>Anweisung</strong> und, falls gewünscht, einen <strong>Betreff (optional)</strong>, einen kurzen Namen für die Aufgabe. Der Betreff startet keinen neuen Thread: Der Agent antwortet im Kanal."
+        "meaning": "Ein Agent erledigt einen Arbeitsschritt. Wählen Sie den Agenten und den <strong>Kanal</strong>, schreiben Sie die <strong>Anweisung</strong> und, falls gewünscht, einen <strong>Aufgabenname (optional)</strong>, einen kurzen Namen für den Auftrag. Der Name startet keinen neuen Thread: Der Agent antwortet im Kanal."
       },
       {
         "term": "Websuche und Web-Abruf",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Nachricht senden",
-        "meaning": "Veröffentlicht eine feste Nachricht, ohne einen Agenten laufen zu lassen. Der Schritt hat noch keine eigenen Felder: Fügen Sie unter <strong>Erweitertes JSON</strong> <code>body</code> und <code>channelId</code> hinzu. Die ID des Kanals ist der letzte Teil seiner Adresse."
+        "meaning": "Postet eine feste Nachricht, ohne einen Agenten laufen zu lassen. Wählen Sie den <strong>Kanal</strong> und schreiben Sie die <strong>Nachricht</strong>. Ein gestarteter Lauf postet als Sie, deshalb müssen Sie Mitglied dieses Kanals sein."
       },
       {
         "term": "Umformen",
@@ -183,7 +183,7 @@
     "items": [
       "Workflows gehören zu dem Team, das Sie gewählt haben.",
       "Agentenschritte in einem Lauf, den eine Person gestartet hat, verwenden die Berechtigungen dieser Person.",
-      "Für Arbeit an einer Liste vieler Datensätze, einen nach dem anderen, verwenden Sie <taskSets>Stapelaufgaben</taskSets>."
+      "Für Arbeit an einer Liste vieler Datensätze, einen nach dem anderen, verwenden Sie <taskSets>Stapelaufträge</taskSets>."
     ]
   }
 }

@@ -100,7 +100,7 @@
       "Abre <strong>Seguridad</strong> → <strong>Nessie MCP</strong>.",
       "Lee <strong>Programas conectados como tú</strong>: cada programa, si está <strong>Activa</strong>, <strong>Caducada</strong> o <strong>Revocado</strong>, y cuándo caduca.",
       "Pulsa un programa para ver qué puede hacer, a qué equipos y buzones puede acceder y cuándo se usó por última vez.",
-      "Para terminar su acceso, pulsa <strong>Revocar</strong>."
+      "Para terminar su acceso, pulsa <strong>Revocar</strong> y confirma."
     ],
     "after": [
       "El acceso dura hasta la fecha indicada, o hasta que se revoque o pasen 90 días sin usarlo.",

@@ -12,7 +12,7 @@
       "Ziņojuma izvēlnē kopējiet saiti, lai atvērtu ziņojumu attiecīgās komandas sarunā, vai atzīmējiet to sev kā nelasītu.",
       "Atveriet <strong>Iesūtni</strong> sadaļas <strong>Kanāli</strong> augšā, lai redzētu nelasīto pa projektiem, <strong>Tiešajiem</strong> un <strong>Koplietotajiem</strong>. Pieskarieties ziņai, lai atvērtu to sarunā. Skaitās tikai kanāli, kuros esat. Katru reizi pievienojoties kanālam, skaitītājs sākas no nulles.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
-      "Tālruņa lietotnēs atveriet <strong>Kanāli</strong> un pieskarieties peldošajai <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong> vai <strong>Kanālu</strong>. <strong>Projekts</strong>, <strong>Aģents</strong> un <strong>Uzdevums</strong> parādās, ja drīkstat tos izveidot.",
+      "Tālruņa lietotnēs atveriet <strong>Kanāli</strong> un pieskarieties peldošajai pogai <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong> vai <strong>Kanālu</strong>. <strong>Projekts</strong>, <strong>Vietne</strong>, <strong>Aģents</strong> un <strong>Uzdevums</strong> parādās, ja drīkstat tos izveidot.",
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
@@ -20,7 +20,7 @@
       "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
       "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu.",
       "Lai piezvanītu aģentam, atlasītajā komandā atveriet sarunu ar to un nospiediet zvanīšanas pogu. Lai saglabātu sarunas atšifrējumu, jums ir vajadzīga atļauja rakstīt šajā sarunā.",
-      "Izlasē redzamas personas, aģenti un telpas, kurām jums ir piekļuve atlasītajā komandā.",
+      "<strong>Atzīmēts</strong> rāda cilvēkus, aģentus un telpas, kam varat piekļūt izvēlētajā komandā.",
       "Kanālu sarakstā atveriet izvēlni blakus projekta nosaukumam un izvēlieties projekta iestatījumus."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Atveriet publisku kanālu un izvēlieties pievienoties. Privātu kanālu atrodiet meklēšanā un pieprasiet piekļuvi. Piekļuvi var piešķirt jebkurš kanāla dalībnieks. Sarunā redzams, kurš pieprasīja piekļuvi un kurš to piešķīra.",
+    "access": "Atveriet publisku kanālu un izvēlieties Pievienoties. Aizsargātam kanālam atrodiet to meklēšanā un izvēlieties Pieprasīt piekļuvi. Piekļuvi var piešķirt jebkurš kanāla dalībnieks. Saruna ieraksta, kas pieprasīja piekļuvi un kas to piešķīra.",
     "title": "Aģenti kanālā",
     "items": [
       "Ja kanāls izskatās tukšs, atveriet tajā <strong>Nelasītie ziņojumi</strong>, lai atrastu sarunas ar nelasītiem ziņojumiem.",
@@ -98,7 +98,7 @@
       "Tur uzrakstīts e-pasts tiek nosūtīts tikai pēc tam, kad cilvēks to apstiprina.",
       "No turienes tas neizmanto komandas pārlūkprogrammu.",
       "Vienreizējs atgādinājums, ko tas tur iestata, atgriežas tajā sarunā. Grafiks, kas atkārtojas, saņem savu sarunu sadaļā <strong>Notiekošie</strong>.",
-      "Privātā kanālā vai grupas sarunā aģents tāpat strādā ikvienam, kurš lūdz: izmanto to, ko šis cilvēks var izlasīt, arī to, ko tur rakstījuši citi. Izņēmums ir izpēte: tā sākas tikai no tā, ko pats lūdzējs ir uzrakstījis."
+      "Aizsargātā kanālā vai grupas sarunā aģents strādā vienādi ikvienam, kas jautā: tas izmanto to, ko šī persona var lasīt, tostarp to, ko citi tur rakstījuši. Izpēte ir izņēmums: tā sākas tikai no tā, ko jautājošā persona pati uzrakstījusi."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Dažas kartītes piedāvā vairāk nekā vienu atbildi. Piemēram, Aģentu dizainera priekšlikumam ir <strong>Pieņemt</strong>, <strong>Rediģēt</strong> un <strong>Noraidīt</strong>.",
       "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
       "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
-      "Nessie nav atsevišķa apstiprinājumu saraksta. Tie atrodas sarunā, no kuras tie nākuši. Kartīte par e-pastu no aģenta adreses aizveras, tiklīdz atbildat, un audita žurnālā paliek lēmums. Savienota programma var uzskaitīt un izlemt tos, kas gaida jūs, ja to atļāvāt; skatiet <connect>Savienojiet lietotni</connect>.",
+      "Nessie nav atsevišķa apstiprinājumu saraksta. Tie atrodas sarunā, no kuras radušies. Kad atbildat, kartīte paliek un norāda, kas izlemts. Tīmekļa versijā e-pasta kartītē ir norādīts arī, kurš lēma un kad. Auditācijas žurnālā ir saglabāts arī lēmums. Savienota programma var uzskaitīt un izlemt tos, kas gaida jūsu lēmumu, ja to atļāvāt; skatiet <connect>Savienot lietotni</connect>.",
       "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar vadīklām uz pašas kartītes. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes.",
       "Lapu vai uzdevumu sarakstu var atvērt no publicēšanas kartītes arī pēc lēmuma pieņemšanas."
     ],

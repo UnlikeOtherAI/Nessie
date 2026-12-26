@@ -9,7 +9,7 @@
     "items": [
       "Un <strong>Owner</strong> ou un <strong>Admin</strong> de l’organisation gère l’organisation et ses équipes. Les deux ont les mêmes droits de gestion. Seul le propriétaire peut transmettre la propriété.",
       "Un propriétaire ou administrateur d’une équipe gère les personnes de cette équipe : ses membres, ses invités et ses membres supervisés. Voir <people>Personnes et connexion</people>.",
-      "Un <strong>gestionnaire de facturation</strong> peut voir le solde de crédits partagé de l’organisation et effectuer des paiements. Voir <billing>Facturation</billing>."
+      "Lorsque Nessie indique <strong>gestionnaire de facturation</strong>, il s’agit d’un propriétaire ou d’un administrateur de l’organisation. Eux seuls peuvent voir le solde de crédit partagé et effectuer des paiements. Voir <billing>Facturation</billing>."
     ]
   },
   "where": {

@@ -37,14 +37,14 @@
     ],
     "steps": [
       "<strong>New project</strong> चुनें। नई प्रोजेक्ट विंडो <strong>Where is the code?</strong> पर खुलती है।",
-      "<strong>Another Git server</strong> चुना रहने दें। यह उस किसी भी रिपॉज़िटरी के साथ काम करता है जिस तक पते और टोकन से पहुँचा जा सकता है, GitHub और GitLab के रिपॉज़िटरी सहित। GitHub और GitLab के विकल्प बताते हैं कि कोई खाता जुड़ा नहीं है।",
+      "चुनिए कि रिपॉज़िटरी कहाँ है: <strong>GitHub</strong>, <strong>GitLab</strong> या <strong>Another Git server</strong>। तीनों को एक ही तरीके से पढ़ा जाता है, एक पते और एक टोकन के साथ।",
       "<strong>Repository address</strong> (वह पता जहाँ से आप क्लोन करेंगे), एक <strong>Read-only access token</strong> जो सिर्फ़ उस एक रिपॉज़िटरी को पढ़ सके, और <strong>Branch</strong> लिखें। <strong>Continue</strong> चुनें।",
       "उस कथन पर निशान लगाएँ कि आपका संगठन रिपॉज़िटरी का मालिक है, या उसके मालिक की लिखित अनुमति से उसकी जाँच कर सकता है। आपका सत्यापित नाम और तारीख उसके साथ दर्ज होते हैं। <strong>Continue</strong> चुनें।",
       "प्रोजेक्ट को <strong>Project name</strong> दें, <strong>जो लोग इसे खोल सकते हैं</strong> जोड़ें और <strong>Create project</strong> चुनें।",
       "<strong>Open the project</strong> चुनें।"
     ],
     "after": [
-      "प्रोजेक्ट बनाने पर उसकी पहली समीक्षा शुरू करने की भी कोशिश होती है। अगर प्रोजेक्ट अब भी <strong>Not reviewed yet</strong> कहे, तो <strong>Start a review</strong> चुनें।"
+      "प्रोजेक्ट बनाते ही उसकी पहली समीक्षा भी शुरू हो जाती है। अगर आख़िरी चरण कहे कि समीक्षा शुरू नहीं हो सकी, तो प्रोजेक्ट खोलिए और <strong>Start a review</strong> चुनिए।"
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "नतीजे पढ़ें",
     "steps": [
       "प्रोजेक्ट खोलें और <strong>Findings</strong> चुनें। हर पंक्ति में एक गंभीरता, नतीजा, DeepTest कितना भरोसेमंद है, और उसका टिकट होता है।",
-      "कोई नतीजा चुनें। पेज पहले बताता है कि क्या गलत है, फिर <strong>कहाँ</strong>, <strong>Found</strong> और <strong>Rule broken</strong>।",
+      "कोई निष्कर्ष चुनिए। पन्ना पहले बताता है कि क्या गलत है, फिर <strong>कहाँ</strong>, <strong>इसे कब तक ठीक करें</strong>, <strong>Found</strong> और <strong>Rule broken</strong>।",
       "<strong>What DeepTest found</strong> और <strong>Evidence</strong> पढ़ें, यानी वह कोड जिस पर नतीजा टिका है। यह बताता है कि कोड समीक्षा की गई कमिट से मेल खाता है या उससे मिलाया नहीं जा सका।",
       "<strong>Why it matters</strong> और <strong>How to fix it</strong> पढ़ें।",
       "<strong>Second opinion</strong> देखें। High से नीचे के नतीजे दूसरे समीक्षक को नहीं भेजे जाते।"
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "गंभीर",
-        "meaning": "कोई भी अभी इसका इस्तेमाल करके डेटा या पैसे तक पहुँच सकता है।"
+        "meaning": "कोई भी अभी इसका इस्तेमाल डेटा या पैसे तक पहुँचने के लिए कर सकता है। 48 घंटे के भीतर ठीक करें।"
       },
       {
         "term": "उच्च",
-        "meaning": "एक गंभीर कमज़ोरी, जिसे इस्तेमाल करने के लिए कुछ पहुँच या हुनर चाहिए।"
+        "meaning": "एक गंभीर कमज़ोरी, जिसे इस्तेमाल करने के लिए कुछ पहुँच या कौशल चाहिए। 7 दिनों के भीतर ठीक करें।"
       },
       {
         "term": "मध्यम",
-        "meaning": "सीमित नुकसान, या पहुँचना मुश्किल।"
+        "meaning": "सीमित नुकसान, या पहुँचना मुश्किल। 30 दिनों के भीतर ठीक करें।"
       },
       {
         "term": "कम",
-        "meaning": "बिना रास्ता खोले किसी सुरक्षा को कमज़ोर करता है।"
+        "meaning": "किसी सुरक्षा को कमज़ोर करती है, बिना अंदर आने का रास्ता खोले। अगली तिमाही के भीतर ठीक करें।"
       },
       {
         "term": "पुष्ट",
@@ -110,7 +110,7 @@
       "बाद में, उसी नतीजे पर वापस जाने के लिए <strong>Open ticket</strong> चुनें।"
     ],
     "after": [
-      "टिकट के कॉलम में <strong>करना है</strong>, <strong>In progress</strong> या <strong>Fixed, not rechecked</strong> दिखता है।"
+      "तब तक टिकट कॉलम में <strong>No ticket yet</strong> दिखता है, और उसके बाद <strong>करना है</strong>, <strong>In progress</strong> या <strong>Fixed, not rechecked</strong>।"
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "आपकी ज़रूरत है",
-        "meaning": "समीक्षा रुक गई और उसे आपसे कुछ चाहिए, जैसे रिपॉज़िटरी की नई पहुँच।"
+        "meaning": "समीक्षा पूरी होने से पहले रुक गई, या किसी ने DeepTest में उसे रोक दिया। वह अपने-आप आगे नहीं बढ़ती। नई समीक्षा चलाने के लिए फिर से समीक्षा चुनिए।"
       },
       {
         "term": "रुकी हुई",

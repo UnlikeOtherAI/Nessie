@@ -92,7 +92,7 @@
       "Amikor a Nessie megjeleníti a <strong>Computer connected</strong> üzenetet, válassza a <strong>Folytatás</strong> lehetőséget, és döntse el, ki más használhatja."
     ],
     "after": [
-      "Így csatlakoztatott számítógép csak akkor működik, ha a Nessie asztali alkalmazás fut. Ha bezárja, majd újra megnyitja az alkalmazást, nyissa meg a számítógépet a <strong>Számítógépek</strong> részben, válassza a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget, majd a <strong>Start computer</strong> gombot.",
+      "Így csatlakoztatott számítógép csak akkor működik, ha a Nessie Desktop fut. Amikor újra megnyitja az alkalmazást, magától újracsatlakozik, kivéve, ha Ön leállította. Ha a számítógép továbbra is offline-ként látszik, lehet, hogy a verziója régebbi: nyissa meg a számítógépet a <strong>Számítógépek</strong> részben, válassza a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget, majd a <strong>Számítógép indítása</strong> gombot.",
       "Ha a számítógépnek folyamatosan elérhetőnek kell lennie, vagy ha programokat és további mappákat is engedélyezne, telepítse a <setup>Nessie Computert</setup>, és azt csatlakoztassa."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Tartsa naprakészen",
     "text": [
       "A Nessie-ben végrehajtott változások ugyanúgy jutnak el az alkalmazásba, mint a böngészőbe: amikor az alkalmazás újratöltődik.",
-      "Az alkalmazásnak saját verziói is vannak. Ha újabb verziót talál, megkérdezi: <strong>Update Nessie?</strong> Válassza az <strong>Update now</strong>, a <strong>Remind me tomorrow</strong> vagy a <strong>Skip this version</strong> lehetőséget. A frissítés újraindítja az alkalmazást.",
-      "A legfrissebb verziót a <download>letöltési oldalról</download> is letöltheti, és a meglévő fölé telepítheti. Az MSI-fájlból telepített alkalmazás nem frissül magától."
+      "Az alkalmazásnak saját verziói is vannak, és ezeket még nem telepíti magától. Töltse le a legújabb verziót a <download>letöltési oldalról</download>, és telepítse a meglévő fölé. A csatlakoztatott számítógép csatlakoztatva marad.",
+      "Ha egy ablak a <strong>Frissíti a Nessie-t?</strong> kérdést teszi fel, válassza a <strong>Frissítés most</strong>, az <strong>Emlékeztetés holnapra</strong> vagy az <strong>Ennek a verziónak a kihagyása</strong> lehetőséget. A frissítés újraindítja az alkalmazást."
     ]
   },
   "deploy": {

@@ -12,7 +12,7 @@
       "Mesajın menüsünden bağlantısını kopyalayarak mesajı ilgili ekip ve sohbette açabilir veya kendiniz için okunmadı olarak işaretleyebilirsiniz.",
       "Okunmamışları proje, <strong>Doğrudan</strong> ve <strong>Paylaşılan</strong> olarak görmek için <strong>Kanallar</strong>'ın tepesindeki <strong>Gelen Kutusu</strong>'nu açın. Bir mesaja dokunarak konuşmada açın. Yalnızca üyesi olduğunuz kanallar sayılır. Bir kanala her katıldığınızda sayaç sıfırdan başlar.",
       "<strong>Kanallar</strong> görünümünde, daraltılan her bölüm içindeki okunmamış öğelerin toplam sayısını gösterir.",
-      "Telefon uygulamalarında <strong>Kanallar</strong>’ı açın ve alt sekmelerin üstündeki yüzen <strong>+</strong>’a dokunun. <strong>Mesaj</strong> veya <strong>Kanal</strong>’ı seçin. Oluşturma izniniz varsa <strong>Proje</strong>, <strong>Ajan</strong> ve <strong>Görev</strong> görünür.",
+      "Telefon uygulamalarında <strong>Kanallar</strong>’ı açın ve alttaki sekmelerin üzerindeki yüzen <strong>+</strong>’ya dokunun. <strong>Mesaj</strong> ya da <strong>Kanal</strong>’ı seçin. Oluşturma yetkiniz varsa <strong>Proje</strong>, <strong>Web sitesi</strong>, <strong>Ajan</strong> ve <strong>Görev</strong> de görünür.",
       "Mobil uygulamanın alt gezinme çubuğunda <strong>Daha fazla</strong> seçeneğine dokunun. Menü açıkken artı düğmesi gizlenir.",
       "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir. Asistanınızdan ekibin güncel üye listesinde birini bulmasını isteyin.",
       "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
@@ -20,7 +20,7 @@
       "Bir ajanın sayfasında <strong>Sohbeti aç</strong>.",
       "Bir kanalda <strong>@</strong> yazın ve ajanın adını girin.",
       "Bir ajanı aramak için seçili ekipte onunla olan sohbeti açıp arama düğmesine basın. Görüşmenin dökümünü kaydetmek için o sohbete mesaj gönderme izniniz olmalıdır.",
-      "Favorilerinizde seçili ekipte erişebildiğiniz kişiler, ajanlar ve odalar görünür.",
+      "<strong>Yıldızlı</strong>, seçili ekipte erişebildiğiniz kişileri, ajanları ve odaları gösterir.",
       "Kanal listesinde proje adının yanındaki menüyü açın ve proje ayarlarını seçin."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Herkese açık bir kanalı açıp katılma seçeneğini seçin. Özel bir kanalı aramada bulup erişim isteyin. Kanalın her üyesi erişim verebilir. Kimin erişim istediği ve kimin erişim verdiği sohbette kaydedilir.",
+    "access": "Herkese açık bir kanalı açın ve Katıl’ı seçin. Korumalı bir kanal için onu Arama’da bulun ve Erişim iste’yi seçin. Her kanal üyesi erişim verebilir. Sohbet, kimin istediğini ve kimin verdiğini kaydeder.",
     "title": "Bir kanaldaki ajanlar",
     "items": [
       "Bir kanal boş görünüyorsa okunmamış mesaj içeren konuşmaları bulmak için kanaldan <strong>Okunmamış mesajlar</strong> bölümünü açın.",
@@ -98,7 +98,7 @@
       "Orada yazdığı bir e-posta ancak bir kişi onayladıktan sonra gönderilir.",
       "Oradan ekibin tarayıcısını kullanmaz.",
       "Orada kurduğu tek seferlik hatırlatıcı o konuşmaya geri döner. Tekrarlanan bir program, <strong>Devam edenler</strong> altında kendi konuşmasını alır.",
-      "Özel bir kanalda veya grup görüşmesinde ajan, isteyen herkes için aynı şekilde çalışır: o kişinin okuyabildiklerini, başkalarının orada yazdıkları dahil, kullanır. Araştırma bunun istisnasıdır: yalnızca isteyen kişinin kendi yazdıklarından başlar."
+      "Korumalı bir kanalda ya da grup sohbetinde ajan, soranın kim olduğuna bakmaksızın aynı şekilde çalışır: soran kişinin okuyabildiği şeyleri kullanır; buna orada başkalarının yazdıkları da dahildir. Araştırma istisnadır: yalnızca soran kişinin kendi yazdıklarından başlar."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Bazı kartlar birden fazla yanıt sunar. Örneğin Agent Designer’ın önerisinde <strong>Kabul et</strong>, <strong>Düzenle</strong> ve <strong>Reddet</strong> bulunur.",
       "Onaylaması gereken kişi sizseniz ama o sohbeti göremiyorsanız, kart ayrıca Kişisel Asistan sohbetinize de gelir.",
       "Kendi Gmail hesabınızdan gelen e-postalar için <strong>Onayla ve bir daha sorma</strong> ya da <strong>E-posta göndermeden önce sormayı durdur</strong> (<strong>bugün için</strong>, <strong>30 gün için</strong> ya da <strong>ben kapatana kadar</strong>) bir kural kaydeder. Bunu <strong>Bağlı hesaplar</strong> bölümünden geri alabilirsiniz. Hiçbir zaman bir zamanlamaya ya da otomasyona uygulanmaz.",
-      "Nessie’de onaylar için ayrı bir liste yoktur. Onaylar, geldikleri sohbette bulunur. Ajanın kendi adresinden gelen bir e-postanın kartı, yanıtladığınızda kapanır ve denetim günlüğü kararı tutar. Bağladığınız bir program, izin verdiyseniz sizi bekleyen onayları listeleyip karar verebilir; bkz. <connect>Bir uygulama bağlayın</connect>.",
+      "Nessie’de onayların ayrı bir listesi yoktur. Onaylar geldikleri sohbettedir. Yanıt verdiğinizde kart kalır ve neye karar verildiğini gösterir. Webde, bir e-postanın kartı ayrıca kararı kimin ve ne zaman verdiğini de gösterir. Denetim günlüğü kararı da tutar. Bağladığınız bir program, izin verdiyseniz sizi bekleyen onayları listeleyebilir ve karar verebilir; bkz. <connect>Bir uygulama bağlayın</connect>.",
       "Onay veya izin kartını kartın üzerindeki denetimlerle yanıtlayın. Bir kart bir sağlayıcıda oturum açmanızı isterse bunu karttan yapın.",
       "Karar verdikten sonra da yayın kartından sayfayı veya yapılacaklar listesini açabilirsiniz."
     ],

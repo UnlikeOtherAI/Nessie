@@ -140,7 +140,7 @@
       "Skriv tillkännagivandet, markera <strong>Kräver bekräftelse</strong> och skicka det."
     ],
     "items": [
-      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje administratörsinlägg till varje aktiv person i kanalens team eller organisation. Att tysta kanalen stänger inte av dem, och kanalen måste förbli offentlig.",
+      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje administratörsinlägg till varje aktiv person i kanalens team, utom gäster. Att tysta kanalen stänger inte av dem, och kanalen måste vara offentlig.",
       "Läsare trycker på <strong>Bekräfta</strong>. Svar är avstängda på ett tillkännagivande som kräver bekräftelse.",
       "Författaren och andra administratörer för tillkännagivanden trycker på <strong>Visa bekräftelser</strong> för att se vem som har bekräftat, vem som har sett det utan att bekräfta och vem som inte har sett det.",
       "Administratören som publicerade det kan trycka på <strong>Påminn dem som inte bekräftat</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Ha en kanal nära till hands",
     "steps": [
-      "Öppna kanalen och tryck på <strong>Lägg till favorit</strong> i sidhuvudet. Den flyttas till <strong>Stjärnmärkt</strong> i menyn.",
-      "För att ta bort den igen, tryck på <strong>Ta bort favorit</strong>."
+      "Öppna kanalen och tryck på <strong>Lägg till i Stjärnmärkt</strong> i rubriken. Den flyttas till <strong>Stjärnmärkt</strong> i menyn.",
+      "Ta bort den igen genom att trycka på <strong>Ta bort från Stjärnmärkt</strong>."
     ],
     "after": [
       "Stjärnmarkeringar tillhör dig och teamet du är i."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Bra att veta",
     "items": [
-      "Webbappen har ingen knapp för att själv lämna en kanal. Be en medlem eller en organisationsägare eller administratör att ta bort dig. Apparna för iPhone och Android erbjuder <strong>Lämna kanal</strong>.",
+      "Om du vill lämna en kanal i webbläsaren trycker du på <strong>Detaljer</strong> i dess rubrik och sedan på <strong>Lämna kanal</strong> längst ned under <strong>Allmänt</strong>. iPhone- och Android-apparna erbjuder också <strong>Lämna kanal</strong>. För att gå med i en skyddad kanal igen begär du åtkomst.",
       "Kanaler med endast läsning säger det ovanför meddelanderutan. Att gå med i en sådan låter inte en medlem skriva i den.",
       "För att ringa personerna i en konversation, se <calls>samtal</calls>.",
       "För att välja hur du blir informerad om meddelanden, se <notifications>aviseringsinställningar</notifications>."

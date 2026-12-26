@@ -77,7 +77,7 @@
       "steps": [
         "Belgeler’i açın ve <strong>Yeni</strong> → <strong>Alan…</strong>’u seçin ya da ağaçta <strong>Alanlar</strong>’ın yanındaki <strong>+</strong>’ya basın.",
         "Bir <strong>Ad</strong> verin.",
-        "<strong>Görünürlüğünü</strong> seçin. <strong>Kuruluş</strong> onu ekipteki herkese, <strong>Proje</strong> ise tek bir projedeki herkese açar. <strong>Özel</strong>, <strong>Ekip</strong> ve <strong>Kanal</strong> alanları yalnızca eklediğiniz kişilere ve ajanlara açıktır.",
+        "<strong>Görünürlüğünü</strong> seçin. <strong>Kuruluş</strong> onu ekibin herkesine açar, <strong>Proje</strong> ise bir projedeki herkese. <strong>Özel</strong> ve <strong>Kanal</strong> alanları yalnızca sizin ve eklediğiniz kişi ve ajanlara açıktır. <strong>Ekip</strong> alanı, ekibin kanallarında çalışan ajanlara da açılır.",
         "İçinde okuyup yazabilmesi gereken <strong>Ajanlar</strong>’ı işaretleyin.",
         "<strong>Alan oluştur</strong>’a basın."
       ]
@@ -533,7 +533,7 @@
         "Bir ajan, biri bir proje belgesini her kaydettiğinde bunları inceleyebilir — bir sözleşmeyi denetlemek, bir özeti güncellemek ya da neyin değiştiğini bir kanala bildirmek."
       ],
       "steps": [
-        "Bir projenin Belgeleri’nde ya da kuruluştaki herkesin görebildiği bir alanda, bir klasöre, belgeye ya da dosyaya sağ tıklayın ve <strong>Bu değiştiğinde bir ajana haber ver…</strong>’i seçin.",
+        "Bir projenin Docs’unda ya da ekibin herkesinin görebildiği bir alanda, bir klasöre, belgeye ya da dosyaya sağ tıklayın ve <strong>Bu değiştiğinde bir ajana haber ver…</strong>’i seçin.",
         "Ajanı ve raporlayacağı kanalı seçin.",
         "Neyin onu uyandıracağını seçin: belgeler, dosyalar ya da ikisi; <strong>Her kayıtta</strong> ya da yalnızca <strong>Bir yayınlamada</strong>.",
         "<strong>Sessiz pencere</strong>’yi ayarlayın: ilk kayıttan sonra ajanın ne kadar bekleyeceği; böylece bir dizi düzenleme tek bir incelemeye dönüşür.",

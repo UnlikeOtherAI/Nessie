@@ -9,7 +9,7 @@
     "title": "Hvar þetta er",
     "items": [
       "<strong>Stjórnun</strong> › <strong>Netföng</strong> sýnir þína eigin tengdu reikninga og, fyrir eigendur og stjórnendur stofnunarinnar, sameiginleg netföng valda teymisins. Ýttu á netfang til að opna síðu þess.",
-      "Flipinn <strong>Netfangsundirskriftir</strong> á sömu síðu geymir undirskriftirnar. Hann birtist fyrir eigendur og stjórnendur stofnunarinnar og fyrir fólk sem sér um undirskriftir teymisins.",
+      "Flipinn <strong>Netfangsundirskriftir</strong> á sömu síðu geymir undirskriftirnar. Hann birtist eigendum og stjórnendum stofnunarinnar og eigendum og stjórnendum valda teymisins.",
       "Þínar eigin undirskriftarupplýsingar og val þitt eru undir <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>.",
       "Til að svara viðskiptavinum úr netfangi skaltu bæta því við Viðskiptavini. Sjá <channels>Samskiptaleiðir viðskiptavina</channels>. Til að lesa þinn eigin póst, sjá <inbox>Netfangapósthólf</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Geymdu fleiri en eina undirskrift",
     "text": [
-      "Listinn <strong>Netfangsundirskriftir</strong> efst á flipanum geymir <strong>Sjálfgefin fyrirtækjaundirskrift</strong>, <strong>Undirskriftir stofnunar</strong> og <strong>Undirskriftir teymis</strong>. Veldu <strong>Bæta við undirskrift</strong> undir þeim hópi sem þú vilt, gefðu henni heiti og vistaðu. Ef þú eyðir einni fara þeir sem notuðu hana aftur yfir á sjálfgefnu fyrirtækjaundirskriftina."
+      "Listinn <strong>Netfangsundirskriftir</strong> efst á flipanum geymir <strong>Sjálfgefin fyrir fyrirtækið</strong>, <strong>Undirskriftir stofnunar</strong> og <strong>Undirskriftir teymis</strong>. Veldu <strong>Bæta við undirskrift</strong> undir þeim hópi sem þú vilt, gefðu henni nafn og vistaðu. Þegar einni er eytt fá þeir sem notuðu hana sjálfgefnu undirskrift fyrirtækisins. Eigendur og stjórnendur stofnunarinnar geta bætt við undirskriftum stofnunar og teymis. Eigendur og stjórnendur teymis geta bætt við undirskriftum fyrir sitt eigið teymi."
     ]
   },
   "mine": {

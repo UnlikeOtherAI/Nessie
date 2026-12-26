@@ -46,7 +46,7 @@
       "Quando il deposito è stato fatto, scegli <strong>Segna come inviato</strong>."
     ],
     "after": [
-      "Una scadenza modificata mostra sia la nuova data sia quella di legge. <strong>Segna come inviato</strong> la registra solo in Nessie, ferma i suoi promemoria e non si può annullare da questa pagina. Per conservare il deposito stesso come prova, collegalo da un ticket nella pagina di chiusura mensile: vedi <ledger>Libro mastro generale, report e chiusura mensile</ledger>."
+      "Una scadenza modificata mostra sia la nuova data sia quella di legge. <strong>Segna come inviato</strong> la registra solo in Nessie e ferma i suoi promemoria. Se l’hai scelta per errore, <strong>Segna come non inviato</strong> riapre la scadenza con i suoi promemoria. Per conservare la pratica stessa come prova, collegala da un ticket nella pagina di fine mese: vedi <ledger>Libro mastro generale, report e fine mese</ledger>."
     ]
   },
   "reminders": {

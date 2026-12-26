@@ -462,7 +462,7 @@
       "title": "Menaxho qasjen automatike",
       "items": [
         "Fike <strong>Shto njerëz automatikisht</strong> për të pezulluar të gjitha domain-et njëherësh. Konfirmo me <strong>Pezullo shtimin e njerëzve</strong>.",
-        "Një domain shfaq <strong>Në pritje të DNS</strong>, <strong>I verifikuar — ende jo i ndezur</strong>, <strong>Ndezur</strong>, <strong>Në pauzë</strong> ose <strong>E liruar</strong>. Ofruesit e email-it personal nuk mund të përdoren, dhe çdo nënndomain verifikohet veç e veç.",
+        "Një domen shfaq <strong>Duke pritur DNS</strong>, <strong>Verifikuar, ende jo i ndezur</strong>, <strong>Ndezur</strong>, <strong>Në pauzë</strong> ose <strong>Liruar</strong>. Ofruesit personalë të emailit nuk mund të përdoren, dhe çdo nënndomen verifikohet veças.",
         "Nëse një rekord DNS nuk funksionon më, shtyp <strong>Lësho një rekord të ri</strong>.",
         "Shtyp <strong>Shto njerëzit që janë tashmë këtu</strong> për të shtuar njerëz të përputhur që janë bashkuar më parë. Ekzekutimi tregon sa u kontrolluan, u përputhën, u shtuan, kishin tashmë qasje ose dështuan. <strong>Ndalo shtimin</strong> e mbyll, dhe <strong>Ekzekuto përsëri</strong> e përsërit.",
         "Nëse ofruesi yt i hyrjes nuk e pranon më administratorin që ka vendosur një domain, shtyp <strong>Autorizo përsëri</strong> dhe pastaj emrin e ekipit.",

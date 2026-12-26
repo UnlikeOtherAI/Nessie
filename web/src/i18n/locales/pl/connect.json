@@ -44,7 +44,7 @@
     "heading": "O czym decydujesz, łącząc",
     "intro": "W przeglądarce wybierz zespół na podstawie nazwy organizacji oraz obrazu lub inicjałów zespołu. Na <strong>Connect a program</strong>, sprawdź konto, team i adres powrotu. Kontynuuj tylko jeśli właśnie rozpoczęłaś połączenie w tej aplikacji.",
     "items": [
-      "<strong>Co może robić.</strong> Jeśli aplikacja nie prosi o uprawnienia do zatwierdzania, pole <strong>Wszystkie żądane uprawnienia</strong> jest zaznaczone. Odznacz je, aby wybierać uprawnienia pojedynczo, zaczynając od pustej listy. Jeśli aplikacja prosi także o uprawnienia do zatwierdzania, to pole nie jest pokazane: każde uprawnienie jest wymienione, uprawnienia do zatwierdzania są odznaczone, a pozostałe zaznaczone. <strong>Zaznacz wszystko</strong> i <strong>Wyczyść wszystko</strong> zmieniają każde uprawnienie oprócz tych do zatwierdzania. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko poprosić, a Ty zatwierdzasz każdą prośbę.",
+      "<strong>Co może robić.</strong> Jeśli aplikacja nie prosi o uprawnienia do zatwierdzeń, zaznaczone jest <strong>Wszystkie żądane uprawnienia</strong>. Odznacz je, aby wybierać uprawnienia pojedynczo, zaczynając od pustej listy. Jeśli aplikacja prosi też o uprawnienia do zatwierdzeń, to pole się nie pokazuje: każde uprawnienie jest na liście, uprawnienia do zatwierdzeń są odznaczone, a pozostałe zaznaczone. <strong>Zaznacz wszystko</strong> i <strong>Wyczyść wszystko</strong> zmieniają wszystkie uprawnienia oprócz tych do zatwierdzeń. Publikowanie dokumentu nie jest osobnym uprawnieniem: aplikacja pyta, a żądanie wymaga zatwierdzenia. Zatwierdzasz je ty, chyba że zaznaczyłeś <strong>Zatwierdzanie za ciebie</strong>, co pozwala aplikacji zatwierdzać żądania samodzielnie, także własne.",
       "<strong>Which teams.</strong> Dla połączeń oferujących wybór, zacznij od swojego aktualnego team lub wybierz <strong>All my teams</strong>. To obejmuje teams, do których dołączysz później. Aplikacja działa w jednym teamie na raz i każda reguła teama ma zastosowanie."
     ],
     "lifetime": "Połączenie trwa, dopóki je cofniesz, albo dopóki aplikacja przez 90 dni go nie użyje. Każde użycie przez aplikację zaczyna 90 dni od nowa."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Podgląd i odłączanie tego, co połączyłeś",
-    "body": "Otwórz <strong>Your settings › Security › Nessie MCP</strong> i wybierz program, aby przejrzeć jego uprawnienia i teams. Wybierz <strong>Revoke</strong>, aby zakończyć jego dostęp. Właściciele i administratorzy organizacji mogą zarządzać połączeniami organizacji w <strong>Admin › Security › Nessie MCP</strong>."
+    "body": "Otwórz <strong>Twoje ustawienia › Bezpieczeństwo › Nessie MCP</strong> i wybierz program, aby sprawdzić jego uprawnienia i zespoły. Wybierz <strong>Cofnij dostęp</strong> i potwierdź, aby zakończyć jego dostęp. Właściciele i administratorzy organizacji mogą zarządzać połączeniami organizacji w <strong>Administracja › Bezpieczeństwo › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Gdy coś pójdzie nie tak",

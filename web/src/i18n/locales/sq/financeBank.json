@@ -16,7 +16,7 @@
   "before": {
     "title": "Para se të filloni",
     "text": [
-      "Shtoni llogarinë te <financeCash>libri i arkës</financeCash>. Lidhja, importimi dhe lidhja e një banke kërkojnë rolin <strong>Kontabilisti</strong>; një lexues mund vetëm të shohë. Nëse ekipi juaj ka më shumë se një biznes, këto faqe shfaqin biznesin e parazgjedhur."
+      "Shtoni llogarinë te <financeCash>libri i arkës</financeCash>. Përputhja, importimi dhe lidhja e një banke kërkojnë rolin <strong>Kontabilisti</strong>; një lexues mund vetëm ta shikojë. Nëse ekipi juaj ka më shumë se një biznes, këto faqe shfaqin atë që keni zgjedhur te përmbledhja e Financave dhe e emërtojnë në krye."
     ]
   },
   "connect": {

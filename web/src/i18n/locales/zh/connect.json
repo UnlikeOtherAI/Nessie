@@ -44,7 +44,7 @@
     "heading": "连接时由你决定的事项",
     "intro": "在浏览器中，根据组织名称以及团队图片或名称首字母选择团队。 在 <strong>Connect a program</strong>, 检查账户、团队和返回地址。仅当你刚在该应用中开始连接时才 Continue.",
     "items": [
-      "<strong>它可以做什么。</strong>如果应用没有请求任何审批权限，则会勾选<strong>所有请求的权限</strong>。取消勾选可从空白列表开始，逐一选择权限。如果应用还请求审批权限，则不会显示该复选框：每项权限都会列出，审批相关权限未勾选，其他权限已勾选。<strong>全选</strong>和<strong>全部清除</strong>会更改除审批权限以外的所有权限。发布文档从来不是一项权限：应用只能请求，而你需要逐一批准。",
+      "<strong>可以做什么。</strong>如果应用不要求任何批准权限，则会勾选<strong>所有请求的权限</strong>。取消勾选可从空列表开始，逐项选择权限。如果应用还要求批准权限，则不会显示该复选框：每项权限都会列出，批准类权限默认不勾选，其他权限则勾选。<strong>全选</strong>和<strong>全部清除</strong>会更改除批准类权限以外的所有权限。发布文档不是一项独立权限：应用会发出请求，且该请求需要批准。除非你勾选了<strong>替你做出批准决定</strong>（这会允许应用自行批准请求，包括它自己的请求），否则由你来批准。",
       "<strong>Which teams.</strong> 对于提供选择的连接，从你当前的团队开始，或选择 <strong>All my teams</strong>。这包括你之后加入的团队。应用一次只在一个团队中工作，每个团队的规则适用。"
     ],
     "lifetime": "连接会一直有效，直到你撤销它，或者应用连续 90 天未使用它。应用每次使用该连接，90 天都会重新计算。"
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "查看并断开你所连接的内容",
-    "body": "打开 <strong>Your settings › Security › Nessie MCP</strong>，选择该程序以查看其权限和团队。选择 <strong>Revoke</strong> 以结束其访问。组织所有者和管理员可以在 <strong>Admin › Security › Nessie MCP</strong> 中管理组织连接。"
+    "body": "打开<strong>设置 › 安全 › Nessie MCP</strong>，选择该程序以查看其权限和团队。选择<strong>撤销</strong>并确认以结束其访问。组织所有者和管理员可以在<strong>管理 › 安全 › Nessie MCP</strong>中管理组织连接。"
   },
   "trouble": {
     "heading": "如果出现问题",

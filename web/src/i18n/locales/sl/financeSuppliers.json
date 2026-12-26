@@ -14,7 +14,7 @@
   "before": {
     "title": "Preden začnete",
     "text": [
-      "Za dodajanje dobaviteljev in beleženje računov potrebujete vlogo <strong>Knjigovodja</strong>. Za zabeležitev plačila potrebujete konto v valuti računa: glejte <financeCash>gotovinsko knjigo</financeCash>. Če ima vaša ekipa več podjetij, vidite privzeto podjetje."
+      "Dodajanje dobaviteljev in beleženje računov zahteva vlogo <strong>Knjigovodja</strong>. Za beleženje plačila potrebujete račun v valuti računa: glejte <financeCash>blagajniško knjigo</financeCash>. Če ima vaša ekipa več podjetij, vidite dobavitelje tistega, ki ste ga izbrali na pregledu financ."
     ]
   },
   "suppliers": {

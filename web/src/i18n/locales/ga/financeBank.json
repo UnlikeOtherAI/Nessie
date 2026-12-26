@@ -16,7 +16,7 @@
   "before": {
     "title": "Sula dtosaíonn tú",
     "text": [
-      "Cuir an cuntas leis sa <financeCash>leabhar airgid</financeCash>. Teastaíonn ról <strong>Cuntasóir</strong> le meaitseáil, iompórtáil agus banc a nascadh; ní féidir le léitheoir ach breathnú. Má tá níos mó ná gnó amháin ag do fhoireann, taispeánann na leathanaigh seo an príomhghnó."
+      "Cuir an cuntas leis sa <financeCash>leabhar airgid</financeCash>. Teastaíonn ról <strong>Cuntasóir</strong> chun meaitseáil, allmhairiú agus banc a nascadh; ní féidir le léitheoir ach breathnú. Má tá níos mó ná gnó amháin ag do fhoireann, taispeánann na leathanaigh seo an ceann a roghnaigh tú ar fhorbhreathnú Finance agus ainmníonn siad é ag barr an leathanaigh."
     ]
   },
   "connect": {

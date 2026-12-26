@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev puhelinsovelluksissa",
-    "intro": "Puhelinsovelluksissa avaa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu omaan valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>, sitten tiketit, joissa tarvitaan sinua, ja käynnissä olevat tiketit). Voit vetää mitä tahansa näyttöä alas, jos haluat lukea sen uudelleen.",
+    "intro": "iPhone-, iPad- ja Android-sovellukset eivät ole vielä julkaistu: niitä on vain ihmisillä, jotka ovat saaneet testiversion. Niissä avaa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu omaan valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>, sen jälkeen tiketit, jotka tarvitsevat sinua, ja tiketit työn alla). Voit vetää mitä tahansa näkymää alas, jos haluat lukea sen uudelleen.",
     "items": [
       "<strong>Työ</strong>: vaihda välillä <strong>Käynnissä</strong> ja <strong>Valmis</strong> ja avaa tiketti.",
       "Tiketti: lue sen vaihe, sen koodausistunnot ja <strong>Mitä tapahtui</strong> ja valitse alusta tai kone kohdassa <strong>Missä se pyörii</strong>. Kun istunto odottaa sinua, paina <strong>Vastaa T3 Codessa</strong>.",

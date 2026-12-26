@@ -92,7 +92,7 @@
       "जब Nessie कहे <strong>Computer connected</strong>, तो <strong>Continue</strong> चुनें और तय करें कि और कौन इसे इस्तेमाल कर सकता है।"
     ],
     "after": [
-      "इस तरह जुड़ा कंप्यूटर तभी काम करता है जब Nessie Desktop चल रहा हो। ऐप बंद करके फिर खोलने के बाद, <strong>Computers</strong> में कंप्यूटर खोलें, <strong>इस डिवाइस पर Nessie Computer शुरू या बंद करें</strong> चुनें, फिर <strong>Start computer</strong>।",
+      "इस तरह जुड़ा कंप्यूटर तभी काम करता है जब Nessie Desktop चल रहा हो। ऐप दोबारा खोलने पर वह अपने-आप फिर जुड़ जाता है, जब तक आपने उसे बंद न किया हो। अगर कंप्यूटर अब भी ऑफ़लाइन दिखे, तो आपका वर्ज़न पुराना हो सकता है: <strong>Computers</strong> में कंप्यूटर खोलिए, <strong>इस डिवाइस पर Nessie Computer शुरू या बंद करें</strong> चुनिए, फिर <strong>Start computer</strong>।",
       "जो कंप्यूटर हमेशा उपलब्ध रहे, या जिसे अधिक प्रोग्राम और फ़ोल्डर मिलें, उसके लिए <setup>Nessie Computer</setup> इंस्टॉल करें और वही जोड़ें।"
     ]
   },
@@ -133,8 +133,8 @@
     "title": "इसे अद्यतन रखिए",
     "text": [
       "Nessie में होने वाले बदलाव उसी तरह ऐप तक पहुँचते हैं जैसे ब्राउज़र तक पहुँचते हैं: जब ऐप रीलोड होता है।",
-      "ऐप के अपने वर्ज़न भी हैं। जब उसे नया वर्ज़न मिलता है, तो वह पूछता है <strong>Update Nessie?</strong> <strong>Update now</strong>, <strong>Remind me tomorrow</strong> या <strong>Skip this version</strong> चुनें। अपडेट करने से ऐप फिर शुरू होता है।",
-      "आप <download>डाउनलोड पेज</download> से नया वर्ज़न लेकर अपने मौजूदा वर्ज़न पर इंस्टॉल कर सकते हैं। MSI फ़ाइल से इंस्टॉल किया गया ऐप अपने आप अपडेट नहीं होता।"
+      "ऐप के अपने भी वर्ज़न होते हैं, और वह उन्हें अभी अपने-आप इंस्टॉल नहीं करता। <download>डाउनलोड पेज</download> से नया वर्ज़न डाउनलोड कीजिए और जो वर्ज़न आपके पास है उसके ऊपर इंस्टॉल कीजिए। आपने जो कंप्यूटर जोड़ा है, वह जुड़ा रहता है।",
+      "अगर कोई विंडो <strong>Update Nessie?</strong> पूछे, तो <strong>Update now</strong>, <strong>Remind me tomorrow</strong> या <strong>Skip this version</strong> चुनिए। अपडेट करने पर ऐप दोबारा शुरू होता है।"
     ]
   },
   "deploy": {

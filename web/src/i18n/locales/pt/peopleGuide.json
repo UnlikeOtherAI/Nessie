@@ -462,7 +462,7 @@
       "title": "Gerir o acesso automático",
       "items": [
         "Desative <strong>Adicionar pessoas automaticamente</strong> para pausar todos os domínios de uma vez. Confirme com <strong>Pausar a adição de pessoas</strong>.",
-        "Um domínio mostra <strong>A aguardar DNS</strong>, <strong>Verificado — ainda não ativo</strong>, <strong>Ativo</strong>, <strong>Em pausa</strong> ou <strong>Libertado</strong>. Não podem ser usados os fornecedores de correio pessoal, e cada subdomínio é verificado em separado.",
+        "Um domínio mostra <strong>A aguardar DNS</strong>, <strong>Verificado, ainda não ativo</strong>, <strong>Ativo</strong>, <strong>Em pausa</strong> ou <strong>Libertado</strong>. Não se podem usar fornecedores de email pessoal, e cada subdomínio é verificado separadamente.",
         "Se um registo DNS deixar de funcionar, carregue em <strong>Emitir um novo registo</strong>.",
         "Carregue em <strong>Adicionar pessoas que já estão aqui</strong> para acrescentar as pessoas correspondentes que entraram antes. A execução mostra quantas foram verificadas, correspondidas, adicionadas, já tinham acesso ou falharam. <strong>Parar a adição</strong> termina-a e <strong>Executar de novo</strong> repete-a.",
         "Se o seu fornecedor de início de sessão deixar de aceitar o administrador que configurou um domínio, carregue em <strong>Reautorizar</strong> seguido do nome da equipa.",

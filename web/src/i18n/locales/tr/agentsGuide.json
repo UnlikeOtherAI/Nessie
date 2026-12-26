@@ -72,7 +72,7 @@
       "<strong>Give it a role on a Clients channel</strong> — bir kanalda rolü varsa kanalı okur; taslak hazırlayan veya yanıtlayan bir rolle orada müşterilere yanıt verir. Rolü kanalın yöneticisi verir. Satır rolün yenilenmesi gerektiğini söylerse kanalı açıp yenileyin.",
       "<strong>Let it run research</strong> — şirketleri ve pazarları araştırmasına izin verir. Bunu kuruluş sahibi veya yöneticisi araştırma hizmetinin sayfasında açar. Ekip için araştırma açık değilse satır önce onu açmanızı söyler.",
       "<strong>Connect your team’s client records</strong> — ekip müşteri kayıtlarının nerede tutulacağını seçer. Bu seçim yapılana kadar gösterilir.",
-      "<strong>Let this agent read client records</strong> — müşteri kayıtlarını okuyan aracı açar. Bunu kuruluş sahibi veya yöneticisi yapar; satır, ajanın Erişim sekmesindeki anahtarı açar."
+      "<strong>Bu ajanın müşteri kayıtlarını okumasına izin ver</strong> — müşteri kayıtlarını okuyan aracı açar. Bunu bir kuruluş sahibi ya da yönetici yapar; satır, ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümündeki anahtarı açar."
     ],
     "rowsAfter": "Kendi başınıza yapamayacağınız bir satır, bunu kimin yapabileceğini söyler ve bağlantısı yoktur. Tüm satırlar tamamlanınca liste tek bir satırla değişir: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Talimatlar</strong>, <strong>Hakkında</strong> sekmesinde, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler. Ajanın sohbet sırasında öğrendiği tercihler belleğinde kalır. Kalıcı talimatlarını değiştirmek için burada düzenleyin.",
       "Talimatlar işin gerektirdiği kadar uzun olabilir: ajan onları her zaman eksiksiz okur. Uzun olduklarında <strong>Hakkında</strong> bunu belirtir, çünkü daha kısa talimatlar işin kendisine daha fazla yer bırakır.",
-      "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tarz</strong>’ı içerir: <strong>Ajan sizinle nasıl konuşur</strong> altında <strong>Kısa ve doğrudan</strong> gibi bir tarz seçin, ardından metni düzenleyin. Çalışma tarzı <code>personality.md</code> dosyasında tutulur. Aramalarda kullandığı ses, <strong>Model</strong> altında ayarlanır.",
+      "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: <strong>Ajan sizinle nasıl konuşur</strong> altında <strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, sonra sözcükleri düzenleyin. Çalışma tarzı <code>personality.md</code> dosyasında tutulur. Aramalarda kullandığı ses <strong>Model</strong> → <strong>Diğer seçenekler</strong> altından ayarlanır.",
       "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
       "Eğer <strong>About</strong> shows <strong>Restore gerekli instructions</strong>, someone archived bir dosya ajan needs. The person who manages ajan ebilir choose <strong>Restore gerekli dosya</strong> içiçinde restore it ile its saved history.",
       "<strong>Hakkında</strong> sekmesinde daha yeni bir taslak varsa incelemek için <strong>Taslağı aç</strong> seçeneğini kullanın. <strong>Taslağı kullan (v…)</strong> veya <strong>Mevcut sürümü koru</strong> seçeneğini belirleyip onaylayın. Her iki sürüm de geçmişte kalır. Bir sürüm seçebilmek için ajanı düzenleme ve dosyanın tüm sürümlerini okuma izniniz olmalıdır.",
@@ -246,7 +246,7 @@
       "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
       "<strong>Ne kadar yetenekli olmalı?</strong> altında, <strong>Düşük</strong>’den <strong>Ultra</strong>’ya kadar bir düzey seçin. Her düzey, çalıştığı modeli ve belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yüksek düzey aynı iş için daha pahalıya gelir. Seçemediğiniz bir düzey grileşir ve nedenini söyler; bkz. <levelAccess>Düzeyi kimler seçebilir</levelAccess>.",
       "<strong>Düşünme</strong> altında <strong>Standart</strong>’ı tutun ya da daha hızlı yanıtlar için <strong>Hızlı</strong>, daha özenli yanıtlar için <strong>Derin</strong>’i seçin; bkz. <thinking>Düşünme</thinking>.",
-      "<strong>Çalışma bağlamı</strong> ve arama <strong>Sesi</strong>’ni ayarlamak için <strong>Diğer seçenekler</strong>’i açın. Kendi modellerinizden birinde ayrıca, o modelin ne kadar düşüneceğini belirleyen <strong>Düşünme</strong> de görünür."
+      "<strong>Diğer seçenekler</strong>’i açarak <strong>Çalışma bağlamı</strong> ve arama <strong>Diğer seçenekler</strong>’ini ayarlayın. Kendi modellerinizden birinde ayrıca <strong>Düşünme çabası</strong> görünür; bu, o modelin ne kadar zorlu düşüneceğini belirler."
     ],
     "notes": [
       "Düzeyi seçersiniz, asla adıyla bir modeli değil. Nessie’yi işleten kişiler her düzeyin arkasındaki modeli ve ne kadar zorlu düşüneceğini belirler. Değiştirdiklerinde ajanınız bir sonraki çalıştırmasından itibaren yeni modeli kullanır.",
@@ -270,7 +270,7 @@
         "Standart ve Derin’in her düzeyde ne anlama geldiğine Nessie’yi işleten kişiler karar verir. Seçiminiz ajanı başka bir düzeye taşıdığınızda da anlamını korur.",
         "Bir düzey ajanın seçimini sunmayı bırakırsa ajan Standart’ı kullanır ve model alanı bunu söyler.",
         "Hızlı ya da Derin, ajanın <strong>Hakkında</strong> sekmesinde ve bir kanalın ajan çekmecesinde düzeyin yanında görünür; örneğin <strong>Yüksek · Derin düşünme</strong>. Standart bir şey eklemez.",
-        "Kendi modellerinizden birinde, seviyenin <strong>Düşünme</strong> seçenekleri yerine <strong>Diğer seçenekler</strong>, sağlayıcının kendi ölçeğinde <strong>Düşünme</strong> gösterir: <strong>Kapalı</strong>dan <strong>Ultra</strong>ya kadar."
+        "Kendi modellerinizden birinde, seviyedeki <strong>Düşünme</strong> seçenekleri yerine <strong>Diğer seçenekler</strong> sağlayıcının kendi ölçeğinde <strong>Düşünme çabası</strong>’nı gösterir: <strong>Kapalı</strong> ile <strong>Ultra</strong> arasında."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Telefon uygulamalarında ajanlar",
     "text": [
-      "iPhone, iPad ve Android uygulamalarının ajanlar için kendi ekranları vardır. Alt çubukta ya da <strong>Diğer</strong> altında <strong>Yönetici</strong>’yi, ardından <strong>Ajanlar</strong>’ı açın."
+      "iPhone, iPad ve Android uygulamaları henüz yayında değil: yalnızca test sürümü verilen kişiler bunlara sahip. Ajanlar için kendi ekranları vardır. Alttaki çubukta ya da <strong>Diğer</strong> altında <strong>Yönetici</strong>’yi açın, sonra <strong>Ajanlar</strong>’ı seçin."
     ],
     "items": [
       "<strong>Benim</strong>, <strong>Paylaşılan</strong> ve <strong>Yerleşik</strong> çiplerini kullanın; birini eklemek için <strong>Yeni ajan</strong>’ı kullanın. <strong>Agent Store</strong>, <strong>Ajanlar</strong>’ın yanındaki bir sekmedir.",

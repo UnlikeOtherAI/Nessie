@@ -12,7 +12,7 @@
       "Žinutės meniu nukopijuokite nuorodą, kuri atveria žinutę reikiamos komandos pokalbyje, arba pažymėkite žinutę kaip neskaitytą sau.",
       "Atverkite <strong>Gautuosius</strong> skilties <strong>Kanalai</strong> viršuje ir matysite neskaitytus pagal projektus, <strong>Tiesioginius</strong> ir <strong>Bendrus</strong>. Palieskite žinutę, kad atvertumėte ją pokalbyje. Skaičiuojami tik kanalai, kuriems priklausote. Kaskart prisijungus prie kanalo skaitiklis prasideda nuo nulio.",
       "Skiltyje <strong>Kanalai</strong> prie kiekvienos suskleistos kategorijos rodomas bendras joje esančių neskaitytų elementų skaičius.",
-      "Telefono programose atidarykite <strong>Kanalai</strong> ir paspauskite plaukiojantį <strong>+</strong> virš apatinių skirtukų. Pasirinkite <strong>Žinutę</strong> arba <strong>Kanalą</strong>. <strong>Projektas</strong>, <strong>Agentas</strong> ir <strong>Užduotis</strong> rodomi, jei galite juos kurti.",
+      "Telefono programose atidarykite <strong>Kanalai</strong> ir bakstelėkite plaukiojantį <strong>+</strong> virš apatinių skirtukų. Pasirinkite <strong>Žinutė</strong> arba <strong>Kanalą</strong>. <strong>Projektas</strong>, <strong>Svetainė</strong>, <strong>Agentas</strong> ir <strong>Užduotis</strong> rodomi, jei galite juos kurti.",
       "Mobiliojoje programėlėje apatinėje naršymo juostoje bakstelėkite <strong>Daugiau</strong>. Kol meniu atidarytas, pliuso mygtukas paslėptas.",
       "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis. Paprašykite asistento surasti žmogų dabartiniame komandos narių sąraše.",
       "Kiekvienas agentas, su kuriuo kalbate, turi savo pokalbius po jo vardu meniu. <strong>Naujas pokalbis</strong> pradeda kitą.",
@@ -20,7 +20,7 @@
       "Agento puslapyje — <strong>Atidaryti pokalbį</strong>.",
       "Kanale įveskite <strong>@</strong> ir agento vardą.",
       "Norėdami paskambinti agentui, pasirinktoje komandoje atverkite pokalbį su juo ir paspauskite skambinimo mygtuką. Norėdami išsaugoti pokalbio išrašą, turite turėti teisę rašyti tame pokalbyje.",
-      "Parankiniuose matote žmones, agentus ir kambarius, prie kurių turite prieigą pasirinktoje komandoje.",
+      "<strong>Pažymėtas žvaigždute</strong> rodo asmenis, agentus ir kambarius, kuriuos galite pasiekti pasirinktoje komandoje.",
       "Kanalų sąraše atverkite meniu šalia projekto pavadinimo ir pasirinkite projekto nustatymus."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Atverkite viešą kanalą ir pasirinkite prisijungti. Privatų kanalą raskite paieškoje ir paprašykite prieigos. Prieigą gali suteikti bet kuris kanalo narys. Pokalbyje matyti, kas prašė prieigos ir kas ją suteikė.",
+    "access": "Atidarykite viešą kanalą ir pasirinkite Prisijungti. Apsaugotam kanalui raskite jį paieškoje ir pasirinkite Prašyti prieigos. Prieigą gali suteikti bet kuris kanalo narys. Pokalbyje įrašoma, kas prašė ir kas suteikė prieigą.",
     "title": "Agentai kanale",
     "items": [
       "Jei kanalas atrodo tuščias, jame atverkite <strong>Neperskaityti pranešimai</strong> ir raskite pokalbius su neperskaitytais pranešimais.",
@@ -98,7 +98,7 @@
       "Ten parašytas el. laiškas išsiunčiamas tik tada, kai jį patvirtina žmogus.",
       "Iš ten jis nenaudoja komandos naršyklės.",
       "Vienkartinis priminimas, kurį jis ten nustato, grįžta į tą pokalbį. Pasikartojantis tvarkaraštis gauna savo pokalbį skiltyje <strong>Vykstantys</strong>.",
-      "Privačiame kanale ar grupės pokalbyje agentas taip pat dirba kiekvienam, kuris paprašo: naudoja tai, ką tas žmogus gali perskaityti, įskaitant tai, ką ten parašė kiti. Išimtis yra tyrimas: jis pradedamas tik nuo to, ką parašė pats prašantis žmogus."
+      "Apsaugotame kanale arba grupiniame pokalbyje agentas dirba vienodai su tuo, kas klausia: jis naudoja tai, ką tas asmuo gali skaityti, įskaitant tai, ką kiti ten rašė. Tyrimas yra išimtis: jis remiasi tik tuo, ką klausiantysis pats parašė."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, Agento kūrėjo pasiūlymas turi <strong>Priimti</strong>, <strong>Redaguoti</strong> ir <strong>Atmesti</strong>.",
       "Jei turite patvirtinti, bet nematote to pokalbio, kortelė atkeliauja ir į jūsų Asmeninio asistento pokalbį.",
       "Laiškams iš savo Gmail paspaudus <strong>Patvirtinti ir daugiau neklausti</strong> arba <strong>Nebeklausti prieš siunčiant laiškus</strong> (<strong>šiandienai</strong>, <strong>30 dienų</strong> arba <strong>kol neišjungsiu</strong>), išsaugoma taisyklė. Ją galite atšaukti skiltyje <strong>Prijungtos paskyros</strong>. Ji niekada netaikoma tvarkaraščiams ar automatizavimams.",
-      "Nessie nėra atskiro patvirtinimų sąrašo. Jie yra pokalbyje, iš kurio atsirado. Kortelė laiškui iš agento adreso užsidaro, kai į ją atsakote, o veiksmų žurnale išlieka sprendimas. Prijungta programa, jei tam leidote, gali išvardyti jūsų laukiančius sprendimų ir juos priimti; žr. <connect>Prijungti programą</connect>.",
+      "Nessie nėra atskiro patvirtinimų sąrašo. Jie yra pokalbyje, iš kurio atsirado. Atsakius kortelė lieka ir nurodo, kas nuspręsta. Žiniatinklyje el. laiško kortelė taip pat nurodo, kas nusprendė ir kada. Audito žurnale išlieka ir sprendimas. Prijungta programa gali išvardyti ir priimti sprendimus dėl jūsų laukiančių patvirtinimų, jei tai leidote; žr. <connect>Prijunkite programą</connect>.",
       "Į patvirtinimo ar leidimo kortelę atsakykite pačioje kortelėje esančiais mygtukais. Jei kortelė prašo prisijungti prie paslaugų teikėjo, tai padarykite iš kortelės.",
       "Puslapį arba užduočių sąrašą iš skelbimo kortelės galite atidaryti ir po sprendimo."
     ],

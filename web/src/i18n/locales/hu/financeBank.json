@@ -16,7 +16,7 @@
   "before": {
     "title": "Mielőtt elkezdené",
     "text": [
-      "Adja hozzá a fiókot a <financeCash>pénztárkönyvben</financeCash>. Az egyeztetéshez, az importáláshoz és a bank csatlakoztatásához a <strong>Könyvelő</strong> szerepkör kell; az olvasó csak nézhet. Ha a csapatának több vállalkozása van, ezek az oldalak az alapértelmezett vállalkozást mutatják."
+      "Adja hozzá a számlát a <financeCash>pénztárkönyvben</financeCash>. Az egyeztetéshez, az importáláshoz és a bankkapcsoláshoz <strong>Könyvelő</strong> szerep kell; az olvasó csak nézheti. Ha a csapatának több vállalkozása van, ezek az oldalak azt mutatják, amelyet a Pénzügyi áttekintésnél választott, és a tetején megnevezik."
     ]
   },
   "connect": {

@@ -53,7 +53,7 @@
       },
       {
         "term": "Agentsteg",
-        "meaning": "En agent gör en del av arbetet. Välj agenten och <strong>Kanal</strong>, skriv <strong>Instruktion</strong> och, om du vill, ett <strong>Ämne (valfritt)</strong>, ett kort namn på jobbet. Ämnet startar inte en ny tråd: agenten svarar i kanalen."
+        "meaning": "En agent gör ett arbete. Välj agenten och <strong>Kanal</strong>, skriv <strong>Instruktion</strong> och, om du vill, ett <strong>Uppgiftsnamn (valfritt)</strong>, ett kort namn på jobbet. Namnet startar ingen ny tråd: agenten svarar i kanalen."
       },
       {
         "term": "Webbsökning och webbhämtning",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Meddelandeutskick",
-        "meaning": "Publicerar ett fast meddelande utan att köra en agent. Det har inga egna fält ännu: lägg till <code>body</code> och <code>channelId</code> under <strong>Avancerad JSON</strong>. Kanalens id är den sista delen av dess adress."
+        "meaning": "Publicerar ett fast meddelande utan att köra en agent. Välj <strong>Kanal</strong> och skriv <strong>Meddelande</strong>. En körning du startar publiceras som du, så du måste vara medlem i den kanalen."
       },
       {
         "term": "Omvandla",

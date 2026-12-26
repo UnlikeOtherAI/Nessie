@@ -12,7 +12,7 @@
       "Kopier lenken fra meldingsmenyen for å åpne meldingen i riktig team og samtale, eller merk den som ulest for deg selv.",
       "Åpne <strong>Innboks</strong> øverst i <strong>Kanaler</strong> for å se uleste etter prosjekt, <strong>Direkte</strong> og <strong>Delte</strong>. Trykk på en melding for å åpne den i samtalen. Bare kanaler du er medlem av teller. Hver gang du blir med i en kanal, starter tallet på null.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
-      "I mobilappene åpner du <strong>Kanaler</strong> og trykker på den flytende <strong>+</strong> over fanene nederst. Velg <strong>Melding</strong> eller <strong>Kanal</strong>. <strong>Prosjekt</strong>, <strong>Agent</strong> og <strong>Sak</strong> vises hvis du har lov til å opprette dem.",
+      "I telefonappene åpner du <strong>Kanaler</strong> og trykker på den flytende <strong>+</strong>-knappen over bunnfanene. Velg <strong>Melding</strong> eller <strong>Kanal</strong>. <strong>Prosjekt</strong>, <strong>Nettsted</strong>, <strong>Agent</strong> og <strong>Sak</strong> vises hvis du har lov til å opprette dem.",
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
       "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent. Be assistenten finne en person i teamets oppdaterte medlemsliste.",
       "Hver agent du snakker med, har sine samtaler under navnet sitt i menyen. <strong>Ny samtale</strong> starter en ny.",
@@ -20,7 +20,7 @@
       "På agentens side: <strong>Åpne samtale</strong>.",
       "I en kanal skriver du <strong>@</strong> og agentens navn.",
       "For å ringe en agent åpner du samtalen med agenten i det valgte teamet og bruker ringeknappen. Du må ha lov til å skrive i samtalen for å lagre utskriften der.",
-      "Favorittene dine viser personer, agenter og rom du har tilgang til i det valgte teamet.",
+      "<strong>Stjernemerket</strong> viser personene, agentene og rommene du har tilgang til i det valgte teamet.",
       "Åpne menyen ved siden av prosjektnavnet i kanallisten og velg prosjektinnstillinger."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Åpne en offentlig kanal og velg å bli med. Finn en privat kanal med søk og be om tilgang. Alle kanalmedlemmer kan gi tilgang. Samtalen viser hvem som ba om tilgang og hvem som ga den.",
+    "access": "Åpne en offentlig kanal og velg Bli med. For en beskyttet kanal finner du den under Søk og velger Be om tilgang. Alle medlemmer av kanalen kan gi tilgang. Samtalen registrerer hvem som ba om tilgang, og hvem som ga den.",
     "title": "Agenter i en kanal",
     "items": [
       "Hvis en kanal ser tom ut, åpner du <strong>Uleste meldinger</strong> i kanalen for å finne samtaler med uleste meldinger.",
@@ -98,7 +98,7 @@
       "En e-post den skriver der, sendes først når en person har godkjent den.",
       "Den bruker ikke teamets nettleser derfra.",
       "En engangspåminnelse den setter opp der, kommer tilbake til den samtalen. En tidsplan som gjentas, får sin egen samtale under <strong>Pågående</strong>.",
-      "I en privat kanal eller gruppesamtale jobber agenten på samme måte for den som spør: den bruker det personen kan lese, også det andre har skrevet der. Research er unntaket: den starter bare fra det personen som spør, selv har skrevet."
+      "I en beskyttet kanal eller gruppesamtale arbeider agenten likt for den som spør: den bruker det personen kan lese, også det andre har skrevet der. Research er unntaket: den starter bare fra det personen som spør selv har skrevet."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Noen kort tilbyr mer enn ett svar. Agent Designers forslag har for eksempel <strong>Godta</strong>, <strong>Rediger</strong> og <strong>Avslå</strong>.",
       "Hvis du er personen som må godkjenne, men ikke kan se samtalen, kommer kortet også til samtalen med din Personlige assistent.",
       "For e-post fra din egen Gmail lagrer <strong>Godkjenn, og ikke spør igjen</strong> eller <strong>Slutt å spørre før e-post sendes</strong> (<strong>for i dag</strong>, <strong>for 30 dager</strong> eller <strong>til jeg slår det av</strong>) en regel. Du kan trekke den tilbake under <strong>Tilkoblede kontoer</strong>. Den gjelder aldri en tidsplan eller en automatisering.",
-      "I Nessie finnes det ingen egen liste over godkjenninger. De ligger i samtalen de kom fra. Kortet for en e-post fra agentens egen adresse lukkes når du har svart, og revisjonsloggen beholder avgjørelsen. Et program du har koblet til, kan liste og avgjøre dem som venter på deg, hvis du har tillatt det; se <connect>Koble til en app</connect>.",
+      "I Nessie finnes ingen egen liste over godkjenninger. De ligger i samtalen de kom fra. Når du har svart, blir kortet stående og viser hva som ble bestemt. På nettet viser kortet for en e-post også hvem som bestemte og når. Revisjonsloggen tar også vare på avgjørelsen. Et program du har koblet til, kan liste og avgjøre de som venter på deg, hvis du har gitt tillatelse; se <connect>Koble til en app</connect>.",
       "Svar på et godkjennings- eller tillatelseskort med knappene på selve kortet. Hvis et kort ber deg logge inn hos en leverandør, gjør du det fra kortet.",
       "Du kan åpne siden eller oppgavelisten fra publiseringskortet også etter at du har bestemt deg."
     ],

@@ -24,7 +24,7 @@
     "steps": [
       "Aģenta lapas augšdaļā nospiediet <strong>Atvērt sarunu</strong>. Nosūtiet šo, savu adresi ierakstot vietā, kur rakstīts [your address]: „Nosūti e-pastu uz [your address] ar tematu „Jūsu cateringa pasūtījums“. Pasaki, ka piegādāsim 20 pusdienas piektdien plkst. 12:00 un parakstīsi to kafejnīcas vārdā.“",
       "Pagaidiet kartīti ar virsrakstu <strong>E-pasts sūtīšanai</strong>. Izlasiet, kam tas ir adresēts, tematu un ziņojumu. Vēl nekas nav nosūtīts.",
-      "Nospiediet <strong>Sūtīt e-pastu</strong>. Kartīte aizveras, Menu writer turpina darbu, un e-pasts tiek nosūtīts uz jūsu adresi."
+      "Nospiediet <strong>Sūtīt e-pastu</strong>. Kartīte mainās uz <strong>Darbība apstiprināta</strong>, Menu writer turpina darbu, un e-pasts tiek nosūtīts uz jūsu adresi."
     ],
     "after": [
       "Kartīte, uz kuru neviens neatbild, beidzas pēc 30 minūtēm, un nekas netiek nosūtīts."
@@ -34,13 +34,13 @@
     "title": "3. Noraidiet vienu",
     "steps": [
       "Tajā pašā sarunā nosūtiet: „Nosūti e-pastu tai pašai adresei un pasaki, ka piegāde turpmāk ir bez maksas.“ Parādās jauna kartīte <strong>E-pasts sūtīšanai</strong>.",
-      "Nospiediet <strong>Atcelt</strong>. Kartīte aizveras, un e-pasts netiek nosūtīts. Lai iegūtu citu ziņojumu, pastāstiet Menu writer, ko mainīt."
+      "Nospiediet <strong>Atcelt</strong>. Kartīte mainās uz <strong>Noraidīts</strong>, un e-pasts netiek nosūtīts. Lai saņemtu citu ziņojumu, pastāstiet Menu writer, ko mainīt."
     ]
   },
   "history": {
     "title": "4. Atrodiet savus lēmumus",
     "text": [
-      "Pēc atbildēšanas kartīte sarunā vairs nepaliek. Audita žurnālā paliek ieraksts."
+      "Kartīte paliek sarunā un norāda, kas tika izlemts. Tīmekļa versijā tajā ir norādīts arī, kurš lēma un kad. Auditācijas žurnālā ir saglabāts pilns ieraksts."
     ],
     "steps": [
       "Atveriet <strong>Admin</strong>, tad <strong>Drošība</strong>, tad <strong>Audita žurnāls</strong>. Tam vajadzīgs organizācijas īpašnieks vai administrators.",

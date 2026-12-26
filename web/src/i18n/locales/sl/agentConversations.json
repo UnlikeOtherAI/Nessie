@@ -12,7 +12,7 @@
       "V meniju sporočila kopirajte povezavo, ki ga odpre v pogovoru prave ekipe, ali ga zase označite kot neprebranega.",
       "Odprite <strong>Prejeto</strong> na vrhu <strong>Kanalov</strong>, da vidite neprebrano po projektih ter <strong>Neposredno</strong> in <strong>Skupno</strong>. Tapnite sporočilo, da ga odprete v pogovoru. Štejejo le kanali, katerih član ste. Ob vsaki pridružitvi se števec kanala začne z nič.",
       "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
-      "V aplikacijah za telefon odprite <strong>Kanali</strong> in se dotaknite plavajočega <strong>+</strong> nad spodnjimi zavihki. Izberite <strong>Sporočilo</strong> ali <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> in <strong>Naloga</strong> se prikažejo, če jih smete ustvariti.",
+      "V aplikacijah za telefon odprite <strong>Kanali</strong> in tapnite plavajoči gumb <strong>+</strong> nad spodnjimi zavihki. Izberite <strong>Sporočilo</strong> ali <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Spletno mesto</strong>, <strong>Agent</strong> in <strong>Naloga</strong> se prikažejo, če jih smete ustvarjati.",
       "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",
       "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom. Pomočnika prosite, naj nekoga poišče na trenutnem seznamu članov ekipe.",
       "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
@@ -20,7 +20,7 @@
       "Na strani agenta: <strong>Odpri pogovor</strong>.",
       "V kanalu vnesite <strong>@</strong> in ime agenta.",
       "Če želite poklicati agenta, v izbrani ekipi odprite pogovor z njim in pritisnite gumb za klic. Za shranjevanje prepisa potrebujete dovoljenje za objavljanje v tem pogovoru.",
-      "Med priljubljenimi so osebe, agenti in sobe, do katerih imate dostop v izbrani ekipi.",
+      "<strong>Označen z zvezdico</strong> prikaže osebe, agente in sobe, do katerih imate dostop v izbrani ekipi.",
       "Na seznamu kanalov odprite meni ob imenu projekta in izberite nastavitve projekta."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Odprite javni kanal in izberite možnost za pridružitev. Zasebni kanal poiščite z iskanjem in zaprosite za dostop. Dostop lahko odobri vsak član kanala. V pogovoru ostane zapis, kdo je zaprosil za dostop in kdo ga je odobril.",
+    "access": "Odprite javni kanal in izberite Pridruži se. Za zaščiten kanal ga poiščite v iskanju in izberite Zahtevaj dostop. Dostop lahko odobri vsak član kanala. Pogovor zabeleži, kdo je zaprosil in kdo je dostop odobril.",
     "title": "Agenti v kanalu",
     "items": [
       "Če je kanal videti prazen, v njem odpri <strong>Neprebrana sporočila</strong> in poišči pogovore z neprebranimi sporočili.",
@@ -98,7 +98,7 @@
       "E-pošta, ki jo tam napiše, se pošlje šele, ko jo nekdo odobri.",
       "Od tam ne uporablja brskalnika ekipe.",
       "Enkraten opomnik, ki ga tam nastavi, se vrne v ta pogovor. Urnik, ki se ponavlja, dobi svoj pogovor pod <strong>V teku</strong>.",
-      "V zasebnem kanalu ali skupinskem pogovoru agent dela enako za vsakogar, ki ga prosi: uporablja, kar lahko ta oseba prebere, tudi tisto, kar so tam napisali drugi. Izjema je raziskava: začne se samo pri tem, kar je sama napisala oseba, ki prosi."
+      "V zaščitenem kanalu ali skupinskem pogovoru agent enako ravna z vsako osebo, ki ga vpraša: uporabi tisto, kar ta oseba lahko bere, vključno s tem, kar so drugi tam napisali. Raziskava je izjema: začne se samo pri tem, kar je vprašana oseba sama napisala."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Nekatere kartice ponujajo več odgovorov. Na primer predlog Oblikovalca agentov ima <strong>Sprejmi</strong>, <strong>Uredi</strong> in <strong>Zavrni</strong>.",
       "Če ste oseba, ki mora odobriti, a ne vidi tega pogovora, kartica pride tudi v vaš pogovor z Osebnim pomočnikom.",
       "Za e-pošto iz vašega Gmaila <strong>Odobri in ne sprašuj več</strong> ali <strong>Preneha spraševati pred pošiljanjem e-pošte</strong> (<strong>za danes</strong>, <strong>za 30 dni</strong> ali <strong>dokler ne izklopim</strong>) shrani pravilo. Lahko ga prekličete v <strong>Povezanih računih</strong>. Nikoli ne velja za urnik ali avtomatizacijo.",
-      "V Nessieju ni ločenega seznama odobritev. Ležijo v pogovoru, iz katerega izvirajo. Kartica za e-pošto z agentovega naslova se zapre, ko odgovorite, revizijska sled pa hrani odločitev. Program, ki ste ga povezali, lahko izpiše in odloča o tistih, ki čakajo na vas, če ste to dovolili; glejte <connect>Povežite aplikacijo</connect>.",
+      "V Nessieju ni ločenega seznama odobritev. Odobritve so v pogovoru, iz katerega izhajajo. Ko odgovorite, kartica ostane in pove, kaj je bilo odločeno. Na spletu kartica e-pošte pove tudi, kdo je odločal in kdaj. Revizijski dnevnik hrani tudi odločitev. Program, ki ste ga povezali, lahko izpiše in odloči o odobritvah, ki čakajo na vas, če ste to dovolili; glejte <connect>Povežite aplikacijo</connect>.",
       "Na kartico za odobritev ali dovoljenje odgovorite s kontrolniki na sami kartici. Če vas kartica prosi za prijavo pri ponudniku, to storite s kartice.",
       "Stran ali seznam opravil lahko na kartici za objavo odprete tudi po odločitvi."
     ],

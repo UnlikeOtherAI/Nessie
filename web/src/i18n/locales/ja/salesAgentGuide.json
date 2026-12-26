@@ -127,7 +127,7 @@
       "<strong>管理</strong> › <strong>Clients</strong>を開き、メッセージの送信元となるメールチャンネルまたは電話番号を選びます。",
       "<strong>エージェント</strong>の下で<strong>エージェントを選択</strong>を押し、このエージェントを選びます。メールチャンネルでは、<strong>依頼時</strong>を選びます。表示される説明は「依頼されたときに読み、下書きを作成します。メールを確認して、ご自身で送信を押してください」です。ほかのチャンネルでは、同じ役割は<strong>依頼されたときに手伝う</strong>と呼ばれます。",
       "<strong>エージェントを追加</strong>を押します。すでにそのチャンネルに返信しているエージェントは残しておきます。このエージェントは、依頼された時だけ手伝います。",
-      "エージェントの<strong>アクセス</strong>タブで、ツールを<strong>client</strong>で検索し、<strong>Prepare Client Messages</strong>、<strong>Read The Outbox</strong>、<strong>Rewrite Client Messages</strong>がオンになっていることを確認します。"
+      "エージェントの<strong>詳細設定</strong> → <strong>アクセス</strong>で、ツールから<strong>client</strong>を検索し、<strong>Prepare Client Messages</strong>、<strong>Read The Outbox</strong>、<strong>Rewrite Client Messages</strong>がオンになっているか確認します。"
     ],
     "after": [
       "ツールの設定とチャンネルへの追加は、別々の手順です。ツールがオンでも、エージェントがチャンネルに追加されていなければ、メッセージを準備する場所がありません。",

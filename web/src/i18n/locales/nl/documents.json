@@ -77,7 +77,7 @@
       "steps": [
         "Open Documenten en kies <strong>Nieuw</strong> → <strong>Ruimte…</strong>, of druk op <strong>+</strong> naast <strong>Ruimten</strong> in de boom.",
         "Geef haar een <strong>Naam</strong>.",
-        "Kies haar <strong>Zichtbaarheid</strong>. <strong>Organisatie</strong> opent haar voor iedereen in het team, en <strong>Project</strong> voor iedereen in één project. <strong>Privé</strong>, <strong>Team</strong> en <strong>Kanaal</strong>-ruimten staan alleen open voor de personen en agents die je toevoegt.",
+        "Kies de <strong>Zichtbaarheid</strong>. <strong>Organisatie</strong> maakt de ruimte open voor iedereen in het team, en <strong>Project</strong> voor iedereen in één project. <strong>Privé</strong>- en <strong>Kanaal</strong>-ruimtes staan alleen open voor jou en de personen en agents die je toevoegt. Een <strong>Team</strong>-ruimte staat ook open voor agents die in de kanalen van het team werken.",
         "Vink de <strong>Agents</strong> aan die erin mogen lezen en schrijven.",
         "Druk op <strong>Ruimte aanmaken</strong>."
       ]
@@ -533,7 +533,7 @@
         "Een agent kan de documenten van een project nakijken elke keer dat iemand ze opslaat — een contract controleren, een samenvatting bijwerken, of een kanaal laten weten wat er is veranderd."
       ],
       "steps": [
-        "Klik in de Docs van een project, of in een ruimte die iedereen in de organisatie kan zien, met de rechtermuisknop op een map, document of bestand en kies <strong>Laat een agent weten wanneer dit verandert…</strong>.",
+        "Klik in de Docs van een project, of in een ruimte die iedereen in het team kan zien, met de rechtermuisknop op een map, document of bestand en kies <strong>Laat een agent weten wanneer dit verandert…</strong>.",
         "Kies de agent en het kanaal waarin hij rapporteert.",
         "Kies wat hem wekt: documenten, bestanden of beide, bij <strong>Elke keer opslaan</strong> of alleen bij <strong>Een publicatie</strong>.",
         "Stel de <strong>Rustige periode</strong> in: hoe lang de agent wacht na de eerste keer opslaan, zodat een reeks bewerkingen één beoordeling wordt.",

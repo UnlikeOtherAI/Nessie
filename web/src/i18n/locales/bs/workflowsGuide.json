@@ -53,7 +53,7 @@
       },
       {
         "term": "Korak agenta",
-        "meaning": "Agent obavlja dio posla. Izaberite agenta i <strong>Kanal</strong>, napišite <strong>Uputstvo</strong> i, ako želite, <strong>Tema (neobavezno)</strong>, kratak naziv za posao. Tema ne pokreće novu nit: agent odgovara u kanalu."
+        "meaning": "Agent obavlja dio posla. Izaberite agenta i <strong>Kanal</strong>, upišite <strong>Uputstvo</strong> i, ako želite, <strong>Naziv zadatka (opciono)</strong>, kratak naziv posla. Naziv ne pokreće novu nit: agent odgovara u kanalu."
       },
       {
         "term": "Web pretraga i Web preuzimanje",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Slanje poruke",
-        "meaning": "Objavljuje fiksnu poruku bez pokretanja agenta. Nema sopstvena polja: dodajte <code>body</code> i <code>channelId</code> pod <strong>Napredni JSON</strong>. Id kanala je posljednji dio njegove adrese."
+        "meaning": "Objavljuje fiksnu poruku bez pokretanja agenta. Izaberite <strong>Kanal</strong> i upišite <strong>Poruku</strong>. Pokretanje koje započnete objavljuje se kao vi, zato morate biti član tog kanala."
       },
       {
         "term": "Transformacija",

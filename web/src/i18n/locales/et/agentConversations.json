@@ -12,7 +12,7 @@
       "Sõnumi menüüst saad kopeerida lingi, mis avab sõnumi õiges meeskonnas ja vestluses, või märkida sõnumi enda jaoks lugemata sõnumiks.",
       "Ava <strong>Postkast</strong> <strong>Kanalite</strong> ülaosas, et näha lugemata sõnumeid projektide, <strong>Otse-</strong> ja <strong>Jagatud</strong> kaupa. Puuduta sõnumit, et avada see vestluses. Arvesse lähevad ainult kanalid, mille liige oled. Iga kord kanaliga liitudes algab loendur nullist.",
       "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
-      "Telefonirakendustes ava <strong>Kanalid</strong> ja puuduta ujuvat nuppu <strong>+</strong> alumiste sakkide kohal. Vali <strong>Sõnum</strong> või <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> ja <strong>Pilet</strong> ilmuvad, kui sul on lubatud neid luua.",
+      "Telefonirakendustes ava <strong>Kanalid</strong> ja puuduta alumiste vahekaartide kohal ujuvat nuppu <strong>+</strong>. Vali <strong>Sõnum</strong> või <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Veebisait</strong>, <strong>Agent</strong> ja <strong>Pilet</strong> ilmuvad, kui sul on lubatud neid luua.",
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
       "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus. Palu assistendil otsida inimest meeskonna praeguste liikmete nimekirjast.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
@@ -20,7 +20,7 @@
       "Agendi lehel <strong>Ava vestlus</strong>.",
       "Kanalis kirjuta <strong>@</strong> ja agendi nimi.",
       "Agendile helistamiseks ava valitud meeskonnas temaga vestlus ja vajuta helistamisnuppu. Kõne transkriptsiooni salvestamiseks peab sul olema õigus sellesse vestlusse kirjutada.",
-      "Lemmikutes näed inimesi, agente ja ruume, millele sul on valitud meeskonnas juurdepääs.",
+      "<strong>Tähistatud</strong> näitab inimesi, agente ja ruume, millele sul on ligipääs valitud meeskonnas.",
       "Projekti seadete avamiseks ava kanalite loendis projekti nime kõrval olev menüü."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Ava avalik kanal ja vali liitumine. Leia privaatne kanal otsingu kaudu ja taotle juurdepääsu. Juurdepääsu saab anda iga kanali liige. Vestluses on näha, kes juurdepääsu taotles ja kes selle andis.",
+    "access": "Ava avalik kanal ja vali Liitu. Kaitstud kanali puhul leia see otsingust ja vali Taotle ligipääsu. Iga kanali liige saab ligipääsu anda. Vestlus salvestab, kes küsis ja kes andis ligipääsu.",
     "title": "Agendid kanalis",
     "items": [
       "Kui kanal näib tühi, ava kanalis <strong>Lugemata sõnumid</strong>, et leida lugemata sõnumitega vestlused.",
@@ -98,7 +98,7 @@
       "Seal kirjutatud e-kiri saadetakse alles siis, kui inimene selle kinnitab.",
       "Sealt ta meeskonna brauserit ei kasuta.",
       "Ühekordne meeldetuletus, mille ta seal seab, tuleb tagasi sellesse vestlusse. Korduv ajakava saab oma vestluse jaotisesse <strong>Käimasolevad</strong>.",
-      "Privaatses kanalis või grupivestluses töötab agent samamoodi igaühe jaoks, kes teda palub: ta kasutab seda, mida see inimene lugeda saab, ka seda, mida teised sinna kirjutasid. Erand on uuring: see algab ainult sellest, mida palunud inimene ise kirjutas."
+      "Kaitstud kanalis või grupivestluses töötab agent kõigi küsijate jaoks ühtemoodi: ta kasutab seda, mida selle inimene näha saab, sealhulgas teiste seal kirjutatut. Uurimine on erand: see alustab ainult sellest, mida küsija ise on kirjutanud."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Mõned kaardid pakuvad mitut vastust. Näiteks Agendi kujundaja ettepanekul on <strong>Nõustu</strong>, <strong>Muuda</strong> ja <strong>Keeldu</strong>.",
       "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
       "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
-      "Nessies ei ole eraldi kinnituste loendit. Need asuvad vestluses, kust nad tulid. Kaart e-kirja kohta agendi enda aadressilt sulgub, kui sa sellele vastad, ja auditilogi säilitab otsuse. Sinu ühendatud programm saab loetleda ja otsustada sinu ootel olevad, kui oled seda lubanud; vaata <connect>Ühenda rakendus</connect>.",
+      "Nessiel ei ole eraldi kinnituste nimekirja. Need on vestluses, kust nad tulid. Kui vastad, kaart jääb alles ja ütleb, mis otsustati. Veebis ütleb e-kirja kaart ka, kes ja millal otsustas. Auditilogi hoiab otsuse samuti. Ühendatud programm saab loetleda ja otsustada sinu ootel olevad kinnitused, kui oled selle lubanud; vaata <connect>Ühenda rakendus</connect>.",
       "Kinnitus- või loakaardile vastake kaardil endal olevate nuppudega. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt.",
       "Lehe või ülesannete loendi saad avaldamiskaardilt avada ka pärast otsuse tegemist."
     ],

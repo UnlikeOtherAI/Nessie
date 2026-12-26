@@ -53,7 +53,7 @@
       },
       {
         "term": "Krok agenta",
-        "meaning": "Agent vykonáva prácu. Vyberte agenta a <strong>Kanál</strong>, napíšte <strong>Pokyn</strong> a, ak chcete, aj <strong>Predmet (nepovinné)</strong>, krátky názov práce. Predmet nezakladá novú vlákno: agent odpovedá v kanáli."
+        "meaning": "Agent vykoná časť práce. Vyberte agenta a <strong>Kanál</strong>, napíšte <strong>Pokyn</strong> a ak chcete, aj <strong>Názov úlohy (voliteľné)</strong>, krátky názov úlohy. Názov nezakladá novú vlákno: agent odpovedá v kanáli."
       },
       {
         "term": "Web Search a Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Odošle pevnú správu bez spustenia agenta. Zatiaľ nemá vlastné polia: pridajte <code>body</code> a <code>channelId</code> v časti <strong>Rozšírený JSON</strong>. Identifikátor kanála je posledná časť jeho adresy."
+        "meaning": "Odošle pevne danú správu bez spustenia agenta. Vyberte <strong>Kanál</strong> a napíšte <strong>Správu</strong>. Beh, ktorý spustíte, odošle správu ako vy, preto musíte byť členom toho kanála."
       },
       {
         "term": "Transformácia",

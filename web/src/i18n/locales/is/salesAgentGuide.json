@@ -127,7 +127,7 @@
       "Opnaðu <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> og tölvupóstrásina eða símanúmerið sem skilaboðin fara frá.",
       "Undir <strong>Umboðsmenn</strong> ýtirðu á <strong>Veldu umboðsmann</strong> og velur hann. Á tölvupóstrás velurðu <strong>Eftir beiðni</strong>: „Les og semur drög þegar hann er beðinn. Yfirfarðu tölvupóstinn og sendu hann handvirkt með Senda.“ Á öðrum rásum heitir sama hlutverk <strong>Hjálpar þegar beðið er</strong>.",
       "Ýttu á <strong>Bæta við umboðsmanni</strong>. Haltu öllum umboðsmönnum sem þegar svara rásinni; þessi hjálpar aðeins þegar beðið er.",
-      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum leitarðu í verkfærunum að <strong>client</strong> og athugar að kveikt sé á <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong>."
+      "Undir <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hjá umboðsmanninum leitarðu í verkfærunum að <strong>client</strong> og athugar að <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong> séu kveikt."
     ],
     "after": [
       "Verkfærin og rásin eru tvö aðskilin skref. Með verkfærin kveikt en umboðsmanninn ekki á rásinni hefur hann hvergi til að útbúa skilaboð frá.",

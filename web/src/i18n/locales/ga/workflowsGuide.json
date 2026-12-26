@@ -53,7 +53,7 @@
       },
       {
         "term": "Céim ghníomhaire",
-        "meaning": "Déanann gníomhaire píosa oibre. Roghnaigh an gníomhaire agus an <strong>Cainéal</strong>, scríobh an <strong>Treoir</strong> agus, más mian leat, <strong>Ábhar (roghnach)</strong>, ainm gearr don phost. Ní thosaíonn an t-ábhar snáithe nua: freagraíonn an gníomhaire sa chainéal."
+        "meaning": "Déanann gníomhaire píosa oibre. Roghnaigh an gníomhaire agus an <strong>Cainéal</strong>, scríobh an <strong>Treoir</strong> agus, más mian leat, <strong>Ainm tasc (roghnach)</strong>, ainm gearr don phost. Ní thosaíonn an t-ainm snáithe nua: freagraíonn an gníomhaire sa chainéal."
       },
       {
         "term": "Cuardach agus léamh gréasáin",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Seol teachtaireacht",
-        "meaning": "Postálann sé teachtaireacht sheasta gan gníomhaire a rith. Níl réimsí aige féin go fóill: cuir <code>body</code> agus <code>channelId</code> leis faoi <strong>JSON casta</strong>. Is é an chuid dheireanach dá sheoladh id an chainéil."
+        "meaning": "Postálann sé teachtaireacht sheasta gan gníomhaire a rith. Roghnaigh an <strong>Cainéal</strong> agus scríobh an <strong>Teachtaireacht</strong>. Postálann rith a thosaíonn tú mar thusa, mar sin ní mór duit a bheith i do bhall den chainéal sin."
       },
       {
         "term": "Claochlaigh",

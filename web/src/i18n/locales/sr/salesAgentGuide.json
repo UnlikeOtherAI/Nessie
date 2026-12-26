@@ -127,7 +127,7 @@
       "Otvorite <strong>Admin</strong> › <strong>Klijenti</strong> i imejl kanal ili broj telefona sa kog će poruke izlaziti.",
       "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong> i izaberite ga. Na imejl kanalu izaberite <strong>Na zahtev</strong>: „Čita i priprema nacrte kada se zatraži. Pregledajte imejl i sami pritisnite Pošalji.“ Na drugim kanalima ista uloga se zove <strong>Pomaže na zahtev</strong>.",
       "Pritisnite <strong>Dodaj agenta</strong>. Zadržite svakog agenta koji već odgovara na kanal; ovaj samo pomaže kada se zatraži.",
-      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>client</strong> i proverite da su <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> uključeni."
+      "Pod <strong>Napredno</strong> → <strong>Pristup</strong> agenta pretražite alate za <strong>client</strong> i proverite da su uključeni <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Alati i kanal su dva zasebna koraka. Sa uključenim alatima, ali bez agenta na kanalu, nema odakle da priprema poruke.",
@@ -165,7 +165,7 @@
       "Izmenite reči ako želite, pa je pošaljite, zakažite ili ostavite osobi koja odgovara na taj kanal."
     ],
     "after": [
-      "Слање се зауставља ако је Nessie забележио да се прималац одјавио са свих билтена тима или да је његова адреса трајно неважећа.",
+      "Slanje se zaustavlja ako Nessie ima zapis da je primalac odjavljen sa svih biltena tima ili da je njegova adresa trajno neispravna.",
       "Reči pogrešne? <strong>Vrati agentu…</strong> sa beleškom. Agent je čita pomoću <strong>Read The Outbox</strong> i vraća ponovno napisanu verziju označenu sa <strong>Ponovo napisano</strong>.",
       "Pogrešan dokaz, primjerice pogrešan redak ili firma? Prepisivanjem se mijenjaju predmet, tekst i razlog. Da biste zamijenili dokaz, pritisnite <strong>Ne šalji</strong> i zatražite zamjenu od agenta u novom zahtjevu. Zatražite da u razlogu navede staru poruku. Stari zahtjev već sadrži tu adresu, a stari nacrt ostaje pod <strong>Neće biti poslato</strong>.",
       "Kada klijent odgovori, otvorite njegov razgovor u odeljku <strong>Klijenti</strong> da biste <followUp>pripremili daljnji odgovor u Izlaznoj pošti</followUp>."

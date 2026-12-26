@@ -24,7 +24,7 @@
     "steps": [
       "Øverst på agentens side trykker du <strong>Åpne samtale</strong>. Send dette, og skriv din egen adresse der det står [din adresse]: «E-post [din adresse] med emnet Cateringbestilling. Si at vi leverer 20 lunsjer fredag kl. 12:00, og signer den fra kafeen.»",
       "Vent på kortet med overskriften <strong>E-post som skal sendes</strong>. Les hvem den går til, emnet og meldingen. Ingenting er sendt ennå.",
-      "Trykk <strong>Send e-post</strong>. Kortet lukkes, Menu writer fortsetter, og e-posten går til din adresse."
+      "Trykk <strong>Send e-post</strong>. Kortet endres til <strong>Handling godkjent</strong>, Menu writer fortsetter, og e-posten sendes til adressen din."
     ],
     "after": [
       "Et kort ingen svarer på, utløper etter 30 minutter, og ingenting sendes."
@@ -34,13 +34,13 @@
     "title": "3. Avvis én",
     "steps": [
       "I samme samtale skriver du: «Send e-posten til samme adresse igjen for å si at levering er gratis fra nå av.» Et nytt kort <strong>E-post som skal sendes</strong> vises.",
-      "Trykk <strong>Avbryt</strong>. Kortet lukkes, og e-posten sendes ikke. For å få en annen melding, fortell Menu writer hva som skal endres."
+      "Trykk <strong>Avbryt</strong>. Kortet endres til <strong>Avvist</strong>, og e-posten sendes ikke. For å få en annen melding, fortell Menu writer hva som skal endres."
     ]
   },
   "history": {
     "title": "4. Finn avgjørelsene dine",
     "text": [
-      "Kortet blir ikke værende i samtalen når du har svart på det. Revisjonsloggen beholder oversikten."
+      "Kortet blir stående i samtalen og viser hva som ble bestemt. På nettet viser det også hvem som bestemte og når. Revisjonsloggen tar vare på hele oppføringen."
     ],
     "steps": [
       "Åpne <strong>Admin</strong>, deretter <strong>Sikkerhet</strong>, deretter <strong>Revisjonslogg</strong>. Dette krever en eier eller administrator i organisasjonen.",

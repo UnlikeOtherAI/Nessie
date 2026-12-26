@@ -19,7 +19,7 @@
       "Google'i sisselogimine peab olema seadistatud sinu Nessie'is. Kui leht ütleb, et Google pole saadaval, küsi seda haldavalt inimeselt.",
       "Kasuta oma Google'i kontot. Google Workspace'i organisatsioonis võib administraator piirata, milliseid lube sa anda saad.",
       "Luba, mille märgiks on <strong>Veel pole saadaval</strong>, ei ole sinu Nessie'is lubatud. Seda haldav inimene peab selle lubama, enne kui keegi seda anda saab. Drive, Docs, Sheets ja Slides ei ole vaikimisi lubatud.",
-      "Sinu isiklik assistent saab Google'it kasutada kohe, kui oled loa andnud. Iga muu agent vajab veel, et tema Google'i tööriistad oleksid sisse lülitatud, jaotises <strong>Juurdepääs</strong> tema lehel."
+      "Sinu isiklik assistent saab kasutada Google’it kohe, kui oled loa andnud. Iga muu agent vajab ka oma Google’i tööriistade sisselülitamist lehel <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all."
     ]
   },
   "connect": {

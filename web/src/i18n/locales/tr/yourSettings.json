@@ -197,7 +197,7 @@
       "title": "Profil fotoğrafınızı değiştirin",
       "steps": [
         "<strong>Ayarlarınız</strong> → <strong>Profil</strong> bölümünü açın.",
-        "<strong>Profil fotoğrafı</strong> altında <strong>Fotoğraf yükle</strong> veya <strong>Fotoğrafı değiştir</strong> düğmesine basın ve en fazla 5 MB boyutunda bir PNG, JPG veya WebP dosyası seçin.",
+        "<strong>Profil fotoğrafı</strong> altında <strong>Fotoğraf yükle</strong>’ye basın ve en fazla 5 MB’lık bir PNG, JPG ya da WebP dosyası seçin.",
         "Resmi taşımak için sürükleyin, yakınlaştırmak için kaydırıcıyı kullanın. <strong>Fotoğrafı kaydet</strong> düğmesine basın."
       ],
       "after": [

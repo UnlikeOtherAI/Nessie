@@ -100,7 +100,7 @@
       "打开 <strong>安全</strong> → <strong>Nessie MCP</strong>。",
       "阅读<strong>以你身份登录的程序</strong>：每个程序是<strong>生效中</strong>、<strong>已过期</strong>还是<strong>已撤销</strong>，以及何时到期。",
       "点按某个程序，查看它能做什么、能访问哪些团队和邮箱，以及上次使用的时间。",
-      "要结束其访问权限，请点按<strong>撤销</strong>。"
+      "要结束其访问，请按下<strong>撤销</strong>并确认。"
     ],
     "after": [
       "访问权限持续到所示日期为止，或在被撤销，或90天未使用后失效。",

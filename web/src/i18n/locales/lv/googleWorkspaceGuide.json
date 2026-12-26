@@ -19,7 +19,7 @@
       "Google pierakstīšanās ir jāiestata jūsu Nessie. Ja lapā rakstīts, ka Google nav pieejams, jautājiet tam, kas to pārvalda.",
       "Izmantojiet savu Google kontu. Google Workspace organizācijā jūsu administrators var ierobežot, kuras atļaujas varat piešķirt.",
       "Atļauja ar atzīmi <strong>Vēl nav pieejams</strong> jūsu Nessie nav ieslēgta. Tam, kas to pārvalda, tā jāieslēdz, pirms kāds to var piešķirt. Drive, Docs, Sheets un Slides pēc noklusējuma nav ieslēgti.",
-      "Jūsu Personal Assistant var izmantot Google, tiklīdz esat piešķīris atļauju. Jebkuram citam aģentam arī jāieslēdz tā Google rīki zem <strong>Piekļuve</strong> tā lapā."
+      "Jūsu Personal Assistant var izmantot Google, tiklīdz esat piešķīris atļauju. Jebkuram citam aģentam arī jāieslēdz tā Google rīki zem <strong>Papildu</strong> → <strong>Piekļuve</strong> tā lapā."
     ]
   },
   "connect": {

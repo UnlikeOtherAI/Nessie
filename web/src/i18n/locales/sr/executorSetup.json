@@ -1,9 +1,9 @@
 {
   "intro": "Instalirajte Nessie Computer na računar koji će obavljati posao, pod nalogom koji je vlasnik fascikli i programa koje želite da koristite. Povezuje se sa vašim Nessie timom. Hostovanje same Nessie platforme je zasebna instalacija.",
-  "downloads": "Преузимања",
-  "guide": "Инсталација Nessie Computer",
+  "downloads": "Preuzimanja",
+  "guide": "Instalirajte Nessie Computer",
   "macos": {
-    "intelCli": "Командна линија из изворног кода",
+    "intelCli": "Komandna linija iz izvornog koda",
     "heading": "macOS",
     "body": "Potreban je Apple silicijum i macOS 15 ili noviji. Otvorite DMG, prevucite Nessie Computer u Applications, zatim ga otvorite. Kada se to zatraži, u Podešavanjima sistema dozvolite njegov pomoćni program u pozadini. Aplikacija ne podržava Intel Mac računare. Na Intel Mac računaru sa macOS 12 ili novijim možete izgraditi komandnu liniju iz izvornog koda preko veze ispod; poslovi kojima je potrebna virtuelna mašina sa sandbox-om moraju da se izvršavaju na drugom računaru."
   },

@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev telefono programėlėse",
-    "intro": "Telefono programose atidarykite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Ji atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada užduotys, kurioms reikia jūsų, ir užduotys vykdomos), o bet kuriame ekrane galite patraukti žemyn, kad vėl ją perskaitytumėte.",
+    "intro": "iPhone, iPad ir Android programos dar nepasirodė: jas turi tik žmonės, kuriems duotas bandomasis leidimas. Jose atidarykite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Ji atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada užduotys, kurioms reikia jūsų, ir vykdomos užduotys). Bet kuriame ekrane galite patraukti žemyn, kad ją vėl perskaitytumėte.",
     "items": [
       "<strong>Darbas</strong>: perjunkite <strong>Vykdoma</strong> ir <strong>Baigta</strong> ir atidarykite užduotį.",
       "Užduotis: perskaitykite jos etapą, jos kodavimo seansus ir <strong>Kas įvyko</strong>, o skiltyje <strong>Kur ji vykdoma</strong> pasirinkite platformą arba mašiną. Kai seansas jūsų laukia, spauskite <strong>Atsakyti T3 Code</strong>.",

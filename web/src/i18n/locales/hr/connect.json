@@ -44,7 +44,7 @@
     "heading": "Što odlučujete pri povezivanju",
     "intro": "U pregledniku odaberite tim prema nazivu organizacije i slici ili inicijalima tima. Na zaslonu <strong>Poveži program</strong> provjerite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
     "items": [
-      "<strong>Što smije raditi.</strong> Ako aplikacija ne traži dopuštenja za odobrenje, označeno je <strong>Sva zatražena dopuštenja</strong>. Odznačite ga da birate dopuštenja jedno po jedno, počevši od praznog popisa. Ako aplikacija također traži dopuštenja za odobrenje, taj okvir se ne prikazuje: svako dopuštenje navedeno je, s odobrenjima neoznačenim, a ostali označeni. <strong>Označi sve</strong> i <strong>Poništi sve</strong> mijenjaju svako dopuštenje osim onih za odobrenje. Objava dokumenta nikada nije dopuštenje: aplikacija može samo pitati, a vi odobravate svaki put.",
+      "<strong>Što smije raditi.</strong> Ako aplikacija ne traži dopuštenja za odobravanje, označeno je <strong>Sva zatražena dopuštenja</strong>. Odznačite to da biste birali dopuštenja jedno po jedno, počevši od praznog popisa. Ako aplikacija traži i dopuštenja za odobravanje, taj okvir se ne prikazuje: svako dopuštenje je navedeno, dopuštenja za odobravanje su neoznačena, a ostala označena. <strong>Označi sve</strong> i <strong>Poništi sve</strong> mijenjaju svako dopuštenje osim onih za odobravanje. Objavljivanje dokumenta nije zasebno dopuštenje: aplikacija pita, a zahtjev treba odobrenje. Vi ga odobravate, osim ako ste označili <strong>Odlučuj o odobrenjima umjesto vas</strong>, što aplikaciji omogućuje da sama odobrava zahtjeve, uključujući vlastite.",
       "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutačnim timom ili odaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima."
     ],
     "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija 90 dana ne upotrijebi vezu. Svaki put kad aplikacija upotrijebi vezu, 90 dana počinje ispočetka."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Pregled i prekid onoga što ste povezali",
-    "body": "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> i odaberite program da biste pregledali njegova dopuštenja i timove. Odaberite <strong>Opozovi</strong> da biste prekinuli njegov pristup. Vlasnici i administratori organizacije mogu upravljati vezama organizacije u <strong>Admin › Sigurnost › Nessie MCP</strong>."
+    "body": "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> i odaberite program da pregledate njegova dopuštenja i timove. Odaberite <strong>Opozovi</strong> i potvrdite da završite njegov pristup. Vlasnici i administratori organizacije mogu upravljati vezama organizacije u <strong>Administracija › Sigurnost › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Ako nešto pođe po zlu",

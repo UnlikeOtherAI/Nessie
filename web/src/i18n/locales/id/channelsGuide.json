@@ -140,7 +140,7 @@
       "Tulis pengumuman, centang <strong>Perlu konfirmasi</strong> dan kirim."
     ],
     "items": [
-      "<strong>Pengumuman admin wajib</strong> mengirim peringatan untuk setiap posting admin kepada setiap orang aktif di tim atau organisasi kanal. Membisukan kanal tidak mematikannya, dan kanal harus tetap publik.",
+      "<strong>Pengumuman admin wajib</strong> mengirim peringatan untuk setiap posting admin kepada setiap orang aktif di tim kanal, kecuali tamu. Membisukan kanal tidak mematikannya, dan kanal harus tetap publik.",
       "Pembaca menekan <strong>Konfirmasi</strong>. Balasan dinonaktifkan pada pengumuman yang memerlukan konfirmasi.",
       "Penulis dan admin pengumuman lain menekan <strong>Lihat konfirmasi</strong> untuk melihat siapa yang sudah mengonfirmasi, siapa yang sudah melihatnya tanpa mengonfirmasi, dan siapa yang belum melihatnya.",
       "Admin yang memposting pengumuman dapat menekan <strong>Ingatkan yang belum konfirmasi</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Simpan kanal agar mudah dijangkau",
     "steps": [
-      "Buka kanal dan tekan <strong>Tambahkan favorit</strong> di header. Kanal itu pindah ke <strong>Berbintang</strong> di menu.",
-      "Untuk mengeluarkannya lagi, tekan <strong>Hapus favorit</strong>."
+      "Buka kanal dan tekan <strong>Tambahkan ke Berbintang</strong> di header. Kanal itu pindah ke <strong>Berbintang</strong> di menu.",
+      "Untuk mengeluarkannya lagi, tekan <strong>Hapus dari Berbintang</strong>."
     ],
     "after": [
       "Bintang milik Anda dan tim tempat Anda berada."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Perlu diketahui",
     "items": [
-      "Aplikasi web tidak memiliki tombol untuk keluar dari kanal sendiri. Mintalah anggota atau pemilik atau admin organisasi untuk menghapus Anda. Aplikasi iPhone dan Android menawarkan <strong>Keluar dari kanal</strong>.",
+      "Untuk keluar dari kanal di web, tekan <strong>Detail</strong> di header, lalu <strong>Keluar dari kanal</strong> di bagian bawah <strong>Umum</strong>. Aplikasi iPhone dan Android juga menawarkan <strong>Keluar dari kanal</strong>. Untuk bergabung kembali ke kanal yang dilindungi, minta akses.",
       "Kanal hanya-baca menyatakannya di atas kotak pesan. Bergabung ke kanal seperti itu tidak membuat anggota dapat memposting di dalamnya.",
       "Untuk menghubungi orang dalam percakapan, lihat <calls>panggilan</calls>.",
       "Untuk memilih cara Anda diberi tahu tentang pesan, lihat <notifications>preferensi pemberitahuan</notifications>."

@@ -69,7 +69,7 @@
       "Vyplňte <strong>Název</strong>, <strong>K čemu slouží</strong> a <strong>Napsáno nejdřív v</strong>, a pak stiskněte <strong>Vytvořit šablonu</strong>.",
       "Napište znění pro každý kanál. Text může mít až 1 600 znaků; e-mail má předmět a zprávu.",
       "Stiskněte <strong>Přidat jazyk</strong>, nebo u prvního jazyka použijte <strong>Přeložit…</strong>, abyste přidali ostatní.",
-      "Text oslovení pro WhatsApp má v nabídce <strong>Odeslat ke schválení</strong>. Nefunguje s číslem WhatsApp připojeným v části <channels>Kanály zákazníků</channels>."
+      "Znění pro WhatsApp slouží pro odpovědi. Číslo WhatsApp připojené v <channels>Zákaznické kanály</channels> nemůže odesílat šablony ke schválení."
     ],
     "after": [
       "Šablonu lze také vložit do odpovědi ve Schránce tlačítkem <strong>Vložit šablonu</strong>."

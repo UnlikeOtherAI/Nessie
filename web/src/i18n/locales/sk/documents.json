@@ -77,7 +77,7 @@
       "steps": [
         "Otvorte Dokumenty a vyberte <strong>Nové</strong> → <strong>Priestor…</strong>, alebo stlačte <strong>+</strong> vedľa <strong>Priestorov</strong> v strome.",
         "Dajte mu <strong>Názov</strong>.",
-        "Vyberte jeho <strong>Viditeľnosť</strong>. <strong>Organizácia</strong> ho otvorí každému v tíme a <strong>Projekt</strong> každému v jednom projekte. Priestory <strong>Súkromný</strong>, <strong>Tím</strong> a <strong>Kanál</strong> sú otvorené iba ľuďom a agentom, ktorých pridáte.",
+        "Vyberte jeho <strong>Viditeľnosť</strong>. <strong>Organizácia</strong> ho sprístupní všetkým v tíme a <strong>Projekt</strong> všetkým v jednom projekte. Priestory <strong>Súkromný</strong> a <strong>Kanál</strong> sú otvorené iba vám a ľuďom a agentom, ktorých pridáte. Priestor <strong>Tímový</strong> sa sprístupní aj agentom, ktorí pracujú v kanáloch tímu.",
         "Označte ľubovoľných <strong>Agentov</strong>, ktorí v ňom môžu čítať a zapisovať.",
         "Stlačte <strong>Vytvoriť priestor</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agent môže skontrolovať dokumenty projektu zakaždým, keď ich niekto uloží — kontrolou zmluvy, aktualizáciou zhrnutia alebo oznámením kanálu, čo sa zmenilo."
       ],
       "steps": [
-        "V Dokumentoch projektu alebo v priestore, ktorý vidí každý v organizácii, kliknite na priečinok, dokument alebo súbor pravým tlačidlom a vyberte <strong>Povedz agentovi, keď sa toto zmení…</strong>.",
+        "V Dokumentoch projektu alebo v priestore, ktorý všetci v tíme vidia, kliknite pravým tlačidlom na priečinok, dokument alebo súbor a vyberte <strong>Povedz agentovi, keď sa toto zmení…</strong>.",
         "Vyberte agenta a kanál, kam hlási.",
         "Vyberte, čo ho prebudí: dokumenty, súbory alebo obe, pri <strong>Každom uložení</strong> alebo iba pri <strong>Zverejnení</strong>.",
         "Nastavte <strong>Tiché okno</strong>: ako dlho agent čaká po prvom uložení, aby sa séria úprav zmenila na jedinú kontrolu.",

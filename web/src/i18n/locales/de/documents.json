@@ -77,7 +77,7 @@
       "steps": [
         "Öffnen Sie Dokumente und wählen Sie <strong>Neu</strong> → <strong>Bereich…</strong>, oder drücken Sie im Baum neben <strong>Bereiche</strong> auf <strong>+</strong>.",
         "Geben Sie ihm einen <strong>Namen</strong>.",
-        "Wählen Sie seine <strong>Sichtbarkeit</strong>. <strong>Organisation</strong> öffnet ihn für alle im Team, <strong>Projekt</strong> für alle in einem Projekt. Bereiche vom Typ <strong>Privat</strong>, <strong>Team</strong> und <strong>Kanal</strong> sind nur für die Personen und Agenten zugänglich, die Sie hinzufügen.",
+        "Wählen Sie die <strong>Sichtbarkeit</strong>. <strong>Organisation</strong> öffnet den Bereich für alle im Team, <strong>Projekt</strong> für alle in einem Projekt. Bereiche mit <strong>Privat</strong> und <strong>Kanal</strong> sind nur für Sie und die Personen und Agenten offen, die Sie hinzufügen. Ein <strong>Team</strong>-Bereich öffnet sich außerdem für Agenten, die in den Kanälen des Teams arbeiten.",
         "Setzen Sie den Haken bei allen <strong>Agenten</strong>, die darin lesen und schreiben dürfen sollen.",
         "Drücken Sie <strong>Bereich erstellen</strong>."
       ]
@@ -533,7 +533,7 @@
         "Ein Agent kann die Dokumente eines Projekts jedes Mal prüfen, wenn jemand sie speichert – einen Vertrag prüfen, eine Zusammenfassung aktualisieren oder einem Kanal mitteilen, was sich geändert hat."
       ],
       "steps": [
-        "Klicken Sie in den Docs eines Projekts oder in einem Bereich, den alle in der Organisation sehen können, mit der rechten Maustaste auf einen Ordner, ein Dokument oder eine Datei und wählen Sie <strong>Einem Agenten Bescheid geben, wenn sich das ändert…</strong>.",
+        "Klicken Sie in den Docs eines Projekts oder in einem Bereich, den alle im Team sehen können, mit der rechten Maustaste auf einen Ordner, ein Dokument oder eine Datei und wählen Sie <strong>Agent bei Änderungen benachrichtigen…</strong>.",
         "Wählen Sie den Agenten und den Kanal, in dem er berichtet.",
         "Wählen Sie, was ihn weckt: Dokumente, Dateien oder beides, bei <strong>Jedes Speichern</strong> oder nur bei <strong>Einer Veröffentlichung</strong>.",
         "Legen Sie das <strong>Ruhefenster</strong> fest: wie lange der Agent nach dem ersten Speichern wartet, damit eine Serie von Bearbeitungen zu einer Prüfung wird.",

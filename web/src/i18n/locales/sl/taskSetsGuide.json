@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Čemu služijo paketna opravila",
     "text": [
-      "Paketno opravilo obdeluje seznam po eno postavko naenkrat: raziskuje vsako podjetje v preglednici ali povzema vsak zapis v datoteki. En model opravi isto delo za vsako postavko, Nessie pa hrani vsak rezultat.",
-      "Meni imenuje funkcijo <strong>Paketna opravila</strong>. Njene strani vsako imenujejo nabor opravil. To je isto."
+      "Paketno opravilo obdela seznam po eno postavko naenkrat: raziščete lahko vsako podjetje v preglednici ali povzamete vsak zapis v datoteki. En model opravi isto delo za vsako postavko, Nessie pa hrani vsak rezultat."
     ]
   },
   "where": {
     "title": "Kje jih najdete",
     "items": [
-      "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Paketna opravila</strong> → <strong>Nov nabor opravil</strong>.",
+      "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Paketna opravila</strong> → <strong>Novo paketno opravilo</strong>.",
       "V Dokumentih odprite datoteko CSV, TSV, SQLite, JSON ali JSON Lines, nato <strong>Več dejanj z datoteko</strong> → <strong>Obdelaj s paketnim opravilom</strong>. Pri naloženem delovnem zvezku Excel izberite <strong>Obdelaj vrstice</strong>.",
-      "Odprite nabor opravil na seznamu, da vidite njegov napredek in postavke.",
+      "Odprite paketno opravilo na seznamu, da vidite njegov napredek in postavke.",
       "Aplikaciji za telefon in tablico imata Paketna opravila prav tako pod Avtomatizacije."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Potrebujete model, ki opravi delo: enega od modelov vaše organizacije, enega iz svojega načrta modelov ali lokalni model na računalniku, povezanem z Nessie. Glejte <models>Lokalni modeli</models>.",
       "Za datoteko kot vir jo najprej naložite v <documents>Dokumente</documents>.",
-      "Nabor opravil je vaš. Pripada ekipi, ki ste jo izbrali, in samo vi ga lahko vidite in zaženete."
+      "Paketno opravilo je vaše. Pripada ekipi, ki ste jo izbrali, in samo vi ga lahko vidite in zaženete."
     ]
   },
   "create": {
-    "title": "Ustvarite nabor opravil",
+    "title": "Ustvarite paketno opravilo",
     "steps": [
-      "Izberite <strong>Nov nabor opravil</strong>.",
+      "Izberite <strong>Novo paketno opravilo</strong>.",
       "Vnesite <strong>Ime</strong> in <strong>Cilj</strong>.",
       "Pod <strong>Skupna navodila</strong> povejte, kaj storiti z vsako postavko, kako naj bo videti rezultat in kako zapisati, da ničesar niso našli.",
       "Izberite obdelovalca, vir, izhod in, če želite, agenta, ki prevzame kasneje.",
-      "Izberite <strong>Ustvari nabor opravil</strong>. Shrani se kot <strong>Osnutek</strong>; nič se ne zažene, dokler ga ne začnete."
+      "Izberite <strong>Ustvari paketno opravilo</strong>. Shrani se kot <strong>Osnutek</strong>; nič se ne zažene, dokler ga ne začnete."
     ],
     "after": [
-      "Dokler je nabor nedokončan, ga spremenite tako, da na njegovi strani odprete <strong>Uredi nabor opravil</strong>. Spremembe se shranjujejo sproti. Med obdelavo postavke ne morete urejati, vhodna datoteka pa je fiksna, ko nabor vsebuje postavke."
+      "Dokler je paketno opravilo nedokončano, ga spremenite tako, da na njegovi strani odprete <strong>Uredi paketno opravilo</strong>. Spremembe se shranijo sproti. Med obdelavo postavke ne morete urejati, vhodna datoteka pa je zaklenjena, ko ima opravilo postavke."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Brez spletnega raziskovanja</strong> ali <strong>Iskanje, nastavljeno za obdelovalca</strong>. Lokalni model potrebuje na svojem računalniku nastavljeno iskanje Ollama; brez njega se opravilo ustavi in to pove."
       },
       {
-        "term": "Vzporedne zahteve v naborih opravil",
-        "meaning": "Vsak nabor opravil obdeluje eno postavko naenkrat. To omeji, koliko naborov opravil hkrati uporablja istega obdelovalca. Privzeto je 1."
+        "term": "Vzporedne zahteve med paketnimi opravili",
+        "meaning": "Vsako paketno opravilo obdela eno postavko naenkrat. To omejuje, koliko paketnih opravil lahko istočasno uporablja isti procesor. Privzeto je 1."
       },
       {
         "term": "Največ poskusov na postavko",
-        "meaning": "Kolikokrat se neuspešna postavka poskusi, preden se nabor ustavi. Privzeto je 3, največ pa 10."
+        "meaning": "Kolikokrat se neuspela postavka poskusi, preden se opravilo ustavi. Privzeto je 3, največ pa 10."
       }
     ]
   },
   "input": {
     "title": "Izberite vir",
     "text": [
-      "Izberite datoteko pod <strong>Vhodna datoteka</strong> ali jo izpustite in postavke dodajte sami. Nabor uporabi različico, ki ste jo izbrali, tudi če se datoteka pozneje uredi."
+      "Izberite datoteko pod <strong>Vhodna datoteka</strong> ali jo izpustite in postavke dodajte sami. Opravilo uporabi različico, ki ste jo izbrali, tudi če se datoteka kasneje uredi."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Postavke dodajte sami",
     "steps": [
-      "Ustvarite nabor opravil brez vhodne datoteke.",
+      "Ustvarite paketno opravilo brez vhodne datoteke.",
       "Na njegovi strani izberite <strong>Dodaj postavko</strong>, medtem ko je še osnutek.",
       "Napišite <strong>Navodila za postavko</strong>. Nastavite <strong>Vrsto vnosa</strong> na Besedilo ali JSON in izpolnite <strong>Podatke vnosa</strong>, če jih postavka potrebuje.",
       "Če postavka temelji na prejšnjih, jih izberite pod <strong>Dodaj predpogoj</strong>. Njihovi rezultati se posredujejo tej postavki.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Izberite, kam gredo rezultati",
     "text": [
-      "Vsak rezultat se hrani v naboru opravil. <strong>Shrani rezultate kot</strong> določa, ali Nessie zapiše tudi datoteko."
+      "Vsak rezultat se hrani na paketnem opravilu. <strong>Shrani rezultate kot</strong> določa, ali Nessie zapiše tudi datoteko."
     ],
     "terms": [
       {
-        "term": "Rezultati v tem naboru opravil",
+        "term": "Rezultati v tem paketnem opravilu",
         "meaning": "Brez datoteke. Odprite vsako postavko, da preberete njen rezultat."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Pod <strong>Prejemnik (neobvezno)</strong> izberite <strong>Agent prejemnik</strong>.",
       "Izberite <strong>Pogovor prejemnika</strong>, v katerem naj nadaljuje.",
-      "Napišite <strong>Navodila prejemnika</strong>. Ko se nabor konča, agent s tem dobi rezultate."
+      "Napišite <strong>Navodila prejemnika</strong>. Ko se opravilo zaključi, agent z njimi dobi rezultate."
     ],
     "after": [
-      "Stran nabora prikaže dostavo kot <strong>Ni poslano</strong>, <strong>Čaka</strong>, <strong>Dostavljeno</strong> ali <strong>Blokirano</strong>. Če je blokirano, preverite pogovor in izberite <strong>Ponovi dostavo</strong>. Končane postavke se ne izvedejo znova. Že sama udeležba agenta v pogovoru ne pomeni, da sme tam deliti podatke, ki jih drugi morda ne vidijo."
+      "Stran opravila prikaže dostavo kot <strong>Ni poslano</strong>, <strong>Čaka</strong>, <strong>Dostavljeno</strong> ali <strong>Blokirano</strong>. Če je blokirano, preverite pogovor in izberite <strong>Ponovi dostavo</strong>. Končane postavke se ne zaženejo znova. Če je agent v pogovoru, to samo po sebi ne pomeni, da lahko tam deli podatke, ki jih drugi morda ne bi videli."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Izberite <strong>Začni obdelavo</strong>. Datoteka se najprej uvozi, nato se postavke izvajajo ena za drugo.",
       "Spremljajte število dokončanih postavk. <strong>Odpri trenutno postavko</strong> prikaže tisto, ki teče zdaj, <strong>Osveži</strong> pa prebere najnovejše stanje.",
-      "Če se želite za nekaj časa ustaviti, izberite <strong>Začasno ustavi nabor opravil</strong>. Trenutna postavka se ustavi, nato nabor čaka. <strong>Nadaljuj nabor opravil</strong> nadaljuje in ohrani dokončane rezultate.",
-      "Če se želite ustaviti za vedno, izberite <strong>Prekliči nabor opravil</strong>. Preklicanega nabora ni mogoče nadaljevati."
+      "Če se želite za nekaj časa ustaviti, izberite <strong>Začasno ustavi paketno opravilo</strong>. Trenutna postavka se ustavi, nato opravilo čaka. <strong>Nadaljuj paketno opravilo</strong> nadaljuje in ohrani končane rezultate.",
+      "Če se želite ustaviti za vedno, izberite <strong>Prekliči paketno opravilo</strong>. Preklicanega opravila ni mogoče nadaljevati."
     ],
     "after": [
       "Ko se konča, <strong>Odpri shranjeni izhod</strong> odpre datoteko, <strong>Odpri vhodno datoteko</strong> in <strong>Odpri pogovor prejemnika</strong> pa vas popeljejo na preostala dva konca."
@@ -147,16 +146,16 @@
     "steps": [
       "Odprite postavko v tabeli <strong>Postavke</strong>. Prikaže stanje, razlog, število poskusov, vhod in vsak rezultat.",
       "Če ni uspela ali čaka na predpogoj, izberite <strong>Ponovi postavko</strong> ali <strong>Preskoči postavko</strong>. Ponoviti ali preskočiti je mogoče samo naslednjo nedokončano postavko.",
-      "Po preskoku je nabor začasno ustavljen. Izberite <strong>Nadaljuj nabor opravil</strong>."
+      "Po preskoku je opravilo začasno ustavljeno. Izberite <strong>Nadaljuj paketno opravilo</strong>."
     ],
     "after": [
       "Navodila, vhod in predpogoje postavke, ki ni dokončana, lahko urejate. Postavka, katere predpogoj je bil preskočen, ostane blokirana, dokler ne spremenite njenih predpogojev."
     ]
   },
   "attention": {
-    "title": "Kdaj nabor potrebuje pozornost",
+    "title": "Ko opravilo potrebuje pozornost",
     "text": [
-      "Stran nabora prikaže razlog. Odpravite ga, nato nadaljujte nabor ali ponovite postavko."
+      "Stran opravila prikaže razlog. Odpravite ga, nato nadaljujte opravilo ali ponovite postavko."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Vhod ali izhod ni na voljo ali se je spremenil",
-        "meaning": "Obnovite svoj dostop ali datoteko. Če se je sama datoteka spremenila, ustvarite nov nabor iz različice, ki jo želite. Če izhodna mapa ni več tu, izberite drugo."
+        "meaning": "Obnovite svoj dostop ali datoteko. Če se je sama datoteka spremenila, ustvarite novo opravilo iz različice, ki jo želite. Če mapa za izhod ni več tu, izberite drugo."
       },
       {
         "term": "Prejemnika ni bilo mogoče doseči",
@@ -204,7 +203,7 @@
         "meaning": "Obnovite svoj dostop do organizacije in vhoda, nato ponovite."
       },
       {
-        "term": "Prosite skrbnika, naj pregleda ta nabor",
+        "term": "Prosite skrbnika, naj pregleda to opravilo",
         "meaning": "Zapisa ali dovoljenja ni bilo mogoče preveriti. Skrbnik organizacije si ga mora ogledati."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Kaj pomenijo besede",
     "terms": [
       {
-        "term": "Stanje nabora",
+        "term": "Stanje opravila",
         "meaning": "<strong>Osnutek</strong>, <strong>Uvoz</strong>, <strong>Pripravljeno</strong>, <strong>Obdelava</strong>, <strong>Čaka</strong> (na prostor ali računalnik), <strong>Začasno ustavljeno</strong>, <strong>Potrebuje pozornost</strong>, <strong>Končano</strong> ali <strong>Preklicana</strong>."
       },
       {

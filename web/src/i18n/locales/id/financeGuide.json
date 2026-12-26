@@ -82,7 +82,8 @@
     ],
     "after": [
       "Di daftar, Anda dapat membuka <strong>Pengaturan faktur</strong>, membuka kalender kepatuhan usaha, memilih <strong>Jadikan default</strong> atau <strong>Arsipkan</strong>. Tidak ada cara untuk mengubah usaha yang sudah disimpan di layar ini. Usaha pertama yang Anda tambahkan mengambil alih catatan yang dibuat sebelumnya.",
-      "<strong>Akun</strong>, <strong>Transaksi</strong>, <strong>Kwitansi</strong>, pemasok, dan rekonsiliasi bank menampilkan buku dari usaha default. Memilih usaha lain di ikhtisar mengubah pengaturan faktur dan tampilan faktur serta kepatuhan, bukan buku kas. <strong>Jadikan default</strong> mengubah buku kas mana yang dilihat seluruh tim."
+      "Setiap bisnis menyimpan buku sendiri. Bisnis yang Anda pilih di ikhtisar adalah bisnis yang rekening, transaksi, kwitansi, pemasok, rekening koran, laporan dan buku besarnya Anda lihat dan ubah. Jika tim memiliki lebih dari satu bisnis, halaman-halaman itu menyebutkannya di bagian atas. Pilihan ini sepenuhnya milik Anda dan tidak mengubah apa pun bagi orang lain.",
+      "Bisnis default adalah yang Anda lihat sampai Anda memilih yang lain. Biaya staf, penggajian, dan entri yang disiapkan agen selalu masuk ke bukunya."
     ]
   },
   "phone": {

@@ -462,7 +462,7 @@
       "title": "Zarządzaj automatycznym dostępem",
       "items": [
         "Wyłącz <strong>Dodawaj osoby automatycznie</strong>, aby od razu wstrzymać wszystkie domeny. Potwierdź przyciskiem <strong>Wstrzymaj dodawanie osób</strong>.",
-        "Domena pokazuje stan <strong>Czeka na DNS</strong>, <strong>Zweryfikowana — jeszcze nie włączona</strong>, <strong>Włączona</strong>, <strong>Wstrzymana</strong> albo <strong>Zwolniona</strong>. Nie można użyć prywatnych dostawców poczty, a każda subdomena jest weryfikowana osobno.",
+        "Domena pokazuje <strong>Czeka na DNS</strong>, <strong>Zweryfikowana, jeszcze nieaktywna</strong>, <strong>Włączony</strong>, <strong>Wstrzymana</strong> albo <strong>Zwolniona</strong>. Nie można używać osobistych dostawców poczty, a każda subdomena jest weryfikowana osobno.",
         "Jeśli rekord DNS przestał działać, naciśnij <strong>Wystaw nowy rekord</strong>.",
         "Naciśnij <strong>Dodaj osoby, które już tu są</strong>, aby dodać pasujące osoby, które dołączyły wcześniej. Uruchomienie pokazuje, ile osób sprawdzono, dopasowano, dodano, ile już miało dostęp i ile się nie udało. <strong>Zatrzymaj dodawanie</strong> kończy je, a <strong>Uruchom ponownie</strong> powtarza.",
         "Jeśli twój dostawca logowania nie akceptuje już administratora, który skonfigurował domenę, naciśnij <strong>Autoryzuj ponownie</strong>, a potem nazwę zespołu.",

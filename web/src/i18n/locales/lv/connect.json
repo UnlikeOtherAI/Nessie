@@ -44,7 +44,7 @@
     "heading": "Ko jūs izlemjat, savienojot",
     "intro": "Pārlūkā atlasiet komandu pēc organizācijas nosaukuma un komandas attēla vai iniciāļiem. Sadaļā <strong>Connect a program</strong> pārbaudiet kontu, komandu un atgriešanās adresi. Turpiniet tikai tad, ja savienojumu šajā lietotnē tikko sākāt.",
     "items": [
-      "<strong>Ko tā drīkst darīt.</strong> Ja lietotne neprasa apstiprinājuma atļaujas, <strong>Visas pieprasītās atļaujas</strong> ir atzīmēta. Noņemiet atzīmi, lai izvēlētos atļaujas pa vienai, sākot no tukša saraksta. Ja lietotne prasa arī apstiprinājuma atļaujas, šī rūtiņa nav redzama: katra atļauja ir uzskaitīta, apstiprinājuma atļaujas ir bez atzīmes, pārējās atzīmētas. <strong>Atzīmēt visu</strong> un <strong>Notīrīt visu</strong> maina katru atļauju, izņemot apstiprinājuma atļaujas. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru pieprasījumu.",
+      "<strong>Ko tā drīkst darīt.</strong> Ja lietotne neprasa apstiprinājuma atļaujas, ir atzīmēta <strong>Visas pieprasītās atļaujas</strong>. Noņemiet atzīmi, lai atļaujas izvēlētos vienu pa vienai, sākot no tukša saraksta. Ja lietotne prasa arī apstiprinājuma atļaujas, šī rūtiņa nav redzama: katra atļauja ir uzskaitīta, apstiprinājuma atļaujas nav atzīmētas, pārējās ir atzīmētas. <strong>Atzīmēt visu</strong> un <strong>Notīrīt visu</strong> maina visas atļaujas, izņemot apstiprinājuma atļaujas. Dokumenta publicēšana nav atsevišķa atļauja: lietotne jautā, un pieprasījumam ir vajadzīgs apstiprinājums. To dodat jūs, ja vien neesat atzīmējis <strong>Lemt apstiprinājumus jūsu vietā</strong>, kas ļauj lietotnei pašai apstiprināt pieprasījumus, arī savus.",
       "<strong>Which teams.</strong> Savienojumiem, kas piedāvā izvēli, sāciet ar pašreizējo komandu vai izvēlieties <strong>All my teams</strong>. Tas ietver komandas, kurām pievienosieties vēlāk. Lietotne vienlaikus darbojas vienā komandā, un tiek piemēroti katras komandas noteikumi."
     ],
     "lifetime": "Savienojums ir spēkā, līdz to atsaucat vai līdz lietotne 90 dienas to neizmanto. Katru reizi, kad lietotne to izmanto, 90 dienas sākas no jauna."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Savu savienoto redzēšana un atvienošana",
-    "body": "Atveriet <strong>Your settings › Security › Nessie MCP</strong> un atlasiet programmu, lai pārskatītu tās atļaujas un komandas. Izvēlieties <strong>Revoke</strong>, lai beigtu tās piekļuvi. Organizācijas īpašnieki un administratori organizācijas savienojumus var pārvaldīt sadaļā <strong>Admin › Security › Nessie MCP</strong>."
+    "body": "Atveriet <strong>Jūsu iestatījumi › Drošība › Nessie MCP</strong> un izvēlieties programmu, lai pārskatītu tās atļaujas un komandas. Izvēlieties <strong>Atsaukt</strong> un apstipriniet, lai beigtu tās piekļuvi. Organizāciju īpašnieki un administratori var pārvaldīt organizācijas savienojumus sadaļā <strong>Admin › Drošība › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Ja kaut kas noiet greizi",

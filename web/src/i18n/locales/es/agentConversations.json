@@ -12,7 +12,7 @@
       "En el menú del mensaje, copia su enlace para abrirlo en el equipo y la conversación correspondientes, o márcalo como no leído para ti.",
       "Abre la <strong>Bandeja de entrada</strong> arriba en <strong>Canales</strong> para ver lo no leído por proyecto, <strong>Directos</strong> y <strong>Compartidos</strong>. Toca un mensaje para abrirlo en la conversación. Solo cuentan los canales a los que perteneces. Cada vez que entras en un canal, su contador empieza en cero.",
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
-      "En las aplicaciones de teléfono, abre <strong>Canales</strong> y pulsa el botón <strong>+</strong> flotante sobre las pestañas inferiores. Elige <strong>Mensaje</strong> o <strong>Canal</strong>. <strong>Proyecto</strong>, <strong>Agente</strong> y <strong>Ticket</strong> aparecen si puedes crearlos.",
+      "En las apps de teléfono, abre <strong>Canales</strong> y toca el botón flotante <strong>+</strong> sobre las pestañas inferiores. Elige <strong>Mensaje</strong> o <strong>Canal</strong>. <strong>Proyecto</strong>, <strong>Sitio web</strong>, <strong>Agente</strong> y <strong>Ticket</strong> aparecen si puedes crearlos.",
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Asistente personal</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
@@ -20,7 +20,7 @@
       "En la página de un agente, <strong>Abrir conversación</strong>.",
       "En un canal, escribe <strong>@</strong> y el nombre del agente.",
       "Para llamar a un agente, abre su conversación en el equipo seleccionado y pulsa el botón de llamada. Para guardar la transcripción necesitas permiso para publicar en esa conversación.",
-      "Tus favoritos muestran las personas, los agentes y las salas a los que tienes acceso en el equipo seleccionado.",
+      "<strong>Destacados</strong> muestra las personas, los agentes y las salas a los que puedes acceder en el equipo seleccionado.",
       "En la lista de canales, abre el menú junto al nombre del proyecto para acceder a su configuración."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Abre un canal público y selecciona Unirse. Para un canal privado, búscalo y selecciona Solicitar acceso. Cualquier miembro del canal puede concederlo. En la conversación queda registrado quién lo solicitó y quién lo concedió.",
+    "access": "Abre un canal público y elige Unirse. Para un canal protegido, búscalo en Buscar y elige Solicitar acceso. Cualquier miembro del canal puede conceder acceso. La conversación registra quién lo pidió y quién lo concedió.",
     "title": "Agentes en un canal",
     "items": [
       "Si un canal parece vacío, abre <strong>Mensajes sin leer</strong> desde el canal para encontrar las conversaciones con mensajes sin leer.",
@@ -98,7 +98,7 @@
       "Un correo que escriba allí solo se envía cuando una persona lo aprueba.",
       "Desde allí no usa el navegador del equipo.",
       "Un recordatorio único que programe ahí vuelve a esa conversación. Una programación que se repite tiene su propia conversación, en <strong>En curso</strong>.",
-      "En un canal privado o una conversación de grupo, el agente trabaja igual para quien se lo pide: usa lo que esa persona puede leer, incluido lo que otros escribieron allí. La investigación es la excepción: solo parte de lo que escribió la propia persona que la pide."
+      "En un canal protegido o en una conversación de grupo, el agente trabaja igual para quien lo pida: usa lo que esa persona puede leer, incluido lo que otros escribieron allí. La investigación es la excepción: empieza solo desde lo que la persona que pregunta escribió ella misma."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Algunas tarjetas ofrecen más de una respuesta. La propuesta del Diseñador de agentes, por ejemplo, tiene <strong>Aceptar</strong>, <strong>Editar</strong> y <strong>Rechazar</strong>.",
       "Si eres la persona que debe aprobar pero no puedes ver esa conversación, la tarjeta también llega a tu conversación con el Asistente personal.",
       "En el caso del correo de tu propio Gmail, <strong>Aprobar y no volver a preguntar</strong> o <strong>No volver a preguntar antes de enviar correo</strong> (<strong>por hoy</strong>, <strong>durante 30 días</strong> o <strong>hasta que lo desactive</strong>) guarda una regla. Puedes retirarla en <strong>Cuentas conectadas</strong>. Nunca se aplica a una programación ni a una automatización.",
-      "En Nessie no hay una lista aparte de aprobaciones. Están en la conversación de la que proceden. La tarjeta de un correo enviado desde la dirección del agente se cierra en cuanto respondes, y el registro de auditoría guarda la decisión. Un programa que hayas conectado puede listar y decidir las que esperan por ti, si lo permitiste; consulta <connect>Conectar una aplicación</connect>.",
+      "En Nessie no hay una lista aparte de aprobaciones. Están en la conversación de la que proceden. Cuando respondes, la tarjeta se queda y dice qué se decidió. En la web, la tarjeta de un correo también dice quién decidió y cuándo. El registro de auditoría guarda la decisión. Un programa que hayas conectado puede listar y decidir las que esperan por ti, si lo has permitido; consulta <connect>Conectar una app</connect>.",
       "Responde a una tarjeta de aprobación o de permiso con los controles de la propia tarjeta. Si una tarjeta le pide iniciar sesión con un proveedor, hágalo desde la tarjeta.",
       "Puedes abrir la página o la lista de tareas desde la tarjeta de publicación incluso después de decidir."
     ],

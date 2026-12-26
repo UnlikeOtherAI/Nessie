@@ -197,7 +197,7 @@
       "title": "Schimbați fotografia de profil",
       "steps": [
         "Deschideți <strong>Setările dvs.</strong> → <strong>Profil</strong>.",
-        "Sub <strong>Fotografia de profil</strong>, apăsați <strong>Încărcați fotografia</strong> sau <strong>Înlocuiți fotografia</strong> și alegeți un fișier PNG, JPG sau WebP de până la 5 MB.",
+        "Sub <strong>Fotografia de profil</strong>, apăsați <strong>Încărcați fotografia</strong> și alegeți un fișier PNG, JPG sau WebP de până la 5 MB.",
         "Trageți imaginea ca s-o mutați și folosiți glisorul ca s-o măriți. Apăsați <strong>Salvați fotografia</strong>."
       ],
       "after": [

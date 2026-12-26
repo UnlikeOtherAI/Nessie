@@ -92,7 +92,7 @@
       "Cuando Nessie diga <strong>Ordenador conectado</strong>, elige <strong>Continuar</strong> y decide quién más puede usarlo."
     ],
     "after": [
-      "Un ordenador conectado así solo funciona mientras Nessie Desktop esté abierto. Después de cerrar y volver a abrir la aplicación, abre el ordenador en <strong>Ordenadores</strong>, elige <strong>Iniciar o detener Nessie Computer en este dispositivo</strong> y después <strong>Iniciar ordenador</strong>.",
+      "Un ordenador conectado de este modo solo funciona mientras Nessie Desktop esté abierto. Cuando vuelves a abrir la app, se reconecta sola, salvo que la hayas detenido. Si el ordenador sigue apareciendo como desconectado, es posible que tu versión sea antigua: abre el ordenador en <strong>Ordenadores</strong>, elige <strong>Iniciar o detener Nessie Computer en este dispositivo</strong> y luego <strong>Iniciar ordenador</strong>.",
       "Para un ordenador que deba seguir disponible, o para permitir programas y más carpetas, instala <setup>Nessie Computer</setup> y conecta ese."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Mantenlo actualizado",
     "text": [
       "Los cambios en el propio Nessie llegan a la aplicación de la misma forma que al navegador: cuando la aplicación se recarga.",
-      "La aplicación también tiene versiones propias. Cuando encuentra una más nueva, pregunta <strong>¿Actualizar Nessie?</strong> Elige <strong>Actualizar ahora</strong>, <strong>Recordármelo mañana</strong> u <strong>Omitir esta versión</strong>. Al actualizar, la aplicación se reinicia.",
-      "También puedes descargar la última versión desde la <download>página de descargas</download> e instalarla encima de la que tienes. Una aplicación instalada desde el archivo MSI no se actualiza sola."
+      "La app también tiene sus propias versiones, y todavía no se instala sola. Descarga la versión más reciente desde la <download>página de descargas</download> e instálala encima de la que tienes. Un ordenador que hayas conectado sigue conectado.",
+      "Si una ventana pregunta <strong>¿Actualizar Nessie?</strong>, elige <strong>Actualizar ahora</strong>, <strong>Recordármelo mañana</strong> u <strong>Omitir esta versión</strong>. Al actualizar, la app se reinicia."
     ]
   },
   "deploy": {

@@ -14,7 +14,7 @@
   "before": {
     "title": "Enne alustamist",
     "text": [
-      "Tarnijate lisamiseks ja arvete registreerimiseks on vaja rolli <strong>Raamatupidaja</strong>. Makse registreerimiseks vajad konto, mis on arve valuutas: vaata <financeCash>kassaraamatut</financeCash>. Kui sinu meeskonnal on mitu ettevõtet, näed vaikimisi ettevõtet."
+      "Tarnijate lisamine ja arvete kirjendamine nõuavad rolli <strong>Raamatupidaja</strong>. Makse kirjendamiseks vajad konto arve valuutas: vaata <financeCash>kassaraamatut</financeCash>. Kui sinu meeskonnal on rohkem kui üks ettevõte, näed tarnijaid selle ettevõtte oma, mille valisid rahanduse ülevaatel."
     ]
   },
   "suppliers": {

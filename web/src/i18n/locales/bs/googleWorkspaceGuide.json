@@ -19,7 +19,7 @@
       "Prijava na Google mora biti podešena na vašem Nessieju. Ako stranica kaže da Google nije dostupan, pitajte onoga ko ga vodi.",
       "Koristite svoj Google nalog. U organizaciji Google Workspace, vaš administrator može ograničiti koje dozvole smijete dati.",
       "Dozvola označena s <strong>Još nije dostupno</strong> nije još omogućena na vašem Nessieju. Onaj ko ga vodi mora je omogućiti prije nego što je bilo ko može dati. Drive, Docs, Sheets i Slides nisu omogućeni podrazumijevano.",
-      "Vaš lični asistent može koristiti Google čim dodijelite dozvolu. Svaki drugi agent takođe mora imati uključene Google alate, pod <strong>Pristup</strong> na svojoj stranici."
+      "Vaš Personal Assistant može koristiti Google čim dodijelite dozvolu. Svaki drugi agent također mora imati uključene alate za Google, pod <strong>Napredno</strong> → <strong>Pristup</strong> na njegovoj stranici."
     ]
   },
   "connect": {

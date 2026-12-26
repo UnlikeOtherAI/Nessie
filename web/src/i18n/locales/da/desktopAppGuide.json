@@ -92,7 +92,7 @@
       "Når Nessie siger <strong>Computer forbundet</strong>, vælg <strong>Fortsæt</strong> og bestem, hvem andre der kan bruge den."
     ],
     "after": [
-      "En computer, der er forbundet på denne måde, virker kun, mens Nessie Desktop kører. Når du har lukket og åbnet appen igen, skal du åbne computeren under <strong>Computere</strong>, vælge <strong>Start eller stop Nessie Computer på denne enhed</strong> og derefter <strong>Start computer</strong>.",
+      "En computer, der er forbundet på denne måde, virker kun, mens Nessie Desktop kører. Når du åbner appen igen, forbinder den sig selv igen, medmindre du har stoppet den. Hvis computeren stadig vises som offline, er din version måske ældre: åbn computeren under <strong>Computere</strong>, vælg <strong>Start eller stop Nessie Computer på denne enhed</strong>, og derefter <strong>Start computer</strong>.",
       "Til en computer, der skal være tilgængelig hele tiden, eller for at tillade flere programmer og mapper, skal du installere <setup>Nessie Computer</setup> og forbinde den i stedet."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Hold det opdateret",
     "text": [
       "Ændringer i selve Nessie når appen på samme måde som browseren: når den genindlæses.",
-      "Appen har også egne versioner. Når den finder en nyere, spørger den <strong>Opdater Nessie?</strong> Vælg <strong>Opdater nu</strong>, <strong>Påmind mig i morgen</strong> eller <strong>Spring denne version over</strong>. Opdatering genstarter appen.",
-      "Du kan også downloade den nyeste version fra <download>downloadsiden</download> og installere den oven på den, du har. En app installeret fra MSI-filen opdaterer sig ikke selv."
+      "Appen har også sine egne versioner, og den installerer dem endnu ikke selv. Hent den nyeste version fra <download>downloadsiden</download> og installer den oven i den, du har. En computer, du har forbundet, forbliver forbundet.",
+      "Hvis et vindue spørger <strong>Opdater Nessie?</strong>, vælg <strong>Opdater nu</strong>, <strong>Påmind mig i morgen</strong> eller <strong>Spring denne version over</strong>. Opdatering genstarter appen."
     ]
   },
   "deploy": {

@@ -40,7 +40,7 @@
         "Vali <strong>Ava tabelina</strong>. Nessie loeb faili ja avab samas kaustas uue tabeli."
       ],
       "after": [
-        "Algne fail jääb oma kohale muutmata. See erineb arvutist faili toomisest: see teeb tabeli kohe. Et valida fail ühte kausta, klõpsa kausta tühjal alal paremklõpsuga ja vali <strong>Failist .xlsx, .csv või .tsv</strong>.",
+        "Algne fail jääb oma kohale muutmata. See erineb arvuti failist importimisest: see teeb kohe spreadsheeti. Ühe kausta faili valimiseks tee kausta tühjal alal paremklõps ja vali <strong>Impordi spreadsheet…</strong>.",
         "Pead saama kausta muuta. Vana fail .xls korral on valik hall: salvesta see .xlsx-ina ja laadi see üles."
       ]
     },

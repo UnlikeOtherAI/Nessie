@@ -77,7 +77,7 @@
       "steps": [
         "Oscail na Doiciméid agus roghnaigh <strong>Nua</strong> → <strong>Spás…</strong>, nó brúigh <strong>+</strong> in aice le <strong>Spásanna</strong> sa chrann.",
         "Tabhair <strong>Ainm</strong> dó.",
-        "Roghnaigh a <strong>Infheictheacht</strong>. Osclaíonn <strong>Eagraíocht</strong> é do gach duine san fhoireann, agus <strong>Tionscadal</strong> do gach duine i dtionscadal amháin. Níl ach na daoine agus na gníomhairí a chuireann tú leo in ann teacht ar spáis <strong>Phríobháideach</strong>, <strong>Foirne</strong> agus <strong>Cainéil</strong>.",
+        "Roghnaigh a <strong>Infheictheacht</strong>. Osclaíonn <strong>Eagraíocht</strong> é do gach duine sa fhoireann, agus <strong>Tionscadal</strong> do gach duine i dtionscadal amháin. Níl spásanna <strong>Príobháideach</strong> agus <strong>Cainéal</strong> oscailte ach duitse agus do dhaoine agus do ghníomhairí a chuireann tú leo. Osclaíonn spás <strong>Foireann</strong> freisin do ghníomhairí a oibríonn i gcainéil na foirne.",
         "Tic aon <strong>Gníomhairí</strong> ba cheart a bheith in ann léamh agus scríobh ann.",
         "Brúigh <strong>Cruthaigh spás</strong>."
       ]
@@ -533,7 +533,7 @@
         "Is féidir le gníomhaire athbhreithniú a dhéanamh ar dhoiciméid tionscadail gach uair a shábhálann duine iad — conradh a sheiceáil, achoimre a nuashonrú nó cainéal a chur ar an eolas faoin méid a athraíodh."
       ],
       "steps": [
-        "I Docs tionscadail, nó i spás a fheiceann gach duine san eagraíocht, cliceáil go deas ar fhillteán, ar dhoiciméad nó ar chomhad agus roghnaigh <strong>Inis do ghníomhaire nuair a athraíonn seo…</strong>.",
+        "I Doiciméid tionscadail, nó i spás a fheiceann gach duine sa fhoireann, cliceáil ar dheis ar fhillteán, doiciméad nó comhad agus roghnaigh <strong>Inis do ghníomhaire nuair a athraíonn seo…</strong>.",
         "Roghnaigh an gníomhaire agus an cainéal ina dtuairiscíonn sé.",
         "Roghnaigh cad a dhúisíonn é: doiciméid, comhaid nó an dá cheann, ar <strong>Gach sábháil</strong> nó ar <strong>Foilsiú</strong> amháin.",
         "Socraigh an <strong>Fuinneog chiúin</strong>: cé chomh fada agus a fhanann an gníomhaire tar éis an chéad tsábhála, ionas go mbeidh borradh eagarthóireachtaí ina athbhreithniú amháin.",

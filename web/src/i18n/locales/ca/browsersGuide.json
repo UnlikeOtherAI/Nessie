@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Inicis de sessió i contrasenyes",
     "items": [
-      "<strong>Inicia sessió una vegada.</strong> Obre la teva conversa amb tu mateix, prem <strong>Navegador</strong>, tria <strong>Equip</strong> i inicia sessió al compte com sempre. Nessie et demana que confirmis que l'inici de sessió es comparteix amb tot l'equip. A partir d'aquell moment, els agents amb accés al navegador treballen en aquest compte.",
+      "<strong>Inicia la sessió una vegada.</strong> Obre la teva conversa amb tu mateix, prem <strong>Navegador</strong>, tria <strong>Equip</strong> i inicia la sessió al compte com sempre. Nessie et demana que confirmis que l'inici de sessió es comparteix amb tot l'equip. A partir d'aquí, els agents amb accés al navegador treballen en aquest compte. Els inicis de sessió del teu propi navegador no es copien.",
       "<strong>Els personals es queden personals.</strong> Tria <strong>Personal</strong> per als teus propis comptes. Només s'utilitzen a les teves converses privades amb els teus propis agents.",
       "<strong>Les contrasenyes es queden amb les persones.</strong> Quan una pàgina necessita una contrasenya o un codi, l'agent te'ls demana amb una targeta a la conversa. Allò que escrius va directament al camp d'aquella pàgina; l'agent mai no ho veu i no es guarda a la conversa."
     ]

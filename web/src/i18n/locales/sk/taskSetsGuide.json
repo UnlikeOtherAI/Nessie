@@ -2,8 +2,7 @@
   "purpose": {
     "title": "Na čo slúžia dávkové úlohy",
     "text": [
-      "Dávková úloha prechádza zoznam po jednej položke: napríklad vyhľadá informácie o každej firme v spreadsheete alebo zhrnie každý záznam v súbore. Jeden model robí tú istú prácu pre každú položku a Nessie uchováva každý výsledok.",
-      "Ponuka volá túto funkciu <strong>Dávkové úlohy</strong>. Na jej stránkach sa každá úloha volá task set. Ide o to isté."
+      "Dávková úloha spracúva zoznam po jednej položke: napríklad zistí informácie o každej firme v tabuľke alebo zhrnie každý záznam v súbore. Jeden model vykonáva rovnakú prácu pre každú položku a Nessie uchováva každý výsledok."
     ]
   },
   "where": {
@@ -11,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Dávkové úlohy</strong> → <strong>Nová dávková úloha</strong>.",
       "V Dokumentoch otvorte súbor CSV, TSV, SQLite, JSON alebo JSON Lines a potom <strong>Ďalšie akcie so súborom</strong> → <strong>Spracovať dávkovou úlohou</strong>. Pri nahranom zošite Excel vyberte <strong>Spracovať riadky</strong>.",
-      "Dávkovú úlohu v zozname otvorte, ak chcete vidieť jej priebeh a jej položky.",
+      "Dávkovú úlohu v zozname otvorte, ak chcete vidieť jej priebeh a položky.",
       "Aplikácie pre telefón a tablet majú Dávkové úlohy tiež pod Automatizáciami."
     ]
   },
@@ -20,11 +19,11 @@
     "items": [
       "Potrebujete model, ktorý prácu vykoná: jeden z modelov vašej organizácie, jeden z vášho vlastného plánu modelov alebo lokálny model na počítači pripojenom k Nessie. Pozrite si <models>Lokálne modely</models>.",
       "Ak je vstupom súbor, najprv ho nahrajte do <documents>Dokumentov</documents>.",
-      "Dávková úloha je vaša. Patrí tímu, ktorý ste zvolili, a vidíte ju a spúšťate ju iba vy."
+      "Dávková úloha patrí vám. Patrí do tímu, ktorý ste vybrali, a vidieť a spustiť ju môžete iba vy."
     ]
   },
   "create": {
-    "title": "Vytvorte dávkovú úlohu",
+    "title": "Vytvorenie dávkovej úlohy",
     "steps": [
       "Vyberte <strong>Nová dávková úloha</strong>.",
       "Zadajte <strong>Názov</strong> a <strong>Cieľ</strong>.",
@@ -33,7 +32,7 @@
       "Vyberte <strong>Vytvoriť dávkovú úlohu</strong>. Uloží sa ako <strong>Koncept</strong>; nič sa nespustí, kým ju nespustíte."
     ],
     "after": [
-      "Kým je dávková úloha nedokončená, otvorte na jej stránke <strong>Upraviť dávkovú úlohu</strong> a zmeňte ju. Zmeny sa ukladajú hneď, ako ich urobíte. Počas behu položky sa upravovať nedá a vstupný súbor je po vytvorení položiek pevne daný."
+      "Kým je dávková úloha nedokončená, zmeníte ju tak, že na jej stránke otvoríte <strong>Upraviť dávkovú úlohu</strong>. Zmeny sa ukladajú hneď, ako ich urobíte. Počas behu položky úpravy nie sú možné a vstupný súbor je po tom, čo má úloha položky, pevne daný."
     ]
   },
   "processor": {
@@ -49,18 +48,18 @@
       },
       {
         "term": "Paralelné požiadavky naprieč dávkovými úlohami",
-        "meaning": "Každá dávková úloha spracúva jednu položku naraz. Toto obmedzuje, koľko dávkových úloh používa rovnakého spracovateľa naraz. Predvolená hodnota je 1."
+        "meaning": "Každá dávková úloha spracúva jednu položku naraz. Toto obmedzuje, koľko dávkových úloh naraz používa ten istý procesor. Predvolená hodnota je 1."
       },
       {
         "term": "Najväčší počet pokusov na položku",
-        "meaning": "Koľkokrát sa zlyhaná položka skúsi, kým sa úloha zastaví. Predvolená hodnota je 3 a najviac je 10."
+        "meaning": "Koľkokrát sa zlyhaná položka skúsi znovu, než úloha zastaví. Predvolená hodnota je 3 a najviac možných je 10."
       }
     ]
   },
   "input": {
     "title": "Vyberte vstup",
     "text": [
-      "Vyberte súbor v časti <strong>Vstupný súbor</strong>, alebo to nechajte prázdne a položky pridajte sami. Úloha použije verziu, ktorú ste vybrali, aj keď sa súbor neskôr upraví."
+      "Vyberte súbor pod <strong>Vstupný súbor</strong>, alebo ho vynechajte a položky pridajte sami. Úloha použije verziu, ktorú ste vybrali, aj keby sa súbor neskôr upravil."
     ],
     "terms": [
       {
@@ -98,7 +97,7 @@
   "output": {
     "title": "Vyberte, kam výsledky pôjdu",
     "text": [
-      "Každý výsledok sa uchováva v dávkovej úlohe. <strong>Uložiť výsledky ako</strong> rozhoduje, či Nessie zapíše aj súbor."
+      "Každý výsledok sa uchováva na dávkovej úlohe. <strong>Uložiť výsledky ako</strong> určuje, či Nessie zapíše aj súbor."
     ],
     "terms": [
       {
@@ -127,7 +126,7 @@
       "Napíšte <strong>Pokyny pre príjemcu</strong>. Keď úloha skončí, agent dostane výsledky spolu s nimi."
     ],
     "after": [
-      "Stránka úlohy zobrazuje doručenie ako <strong>Neodoslané</strong>, <strong>Čakajúce</strong>, <strong>Doručené</strong> alebo <strong>Blokované</strong>. Ak je blokované, skontrolujte konverzáciu a vyberte <strong>Opakovať doručenie</strong>. Dokončené položky sa znova nespúšťajú. Samotná účasť v konverzácii agentovi nedáva právo zdieľať tam údaje, ktoré ostatní nemusia vidieť."
+      "Stránka úlohy zobrazuje doručenie ako <strong>Neodoslané</strong>, <strong>Čakajúce</strong>, <strong>Doručené</strong> alebo <strong>Blokované</strong>. Ak je blokované, skontrolujte konverzáciu a vyberte <strong>Skúsiť doručiť znova</strong>. Dokončené položky sa znova nespúšťajú. Samotná účasť v konverzácii agentovi nedovoľuje zdieľať v nej údaje, ktoré ostatní nemusia vidieť."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Vyberte <strong>Spustiť spracovanie</strong>. Najprv sa súbor naimportuje a potom sa položky spúšťajú jedna po druhej.",
       "Sledujte počet dokončených položiek. <strong>Otvoriť aktuálnu položku</strong> zobrazí položku, ktorá práve beží, a <strong>Obnoviť</strong> načíta najnovší stav.",
-      "Ak sa chcete na chvíľu zastaviť, vyberte <strong>Pozastaviť dávkovú úlohu</strong>. Aktuálna položka sa zastaví a potom úloha čaká. <strong>Obnoviť dávkovú úlohu</strong> pokračuje a zachová dokončené výsledky.",
-      "Ak chcete zastaviť natrvalo, vyberte <strong>Zrušiť dávkovú úlohu</strong>. Zrušenú úlohu nemožno obnoviť."
+      "Ak chcete na chvíľu zastaviť, vyberte <strong>Pozastaviť dávkovú úlohu</strong>. Aktuálna položka sa zastaví a úloha čaká. <strong>Obnoviť dávkovú úlohu</strong> pokračuje a ponecháva hotové výsledky.",
+      "Ak chcete zastaviť natrvalo, vyberte <strong>Zrušiť dávkovú úlohu</strong>. Zrušenú úlohu nie je možné obnoviť."
     ],
     "after": [
       "Keď skončí, <strong>Otvoriť uložený výstup</strong> otvorí súbor a <strong>Otvoriť vstupný súbor</strong> a <strong>Otvoriť konverzáciu príjemcu</strong> vás zavedú k ostatným dvom koncom."
@@ -147,16 +146,16 @@
     "steps": [
       "Otvorte položku v tabuľke <strong>Položky</strong>. Zobrazí stav, dôvod, počet pokusov, vstup a výsledok, ak nejaký je.",
       "Ak zlyhala alebo čaká na predpoklad, vyberte <strong>Opakovať položku</strong> alebo <strong>Preskočiť položku</strong>. Opakovať alebo preskočiť sa dá iba najbližšia nedokončená položka.",
-      "Po preskočení je úloha pozastavená. Vyberte <strong>Obnoviť dávkovú úlohu</strong>."
+      "Po preskočení sa úloha pozastaví. Vyberte <strong>Obnoviť dávkovú úlohu</strong>."
     ],
     "after": [
       "Pokyny, vstup a predpoklady položky, ktorá nebola dokončená, môžete upraviť. Položka, ktorej predpoklad bol preskočený, zostane blokovaná, kým nezmeníte jej predpoklady."
     ]
   },
   "attention": {
-    "title": "Keď úloha vyžaduje pozornosť",
+    "title": "Keď úloha potrebuje pozornosť",
     "text": [
-      "Stránka úlohy zobrazuje dôvod. Opravte ho a potom obnovte úlohu alebo zopakujte položku."
+      "Stránka úlohy zobrazuje dôvod. Opravte ho a potom úlohu obnovte alebo položku zopakujte."
     ],
     "terms": [
       {

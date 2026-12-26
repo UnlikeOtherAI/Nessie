@@ -82,7 +82,8 @@
     ],
     "after": [
       "I listen kan du åpne <strong>Fakturainnstillinger</strong>, åpne virksomhetens kalender for samsvar, og velge <strong>Angi som standard</strong> eller <strong>Arkiver</strong>. Det finnes ingen måte å redigere en lagret virksomhet på denne skjermen. Den første virksomheten du legger til, overtar postene som ble ført før den.",
-      "<strong>Kontoer</strong>, <strong>Transaksjoner</strong>, <strong>Kvitteringer</strong>, leverandører og bankavstemming viser regnskapet til standardvirksomheten. Å velge en annen virksomhet på oversikten endrer fakturainnstillingene og visningene for fakturaer og samsvar, ikke kassaboken. <strong>Angi som standard</strong> endrer hvilken kassabok hele teamet ser."
+      "Hver virksomhet fører sine egne bøker. Virksomheten du velger på oversikten, er den hvis kontoer, transaksjoner, kvitteringer, leverandører, kontoutskrifter, rapporter og hovedbok du ser og endrer. Når teamet har mer enn én virksomhet, nevner disse sidene den øverst. Valget er ditt alene og endrer ingenting for andre.",
+      "Standardvirksomheten er den du ser helt til du velger en annen. Personalutgifter, lønn og oppføringer klargjort av en agent går alltid til dens bøker."
     ]
   },
   "phone": {

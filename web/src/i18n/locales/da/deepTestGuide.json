@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Vælg <strong>Nyt projekt</strong>. Vinduet for nyt projekt åbner på <strong>Hvor ligger koden?</strong>",
-      "Lad <strong>En anden Git-server</strong> være valgt. Den virker med ethvert repository, du kan nå med en adresse og et token, herunder repositories på GitHub og GitLab. Valgene for GitHub og GitLab siger, at ingen konto er forbundet.",
+      "Vælg, hvor depotet ligger: <strong>GitHub</strong>, <strong>GitLab</strong> eller <strong>En anden Git-server</strong>. Alle tre læses på samme måde, med en adresse og et token.",
       "Indtast <strong>Repository-adresse</strong> (den adresse, du ville klone fra), et <strong>Adgangstoken med skrivebeskyttet adgang</strong>, der kan læse netop det repository, og <strong>Gren</strong>. Vælg <strong>Fortsæt</strong>.",
       "Sæt flueben ved erklæringen om, at din organisation ejer repositoryet, eller har ejerens skriftlige tilladelse til at teste det. Dit bekræftede navn og datoen registreres sammen med den. Vælg <strong>Fortsæt</strong>.",
       "Giv projektet et <strong>Projektnavn</strong>, tilføj <strong>Personer, der kan åbne den</strong>, og vælg <strong>Opret projekt</strong>.",
       "Vælg <strong>Åbn projektet</strong>."
     ],
     "after": [
-      "Når projektet oprettes, forsøges også en første gennemgang. Står projektet stadig på <strong>Ikke gennemgået endnu</strong>, vælger du <strong>Start en gennemgang</strong>."
+      "Når projektet er oprettet, starter også den første gennemgang. Hvis det sidste trin siger, at gennemgangen ikke kunne startes, så åbn projektet og vælg <strong>Start en gennemgang</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Læs fundene",
     "steps": [
       "Åbn projektet, og vælg <strong>Fund</strong>. Hver række har en alvorlighed, fundet, hvor sikker DeepTest er, og sin ticket.",
-      "Vælg et fund. Siden starter med, hvad der er galt, derefter <strong>Hvor</strong>, <strong>Fundet</strong> og <strong>Overtrådt regel</strong>.",
+      "Vælg et fund. Siden starter med, hvad der er galt, derefter <strong>Hvor</strong>, <strong>Ret senest</strong>, <strong>Fundet</strong> og <strong>Brudt regel</strong>.",
       "Læs <strong>Hvad DeepTest fandt</strong> og <strong>Belæg</strong>, den kode fundet hviler på. Den siger, om koden svarer til den gennemgåede commit, eller om den ikke kunne sammenlignes med den.",
       "Læs <strong>Hvorfor det betyder noget</strong> og <strong>Sådan retter du det</strong>.",
       "Kontrollér <strong>Anden vurdering</strong>. Fund under Høj sendes ikke til en anden gennemgang."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritisk",
-        "meaning": "Enhver kan bruge den nu til at nå data eller penge."
+        "meaning": "Alle kan bruge det nu til at komme til data eller penge. Ret inden for 48 timer."
       },
       {
         "term": "Høj",
-        "meaning": "En alvorlig svaghed, der kræver en del adgang eller færdighed at udnytte."
+        "meaning": "En alvorlig svaghed, der kræver en vis adgang eller viden at udnytte. Ret inden for 7 dage."
       },
       {
         "term": "Mellem",
-        "meaning": "Begrænset skade, eller svær at nå."
+        "meaning": "Begrænset skade, eller svær at nå. Ret inden for 30 dage."
       },
       {
         "term": "Lav",
-        "meaning": "Svækker en beskyttelse uden at åbne en vej ind."
+        "meaning": "Svækker en beskyttelse uden at åbne en vej ind. Ret inden for det næste kvartal."
       },
       {
         "term": "Bekræftet",
@@ -110,7 +110,7 @@
       "Senere kan du vælge <strong>Åbn ticket</strong> på det samme fund for at komme tilbage til den."
     ],
     "after": [
-      "Ticket-kolonnen viser <strong>At gøre</strong>, <strong>I gang</strong> eller <strong>Rettet, ikke kontrolleret igen</strong>."
+      "Ticket-kolonnen viser <strong>Ingen ticket endnu</strong> indtil da, og derefter <strong>At gøre</strong>, <strong>I gang</strong> eller <strong>Rettet, ikke gengennemgået</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Har brug for dig",
-        "meaning": "Gennemgangen stoppede og har brug for noget fra dig, f.eks. ny adgang til repositoryet."
+        "meaning": "Gennemgangen stoppede, før den var færdig, eller nogen satte den på pause i DeepTest. Den fortsætter ikke af sig selv. Vælg Gennemgå igen for at køre en ny."
       },
       {
         "term": "Stoppet",

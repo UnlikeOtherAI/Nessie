@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Vad batchjobb är till för",
     "text": [
-      "Ett batchjobb går igenom en lista ett objekt i taget: undersöker varje företag i en spreadsheet, eller sammanfattar varje post i en fil. En och samma modell gör samma jobb för varje objekt, och Nessie behåller alla resultat.",
-      "Menyn kallar funktionen <strong>Batchjobb</strong>. Dess sidor kallar varje jobb för en uppgiftsuppsättning. Det är samma sak."
+      "Ett batchjobb arbetar igenom en lista ett objekt i taget: undersöker varje företag i ett kalkylblad, eller sammanfattar varje post i en fil. En modell gör samma arbete för varje objekt och Nessie sparar alla resultat."
     ]
   },
   "where": {
     "title": "Så hittar du dem",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Batchjobb</strong> → <strong>Ny uppgiftsuppsättning</strong>.",
+      "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Batchjobb</strong> → <strong>Ny batchjobb</strong>.",
       "I Dokument, öppna en CSV-, TSV-, SQLite-, JSON- eller JSON Lines-fil, och välj sedan <strong>Fler filåtgärder</strong> → <strong>Bearbeta med batchjobb</strong>. På en uppladdad Excel-arbetsbok, välj <strong>Bearbeta rader</strong>.",
-      "Öppna en uppgiftsuppsättning i listan för att se dess framsteg och dess objekt.",
+      "Öppna ett batchjobb i listan för att se dess framsteg och dess objekt.",
       "Telefon- och surfplattans appar har också Batchjobb under Automatiseringar."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Du behöver en modell som gör arbetet: en av din organisations modeller, en i din egen modellplan, eller en lokal modell på en dator som är ansluten till Nessie. Se <models>Lokala modeller</models>.",
       "För en fil som indata, ladda upp den till <documents>Dokument</documents> först.",
-      "En uppgiftsuppsättning är din. Den hör till teamet du har valt, och endast du kan se och köra den."
+      "Ett batchjobb är ditt. Det hör till det team du har valt, och bara du kan se och köra det."
     ]
   },
   "create": {
-    "title": "Skapa en uppgiftsuppsättning",
+    "title": "Skapa ett batchjobb",
     "steps": [
-      "Välj <strong>Ny uppgiftsuppsättning</strong>.",
+      "Välj <strong>Ny batchjobb</strong>.",
       "Ge den ett <strong>Namn</strong> och ett <strong>Mål</strong>.",
       "Under <strong>Gemensamma instruktioner</strong>, skriv vad som ska göras med varje objekt, hur resultatet ska se ut och hur man noterar att inget hittades.",
       "Välj bearbetaren, indata, utdata och, om du vill, en agent som tar över efteråt.",
-      "Välj <strong>Skapa uppgiftsuppsättning</strong>. Den sparas som ett <strong>Utkast</strong>; inget körs förrän du startar den."
+      "Välj <strong>Skapa batchjobb</strong>. Det sparas som ett <strong>Utkast</strong>; inget körs förrän du startar det."
     ],
     "after": [
-      "Medan en uppgiftsuppsättning är ofullständig, öppna <strong>Redigera uppgiftsuppsättning</strong> på dess sida för att ändra den. Ändringar sparas när du gör dem. Du kan inte redigera medan ett objekt körs, och indatafilen är fast när uppsättningen har objekt."
+      "Medan ett batchjobb är ofärdigt öppnar du <strong>Redigera batchjobb</strong> på dess sida för att ändra det. Ändringar sparas när du gör dem. Du kan inte redigera medan ett objekt körs, och indatafilen är låst när jobbet har objekt."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Ingen webbsökning</strong>, eller <strong>Bearbetarens inställda sökning</strong>. En lokal modell behöver Ollama-sökning inställd på sin dator; utan den stoppar jobbet och säger det."
       },
       {
-        "term": "Parallella förfrågningar över uppgiftsuppsättningar",
-        "meaning": "Varje uppgiftsuppsättning kör ett objekt i taget. Detta begränsar hur många uppgiftsuppsättningar som använder samma bearbetare samtidigt. Standardvärdet är 1."
+        "term": "Parallella förfrågningar över batchjobb",
+        "meaning": "Varje batchjobb kör ett objekt i taget. Detta begränsar hur många batchjobb som använder samma processor samtidigt. Standardvärdet är 1."
       },
       {
         "term": "Högst antal försök per objekt",
-        "meaning": "Hur ofta ett misslyckat objekt försöks innan uppsättningen stannar. Standardvärdet är 3 och högsta värdet är 10."
+        "meaning": "Hur ofta ett misslyckat objekt försöks igen innan jobbet stoppar. Standardvärdet är 3 och högsta värdet är 10."
       }
     ]
   },
   "input": {
     "title": "Välj indata",
     "text": [
-      "Välj en fil under <strong>Indatafil</strong>, eller utelämna den och lägg till objekt själv. Uppsättningen använder den version du valde, även om filen redigeras senare."
+      "Välj en fil under <strong>Indatafil</strong>, eller låt det vara tomt och lägg till objekten själv. Jobbet använder den version du valde, även om filen redigeras senare."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Lägg till objekt själv",
     "steps": [
-      "Skapa uppgiftsuppsättningen utan en indatafil.",
+      "Skapa batchjobbet utan en indatafil.",
       "Välj <strong>Lägg till post</strong> på dess sida medan den fortfarande är ett utkast.",
       "Skriv <strong>Instruktioner för posten</strong>. Ställ in <strong>Indatatyp</strong> till Text eller JSON och fyll i <strong>Indata</strong> om objektet behöver det.",
       "Om objektet bygger på tidigare, välj dem under <strong>Lägg till ett förkrav</strong>. Deras resultat skickas till det här objektet.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Välj vart resultaten går",
     "text": [
-      "Varje resultat behålls i uppgiftsuppsättningen. <strong>Spara resultat som</strong> avgör om Nessie också skriver en fil."
+      "Varje resultat sparas på batchjobbet. <strong>Spara resultat som</strong> avgör om Nessie också skriver en fil."
     ],
     "terms": [
       {
-        "term": "Resultat i den här uppgiftsuppsättningen",
+        "term": "Resultat i det här batchjobbet",
         "meaning": "Ingen fil. Öppna varje objekt för att läsa dess resultat."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Under <strong>Mottagare (valfritt)</strong>, välj en <strong>Mottagaragent</strong>.",
       "Välj <strong>Mottagarens konversation</strong> där den ska fortsätta.",
-      "Skriv <strong>Mottagarinstruktioner</strong>. När uppsättningen är klar får agenten resultaten tillsammans med dem."
+      "Skriv <strong>Mottagarinstruktioner</strong>. När jobbet är klart får agenten resultaten tillsammans med dem."
     ],
     "after": [
-      "Uppsättningens sida visar leveransen som <strong>Inte skickad</strong>, <strong>Väntande</strong>, <strong>Levererad</strong> eller <strong>Blockerad</strong>. Om den är blockerad, kontrollera konversationen och välj <strong>Försök leverera igen</strong>. De färdiga objekten körs inte igen. Att vara i en konversation gör i sig inte att en agent kan dela data där som de andra kanske inte ser."
+      "Jobbsidan visar leveransen som <strong>Inte skickad</strong>, <strong>Väntande</strong>, <strong>Levererad</strong> eller <strong>Blockerad</strong>. Om den är blockerad kontrollerar du konversationen och väljer <strong>Försök leverera igen</strong>. De färdiga objekten körs inte igen. Att vara med i en konversation gör inte i sig att en agent får dela data där som de andra kanske inte ser."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Välj <strong>Starta bearbetning</strong>. En fil importeras först, och sedan körs objekten ett i taget.",
       "Följ antalet slutförda objekt. <strong>Öppna aktuell post</strong> visar den som körs nu, och <strong>Uppdatera</strong> läser det senaste läget.",
-      "För att stanna en stund, välj <strong>Pausa uppgiftsuppsättning</strong>. Det aktuella objektet stoppas, och sedan väntar uppsättningen. <strong>Återuppta uppgiftsuppsättning</strong> fortsätter och behåller slutförda resultat.",
-      "För att stanna för gott, välj <strong>Avbryt uppgiftsuppsättning</strong>. En avbruten uppsättning kan inte återupptas."
+      "För att stoppa en stund väljer du <strong>Pausa batchjobb</strong>. Det aktuella objektet stoppar, sedan väntar jobbet. <strong>Återuppta batchjobb</strong> fortsätter och behåller de färdiga resultaten.",
+      "För att stoppa för gott väljer du <strong>Avbryt batchjobb</strong>. Ett avbrutet jobb kan inte återupptas."
     ],
     "after": [
       "När den är klar öppnar <strong>Öppna sparat resultat</strong> filen, och <strong>Öppna indatafil</strong> och <strong>Öppna mottagarens konversation</strong> tar dig till de två andra ändarna."
@@ -147,16 +146,16 @@
     "steps": [
       "Öppna objektet i tabellen <strong>Objekt</strong>. Den visar status, orsak, antal försök, indata och eventuellt resultat.",
       "Om det misslyckades eller väntar på ett förkrav, välj <strong>Försök igen med post</strong> eller <strong>Hoppa över post</strong>. Endast nästa ofärdiga objekt kan försökas igen eller hoppas över.",
-      "Efter en överhoppning pausas uppsättningen. Välj <strong>Återuppta uppgiftsuppsättning</strong>."
+      "Efter ett överhoppat objekt pausas jobbet. Välj <strong>Återuppta batchjobb</strong>."
     ],
     "after": [
       "Du kan redigera instruktionerna, indata och förkraven för ett objekt som inte har slutförts. Ett objekt vars förkrav hoppades över förblir blockerat tills du ändrar dess förkrav."
     ]
   },
   "attention": {
-    "title": "När en uppsättning behöver uppmärksamhet",
+    "title": "När ett jobb behöver uppmärksamhet",
     "text": [
-      "Uppsättningens sida visar orsaken. Åtgärda den, och återuppta sedan uppsättningen eller försök igen med objektet."
+      "Jobbsidan visar orsaken. Åtgärda den och återuppta sedan jobbet eller försök igen med objektet."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Indata eller utdata är otillgänglig eller har ändrats",
-        "meaning": "Återställ din åtkomst eller filen. Om filen i sig har ändrats, skapa en ny uppsättning från den version du vill ha. Om utdatamappen är borta, välj en annan."
+        "meaning": "Återställ din åtkomst eller filen. Om filen i sig ändrades skapar du ett nytt jobb från den version du vill ha. Om utdatamappen är borta väljer du en annan."
       },
       {
         "term": "Mottagaren kunde inte nås",
@@ -204,7 +203,7 @@
         "meaning": "Återställ din åtkomst till organisationen och till indata, och försök sedan igen."
       },
       {
-        "term": "Be en administratör granska den här uppsättningen",
+        "term": "Be en administratör granska det här jobbet",
         "meaning": "En post eller behörighet kunde inte verifieras. En organisationsadministratör behöver titta på den."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Vad orden betyder",
     "terms": [
       {
-        "term": "Uppsättningens status",
+        "term": "Jobbstatus",
         "meaning": "<strong>Utkast</strong>, <strong>Importeras</strong>, <strong>Klar</strong>, <strong>Bearbetas</strong>, <strong>Väntar</strong> (på kapacitet eller en dator), <strong>Pausad</strong>, <strong>Kräver uppmärksamhet</strong>, <strong>Slutförd</strong> eller <strong>Avbruten</strong>."
       },
       {

@@ -77,7 +77,7 @@
       "steps": [
         "Atidarykite Dokumentus ir pasirinkite <strong>Naujas</strong> → <strong>Erdvė…</strong>, arba paspauskite <strong>+</strong> šalia <strong>Erdvės</strong> medyje.",
         "Suteikite <strong>Pavadinimą</strong>.",
-        "Pasirinkite jos <strong>Matomumą</strong>. <strong>Organizacija</strong> atveria ją visai komandai, o <strong>Projektas</strong> — visiems vieno projekto nariams. Erdvės <strong>Privati</strong>, <strong>Komanda</strong> ir <strong>Kanalas</strong> atviros tik žmonėms ir agentams, kuriuos pridedate.",
+        "Pasirinkite jos <strong>Matomumą</strong>. <strong>Organizacija</strong> atveria ją visiems komandos nariams, o <strong>Projektas</strong> — visiems vieno projekto nariams. Erdvės su <strong>Privatus</strong> ar <strong>Kanalą</strong> matomumu atviros tik jums ir asmenims bei agentams, kuriuos pridedate. Erdvė su <strong>Komanda</strong> matomumu atveriama ir agentams, kurie dirba komandos kanaluose.",
         "Pažymėkite bet kuriuos <strong>Agentus</strong>, kurie turėtų galėti skaityti ir rašyti joje.",
         "Paspauskite <strong>Sukurti erdvę</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agentas gali peržiūrėti projekto dokumentus kiekvieną kartą, kai kas nors juos išsaugo — tikrinti sutartį, atnaujinti santrauką ar pranešti kanalui, kas pasikeitė."
       ],
       "steps": [
-        "Projekto Docs arba erdvėje, kurią mato visa organizacija, dešiniu pelės mygtuku spustelėkite aplanką, dokumentą ar failą ir pasirinkite <strong>Pasakyti agentui, kai tai pasikeičia…</strong>.",
+        "Projekto Docs arba erdvėje, kurią visi komandos nariai mato, dešiniuoju pelės mygtuku spustelėkite aplanką, dokumentą ar failą ir pasirinkite <strong>Pasakyti agentui, kai tai pasikeičia…</strong>.",
         "Pasirinkite agentą ir kanalą, kuriame jis praneša.",
         "Pasirinkite, kas jį pažadina: dokumentai, failai ar abu, su <strong>Kiekvienu išsaugojimu</strong> arba tik <strong>Paskelbus</strong>.",
         "Nustatykite <strong>Tylos langą</strong>: kiek laiko agentas laukia po pirmo išsaugojimo, kad daugybė redagavimų taptų viena peržiūra.",

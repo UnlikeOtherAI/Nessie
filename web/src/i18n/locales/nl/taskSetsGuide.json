@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Waarvoor batchtaken dienen",
     "text": [
-      "Een batchtaak werkt een lijst één item tegelijk af: onderzoek elk bedrijf in een spreadsheet, of vat elk record in een bestand samen. Eén model doet hetzelfde werk voor elk item en Nessie bewaart elk resultaat.",
-      "Het menu noemt de functie <strong>Batchtaken</strong>. De pagina's noemen elk ervan een taakset. Het is hetzelfde."
+      "Een batchtaak werkt een lijst één voor één af: elk bedrijf in een spreadsheet onderzoeken, of elk record in een bestand samenvatten. Eén model doet hetzelfde werk voor elk item, en Nessie bewaart elk resultaat."
     ]
   },
   "where": {
     "title": "Waar je ze vindt",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Batchtaken</strong> → <strong>Nieuwe taakset</strong>.",
+      "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Batchtaken</strong> → <strong>Nieuwe batchtaak</strong>.",
       "Open in Documenten een CSV-, TSV-, SQLite-, JSON- of JSON Lines-bestand en kies daarna <strong>Meer bestandsacties</strong> → <strong>Verwerken met batchtaak</strong>. Bij een geüpload Excel-werkboek kies je <strong>Rijen verwerken</strong>.",
-      "Open een taakset in de lijst om de voortgang en de items te zien.",
+      "Open een batchtaak in de lijst om de voortgang en de items te zien.",
       "De apps voor telefoon en tablet hebben ook Batchtaken onder Automatiseringen."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Je hebt een model nodig dat het werk doet: een van de modellen van je organisatie, een van je eigen modelabonnement, of een lokaal model op een computer die met Nessie is verbonden. Zie <models>Lokale modellen</models>.",
       "Voor een bestand als invoer upload je het eerst naar <documents>Documenten</documents>.",
-      "Een taakset is van jou. Hij hoort bij het team dat je hebt gekozen, en alleen jij kunt hem zien en uitvoeren."
+      "Een batchtaak is van jou. Ze hoort bij het team dat je hebt gekozen, en alleen jij kunt haar zien en uitvoeren."
     ]
   },
   "create": {
-    "title": "Een taakset maken",
+    "title": "Een batchtaak maken",
     "steps": [
-      "Kies <strong>Nieuwe taakset</strong>.",
+      "Kies <strong>Nieuwe batchtaak</strong>.",
       "Geef hem een <strong>Naam</strong> en een <strong>Doel</strong>.",
       "Zeg onder <strong>Gedeelde instructies</strong> wat er met elk item moet gebeuren, hoe het resultaat eruit moet zien en hoe wordt vastgelegd dat er niets is gevonden.",
       "Kies de verwerker, de invoer, de uitvoer en, als je wilt, een agent die daarna het werk overneemt.",
-      "Kies <strong>Taakset maken</strong>. Hij wordt opgeslagen als <strong>Concept</strong>; er draait niets totdat je hem start."
+      "Kies <strong>Batchtaak maken</strong>. Ze wordt opgeslagen als <strong>Concept</strong>; er wordt niets uitgevoerd tot je haar start."
     ],
     "after": [
-      "Zolang een taakset niet af is, open je <strong>Taakset bewerken</strong> op zijn pagina om hem te wijzigen. Wijzigingen worden direct opgeslagen. Je kunt niet bewerken terwijl een item loopt, en het invoerbestand ligt vast zodra de set items heeft."
+      "Zolang een batchtaak niet af is, open je op de pagina <strong>Batchtaak bewerken</strong> om haar te wijzigen. Wijzigingen worden direct opgeslagen. Je kunt niet bewerken terwijl een item loopt, en het invoerbestand ligt vast zodra de taak items heeft."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Geen webonderzoek</strong>, of <strong>Ingestelde zoekfunctie van de verwerker</strong>. Een lokaal model heeft Ollama-zoeken nodig, ingesteld op zijn computer; zonder dat stopt de taak en zegt dat ook."
       },
       {
-        "term": "Parallelle verzoeken over taaksets heen",
-        "meaning": "Elke taakset draait één item tegelijk. Dit beperkt hoeveel taaksets tegelijk dezelfde verwerker gebruiken. De standaard is 1."
+        "term": "Parallelle verzoeken over batchtaken heen",
+        "meaning": "Elke batchtaak voert één item tegelijk uit. Dit beperkt hoeveel batchtaken tegelijk dezelfde processor gebruiken. De standaard is 1."
       },
       {
         "term": "Maximaal aantal pogingen per item",
-        "meaning": "Hoe vaak een mislukt item wordt geprobeerd voordat de set stopt. De standaard is 3 en het maximum is 10."
+        "meaning": "Hoe vaak een mislukt item opnieuw wordt geprobeerd voordat de taak stopt. De standaard is 3 en het maximum is 10."
       }
     ]
   },
   "input": {
     "title": "Kies de invoer",
     "text": [
-      "Kies een bestand onder <strong>Invoerbestand</strong>, of laat het weg en voeg zelf items toe. De set gebruikt de versie die je hebt gekozen, ook als het bestand later wordt gewijzigd."
+      "Kies een bestand onder <strong>Invoerbestand</strong>, of laat dat leeg en voeg zelf items toe. De taak gebruikt de versie die je hebt gekozen, ook als het bestand later wordt bewerkt."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Zelf items toevoegen",
     "steps": [
-      "Maak de taakset zonder invoerbestand.",
+      "Maak de batchtaak zonder invoerbestand.",
       "Kies op de pagina <strong>Item toevoegen</strong> zolang het nog een concept is.",
       "Schrijf de <strong>Iteminstructies</strong>. Zet het <strong>Invoertype</strong> op Tekst of JSON en vul de <strong>Invoergegevens</strong> in als het item die nodig heeft.",
       "Als het item op eerdere items voortbouwt, kies die dan onder <strong>Een voorwaarde toevoegen</strong>. Hun resultaten worden aan dit item doorgegeven.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Kies waar de resultaten naartoe gaan",
     "text": [
-      "Elk resultaat wordt bij de taakset bewaard. <strong>Resultaten opslaan als</strong> bepaalt of Nessie ook een bestand schrijft."
+      "Elk resultaat wordt bij de batchtaak bewaard. <strong>Resultaten opslaan als</strong> bepaalt of Nessie ook een bestand schrijft."
     ],
     "terms": [
       {
-        "term": "Resultaten in deze taakset",
+        "term": "Resultaten in deze batchtaak",
         "meaning": "Geen bestand. Open elk item om het resultaat te lezen."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Kies onder <strong>Ontvanger (optioneel)</strong> een <strong>Ontvangende agent</strong>.",
       "Kies het <strong>Ontvangend gesprek</strong> waarin het werk moet doorgaan.",
-      "Schrijf de <strong>Instructies voor de ontvanger</strong>. Wanneer de set klaar is, krijgt de agent de resultaten samen met deze instructies."
+      "Schrijf de <strong>Instructies voor de ontvanger</strong>. Wanneer de taak klaar is, krijgt de agent de resultaten samen met deze instructies."
     ],
     "after": [
-      "De pagina van de set toont de levering als <strong>Niet verstuurd</strong>, <strong>In behandeling</strong>, <strong>Afgeleverd</strong> of <strong>Geblokkeerd</strong>. Als die geblokkeerd is, controleer je het gesprek en kies je <strong>Levering opnieuw proberen</strong>. De afgeronde items worden niet opnieuw uitgevoerd. Dat een agent in een gesprek zit, betekent niet automatisch dat hij daar gegevens mag delen die de anderen niet zien."
+      "De pagina van de taak toont de levering als <strong>Niet verstuurd</strong>, <strong>In behandeling</strong>, <strong>Afgeleverd</strong> of <strong>Geblokkeerd</strong>. Is ze geblokkeerd, controleer dan het gesprek en kies <strong>Levering opnieuw proberen</strong>. De afgeronde items worden niet opnieuw uitgevoerd. Dat een agent in een gesprek zit, betekent niet vanzelf dat hij daar gegevens mag delen die de anderen niet mogen zien."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Kies <strong>Verwerking starten</strong>. Eerst wordt een bestand geïmporteerd, daarna draaien de items één voor één.",
       "Volg het aantal afgeronde items. <strong>Huidig item openen</strong> toont het item dat nu loopt, en <strong>Vernieuwen</strong> leest de laatste status.",
-      "Om even te stoppen, kies je <strong>Taakset pauzeren</strong>. Het huidige item stopt, daarna wacht de set. <strong>Taakset hervatten</strong> gaat verder en bewaart de afgeronde resultaten.",
-      "Om definitief te stoppen, kies je <strong>Taakset annuleren</strong>. Een geannuleerde set kan niet worden hervat."
+      "Wil je even stoppen, kies dan <strong>Batchtaak pauzeren</strong>. Het huidige item stopt, daarna wacht de taak. <strong>Batchtaak hervatten</strong> gaat verder en bewaart de afgeronde resultaten.",
+      "Wil je definitief stoppen, kies dan <strong>Batchtaak annuleren</strong>. Een geannuleerde taak kan niet worden hervat."
     ],
     "after": [
       "Als hij klaar is, opent <strong>Opgeslagen uitvoer openen</strong> het bestand, en <strong>Invoerbestand openen</strong> en <strong>Ontvangend gesprek openen</strong> brengen je naar de andere twee kanten."
@@ -147,16 +146,16 @@
     "steps": [
       "Open het item in de tabel <strong>Items</strong>. Die toont de status, de reden, het aantal pogingen, de invoer en eventuele resultaten.",
       "Als het is mislukt of op een voorwaarde wacht, kies je <strong>Item opnieuw proberen</strong> of <strong>Item overslaan</strong>. Alleen het eerstvolgende onafgeronde item kan opnieuw worden geprobeerd of overgeslagen.",
-      "Na een overslag is de set gepauzeerd. Kies <strong>Taakset hervatten</strong>."
+      "Na een overslag is de taak gepauzeerd. Kies <strong>Batchtaak hervatten</strong>."
     ],
     "after": [
       "Je kunt de instructies, invoer en voorwaarden wijzigen van een item dat nog niet is afgerond. Een item waarvan de voorwaarde is overgeslagen, blijft geblokkeerd totdat je zijn voorwaarden wijzigt."
     ]
   },
   "attention": {
-    "title": "Wanneer een set aandacht nodig heeft",
+    "title": "Wanneer een taak aandacht nodig heeft",
     "text": [
-      "De pagina van de set toont de reden. Los die op, en hervat dan de set of probeer het item opnieuw."
+      "De pagina van de taak toont de reden. Los die op en hervat daarna de taak of probeer het item opnieuw."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Invoer of uitvoer is niet beschikbaar of gewijzigd",
-        "meaning": "Herstel je toegang of het bestand. Als het bestand zelf is gewijzigd, maak dan een nieuwe set van de versie die je wilt. Als de uitvoermap weg is, kies er een andere."
+        "meaning": "Herstel je toegang of het bestand. Is het bestand zelf veranderd, maak dan een nieuwe taak van de versie die je wilt. Is de uitvoermap weg, kies dan een andere."
       },
       {
         "term": "De ontvanger kon niet worden bereikt",
@@ -204,7 +203,7 @@
         "meaning": "Herstel je toegang tot de organisatie en tot de invoer, en probeer het daarna opnieuw."
       },
       {
-        "term": "Vraag een beheerder deze set te controleren",
+        "term": "Vraag een beheerder deze taak te controleren",
         "meaning": "Een record of toestemming kon niet worden geverifieerd. Een beheerder van de organisatie moet ernaar kijken."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Wat de woorden betekenen",
     "terms": [
       {
-        "term": "Status van de set",
+        "term": "Taakstatus",
         "meaning": "<strong>Concept</strong>, <strong>Importeren</strong>, <strong>Gereed</strong>, <strong>Verwerken</strong>, <strong>In afwachting</strong> (van capaciteit of een computer), <strong>Gepauzeerd</strong>, <strong>Aandacht nodig</strong>, <strong>Afgerond</strong> of <strong>Geannuleerd</strong>."
       },
       {

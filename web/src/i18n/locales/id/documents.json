@@ -77,7 +77,7 @@
       "steps": [
         "Buka Dokumen dan pilih <strong>Baru</strong> → <strong>Ruang…</strong>, atau tekan <strong>+</strong> di samping <strong>Ruang</strong> pada pohon.",
         "Beri <strong>Nama</strong>.",
-        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong>, <strong>Tim</strong>, dan <strong>Saluran</strong> hanya terbuka bagi orang dan agen yang Anda tambahkan.",
+        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong> dan <strong>Kanal</strong> hanya terbuka untuk Anda dan orang serta agen yang Anda tambahkan. Ruang <strong>Tim</strong> juga terbuka bagi agen yang bekerja di kanal tim.",
         "Centang <strong>Agen</strong> mana pun yang boleh membaca dan menulis di dalamnya.",
         "Tekan <strong>Buat ruang</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agen dapat meninjau dokumen sebuah proyek setiap kali seseorang menyimpannya — memeriksa kontrak, memperbarui ringkasan, atau memberi tahu sebuah saluran apa yang berubah."
       ],
       "steps": [
-        "Di Dokumen sebuah proyek, atau di ruang yang dapat dilihat semua orang dalam organisasi, klik kanan folder, dokumen, atau berkas dan pilih <strong>Beri tahu agen saat ini berubah…</strong>.",
+        "Di Dokumen sebuah proyek, atau di ruang yang dapat dilihat semua orang di tim, klik kanan folder, dokumen, atau berkas dan pilih <strong>Beri tahu agen saat ini berubah…</strong>.",
         "Pilih agennya dan saluran tempat ia melaporkan.",
         "Pilih apa yang membangunkannya: dokumen, berkas, atau keduanya, pada <strong>Setiap simpan</strong> atau hanya pada <strong>Saat terbit</strong>.",
         "Atur <strong>Jendela tenang</strong>: berapa lama agen menunggu setelah simpanan pertama, sehingga serangkaian suntingan menjadi satu tinjauan.",

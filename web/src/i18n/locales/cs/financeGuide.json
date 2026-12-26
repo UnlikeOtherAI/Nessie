@@ -82,7 +82,8 @@
     ],
     "after": [
       "V seznamu můžete otevřít <strong>Nastavení fakturace</strong>, otevřít kalendář shody podniku, zvolit <strong>Nastavit jako výchozí</strong> nebo <strong>Archivovat</strong>. Uložený podnik na této obrazovce upravit nelze. První podnik, který přidáte, převezme záznamy vedené před ním.",
-      "<strong>Účty</strong>, <strong>Transakce</strong>, <strong>Účtenky</strong>, dodavatelé a párování výpisu ukazují účetní knihy výchozího podniku. Výběr jiného podniku na přehledu mění nastavení fakturace a pohledy na faktury a shodu, ne peněžní deník. <strong>Nastavit jako výchozí</strong> mění, který peněžní deník vidí celý tým."
+      "Každá firma vede vlastní účetnictví. Firma, kterou zvolíte na přehledu, je ta, jejíž účty, transakce, účtenky, dodavatele, výpisy z banky, přehledy a hlavní knihu vidíte a měníte. Pokud má tým více firem, tyto stránky ji uvádějí nahoře. Volba patří jen vám a pro ostatní nic nemění.",
+      "Výchozí firma je ta, kterou vidíte, dokud nezvolíte jinou. Výdaje zaměstnanců, mzdy a záznamy připravené agentem vždy jdou do jejího účetnictví."
     ]
   },
   "phone": {

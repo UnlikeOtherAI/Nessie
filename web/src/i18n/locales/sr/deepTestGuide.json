@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Izaberite <strong>Novi projekat</strong>. Prozor novog projekta se otvara na <strong>Gde je kod?</strong>",
-      "Ostavite izabrano <strong>Drugi Git server</strong>. Radi sa bilo kojim repozitorijumom do kojeg možete doći adresom i tokenom, uključujući repozitorijume na GitHub-u i GitLab-u. Izbori GitHub i GitLab kažu da nijedan nalog nije povezan.",
+      "Izaberite gde je repozitorijum: <strong>GitHub</strong>, <strong>GitLab</strong> ili <strong>Drugi Git server</strong>. Sva tri se čitaju na isti način, sa adresom i tokenom.",
       "Unesite <strong>Adresu repozitorijuma</strong> (adresu sa koje biste klonirali), <strong>Token samo za čitanje</strong> koji može da čita taj jedan repozitorijum, i <strong>Granu</strong>. Izaberite <strong>Nastavi</strong>.",
       "Označite izjavu da organizacija poseduje repozitorijum ili ima pisanu dozvolu vlasnika za njegovo testiranje. Vaše potvrđeno ime i datum se beleže uz nju. Izaberite <strong>Nastavi</strong>.",
       "Dajte projektu <strong>Naziv projekta</strong>, dodajte <strong>Ljude koji mogu da ga otvore</strong> i izaberite <strong>Napravi projekat</strong>.",
       "Izaberite <strong>Otvori projekat</strong>."
     ],
     "after": [
-      "Pravljenje projekta takođe pokušava da pokrene njegov prvi pregled. Ako projekat i dalje kaže <strong>Još nije pregledano</strong>, izaberite <strong>Pokreni pregled</strong>."
+      "Pravljenje projekta odmah pokreće i njegov prvi pregled. Ako poslednji korak kaže da pregled nije mogao da počne, otvorite projekat i izaberite <strong>Pokreni pregled</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Čitajte nalaze",
     "steps": [
       "Otvorite projekat i izaberite <strong>Nalazi</strong>. Svaki red ima ozbiljnost, nalaz, koliko je DeepTest siguran i svoj zadatak.",
-      "Izaberite nalaz. Stranica počinje sa tim šta nije u redu, zatim <strong>Gde</strong>, <strong>Pronađeno</strong> i <strong>Pravilo prekršeno</strong>.",
+      "Izaberite nalaz. Stranica počinje opisom šta nije u redu, zatim <strong>Gde</strong>, <strong>Ispraviti do</strong>, <strong>Pronađeno</strong> i <strong>Prekršeno pravilo</strong>.",
       "Pročitajte <strong>Šta je DeepTest pronašao</strong> i <strong>Dokaz</strong>, kod na kome se nalaz zasniva. Piše da li kod odgovara pregledanom commit-u ili se nije mogao uporediti sa njim.",
       "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong>.",
       "Proverite <strong>Druga procena</strong>. Nalazi ispod Visokog se ne šalju drugom recenzentu."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritično",
-        "meaning": "Svako ga sada može koristiti da dođe do podataka ili novca."
+        "meaning": "Svako sada može to da iskoristi da dođe do podataka ili novca. Ispraviti u roku od 48 sati."
       },
       {
         "term": "Visok",
-        "meaning": "Ozbiljna slabost koja zahteva neki pristup ili veštinu da se iskoristi."
+        "meaning": "Ozbiljna slabost čije korišćenje zahteva neki pristup ili veštinu. Ispraviti u roku od 7 dana."
       },
       {
         "term": "Srednji",
-        "meaning": "Ograničena šteta, ili teško dostupno."
+        "meaning": "Ograničena šteta ili je do nje teško doći. Ispraviti u roku od 30 dana."
       },
       {
         "term": "Nizak",
-        "meaning": "Slabi zaštitu, ali ne otvara put unutra."
+        "meaning": "Slabi zaštitu, ali ne otvara put unutra. Ispraviti do sledećeg kvartala."
       },
       {
         "term": "Potvrđeno",
@@ -110,7 +110,7 @@
       "Kasnije, izaberite <strong>Otvori zadatak</strong> na istom nalazu da se vratite na njega."
     ],
     "after": [
-      "Kolona zadataka prikazuje <strong>Za rad</strong>, <strong>U toku</strong> ili <strong>Ispravljeno, nije ponovo provereno</strong>."
+      "Kolona zadataka do tada prikazuje <strong>Još nema zadatka</strong>, a posle toga <strong>Za rad</strong>, <strong>U toku</strong> ili <strong>Ispravljeno, nije ponovo proveren</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Čeka vas",
-        "meaning": "Pregled je stao i treba mu nešto od vas, na primer novi pristup repozitorijumu."
+        "meaning": "Pregled je stao pre nego što je završen ili ga je neko pauzirao u DeepTest-u. Sam se ne nastavlja. Izaberite Pregledaj ponovo da pokrenete novi."
       },
       {
         "term": "Zaustavljeno",

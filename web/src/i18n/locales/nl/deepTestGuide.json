@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Kies <strong>Nieuw project</strong>. Het venster voor het nieuwe project opent bij <strong>Waar staat de code?</strong>",
-      "Laat <strong>Andere Git-server</strong> geselecteerd. Dat werkt met elke repository die je kunt bereiken met een adres en een token, ook repositories op GitHub en GitLab. De keuzes GitHub en GitLab zeggen dat er geen account is gekoppeld.",
+      "Kies waar de repository staat: <strong>GitHub</strong>, <strong>GitLab</strong> of <strong>Andere Git-server</strong>. Alle drie worden op dezelfde manier ingevuld, met een adres en een token.",
       "Vul het <strong>Adres van de repository</strong> in (het adres waarmee je zou klonen), een <strong>Toegangstoken met alleen-lezen rechten</strong> dat die ene repository kan lezen, en de <strong>Branch</strong>. Kies <strong>Doorgaan</strong>.",
       "Vink de verklaring aan dat je organisatie de repository bezit, of de schriftelijke toestemming van de eigenaar heeft om die te testen. Je geverifieerde naam en de datum worden daarbij vastgelegd. Kies <strong>Doorgaan</strong>.",
       "Geef het project een <strong>Projectnaam</strong>, voeg de <strong>Personen die het kunnen openen</strong> toe en kies <strong>Project aanmaken</strong>.",
       "Kies <strong>Project openen</strong>."
     ],
     "after": [
-      "Het aanmaken van het project probeert ook de eerste beoordeling te starten. Staat er bij het project nog <strong>Nog niet beoordeeld</strong>, kies dan <strong>Een beoordeling starten</strong>."
+      "Met het aanmaken van het project start ook de eerste review. Zegt de laatste stap dat de review niet kon worden gestart, open dan het project en kies <strong>Review starten</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "De bevindingen lezen",
     "steps": [
       "Open het project en kies <strong>Bevindingen</strong>. Elke rij heeft een ernst, de bevinding, hoe zeker DeepTest is en het ticket.",
-      "Kies een bevinding. De pagina begint met wat er mis is, daarna <strong>Waar</strong>, <strong>Gevonden</strong> en <strong>Overtreden regel</strong>.",
+      "Kies een bevinding. De pagina begint met wat er mis is, daarna <strong>Waar</strong>, <strong>Oplossen vóór</strong>, <strong>Gevonden</strong> en <strong>Overtreden regel</strong>.",
       "Lees <strong>Wat DeepTest vond</strong> en <strong>Bewijs</strong>, de code waarop de bevinding rust. Er staat of de code overeenkomt met de beoordeelde commit of niet met die commit kon worden vergeleken.",
       "Lees <strong>Waarom het ertoe doet</strong> en <strong>Hoe het op te lossen</strong>.",
       "Controleer de <strong>Tweede mening</strong>. Bevindingen onder Hoog worden niet naar een tweede beoordelaar gestuurd."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritiek",
-        "meaning": "Iedereen kan het nu gebruiken om bij gegevens of geld te komen."
+        "meaning": "Iedereen kan het nu gebruiken om bij gegevens of geld te komen. Los het binnen 48 uur op."
       },
       {
         "term": "Hoog",
-        "meaning": "Een ernstige zwakheid die enige toegang of vaardigheid vraagt om te gebruiken."
+        "meaning": "Een ernstige zwakte die enige toegang of vaardigheid vergt om te gebruiken. Los het binnen 7 dagen op."
       },
       {
         "term": "Gemiddeld",
-        "meaning": "Beperkte schade, of moeilijk te bereiken."
+        "meaning": "Beperkte schade, of moeilijk te bereiken. Los het binnen 30 dagen op."
       },
       {
         "term": "Laag",
-        "meaning": "Verzwakt een beveiliging zonder een toegang te openen."
+        "meaning": "Verzwakt een beveiliging zonder een ingang te openen. Los het op binnen het komende kwartaal."
       },
       {
         "term": "Bevestigd",
@@ -110,7 +110,7 @@
       "Kies later <strong>Ticket openen</strong> bij dezelfde bevinding om er weer naartoe te gaan."
     ],
     "after": [
-      "De kolom Ticket toont <strong>Te doen</strong>, <strong>Bezig</strong> of <strong>Opgelost, niet opnieuw gecontroleerd</strong>."
+      "De ticketkolom toont tot die tijd <strong>Nog geen ticket</strong>, en daarna <strong>Te doen</strong>, <strong>Bezig</strong> of <strong>Opgelost, niet opnieuw gecontroleerd</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Heeft jou nodig",
-        "meaning": "De beoordeling is gestopt en heeft iets van jou nodig, bijvoorbeeld nieuwe toegang tot de repository."
+        "meaning": "De review is gestopt voordat hij klaar was, of iemand heeft hem in DeepTest gepauzeerd. Hij gaat niet vanzelf verder. Kies Opnieuw reviewen om een nieuwe te starten."
       },
       {
         "term": "Gestopt",

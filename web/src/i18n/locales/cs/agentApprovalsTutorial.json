@@ -24,7 +24,7 @@
     "steps": [
       "Nahoře na stránce agenta stiskněte <strong>Otevřít konverzaci</strong>. Odešlete tuto zprávu a na místo, kde je [your address], napište svou adresu: „Pošli e-mail na [your address] s předmětem Vaše catering objednávka. Napiš, že v pátek doručíme 20 obědů ve 12:00, a podepiš ho jménem kavárny.“",
       "Počkejte na kartu s nadpisem <strong>E-mail k odeslání</strong>. Přečtěte si, komu je určen, předmět a zprávu. Zatím nic neodešlo.",
-      "Stiskněte <strong>Odeslat e-mail</strong>. Karta se zavře, Menu writer pokračuje a e-mail dorazí na vaši adresu."
+      "Stiskněte <strong>Odeslat e-mail</strong>. Karta se změní na <strong>Akce schválena</strong>, Menu writer pokračuje a e-mail odejde na vaši adresu."
     ],
     "after": [
       "Karta, na kterou nikdo neodpoví, vyprší po 30 minutách a nic se neodešle."
@@ -34,13 +34,13 @@
     "title": "3. Zamítněte jeden",
     "steps": [
       "Ve stejné konverzaci napište: „Pošli e-mail znovu na stejnou adresu a oznam, že doručení je od teď zdarma.“ Objeví se nová karta <strong>E-mail k odeslání</strong>.",
-      "Stiskněte <strong>Zrušit</strong>. Karta se zavře a e-mail se neodešle. Chcete-li jiný text, řekněte Menu writer, co má změnit."
+      "Stiskněte <strong>Zrušit</strong>. Karta se změní na <strong>Zamítnuto</strong> a e-mail se neodešle. Pokud chcete jinou zprávu, řekněte agentovi Menu writer, co má změnit."
     ]
   },
   "history": {
     "title": "4. Najděte svá rozhodnutí",
     "text": [
-      "Karta po zodpovězení v konverzaci nezůstane. Protokol auditu si záznam uchová."
+      "Karta zůstane v konverzaci a ukazuje, co bylo rozhodnuto. Na webu také uvádí, kdo rozhodl a kdy. Auditní protokol uchovává úplný záznam."
     ],
     "steps": [
       "Otevřete <strong>Správa</strong>, pak <strong>Zabezpečení</strong>, pak <strong>Protokol auditu</strong>. To vyžaduje vlastníka nebo správce organizace.",

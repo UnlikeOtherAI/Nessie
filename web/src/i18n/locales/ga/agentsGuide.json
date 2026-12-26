@@ -72,7 +72,7 @@
       "<strong>Give it a role on a Clients channel</strong> — le ról ar chainéal léann sé an cainéal, agus le ról a dhréachtaíonn nó a fhreagraíonn freagraíonn sé do chustaiméirí ansin. Tugann bainisteoir an chainéil an ról. Nuair a deir an tsraith go bhfuil gá leis an ról a athnuachan, oscail an cainéal agus athnuaigh é.",
       "<strong>Let it run research</strong> — ceadaíonn sé dó cuideachtaí agus margaí a thaighde. Ceadaíonn úinéir nó riarthóir na heagraíochta é ar leathanach na seirbhíse taighde. Nuair nach bhfuil taighde ar siúl don fhoireann, deir an tsraith é a chur air ar dtús.",
       "<strong>Connect your team’s client records</strong> — roghnaíonn an fhoireann cá gcoinnítear a taifid chliant. Taispeántar é go dtí go ndéantar an rogha sin.",
-      "<strong>Let this agent read client records</strong> — cuireann sé an uirlis a léann taifid chliant air. Déanann úinéir nó riarthóir na heagraíochta é; osclaíonn an tsraith an lasc ar Rochtain an ghníomhaire."
+      "<strong>Lig don ghníomhaire seo taifid chliant a léamh</strong> — casann sé ar an uirlis a léann taifid chliant. Déanann úinéir nó riarthóir eagraíochta é; osclaíonn an líne an lasc faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire."
     ],
     "rowsAfter": "Deir sraith nach féidir leat a dhéanamh tú féin cé a fhéadann, agus níl nasc aici. Nuair a bhíonn gach sraith déanta, cuirtear líne amháin in ionad an liosta: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "Is anseo a thosaíonn gach rith <strong>Treoracha</strong>, ar an gcluaisín <strong>Faoi</strong>. Abair cad is ea an gníomhaire, conas ba chóir dó oibriú agus cathain ba chóir dó fiafraí. Sábháiltear iad mar dhoiciméad <code>AGENTS.md</code> an ghníomhaire. Fanann na sainroghanna a fhoghlaimíonn an gníomhaire ó chomhrá ina chuimhne. Chun a chuid treoracha buana a athrú, cuir in eagar anseo iad.",
       "Is féidir leis na treoracha a bheith chomh fada agus a theastaíonn ón obair: léann an gníomhaire ina n-iomláine iad i gcónaí. Nuair atá siad fada, deir <strong>Faoi</strong> é sin, mar fágann treoracha níos giorra níos mó spáis don obair féin.",
-      "Is iad <strong>Tuilleadh roghanna</strong> faoi na treoracha a choinníonn <strong>Guth agus modh</strong>: faoi <strong>Conas a labhraíonn an gníomhaire leat</strong>, roghnaigh stíl mar <strong>Gairid agus díreach</strong>, ansin cuir an fhoclaíocht in eagar. Coinnítear a stíl oibre i <code>personality.md</code>. Socraítear an guth a úsáideann sé ar ghlaonna faoi <strong>Samhail</strong>.",
+      "Faoi na treoracha tá <strong>Tuilleadh roghanna</strong> a chuireann <strong>Guth agus modh</strong> ar fáil: faoi <strong>Conas a labhraíonn an gníomhaire leat</strong>, roghnaigh stíl mar <strong>Gonta agus díreach</strong>, ansin cuir an focal in eagar. Sábháltar a stíl oibre i <code>personality.md</code>. Socraítear an guth a úsáideann sé ar ghlaonna faoi <strong>Samhail</strong> → <strong>Tuilleadh roghanna</strong>.",
       "<strong>Ardchéimnithe</strong> → <strong>Doiciméid</strong> is spás doiciméad féin an ghníomhaire. Cuir ábhar tagartha ann, agus léann sé é agus é ag obair. Is féidir doiciméad a roinnt níos cúinge ná an gníomhaire féin.",
       "Má thaispeánann <strong>About</strong> <strong>Restore required instructions</strong>, chuir duine comhad a theastaíonn ón ngníomhaire i gcartlann. Is féidir leis an duine a bhainistíonn an gníomhaire <strong>Restore required file</strong> a roghnú chun é a athchóiriú lena stair shábháilte.",
       "Má tá dréacht níos nuaí ar an gcluaisín <strong>Maidir leis an ngníomhaire</strong>, roghnaigh <strong>Oscail an dréacht</strong> lena léamh. Roghnaigh <strong>Úsáid dréacht v…</strong> nó <strong>Coinnigh an leagan reatha</strong> agus deimhnigh do rogha. Fanann an dá leagan sa stair. Chun leagan a roghnú, ní mór duit a bheith in ann an gníomhaire a chur in eagar agus gach leagan den chomhad a léamh.",
@@ -246,7 +246,7 @@
       "Oscail cluaisín <strong>Faoi</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
       "Faoi <strong>Cé chomh cumasach is ba chóir dó a bheith?</strong>, roghnaigh leibhéal, ó <strong>Íseal</strong> go <strong>Ultra</strong>. Taispeánann gach ceann an tsamhail a rithfidh sé uirthi agus thart ar chomh minic agus a cheannaíonn líon creidmheasanna freagraí nó tascanna níos faide; costaíonn leibhéal níos airde níos mó don obair chéanna. Tá leibhéal nach féidir leat a roghnú liath agus insíonn sé cén fáth; féach <levelAccess>Cé is féidir leibhéal a roghnú</levelAccess>.",
       "Faoi <strong>Smaoineamh</strong>, coinnigh <strong>Caighdeánach</strong>, nó roghnaigh <strong>Tapa</strong> le haghaidh freagraí níos tapúla nó <strong>Domhain</strong> le haghaidh freagraí níos cúramaí; féach <thinking>Smaoineamh</thinking>.",
-      "Oscail <strong>Tuilleadh roghanna</strong> chun <strong>Comhthéacs oibre</strong> agus an <strong>Guth</strong> don ghlao a shocrú. Ar cheann de do shamhlacha féin taispeánann sé <strong>Smaoineamh</strong> freisin, rud a shocraíonn cé chomh dian is a smaoiníonn an tsamhail sin."
+      "Oscail <strong>Tuilleadh roghanna</strong> chun <strong>Comhthéacs oibre</strong> agus an <strong>Guth</strong> do ghlaonna a shocrú. Ar cheann de do chuid samhlacha féin taispeánann sé freisin <strong>Iarracht réasúnaíochta</strong>, a shocraíonn cé chomh crua agus a smaoiníonn an tsamhail sin."
     ],
     "notes": [
       "Roghnaíonn tú leibhéal, ní samhail de réir ainm riamh. Roghnaíonn daoine a riarann Nessie an tsamhail taobh thiar de gach leibhéal agus cé chomh crua is a smaoiníonn sí. Nuair a athraíonn siad í, úsáideann do ghníomhaire an tsamhail nua ón gcéad rith eile.",
@@ -270,7 +270,7 @@
         "Socraíonn daoine a riarann Nessie cad a chiallaíonn Caighdeánach agus Domhain ar gach leibhéal. Coinníonn do rogha a bhrí nuair a bhogann tú an gníomhaire go leibhéal eile.",
         "Má stopann leibhéal de rogha an ghníomhaire a thairiscint, úsáideann an gníomhaire Caighdeánach, agus insíonn a réimse samhla sin.",
         "Taispeántar Tapa nó Domhain taobh leis an leibhéal ar chluaisín <strong>Faoi</strong> an ghníomhaire agus i bpainéal gníomhaire cainéil, mar shampla <strong>Ard · smaoineamh domhain</strong>. Ní chuireann Caighdeánach aon ní leis.",
-        "Ar cheann de do shamhlacha féin, cuirtear roghanna <strong>Smaoineamh</strong> an leibhéil in ionad a chéile: taispeánann <strong>Tuilleadh roghanna</strong> <strong>Smaoineamh</strong> ar scála an tsoláthraí féin, ó <strong>As</strong> go <strong>Ultra</strong>."
+        "Ar cheann de do chuid samhlacha féin, cuirtear roghanna an leibhéil <strong>Smaoineamh</strong> in ionad: taispeánann <strong>Tuilleadh roghanna</strong> <strong>Iarracht réasúnaíochta</strong> ar scála an soláthraí féin, ó <strong>As</strong> go <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Gníomhairí sna haipeanna fóin",
     "text": [
-      "Tá a gcuid scáileán féin ag na haipeanna iPhone, iPad agus Android do ghníomhairí. Oscail <strong>Admin</strong>, sa bharra íochtair nó faoi <strong>Tuilleadh</strong>, ansin <strong>Gníomhairí</strong>."
+      "Níl aipeanna iPhone, iPad agus Android amuigh fós: níl ach daoine a fuair leagan tástála acu in ann iad a úsáid. Tá a scáileáin féin acu do ghníomhairí. Oscail <strong>Admin</strong>, sa bharra íochtair nó faoi <strong>Tuilleadh</strong>, ansin <strong>Gníomhairí</strong>."
     ],
     "items": [
       "Úsáid na sliseanna <strong>Liomsa</strong>, <strong>Comhroinnte</strong> agus <strong>Ionsuite</strong>, agus <strong>Gníomhaire nua</strong> chun ceann a chur leis. Is cluaisín é <strong>Agent Store</strong> in aice le <strong>Gníomhairí</strong>.",

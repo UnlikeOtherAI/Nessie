@@ -462,7 +462,7 @@
       "title": "Gestionați accesul automat",
       "items": [
         "Opriți <strong>Adăugați persoane automat</strong> ca să puneți pe pauză toate domeniile deodată. Confirmați cu <strong>Pune pe pauză adăugarea persoanelor</strong>.",
-        "Un domeniu arată <strong>Așteaptă DNS</strong>, <strong>Verificat — încă nepornit</strong>, <strong>Activ</strong>, <strong>Pus pe pauză</strong> sau <strong>Eliberat</strong>. Furnizorii de e-mail personal nu pot fi folosiți, iar fiecare subdomeniu se verifică separat.",
+        "Un domeniu arată <strong>Se așteaptă DNS</strong>, <strong>Verificat, încă neactivat</strong>, <strong>Activ</strong>, <strong>Pus pe pauză</strong> sau <strong>Eliberat</strong>. Furnizorii de e-mail personali nu pot fi folosiți, iar fiecare subdomeniu se verifică separat.",
         "Dacă o înregistrare DNS nu mai funcționează, apăsați <strong>Emiteți o înregistrare nouă</strong>.",
         "Apăsați <strong>Adăugați persoanele care sunt deja aici</strong> ca să adăugați persoanele potrivite care s-au alăturat mai devreme. Rularea arată câte au fost verificate, potrivite, adăugate, câte aveau deja acces sau au eșuat. <strong>Oprește adăugarea</strong> o încheie, iar <strong>Rulează din nou</strong> o repetă.",
         "Dacă furnizorul dumneavoastră de autentificare nu mai acceptă administratorul care a configurat un domeniu, apăsați <strong>Autorizați din nou</strong>, apoi numele echipei.",

@@ -53,7 +53,7 @@
       },
       {
         "term": "Étape d’agent",
-        "meaning": "Un agent effectue un travail. Choisissez l’agent et le <strong>Canal</strong>, rédigez l’<strong>Instruction</strong> et, si vous le souhaitez, un <strong>Objet (facultatif)</strong>, un nom court pour la tâche. L’objet ne démarre pas un nouveau fil : l’agent répond dans le canal."
+        "meaning": "Un agent effectue une tâche. Choisissez l’agent et le <strong>Canal</strong>, rédigez l’<strong>Instruction</strong> et, si vous le souhaitez, un <strong>Nom de la tâche (facultatif)</strong>, un nom court pour le travail. Le nom ne lance pas un nouveau fil : l’agent répond dans le canal."
       },
       {
         "term": "Recherche web et récupération web",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Envoi de message",
-        "meaning": "Publie un message fixe sans lancer d’agent. Elle n’a pas encore de champs propres : ajoutez <code>body</code> et <code>channelId</code> sous <strong>JSON avancé</strong>. L’identifiant du canal est la dernière partie de son adresse."
+        "meaning": "Publie un message fixe sans lancer d’agent. Choisissez le <strong>Canal</strong> et rédigez le <strong>Message</strong>. Une exécution que vous lancez publie en votre nom, vous devez donc être membre de ce canal."
       },
       {
         "term": "Transformation",
@@ -183,7 +183,7 @@
     "items": [
       "Les workflows appartiennent à l’équipe que vous avez sélectionnée.",
       "Les étapes d’agent d’une exécution lancée par une personne utilisent les droits de cette personne.",
-      "Pour traiter une longue liste d’enregistrements un par un, utilisez des <taskSets>tâches par lots</taskSets>."
+      "Pour traiter une longue liste d’enregistrements un par un, utilisez des <taskSets>traitements par lots</taskSets>."
     ]
   }
 }

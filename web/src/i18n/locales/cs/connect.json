@@ -44,7 +44,7 @@
     "heading": "Co rozhodujete při připojení",
     "intro": "V prohlížeči vyberte tým podle názvu organizace a obrázku nebo iniciál týmu. Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
     "items": [
-      "<strong>Co smí dělat.</strong> Pokud aplikace nežádá žádná schvalovací oprávnění, je zaškrtnuto <strong>Všechna požadovaná oprávnění</strong>. Zrušením zaškrtnutí zvolíte oprávnění jednotlivě, počínaje prázdným seznamem. Pokud aplikace žádá i schvalovací oprávnění, toto políčko se nezobrazí: každé oprávnění je uvedeno, schvalovací jsou nezaškrtnuta a ostatní zaškrtnuta. <strong>Zaškrtnout vše</strong> a <strong>Zrušit výběr</strong> mění všechna oprávnění kromě schvalovacích. Zveřejnění dokumentu nikdy není oprávnění: aplikace může jen žádat a každou žádost schválíte vy.",
+      "<strong>Co smí dělat.</strong> Pokud aplikace nežádá žádná schvalovací oprávnění, je zaškrtnuté <strong>Všechna požadovaná oprávnění</strong>. Zrušte zaškrtnutí, chcete-li oprávnění vybírat jedno po druhém, od prázdného seznamu. Pokud aplikace žádá také schvalovací oprávnění, toto políčko se nezobrazuje: každé oprávnění je uvedeno zvlášť, schvalovací jsou nezaškrtnutá a ostatní zaškrtnutá. Tlačítka <strong>Zaškrtnout vše</strong> a <strong>Zrušit výběr</strong> mění všechna oprávnění kromě schvalovacích. Zveřejnění dokumentu není samostatné oprávnění: aplikace se zeptá a žádost vyžaduje schválení. Schválíte ji vy, pokud jste nezaškrtli <strong>Rozhodovat o žádostech za vás</strong>, což aplikaci umožní schvalovat žádosti samostatně, včetně vlastních.",
       "<strong>Které týmy.</strong> U připojení, která nabízejí výběr, začněte aktuálním týmem nebo zvolte <strong>Všechny moje týmy</strong>. Zahrne to i týmy, ke kterým se připojíte později. Aplikace pracuje vždy s jedním týmem a platí pravidla daného týmu."
     ],
     "lifetime": "Připojení platí, dokud je nezrušíte, nebo dokud je aplikace 90 dní nepoužije. Každé použití aplikací počítá 90 dní znovu od začátku."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Přehled a odpojení toho, co jste připojili",
-    "body": "Otevřete <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong> a vyberte program, abyste zkontrolovali jeho oprávnění a týmy. Volbou <strong>Odvolat</strong> jeho přístup ukončíte. Vlastníci a administrátoři organizace mohou připojení organizace spravovat v <strong>Administrace › Zabezpečení › Nessie MCP</strong>."
+    "body": "Otevřete <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>, vyberte program a zkontrolujte jeho oprávnění a týmy. Vyberte <strong>Odvolat</strong> a potvrďte, čímž ukončíte jeho přístup. Vlastníci a správci organizace mohou spravovat připojení organizace v <strong>Administrace › Zabezpečení › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Když se něco pokazí",

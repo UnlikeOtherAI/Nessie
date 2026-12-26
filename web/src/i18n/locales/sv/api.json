@@ -213,7 +213,7 @@
         "who": "Medlemmar. Vissa ändringar kräver administratörer eller plattformsoperatörer."
       },
       "workPlanning": {
-        "covers": "Kopplade externa tavlor, mål, batchuppgiftsset och delade tavlor.",
+        "covers": "Anslutet utifrån till tavlor, mål, batchjobb och delade tavlor.",
         "family": "Arbetsplanering",
         "who": "Medlemmar, för projekt de kan öppna."
       },

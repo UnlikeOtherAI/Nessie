@@ -40,7 +40,7 @@
         "Choisissez <strong>Ouvrir comme spreadsheet</strong>. Nessie lit le fichier et ouvre une nouvelle spreadsheet dans le même dossier."
       ],
       "after": [
-        "Le fichier d’origine reste à sa place, inchangé. Ce n’est pas la même chose qu’importer un fichier depuis votre ordinateur : cela crée tout de suite une spreadsheet. Pour choisir un fichier pour un dossier, faites un clic droit sur une zone vide du dossier et choisissez <strong>Depuis un fichier .xlsx, .csv ou .tsv</strong>.",
+        "Le fichier d’origine reste à sa place, inchangé. C’est différent d’importer un fichier depuis votre ordinateur : cela crée tout de suite un spreadsheet. Pour choisir un fichier pour un seul dossier, faites un clic droit sur une zone vide du dossier et choisissez <strong>Importer un tableur…</strong>.",
         "Vous devez pouvoir modifier le dossier. Un ancien fichier .xls a cette option grisée : enregistrez-le en .xlsx et importez celui-ci."
       ]
     },

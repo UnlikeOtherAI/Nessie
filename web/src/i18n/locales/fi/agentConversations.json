@@ -12,7 +12,7 @@
       "Kopioi viestin valikosta linkki, joka avaa viestin oikean tiimin keskustelussa, tai merkitse viesti itsellesi lukemattomaksi.",
       "Avaa <strong>Saapuneet</strong> <strong>Kanavien</strong> yläosasta nähdäksesi lukemattomat projekteittain sekä <strong>Yksityiset</strong> ja <strong>Jaetut</strong>. Napauta viestiä avataksesi sen keskustelussa. Vain kanavat, joiden jäsen olet, lasketaan. Aina kun liityt kanavalle, sen laskuri alkaa nollasta.",
       "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
-      "Puhelinsovelluksissa avaa <strong>Kanavat</strong> ja napauta kelluvaa <strong>+</strong>-painiketta alavälilehtien yläpuolella. Valitse <strong>Viesti</strong> tai <strong>Kanava</strong>. <strong>Projekti</strong>, <strong>Agentti</strong> ja <strong>Tiketti</strong> näkyvät, jos saat luoda ne.",
+      "Puhelinsovelluksissa avaa <strong>Kanavat</strong> ja napauta alapalkkien yläpuolella olevaa kelluvaa <strong>+</strong>-painiketta. Valitse <strong>Viesti</strong> tai <strong>Kanava</strong>. <strong>Projekti</strong>, <strong>Verkkosivusto</strong>, <strong>Agentti</strong> ja <strong>Tiketti</strong> näkyvät, jos saat luoda niitä.",
       "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu. Pyydä avustajaasi etsimään henkilö tiimin ajantasaisesta jäsenluettelosta.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
@@ -20,7 +20,7 @@
       "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
       "Kanavalla kirjoita <strong>@</strong> ja agentin nimi.",
       "Jos haluat soittaa agentille, avaa sen keskustelu valitussa tiimissä ja paina soittopainiketta. Puhelun tekstiversion voi tallentaa vain, jos sinulla on oikeus lähettää viestejä keskusteluun.",
-      "Suosikeissa näet henkilöt, agentit ja huoneet, joihin sinulla on pääsy valitussa tiimissä.",
+      "<strong>Tähditty</strong> näyttää valitun tiimin henkilöt, agentit ja huoneet, joihin sinulla on pääsy.",
       "Avaa projektin asetukset kanavaluettelossa projektin nimen vieressä olevasta valikosta."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Avaa julkinen kanava ja valitse Liity. Etsi yksityinen kanava haulla ja pyydä pääsyä. Kuka tahansa kanavan jäsen voi hyväksyä pyynnön. Keskustelussa näkyy, kuka pyysi pääsyä ja kuka hyväksyi pyynnön.",
+    "access": "Avaa julkinen kanava ja valitse Liity. Suojatun kanavan löydät haulla ja valitset siitä Pyydä pääsyä. Mikä tahansa kanavan jäsen voi myöntää pääsyn. Keskustelu kirjaa, kuka pyysi pääsyä ja kuka sen myönsi.",
     "title": "Agentit kanavalla",
     "items": [
       "Jos kanava näyttää tyhjältä, avaa kanavalla <strong>Lukemattomat viestit</strong>, niin löydät keskustelut, joissa on lukemattomia viestejä.",
@@ -98,7 +98,7 @@
       "Sieltä kirjoitettu sähköposti lähtee vasta, kun joku hyväksyy sen.",
       "Se ei käytä sieltä tiimin selainta.",
       "Siellä asetettu kertamuistutus palaa siihen keskusteluun. Toistuva aikataulu saa oman keskustelunsa <strong>Käynnissä</strong>-osioon.",
-      "Yksityisellä kanavalla tai ryhmäkeskustelussa agentti toimii samoin sille, joka pyytää: se käyttää sitä, minkä tämä henkilö voi lukea, myös sitä, mitä muut ovat sinne kirjoittaneet. Tutkimus on poikkeus: se alkaa vain siitä, mitä pyytäjä on itse kirjoittanut."
+      "Suojatussa kanavassa tai ryhmäkeskustelussa agentti toimii samalla tavalla kenelle tahansa, joka pyytää: se käyttää sitä, minkä tuo henkilö voi lukea, myös muiden siellä kirjoittamaa. Tutkimus on poikkeus: se lähtee vain siitä, mitä pyytävä henkilö on itse kirjoittanut."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Joissakin korteissa on useampi vastausvaihtoehto. Agent Designerin ehdotuksessa on esimerkiksi <strong>Hyväksy</strong>, <strong>Muokkaa</strong> ja <strong>Hylkää</strong>.",
       "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
       "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
-      "Nessiessä ei ole erillistä hyväksyntälistaa. Hyväksynnät ovat siinä keskustelussa, josta ne tulivat. Agentin omasta osoitteesta lähetetyn sähköpostin kortti sulkeutuu, kun olet vastannut siihen, ja tarkastusloki säilyttää päätöksen. Yhdistämäsi ohjelma voi listata ja hyväksyä sinulle odottavat päätökset, jos olet sallinut sen; katso <connect>Yhdistä sovellus</connect>.",
+      "Nessiessä ei ole erillistä hyväksyntälistaa. Hyväksynnät ovat siinä keskustelussa, josta ne tulivat. Kun vastaat, kortti jää paikalleen ja kertoo, mistä päätettiin. Verkossa sähköpostin kortti kertoo myös, kuka päätti ja milloin. Tarkastusloki säilyttää päätöksen. Yhdistetty ohjelma voi listata ja päättää sinulle odottavat hyväksynnät, jos olet sallinut sen; katso <connect>Yhdistä sovellus</connect>.",
       "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla painikkeilla. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista.",
       "Voit avata sivun tai tehtävälistan julkaisukortista myös päätöksen jälkeen."
     ],

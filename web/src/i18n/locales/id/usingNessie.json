@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Aplikasi ponsel",
       "items": [
+        "Aplikasi iPhone, iPad dan Android belum tersedia: hanya orang yang telah diberi build uji yang memilikinya.",
         "Setelah pembaruan ke aplikasi ponsel baru, semua orang masuk sekali lagi. Menghapus dan memasang ulang aplikasi juga mengeluarkan Anda.",
         "Satu ponsel menampung hingga enam akun; tambahkan dan ganti di menu akun. Saat keluar, data tersimpan dan notifikasi akun itu dihapus dari ponsel.",
         "Aplikasi menyimpan salinan obrolan, proyek, tiket, dokumen, tabel, dasbor, daftar Klien, dan Keluarga, sehingga layar langsung terbuka lalu diperbarui.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Otomatisasi",
-          "meaning": "Tugas terjadwal berhenti, eksekusi alur kerja gagal, tugas batch perlu perhatian, sumber papan berhenti menyinkronkan, atau pemicu tiket memerlukan akses mesin."
+          "meaning": "Tugas terjadwal berhenti, proses alur kerja gagal, tugas batch membutuhkan perhatian, atau sumber papan berhenti disinkronkan."
         },
         {
           "term": "Komputer dan pengodean",
@@ -127,7 +128,7 @@
         "Tekan <strong>Kirim umpan balik</strong>."
       ],
       "text": [
-        "Umpan balik diajukan sebagai isu GitHub yang memuat nama dan alamat email Anda. Secara default, isu itu masuk ke repositori publik Nessie, jadi jangan tulis hal yang bersifat pribadi di dalamnya. Berkas lampiran itu sendiri tidak disalin ke sana, hanya namanya."
+        "Judul dan rincian Anda diajukan sebagai isu GitHub, secara default di repositori publik Nessie, jadi jangan tulis apa pun yang bersifat pribadi di dalamnya. Isu tidak memuat nama, alamat email, atau organisasi Anda. Berkas lampiran tetap di Nessie; baik berkas maupun namanya tidak disalin ke GitHub."
       ],
       "after": [
         "<strong>Umpan balik Anda</strong> mencantumkan apa yang sudah Anda kirim. <strong>Terkirim ke GitHub</strong> memiliki tautan <strong>Lihat isu</strong>. <strong>Tercatat</strong> berarti Nessie menyimpannya tanpa mengajukan isu, dan <strong>Gagal dikirim</strong> berarti pengajuan gagal, meskipun Nessie menyimpan teks Anda."

@@ -9,7 +9,7 @@
     "items": [
       "Organisatsiooni <strong>Omanik</strong> või <strong>Administraator</strong> haldab organisatsiooni ja selle meeskondi. Mõlemal on samad haldusõigused. Omandiõigust saab üle anda ainult omanik.",
       "Ühe meeskonna omanik või administraator haldab selle meeskonna inimesi: liikmeid, külalisi ja järelevalve all olevaid liikmeid. Vaata <people>Inimesed ja sisselogimine</people>.",
-      "<strong>Arvelduse haldur</strong> näeb organisatsiooni ühist krediidijääki ja saab teha makseid. Vaata <billing>Arveldus</billing>."
+      "Kus Nessie ütleb <strong>Arvelduse haldur</strong>, on mõeldud organisatsiooni omanik või administraator. Ainult nemad näevad jagatud krediidi jääki ja saavad teha makseid. Vaata <billing>Arveldus</billing>."
     ]
   },
   "where": {

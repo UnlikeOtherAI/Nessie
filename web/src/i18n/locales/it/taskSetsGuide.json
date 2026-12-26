@@ -2,16 +2,15 @@
   "purpose": {
     "title": "A cosa servono i processi batch",
     "text": [
-      "Un processo batch lavora su un elenco una voce alla volta: ricercare ogni azienda in uno spreadsheet, o riassumere ogni record in un file. Un unico modello svolge lo stesso lavoro per ogni voce, e Nessie conserva ogni risultato.",
-      "Il menu chiama la funzione <strong>Processi batch</strong>. Le sue pagine chiamano ciascuno un set di attività. Sono la stessa cosa."
+      "Un processo batch lavora su un elenco un elemento alla volta: fa ricerche su ogni azienda in uno spreadsheet, o riassume ogni scheda in un file. Un solo modello svolge lo stesso lavoro per ogni elemento e Nessie conserva ogni risultato."
     ]
   },
   "where": {
     "title": "Dove trovarle",
     "items": [
-      "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Processi batch</strong> → <strong>Nuovo set di attività</strong>.",
+      "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Processi batch</strong> → <strong>Nuovo processo batch</strong>.",
       "In Documents, apri un file CSV, TSV, SQLite, JSON o JSON Lines, poi <strong>Altre azioni file</strong> → <strong>Elabora con processo batch</strong>. Su una cartella Excel caricata, scegli <strong>Elabora righe</strong>.",
-      "Apri un set di attività nell’elenco per vedere il suo avanzamento e le sue voci.",
+      "Apri un processo batch nell’elenco per vedere i suoi progressi e i suoi elementi.",
       "Anche le app per telefono e tablet hanno i Processi batch in Automazioni."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Ti serve un modello che svolga il lavoro: uno dei modelli della tua organizzazione, uno del tuo piano modelli, oppure un modello locale su un computer collegato a Nessie. Vedi <models>Modelli locali</models>.",
       "Per usare un file come input, caricalo prima in <documents>Documents</documents>.",
-      "Un set di attività è tuo. Appartiene al team che hai selezionato, e solo tu puoi vederlo e avviarlo."
+      "Un processo batch è tuo. Appartiene al team che hai selezionato, e solo tu puoi vederlo ed eseguirlo."
     ]
   },
   "create": {
-    "title": "Crea un set di attività",
+    "title": "Crea un processo batch",
     "steps": [
-      "Scegli <strong>Nuovo set di attività</strong>.",
+      "Scegli <strong>Nuovo processo batch</strong>.",
       "Dagli un <strong>Nome</strong> e un <strong>Obiettivo</strong>.",
       "In <strong>Istruzioni condivise</strong>, scrivi cosa fare con ogni voce, come deve apparire il risultato e come registrare che non è stato trovato nulla.",
       "Scegli il processore, l’input, l’output e, se vuoi, un agente che prenda il controllo dopo.",
-      "Scegli <strong>Crea set di attività</strong>. Viene salvato come <strong>Bozza</strong>; non parte nulla finché non lo avvii."
+      "Scegli <strong>Crea processo batch</strong>. Viene salvato come <strong>Bozza</strong>; non parte nulla finché non lo avvii."
     ],
     "after": [
-      "Finché un set di attività non è completato, apri <strong>Modifica set di attività</strong> sulla sua pagina per cambiarlo. Le modifiche si salvano man mano che le fai. Non puoi modificarlo mentre una voce è in esecuzione, e il file di input è fisso una volta che il set ha delle voci."
+      "Finché un processo batch non è concluso, apri <strong>Modifica processo batch</strong> nella sua pagina per cambiarlo. Le modifiche si salvano man mano che le fai. Non puoi modificare mentre un elemento è in esecuzione, e il file di input è fisso una volta che il processo ha degli elementi."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Nessuna ricerca sul web</strong>, oppure <strong>Ricerca configurata del processore</strong>. Un modello locale richiede la ricerca di Ollama configurata sul suo computer; senza di essa il processo si ferma e lo dice."
       },
       {
-        "term": "Richieste parallele tra set di attività",
-        "meaning": "Ogni set di attività esegue una voce alla volta. Questo limita quanti set usano lo stesso processore nello stesso momento. Il valore predefinito è 1."
+        "term": "Richieste parallele tra processi batch",
+        "meaning": "Ogni processo batch esegue un elemento alla volta. Questo limita quanti processi batch usano lo stesso processore contemporaneamente. Il valore predefinito è 1."
       },
       {
         "term": "Tentativi massimi per voce",
-        "meaning": "Quante volte una voce che fallisce viene ritentata prima che il set si fermi. Il valore predefinito è 3 e il massimo è 10."
+        "meaning": "Quante volte un elemento in errore viene ritentato prima che il processo si fermi. Il valore predefinito è 3 e il massimo è 10."
       }
     ]
   },
   "input": {
     "title": "Scegli l’input",
     "text": [
-      "Scegli un file in <strong>File di input</strong>, oppure lascialo vuoto e aggiungi le voci tu. Il set usa la versione che hai scelto, anche se il file viene modificato in seguito."
+      "Scegli un file sotto <strong>File di input</strong>, oppure lascialo vuoto e aggiungi tu gli elementi. Il processo usa la versione che hai scelto, anche se il file viene modificato in seguito."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Aggiungi le voci da solo",
     "steps": [
-      "Crea il set di attività senza un file di input.",
+      "Crea il processo batch senza un file di input.",
       "Sulla sua pagina, scegli <strong>Aggiungi voce</strong> finché è ancora una bozza.",
       "Scrivi le <strong>Istruzioni per la voce</strong>. Imposta <strong>Tipo di input</strong> su Testo o JSON e compila <strong>Immettere i dati</strong> se la voce ne ha bisogno.",
       "Se la voce si basa su quelle precedenti, scegli quelle in <strong>Aggiungi un prerequisito</strong>. I loro risultati vengono passati a questa voce.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Scegli dove vanno i risultati",
     "text": [
-      "Ogni risultato viene conservato nel set di attività. <strong>Salva risultati con nome</strong> decide se Nessie scrive anche un file."
+      "Ogni risultato viene conservato nel processo batch. <strong>Salva risultati con nome</strong> decide se Nessie scrive anche un file."
     ],
     "terms": [
       {
-        "term": "Risultati in questo set di attività",
+        "term": "Risultati di questo processo batch",
         "meaning": "Nessun file. Apri ogni voce per leggere il suo risultato."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "In <strong>Ricevitore (opzionale)</strong>, scegli un <strong>Agente ricevente</strong>.",
       "Scegli la <strong>Conversazione del ricevente</strong> in cui deve proseguire.",
-      "Scrivi le <strong>Istruzioni del ricevitore</strong>. Quando il set finisce, l’agente riceve i risultati insieme a queste istruzioni."
+      "Scrivi le <strong>Istruzioni del ricevitore</strong>. Quando il processo finisce, l’agente riceve i risultati insieme a esse."
     ],
     "after": [
-      "La pagina del set mostra la consegna come <strong>Non inviato</strong>, <strong>In attesa</strong>, <strong>Consegnato</strong> o <strong>Bloccato</strong>. Se è bloccata, controlla la conversazione e scegli <strong>Riprovare la consegna</strong>. Le voci già completate non vengono eseguite di nuovo. Essere in una conversazione non permette, da solo, a un agente di condividirvi dati che gli altri potrebbero non vedere."
+      "La pagina del processo mostra la consegna come <strong>Non inviato</strong>, <strong>In attesa</strong>, <strong>Consegnato</strong> o <strong>Bloccato</strong>. Se è bloccata, controlla la conversazione e scegli <strong>Riprovare la consegna</strong>. Gli elementi già completati non vengono rieseguiti. Essere in una conversazione non permette da solo a un agente di condividere lì dati che gli altri potrebbero non vedere."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Scegli <strong>Inizia l’elaborazione</strong>. Prima viene importato un file, poi le voci vengono eseguite una alla volta.",
       "Segui il conteggio delle voci completate. <strong>Apri l’elemento corrente</strong> mostra quella in esecuzione ora, e <strong>Aggiorna</strong> legge lo stato più recente.",
-      "Per fermarti per un po’, scegli <strong>Metti in pausa il set di attività</strong>. La voce corrente si ferma, poi il set attende. <strong>Riprendi l’attività impostata</strong> riprende e conserva i risultati già completati.",
-      "Per fermarlo in via definitiva, scegli <strong>Annulla l’insieme di attività</strong>. Un set annullato non può essere ripreso."
+      "Per fermarlo per un po’, scegli <strong>Metti in pausa il processo batch</strong>. L’elemento in corso si ferma, poi il processo attende. <strong>Riprendi processo batch</strong> continua e conserva i risultati già ottenuti.",
+      "Per fermarlo definitivamente, scegli <strong>Annulla processo batch</strong>. Un processo annullato non può essere ripreso."
     ],
     "after": [
       "Quando finisce, <strong>Apri l’output salvato</strong> apre il file, e <strong>Apri il file di input</strong> e <strong>Apri la conversazione del destinatario</strong> ti portano alle altre due estremità."
@@ -147,16 +146,16 @@
     "steps": [
       "Apri la voce nella tabella <strong>Elementi</strong>. Mostra lo stato, il motivo, il numero di tentativi, l’input e l’eventuale risultato.",
       "Se è fallita o attende un prerequisito, scegli <strong>Riprova l’elemento</strong> o <strong>Salta l’elemento</strong>. Si può riprovare o saltare solo la prossima voce non completata.",
-      "Dopo un salto il set viene messo in pausa. Scegli <strong>Riprendi l’attività impostata</strong>."
+      "Dopo un salto il processo è in pausa. Scegli <strong>Riprendi processo batch</strong>."
     ],
     "after": [
       "Puoi modificare le istruzioni, l’input e i prerequisiti di una voce non completata. Una voce il cui prerequisito è stato saltato resta bloccata finché non cambi i suoi prerequisiti."
     ]
   },
   "attention": {
-    "title": "Quando un set richiede attenzione",
+    "title": "Quando un processo richiede attenzione",
     "text": [
-      "La pagina del set mostra il motivo. Risolvilo, poi riprendi il set o riprova la voce."
+      "La pagina del processo mostra il motivo. Correggilo, poi riprendi il processo o riprova l’elemento."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Input o output non disponibile o modificato",
-        "meaning": "Ripristina il tuo accesso o il file. Se il file stesso è cambiato, crea un nuovo set dalla versione che vuoi. Se la cartella di destinazione non c’è più, sceglierne un’altra."
+        "meaning": "Ripristina il tuo accesso o il file. Se il file stesso è cambiato, crea un nuovo processo dalla versione che vuoi. Se la cartella di output non esiste più, sceglierne un’altra."
       },
       {
         "term": "Non è stato possibile raggiungere il ricevitore",
@@ -204,7 +203,7 @@
         "meaning": "Ripristina il tuo accesso all’organizzazione e all’input, poi riprova."
       },
       {
-        "term": "Chiedi a un amministratore di controllare questo set",
+        "term": "Chiedi a un amministratore di verificare questo processo",
         "meaning": "Non è stato possibile verificare un record o un permesso. Un amministratore dell’organizzazione deve esaminarlo."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Il significato dei termini",
     "terms": [
       {
-        "term": "Stato del set",
+        "term": "Stato del processo",
         "meaning": "<strong>Bozza</strong>, <strong>Importazione</strong>, <strong>Pronta</strong>, <strong>In elaborazione</strong>, <strong>In attesa</strong> (per capacità o per un computer), <strong>In pausa</strong>, <strong>Richiede attenzione</strong>, <strong>Completato</strong> o <strong>Annullato</strong>."
       },
       {

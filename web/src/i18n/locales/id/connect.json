@@ -44,7 +44,7 @@
     "heading": "Apa yang Anda putuskan saat menghubungkan",
     "intro": "Di browser, pilih tim Anda berdasarkan nama organisasi serta gambar atau inisial tim. Di <strong>Hubungkan program</strong>, periksa akun, tim, dan alamat kembali. Lanjutkan hanya jika Anda baru saja memulai koneksi di aplikasi tersebut.",
     "items": [
-      "<strong>Apa yang boleh dilakukannya.</strong> Jika aplikasi tidak meminta izin persetujuan, <strong>Semua izin yang diminta</strong> akan dicentang. Hapus centangnya untuk memilih izin satu per satu, mulai dari daftar kosong. Jika aplikasi juga meminta izin persetujuan, kotak itu tidak ditampilkan: setiap izin dicantumkan, dengan izin persetujuan tidak dicentang dan yang lain dicentang. <strong>Centang semua</strong> dan <strong>Hapus semua</strong> mengubah setiap izin kecuali izin persetujuan. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap permintaan.",
+      "<strong>Apa yang boleh dilakukannya.</strong> Jika aplikasi tidak meminta izin persetujuan, kotak <strong>Semua izin yang diminta</strong> dicentang. Hapus centangnya untuk memilih izin satu per satu, mulai dari daftar kosong. Jika aplikasi juga meminta izin persetujuan, kotak itu tidak ditampilkan: setiap izin didaftar, dengan izin persetujuan tidak dicentang dan yang lain dicentang. <strong>Centang semua</strong> dan <strong>Hapus semua</strong> mengubah setiap izin kecuali izin persetujuan. Menerbitkan dokumen bukan izin tersendiri: aplikasi akan meminta, dan permintaan itu memerlukan persetujuan. Anda yang memberikannya, kecuali Anda mencentang <strong>Putuskan persetujuan untuk Anda</strong>, yang memungkinkan aplikasi menyetujui permintaan sendiri, termasuk miliknya sendiri.",
       "<strong>Tim mana.</strong> Untuk koneksi yang menawarkan pilihan, mulai dengan tim saat ini atau pilih <strong>Semua tim saya</strong>. Ini mencakup tim yang Anda ikuti nanti. Aplikasi bekerja dalam satu tim pada satu waktu dan aturan setiap tim berlaku."
     ],
     "lifetime": "Koneksi berlaku sampai Anda mencabutnya, atau sampai aplikasi tidak menggunakannya selama 90 hari. Setiap kali aplikasi menggunakannya, hitungan 90 hari dimulai lagi."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Melihat dan memutus koneksi yang Anda hubungkan",
-    "body": "Buka <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong> lalu pilih program untuk meninjau izin dan timnya. Pilih <strong>Cabut</strong> untuk mengakhiri akses. Pemilik dan admin organisasi dapat mengelola koneksi organisasi di <strong>Admin › Keamanan › Nessie MCP</strong>."
+    "body": "Buka <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong> dan pilih program untuk meninjau izin dan timnya. Pilih <strong>Cabut</strong> dan konfirmasi untuk mengakhiri aksesnya. Pemilik dan admin organisasi dapat mengelola koneksi organisasi di <strong>Admin › Keamanan › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Jika ada yang salah",

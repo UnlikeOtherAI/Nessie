@@ -44,7 +44,7 @@
     "heading": "Bağlanırken neye karar verirsiniz",
     "intro": "Tarayıcıda kuruluş adına ve takımın resmine veya baş harflerine bakarak takımınızı seçin. On <strong>Connect bir program</strong>, check hesap, ekip ve return address. Continue only if siz just başladı connection içinde that app.",
     "items": [
-      "<strong>Neler yapabilir.</strong> Uygulama onay izinleri istemiyorsa <strong>İstenen tüm izinler</strong> işaretlidir. Tek tek izin seçmek için kutuyu kaldırın; liste boş başlar. Uygulama onay izinleri de istiyorsa bu kutu gösterilmez: her izin listelenir, onay izinleri işaretsiz, diğerleri işaretli olur. <strong>Tümünü işaretle</strong> ve <strong>Tümünü temizle</strong>, onay izinleri dışındaki her izni değiştirir. Bir belgeyi yayımlamak asla bir izin değildir: uygulama yalnızca isteyebilir ve siz her birini onaylarsınız.",
+      "<strong>Neler yapabilir.</strong> Uygulama onay izinleri istemiyorsa <strong>İstenen tüm izinler</strong> işaretlidir. Tek tek izin seçmek için işareti kaldırın; boş bir listeden başlarsınız. Uygulama onay izinleri de istiyorsa bu kutu gösterilmez: her izin listelenir, onay izinleri işaretsiz, diğerleri işaretli olur. <strong>Tümünü işaretle</strong> ve <strong>Tümünü temizle</strong>, onay izinleri dışındaki her izni değiştirir. Bir belgeyi yayımlamak ayrı bir izin değildir: uygulama sorar ve istek bir onay gerektirir. Bunu siz verirsiniz; ancak <strong>Onayları sizin yerinize karara bağlama</strong>’yı işaretlediyseniz uygulama istekleri kendisi onaylayabilir, kendi isteklerini de dahil.",
       "<strong>Hangi teams.</strong> İçiçinde connections that offer bir choice, başlat ile sizin geçerli ekip veya select <strong>Tümü my teams</strong>. Şu includes teams siz join later. The app works içinde one ekip at bir saat ve each ekip’s rules apply."
     ],
     "lifetime": "Bir bağlantı, siz iptal edene kadar ya da uygulama onu 90 gün kullanmazsa sona erene kadar geçerlidir. Uygulama her kullandığında 90 gün yeniden başlar."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Bağladığınız şeyleri görün ve bağlantısını kesin",
-    "body": "Açın <strong>Sizin ayarlar › Security › Nessie MCP</strong> ve select program içiçinde review its permissions ve teams. Seçiçinde <strong>Revoke</strong> içiçinde end its erişim. Organisation sahipler ve yöneticiler ebilir yönet kuruluş connections içinde <strong>yönetici › Security › Nessie MCP</strong>."
+    "body": "<strong>Ayarlarınız › Security › Nessie MCP</strong>’i açın ve programı seçerek izinlerini ve ekiplerini görün. Erişimini sonlandırmak için <strong>İptal et</strong>’i seçin ve onaylayın. Kuruluş sahipleri ve yöneticileri kuruluş bağlantılarını <strong>yönetici › Security › Nessie MCP</strong> altında yönetebilir."
   },
   "trouble": {
     "heading": "Bir şey ters giderse",

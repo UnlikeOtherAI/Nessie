@@ -9,7 +9,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Admin</strong> › <strong>Alamat email</strong> mencantumkan akun Anda sendiri yang terhubung dan, untuk pemilik dan admin organisasi, alamat bersama tim yang dipilih. Tekan alamat untuk membuka halamannya.",
-      "Tab <strong>Tanda tangan email</strong> di halaman yang sama menyimpan tanda tangan. Tab ini muncul untuk pemilik dan admin organisasi serta untuk orang yang mengelola tanda tangan tim.",
+      "Tab <strong>Tanda tangan email</strong> di halaman yang sama memuat tanda tangan. Tab ini muncul untuk pemilik dan admin organisasi, dan untuk pemilik serta admin tim yang dipilih.",
       "Detail dan pilihan tanda tangan Anda sendiri ada di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
       "Untuk menjawab pelanggan dari sebuah alamat, tambahkan alamat itu ke Klien. Lihat <channels>Saluran klien</channels>. Untuk membaca email Anda sendiri, lihat <inbox>Kotak masuk email</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Simpan lebih dari satu tanda tangan",
     "text": [
-      "Daftar <strong>Tanda tangan email</strong> di bagian atas tab memuat <strong>Default perusahaan</strong>, <strong>Tanda tangan organisasi</strong>, dan <strong>Tanda tangan tim</strong>. Pilih <strong>Tambah tanda tangan</strong> di bawah grup yang Anda inginkan, beri nama, lalu simpan. Jika satu tanda tangan dihapus, orang yang memakainya kembali ke default perusahaan."
+      "Daftar <strong>Tanda tangan email</strong> di bagian atas tab memuat <strong>Default perusahaan</strong>, <strong>Tanda tangan organisasi</strong> dan <strong>Tanda tangan tim</strong>. Pilih <strong>Tambah tanda tangan</strong> di bawah grup yang Anda inginkan, beri nama, lalu simpan. Menghapus satu tanda tangan mengembalikan orang yang memakainya ke default perusahaan. Pemilik dan admin organisasi dapat menambahkan tanda tangan organisasi dan tim. Pemilik dan admin sebuah tim dapat menambahkan tanda tangan untuk tim mereka sendiri."
     ]
   },
   "mine": {

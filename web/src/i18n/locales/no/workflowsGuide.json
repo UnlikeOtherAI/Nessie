@@ -53,7 +53,7 @@
       },
       {
         "term": "Agentsteg",
-        "meaning": "En agent gjør et stykke arbeid. Velg agenten og <strong>Kanal</strong>, skriv <strong>Instruks</strong> og, hvis du vil, et <strong>Emne (valgfritt)</strong>, et kort navn på jobben. Emnet starter ikke en ny tråd: agenten svarer i kanalen."
+        "meaning": "En agent gjør et stykke arbeid. Velg agenten og <strong>Kanal</strong>, skriv <strong>Instruks</strong> og, hvis du vil, et <strong>Oppgavenavn (valgfritt)</strong>, et kort navn på jobben. Navnet starter ikke en ny tråd: agenten svarer i kanalen."
       },
       {
         "term": "Web Search og Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Legger ut en fast melding uten å kjøre en agent. Den har ingen egne felt ennå: legg til <code>body</code> og <code>channelId</code> under <strong>Avansert JSON</strong>. Kanalens ID er den siste delen av adressen."
+        "meaning": "Sender en fast melding uten å kjøre en agent. Velg <strong>Kanal</strong> og skriv <strong>Melding</strong>. En kjøring du starter, sendes som deg, så du må være medlem av den kanalen."
       },
       {
         "term": "Transform",

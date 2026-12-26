@@ -82,7 +82,8 @@
     ],
     "after": [
       "A listában megnyithatja a <strong>Számla beállításait</strong>, megnyithatja a vállalkozás megfelelőségi naptárát, vagy kiválaszthatja az <strong>Alapértelmezetté tétel</strong> vagy az <strong>Archiválás</strong> lehetőséget. Ezen a képernyőn nem lehet mentett vállalkozást szerkeszteni. Az első hozzáadott vállalkozás átveszi az előtte vezetett nyilvántartásokat.",
-      "A <strong>Számlák</strong>, a <strong>Tranzakciók</strong>, a <strong>Bizonylatok</strong>, a szállítók és a banki egyeztetés az alapértelmezett vállalkozás könyveit mutatják. Ha az áttekintésen másik vállalkozást választ, a számlabeállítások és a számlázási és megfelelőségi nézetek változnak, a pénztárkönyv nem. Az <strong>Alapértelmezetté tétel</strong> azt változtatja meg, hogy a csapat egésze melyik pénztárkönyvet látja."
+      "Minden vállalkozás a saját könyveit vezeti. Az áttekintésnél kiválasztott vállalkozás az, amelynek számláit, tranzakcióit, bizonylatait, szállítóit, bankkivonatait, jelentéseit és főkönyvét látja és módosítja. Ha a csapatnak több vállalkozása van, ezek az oldalak a tetején megnevezik. A választás csak Önt érinti, másoknak semmit sem változtat.",
+      "Az alapértelmezett vállalkozás az, amelyet addig lát, amíg másikat nem választ. A munkatársi költségek, a bérszámfejtés és az ügynök által előkészített tételek mindig ennek a könyveibe kerülnek."
     ]
   },
   "phone": {

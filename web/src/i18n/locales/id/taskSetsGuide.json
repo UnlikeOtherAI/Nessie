@@ -2,8 +2,7 @@
   "purpose": {
     "title": "Untuk apa tugas batch",
     "text": [
-      "Tugas batch mengerjakan daftar satu item dalam satu waktu: meneliti setiap perusahaan di sebuah spreadsheet, atau merangkum setiap catatan dalam sebuah berkas. Satu model melakukan pekerjaan yang sama untuk setiap item, dan Nessie menyimpan setiap hasil.",
-      "Menu menyebut fitur ini <strong>Tugas batch</strong>. Halamannya menyebut setiap tugas sebagai kumpulan tugas. Keduanya sama."
+      "Tugas batch mengerjakan sebuah daftar satu item pada satu waktu: meneliti setiap perusahaan dalam spreadsheet, atau merangkum setiap catatan dalam berkas. Satu model melakukan pekerjaan yang sama untuk setiap item, dan Nessie menyimpan setiap hasilnya."
     ]
   },
   "where": {
@@ -11,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Tugas batch</strong> → <strong>Tugas batch baru</strong>.",
       "Di Dokumen, buka berkas CSV, TSV, SQLite, JSON, atau JSON Lines, lalu <strong>Tindakan file lainnya</strong> → <strong>Proses dengan Batch Job</strong>. Pada buku kerja Excel yang sudah diunggah, pilih <strong>Proses baris</strong>.",
-      "Buka kumpulan tugas dalam daftar untuk melihat kemajuan dan itemnya.",
+      "Buka tugas batch dalam daftar untuk melihat kemajuannya dan itemnya.",
       "Aplikasi ponsel dan tablet juga memiliki Tugas batch di bawah Otomatisasi."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Anda memerlukan model untuk mengerjakan tugasnya: salah satu model organisasi Anda, model dari paket model Anda sendiri, atau model lokal di komputer yang terhubung ke Nessie. Lihat <models>Model lokal</models>.",
       "Untuk berkas sebagai masukan, unggah dulu ke <documents>Dokumen</documents>.",
-      "Kumpulan tugas adalah milik Anda. Kumpulan tugas itu termasuk tim yang Anda pilih, dan hanya Anda yang dapat melihat serta menjalankannya."
+      "Tugas batch adalah milik Anda. Ia termasuk tim yang Anda pilih, dan hanya Anda yang dapat melihat dan menjalankannya."
     ]
   },
   "create": {
-    "title": "Buat kumpulan tugas",
+    "title": "Buat tugas batch",
     "steps": [
       "Pilih <strong>Tugas batch baru</strong>.",
       "Beri <strong>Nama</strong> dan <strong>Tujuan</strong>.",
       "Di bawah <strong>Instruksi bersama</strong>, tulis apa yang harus dilakukan pada setiap item, seperti apa hasilnya, dan cara mencatat bahwa tidak ada yang ditemukan.",
       "Pilih pemroses, masukan, keluaran, dan, jika Anda mau, agen yang mengambil alih setelahnya.",
-      "Pilih <strong>Buat kumpulan tugas</strong>. Kumpulan itu disimpan sebagai <strong>Draf</strong>; tidak ada yang berjalan sampai Anda memulainya."
+      "Pilih <strong>Buat tugas batch</strong>. Ia disimpan sebagai <strong>Draf</strong>; tidak ada yang berjalan sampai Anda memulainya."
     ],
     "after": [
-      "Selama kumpulan tugas belum selesai, buka <strong>Sunting kumpulan tugas</strong> di halamannya untuk mengubahnya. Perubahan disimpan saat Anda membuatnya. Anda tidak dapat menyunting saat sebuah item sedang berjalan, dan berkas masukan tetap setelah kumpulan memiliki item."
+      "Selama tugas batch belum selesai, buka <strong>Edit tugas batch</strong> di halamannya untuk mengubahnya. Perubahan disimpan saat Anda membuatnya. Anda tidak dapat mengedit saat sebuah item sedang berjalan, dan berkas masukan tetap setelah tugas memiliki item."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Tanpa riset web</strong>, atau <strong>Pencarian yang diatur pemroses</strong>. Model lokal memerlukan pencarian Ollama yang sudah disiapkan di komputernya; tanpa itu, tugas berhenti dan memberi tahu hal tersebut."
       },
       {
-        "term": "Permintaan paralel di seluruh kumpulan tugas",
-        "meaning": "Setiap kumpulan tugas menjalankan satu item dalam satu waktu. Ini membatasi berapa banyak kumpulan tugas yang memakai pemroses yang sama sekaligus. Bawaannya 1."
+        "term": "Permintaan paralel di seluruh tugas batch",
+        "meaning": "Setiap tugas batch menjalankan satu item pada satu waktu. Ini membatasi berapa banyak tugas batch yang memakai prosesor yang sama sekaligus. Default-nya adalah 1."
       },
       {
         "term": "Percobaan maksimum per item",
-        "meaning": "Seberapa sering item yang gagal dicoba ulang sebelum kumpulan berhenti. Bawaannya 3 dan paling banyak 10."
+        "meaning": "Seberapa sering item yang gagal dicoba ulang sebelum tugas berhenti. Default-nya 3 dan paling banyak 10."
       }
     ]
   },
   "input": {
     "title": "Pilih masukan",
     "text": [
-      "Pilih berkas di bawah <strong>Berkas masukan</strong>, atau kosongkan dan tambahkan item sendiri. Kumpulan memakai versi yang Anda pilih, meskipun berkas disunting nanti."
+      "Pilih berkas di bawah <strong>Berkas masukan</strong>, atau biarkan kosong dan tambahkan item sendiri. Tugas memakai versi yang Anda pilih, meskipun berkas diedit nanti."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Tambahkan item sendiri",
     "steps": [
-      "Buat kumpulan tugas tanpa berkas masukan.",
+      "Buat tugas batch tanpa berkas masukan.",
       "Di halamannya, pilih <strong>Tambah item</strong> selama kumpulan masih berupa draf.",
       "Tulis <strong>Instruksi item</strong>. Atur <strong>Jenis masukan</strong> ke Teks atau JSON dan isi <strong>Data masukan</strong> jika item memerlukannya.",
       "Jika item dibangun dari item sebelumnya, pilih itu di bawah <strong>Tambah prasyarat</strong>. Hasilnya diteruskan ke item ini.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Pilih tempat hasil disimpan",
     "text": [
-      "Setiap hasil disimpan di kumpulan tugas. <strong>Simpan hasil sebagai</strong> menentukan apakah Nessie juga menulis berkas."
+      "Setiap hasil disimpan di tugas batch. <strong>Simpan hasil sebagai</strong> menentukan apakah Nessie juga menulis berkas."
     ],
     "terms": [
       {
-        "term": "Hasil dalam kumpulan tugas ini",
+        "term": "Hasil dalam tugas batch ini",
         "meaning": "Tanpa berkas. Buka setiap item untuk membaca hasilnya."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Di bawah <strong>Penerima (opsional)</strong>, pilih <strong>Agen penerima</strong>.",
       "Pilih <strong>Percakapan penerima</strong> tempat agen ini melanjutkan pekerjaannya.",
-      "Tulis <strong>Instruksi penerima</strong>. Saat kumpulan selesai, agen menerima hasilnya bersama instruksi ini."
+      "Tulis <strong>Instruksi penerima</strong>. Saat tugas selesai, agen menerima hasilnya beserta instruksi ini."
     ],
     "after": [
-      "Halaman kumpulan menampilkan pengiriman sebagai <strong>Tidak terkirim</strong>, <strong>Tertunda</strong>, <strong>Terkirim</strong>, atau <strong>Terhambat</strong>. Jika terhambat, periksa percakapan dan pilih <strong>Coba kirim ulang</strong>. Item yang sudah selesai tidak dijalankan ulang. Berada di dalam percakapan tidak dengan sendirinya membuat agen dapat membagikan data di sana yang mungkin tidak dilihat orang lain."
+      "Halaman tugas menampilkan pengiriman sebagai <strong>Tidak terkirim</strong>, <strong>Tertunda</strong>, <strong>Terkirim</strong> atau <strong>Terhambat</strong>. Jika terhambat, periksa percakapannya dan pilih <strong>Coba kirim ulang</strong>. Item yang sudah selesai tidak dijalankan lagi. Berada dalam percakapan tidak dengan sendirinya memungkinkan agen membagikan data di sana yang tidak boleh dilihat orang lain."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Pilih <strong>Mulai pemrosesan</strong>. Berkas diimpor lebih dulu, lalu item berjalan satu per satu.",
       "Pantau jumlah item yang selesai. <strong>Buka item saat ini</strong> menampilkan item yang sedang berjalan, dan <strong>Muat ulang</strong> membaca keadaan terbaru.",
-      "Untuk berhenti sebentar, pilih <strong>Jeda kumpulan tugas</strong>. Item yang sedang berjalan berhenti, lalu kumpulan menunggu. <strong>Lanjutkan tugas batch</strong> meneruskan pekerjaan dan menyimpan hasil yang sudah selesai.",
-      "Untuk berhenti selamanya, pilih <strong>Batalkan kumpulan tugas</strong>. Kumpulan yang dibatalkan tidak dapat dilanjutkan."
+      "Untuk berhenti sementara, pilih <strong>Jeda tugas batch</strong>. Item yang sedang berjalan berhenti, lalu tugas menunggu. <strong>Lanjutkan tugas batch</strong> melanjutkan dan menyimpan hasil yang sudah selesai.",
+      "Untuk berhenti selamanya, pilih <strong>Batalkan tugas batch</strong>. Tugas yang dibatalkan tidak dapat dilanjutkan."
     ],
     "after": [
       "Setelah selesai, <strong>Buka keluaran tersimpan</strong> membuka berkasnya, dan <strong>Buka berkas masukan</strong> serta <strong>Buka percakapan penerima</strong> membawa Anda ke dua ujung lainnya."
@@ -147,16 +146,16 @@
     "steps": [
       "Buka item di tabel <strong>Item</strong>. Tabel menampilkan status, alasan, jumlah percobaan, masukan, dan hasil apa pun.",
       "Jika item gagal atau menunggu prasyarat, pilih <strong>Coba item lagi</strong> atau <strong>Lewati item</strong>. Hanya item belum selesai berikutnya yang dapat dicoba ulang atau dilewati.",
-      "Setelah item dilewati, kumpulan dijeda. Pilih <strong>Lanjutkan tugas batch</strong>."
+      "Setelah item dilewati, tugas dijeda. Pilih <strong>Lanjutkan tugas batch</strong>."
     ],
     "after": [
       "Anda dapat menyunting instruksi, masukan, dan prasyarat item yang belum selesai. Item yang prasyaratnya dilewati tetap terhambat sampai Anda mengubah prasyaratnya."
     ]
   },
   "attention": {
-    "title": "Saat kumpulan perlu perhatian",
+    "title": "Saat tugas membutuhkan perhatian",
     "text": [
-      "Halaman kumpulan menampilkan alasannya. Perbaiki, lalu lanjutkan kumpulan atau coba ulang item."
+      "Halaman tugas menampilkan alasannya. Perbaiki, lalu lanjutkan tugas atau coba ulang item."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Masukan atau keluaran tidak tersedia atau berubah",
-        "meaning": "Pulihkan akses Anda atau berkasnya. Jika berkasnya sendiri berubah, buat kumpulan baru dari versi yang Anda inginkan. Jika folder keluaran hilang, pilih yang lain."
+        "meaning": "Pulihkan akses atau berkas Anda. Jika berkasnya sendiri berubah, buat tugas baru dari versi yang Anda inginkan. Jika folder keluaran hilang, pilih yang lain."
       },
       {
         "term": "Penerima tidak dapat dihubungi",
@@ -204,7 +203,7 @@
         "meaning": "Pulihkan akses Anda ke organisasi dan ke masukan, lalu coba ulang."
       },
       {
-        "term": "Minta administrator meninjau kumpulan ini",
+        "term": "Minta administrator meninjau tugas ini",
         "meaning": "Sebuah catatan atau izin tidak dapat diverifikasi. Admin organisasi perlu meninjaunya."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Arti kata-katanya",
     "terms": [
       {
-        "term": "Status kumpulan",
+        "term": "Status tugas",
         "meaning": "<strong>Draf</strong>, <strong>Mengimpor</strong>, <strong>Siap</strong>, <strong>Diproses</strong>, <strong>Menunggu</strong> (untuk kapasitas atau komputer), <strong>Dijeda</strong>, <strong>Perlu perhatian</strong>, <strong>Selesai</strong>, atau <strong>Dibatalkan</strong>."
       },
       {

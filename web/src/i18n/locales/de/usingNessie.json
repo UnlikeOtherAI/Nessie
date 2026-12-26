@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Die Telefon-Apps",
       "items": [
+        "Die Apps für iPhone, iPad und Android sind noch nicht veröffentlicht: Nur Personen mit einem Testbuild haben sie.",
         "Nach dem Update auf die neuen Telefon-Apps melden sich alle einmal neu an. Auch das Löschen und Neuinstallieren einer App meldet dich ab.",
         "Ein Telefon fasst bis zu sechs Konten; du fügst sie im Kontomenü hinzu und wechselst sie dort. Beim Abmelden werden die gespeicherten Daten und Benachrichtigungen dieses Kontos vom Telefon entfernt.",
         "Die Apps behalten eine Kopie von Chats, Projekten, Tickets, Dokumenten, Tabellen, Dashboards, Kundenlisten und Familie, sodass Bildschirme sofort öffnen und sich dann aktualisieren.",
@@ -63,7 +64,7 @@
     "searchCovers": {
       "title": "Was die Suche abdeckt",
       "text": [
-        "Die vollständige Suchseite durchsucht diese Gruppen und zeigt nur, was Sie öffnen dürfen: Agenten, Apps, Boards, Kanäle, Computer, Verbundene Konten, Unterhaltungen, Kundendatensätze, Dashboards, Dokumente, Agenten-E-Mail, Verbundene E-Mail, Gedächtnis, Nachrichten, Personen, Projekte, Dokumentbereiche, Stapelaufgaben, Computersitzungen, Tickets und Trigger.",
+        "Die vollständige Suchseite durchsucht diese Gruppen und zeigt nur, was Sie öffnen dürfen: Agenten, Apps, Boards, Kanäle, Computer, Verbundene Konten, Unterhaltungen, Kundendatensätze, Dashboards, Dokumente, Agenten-E-Mail, Verbundene E-Mail, Gedächtnis, Nachrichten, Personen, Projekte, Dokumentbereiche, Stapelaufträge, Computersitzungen, Tickets und Trigger.",
         "<strong>Volltext</strong> findet die Wörter, die Sie eingegeben haben. <strong>Semantisch</strong> behält diese Treffer und ergänzt Treffer nach Bedeutung unter Nachrichten, Tickets, Dokumenten und Gedächtnis."
       ],
       "after": [
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatisierungen",
-          "meaning": "Eine geplante Aufgabe hört auf zu laufen, ein Workflow-Lauf schlägt fehl, ein Stapelauftrag braucht Aufmerksamkeit, eine Board-Quelle hört auf zu synchronisieren oder ein Ticket-Trigger braucht Maschinenzugriff."
+          "meaning": "Eine geplante Aufgabe stoppt, ein Workflow-Lauf schlägt fehl, ein Stapelauftrag braucht Aufmerksamkeit oder eine Board-Quelle hört auf zu synchronisieren."
         },
         {
           "term": "Computer und Programmieren",
@@ -127,7 +128,7 @@
         "Wählen Sie <strong>Feedback senden</strong>."
       ],
       "text": [
-        "Feedback wird als GitHub-Issue abgelegt, das Ihren Namen und Ihre E-Mail-Adresse enthält. Standardmäßig geht es an das öffentliche Repository von Nessie, daher schreiben Sie dort nichts Privates hinein. Die angehängte Datei selbst wird nicht dorthin kopiert, nur ihr Name."
+        "Ihr Titel und Ihre Angaben werden als GitHub-Issue abgelegt, standardmäßig im öffentlichen Repository von Nessie. Schreiben Sie darin also nichts Privates. Das Issue enthält weder Ihren Namen noch Ihre E-Mail-Adresse oder Ihre Organisation. Eine angehängte Datei bleibt in Nessie; weder die Datei noch ihr Name wird nach GitHub kopiert."
       ],
       "after": [
         "<strong>Dein Feedback</strong> listet auf, was Sie gesendet haben. <strong>An GitHub gesendet</strong> hat einen Link <strong>Issue ansehen</strong>. <strong>Erfasst</strong> bedeutet, dass Nessie es gespeichert hat, ohne ein Issue anzulegen. <strong>Senden fehlgeschlagen</strong> bedeutet, dass das Anlegen fehlgeschlagen ist, Nessie aber Ihren Text behalten hat."

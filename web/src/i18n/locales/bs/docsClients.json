@@ -357,7 +357,7 @@
   "phones": {
     "title": "Koristite Klijente u aplikacijama za telefon",
     "items": [
-      "Na iPhone-u, iPad-u i Android-u Klijenti se otvaraju kao izvorni ekrani, uključujući Nadzornu ploču, Primljenu poštu, Izlazno sanduče, kontakte, firme, newslettere, kontakt forme, kontaktiranje, poštu i kalendar.",
+      "Aplikacije za iPhone, iPad i Android još nisu dostupne: samo osobe kojima je dat probni build imaju ih. U njima se Klijenti otvaraju kao izvorni ekrani, uključujući Kontrolnu tablu, Pristigle, Odlazne, kontakte, firme, biltene, obrasce za kontakt, outreach, poštu i kalendar.",
       "Dodirnite tri tačke pored sandučića u meniju Klijenti da otvorite njegova podešavanja."
     ]
   }

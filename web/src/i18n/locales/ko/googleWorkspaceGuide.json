@@ -19,7 +19,7 @@
       "Google 로그인은 여러분의 Nessie에 설정되어 있어야 합니다. 페이지에 Google을 사용할 수 없다고 나오면, 이를 운영하는 사람에게 물어보세요.",
       "여러분 자신의 Google 계정을 사용하세요. Google Workspace 조직에서는 관리자가 여러분이 허용할 수 있는 권한을 제한할 수 있습니다.",
       "<strong>Not available yet</strong>으로 표시된 권한은 여러분의 Nessie에서 아직 켜지지 않은 것입니다. 누구든 허용하기 전에 이를 운영하는 사람이 켜야 합니다. Drive, Docs, Sheets, Slides는 기본적으로 켜져 있지 않습니다.",
-      "여러분의 개인 비서는 권한을 허용하는 즉시 Google을 사용할 수 있습니다. 다른 에이전트는 Google 도구도 켜야 하며, 그 에이전트 페이지의 <strong>접근</strong> 아래에서 설정합니다."
+      "권한을 허용하면 개인 비서가 바로 Google을 사용할 수 있습니다. 다른 에이전트도 Google 도구를 켜야 합니다. 에이전트 페이지의 <strong>고급</strong> → <strong>접근</strong>에서 설정하세요."
     ]
   },
   "connect": {

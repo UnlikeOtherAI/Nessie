@@ -72,7 +72,7 @@
       "<strong>Dale un rol en un canal de Clientes</strong> — con un rol en un canal, lee ese canal; con un rol que redacta o responde, atiende allí a los clientes. Lo da un gestor del canal. Cuando la fila dice que el rol tiene que renovarse, abre el canal y renuévalo.",
       "<strong>Permítele hacer investigaciones</strong> — le permite investigar empresas y mercados. Un propietario o administrador de la organización lo permite en la página del servicio de investigación. Si la investigación no está activada para el equipo, la fila dice que la actives primero.",
       "<strong>Conecta los registros de clientes de tu equipo</strong> — el equipo elige dónde se guardan sus registros de clientes. Se muestra hasta que se hace esa elección.",
-      "<strong>Permite a este agente leer los registros de clientes</strong> — activa la herramienta que lee los registros de clientes. Lo hace un propietario o administrador de la organización; la fila abre el interruptor en el Acceso del agente."
+      "<strong>Permite a este agente leer los registros de clientes</strong> — activa la herramienta que lee los registros de clientes. Lo hace un propietario o administrador de la organización; la fila abre el interruptor bajo <strong>Avanzado</strong> → <strong>Acceso</strong> del agente."
     ],
     "rowsAfter": "Una fila que no puedes hacer tú dice quién puede, y no tiene enlace. Cuando todas las filas están hechas, la lista se sustituye por una línea: <strong>Listo.</strong> <strong>Abre la conversación de su proyecto para darle trabajo.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "Las <strong>Instrucciones</strong>, en la pestaña <strong>Acerca de</strong>, son el punto de partida de cada ejecución. Indica para qué sirve el agente, cómo debe trabajar y cuándo debe preguntar. Se guardan como el documento <code>AGENTS.md</code> del agente. Las preferencias que el agente aprende en una conversación se guardan en la memoria. Para cambiar sus instrucciones permanentes, edítalas aquí.",
       "Las instrucciones pueden ser tan largas como necesite el trabajo: el agente siempre las lee completas. Cuando son largas, <strong>Acerca de</strong> lo indica, porque unas instrucciones más breves dejan más espacio para el propio trabajo.",
-      "<strong>Más opciones</strong> debajo de las instrucciones contiene <strong>Voz y estilo</strong>: en <strong>Cómo te habla el agente</strong>, elige un estilo como <strong>Breve y directo</strong> y luego edita la redacción. Su estilo de trabajo se guarda en <code>personality.md</code>. La voz que usa en las llamadas se fija en <strong>Modelo</strong>.",
+      "<strong>Más opciones</strong> bajo las instrucciones contiene <strong>Voz y estilo</strong>: en <strong>Cómo te habla el agente</strong>, elige un estilo como <strong>Breve y directo</strong> y luego edita el texto. Su forma de trabajar se guarda en <code>personality.md</code>. La voz que usa en las llamadas se configura en <strong>Modelo</strong> → <strong>Más opciones</strong>.",
       "<strong>Avanzado</strong> → <strong>Documentos</strong> es el espacio de documentos propio del agente. Guarda allí material de referencia y lo leerá cuando trabaje. Un documento puede compartirse de forma más restringida que el agente.",
       "Si <strong>Acerca de</strong> muestra <strong>Es necesario restaurar las instrucciones</strong>, alguien archivó un archivo que el agente necesita. La persona que gestiona el agente puede elegir <strong>Restaurar archivo necesario</strong> para recuperarlo con su historial guardado.",
       "Si ves un borrador más reciente en <strong>Acerca de</strong>, selecciona <strong>Abrir borrador</strong> para revisarlo. Elige <strong>Usar el borrador v…</strong> o <strong>Conservar la versión actual</strong> y confirma tu elección. Ambas versiones quedan en el historial. Para elegir una versión, necesitas permiso para editar el agente y leer todas las versiones del archivo.",
@@ -246,7 +246,7 @@
       "Abre la pestaña <strong>Acerca de</strong> del agente y ve a <strong>Modelo</strong>.",
       "En <strong>¿Qué capacidad debe tener?</strong>, elige un nivel, de <strong>Bajo</strong> a <strong>Ultra</strong>. Cada uno muestra el modelo en el que se ejecuta y aproximadamente cuántas respuestas o tareas más largas compra un número de créditos; un nivel más alto cuesta más por el mismo trabajo. Un nivel que no puedes elegir aparece en gris y explica por qué; consulta <levelAccess>Quién puede elegir un nivel</levelAccess>.",
       "En <strong>Pensamiento</strong>, deja <strong>Estándar</strong>, o elige <strong>Rápido</strong> para respuestas más rápidas o <strong>Profundo</strong> para respuestas más cuidadosas; consulta <thinking>Pensamiento</thinking>.",
-      "Abre <strong>Más opciones</strong> para fijar el <strong>Contexto de trabajo</strong> y la <strong>Voz</strong> de las llamadas. En uno de tus propios modelos también aparece <strong>Razonamiento</strong>, que determina cuánto razona ese modelo."
+      "Abre <strong>Más opciones</strong> para configurar el <strong>Contexto de trabajo</strong> y la <strong>Voz</strong> de las llamadas. En uno de tus propios modelos también aparece <strong>Esfuerzo de razonamiento</strong>, que indica cuánto piensa ese modelo."
     ],
     "notes": [
       "Eliges un nivel, nunca un modelo por su nombre. Quienes gestionan Nessie eligen el modelo que hay detrás de cada nivel y cuánto piensa. Cuando lo cambian, tu agente usa el modelo nuevo desde su próxima ejecución.",
@@ -270,7 +270,7 @@
         "Quienes gestionan Nessie deciden qué significan Estándar y Profundo en cada nivel. Tu elección mantiene su significado cuando cambias el agente a otro nivel.",
         "Si un nivel deja de ofrecer la elección del agente, el agente usa Estándar, y su campo de modelo lo indica.",
         "Rápido o Profundo aparece junto al nivel en la pestaña <strong>Acerca de</strong> del agente y en el panel de agentes de un canal, por ejemplo <strong>Alto · Pensamiento profundo</strong>. Estándar no añade nada.",
-        "En uno de tus propios modelos, las opciones de <strong>Razonamiento</strong> del nivel se sustituyen: <strong>Más opciones</strong> muestra <strong>Razonamiento</strong> en la escala propia del proveedor, de <strong>Desactivado</strong> a <strong>Ultra</strong>."
+        "En uno de tus propios modelos, las opciones de <strong>Razonamiento</strong> del nivel se sustituyen: <strong>Más opciones</strong> muestra <strong>Esfuerzo de razonamiento</strong> en la escala del proveedor, de <strong>Desactivado</strong> a <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agentes en las aplicaciones de teléfono",
     "text": [
-      "Las aplicaciones de iPhone, iPad y Android tienen sus propias pantallas para los agentes. Abre <strong>Admin</strong>, en la barra inferior o en <strong>Más</strong>, y luego <strong>Agentes</strong>."
+      "Las apps de iPhone, iPad y Android todavía no están disponibles: solo tienen una versión de prueba las personas que la han recibido. Tienen sus propias pantallas para los agentes. Abre <strong>Admin</strong>, en la barra inferior o bajo <strong>Más</strong>, y luego <strong>Agentes</strong>."
     ],
     "items": [
       "Usa las fichas <strong>Mías</strong>, <strong>Compartidos</strong> e <strong>Integrados</strong>, y <strong>Nuevo agente</strong> para añadir uno. La <strong>Tienda de agentes</strong> es una pestaña junto a <strong>Agentes</strong>.",

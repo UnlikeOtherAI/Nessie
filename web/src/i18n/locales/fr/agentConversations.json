@@ -12,7 +12,7 @@
       "Dans le menu d’un message, copiez son lien pour l’ouvrir dans la conversation de la bonne équipe, ou marquez-le comme non lu pour vous.",
       "Ouvrez la <strong>Boîte de réception</strong> en haut de <strong>Canaux</strong> pour voir les non-lus par projet, <strong>Directs</strong> et <strong>Partagés</strong>. Touchez un message pour l’ouvrir dans la conversation. Seuls les canaux dont vous êtes membre comptent dans vos non-lus. À chaque fois que vous rejoignez un canal, son compteur repart de zéro.",
       "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
-      "Dans les applications mobiles, ouvrez <strong>Canaux</strong> et touchez le <strong>+</strong> flottant au-dessus des onglets du bas. Choisissez <strong>Message</strong> ou <strong>Canal</strong>. <strong>Projet</strong>, <strong>Agent</strong> et <strong>Ticket</strong> apparaissent si vous avez le droit de les créer.",
+      "Dans les applications mobiles, ouvrez <strong>Canaux</strong> et appuyez sur le bouton flottant <strong>+</strong> au-dessus des onglets du bas. Choisissez <strong>Message</strong> ou <strong>Canal</strong>. <strong>Projet</strong>, <strong>Site web</strong>, <strong>Agent</strong> et <strong>Ticket</strong> apparaissent si vous avez le droit de les créer.",
       "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant. Demandez à votre assistant de chercher une personne dans la liste à jour des membres de l’équipe.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
@@ -20,7 +20,7 @@
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
       "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent.",
       "Pour appeler un agent, ouvrez sa conversation dans l’équipe sélectionnée et utilisez le bouton d’appel. Pour enregistrer la transcription, vous devez pouvoir publier dans cette conversation.",
-      "Vos favoris affichent les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée.",
+      "<strong>Favoris</strong> affiche les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée.",
       "Dans la liste des canaux, ouvrez le menu à côté du nom du projet pour accéder à ses paramètres."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Ouvrez un canal public et choisissez Rejoindre. Pour un canal privé, retrouvez-le dans la recherche et choisissez Demander l’accès. Tout membre du canal peut accorder l’accès. La conversation indique qui a fait la demande et qui l’a acceptée.",
+    "access": "Ouvrez un canal public et choisissez Rejoindre. Pour un canal protégé, trouvez-le dans la recherche et choisissez Demander l’accès. Tout membre du canal peut accorder l’accès. La conversation enregistre qui a demandé et qui a accordé.",
     "title": "Les agents dans un canal",
     "items": [
       "Si un canal semble vide, ouvrez <strong>Messages non lus</strong> depuis le canal pour retrouver les conversations contenant des messages non lus.",
@@ -98,7 +98,7 @@
       "Un e-mail qu’il y rédige n’est envoyé qu’après l’accord d’une personne.",
       "Il n’utilise pas le navigateur de l’équipe depuis cet endroit.",
       "Un rappel ponctuel qu’il y programme revient dans cette conversation. Une planification qui se répète a sa propre conversation, sous <strong>En cours</strong>.",
-      "Dans un canal privé ou une conversation de groupe, l’agent fonctionne de la même façon pour quiconque le lui demande, en utilisant ce que cette personne peut lire, y compris ce que d’autres y ont écrit. La recherche fait exception, car elle ne part que de ce que la personne qui demande a écrit elle-même."
+      "Dans un canal protégé ou une conversation de groupe, l’agent travaille de la même façon pour la personne qui le demande : il utilise ce que cette personne peut lire, y compris ce que d’autres y ont écrit. La recherche fait exception : elle part uniquement de ce que la personne qui demande a écrit elle-même."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Certaines cartes proposent plusieurs réponses. La proposition de l’Agent Designer, par exemple, comporte <strong>Accepter</strong>, <strong>Modifier</strong> et <strong>Refuser</strong>.",
       "Si vous êtes la personne qui doit approuver mais ne pouvez pas voir cette conversation, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
       "Pour les e-mails envoyés depuis votre propre Gmail, <strong>Approuver sans redemander</strong> ou <strong>Ne plus demander avant d’envoyer un e-mail</strong> (<strong>pour aujourd’hui</strong>, <strong>pendant 30 jours</strong> ou <strong>jusqu’à désactivation</strong>) enregistre une règle. Vous pouvez la retirer dans <strong>Comptes connectés</strong>. Elle ne s’applique jamais à une planification ni à une automatisation.",
-      "Dans Nessie, il n’existe pas de liste séparée des approbations. Elles se trouvent dans la conversation d’où elles viennent. La carte d’un e-mail envoyé depuis l’adresse propre de l’agent se ferme dès que vous répondez, et le journal d’audit conserve la décision. Un programme que vous avez connecté peut lister et trancher celles qui vous attendent, si vous l’avez autorisé ; voir <connect>Connecter une application</connect>.",
+      "Dans Nessie, il n’existe pas de liste séparée des approbations. Elles se trouvent dans la conversation d’où elles viennent. Une fois que vous avez répondu, la carte reste et indique la décision prise. Sur le web, la carte d’un e-mail indique aussi qui a décidé et quand. Le journal d’audit conserve la décision également. Un programme que vous avez connecté peut lister et traiter les demandes qui vous attendent, si vous l’avez autorisé ; voir <connect>Connecter une application</connect>.",
       "Répondez à une carte d’approbation ou d’autorisation avec les commandes de la carte elle-même. Si une carte vous demande de vous connecter à un fournisseur, faites-le depuis la carte.",
       "Vous pouvez ouvrir la page ou la liste de tâches depuis la carte de publication, même après avoir pris votre décision."
     ],

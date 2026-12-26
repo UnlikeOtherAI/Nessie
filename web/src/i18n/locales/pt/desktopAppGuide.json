@@ -92,7 +92,7 @@
       "Quando o Nessie disser <strong>Computador conectado</strong>, escolha <strong>Continuar</strong> e decida quem mais o pode usar."
     ],
     "after": [
-      "Um computador ligado desta forma só funciona enquanto o Nessie Desktop estiver em execução. Depois de fechar e reabrir a aplicação, abra o computador em <strong>Computadores</strong>, escolha <strong>Iniciar ou parar o Nessie Computer neste dispositivo</strong> e, depois, <strong>Iniciar computador</strong>.",
+      "Um computador ligado desta forma só funciona enquanto o Nessie Desktop estiver a correr. Quando abrir a aplicação outra vez, volta a ligar-se sozinho, a não ser que a tenha parado. Se o computador continuar a aparecer como offline, a sua versão pode ser antiga: abra o computador em <strong>Computadores</strong>, escolha <strong>Iniciar ou parar o Nessie Computer neste dispositivo</strong> e depois <strong>Iniciar computador</strong>.",
       "Para um computador que deva ficar sempre disponível, ou para permitir programas e mais pastas, instale o <setup>Nessie Computer</setup> e ligue esse em vez deste."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Manter tudo atualizado",
     "text": [
       "As alterações ao próprio Nessie chegam à aplicação da mesma forma que chegam ao navegador: quando a aplicação recarrega.",
-      "A aplicação também tem versões próprias. Quando encontra uma mais recente, pergunta <strong>Atualizar o Nessie?</strong> Escolha <strong>Atualizar agora</strong>, <strong>Lembrar-me amanhã</strong> ou <strong>Ignorar esta versão</strong>. Atualizar reinicia a aplicação.",
-      "Também pode transferir a versão mais recente na <download>página de transferência</download> e instalá-la por cima da que tem. Uma aplicação instalada a partir do ficheiro MSI não se atualiza sozinha."
+      "A aplicação também tem versões próprias e ainda não as instala sozinha. Transfira a versão mais recente da <download>página de transferências</download> e instale-a por cima da que tem. Um computador que tenha ligado continua ligado.",
+      "Se uma janela perguntar <strong>Atualizar o Nessie?</strong>, escolha <strong>Atualizar agora</strong>, <strong>Lembrar-me amanhã</strong> ou <strong>Ignorar esta versão</strong>. Atualizar reinicia a aplicação."
     ]
   },
   "deploy": {

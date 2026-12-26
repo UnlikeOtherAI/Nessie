@@ -15,7 +15,7 @@
     "title": "Abans de començar",
     "items": [
       "Has de ser membre de la conversa, i cal que hi hagi almenys una altra persona. Una nota per a tu mateix no té botó de trucada.",
-      "En una conversa amb un agent, el botó és <strong>Truca al teu assistent</strong>, que és una trucada de veu amb l’agent. Consulta <voice>trucades de veu</voice>.",
+      "En una conversa amb un agent, el botó inicia una trucada de veu amb aquest agent. A la teva conversa amb l'Assistent personal diu <strong>Truca al teu assistent</strong>; amb qualsevol altre agent diu <strong>Trucada de veu</strong>. Consulta <voice>trucades de veu</voice>.",
       "El vostre equip necessita un servei de trucades, i alguns serveis necessiten que el teu compte estigui connectat. Consulta les seccions de sota."
     ]
   },

@@ -21,7 +21,7 @@
     "title": "Enne alustamist",
     "text": [
       "Nõustu Finance'i tingimustega ja sul peab olema kassaraamatu roll: vaata <finance>Finance</finance>. Lugeja saab vaadata; raamatupidaja saab kanda ja muuta.",
-      "Kui su meeskonnal on mitu ettevõtet, näitab kassaraamat vaikimisi ettevõtet."
+      "Kui sinu meeskonnal on rohkem kui üks ettevõte, näitab kassaraamat seda, mille valisid rahanduse ülevaatel, ja nimetab seda lehe ülaosas."
     ]
   },
   "accounts": {

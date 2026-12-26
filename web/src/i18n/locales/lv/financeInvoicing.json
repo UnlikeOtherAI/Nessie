@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Ko aptver valstu noteikumi",
     "text": [
-      "Izrakstīšanas valsts seko uzņēmuma vienībai. Nessie ir rēķinu izrakstīšanas noteikumi 27 ES valstīm un Lielbritānijai. Dokumenta izrakstīšanas un piegādes datumiem jābūt 2026. vai 2027. gadā, vai 2026. gadā, ja izmantojat vienu no abiem vecākajiem Lielbritānijas vai Čehijas noteikumu kopumiem, kas atzīmēti kā 2026. Kad izvēlaties valsti, kartīte sadaļā <strong>Nodokļi un noteikumi</strong> rāda tās valūtu, standarta un samazināto PVN likmi, PVN numura formātu, uzņēmumu reģistru, cik ilgi ieraksti jāglabā un tās stāvokli 2026. gada elektroniskajā rēķinu izrakstīšanā."
+      "Izsniedzošā valsts seko uzņēmuma juridiskajai vienībai. Nessie ir rēķinu noteikumi 27 ES valstīm un Apvienotajai Karalistei. Katra izvēle sadaļā <strong>Dokumentu noteikumi</strong> rāda datumus, ko tā aptver. Rēķina izrakstīšanas un piegādes datumiem jāietilpst tajos: 2026. un 2027. gadam ES un Apvienotās Karalistes noteikumiem, un tikai 2026. gadam abiem vecākajiem Apvienotās Karalistes un Čehijas noteikumu kopumiem. Kad izvēlaties valsti, kartīte sadaļā <strong>Nodokļi un noteikumi</strong> rāda tās valūtu, standarta un samazināto PVN likmi, PVN numura formātu, uzņēmumu reģistru, cik ilgi jāglabā ieraksti un vai nepieciešami elektroniskie rēķini.",
+      "Ja jūsu uzņēmums joprojām izmanto vecāku Apvienotās Karalistes vai Čehijas noteikumu kopumu, pirms izrakstāt rēķinus par 2027. gadu, to nomainiet. Finanšu administrators atver <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Izdevējs un numerācija</strong> › <strong>Nodokļi un noteikumi</strong>, sadaļā <strong>Dokumentu noteikumi</strong> izvēlas jaunākos noteikumus un izvēlas <strong>Saglabāt izdevēja datus</strong>. Vispirms sagatavojiet visus kredītrēķinus par rēķiniem, kas izrakstīti pēc vecākajiem noteikumiem. Kredītrēķinam vajadzīgi tie noteikumi, pēc kuriem izrakstīts tā rēķins, un šie noteikumi neaptver kredītrēķinu ar datumu pēc 2026. gada 31. decembra."
     ],
     "items": [
-      "Noteikumi aptver standarta, samazinātās likmes, nulles likmes un atbrīvotos rēķinus, rēķinus uzņēmumam, kas nav PVN reģistrēts, apgrieztās maksāšanas starp ES uzņēmumiem, eksportu ārpus PVN darbības jomas un vietējo PVN pārrēķinu rēķinam svešvalūtā.",
+      "ES un Apvienotās Karalistes noteikumi aptver standarta, samazinātās un nulles likmes rēķinus, rēķinus no uzņēmuma, kas nav PVN reģistrēts, apgriezto maksājumu starp ES uzņēmumiem, eksportu ārpus PVN darbības jomas un vietējo PVN pārrēķinu ārvalstu valūtas rēķinam. Vecākie Apvienotās Karalistes un Čehijas noteikumi aptver tikai iekšzemes rēķinus ar standarta likmi vai no uzņēmuma, kas nav PVN reģistrēts. Atbrīvotās piegādes nav aptvertas.",
       "Opcijas, kas atzīmētas kā <strong>(nav atbalstīts)</strong>, piemēram, naudas uzskaite, vienotā likme, uzcenojuma shēmas, PVN grupas, pašrēķināšana un Ziemeļīrija, nevar tikt izmantotas dokumenta izrakstīšanai.",
       "Lielbritānija: standarta likmes PVN prasa arī datētu nodokļa brīža politiku ar pierādījumiem. Šī lapa rāda, vai tāda ir ierakstīta, bet to pievienot nevar. Bez tās standarta likmes Lielbritānijas rēķinu nevar izrakstīt.",
       "Čehija: personas, kas atbild par darījumu un grāmatvedības ierakstu, katra iesniedz deklarāciju, pirms dokumentu var izrakstīt.",
-      "Ja valstī ir prasīti strukturēti elektroniskie rēķini, kartīte to saka. Pārbaudiet to, pirms uz PDF tur paļaujaties."
+      "Ja valsts pieprasa strukturētus elektroniskos rēķinus, kartīte to norāda, un Nessie nevar sagatavot rēķinu kā PDF. Iekšzemes rēķiniem no PVN reģistrētiem uzņēmumiem Nessie to piemēro Vācijai un Slovākijai no 2027. gada 1. janvāra."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Atveriet izdoto kredītrēķinu sadaļā <strong>Finanses</strong> › <strong>Kredītrēķini</strong>. Lai izmantotu kredītu, izvēlieties <strong>Piešķirt rēķinam</strong>, vai <strong>Reģistrēt konstatētu atmaksu</strong> jau atgrieztai naudai."
     ],
     "after": [
-      "Kredītrēķina izdošana, tā piemērošana un naudas atgriešana ir atsevišķi soļi. Kredīts, kas nav piešķirts, nenomaksā rēķinu, un atmaksas ieraksts nenosūta naudu."
+      "Ja Nessie noraida kredītrēķina datumu, izlasiet iepriekšējo valsts noteikumu sadaļu. Kredītrēķina izrakstīšana, tā piemērošana un naudas atgriešana ir atsevišķi soļi. Neizlietots kredīts nesamaksā rēķinu, un atmaksas ieraksts nenosūta naudu."
     ]
   },
   "payments": {

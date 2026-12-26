@@ -9,7 +9,7 @@
     "title": "Kde to nájdete",
     "items": [
       "<strong>Admin</strong> › <strong>E-mailové adresy</strong> vypisuje vaše pripojené účty a pre vlastníkov a správcov organizácie aj zdieľané adresy vybraného tímu. Ťuknutím na adresu otvoríte jej stránku.",
-      "Karta <strong>E-mailové podpisy</strong> na tej istej stránke obsahuje podpisy. Zobrazí sa vlastníkom a správcom organizácie a ľuďom, ktorí spravujú podpisy tímu.",
+      "Karta <strong>E-mailové podpisy</strong> na tej istej stránke obsahuje podpisy. Zobrazí sa vlastníkom a správcom organizácie a vlastníkom a správcom vybraného tímu.",
       "Údaje o vašom podpise a jeho výber nájdete v časti <strong>Vaše nastavenia</strong> › <strong>Profil</strong>.",
       "Ak chcete odpovedať zákazníkom z adresy, pridajte ju do Klientov. Pozrite si <channels>Zákaznícke kanály</channels>. Ak chcete čítať svoju poštu, pozrite si <inbox>Doručenú poštu</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Uložte viac podpisov",
     "text": [
-      "Zoznam <strong>E-mailové podpisy</strong> na hornej časti karty obsahuje <strong>Predvolený firemný podpis</strong>, <strong>Podpisy organizácie</strong> a <strong>Podpisy tímu</strong>. Pod skupinou, ktorú chcete, zvoľte <strong>Pridať podpis</strong>, pomenujte ho a uložte. Keď ho odstránite, ľudia, ktorí ho používali, sa vrátia k predvolenému firemnému podpisu."
+      "Zoznam <strong>E-mailové podpisy</strong> na vrchu karty obsahuje <strong>Predvolený podpis firmy</strong>, <strong>Podpisy organizácie</strong> a <strong>Podpisy tímu</strong>. Pod skupinou, ktorú chcete, vyberte <strong>Pridať podpis</strong>, pomenujte ho a uložte. Keď ho odstránite, ľudia, ktorí ho používali, dostanú predvolený podpis firmy. Vlastníci a správcovia organizácie môžu pridávať podpisy organizácie a tímov. Vlastníci a správcovia tímu môžu pridávať podpisy pre svoj tím."
     ]
   },
   "mine": {

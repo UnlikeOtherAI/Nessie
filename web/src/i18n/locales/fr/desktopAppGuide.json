@@ -92,7 +92,7 @@
       "Lorsque Nessie affiche <strong>Ordinateur connecté</strong>, choisissez <strong>Continuer</strong> et décidez qui d’autre peut l’utiliser."
     ],
     "after": [
-      "Un ordinateur connecté de cette façon ne fonctionne que lorsque Nessie Desktop est ouvert. Après avoir fermé puis rouvert l’application, ouvrez l’ordinateur dans <strong>Ordinateurs</strong>, choisissez <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>, puis <strong>Démarrer l’ordinateur</strong>.",
+      "Un ordinateur connecté de cette façon ne fonctionne que pendant que Nessie Desktop est ouvert. Quand vous rouvrez l’application, elle se reconnecte d’elle-même, sauf si vous l’aviez arrêtée. Si l’ordinateur apparaît toujours hors ligne, votre version est peut-être ancienne : ouvrez l’ordinateur dans <strong>Ordinateurs</strong>, choisissez <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>, puis <strong>Démarrer l’ordinateur</strong>.",
       "Pour un ordinateur qui doit rester disponible, ou pour autoriser des programmes et d’autres dossiers, installez <setup>Nessie Computer</setup> et connectez celui-ci à la place."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Garder à jour",
     "text": [
       "Les changements apportés à Nessie lui-même arrivent dans l’application de la même façon que dans le navigateur : lorsque l’application se recharge.",
-      "L’application a aussi ses propres versions. Lorsqu’elle en trouve une plus récente, elle demande <strong>Mettre Nessie à jour ?</strong> Choisissez <strong>Mettre à jour maintenant</strong>, <strong>Me le rappeler demain</strong> ou <strong>Ignorer cette version</strong>. La mise à jour redémarre l’application.",
-      "Vous pouvez aussi télécharger la dernière version depuis la <download>page de téléchargement</download> et l’installer par-dessus celle que vous avez. Une application installée à partir du fichier MSI ne se met pas à jour toute seule."
+      "L’application a aussi ses propres versions, et elle ne les installe pas encore d’elle-même. Téléchargez la version la plus récente depuis la <download>page de téléchargement</download> et installez-la par-dessus celle que vous avez. Un ordinateur que vous avez connecté reste connecté.",
+      "Si une fenêtre demande <strong>Mettre Nessie à jour ?</strong>, choisissez <strong>Mettre à jour maintenant</strong>, <strong>Me le rappeler demain</strong> ou <strong>Ignorer cette version</strong>. La mise à jour redémarre l’application."
     ]
   },
   "deploy": {

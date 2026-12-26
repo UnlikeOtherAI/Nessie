@@ -127,7 +127,7 @@
       "Odprite <strong>Admin</strong> › <strong>Clients</strong> in kanal e-pošte ali telefonsko številko, s katere bodo odšla sporočila.",
       "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong> in ga izberite. Pri kanalu e-pošte izberite <strong>Na zahtevo</strong>: „Bere in pripravlja, ko je vprašan. Pregledajte e-pošto in jo sami pošljite.“ Pri drugih kanalih se ista vloga imenuje <strong>Pomaga, ko ga kdo prosi</strong>.",
       "Pritisnite <strong>Dodaj agenta</strong>. Ohranite vsakega agenta, ki že odgovarja na kanal; ta samo pomaga, ko ga kdo prosi.",
-      "Na zavihku <strong>Dostop</strong> agenta poiščite orodja za <strong>client</strong> in preverite, ali so <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> in <strong>Rewrite Client Messages</strong> vklopljeni."
+      "Pod <strong>Napredno</strong> → <strong>Dostop</strong> agenta poiščite orodja za <strong>client</strong> in preverite, da so vklopljena <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> in <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Orodja in kanal sta dva ločena koraka. Če so orodja vklopljena, agent pa ni dodan kanalu, nima kje pripravljati sporočil.",

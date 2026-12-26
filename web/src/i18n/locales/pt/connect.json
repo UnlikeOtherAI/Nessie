@@ -44,7 +44,7 @@
     "heading": "O que decide ao ligar",
     "intro": "No navegador, escolha sua equipe pelo nome da organização e pela imagem ou pelas iniciais da equipe. Em <strong>Conectar um programa</strong>, confira a conta, a equipe e o endereço de retorno. Continue apenas se você tiver acabado de iniciar a conexão nesse aplicativo.",
     "items": [
-      "<strong>O que pode fazer.</strong> Se a aplicação não pedir permissões de aprovação, <strong>Todas as permissões pedidas</strong> fica marcado. Desmarque-o para escolher as permissões uma a uma, a partir de uma lista vazia. Se a aplicação também pedir permissões de aprovação, essa caixa não aparece: cada permissão é listada, com as de aprovação desmarcadas e as restantes marcadas. <strong>Marcar todas</strong> e <strong>Limpar tudo</strong> alteram todas as permissões, exceto as de aprovação. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e aprova cada pedido.",
+      "<strong>O que pode fazer.</strong> Se a aplicação não pedir permissões de aprovação, <strong>Todas as permissões pedidas</strong> fica marcada. Desmarque-a para escolher as permissões uma a uma, a partir de uma lista vazia. Se a aplicação também pedir permissões de aprovação, essa caixa não aparece: cada permissão é listada, com as de aprovação desmarcadas e as restantes marcadas. <strong>Marcar todas</strong> e <strong>Limpar tudo</strong> alteram todas as permissões, exceto as de aprovação. Publicar um documento não é uma permissão própria: a aplicação pergunta, e o pedido precisa de uma aprovação. Quem a dá é você, a não ser que tenha marcado <strong>Decidir aprovações por mim</strong>, o que deixa a aplicação aprovar pedidos por si própria, incluindo os seus.",
       "<strong>Quais equipes.</strong> Para conexões que oferecem uma escolha, comece com sua equipe atual ou selecione <strong>Todas as minhas equipes</strong>. Isso inclui equipes às quais você entrar mais tarde. O aplicativo funciona em uma equipe por vez e as regras de cada equipe se aplicam."
     ],
     "lifetime": "Uma ligação dura até a revogar, ou até a aplicação ficar 90 dias sem a usar. Cada vez que a aplicação a usa, os 90 dias recomeçam."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Ver e desligar o que ligou",
-    "body": "Abra <strong>Suas configurações › Segurança › Nessie MCP</strong> e selecione o programa para revisar suas permissões e equipes. Selecione <strong>Revogar</strong> para encerrar o acesso. Proprietários e administradores da organização podem gerenciar conexões da organização em <strong>Administração › Segurança › Nessie MCP</strong>."
+    "body": "Abra <strong>As suas definições › Segurança › Nessie MCP</strong> e selecione o programa para rever as suas permissões e equipas. Selecione <strong>Revogar</strong> e confirme para terminar o seu acesso. Os proprietários e administradores da organização podem gerir as ligações da organização em <strong>Admin › Segurança › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Se algo correr mal",

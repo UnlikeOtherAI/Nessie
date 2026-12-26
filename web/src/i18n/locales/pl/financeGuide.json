@@ -82,7 +82,8 @@
     ],
     "after": [
       "Na liście możesz otworzyć <strong>Invoice settings</strong>, otworzyć kalendarz zgodności firmy, wybrać <strong>Ustaw jako domyślne</strong> albo <strong>Archiwum</strong>. Na tym ekranie nie da się edytować zapisanej firmy. Pierwsza dodana firma przejmuje zapisy prowadzone wcześniej.",
-      "<strong>Konta</strong>, <strong>Transakcje</strong>, <strong>Rachunki</strong>, dostawcy i uzgadnianie bankowe pokazują księgi domyślnej firmy. Wybór innej firmy w przeglądzie zmienia ustawienia faktur i widoki faktur oraz zgodności, a nie księgę kasową. <strong>Ustaw jako domyślne</strong> zmienia, którą księgę kasową widzi cały zespół."
+      "Każda firma prowadzi własne księgi. Firma wybrana na przeglądzie to ta, której konta, transakcje, paragony, dostawcy, wyciągi bankowe, raporty i księgę główną widzisz i zmieniasz. Gdy zespół ma więcej niż jedną firmę, te strony nazywają ją u góry. Wybór należy tylko do ciebie i nie zmienia niczego dla innych osób.",
+      "Domyślna firma to ta, którą widzisz, dopóki nie wybierzesz innej. Wydatki pracowników, płace i wpisy przygotowane przez agenta zawsze trafiają do jej ksiąg."
     ]
   },
   "phone": {

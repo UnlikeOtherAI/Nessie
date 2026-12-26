@@ -100,7 +100,7 @@
       "<strong>Güvenlik</strong> → <strong>Nessie MCP</strong> yolunu açın.",
       "<strong>Sizin adınıza oturum açmış programlar</strong> bölümünü okuyun: her programın <strong>Aktif</strong>, <strong>Süresi doldu</strong> veya <strong>İptal edildi</strong> durumunu ve ne zaman sona ereceğini görün.",
       "Bir programa basarak neler yapabildiğini, hangi ekip ve posta kutularına erişebildiğini ve en son ne zaman kullanıldığını görün.",
-      "Erişimini sonlandırmak için <strong>İptal et</strong> düğmesine basın."
+      "Erişimini sonlandırmak için <strong>İptal et</strong>’e basın ve onaylayın."
     ],
     "after": [
       "Erişim, gösterilen tarihe kadar veya iptal edilene ya da 90 gün kullanılmayana kadar sürer.",

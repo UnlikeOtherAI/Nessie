@@ -92,7 +92,7 @@
       "Kad Nessie parāda <strong>Computer connected</strong>, izvēlieties <strong>Turpināt</strong> un izlemiet, kas vēl var to izmantot."
     ],
     "after": [
-      "Datorš, kas savienots šādi, darbojas tikai tad, kad Nessie Desktop ir palaists. Pēc lietotnes aizvēršanas un atkārtotas atvēršanas atveriet datoru sadaļā <strong>Computers</strong>, izvēlieties <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>, tad <strong>Start computer</strong>.",
+      "Dators, kas savienots šādi, darbojas tikai tad, kad Nessie Desktop ir palaists. Kad lietotni atverat vēlreiz, tā savienojas pati, ja vien nebijāt to apturējis. Ja dators joprojām ir rādīts kā bezsaistē, jūsu versija var būt vecāka: atveriet datoru sadaļā <strong>Datori</strong>, izvēlieties <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>, pēc tam <strong>Sākt datoru</strong>.",
       "Datoram, kam jābūt pieejamam pastāvīgi, vai lai atļautu programmas un vairāk mapju, instalējiet <setup>Nessie Computer</setup> un savienojiet to."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Turiet to atjaunotu",
     "text": [
       "Izmaiņas pašā Nessie nonāk lietotnē tādā pašā veidā kā pārlūkprogrammā: kad lietotne tiek pārlādēta.",
-      "Lietotnei ir arī savas versijas. Kad tā atrod jaunāku, tā jautā <strong>Update Nessie?</strong> Izvēlieties <strong>Update now</strong>, <strong>Remind me tomorrow</strong> vai <strong>Skip this version</strong>. Atjaunināšana restartē lietotni.",
-      "Jaunāko versiju varat lejupielādēt arī no <download>lejupielādes lapas</download> un instalēt pāri esošajai. Lietotne, kas instalēta no MSI faila, sevi neatjaunina."
+      "Lietotnei ir arī savas versijas, un tā tās vēl neinstalē pati. Lejupielādējiet jaunāko versiju no <download>lejupielādes lapas</download> un instalējiet to pār esošo. Savienotais dators paliek savienots.",
+      "Ja logs jautā <strong>Atjaunināt Nessie?</strong>, izvēlieties <strong>Atjaunināt tagad</strong>, <strong>Atgādināt rīt</strong> vai <strong>Izlaist šo versiju</strong>. Atjaunināšana restartē lietotni."
     ]
   },
   "deploy": {

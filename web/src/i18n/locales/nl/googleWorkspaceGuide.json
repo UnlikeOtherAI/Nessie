@@ -19,7 +19,7 @@
       "Google-aanmelding moet op je Nessie zijn ingesteld. Staat op de pagina dat Google niet beschikbaar is, vraag dan wie het beheert.",
       "Gebruik je eigen Google-account. In een Google Workspace-organisatie kan je beheerder beperken welke machtigingen je kunt verlenen.",
       "Een machtiging met <strong>Nog niet beschikbaar</strong> is nog niet ingeschakeld op je Nessie. Wie het beheert moet die inschakelen voordat iemand hem kan verlenen. Drive, Docs, Sheets en Slides staan standaard niet aan.",
-      "Je Persoonlijke assistent kan Google gebruiken zodra je een machtiging hebt verleend. Elke andere agent heeft ook zijn Google-tools nodig, ingeschakeld onder <strong>Toegang</strong> op zijn pagina."
+      "Je persoonlijke assistent kan Google gebruiken zodra je een machtiging hebt verleend. Elke andere agent heeft ook zijn Google-tools nodig, die je aanzet onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> op zijn pagina."
     ]
   },
   "connect": {

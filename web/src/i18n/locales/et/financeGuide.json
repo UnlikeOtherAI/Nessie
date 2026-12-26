@@ -82,7 +82,8 @@
     ],
     "after": [
       "Loendis saad avada <strong>Arvete seaded</strong>, avada ettevõtte vastavuskalendri, valida <strong>Määra vaikimisi</strong> või <strong>Arhiveeri</strong>. Salvestatud ettevõtet sellel ekraanil muuta ei saa. Esimene lisatud ettevõte võtab üle enne seda peetud kirjed.",
-      "<strong>Kontod</strong>, <strong>Tehingud</strong>, <strong>Kviitungid</strong>, tarnijad ja pangavõrdlus näitavad vaikimisi ettevõtte raamatuid. Teise ettevõtte valimine ülevaates muudab arvete seadeid ning arvete ja vastavuse vaateid, mitte kassaraamatut. <strong>Määra vaikimisi</strong> muudab, millist kassaraamatut kogu meeskond näeb."
+      "Iga ettevõte peab oma raamatuid. Ettevõte, mille valid ülevaatel, on see, mille kontosid, tehinguid, kviitungeid, tarnijaid, pangaväljavõtteid, aruandeid ja pearaamatut sa näed ja muudad. Kui meeskonnal on rohkem kui üks ettevõte, nimetavad need lehed seda ülaosas. Valik on ainult sinu oma ega muuda midagi teistele inimestele.",
+      "Vaikimisi ettevõte on see, mida näed, kuni valid teise. Personalikulud, palk ja agendi ettevalmistatud kanded lähevad alati selle raamatutesse."
     ]
   },
   "phone": {

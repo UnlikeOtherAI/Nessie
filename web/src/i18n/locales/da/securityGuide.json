@@ -100,7 +100,7 @@
       "Åbn <strong>Sikkerhed</strong> → <strong>Nessie MCP</strong>.",
       "Læs <strong>Programmer logget ind som dig</strong>: hvert program, om det er <strong>Aktiv</strong>, <strong>Udløbet</strong> eller <strong>Tilbagekaldt</strong>, og hvornår det udløber.",
       "Tryk på et program for at se, hvad det kan gøre, hvilke teams og postkasser det kan nå, og hvornår det sidst blev brugt.",
-      "For at afslutte dets adgang, tryk på <strong>Tilbagekald</strong>."
+      "For at afslutte dens adgang trykker du på <strong>Tilbagekald</strong> og bekræfter."
     ],
     "after": [
       "Adgangen gælder til den viste dato, eller indtil den tilbagekaldes, eller til den har været ubrugt i 90 dage.",

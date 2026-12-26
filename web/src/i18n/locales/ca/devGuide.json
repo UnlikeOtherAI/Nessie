@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev a les aplicacions per a telèfon",
-    "intro": "A les aplicacions del telèfon, obre <strong>Més</strong> i tria <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, i després els tickets que et necessiten i els tickets en curs), i pots estirar cap avall a qualsevol pantalla per tornar-lo a llegir.",
+    "intro": "Les aplicacions per a iPhone, iPad i Android encara no són disponibles: només les tenen les persones a qui s'ha donat una versió de prova. Dins d'elles, obre <strong>Més</strong> i tria <strong>Dev</strong>. S'obre al seu menú (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, després els tiquets que et necessiten i els tiquets en curs), i pots estirar cap avall a qualsevol pantalla per tornar-lo a llegir.",
     "items": [
       "<strong>Work</strong>: canvia entre <strong>In progress</strong> i <strong>Done</strong> i obre un tiquet.",
       "Un tiquet: llegeix-ne l’etapa, les sessions de programació i <strong>What happened</strong>, i tria la plataforma o la màquina a <strong>Where it runs</strong>. Quan una sessió t’espera, prem <strong>Answer in T3 Code</strong>.",

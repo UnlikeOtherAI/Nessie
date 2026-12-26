@@ -82,7 +82,8 @@
     ],
     "after": [
       "Na popisu možete otvoriti <strong>Postavke fakture</strong>, otvoriti kalendar usklađenosti poslovanja, odabrati <strong>Postavi kao zadano</strong> ili <strong>Arhiviraj</strong>. Na ovom zaslonu nema načina za uređivanje spremljenog poslovnog subjekta. Prvi poslovni subjekt koji dodate preuzima zapise vođene prije njega.",
-      "<strong>Računi</strong>, <strong>Transakcije</strong>, <strong>Potvrde</strong>, dobavljači i usklađivanje banke prikazuju knjige zadanog poslovnog subjekta. Odabir drugog poslovnog subjekta na pregledu mijenja postavke fakture te prikaze faktura i usklađenosti, ne blagajničku knjigu. <strong>Postavi kao zadano</strong> mijenja koju blagajničku knjigu cijeli tim vidi."
+      "Svaka poslovna jedinica vodi vlastite knjige. Poslovna jedinica koju odaberete u pregledu je ona čije račune, transakcije, račune za primitke, dobavljače, izvode banke, izvještaje i glavnu knjigu vi vidite i mijenjate. Kad tim ima više poslovnih jedinica, te stranice je navode na vrhu. Izbor je samo vaš i ne mijenja ništa za druge osobe.",
+      "Zadana poslovna jedinica je ona koju vidite dok ne odaberete drugu. Troškovi zaposlenika, plaće i unosi koje priprema agent uvijek idu u njezine knjige."
     ]
   },
   "phone": {

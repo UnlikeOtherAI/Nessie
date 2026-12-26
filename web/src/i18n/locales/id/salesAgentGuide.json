@@ -127,7 +127,7 @@
       "Buka <strong>Admin</strong> › <strong>Klien</strong> dan saluran email atau nomor telepon tempat pesan akan dikirim.",
       "Di bawah <strong>Agen</strong>, tekan <strong>Pilih agen</strong> dan pilih agen itu. Pada saluran email, pilih <strong>Atas permintaan</strong>: “Membaca dan menyusun konsep saat diminta. Tinjau emailnya dan tekan Kirim sendiri.” Pada saluran lain, peran yang sama disebut <strong>Membantu saat diminta</strong>.",
       "Tekan <strong>Tambah agen</strong>. Pertahankan agen mana pun yang sudah menjawab saluran itu; yang ini hanya membantu saat diminta.",
-      "Di tab <strong>Akses</strong> agen, cari alat dengan kata <strong>client</strong> dan periksa bahwa <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong>, dan <strong>Rewrite Client Messages</strong> aktif."
+      "Di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> agen, cari alat untuk <strong>client</strong> dan pastikan <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> dan <strong>Rewrite Client Messages</strong> aktif."
     ],
     "after": [
       "Alat dan saluran adalah dua langkah yang terpisah. Dengan alatnya aktif tetapi agen tidak berada di saluran, ia tidak punya tempat untuk menyiapkan pesan.",

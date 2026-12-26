@@ -40,7 +40,7 @@
         "Valitse <strong>Avaa spreadsheetinä</strong>. Nessie lukee tiedoston ja avaa uuden spreadsheetin samaan kansioon."
       ],
       "after": [
-        "Alkuperäinen tiedosto pysyy paikallaan muuttumattomana. Tämä eroaa tiedoston tuomisesta tietokoneeltasi, joka luo spreadsheetin heti. Valitaksesi tiedoston yhteen kansioon napsauta kansion tyhjää kohtaa hiiren oikealla painikkeella ja valitse <strong>Tiedostosta .xlsx, .csv tai .tsv</strong>.",
+        "Alkuperäinen tiedosto pysyy paikallaan muuttumattomana. Tämä eroaa tiedoston tuomisesta tietokoneeltasi: se luo heti taulukkolaskennan. Valitse tiedosto yhdelle kansiolle napsauttamalla kansion tyhjää kohtaa hiiren kakkospainikkeella ja valitsemalla <strong>Tuo taulukkolaskenta…</strong>.",
         "Sinulla on oltava oikeus muokata kansiota. Vanhan .xls-tiedoston valinta on harmaana: tallenna se .xlsx-muodossa ja lataa se."
       ]
     },

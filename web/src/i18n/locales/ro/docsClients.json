@@ -357,7 +357,7 @@
   "phones": {
     "title": "Folosiți Clienții în aplicațiile de telefon",
     "items": [
-      "Pe iPhone, iPad și Android, Clienții se deschid ca ecrane native, inclusiv Tabloul de bord, Mesajele primite, Cutia de ieșire, contactele, companiile, buletinele informative, formularele de contact, Outreach, e-mailul și calendarul.",
+      "Aplicațiile pentru iPhone, iPad și Android nu sunt încă disponibile: doar persoanele cărora li s-a dat o versiune de test le au. În ele, Clients se deschide ca ecrane native, inclusiv Tablou de bord, Mesaje primite, Outbox, persoane de contact, afaceri, buletine informative, formulare de contact, comunicare în masă, e-mail și calendar.",
       "Atingeți cele trei puncte de lângă o căsuță de e-mail din meniul Clienți ca să deschideți setările ei."
     ]
   }

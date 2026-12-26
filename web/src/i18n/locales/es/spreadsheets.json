@@ -40,7 +40,7 @@
         "Elige <strong>Abrir como spreadsheet</strong>. Nessie lee el archivo y abre un nuevo spreadsheet en la misma carpeta."
       ],
       "after": [
-        "El archivo original se queda donde estaba, sin cambios. Esto es distinto de traer un archivo desde tu ordenador: eso crea un spreadsheet al momento. Para elegir un archivo para una carpeta, haz clic derecho en una zona vacía de la carpeta y elige <strong>Desde un archivo .xlsx, .csv o .tsv</strong>.",
+        "El archivo original se queda donde está, sin cambios. Esto es distinto de traer un archivo desde tu ordenador: eso crea una spreadsheet en el acto. Para elegir un archivo para una carpeta, haz clic derecho en una zona vacía de la carpeta y elige <strong>Importar spreadsheet…</strong>.",
         "Necesitas poder editar la carpeta. Un archivo .xls antiguo tiene la opción desactivada: guárdalo como .xlsx y sube ese."
       ]
     },

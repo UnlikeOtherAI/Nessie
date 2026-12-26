@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Alegeți <strong>Proiect nou</strong>. Fereastra pentru proiectul nou se deschide la <strong>Unde este codul?</strong>",
-      "Lăsați selectat <strong>Alt server Git</strong>. Funcționează cu orice depozit la care puteți ajunge cu o adresă și un token, inclusiv depozite de pe GitHub și GitLab. Alegerile GitHub și GitLab spun că nu este conectat niciun cont.",
+      "Alegeți unde se află depozitul: <strong>GitHub</strong>, <strong>GitLab</strong> sau <strong>Alt server Git</strong>. Toate trei se completează la fel, cu o adresă și un token.",
       "Introduceți <strong>Adresa depozitului</strong> (adresa de la care ați face clonarea), un <strong>Token de acces doar pentru citire</strong> care poate citi exact acel depozit și <strong>Ramura</strong>. Alegeți <strong>Continuă</strong>.",
       "Bifați afirmația că organizația dvs. deține depozitul sau are permisiunea scrisă a proprietarului lui de a-l testa. Numele dvs. verificat și data se înregistrează împreună cu ea. Alegeți <strong>Continuă</strong>.",
       "Dați proiectului un <strong>Nume al proiectului</strong>, adăugați <strong>Persoanele care pot deschide</strong> și alegeți <strong>Creați project</strong>.",
       "Alegeți <strong>Deschideți proiectul</strong>."
     ],
     "after": [
-      "Crearea proiectului încearcă și să pornească prima lui revizuire. Dacă proiectul spune încă <strong>Nerevizuit încă</strong>, alegeți <strong>Porniți o revizuire</strong>."
+      "Crearea proiectului pornește și prima revizuire. Dacă ultimul pas spune că revizuirea nu a putut porni, deschideți proiectul și alegeți <strong>Pornește o revizuire</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Citiți constatările",
     "steps": [
       "Deschideți proiectul și alegeți <strong>Constatări</strong>. Fiecare rând are o gravitate, constatarea, cât de sigur este DeepTest și tichetul ei.",
-      "Alegeți o constatare. Pagina începe cu ce este greșit, apoi <strong>Unde</strong>, <strong>Găsit</strong> și <strong>Regula încălcată</strong>.",
+      "Alegeți o constatare. Pagina începe cu ce este greșit, apoi <strong>Unde</strong>, <strong>Remediați până la</strong>, <strong>Găsit la</strong> și <strong>Regulă încălcată</strong>.",
       "Citiți <strong>Ce a găsit DeepTest</strong> și <strong>Dovada</strong>, codul pe care se bazează constatarea. Spune dacă acel cod se potrivește cu commit-ul revizuit sau dacă nu a putut fi comparat cu el.",
       "Citiți <strong>De ce contează</strong> și <strong>Cum se remediază</strong>.",
       "Verificați <strong>A doua părere</strong>. Constatările sub nivelul Ridicat nu sunt trimise unui al doilea revizor."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Critică",
-        "meaning": "Oricine o poate folosi acum ca să ajungă la date sau bani."
+        "meaning": "Oricine o poate folosi acum pentru a ajunge la date sau bani. Remediați în 48 de ore."
       },
       {
         "term": "Ridicată",
-        "meaning": "O slăbiciune serioasă, care necesită un anumit acces sau o anumită pricepere ca să fie folosită."
+        "meaning": "O slăbiciune serioasă, care necesită un anumit acces sau pricepere ca să fie folosită. Remediați în 7 zile."
       },
       {
         "term": "Medie",
-        "meaning": "Daune limitate sau greu de ajuns la ea."
+        "meaning": "Daune limitate sau greu de atins. Remediați în 30 de zile."
       },
       {
         "term": "Scăzută",
-        "meaning": "Slăbește o protecție fără să deschidă o cale de intrare."
+        "meaning": "Slăbește o protecție fără a deschide o cale de intrare. Remediați în următorul trimestru."
       },
       {
         "term": "Confirmată",
@@ -110,7 +110,7 @@
       "Mai târziu, alegeți <strong>Deschideți tichetul</strong> la aceeași constatare ca să vă întoarceți la ea."
     ],
     "after": [
-      "Coloana tichetului arată <strong>De făcut</strong>, <strong>În lucru</strong> sau <strong>Rezolvat, nerevizuit</strong>."
+      "Coloana de tichete arată <strong>Niciun tichet încă</strong> până atunci, iar după aceea <strong>De făcut</strong>, <strong>În lucru</strong> sau <strong>Remediat, nerevizuit</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Necesită atenția dvs.",
-        "meaning": "Revizuirea s-a oprit și are nevoie de ceva de la dvs., de exemplu de acces nou la depozit."
+        "meaning": "Revizuirea s-a oprit înainte de final sau cineva a pus-o pe pauză în DeepTest. Nu continuă singură. Alegeți Revizuiește din nou ca să porniți una nouă."
       },
       {
         "term": "Oprită",

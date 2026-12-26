@@ -44,7 +44,7 @@
     "heading": "Ce que vous décidez lors de la connexion",
     "intro": "Dans le navigateur, choisissez votre équipe en vous aidant du nom de l’organisation et de l’image ou des initiales de l’équipe. Sur <strong>Connecter un programme</strong>, vérifiez le compte, l’équipe et l’adresse de retour. Continuez uniquement si vous avez juste commencé la connexion dans cette application.",
     "items": [
-      "<strong>Ce qu’elle peut faire.</strong> Si l’application ne demande aucune autorisation d’approbation, <strong>Toutes les autorisations demandées</strong> est coché. Décochez-le pour choisir les autorisations une à une, à partir d’une liste vide. Si l’application demande aussi des autorisations d’approbation, cette case n’apparaît pas : chaque autorisation est listée, les autorisations d’approbation décochées et les autres cochées. <strong>Tout cocher</strong> et <strong>Tout effacer</strong> modifient toutes les autorisations sauf celles d’approbation. La publication d’un document n’est jamais une autorisation : l’application peut seulement demander, et vous approuvez chaque demande.",
+      "<strong>Ce qu’elle peut faire.</strong> Si l’application ne demande aucune autorisation d’approbation, la case <strong>Toutes les autorisations demandées</strong> est cochée. Décochez-la pour choisir les autorisations une à une, à partir d’une liste vide. Si l’application demande aussi des autorisations d’approbation, cette case n’apparaît pas : chaque autorisation est listée, les autorisations d’approbation étant décochées et les autres cochées. <strong>Tout cocher</strong> et <strong>Tout effacer</strong> modifient toutes les autorisations sauf celles d’approbation. Publier un document n’est pas une autorisation à part entière : l’application le demande, et la demande doit être approuvée. Vous l’approuvez, sauf si vous avez coché <strong>Traiter des demandes en votre nom</strong>, ce qui permet à l’application d’approuver elle-même les demandes, y compris les siennes.",
       "<strong>Quelles équipes.</strong> Pour les connexions qui offrent un choix, commencez avec votre équipe actuelle ou sélectionnez <strong>Toutes mes équipes</strong>. Cela inclut les équipes auxquelles vous rejoignez plus tard. L’application fonctionne dans une équipe à la fois et les règles de chaque équipe s’appliquent."
     ],
     "lifetime": "Une connexion reste valable jusqu’à ce que vous la révoquiez, ou jusqu’à ce que l’application ne l’utilise pas pendant 90 jours. Chaque utilisation par l’application relance le décompte de 90 jours."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Voir et déconnecter ce que vous avez connecté",
-    "body": "Ouvrez <strong>Votre paramètres › Sécurité › Nessie MCP</strong> et sélectionnez le programme pour examiner ses permissions et équipes. Sélectionnez <strong>Révoquer</strong> pour mettre fin à son accès. Les propriétaires et administrateurs d’organisation peuvent gérer les connexions d’organisation dans <strong>Admin › Sécurité › Nessie MCP</strong>."
+    "body": "Ouvrez <strong>Vos paramètres › Sécurité › Nessie MCP</strong> et sélectionnez le programme pour examiner ses autorisations et ses équipes. Sélectionnez <strong>Révoquer</strong> et confirmez pour mettre fin à son accès. Les propriétaires et les administrateurs de l’organisation peuvent gérer les connexions de l’organisation dans <strong>Admin › Sécurité › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "En cas de problème",

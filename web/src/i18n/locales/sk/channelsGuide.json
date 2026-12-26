@@ -140,7 +140,7 @@
       "Napíšte oznámenie, zaškrtnite <strong>Vyžaduje potvrdenie</strong> a odošlite ho."
     ],
     "items": [
-      "<strong>Povinné oznámenia správcov</strong> pošlú upozornenie pri každej správcovskej správe každej aktívnej osobe v tíme alebo organizácii kanála. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
+      "<strong>Povinné oznámenia správcov</strong> pošlú upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
       "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie.",
       "Autor a ďalší správcovia oznámení stlačia <strong>Zobraziť potvrdenia</strong>, aby videli, kto oznámenie potvrdil, kto ho videl bez potvrdenia a kto ho ešte nevidel.",
       "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Mať kanál po ruke",
     "steps": [
-      "Otvorte kanál a v hlavičke stlačte <strong>Pridať medzi obľúbené</strong>. Presunie sa do časti <strong>S hviezdičkou</strong> v ponuke.",
-      "Ak ho chcete znovu odstrániť, stlačte <strong>Odstrániť z obľúbených</strong>."
+      "Otvorte kanál a v hlavičke stlačte <strong>Pridať medzi S hviezdičkou</strong>. Kanál sa presunie do <strong>S hviezdičkou</strong> v ponuke.",
+      "Ak ho chcete odstrániť, stlačte <strong>Odstrániť zo S hviezdičky</strong>."
     ],
     "after": [
       "Hviezdičky patria vám a tímu, v ktorom ste."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Dobré vedieť",
     "items": [
-      "Webová aplikácia nemá tlačidlo, ktorým by ste sa sami odhlásili z kanála. Požiadajte člena alebo vlastníka či správcu organizácie, aby vás odstránil. Aplikácie pre iPhone a Android ponúkajú <strong>Opustiť kanál</strong>.",
+      "Ak chcete na webe opustiť kanál, stlačte v jeho hlavičke <strong>Podrobnosti</strong> a potom <strong>Opustiť kanál</strong> na spodku sekcie <strong>Všeobecné</strong>. Aplikácie pre iPhone a Android ponúkajú tiež <strong>Opustiť kanál</strong>. Ak sa chcete do chráneného kanála znovu pripojiť, požiadajte o prístup.",
       "Kanály len na čítanie to uvádzajú nad poľom správy. Pripojenie k nim neumožní členovi písať v nich.",
       "Ak chcete zavolať ľuďom v konverzácii, pozri <calls>hovory</calls>.",
       "Ak chcete vybrať, ako sa dozviete o správach, pozri <notifications>predvoľby upozornení</notifications>."

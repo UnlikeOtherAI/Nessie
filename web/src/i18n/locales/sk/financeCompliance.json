@@ -46,7 +46,7 @@
       "Keď je podanie urobené, zvoľte <strong>Označiť ako odoslané</strong>."
     ],
     "after": [
-      "Upravený termín ukazuje svoj nový dátum aj zákonný dátum. <strong>Označiť ako odoslané</strong> to zaznamená iba v Nessie, zastaví jeho pripomienky a na tejto stránke sa to nedá vrátiť späť. Ak chcete podanie samotné uchovať ako dôkaz, pripojte ho z úlohy na stránke konca mesiaca: pozrite si <ledger>Hlavná kniha, reporty a koniec mesiaca</ledger>."
+      "Upravený termín zobrazuje aj nový dátum, aj zákonný dátum. <strong>Označiť ako odoslané</strong> to iba zaznamená v Nessie a zastaví pripomienky. Ak ste to zvolili omylom, <strong>Označiť ako neodoslané</strong> termín znovu otvorí aj s pripomienkami. Ak chcete podanie uchovať ako dôkaz, prepojte ho z tiketu na stránke ku koncu mesiaca: pozrite <ledger>Hlavná kniha, výkazy a uzávierka mesiaca</ledger>."
     ]
   },
   "reminders": {

@@ -77,7 +77,7 @@
       "steps": [
         "Abra os Documentos e escolha <strong>Novo</strong> → <strong>Espaço…</strong>, ou carregue em <strong>+</strong> ao lado de <strong>Espaços</strong> na árvore.",
         "Dê-lhe um <strong>Nome</strong>.",
-        "Escolha a sua <strong>Visibilidade</strong>. <strong>Organização</strong> abre-o a toda a gente da equipa, e <strong>Projeto</strong> a toda a gente de um projeto. Os espaços <strong>Privado</strong>, <strong>Equipa</strong> e <strong>Canal</strong> ficam abertos apenas às pessoas e aos agentes que acrescentar.",
+        "Escolha a sua <strong>Visibilidade</strong>. <strong>Organização</strong> abre-o a toda a equipa, e <strong>Projeto</strong> a todos num projeto. Os espaços <strong>Privado</strong> e <strong>Canal</strong> ficam abertos apenas a si e às pessoas e agentes que adicionar. Um espaço de <strong>Equipa</strong> abre-se também aos agentes que trabalham nos canais da equipa.",
         "Marque os <strong>Agentes</strong> que devem poder ler e escrever nele.",
         "Carregue em <strong>Criar espaço</strong>."
       ]
@@ -533,7 +533,7 @@
         "Um agente pode rever os documentos de um projeto sempre que alguém os guarda — verificar um contrato, atualizar um resumo ou dizer a um canal o que mudou."
       ],
       "steps": [
-        "Nos Docs de um projeto, ou num espaço que toda a organização pode ver, clique com o botão direito numa pasta, documento ou ficheiro e escolha <strong>Avisar um agente quando isto mudar…</strong>.",
+        "Num Docs de um projeto, ou num espaço que toda a equipa pode ver, clique com o botão direito numa pasta, documento ou ficheiro e escolha <strong>Avisar um agente quando isto mudar…</strong>.",
         "Escolha o agente e o canal onde ele informa.",
         "Escolha o que o acorda: documentos, ficheiros ou ambos, em <strong>Cada guardar</strong> ou apenas em <strong>Uma publicação</strong>.",
         "Defina a <strong>Janela de silêncio</strong>: quanto tempo o agente espera após o primeiro guardar, para que uma rajada de edições se torne uma só revisão.",

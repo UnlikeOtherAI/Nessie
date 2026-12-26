@@ -82,7 +82,8 @@
     ],
     "after": [
       "En la lista puedes abrir la <strong>Configuración de facturas</strong>, abrir el calendario de cumplimiento del negocio, o elegir <strong>Hacer predeterminada</strong> o <strong>Archivar</strong>. No hay forma de editar un negocio guardado en esta pantalla. El primer negocio que añades asume los registros que había antes.",
-      "<strong>Cuentas</strong>, <strong>Transacciones</strong>, <strong>Recibos</strong>, proveedores y conciliación bancaria muestran los libros del negocio predeterminado. Elegir otro negocio en el resumen cambia la configuración de facturas y las vistas de facturas y cumplimiento, no el libro de caja. <strong>Hacer predeterminada</strong> cambia qué libro de caja ve todo el equipo."
+      "Cada negocio lleva sus propios libros. El negocio que eliges en la vista general es aquel cuyas cuentas, transacciones, recibos, proveedores, extractos bancarios, informes y libro mayor ves y cambias. Cuando el equipo tiene más de un negocio, esas páginas lo indican en la parte superior. La elección es solo tuya y no cambia nada para otras personas.",
+      "El negocio predeterminado es el que ves hasta que eliges otro. Los gastos del personal, la nómina y los asientos preparados por un agente siempre van a sus libros."
     ]
   },
   "phone": {

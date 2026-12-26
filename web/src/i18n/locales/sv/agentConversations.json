@@ -12,7 +12,7 @@
       "Kopiera länken i meddelandets meny för att öppna det i rätt team och konversation, eller markera det som oläst för dig själv.",
       "Öppna <strong>Inkorg</strong> högst upp i <strong>Kanaler</strong> för att se olästa per projekt, <strong>Direkta</strong> och <strong>Delade</strong>. Tryck på ett meddelande för att öppna det i konversationen. Bara kanaler du är med i räknas. Varje gång du går med i en kanal börjar räknaren på noll.",
       "Under <strong>Kanaler</strong> visar varje hopfällt avsnitt det totala antalet olästa objekt i avsnittet.",
-      "I telefonappen öppnar du <strong>Kanaler</strong> och trycker på den flytande <strong>+</strong>-knappen ovanför de nedre flikarna. Välj <strong>Meddelande</strong> eller <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> och <strong>Ärende</strong> visas om du får skapa dem.",
+      "I telefonappar öppnar du <strong>Kanaler</strong> och trycker på den flytande <strong>+</strong>-knappen ovanför de nedre flikarna. Välj <strong>Meddelande</strong> eller <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Webbplats</strong>, <strong>Agent</strong> och <strong>Ärende</strong> visas om du får skapa dem.",
       "Tryck på <strong>Mer</strong> i det nedre navigeringsfältet i mobilappen. Plusknappen är dold medan menyn är öppen.",
       "<strong>Din personliga assistent</strong> i den vänstra menyn är din egen assistents konversation. Be din assistent hitta någon i teamets aktuella medlemslista.",
       "Varje agent du pratar med har sina konversationer under sitt namn i menyn. <strong>Ny konversation</strong> startar en till.",
@@ -20,7 +20,7 @@
       "På agentens sida, <strong>Öppna konversation</strong>.",
       "I en kanal skriver du <strong>@</strong> och agentens namn.",
       "Om du vill ringa en agent öppnar du samtalet med agenten i det valda teamet och använder samtalsknappen. Du behöver rätt att skriva i samtalet för att kunna spara utskriften där.",
-      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet.",
+      "<strong>Stjärnmärkt</strong> visar personerna, agenterna och rummen du kan nå i det valda teamet.",
       "Öppna menyn bredvid projektnamnet i kanallistan och välj projektinställningar."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Öppna en offentlig kanal och välj att gå med. Hitta en privat kanal via sökningen och begär åtkomst. Alla kanalmedlemmar kan bevilja åtkomst. I samtalet står det vem som begärde åtkomst och vem som beviljade den.",
+    "access": "Öppna en offentlig kanal och välj Gå med. För en skyddad kanal söker du efter den och väljer Begär åtkomst. Vilken kanalmedlem som helst kan ge åtkomst. Konversationen noterar vem som bad om åtkomst och vem som gav den.",
     "title": "Agenter i en kanal",
     "items": [
       "Om en kanal ser tom ut öppnar du <strong>Olästa meddelanden</strong> i kanalen för att hitta konversationer med olästa meddelanden.",
@@ -98,7 +98,7 @@
       "E-post som den skriver där skickas först när en person har godkänt den.",
       "Den använder inte teamets webbläsare därifrån.",
       "En engångspåminnelse som den lägger in där kommer tillbaka till den konversationen. Ett schema som upprepas får en egen konversation under <strong>Pågående</strong>.",
-      "I en privat kanal eller gruppkonversation arbetar agenten på samma sätt för den som frågar: den använder det personen kan läsa, även det andra har skrivit där. Research är undantaget: den utgår bara från det personen som frågar själv har skrivit."
+      "I en skyddad kanal eller gruppkonversation arbetar agenten på samma sätt för den som frågar: den använder det personen kan läsa, även det andra har skrivit där. Research är undantaget: den utgår bara från det som personen som frågar själv har skrivit."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Vissa kort erbjuder mer än ett svar. Agent Designers förslag har till exempel <strong>Acceptera</strong>, <strong>Redigera</strong> och <strong>Neka</strong>.",
       "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
       "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
-      "I Nessie finns ingen separat lista över godkännanden. De finns i konversationen de kom från. Kortet för ett e-postmeddelande från agentens egen adress stängs när du svarat, och granskningsloggen sparar beslutet. Ett program du anslutit kan lista och besluta om de som väntar på dig, om du tillåtit det. Se <connect>Anslut en app</connect>.",
+      "I Nessie finns ingen separat lista över godkännanden. De finns i konversationen de kom från. När du har svarat finns kortet kvar och visar vad som beslutades. På webben visar ett e-postkort också vem som beslutade och när. Granskningsloggen sparar beslutet också. Ett program du har anslutit kan lista och besluta om de som väntar på dig, om du har gett tillåtelse; se <connect>Anslut en app</connect>.",
       "Svara på ett godkännande- eller behörighetskort med knapparna på själva kortet. Om ett kort ber dig logga in hos en leverantör gör du det från kortet.",
       "Du kan öppna sidan eller uppgiftslistan från publiceringskortet även efter att du har fattat ditt beslut."
     ],

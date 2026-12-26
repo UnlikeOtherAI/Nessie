@@ -24,7 +24,7 @@
     "steps": [
       "Ag barr leathanach an ghníomhaire, brúigh <strong>Oscail comhrá</strong>. Seol seo, ag cur do sheoladh féin in ionad [your address]: “Seol ríomhphost chuig [your address] leis an ábhar Do ord cátaráth. Abair go seachadfaimid 20 lón Dé hAoine ag 12:00, agus sínigh é ón gcaife.”",
       "Fan leis an gcárta dar teideal <strong>Ríomhphost le seoladh</strong>. Léigh cé chuige a théann sé, an t-ábhar agus an teachtaireacht. Níl aon rud seolta fós.",
-      "Brúigh <strong>Seol ríomhphost</strong>. Dúnann an cárta, leanann Menu writer ar aghaidh agus téann an ríomhphost chuig do sheoladh."
+      "Brúigh <strong>Seol ríomhphost</strong>. Athraíonn an cárta go <strong>Gníomh ceadaithe</strong>, leanann Menu writer ar aghaidh agus seoltar an ríomhphost chuig do sheoladh."
     ],
     "after": [
       "Imíonn cárta nach bhfreagraíonn duine ar bith tar éis 30 nóiméad, agus ní sheoltar aon rud."
@@ -34,13 +34,13 @@
     "title": "3. Diúltaigh do cheann amháin",
     "steps": [
       "Sa chomhrá céanna, seol: “Seol ríomhphost arís chuig an seoladh céanna chun a rá go bhfuil seachadadh saor in aisce as seo amach.” Tagann cárta nua <strong>Ríomhphost le seoladh</strong> chun cinn.",
-      "Brúigh <strong>Cealaigh</strong>. Dúnann an cárta agus ní sheoltar an ríomhphost. Chun teachtaireacht eile a fháil, inis do Menu writer cad is gá a athrú."
+      "Brúigh <strong>Cealaigh</strong>. Athraíonn an cárta go <strong>Diúltaithe</strong> agus ní sheoltar an ríomhphost. Chun teachtaireacht eile a fháil, abair le Menu writer cad is gá a athrú."
     ]
   },
   "history": {
     "title": "4. Faigh do chinntí",
     "text": [
-      "Ní fhanann an cárta sa chomhrá tar éis duit freagra a thabhairt air. Coinníonn an loga iniúchta an taifead."
+      "Fanann an cárta sa chomhrá agus deir sé cad a cinneadh. Ar an ngréasán deir sé freisin cé a chinn agus cathain. Coimeádann an logchóras iniúchta an taifead iomlán."
     ],
     "steps": [
       "Oscail <strong>Admin</strong>, ansin <strong>Slándáil</strong>, ansin <strong>Loga iniúchta</strong>. Ní mór duit a bheith ina úinéir nó ina riarthóir eagraíochta chuige seo.",

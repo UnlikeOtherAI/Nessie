@@ -462,7 +462,7 @@
       "title": "Gestisci l’accesso automatico",
       "items": [
         "Disattiva <strong>Aggiungi persone automaticamente</strong> per sospendere tutti i domini in una volta. Conferma con <strong>Sospendi aggiunte</strong>.",
-        "Un dominio mostra <strong>In attesa del DNS</strong>, <strong>Verificato — non ancora attivo</strong>, <strong>Attivo</strong>, <strong>In pausa</strong> o <strong>Rilasciato</strong>. I fornitori di posta personale non si possono usare, e ogni sottodominio viene verificato separatamente.",
+        "Un dominio mostra <strong>In attesa del DNS</strong>, <strong>Verificato, non ancora attivo</strong>, <strong>Attivi</strong>, <strong>In pausa</strong> o <strong>Rilasciato</strong>. Non si possono usare i provider di posta personali, e ogni sottodominio viene verificato separatamente.",
         "Se un record DNS non funziona più, premi <strong>Emetti un nuovo record</strong>.",
         "Premi <strong>Aggiungi le persone già presenti</strong> per aggiungere le persone corrispondenti che sono entrate prima. L’esecuzione mostra quante sono state controllate, abbinate, aggiunte, quante avevano già accesso o quante non sono riuscite. <strong>Interrompi aggiunte</strong> la termina e <strong>Esegui di nuovo</strong> la ripete.",
         "Se il tuo fornitore di accesso non accetta più l’amministratore che ha configurato un dominio, premi <strong>Autorizza di nuovo</strong> seguito dal nome del team.",

@@ -19,7 +19,7 @@
       "Google sign-in has to be set up on your Nessie. If the page says Google is not available, ask whoever runs it.",
       "Use your own Google account. In a Google Workspace organization, your administrator may limit which permissions you can grant.",
       "A permission marked <strong>Not available yet</strong> has not been enabled on your Nessie. Whoever runs it has to enable it before anyone can grant it. Drive, Docs, Sheets, and Slides are not enabled by default.",
-      "Your Personal Assistant can use Google as soon as you have granted a permission. Any other agent also needs its Google tools switched on, under <strong>Access</strong> on its page."
+      "Your Personal Assistant can use Google as soon as you have granted a permission. Any other agent also needs its Google tools switched on, under <strong>Advanced</strong> → <strong>Access</strong> on its page."
     ]
   },
   "connect": {

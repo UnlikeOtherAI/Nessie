@@ -69,7 +69,7 @@
       "Omple el <strong>Nom</strong>, <strong>Per a què serveix</strong> i <strong>Escrita primer en</strong>, i després prem <strong>Crea la plantilla</strong>.",
       "Escriu el text per a cada canal. Un SMS pot tenir fins a 1.600 caràcters; un correu té un assumpte i un missatge.",
       "Prem <strong>Afegeix una llengua</strong>, o fes servir <strong>Tradueix…</strong> a la primera llengua, per afegir les altres.",
-      "Un text de WhatsApp té <strong>Envia per aprovar</strong> al seu menú. No funciona amb un número de WhatsApp connectat sota <channels>Canals de clients</channels>."
+      "Un text de WhatsApp serveix per a les respostes. Un número de WhatsApp connectat a <channels>Canals de clients</channels> no pot enviar plantilles per a aprovació."
     ],
     "after": [
       "Una plantilla també es pot posar en una resposta de la safata d'entrada amb <strong>Insereix una plantilla</strong>."

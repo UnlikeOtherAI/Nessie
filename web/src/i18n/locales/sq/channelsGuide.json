@@ -140,7 +140,7 @@
       "Shkruaj njoftimin, shëno <strong>Kërkon konfirmim</strong> dhe dërgoje."
     ],
     "items": [
-      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një njoftim për çdo postim të administratorit te çdo person aktiv në ekipin ose organizatën e kanalit. Heshtja e kanalit nuk i fik këto, dhe kanali duhet të mbetet publik.",
+      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një alarm për çdo postim të administratorit te çdo person aktiv i ekipit të kanalit, përveç mysafirëve. Heshtja e kanalit nuk i fik ato, dhe kanali duhet të mbetet publik.",
       "Lexuesit shtypin <strong>Konfirmo leximin</strong>. Përgjigjet janë të fikura te një njoftim që kërkon konfirmim.",
       "Autori dhe administratorët e tjerë të njoftimeve shtypin <strong>Shiko konfirmimet</strong> për të parë kush e ka konfirmuar, kush e ka parë pa e konfirmuar dhe kush nuk e ka parë.",
       "Administratori që e ka postuar mund të shtypë <strong>Kujto të pakonfirmuarit</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Mbaje një kanal afër",
     "steps": [
-      "Hap kanalin dhe shtyp <strong>Shto të preferuarin</strong> në krye. Ai kalon te <strong>Me yll</strong> në menu.",
-      "Për ta hequr përsëri, shtyp <strong>Hiq nga të preferuarit</strong>."
+      "Hapni kanalin dhe shtypni <strong>Shto te Me yll</strong> në krye. Ai kalon te <strong>Me yll</strong> në menu.",
+      "Për ta hequr përsëri, shtypni <strong>Hiq nga Me yll</strong>."
     ],
     "after": [
       "Yjet i takojnë ty dhe ekipit ku je."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Dobi për të ditur",
     "items": [
-      "Aplikacioni në web nuk ka buton për të lënë vetë një kanal. Kërko një anëtar ose një pronar ose administrator të organizatës të të heqë. Aplikacionet për iPhone dhe Android ofrojnë <strong>Lëri kanalin</strong>.",
+      "Për të lënë një kanal në web, shtypni <strong>Detajet</strong> në krye, pastaj <strong>Lëri kanalin</strong> në fund të <strong>Të përgjithshme</strong>. Aplikacionet për iPhone dhe Android e ofrojnë gjithashtu <strong>Lëri kanalin</strong>. Për t'u rikthyer në një kanal të mbrojtur, kërkoni qasje.",
       "Kanalet vetëm për lexim e thonë këtë mbi kutinë e mesazhit. Bashkimi me një kanal të tillë nuk i lejon anëtarit të postojë në të.",
       "Për të thirrur personat në një bisedë, shih <calls>thirrjet</calls>.",
       "Për të zgjedhur si të njoftohesh për mesazhet, shih <notifications>preferencat e njoftimeve</notifications>."

@@ -72,7 +72,7 @@
       "<strong>Dajte mu ulogu na kanalu u Clients</strong> — s ulogom na kanalu čita taj kanal, a s ulogom koja priprema nacrte ili odgovara, tamo odgovara kupcima. Ulogu dodjeljuje upravitelj kanala. Kad redak kaže da je ulogu potrebno obnoviti, otvorite kanal i obnovite je.",
       "<strong>Dopustite mu istraživanja</strong> — omogućuje mu istraživanje tvrtki i tržišta. Dopušta ih vlasnik ili administrator organizacije na stranici servisa za istraživanja. Kad istraživanja nisu uključena za tim, redak kaže da ih treba prvo uključiti.",
       "<strong>Povežite zapise klijenata vašeg tima</strong> — tim bira gdje se čuvaju njegovi zapisi klijenata. Prikazuje se dok se taj izbor ne napravi.",
-      "<strong>Dopustite ovom agentu čitanje zapisa klijenata</strong> — uključuje alat koji čita zapise klijenata. To radi vlasnik ili administrator organizacije; redak otvara prekidač u Pristupu agenta."
+      "<strong>Dopustite ovom agentu čitanje zapisa klijenata</strong> — uključuje alat koji čita zapise klijenata. To može učiniti vlasnik ili administrator organizacije; redak otvara prekidač pod <strong>Napredno</strong> → <strong>Pristup</strong> na agentovoj stranici."
     ],
     "rowsAfter": "Redak koji sami ne možete izvršiti kaže tko može, i nema poveznicu. Kad je svaki redak gotov, popis zamjenjuje jedan redak: <strong>Spremno.</strong> <strong>Otvorite njegov razgovor projekta da mu zadate posao.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Upute</strong> na kartici <strong>O agentu</strong> mjesto su gdje počinje svako pokretanje. Recite čemu agent služi, kako treba raditi i kada treba pitati. Spremaju se kao dokument agenta <code>AGENTS.md</code>. Postavke koje agent nauči u razgovoru ostaju u njegovoj memoriji. Ovdje možete urediti njegove trajne upute.",
       "Upute mogu biti duge koliko posao traži: agent ih uvijek čita u cijelosti. Kad su duge, <strong>O agentu</strong> to navodi jer kraće upute ostavljaju više prostora za sam posao.",
-      "<strong>Više opcija</strong> pod uputama sadrži <strong>Glas i ton</strong>: pod <strong>Kako agent razgovara s vama</strong> izaberite stil, primjerice <strong>Kratko i izravno</strong>, zatim uredite formulaciju. Njegov način rada čuva se u <code>personality.md</code>. Glas kojim govori u pozivima postavlja se pod <strong>Model</strong>.",
+      "<strong>Više opcija</strong> pod uputama sadrži <strong>Glas i ton</strong>: pod <strong>Kako agent razgovara s vama</strong> odaberite stil, na primjer <strong>Kratko i izravno</strong>, pa uredite formulaciju. Način rada spremljen je u <code>personality.md</code>. Glas kojim agent govori u pozivima postavlja se pod <strong>Model</strong> → <strong>Više opcija</strong>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je vlastiti prostor agenta za dokumente. Tu stavite referentni materijal, a on ga čita kad radi. Dokument se može dijeliti uže nego sam agent.",
       "Ako <strong>O agentu</strong> prikazuje <strong>Potrebno je vratiti upute</strong>, netko je arhivirao datoteku koja je agentu potrebna. Osoba koja upravlja agentom može odabrati <strong>Vrati potrebnu datoteku</strong> da bi je vratila sa spremljenom poviješću.",
       "Ako na kartici <strong>O agentu</strong> postoji novija skica, pregledajte je opcijom <strong>Otvori skicu</strong>. Odaberite <strong>Upotrijebi skicu v…</strong> ili <strong>Zadrži trenutačnu verziju</strong> i potvrdite odabir. Obje verzije ostaju u povijesti. Da biste odabrali verziju, morate moći uređivati agenta i čitati sve verzije datoteke.",
@@ -246,7 +246,7 @@
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
       "Pod <strong>Koliko sposoban treba biti?</strong> odaberite razinu, od <strong>Niske</strong> do <strong>Ultra</strong>. Svaka prikazuje model na kojem radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viša razina košta više za isti posao. Razina koju ne smijete odabrati zasivljena je i kaže zašto; pogledajte <levelAccess>Tko može odabrati razinu</levelAccess>.",
       "Pod <strong>Razmišljanje</strong> zadržite <strong>Standardno</strong> ili odaberite <strong>Brzo</strong> za brže odgovore ili <strong>Duboko</strong> za pažljivije; pogledajte <thinking>Razmišljanje</thinking>.",
-      "Otvorite <strong>Više opcija</strong> da postavite <strong>Radni kontekst</strong> i <strong>Glas</strong> poziva. Na jednom od vaših vlastitih modela prikazuje se i <strong>Razmišljanje</strong>, koje određuje koliko taj model intenzivno razmišlja."
+      "Otvorite <strong>Više opcija</strong> da postavite <strong>Radni kontekst</strong> i glas za pozive, <strong>Glas</strong>. Na jednom od vlastitih modela prikazuje se i <strong>Napor razmišljanja</strong>, koji određuje koliko se taj model trudi razmišljati."
     ],
     "notes": [
       "Birate razinu, nikad model po imenu. Osobe koje upravljaju Nessiejem biraju model iza svake razine i koliko intenzivno razmišlja. Kad ga promijene, vaš agent koristi novi model od sljedećeg pokretanja.",
@@ -270,7 +270,7 @@
         "Osobe koje upravljaju Nessiejem odlučuju što Standardno i Duboko znače na svakoj razini. Vaš izbor zadržava svoje značenje kad agenta premjestite na drugu razinu.",
         "Ako razina prestane nuditi izbor agenta, agent koristi Standardno, a njegovo polje modela to kaže.",
         "Brzo ili Duboko prikazuje se uz razinu na kartici <strong>O agentu</strong> i u izborniku agenta u kanalu, na primjer <strong>Visoko · Duboko razmišljanje</strong>. Standardno ne dodaje ništa.",
-        "Na jednom od vaših vlastitih modela izbori <strong>Razmišljanje</strong> na razini se zamjenjuju: <strong>Više opcija</strong> prikazuje <strong>Razmišljanje</strong> na ljestvici samog pružatelja, od <strong>Isključeno</strong> do <strong>Ultra</strong>."
+        "Na jednom od vlastitih modela izbori za <strong>Razmišljanje</strong> na toj razini zamijenjeni su: <strong>Više opcija</strong> prikazuje <strong>Napor razmišljanja</strong> na ljestvici pružatelja, od <strong>Isključeno</strong> do <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenti u aplikacijama za telefon",
     "text": [
-      "Aplikacije za iPhone, iPad i Android imaju vlastite zaslone za agente. Otvorite <strong>Administracija</strong>, u donjoj traci ili pod <strong>Više</strong>, zatim <strong>Agenti</strong>."
+      "Aplikacije za iPhone, iPad i Android još nisu objavljene: imaju ih samo osobe kojima je dan testni primjerak. Imaju vlastite zaslone za agente. Otvorite <strong>Administracija</strong>, u donjoj traci ili pod <strong>Više</strong>, pa <strong>Agenti</strong>."
     ],
     "items": [
       "Koristite oznake <strong>Moji</strong>, <strong>Dijeljeno</strong> i <strong>Ugrađeni</strong> te <strong>Novi agent</strong> za dodavanje. <strong>Agent Store</strong> je kartica pokraj <strong>Agenti</strong>.",

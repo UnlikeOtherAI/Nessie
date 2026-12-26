@@ -82,7 +82,8 @@
     ],
     "after": [
       "Na spisku možete da otvorite <strong>Podešavanja fakture</strong>, otvorite kalendar usklađenosti poslovanja, ili izaberete <strong>Postavi kao podrazumevano</strong> ili <strong>Arhiviraj</strong>. Na ovom ekranu nema načina da izmenite sačuvano poslovanje. Prvo poslovanje koje dodate preuzima zapise vođene pre njega.",
-      "<strong>Računi</strong>, <strong>Transakcije</strong>, <strong>Priznanice</strong>, dobavljači i bankovno usklađivanje prikazuju knjige podrazumevanog poslovanja. Izbor drugog poslovanja na pregledu menja podešavanja fakture i prikaze faktura i usklađenosti, a ne blagajnu. <strong>Postavi kao podrazumevano</strong> menja to koju blagajnu ceo tim vidi."
+      "Svaka firma vodi sopstvene knjige. Firma koju izaberete na pregledu je ona čije račune, transakcije, priznanice, dobavljače, izvode banke, izveštaje i glavnu knjigu vidite i menjate. Kada tim ima više firmi, te stranice je navode na vrhu. Izbor je samo vaš i ne menja ništa za druge ljude.",
+      "Podrazumevana firma je ona koju vidite dok ne izaberete drugu. Troškovi zaposlenih, obračun zarada i unosi koje pripremi agent uvek idu u njene knjige."
     ]
   },
   "phone": {

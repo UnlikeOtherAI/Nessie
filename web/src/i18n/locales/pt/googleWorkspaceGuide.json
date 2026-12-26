@@ -19,7 +19,7 @@
       "O início de sessão com o Google tem de estar configurado no seu Nessie. Se a página disser que o Google não está disponível, pergunte a quem o gere.",
       "Use a sua própria conta Google. Numa organização do Google Workspace, o seu administrador pode limitar as permissões que pode conceder.",
       "Uma permissão marcada como <strong>Not available yet</strong> ainda não foi ativada no seu Nessie. Quem o gere tem de a ativar antes de alguém a poder conceder. O Drive, o Docs, o Sheets e o Slides não vêm ativados por defeito.",
-      "O seu Assistente Pessoal pode usar o Google assim que tiver concedido uma permissão. Qualquer outro agente também precisa de ter as ferramentas Google ativadas, em <strong>Acesso</strong> na página dele."
+      "O seu Assistente Pessoal pode usar o Google assim que tiver concedido uma permissão. Qualquer outro agente também precisa de ter as ferramentas Google ativadas, em <strong>Avançado</strong> → <strong>Acesso</strong> na sua página."
     ]
   },
   "connect": {

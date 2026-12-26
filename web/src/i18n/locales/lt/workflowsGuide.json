@@ -53,7 +53,7 @@
       },
       {
         "term": "Agento žingsnis",
-        "meaning": "Agentas atlieka darbo dalį. Pasirinkite agentą ir <strong>Kanalą</strong>, parašykite <strong>Instrukciją</strong> ir, jei norite, <strong>Temą (neprivaloma)</strong>, trumpą darbo pavadinimą. Tema nepradeda naujos temos: agentas atsako kanale."
+        "meaning": "Agentas atlieka tam tikrą darbą. Pasirinkite agentą ir <strong>Kanalą</strong>, parašykite <strong>Instrukciją</strong> ir, jei norite, <strong>Užduoties pavadinimą (neprivaloma)</strong> — trumpą darbo pavadinimą. Pavadinimas nepradeda naujos gijos: agentas atsako kanale."
       },
       {
         "term": "Web Search ir Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Paskelbia fiksuotą žinutę be agento. Jos laukų dar nėra: po <strong>Išplėstinis JSON</strong> pridėkite <code>body</code> ir <code>channelId</code>. Kanalo id yra paskutinė jo adreso dalis."
+        "meaning": "Paskelbia fiksuotą žinutę nepaleisdamas agento. Pasirinkite <strong>Kanalą</strong> ir parašykite <strong>Žinutę</strong>. Paleista darbo eiga skelbiama jūsų vardu, todėl turite būti to kanalo narys."
       },
       {
         "term": "Transformacija",

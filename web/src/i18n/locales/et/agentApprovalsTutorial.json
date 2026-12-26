@@ -24,7 +24,7 @@
     "steps": [
       "Lehe ülaosas vajuta <strong>Ava vestlus</strong>. Saada see, pannes oma aadressi kohale [your address]: „Saada e-kiri aadressile [your address] teemaga Sinu cateringi tellimus. Ütle, et toome reedel kell 12:00 20 lõunat, ja allkirjasta kohviku nimel.“",
       "Oota kaarti pealkirjaga <strong>Saadetav kiri</strong>. Loe, kellele see läheb, teema ja sõnum. Midagi ei ole veel saadetud.",
-      "Vajuta <strong>Saada e-kiri</strong>. Kaart sulgub, Menu writer jätkab ja e-kiri läheb sinu aadressile."
+      "Vajuta <strong>Saada e-kiri</strong>. Kaart muutub olekusse <strong>Toiming kinnitatud</strong>, Menu writer jätkab tööd ja e-kiri saadetakse sinu aadressile."
     ],
     "after": [
       "Kaart, millele keegi ei vasta, aegub 30 minuti pärast ja midagi ei saadeta."
@@ -34,13 +34,13 @@
     "title": "3. Lükka üks tagasi",
     "steps": [
       "Samas vestluses saada: „Saada sama aadressile uuesti e-kiri, et öelda, et toimetamine on edaspidi tasuta.“ Ilmub uus kaart <strong>Saadetav kiri</strong>.",
-      "Vajuta <strong>Tühista</strong>. Kaart sulgub ja e-kirja ei saadeta. Teistsuguse sõnumi saamiseks ütle Menu writerile, mida muuta."
+      "Vajuta <strong>Tühista</strong>. Kaart muutub olekusse <strong>Tagasi lükatud</strong> ja e-kirja ei saadeta. Et saada teistsugune sõnum, ütle Menu writerile, mida muuta."
     ]
   },
   "history": {
     "title": "4. Leia oma otsused",
     "text": [
-      "Kaart ei jää pärast vastamist vestlusse. Auditilogi säilitab kirje."
+      "Kaart jääb vestlusse ja ütleb, mis otsustati. Veebis ütleb see ka, kes ja millal otsustas. Auditilogi hoiab täielikku kirjet."
     ],
     "steps": [
       "Ava <strong>Admin</strong>, siis <strong>Turvalisus</strong>, siis <strong>Auditilogi</strong>. See nõuab organisatsiooni omanikku või administraatorit.",

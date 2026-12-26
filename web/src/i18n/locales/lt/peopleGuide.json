@@ -462,7 +462,7 @@
       "title": "Tvarkykite automatinę prieigą",
       "items": [
         "Išjunkite <strong>Pridėti žmones automatiškai</strong>, kad vienu metu pristabdytumėte visus domenus. Patvirtinkite paspausdami <strong>Sustabdyti žmonių pridėjimą</strong>.",
-        "Domeno būsena gali būti <strong>Laukiama DNS</strong>, <strong>Patvirtinta – dar neįjungta</strong>, <strong>Įjungta</strong>, <strong>Pristabdyta</strong> arba <strong>Atlaisvinta</strong>. Asmeninių el. pašto paslaugų naudoti negalima, o kiekvienas subdomenas tikrinamas atskirai.",
+        "Domenas rodo <strong>Laukiama DNS</strong>, <strong>Patvirtinta, dar neįjungta</strong>, <strong>Įjungta</strong>, <strong>Pristabdyta</strong> arba <strong>Atlaisvinta</strong>. Asmeniniai el. pašto tiekėjai negali būti naudojami, o kiekvienas subdomenas tikrinamas atskirai.",
         "Jei DNS įrašas nebeveikia, paspauskite <strong>Išduoti naują įrašą</strong>.",
         "Paspauskite <strong>Pridėti jau esančius žmones</strong>, kad pridėtumėte anksčiau prisijungusius atitinkamus žmones. Paleidimas parodo, kiek jų patikrinta, atitiko, pridėta, jau turėjo prieigą ar nepavyko. <strong>Sustabdyti pridėjimą</strong> jį nutraukia, o <strong>Paleisti dar kartą</strong> pakartoja.",
         "Jei jūsų prisijungimo paslauga nebepriima administratoriaus, kuris nustatė domeną, paspauskite <strong>Iš naujo autorizuoti</strong>, o po to – komandos pavadinimą.",

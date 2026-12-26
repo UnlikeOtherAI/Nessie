@@ -53,7 +53,7 @@
     "title": "4. 设置你的个人资料",
     "steps": [
       "打开你的账户菜单，选择<strong>你的设置</strong>，然后如果<strong>个人资料</strong>尚未打开，请选择它。",
-      "在你的照片下方，点击<strong>更换照片</strong>（如果还没有照片，按钮会显示为<strong>上传照片</strong>），选择你的文件，调整其位置，然后按<strong>保存照片</strong>。你的新照片会显示出来。",
+      "在你的照片下方，按下<strong>上传照片</strong>，选择文件，调整位置，然后按下<strong>保存照片</strong>。新照片会出现。",
       "在<strong>你的显示方式</strong>下，于<strong>姓名或称呼</strong>中输入智能体应该如何称呼你，例如<strong>Alex</strong>，然后按<strong>保存</strong>。页面会显示<strong>已保存。</strong>"
     ]
   },

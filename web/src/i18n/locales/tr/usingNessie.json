@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Telefon uygulamaları",
       "items": [
+        "iPhone, iPad ve Android uygulamaları henüz yayında değil: yalnızca test sürümü verilen kişiler bunlara sahip.",
         "Yeni telefon uygulamalarına güncellemeden sonra herkes bir kez daha oturum açar. Bir uygulamayı silip yeniden yüklemek de oturumunuzu kapatır.",
         "Bir telefonda en fazla altı hesap bulunur; hesap menüsünden ekleyip değiştirirsiniz. Çıkış yapınca o hesabın kayıtlı verileri ve bildirimleri telefondan kaldırılır.",
         "Uygulamalar sohbetlerin, projelerin, taleplerin, belgelerin, tabloların, panoların, müşteri listelerinin ve Aile’nin bir kopyasını tutar; ekranlar hemen açılır, sonra güncellenir.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Otomasyonlar",
-          "meaning": "Zamanlanmış bir görev durur, bir iş akışı çalışması başarısız olur, bir toplu iş dikkat ister, bir pano kaynağı eşitlemeyi durdurur veya bir bilet tetikleyicisi makine erişimi ister."
+          "meaning": "Zamanlanmış bir görev durur, bir iş akışı çalıştırması başarısız olur, bir toplu iş dikkat ister ya da bir pano kaynağı eşitlenmeyi durdurur."
         },
         {
           "term": "Bilgisayarlar ve kodlama",
@@ -127,7 +128,7 @@
         "<strong>Geri bildirim gönder</strong> düğmesine basın."
       ],
       "text": [
-        "Geri bildirim, adınızı ve e-posta adresinizi taşıyan bir GitHub sorunu olarak kaydedilir. Varsayılan olarak Nessie'nin herkese açık deposuna gider; bu yüzden içine özel hiçbir şey yazmayın. Eklenen dosyanın kendisi oraya kopyalanmaz, yalnızca adı kopyalanır."
+        "Başlığınız ve ayrıntılarınız varsayılan olarak Nessie’nin herkese açık deposunda bir GitHub sorunu olarak kaydedilir; bu yüzden içlerine özel bir şey yazmayın. Sorun adınızı, e-posta adresinizi ya da kuruluşunuzu taşımaz. Eklenen bir dosya Nessie’de kalır; ne dosya ne de adı GitHub’a kopyalanır."
       ],
       "after": [
         "<strong>Geri bildirimleriniz</strong> gönderdiklerinizi listeler. <strong>GitHub'a gönderildi</strong> durumunda <strong>Sorunu görüntüle</strong> bağlantısı bulunur. <strong>Kaydedildi</strong>, Nessie'nin bir sorun açmadan kaydettiği anlamına gelir; <strong>Gönderilemedi</strong> ise sorun açılamadığı anlamına gelir, ancak Nessie metninizi saklamıştır."

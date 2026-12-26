@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "What the country rules cover",
     "text": [
-      "The issuing country follows the business entity. Nessie has invoicing rules for the 27 EU countries and the United Kingdom. A document’s issue and supply dates must fall in 2026 or 2027, or in 2026 if you use one of the two older UK or Czech rule sets marked 2026. When you choose a country, a card in <strong>Tax and rules</strong> shows its currency, standard and reduced VAT rates, VAT number format, company register, how long records must be kept, and its 2026 electronic invoicing position."
+      "The issuing country follows the business entity. Nessie has invoicing rules for the 27 EU countries and the United Kingdom. Each choice under <strong>Document rules</strong> shows the dates it covers. An invoice’s issue and supply dates must both fall within them: 2026 and 2027 for the EU and UK rules, and 2026 only for the two older UK and Czech rule sets. When you choose a country, a card in <strong>Tax and rules</strong> shows its currency, standard and reduced VAT rates, VAT number format, company register, how long records must be kept, and whether it requires electronic invoices.",
+      "If your business still uses an older UK or Czech rule set, change it before you invoice for 2027. A Finance administrator opens <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Issuer and numbering</strong> › <strong>Tax and rules</strong>, chooses the newer rules under <strong>Document rules</strong> and chooses <strong>Save issuer details</strong>. Prepare any credit notes for invoices issued under the older rules first. A credit note needs the rules its invoice was issued under, and those rules do not cover a credit note dated after 31 December 2026."
     ],
     "items": [
-      "The rules cover standard, reduced, zero-rated, and exempt invoices, invoices from a business that is not VAT registered, reverse charge between EU businesses, exports outside the scope of VAT, and the local VAT conversion on a foreign-currency invoice.",
+      "The EU and UK rules cover standard, reduced, and zero-rated invoices, invoices from a business that is not VAT registered, reverse charge between EU businesses, exports outside the scope of VAT, and the local VAT conversion on a foreign-currency invoice. The older UK and Czech rules cover only domestic invoices at the standard rate or from a business that is not VAT registered. Exempt supplies are not covered.",
       "Options marked <strong>(unsupported)</strong>, such as cash accounting, the flat rate, margin schemes, VAT groups, self billing, and Northern Ireland, cannot be used to issue a document.",
       "United Kingdom: standard-rated VAT also needs a dated tax-point policy with evidence. This page shows whether one is recorded and cannot add it. Without it, you cannot issue a standard-rated UK invoice.",
       "Czech Republic: the people responsible for the transaction and for the accounting entry each record a declaration before a document can be issued.",
-      "Where a country requires structured electronic invoices, the card says so. Check this before you rely on a PDF there."
+      "Where a country requires structured electronic invoices, the card says so and Nessie cannot prepare the invoice as a PDF. For domestic invoices from VAT-registered businesses, Nessie applies this to Germany and Slovakia from 1 January 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Open the issued credit note from <strong>Finance</strong> › <strong>Credit notes</strong>. Choose <strong>Allocate to an invoice</strong> to use the credit, or <strong>Record an observed refund</strong> for money you have already returned."
     ],
     "after": [
-      "Issuing a credit note, applying it and returning money are separate steps. Credit you have not allocated does not pay an invoice, and a refund record does not send any money."
+      "If Nessie refuses the date of a credit note, read the country rules section above. Issuing a credit note, applying it, and returning money are separate steps. Credit you have not allocated does not pay an invoice, and a refund record does not send any money."
     ]
   },
   "payments": {

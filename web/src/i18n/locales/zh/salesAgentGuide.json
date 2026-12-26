@@ -127,7 +127,7 @@
       "打开<strong>管理后台</strong> › <strong>客户</strong>，然后选择消息将从其发出的电子邮件渠道或电话号码。",
       "在<strong>智能体</strong>下，按下<strong>选择智能体</strong>并选中它。在电子邮件渠道上，选择<strong>按需</strong>：“在被询问时阅读并起草。请自行检查电子邮件并按下发送。”在其他渠道上，相同的角色称为<strong>应要求提供帮助</strong>。",
       "按下<strong>添加智能体</strong>。保留已在回复该渠道的任何智能体；此智能体只会在被询问时提供帮助。",
-      "在智能体的<strong>权限</strong>选项卡中，搜索工具中的 <strong>client</strong>，并检查<strong>Prepare Client Messages</strong>、<strong>Read The Outbox</strong>和<strong>Rewrite Client Messages</strong>是否已开启。"
+      "在智能体的<strong>高级</strong> → <strong>访问权限</strong>下，在工具中搜索<strong>client</strong>，并确认<strong>Prepare Client Messages</strong>、<strong>Read The Outbox</strong>和<strong>Rewrite Client Messages</strong>均已开启。"
     ],
     "after": [
       "工具和渠道是两个独立的步骤。若工具已开启，但智能体并未加入该渠道，它就无处准备消息。",

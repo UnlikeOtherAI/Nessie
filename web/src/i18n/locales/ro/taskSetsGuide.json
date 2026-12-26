@@ -2,16 +2,15 @@
   "purpose": {
     "title": "La ce servesc sarcinile în lot",
     "text": [
-      "O sarcină în lot parcurge o listă un element pe rând: cercetează fiecare companie dintr-un tabel de calcul sau rezumă fiecare înregistrare dintr-un fișier. Un model face aceeași muncă pentru fiecare element, iar Nessie păstrează fiecare rezultat.",
-      "Meniul numește funcția <strong>Sarcini în lot</strong>. Paginile ei numesc fiecare sarcină un set de sarcini. Sunt același lucru."
+      "O sarcină în lot parcurge o listă câte un element pe rând: cercetează fiecare companie dintr-o foaie de calcul sau rezumă fiecare înregistrare dintr-un fișier. Un singur model face aceeași muncă pentru fiecare element, iar Nessie păstrează fiecare rezultat."
     ]
   },
   "where": {
     "title": "Unde le găsiți",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Sarcini în lot</strong> → <strong>Set nou de sarcini</strong>.",
+      "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Sarcini în lot</strong> → <strong>Sarcină nouă în lot</strong>.",
       "În Documente, deschideți un fișier CSV, TSV, SQLite, JSON sau JSON Lines, apoi <strong>Mai multe acțiuni pentru fișier</strong> → <strong>Procesați cu sarcina în lot</strong>. Pe un registru Excel încărcat, alegeți <strong>Procesați rândurile</strong>.",
-      "Deschideți un set de sarcini din listă ca să vedeți progresul și elementele lui.",
+      "Deschideți o sarcină în lot din listă ca să vedeți progresul și elementele ei.",
       "Aplicațiile de telefon și tabletă au Sarcini în lot și ele sub Automatizări."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Aveți nevoie de un model care să facă lucrul: unul dintre modelele organizației dvs., unul din propriul plan de modele sau un model local pe un calculator conectat la Nessie. Vedeți <models>Modele locale</models>.",
       "Pentru un fișier ca intrare, încărcați-l mai întâi în <documents>Documente</documents>.",
-      "Un set de sarcini este al dvs. Aparține echipei selectate, iar doar dvs. îl puteți vedea și rula."
+      "O sarcină în lot este a dvs. Aparține echipei selectate, iar doar dvs. o puteți vedea și rula."
     ]
   },
   "create": {
-    "title": "Creați un set de sarcini",
+    "title": "Creați o sarcină în lot",
     "steps": [
-      "Alegeți <strong>Set nou de sarcini</strong>.",
+      "Alegeți <strong>Sarcină nouă în lot</strong>.",
       "Dați-i un <strong>Nume</strong> și un <strong>Obiectiv</strong>.",
       "Sub <strong>Instrucțiuni comune</strong>, spuneți ce trebuie făcut cu fiecare element, cum trebuie să arate rezultatul și cum se consemnează că nu s-a găsit nimic.",
       "Alegeți procesorul, intrarea, ieșirea și, dacă doriți, un agent care să preia după aceea.",
-      "Alegeți <strong>Creează setul de sarcini</strong>. Se salvează ca <strong>Ciornă</strong>; nimic nu rulează până nu îl porniți."
+      "Alegeți <strong>Creați sarcina în lot</strong>. Se salvează ca <strong>Ciornă</strong>; nimic nu rulează până nu o porniți."
     ],
     "after": [
-      "Cât timp un set de sarcini nu este terminat, deschideți <strong>Editează setul de sarcini</strong> pe pagina lui ca să-l schimbați. Modificările se salvează pe măsură ce le faceți. Nu puteți edita cât timp un element rulează, iar fișierul de intrare este fixat odată ce setul are elemente."
+      "Cât timp o sarcină în lot nu este terminată, deschideți <strong>Editați sarcina în lot</strong> pe pagina ei ca s-o modificați. Modificările se salvează pe măsură ce le faceți. Nu puteți edita cât timp un element rulează, iar fișierul de intrare este fixat odată ce sarcina are elemente."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Fără cercetare pe web</strong> sau <strong>Căutarea configurată a procesorului</strong>. Un model local are nevoie de căutarea Ollama configurată pe calculatorul lui; fără ea, sarcina se oprește și spune asta."
       },
       {
-        "term": "Cereri paralele între seturile de sarcini",
-        "meaning": "Fiecare set de sarcini rulează un element pe rând. Aceasta limitează câte seturi de sarcini folosesc același procesor în același timp. Implicit este 1."
+        "term": "Cereri paralele între sarcinile în lot",
+        "meaning": "Fiecare sarcină în lot rulează un element pe rând. Aceasta limitează câte sarcini în lot folosesc în același timp același procesor. Valoarea implicită este 1."
       },
       {
         "term": "Încercări maxime pe element",
-        "meaning": "De câte ori este încercat un element care eșuează înainte ca setul să se oprească. Implicit este 3, iar maximul este 10."
+        "meaning": "De câte ori se reîncearcă un element care eșuează înainte ca sarcina să se oprească. Valoarea implicită este 3, iar maximul este 10."
       }
     ]
   },
   "input": {
     "title": "Alegeți intrarea",
     "text": [
-      "Alegeți un fișier sub <strong>Fișier de intrare</strong> sau lăsați-l gol și adăugați singuri elemente. Setul folosește versiunea pe care ați ales-o, chiar dacă fișierul este editat mai târziu."
+      "Alegeți un fișier sub <strong>Fișier de intrare</strong> sau lăsați-l gol și adăugați singur elementele. Sarcina folosește versiunea pe care ați ales-o, chiar dacă fișierul este modificat mai târziu."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Adăugați singuri elemente",
     "steps": [
-      "Creați setul de sarcini fără fișier de intrare.",
+      "Creați sarcina în lot fără fișier de intrare.",
       "Pe pagina lui, alegeți <strong>Adaugă element</strong> cât timp este încă ciornă.",
       "Scrieți <strong>Instrucțiunile elementului</strong>. Setați <strong>Tipul intrării</strong> la Text sau JSON și completați <strong>Datele de intrare</strong> dacă elementul are nevoie de ele.",
       "Dacă elementul se bazează pe cele anterioare, alegeți-le sub <strong>Adaugă o condiție prealabilă</strong>. Rezultatele lor sunt transmise acestui element.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Alegeți unde ajung rezultatele",
     "text": [
-      "Fiecare rezultat este păstrat în setul de sarcini. <strong>Salvează rezultatele ca</strong> decide dacă Nessie scrie și un fișier."
+      "Fiecare rezultat se păstrează în sarcina în lot. <strong>Salvează rezultatele ca</strong> decide dacă Nessie scrie și un fișier."
     ],
     "terms": [
       {
-        "term": "Rezultate în acest set de sarcini",
+        "term": "Rezultatele din această sarcină în lot",
         "meaning": "Niciun fișier. Deschideți fiecare element ca să citiți rezultatul."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Sub <strong>Destinatar (opțional)</strong>, alegeți un <strong>Agent destinatar</strong>.",
       "Alegeți <strong>Conversația destinatarului</strong> unde trebuie să continue.",
-      "Scrieți <strong>Instrucțiunile destinatarului</strong>. Când setul se termină, agentul primește rezultatele împreună cu acestea."
+      "Scrieți <strong>Instrucțiunile destinatarului</strong>. Când sarcina se termină, agentul primește rezultatele împreună cu ele."
     ],
     "after": [
-      "Pagina setului arată livrarea ca <strong>Netrimis</strong>, <strong>În așteptare</strong>, <strong>Livrat</strong> sau <strong>Blocat</strong>. Dacă este blocată, verificați conversația și alegeți <strong>Reîncearcă livrarea</strong>. Elementele terminate nu se mai rulează din nou. Faptul că se află într-o conversație nu îi permite singur unui agent să partajeze acolo date pe care ceilalți nu le văd."
+      "Pagina sarcinii arată livrarea ca <strong>Netrimis</strong>, <strong>În așteptare</strong>, <strong>Livrat</strong> sau <strong>Blocat</strong>. Dacă este blocată, verificați conversația și alegeți <strong>Reîncercați livrarea</strong>. Elementele terminate nu se mai rulează din nou. Faptul că un agent se află într-o conversație nu îi permite, de unul singur, să distribuie acolo date pe care ceilalți nu le pot vedea."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Alegeți <strong>Pornește procesarea</strong>. Mai întâi se importă un fișier, apoi elementele rulează unul câte unul.",
       "Urmăriți numărul elementelor terminate. <strong>Deschide elementul curent</strong> arată cel care rulează acum, iar <strong>Reîmprospătați</strong> citește cea mai recentă stare.",
-      "Ca să vă opriți pentru o vreme, alegeți <strong>Pune setul de sarcini pe pauză</strong>. Elementul curent se oprește, apoi setul așteaptă. <strong>Reluați setul de sarcini</strong> continuă și păstrează rezultatele terminate.",
-      "Ca să vă opriți definitiv, alegeți <strong>Anulează setul de sarcini</strong>. Un set anulat nu poate fi reluat."
+      "Ca să opriți pentru o vreme, alegeți <strong>Puneți sarcina în lot pe pauză</strong>. Elementul curent se oprește, apoi sarcina așteaptă. <strong>Reluați sarcina în lot</strong> continuă și păstrează rezultatele terminate.",
+      "Ca să opriți definitiv, alegeți <strong>Anulați sarcina în lot</strong>. O sarcină anulată nu poate fi reluată."
     ],
     "after": [
       "Când se termină, <strong>Deschide rezultatul salvat</strong> deschide fișierul, iar <strong>Deschide fișierul de intrare</strong> și <strong>Deschide conversația destinatarului</strong> vă duc la celelalte două capete."
@@ -147,16 +146,16 @@
     "steps": [
       "Deschideți elementul din tabelul <strong>Elemente</strong>. Arată starea, motivul, numărul de încercări, intrarea și orice rezultat.",
       "Dacă a eșuat sau așteaptă o condiție prealabilă, alegeți <strong>Reîncearcă elementul</strong> sau <strong>Sari peste element</strong>. Doar următorul element nefinalizat poate fi reîncercat sau sărit.",
-      "După o săritură, setul este pus pe pauză. Alegeți <strong>Reluați setul de sarcini</strong>."
+      "După o omitere, sarcina este pusă pe pauză. Alegeți <strong>Reluați sarcina în lot</strong>."
     ],
     "after": [
       "Puteți edita instrucțiunile, intrarea și condițiile prealabile ale unui element care nu s-a terminat. Un element a cărui condiție prealabilă a fost sărită rămâne blocat până schimbați condițiile prealabile."
     ]
   },
   "attention": {
-    "title": "Când un set are nevoie de atenție",
+    "title": "Când o sarcină are nevoie de atenție",
     "text": [
-      "Pagina setului arată motivul. Remediați-l, apoi reluați setul sau reîncercați elementul."
+      "Pagina sarcinii arată motivul. Remediați-l, apoi reluați sarcina sau reîncercați elementul."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Intrarea sau ieșirea nu este disponibilă sau s-a schimbat",
-        "meaning": "Restabiliți accesul dvs. sau fișierul. Dacă fișierul în sine s-a schimbat, creați un set nou din versiunea dorită. Dacă dosarul de ieșire nu mai există, alegeți altul."
+        "meaning": "Restabiliți accesul sau fișierul. Dacă fișierul s-a schimbat, creați o sarcină nouă din versiunea dorită. Dacă dosarul de ieșire a dispărut, alegeți altul."
       },
       {
         "term": "Destinatarul nu a putut fi contactat",
@@ -204,7 +203,7 @@
         "meaning": "Restabiliți accesul dvs. la organizație și la intrare, apoi reîncercați."
       },
       {
-        "term": "Cereți unui administrator să verifice acest set",
+        "term": "Cereți unui administrator să revizuiască această sarcină",
         "meaning": "O înregistrare sau o permisiune nu a putut fi verificată. Un administrator al organizației trebuie să se uite la el."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Ce înseamnă cuvintele",
     "terms": [
       {
-        "term": "Starea setului",
+        "term": "Starea sarcinii",
         "meaning": "<strong>Ciornă</strong>, <strong>Se importă</strong>, <strong>Pregătit</strong>, <strong>Se procesează</strong>, <strong>În așteptare</strong> (pentru capacitate sau un calculator), <strong>Pus pe pauză</strong>, <strong>Necesită atenție</strong>, <strong>Finalizat</strong> sau <strong>Anulat</strong>."
       },
       {

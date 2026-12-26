@@ -9,7 +9,7 @@
     "items": [
       "A szervezet <strong>Tulajdonosa</strong> vagy <strong>Adminja</strong> kezeli a szervezetet és a csapatait. Mindkettőnek ugyanazok a kezelési jogai vannak. Csak a tulajdonos adhatja át a tulajdonjogot.",
       "Egy csapat tulajdonosa vagy adminja kezeli annak a csapatnak az embereit: a tagjait, vendégeit és felügyelt tagjait. Lásd: <people>Személyek és bejelentkezés</people>.",
-      "A <strong>számlázási kezelő</strong> látja a szervezet közös kreditegyenlegét, és fizethet. Lásd: <billing>Számlázás</billing>."
+      "Ahol a Nessie <strong>számlázási kezelő</strong> szöveget ír, ez szervezeti tulajdonost vagy adminisztrátort jelent. Csak ők láthatják a közös keretegyenleget, és csak ők fizethetnek. Lásd: <billing>Számlázás</billing>."
     ]
   },
   "where": {

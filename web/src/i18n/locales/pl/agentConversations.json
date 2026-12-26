@@ -12,7 +12,7 @@
       "W menu wiadomości skopiuj link, aby otworzyć ją w rozmowie odpowiedniego zespołu, lub oznacz ją u siebie jako nieprzeczytaną.",
       "Otwórz <strong>Skrzynkę odbiorczą</strong> na górze <strong>Kanałów</strong>, aby zobaczyć nieprzeczytane według projektów oraz <strong>Bezpośrednie</strong> i <strong>Wspólne</strong>. Dotknij wiadomości, aby otworzyć ją w rozmowie. Liczą się tylko kanały, do których należysz. Po każdym dołączeniu do kanału licznik zaczyna od zera.",
       "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
-      "W aplikacjach telefonów otwórz <strong>Kanały</strong> i dotknij pływającego przycisku <strong>+</strong> nad dolnymi zakładkami. Wybierz <strong>Wiadomość</strong> lub <strong>Kanał</strong>. <strong>Projekt</strong>, <strong>Agent</strong> i <strong>Zgłoszenie</strong> pojawiają się, jeśli możesz je tworzyć.",
+      "W aplikacjach na telefon otwórz <strong>Kanały</strong> i dotknij pływającego przycisku <strong>+</strong> nad dolnymi zakładkami. Wybierz <strong>Wiadomość</strong> lub <strong>Kanał</strong>. <strong>Projekt</strong>, <strong>Strona internetowa</strong>, <strong>Agent</strong> i <strong>Zgłoszenie</strong> pojawiają się, jeśli wolno ci je tworzyć.",
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
       "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
       "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
@@ -20,7 +20,7 @@
       "Na stronie agenta: <strong>Otwórz rozmowę</strong>.",
       "Na kanale wpisz <strong>@</strong> i nazwę agenta.",
       "Aby zadzwonić do agenta, otwórz rozmowę z nim w wybranym zespole i użyj przycisku połączenia. Do zapisania transkrypcji potrzebne jest uprawnienie do publikowania w tej rozmowie.",
-      "W ulubionych zobaczysz osoby, agentów i pokoje, do których masz dostęp w wybranym zespole.",
+      "<strong>Oznaczone gwiazdką</strong> pokazuje osoby, agentów i pokoje, do których masz dostęp w wybranym zespole.",
       "Na liście kanałów otwórz menu obok nazwy projektu i wybierz ustawienia projektu."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Otwórz kanał publiczny i wybierz opcję dołączenia. Kanał prywatny znajdź w wyszukiwarce i poproś o dostęp. Każdy członek kanału może go przyznać. W rozmowie widać, kto poprosił o dostęp i kto go przyznał.",
+    "access": "Otwórz publiczny kanał i wybierz Dołącz. Chroniony kanał znajdziesz w Wyszukiwaniu i wybierz Poproś o dostęp. Każdy członek kanału może przyznać dostęp. Rozmowa zapisuje, kto poprosił i kto przyznał dostęp.",
     "title": "Agenci na kanale",
     "items": [
       "Jeśli kanał wygląda na pusty, otwórz w nim <strong>Nieprzeczytane wiadomości</strong>, aby znaleźć rozmowy z nieprzeczytanymi wiadomościami.",
@@ -98,7 +98,7 @@
       "E-mail, który tam napisze, zostanie wysłany dopiero po zatwierdzeniu przez osobę.",
       "Nie korzysta stamtąd z przeglądarki zespołu.",
       "Jednorazowe przypomnienie, które tam ustawi, wraca do tej rozmowy. Powtarzający się harmonogram dostaje własną rozmowę w sekcji <strong>Bieżące</strong>.",
-      "W kanale prywatnym lub rozmowie grupowej agent działa tak samo dla każdego, kto o coś prosi: korzysta z tego, co ta osoba może odczytać, także z tego, co napisali tam inni. Wyjątkiem jest badanie: zaczyna się tylko od tego, co osoba prosząca napisała sama."
+      "W chronionym kanale lub rozmowie grupowej agent działa tak samo dla każdej osoby, która o coś prosi: korzysta z tego, co ta osoba może czytać, w tym z tego, co inni tam napisali. Wyjątkiem jest research: zaczyna się tylko od tego, co osoba pytająca sama napisała."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Niektóre karty oferują więcej niż jedną odpowiedź. Propozycja Projektanta agentów ma na przykład <strong>Przyjmij</strong>, <strong>Edytuj</strong> i <strong>Odrzuć</strong>.",
       "Jeśli to ty musisz zatwierdzić, ale nie widzisz tej rozmowy, karta trafia też do twojej rozmowy z Osobistym asystentem.",
       "W przypadku e-maili z twojego Gmaila <strong>Zatwierdź i nie pytaj ponownie</strong> albo <strong>Przestań pytać przed wysłaniem e-maila</strong> (<strong>na dziś</strong>, <strong>na 30 dni</strong> lub <strong>dopóki nie wyłączę</strong>) zapisuje regułę. Możesz ją cofnąć w <strong>Połączonych kontach</strong>. Nigdy nie dotyczy harmonogramu ani automatyzacji.",
-      "W Nessie nie ma osobnej listy zatwierdzeń. Są w rozmowie, z której pochodzą. Karta e-maila z adresu agenta zamyka się, gdy odpowiesz, a dziennik audytu zachowuje decyzję. Program, który podłączyłeś, może wypisać i rozstrzygnąć te, które czekają na ciebie, jeśli na to pozwoliłeś; zobacz <connect>Połącz aplikację</connect>.",
+      "W Nessie nie ma osobnej listy zatwierdzeń. Są w rozmowie, z której pochodzą. Gdy odpowiesz, karta zostaje i pokazuje, co zostało zdecydowane. W wersji internetowej karta e-maila pokazuje też, kto podjął decyzję i kiedy. Dziennik audytu zachowuje decyzję. Podłączony program może wyświetlić i rozstrzygnąć oczekujące na ciebie zatwierdzenia, jeśli na to pozwolisz; zobacz <connect>Połącz aplikację</connect>.",
       "Na kartę zatwierdzenia lub uprawnienia odpowiadasz przyciskami na samej karcie. Jeśli karta prosi o zalogowanie się u dostawcy, zrób to z poziomu karty.",
       "Stronę lub listę zadań możesz otworzyć z karty publikacji także po podjęciu decyzji."
     ],

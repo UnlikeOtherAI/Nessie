@@ -44,7 +44,7 @@
     "heading": "Hvad du bestemmer, når du forbinder",
     "intro": "Vælg dit team i browseren ud fra organisationens navn og teamets billede eller initialer. På <strong>Forbind et program</strong> skal du kontrollere kontoen, teamet og returadressen. Fortsæt kun, hvis du lige har startet forbindelsen i den app.",
     "items": [
-      "<strong>Hvad den må.</strong> Hvis appen ikke beder om godkendelsestilladelser, er <strong>Alle ønskede tilladelser</strong> markeret. Fjern fluebenet for at vælge tilladelser én for én, startende fra en tom liste. Beder appen også om godkendelsestilladelser, vises den boks ikke: hver tilladelse står på listen, med godkendelsestilladelserne uden flueben og de andre med flueben. <strong>Markér alle</strong> og <strong>Ryd alle</strong> ændrer alle tilladelser undtagen godkendelsestilladelserne. Udgivelse af et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hver enkelt.",
+      "<strong>Hvad det må.</strong> Hvis appen ikke beder om godkendelsestilladelser, er <strong>Alle ønskede tilladelser</strong> markeret. Fjern markeringen for at vælge tilladelser én for én, startende fra en tom liste. Hvis appen også beder om godkendelsestilladelser, vises den boks ikke: hver tilladelse vises på listen, med godkendelsestilladelserne umarkerede og de øvrige markerede. <strong>Markér alle</strong> og <strong>Ryd alle</strong> ændrer alle tilladelser undtagen godkendelsestilladelserne. Det at udgive et dokument er ikke en tilladelse i sig selv: appen spørger, og anmodningen kræver en godkendelse. Du giver den, medmindre du har markeret <strong>Træf godkendelsesbeslutninger for dig</strong>, som lader appen godkende anmodninger selv, også sine egne.",
       "<strong>Hvilke teams.</strong> For forbindelser, der giver dig et valg, skal du starte med dit aktuelle team eller vælge <strong>Alle mine teams</strong>. Det omfatter teams, du tilslutter dig senere. Appen arbejder med ét team ad gangen, og hvert teams regler gælder."
     ],
     "lifetime": "En forbindelse varer, indtil du tilbagekalder den, eller indtil appen har været 90 dage uden at bruge den. Hver gang appen bruger den, starter de 90 dage forfra."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Se og afbryd det, du har forbundet",
-    "body": "Åbn <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>, og vælg programmet for at gennemgå dets tilladelser og teams. Vælg <strong>Tilbagekald</strong> for at afslutte adgangen. Organisationsejere og administratorer kan administrere organisationsforbindelser under <strong>Admin › Sikkerhed › Nessie MCP</strong>."
+    "body": "Åbn <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong> og vælg programmet for at gennemgå dets tilladelser og teams. Vælg <strong>Tilbagekald</strong> og bekræft for at afslutte dets adgang. Organisationsejere og admins kan administrere organisationens forbindelser under <strong>Admin › Sikkerhed › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Hvis noget går galt",

@@ -44,7 +44,7 @@
     "heading": "Það sem þú ákveður þegar þú tengir",
     "intro": "Veldu teymið þitt í vafranum út frá heiti stofnunarinnar og mynd eða upphafsstöfum teymisins. Á <strong>Connect a program</strong> skaltu athuga reikninginn, teymið og skilavistfangið. Haltu aðeins áfram ef þú byrjaðir tenginguna rétt í þessu í því forriti.",
     "items": [
-      "<strong>Hvað það má gera.</strong> Ef appið biður ekki um samþykkisheimildir er <strong>Allar beðnar heimildir</strong> hakað. Taktu hakið af til að velja heimildir eina í einu, og byrjað er á tómum lista. Ef appið biður líka um samþykkisheimildir sést sá reitur ekki: hver heimild er listuð, þær sem krefjast samþykkis eru ekki hakaðar og hinar eru hakaðar. <strong>Velja allt</strong> og <strong>Hreinsa allt</strong> breyta öllum heimildum nema samþykkisheimildum. Birting skjals er aldrei heimild: appið getur aðeins beðið um hana, og þú samþykkir hverja beiðni.",
+      "<strong>Hvað það má gera.</strong> Ef forritið biður ekki um samþykkisheimildir er <strong>Allar beðnar heimildir</strong> hakað. Taktu hakið af til að velja heimildir eina í einu, frá tómum lista. Ef forritið biður líka um samþykkisheimildir birtist þessi reitur ekki: hver heimild er á listanum, samþykkisheimildirnar eru ekki hakaðar en hinar eru hakaðar. <strong>Velja allt</strong> og <strong>Hreinsa allt</strong> breyta öllum heimildum nema samþykkisheimildunum. Birting skjals er ekki sérstök heimild: forritið biður um hana og beiðnin þarf samþykki. Þú veitir það, nema þú hafir hakað við <strong>Taka ákvarðanir um samþykki fyrir þig</strong>, sem leyfir forritinu að samþykkja beiðnir sjálft, þar með taldar eigin beiðnir.",
       "<strong>Hvaða teymi.</strong> Fyrir tengingar sem bjóða val skaltu byrja á núverandi teymi eða velja <strong>All my teams</strong>. Það nær einnig yfir teymi sem þú gengur í síðar. Forritið vinnur í einu teymi í einu og reglur hvers teymis gilda."
     ],
     "lifetime": "Tengingin gildir þar til þú afturkallar hana, eða þar til forritið hefur ekki notað hana í 90 daga. Í hvert sinn sem forritið notar hana byrjar 90 daga tímabilið upp á nýtt."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Að sjá og aftengja það sem þú tengdir",
-    "body": "Opnaðu <strong>Your settings › Security › Nessie MCP</strong> og veldu forritið til að fara yfir heimildir þess og teymi. Veldu <strong>Revoke</strong> til að ljúka aðganginum. Eigendur og stjórnendur fyrirtækis geta stjórnað fyrirtækistengingum í <strong>Admin › Security › Nessie MCP</strong>."
+    "body": "Opnaðu <strong>Stillingar þínar › Öryggi › Nessie MCP</strong> og veldu forritið til að yfirfara heimildir þess og teymi. Veldu <strong>Afturkalla</strong> og staðfestu til að ljúka aðgangi þess. Eigendur og stjórnendur stofnunar geta stjórnað tengingum stofnunarinnar undir <strong>Admin › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Ef eitthvað fer úrskeiðis",

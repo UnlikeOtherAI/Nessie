@@ -21,7 +21,7 @@
     "title": "Avant de commencer",
     "text": [
       "Acceptez les conditions de Finances et disposez d’un rôle du livre de caisse : voir <finance>Finances</finance>. Un lecteur peut consulter ; un comptable peut enregistrer et modifier.",
-      "Si votre équipe a plus d’une entreprise, le livre de caisse affiche l’entreprise par défaut."
+      "Si votre équipe a plusieurs entreprises, le livre de caisse affiche celle que vous avez choisie dans l’aperçu Finance et la nomme en haut."
     ]
   },
   "accounts": {

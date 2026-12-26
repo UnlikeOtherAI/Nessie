@@ -53,7 +53,7 @@
       },
       {
         "term": "Pas de agent",
-        "meaning": "Un agent face o bucată de muncă. Alegeți agentul și <strong>Canalul</strong>, scrieți <strong>Instrucțiunea</strong> și, dacă doriți, un <strong>Subiect (opțional)</strong>, un nume scurt pentru sarcină. Subiectul nu începe un fir nou: agentul răspunde în canal."
+        "meaning": "Un agent face o bucată de lucru. Alegeți agentul și <strong>Canal</strong>, scrieți <strong>Instrucțiune</strong> și, dacă doriți, un <strong>Nume al sarcinii (opțional)</strong>, un nume scurt pentru job. Numele nu începe un fir nou: agentul răspunde în canal."
       },
       {
         "term": "Căutare web și Preluare web",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Trimitere mesaj",
-        "meaning": "Postează un mesaj fix fără să ruleze un agent. Nu are încă câmpuri proprii: adăugați <code>body</code> și <code>channelId</code> sub <strong>JSON avansat</strong>. Identificatorul canalului este ultima parte a adresei lui."
+        "meaning": "Postează un mesaj fix fără a rula un agent. Alegeți <strong>Canal</strong> și scrieți <strong>Mesaj</strong>. O rulare pe care o porniți postează în numele dvs., deci trebuie să fiți membru al canalului respectiv."
       },
       {
         "term": "Transformare",

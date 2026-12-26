@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "A telefonos alkalmazások",
       "items": [
+        "Az iPhone-, iPad- és Android-alkalmazások még nem jelentek meg: csak azok használhatják, akik teszt-verziót kaptak.",
         "Az új telefonos alkalmazásokra frissítés után mindenki egyszer újra bejelentkezik. Az alkalmazás törlése és újratelepítése is kijelentkezteti.",
         "Egy telefonon legfeljebb hat fiók lehet; a fiókmenüben adhat hozzá és válthat. Kijelentkezéskor a fiók mentett adatai és értesítései törlődnek a telefonról.",
         "Az alkalmazások megőrzik a csevegések, projektek, jegyek, dokumentumok, táblázatok, irányítópultok, ügyféllisták és a Család másolatát, így a képernyők azonnal megnyílnak, majd frissülnek.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizálások",
-          "meaning": "Egy ütemezett feladat leáll, egy munkafolyamat-futás meghiúsul, egy kötegelt feladatra figyelmet kell fordítani, egy táblaforrás leáll a szinkronizálásban, vagy egy jegyindító gépi hozzáférést igényel."
+          "meaning": "Leáll egy ütemezett feladat, meghiúsul egy munkafolyamat-futás, figyelmet igényel egy kötegelt feladat, vagy leáll egy táblaforrás szinkronizálása."
         },
         {
           "term": "Számítógépek és kódolás",
@@ -127,7 +128,7 @@
         "Nyomja meg a <strong>Visszajelzés küldése</strong> gombot."
       ],
       "text": [
-        "A visszajelzés GitHub-problémaként kerül rögzítésre, amely tartalmazza az Ön nevét és e-mail-címét. Alapértelmezés szerint a Nessie nyilvános tárolójába kerül, ezért ne írjon bele semmit, ami privát. A csatolt fájl maga nem másolódik oda, csak a neve."
+        "A címe és részletei GitHub-hibajegyként kerülnek rögzítésre, alapértelmezés szerint a Nessie nyilvános tárolójában, ezért ne írjon bele semmit, ami magánjellegű. A hibajegy nem tartalmazza az Ön nevét, e-mail-címét vagy szervezetét. A csatolt fájl a Nessie-ben marad; sem a fájl, sem a neve nem kerül át a GitHubra."
       ],
       "after": [
         "Az <strong>Az Ön visszajelzései</strong> listázza az elküldötteket. A <strong>Elküldve a GitHubra</strong> állapotnál van egy <strong>Probléma megtekintése</strong> hivatkozás. A <strong>Rögzítve</strong> azt jelenti, hogy a Nessie problémabejelentés nélkül mentette, a <strong>Küldés sikertelen</strong> pedig azt, hogy a bejelentés nem sikerült, bár a Nessie megőrizte a szövegét."

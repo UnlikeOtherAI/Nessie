@@ -19,7 +19,7 @@
       "Autentificarea Google trebuie configurată pe Nessie-ul dvs. Dacă pagina spune că Google nu este disponibil, întrebați cine îl administrează.",
       "Folosiți propriul cont Google. Într-o organizație Google Workspace, administratorul dvs. poate limita ce permisiuni puteți acorda.",
       "O permisiune marcată <strong>Not available yet</strong> nu a fost activată încă pe Nessie-ul dvs. Cine îl administrează trebuie să o activeze înainte ca cineva să o poată acorda. Drive, Docs, Sheets și Slides nu sunt activate implicit.",
-      "Asistentul dvs. personal poate folosi Google imediat ce ați acordat o permisiune. Orice alt agent are nevoie și de instrumentele sale Google activate, la <strong>Acces</strong> pe pagina lui."
+      "Asistentul dvs. personal poate folosi Google imediat ce ați acordat o permisiune. Orice alt agent are nevoie și de instrumentele Google activate, sub <strong>Avansat</strong> → <strong>Acces</strong> din pagina lui."
     ]
   },
   "connect": {

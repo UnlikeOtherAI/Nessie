@@ -9,7 +9,7 @@
     "items": [
       "En <strong>Ägare</strong> eller <strong>Admin</strong> i organisationen sköter organisationen och dess team. Båda har samma behörigheter för förvaltning. Endast ägaren kan överlåta ägandet.",
       "En ägare eller administratör för ett team sköter det teamets personer: dess medlemmar, gäster och övervakade medlemmar. Se <people>Personer och inloggning</people>.",
-      "En <strong>faktureringsansvarig</strong> kan se organisationens gemensamma kreditsaldo och göra betalningar. Se <billing>Fakturering</billing>."
+      "Där Nessie säger <strong>faktureringsansvarig</strong> menas en organisationsägare eller administratör. Bara de kan se det gemensamma kreditsaldot och göra betalningar. Se <billing>Fakturering</billing>."
     ]
   },
   "where": {

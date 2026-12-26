@@ -92,7 +92,7 @@
       "Când Nessie spune <strong>Computer conectat</strong>, alegeți <strong>Continuă</strong> și decideți cine altcineva îl poate folosi."
     ],
     "after": [
-      "Un computer conectat în acest fel funcționează doar cât timp Nessie Desktop rulează. După ce închideți și redeschideți aplicația, deschideți computerul în <strong>Computere</strong>, alegeți <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>, apoi <strong>Pornește computerul</strong>.",
+      "Un computer conectat în acest fel funcționează doar cât timp Nessie Desktop rulează. Când deschideți din nou aplicația, se reconectează singur, dacă nu l-ați oprit. Dacă computerul apare în continuare offline, este posibil ca versiunea dvs. să fie mai veche: deschideți computerul în <strong>Computere</strong>, alegeți <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>, apoi <strong>Porniți computerul</strong>.",
       "Pentru un computer care trebuie să rămână disponibil sau ca să permiteți programe și mai multe dosare, instalați <setup>Nessie Computer</setup> și conectați-l pe acesta."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Mențineți-o actualizată",
     "text": [
       "Modificările aduse lui Nessie ajung în aplicație în același fel ca în browser: când aplicația se reîncarcă.",
-      "Aplicația are și versiuni proprii. Când găsește una mai nouă, întreabă <strong>Actualizați Nessie?</strong> Alegeți <strong>Actualizează acum</strong>, <strong>Amintește-mi mâine</strong> sau <strong>Sari peste această versiune</strong>. Actualizarea repornește aplicația.",
-      "Puteți descărca și cea mai recentă versiune de pe <download>pagina de descărcare</download> și o puteți instala peste cea pe care o aveți. O aplicație instalată din fișierul MSI nu se actualizează singură."
+      "Aplicația are și versiuni proprii și nu le instalează singură încă. Descărcați cea mai nouă versiune de pe <download>pagina de descărcare</download> și instalați-o peste cea pe care o aveți. Un computer pe care l-ați conectat rămâne conectat.",
+      "Dacă o fereastră întreabă <strong>Actualizați Nessie?</strong>, alegeți <strong>Actualizați acum</strong>, <strong>Reamintiți-mi mâine</strong> sau <strong>Omiteți această versiune</strong>. Actualizarea repornește aplicația."
     ]
   },
   "deploy": {

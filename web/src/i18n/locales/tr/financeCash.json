@@ -21,7 +21,7 @@
     "title": "Başlamadan önce",
     "text": [
       "Finans şartlarını kabul edin ve bir kasa defteri rolüne sahip olun: bkz. <finance>Finans</finance>. Okuyucu bakabilir; muhasebeci kayıt yapabilir ve düzenleyebilir.",
-      "Ekibinizin birden fazla işletmesi varsa kasa defteri varsayılan işletmeyi gösterir."
+      "Ekibinizin birden fazla işletmesi varsa kasa defteri, Finans genel bakışında seçtiğiniz işletmeyi gösterir ve en üstte adını belirtir."
     ]
   },
   "accounts": {

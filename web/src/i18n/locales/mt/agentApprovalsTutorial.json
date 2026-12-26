@@ -24,7 +24,7 @@
     "steps": [
       "Fuq nett tal-paġna tal-aġent, agħfas <strong>Iftaħ konversazzjoni</strong>. Ibgħat dan, u poġġi l-indirizz tiegħek fejn hemm [your address]: “Ibgħat email lil [your address] bis-suġġett L-ordni tal-katering tiegħek. Għid li se nwasslu 20 ikla tan-nofsinhar nhar il-Ġimgħa fil-12:00, u iffirmaha f’isem il-kafè.”",
       "Stenna l-karta bl-intestatura <strong>Email biex tintbagħat</strong>. Aqra lil min se jintbagħat, is-suġġett u l-messaġġ. Għadu ma nbagħat xejn.",
-      "Agħfas <strong>Ibgħat email</strong>. Il-karta tingħalaq, Menu writer ikompli, u l-email jintbagħat lill-indirizz tiegħek."
+      "Agħfas <strong>Ibgħat email</strong>. Il-kartuna tinbidel għal <strong>Azzjoni approvata</strong>, Menu writer ikompli x-xogħol tiegħu u l-email titbagħat lill-indirizz tiegħek."
     ],
     "after": [
       "Karta li ħadd ma twieġeb tiskadi wara 30 minuta, u ma jintbagħat xejn."
@@ -34,13 +34,13 @@
     "title": "3. Iċħad waħda",
     "steps": [
       "Fl-istess konversazzjoni, ibgħat: “Ibgħat l-email lill-istess indirizz mill-ġdid biex tgħid li mill-issa l-kunsinna hija bla ħlas.” Tidher karta ġdida <strong>Email biex tintbagħat</strong>.",
-      "Agħfas <strong>Ikkanċella</strong>. Il-karta tingħalaq u l-email ma jintbagħatx. Biex tikseb messaġġ differenti, għid lil Menu writer x’irid jinbidel."
+      "Agħfas <strong>Ikkanċella</strong>. Il-kartuna tinbidel għal <strong>Miċħud</strong> u l-email ma tintbagħatx. Biex tikseb messaġġ differenti, għid lil Menu writer x’għandu jbiddel."
     ]
   },
   "history": {
     "title": "4. Sib id-deċiżjonijiet tiegħek",
     "text": [
-      "Il-karta ma tibqax fil-konversazzjoni wara li twieġbha. Ir-reġistru tal-awditu jżomm ir-reġistrazzjoni."
+      "Il-kartuna tibqa’ fil-konversazzjoni u tgħid x’ġie deċiż. Fuq il-web tgħid ukoll min iddeċieda u meta. Il-log tal-verifika jżomm ir-rekord sħiħ."
     ],
     "steps": [
       "Iftaħ <strong>Amministrazzjoni</strong>, imbagħad <strong>Sigurtà</strong>, imbagħad <strong>Reġistru tal-awditu</strong>. Dan jeħtieġ sid jew amministratur tal-organizzazzjoni.",

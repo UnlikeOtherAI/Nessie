@@ -53,7 +53,7 @@
       },
       {
         "term": "Umboðsmannsskref",
-        "meaning": "Umboðsmaður vinnur verk. Veldu umboðsmanninn og <strong>Rás</strong>, skrifaðu <strong>Fyrirmæli</strong> og, ef þú vilt, <strong>Efni (valfrjálst)</strong>, stutt heiti á verkinu. Efnið byrjar ekki nýjan þráð: umboðsmaðurinn svarar í rásinni."
+        "meaning": "Umboðsmaður vinnur ákveðið verk. Veldu umboðsmanninn og <strong>Rás</strong>, skrifaðu <strong>Fyrirmæli</strong> og, ef þú vilt, <strong>Heiti verks (valfrjálst)</strong>, stutt heiti á verkinu. Heitið býr ekki til nýjan þráð: umboðsmaðurinn svarar í rásinni."
       },
       {
         "term": "Vefleit og vefsókn",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Skilaboðasending",
-        "meaning": "Birtir fast skilaboð án þess að keyra umboðsmann. Það hefur enn engin eigin reiti: bættu við <code>body</code> og <code>channelId</code> undir <strong>Ítarlegt JSON</strong>. Auðkenni rásarinnar er síðasti hluti vefslóðar hennar."
+        "meaning": "Birtir fast skilaboð án þess að keyra umboðsmann. Veldu <strong>Rás</strong> og skrifaðu <strong>Skilaboð</strong>. Keyrsla sem þú ræsir birtir sem þú, svo þú þarft að vera meðlimur í þeirri rás."
       },
       {
         "term": "Umbreyting",

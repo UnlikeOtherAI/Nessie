@@ -9,7 +9,7 @@
     "items": [
       "En <strong>Eier</strong> eller <strong>Admin</strong> i organisasjonen administrerer organisasjonen og teamene. Begge har de samme administrasjonsrettighetene. Bare eieren kan overlate eierskapet.",
       "En eier eller administrator av ett team administrerer personene i det teamet: medlemmene, gjestene og de veiledede medlemmene. Se <people>Personer og innlogging</people>.",
-      "En <strong>fakturaansvarlig</strong> kan se organisasjonens felles kredittsaldo og gjøre betalinger. Se <billing>Fakturering</billing>."
+      "Der Nessie sier <strong>fakturaansvarlig</strong>, betyr det en organisasjonseier eller administrator. Bare de kan se den delte kredittsaldoen og gjøre betalinger. Se <billing>Fakturering</billing>."
     ]
   },
   "where": {

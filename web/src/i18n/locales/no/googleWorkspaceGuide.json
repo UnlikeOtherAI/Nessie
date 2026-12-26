@@ -19,7 +19,7 @@
       "Google-innlogging må være satt opp på Nessie-en din. Hvis siden sier at Google ikke er tilgjengelig, spør den som driver den.",
       "Bruk din egen Google-konto. I en Google Workspace-organisasjon kan administratoren din begrense hvilke tillatelser du kan gi.",
       "En tillatelse merket <strong>Not available yet</strong> er ikke slått på i Nessie-en din. Den som driver den må slå den på før noen kan gi den. Disk, Docs, Sheets og Slides er ikke slått på som standard.",
-      "Din personlige assistent kan bruke Google så snart du har gitt en tillatelse. Enhver annen agent må også ha sine Google-verktøy slått på, under <strong>Tilgang</strong> på siden sin."
+      "Din personlige assistent kan bruke Google så snart du har gitt en tillatelse. Enhver annen agent må også ha Google-verktøyene slått på, under <strong>Avansert</strong> → <strong>Tilgang</strong> på siden sin."
     ]
   },
   "connect": {

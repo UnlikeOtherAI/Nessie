@@ -14,12 +14,12 @@
         "Otvorite <strong>Pretraži</strong>. Na računaru koristite gornju traku ili pritisnite <strong>Ctrl+K</strong> (<strong>⌘K</strong> na Macu) kada je polje za pretraživanje vidljivo. U pregledniku telefona koristite <strong>Pretraži</strong> u donjoj navigaciji.",
         "Unesite najmanje dva znaka. Koristite <strong>Puni tekst</strong> kada znate reči koje tražite. Izaberite <strong>Semantičko</strong> da biste zadržali ta podudaranja i, gde je dostupno, pronašli poruke, tikete, dokumente i sećanja prema značenju.",
         "Izaberite rezultat da biste ga otvorili. U rezultatima gornje trake izaberite <strong>Prikaži sve rezultate</strong> da biste otvorili celu stranicu pretrage.",
-        "Претрага у горњој траци проверава локални садржај вашег тима док куцате. На пуној страници претраге <strong>Више</strong> испод групе учитава следећу страницу те врсте, а претражују се и повезани поштански сандучићи.",
-        "Да бисте отворили тачну ставку, залепите Nessie везу или унесите њену референцу, попут <code>ticket:6a1f</code>."
+        "Pretraga na gornjoj traci proverava sadržaj vašeg tima dok kucate. Na punoj stranici pretrage, <strong>Više</strong> ispod grupe učitava sledeću stranicu te vrste, a povezani poštanski sandučići se takođe pretražuju.",
+        "Da otvorite jednu tačno određenu stvar, nalepite Nessie link ili ukucajte njenu oznaku, na primer <code>ticket:6a1f</code>."
       ],
       "after": [
         "Pretraga se izvršava u izabranom timu. Ako nešto tražite u drugom timu, pređite u taj tim i ponovo pretražite.",
-        "Ако повезани поштански сандучић још није повезан, искључен је или предуго одговара, ред испод поља за претрагу вас о томе обавештава."
+        "Ako povezani poštanski sandučić još nije povezan, isključen je ili sporo odgovara, red ispod polja za pretragu to kaže, umesto da vas ostavi da pogađate da li je pretražen."
       ]
     },
     "alerts": {
@@ -49,15 +49,16 @@
       ]
     },
     "phoneApps": {
-      "title": "Апликације за телефон",
+      "title": "Aplikacije za telefon",
       "items": [
-        "После ажурирања на нове апликације за телефон сви се још једном пријављују. Брисање и поновна инсталација апликације такође вас одјављује.",
-        "Један телефон прима до шест налога; додајете их и мењате у менију налога. Одјавом се са телефона уклањају сачувани подаци и обавештења тог налога.",
-        "Апликације чувају копију разговора, пројеката, тикета, докумената, табела, контролних табли, листа клијената и Породице, па се екрани отварају одмах, а затим се освежавају.",
-        "Не чувају копије администраторских страница, Финансија, повезане поште, упозорења, лозинки, безбедносних екрана Породице ни резултата претраге.",
-        "Dev чува сесије које сте отворили. T3 Code сесија може да се чита и када је њен рачунар искључен.",
-        "Администрација и Ваша подешавања имају исте странице као веб-апликација; шта видите зависи од ваше улоге. Линкови ка страницама у апликацији Nessie из одговора агента или са картице отварају се у апликацији. Дељени линкови и јавни обрасци отварају се у прегледачу.",
-        "Да бисте пријавили проблем, протресите телефон или таблет. Отварају се повратне информације са приложеном сликом екрана, коју можете уклонити пре слања. Ништа се не дешава док је на екрану лозинка или кључ."
+        "Aplikacije za iPhone, iPad i Android još nisu izašle: imaju ih samo osobe kojima je dat probni build.",
+        "Posle ažuriranja na nove aplikacije za telefon, svi se ponovo prijavljuju jednom. Brisanje i ponovna instalacija aplikacije takođe vas odjavljuju.",
+        "Jedan telefon može da drži do šest naloga. Dodajte ih i menjajte ih u meniju naloga. Odjava uklanja sačuvane podatke i obaveštenja tog naloga sa telefona.",
+        "Aplikacije čuvaju kopiju razgovora, projekata, tiketa, dokumenata, tabela, kontrolnih tabli, spiskova Klijenata i odeljka Porodica, pa se ekrani odmah otvore i zatim ažuriraju.",
+        "Ne čuvaju kopiju stranica Admin, Finansija, povezane pošte, upozorenja, lozinki, ekrana bezbednosti porodice ni rezultata pretrage.",
+        "Dev čuva sesije koje ste otvorili. Sesija T3 Code ostaje čitljiva dok je njen računar isključen.",
+        "Admin i Vaša podešavanja imaju iste stranice kao veb aplikacija. Šta vidite zavisi od vaše uloge. Linkovi ka stranicama Nessie-ja u odgovoru agenta ili na kartici otvaraju se u aplikaciji. Podeljeni linkovi i javni obrasci otvaraju se u pregledaču.",
+        "Da prijavite problem, protresite telefon ili tablet. Povratne informacije se otvaraju sa slikom ekrana u prilogu, koju možete ukloniti pre slanja. Protresanje ne radi dok su lozinka ili ključ na ekranu."
       ]
     },
     "searchCovers": {
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizacije",
-          "meaning": "Zakazani zadatak staje, izvršavanje toka rada ne uspe, serijski posao treba pažnju, izvor table prestaje da se sinhronizuje ili okidač tiketa treba pristup mašine."
+          "meaning": "Zakazani zadatak se zaustavlja, pokretanje toka rada ne uspe, serijski posao zahteva pažnju ili izvor table prestane da se sinhronizuje."
         },
         {
           "term": "Računari i kodiranje",
@@ -127,7 +128,7 @@
         "Pritisnite <strong>Pošalji povratne informacije</strong>."
       ],
       "text": [
-        "Povratne informacije se šalju kao GitHub problem koji nosi vaše ime i adresu e-pošte. Podrazumevano idu u javni repozitorijum Nessiea, pa tamo ne pišite ništa privatno. Priloženi fajl sam po sebi se ne kopira tamo, samo njegov naziv."
+        "Vaš naslov i detalji se šalju kao GitHub problem, podrazumevano u Nessie-jevom javnom repozitorijumu, zato u njima ne pišite ništa privatno. Problem ne nosi vaše ime, e-adresu ni organizaciju. Priložena datoteka ostaje u Nessie-ju. Ni datoteka ni njen naziv se ne kopiraju na GitHub."
       ],
       "after": [
         "<strong>Vaše povratne informacije</strong> navodi ono što ste poslali. <strong>Poslato na GitHub</strong> ima link <strong>Pogledaj problem</strong>. <strong>Evidentirano</strong> znači da je Nessie sačuvao povratnu informaciju bez otvaranja problema, a <strong>Slanje nije uspelo</strong> znači da otvaranje nije uspelo, iako je Nessie sačuvao vaš tekst."

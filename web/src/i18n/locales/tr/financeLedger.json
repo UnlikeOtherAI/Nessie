@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Nakit akışı</strong>, her özgün para birimindeki tahsilatları, ödemeleri ve net hareketi gösterir. Transferler kaynak kayıtlarda görünür ve nakit akışı toplamlarının dışında kalır. Düzeltmeler, düzeltme tarihinde sayılır.",
-      "Dönüştürülmüş toplamlar her kaydın defter tarihi için kaydedilmiş kuru kullanır ve kaç kaydın dışarıda bırakıldığını belirtir. Bu mesajın yanındaki <strong>Tercihler</strong> düğmesi, eksik kurları ekleyebileceğiniz <strong>Finans ayarları</strong> › <strong>Raporlama</strong> bölümünü açar."
+      "Çevrilmiş toplamlar, her kaydın işlem tarihi için kaydedilen kuru kullanır ve kaç kaydın dışarıda bırakıldığını söyler. Eksik kurları eklemek için bu mesajın yanındaki <strong>Finans ayarları › Raporlama</strong>’yı seçin. iOS ve Android uygulamalarında mesajın kendisini seçin."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Kontrolleri tamamlayın: <strong>Kayıt bekleyen makbuzlar</strong>, <strong>Eşleşmeyen banka satırları</strong> ve <strong>Ay sonuna kadar defterlenmemiş kaynaklar</strong>. Kalanları açmak için bir satır seçin.",
       "Ayı defterde kilitlemek isterseniz <strong>Dönem kapanışı</strong> seçeneğini seçin.",
       "Bir bildirim onayı ya da başka bir kanıt eklemek için, bunu bu ekipteki bir talebe ekleyin, <strong>Talepten bildirim kanıtı bağla</strong> seçeneğini seçin ve dosyayı seçin.",
-      "<strong>Şu için paketle</strong> altında bir ülke seçeneği görünüyorsa bir ülke ya da <strong>İç inceleme</strong> seçin. Ülke paketleri 2026 yılındaki ayları kapsar.",
+      "<strong>Paket şu ülke için</strong> altında bir ülke seçeneği görünürse bir ülke ya da <strong>İç inceleme</strong>’yi seçin. Ülke paketleri 2026 aylarını kapsar. Diğer aylar için iç inceleme paketini indirin.",
       "Bordro dışa aktarabilecekseniz, aynı ZIP dosyasına eklemek için <strong>Onaylanmış bordroyu dahil et</strong> kutusunu işaretleyin.",
       "<strong>Aylık ZIP'i indir</strong> seçeneğini seçin."
     ],

@@ -97,7 +97,7 @@
     ],
     "after": [
       "Taispeánann <strong>Sreabhadh airgid</strong> admhálacha, íocaíochtaí agus an gluaiseacht ghlan in gach airgeadra bunaidh. Léirítear aistrithe in iontrálacha foinse agus fanann siad as iomláin an tsreabhaidh airgid. Comhaireann ceartúcháin ar dháta an cheartúcháin.",
-      "Úsáideann iomláin thiontaithe an ráta a sábháladh do dháta chuntasaíochta gach iontrála, agus insíonn siad cé mhéad iontráil a fágadh ar lár. Osclaíonn an cnaipe <strong>Roghanna</strong> in aice leis an teachtaireacht sin <strong>Socruithe airgeadais</strong> › <strong>Tuairisciú</strong>, áit ar féidir leat na rátaí atá ar iarraidh a chur leis."
+      "Úsáideann iomlaniad tiontaithe an ráta a sábhadh do dháta áirithinte gach iontrála, agus deir siad cé mhéad iontráil a fágadh ar lár. Roghnaigh <strong>Socruithe airgeadais › Tuairisciú</strong> in aice leis an teachtaireacht sin chun na rátaí atá ar iarraidh a chur leis. Sna haipeanna iOS agus Android, roghnaigh an teachtaireacht féin."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Glan na seiceálacha: <strong>Admhálacha ag fanacht le hiontráil</strong>, <strong>Línte bainc gan meaitseáil</strong> agus <strong>Foinsí gan phostáil go deireadh na míosa</strong>. Roghnaigh ró chun an rud atá fágtha a oscailt.",
       "Roghnaigh <strong>Dúnadh na tréimhse</strong> más mian leat an mí a ghlasáil sa mórleabhar.",
       "Chun admháil comhaid nó fianaise eile a chur san áireamh, ceangail é le ticéad sa fhoireann seo, roghnaigh <strong>Nasc fianaise comhaid ó thicéad</strong> agus roghnaigh an comhad.",
-      "Má thagann rogha tíre faoi <strong>Pacáiste do</strong>, roghnaigh tír nó <strong>Athbhreithniú inmheánach</strong>. Clúdaíonn pacáistí tíre míonna i 2026.",
+      "Má tá rogha tíre le feiceáil faoi <strong>Pacáiste do</strong>, roghnaigh tír nó <strong>Athbhreithniú inmheánach</strong>. Clúdaíonn pacáistí tíre míonna 2026. Do mhíonna eile, íoslódáil pacáiste an athbhreithnithe inmheánaigh.",
       "Má d’fhéadfá párolla a onnmhairiú, cuir tic le <strong>Cuir an párolla críochnaithe san áireamh</strong> chun é a chur sa ZIP chéanna.",
       "Roghnaigh <strong>Íosluchtaigh ZIP míosúil</strong>."
     ],

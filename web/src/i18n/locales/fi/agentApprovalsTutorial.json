@@ -24,7 +24,7 @@
     "steps": [
       "Valitse agentin sivun yläreunasta <strong>Avaa keskustelu</strong>. Lähetä tämä viesti ja kirjoita oma osoitteesi kohtaan [your address]: “Lähetä sähköposti osoitteeseen [your address] aiheella Your catering order. Kerro, että toimitamme 20 lounasta perjantaina klo 12.00, ja allekirjoita viesti kahvilan nimissä.”",
       "Odota korttia, jonka otsikko on <strong>Lähetettävä sähköposti</strong>. Lue, kenelle se menee, aihe ja viesti. Mitään ei ole vielä lähetetty.",
-      "Valitse <strong>Lähetä sähköposti</strong>. Kortti sulkeutuu, Menu writer jatkaa työtään ja sähköposti menee sinun osoitteeseesi."
+      "Paina <strong>Lähetä sähköposti</strong>. Kortti muuttuu tilaan <strong>Toiminto hyväksytty</strong>, Menu writer jatkaa työtään ja sähköposti menee osoitteeseesi."
     ],
     "after": [
       "Kortti, johon kukaan ei vastaa, vanhenee 30 minuutin kuluttua, eikä mitään lähetetä."
@@ -34,13 +34,13 @@
     "title": "3. Hylkää yksi",
     "steps": [
       "Lähetä saman keskustelun sisällä: “Lähetä sama osoite uudelleen ja kerro, että toimitus on jatkossa ilmainen.” Uusi kortti <strong>Lähetettävä sähköposti</strong> ilmestyy.",
-      "Valitse <strong>Peruuta</strong>. Kortti sulkeutuu, eikä sähköpostia lähetetä. Jos haluat toisen viestin, kerro Menu writerille, mitä pitää muuttaa."
+      "Paina <strong>Peruuta</strong>. Kortti muuttuu tilaan <strong>Hylätty</strong>, eikä sähköpostia lähetetä. Jos haluat toisenlaisen viestin, kerro Menu writerille, mitä pitää muuttaa."
     ]
   },
   "history": {
     "title": "4. Etsi päätöksesi",
     "text": [
-      "Kortti ei jää keskusteluun, kun olet vastannut siihen. Tarkastusloki säilyttää tiedon."
+      "Kortti pysyy keskustelussa ja kertoo, mistä päätettiin. Verkossa se kertoo myös, kuka päätti ja milloin. Tarkastusloki säilyttää koko tiedon."
     ],
     "steps": [
       "Avaa <strong>Ylläpito</strong>, sitten <strong>Turvallisuus</strong>, sitten <strong>Tarkastusloki</strong>. Tähän tarvitaan organisaation omistaja tai ylläpitäjä.",

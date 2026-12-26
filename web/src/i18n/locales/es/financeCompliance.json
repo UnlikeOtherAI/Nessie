@@ -46,7 +46,7 @@
       "Cuando la presentación esté hecha, elige <strong>Marcar como presentado</strong>."
     ],
     "after": [
-      "Un plazo ajustado muestra su nueva fecha y también la legal. <strong>Marcar como presentado</strong> solo lo registra en Nessie, detiene sus recordatorios y no se puede deshacer en esta página. Para conservar la presentación misma como prueba, vincúlala desde un ticket en la página de cierre mensual: consulta <ledger>Libro mayor general, informes y cierre mensual</ledger>."
+      "Un plazo ajustado muestra su nueva fecha y también la legal. <strong>Marcar como presentado</strong> solo lo registra en Nessie y detiene sus recordatorios. Si lo elegiste por error, <strong>Marcar como no presentado</strong> vuelve a abrir el plazo con sus recordatorios. Para conservar la propia declaración como prueba, enlázala desde un ticket en la página de cierre del mes: consulta <ledger>Libro mayor, informes y cierre del mes</ledger>."
     ]
   },
   "reminders": {

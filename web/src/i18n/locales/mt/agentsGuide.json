@@ -72,7 +72,7 @@
       "<strong>Agħtih rwol fuq kanal tal-Clients</strong> — b’rwol fuq kanal, jaqra dak il-kanal; b’rwol li jabbozza jew iwieġeb, iwieġeb lill-klijenti hemm. Ir-rwol jagħtih maniġer tal-kanal. Meta l-linja tgħid li r-rwol jeħtieġ jiġġedded, iftaħ il-kanal u jġedded.",
       "<strong>Ħallih jagħmel riċerka</strong> — iħallih jirriċerka kumpaniji u swieq. Sid tal-organizzazzjoni jew amministratur jippermettiha fuq il-paġna tas-servizz tar-riċerka. Meta r-riċerka ma tkunx mixgħula għat-tim, il-linja tgħid li tixgħelha qabel.",
       "<strong>Qabbad ir-rekords tal-klijenti tat-tim tiegħek</strong> — it-tim jagħżel fejn jinżammu r-rekords tal-klijenti tiegħu. Tidher sakemm issir din l-għażla.",
-      "<strong>Ħalli lil dan l-aġent jaqra r-rekords tal-klijenti</strong> — ixgħel l-għodda li taqra r-rekords tal-klijenti. Sid tal-organizzazzjoni jew amministratur jagħmel dan; il-linja tiftaħ l-iswiċċ fl-Aċċess tal-aġent."
+      "<strong>Ħalli dan l-aġent jaqra r-rekords tal-klijenti</strong> — ixgħel l-għodda li taqra r-rekords tal-klijenti. Sid jew amministratur tal-organizzazzjoni jagħmel dan; ir-ringiela tiftaħ l-iswic taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent."
     ],
     "rowsAfter": "Linja li ma tistax tagħmel int innifsek tgħid min jista’, u m’għandhiex rabta. Meta l-linji kollha jkunu magħmulin, il-lista tinbidel b’linja waħda: <strong>Lest.</strong> <strong>Iftaħ il-konversazzjoni tal-proġett tiegħu biex tagħtih xogħol.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>L-istruzzjonijiet</strong>, fit-tab <strong>Dwar</strong>, huma fejn tibda kull tmexxija. Għid x’inhu l-aġent għalih, kif għandu jaħdem u meta għandu jistaqsi. Jiġu ssejvjati bħala d-dokument <code>AGENTS.md</code> tal-aġent. Il-preferenzi li l-aġent jitgħallem mill-konversazzjonijiet jibqgħu fil-memorja tiegħu. Biex tibdel l-istruzzjonijiet permanenti tiegħu, editjahom hawn.",
       "L-istruzzjonijiet jistgħu jkunu twal kemm jeħtieġ ix-xogħol: l-aġent dejjem jaqrahom kollha. Meta jkunu twal, <strong>Dwar</strong> jgħid hekk, għax istruzzjonijiet iqsar iħallu aktar spazju għax-xogħol innifsu.",
-      "<strong>Aktar għażliet</strong> taħt l-istruzzjonijiet fih <strong>Vuċi u mod</strong>: taħt <strong>Kif jitkellem magħek l-aġent</strong>, agħżel stil bħal <strong>Qasir u dirett</strong>, imbagħad editja l-kliem. L-istil tax-xogħol tiegħu jinżamm f’<code>personality.md</code>. Il-vuċi li juża fis-sejħiet tiġi stabbilita taħt <strong>Mudell</strong>.",
+      "<strong>Aktar għażliet</strong> taħt l-istruzzjonijiet fih <strong>Vuċi u mod</strong>: taħt <strong>Kif l-aġent jitkellem miegħek</strong>, agħżel stil bħal <strong>Qasir u dirett</strong>, imbagħad editja l-kliem. Il-mod ta’ kif jaħdem jinżamm f’<code>personality.md</code>. Il-vuċi li juża fis-sejħiet tinħtar taħt <strong>Mudell</strong> → <strong>Aktar għażliet</strong>.",
       "<strong>Avvanzat</strong> → <strong>Dokumenti</strong> huwa l-ispazju tad-dokumenti tal-aġent stess. Poġġi hemm materjal ta’ referenza, u jaqrah meta jaħdem. Dokument jista’ jiġi kondiviż b’mod iktar ristrett mill-aġent.",
       "Jekk <strong>Dwar</strong> turi <strong>Irrestawra l-istruzzjonijiet meħtieġa</strong>, xi ħadd arkivja fajl li jeħtieġ l-aġent. Il-persuna li timmaniġġja l-aġent tista’ tagħżel <strong>Irrestawra l-fajl meħtieġ</strong> biex tirrestawrah bl-istorja ssejvjata tiegħu.",
       "Jekk fit-tab <strong>Dwar</strong> jidher abbozz aktar ġdid, agħżel <strong>Iftaħ l-abbozz</strong> biex teżaminah. Agħżel <strong>Uża l-abbozz v…</strong> jew <strong>Żomm il-verżjoni attwali</strong> u kkonferma l-għażla tiegħek. Iż-żewġ verżjonijiet jibqgħu fil-kronoloġija. Biex tagħżel verżjoni, jeħtieġ li tkun tista’ teditja l-aġent u taqra l-verżjonijiet kollha tal-fajl.",
@@ -246,7 +246,7 @@
       "Iftaħ it-tab <strong>Dwar</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
       "Taħt <strong>Kemm għandu jkun kapaċi?</strong>, agħżel livell, minn <strong>Baxx</strong> sa <strong>Ultra</strong>. Kull wieħed juri l-mudell li fuqu jaħdem u madwar kemm tweġibiet jew kompiti itwal tixtri b’ammont ta’ kredits; livell ogħla jiswa aktar għall-istess xogħol. Livell li ma tistax tagħżel ikun griż u jgħid għaliex; ara <levelAccess>Min jista’ jagħżel livell</levelAccess>.",
       "Taħt <strong>Ħsieb</strong>, żomm <strong>Standard</strong>, jew agħżel <strong>Mgħaġġel</strong> għal tweġibiet aktar malajr jew <strong>Profond</strong> għal dawk aktar bir-reqqa; ara <thinking>Ħsieb</thinking>.",
-      "Iftaħ <strong>Aktar għażliet</strong> biex tissettja <strong>Kuntest tax-xogħol</strong> u l-<strong>Vuċi</strong> tas-sejħa. Fuq wieħed mill-mudelli tiegħek stess jidher ukoll <strong>Ħsieb</strong>, li jiddetermina kemm dak il-mudell jaħseb bil-qawwi."
+      "Iftaħ <strong>Aktar għażliet</strong> biex tissettja <strong>Kuntest tax-xogħol</strong> u l-<strong>Vuċi</strong> tas-sejħa. Fuq wieħed mill-mudelli tiegħek juri wkoll <strong>Sforz tal-ħsieb</strong>, li jgħid kemm dak il-mudell jaħseb bil-qawwa."
     ],
     "notes": [
       "Tagħżel livell, qatt mudell b’isem. In-nies li jmexxu Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jbiddluh, l-aġent tiegħek juża l-mudell il-ġdid mill-eżekuzzjoni li jmiss.",
@@ -270,7 +270,7 @@
         "In-nies li jmexxu Nessie jiddeċiedu x’tfisser Standard u Profond fuq kull livell. L-għażla tiegħek iżżomm it-tifsira tagħha meta tgħaddi l-aġent għal livell ieħor.",
         "Jekk livell jieqaf joffri l-għażla tal-aġent, l-aġent juża Standard, u l-kamp tal-mudell tiegħu jgħid dan.",
         "Mgħaġġel jew Profond jidher ħdejn il-livell fit-tab <strong>Dwar</strong> tal-aġent u fil-pannell tal-aġent ta’ kanal, pereżempju <strong>Għoli · ħsieb profond</strong>. Standard ma żżid xejn.",
-        "Fuq wieħed mill-mudelli tiegħek stess, l-għażliet tal-<strong>Ħsieb</strong> tal-livell jiġu sostitwiti: <strong>Aktar għażliet</strong> juri <strong>Ħsieb</strong> fuq l-iskala tal-fornitur stess, minn <strong>Mitfi</strong> sa <strong>Ultra</strong>."
+        "Fuq wieħed mill-mudelli tiegħek, l-għażliet ta’ <strong>Ħsieb</strong> tal-livell jinbdlu: <strong>Aktar għażliet</strong> juri <strong>Sforz tal-ħsieb</strong> fuq skala tal-fornitur stess, minn <strong>Mitfi</strong> sa <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "L-aġenti fl-apps tat-telefon",
     "text": [
-      "L-apps tal-iPhone, tal-iPad u tal-Android għandhom skrins tagħhom għall-aġenti. Iftaħ <strong>Amministrazzjoni</strong>, fil-bar ta’ isfel jew taħt <strong>Aktar</strong>, imbagħad <strong>Aġenti</strong>."
+      "L-apps tal-iPhone, iPad u Android għadhom mhux ħierġa: biss dawk in-nies li ngħataw verżjoni tat-test għandhom aċċess għalihom. Għandhom skrins separati għall-aġenti. Iftaħ <strong>Amministrazzjoni</strong>, fil-bar ta’ isfel jew taħt <strong>Aktar</strong>, imbagħad <strong>Aġenti</strong>."
     ],
     "items": [
       "Uża l-kaxxi <strong>Tiegħi</strong>, <strong>Kondiviż</strong> u <strong>Integrat</strong>, u <strong>Aġent ġdid</strong> biex iżżid wieħed. <strong>Agent Store</strong> huwa tab ħdejn l-<strong>Aġenti</strong>.",

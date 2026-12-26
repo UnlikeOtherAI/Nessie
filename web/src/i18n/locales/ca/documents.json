@@ -77,7 +77,7 @@
       "steps": [
         "Obre Documents i tria <strong>Nou</strong> → <strong>Espai…</strong>, o prem <strong>+</strong> al costat d'<strong>Espais</strong> a l'arbre.",
         "Posa-li un <strong>Nom</strong>.",
-        "Tria la seva <strong>Visibilitat</strong>. <strong>Organització</strong> l'obre a tothom de l'equip, i <strong>Projecte</strong> a tothom d'un projecte. Els espais <strong>Privat</strong>, <strong>Equip</strong> i <strong>Canal</strong> només estan oberts a les persones i als agents que hi afegeixis.",
+        "Tria la seva <strong>Visibilitat</strong>. <strong>Organització</strong> l'obre a tothom de l'equip, i <strong>Projecte</strong> a tothom d'un projecte. Els espais <strong>Privat</strong> i <strong>Canal</strong> només estan oberts a tu i a les persones i agents que hi afegeixis. Un espai d'<strong>Equip</strong> també s'obre als agents que treballen als canals de l'equip.",
         "Marca els <strong>Agents</strong> que han de poder llegir i escriure-hi.",
         "Prem <strong>Crea l'espai</strong>."
       ]
@@ -533,7 +533,7 @@
         "Un agent pot revisar els documents d'un projecte cada vegada que algú els desa —comprovant un contracte, actualitzant un resum o explicant a un canal què ha canviat."
       ],
       "steps": [
-        "Als Docs d'un projecte, o en un espai que tothom de l'organització pot veure, fes clic dret en una carpeta, un document o un fitxer i tria <strong>Avisa un agent quan això canviï…</strong>.",
+        "Als Docs d'un projecte, o en un espai que tothom de l'equip pot veure, fes clic dret a una carpeta, document o fitxer i tria <strong>Avisa un agent quan això canviï…</strong>.",
         "Tria l'agent i el canal on informa.",
         "Tria què el desperta: documents, fitxers o tots dos, a <strong>Cada desament</strong> o només a <strong>Una publicació</strong>.",
         "Defineix la <strong>Finestra de calma</strong>: quant espera l'agent després del primer desament, perquè una ràfega d'edicions esdevingui una sola revisió.",

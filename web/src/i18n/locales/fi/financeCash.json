@@ -21,7 +21,7 @@
     "title": "Ennen kuin aloitat",
     "text": [
       "Hyväksy Talouden ehdot ja sinulla on oltava kassakirjan rooli: katso <finance>Talous</finance>. Lukija voi katsella; kirjanpitäjä voi kirjata ja muokata.",
-      "Jos tiimilläsi on useampi yritys, kassakirja näyttää oletusyrityksen."
+      "Jos tiimilläsi on useampi yritys, kassakirja näyttää Talouden yleiskatsauksessa valitsemasi yrityksen ja nimeää sen yläreunassa."
     ]
   },
   "accounts": {

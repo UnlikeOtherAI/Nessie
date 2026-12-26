@@ -12,7 +12,7 @@
       "Al menú del missatge, copia’n l’enllaç per obrir-lo a l’equip i la conversa corresponents, o marca’l com a no llegit per a tu.",
       "Obre la <strong>Safata d’entrada</strong> a dalt de <strong>Canals</strong> per veure els no llegits per projecte, <strong>Directes</strong> i <strong>Compartits</strong>. Toca un missatge per obrir-lo a la conversa. Només compten els canals dels quals formes part. Cada cop que entres en un canal, el comptador comença de zero.",
       "A <strong>Canals</strong>, cada secció plegada mostra el nombre total d’elements pendents de llegir que conté.",
-      "A les aplicacions del telèfon, obre <strong>Canals</strong> i toca el botó flotant <strong>+</strong> sobre les pestanyes inferiors. Tria <strong>Missatge</strong> o <strong>Canal</strong>. <strong>Projecte</strong>, <strong>Agent</strong> i <strong>Tiquet</strong> apareixen si els pots crear.",
+      "A les aplicacions del telèfon, obre <strong>Canals</strong> i toca el botó flotant <strong>+</strong> sobre les pestanyes de baix. Tria <strong>Missatge</strong> o <strong>Canal</strong>. <strong>Projecte</strong>, <strong>Lloc web</strong>, <strong>Agent</strong> i <strong>Tiquet</strong> apareixen si els pots crear.",
       "A l’aplicació mòbil, toqueu <strong>Més</strong> a la barra de navegació inferior. El botó més queda ocult mentre el menú és obert.",
       "<strong>Assistent personal</strong> al menú de l'esquerra és la conversa amb el teu propi assistent. Demana al teu assistent que busqui algú a la llista actual de membres de l’equip.",
       "Cada agent amb què parles té les seves converses sota el seu nom al menú. <strong>Conversa nova</strong> n'inicia una altra.",
@@ -20,7 +20,7 @@
       "A la pàgina d'un agent, <strong>Obre la conversa</strong>.",
       "En un canal, escriu <strong>@</strong> i el nom de l'agent.",
       "Per trucar a un agent, obre la conversa amb ell a l’equip seleccionat i prem el botó de trucada. Per desar la transcripció, cal que tinguis permís per publicar en aquella conversa.",
-      "Als preferits hi veuràs les persones, els agents i les sales als quals tens accés a l’equip seleccionat.",
+      "<strong>Marcat</strong> mostra les persones, els agents i les sales a què pots accedir a l'equip seleccionat.",
       "A la llista de canals, obre el menú que hi ha al costat del nom del projecte per accedir a la configuració."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Obriu un canal públic i trieu l’opció per unir-vos-hi. Per a un canal privat, cerqueu-lo i demaneu-hi accés. Qualsevol membre del canal pot concedir-lo. La conversa mostra qui ha demanat accés i qui l’ha concedit.",
+    "access": "Obre un canal públic i tria Uneix-te. Per a un canal protegit, troba'l a la Cerca i tria Demana accés. Qualsevol membre del canal pot concedir l'accés. La conversa registra qui ho ha demanat i qui l'ha concedit.",
     "title": "Agents en un canal",
     "items": [
       "Si un canal sembla buit, obre <strong>Missatges no llegits</strong> des del canal per trobar les converses amb missatges no llegits.",
@@ -98,7 +98,7 @@
       "Un correu que hi escrigui només s'envia quan una persona l'aprova.",
       "Des d'allà no fa servir el navegador de l'equip.",
       "Un recordatori únic que hi programi torna a aquella conversa. Una programació que es repeteix té una conversa pròpia, a <strong>En curs</strong>.",
-      "En un canal privat o una conversa de grup, l'agent treballa igual per a qui li ho demana: fa servir el que aquesta persona pot llegir, inclòs el que hi han escrit altres. La recerca és l'excepció: només comença a partir del que ha escrit la mateixa persona que ho demana."
+      "En un canal protegit o en una conversa de grup, l'agent treballa igual per a qui li pregunti: fa servir el que aquella persona pot llegir, inclosos els textos que hi han escrit altres. La recerca n'és l'excepció: només parteix del que ha escrit la mateixa persona que pregunta."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Algunes targetes ofereixen més d'una resposta. La proposta de l'Agent Dissenyador, per exemple, té <strong>Accepta</strong>, <strong>Edita</strong> i <strong>Refusa</strong>.",
       "Si ets la persona que ha d'aprovar però no pot veure aquella conversa, la targeta també arriba a la conversa del teu Assistent personal.",
       "Per al correu del teu propi Gmail, <strong>Aprova i no tornis a preguntar</strong> o <strong>Deixa de preguntar abans d'enviar correus</strong> (<strong>per avui</strong>, <strong>per 30 dies</strong> o <strong>fins que ho desactivi</strong>) desa una regla. Pots desfer-la a <strong>Comptes connectats</strong>. Mai no s'aplica a una programació ni a una automatització.",
-      "A Nessie no hi ha una llista separada d’aprovacions. Són a la conversa d’on venen. La targeta d’un correu de l’adreça pròpia de l’agent es tanca quan hi respons, i el registre d’auditoria guarda la decisió. Un programa que hagis connectat pot llistar i decidir les que t’esperen, si ho has permès; consulta <connect>Connecta una app</connect>.",
+      "A Nessie no hi ha una llista separada d'aprovacions. Són a la conversa d'on venen. Quan respons, la targeta es queda i diu què s'ha decidit. A la web, la targeta d'un correu també diu qui ho ha decidit i quan. El registre d'auditoria guarda la decisió. Un programa que hi hagis connectat pot llistar les que t'esperen i decidir-les, si li ho has permès; consulta <connect>Connecta una aplicació</connect>.",
       "Responeu una targeta d’aprovació o de permís amb els controls de la mateixa targeta. Si una targeta us demana iniciar la sessió amb un proveïdor, feu-ho des de la targeta.",
       "Pots obrir la pàgina o la llista de tasques des de la targeta de publicació fins i tot després de decidir."
     ],

@@ -100,7 +100,7 @@
       "Öffnen Sie <strong>Sicherheit</strong> → <strong>Nessie MCP</strong>.",
       "Lesen Sie unter <strong>Als Sie angemeldete Programme</strong> nach, welche Programme <strong>Aktiv</strong>, <strong>Abgelaufen</strong> oder <strong>Widerrufen</strong> sind und wann sie ablaufen.",
       "Öffnen Sie ein Programm, um zu sehen, was es tun kann, welche Teams und Postfächer es erreicht und wann es zuletzt benutzt wurde.",
-      "Um seinen Zugriff zu beenden, wählen Sie <strong>Widerrufen</strong>."
+      "Um seinen Zugriff zu beenden, drücken Sie <strong>Widerrufen</strong> und bestätigen Sie."
     ],
     "after": [
       "Der Zugriff gilt bis zum angezeigten Datum oder bis er widerrufen wird oder 90 Tage lang ungenutzt bleibt.",

@@ -9,7 +9,7 @@
     "title": "Kust seda leida",
     "items": [
       "<strong>Admin</strong> › <strong>E-posti aadressid</strong> loetleb sinu enda ühendatud kontod ning organisatsiooni omanikele ja administraatoritele valitud meeskonna jagatud aadressid. Aadressi lehe avamiseks vajuta sellele.",
-      "Sama lehe vahekaart <strong>E-posti allkirjad</strong> sisaldab allkirju. See on nähtav organisatsiooni omanikele ja administraatoritele ning inimestele, kes haldavad meeskonna allkirju.",
+      "Samal lehel asuv vahekaart <strong>E-posti allkirjad</strong> sisaldab allkirju. See on nähtav organisatsiooni omanikele ja administraatoritele ning valitud meeskonna omanikele ja administraatoritele.",
       "Sinu enda allkirja andmed ja valik on jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>.",
       "Aadressilt klientidele vastamiseks lisa see Clientsi. Vaata <channels>Kliendikanalid</channels>. Oma kirjade lugemiseks vaata <inbox>E-posti postkasti</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Hoia mitut allkirja",
     "text": [
-      "Vahekaardi ülaosas olev loend <strong>E-posti allkirjad</strong> sisaldab <strong>Ettevõtte vaikeallkirja</strong>, <strong>Organisatsiooni allkirju</strong> ja <strong>Meeskonna allkirju</strong>. Vali rühma all <strong>Lisa allkiri</strong>, nimeta see ja salvesta. Allkirja kustutamisel lähevad selle kasutajad tagasi ettevõtte vaikeallkirjale."
+      "Vahekaardi ülaosas olev nimekiri <strong>E-posti allkirjad</strong> sisaldab <strong>Ettevõtte vaikeallkirja</strong>, <strong>Organisatsiooni allkirju</strong> ja <strong>Meeskonna allkirju</strong>. Vali soovitud grupi all <strong>Lisa allkiri</strong>, anna sellele nimi ja salvesta. Kui allkiri kustutatakse, lähevad selle kasutanud inimesed tagasi ettevõtte vaikeallkirjale. Organisatsiooni omanikud ja administraatorid saavad lisada organisatsiooni ja meeskonna allkirju. Meeskonna omanikud ja administraatorid saavad lisada allkirju oma meeskonnale."
     ]
   },
   "mine": {

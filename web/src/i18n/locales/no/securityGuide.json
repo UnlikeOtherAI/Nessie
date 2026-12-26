@@ -100,7 +100,7 @@
       "Åpne <strong>Sikkerhet</strong> → <strong>Nessie MCP</strong>.",
       "Les <strong>Programmer innlogget som deg</strong>: hvert program, om det er <strong>Aktiv</strong>, <strong>Utløpt</strong> eller <strong>Trukket tilbake</strong>, og når det utløper.",
       "Trykk på et program for å se hva det kan gjøre, hvilke team og postbokser det kan nå, og når det sist ble brukt.",
-      "For å avslutte tilgangen, trykk <strong>Trekk tilbake</strong>."
+      "For å avslutte tilgangen trykker du <strong>Trekk tilbake</strong> og bekrefter."
     ],
     "after": [
       "Tilgangen varer til datoen som vises, eller til den trekkes tilbake eller ikke brukes på 90 dager.",

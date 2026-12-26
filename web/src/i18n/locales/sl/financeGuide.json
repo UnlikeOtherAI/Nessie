@@ -82,7 +82,8 @@
     ],
     "after": [
       "Na seznamu lahko odprete <strong>Nastavitve računov</strong>, odprete koledar skladnosti podjetja, izberete <strong>Nastavi kot privzeto</strong> ali <strong>Arhiviraj</strong>. Shranjenega podjetja na tem zaslonu ni mogoče urediti. Prvo podjetje, ki ga dodate, prevzame zapise, ki so bili vodeni pred tem.",
-      "<strong>Računi</strong>, <strong>Transakcije</strong>, <strong>Potrdila</strong>, dobavitelji in uskladitev z banko prikazujejo knjige privzetega podjetja. Izbira drugega podjetja na pregledu spremeni nastavitve računov ter poglede računov in skladnosti, ne pa blagajniške knjige. <strong>Nastavi kot privzeto</strong> spremeni, katero blagajniško knjigo vidi cela ekipa."
+      "Vsako podjetje vodi svoje knjige. Podjetje, ki ga izberete na pregledu, je tisto, katerega konte, transakcije, potrdila, dobavitelje, bančne izpiske, poročila in glavno knjigo vidite in spreminjate. Ko ima ekipa več podjetij, te strani to navedejo na vrhu. Izbira je samo vaša in za druge ljudi nič ne spremeni.",
+      "Privzeto podjetje je tisto, ki ga vidite, dokler ne izberete drugega. Stroški zaposlenih, plače in vnosi, ki jih pripravi agent, vedno gredo v njegove knjige."
     ]
   },
   "phone": {

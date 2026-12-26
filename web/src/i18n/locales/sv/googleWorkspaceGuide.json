@@ -19,7 +19,7 @@
       "Inloggning med Google måste vara inställd på din Nessie. Om sidan säger att Google inte är tillgängligt, fråga den som driver den.",
       "Använd ditt eget Google-konto. I en Google Workspace-organisation kan din administratör begränsa vilka behörigheter du får ge.",
       "En behörighet märkt <strong>Inte tillgänglig än</strong> har inte aktiverats på din Nessie. Den som driver den måste aktivera den innan någon kan ge den. Drive, Docs, Sheets och Slides är inte aktiverade som standard.",
-      "Din personliga assistent kan använda Google så snart du har gett en behörighet. Alla andra agenter behöver också att sina Google-verktyg är påslagna, under <strong>Åtkomst</strong> på deras sida."
+      "Din personliga assistent kan använda Google så snart du har gett en behörighet. Varje annan agent behöver också att dess Google-verktyg är påslagna, under <strong>Avancerat</strong> → <strong>Åtkomst</strong> på dess sida."
     ]
   },
   "connect": {

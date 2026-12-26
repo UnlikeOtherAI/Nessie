@@ -127,7 +127,7 @@
       "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Clients</strong> u l-kanal tal-email jew in-numru tat-telefon li minnu jitilqu l-messaġġi.",
       "Taħt <strong>Aġenti</strong>, agħfas <strong>Agħżel aġent</strong> u agħżlu. Fuq kanal tal-email agħżel <strong>Fuq talba</strong>: “Jaqra u jabbozza meta jintalab. Irrevedi l-email u agħfas Ibgħat int stess.” Fuq kanali oħra r-rwol l-istess jismu <strong>Jgħin meta jintalab</strong>.",
       "Agħfas <strong>Żid aġent</strong>. Żomm kull aġent li diġà jwieġeb fuq il-kanal; dan wieħed jgħin biss meta jintalab.",
-      "Fuq it-tab <strong>Aċċess</strong> tal-aġent, fittex l-għodod għal <strong>client</strong> u ċċekkja li <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> u <strong>Rewrite Client Messages</strong> huma mixgħulin."
+      "Taħt l-<strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent, fittex fl-għodod għal <strong>klijent</strong> u iċċekkja li <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> u <strong>Rewrite Client Messages</strong> huma mixgħula."
     ],
     "after": [
       "L-għodod u l-kanal huma żewġ passi separati. Bl-għodod mixgħula iżda l-aġent mhux fuq il-kanal, m’għandux fejn jħejji messaġġi.",

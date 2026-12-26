@@ -9,7 +9,7 @@
     "title": "Kde to najdete",
     "items": [
       "<strong>Správa</strong> › <strong>E-mailové adresy</strong> zobrazuje vaše připojené účty a pro vlastníky a správce organizace také sdílené adresy vybraného týmu. Klepnutím na adresu otevřete její stránku.",
-      "Karta <strong>E-mailové podpisy</strong> na téže stránce obsahuje podpisy. Zobrazuje se vlastníkům a správcům organizace a lidem, kteří spravují podpisy týmu.",
+      "Karta <strong>E-mailové podpisy</strong> na téže stránce obsahuje podpisy. Zobrazuje se vlastníkům a správcům organizace a vlastníkům a správcům vybraného týmu.",
       "Vaše vlastní údaje k podpisu a jeho volba jsou v <strong>Vaše nastavení</strong> › <strong>Profil</strong>.",
       "Chcete-li odpovídat zákazníkům z adresy, přidejte ji do Klientů. Viz <channels>Zákaznické kanály</channels>. Chcete-li číst svou vlastní poštu, viz <inbox>Doručená pošta e-mailu</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Mějte více podpisů",
     "text": [
-      "Seznam <strong>E-mailové podpisy</strong> nahoře na kartě obsahuje <strong>Výchozí podpis organizace</strong>, <strong>Podpisy organizace</strong> a <strong>Podpisy týmu</strong>. Pod skupinou, kterou chcete, zvolte <strong>Přidat podpis</strong>, pojmenujte ho a uložte. Když ho smažete, lidé, kteří ho používali, se vrátí k výchozímu podpisu organizace."
+      "Seznam <strong>E-mailové podpisy</strong> nahoře na kartě obsahuje <strong>Výchozí podpis organizace</strong>, <strong>Podpisy organizace</strong> a <strong>Podpisy týmu</strong>. Pod skupinou, kterou chcete, zvolte <strong>Přidat podpis</strong>, pojmenujte jej a uložte. Smazáním podpisu se lidé, kteří jej používali, vrátí k výchozímu podpisu organizace. Vlastníci a správci organizace mohou přidávat podpisy organizace a týmů. Vlastníci a správci týmu mohou přidávat podpisy pro svůj tým."
     ]
   },
   "mine": {

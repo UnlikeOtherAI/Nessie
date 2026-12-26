@@ -140,7 +140,7 @@
       "Write the announcement, check <strong>Requires confirmation</strong> and send it."
     ],
     "items": [
-      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel’s team or organization. Muting the channel does not turn these off, and the channel must stay public.",
+      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel’s team, except guests. Muting the channel does not turn these off, and the channel must stay public.",
       "Readers press <strong>Acknowledge</strong>. Replies are turned off on an announcement that needs confirmation.",
       "The author and other announcement admins press <strong>View confirmations</strong> to see who has acknowledged, who has seen it without confirming and who has not seen it.",
       "The admin who posted it can press <strong>Remind unconfirmed</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Keep a channel at hand",
     "steps": [
-      "Open the channel and press <strong>Add favorite</strong> in the header. It moves to <strong>Starred</strong> in the menu.",
-      "To take it out again, press <strong>Remove favorite</strong>."
+      "Open the channel and press <strong>Add to Starred</strong> in the header. It moves to <strong>Starred</strong> in the menu.",
+      "To take it out again, press <strong>Remove from Starred</strong>."
     ],
     "after": [
       "Stars belong to you and to the team you are in."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "The web app has no button for leaving a channel yourself. Ask a member or an organization owner or admin to remove you. The iPhone and Android apps offer <strong>Leave channel</strong>.",
+      "To leave a channel on the web, press <strong>Details</strong> in its header, then <strong>Leave channel</strong> at the bottom of <strong>General</strong>. The iPhone and Android apps offer <strong>Leave channel</strong> too. To rejoin a protected channel, request access.",
       "Read-only channels say so above the message box. Joining one does not let a member post in it.",
       "To ring the people in a conversation, see <calls>calls</calls>.",
       "To choose how you are told about messages, see <notifications>notification preferences</notifications>."

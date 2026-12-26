@@ -72,7 +72,7 @@
       "<strong>Give it a role on a Clients channel</strong> — with a role on a channel it reads that channel, and with a role that drafts or replies it answers customers there. A manager of the channel gives the role. When the row says the role needs renewing, open the channel and renew it.",
       "<strong>Let it run research</strong> — lets it research companies and markets. An organization owner or admin allows it on the research service’s page. When research is not on for the team, the row says to turn it on first.",
       "<strong>Connect your team’s client records</strong> — the team chooses where its client records are kept. Shown until that choice is made.",
-      "<strong>Let this agent read client records</strong> — switches on the tool that reads client records. An organization owner or admin does it; the row opens the switch on the agent’s Access."
+      "<strong>Let this agent read client records</strong> — switches on the tool that reads client records. An organization owner or admin does it; the row opens the switch under the agent’s <strong>Advanced</strong> → <strong>Access</strong>."
     ],
     "rowsAfter": "A row you cannot do yourself says who can, and has no link. When every row is done, the list is replaced by one line: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document. Preferences learned in conversation stay in memory. To change the agent’s standing instructions, edit them here.",
       "Instructions can be as long as the work needs: the agent always reads them in full. When they are long, <strong>About</strong> says so, because shorter instructions leave more room for the work itself.",
-      "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: under <strong>How the agent talks to you</strong>, pick a style such as <strong>Brief and direct</strong>, then edit the wording. Its working style is kept in <code>personality.md</code>. The voice it uses on calls is set under <strong>Model</strong>.",
+      "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: under <strong>How the agent talks to you</strong>, pick a style such as <strong>Brief and direct</strong>, then edit the wording. Its working style is kept in <code>personality.md</code>. The voice it uses on calls is set under <strong>Model</strong> → <strong>More options</strong>.",
       "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
       "If <strong>About</strong> shows <strong>Restore required instructions</strong>, someone archived a file the agent needs. The person who manages the agent can choose <strong>Restore required file</strong> to restore it with its saved history.",
       "If <strong>About</strong> shows a newer draft, choose <strong>Open draft</strong> to review it. Check the version number, choose <strong>Use draft v…</strong> or <strong>Keep current version</strong>, then confirm. Both versions stay in the file’s history. To choose a version, you need to be able to edit the agent and read every version of the file.",
@@ -246,7 +246,7 @@
       "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
       "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is grayed out and says why; see <levelAccess>Who can choose a level</levelAccess>.",
       "Under <strong>Thinking</strong>, keep <strong>Standard</strong>, or choose <strong>Quick</strong> for faster replies or <strong>Deep</strong> for more careful ones; see <thinking>Thinking</thinking>.",
-      "Open <strong>More options</strong> to set <strong>Working context</strong> and the call <strong>Voice</strong>. On one of your own models it also shows <strong>Thinking</strong>, which sets how hard that model thinks."
+      "Open <strong>More options</strong> to set <strong>Working context</strong> and the call <strong>Voice</strong>. On one of your own models it also shows <strong>Reasoning effort</strong>, which sets how hard that model thinks."
     ],
     "notes": [
       "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how much it thinks. When they change it, your agent uses the new model from its next run.",
@@ -270,7 +270,7 @@
         "The people who run Nessie decide what Standard and Deep mean on each level. Your choice keeps its meaning when you move the agent to another level.",
         "If a level stops offering the agent’s choice, the agent uses Standard, and its model field says so.",
         "Quick or Deep shows beside the level on the agent’s <strong>About</strong> tab and in a channel’s agent drawer, for example <strong>High · Deep thinking</strong>. Standard adds nothing.",
-        "On one of your own models, the level’s <strong>Thinking</strong> choices are replaced: <strong>More options</strong> shows <strong>Thinking</strong> on the provider’s own scale, from <strong>Off</strong> to <strong>Ultra</strong>."
+        "On one of your own models, the level’s <strong>Thinking</strong> choices are replaced: <strong>More options</strong> shows <strong>Reasoning effort</strong> on the provider’s own scale, from <strong>Off</strong> to <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agents in the phone apps",
     "text": [
-      "The iPhone, iPad, and Android apps have their own screens for agents. Open <strong>Admin</strong>, in the bottom bar or under <strong>More</strong>, then <strong>Agents</strong>."
+      "The iPhone, iPad, and Android apps are not out yet: only people who have been given a test build have them. They have their own screens for agents. Open <strong>Admin</strong>, in the bottom bar or under <strong>More</strong>, then <strong>Agents</strong>."
     ],
     "items": [
       "Use the chips <strong>Mine</strong>, <strong>Shared</strong>, and <strong>Built-in</strong>, and <strong>New agent</strong> to add one. <strong>Agent Store</strong> is a tab beside <strong>Agents</strong>.",

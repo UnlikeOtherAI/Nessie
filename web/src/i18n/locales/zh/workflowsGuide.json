@@ -53,7 +53,7 @@
       },
       {
         "term": "智能体步骤",
-        "meaning": "智能体负责完成一项工作。选择智能体和<strong>频道</strong>，写下<strong>指令</strong>，如果需要，还可以填写<strong>主题（可选）</strong>，即该工作的简短名称。主题不会开启新的线程：智能体会在频道中回复。"
+        "meaning": "智能体完成一项工作。选择智能体和<strong>频道</strong>，填写<strong>指令</strong>，如果需要，还可以填写<strong>任务名称（可选）</strong>，即该任务的简短名称。该名称不会开启新的话题：智能体会在频道中回复。"
       },
       {
         "term": "Web Search 与 Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "发布一条固定消息，不运行智能体。它目前没有自己的字段：请在<strong>高级 JSON</strong>下添加 <code>body</code> 和 <code>channelId</code>。频道的 id 是其地址的最后一部分。"
+        "meaning": "发布一条固定消息，而无需运行智能体。选择<strong>频道</strong>并填写<strong>留言</strong>。你启动的运行会以你的身份发布，因此你需要是该频道的成员。"
       },
       {
         "term": "Transform",

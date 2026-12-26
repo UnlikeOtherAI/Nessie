@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Elige <strong>Nuevo proyecto</strong>. La ventana del nuevo proyecto se abre en <strong>¿Dónde está el código?</strong>",
-      "Deja seleccionado <strong>Otro servidor Git</strong>. Funciona con cualquier repositorio al que puedas llegar con una dirección y un token, incluidos los repositorios de GitHub y GitLab. Las opciones de GitHub y GitLab indican que no hay ninguna cuenta conectada.",
+      "Elige dónde está el repositorio: <strong>GitHub</strong>, <strong>GitLab</strong> u <strong>Otro servidor Git</strong>. Los tres se rellenan igual, con una dirección y un token.",
       "Escribe la <strong>Dirección del repositorio</strong> (la dirección desde la que harías el clon), un <strong>Token de acceso de solo lectura</strong> que pueda leer ese repositorio, y la <strong>Rama</strong>. Elige <strong>Continuar</strong>.",
       "Marca la declaración de que tu organización es propietaria del repositorio, o tiene permiso por escrito de su propietario para hacer pruebas. Tu nombre verificado y la fecha se registran con ella. Elige <strong>Continuar</strong>.",
       "Dale al proyecto un <strong>Nombre del proyecto</strong>, añade las <strong>Personas que pueden abrirlo</strong> y elige <strong>Crear proyecto</strong>.",
       "Elige <strong>Abrir el proyecto</strong>."
     ],
     "after": [
-      "Al crear el proyecto también se intenta iniciar su primera revisión. Si el proyecto sigue diciendo <strong>Sin revisar todavía</strong>, elige <strong>Iniciar una revisión</strong>."
+      "Al crear el proyecto también se inicia su primera revisión. Si el último paso dice que no se pudo iniciar la revisión, abre el proyecto y elige <strong>Iniciar una revisión</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Leer los hallazgos",
     "steps": [
       "Abre el proyecto y elige <strong>Hallazgos</strong>. Cada fila tiene una gravedad, el hallazgo, la confianza de DeepTest y su ticket.",
-      "Elige un hallazgo. La página empieza por lo que está mal, luego <strong>Dónde</strong>, <strong>Encontrado</strong> y <strong>Regla incumplida</strong>.",
+      "Elige un hallazgo. La página empieza con lo que está mal y luego <strong>Dónde</strong>, <strong>Corregir antes del</strong>, <strong>Encontrado</strong> y <strong>Regla incumplida</strong>.",
       "Lee <strong>Lo que encontró DeepTest</strong> y <strong>Evidencia</strong>, el código en el que se apoya el hallazgo. Indica si el código coincide con el commit revisado o si no se pudo comparar con él.",
       "Lee <strong>Por qué importa</strong> y <strong>Cómo corregirlo</strong>.",
       "Revisa la <strong>Segunda opinión</strong>. Los hallazgos por debajo de Alta no se envían a un segundo revisor."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Crítica",
-        "meaning": "Cualquiera puede usarla ahora para llegar a datos o dinero."
+        "meaning": "Cualquiera puede usarlo ahora para llegar a datos o dinero. Corregir en un plazo de 48 horas."
       },
       {
         "term": "Alta",
-        "meaning": "Una debilidad grave que requiere cierto acceso o habilidad para usarla."
+        "meaning": "Una debilidad grave que requiere algo de acceso o habilidad para explotarla. Corregir en un plazo de 7 días."
       },
       {
         "term": "Media",
-        "meaning": "Daño limitado, o difícil de alcanzar."
+        "meaning": "Daño limitado, o difícil de alcanzar. Corregir en un plazo de 30 días."
       },
       {
         "term": "Baja",
-        "meaning": "Debilita una protección sin abrir una vía de entrada."
+        "meaning": "Debilita una protección sin abrir una vía de entrada. Corregir en el próximo trimestre."
       },
       {
         "term": "Confirmado",
@@ -110,7 +110,7 @@
       "Más tarde, elige <strong>Abrir ticket</strong> en el mismo hallazgo para volver a él."
     ],
     "after": [
-      "La columna de tickets muestra <strong>Por hacer</strong>, <strong>En curso</strong> o <strong>Corregido, sin volver a comprobar</strong>."
+      "La columna de tickets muestra <strong>Aún sin ticket</strong> hasta entonces, y después <strong>Por hacer</strong>, <strong>En curso</strong> o <strong>Corregido, sin volver a comprobar</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Te espera",
-        "meaning": "La revisión se detuvo y necesita algo de ti, por ejemplo un nuevo acceso al repositorio."
+        "meaning": "La revisión se detuvo antes de terminar, o alguien la pausó en DeepTest. No continúa sola. Elige Revisar de nuevo para iniciar una nueva."
       },
       {
         "term": "Detenida",

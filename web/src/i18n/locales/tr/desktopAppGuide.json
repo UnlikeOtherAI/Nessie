@@ -92,7 +92,7 @@
       "Nessie <strong>Computer connected</strong> dediğinde, <strong>Devam et</strong> seçeneğini seçin ve bilgisayarı başka kimlerin kullanabileceğine karar verin."
     ],
     "after": [
-      "Bu yolla bağlanan bir bilgisayar yalnızca Nessie Desktop açıkken çalışır. Uygulamayı kapatıp yeniden açtıktan sonra, bilgisayarı <strong>Computers</strong> bölümünde açın, <strong>Bu cihazda Nessie Computer'ı başlat veya durdur</strong> seçeneğini, ardından <strong>Bilgisayarı başlat</strong> seçeneğini seçin.",
+      "Bu şekilde bağlanan bir bilgisayar yalnızca Nessie Desktop çalışırken çalışır. Uygulamayı tekrar açtığınızda, durdurmadıysanız kendiliğinden yeniden bağlanır. Bilgisayar hâlâ çevrimdışı görünüyorsa sürümünüz eski olabilir: <strong>Computers</strong>’ta bilgisayarı açın, <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong>’u, sonra <strong>Bilgisayarı başlat</strong>’ı seçin.",
       "Her zaman kullanılabilir kalması gereken bir bilgisayar için ya da daha fazla program ve klasöre izin vermek için, bunun yerine <setup>Nessie Computer</setup>'ı kurun ve onu bağlayın."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Güncel tutun",
     "text": [
       "Nessie'nin kendisindeki değişiklikler, tarayıcıya ulaştıkları gibi uygulamaya da sayfa yeniden yüklendiğinde ulaşır.",
-      "Uygulamanın kendi sürümleri de vardır. Daha yeni bir sürüm bulduğunda <strong>Nessie güncellensin mi?</strong> diye sorar. <strong>Şimdi güncelle</strong>, <strong>Yarın hatırlat</strong> ya da <strong>Bu sürümü atla</strong> seçeneğini seçin. Güncelleme uygulamayı yeniden başlatır.",
-      "Son sürümü <download>indirme sayfasından</download> de indirebilir ve mevcut sürümün üzerine kurabilirsiniz. MSI dosyasıyla kurulan bir uygulama kendi kendini güncellemez."
+      "Uygulamanın kendi sürümleri de vardır ve bunları henüz kendiliğinden kurmaz. En yeni sürümü <download>indirme sayfasından</download> indirin ve mevcut olanın üzerine kurun. Bağladığınız bilgisayar bağlı kalır.",
+      "Bir pencere <strong>Nessie güncellensin mi?</strong> diye sorarsa <strong>Şimdi güncelle</strong>, <strong>Yarın hatırlat</strong> ya da <strong>Bu sürümü atla</strong> seçeneğini seçin. Güncelleme uygulamayı yeniden başlatır."
     ]
   },
   "deploy": {

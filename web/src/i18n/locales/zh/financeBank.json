@@ -16,7 +16,7 @@
   "before": {
     "title": "开始之前",
     "text": [
-      "先在<financeCash>现金账簿</financeCash>中添加账户。匹配、导入和连接银行需要<strong>记账员</strong>角色；阅读者只能查看。如果你的团队有多个业务，这些页面会显示默认业务。"
+      "在<financeCash>现金簿</financeCash>中添加账户。匹配、导入和连接银行需要<strong>记账员</strong>角色；读者只能查看。如果你的团队有多个业务，这些页面会显示你在财务概览中选择的业务，并在顶部注明其名称。"
     ]
   },
   "connect": {

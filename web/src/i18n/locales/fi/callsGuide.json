@@ -15,7 +15,7 @@
     "title": "Ennen kuin aloitat",
     "items": [
       "Sinun täytyy olla keskustelun jäsen, ja mukana pitää olla vähintään yksi muu henkilö. Muistiinpanossa itsellesi ei ole puhelupainiketta.",
-      "Keskustelussa agentin kanssa painike on <strong>Soita avustajallesi</strong>, joka on äänipuhelu agentin kanssa. Katso <voice>äänipuhelut</voice>.",
+      "Agentin kanssa käytävässä keskustelussa painike aloittaa äänipuhelun kyseisen agentin kanssa. Henkilökohtaisen avustajasi keskustelussa siinä lukee <strong>Soita avustajallesi</strong>; muiden agenttien kanssa siinä lukee <strong>Äänipuhelu</strong>. Katso <voice>äänipuhelut</voice>.",
       "Tiimisi tarvitsee puhelupalvelun, ja jotkin palvelut vaativat, että tilisi on yhdistetty. Katso alla olevat osiot."
     ]
   },

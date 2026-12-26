@@ -15,7 +15,7 @@
     "title": "Før du begynner",
     "items": [
       "Du må være medlem av samtalen, og det må være minst én annen person. En notis til deg selv har ingen samtaleknapp.",
-      "I en samtale med en agent heter knappen <strong>Ring assistenten din</strong>, som er en taleanrop med agenten. Se <voice>taleanrop</voice>.",
+      "I en samtale med en agent starter knappen en talesamtale med den agenten. I samtalen med din personlige assistent står det <strong>Ring assistenten din</strong>; med en annen agent står det <strong>Talesamtale</strong>. Se <voice>talesamtaler</voice>.",
       "Teamet ditt trenger en samtaletjeneste, og noen tjenester krever at kontoen din er koblet til. Se avsnittene nedenfor."
     ]
   },

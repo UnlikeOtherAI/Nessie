@@ -462,7 +462,7 @@
       "title": "Pārvaldīt automātisko piekļuvi",
       "items": [
         "Izslēdziet <strong>Pievienot cilvēkus automātiski</strong>, lai uzreiz pauzētu visus domēnus. Apstipriniet ar <strong>Pauzēt cilvēku pievienošanu</strong>.",
-        "Domēnam redzams <strong>Gaida DNS</strong>, <strong>Pārbaudīts — vēl nav ieslēgts</strong>, <strong>Ieslēgts</strong>, <strong>Pauzēts</strong> vai <strong>Atbrīvots</strong>. Personīgo e-pasta pakalpojumu sniedzējus izmantot nevar, un katrs apakšdomēns tiek pārbaudīts atsevišķi.",
+        "Domēnam rāda <strong>Gaida DNS</strong>, <strong>Pārbaudīts, vēl nav ieslēgts</strong>, <strong>Ieslēgts</strong>, <strong>Pauzēts</strong> vai <strong>Atbrīvots</strong>. Personīgo e-pasta pakalpojumu sniedzēji nav izmantojami, un katrs apakšdomēns tiek pārbaudīts atsevišķi.",
         "Ja DNS ieraksts vairs nedarbojas, nospiediet <strong>Izveidot jaunu ierakstu</strong>.",
         "Nospiediet <strong>Pievienot jau esošus cilvēkus</strong>, lai pievienotu atbilstošos cilvēkus, kas pievienojās agrāk. Palaišanā redzams, cik tika pārbaudīti, atrasti, pievienoti, jau bija piekļuve vai neizdevās. <strong>Pārtraukt pievienošanu</strong> to beidz, un <strong>Palaist vēlreiz</strong> to atkārto.",
         "Ja jūsu pierakstīšanās pakalpojums vairs nepieņem administratoru, kas iestatīja domēnu, nospiediet <strong>Atkārtoti autorizēt</strong>, pēc tam komandas nosaukumu.",

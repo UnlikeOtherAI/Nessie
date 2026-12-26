@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Što pokrivaju pravila država",
     "text": [
-      "Država izdavanja slijedi poslovni subjekt. Nessie ima pravila za fakturiranje za 27 zemalja EU-a i Ujedinjenu Kraljevinu. Datumi izdavanja i isporuke dokumenta moraju biti u 2026. ili 2027., ili u 2026. ako koristite jedan od dvaju starijih skupova pravila za Ujedinjenu Kraljevinu ili Češku označenih s 2026. Kada odaberete državu, kartica u <strong>Porez i pravila</strong> prikazuje njezinu valutu, standardne i snižene stope PDV-a, format broja PDV-a, poslovni registar, koliko se dugo zapisi moraju čuvati i njezin položaj za elektroničko fakturiranje u 2026."
+      "Zemlja izdavanja slijedi poslovni subjekt. Nessie ima pravila za izdavanje računa za 27 zemalja EU-a i Ujedinjeno Kraljevstvo. Svaki izbor pod <strong>Pravila dokumenta</strong> prikazuje datume koje pokriva. Datumi izdavanja i isporuke računa moraju oboje pasti unutar njih: 2026. i 2027. za pravila EU-a i UK-a, a samo 2026. za dva starija skupa pravila za UK i Češku. Kad odaberete zemlju, kartica u <strong>Porez i pravila</strong> prikazuje njezinu valutu, standardne i snižene stope PDV-a, format PDV broja, poslovni registar, koliko dugo se evidencije moraju čuvati i traži li elektroničke račune.",
+      "Ako vaša poslovna jedinica još koristi starija pravila za UK ili Češku, promijenite ih prije nego što izdate račun za 2027. Administrator financija otvara <strong>Administracija</strong> › <strong>Postavke financija</strong> › <strong>Izdavatelj i numeriranje</strong> › <strong>Porez i pravila</strong>, pod <strong>Pravila dokumenta</strong> odabire novija pravila i odabire <strong>Spremi podatke izdavatelja</strong>. Prvo pripremite sve odobrene račune za račune izdane prema starijim pravilima. Odobreni račun treba pravila prema kojima je izdan račun na koji se odnosi, a ta pravila ne pokrivaju odobreni račun s datumom nakon 31. prosinca 2026."
     ],
     "items": [
-      "Pravila pokrivaju fakture sa standardnom, sniženom, nultom i oslobođenom stopom, fakture poduzeća koje nije registrirano za PDV, obrnuto oporezivanje između poduzeća u EU-u, izvoze izvan područja PDV-a te lokalnu pretvorbu PDV-a na fakturi u stranoj valuti.",
+      "Pravila za EU i UK pokrivaju račune sa standardnom, sniženom i nultom stopom, račune od poslovne jedinice koja nije registrirana za PDV, obrnuti porez između poslovnih subjekata u EU-u, izvoz izvan područja PDV-a i lokalnu pretvorbu PDV-a na račun u stranoj valuti. Starija pravila za UK i Češku pokrivaju samo domaće račune sa standardnom stopom ili od poslovne jedinice koja nije registrirana za PDV. Oslobođene isporuke nisu pokrivene.",
       "Opcije označene s <strong>(nepodržano)</strong>, kao što su gotovinsko računovodstvo, paušalni porez, sheme marže, PDV grupe, samofakturiranje i Sjeverna Irska, ne mogu se koristiti za izdavanje dokumenta.",
       "Ujedinjena Kraljevina: standardna stopa PDV-a zahtijeva i datirano pravilo o trenutku nastanka porezne obveze uz dokaze. Ova stranica pokazuje je li takvo pravilo zabilježeno i ne može ga dodati. Bez njega ne možete izdati fakturu sa standardnom stopom za Ujedinjenu Kraljevinu.",
       "Češka: osobe odgovorne za transakciju i za knjiženje svaka evidentiraju izjavu prije nego se dokument može izdati.",
-      "Tamo gdje država zahtijeva strukturirane elektroničke fakture, kartica to kaže. Provjerite to prije nego se oslonite na PDF ondje."
+      "Ako zemlja traži strukturirane elektroničke račune, kartica to navodi i Nessie ne može pripremiti račun kao PDF. Za domaće račune od poslovnih jedinica registriranih za PDV, Nessie to primjenjuje za Njemačku i Slovačku od 1. siječnja 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Otvorite izdano odobrenje iz <strong>Financije</strong> › <strong>Odobrenja</strong>. Odaberite <strong>Dodijeli računu</strong> da iskoristite odobrenje ili <strong>Evidentiraj zabilježeni povrat</strong> za novac koji ste već vratili."
     ],
     "after": [
-      "Izdavanje odobrenja, njegova primjena i vraćanje novca su odvojeni koraci. Odobrenje koje nije dodijeljeno ne plaća račun, a zapis o povratu ne šalje nikakav novac."
+      "Ako Nessie odbije datum odobrenog računa, pročitajte gore odjeljak o pravilima zemlje. Izdavanje odobrenog računa, njegova primjena i vraćanje novca su zasebni koraci. Odobrenje koje niste dodijelili ne plaća račun, a zapis o povratu ne šalje nikakav novac."
     ]
   },
   "payments": {

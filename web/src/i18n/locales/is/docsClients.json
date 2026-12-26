@@ -357,7 +357,7 @@
   "phones": {
     "title": "Notaðu Viðskiptavini í símaforritunum",
     "items": [
-      "Á iPhone, iPad og Android opnast Viðskiptavinir sem innfæddir skjáir, þar á meðal Dashboard, Innhólf, Outbox, tengiliðir, fyrirtæki, fréttabréf, tengiliðseyðublöð, útsendingar, póstur og dagatal.",
+      "iPhone-, iPad- og Android-forritin eru ekki komin út ennþá: aðeins fólk sem hefur fengið prufuútgáfu hefur þau. Í þeim opnast Clients sem innfæddir skjáir, þar á meðal mælaborðið, innhólfið, úthólfið, tengiliðir, fyrirtæki, fréttabréf, tengiliðaeyðublöð, útbreiðsla, póstur og dagatal.",
       "Pikkaðu á þrjá punkta við hliðina á pósthólfi í valmynd Viðskiptavina til að opna stillingar þess."
     ]
   }

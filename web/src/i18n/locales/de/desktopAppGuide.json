@@ -92,7 +92,7 @@
       "Wenn Nessie <strong>Computer verbunden</strong> meldet, wählen Sie <strong>Weiter</strong> und entscheiden Sie, wer ihn sonst nutzen kann."
     ],
     "after": [
-      "Ein so verbundener Computer funktioniert nur, solange Nessie Desktop läuft. Nach dem Schließen und erneuten Öffnen der App öffnen Sie den Computer unter <strong>Computer</strong>, wählen <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> und dann <strong>Computer starten</strong>.",
+      "Ein Computer, der so verbunden ist, funktioniert nur, solange Nessie Desktop läuft. Wenn Sie die App wieder öffnen, verbindet sie sich von selbst neu, sofern Sie sie nicht angehalten hatten. Wenn der Computer weiterhin als offline angezeigt wird, ist Ihre Version vielleicht älter: Öffnen Sie den Computer unter <strong>Computer</strong>, wählen Sie <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> und dann <strong>Computer starten</strong>.",
       "Für einen Computer, der dauerhaft verfügbar bleiben soll, oder um Programme und weitere Ordner freizugeben, installieren Sie stattdessen <setup>Nessie Computer</setup> und verbinden Sie diesen."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Auf dem neuesten Stand halten",
     "text": [
       "Änderungen an Nessie selbst erreichen die App auf dieselbe Weise wie den Browser: wenn die App neu lädt.",
-      "Die App hat außerdem eigene Versionen. Wenn sie eine neuere findet, fragt sie <strong>Nessie aktualisieren?</strong> Wählen Sie <strong>Jetzt aktualisieren</strong>, <strong>Morgen erinnern</strong> oder <strong>Diese Version überspringen</strong>. Beim Aktualisieren startet die App neu.",
-      "Sie können die neueste Version auch von der <download>Download-Seite</download> laden und über die installierte Version installieren. Eine App, die aus der MSI-Datei installiert wurde, aktualisiert sich nicht selbst."
+      "Die App hat auch eigene Versionen und installiert sie noch nicht von selbst. Laden Sie die neueste Version von der <download>Download-Seite</download> herunter und installieren Sie sie über die vorhandene. Ein verbundener Computer bleibt verbunden.",
+      "Wenn ein Fenster <strong>Nessie aktualisieren?</strong> fragt, wählen Sie <strong>Jetzt aktualisieren</strong>, <strong>Morgen erinnern</strong> oder <strong>Diese Version überspringen</strong>. Beim Aktualisieren startet die App neu."
     ]
   },
   "deploy": {

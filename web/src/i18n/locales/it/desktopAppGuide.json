@@ -92,7 +92,7 @@
       "Quando Nessie dice <strong>Computer connesso</strong>, scegli <strong>Continua</strong> e decidi chi altro può usarlo."
     ],
     "after": [
-      "Un computer collegato così funziona solo mentre Nessie Desktop è in esecuzione. Dopo aver chiuso e riaperto l’app, apri il computer in <strong>Computer</strong>, scegli <strong>Avvia o arresta Nessie Computer su questo dispositivo</strong>, poi <strong>Avvia computer</strong>.",
+      "Un computer collegato in questo modo funziona solo mentre Nessie Desktop è in esecuzione. Quando riapri l’app, si ricollega da solo, a meno che tu non l’abbia fermato. Se il computer risulta ancora offline, la tua versione potrebbe essere vecchia: apri il computer in <strong>Computer</strong>, scegli <strong>Avvia o arresta Nessie Computer su questo dispositivo</strong>, poi <strong>Avvia computer</strong>.",
       "Per un computer che deve restare disponibile, o per consentire programmi e altre cartelle, installa <setup>Nessie Computer</setup> e collega quello."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Tenerla aggiornata",
     "text": [
       "Le modifiche a Nessie stesso raggiungono l’app nello stesso modo in cui raggiungono il browser: quando l’app si ricarica.",
-      "L’app ha anche versioni proprie. Quando ne trova una più recente, chiede <strong>Aggiornare Nessie?</strong> Scegli <strong>Aggiorna ora</strong>, <strong>Ricordamelo domani</strong> o <strong>Ignora questa versione</strong>. L’aggiornamento riavvia l’app.",
-      "Puoi anche scaricare l’ultima versione dalla <download>pagina di download</download> e installarla sopra quella che hai. Un’app installata dal file MSI non si aggiorna da sola."
+      "L’app ha anche versioni proprie, e per ora non le installa da sola. Scarica l’ultima versione dalla <download>pagina di download</download> e installala sopra quella che hai. Un computer che hai collegato resta collegato.",
+      "Se una finestra chiede <strong>Aggiornare Nessie?</strong>, scegli <strong>Aggiorna ora</strong>, <strong>Ricordamelo domani</strong> o <strong>Ignora questa versione</strong>. L’aggiornamento riavvia l’app."
     ]
   },
   "deploy": {

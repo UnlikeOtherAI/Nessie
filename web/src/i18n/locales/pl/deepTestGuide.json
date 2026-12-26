@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Wybierz <strong>Nowy projekt</strong>. Nowe okno projektu otworzy się na <strong>Gdzie jest kod?</strong>",
-      "Zostaw zaznaczony <strong>Inny serwer Git</strong>. Działa z każdym repozytorium, do którego masz dostęp przez adres i token, w tym z repozytoriami na GitHub i GitLab. Wybory GitHub i GitLab mówią, że żadne konto nie jest połączone.",
+      "Wybierz, gdzie jest repozytorium: <strong>GitHub</strong>, <strong>GitLab</strong> lub <strong>Inny serwer Git</strong>. Wszystkie trzy są obsługiwane tak samo: podaj adres i token.",
       "Wpisz <strong>Adres repozytorium</strong> (adres, z którego zrobiłbyś klon), <strong>Token dostępu tylko do odczytu</strong>, który może czytać to jedno repozytorium, oraz <strong>Gałąź</strong>. Wybierz <strong>Kontynuuj</strong>.",
       "Zaznacz oświadczenie, że Twoja organizacja jest właścicielem repozytorium albo ma pisemną zgodę jego właściciela na jego testowanie. Razem z nim zapisywane są Twoje zweryfikowane imię i nazwisko oraz data. Wybierz <strong>Kontynuuj</strong>.",
       "Nadaj projektowi <strong>Nazwę projektu</strong>, dodaj <strong>Osoby, które mogą to otworzyć</strong> i wybierz <strong>Utwórz projekt</strong>.",
       "Wybierz <strong>Otwórz projekt</strong>."
     ],
     "after": [
-      "Utworzenie projektu próbuje też od razu rozpocząć pierwszy przegląd. Jeśli projekt nadal pokazuje <strong>Jeszcze nie przejrzano</strong>, wybierz <strong>Rozpocznij przegląd</strong>."
+      "Utworzenie projektu uruchamia też jego pierwszy przegląd. Jeśli w ostatnim kroku pojawi się informacja, że przeglądu nie udało się uruchomić, otwórz projekt i wybierz <strong>Uruchom przegląd</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Czytaj ustalenia",
     "steps": [
       "Otwórz projekt i wybierz <strong>Ustalenia</strong>. Każdy wiersz ma wagę, ustalenie, stopień pewności DeepTest i jego zgłoszenie.",
-      "Wybierz ustalenie. Strona zaczyna od tego, co jest nie tak, a potem pokazuje <strong>Gdzie</strong>, <strong>Wykryto</strong> i <strong>Naruszona reguła</strong>.",
+      "Wybierz ustalenie. Strona zaczyna się od tego, co jest nie tak, a potem pokazuje <strong>Gdzie</strong>, <strong>Napraw do</strong>, <strong>Znaleziono</strong> i <strong>Naruszona zasada</strong>.",
       "Przeczytaj <strong>Co wykrył DeepTest</strong> i <strong>Dowody</strong>, czyli kod, na którym opiera się ustalenie. Strona mówi, czy kod zgadza się z przeglądanym commitem, czy nie dało się go z nim porównać.",
       "Przeczytaj <strong>Dlaczego to ważne</strong> i <strong>Jak to naprawić</strong>.",
       "Sprawdź <strong>Druga opinia</strong>. Ustalenia poniżej poziomu Wysoki nie są wysyłane do drugiego recenzenta."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Krytyczny",
-        "meaning": "Każdy może go teraz użyć, by dotrzeć do danych albo pieniędzy."
+        "meaning": "Każdy może teraz go użyć, by dotrzeć do danych lub pieniędzy. Napraw w ciągu 48 godzin."
       },
       {
         "term": "Wysoki",
-        "meaning": "Poważna słabość, której wykorzystanie wymaga pewnego dostępu lub umiejętności."
+        "meaning": "Poważna słabość, której wykorzystanie wymaga pewnego dostępu lub umiejętności. Napraw w ciągu 7 dni."
       },
       {
         "term": "Średni",
-        "meaning": "Ograniczone szkody albo trudny dostęp."
+        "meaning": "Ograniczona szkoda albo trudno do niej dotrzeć. Napraw w ciągu 30 dni."
       },
       {
         "term": "Niski",
-        "meaning": "Osłabia zabezpieczenie, nie otwierając drogi do wejścia."
+        "meaning": "Osłabia zabezpieczenie, ale nie otwiera drogi do wejścia. Napraw w ciągu najbliższego kwartału."
       },
       {
         "term": "Potwierdzone",
@@ -110,7 +110,7 @@
       "Później wybierz <strong>Open ticket</strong> przy tym samym ustaleniu, aby do niego wrócić."
     ],
     "after": [
-      "Kolumna zgłoszenia pokazuje <strong>Do zrobienia</strong>, <strong>W toku</strong> albo <strong>Naprawione, nieponownie sprawdzone</strong>."
+      "Kolumna zgłoszeń pokazuje do tego czasu <strong>Brak zgłoszenia</strong>, a potem <strong>Do zrobienia</strong>, <strong>W toku</strong> albo <strong>Naprawione, bez ponownego sprawdzenia</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Wymaga ciebie",
-        "meaning": "Przegląd się zatrzymał i potrzebuje czegoś od Ciebie, na przykład nowego dostępu do repozytorium."
+        "meaning": "Przegląd zatrzymał się przed końcem albo ktoś wstrzymał go w DeepTest. Sam nie rusza dalej. Wybierz „Przejrzyj ponownie”, aby uruchomić nowy."
       },
       {
         "term": "Zatrzymano",

@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "O que cobrem as regras do país",
     "text": [
-      "O país de emissão segue a entidade empresarial. O Nessie tem regras de faturação para os 27 países da UE e para o Reino Unido. As datas de emissão e de fornecimento de um documento têm de cair em 2026 ou 2027, ou em 2026 se usar um dos dois conjuntos de regras mais antigos do Reino Unido ou da República Checa marcados com 2026. Ao escolher um país, um cartão em <strong>Impostos e regras</strong> mostra a moeda, as taxas normais e reduzidas de IVA, o formato do número de IVA, o registo comercial, durante quanto tempo os registos têm de ser guardados e a situação da faturação eletrónica em 2026."
+      "O país de emissão segue a entidade do negócio. O Nessie tem regras de faturação para os 27 países da UE e para o Reino Unido. Cada escolha em <strong>Regras de documentos</strong> mostra as datas que abrange. As datas de emissão e de fornecimento de uma fatura têm de cair dentro delas: 2026 e 2027 para as regras da UE e do Reino Unido, e apenas 2026 para os dois conjuntos de regras mais antigos do Reino Unido e da República Checa. Quando escolhe um país, um cartão em <strong>Impostos e regras</strong> mostra a moeda, as taxas normal e reduzida de IVA, o formato do número de IVA, o registo de empresas, durante quanto tempo os registos têm de ser guardados e se exige faturas eletrónicas.",
+      "Se o seu negócio ainda usar um conjunto de regras mais antigo do Reino Unido ou da República Checa, altere-o antes de faturar para 2027. Um administrador de Finanças abre <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Emissor e numeração</strong> › <strong>Impostos e regras</strong>, escolhe as regras mais recentes em <strong>Regras de documentos</strong> e escolhe <strong>Guardar dados do emissor</strong>. Prepare primeiro as notas de crédito das faturas emitidas ao abrigo das regras antigas. Uma nota de crédito precisa das regras ao abrigo das quais a sua fatura foi emitida, e essas regras não cobrem uma nota de crédito com data posterior a 31 de dezembro de 2026."
     ],
     "items": [
-      "As regras cobrem faturas com taxa normal, reduzida, taxa zero e isentas, faturas de um negócio que não está registado para o IVA, autoliquidação entre empresas da UE, exportações fora do âmbito do IVA e a conversão local do IVA numa fatura em moeda estrangeira.",
+      "As regras da UE e do Reino Unido cobrem faturas à taxa normal, reduzida e zero, faturas de um negócio não registado para efeitos de IVA, autoliquidação entre negócios da UE, exportações fora do âmbito do IVA e a conversão local de IVA numa fatura em moeda estrangeira. As regras antigas do Reino Unido e da República Checa cobrem apenas faturas nacionais à taxa normal ou de um negócio não registado para efeitos de IVA. As operações isentas não são cobertas.",
       "As opções marcadas <strong>(não suportado)</strong>, como a contabilidade de caixa, o regime de taxa fixa, os regimes de margem, os grupos de IVA, a autofaturação e a Irlanda do Norte, não podem ser usadas para emitir um documento.",
       "Reino Unido: o IVA à taxa normal exige também uma política datada do momento fiscal, com prova. Esta página mostra se há uma registada e não a pode acrescentar. Sem ela, não pode emitir uma fatura britânica à taxa normal.",
       "República Checa: as pessoas responsáveis pela transação e pelo lançamento contabilístico registam cada uma uma declaração antes de um documento poder ser emitido.",
-      "Quando um país exige faturas eletrónicas estruturadas, o cartão indica-o. Verifique isto antes de confiar num PDF nesse país."
+      "Quando um país exige faturas eletrónicas estruturadas, o cartão indica-o e o Nessie não consegue preparar a fatura como PDF. Para faturas nacionais de negócios registados para efeitos de IVA, o Nessie aplica isto à Alemanha e à Eslováquia a partir de 1 de janeiro de 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Abra a nota de crédito emitida em <strong>Finanças</strong> › <strong>Notas de crédito</strong>. Escolha <strong>Imputar a uma fatura</strong> para usar o crédito, ou <strong>Registar um reembolso já feito</strong> para o dinheiro que já devolveu."
     ],
     "after": [
-      "Emitir uma nota de crédito, aplicá-la e devolver dinheiro são passos separados. O crédito que não foi imputado não paga uma fatura, e o registo de um reembolso não envia dinheiro nenhum."
+      "Se o Nessie recusar a data de uma nota de crédito, leia a secção de regras por país acima. Emitir uma nota de crédito, aplicá-la e devolver dinheiro são passos separados. O crédito que não alocou não paga uma fatura, e um registo de reembolso não envia dinheiro nenhum."
     ]
   },
   "payments": {

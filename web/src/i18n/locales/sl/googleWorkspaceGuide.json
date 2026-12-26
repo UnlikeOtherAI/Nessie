@@ -19,7 +19,7 @@
       "Prijava v Google mora biti nastavljena na vašem Nessie. Če stran pravi, da Google ni na voljo, vprašajte tistega, ki ga upravlja.",
       "Uporabite svoj račun Google. V organizaciji Google Workspace lahko vaš skrbnik omeji, katera dovoljenja lahko dodelite.",
       "Dovoljenje, označeno z <strong>Še ni na voljo</strong>, na vašem Nessie še ni omogočeno. Kdor ga upravlja, ga mora omogočiti, preden ga kdo lahko dodeli. Drive, Docs, Sheets in Slides privzeto niso omogočeni.",
-      "Vaš osebni pomočnik lahko uporablja Google takoj, ko dodelite dovoljenje. Vsak drug agent potrebuje tudi vklopljena orodja za Google pod <strong>Dostop</strong> na svoji strani."
+      "Vaš osebni pomočnik lahko uporablja Google takoj, ko ste dodelili dovoljenje. Drugi agent potrebuje tudi vklop svojih orodij za Google pod <strong>Napredno</strong> → <strong>Dostop</strong> na svoji strani."
     ]
   },
   "connect": {

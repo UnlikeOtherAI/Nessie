@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Aplikacionet për telefon",
       "items": [
+        "Aplikacionet për iPhone, iPad dhe Android nuk janë gati ende: vetëm personat që kanë marrë një version provë i kanë.",
         "Pas përditësimit te aplikacionet e reja për telefon, të gjithë hyjnë edhe një herë. Edhe fshirja dhe riinstalimi i një aplikacioni ju nxjerr nga llogaria.",
         "Një telefon mban deri në gjashtë llogari; i shtoni dhe i ndërroni te menyja e llogarisë. Dalja heq nga telefoni të dhënat e ruajtura dhe njoftimet e asaj llogarie.",
         "Aplikacionet mbajnë një kopje të bisedave, projekteve, tiketave, dokumenteve, tabelave, paneleve, listave të klientëve dhe Familjes, kështu që ekranet hapen menjëherë e pastaj përditësohen.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizimet",
-          "meaning": "Një detyrë e planifikuar ndalon, një ekzekutim i rrjedhës së punës dështon, një punë në grup kërkon vëmendje, një burim tabele ndalon sinkronizimin, ose një shkaktar biletash ka nevojë për qasje të makinës."
+          "meaning": "Një detyrë e planifikuar ndalon, një ekzekutim i një rrjedhe dështon, një punë në grup ka nevojë për vëmendje ose një burim tabele ndalon sinkronizimin."
         },
         {
           "term": "Kompjuterat dhe kodimi",
@@ -127,7 +128,7 @@
         "Shtypni <strong>Dërgo reagim</strong>."
       ],
       "text": [
-        "Reagimi regjistrohet si një çështje GitHub që mban emrin dhe adresën tuaj të emailit. Si parazgjedhje shkon te depoja publike e Nessie, kështu që mos shkruani asgjë private në të. Vetë skedari bashkëngjitur nuk kopjohet atje, vetëm emri i tij."
+        "Titulli dhe detajet tuaja regjistrohen si një çështje GitHub, si parazgjedhje në depon publike të Nessie, prandaj mos shkruani asgjë private aty. Çështja nuk përmban emrin tuaj, adresën tuaj të emailit ose organizatën tuaj. Një skedar i bashkangjitur mbetet në Nessie; as skedari dhe as emri i tij nuk kopjohen në GitHub."
       ],
       "after": [
         "<strong>Reagimet tuaja</strong> liston çfarë keni dërguar. <strong>Dërguar në GitHub</strong> ka një lidhje <strong>Shiko çështjen</strong>. <strong>Regjistruar</strong> do të thotë se Nessie e ruajti pa hapur një çështje, dhe <strong>Dërgimi dështoi</strong> do të thotë se hapja dështoi, megjithëse Nessie e ruajti tekstin tuaj."

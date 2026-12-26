@@ -24,7 +24,7 @@
     "steps": [
       "Az ügynök oldalának tetején nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot. Küldje el ezt, a [your address] helyére írva a saját címét: „Küldjön e-mailt erre a címre: [your address], tárgy: Az Ön catering-rendelése. Írja meg, hogy pénteken 12:00-ra 20 ebédet szállítunk, és a kávézó nevében írja alá.”",
       "Várja meg a <strong>Küldendő e-mail</strong> címűkártyát. Olvassa el, kinek szól, a tárgyat és az üzenetet. Még semmi nem ment el.",
-      "Nyomja meg az <strong>E-mail küldése</strong> gombot. A kártya bezárul, a Menu writer tovább dolgozik, és az e-mail az Ön címére megy."
+      "Nyomja meg az <strong>E-mail küldése</strong> gombot. A kártya <strong>Művelet jóváhagyva</strong> állapotra vált, az Étlapíró folytatja a munkát, és az e-mail elmegy a címére."
     ],
     "after": [
       "Ha egy kártyára senki nem válaszol, az 30 perc múlva lejár, és semmi nem megy el."
@@ -34,13 +34,13 @@
     "title": "3. Utasítson el egyet",
     "steps": [
       "Ugyanabban a beszélgetésben küldje el: „Küldj újra e-mailt ugyanarra a címre, és írd meg, hogy mostantól a kiszállítás ingyenes.” Új <strong>Küldendő e-mail</strong> kártya jelenik meg.",
-      "Nyomja meg a <strong>Mégse</strong> gombot. A kártya bezárul, és az e-mail nem megy el. Ha más üzenetet szeretne, mondja meg a Menu writernek, mit változtasson."
+      "Nyomja meg a <strong>Mégse</strong> gombot. A kártya <strong>Elutasítva</strong> állapotra vált, és az e-mail nem megy el. Ha más üzenetet szeretne, mondja meg az Étlapírónak, mit változtasson."
     ]
   },
   "history": {
     "title": "4. Keresse meg a döntéseit",
     "text": [
-      "A kártya a válaszadás után nem marad meg a beszélgetésben. Az auditnapló rögzíti."
+      "A kártya a beszélgetésben marad, és megmutatja, mi lett a döntés. A weben azt is megmutatja, ki döntött és mikor. Az auditnapló megőrzi a teljes nyilvántartást."
     ],
     "steps": [
       "Nyissa meg az <strong>Admin</strong> menüt, majd a <strong>Biztonság</strong> menüpontot, azon belül az <strong>Auditnapló</strong> részt. Ehhez szervezettulajdonos vagy rendszergazda szükséges.",

@@ -12,7 +12,7 @@
       "Kopiér linket i beskedens menu for at åbne den i det rette team og den rette samtale, eller markér den som ulæst for dig selv.",
       "Åbn <strong>Indbakke</strong> øverst i <strong>Kanaler</strong> for at se ulæste efter projekt, <strong>Direkte</strong> og <strong>Delte</strong>. Tryk på en besked for at åbne den i samtalen. Kun kanaler, du er medlem af, tæller med. Hver gang du går ind i en kanal, starter tallet på nul.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldet sektion det samlede antal ulæste elementer i sektionen.",
-      "I telefonappene åbner du <strong>Kanaler</strong> og trykker på den svævende <strong>+</strong> over de nederste faner. Vælg <strong>Besked</strong> eller <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> og <strong>Ticket</strong> vises, hvis du må oprette dem.",
+      "I telefon-apperne åbner du <strong>Kanaler</strong> og trykker på den svævende <strong>+</strong> over bundfanerne. Vælg <strong>Besked</strong> eller <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Website</strong>, <strong>Agent</strong> og <strong>Ticket</strong> vises, hvis du må oprette dem.",
       "Tryk på <strong>Mere</strong> i den nederste navigationslinje i mobilappen. Plusknappen er skjult, mens menuen er åben.",
       "<strong>Personlig assistent</strong> i den venstre menu er din egen assistents samtale. Bed din assistent om at finde en person på teamets aktuelle medlemsliste.",
       "Hver agent, du taler med, har sine samtaler under sit navn i menuen. <strong>Ny samtale</strong> starter en ny.",
@@ -20,7 +20,7 @@
       "På en agents side: <strong>Åbn samtale</strong>.",
       "I en kanal skriver du <strong>@</strong> og agentens navn.",
       "Hvis du vil ringe til en agent, skal du åbne samtalen med agenten i det valgte team og bruge opkaldsknappen. Du skal have lov til at skrive i samtalen for at gemme udskriften der.",
-      "Dine favoritter viser de personer, agenter og rum, du har adgang til i det valgte team.",
+      "<strong>Stjernemarkeret</strong> viser de personer, agenter og rum, du har adgang til i det valgte team.",
       "Åbn menuen ved siden af projektets navn på kanallisten for at gå til projektets indstillinger."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Åbn en offentlig kanal, og vælg at deltage. Find en privat kanal i søgningen, og bed om adgang. Alle medlemmer af kanalen kan give adgang. Samtalen viser, hvem der bad om adgang, og hvem der gav den.",
+    "access": "Åbn en offentlig kanal og vælg Deltag. For en beskyttet kanal finder du den under Søg og vælger Anmod om adgang. Alle kanalmedlemmer kan give adgang. Samtalen registrerer, hvem der bad om adgang, og hvem der gav den.",
     "title": "Agenter i en kanal",
     "items": [
       "Hvis en kanal ser tom ud, skal du åbne <strong>Ulæste beskeder</strong> i kanalen for at finde samtaler med ulæste beskeder.",
@@ -98,7 +98,7 @@
       "En mail, den skriver dér, bliver først sendt, når en person har godkendt den.",
       "Den bruger ikke teamets browser derfra.",
       "En engangspåmindelse, den sætter op der, kommer tilbage til den samtale. En tidsplan, der gentages, får sin egen samtale under <strong>Igangværende</strong>.",
-      "I en privat kanal eller gruppesamtale arbejder agenten på samme måde for den, der spørger: den bruger det, personen kan læse, også det andre har skrevet dér. Research er undtagelsen: den starter kun ud fra det, personen, der spørger, selv har skrevet."
+      "I en beskyttet kanal eller gruppesamtale arbejder agenten på samme måde for den, der spørger: den bruger det, den person kan læse, inklusive det andre har skrevet der. Research er undtagelsen: den starter kun ud fra det, personen selv har skrevet."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Nogle kort tilbyder mere end ét svar. Agentdesignerens forslag har fx <strong>Accepter</strong>, <strong>Rediger</strong> og <strong>Afvis</strong>.",
       "Hvis du er den person, der skal godkende, men ikke kan se den samtale, kommer kortet også til din Personlige assistent-samtale.",
       "For mail fra din egen Gmail gemmer <strong>Godkend, og spørg ikke igen</strong> eller <strong>Stop med at spørge før afsendelse af mail</strong> (<strong>for i dag</strong>, <strong>for 30 dage</strong> eller <strong>indtil jeg slår det fra</strong>) en regel. Du kan tage den tilbage under <strong>Forbundne konti</strong>. Den gælder aldrig for en plan eller en automatisering.",
-      "I Nessie findes der ingen særskilt liste over godkendelser. De ligger i samtalen, de kom fra. Kortet for en mail fra agentens egen adresse lukkes, når du har svaret, og revisionsloggen gemmer beslutningen. Et program, du har forbundet, kan vise og afgøre de ting, der venter på dig, hvis du har tilladt det; se <connect>Forbind en app</connect>.",
+      "I Nessie findes der ingen separat liste over godkendelser. De ligger i den samtale, de kom fra. Når du har svaret, bliver kortet og viser, hvad der blev besluttet. På nettet viser et mailkort også, hvem der besluttede, og hvornår. Revisionsloggen gemmer beslutningen. Et program, du har forbundet, kan vise og træffe beslutning om de godkendelser, der venter på dig, hvis du har givet lov; se <connect>Forbind en app</connect>.",
       "Besvar et godkendelses- eller tilladelseskort med knapperne på selve kortet. Hvis et kort beder dig logge ind hos en udbyder, gør du det fra kortet.",
       "Du kan åbne siden eller opgavelisten fra kortet til udgivelse, også efter du har truffet en beslutning."
     ],

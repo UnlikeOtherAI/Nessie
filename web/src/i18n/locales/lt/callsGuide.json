@@ -15,7 +15,7 @@
     "title": "Prieš pradedant",
     "items": [
       "Turite būti pokalbio narys, ir jame turi būti bent dar vienas žmogus. Pastaboje sau skambučio mygtuko nėra.",
-      "Pokalbyje su agentu mygtukas vadinasi <strong>Skambinti savo asistentui</strong> — tai balso skambutis su agentu. Žr. <voice>balso skambučiai</voice>.",
+      "Pokalbyje su agentu mygtukas pradeda balso skambutį su tuo agentu. Jūsų asmeniniame asistento pokalbyje jis rodo <strong>Skambinti savo asistentui</strong>; su bet kuriuo kitu agentu — <strong>Balso skambutis</strong>. Žr. <voice>balso skambučiai</voice>.",
       "Jūsų komandai reikia skambučių paslaugos, o kai kurioms paslaugoms reikia prijungtos jūsų paskyros. Žr. toliau esančias skiltis."
     ]
   },

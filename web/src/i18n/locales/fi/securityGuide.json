@@ -100,7 +100,7 @@
       "Avaa <strong>Suojaus</strong> → <strong>Nessie MCP</strong>.",
       "Lue <strong>Ohjelmat, joihin olet kirjautunut</strong>: jokainen ohjelma, onko se <strong>Aktiivinen</strong>, <strong>Vanhentunut</strong> vai <strong>Peruutettu</strong>, ja milloin se vanhenee.",
       "Paina ohjelmaa nähdäksesi, mitä se voi tehdä, mihin tiimeihin ja postilaatikoihin sillä on pääsy ja milloin sitä käytettiin viimeksi.",
-      "Lopettaaksesi sen pääsyn paina <strong>Peruuta</strong>."
+      "Lopettaaksesi sen käyttöoikeuden paina <strong>Peruuta oikeus</strong> ja vahvista."
     ],
     "after": [
       "Pääsy on voimassa näytettyyn päivään asti, tai kunnes se peruutetaan tai sitä ei käytetä 90 päivään.",

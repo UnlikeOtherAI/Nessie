@@ -140,7 +140,7 @@
       "Parašykite pranešimą, pažymėkite <strong>Reikalauja patvirtinimo</strong> ir išsiųskite."
     ],
     "items": [
-      "<strong>Privalomi administratoriaus pranešimai</strong> išsiunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos ar organizacijos žmogui. Kanalo nutildymas jų neišjungia, o kanalas turi likti viešas.",
+      "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos asmeniui, išskyrus svečius. Kanalo nutildymas jų neišjungia, o kanalas turi likti viešas.",
       "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti.",
       "Autorius ir kiti pranešimų administratoriai paspaudžia <strong>Peržiūrėti patvirtinimus</strong>, kad pamatytų, kas patvirtino, kas peržiūrėjo nepatvirtindamas ir kas dar nėra peržiūrėjęs.",
       "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Laikykite kanalą po ranka",
     "steps": [
-      "Atidarykite kanalą ir antraštėje paspauskite <strong>Pridėti į mėgstamus</strong>. Jis perkeliamas į <strong>Pažymėtas žvaigždute</strong> meniu.",
-      "Norėdami jį vėl pašalinti, paspauskite <strong>Pašalinti iš mėgstamų</strong>."
+      "Atidarykite kanalą ir antraštėje spauskite <strong>Pridėti prie pažymėtų</strong>. Jis perkeliamas į meniu skyrių <strong>Pažymėtas žvaigždute</strong>.",
+      "Norėdami jį išimti, spauskite <strong>Pašalinti iš pažymėtų</strong>."
     ],
     "after": [
       "Žvaigždutės priklauso jums ir komandai, kurioje esate."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "Žiniatinklio programoje nėra mygtuko, kuriuo patys galėtumėte palikti kanalą. Paprašykite nario, organizacijos savininko ar administratoriaus jus pašalinti. iPhone ir Android programėlės siūlo <strong>Palikti kanalą</strong>.",
+      "Norėdami palikti kanalą žiniatinklyje, antraštėje spauskite <strong>Išsami informacija</strong>, tada <strong>Palikti kanalą</strong> apačioje skiltyje <strong>Bendra</strong>. iPhone ir Android programos taip pat siūlo <strong>Palikti kanalą</strong>. Norėdami vėl prisijungti prie apsaugoto kanalo, prašykite prieigos.",
       "Kanalai, kuriuose galima tik skaityti, tai nurodo virš žinutės lauko. Prisijungus prie tokio kanalo, narys juose vis tiek negali rašyti.",
       "Norėdami paskambinti žmonėms pokalbyje, žr. <calls>skambučiai</calls>.",
       "Norėdami pasirinkti, kaip apie žinutes jums pranešama, žr. <notifications>pranešimų nuostatos</notifications>."

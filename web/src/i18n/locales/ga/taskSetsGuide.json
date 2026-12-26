@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Cad chuige a bhfuil poist baisc",
     "text": [
-      "Oibríonn post baisc liosta ar bhonn mír amháin ag an am: taighde a dhéanamh ar gach cuideachta i spreadsheet, nó achoimre a dhéanamh ar gach taifead i gcomhad. Déanann múnla amháin an post céanna do gach mír, agus coinníonn Nessie gach toradh.",
-      "Ainmníonn an roghchlár an ghné <strong>Poist baisc</strong>. Tugann a leathanaigh tacar tascanna ar gach post. Is ionann iad."
+      "Oibríonn post baisc liosta mír amháin ag an am: taighde ar gach cuideachta i spreadsheet, nó achoimre ar gach taifead i gcomhad. Déanann samhail amháin an obair chéanna do gach mír, agus coinníonn Nessie gach toradh."
     ]
   },
   "where": {
     "title": "Cá bhfaighear iad",
     "items": [
-      "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Poist baisc</strong> → <strong>Tacar tascanna nua</strong>.",
+      "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Poist baisc</strong> → <strong>Post baisc nua</strong>.",
       "Sna Doiciméid, oscail comhad CSV, TSV, SQLite, JSON nó JSON Lines, ansin <strong>Gníomhartha breise comhaid</strong> → <strong>Próiseáil le Poist Baisc</strong>. Ar leabhar Excel uaslódáilte, roghnaigh <strong>Próiseáil línte</strong>.",
-      "Oscail tacar tascanna sa liosta chun a dhul chun cinn agus a mhíreanna a fheiceáil.",
+      "Oscail post baisc sa liosta chun a dhul chun cinn agus a mhírí a fheiceáil.",
       "Tá Poist baisc faoi Uathoibriúcháin sna haipeanna guthán agus tablaí freisin."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Teastaíonn múnla uait chun an obair a dhéanamh: ceann de mhúnlaí d’eagraíochta, ceann ar do phlean múnla féin, nó múnla áitiúil ar ríomhaire atá ceangailte le Nessie. Féach <models>Múnlaí áitiúla</models>.",
       "Chun comhad a úsáid mar ionchur, uaslódáil go <documents>Doiciméid</documents> ar dtús é.",
-      "Is leatsa tacar tascanna. Baineann sé leis an bhfoireann a roghnaigh tú, agus is tusa amháin is féidir leat é a fheiceáil agus a rith."
+      "Is leatsa post baisc. Baineann sé leis an bhfoireann a roghnaigh tú, agus is tusa amháin is féidir leat é a fheiceáil agus a rith."
     ]
   },
   "create": {
-    "title": "Cruthaigh tacar tascanna",
+    "title": "Cruthaigh post baisc",
     "steps": [
-      "Roghnaigh <strong>Tacar tascanna nua</strong>.",
+      "Roghnaigh <strong>Post baisc nua</strong>.",
       "Tabhair <strong>Ainm</strong> agus <strong>Cuspóir</strong> dó.",
       "Faoi <strong>Treoracha comhroinnte</strong>, abair cad is gá a dhéanamh le gach mír, cén chuma atá ar an toradh agus conas a thaifeadadh nach bhfuarthas aon rud.",
       "Roghnaigh an próiseálaí, an t-ionchur, an t-aschur agus, más mian leat, gníomhaire chun an obair a thógáil ina dhiaidh sin.",
-      "Roghnaigh <strong>Cruthaigh tacar tascanna</strong>. Sábháiltear é mar <strong>Dréacht</strong>; ní rithfear aon rud go dtosaíonn tú é."
+      "Roghnaigh <strong>Cruthaigh post baisc</strong>. Sábhálfar mar <strong>Dréacht</strong> é; ní ritheann aon rud go dtosaíonn tú é."
     ],
     "after": [
-      "Fad a bhíonn tacar tascanna gan críochnú, oscail <strong>Cuir an tacar tascanna in eagar</strong> ar a leathanach chun é a athrú. Sábháiltear athruithe de réir mar a dhéanann tú iad. Ní féidir eagarthóireacht fad a bhíonn mír ag rith, agus tá an comhad ionchuir seasta cheana féin nuair a bhíonn míreanna sa tacar."
+      "Fad is atá post baisc gan chríochnú, oscail <strong>Cuir an post baisc in eagar</strong> ar a leathanach chun é a athrú. Sábháiltear athruithe de réir a chéile agat. Ní féidir eagarthóireacht agus mír á rith; agus tá an comhad ionchuir socraithe nuair a bhíonn míreanna ag an bpost."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Gan taighde gréasáin</strong>, nó <strong>cuardach cumraithe an phróiseálaí</strong>. Teastaíonn cuardach Ollama ar mhúnla áitiúil ar a ríomhaire; gan é sin, stopann an post agus deir sé sin."
       },
       {
-        "term": "Iarratais chomhthreomhara ar fud tacair tascanna",
-        "meaning": "Ritheann gach tacar tascanna mír amháin ag an am. Teorannaíonn sé cé mhéad tacar tascanna a úsáideann an próiseálaí céanna ag an am céanna. Is é 1 an réamhshocrú."
+        "term": "Iarratais chomhthreomhara ar fud na bpost baisc",
+        "meaning": "Ritheann gach post baisc mír amháin ag an am. Teorannaíonn sé cé mhéad post baisc a úsáideann an próiseálaí céanna ag an am céanna. Is é 1 an réamhshocrú."
       },
       {
         "term": "Uasmhéid iarrachtaí do gach mír",
-        "meaning": "Cé mhéad uair a dhéantar iarracht ar mhír a theipeann air sula stopann an tacar. Is é 3 an réamhshocrú agus 10 an uasmhéid."
+        "meaning": "Cé chomh minic a bhandáiltear mír a theip sula stopann an post. Is é 3 an réamhshocrú agus is é 10 an uasmhéid."
       }
     ]
   },
   "input": {
     "title": "Roghnaigh an t-ionchur",
     "text": [
-      "Roghnaigh comhad faoi <strong>Comhad ionchuir</strong>, nó fág as é agus cuir míreanna leat féin. Úsáideann an tacar an leagan a roghnaigh tú, fiú má athraítear an comhad ina dhiaidh sin."
+      "Roghnaigh comhad faoi <strong>Comhad ionchuir</strong>, nó fág ar lár é agus cuir míreanna leat féin leis. Úsáideann an post an leagan a roghnaigh tú, fiú más athraíodh an comhad ina dhiaidh sin."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Cuir míreanna leat féin",
     "steps": [
-      "Cruthaigh an tacar tascanna gan comhad ionchuir.",
+      "Cruthaigh an post baisc gan comhad ionchuir.",
       "Ar a leathanach, roghnaigh <strong>Cuir mír leis</strong> fad a bhíonn sé fós ina dhréacht.",
       "Scríobh na <strong>Treoracha míre</strong>. Socraigh <strong>Cineál ionchuir</strong> go Téacs nó JSON agus líon isteach <strong>Sonraí ionchuir</strong> má theastaíonn sé ón mír.",
       "Má thógann an mhír ar mhíreanna roimhe seo, roghnaigh iad faoi <strong>Cuir réamhriachtanas leis</strong>. Tugtar a dtorthaí don mhír seo.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Roghnaigh cá rachaidh na torthaí",
     "text": [
-      "Coinnítear gach toradh ar an tacar tascanna. Cinneann <strong>Sábháil torthaí mar</strong> an scríobhann Nessie comhad freisin."
+      "Coinnítear gach toradh ar an bpost baisc. Cinneann <strong>Sábháil torthaí mar</strong> an scríobhann Nessie comhad freisin."
     ],
     "terms": [
       {
-        "term": "Torthaí sa tacar tascanna seo",
+        "term": "Torthaí sa phost baisc seo",
         "meaning": "Gan comhad. Oscail gach mír chun a thoradh a léamh."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Faoi <strong>Faighteoir (roghnach)</strong>, roghnaigh <strong>Gníomhaire faighteora</strong>.",
       "Roghnaigh an <strong>Comhrá faighteora</strong>, áit ar cheart go leanfadh sé ar aghaidh.",
-      "Scríobh na <strong>Treoracha faighteora</strong>. Nuair a chríochnaíonn an tacar, faigheann an gníomhaire na torthaí leo."
+      "Scríobh na <strong>Treoracha faighteora</strong>. Nuair a bhíonn an post críochnaithe, faigheann an gníomhaire na torthaí leo."
     ],
     "after": [
-      "Taispeánann leathanach an tacair an seachadadh mar <strong>Níor seoladh</strong>, <strong>Ar feitheamh</strong>, <strong>Seolta</strong> nó <strong>Blocked (Blocáilte)</strong>. Má tá sé blocáilte, seiceáil an comhrá agus roghnaigh <strong>Bain triail eile as an seachadadh</strong>; ní ritheann na míreanna críochnaithe arís. Ní chiallaíonn bheith i gcomhrá go n-áiríonn gníomhaire sonraí a roinnt ansin nach bhfeiceann daoine eile iad."
+      "Taispeánann leathanach an phoist an seachadadh mar <strong>Níor seoladh</strong>, <strong>Ar feitheamh</strong>, <strong>Seachadta</strong> nó <strong>Blocáilte</strong>. Mura bhfuil sé ag obair, seiceáil an comhrá agus roghnaigh <strong>Bain triail eile as an seachadadh</strong>. Ní ritear na míreanna críochnaithe arís. Ní cheadaíonn bheith i gcomhrá do ghníomhaire sonraí a roinnt ansin nach bhfeiceann na daoine eile."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Roghnaigh <strong>Tosaigh próiseáil</strong>. Iompórtálann sé comhad ar dtús, agus ansin ritheann míreanna ceann i ndiaidh a chéile.",
       "Lean an líon míreanna críochnaithe. Taispeánann <strong>Oscail mír reatha</strong> an mhír atá ag rith anois, agus léann <strong>Athnuaigh</strong> an staid is déanaí.",
-      "Chun stopadh ar feadh tamaill, roghnaigh <strong>Cuir an tacar tascanna ar sos</strong>. Stopann an mhír reatha, agus ansin fanann an tacar. Leanann <strong>Atosaigh tacar tascanna</strong> ar aghaidh agus coinníonn sé torthaí críochnaithe.",
-      "Chun stopadh go deo, roghnaigh <strong>Cealaigh tacar tascanna</strong>. Ní féidir tacar cealaithe a atosú."
+      "Chun stopadh ar feadh tamaill, roghnaigh <strong>Cuir an post baisc ar sos</strong>. Stopann an mhír reatha, ansin fanann an post. Leanann <strong>Atosaigh an post baisc</strong> ar aghaidh agus coinníonn sé na torthaí críochnaithe.",
+      "Chun stopadh go buan, roghnaigh <strong>Cealaigh an post baisc</strong>. Ní féidir post a cealaíodh a atosú."
     ],
     "after": [
       "Nuair a chríochnaíonn sé, osclaíonn <strong>Oscail an t-aschur sábháilte</strong> an comhad, agus tógann <strong>Oscail comhad ionchuir</strong> agus <strong>Oscail comhrá faighteora</strong> tú chuig an dá cheann eile."
@@ -147,16 +146,16 @@
     "steps": [
       "Oscail an mhír sa tábla <strong>Míreanna</strong>. Taispeánann sé an staid, an chúis, líon na n-iarrachtaí, an t-ionchur agus aon toradh.",
       "Má theip uirthi nó má tá sí ag fanacht ar réamhriachtanas, roghnaigh <strong>Bain triail eile as mír</strong> nó <strong>Scipeáil mír</strong>. Ní féidir ach an chéad mhír neamhchríochnaithe eile a athdhéanamh nó a scipeáil.",
-      "Tar éis scipeála bíonn an tacar curtha ar sos. Roghnaigh <strong>Atosaigh tacar tascanna</strong>."
+      "Tar éis scipeála, cuirtear an post ar sos. Roghnaigh <strong>Atosaigh an post baisc</strong>."
     ],
     "after": [
       "Is féidir leat na treoracha, an t-ionchur agus na réamhriachtanais de mhír nach bhfuil críochnaithe a athrú. Fanann mír a bhfuil a réamhriachtanas scipeáilte blocáilte go dtí go n-athraíonn tú a réamhriachtanais."
     ]
   },
   "attention": {
-    "title": "Nuair a theastaíonn aird ó thacar",
+    "title": "Nuair a theastaíonn aird ar phost",
     "text": [
-      "Taispeánann leathanach an tacair an chúis. Socraigh é, agus ansin atosaigh an tacar nó bain triail eile as an mír."
+      "Taispeánann leathanach an phoist an chúis. Socraigh é, ansin atosaigh an post nó bain triail eile as an mír."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Níl an t-ionchur nó an t-aschur ar fáil nó athraíodh é",
-        "meaning": "Athbhunaigh do rochtain nó an comhad. Má athraíodh an comhad féin, cruthaigh tacar nua ón leagan ar mian leat. Má tá an fillteán aschuir imithe, roghnaigh ceann eile."
+        "meaning": "Athbhunaigh do rochtain nó an comhad. Má athraíodh an comhad féin, cruthaigh post nua ón leagan is mian leat. Mura bhfuil an fillteán aschuir ann a thuilleadh, roghnaigh ceann eile."
       },
       {
         "term": "Ní bhfuarthas an faighteoir",
@@ -204,7 +203,7 @@
         "meaning": "Athbhunaigh do rochtain ar an eagraíocht agus ar an ionchur, agus ansin bain triail eile as."
       },
       {
-        "term": "Iarr ar riarthóir an tacar seo a athbhreithniú",
+        "term": "Iarr ar riarthóir athbhreithniú a dhéanamh ar an bpost seo",
         "meaning": "Níorbh fhéidir taifead nó cead a fhíorú. Ní mór riarthóir na heagraíochta breathnú air."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Cad atá i gciall na bhfocal",
     "terms": [
       {
-        "term": "Staid an tacair",
+        "term": "Stádas an phoist",
         "meaning": "<strong>Dréacht</strong>, <strong>Ag iompórtáil</strong>, <strong>Réidh</strong>, <strong>Á phróiseáil</strong>, <strong>Ag fanacht</strong> (le hacmhainn nó ríomhaire), <strong>Curtha ar sos</strong>, <strong>Teastaíonn aird</strong>, <strong>Críochnaithe</strong> nó <strong>Cancelled</strong>."
       },
       {

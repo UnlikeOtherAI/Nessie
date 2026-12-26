@@ -72,7 +72,7 @@
       "<strong>Dajte mu rolu v kanáli v Clients</strong> — s rolou v kanáli ho číta a s rolou, ktorá pripravuje koncepty alebo odpovedá, tam odpovedá zákazníkom. Rolu dáva správca kanála. Keď riadok hovorí, že rolu treba obnoviť, otvorte kanál a obnovte ju.",
       "<strong>Povoľte mu výskum</strong> — umožní mu skúmať firmy a trhy. Povolí to vlastník alebo správca organizácie na stránke služby výskumu. Keď výskum nie je pre tím zapnutý, riadok hovorí, že ho treba najprv zapnúť.",
       "<strong>Pripojte záznamy klientov svojho tímu</strong> — tím si vyberie, kde sa jeho záznamy klientov ukladajú. Zobrazuje sa, kým sa tento výber neurobí.",
-      "<strong>Povoľte tomuto agentovi čítať záznamy klientov</strong> — zapne nástroj, ktorý číta záznamy klientov. Robí to vlastník alebo správca organizácie; riadok otvorí prepínač v Prístupe agenta."
+      "<strong>Povoľte tomuto agentovi čítať záznamy klientov</strong> — zapne nástroj, ktorý číta záznamy klientov. Vykoná to vlastník alebo správca organizácie; riadok otvorí prepínač pod <strong>Rozšírené</strong> → <strong>Prístup</strong> agenta."
     ],
     "rowsAfter": "Riadok, ktorý sami urobiť nemôžete, hovorí, kto to dokáže, a nemá odkaz. Keď je každý riadok hotový, zoznam nahradí jediný riadok: <strong>Hotovo.</strong> <strong>Otvorte jeho konverzáciu projektu a zadajte mu prácu.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Pokyny</strong>, na karte <strong>Info</strong>, sú miesto, kde sa každý beh začína. Napíšte, na čo agent slúži, ako má pracovať a kedy sa má opýtať. Ukladajú sa ako dokument <code>AGENTS.md</code> agenta. Preferencie, ktoré agent spozná v rozhovore, zostávajú v pamäti. Jeho trvalé pokyny upravíte tu.",
       "Pokyny môžu byť také dlhé, ako si práca vyžaduje: agent ich vždy číta celé. Keď sú dlhé, <strong>Info</strong> na to upozorní, pretože kratšie pokyny nechávajú viac miesta na samotnú prácu.",
-      "<strong>Ďalšie možnosti</strong> pod pokynmi obsahujú <strong>Hlas a štýl</strong>: pod <strong>Ako vám agent hovorí</strong> vyberte štýl, napríklad <strong>Stručne a priamo</strong>, a potom upravte znenie. Jeho pracovný štýl sa uchováva v <code>personality.md</code>. Hlas, ktorý používa pri hovoroch, sa nastavuje pod <strong>Model</strong>.",
+      "<strong>Ďalšie možnosti</strong> pod pokynmi obsahujú <strong>Hlas a spôsob</strong>: pod <strong>Ako vám agent hovorí</strong> vyberte štýl, napríklad <strong>Stručne a priamo</strong>, a potom upravte znenie. Jeho pracovný štýl sa ukladá do <code>personality.md</code>. Hlas, ktorým hovorí v hovoroch, sa nastavuje pod <strong>Model</strong> → <strong>Ďalšie možnosti</strong>.",
       "<strong>Rozšírené</strong> → <strong>Dokumenty</strong> je vlastný dokumentový priestor agenta. Uložte tam referenčné materiály, a keď pracuje, prečíta si ich. Dokument možno zdieľať užšie než samotného agenta.",
       "Ak sa v časti <strong>Informácie</strong> zobrazí <strong>Vyžaduje sa obnovenie pokynov</strong>, niekto archivoval súbor, ktorý agent potrebuje. Osoba spravujúca agenta môže vybrať <strong>Obnoviť požadovaný súbor</strong> a obnoviť ho s uloženou históriou.",
       "Ak sa na karte <strong>Informácie</strong> zobrazí novší koncept, skontrolujte ho cez <strong>Otvoriť koncept</strong>. Vyberte <strong>Použiť koncept v…</strong> alebo <strong>Ponechať aktuálnu verziu</strong> a potvrďte výber. Obe verzie zostanú v histórii. Verziu môžete vybrať, ak máte oprávnenie upravovať agenta a čítať všetky verzie súboru.",
@@ -246,7 +246,7 @@
       "Otvorte kartu <strong>Info</strong> agenta a prejdite na <strong>Model</strong>.",
       "V časti <strong>Aký schopný má byť?</strong> vyberte úroveň od <strong>Nízka</strong> po <strong>Ultra</strong>. Každá zobrazuje model, na ktorom beží, a približne koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov; vyššia úroveň stojí pri rovnakej práci viac. Úroveň, ktorú nemôžete vybrať, je sivá a uvádza dôvod; pozri <levelAccess>Kto môže vybrať úroveň</levelAccess>.",
       "V časti <strong>Premýšľanie</strong> ponechajte <strong>Štandardné</strong>, alebo vyberte <strong>Rýchle</strong> pre rýchlejšie odpovede alebo <strong>Hlboké</strong> pre dôkladnejšie; pozri <thinking>Premýšľanie</thinking>.",
-      "Otvorte <strong>Ďalšie možnosti</strong>, aby ste nastavili <strong>Pracovný kontext</strong> a <strong>Hlas</strong> pre hovor. Pri jednom z vašich vlastných modelov sa zobrazí aj <strong>Premýšľanie</strong>, ktoré určuje, ako veľmi ten model premýšľa."
+      "Otvorte <strong>Ďalšie možnosti</strong> a nastavte <strong>Pracovný kontext</strong> a hovorový <strong>Hlas</strong>. Pri jednom z vašich vlastných modelov sa zobrazí aj <strong>Náročnosť uvažovania</strong>, ktorá určuje, ako intenzívne model uvažuje."
     ],
     "notes": [
       "Vyberiete úroveň, nikdy model podľa mena. Ľudia, ktorí prevádzkujú Nessie, vyberajú model za každou úrovňou a to, ako veľmi premýšľa. Keď ho zmenia, váš agent použije nový model od svojho ďalšieho behu.",
@@ -270,7 +270,7 @@
         "Ľudia, ktorí prevádzkujú Nessie, rozhodujú, čo Štandardné a Hlboké znamenajú na každej úrovni. Vaša voľba si zachová svoj význam, keď agenta presuniete na inú úroveň.",
         "Ak úroveň prestane ponúkať voľbu agenta, agent použije Štandardné a jeho pole modelu to uvedie.",
         "Rýchle alebo Hlboké sa zobrazí vedľa úrovne na karte <strong>Info</strong> agenta a v paneli agenta v kanáli, napríklad <strong>Vysoká · Hlboké premýšľanie</strong>. Štandardné nič nepridáva.",
-        "Pri jednom z vašich vlastných modelov sa voľby <strong>Premýšľanie</strong> na úrovni nahradia: <strong>Ďalšie možnosti</strong> zobrazia <strong>Premýšľanie</strong> na stupnici poskytovateľa, od <strong>Vypnuté</strong> po <strong>Ultra</strong>."
+        "Pri jednom z vašich vlastných modelov sa možnosti <strong>Premýšľanie</strong> pre úroveň nahradia: <strong>Ďalšie možnosti</strong> zobrazia <strong>Náročnosť uvažovania</strong> na stupnici poskytovateľa, od <strong>Vypnuté</strong> po <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenti v mobilných aplikáciách",
     "text": [
-      "Aplikácie pre iPhone, iPad a Android majú vlastné obrazovky pre agentov. Otvorte <strong>Admin</strong> v spodnej lište alebo pod <strong>Viac</strong>, potom <strong>Agenti</strong>."
+      "Aplikácie pre iPhone, iPad a Android ešte nie sú vydané: majú ich iba ľudia, ktorí dostali skúšobnú verziu. Majú vlastné obrazovky pre agentov. Otvorte <strong>Admin</strong> na spodnej lište alebo pod <strong>Viac</strong>, potom <strong>Agenti</strong>."
     ],
     "items": [
       "Použite čipy <strong>Moje</strong>, <strong>Zdieľané</strong> a <strong>Vstavané</strong> a na pridanie <strong>Nový agent</strong>. <strong>Obchod s agentmi</strong> je karta vedľa <strong>Agenti</strong>.",

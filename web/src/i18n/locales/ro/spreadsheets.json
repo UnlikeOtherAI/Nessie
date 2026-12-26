@@ -40,7 +40,7 @@
         "Alegeți <strong>Deschide ca tabel de calcul</strong>. Nessie citește fișierul și deschide un tabel de calcul nou în același dosar."
       ],
       "after": [
-        "Fișierul original rămâne unde este, neschimbat. Este diferit de aducerea unui fișier de pe calculator, care creează imediat un tabel de calcul. Ca să alegeți un fișier pentru un dosar, faceți clic dreapta pe o parte goală a dosarului și alegeți <strong>Dintr-un .xlsx, .csv sau .tsv</strong>.",
+        "Fișierul original rămâne neschimbat, unde se află. Acest lucru este diferit de aducerea unui fișier de pe computerul dvs.: aceasta creează imediat o foaie de calcul. Ca să alegeți un fișier pentru un singur dosar, faceți clic dreapta pe o parte goală a dosarului și alegeți <strong>Importați foaia de calcul…</strong>.",
         "Trebuie să aveți dreptul să editați dosarul. Un fișier .xls vechi are opțiunea estompată: salvați-l ca .xlsx și încărcați-l pe acela."
       ]
     },

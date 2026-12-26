@@ -44,7 +44,7 @@
     "heading": "Cosa decidi quando ti colleghi",
     "intro": "Nel browser, scegli il team in base al nome dell’organizzazione e all’immagine o alle iniziali del team. In <strong>Connect a program</strong>, controlla l'account, il team e l'indirizzo di ritorno. Continua solo se hai appena iniziato la connessione in quella app.",
     "items": [
-      "<strong>Cosa può fare.</strong> Se l’app non chiede permessi di approvazione, è spuntata <strong>Tutti i permessi richiesti</strong>. Deselezionala per scegliere i permessi uno per uno, partendo da un elenco vuoto. Se l’app chiede anche permessi di approvazione, quella casella non viene mostrata: ogni permesso è elencato, con quelli di approvazione non spuntati e gli altri spuntati. <strong>Seleziona tutti</strong> e <strong>Rimuovi tutti</strong> cambiano ogni permesso tranne quelli di approvazione. Pubblicare un documento non è mai un permesso: l’app può solo chiederlo, e tu approvi ciascuna richiesta.",
+      "<strong>Cosa può fare.</strong> Se l’app non chiede permessi di approvazione, è selezionato <strong>Tutti i permessi richiesti</strong>. Deselezionalo per scegliere i permessi uno per uno, partendo da un elenco vuoto. Se l’app chiede anche permessi di approvazione, quella casella non compare: ogni permesso è elencato, con quelli di approvazione deselezionati e gli altri selezionati. <strong>Seleziona tutti</strong> e <strong>Deseleziona tutti</strong> cambiano ogni permesso tranne quelli di approvazione. Pubblicare un documento non è un permesso a sé: l’app lo chiede, e la richiesta richiede un’approvazione. La dai tu, a meno che tu non abbia selezionato <strong>Decidere sulle richieste per te</strong>, che permette all’app di approvare le richieste da sola, comprese le proprie.",
       "<strong>Quali team.</strong> Per le connessioni che offrono una scelta, inizia con il tuo team attuale o seleziona <strong>All my teams</strong>. Questo include i team a cui ti unisci in seguito. L'app funziona in un team alla volta e le regole di ogni team si applicano."
     ],
     "lifetime": "Un collegamento dura finché non lo revochi, o finché l’app non lo usa per 90 giorni. Ogni volta che l’app lo usa, i 90 giorni ricominciano da capo."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Vedere e disconnettere ciò che hai collegato",
-    "body": "Apri <strong>Your settings › Security › Nessie MCP</strong> e seleziona il programma per rivedere i suoi permessi e i team. Seleziona <strong>Revoke</strong> per terminare il suo accesso. I proprietari e gli amministratori dell'organizzazione possono gestire le connessioni dell'organizzazione in <strong>Admin › Security › Nessie MCP</strong>."
+    "body": "Apri <strong>Le tue impostazioni › Sicurezza › Nessie MCP</strong> e seleziona il programma per controllarne i permessi e i team. Seleziona <strong>Revoca</strong> e conferma per terminarne l’accesso. I proprietari e gli amministratori dell’organizzazione possono gestire le connessioni dell’organizzazione in <strong>Admin › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Se qualcosa va storto",

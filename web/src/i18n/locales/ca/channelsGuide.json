@@ -140,7 +140,7 @@
       "Escriu l’anunci, marca <strong>Requereix confirmació</strong> i envia’l."
     ],
     "items": [
-      "<strong>Anuncis obligatoris dels administradors</strong> envia una alerta per a cada publicació d’un administrador a cada persona activa de l’equip o de l’organització del canal. Silenciar el canal no els desactiva, i el canal ha de continuar sent públic.",
+      "<strong>Anuncis obligatoris dels administradors</strong> envia una alerta per a cada publicació d'administrador a cada persona activa de l'equip del canal, excepte els convidats. Silenciar el canal no els desactiva, i el canal ha de continuar sent públic.",
       "Els lectors prem <strong>Confirma la lectura</strong>. Les respostes es desactiven en un anunci que requereix confirmació.",
       "L’autor i els altres administradors d’anuncis prem <strong>Mostra les confirmacions</strong> per veure qui l’ha confirmat, qui l’ha vist sense confirmar-lo i qui no l’ha vist.",
       "L’administrador que el va publicar pot prémer <strong>Recorda als qui no han confirmat</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Mantén un canal a l’abast",
     "steps": [
-      "Obre el canal i prem <strong>Afegeix a preferits</strong> a la capçalera. Passa a <strong>Marcat</strong> al menú.",
-      "Per treure’l un altre cop, prem <strong>Elimina dels preferits</strong>."
+      "Obre el canal i prem <strong>Afegeix a Marcats</strong> a la capçalera. Passa a <strong>Marcat</strong> al menú.",
+      "Per treure'l, prem <strong>Elimina de Marcats</strong>."
     ],
     "after": [
       "Els preferits són teus i de l’equip en què ets."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "L’aplicació web no té cap botó per sortir-ne tu mateix d’un canal. Demana a un membre o a un propietari o administrador de l’organització que t’elimini. Les aplicacions per a iPhone i Android ofereixen <strong>Surt del canal</strong>.",
+      "Per sortir d'un canal a la web, prem <strong>Detalls</strong> a la seva capçalera, i després <strong>Surt del canal</strong> a la part inferior de <strong>General</strong>. Les aplicacions per a iPhone i Android també ofereixen <strong>Surt del canal</strong>. Per tornar a entrar a un canal protegit, demana accés.",
       "Els canals de només lectura ho diuen sobre la caixa de missatges. Unir-s’hi no permet a un membre publicar-hi.",
       "Per fer sonar les persones d’una conversa, consulta <calls>trucades</calls>.",
       "Per triar com se’t notifiquen els missatges, consulta <notifications>preferències de notificació</notifications>."

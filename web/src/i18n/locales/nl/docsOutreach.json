@@ -69,7 +69,7 @@
       "Vul de <strong>Naam</strong>, <strong>Waarvoor het is</strong> en <strong>Eerst geschreven in</strong> in, en druk daarna op <strong>Sjabloon aanmaken</strong>.",
       "Schrijf de formulering voor elk kanaal. Een sms kan tot 1.600 tekens tellen; een e-mail heeft een onderwerp en een bericht.",
       "Druk op <strong>Een taal toevoegen</strong>, of gebruik <strong>Vertalen…</strong> bij de eerste taal, om de andere toe te voegen.",
-      "Een WhatsApp-tekst heeft <strong>Ter goedkeuring indienen</strong> in zijn menu. Dat werkt niet met een WhatsApp-nummer dat is gekoppeld onder <channels>Klantkanalen</channels>."
+      "Een WhatsApp-tekst is bedoeld voor antwoorden. Een WhatsApp-nummer dat je onder <channels>Klantkanalen</channels> hebt gekoppeld, kan geen sjablonen ter goedkeuring indienen."
     ],
     "after": [
       "Een sjabloon kan ook in een antwoord in de Inbox worden gezet met <strong>Sjabloon invoegen</strong>."

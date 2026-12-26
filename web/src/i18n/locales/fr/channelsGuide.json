@@ -140,7 +140,7 @@
       "Rédigez l’annonce, cochez <strong>Confirmation requise</strong> et envoyez-la."
     ],
     "items": [
-      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque publication d’administrateur à chaque personne active de l’équipe ou de l’organisation du canal. Mettre le canal en sourdine ne désactive pas ces alertes, et le canal doit rester public.",
+      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message de l’administration à chaque personne active du canal dans l’équipe concernée, sauf les invités. Mettre le canal en sourdine ne les désactive pas, et le canal doit rester public.",
       "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation.",
       "L’auteur et les autres administrateurs des annonces appuient sur <strong>Voir les confirmations</strong> pour voir qui a confirmé, qui l’a vue sans confirmer et qui ne l’a pas vue.",
       "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>."
@@ -194,7 +194,7 @@
   "star": {
     "title": "Garder un canal à portée de main",
     "steps": [
-      "Ouvrez le canal et appuyez sur <strong>Ajouter aux favoris</strong> dans l’en-tête. Il passe dans <strong>Favoris</strong> dans le menu.",
+      "Ouvrez le canal et appuyez sur <strong>Ajouter aux favoris</strong> dans l’en-tête. Il passe dans <strong>Favoris</strong> du menu.",
       "Pour le retirer, appuyez sur <strong>Retirer des favoris</strong>."
     ],
     "after": [
@@ -248,7 +248,7 @@
   "good": {
     "title": "Bon à savoir",
     "items": [
-      "L’application web ne propose pas de bouton pour quitter un canal soi-même. Demandez à un membre, ou à un propriétaire ou administrateur de l’organisation, de vous retirer. Les applications iPhone et Android proposent <strong>Quitter le canal</strong>.",
+      "Pour quitter un canal sur le web, appuyez sur <strong>Détails</strong> dans son en-tête, puis sur <strong>Quitter le canal</strong> en bas de <strong>Général</strong>. Les applications iPhone et Android proposent aussi <strong>Quitter le canal</strong>. Pour rejoindre à nouveau un canal protégé, demandez l’accès.",
       "Les canaux en lecture seule le signalent au-dessus de la zone de message. Rejoindre un tel canal ne permet pas à un membre d’y publier.",
       "Pour faire sonner les personnes d’une conversation, voir <calls>appels</calls>.",
       "Pour choisir comment être averti des messages, voir <notifications>préférences de notification</notifications>."

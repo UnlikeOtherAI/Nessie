@@ -16,7 +16,7 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "text": [
-      "Legen Sie das Konto im <financeCash>Kassenbuch</financeCash> an. Zuordnen, Importieren und das Verbinden einer Bank brauchen die Rolle <strong>Buchhaltung</strong>; ein Leser kann nur ansehen. Hat Ihr Team mehr als einen Betrieb, zeigen diese Seiten den Standardbetrieb."
+      "Legen Sie das Konto im <financeCash>Kassenbuch</financeCash> an. Abgleichen, Importieren und Anbinden einer Bank braucht die Rolle <strong>Buchhaltung</strong>; wer nur Leserechte hat, kann nur ansehen. Hat Ihr Team mehr als einen Betrieb, zeigen diese Seiten den Betrieb, den Sie in der Finanzübersicht gewählt haben, und nennen ihn oben."
     ]
   },
   "connect": {

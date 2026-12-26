@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Mobilapparna",
       "items": [
+        "iPhone-, iPad- och Android-apparna är inte ute än: bara personer som har fått en testversion har dem.",
         "Efter uppdateringen till de nya mobilapparna loggar alla in en gång till. Att ta bort och installera om en app loggar också ut dig.",
         "En telefon rymmer upp till sex konton; lägg till och byt i kontomenyn. När du loggar ut tas kontots sparade data och aviseringar bort från telefonen.",
         "Apparna sparar en kopia av chattar, projekt, ärenden, dokument, tabeller, instrumentpaneler, kundlistor och Familj, så att skärmar öppnas direkt och sedan uppdateras.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatiseringar",
-          "meaning": "En schemalagd uppgift slutar, en körning av ett arbetsflöde misslyckas, ett batchjobb behöver uppmärksamhet, en källa till en anslagstavla slutar synkronisera, eller en ärendeutlösare behöver maskinåtkomst."
+          "meaning": "En schemalagd uppgift stoppar, en körning av ett arbetsflöde misslyckas, ett batchjobb behöver uppmärksamhet eller en tavelkälla slutar synkronisera."
         },
         {
           "term": "Datorer och kodning",
@@ -127,7 +128,7 @@
         "Tryck på <strong>Skicka feedback</strong>."
       ],
       "text": [
-        "Feedback registreras som ett ärende på GitHub som innehåller ditt namn och din e-postadress. Som standard hamnar den i Nessies publika arkiv, så skriv inget privat i den. Den bifogade filen själv kopieras inte dit, bara dess namn."
+        "Din rubrik och dina uppgifter registreras som ett GitHub-ärende, som standard i Nessies offentliga arkiv, så skriv inget privat i dem. Ärendet innehåller inte ditt namn, din e-postadress eller din organisation. En bifogad fil stannar i Nessie; varken filen eller dess namn kopieras till GitHub."
       ],
       "after": [
         "<strong>Din feedback</strong> listar det du har skickat. <strong>Skickad till GitHub</strong> har en länk <strong>Visa ärende</strong>. <strong>Registrerad</strong> betyder att Nessie sparade den utan att skapa ett ärende, och <strong>Sändning misslyckades</strong> betyder att det misslyckades att skapa ärendet, även om Nessie behöll din text."

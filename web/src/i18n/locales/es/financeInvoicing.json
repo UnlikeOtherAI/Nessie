@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Qué cubren las reglas del país",
     "text": [
-      "El país emisor depende de la entidad empresarial. Nessie tiene reglas de facturación para los 27 países de la UE y el Reino Unido. Las fechas de emisión y de suministro de un documento deben caer en 2026 o 2027, o en 2026 si usas uno de los dos conjuntos de reglas anteriores del Reino Unido o de la República Checa marcados como 2026. Al elegir un país, una tarjeta en <strong>Impuestos y reglas</strong> muestra su moneda, los tipos de IVA general y reducido, el formato del número de IVA, el registro mercantil, durante cuánto tiempo hay que conservar los registros y su situación de facturación electrónica en 2026."
+      "El país emisor sigue a la entidad del negocio. Nessie tiene normas de facturación para los 27 países de la UE y el Reino Unido. Cada opción bajo <strong>Reglas de documentos</strong> muestra las fechas que cubre. La fecha de emisión y la fecha de suministro de una factura deben estar ambas dentro de ellas: 2026 y 2027 para las normas de la UE y del Reino Unido, y solo 2026 para los dos conjuntos de normas más antiguos del Reino Unido y de la República Checa. Al elegir un país, una tarjeta en <strong>Impuestos y reglas</strong> muestra su moneda, los tipos de IVA general y reducido, el formato del número de IVA, el registro mercantil, cuánto tiempo deben conservarse los registros y si exige facturas electrónicas.",
+      "Si tu negocio todavía usa un conjunto de normas antiguo del Reino Unido o de la República Checa, cámbialo antes de facturar para 2027. Un administrador de Finanzas abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong> › <strong>Impuestos y reglas</strong>, elige las normas más nuevas bajo <strong>Reglas de documentos</strong> y pulsa <strong>Guardar datos del emisor</strong>. Prepara primero las notas de crédito de las facturas emitidas con las normas antiguas. Una nota de crédito necesita las normas con las que se emitió su factura, y esas normas no cubren una nota de crédito con fecha posterior al 31 de diciembre de 2026."
     ],
     "items": [
-      "Las reglas cubren facturas con tipo general, reducido, tipo cero y exentas, facturas de un negocio no registrado a efectos de IVA, la autoliquidación del IVA entre empresas de la UE, las exportaciones fuera del ámbito del IVA y la conversión local del IVA en una factura en moneda extranjera.",
+      "Las normas de la UE y del Reino Unido cubren las facturas con tipo general, reducido y cero, las facturas de un negocio no registrado a efectos de IVA, la autoliquidación entre negocios de la UE, las exportaciones fuera del ámbito del IVA y la conversión local del IVA en una factura en moneda extranjera. Las normas antiguas del Reino Unido y de la República Checa cubren solo las facturas nacionales con tipo general o de un negocio no registrado a efectos de IVA. Las operaciones exentas no están cubiertas.",
       "Las opciones marcadas como <strong>(no compatible)</strong>, como la contabilidad de caja, el régimen de tipo fijo, los regímenes de margen, los grupos de IVA, la autofacturación e Irlanda del Norte, no se pueden usar para emitir un documento.",
       "Reino Unido: el IVA con tipo general también necesita una política de punto impositivo fechada con pruebas. Esta página indica si hay una registrada y no puede añadirla. Sin ella, no se puede emitir una factura del Reino Unido con tipo general.",
       "República Checa: las personas responsables de la operación y del asiento contable registran cada una una declaración antes de que se pueda emitir un documento.",
-      "Cuando un país exige facturas electrónicas estructuradas, la tarjeta lo indica. Compruébalo antes de confiar en un PDF en ese país."
+      "Cuando un país exige facturas electrónicas estructuradas, la tarjeta lo indica y Nessie no puede preparar la factura como PDF. En el caso de las facturas nacionales de negocios registrados a efectos de IVA, Nessie lo aplica a Alemania y Eslovaquia desde el 1 de enero de 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Abre la nota de crédito emitida desde <strong>Finanzas</strong> › <strong>Notas de abono</strong>. Elige <strong>Asignar a una factura</strong> para usar el abono, o <strong>Registrar un reembolso observado</strong> para el dinero que ya has devuelto."
     ],
     "after": [
-      "Emitir una nota de crédito, aplicarla y devolver dinero son pasos distintos. El abono que no has asignado no paga una factura, y el registro de un reembolso no envía ningún dinero."
+      "Si Nessie rechaza la fecha de una nota de crédito, lee la sección de normas por país de arriba. Emitir una nota de crédito, aplicarla y devolver el dinero son pasos separados. El crédito que no has asignado no paga una factura, y un registro de reembolso no envía ningún dinero."
     ]
   },
   "payments": {

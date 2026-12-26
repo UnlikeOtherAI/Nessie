@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Välj <strong>Nytt projekt</strong>. Fönstret för nytt projekt öppnas på <strong>Var finns koden?</strong>",
-      "Behåll <strong>En annan Git-server</strong> vald. Den fungerar med vilket förråd som helst som du kan nå med en adress och en token, inklusive förråd på GitHub och GitLab. Valen för GitHub och GitLab säger att inget konto är anslutet.",
+      "Välj var förvaret finns: <strong>GitHub</strong>, <strong>GitLab</strong> eller <strong>En annan Git-server</strong>. Alla tre läses på samma sätt, med en adress och en token.",
       "Ange <strong>Förrådsadressen</strong> (adressen du skulle klona från), en <strong>Token för skrivskyddad åtkomst</strong> som kan läsa just det förrådet, och <strong>Gren</strong>. Välj <strong>Fortsätt</strong>.",
       "Markera påståendet att din organisation äger förrådet, eller har ägarens skriftliga tillstånd att testa det. Ditt verifierade namn och datumet registreras tillsammans med det. Välj <strong>Fortsätt</strong>.",
       "Ge projektet ett <strong>Projektnamn</strong>, lägg till <strong>Personer som kan öppna den</strong> och välj <strong>Skapa projekt</strong>.",
       "Välj <strong>Öppna projektet</strong>."
     ],
     "after": [
-      "Att skapa projektet försöker också starta dess första granskning. Om projektet fortfarande säger <strong>Inte granskat ännu</strong>, välj <strong>Starta en granskning</strong>."
+      "När projektet skapas startar också dess första granskning. Om sista steget säger att granskningen inte kunde starta öppnar du projektet och väljer <strong>Starta en granskning</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Läs fynden",
     "steps": [
       "Öppna projektet och välj <strong>Fynd</strong>. Varje rad har en allvarlighetsgrad, fyndet, hur säker DeepTest är och dess ärende.",
-      "Välj ett fynd. Sidan börjar med vad som är fel, sedan <strong>Var</strong>, <strong>Hittat</strong> och <strong>Brutet regel</strong>.",
+      "Välj ett fynd. Sidan börjar med vad som är fel, sedan <strong>Var</strong>, <strong>Åtgärda senast</strong>, <strong>Hittad</strong> och <strong>Regel som bryts</strong>.",
       "Läs <strong>Vad DeepTest hittade</strong> och <strong>Belägg</strong>, koden som fyndet bygger på. Där står om koden stämmer med den granskade incheckningen eller inte kunde jämföras med den.",
       "Läs <strong>Varför det spelar roll</strong> och <strong>Så åtgärdar du det</strong>.",
       "Kontrollera <strong>Andra åsikt</strong>. Fynd under Hög skickas inte till en andra granskare."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritisk",
-        "meaning": "Vem som helst kan använda den nu för att komma åt data eller pengar."
+        "meaning": "Vem som helst kan nu använda den för att komma åt data eller pengar. Åtgärda inom 48 timmar."
       },
       {
         "term": "Hög",
-        "meaning": "En allvarlig brist som kräver viss åtkomst eller kunskap för att användas."
+        "meaning": "En allvarlig svaghet som kräver viss åtkomst eller kunskap för att användas. Åtgärda inom 7 dagar."
       },
       {
         "term": "Medel",
-        "meaning": "Begränsad skada, eller svår att nå."
+        "meaning": "Begränsad skada, eller svår att nå. Åtgärda inom 30 dagar."
       },
       {
         "term": "Låg",
-        "meaning": "Försvagar ett skydd utan att öppna en väg in."
+        "meaning": "Försvagar ett skydd utan att öppna en väg in. Åtgärda inom nästa kvartal."
       },
       {
         "term": "Bekräftad",
@@ -110,7 +110,7 @@
       "Senare, välj <strong>Öppna ärende</strong> på samma fynd för att gå tillbaka till det."
     ],
     "after": [
-      "Ärendekolumnen visar <strong>Att göra</strong>, <strong>Pågår</strong> eller <strong>Åtgärdad, inte kontrollerad igen</strong>."
+      "Ärendekolumnen visar <strong>Inget ärende än</strong> tills dess, och därefter <strong>Att göra</strong>, <strong>Pågår</strong> eller <strong>Åtgärdad, inte omkontrollerad</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Behöver dig",
-        "meaning": "Granskningen stoppades och behöver något från dig, till exempel ny åtkomst till förrådet."
+        "meaning": "Granskningen stoppades innan den var klar, eller någon pausade den i DeepTest. Den fortsätter inte av sig själv. Välj Granska igen för att köra en ny."
       },
       {
         "term": "Stoppad",

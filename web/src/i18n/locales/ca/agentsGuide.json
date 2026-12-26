@@ -72,7 +72,7 @@
       "<strong>Dona-li un rol en un canal de Clients</strong> — amb un rol en un canal, el llegeix; amb un rol que redacta o respon, hi respon els clients. El rol el dona un gestor del canal. Quan la fila diu que el rol s'ha de renovar, obre el canal i renova'l.",
       "<strong>Permet-li fer recerques</strong> — li deixa investigar empreses i mercats. Un propietari o administrador de l'organització ho permet a la pàgina del servei de recerca. Quan la recerca no està activada per a l'equip, la fila diu que l'activis primer.",
       "<strong>Connecta els registres de clients del teu equip</strong> — l'equip tria on es guarden els seus registres de clients. Es mostra fins que es fa aquesta tria.",
-      "<strong>Permet que aquest agent llegeixi els registres de clients</strong> — activa l'eina que llegeix els registres de clients. Ho fa un propietari o administrador de l'organització; la fila obre l'interruptor a l'Accés de l'agent."
+      "<strong>Permet que aquest agent llegeixi els registres de clients</strong> — activa l'eina que llegeix els registres de clients. Ho fa un propietari o administrador de l'organització; la fila obre l'interruptor sota <strong>Avançat</strong> → <strong>Accés</strong> de l'agent."
     ],
     "rowsAfter": "Una fila que no pots fer tu mateix diu qui pot, i no té enllaç. Quan totes les files estan fetes, la llista se substitueix per una línia: <strong>Llest.</strong> <strong>Obre la conversa del seu projecte per donar-li feina.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instruccions</strong>, a la pestanya <strong>Quant a</strong>, és on comença cada execució. Explica per a què serveix l’agent, com ha de treballar i quan ha de preguntar. Es desen com el document <code>AGENTS.md</code> de l’agent. Les preferències que l’agent aprèn durant una conversa queden a la memòria. Per canviar les instruccions permanents de l’agent, edita-les aquí.",
       "Les instruccions poden ser tan llargues com calgui per a la feina: l'agent sempre les llegeix senceres. Quan són llargues, <strong>Quant a</strong> ho indica, perquè unes instruccions més curtes deixen més espai per a la feina.",
-      "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: sota <strong>Com et parla l’agent</strong>, tria un estil com <strong>Breu i directe</strong>, i després edita el text. El seu estil de treball es guarda a <code>personality.md</code>. La veu que fa servir en les trucades es defineix sota <strong>Model</strong>.",
+      "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: sota <strong>Com et parla l'agent</strong>, tria un estil com <strong>Breu i directe</strong>, i després edita el text. El seu estil de treball es guarda a <code>personality.md</code>. La veu que fa servir a les trucades es defineix a <strong>Model</strong> → <strong>Més opcions</strong>.",
       "<strong>Avançat</strong> → <strong>Documents</strong> és l’espai de documents propi de l’agent. Hi posa material de referència, i el llegeix quan treballa. Un document es pot compartir més restringidament que l’agent.",
       "Si a <strong>Sobre l'agent</strong> apareix <strong>Cal restaurar les instruccions necessàries</strong>, algú ha arxivat un fitxer que l'agent necessita. La persona que administra l'agent pot triar <strong>Restaura el fitxer necessari</strong> per restaurar-lo amb l'historial desat.",
       "Si a <strong>Sobre l’agent</strong> hi ha un esborrany més recent, trieu <strong>Obre l’esborrany</strong> per revisar-lo. Seleccioneu <strong>Utilitza l’esborrany v…</strong> o <strong>Conserva la versió actual</strong> i confirmeu la tria. Totes dues versions queden a l’historial. Per triar una versió, cal que pugueu editar l’agent i llegir totes les versions del fitxer.",
@@ -246,7 +246,7 @@
       "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
       "Sota <strong>Quant de capaç ha de ser?</strong>, tria un nivell, de <strong>Baix</strong> a <strong>Ultra</strong>. Cada nivell mostra el model en què funciona i, aproximadament, quantes respostes o tasques més llargues compra un nombre de crèdits; un nivell més alt costa més per a la mateixa feina. Un nivell que no pots triar apareix en gris i explica per què; consulta <levelAccess>Qui pot triar un nivell</levelAccess>.",
       "Sota <strong>Pensament</strong>, mantén <strong>Estàndard</strong>, o tria <strong>Ràpid</strong> per a respostes més ràpides o <strong>Profund</strong> per a respostes més curoses; consulta <thinking>Pensament</thinking>.",
-      "Obre <strong>Més opcions</strong> per definir el <strong>Context de treball</strong> i la <strong>Veu</strong> de les trucades. En un dels teus propis models també apareix <strong>Pensament</strong>, que defineix com de intensament pensa aquest model."
+      "Obre <strong>Més opcions</strong> per definir el <strong>Context de treball</strong> i la <strong>Veu</strong> de les trucades. En un dels teus propis models també mostra <strong>Esforç de raonament</strong>, que defineix quant pensa aquest model."
     ],
     "notes": [
       "Tries un nivell, mai un model pel seu nom. Les persones que executen Nessie trien el model que hi ha darrere de cada nivell i com de fort pensa. Quan el canvien, el teu agent fa servir el model nou des de la seva propera execució.",
@@ -270,7 +270,7 @@
         "Les persones que executen Nessie decideixen què volen dir Estàndard i Profund a cada nivell. La teva elecció conserva el seu significat quan canvies l’agent de nivell.",
         "Si un nivell deixa d’oferir l’elecció de l’agent, l’agent fa servir Estàndard, i el seu camp de model ho indica.",
         "Ràpid o Profund apareix al costat del nivell a la pestanya <strong>Quant a</strong> de l’agent i al calaix d’agents d’un canal, per exemple <strong>Alt · Pensament profund</strong>. Estàndard no hi afegeix res.",
-        "En un dels teus propis models, les opcions de <strong>Pensament</strong> del nivell se substitueixen: <strong>Més opcions</strong> mostra <strong>Pensament</strong> en l’escala del proveïdor, des de <strong>Desactivat</strong> fins a <strong>Ultra</strong>."
+        "En un dels teus propis models, les opcions de <strong>Pensament</strong> del nivell se substitueixen: <strong>Més opcions</strong> mostra <strong>Esforç de raonament</strong> a l'escala del proveïdor, des de <strong>Desactivat</strong> fins a <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agents a les aplicacions del telèfon",
     "text": [
-      "Les aplicacions per a iPhone, iPad i Android tenen les seves pròpies pantalles per als agents. Obre <strong>Admin</strong>, a la barra inferior o sota <strong>Més</strong>, i després <strong>Agents</strong>."
+      "Les aplicacions per a iPhone, iPad i Android encara no són disponibles: només les tenen les persones a qui s'ha donat una versió de prova. Tenen les seves pantalles pròpies per als agents. Obre <strong>Admin</strong>, a la barra de baix o sota <strong>Més</strong>, i després <strong>Agents</strong>."
     ],
     "items": [
       "Fes servir els xips <strong>Les meves</strong>, <strong>Compartits</strong> i <strong>Integrats</strong>, i <strong>Agent nou</strong> per afegir-ne un. <strong>Agent Store</strong> és una pestanya al costat d’<strong>Agents</strong>.",

@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Til hvers hópverk eru",
     "text": [
-      "Hópverk vinnur sig í gegnum lista eitt atriði í einu: rannsakar hvert fyrirtæki í spreadsheet, eða tekur saman hverja skráningu í skrá. Eitt líkan vinnur sama verkið fyrir hvert atriði og Nessie geymir hverja niðurstöðu.",
-      "Valmyndin kallar eiginleikann <strong>Hópverk</strong>. Síðurnar kalla hvert þeirra verkhóp. Þetta er það sama."
+      "Hópverk vinnur sig í gegnum lista einn hlut í einu: rannsakar hvert fyrirtæki í spreadsheet eða tekur saman hverja færslu í skrá. Eitt líkan vinnur sömu vinnu fyrir hvern hlut og Nessie geymir allar niðurstöður."
     ]
   },
   "where": {
     "title": "Hvar þau eru",
     "items": [
-      "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Hópverk</strong> → <strong>Nýr verkhópur</strong>.",
+      "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Hópverk</strong> → <strong>Nýtt hópverk</strong>.",
       "Í Skjölum, opnaðu CSV-, TSV-, SQLite-, JSON- eða JSON Lines-skrá, og síðan <strong>Fleiri aðgerðir á skrá</strong> → <strong>Vinna úr með hópverki</strong>. Á upphlaðinni Excel-vinnubók, veldu <strong>Vinna úr línum</strong>.",
-      "Opnaðu verkhóp í listanum til að sjá framvindu hans og atriðin.",
+      "Opnaðu hópverk á listanum til að sjá framvindu þess og hluti þess.",
       "Forrit fyrir síma og spjaldtölvur eru líka með Hópverk undir Sjálfvirkni."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Þú þarft líkan til að vinna verkið: eitt af líkönum stofnunarinnar þinnar, eitt í þinni eigin líkanaáætlun, eða staðbundið líkan á tölvu sem er tengd við Nessie. Sjá <models>Staðbundin líkön</models>.",
       "Fyrir skrá sem inntak, hladdu henni fyrst upp í <documents>Skjöl</documents>.",
-      "Verkhópur er þinn. Hann tilheyrir teyminu sem þú hefur valið, og aðeins þú getur séð hann og keyrt hann."
+      "Hópverk er þitt. Það tilheyrir teyminu sem þú hefur valið og aðeins þú getur séð það og keyrt það."
     ]
   },
   "create": {
-    "title": "Búðu til verkhóp",
+    "title": "Búðu til hópverk",
     "steps": [
-      "Veldu <strong>Nýr verkhópur</strong>.",
+      "Veldu <strong>Nýtt hópverk</strong>.",
       "Gefðu honum <strong>Heiti</strong> og <strong>Markmið</strong>.",
       "Undir <strong>Sameiginlegar leiðbeiningar</strong>, segðu hvað eigi að gera við hvert atriði, hvernig niðurstaðan eigi að líta út og hvernig skrá eigi að þegar ekkert finnst.",
       "Veldu vinnsluaðilann, inntakið, úttakið og, ef þú vilt, umboðsmann sem tekur við á eftir.",
-      "Veldu <strong>Búa til verkhóp</strong>. Hann er vistaður sem <strong>Drög</strong>; ekkert keyrir fyrr en þú ræsir hann."
+      "Veldu <strong>Búa til hópverk</strong>. Það er vistað sem <strong>Drög</strong>; ekkert keyrir fyrr en þú ræsir það."
     ],
     "after": [
-      "Meðan verkhópur er ókláraður, opnaðu <strong>Breyta verkhóp</strong> á síðu hans til að breyta honum. Breytingar vistast um leið og þú gerir þær. Þú getur ekki breytt meðan atriði er í keyrslu, og inntaksskránni er ekki hægt að breyta þegar hópurinn er kominn með atriði."
+      "Meðan hópverk er ólokið opnarðu <strong>Breyta hópverki</strong> á síðu þess til að breyta því. Breytingar vistast um leið og þú gerir þær. Þú getur ekki breytt meðan hlutur er í keyrslu, og inntaksskráin er föst þegar verkið er komið með hluti."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Engin vefleit</strong>, eða <strong>Leit vinnsluaðila eins og hún er stillt</strong>. Staðbundið líkan þarf Ollama-leit uppsetta á tölvu sinni; án hennar stöðvast verkið og segir það."
       },
       {
-        "term": "Samhliða beiðnir milli verkhópa",
-        "meaning": "Hver verkhópur keyrir eitt atriði í einu. Þetta takmarkar hversu margir verkhópar nota sama vinnsluaðila í einu. Sjálfgefið er 1."
+        "term": "Samhliða beiðnir milli hópverka",
+        "meaning": "Hvert hópverk keyrir einn hlut í einu. Þetta takmarkar hversu mörg hópverk nota sama vinnsluaðila í einu. Sjálfgefið er 1."
       },
       {
         "term": "Hámarksfjöldi tilrauna á hvert atriði",
-        "meaning": "Hversu oft atriði sem mistekst er reynt áður en hópurinn stöðvast. Sjálfgefið er 3 og mest 10."
+        "meaning": "Hversu oft hlutur sem mistekst er reyndur áður en verkið stöðvast. Sjálfgefið er 3 og mest 10."
       }
     ]
   },
   "input": {
     "title": "Veldu inntakið",
     "text": [
-      "Veldu skrá undir <strong>Inntaksskrá</strong>, eða skildu hana eftir og bættu við atriðum sjálf/ur. Hópurinn notar útgáfuna sem þú valdir, jafnvel þótt skráin sé breytt síðar."
+      "Veldu skrá undir <strong>Inntaksskrá</strong>, eða slepptu henni og bættu hlutum sjálfur við. Verkið notar útgáfuna sem þú valdir, jafnvel þótt skránni sé breytt síðar."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Bættu við atriðum sjálf/ur",
     "steps": [
-      "Búðu til verkhópinn án inntaksskráar.",
+      "Búðu til hópverkið án inntaksskrár.",
       "Á síðu hans, veldu <strong>Bæta við atriði</strong> meðan hann er ennþá drög.",
       "Skrifaðu <strong>Leiðbeiningar fyrir atriði</strong>. Stilltu <strong>Gerð inntaks</strong> á Texti eða JSON og fylltu út <strong>Inntaksgögn</strong> ef atriðið þarfnast þeirra.",
       "Ef atriðið byggir á fyrri atriðum, veldu þau undir <strong>Bæta við forsendu</strong>. Niðurstöður þeirra eru sendar á þetta atriði.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Veldu hvert niðurstöðurnar fara",
     "text": [
-      "Sérhver niðurstaða er geymd á verkhópnum. <strong>Vista niðurstöður sem</strong> ákveður hvort Nessie skrifi líka skrá."
+      "Hver niðurstaða er geymd á hópverkinu. <strong>Vista niðurstöður sem</strong> ákveður hvort Nessie skrifi líka skrá."
     ],
     "terms": [
       {
-        "term": "Niðurstöður í þessum verkhópi",
+        "term": "Niðurstöður í þessu hópverki",
         "meaning": "Engin skrá. Opnaðu hvert atriði til að lesa niðurstöðu þess."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Undir <strong>Móttakandi (valfrjálst)</strong>, veldu <strong>Umboðsmann móttakanda</strong>.",
       "Veldu <strong>Samtal móttakanda</strong> þar sem hann á að halda áfram.",
-      "Skrifaðu <strong>Leiðbeiningar móttakanda</strong>. Þegar hópurinn lýkur fær umboðsmaðurinn niðurstöðurnar ásamt þeim."
+      "Skrifaðu <strong>Leiðbeiningar móttakanda</strong>. Þegar verkinu lýkur fær umboðsmaðurinn niðurstöðurnar ásamt þeim."
     ],
     "after": [
-      "Síða verkhópsins sýnir afhendinguna sem <strong>Ekki sent</strong>, <strong>Bíður</strong>, <strong>Afhent</strong> eða <strong>Stöðvað</strong>. Ef hún er stöðvuð, athugaðu samtalið og veldu <strong>Reyna afhendingu aftur</strong>. Fullgerð atriði eru ekki keyrð aftur. Það að vera í samtali gefur umboðsmanni ekki sjálfkrafa heimild til að deila þar gögnum sem hinir gætu ekki séð."
+      "Síða verksins sýnir afhendinguna sem <strong>Ekki sent</strong>, <strong>Bíður</strong>, <strong>Afhent</strong> eða <strong>Stöðvað</strong>. Ef hún er stöðvuð skaltu athuga samtalið og velja <strong>Reyna afhendingu aftur</strong>. Lokið hlutir eru ekki keyrðir aftur. Það að vera í samtali gefur umboðsmanni ekki eitt og sér leyfi til að deila þar gögnum sem aðrir mega ekki sjá."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Veldu <strong>Ræsa vinnslu</strong>. Skrá er fyrst flutt inn, síðan keyra atriðin eitt af öðru.",
       "Fylgstu með fjölda lokinna atriða. <strong>Opna núverandi atriði</strong> sýnir það sem keyrir núna, og <strong>Endurnýja</strong> les nýjustu stöðuna.",
-      "Til að stoppa um stund, veldu <strong>Gera hlé á verkhóp</strong>. Núverandi atriði stöðvast, síðan bíður hópurinn. <strong>Halda áfram með verkhóp</strong> heldur áfram og geymir þær niðurstöður sem eru lokið.",
-      "Til að stoppa fyrir fullt og allt, veldu <strong>Hætta við verkhóp</strong>. Hættur verkhópur er ekki hægt að taka upp aftur."
+      "Til að stoppa um stund velurðu <strong>Gera hlé á hópverki</strong>. Núverandi hlutur stöðvast og verkið bíður síðan. <strong>Halda hópverki áfram</strong> heldur áfram og geymir lokin niðurstöður.",
+      "Til að stoppa fyrir fullt og allt velurðu <strong>Hætta við hópverk</strong>. Hætt hópverk er ekki hægt að halda áfram."
     ],
     "after": [
       "Þegar hann lýkur, <strong>Opna vistað úttak</strong> opnar skrána, og <strong>Opna inntaksskrá</strong> og <strong>Opna samtal móttakanda</strong> fara með þig á hina tvo endana."
@@ -147,16 +146,16 @@
     "steps": [
       "Opnaðu atriðið í töflunni <strong>Atriði</strong>. Hún sýnir stöðuna, ástæðuna, fjölda tilrauna, inntakið og allar niðurstöður.",
       "Ef það mistókst eða bíður eftir forsendu, veldu <strong>Reyna atriði aftur</strong> eða <strong>Sleppa atriði</strong>. Aðeins næsta ólokna atriði er hægt að reyna aftur eða sleppa.",
-      "Eftir að atriði er sleppt er verkhópurinn í bið. Veldu <strong>Halda áfram með verkhóp</strong>."
+      "Eftir að hlut er sleppt er verkið sett í bið. Veldu <strong>Halda hópverki áfram</strong>."
     ],
     "after": [
       "Þú getur breytt leiðbeiningum, inntaki og forsendum atriðis sem ekki er lokið. Atriði sem forsenda þess var sleppt er áfram stöðvað þar til þú breytir forsendum þess."
     ]
   },
   "attention": {
-    "title": "Þegar verkhópur þarfnast athygli",
+    "title": "Þegar hópverk þarfnast athygli",
     "text": [
-      "Síða verkhópsins sýnir ástæðuna. Lagfærðu hana, og haltu síðan áfram með hópinn eða reyndu atriðið aftur."
+      "Síða verksins sýnir ástæðuna. Lagfærðu hana og haltu síðan verkinu áfram eða reyndu hlutinn aftur."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Inntak eða úttak er ekki tiltækt eða hefur breyst",
-        "meaning": "Endurheimtu aðganginn þinn eða skrána. Ef skráin sjálf breyttist, búðu til nýjan verkhóp úr þeirri útgáfu sem þú vilt. Ef úttaksmöppan er horfin, veldu aðra."
+        "meaning": "Endurheimtu aðganginn þinn eða skrána. Ef skráin sjálf breyttist skaltu búa til nýtt verk úr þeirri útgáfu sem þú vilt. Ef úttaksmöppan er horfin skaltu velja aðra."
       },
       {
         "term": "Ekki náðist í móttakandann",
@@ -204,7 +203,7 @@
         "meaning": "Endurheimtu aðganginn þinn að stofnuninni og inntakinu, og reyndu síðan aftur."
       },
       {
-        "term": "Biddu stjórnanda um að fara yfir þennan verkhóp",
+        "term": "Biddu stjórnanda um að yfirfara þetta verk",
         "meaning": "Ekki var hægt að staðfesta skráningu eða heimild. Stjórnandi stofnunarinnar þarf að líta á hann."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Hvað orðin þýða",
     "terms": [
       {
-        "term": "Staða verkhóps",
+        "term": "Staða verks",
         "meaning": "<strong>Drög</strong>, <strong>Flutt inn</strong>, <strong>Tilbúið</strong>, <strong>Í vinnslu</strong>, <strong>Bíður</strong> (eftir afkastagetu eða tölvu), <strong>Í bið</strong>, <strong>Þarfnast athygli</strong>, <strong>Lokið</strong> eða <strong>Hætt við</strong>."
       },
       {

@@ -9,7 +9,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Administracja</strong> › <strong>Adresy e-mail</strong> wymienia twoje połączone konta i, dla właścicieli i administratorów organizacji, wspólne adresy wybranego zespołu. Naciśnij adres, aby otworzyć jego stronę.",
-      "Zakładka <strong>Podpisy e-mail</strong> na tej samej stronie przechowuje podpisy. Pojawia się dla właścicieli i administratorów organizacji oraz dla osób, które zarządzają podpisami zespołu.",
+      "Zakładka <strong>Podpisy e-mail</strong> na tej samej stronie przechowuje podpisy. Pojawia się dla właścicieli i administratorów organizacji oraz dla właścicieli i administratorów wybranego zespołu.",
       "Twoje dane podpisu i wybór są w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>.",
       "Aby odpowiadać klientom z adresu, dodaj go do Clients. Zobacz <channels>Kanały klientów</channels>. Aby czytać własną pocztę, zobacz <inbox>Skrzynkę e-mail</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Miej więcej niż jeden podpis",
     "text": [
-      "Lista <strong>Podpisy e-mail</strong> na górze zakładki przechowuje <strong>Domyślny podpis firmy</strong>, <strong>Podpisy organizacji</strong> i <strong>Podpisy zespołu</strong>. Wybierz <strong>Dodaj podpis</strong> pod grupą, którą chcesz, nadaj mu nazwę i zapisz. Usunięcie go przywraca osoby, które go używały, do domyślnego podpisu firmy."
+      "Lista <strong>Podpisy e-mail</strong> na górze zakładki zawiera <strong>Domyślny podpis firmy</strong>, <strong>Podpisy organizacji</strong> i <strong>Podpisy zespołu</strong>. Wybierz <strong>Dodaj podpis</strong> pod grupą, którą chcesz, nazwij go i zapisz. Usunięcie podpisu przywraca domyślny podpis firmy osobom, które go używały. Właściciele i administratorzy organizacji mogą dodawać podpisy organizacji i zespołów. Właściciele i administratorzy zespołu mogą dodawać podpisy dla swojego zespołu."
     ]
   },
   "mine": {

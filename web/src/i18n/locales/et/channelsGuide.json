@@ -140,7 +140,7 @@
       "Kirjuta teade, märgi <strong>Nõuab kinnitust</strong> ja saada."
     ],
     "items": [
-      "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad iga administraatori postituse kohta teavituse iga aktiivsele inimesele kanali meeskonnas või organisatsioonis. Kanali vaigistamine neid ei lülita välja ja kanal peab jääma avalikuks.",
+      "<strong>Kohustuslikud administraatori teadaanded</strong> saadab hoiatuse iga administraatori postituse kohta igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised. Kanali vaigistamine ei lülita neid välja ning kanal peab jääma avalikuks.",
       "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud.",
       "Teate autor ja teised teadaannete administraatorid vajutavad <strong>Vaata kinnitusi</strong>, et näha, kes on kinnitanud, kes on seda näinud ilma kinnitamata ja kes ei ole seda näinud.",
       "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Hoia kanal käeulatuses",
     "steps": [
-      "Ava kanal ja vajuta päises <strong>Lisa lemmikute hulka</strong>. See liigub menüüs jaotisse <strong>Tähistatud</strong>.",
-      "Selle uuesti eemaldamiseks vajuta <strong>Eemalda lemmikutest</strong>."
+      "Ava kanal ja vajuta päises <strong>Lisa tähistatutesse</strong>. See liigub menüüs jaotisse <strong>Tähistatud</strong>.",
+      "Et see sealt uuesti eemaldada, vajuta <strong>Eemalda tähistatutest</strong>."
     ],
     "after": [
       "Tähistused kuuluvad sulle ja meeskonnale, kus oled."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Hea teada",
     "items": [
-      "Veebirakendusel ei ole nuppu, millega ise kanalist lahkuda. Palu liikmel või organisatsiooni omanikul või administraatoril sind eemaldada. iPhone'i ja Androidi rakendused pakuvad <strong>Lahku kanalist</strong>.",
+      "Kanalist lahkumiseks veebis vajuta selle päises <strong>Üksikasjad</strong> ja seejärel <strong>Üldine</strong>-vahekaardi allservas <strong>Lahku kanalist</strong>. iPhone’i ja Androidi rakendustes on samuti <strong>Lahku kanalist</strong>. Kaitstud kanaliga uuesti liitumiseks taotle ligipääsu.",
       "Ainult lugemiseks mõeldud kanalid ütlevad seda sõnumikasti kohal. Nendega liitumine ei luba liikmel neisse kirjutada.",
       "Vestluses olevate inimeste helistamiseks vaata <calls>kõnesid</calls>.",
       "Selle valimiseks, kuidas sind sõnumitest teavitatakse, vaata <notifications>teavituste eelistusi</notifications>."

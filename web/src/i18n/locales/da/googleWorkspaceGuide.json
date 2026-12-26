@@ -19,7 +19,7 @@
       "Google-login skal være sat op på dit Nessie. Hvis siden siger, at Google ikke er tilgængelig, så spørg den, der driver det.",
       "Brug din egen Google-konto. I en Google Workspace-organisation kan din administrator begrænse, hvilke tilladelser du kan give.",
       "En tilladelse markeret <strong>Ikke tilgængelig endnu</strong> er ikke slået til på dit Nessie. Den, der driver det, skal slå den til, før nogen kan give den. Drive, Docs, Sheets og Slides er ikke slået til som standard.",
-      "Din personlige assistent kan bruge Google, så snart du har givet en tilladelse. Enhver anden agent skal også have sine Google-værktøjer slået til under <strong>Adgang</strong> på sin side."
+      "Din personlige assistent kan bruge Google, så snart du har givet en tilladelse. Enhver anden agent skal også have sine Google-værktøjer slået til under <strong>Avanceret</strong> → <strong>Adgang</strong> på sin side."
     ]
   },
   "connect": {

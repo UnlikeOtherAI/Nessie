@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Peňažné toky</strong> ukazujú príjmy, platby a čistý pohyb v každej pôvodnej mene. Prevody sa zobrazujú v zdrojových záznamoch a nezapočítavajú sa do súčtov peňažných tokov. Opravy sa počítajú k dátumu opravy.",
-      "Prepočítané súčty používajú kurz uložený pre dátum zaúčtovania každého záznamu a uvádzajú, koľko záznamov bolo vynechaných. Tlačidlo <strong>Nastavenia</strong> vedľa tejto správy otvorí <strong>Nastavenia financií</strong> › <strong>Výkazníctvo</strong>, kde môžete doplniť chýbajúce kurzy."
+      "Prepočítané súčty používajú kurz uložený pre dátum účtovania každého záznamu a uvádzajú, koľko záznamov sa vynechalo. Vyberte <strong>Nastavenia financií › Výkazy</strong> vedľa tohto hlásenia a doplňte chýbajúce kurzy. V aplikáciách pre iOS a Android stlačte samotné hlásenie."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Vyriešte kontroly: <strong>Doklady čakajúce na zápis</strong>, <strong>Nespárované riadky výpisu</strong> a <strong>Nezaúčtované zdroje do konca mesiaca</strong>. Riadok otvoríte výberom a zobrazíte, čo zostáva.",
       "Ak chcete mesiac zamknúť v hlavnej knihe, vyberte <strong>Uzávierka obdobia</strong>.",
       "Ak chcete pridať potvrdenie o podaní alebo iný doklad, pripojte ho k úlohe v tomto tíme, vyberte <strong>Prepojiť doklad o podaní z úlohy</strong> a vyberte súbor.",
-      "Ak sa pod <strong>Balík pre</strong> zobrazí výber krajiny, vyberte krajinu alebo <strong>Interná kontrola</strong>. Balíky pre krajiny pokrývajú mesiace roku 2026.",
+      "Ak sa pod <strong>Balík pre</strong> zobrazí voľba krajiny, vyberte krajinu alebo <strong>Interná kontrola</strong>. Balíky krajín pokrývajú mesiace roku 2026. Pre ostatné mesiace stiahnite balík internej kontroly.",
       "Ak môžete exportovať mzdy, označte <strong>Zahrnúť schválené mzdy</strong>, aby sa dostali do toho istého ZIP.",
       "Vyberte <strong>Stiahnuť mesačný ZIP</strong>."
     ],

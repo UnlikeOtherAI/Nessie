@@ -14,7 +14,7 @@
   "before": {
     "title": "Antes de começar",
     "text": [
-      "Adicionar fornecedores e registar faturas precisa da função <strong>Contabilista</strong>. Para registar um pagamento, precisa de uma conta na moeda da fatura: veja o <financeCash>livro de caixa</financeCash>. Se a sua equipa tiver mais do que uma empresa, vê a empresa predefinida."
+      "Adicionar fornecedores e registar faturas de fornecedores exige a função <strong>Contabilista</strong>. Para registar um pagamento, precisa de uma conta na moeda da fatura: veja o <financeCash>livro de caixa</financeCash>. Se a sua equipa tiver mais do que um negócio, vê os fornecedores do que escolheu na visão geral de Finanças."
     ]
   },
   "suppliers": {

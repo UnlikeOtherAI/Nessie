@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev í símaforritunum",
-    "intro": "Í símaforritunum, opnaðu <strong>More</strong> og veldu <strong>Dev</strong>. Það opnast á valmyndinni sinni (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> og <strong>Model preferences</strong>, síðan miðar sem þarfnast þín og miðar í vinnslu), og þú getur dregið niður á hvaða skjá sem er til að lesa það aftur.",
+    "intro": "iPhone-, iPad- og Android-forritin eru ekki komin út ennþá: aðeins fólk sem hefur fengið prufuútgáfu hefur þau. Í þeim skaltu opna <strong>Meira</strong> og velja <strong>Dev</strong>. Það opnast á valmynd sinni (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> og <strong>Model preferences</strong>, síðan verkmiðar sem þurfa á þér að halda og verkmiðar í vinnslu), og þú getur dregið niður á hvaða skjá sem er til að lesa hana aftur.",
     "items": [
       "<strong>Work</strong>: skiptu á milli <strong>In progress</strong> og <strong>Done</strong> og opnaðu verkmiða.",
       "Verkmiði: lestu stig hans, forritunarloturnar hans og <strong>What happened</strong>, og veldu vettvang eða vél undir <strong>Where it runs</strong>. Þegar lota bíður eftir þér ýtirðu á <strong>Answer in T3 Code</strong>.",

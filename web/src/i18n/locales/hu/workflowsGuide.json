@@ -53,7 +53,7 @@
       },
       {
         "term": "Ügynöklépés",
-        "meaning": "Egy ügynök elvégez egy munkadarabot. Válassza ki az ügynököt és a <strong>Csatornát</strong>, írja meg az <strong>Utasítást</strong>, és ha szeretné, adjon egy <strong>Tárgy (nem kötelező)</strong> mezőt, a munka rövid nevét. A tárgy nem indít új szálat: az ügynök a csatornában válaszol."
+        "meaning": "Egy ügynök elvégez egy munkát. Válassza ki az ügynököt és a <strong>Csatornát</strong>, írja meg az <strong>Utasítást</strong>, és ha szeretné, adjon <strong>Feladat neve (nem kötelező)</strong> megjelölést, ami a feladat rövid neve. A név nem indít új szálat: az ügynök a csatornában válaszol."
       },
       {
         "term": "Webes keresés és webes lekérés",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Üzenet küldése",
-        "meaning": "Rögzített üzenetet küld anélkül, hogy ügynököt futtatna. Saját mezői még nincsenek: adja hozzá a <code>body</code> és a <code>channelId</code> értéket a <strong>Speciális JSON</strong> alatt. A csatorna azonosítója a címének utolsó része."
+        "meaning": "Rögzített üzenetet küld ügynök futtatása nélkül. Válassza ki a <strong>Csatornát</strong>, és írja meg az <strong>Üzenetet</strong>. Az Ön által indított futás az Ön nevében küld, ezért ennek a csatornának a tagjának kell lennie."
       },
       {
         "term": "Átalakítás",

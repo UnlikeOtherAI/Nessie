@@ -53,7 +53,7 @@
       },
       {
         "term": "Agenttrin",
-        "meaning": "En agent udfører et stykke arbejde. Vælg agenten og <strong>Kanal</strong>, skriv <strong>Instruktion</strong> og, hvis du vil, et <strong>Emne (valgfrit)</strong>, et kort navn til jobbet. Emnet starter ikke en ny tråd: agenten svarer i kanalen."
+        "meaning": "En agent udfører et stykke arbejde. Vælg agenten og <strong>Kanal</strong>, skriv <strong>Instruktion</strong> og, hvis du vil, et <strong>Opgavenavn (valgfrit)</strong>, et kort navn på jobbet. Navnet starter ikke en ny tråd: agenten svarer i kanalen."
       },
       {
         "term": "Websøgning og Webhentning",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Beskedafsendelse",
-        "meaning": "Sender en fast besked uden at køre en agent. Den har endnu ingen egne felter: tilføj <code>body</code> og <code>channelId</code> under <strong>Avanceret JSON</strong>. Kanalens id er den sidste del af dens adresse."
+        "meaning": "Sender en fast besked uden at køre en agent. Vælg <strong>Kanal</strong> og skriv <strong>Besked</strong>. En kørsel, du starter, sender som dig, så du skal være medlem af den kanal."
       },
       {
         "term": "Transformér",

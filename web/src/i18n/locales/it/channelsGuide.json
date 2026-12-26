@@ -140,7 +140,7 @@
       "Scrivi l’annuncio, spunta <strong>Richiede conferma</strong> e invialo."
     ],
     "items": [
-      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni annuncio di un amministratore a ogni persona attiva nel team o nell’organizzazione del canale. Silenziare il canale non li disattiva, e il canale deve restare pubblico.",
+      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni messaggio di un amministratore a ciascuna persona attiva nel team del canale, tranne gli ospiti. Disattivare le notifiche del canale non li spegne, e il canale deve restare pubblico.",
       "I lettori premono <strong>Conferma</strong>. Le risposte sono disattivate per un annuncio che richiede conferma.",
       "L’autore e gli altri amministratori degli annunci premono <strong>Mostra conferme</strong> per vedere chi ha confermato, chi l’ha visto senza confermare e chi non l’ha ancora visto.",
       "L’amministratore che lo ha pubblicato può premere <strong>Ricorda a chi non ha confermato</strong>."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "L’app web non ha un pulsante per lasciare un canale da soli. Chiedi a un membro o a un proprietario o amministratore dell’organizzazione di rimuoverti. Le app per iPhone e Android offrono <strong>Lascia il canale</strong>.",
+      "Per lasciare un canale sul web, premi <strong>Dettagli</strong> nella sua intestazione, poi <strong>Lascia il canale</strong> in fondo a <strong>Generale</strong>. Anche le app per iPhone e Android offrono <strong>Lascia il canale</strong>. Per rientrare in un canale protetto, richiedi l’accesso.",
       "I canali di sola lettura lo indicano sopra la casella dei messaggi. Partecipare a uno non permette a un membro di scrivere.",
       "Per chiamare le persone di una conversazione, vedi <calls>chiamate</calls>.",
       "Per scegliere come vieni avvisato dei messaggi, vedi <notifications>preferenze di notifica</notifications>."

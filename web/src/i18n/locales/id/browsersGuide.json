@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Masuk dan kata sandi",
     "items": [
-      "<strong>Masuk sekali.</strong> Buka percakapan Anda dengan diri sendiri, tekan <strong>Peramban</strong>, pilih <strong>Tim</strong>, lalu masuk ke akun seperti biasa. Nessie meminta Anda mengonfirmasi bahwa masuk tersebut dibagikan kepada seluruh tim. Sejak saat itu, agen dengan akses peramban bekerja di akun tersebut.",
+      "<strong>Masuk sekali.</strong> Buka percakapan Anda dengan diri sendiri, tekan <strong>Peramban</strong>, pilih <strong>Tim</strong> dan masuk ke akun seperti biasa. Nessie meminta Anda memastikan bahwa masuk itu dibagikan ke seluruh tim. Sejak itu, agen yang memiliki akses peramban bekerja di akun tersebut. Masuk dari peramban Anda sendiri tidak disalin.",
       "<strong>Yang pribadi tetap pribadi.</strong> Pilih <strong>Pribadi</strong> untuk akun Anda sendiri. Akun itu hanya digunakan dalam percakapan pribadi Anda dengan agen Anda sendiri.",
       "<strong>Kata sandi tetap pada orangnya.</strong> Ketika sebuah halaman memerlukan kata sandi atau kode, agen meminta Anda dengan kartu dalam percakapan. Apa yang Anda ketik langsung masuk ke kolom di halaman itu; agen tidak pernah melihatnya, dan itu tidak disimpan dalam percakapan."
     ]

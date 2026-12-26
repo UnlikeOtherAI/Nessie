@@ -12,7 +12,7 @@
       "Í valmynd skilaboðanna geturðu afritað tengil sem opnar þau í réttu teymi og samtali eða merkt þau sem ólesin hjá þér.",
       "Opnaðu <strong>Innhólf</strong> efst í <strong>Rásum</strong> til að sjá ólesið eftir verkefnum, <strong>Beinum</strong> og <strong>Sameiginlegum</strong>. Pikkaðu á skilaboð til að opna þau í samtalinu. Aðeins rásir sem þú tilheyrir teljast með. Í hvert sinn sem þú gengur í rás byrjar talningin á núlli.",
       "Í <strong>Rásum</strong> sýnir hver samanbrotinn hluti heildarfjölda ólesinna atriða í hlutanum.",
-      "Í símaforritunum, opnaðu <strong>Rásir</strong> og pikkaðu á fljótandi <strong>+</strong> fyrir ofan neðstu flipana. Veldu <strong>Skilaboð</strong> eða <strong>Rás</strong>. <strong>Verkefni</strong>, <strong>Fulltrúi</strong> og <strong>Verkmiði</strong> birtast ef þú mátt búa þau til.",
+      "Í símaforritunum opnaðu <strong>Rásir</strong> og pikkaðu á fljótandi <strong>+</strong> fyrir ofan neðri flipana. Veldu <strong>Skilaboð</strong> eða <strong>Rás</strong>. <strong>Verkefni</strong>, <strong>Website</strong>, <strong>Fulltrúi</strong> og <strong>Verkmiði</strong> birtast ef þú mátt búa þau til.",
       "Í farsímaforritinu skaltu ýta á <strong>Meira</strong> á neðstu yfirlitsstikunni. Plúshnappurinn er falinn á meðan valmyndin er opin.",
       "<strong>Persónulegur aðstoðarmaður</strong> í valmyndinni til vinstri er samtalið við þinn eigin aðstoðarmann. Biddu aðstoðarmanninn þinn að leita að einhverjum á núverandi félagalista teymisins.",
       "Hver umboðsmaður sem þú talar við er með samtöl sín undir nafni sínu í valmyndinni. <strong>Nýtt samtal</strong> byrjar annað.",
@@ -20,7 +20,7 @@
       "Á síðu umboðsmanns, <strong>Opna samtal</strong>.",
       "Í rás skrifarðu <strong>@</strong> og nafn umboðsmannsins.",
       "Til að hringja í umboðsmann skaltu opna samtalið við hann í valda teyminu og ýta á hringitakkann. Þú þarft heimild til að senda skilaboð í samtalinu til að vista afrit af því sem sagt var.",
-      "Í eftirlætinu sérðu fólk, umboðsmenn og herbergi sem þú hefur aðgang að í valda teyminu.",
+      "<strong>Stjörnumerkt</strong> sýnir fólkið, umboðsmennina og herbergin sem þú hefur aðgang að í völdu teymi.",
       "Opnaðu valmyndina við hliðina á heiti verkefnisins á rásalistanum til að fara í stillingar verkefnisins."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Opnaðu opinbera rás og veldu að ganga í hana. Finndu einkarás í leitinni og óskaðu eftir aðgangi. Allir meðlimir rásarinnar geta veitt aðgang. Í samtalinu sést hver bað um aðgang og hver veitti hann.",
+    "access": "Opnaðu opinbera rás og veldu Ganga í. Fyrir varða rás skaltu finna hana í leit og velja Biðja um aðgang. Hver meðlimur rásarinnar getur veitt aðgang. Samtalið skráir hver bað um aðgang og hver veitti hann.",
     "title": "Umboðsmenn í rás",
     "items": [
       "Ef rás virðist tóm skaltu opna <strong>Ólesin skilaboð</strong> í rásinni til að finna samtöl með ólesnum skilaboðum.",
@@ -98,7 +98,7 @@
       "Tölvupóstur sem hann skrifar þar er aðeins sendur þegar manneskja hefur samþykkt hann.",
       "Hann notar ekki vafra teymisins þaðan.",
       "Stök áminning sem hann setur þar kemur aftur í það samtal. Tímaáætlun sem endurtekur sig fær eigið samtal undir <strong>Í gangi</strong>.",
-      "Í einkarás eða hópsamtali vinnur umboðsmaðurinn eins fyrir hvern sem biður hann: hann notar það sem sú manneskja getur lesið, þar á meðal það sem aðrir skrifuðu þar. Rannsókn er undantekningin: hún byrjar aðeins á því sem sá sem biður skrifaði sjálf(ur)."
+      "Í varinni rás eða hópsamtali vinnur umboðsmaðurinn eins fyrir þann sem spyr: hann notar það sem sá aðili getur lesið, þar með talið það sem aðrir skrifuðu þar. Rannsóknir eru undantekningin: þær byrja aðeins frá því sem sá sem spyr skrifaði sjálfur."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Sum spjöld bjóða upp á fleiri en eitt svar. Tillaga Umboðsmannahönnuðarins hefur til dæmis <strong>Samþykkja</strong>, <strong>Breyta</strong> og <strong>Hafna</strong>.",
       "Ef þú ert sá sem þarf að samþykkja en sérð ekki það samtal kemur spjaldið einnig í samtalið við Persónulega aðstoðarmanninn þinn.",
       "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Samþykkja og ekki spyrja aftur</strong> eða <strong>Hætta að spyrja áður en tölvupóstur er sendur</strong> (<strong>fyrir í dag</strong>, <strong>í 30 daga</strong> eða <strong>þar til ég slekk á því</strong>) reglu. Þú getur afturkallað hana undir <strong>Tengdir reikningar</strong>. Hún gildir aldrei um áætlun eða sjálfvirkni.",
-      "Í Nessie er enginn sérstakur listi yfir samþykktir. Þær eru í samtalinu sem þær komu úr. Spjaldið fyrir tölvupóst úr netfangi umboðsmannsins lokast þegar þú svarar, og endurskoðunarskráin geymir ákvörðunina. Forrit sem þú tengdir getur skráð og afgreitt þær sem bíða eftir þér, ef þú heimilaðir það; sjá <connect>Tengja forrit</connect>.",
+      "Í Nessie er enginn sérstakur listi yfir samþykki. Þau eru í samtalinu sem þau komu úr. Þegar þú svarar helst spjaldið og sýnir hvað var ákveðið. Á vefnum sýnir spjald tölvupósts líka hver ákvað og hvenær. Endurskoðunarskráin geymir ákvörðunina líka. Forrit sem þú tengdir getur skráð og afgreitt þau sem bíða eftir þér, ef þú leyfðir það; sjá <connect>Tengja forrit</connect>.",
       "Svaraðu samþykkis- eða heimildarspjaldi með stýringunum á spjaldinu sjálfu. Ef spjald biður þig að skrá þig inn hjá þjónustuaðila gerirðu það af spjaldinu.",
       "Þú getur opnað síðuna eða verkefnalistann af birtingarspjaldinu jafnvel eftir að þú hefur tekið ákvörðun."
     ],

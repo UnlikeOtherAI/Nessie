@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Milleks on partiitööd",
     "text": [
-      "Partiitöö käib loendi läbi ühe kirje korraga: uurib iga ettevõtet tabelis või kokkuvõtab iga kirje faili. Üks mudel teeb kõigi kirjetega sama töö ja Nessie hoiab iga tulemuse alles.",
-      "Menüüs on funktsioon nimega <strong>Partiitööd</strong>. Selle lehtedel nimetatakse igat ühte ülesannete komplektiks. See on sama asi."
+      "Partiitöö töötab nimekirja läbi ühe kirje kaupa: uurib iga ettevõtet tabelis või kokkuvõtab iga kirje faili põhjal. Üks mudel teeb kõigi kirjetega sama töö ja Nessie hoiab iga tulemuse alles."
     ]
   },
   "where": {
     "title": "Kust neid leida",
     "items": [
-      "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Partiitööd</strong> → <strong>Uus ülesannete komplekt</strong>.",
+      "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Partiitööd</strong> → <strong>Uus partiitöö</strong>.",
       "Dokumentides ava CSV, TSV, SQLite, JSON või JSON Lines fail ja vali <strong>Rohkem failitoiminguid</strong> → <strong>Töötle partiitööna</strong>. Üleslaaditud Exceli töövihikul vali <strong>Töötle read</strong>.",
-      "Ülesannete komplekti edenemise ja kirjed näed, kui avad selle loendis.",
+      "Ava loendis partiitöö, et näha selle edenemist ja kirjeid.",
       "Telefoni ja tahvelarvuti rakendustes on partiitööd samuti jaotises Automaatika."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Vajad mudelit, mis teeb töö: ühte sinu organisatsiooni mudelitest, ühte oma mudelipaketi mudelitest või kohalikku mudelit arvutis, mis on Nessiega ühendatud. Vaata <models>Kohalikud mudelid</models>.",
       "Kui sisendiks on fail, laadi see kõigepealt üles <documents>Dokumentidesse</documents>.",
-      "Ülesannete komplekt on sinu oma. See kuulub valitud meeskonda ja ainult sina näed seda ning saad seda käivitada."
+      "Partiitöö on sinu oma. See kuulub valitud meeskonda ning ainult sina näed seda ja saad seda käivitada."
     ]
   },
   "create": {
-    "title": "Loo ülesannete komplekt",
+    "title": "Loo partiitöö",
     "steps": [
-      "Vali <strong>Uus ülesannete komplekt</strong>.",
+      "Vali <strong>Uus partiitöö</strong>.",
       "Anna sellele <strong>Nimi</strong> ja <strong>Eesmärk</strong>.",
       "Jaotises <strong>Ühised juhised</strong> kirjelda, mida iga kirjega teha, milline tulemus peab välja nägema ja kuidas märkida, et midagi ei leitud.",
       "Vali töötleja, sisend, väljund ja soovi korral agent, kes võtab tööd hiljem üle.",
-      "Vali <strong>Loo ülesannete komplekt</strong>. See salvestatakse <strong>Mustandina</strong>; midagi ei käivitu enne, kui sina selle käivitad."
+      "Vali <strong>Loo partiitöö</strong>. See salvestatakse <strong>Mustandina</strong>; midagi ei käivitu enne, kui sa selle alustad."
     ],
     "after": [
-      "Kui ülesannete komplekt on lõpetamata, ava selle lehel <strong>Muuda ülesannete komplekti</strong>, et seda muuta. Muudatused salvestatakse kohe, kui teed need. Kirje töötamise ajal muuta ei saa ning sisendfaili ei saa vahetada, kui komplektil on juba kirjeid."
+      "Kuni partiitöö on lõpetamata, muuda seda, avades selle lehel <strong>Muuda partiitööd</strong>. Muudatused salvestuvad kohe, kui neid teed. Muuta ei saa, kui kirje töötab, ja sisendfail on fikseeritud, kui töös on kirjed."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Ilma veebiuuringuta</strong> või <strong>Töötleja seadistatud otsing</strong>. Kohalik mudel vajab, et tema arvutis oleks seadistatud Ollama otsing; ilma selleta töö peatub ja ütleb seda."
       },
       {
-        "term": "Paralleelsed päringud ülesannete komplektide vahel",
-        "meaning": "Iga ülesannete komplekt töötab korraga ühe kirjega. See piirab, mitu komplekti kasutavad sama töötlejat korraga. Vaikimisi on see 1."
+        "term": "Paralleelsed päringud partiitööde vahel",
+        "meaning": "Iga partiitöö töötleb korraga ühte kirjet. See piirab, mitu partiitööd kasutavad samal ajal sama protsessorit. Vaikimisi on 1."
       },
       {
         "term": "Katseid kirje kohta maksimaalselt",
-        "meaning": "Mitu korda proovitakse ebaõnnestunud kirjet, enne kui komplekt peatub. Vaikimisi on 3 ja maksimum 10."
+        "meaning": "Mitu korda proovitakse ebaõnnestunud kirjet, enne kui töö peatub. Vaikimisi on 3 ja suurim on 10."
       }
     ]
   },
   "input": {
     "title": "Vali sisend",
     "text": [
-      "Vali fail jaotises <strong>Sisendfail</strong> või jäta see välja ja lisa kirjed ise. Komplekt kasutab versiooni, mille valisid, isegi kui faili hiljem muudetakse."
+      "Vali fail jaotises <strong>Sisendfail</strong> või jäta see välja ja lisa kirjed ise. Töö kasutab versiooni, mille valisid, isegi kui faili hiljem muudetakse."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Lisa kirjed ise",
     "steps": [
-      "Loo ülesannete komplekt ilma sisendfailita.",
+      "Loo partiitöö ilma sisendfailita.",
       "Vali selle lehel <strong>Lisa kirje</strong>, kuni see on veel mustand.",
       "Kirjuta <strong>Kirje juhised</strong>. Määra <strong>Sisendi tüüp</strong> väärtuseks Tekst või JSON ja täida <strong>Sisendandmed</strong>, kui kirje seda vajab.",
       "Kui kirje tugineb varasematele, vali need jaotises <strong>Lisa eeltingimus</strong>. Nende tulemused antakse sellele kirjele edasi.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Vali, kuhu tulemused lähevad",
     "text": [
-      "Iga tulemus jääb ülesannete komplekti alles. <strong>Salvesta tulemused kui</strong> otsustab, kas Nessie kirjutab ka faili."
+      "Iga tulemus jääb partiitööle alles. <strong>Salvesta tulemused kui</strong> otsustab, kas Nessie kirjutab ka faili."
     ],
     "terms": [
       {
-        "term": "Tulemused selles ülesannete komplektis",
+        "term": "Tulemused selles partiitöös",
         "meaning": "Faili ei looda. Iga kirje tulemuse lugemiseks ava kirje."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Jaotises <strong>Vastuvõtja (valikuline)</strong> vali <strong>Vastuvõtja agent</strong>.",
       "Vali <strong>Vastuvõtja vestlus</strong>, kus see peaks edasi minema.",
-      "Kirjuta <strong>Vastuvõtja juhised</strong>. Kui komplekt lõpeb, saab agent tulemused koos nende juhistega."
+      "Kirjuta <strong>Vastuvõtja juhised</strong>. Kui töö lõpeb, saab agent tulemused koos nende juhistega."
     ],
     "after": [
-      "Komplekti lehel näidatakse edastust kui <strong>Ei saadetud</strong>, <strong>Ootel</strong>, <strong>Edastatud</strong> või <strong>Blokeeritud</strong>. Kui see on blokeeritud, vaata vestlust üle ja vali <strong>Proovi edastust uuesti</strong>. Valmis kirjeid ei käivitata uuesti. Vestluses olemine ei luba agendil iseenesest seal jagada andmeid, mida teised ei pruugi näha."
+      "Töö lehel näidatakse edastust olekuga <strong>Ei saadetud</strong>, <strong>Ootel</strong>, <strong>Edastatud</strong> või <strong>Blokeeritud</strong>. Kui see on blokeeritud, vaata vestlust ja vali <strong>Proovi edastust uuesti</strong>. Lõpetatud kirjeid ei käivitata uuesti. Vestluses olemine ei lase agendil sinna jagada andmeid, mida teised ei pruugi näha."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Vali <strong>Alusta töötlemist</strong>. Enne imporditakse fail ja seejärel käivitatakse kirjed ükshaaval.",
       "Jälgi valminud kirjete arvu. <strong>Ava praegune kirje</strong> näitab praegu töötavat kirjet ja <strong>Värskenda</strong> loeb viimase oleku.",
-      "Et mõneks ajaks peatada, vali <strong>Peata ülesannete komplekt</strong>. Praegune kirje peatub, seejärel komplekt ootab. <strong>Jätka ülesannete komplekti</strong> jätkab ja säilitab valmis tulemused.",
-      "Et lõplikult peatada, vali <strong>Tühista ülesannete komplekt</strong>. Tühistatud komplekti ei saa jätkata."
+      "Et mõneks ajaks peatuda, vali <strong>Peata partiitöö</strong>. Praegune kirje peatub, seejärel töö ootab. <strong>Jätka partiitööd</strong> jätkab ja säilitab lõpetatud tulemused.",
+      "Et lõplikult peatada, vali <strong>Tühista partiitöö</strong>. Tühistatud tööd ei saa jätkata."
     ],
     "after": [
       "Kui komplekt lõpeb, avab <strong>Ava salvestatud väljund</strong> faili ning <strong>Ava sisendfail</strong> ja <strong>Ava vastuvõtja vestlus</strong> viivad sind kahe teise otsa juurde."
@@ -147,16 +146,16 @@
     "steps": [
       "Ava kirje tabelis <strong>Kirjed</strong>. Seal on näha olek, põhjus, katsete arv, sisend ja tulemus.",
       "Kui kirje ebaõnnestus või ootab eeltingimust, vali <strong>Proovi kirjet uuesti</strong> või <strong>Jäta kirje vahele</strong>. Uuesti proovida või vahele jätta saab ainult järgmist lõpetamata kirjet.",
-      "Pärast vahelejätmist komplekt peatub. Vali <strong>Jätka ülesannete komplekti</strong>."
+      "Pärast vahelejätmist töö peatub. Vali <strong>Jätka partiitööd</strong>."
     ],
     "after": [
       "Lõpetamata kirje juhiseid, sisendit ja eeltingimusi saab muuta. Kirje, mille eeltingimus jäeti vahele, jääb blokeerituks, kuni muudad selle eeltingimusi."
     ]
   },
   "attention": {
-    "title": "Millal komplekt vajab tähelepanu",
+    "title": "Kui töö vajab tähelepanu",
     "text": [
-      "Komplekti lehel on näidatud põhjus. Paranda see ja seejärel jätka komplekti või proovi kirjet uuesti."
+      "Töö lehel on näha põhjus. Paranda see ja jätka tööd või proovi kirjet uuesti."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Sisend või väljund on kättesaamatu või muutunud",
-        "meaning": "Taasta oma juurdepääs või fail. Kui fail ise muutus, loo uus komplekt soovitud versioonist. Kui väljundkaust on kadunud, vali teine."
+        "meaning": "Taasta oma ligipääs või fail. Kui fail ise muutus, loo uus töö soovitud versioonist. Kui väljundkaust on kadunud, vali teine."
       },
       {
         "term": "Vastuvõtjani ei saadud ühendust",
@@ -204,7 +203,7 @@
         "meaning": "Taasta oma juurdepääs organisatsioonile ja sisendile ning proovi uuesti."
       },
       {
-        "term": "Palu administraatoril see komplekt üle vaadata",
+        "term": "Palu administraatoril see töö üle vaadata",
         "meaning": "Kirjet või luba ei saanud kontrollida. Organisatsiooni administraator peab selle üle vaatama."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Mida sõnad tähendavad",
     "terms": [
       {
-        "term": "Komplekti olek",
+        "term": "Töö olek",
         "meaning": "<strong>Mustand</strong>, <strong>Importimine</strong>, <strong>Valmis</strong>, <strong>Töötlemisel</strong>, <strong>Ootel</strong> (vabade kohtade või arvuti jaoks), <strong>Peatatud</strong>, <strong>Vajab tähelepanu</strong>, <strong>Lõpetatud</strong> või <strong>Tühistatud</strong>."
       },
       {

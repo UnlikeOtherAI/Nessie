@@ -462,7 +462,7 @@
       "title": "Gestiona l’accés automàtic",
       "items": [
         "Desactiva <strong>Afegeix persones automàticament</strong> per posar en pausa tots els dominis alhora. Confirma-ho amb <strong>Atura l’afegiment de persones</strong>.",
-        "Un domini mostra <strong>Esperant DNS</strong>, <strong>Verificat — encara no activat</strong>, <strong>Activat</strong>, <strong>En pausa</strong> o <strong>Alliberat</strong>. No es poden usar proveïdors de correu personal, i cada subdomini es verifica per separat.",
+        "Un domini mostra <strong>Esperant el DNS</strong>, <strong>Verificat, encara no activat</strong>, <strong>Activat</strong>, <strong>En pausa</strong> o <strong>Alliberat</strong>. No es poden fer servir proveïdors de correu personal, i cada subdomini es verifica per separat.",
         "Si un registre DNS ja no funciona, prem <strong>Emet un registre nou</strong>.",
         "Prem <strong>Afegeix les persones que ja hi són</strong> per afegir les persones que hi coincideixin i que es van unir abans. L’execució mostra quantes s’han revisat, coincidit, afegit, quantes ja tenien accés o han fallat. <strong>Atura l’afegiment</strong> la finalitza i <strong>Torna a executar</strong> la repeteix.",
         "Si el teu proveïdor d’inici de sessió ja no accepta l’administrador que va configurar un domini, prem <strong>Torna a autoritzar</strong> i després el nom de l’equip.",

@@ -100,7 +100,7 @@
       "Abra <strong>Segurança</strong> → <strong>Nessie MCP</strong>.",
       "Leia <strong>Programas com a sua sessão</strong>: cada programa, se está <strong>Ativa</strong>, <strong>Expirada</strong> ou <strong>Revogada</strong>, e quando expira.",
       "Carregue num programa para ver o que pode fazer, a que equipas e caixas de correio pode aceder e quando foi usado pela última vez.",
-      "Para terminar o acesso, carregue em <strong>Revogar</strong>."
+      "Para terminar o acesso, carregue em <strong>Revogar</strong> e confirme."
     ],
     "after": [
       "O acesso dura até à data indicada, ou até ser revogado, ou até ficar 90 dias sem uso.",

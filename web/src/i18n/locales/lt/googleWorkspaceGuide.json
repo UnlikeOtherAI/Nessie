@@ -19,7 +19,7 @@
       "Google prisijungimas turi būti nustatytas jūsų Nessie. Jei puslapyje rašoma, kad Google nepasiekiama, paklauskite to, kas ją administruoja.",
       "Naudokite savo Google paskyrą. Google Workspace organizacijoje administratorius gali apriboti, kokius leidimus galite suteikti.",
       "Leidimas, pažymėtas <strong>Not available yet</strong>, jūsų Nessie dar neįjungtas. Tai turi įjungti tas, kas ją administruoja, kol kas nors galės jį suteikti. Drive, Docs, Sheets ir Slides pagal numatytuosius nustatymus neįjungti.",
-      "Jūsų asmeninis asistentas gali naudoti Google, kai tik suteikiate leidimą. Bet kuriam kitam agentui reikia įjungti jo Google įrankius skiltyje <strong>Prieiga</strong> jo puslapyje."
+      "Jūsų asmeninis asistentas gali naudoti Google, kai tik suteiksite leidimą. Bet kuriam kitam agentui taip pat reikia įjungti jo Google įrankius skiltyje <strong>Išplėstinė</strong> → <strong>Prieiga</strong> jo puslapyje."
     ]
   },
   "connect": {

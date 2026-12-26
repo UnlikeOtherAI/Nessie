@@ -9,7 +9,7 @@
     "title": "Hol találja",
     "items": [
       "<strong>Admin</strong> › <strong>E-mail-címek</strong>: itt látja a saját összekapcsolt fiókjait, és ha szervezet tulajdonos vagy adminisztrátor, a kiválasztott csapat közös címeit is. Nyomjon egy címre a címe oldalának megnyitásához.",
-      "Ugyanezen az oldalon az <strong>E-mail-aláírások</strong> fül tartalmazza az aláírásokat. Ez a szervezet tulajdonosainak és adminisztrátorainak, valamint azoknak jelenik meg, akik a csapat aláírásait kezelik.",
+      "Ugyanezen az oldalon az <strong>E-mail-aláírások</strong> fül tartalmazza az aláírásokat. Ez a szervezeti tulajdonosoknak és adminisztrátoroknak, valamint a kiválasztott csapat tulajdonosainak és adminisztrátorainak jelenik meg.",
       "Saját aláírási adatai és választása a <strong>Az Ön beállításai</strong> › <strong>Profil</strong> alatt találhatók.",
       "Ha egy címről szeretne ügyfeleknek válaszolni, adja hozzá a Clients-hez. Lásd: <channels>Ügyfélcsatornák</channels>. A saját leveleinek olvasásához lásd: <inbox>E-mail beérkező levelek</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Több aláírás megtartása",
     "text": [
-      "A fül tetején lévő <strong>E-mail-aláírások</strong> lista tartalmazza a <strong>Vállalati alapértelmezett</strong>, a <strong>Szervezeti aláírások</strong> és a <strong>Csapataláírások</strong> elemeit. Válassza az <strong>Aláírás hozzáadása</strong> lehetőséget a kívánt csoport alatt, adjon nevet neki, és mentse. Egy aláírás törlésekor az azt használó személyek visszatérnek a vállalati alapértelmezetthez."
+      "A fül tetején lévő <strong>E-mail-aláírások</strong> lista tartalmazza az <strong>Alapértelmezett cég</strong>, a <strong>Szervezeti aláírások</strong> és a <strong>Csapataláírások</strong> csoportokat. Válassza az <strong>Aláírás hozzáadása</strong> lehetőséget a kívánt csoport alatt, nevezze el, majd mentse. Ha valakit töröl, az aláírást használó személyek visszakerülnek az alapértelmezett cég aláírására. A szervezeti tulajdonosok és adminisztrátorok szervezeti és csapatszintű aláírásokat adhatnak hozzá. Egy csapat tulajdonosai és adminisztrátorai a saját csapatuknak adhatnak aláírásokat."
     ]
   },
   "mine": {

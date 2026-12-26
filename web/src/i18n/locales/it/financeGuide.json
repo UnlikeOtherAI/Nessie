@@ -82,7 +82,8 @@
     ],
     "after": [
       "Nell’elenco puoi aprire le <strong>Impostazioni fatturazione</strong>, aprire il calendario di conformità dell’attività, scegliere <strong>Imposta come predefinita</strong> oppure <strong>Archivia</strong>. Non c’è modo di modificare un’attività salvata da questa schermata. La prima attività che aggiungi assume i registri tenuti prima.",
-      "<strong>Account</strong>, <strong>Transazioni</strong>, <strong>Ricevute</strong>, fornitori e riconciliazione bancaria mostrano i libri dell’attività predefinita. Scegliere un’altra attività nella panoramica cambia le impostazioni di fatturazione e le viste di fatture e conformità, non il libro di cassa. <strong>Imposta come predefinita</strong> cambia quale libro di cassa vede l’intero team."
+      "Ogni attività tiene i propri libri. L’attività che scegli nella panoramica è quella di cui vedi e modifichi conti, movimenti, ricevute, fornitori, estratti conto, report e libro mastro. Quando il team ha più di un’attività, quelle pagine ne indicano il nome in alto. La scelta è solo tua e non cambia nulla per gli altri.",
+      "L’attività predefinita è quella che vedi finché non ne scegli un’altra. Le spese del personale, le buste paga e le registrazioni preparate da un agente vanno sempre nei suoi libri."
     ]
   },
   "phone": {

@@ -53,7 +53,7 @@
       },
       {
         "term": "Langkah agen",
-        "meaning": "Agen mengerjakan sebagian pekerjaan. Pilih agennya dan <strong>Saluran</strong>, tulis <strong>Instruksi</strong> dan, jika Anda mau, <strong>Subjek (opsional)</strong>, yaitu nama singkat untuk pekerjaan itu. Subjek tidak memulai utas baru: agen membalas di saluran."
+        "meaning": "Agen melakukan sebuah pekerjaan. Pilih agen dan <strong>Kanal</strong>, tulis <strong>Instruksi</strong> dan, jika mau, <strong>Nama tugas (opsional)</strong>, nama singkat untuk pekerjaan. Nama itu tidak memulai utas baru: agen membalas di kanal."
       },
       {
         "term": "Web Search dan Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Memposting pesan tetap tanpa menjalankan agen. Langkah ini belum memiliki kolom sendiri: tambahkan <code>body</code> dan <code>channelId</code> di <strong>JSON lanjutan</strong>. Id saluran adalah bagian terakhir alamatnya."
+        "meaning": "Memposting pesan tetap tanpa menjalankan agen. Pilih <strong>Kanal</strong> dan tulis <strong>Pesan</strong>. Proses yang Anda mulai diposting atas nama Anda, jadi Anda harus menjadi anggota kanal itu."
       },
       {
         "term": "Transformasi",

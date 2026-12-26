@@ -82,7 +82,8 @@
     ],
     "after": [
       "Á listanum geturðu opnað <strong>Reikningsstillingar</strong>, opnað skilaáætlun fyrirtækisins, valið <strong>Gera að sjálfgefnu</strong> eða <strong>Geyma</strong>. Ekki er hægt að breyta vistuðu fyrirtæki á þessum skjá. Fyrsta fyrirtækið sem þú bætir við tekur við þeim skrám sem voru geymdar áður.",
-      "<strong>Reikningar</strong>, <strong>Færslur</strong>, <strong>Kvittanir</strong>, birgjar og bankaafstemming sýna bækur sjálfgefna fyrirtækisins. Ef þú velur annað fyrirtæki á yfirlitinu breytast reikningsstillingarnar og reikninga- og samræmissýnin, ekki sjóðbókin. <strong>Gera að sjálfgefnu</strong> breytir því hvaða sjóðbók allt teymið sér."
+      "Hvert fyrirtæki heldur sínu eigin bókhaldi. Fyrirtækið sem þú velur á yfirlitinu er það sem þú sérð og breytir í reikningum, færslum, kvittunum, birgjum, bankayfirlitum, skýrslum og aðalbók. Þegar teymið er með fleiri en eitt fyrirtæki nefna þessar síður það efst. Valið er þitt eitt og breytir engu fyrir annað fólk.",
+      "Sjálfgefna fyrirtækið er það sem þú sérð þar til þú velur annað. Útgjöld starfsfólks, launaskrá og færslur sem umboðsmaður undirbýr fara alltaf í bókhald þess."
     ]
   },
   "phone": {

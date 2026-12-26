@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev nelle app per telefono",
-    "intro": "Nelle app per telefono, apri <strong>Altro</strong> e scegli <strong>Dev</strong>. Si apre sul suo menu (<strong>Lavoro</strong>, <strong>Macchine</strong>, <strong>Builderella</strong>, <strong>Controlli CI non riusciti</strong>, <strong>DeepTest</strong> e <strong>Preferenze modelli</strong>, poi i ticket che aspettano te e i ticket in corso), e puoi scorrere verso il basso su qualsiasi schermata per leggerlo di nuovo.",
+    "intro": "Le app per iPhone, iPad e Android non sono ancora uscite: le hanno solo le persone che hanno ricevuto una build di prova. In esse, apri <strong>Altro</strong> e scegli <strong>Dev</strong>. Si apre sul suo menu (<strong>Lavoro</strong>, <strong>Macchine</strong>, <strong>Builderella</strong>, <strong>Controlli CI non riusciti</strong>, <strong>DeepTest</strong> e <strong>Preferenze modelli</strong>, poi i ticket che aspettano te e i ticket in corso), e puoi trascinare verso il basso su qualsiasi schermata per rileggerlo.",
     "items": [
       "<strong>Lavoro</strong>: passa da <strong>In corso</strong> a <strong>Completati</strong> e apri un ticket.",
       "Un ticket: leggi la sua fase, le sue sessioni di programmazione e <strong>Cosa è successo</strong>, e scegli la piattaforma o la macchina in <strong>Dove viene eseguito</strong>. Quando una sessione ti aspetta, premi <strong>Rispondi in T3 Code</strong>.",

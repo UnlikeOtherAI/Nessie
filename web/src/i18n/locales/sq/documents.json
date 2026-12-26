@@ -77,7 +77,7 @@
       "steps": [
         "Hapni Dokumentet dhe zgjidhni <strong>Të re</strong> → <strong>Hapësirë…</strong>, ose shtypni <strong>+</strong> pranë <strong>Hapësirave</strong> në pemë.",
         "Jepini një <strong>Emër</strong>.",
-        "Zgjidhni <strong>Dukshmërinë</strong>. <strong>Organizata</strong> e hap për gjithë ekipin, dhe <strong>Projekti</strong> për gjithë një projekti. Hapësirat <strong>Private</strong>, <strong>Ekipi</strong> dhe <strong>Kanali</strong> janë të hapura vetëm për personat dhe agjentët që shtoni.",
+        "Zgjidhni <strong>Dukshmërinë</strong>. <strong>Organizata</strong> e hap për gjithë ekipin, dhe <strong>Projekt</strong> për gjithë njerëzit e një projekti. Hapësirat <strong>Privat</strong> dhe <strong>Kanalin</strong> janë të hapura vetëm për ju dhe për personat dhe agjentët që shtoni. Një hapësirë <strong>Ekipi</strong> hapet edhe për agjentët që punojnë në kanalet e ekipit.",
         "Shënoni çdo <strong>Agjent</strong> që duhet të mund të lexojë dhe të shkruajë në të.",
         "Shtypni <strong>Krijo hapësirën</strong>."
       ]
@@ -533,7 +533,7 @@
         "Një agjent mund të shqyrtojë dokumentet e një projekti sa herë që dikush i ruan — duke kontrolluar një kontratë, duke përditësuar një përmbledhje ose duke i thënë një kanali çfarë ndryshoi."
       ],
       "steps": [
-        "Te Dokumentet e një projekti, ose në një hapësirë që e sheh gjithë organizata, klikoni me butonin e djathtë mbi një dosje, dokument ose skedar dhe zgjidhni <strong>Thuaji një agjenti kur ndryshon kjo…</strong>.",
+        "Te Docs i një projekti, ose në një hapësirë që gjithë ekipi e sheh, klikoni me butonin e djathtë mbi një dosje, dokument ose skedar dhe zgjidhni <strong>Thuaji një agjenti kur ndryshon kjo…</strong>.",
         "Zgjidhni agjentin dhe kanalin ku raporton.",
         "Zgjidhni çfarë e zgjon: dokumentet, skedarët ose të dyja, te <strong>Çdo ruajtje</strong> ose vetëm te <strong>Një publikim</strong>.",
         "Caktoni <strong>Dritaren e qetë</strong>: sa pret agjenti pas ruajtjes së parë, që një grumbull redaktimesh të bëhet një shqyrtim.",

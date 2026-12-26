@@ -140,7 +140,7 @@
       "Duyuruyu yazın, <strong>Onay gerektirir</strong>’i işaretleyin ve gönderin."
     ],
     "items": [
-      "<strong>Zorunlu yönetici duyuruları</strong>, yönetici her paylaşımında kanalın ekibindeki ya da kuruluşundaki her etkin kişiye bir uyarı gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır.",
+      "<strong>Zorunlu yönetici duyuruları</strong>, kanalın ekibindeki her aktif kişiye, konuklar hariç, her yönetici gönderisi için bir uyarı gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır.",
       "Okuyucular <strong>Okudum</strong>’a basar. Onay gerektiren bir duyuruda yanıtlar kapalıdır.",
       "Duyuruyu yazan kişi ve diğer duyuru yöneticileri, kimin onayladığını, kimin onaylamadan gördüğünü ve kimin görmediğini görmek için <strong>Onayları görüntüle</strong> düğmesine basar.",
       "Duyuruyu paylaşan yönetici <strong>Onaylamayanları hatırlat</strong> düğmesine basabilir."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Bir kanalı elinizin altında tutun",
     "steps": [
-      "Kanalı açın ve üstbilgideki <strong>Favori ekle</strong> düğmesine basın. Menüde <strong>Yıldızlı</strong> altına taşınır.",
-      "Yeniden çıkarmak için <strong>Favoriden çıkar</strong> düğmesine basın."
+      "Kanalı açın ve üst bilgideki <strong>Yıldızlılara ekle</strong>’ye basın. Kanal menüde <strong>Yıldızlı</strong>’ya taşınır.",
+      "Yeniden çıkarmak için <strong>Yıldızlılardan çıkar</strong>’a basın."
     ],
     "after": [
       "Yıldızlar size ve içinde bulunduğunuz ekibe aittir."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Bilmeniz iyi olur",
     "items": [
-      "Web uygulamasında bir kanaldan kendi başınıza ayrılmanızı sağlayan bir düğme yoktur. Sizi çıkarmak için bir üyeden ya da kuruluş sahibinden ya da yöneticisinden isteyin. iPhone ve Android uygulamaları <strong>Kanaldan ayrıl</strong> seçeneğini sunar.",
+      "Webde bir kanaldan ayrılmak için üst bilgideki <strong>Ayrıntılar</strong>’a, sonra <strong>Genel</strong>’in altındaki <strong>Kanaldan ayrıl</strong>’a basın. iPhone ve Android uygulamaları da <strong>Kanaldan ayrıl</strong>’ı sunar. Korumalı bir kanala yeniden katılmak için erişim isteyin.",
       "Yalnızca okunabilir kanallar bunu mesaj kutusunun üstünde belirtir. Bir üye bu kanala katılsa da yazamaz.",
       "Bir sohbetteki kişileri aramak için bkz. <calls>aramalar</calls>.",
       "Mesajlar hakkında nasıl bilgilendirileceğinizi seçmek için bkz. <notifications>bildirim tercihleri</notifications>."

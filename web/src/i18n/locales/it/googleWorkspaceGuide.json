@@ -19,7 +19,7 @@
       "L’accesso con Google deve essere configurato sul tuo Nessie. Se la pagina dice che Google non è disponibile, chiedi a chi lo gestisce.",
       "Usa il tuo account Google personale. In un’organizzazione Google Workspace, il tuo amministratore può limitare quali autorizzazioni puoi concedere.",
       "Un’autorizzazione contrassegnata come <strong>Non ancora disponibile</strong> non è stata attivata sul tuo Nessie. Chi lo gestisce deve attivarla prima che qualcuno possa concederla. Drive, Docs, Sheets e Slides non sono attivi per impostazione predefinita.",
-      "Il tuo Assistente personale può usare Google appena hai concesso un’autorizzazione. Ogni altro agente deve anche avere attivati i suoi strumenti Google, sotto <strong>Accesso</strong> nella sua pagina."
+      "Il tuo Assistente personale può usare Google non appena hai concesso un permesso. Qualsiasi altro agente ha bisogno anche che i suoi strumenti Google siano attivi, sotto <strong>Avanzate</strong> → <strong>Accesso</strong> nella sua pagina."
     ]
   },
   "connect": {

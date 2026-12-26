@@ -127,7 +127,7 @@
       "Ouvrez <strong>Admin</strong> › <strong>Clients</strong>, puis le canal d’e-mail ou le numéro de téléphone d’où partiront les messages.",
       "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong> et sélectionnez-le. Sur un canal d’e-mail, choisissez <strong>Sur demande</strong> : « Lit et rédige lorsqu’on le lui demande. Relisez l’e-mail et appuyez vous-même sur Envoyer. » Sur les autres canaux, le même rôle s’appelle <strong>Aide sur demande</strong>.",
       "Appuyez sur <strong>Ajouter l’agent</strong>. Conservez tout agent qui répond déjà sur le canal ; celui-ci n’aide que sur demande.",
-      "Dans l’onglet <strong>Accès</strong> de l’agent, recherchez les outils pour <strong>client</strong> et vérifiez que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> et <strong>Rewrite Client Messages</strong> sont activés."
+      "Dans <strong>Avancé</strong> → <strong>Accès</strong> de l’agent, cherchez dans les outils <strong>client</strong> et vérifiez que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> et <strong>Rewrite Client Messages</strong> sont activés."
     ],
     "after": [
       "Les outils et le canal sont deux étapes distinctes. Avec les outils activés mais l’agent absent du canal, il n’a nulle part d’où préparer des messages.",

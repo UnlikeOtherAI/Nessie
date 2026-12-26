@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev në aplikacionet për telefon",
-    "intro": "Në aplikacionet e telefonit, hapni <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menyja e vet (<strong>Puna</strong>, <strong>Makinat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>, pastaj tiketat që kanë nevojë për ju dhe tiketat në punë), dhe mund të tërhiqni poshtë në çdo ekran për ta parë sërish.",
+    "intro": "Aplikacionet për iPhone, iPad dhe Android nuk janë gati ende: vetëm personat që kanë marrë një version provë i kanë. Në to, hapni <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet në menunë e vet (<strong>Puna</strong>, <strong>Makinat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>, pastaj biletat që kërkojnë ju dhe biletat në punë), dhe mund ta tërhiqni poshtë në çdo ekran për ta lexuar përsëri.",
     "items": [
       "<strong>Puna</strong>: kaloni mes <strong>Në proces</strong> dhe <strong>Të përfunduara</strong> dhe hapni një biletë.",
       "Një biletë: lexoni fazën e saj, seancat e saj të kodimit dhe <strong>Çfarë ndodhi</strong>, dhe zgjidhni platformën ose makinën te <strong>Ku ekzekutohet</strong>. Kur një seancë po ju pret, shtypni <strong>Përgjigju në T3 Code</strong>.",

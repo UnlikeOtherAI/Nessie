@@ -2,8 +2,7 @@
   "purpose": {
     "title": "Čemu služe serijski poslovi",
     "text": [
-      "Serijski posao radi kroz spisak jednu po jednu stavku: istražuje svaku firmu u spreadsheetu ili sažima svaki zapis u fajlu. Jedan model radi isti posao za svaku stavku, a Nessie čuva svaki rezultat.",
-      "U meniju se ova funkcija zove <strong>Serijski poslovi</strong>. Na njenim stranicama svaki se zove serijski posao. To je ista stvar."
+      "Serijski posao obrađuje spisak stavku po stavku: istražuje svaku firmu u spreadsheet-u ili sažima svaki zapis u datoteci. Jedan model radi isti posao za svaku stavku, a Nessie čuva svaki rezultat."
     ]
   },
   "where": {
@@ -20,20 +19,20 @@
     "items": [
       "Potreban vam je model koji će obavljati posao: jedan od modela vaše organizacije, jedan iz vašeg sopstvenog plana za modele ili lokalni model na računaru povezanom sa Nessiejem. Pogledajte <models>Lokalni modeli</models>.",
       "Za fajl kao ulaz, prvo ga otpremite u <documents>Dokumente</documents>.",
-      "Serijski posao je vaš. Pripada timu koji ste izabrali, i samo vi ga vidite i pokrećete."
+      "Serijski posao je vaš. Pripada timu koji ste izabrali, a samo vi ga možete videti i pokrenuti."
     ]
   },
   "create": {
-    "title": "Napravite serijski posao",
+    "title": "Pravljenje serijskog posla",
     "steps": [
       "Izaberite <strong>Novi serijski posao</strong>.",
       "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>.",
       "Pod <strong>Zajednička uputstva</strong>, navedite šta treba uraditi sa svakom stavkom, kako rezultat treba da izgleda i kako zabeležiti da ništa nije pronađeno.",
       "Izaberite obrađivača, ulaz, izlaz i, ako želite, agenta koji će preuzeti posao posle.",
-      "Izaberite <strong>Napravi serijski posao</strong>. Sačuva se kao <strong>Nacrt</strong>; ništa se ne pokreće dok ga ne pokrenete."
+      "Izaberite <strong>Napravi serijski posao</strong>. Posao se čuva kao <strong>Nacrt</strong>. Ništa se ne pokreće dok ga ne pokrenete."
     ],
     "after": [
-      "Dok je serijski posao nedovršen, otvorite <strong>Izmeni serijski posao</strong> na njegovoj stranici da ga promenite. Izmene se čuvaju dok ih pravite. Ne možete menjati dok je stavka u radu, a ulazni fajl je zaključan kada set ima stavke."
+      "Dok serijski posao nije završen, otvorite <strong>Izmeni serijski posao</strong> na njegovoj stranici da ga promenite. Izmene se čuvaju čim ih napravite. Ne možete menjati dok je stavka u toku, a ulazna datoteka je fiksirana kada posao dobije stavke."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Bez pretrage weba</strong>, ili <strong>Pretraga koju obrađivač ima podešenu</strong>. Lokalni model treba da ima podešenu Ollama pretragu na svom računaru; bez nje posao staje i to kaže."
       },
       {
-        "term": "Paralelni zahtevi među serijskim poslovima",
-        "meaning": "Svaki serijski posao radi jednu stavku u isto vreme. Ovo ograničava koliko serijskih poslova istovremeno koristi isti obrađivač. Podrazumevano je 1."
+        "term": "Paralelni zahtevi preko serijskih poslova",
+        "meaning": "Svaki serijski posao obrađuje jednu stavku u isto vreme. Ovo ograničava koliko serijskih poslova istovremeno koristi isti procesor. Podrazumevano je 1."
       },
       {
         "term": "Najveći broj pokušaja po stavci",
-        "meaning": "Koliko se puta stavka koja ne uspeva pokušava pre nego što se set zaustavi. Podrazumevano je 3, a najviše 10."
+        "meaning": "Koliko se puta neuspela stavka pokuša pre nego što posao stane. Podrazumevano je 3, a najviše 10."
       }
     ]
   },
   "input": {
     "title": "Izaberite ulaz",
     "text": [
-      "Izaberite fajl pod <strong>Ulazni fajl</strong> ili ga ostavite prazno i dodajte stavke sami. Set koristi verziju koju ste izabrali, čak i ako se fajl kasnije izmeni."
+      "Izaberite datoteku pod <strong>Ulazni fajl</strong> ili je ostavite prazno i dodajte stavke sami. Posao koristi verziju koju ste izabrali, čak i ako se datoteka kasnije izmeni."
     ],
     "terms": [
       {
@@ -98,7 +97,7 @@
   "output": {
     "title": "Izaberite gde idu rezultati",
     "text": [
-      "Svaki rezultat se čuva u serijskom poslu. <strong>Sačuvaj rezultate kao</strong> određuje da li Nessie takođe piše fajl."
+      "Svaki rezultat se čuva u serijskom poslu. <strong>Sačuvaj rezultate kao</strong> određuje da li Nessie takođe piše datoteku."
     ],
     "terms": [
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Pod <strong>Primalac (neobavezno)</strong>, izaberite <strong>Agent primalac</strong>.",
       "Izaberite <strong>Razgovor primaoca</strong> u kome treba da nastavi.",
-      "Upišite <strong>Uputstva za primaoca</strong>. Kada set završi, agent dobija rezultate uz njih."
+      "Napišite <strong>Uputstva za primaoca</strong>. Kada posao završi, agent dobija rezultate uz njih."
     ],
     "after": [
-      "Stranica seta prikazuje isporuku kao <strong>Nije poslato</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, proverite razgovor i izaberite <strong>Ponovi isporuku</strong>. Završene stavke se ne pokreću ponovo. To što je agent u razgovoru ne znači da on sam može da podeli tamo podatke koje drugi ne bi videli."
+      "Stranica posla prikazuje isporuku kao <strong>Nije poslato</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, proverite razgovor i izaberite <strong>Pokušaj ponovo isporuku</strong>. Završene stavke se ne pokreću ponovo. To što je agent u razgovoru sam po sebi ne znači da sme da u njemu podeli podatke koje drugi možda ne vide."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Izaberite <strong>Pokreni obradu</strong>. Prvo se uvozi fajl, a zatim stavke rade jedna po jedna.",
       "Pratite broj završenih stavki. <strong>Otvori tekuću stavku</strong> prikazuje onu koja se sada izvršava, a <strong>Osveži</strong> učitava najnovije stanje.",
-      "Da biste na neko vreme stali, izaberite <strong>Pauziraj serijski posao</strong>. Tekuća stavka se zaustavlja, pa set čeka. <strong>Nastavi serijski posao</strong> nastavlja i čuva završene rezultate.",
-      "Da biste zauvek stali, izaberite <strong>Otkaži serijski posao</strong>. Otkazani set ne može da se nastavi."
+      "Da privremeno zaustavite, izaberite <strong>Pauziraj serijski posao</strong>. Trenutna stavka se zaustavlja, a posao zatim čeka. <strong>Nastavi serijski posao</strong> nastavlja i čuva završene rezultate.",
+      "Da zaustavite zauvek, izaberite <strong>Otkaži serijski posao</strong>. Otkazani posao ne može da se nastavi."
     ],
     "after": [
       "Kada završi, <strong>Otvori sačuvani izlaz</strong> otvara fajl, a <strong>Otvori ulazni fajl</strong> i <strong>Otvori razgovor primaoca</strong> vode do druga dva kraja."
@@ -147,16 +146,16 @@
     "steps": [
       "Otvorite stavku u tabeli <strong>Stavke</strong>. Prikazuje status, razlog, broj pokušaja, ulaz i sve rezultate.",
       "Ako je neuspela ili čeka preduslov, izaberite <strong>Ponovi stavku</strong> ili <strong>Preskoči stavku</strong>. Samo sledeća nezavršena stavka može da se ponovi ili preskoči.",
-      "Posle preskakanja set se pauzira. Izaberite <strong>Nastavi serijski posao</strong>."
+      "Posle preskakanja posao je pauziran. Izaberite <strong>Nastavi serijski posao</strong>."
     ],
     "after": [
       "Možete menjati uputstva, ulaz i preduslove stavke koja nije završena. Stavka čiji je preduslov preskočen ostaje blokirana dok ne promenite njene preduslove."
     ]
   },
   "attention": {
-    "title": "Kada set treba pažnju",
+    "title": "Kada posao zahteva pažnju",
     "text": [
-      "Stranica seta prikazuje razlog. Ispravite ga, pa nastavite set ili ponovite stavku."
+      "Stranica posla prikazuje razlog. Popravite ga, pa nastavite posao ili ponovo pokrenite stavku."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Ulaz ili izlaz nisu dostupni ili su promenjeni",
-        "meaning": "Vratite svoj pristup ili fajl. Ako se sam fajl promenio, napravite novi set iz verzije koju želite. Ako izlazne fascikle nema, izaberite drugu."
+        "meaning": "Vratite svoj pristup ili datoteku. Ako se sama datoteka promenila, napravite novi posao iz verzije koju želite. Ako fascikla za izlaz ne postoji, izaberite drugu."
       },
       {
         "term": "Primalac nije dostupan",
@@ -204,7 +203,7 @@
         "meaning": "Vratite svoj pristup organizaciji i ulazu, pa ponovite."
       },
       {
-        "term": "Zamolite administratora da pregleda ovaj set",
+        "term": "Zamolite administratora da pregleda ovaj posao",
         "meaning": "Zapis ili dozvola nisu mogli da se provere. Administrator organizacije treba da ga pogleda."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Šta znače reči",
     "terms": [
       {
-        "term": "Status seta",
+        "term": "Status posla",
         "meaning": "<strong>Nacrt</strong>, <strong>Uvoz</strong>, <strong>Spreman</strong>, <strong>Obrada</strong>, <strong>Čeka se</strong> (za kapacitet ili računar), <strong>Pauzirano</strong>, <strong>Potrebna pažnja</strong>, <strong>Završeno</strong> ili <strong>Otkazan</strong>."
       },
       {

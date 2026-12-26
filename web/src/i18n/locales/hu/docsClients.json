@@ -357,7 +357,7 @@
   "phones": {
     "title": "A Clients használata a telefonos alkalmazásokban",
     "items": [
-      "iPhone-on, iPaden és Androidon a Clients natív képernyőkként nyílik meg. Ezek közé tartozik a Dashboard, a Beérkezett, a Kimenő üzenetek, a kapcsolatok, a vállalkozások, a hírlevelek, a kapcsolatfelvételi űrlapok, a megkeresések, a levelezés és a naptár.",
+      "Az iPhone-, iPad- és Android-alkalmazások még nem jelentek meg: csak azok használhatják, akik teszt-verziót kaptak. Ezekben az Ügyfelek natív képernyőkön nyílik meg, beleértve az Irányítópultot, a Bejövőt, a Kimenőt, a névjegyeket, a vállalkozásokat, a hírleveleket, a kapcsolatfelvételi űrlapokat, a megkeresést, a levelezést és a naptárat.",
       "A Clients menüben egy postafiók melletti három pontra koppintva nyithatja meg annak beállításait."
     ]
   }

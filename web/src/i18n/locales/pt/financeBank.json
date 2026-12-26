@@ -16,7 +16,7 @@
   "before": {
     "title": "Antes de começar",
     "text": [
-      "Adicione a conta no <financeCash>livro de caixa</financeCash>. Associar, importar e ligar um banco exigem a função <strong>Contabilista</strong>; quem só lê pode apenas consultar. Se a sua equipa tiver mais do que um negócio, estas páginas mostram o negócio predefinido."
+      "Adicione a conta no <financeCash>livro de caixa</financeCash>. Associar, importar e ligar um banco exigem a função <strong>Contabilista</strong>; quem só lê pode apenas consultar. Se a sua equipa tiver mais do que um negócio, estas páginas mostram o que escolheu na visão geral de Finanças e indicam o nome no topo."
     ]
   },
   "connect": {

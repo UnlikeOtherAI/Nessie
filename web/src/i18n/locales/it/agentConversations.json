@@ -12,7 +12,7 @@
       "Dal menu del messaggio, copia il link per aprirlo nella conversazione del team corretto oppure segnalo come non letto per te.",
       "Apri <strong>Posta in arrivo</strong> in cima a <strong>Canali</strong> per vedere i non letti per progetto, <strong>Diretti</strong> e <strong>Condivisi</strong>. Tocca un messaggio per aprirlo nella conversazione. Contano solo i canali di cui fai parte. Ogni volta che entri in un canale, il suo conteggio riparte da zero.",
       "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
-      "Nelle app per telefono, apri <strong>Canali</strong> e tocca il <strong>+</strong> fluttuante sopra le schede in basso. Scegli <strong>Messaggio</strong> o <strong>Canale</strong>. <strong>Progetto</strong>, <strong>Agente</strong> e <strong>Ticket</strong> compaiono se puoi crearli.",
+      "Nelle app per telefono apri <strong>Canali</strong> e tocca il pulsante <strong>+</strong> fluttuante sopra le schede in basso. Scegli <strong>Messaggio</strong> o <strong>Canale</strong>. <strong>Progetto</strong>, <strong>Sito web</strong>, <strong>Agente</strong> e <strong>Ticket</strong> compaiono se puoi crearli.",
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
@@ -20,7 +20,7 @@
       "Nella pagina di un agente, <strong>Apri conversazione</strong>.",
       "In un canale, digita <strong>@</strong> e il nome dell’agente.",
       "Per chiamare un agente, apri la sua conversazione nel team selezionato e premi il pulsante di chiamata. Per salvare la trascrizione devi avere il permesso di pubblicare in quella conversazione.",
-      "Nei preferiti trovi persone, agenti e stanze a cui hai accesso nel team selezionato.",
+      "<strong>Preferiti</strong> mostra le persone, gli agenti e le stanze a cui puoi accedere nel team selezionato.",
       "Nell’elenco dei canali, apri il menu accanto al nome del progetto per accedere alle sue impostazioni."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Apri un canale pubblico e scegli Unisciti. Per un canale privato, cercalo e scegli Richiedi accesso. Qualsiasi membro del canale può concedere l’accesso. La conversazione indica chi lo ha richiesto e chi lo ha concesso.",
+    "access": "Apri un canale pubblico e scegli Unisciti. Per un canale protetto, trovalo in Ricerca e scegli Richiedi accesso. Ogni membro del canale può concedere l’accesso. La conversazione registra chi ha chiesto e chi ha concesso l’accesso.",
     "title": "Agenti in un canale",
     "items": [
       "Se un canale sembra vuoto, apri <strong>Messaggi non letti</strong> dal canale per trovare le conversazioni con messaggi non letti.",
@@ -98,7 +98,7 @@
       "Un’email che scrive lì viene inviata solo dopo che una persona l’ha approvata.",
       "Da lì non usa il browser del team.",
       "Un promemoria singolo che imposta lì torna in quella conversazione. Una pianificazione che si ripete ha una conversazione dedicata, in <strong>In corso</strong>.",
-      "In un canale privato o in una conversazione di gruppo, l’agente lavora allo stesso modo per chiunque glielo chieda: usa ciò che quella persona può leggere, compreso ciò che altri hanno scritto lì. La ricerca è l’eccezione: parte solo da ciò che ha scritto la persona stessa che la chiede."
+      "In un canale protetto o in una conversazione di gruppo, l’agente lavora allo stesso modo per chiunque lo chieda: usa ciò che quella persona può leggere, compresi i messaggi scritti dagli altri. La ricerca fa eccezione: parte solo da ciò che la persona che chiede ha scritto lei stessa."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Alcune schede offrono più di una risposta. La proposta dell’Agent Designer, per esempio, ha <strong>Accetta</strong>, <strong>Modifica</strong> e <strong>Rifiuta</strong>.",
       "Se sei tu la persona che deve approvare ma non puoi vedere quella conversazione, la scheda arriva anche nella tua conversazione con l’Assistente personale.",
       "Per le email dal tuo Gmail, <strong>Approva e non chiedere più</strong> o <strong>Non chiedere prima di inviare email</strong> (<strong>per oggi</strong>, <strong>per 30 giorni</strong> o <strong>finché non lo disattivo</strong>) salva una regola. Puoi revocarla in <strong>Account collegati</strong>. Non si applica mai a una pianificazione o a un’automazione.",
-      "In Nessie non c’è un elenco separato delle approvazioni. Si trovano nella conversazione da cui provengono. La scheda di un’email dall’indirizzo dell’agente si chiude quando rispondi, e il registro di controllo conserva la decisione. Un programma collegato può elencare e decidere quelle in attesa, se lo hai consentito; vedi <connect>Collegare un’app</connect>.",
+      "In Nessie non esiste un elenco separato delle approvazioni. Stanno nella conversazione da cui provengono. Una volta che rispondi, la scheda resta e indica cosa è stato deciso. Sul web, la scheda di un’email indica anche chi ha deciso e quando. Il registro di controllo conserva anche la decisione. Un programma collegato può elencare e decidere quelle che ti aspettano, se lo hai autorizzato; vedi <connect>Collega un’app</connect>.",
       "Rispondi a una scheda di approvazione o autorizzazione con i comandi presenti sulla scheda. Se una scheda ti chiede di accedere a un provider, fallo dalla scheda.",
       "Puoi aprire la pagina o l’elenco delle attività dalla scheda di pubblicazione anche dopo aver deciso."
     ],

@@ -72,7 +72,7 @@
       "<strong>Geef hem een rol op een Clients-kanaal</strong> — met een rol op een kanaal leest hij dat kanaal, en met een rol die concepten opstelt of antwoordt, antwoordt hij daar klanten. Een beheerder van het kanaal geeft de rol. Als de rij zegt dat de rol vernieuwd moet worden, open je het kanaal en vernieuw je hem.",
       "<strong>Laat hem onderzoek doen</strong> — laat hem bedrijven en markten onderzoeken. Een eigenaar of beheerder van de organisatie staat het toe op de pagina van de onderzoeksdienst. Staat onderzoek niet aan voor het team, dan zegt de rij dat je het eerst moet aanzetten.",
       "<strong>Koppel de klantrecords van je team</strong> — het team kiest waar zijn klantrecords worden bewaard. Wordt getoond tot die keuze is gemaakt.",
-      "<strong>Laat deze agent klantrecords lezen</strong> — zet de tool aan die klantrecords leest. Een eigenaar of beheerder van de organisatie doet dat; de rij opent de schakelaar bij Toegang van de agent."
+      "<strong>Laat deze agent klantrecords lezen</strong> — zet de tool aan die klantrecords leest. Dat doet een beheerder of eigenaar van de organisatie; de rij opent de schakelaar onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent."
     ],
     "rowsAfter": "Een rij die je zelf niet kunt afhandelen, zegt wie dat wel kan en heeft geen link. Als alle rijen klaar zijn, wordt de lijst vervangen door één regel: <strong>Klaar.</strong> <strong>Open zijn projectgesprek om hem werk te geven.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instructies</strong>, op het tabblad <strong>Info</strong>, zijn waar elke uitvoering begint. Zeg waar de agent voor is, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent. Voorkeuren die de agent tijdens een gesprek leert, blijven in het geheugen. Je wijzigt de vaste instructies van de agent hier.",
       "Instructies mogen zo lang zijn als het werk vraagt: de agent leest ze altijd helemaal. Zijn ze lang, dan meldt <strong>Info</strong> dat, omdat kortere instructies meer ruimte laten voor het werk zelf.",
-      "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: kies onder <strong>Hoe de agent met je praat</strong> een stijl zoals <strong>Kort en direct</strong> en bewerk daarna de tekst. De werkstijl wordt bewaard in <code>personality.md</code>. De stem die hij gebruikt bij gesprekken, stel je in onder <strong>Model</strong>.",
+      "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: kies onder <strong>Hoe de agent met je praat</strong> een stijl, zoals <strong>Kort en direct</strong>, en bewerk daarna de formulering. De werkwijze wordt bewaard in <code>personality.md</code>. De stem die hij gebruikt bij gesprekken, stel je in onder <strong>Model</strong> → <strong>Meer opties</strong>.",
       "<strong>Geavanceerd</strong> → <strong>Documenten</strong> is de eigen documentruimte van de agent. Zet er referentiemateriaal in en hij leest het wanneer hij werkt. Een document kan smaller worden gedeeld dan de agent zelf.",
       "Toont <strong>Over</strong> de optie <strong>Vereiste instructies herstellen</strong>, dan heeft iemand een bestand gearchiveerd dat de agent nodig heeft. Degene die de agent beheert, kan <strong>Vereist bestand herstellen</strong> kiezen om het met de opgeslagen geschiedenis terug te zetten.",
       "Staat er onder <strong>Over</strong> een nieuwer concept? Kies <strong>Concept openen</strong> om het te bekijken. Kies <strong>Concept v… gebruiken</strong> of <strong>Huidige versie behouden</strong> en bevestig je keuze. Beide versies blijven in de geschiedenis staan. Om een versie te kiezen, moet je de agent kunnen bewerken en alle versies van het bestand kunnen lezen.",
@@ -246,7 +246,7 @@
       "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
       "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau kost meer voor hetzelfde werk. Een niveau dat je niet mag kiezen, is grijs en zegt waarom; zie <levelAccess>Wie een niveau kan kiezen</levelAccess>.",
       "Laat onder <strong>Nadenken</strong> <strong>Standaard</strong> staan, of kies <strong>Snel</strong> voor snellere antwoorden of <strong>Grondig</strong> voor zorgvuldigere; zie <thinking>Nadenken</thinking>.",
-      "Open <strong>Meer opties</strong> om <strong>Werkcontext</strong> en de <strong>Stem</strong> voor gesprekken in te stellen. Bij een van je eigen modellen staat hier ook <strong>Nadenken</strong>, waarmee je instelt hoe hard dat model nadenkt."
+      "Open <strong>Meer opties</strong> om <strong>Werkcontext</strong> en de <strong>Stem</strong> voor gesprekken in te stellen. Bij een van je eigen modellen staat er ook <strong>Redeneerinspanning</strong>; die bepaalt hoe hard dat model nadenkt."
     ],
     "notes": [
       "Je kiest een niveau, nooit een model op naam. De mensen die Nessie beheren kiezen welk model achter elk niveau zit en hoe hard het denkt. Wanneer ze dat wijzigen, gebruikt je agent het nieuwe model vanaf zijn volgende uitvoering.",
@@ -270,7 +270,7 @@
         "De mensen die Nessie beheren bepalen wat Standaard en Grondig op elk niveau betekenen. Je keuze behoudt zijn betekenis als je de agent naar een ander niveau verplaatst.",
         "Als een niveau de keuze van de agent niet meer aanbiedt, gebruikt de agent Standaard, en zijn modelveld zegt dat.",
         "Snel of Grondig staat naast het niveau op het tabblad <strong>Info</strong> van de agent en in het agentenpaneel van een kanaal, bijvoorbeeld <strong>Hoog · Grondig nadenken</strong>. Standaard voegt niets toe.",
-        "Bij een van je eigen modellen worden de keuzes voor <strong>Nadenken</strong> van het niveau vervangen: <strong>Meer opties</strong> toont <strong>Nadenken</strong> op de eigen schaal van de leverancier, van <strong>Uit</strong> tot <strong>Ultra</strong>."
+        "Bij een van je eigen modellen worden de keuzes voor <strong>Nadenken</strong> van het niveau vervangen: <strong>Meer opties</strong> toont <strong>Redeneerinspanning</strong> op de eigen schaal van de aanbieder, van <strong>Uit</strong> tot <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agents in de telefoon-apps",
     "text": [
-      "De apps voor iPhone, iPad en Android hebben eigen schermen voor agents. Open <strong>Admin</strong>, in de onderste balk of onder <strong>Meer</strong>, en daarna <strong>Agents</strong>."
+      "De iPhone-, iPad- en Android-apps zijn nog niet uit: alleen mensen die een testversie hebben gekregen, hebben ze. Ze hebben eigen schermen voor agents. Open <strong>Admin</strong>, in de onderste balk of onder <strong>Meer</strong>, en daarna <strong>Agents</strong>."
     ],
     "items": [
       "Gebruik de chips <strong>Mijn</strong>, <strong>Gedeeld</strong> en <strong>Ingebouwd</strong>, en <strong>Nieuwe agent</strong> om er een toe te voegen. <strong>Agent Store</strong> is een tabblad naast <strong>Agents</strong>.",

@@ -92,7 +92,7 @@
       "När Nessie säger <strong>Dator ansluten</strong>, välj <strong>Fortsätt</strong> och bestäm vem mer som kan använda den."
     ],
     "after": [
-      "En dator som ansluts på det här sättet fungerar bara medan Nessie Desktop är igång. När du har stängt och öppnat appen igen, öppna datorn under <strong>Datorer</strong>, välj <strong>Starta eller stoppa Nessie Computer på den här enheten</strong> och sedan <strong>Starta dator</strong>.",
+      "En dator som är ansluten på det här sättet fungerar bara medan Nessie Desktop kör. När du öppnar appen igen ansluter den sig själv igen, om du inte har stoppat den. Om datorn fortfarande visas som offline kan din version vara äldre: öppna datorn under <strong>Datorer</strong>, välj <strong>Starta eller stoppa Nessie Computer på den här enheten</strong> och sedan <strong>Starta dator</strong>.",
       "För en dator som ska vara tillgänglig hela tiden, eller för att tillåta program och fler mappar, installera <setup>Nessie Computer</setup> och anslut den i stället."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Håll det uppdaterat",
     "text": [
       "Ändringar i Nessie själv når appen på samma sätt som webbläsaren: när appen laddas om.",
-      "Appen har också egna versioner. När den hittar en nyare säger den <strong>Uppdatera Nessie?</strong> Välj <strong>Uppdatera nu</strong>, <strong>Påminn mig imorgon</strong> eller <strong>Hoppa över den här versionen</strong>. Uppdateringen startar om appen.",
-      "Du kan också ladda ner den senaste versionen från <download>nedladdningssidan</download> och installera den över den du har. En app som installerats från MSI-filen uppdateras inte av sig själv."
+      "Appen har också egna versioner, och den installerar dem ännu inte av sig själv. Ladda ner den senaste versionen från <download>nedladdningssidan</download> och installera den över den du har. En dator du har anslutit förblir ansluten.",
+      "Om ett fönster frågar <strong>Uppdatera Nessie?</strong> väljer du <strong>Uppdatera nu</strong>, <strong>Påminn mig imorgon</strong> eller <strong>Hoppa över den här versionen</strong>. Uppdateringen startar om appen."
     ]
   },
   "deploy": {

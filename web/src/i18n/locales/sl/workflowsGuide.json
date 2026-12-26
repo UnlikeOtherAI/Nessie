@@ -53,7 +53,7 @@
       },
       {
         "term": "Korak agenta",
-        "meaning": "Agent opravi del dela. Izberite agenta in <strong>Kanal</strong>, napišite <strong>Navodilo</strong> in, če želite, <strong>Zadevo (neobvezno)</strong>, kratko ime opravila. Zadeva ne začne nove niti: agent odgovori v kanalu."
+        "meaning": "Agent opravi del dela. Izberite agenta in <strong>Kanal</strong>, napišite <strong>Navodilo</strong> in, če želite, <strong>Ime opravila (neobvezno)</strong>, kratko ime opravila. Ime ne začne nove niti: agent odgovori v kanalu."
       },
       {
         "term": "Spletno iskanje in Spletni prenos",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Pošiljanje sporočila",
-        "meaning": "Objavi določeno sporočilo brez zagona agenta. Nima lastnih polj: pod <strong>Napredni JSON</strong> dodajte <code>body</code> in <code>channelId</code>. Id kanala je zadnji del njegovega naslova."
+        "meaning": "Objavi fiksno sporočilo brez zagona agenta. Izberite <strong>Kanal</strong> in napišite <strong>Sporočilo</strong>. Zagon, ki ga začnete, objavi kot vi, zato morate biti član tega kanala."
       },
       {
         "term": "Preoblikovanje",

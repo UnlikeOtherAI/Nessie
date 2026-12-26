@@ -77,7 +77,7 @@
       "steps": [
         "Åpne Dokumenter og velg <strong>Ny</strong> → <strong>Område…</strong>, eller trykk på <strong>+</strong> ved siden av <strong>Områder</strong> i treet.",
         "Gi det et <strong>Navn</strong>.",
-        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong>, <strong>Team</strong> og <strong>Kanal</strong>-områder er bare åpne for personene og agentene du legger til.",
+        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong> og <strong>Kanal</strong>-områder er bare åpne for deg og personene og agentene du legger til. Et <strong>Team</strong>-område åpnes også for agenter som arbeider i teamets kanaler.",
         "Hak av for de <strong>Agentene</strong> som skal kunne lese og skrive i det.",
         "Trykk på <strong>Opprett område</strong>."
       ]
@@ -533,7 +533,7 @@
         "En agent kan gjennomgå et prosjekts dokumenter hver gang noen lagrer dem – kontrollere en kontrakt, oppdatere et sammendrag eller fortelle en kanal hva som endret seg."
       ],
       "steps": [
-        "I et prosjekts Dokumenter, eller i et område alle i organisasjonen kan se, høyreklikker du på en mappe, et dokument eller en fil og velger <strong>Si fra til en agent når dette endres…</strong>.",
+        "I et prosjekts Dokumenter, eller i et område alle i teamet kan se, høyreklikker du en mappe, et dokument eller en fil og velger <strong>Si fra til en agent når dette endres…</strong>.",
         "Velg agenten og kanalen den rapporterer i.",
         "Velg hva som vekker den: dokumenter, filer eller begge, ved <strong>Hver lagring</strong> eller bare ved <strong>En publisering</strong>.",
         "Sett <strong>Stillevindu</strong>: hvor lenge agenten venter etter den første lagringen, slik at en rekke redigeringer blir én gjennomgang.",

@@ -92,7 +92,7 @@
       "Kun Nessie ilmoittaa <strong>Tietokone yhdistetty</strong>, valitse <strong>Jatka</strong> ja päätä, ketkä muut voivat käyttää sitä."
     ],
     "after": [
-      "Tällä tavalla yhdistetty tietokone toimii vain, kun Nessie Desktop on käynnissä. Kun suljet ja avaat sovelluksen uudelleen, avaa tietokone kohdasta <strong>Tietokoneet</strong>, valitse <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong> ja sitten <strong>Käynnistä tietokone</strong>.",
+      "Tällä tavalla yhdistetty tietokone toimii vain, kun Nessie Desktop on käynnissä. Kun avaat sovelluksen uudelleen, se yhdistyy itsestään, ellet ole pysäyttänyt sitä. Jos tietokone näkyy vielä offline-tilassa, versiosi voi olla vanhempi: avaa tietokone kohdassa <strong>Tietokoneet</strong>, valitse <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong> ja sitten <strong>Käynnistä tietokone</strong>.",
       "Jos haluat tietokoneen pysyvän käytettävissä tai sallia ohjelmat ja lisää kansioita, asenna <setup>Nessie Computer</setup> ja yhdistä se sen sijaan."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Pidä se ajan tasalla",
     "text": [
       "Nessie-muutokset tulevat sovellukseen samalla tavalla kuin selaimeen: kun sovellus latautuu uudelleen.",
-      "Sovelluksella on myös omat versionsa. Kun se löytää uudemman, se kysyy <strong>Päivitetäänkö Nessie?</strong> Valitse <strong>Päivitä nyt</strong>, <strong>Muistuta huomenna</strong> tai <strong>Ohita tämä versio</strong>. Päivitys käynnistää sovelluksen uudelleen.",
-      "Voit myös ladata uusimman version <download>lataussivulta</download> ja asentaa sen vanhan päälle. MSI-tiedostolla asennettu sovellus ei päivity itsestään."
+      "Sovelluksella on myös omat versionsa, eikä se asenna niitä vielä itse. Lataa uusin versio <download>lataussivulta</download> ja asenna se vanhan päälle. Yhdistetty tietokone pysyy yhdistettynä.",
+      "Jos ikkuna kysyy <strong>Päivitetäänkö Nessie?</strong>, valitse <strong>Päivitä nyt</strong>, <strong>Muistuta huomenna</strong> tai <strong>Ohita tämä versio</strong>. Päivitys käynnistää sovelluksen uudelleen."
     ]
   },
   "deploy": {

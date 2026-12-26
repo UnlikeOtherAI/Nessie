@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Sign-ins and passwords",
     "items": [
-      "<strong>Sign in once.</strong> Open your conversation with yourself, press <strong>Browser</strong>, choose <strong>Team</strong> and sign in to the account the way you always do. Nessie asks you to confirm that the sign-in is shared with the whole team. From then on, agents with browser access work in that account.",
+      "<strong>Sign in once.</strong> Open your conversation with yourself, press <strong>Browser</strong>, choose <strong>Team</strong> and sign in to the account the way you always do. Nessie asks you to confirm that the sign-in is shared with the whole team. From then on, agents with browser access work in that account. Sign-ins from your own browser are not copied across.",
       "<strong>Personal stays personal.</strong> Choose <strong>Personal</strong> for your own accounts. They are used only in your private conversations with your own agents.",
       "<strong>Passwords stay with people.</strong> When a page needs a password or a code, the agent asks you for it with a card in the conversation. What you type goes straight into the field on that page; the agent never sees it, and it is not kept in the conversation."
     ]

@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev i mobilappene",
-    "intro": "I telefonappene åpner du <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpnes på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Feilende CI</strong>, <strong>DeepTest</strong> og <strong>Modellpreferanser</strong>, deretter oppgaver som trenger deg og oppgaver under arbeid). Du kan dra ned på en hvilken som helst skjerm for å lese den på nytt.",
+    "intro": "iPhone-, iPad- og Android-appene er ikke ute ennå: bare personer som har fått en testversjon, har dem. I dem åpner du <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpnes på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Feilende CI</strong>, <strong>DeepTest</strong> og <strong>Modellpreferanser</strong>, deretter saker som trenger deg og saker som pågår), og du kan dra ned på en hvilken som helst skjerm for å lese den igjen.",
     "items": [
       "<strong>Arbeid</strong>: bytt mellom <strong>Pågår</strong> og <strong>Ferdig</strong>, og åpne en sak.",
       "En sak: les stadiet, kodeøktene og <strong>Hva som har skjedd</strong>, og velg plattform eller maskin under <strong>Hvor den kjører</strong>. Når en økt venter på deg, trykker du på <strong>Svar i T3 Code</strong>.",

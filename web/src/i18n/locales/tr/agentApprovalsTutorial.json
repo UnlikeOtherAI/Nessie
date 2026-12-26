@@ -24,7 +24,7 @@
     "steps": [
       "Ajanın sayfasının üstünde <strong>Sohbeti aç</strong>’a basın. Şunu gönderin ve [sizin adresiniz] yazan yere kendi adresinizi yazın: “[sizin adresiniz] adresine Catering siparişiniz konulu bir e-posta yaz. Cuma günü saat 12:00’de 20 öğle yemeğini teslim edeceğimizi yaz ve kafe adına imzala.”",
       "<strong>Gönderilecek e-posta</strong> başlıklı kartı bekleyin. Kime gideceğini, konuyu ve iletiyi okuyun. Henüz hiçbir şey gönderilmedi.",
-      "<strong>E-postayı gönder</strong>’e basın. Kart kapanır, Menu writer çalışmasına devam eder ve e-posta adresinize gider."
+      "<strong>E-postayı gönder</strong>’e basın. Kart <strong>İşlem onaylandı</strong> olarak değişir, Menu writer çalışmaya devam eder ve e-posta adresinize gönderilir."
     ],
     "after": [
       "Yanıtlanmayan bir kart 30 dakika sonra geçerliliğini yitirir ve hiçbir şey gönderilmez."
@@ -34,13 +34,13 @@
     "title": "3. Birini reddedin",
     "steps": [
       "Aynı sohbette şunu gönderin: “Aynı adrese, bundan sonra teslimatın ücretsiz olduğunu bildiren bir e-posta yaz.” Yeni bir <strong>Gönderilecek e-posta</strong> kartı görünür.",
-      "<strong>İptal</strong>’e basın. Kart kapanır ve e-posta gönderilmez. Farklı bir ileti istiyorsanız, Menu writer’a neyi değiştirmesi gerektiğini söyleyin."
+      "<strong>İptal</strong>’e basın. Kart <strong>Reddedildi</strong> olarak değişir ve e-posta gönderilmez. Farklı bir ileti almak için Menu writer’a neyi değiştirmesi gerektiğini söyleyin."
     ]
   },
   "history": {
     "title": "4. Kararlarınızı bulun",
     "text": [
-      "Yanıtladıktan sonra kart sohbette kalmaz. Denetim günlüğü kaydı tutar."
+      "Kart sohbette kalır ve neye karar verildiğini gösterir. Webde ayrıca kararı kimin ve ne zaman verdiğini de gösterir. Denetim günlüğü tam kaydı tutar."
     ],
     "steps": [
       "<strong>Yönetici</strong>’yi, ardından <strong>Güvenlik</strong>’i ve <strong>Denetim günlüğü</strong>’nü açın. Bunun için kuruluş sahibi veya yöneticisi olmanız gerekir.",

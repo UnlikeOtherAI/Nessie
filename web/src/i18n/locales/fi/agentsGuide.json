@@ -72,7 +72,7 @@
       "<strong>Anna sille rooli Clients-kanavalla</strong> — kanavalla roolilla se lukee kanavaa, ja roolilla, joka luonnostelee tai vastaa, se vastaa siellä asiakkaille. Kanavan manageri antaa roolin. Kun rivi sanoo, että rooli pitää uusia, avaa kanava ja uusi se.",
       "<strong>Anna sen tehdä tutkimusta</strong> — antaa sen tutkia yrityksiä ja markkinoita. Organisaation omistaja tai ylläpitäjä sallii sen tutkimuspalvelun sivulla. Jos tutkimus ei ole päällä tiimille, rivi sanoo, että se pitää ensin ottaa käyttöön.",
       "<strong>Yhdistä tiimisi asiakastietueet</strong> — tiimi valitsee, missä sen asiakastietueita säilytetään. Näkyy, kunnes valinta on tehty.",
-      "<strong>Anna tämän agentin lukea asiakastietueita</strong> — kytkee päälle työkalun, joka lukee asiakastietueita. Organisaation omistaja tai ylläpitäjä tekee sen; rivi avaa kytkimen agentin Käyttöoikeuksissa."
+      "<strong>Anna tämän agentin lukea asiakastietueita</strong> — kytkee päälle työkalun, joka lukee asiakastietueita. Organisaation omistaja tai ylläpitäjä tekee sen; rivi avaa kytkimen agentin kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>."
     ],
     "rowsAfter": "Rivi, jota et voi tehdä itse, kertoo, kuka voi, eikä siinä ole linkkiä. Kun kaikki rivit on tehty, lista korvautuu yhdellä rivillä: <strong>Valmis.</strong> <strong>Avaa sen projektikeskustelu antaaksesi sille töitä.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Ohjeet</strong>, välilehdellä <strong>Tietoja</strong>, ovat paikka, josta jokainen ajo alkaa. Kerro, mihin agentti on tarkoitettu, miten sen pitää työskennellä ja milloin sen pitää kysyä. Ne tallennetaan agentin <code>AGENTS.md</code>-dokumenttina. Keskustelussa opitut mieltymykset tallentuvat muistiin. Voit muuttaa agentin pysyviä ohjeita täällä.",
       "Ohjeet saavat olla niin pitkät kuin työ vaatii: agentti lukee ne aina kokonaan. Kun ne ovat pitkät, <strong>Tietoja</strong> kertoo siitä, koska lyhyemmät ohjeet jättävät enemmän tilaa itse työlle.",
-      "Ohjeiden alla oleva <strong>Lisää asetuksia</strong> sisältää kohdan <strong>Ääni ja tapa</strong>: kohdassa <strong>Miten agentti puhuu sinulle</strong> valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa. Sen työtapa tallennetaan tiedostoon <code>personality.md</code>. Puheluissa käytettävä ääni asetetaan kohdassa <strong>Malli</strong>.",
+      "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: kohdassa <strong>Miten agentti puhuu sinulle</strong> valitset tyylin, kuten <strong>Lyhyt ja suora</strong>, ja muokkaat sitten sanamuotoa. Sen työtapa tallentuu tiedostoon <code>personality.md</code>. Puheluissa käytettävä ääni asetetaan kohdassa <strong>Malli</strong> → <strong>Lisää asetuksia</strong>.",
       "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
       "Jos <strong>Tietoja</strong> näyttää <strong>Palauta vaaditut ohjeet</strong>, joku arkistoi agentin tarvitseman tiedoston. Agenttia hallinnoiva henkilö voi valita <strong>Palauta vaadittu tiedosto</strong> ja palauttaa sen tallennetuineen historiansa kanssa.",
       "Jos <strong>Tietoja</strong>-välilehdellä näkyy uudempi luonnos, tarkista se valitsemalla <strong>Avaa luonnos</strong>. Valitse <strong>Käytä luonnosta v…</strong> tai <strong>Säilytä nykyinen versio</strong> ja vahvista valinta. Molemmat versiot säilyvät historiassa. Version valitseminen edellyttää, että voit muokata agenttia ja lukea tiedoston kaikkia versioita.",
@@ -246,7 +246,7 @@
       "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
       "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso maksaa enemmän samasta työstä. Taso, jota et saa valita, on harmaana ja kertoo syyn; katso <levelAccess>Kuka voi valita tason</levelAccess>.",
       "Kohdassa <strong>Ajattelu</strong> pidä <strong>Vakio</strong>, tai valitse <strong>Nopea</strong> nopeampiin vastauksiin tai <strong>Perusteellinen</strong> huolellisempiin; katso <thinking>Ajattelu</thinking>.",
-      "Avaa <strong>Lisää asetuksia</strong>, jos haluat asettaa <strong>Työskentelykonteksti</strong> ja puhelun <strong>Ääni</strong>. Omassa mallissa se näyttää myös <strong>Ajattelu</strong>-kohdan, joka määrittää, kuinka paljon malli pohtii."
+      "Avaa <strong>Lisää asetuksia</strong>, jos haluat asettaa <strong>Työskentelykonteksti</strong> ja puhelun <strong>Ääni</strong>. Omalla mallillasi näkyy myös <strong>Päättelyn taso</strong>, joka asettaa, kuinka paljon malli miettii."
     ],
     "notes": [
       "Valitset tason, et koskaan mallia nimeltä. Nessieä ylläpitävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
@@ -270,7 +270,7 @@
         "Nessieä ylläpitävät ihmiset päättävät, mitä Vakio ja Perusteellinen tarkoittavat kullakin tasolla. Valintasi säilyttää merkityksensä, kun siirrät agentin toiselle tasolle.",
         "Jos taso lakkaa tarjoamasta agentin valintaa, agentti käyttää Vakiota, ja sen mallikenttä kertoo sen.",
         "Nopea tai Perusteellinen näkyy tason vieressä agentin <strong>Tietoja</strong>-välilehdellä ja kanavan agenttipaneelissa, esimerkiksi <strong>Korkea · Perusteellinen ajattelu</strong>. Vakio ei lisää mitään.",
-        "Omassa mallissa tason <strong>Ajattelu</strong>-valinnat korvataan: <strong>Lisää asetuksia</strong> näyttää <strong>Ajattelu</strong>-kohdan palveluntarjoajan omalla asteikolla, <strong>Pois</strong>-asetuksesta <strong>Ultra</strong>-asetukseen."
+        "Omalla mallillasi tason <strong>Ajattelu</strong>-valinnat korvataan: <strong>Lisää asetuksia</strong> näyttää <strong>Päättelyn tason</strong> palveluntarjoajan omalla asteikolla, alkaen valinnasta <strong>Pois</strong> ja päättyen valintaan <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agentit puhelinsovelluksissa",
     "text": [
-      "iPhone-, iPad- ja Android-sovelluksissa on omat näkymät agenteille. Avaa <strong>Ylläpito</strong> alapalkista tai kohdasta <strong>Lisää</strong> ja valitse sitten <strong>Agentit</strong>."
+      "iPhone-, iPad- ja Android-sovellukset eivät ole vielä julkaistu: niitä on vain ihmisillä, jotka ovat saaneet testiversion. Niissä on omat agenttinäkymänsä. Avaa <strong>Ylläpito</strong> alapalkista tai kohdan <strong>Lisää</strong> alta ja valitse sitten <strong>Agentit</strong>."
     ],
     "items": [
       "Käytä valintoja <strong>Minun</strong>, <strong>Jaetut</strong> ja <strong>Sisäänrakennetut</strong>, ja lisää uusi valitsemalla <strong>Uusi agentti</strong>. <strong>Agent Store</strong> on <strong>Agentit</strong>-välilehden vieressä.",

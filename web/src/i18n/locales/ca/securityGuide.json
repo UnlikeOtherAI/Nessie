@@ -100,7 +100,7 @@
       "Obre <strong>Seguretat</strong> → <strong>Nessie MCP</strong>.",
       "Llegeix <strong>Programes amb la teva sessió</strong>: cada programa, si és <strong>Activa</strong>, <strong>Caducada</strong> o <strong>Revocada</strong>, i quan caduca.",
       "Prem un programa per veure què pot fer, a quins equips i bústies pot accedir i quan es va usar per última vegada.",
-      "Per acabar el seu accés, prem <strong>Revoca</strong>."
+      "Per acabar el seu accés, prem <strong>Revoca</strong> i confirma."
     ],
     "after": [
       "L’accés dura fins a la data que es mostra, o fins que es revoca o passen 90 dies sense usar-lo.",

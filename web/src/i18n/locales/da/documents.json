@@ -77,7 +77,7 @@
       "steps": [
         "Åbn Dokumenter, og vælg <strong>Ny</strong> → <strong>Område…</strong>, eller tryk på <strong>+</strong> ved siden af <strong>Områder</strong> i træet.",
         "Giv det et <strong>Navn</strong>.",
-        "Vælg dets <strong>Synlighed</strong>. <strong>Organisation</strong> åbner det for alle i teamet, og <strong>Projekt</strong> for alle i ét projekt. <strong>Privat</strong>, <strong>Team</strong> og <strong>Kanal</strong>-områder er kun åbne for de personer og agenter, du tilføjer.",
+        "Vælg dens <strong>Synlighed</strong>. <strong>Organisation</strong> åbner den for alle i teamet, og <strong>Projekt</strong> for alle i ét projekt. <strong>Privat</strong> og <strong>Kanal</strong>-områder er kun åbne for dig og de personer og agenter, du tilføjer. Et <strong>Team</strong>-område åbner også for agenter, der arbejder i teamets kanaler.",
         "Sæt flueben ved de <strong>Agenter</strong>, der skal kunne læse og skrive i det.",
         "Tryk på <strong>Opret område</strong>."
       ]
@@ -533,7 +533,7 @@
         "En agent kan gennemgå et projekts dokumenter, hver gang nogen gemmer dem — tjekke en kontrakt, opdatere et resumé eller fortælle en kanal, hvad der ændrede sig."
       ],
       "steps": [
-        "I et projekts Docs, eller i et område alle i organisationen kan se, højreklik på en mappe, et dokument eller en fil, og vælg <strong>Fortæl en agent, når dette ændrer sig…</strong>.",
+        "Under et projekts Dokumenter, eller i et område alle i teamet kan se, højreklikker du på en mappe, et dokument eller en fil og vælger <strong>Fortæl en agent, når dette ændrer sig…</strong>.",
         "Vælg agenten og den kanal, den rapporterer i.",
         "Vælg, hvad der vækker den: dokumenter, filer eller begge dele, ved <strong>Hver gemning</strong> eller kun ved <strong>En publicering</strong>.",
         "Sæt <strong>Stille vindue</strong>: hvor længe agenten venter efter den første gemning, så en række redigeringer bliver til én gennemgang.",

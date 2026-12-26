@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Roghnaigh <strong>Tionscadal nua</strong>. Osclaíonn fuinneog an tionscadail nua ar <strong>Cá bhfuil an cód?</strong>",
-      "Fan <strong>Freastalaí Git eile</strong> roghnaithe. Oibríonn sé le haon stór is féidir leat a bhaint amach le seoladh agus comhartha, lena n-áirítear stórais ar GitHub agus GitLab. Deir na roghanna GitHub agus GitLab nach bhfuil cuntas nasctha.",
+      "Roghnaigh cá bhfuil an stór: <strong>GitHub</strong>, <strong>GitLab</strong> nó <strong>Freastalaí Git eile</strong>. Léitear an trí cinn ar an mbealach céanna: seoladh agus tóicean.",
       "Cuir isteach an <strong>Seoladh an stóir</strong> (an seoladh a chlónálfá ó), <strong>Comhartha rochtana léite amháin</strong> a ligeann duit an stór sin amháin a léamh, agus an <strong>Brainse</strong>. Roghnaigh <strong>Lean ar aghaidh</strong>.",
       "Marcáil an ráiteas go bhfuil an stór ag d’eagraíocht, nó go bhfuil cead scríofa aici ó úinéir an stóir chun é a thástáil. Taifeadtar d’ainm fíoraithe agus an dáta leis. Roghnaigh <strong>Lean ar aghaidh</strong>.",
       "Tabhair <strong>Ainm an tionscadail</strong> don tionscadal, cuir leis na <strong>Daoine a fhéadfaidh é a oscailt</strong> agus roghnaigh <strong>Cruthaigh tionscadal</strong>.",
       "Roghnaigh <strong>Oscail an tionscadal</strong>."
     ],
     "after": [
-      "Déanann cruthú an tionscadail iarracht a chéad athbhreithniú a thosú freisin. Mura deir an tionscadal fós <strong>Níor athbhreithníodh fós</strong>, roghnaigh <strong>Tosaigh athbhreithniú</strong>."
+      "Cruthaíonn an tionscadal a chéad athbhreithniú freisin. Mura ndeir an céim dheireanach nach raibh an t-athbhreithniú in ann tosú, oscail an tionscadal agus roghnaigh <strong>Tosaigh athbhreithniú</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Léigh na torthaí",
     "steps": [
       "Oscail an tionscadal agus roghnaigh <strong>Torthaí</strong>. Tá tromchúisí, an toradh, cé chomh cinnte is atá DeepTest agus a ticéad ag gach líne.",
-      "Roghnaigh toradh. Tosaíonn an leathanach leis an rud atá mícheart, ansin <strong>Cá</strong>, <strong>Fuarthas</strong> agus <strong>Riail briste</strong>.",
+      "Roghnaigh fionnachtain. Tosaíonn an leathanach leis an méid atá mícheart, ansin <strong>Cá</strong>, <strong>Socraigh faoi</strong>, <strong>Aimsíodh</strong> agus <strong>Riail briste</strong>.",
       "Léigh <strong>Cad a fuair DeepTest</strong> agus <strong>Fianaise</strong>, an cód a bhfuil an toradh bunaithe air. Insíonn sé an mheaitseálann an cód an tiomantas athbhreithnithe nó nach bhféadfaí é a chur i gcomparáid leis.",
       "Léigh <strong>Cén fáth a bhfuil sé tábhachtach</strong> agus <strong>Conas é a shocrú</strong>.",
       "Seiceáil <strong>Dara tuairim</strong>. Ní sheoltar torthaí faoi Ard chuig dara athbhreithnitheoir."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Criticiúil",
-        "meaning": "Is féidir le duine ar bith é a úsáid anois chun teacht ar shonraí nó ar airgead."
+        "meaning": "Is féidir le duine ar bith é a úsáid anois chun sonraí nó airgead a bhaint amach. Socraigh laistigh de 48 uair an chloig."
       },
       {
         "term": "Ard",
-        "meaning": "Laige thromchúiseach a theastaíonn rochtain nó scil áirithe chun í a úsáid."
+        "meaning": "Lag tromchúiseach a thógann roinnt rochtana nó scile le húsáid. Socraigh laistigh de 7 lá."
       },
       {
         "term": "Meán",
-        "meaning": "Dochar teoranta, nó deacair teacht air."
+        "meaning": "Damáiste teoranta, nó deacair teacht air. Socraigh laistigh de 30 lá."
       },
       {
         "term": "Íseal",
-        "meaning": "Laghdaíonn sé cosaint gan bealach isteach a oscailt."
+        "meaning": "Lagaíonn sé cosaint gan doras isteach a oscailt. Socraigh laistigh den ráithe seo chugainn."
       },
       {
         "term": "Deimhnithe",
@@ -110,7 +110,7 @@
       "Ina dhiaidh sin, roghnaigh <strong>Oscail ticéad</strong> ar an toradh céanna chun filleadh air."
     ],
     "after": [
-      "Taispeánann colún an tickéid <strong>Le déanamh</strong>, <strong>Ar siúl</strong> nó <strong>Socraithe, gan athseiceáil</strong>."
+      "Go dtí sin taispeánann colún an ticéid <strong>Gan ticéad fós</strong>, agus ina dhiaidh sin <strong>Le déanamh</strong>, <strong>Ar siúl</strong> nó <strong>Socraithe, gan athseiceáil</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Teastaíonn uait",
-        "meaning": "Stop an t-athbhreithniú agus teastaíonn rud éigin uait, mar shampla rochtain nua ar an stór."
+        "meaning": "Stop an athbhreithniú sula raibh sé críochnaithe, nó chuir duine ar sos é i DeepTest. Ní leanann sé ar aghaidh leis féin. Roghnaigh Athbhreithniú arís chun ceann nua a rith."
       },
       {
         "term": "Stoptha",

@@ -15,7 +15,7 @@
     "title": "Før du begynder",
     "items": [
       "Du skal være medlem af samtalen, og den skal have mindst én anden person. En note til dig selv har ingen opkaldsknap.",
-      "I en samtale med en agent hedder knappen <strong>Ring til din assistent</strong>, som er et stemmeopkald med agenten. Se <voice>stemmeopkald</voice>.",
+      "I en samtale med en agent starter knappen et stemmeopkald med den agent. I din samtale med Personlig assistent står der <strong>Ring til din assistent</strong>; med enhver anden agent står der <strong>Stemmeopkald</strong>. Se <voice>stemmeopkald</voice>.",
       "Dit team skal have en opkaldstjeneste, og nogle tjenester kræver, at din konto er forbundet. Se afsnittene nedenfor."
     ]
   },

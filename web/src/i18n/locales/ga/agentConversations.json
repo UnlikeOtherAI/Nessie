@@ -12,7 +12,7 @@
       "I roghchlár na teachtaireachta, cóipeáil a nasc chun í a oscailt sa bhfoireann cheart agus sa chomhrá ceart, nó marcáil mar neamhléite duit féin í.",
       "Oscail an <strong>Bosca isteach</strong> ag barr <strong>Cainéil</strong> chun neamhléite a fheiceáil de réir tionscadail, <strong>Díreach</strong> agus <strong>Comhroinnte</strong>. Tapáil teachtaireacht chun í a oscailt sa chomhrá. Ní chomhairtear ach cainéil a bhfuil tú iontu. Gach uair a théann tú isteach i gcainéal, tosaíonn an líon ag náid.",
       "Faoi <strong>Cainéil</strong>, taispeánann gach rannán fillte líon iomlán na míreanna neamhléite atá ann.",
-      "Sna haipeanna fóin, oscail <strong>Cainéil</strong> agus tapáil an <strong>+</strong> snámhach os cionn na gcluaisíní bunaidh. Roghnaigh <strong>Teachtaireacht</strong> nó <strong>Cainéal</strong>. Taispeántar <strong>Tionscadal</strong>, <strong>Gníomhaire</strong> agus <strong>Ticéad</strong> má tá cead agat iad a chruthú.",
+      "Sna haipeanna fóin, oscail <strong>Cainéil</strong> agus tapáil an <strong>+</strong> snámhach os cionn na gcluaisíní íochtair. Roghnaigh <strong>Teachtaireacht</strong> nó <strong>Cainéal</strong>. Taispeántar <strong>Tionscadal</strong>, <strong>Suíomh gréasáin</strong>, <strong>Gníomhaire</strong> agus <strong>Ticéad</strong> más féidir leat iad a chruthú.",
       "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
       "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é. Iarr ar do chúntóir duine a aimsiú ar liosta reatha bhaill na foirne.",
       "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
@@ -20,7 +20,7 @@
       "Ar leathanach gníomhaire, <strong>Oscail comhrá</strong>.",
       "I gcainéal, clóscríobh <strong>@</strong> agus ainm an ghníomhaire.",
       "Chun glaoch a chur ar ghníomhaire, oscail a chomhrá san fhoireann roghnaithe agus brúigh an cnaipe glao. Chun an tras-scríbhinn a shábháil, ní mór cead a bheith agat teachtaireachtaí a sheoladh sa chomhrá sin.",
-      "I measc do roghanna pearsanta feicfidh tú na daoine, na gníomhairí agus na seomraí a bhfuil rochtain agat orthu san fhoireann roghnaithe.",
+      "<strong>Réaltaithe</strong> taispeánann na daoine, na gníomhairí agus na seomraí is féidir leat rochtain a fháil orthu sa fhoireann roghnaithe.",
       "I liosta na gcainéal, oscail an roghchlár in aice le hainm an tionscadail chun dul chuig na socruithe don tionscadal."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Oscail cainéal poiblí agus roghnaigh an rogha chun dul isteach ann. Aimsigh cainéal príobháideach leis an gcuardach agus iarr rochtain. Is féidir le ball ar bith den chainéal rochtain a thabhairt. Léiríonn an comhrá cé a d’iarr rochtain agus cé a thug í.",
+    "access": "Oscail cainéal poiblí agus roghnaigh Glac páirt. Le haghaidh cainéil chosanta, aimsigh é sa Chuardach agus roghnaigh Iarr rochtain. Is féidir le haon bhall den chainéal rochtain a dheonú. Taifeadann an comhrá cé a d'iarr agus cé a dheonaigh.",
     "title": "Gníomhairí i gcainéal",
     "items": [
       "Má tá cuma fholamh ar chainéal, oscail <strong>Teachtaireachtaí neamhléite</strong> sa chainéal chun comhráite le teachtaireachtaí neamhléite a aimsiú.",
@@ -98,7 +98,7 @@
       "Ní sheoltar ríomhphost a scríobhann sé ansin go dtí go gceadaíonn duine é.",
       "Ní úsáideann sé brabhsálaí na foirne as sin.",
       "Meabhrúchán aon uaire a shocraíonn sé ansin, tagann sé ar ais chuig an gcomhrá sin. Faigheann sceideal a athdhéantar a chomhrá féin, faoi <strong>Ar siúl</strong>.",
-      "I gcainéal príobháideach nó i gcomhrá grúpa, oibríonn an gníomhaire ar an mbealach céanna do cibé duine a iarrann air: úsáideann sé an méid is féidir leis an duine sin a léamh, lena n-áirítear an méid a scríobh daoine eile ann. Is eisceacht é taighde: ní thosaíonn sé ach ón méid a scríobh an duine atá ag iarraidh féin."
+      "I gcainéal cosanta nó i gcomhrá grúpa, oibríonn an gníomhaire mar an gcéanna do gach duine a iarrann: úsáideann sé an méid is féidir leis an duine sin a léamh, lena n-áirítear an méid a scríobh daoine eile ann. Is eisceacht é taighde: tosaíonn sé ach amháin ón méid a scríobh an duine a iarrann féin."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Tairgeann cuid de na cártaí níos mó ná freagra amháin. Tá <strong>Glac leis</strong>, <strong>Cuir in eagar</strong> agus <strong>Diúltaigh</strong> ar thairiscint Dearthóir na nGníomhairí, mar shampla.",
       "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
       "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
-      "I Nessie níl liosta ar leith de cheaduithe. Tá siad sa chomhrá as ar tháinig siad. Dúnann an cárta do ríomhphost ó sheoladh an ghníomhaire nuair a fhreagraíonn tú air, agus coinníonn an loga iniúchta an cinneadh. Is féidir le clár a nasc tú na cinn atá ag fanacht leat a liostú agus a chinneadh, má cheadaigh tú é; féach <connect>Nasc aip</connect>.",
+      "Sa Nessie níl liosta ar leith d'fhaomhadh. Tá siad sa chomhrá as ar tháinig siad. Nuair a fhreagraíonn tú, fanann an cárta agus deir sé cad a cinneadh. Ar an ngréasán, deir cárta ríomhphoist freisin cé a chinn agus cathain. Coimeádann an logchóras iniúchta an cinneadh freisin. Is féidir le clár ceangailte na cinn atá ag fanacht leat a liostú agus a chinneadh, más cheadaigh tú é; féach <connect>Ceangail aip</connect>.",
       "Freagair cárta ceadaithe nó ceada leis na rialtáin ar an gcárta féin. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta.",
       "Is féidir leat an leathanach nó an liosta tascanna a oscailt ón gcárta foilsithe fiú tar éis duit cinneadh a dhéanamh."
     ],

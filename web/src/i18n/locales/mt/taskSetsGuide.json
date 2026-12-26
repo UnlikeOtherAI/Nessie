@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Għal xiex huma x-xogħlijiet bil-gruppi",
     "text": [
-      "Xogħol bil-gruppi jaħdem lista oġġett wieħed kull darba: jirriċerka kull kumpanija f’spreadsheet, jew jagħmel sommarju ta’ kull rekord f’fajl. Mudell wieħed jagħmel l-istess xogħol għal kull oġġett, u Nessie żżomm kull riżultat.",
-      "Il-menu jsejjaħ il-funzjoni <strong>Xogħlijiet bil-gruppi</strong>. Il-paġni tagħha jsejħu kull wieħed sett ta’ kompiti. Huma l-istess ħaġa."
+      "Xogħol bil-gruppi jaħdem bil-lista oġġett wieħed kull darba: jirriċerka kull kumpanija f’spreadsheet, jew jagħmel sommarju ta’ kull rekord f’fajl. Mudell wieħed jagħmel l-istess xogħol għal kull oġġett u Nessie jżomm kull riżultat."
     ]
   },
   "where": {
     "title": "Fejn issibhom",
     "items": [
-      "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Xogħlijiet bil-gruppi</strong> → <strong>Sett ta’ kompiti ġdid</strong>.",
+      "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Xogħlijiet bil-gruppi</strong> → <strong>Xogħol bil-gruppi ġdid</strong>.",
       "F’Dokumenti, iftaħ fajl CSV, TSV, SQLite, JSON jew JSON Lines, imbagħad <strong>Aktar azzjonijiet tal-fajl</strong> → <strong>Ipproċessa b’Batch Job</strong>. Fuq workbook ta’ Excel mitlugħ, agħżel <strong>Ipproċessa ringieli</strong>.",
-      "Iftaħ sett ta’ kompiti fil-lista biex tara l-progress tiegħu u l-oġġetti tiegħu.",
+      "Iftaħ xogħol bil-gruppi fil-lista biex tara l-progress tiegħu u l-oġġetti tiegħu.",
       "L-apps tat-telefon u tat-tablet għandhom Xogħlijiet bil-gruppi taħt Awtomazzjonijiet ukoll."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Trid mudell biex jagħmel ix-xogħol: wieħed mill-mudelli tal-organizzazzjoni tiegħek, wieħed fuq il-pjan tal-mudelli tiegħek, jew mudell lokali fuq kompjuter konness ma’ Nessie. Ara <models>Mudelli lokali</models>.",
       "Għal fajl bħala input, ittellgħu l-ewwel f’<documents>Dokumenti</documents>.",
-      "Sett ta’ kompiti hu tiegħek. Jappartjeni lit-tim li għażilt, u int biss tista’ tarah u tmexxih."
+      "Xogħol bil-gruppi huwa tiegħek. Jappartjeni lit-tim li għażilt, u int biss tista’ tarah u tmexxih."
     ]
   },
   "create": {
-    "title": "Oħloq sett ta’ kompiti",
+    "title": "Oħloq xogħol bil-gruppi",
     "steps": [
-      "Agħżel <strong>Sett ta’ kompiti ġdid</strong>.",
+      "Agħżel <strong>Xogħol bil-gruppi ġdid</strong>.",
       "Agħtih <strong>Isem</strong> u <strong>Għan</strong>.",
       "Taħt <strong>Istruzzjonijiet komuni</strong>, għid x’għandu jsir b’kull oġġett, kif għandu jidher ir-riżultat u kif jiġi rrekordjat li ma nstab xejn.",
       "Agħżel il-processur, l-input, l-output u, jekk trid, aġent li jieħu over wara.",
-      "Agħżel <strong>Oħloq sett ta’ kompiti</strong>. Jinħażen bħala <strong>Abbozz</strong>; ebda ħaġa ma taħdem sakemm tibdih."
+      "Agħżel <strong>Oħloq xogħol bil-gruppi</strong>. Jinħażen bħala <strong>Abbozz</strong>; ma jaħdem xejn sakemm tibdih."
     ],
     "after": [
-      "Waqt li sett ta’ kompiti ma jkunx lest, iftaħ <strong>Editja s-sett ta’ kompiti</strong> fuq il-paġna tiegħu biex tbiddlu. Il-bidliet jinħażnu hekk kif tagħmilhom. Ma tistax teditja waqt li oġġett ikun qed jaħdem, u l-fajl tal-input jibqa’ fiss ladarba s-sett ikollu oġġetti."
+      "Waqt li xogħol bil-gruppi ma jkunx lest, iftaħ <strong>Editja x-xogħol bil-gruppi</strong> fuq il-paġna tiegħu biex tbiddlu. Il-bidliet jinħażnu hekk kif tagħmilhom. Ma tistax teditja waqt li oġġett ikun qed jaħdem, u l-fajl tal-input jibqa’ fiss ladarba x-xogħol ikollu oġġetti."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Ebda riċerka fuq il-web</strong>, jew <strong>It-tfittxija kif issettjata għall-processur</strong>. Mudell lokali jeħtieġ li t-tfittxija ta’ Ollama tkun issettjata fuq il-kompjuter tiegħu; mingħajrha, ix-xogħol jieqaf u jgħid dan."
       },
       {
-        "term": "Talbiet paralleli fost setts ta’ kompiti",
-        "meaning": "Kull sett ta’ kompiti jmexxi oġġett wieħed kull darba. Dan jillimita kemm setts ta’ kompiti jużaw l-istess processur fl-istess ħin. L-awtomatiku huwa 1."
+        "term": "Talbiet paralleli bejn xogħlijiet bil-gruppi",
+        "meaning": "Kull xogħol bil-gruppi jaħdem oġġett wieħed kull darba. Dan jillimita kemm xogħlijiet bil-gruppi jużaw l-istess processur fl-istess ħin. Il-valur default huwa 1."
       },
       {
         "term": "Tentattivi massimi għal kull oġġett",
-        "meaning": "Kemm drabi jerġa’ jiġi pprovat oġġett li jfalli qabel ma s-sett jieqaf. L-awtomatiku huwa 3 u l-massimu 10."
+        "meaning": "Kemm-il darba jiġi ppruvat oġġett li jfalli qabel ma x-xogħol jieqaf. Il-valur default huwa 3 u l-massimu huwa 10."
       }
     ]
   },
   "input": {
     "title": "Agħżel l-input",
     "text": [
-      "Agħżel fajl taħt <strong>Fajl tal-input</strong>, jew ħalli barra u żid l-oġġetti b’idek. Is-sett juża l-verżjoni li għażilt, anke jekk il-fajl jiġi editjat aktar tard."
+      "Agħżel fajl taħt <strong>Fajl tal-input</strong>, jew ħalli barra u żid l-oġġetti b’idek. Ix-xogħol juża l-verżjoni li għażilt, anke jekk il-fajl jinbidel aktar tard."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Żid oġġetti b’idek",
     "steps": [
-      "Oħloq is-sett ta’ kompiti mingħajr fajl tal-input.",
+      "Oħloq ix-xogħol bil-gruppi mingħajr fajl tal-input.",
       "Fuq il-paġna tiegħu, agħżel <strong>Żid oġġett</strong> waqt li jkun għadu abbozz.",
       "Ikteb l-<strong>Istruzzjonijiet tal-oġġett</strong>. Issettja <strong>Tip tal-input</strong> għal Test jew JSON u imla <strong>Data tal-input</strong> jekk l-oġġett għandu bżonnha.",
       "Jekk l-oġġett jibni fuq oħrajn ta’ qabel, agħżel dawk taħt <strong>Żid prerekwiżit</strong>. Ir-riżultati tagħhom jingħataw lil dan l-oġġett.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Agħżel fejn jmorru r-riżultati",
     "text": [
-      "Kull riżultat jinżamm fuq is-sett ta’ kompiti. <strong>Salva r-riżultati bħala</strong> jiddeċiedi jekk Nessie tikteb ukoll fajl."
+      "Kull riżultat jinżamm fuq ix-xogħol bil-gruppi. <strong>Salva r-riżultati bħala</strong> jiddeċiedi jekk Nessie jikteb ukoll fajl."
     ],
     "terms": [
       {
-        "term": "Riżultati f’dan is-sett ta’ kompiti",
+        "term": "Riżultati f’dan ix-xogħol bil-gruppi",
         "meaning": "Ebda fajl. Iftaħ kull oġġett biex taqra r-riżultat tiegħu."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Taħt <strong>Dak li jirċievi (fakultattiv)</strong>, agħżel <strong>Aġent li jirċievi</strong>.",
       "Agħżel il-<strong>Konverżazzjoni tal-aġent li jirċievi</strong> fejn għandu jkompli.",
-      "Ikteb l-<strong>Istruzzjonijiet tal-aġent li jirċievi</strong>. Meta s-sett jispiċċa, l-aġent jirċievi r-riżultati magħhom."
+      "Ikteb l-<strong>Istruzzjonijiet tal-aġent li jirċievi</strong>. Meta x-xogħol jispiċċa, l-aġent jirċievi r-riżultati flimkien magħhom."
     ],
     "after": [
-      "Il-paġna tas-sett turi l-kunsinna bħala <strong>Mhux mibgħut</strong>, <strong>Pendenti</strong>, <strong>Mibgħut</strong> jew <strong>Imblukkat</strong>. Jekk tkun imblukkata, iċċekkja l-konverżazzjoni u agħżel <strong>Erġa’ ibgħat</strong>. L-oġġetti li spiċċaw ma jerġgħux jitmexxew. Li tkun f’konverżazzjoni ma jagħtix waħdu lill-aġent il-permess li jaqsam data hemmhekk li l-oħrajn jistgħu ma jarawx."
+      "Il-paġna tax-xogħol turi l-kunsinna bħala <strong>Mhux mibgħut</strong>, <strong>Pendenti</strong>, <strong>Ġie kkonsenjat</strong> jew <strong>Imblukkat</strong>. Jekk ikun imblukkat, iċċekkja l-konversazzjoni u agħżel <strong>Erġa’ pprova l-kunsinna</strong>. L-oġġetti li spiċċaw ma jerġgħux jaħdmu. Li tkun f’konversazzjoni ma jagħtix waħdu lill-aġent id-dritt li jqassam hemm data li l-oħrajn ma jistgħux jaraw."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Agħżel <strong>Ibda l-ipproċessar</strong>. Fajl jiġi mportat l-ewwel, imbagħad l-oġġetti jaħdmu wieħed wieħed.",
       "Segwi l-għadd tal-oġġetti li spiċċaw. <strong>Iftaħ l-oġġett attwali</strong> juri dak li qed jaħdem issa, u <strong>Aġġorna</strong> taqra l-aħħar status.",
-      "Biex tieqaf għal ftit, agħżel <strong>Ipawża s-sett ta’ kompiti</strong>. L-oġġett attwali jieqaf, imbagħad is-sett jistenna. <strong>Kompli s-sett ta’ kompiti</strong> jkompli u jżomm ir-riżultati li spiċċaw.",
-      "Biex tieqaf għal dejjem, agħżel <strong>Ikkanċella s-sett ta’ kompiti</strong>. Sett ikkanċellat ma jistax jerġa’ jibda."
+      "Biex tieqaf għal ftit, agħżel <strong>Ipawża x-xogħol bil-gruppi</strong>. L-oġġett attwali jieqaf, imbagħad ix-xogħol jistenna. <strong>Erġa’ ibda x-xogħol bil-gruppi</strong> jkompli u jżomm ir-riżultati li spiċċaw.",
+      "Biex tieqaf għal dejjem, agħżel <strong>Ikkanċella x-xogħol bil-gruppi</strong>. Xogħol ikkanċellat ma jistax jerġa’ jibda."
     ],
     "after": [
       "Meta jispiċċa, <strong>Iftaħ l-output salvat</strong> tiftaħ il-fajl, u <strong>Iftaħ il-fajl tal-input</strong> u <strong>Iftaħ il-konverżazzjoni tal-aġent li jirċievi</strong> jieħdu lil dawk iż-żewġ naħat l-oħra."
@@ -147,16 +146,16 @@
     "steps": [
       "Iftaħ l-oġġett fit-tabella <strong>Oġġetti</strong>. Juri l-istatus, ir-raġuni, in-numru ta’ tentattivi, l-input u kull riżultat.",
       "Jekk falla jew qed jistenna prerekwiżit, agħżel <strong>Erġa’ pprova oġġett</strong> jew <strong>Aqbeż oġġett</strong>. Jista’ jiġi pprovat jew mqabbeż biss l-oġġett li jmiss li ma spiċċax.",
-      "Wara li taqbeż oġġett, is-sett jitpawża. Agħżel <strong>Kompli s-sett ta’ kompiti</strong>."
+      "Wara li tiskippja, ix-xogħol jiġi ppawżat. Agħżel <strong>Erġa’ ibda x-xogħol bil-gruppi</strong>."
     ],
     "after": [
       "Tista’ teditja l-istruzzjonijiet, l-input u l-prerekwiżiti ta’ oġġett li ma spiċċax. Oġġett li l-prerekwiżit tiegħu ġie mqabbeż jibqa’ imblukkat sakemm tbiddel il-prerekwiżiti tiegħu."
     ]
   },
   "attention": {
-    "title": "Meta sett jeħtieġ attenzjoni",
+    "title": "Meta xogħol bil-gruppi jeħtieġ attenzjoni",
     "text": [
-      "Il-paġna tas-sett turi r-raġuni. Sewwiha, imbagħad kompli s-sett jew erġa’ pprova l-oġġett."
+      "Il-paġna tax-xogħol turi r-raġuni. Ikkoreġiha, imbagħad erġa’ ibda x-xogħol jew erġa’ pprova l-oġġett."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "L-input jew l-output mhumiex disponibbli jew inbdlu",
-        "meaning": "Erġa’ tagħti lura l-aċċess tiegħek jew il-fajl. Jekk il-fajl innifsu nbidel, oħloq sett ġdid mill-verżjoni li trid. Jekk il-folder tal-output ma jeżistix aktar, agħżel ieħor."
+        "meaning": "Erġa’ tikseb l-aċċess tiegħek jew il-fajl. Jekk il-fajl innifsu nbidel, oħloq xogħol ġdid mill-verżjoni li trid. Jekk il-folder tal-output ma jibqax hemm, agħżel ieħor."
       },
       {
         "term": "Ma setgħetx tintlaħaq dak li jirċievi",
@@ -204,7 +203,7 @@
         "meaning": "Erġa’ tagħti lura l-aċċess tiegħek għall-organizzazzjoni u għall-input, imbagħad erġa’ pprova."
       },
       {
-        "term": "Itlob lil amministratur jirrevedi dan is-sett",
+        "term": "Itlob lil amministratur jirrevedi dan ix-xogħol",
         "meaning": "Ma setgħax jiġi vverifikat rekord jew permess. Amministratur tal-organizzazzjoni jeħtieġ iħares lejh."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "X’ifissru l-kliem",
     "terms": [
       {
-        "term": "Status tas-sett",
+        "term": "Status tax-xogħol",
         "meaning": "<strong>Abbozz</strong>, <strong>Qed jiġi mportat</strong>, <strong>Lest</strong>, <strong>Qed jiġi pproċessat</strong>, <strong>Qed jistenna</strong> (għal kapaċità jew kompjuter), <strong>Ipawżat</strong>, <strong>Jeħtieġ attenzjoni</strong>, <strong>Spiċċa</strong> jew <strong>Ikkanċellat</strong>."
       },
       {

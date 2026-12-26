@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Czego dotyczą zasady kraju",
     "text": [
-      "Kraj wystawcy wynika z podmiotu gospodarczego. Nessie ma zasady fakturowania dla 27 krajów UE i Wielkiej Brytanii. Daty wystawienia i dostawy dokumentu muszą przypadać w 2026 lub 2027 roku albo w 2026, jeśli używasz jednego z dwóch starszych zestawów zasad dla Wielkiej Brytanii lub Czech oznaczonych 2026. Gdy wybierzesz kraj, karta w <strong>Podatki i zasady</strong> pokazuje jego walutę, standardowe i obniżone stawki VAT, format numeru VAT, rejestr firm, czas przechowywania dokumentów oraz stan elektronicznego fakturowania w 2026 roku."
+      "Kraj wystawienia podąża za podmiotem firmy. Nessie ma zasady fakturowania dla 27 krajów UE i Wielkiej Brytanii. Każdy wybór pod <strong>Zasady dokumentów</strong> pokazuje daty, które obejmuje. Daty wystawienia i dostawy faktury muszą się w nich mieścić: 2026 i 2027 dla zasad UE i UK, a tylko 2026 dla dwóch starszych zestawów zasad UK i Czech. Gdy wybierzesz kraj, karta w <strong>Podatki i zasady</strong> pokazuje jego walutę, standardowe i obniżone stawki VAT, format numeru VAT, rejestr firm, jak długo trzeba przechowywać dokumenty i czy wymaga faktur elektronicznych.",
+      "Jeśli twoja firma nadal używa starszego zestawu zasad UK lub Czech, zmień go, zanim wystawisz fakturę za 2027. Administrator finansów otwiera <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Wystawca i numeracja</strong> › <strong>Podatki i zasady</strong>, wybiera nowsze zasady pod <strong>Zasady dokumentów</strong> i wybiera <strong>Zapisz dane wystawcy</strong>. Najpierw przygotuj wszystkie noty kredytowe dla faktur wystawionych według starszych zasad. Nota kredytowa wymaga zasad, według których wystawiono jej fakturę, a te zasady nie obejmują noty kredytowej z datą po 31 grudnia 2026."
     ],
     "items": [
-      "Zasady obejmują faktury ze stawką standardową, obniżoną, zerową i zwolnione, faktury od firmy niezarejestrowanej jako podatnik VAT, odwrotne obciążenie między firmami z UE, eksport poza zakresem VAT oraz lokalne przeliczenie VAT na fakturze w walucie obcej.",
+      "Zasady UE i UK obejmują faktury ze stawką standardową, obniżoną i zerową, faktury od firmy niezarejestrowanej jako podatnik VAT, odwrotne obciążenie między firmami z UE, eksport poza zakresem VAT oraz lokalne przeliczenie VAT na fakturze w walucie obcej. Starsze zasady UK i Czech obejmują tylko faktury krajowe ze stawką standardową albo od firmy niezarejestrowanej jako podatnik VAT. Dostawy zwolnione nie są objęte.",
       "Opcje oznaczone <strong>(unsupported)</strong>, na przykład kasowa metoda rozliczania, ryczałt, procedury marży, grupy VAT, samofakturowanie i Irlandia Północna, nie mogą być użyte do wystawienia dokumentu.",
       "Wielka Brytania: faktura ze standardową stawką VAT wymaga też datowanej polityki momentu powstania obowiązku podatkowego z dowodem. Ta strona pokazuje, czy jest zapisana, i nie może jej dodać. Bez niej nie wystawisz faktury ze standardową stawką dla Wielkiej Brytanii.",
       "Czechy: osoby odpowiedzialne za transakcję i za zapis księgowy składają każda oświadczenie, zanim dokument będzie można wystawić.",
-      "Tam, gdzie kraj wymaga ustrukturyzowanych faktur elektronicznych, karta to mówi. Sprawdź to, zanim polegniesz na PDF w tym kraju."
+      "Tam, gdzie kraj wymaga ustrukturyzowanych faktur elektronicznych, karta to mówi, a Nessie nie może przygotować faktury jako PDF. Dla faktur krajowych od firm zarejestrowanych jako podatnicy VAT stosuje to do Niemiec i Słowacji od 1 stycznia 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Otwórz wystawioną notę kredytową z <strong>Finanse</strong> › <strong>Noty kredytowe</strong>. Wybierz <strong>Przypisz do faktury</strong>, aby wykorzystać kredyt, albo <strong>Zarejestruj zaobserwowany zwrot</strong> dla pieniędzy, które już oddałeś."
     ],
     "after": [
-      "Wystawienie noty kredytowej, jej zastosowanie i zwrot pieniędzy to osobne kroki. Kredyt, który nie został przypisany, nie płaci faktury, a zapis zwrotu nie wysyła żadnych pieniędzy."
+      "Jeśli Nessie odrzuci datę noty kredytowej, przeczytaj powyższą sekcję o zasadach krajowych. Wystawienie noty kredytowej, jej zastosowanie i zwrot pieniędzy to osobne kroki. Kredyt, którego nie przydzielono, nie opłaca faktury, a zapis zwrotu nie wysyła żadnych pieniędzy."
     ]
   },
   "payments": {

@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Kassaflöde</strong> visar inbetalningar, utbetalningar och nettorörelse i varje ursprunglig valuta. Överföringar syns bland källposterna men ingår inte i kassaflödessummorna. Rättelser räknas på rättelsens datum.",
-      "Omräknade summor använder kursen som sparats för varje posts bokföringsdatum och anger hur många poster som lämnats utanför. Knappen <strong>Inställningar</strong> bredvid meddelandet öppnar <strong>Ekonomiinställningar</strong> › <strong>Rapportering</strong>, där du kan lägga till de saknade kurserna."
+      "Omräknade summor använder kursen som sparats för varje posts bokföringsdatum och anger hur många poster som lämnats utanför. Välj <strong>Ekonomiinställningar › Rapportering</strong> bredvid det meddelandet för att lägga till de saknade kurserna. I apparna för iOS och Android väljer du meddelandet självt."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Avsluta kontrollerna: <strong>Kvitton som väntar på registrering</strong>, <strong>Omatchade banklinjer</strong> och <strong>Obokförda källposter t.o.m. månadsslutet</strong>. Välj en rad för att öppna det som återstår.",
       "Välj <strong>Periodavslut</strong> om du vill låsa månaden i huvudboken.",
       "För att ta med ett inlämningskvitto eller annat bevis bifogar du det till ett ärende i det här teamet, väljer <strong>Länka underlag för inlämning från ett ärende</strong> och väljer filen.",
-      "Om ett landsval visas under <strong>Paket för</strong> väljer du ett land eller <strong>Intern granskning</strong>. Landspaketen omfattar månader under 2026.",
+      "Om ett lands val visas under <strong>Paketera för</strong> väljer du ett land eller <strong>Intern granskning</strong>. Landspaketen täcker månader under 2026. För alla andra månader laddar du ner paketet för intern granskning.",
       "Om du kan exportera lön markerar du <strong>Inkludera slutlig lön</strong> för att ta med den i samma ZIP-fil.",
       "Välj <strong>Ladda ner månadens ZIP-fil</strong>."
     ],

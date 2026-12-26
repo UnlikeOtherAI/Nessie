@@ -12,7 +12,7 @@
       "Mill-menu tal-messaġġ, ikkopja l-link biex tiftaħ il-messaġġ fit-tim u fil-konverżazzjoni t-tajba, jew immarkah bħala mhux moqri għalik.",
       "Iftaħ il-<strong>Kaxxa tad-dħul</strong> fil-quċċata ta’ <strong>Kanali</strong> biex tara l-mhux moqrija skont il-proġett, <strong>Diretti</strong> u <strong>Kondiviżi</strong>. Taptap messaġġ biex tiftħu fil-konversazzjoni. Jgħoddu biss il-kanali li tagħmel parti minnhom. Kull darba li tissieħeb f’kanal, l-għadd jibda minn żero.",
       "F’<strong>Kanali</strong>, kull taqsima magħluqa turi l-għadd totali ta’ elementi mhux moqrija fiha.",
-      "Fl-apps tat-telefon, iftaħ <strong>Kanali</strong> u agħfas il-buttuna mħaffa <strong>+</strong> fuq it-tabs ta’ isfel. Agħżel <strong>Messaġġ</strong> jew <strong>Kanal</strong>. <strong>Proġett</strong>, <strong>Aġent</strong> u <strong>Biljett</strong> jidhru jekk tkun tista’ toħloqhom.",
+      "Fl-apps tat-telefon, iftaħ <strong>Kanali</strong> u agħfas il-buttuna mtajra <strong>+</strong> ’l fuq mill-bar ta’ isfel. Agħżel <strong>Messaġġ</strong> jew <strong>Kanal</strong>. <strong>Proġett</strong>, <strong>Websajt</strong>, <strong>Aġent</strong> u <strong>Biljett</strong> jidhru jekk tista’ toħloqhom.",
       "Fl-app tal-mowbajl, tektek <strong>Aktar</strong> fil-bar tan-navigazzjoni ta’ isfel. Il-buttuna tal-plus tibqa’ moħbija waqt li l-menu jkun miftuħ.",
       "<strong>Assistent Personali</strong> fil-menu tax-xellug hija l-konversazzjoni ta’ l-assistent tiegħek stess. Itlob lill-assistent ifittex lil xi ħadd fil-lista attwali tal-membri tat-tim.",
       "Kull aġent li titkellem miegħu għandu l-konversazzjonijiet tiegħu taħt ismu fil-menu. <strong>Konversazzjoni ġdida</strong> tibda waħda oħra.",
@@ -20,7 +20,7 @@
       "Fil-paġna ta’ aġent, <strong>Iftaħ konversazzjoni</strong>.",
       "F’kanal, ikteb <strong>@</strong> u l-isem tal-aġent.",
       "Biex iċċempel aġent, iftaħ il-konversazzjoni miegħu fit-tim magħżul u agħfas il-buttuna tas-sejħa. Biex issalva t-traskrizzjoni jrid ikollok permess tibgħat messaġġi f’dik il-konversazzjoni.",
-      "Fil-favoriti tara n-nies, l-aġenti u l-kmamar li għandek aċċess għalihom fit-tim magħżul.",
+      "<strong>Immarkat b’stilla</strong> juri n-nies, l-aġenti u l-kmamar li tista’ taċċessa fit-tim magħżul.",
       "Fil-lista tal-kanali, iftaħ il-menu ħdejn isem il-proġett biex tidħol fis-settings tal-proġett."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Iftaħ kanal pubbliku u agħżel li tingħaqad miegħu. Għal kanal privat, sib il-kanal bit-tfittxija u itlob aċċess. Kull membru tal-kanal jista’ jagħti aċċess. Il-konverżazzjoni turi min talab l-aċċess u min tah.",
+    "access": "Iftaħ kanal pubbliku u agħżel Ingħaqad. Għal kanal protett, sibu fit-tfittxija u agħżel Itlob aċċess. Kull membru tal-kanal jista’ jagħti aċċess. Il-konversazzjoni tirrekord min talab u min ta l-aċċess.",
     "title": "Aġenti f’kanal",
     "items": [
       "Jekk kanal jidher vojt, iftaħ <strong>Messaġġi mhux moqrija</strong> mill-kanal biex issib il-konversazzjonijiet b’messaġġi mhux moqrija.",
@@ -98,7 +98,7 @@
       "Email li jikteb hemm tintbagħat biss wara li persuna tapprovaha.",
       "Minn hemm ma jużax il-browser tat-tim.",
       "Tfakkira ta’ darba li jissettja hemm terġa’ lura f’dik il-konverżazzjoni. Skeda li terġa’ ssir tieħu konverżazzjoni tagħha, taħt <strong>Għaddej</strong>.",
-      "F’kanal privat jew konversazzjoni ta’ grupp, l-aġent jaħdem bl-istess mod għal kull min jitolbu: juża dak li dik il-persuna tista’ taqra, inkluż dak li kitbu oħrajn hemm. Ir-riċerka hija l-eċċezzjoni: tibda biss minn dak li kitbet il-persuna stess li qed titlob."
+      "F’kanal protett jew f’konversazzjoni ta’ grupp, l-aġent jaħdem bl-istess mod għal kull min jitlob: juża dak li dik il-persuna tista’ taqra, inklużi dak li kitbu oħrajn hemm. Ir-riċerka hija l-eċċezzjoni: tibda biss minn dak li l-persuna li titlob kitbet hi stess."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Xi kartuni joffru aktar minn tweġiba waħda. Pereżempju, il-proposta tal-Disinjatur tal-Aġenti għandha <strong>Aċċetta</strong>, <strong>Editja</strong> u <strong>Ċaħad</strong>.",
       "Jekk int il-persuna li trid tapprova iżda ma tistax tara dik il-konversazzjoni, il-kartuna tasal ukoll fil-konversazzjoni tal-Assistent Personali tiegħek.",
       "Għal email mill-Gmail tiegħek, <strong>Approva, u tistaqsiniex aktar</strong> jew <strong>Tistaqsix qabel tibgħat email</strong> (<strong>għall-lum</strong>, <strong>għal 30 jum</strong> jew <strong>sakemm nitfih</strong>) jisejvja regola. Tista’ tneħħiha f’<strong>Kontijiet konnessi</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni.",
-      "F’Nessie m’hemmx lista separata ta’ approvazzjonijiet. Jinsabu fil-konversazzjoni minn fejn ġew. Il-karta għal email mill-indirizz tal-aġent tingħalaq meta twieġeb, u r-reġistru tal-awditu jżomm id-deċiżjoni. Programm konness minnek jista’ jelenka u jiddeċiedi dawk li qed jistennew lilek, jekk tajt il-permess; ara <connect>Ikkonnetti app</connect>.",
+      "F’Nessie m’hemmx lista separata ta’ approvazzjonijiet. Jinsabu fil-konversazzjoni minn fejn ġew. Wara li twieġeb, il-kartuna tibqa’ u tgħid x’ġie deċiż. Fuq il-web, il-kartuna ta’ email tgħid ukoll min iddeċieda u meta. Il-log tal-verifika jżomm id-deċiżjoni wkoll. Programm konness li għamilt jista’ jlesti u jiddeċiedi dawk li qed jistennew lilek, jekk tajtu permess; ara <connect>Konnetti app</connect>.",
       "Wieġeb kard ta’ approvazzjoni jew permess bil-kontrolli fuq il-kard stess. Jekk kard titolbok tidħol ma’ fornitur, agħmel dan mill-kard.",
       "Tista’ tiftaħ il-paġna jew il-lista tal-kompiti mill-karta tal-pubblikazzjoni anki wara li tkun iddeċidejt."
     ],

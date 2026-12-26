@@ -92,7 +92,7 @@
       "Når Nessie sier <strong>Datamaskin tilkoblet</strong>, velg <strong>Fortsett</strong> og bestem hvem andre som kan bruke den."
     ],
     "after": [
-      "En datamaskin som er koblet til på denne måten, fungerer bare mens Nessie Desktop kjører. Etter at du har lukket og åpnet appen igjen, åpner du datamaskinen i <strong>Maskiner</strong>, velger <strong>Start eller stopp Nessie Computer på denne enheten</strong>, og deretter <strong>Start datamaskin</strong>.",
+      "En maskin som er koblet til på denne måten, fungerer bare mens Nessie Desktop kjører. Når du åpner appen igjen, kobler den seg til av seg selv, med mindre du har stoppet den. Hvis maskinen fortsatt vises som frakoblet, kan versjonen din være eldre: åpne maskinen under <strong>Maskiner</strong>, velg <strong>Start eller stopp Nessie Computer på denne enheten</strong>, og deretter <strong>Start maskin</strong>.",
       "For en datamaskin som skal være tilgjengelig hele tiden, eller for å tillate flere programmer og mapper, installer <setup>Nessie Computer</setup> og koble den til i stedet."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Hold det oppdatert",
     "text": [
       "Endringer i selve Nessie når appen på samme måte som nettleseren: når appen laster seg på nytt.",
-      "Appen har også egne versjoner. Når den finner en nyere, spør den <strong>Oppdatere Nessie?</strong> Velg <strong>Oppdater nå</strong>, <strong>Påminn meg i morgen</strong> eller <strong>Hopp over denne versjonen</strong>. Oppdatering starter appen på nytt.",
-      "Du kan også laste ned den siste versjonen fra <download>nedlastingssiden</download> og installere den over den du har. En app installert fra MSI-filen oppdaterer seg ikke selv."
+      "Appen har også versjoner av sin egen, og den installerer dem ikke av seg selv ennå. Last ned den nyeste versjonen fra <download>nedlastingssiden</download> og installer den over den du har. En maskin du har koblet til, forblir tilkoblet.",
+      "Hvis et vindu spør <strong>Oppdater Nessie?</strong>, velg <strong>Oppdater nå</strong>, <strong>Påminn meg i morgen</strong> eller <strong>Hopp over denne versjonen</strong>. Oppdatering starter appen på nytt."
     ]
   },
   "deploy": {

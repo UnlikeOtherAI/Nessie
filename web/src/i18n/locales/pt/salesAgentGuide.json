@@ -127,7 +127,7 @@
       "Abra <strong>Admin</strong> › <strong>Clientes</strong> e o canal de email ou o número de telefone de onde as mensagens vão sair.",
       "Em <strong>Agentes</strong>, carregue em <strong>Escolher um agente</strong> e escolha-o. Num canal de email escolha <strong>A pedido</strong>: «Lê e redige quando lhe pedem. Reveja o email e carregue em Enviar você mesmo.» Nos outros canais, a mesma função chama-se <strong>Ajuda quando lhe pedem</strong>.",
       "Carregue em <strong>Adicionar agente</strong>. Mantenha qualquer agente que já responda ao canal; este só ajuda quando lhe pedem.",
-      "No separador <strong>Acesso</strong> do agente, pesquise as ferramentas por <strong>client</strong> e confirme que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> e <strong>Rewrite Client Messages</strong> estão ativadas."
+      "Em <strong>Avançado</strong> → <strong>Acesso</strong> do agente, procure <strong>client</strong> nas ferramentas e confirme que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> e <strong>Rewrite Client Messages</strong> estão ativas."
     ],
     "after": [
       "As ferramentas e o canal são dois passos separados. Com as ferramentas ativas mas o agente fora do canal, não há de onde preparar mensagens.",

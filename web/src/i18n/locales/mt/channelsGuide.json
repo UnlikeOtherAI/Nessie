@@ -140,7 +140,7 @@
       "Ikteb l-avviż, imarka <strong>Jeħtieġ konferma</strong> u ibgħatu."
     ],
     "items": [
-      "<strong>Avvizi obbligatorji tal-amministrazzjoni</strong> jibgħat allert għal kull messaġġ ta' amministratur lil kull persuna attiva fit-tim jew fl-organizzazzjoni tal-kanal. Is-sieket tal-kanal ma jtfihomx, u l-kanal irid jibqa' pubbliku.",
+      "<strong>Avvizi obbligatorji tal-amministrazzjoni</strong> jibgħat avviż għal kull messaġġ tal-amministrazzjoni lil kull persuna attiva fit-tim tal-kanal, ħlief il-mistednin. Li tgħalliq il-kanal ma jtfihomx, u l-kanal irid jibqa’ pubbliku.",
       "Il-qarrejja jagħfsu <strong>Ikkonferma l-qari</strong>. It-tweġibiet huma mitfija fuq avviż li jeħtieġ konferma.",
       "L-awtur u amministraturi oħra tal-avviżi jagħfsu <strong>Ara l-konfermi</strong> biex jaraw min ikkonferma, min rah bla ma kkonferma u min ma rahx.",
       "L-amministratur li bagħtu jista' jagħfas <strong>Ftakar lil dawk li ma kkonfermawx</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Żomm kanal viċin",
     "steps": [
-      "Iftaħ il-kanal u agħfas <strong>Żid mal-favoriti</strong> fil-header. Jitqiegħed taħt <strong>Immarkat b’stilla</strong> fil-menu.",
-      "Biex tneħħih mill-ġdid, agħfas <strong>Neħħi mill-favoriti</strong>."
+      "Iftaħ il-kanal u agħfas <strong>Żid ma’ Immarkat b’stilla</strong> fl-intestatura. Jitqiegħed f’<strong>Immarkat b’stilla</strong> fil-menu.",
+      "Biex tneħħih mill-ġdid, agħfas <strong>Neħħi minn Immarkat b’stilla</strong>."
     ],
     "after": [
       "L-istilel huma tiegħek u tat-tim li int fih."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "L-app tal-web ma għandhiex buttuna biex titlaq minn kanal b'mod indipendenti. Itlob lil membru jew lil sid jew amministratur tal-organizzazzjoni biex jneħħik. L-app tal-iPhone u tal-Android joffru <strong>Itlaq mill-kanal</strong>.",
+      "Biex titlaq minn kanal fuq il-web, agħfas <strong>Dettalji</strong> fl-intestatura tiegħu, imbagħad <strong>Itlaq mill-kanal</strong> fil-qiegħ ta’ <strong>Ġenerali</strong>. L-apps tal-iPhone u Android joffru wkoll <strong>Itlaq mill-kanal</strong>. Biex terġa’ tingħaqad ma’ kanal protett, itlob aċċess.",
       "Il-kanali li jinqraw biss jgħidu dan fuq il-kaxxa tal-messaġġi. Li tingħaqad ma' wieħed ma jagħtix lill-membru permess jikteb fih.",
       "Biex tsejjaħ lin-nies f'konverżazzjoni, ara <calls>sejħiet</calls>.",
       "Biex tagħżel kif tkun infurmat dwar messaġġi, ara <notifications>preferenzi tan-notifiki</notifications>."

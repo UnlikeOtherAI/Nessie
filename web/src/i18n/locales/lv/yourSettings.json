@@ -197,7 +197,7 @@
       "title": "Mainīt profila foto",
       "steps": [
         "Atveriet <strong>Jūsu iestatījumi</strong> → <strong>Profils</strong>.",
-        "Sadaļā <strong>Profila foto</strong> nospiediet <strong>Augšupielādēt foto</strong> vai <strong>Aizstāt foto</strong> un izvēlieties PNG, JPG vai WebP failu līdz 5 MB.",
+        "Zem <strong>Profila fotogrāfija</strong> nospiediet <strong>Augšupielādēt foto</strong> un izvēlieties PNG, JPG vai WebP failu līdz 5 MB.",
         "Velciet attēlu, lai to pārvietotu, un izmantojiet slīdni, lai tuvinātu. Nospiediet <strong>Saglabāt foto</strong>."
       ],
       "after": [

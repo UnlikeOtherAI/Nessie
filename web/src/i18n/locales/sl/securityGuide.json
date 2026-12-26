@@ -100,7 +100,7 @@
       "Odprite <strong>Varnost</strong> → <strong>Nessie MCP</strong>.",
       "Preberite <strong>Programi, prijavljeni kot vi</strong>: vsak program, ali je <strong>Aktivno</strong>, <strong>Poteklo</strong> ali <strong>Preklicano</strong>, in kdaj poteče.",
       "Pritisnite program, da vidite, kaj lahko počne, do katerih ekip in poštnih predalov lahko dostopa ter kdaj je bil nazadnje uporabljen.",
-      "Če želite končati njegov dostop, pritisnite <strong>Prekliči</strong>."
+      "Če želite končati njegov dostop, pritisnite <strong>Prekliči</strong> in potrdite."
     ],
     "after": [
       "Dostop traja do prikazanega datuma ali dokler ga ne prekličete oziroma dokler 90 dni ni uporabljen.",

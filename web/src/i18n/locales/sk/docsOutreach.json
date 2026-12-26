@@ -69,7 +69,7 @@
       "Vyplňte <strong>Názov</strong>, <strong>Na čo slúži</strong> a <strong>Najprv napísané v</strong>, potom stlačte <strong>Vytvoriť šablónu</strong>.",
       "Napíšte znenie pre každý kanál. Text môže mať až 1 600 znakov; e-mail má predmet a správu.",
       "Stlačte <strong>Pridať jazyk</strong>, alebo na prvom jazyku použite <strong>Preložiť…</strong>, aby ste pridali ostatné.",
-      "Šablóna pre WhatsApp má vo svojej ponuke <strong>Odoslať na schválenie</strong>. Nefunguje s číslom WhatsApp pripojeným v <channels>zákaznických kanáloch</channels>."
+      "Znenie pre WhatsApp slúži na odpovede. Číslo WhatsApp pripojené v <channels>Zákaznícke kanály</channels> nemôže odoslať šablóny na schválenie."
     ],
     "after": [
       "Šablónu možno tiež vložiť do odpovede v Schránke pomocou <strong>Vložiť šablónu</strong>."

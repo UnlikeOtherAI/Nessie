@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Vali <strong>Uus projekt</strong>. Avaneb uue projekti aken jaotisega <strong>Kus on kood?</strong>",
-      "Jäta valituks <strong>Muu Giti server</strong>. See töötab iga hoidlaga, mille aadressi ja tokeniga saad kätte, sealhulgas GitHubi ja GitLabi hoidlatega. GitHubi ja GitLabi valikud ütlevad, et kontot pole ühendatud.",
+      "Vali, kus repositoorium asub: <strong>GitHub</strong>, <strong>GitLab</strong> või <strong>Muu Giti server</strong>. Kõiki kolme loetakse ühtmoodi: aadressi ja tokeniga.",
       "Sisesta <strong>Hoidla aadress</strong> (aadress, millest kloonid), <strong>Ainult lugemise juurdepääsužeton</strong>, mis saab lugeda ainult seda ühte hoidlat, ja <strong>Haru</strong>. Vali <strong>Jätka</strong>.",
       "Märgi lause, et sinu organisatsioon omab hoidlat või et sellel on omaniku kirjalik luba seda testida. Sinu kinnitatud nimi ja kuupäev salvestatakse selle juurde. Vali <strong>Jätka</strong>.",
       "Anna projektile <strong>Projekti nimi</strong>, lisa <strong>Kellel on juurdepääs</strong> ja vali <strong>Loo projekt</strong>.",
       "Vali <strong>Ava projekt</strong>."
     ],
     "after": [
-      "Projekti loomine proovib ka käivitada esimese ülevaatuse. Kui projekt ütleb veel <strong>Pole veel üle vaadatud</strong>, vali <strong>Käivita ülevaatus</strong>."
+      "Projekti loomine käivitab ka selle esimese ülevaatuse. Kui viimane samm ütleb, et ülevaatust ei saanud alustada, ava projekt ja vali <strong>Alusta ülevaatust</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Loe leide",
     "steps": [
       "Ava projekt ja vali <strong>Leiud</strong>. Igal real on raskusaste, leid, kui kindel DeepTest on, ning selle pilet.",
-      "Vali leid. Lehel on kõigepealt, mis on valesti, seejärel <strong>Kus</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>.",
+      "Vali leid. Lehel on kõigepealt, mis on valesti, seejärel <strong>Kus</strong>, <strong>Parandada hiljemalt</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>.",
       "Loe <strong>Mida DeepTest leidis</strong> ja <strong>Tõendid</strong>, see on kood, millele leid põhineb. Seal on öeldud, kas kood vastab üle vaadatud commitile või seda ei saanud sellega võrrelda.",
       "Loe <strong>Miks see oluline on</strong> ja <strong>Kuidas parandada</strong>.",
       "Vaata <strong>Teine arvamus</strong>. Madalamaid kui Kõrge leide teisele kontrollijale ei saadeta."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kriitiline",
-        "meaning": "Keegi saab seda praegu kasutada, et jõuda andmete või rahani."
+        "meaning": "Keegi saab seda praegu kasutada andmete või raha kättesaamiseks. Paranda 48 tunni jooksul."
       },
       {
         "term": "Kõrge",
-        "meaning": "Tõsine nõrkus, mille kasutamiseks on vaja mingit ligipääsu või oskust."
+        "meaning": "Tõsine nõrkus, mille ärakasutamiseks on vaja mingit ligipääsu või oskust. Paranda 7 päeva jooksul."
       },
       {
         "term": "Keskmine",
-        "meaning": "Piiratud kahju või raskesti kättesaadav."
+        "meaning": "Piiratud kahju või raskesti kättesaadav. Paranda 30 päeva jooksul."
       },
       {
         "term": "Madal",
-        "meaning": "Nõrgestab kaitset, avamata sissepääsu."
+        "meaning": "Nõrgendab kaitset, avamata sissepääsu. Paranda järgmise kvartali jooksul."
       },
       {
         "term": "Kinnitatud",
@@ -110,7 +110,7 @@
       "Hiljem vali sama leiu juures <strong>Ava pilet</strong>, et sinna tagasi minna."
     ],
     "after": [
-      "Piletite veerg näitab <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole uuesti kontrollitud</strong>."
+      "Pileti veerg näitab kuni selleni <strong>Pilet puudub</strong> ja pärast seda <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole veel kontrollitud</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Vajab sind",
-        "meaning": "Ülevaatus peatus ja vajab sinult midagi, näiteks uut ligipääsu hoidlale."
+        "meaning": "Ülevaatus peatus enne lõppu või keegi peatas selle DeepTestis. See ei jätka iseenesest. Vali Vaata uuesti üle, et käivitada uus."
       },
       {
         "term": "Peatatud",

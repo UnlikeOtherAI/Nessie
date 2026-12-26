@@ -72,7 +72,7 @@
       "<strong>在客户渠道上给它一个角色</strong>——在渠道上有了角色，它就能阅读该渠道；角色为起草或回复时，它会在那里回答客户。由渠道的管理者授予角色。如果这一行提示角色需要续期，请打开该渠道并续期。",
       "<strong>允许它进行调研</strong>——让它能够调研公司和市场。由组织所有者或管理员在调研服务的页面上允许。若团队尚未开启调研，这一行会提示先开启。",
       "<strong>连接团队的客户记录</strong>——团队选择客户记录保存在哪里。在做出选择之前一直显示。",
-      "<strong>让此智能体读取客户记录</strong>——开启读取客户记录的工具。由组织所有者或管理员操作；这一行会打开智能体权限中的开关。"
+      "<strong>让此智能体读取客户记录</strong>——打开读取客户记录的工具开关。须由组织所有者或管理员操作；此行会打开智能体<strong>高级</strong> → <strong>访问权限</strong>下的开关。"
     ],
     "rowsAfter": "你自己无法完成的行会说明谁可以做，并且没有链接。所有行完成后，清单会换成一行：<strong>已就绪。</strong> <strong>打开它的项目对话来给它分配工作。</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>指令</strong>位于<strong>概览</strong>选项卡中，是每次运行的起点。说明智能体的用途、应如何工作，以及何时应当提问。它们会保存为该智能体的 <code>AGENTS.md</code> 文档。智能体会把对话中了解到的偏好保存在记忆中。要更改它长期遵循的指令，请在此处编辑。",
       "指令可以按工作需要写得很长：智能体每次都会完整读取。指令较长时，<strong>概览</strong>会提示这一点，因为指令越短，留给工作本身的空间就越多。",
-      "指令下方的<strong>更多选项</strong>包含<strong>语音与风格</strong>：在<strong>智能体如何与你交谈</strong>下，选择一种风格，例如<strong>简洁直接</strong>，然后编辑措辞。其工作风格保存在<code>personality.md</code>中。它在通话中使用的语音则在<strong>模型</strong>下设置。",
+      "指令下方的<strong>更多选项</strong>包含<strong>语音与风格</strong>：在<strong>智能体如何与你交谈</strong>下，选择一种风格，例如<strong>简洁直接</strong>，然后编辑措辞。其工作方式保存在<code>personality.md</code>中。通话时使用的语音在<strong>模型</strong> → <strong>更多选项</strong>中设置。",
       "<strong>高级</strong> → <strong>文档</strong>是智能体自己的文档空间。将参考资料放在这里，它工作时就会读取。文档的共享范围可以比智能体本身更窄。",
       "如果 <strong>About</strong> 显示 <strong>Restore required instructions</strong>，说明有人归档了 agent 需要的 file。管理该 agent 的人可以选择 <strong>Restore required file</strong>，以其保存的 history 恢复它。",
       "如果“<strong>关于</strong>”选项卡中有更新的草稿，请选择“<strong>打开草稿</strong>”查看内容。选择“<strong>使用草稿 v…</strong>”或“<strong>保留当前版本</strong>”，然后确认。两个版本都会保存在文件历史记录中。要选择版本，你需要有权编辑智能体并查看该文件的所有版本。",
@@ -246,7 +246,7 @@
       "打开智能体的<strong>概览</strong>选项卡，进入<strong>模型</strong>。",
       "在<strong>它需要多强的能力？</strong>下，从<strong>低</strong>到<strong>超强</strong>选择一个级别。每个级别都会显示其运行的模型，以及一定数量的积分大约能换来多少次回复或较长的任务；级别越高，完成同样的工作花费越多。无法选择的级别会显示为灰色并说明原因；参阅<levelAccess>谁可以选择级别</levelAccess>。",
       "在<strong>思考</strong>下，保持<strong>标准</strong>，或选择<strong>快速</strong>以获得更快的回复，或选择<strong>深入</strong>以获得更审慎的回复；参阅<thinking>思考</thinking>。",
-      "打开<strong>更多选项</strong>，设置<strong>工作上下文</strong>和通话<strong>语音</strong>。如果使用的是你自己的模型之一，还会显示<strong>思考</strong>，用于设置该模型的思考强度。"
+      "打开<strong>更多选项</strong>，设置<strong>工作上下文</strong>和通话<strong>语音</strong>。在你自己的某个模型上，还会显示<strong>推理强度</strong>，用于设置该模型的思考程度。"
     ],
     "notes": [
       "你选择的是级别，而不是模型名称。运营 Nessie 的人员会决定每个级别背后的模型及其思考程度。他们更改后，你的智能体会从下一次运行起使用新模型。",
@@ -270,7 +270,7 @@
         "“标准”和“深入”在每个级别上代表什么，由运营 Nessie 的人员决定。当你把智能体移到另一个级别时，你的选择仍保留其含义。",
         "如果某个级别不再提供智能体的选择，智能体将使用“标准”，其模型字段会说明这一点。",
         "“快速”或“深入”会显示在智能体<strong>概览</strong>选项卡和频道的智能体抽屉中级别旁边，例如<strong>高 · 深入思考</strong>。“标准”则不作额外显示。",
-        "对于你自己的模型之一，级别中的<strong>思考</strong>选项会被替换：<strong>更多选项</strong>会以供应商自身的标度显示<strong>思考</strong>，从<strong>关闭</strong>到<strong>Ultra</strong>。"
+        "在你自己的某个模型上，级别的<strong>思考</strong>选项会被替换：<strong>更多选项</strong>会显示<strong>推理强度</strong>，采用提供方自身的刻度，从<strong>关闭</strong>到<strong>Ultra</strong>。"
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "手机应用中的智能体",
     "text": [
-      "iPhone、iPad 和 Android 应用中有各自的智能体页面。打开底部栏中的<strong>管理后台</strong>，或在<strong>更多</strong>下，然后打开<strong>智能体</strong>。"
+      "iPhone、iPad 和 Android 应用尚未推出：只有获得测试版本的人才能使用。它们有各自的智能体界面。打开<strong>管理后台</strong>（位于底部栏中或<strong>更多</strong>下），然后选择<strong>智能体</strong>。"
     ],
     "items": [
       "使用<strong>我的</strong>、<strong>共享</strong>和<strong>内置</strong>标签，以及用于添加智能体的<strong>新建智能体</strong>。<strong>Agent Store</strong>是<strong>智能体</strong>旁边的一个标签页。",

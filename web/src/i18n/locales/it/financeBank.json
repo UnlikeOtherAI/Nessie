@@ -16,7 +16,7 @@
   "before": {
     "title": "Prima di iniziare",
     "text": [
-      "Aggiungi il conto nel <financeCash>libro cassa</financeCash>. Abbinare, importare e collegare una banca richiedono il ruolo <strong>Contabile</strong>; chi ha solo lettura può soltanto guardare. Se il tuo team ha più attività, queste pagine mostrano l’attività predefinita."
+      "Aggiungi il conto nel <financeCash>registro di cassa</financeCash>. Abbinare, importare e collegare una banca richiedono il ruolo <strong>Contabile</strong>; un lettore può solo consultare. Se il tuo team ha più di un’attività, queste pagine mostrano quella scelta nella panoramica Finanza e ne indicano il nome in alto."
     ]
   },
   "connect": {

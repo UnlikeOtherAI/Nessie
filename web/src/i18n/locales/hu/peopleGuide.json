@@ -462,7 +462,7 @@
       "title": "Automatikus hozzáférés kezelése",
       "items": [
         "Kapcsolja ki a <strong>Személyek automatikus hozzáadása</strong> lehetőséget, hogy minden tartományt egyszerre szüneteltessen. Erősítse meg a <strong>Hozzáadás szüneteltetése</strong> gombbal.",
-        "A tartomány állapota <strong>DNS-re várakozás</strong>, <strong>Ellenőrizve — még nincs bekapcsolva</strong>, <strong>Be</strong>, <strong>Szüneteltetve</strong> vagy <strong>Felszabadítva</strong>. Személyes e-mail-szolgáltatók nem használhatók, és minden aldomént külön ellenőriznek.",
+        "Egy domain állapota <strong>DNS-re várakozik</strong>, <strong>Ellenőrizve, még nincs bekapcsolva</strong>, <strong>Be</strong>, <strong>Szüneteltetve</strong> vagy <strong>Felszabadítva</strong>. Személyes e-mail-szolgáltatók nem használhatók, és minden aldomaint külön ellenőriznek.",
         "Ha egy DNS-rekord már nem működik, nyomja meg az <strong>Új rekord kiadása</strong> gombot.",
         "Nyomja meg az <strong>Az itt lévő személyek hozzáadása</strong> gombot, hogy hozzáadja a korábban csatlakozott, egyező személyeket. A futás megmutatja, hány személyt ellenőriztek, egyeztettek, adtak hozzá, akiknek már volt hozzáférésük, vagy hány hibázott. A <strong>Hozzáadás leállítása</strong> befejezi, az <strong>Újrafuttatás</strong> pedig megismétli.",
         "Ha a bejelentkezési szolgáltatója már nem fogadja el a tartományt beállító rendszergazdát, nyomja meg az <strong>Újra engedélyezés</strong> gombot, majd a csapat nevét.",

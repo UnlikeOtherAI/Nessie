@@ -197,7 +197,7 @@
       "title": "Cambia tu foto de perfil",
       "steps": [
         "Abre <strong>Tus ajustes</strong> → <strong>Perfil</strong>.",
-        "En <strong>Foto de perfil</strong>, pulsa <strong>Subir foto</strong> o <strong>Reemplazar foto</strong> y elige un archivo PNG, JPG o WebP de hasta 5 MB.",
+        "Bajo <strong>Foto de perfil</strong>, pulsa <strong>Subir foto</strong> y elige un archivo PNG, JPG o WebP de hasta 5 MB.",
         "Arrastra la imagen para moverla y usa el control deslizante para ampliarla. Pulsa <strong>Guardar foto</strong>."
       ],
       "after": [

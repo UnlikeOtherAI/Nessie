@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Válassza az <strong>Új projekt</strong> lehetőséget. Az új projekt ablaka a <strong>Hol van a kód?</strong> lépéssel nyílik meg.",
-      "Hagyja kiválasztva a <strong>Másik Git-kiszolgáló</strong> lehetőséget. Bármely olyan tárolóval működik, amelyet címmel és tokennel elér, beleértve a GitHubon és a GitLabon lévő tárolókat is. A GitHub és a GitLab lehetőségek jelzik, hogy nincs fiók csatlakoztatva.",
+      "Válassza ki, hol van a tárhely: <strong>GitHub</strong>, <strong>GitLab</strong> vagy <strong>Másik Git-kiszolgáló</strong>. Mindhárom ugyanúgy kezelhető: címmel és tokennel.",
       "Adja meg a <strong>Tároló címe</strong> mezőt (azt a címet, ahonnan klónozna), egy <strong>Csak olvasási hozzáférésű tokent</strong>, amely csak azt a egy tárolót olvashatja, valamint az <strong>Ág</strong> mezőt. Válassza a <strong>Folytatás</strong> lehetőséget.",
       "Jelölje be azt a kijelentést, hogy a szervezete birtokolja a tárolót, vagy hogy a tulajdonosától írásos engedélyt kapott a tesztelésére. Az ellenőrzött neve és a dátum ezzel együtt rögzítésre kerül. Válassza a <strong>Folytatás</strong> lehetőséget.",
       "Adjon a projektnek <strong>Projektnevet</strong>, vegye fel az <strong>Akik megnyithatják</strong> személyeket, és válassza a <strong>Projekt létrehozása</strong> lehetőséget.",
       "Válassza az <strong>Projekt megnyitása</strong> lehetőséget."
     ],
     "after": [
-      "A projekt létrehozása egyben megpróbálja elindítani az első átnézést is. Ha a projekt még mindig a <strong>Még nincs átnézve</strong> állapotot mutatja, válassza a <strong>Átnézés indítása</strong> lehetőséget."
+      "A projekt létrehozása egyben elindítja az első átvizsgálást is. Ha az utolsó lépésnél az áll, hogy az átvizsgálást nem lehetett elindítani, nyissa meg a projektet, és válassza a <strong>Átvizsgálás indítása</strong> lehetőséget."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Megállapítások olvasása",
     "steps": [
       "Nyissa meg a projektet, és válassza a <strong>Megállapítások</strong> lehetőséget. Minden sorban látható a súlyosság, a megállapítás, az, mennyire biztos benne a DeepTest, és a jegye.",
-      "Válasszon egy megállapítást. Az oldal azzal kezdi, mi a hiba, majd a <strong>Hol</strong>, a <strong>Találva</strong> és a <strong>Megsértett szabály</strong> következik.",
+      "Válasszon egy találatot. Az oldal azzal kezdődik, mi a hiba, majd a <strong>Hol</strong>, a <strong>Javítás határideje</strong>, a <strong>Találva</strong> és a <strong>Megsértett szabály</strong> következik.",
       "Olvassa el a <strong>Amit a DeepTest talált</strong> és a <strong>Bizonyíték</strong> részt, vagyis azt a kódot, amelyre a megállapítás épül. Megmondja, hogy a kód egyezik-e az átnézett commit-tal, vagy nem lehetett összehasonlítani.",
       "Olvassa el a <strong>Miért számít</strong> és a <strong>Hogyan javítsa</strong> részt.",
       "Nézze meg a <strong>Második vélemény</strong> részt. A Magas szint alatti megállapításokat nem küldik második vizsgálónak."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritikus",
-        "meaning": "Bárki most is használhatja adatokhoz vagy pénzhez való hozzáféréshez."
+        "meaning": "Bárki most felhasználhatja adatok vagy pénz eléréséhez. 48 órán belül kell javítani."
       },
       {
         "term": "Magas",
-        "meaning": "Komoly gyengeség, amelynek kihasználásához bizonyos hozzáférés vagy tudás kell."
+        "meaning": "Komoly gyengeség, amelynek kihasználásához némi hozzáférés vagy szakértelem kell. 7 napon belül kell javítani."
       },
       {
         "term": "Közepes",
-        "meaning": "Korlátozott kár, vagy nehezen elérhető."
+        "meaning": "Korlátozott kár, vagy nehezen elérhető. 30 napon belül kell javítani."
       },
       {
         "term": "Alacsony",
-        "meaning": "Gyengíti a védelmet anélkül, hogy bejáratot nyitna."
+        "meaning": "Gyengíti a védelmet anélkül, hogy bejáratot nyitna. A következő negyedévben kell javítani."
       },
       {
         "term": "Megerősítve",
@@ -110,7 +110,7 @@
       "Később ugyanazon a megállapításon válassza az <strong>Jegy megnyitása</strong> lehetőséget, hogy visszatérjen hozzá."
     ],
     "after": [
-      "A jegyoszlop a következőket mutatja: <strong>Teendő</strong>, <strong>Folyamatban</strong> vagy <strong>Javítva, nincs újraellenőrizve</strong>."
+      "Addig a jegy oszlopában a <strong>Még nincs jegy</strong> szöveg látszik, utána pedig a <strong>Teendő</strong>, a <strong>Folyamatban</strong> vagy a <strong>Javítva, újraellenőrzés nélkül</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Önre vár",
-        "meaning": "Az átnézés megállt, és Öntől valamit igényel, például új hozzáférést a tárolóhoz."
+        "meaning": "Az átvizsgálás befejezetlenül megállt, vagy valaki szüneteltette a DeepTestben. Magától nem folytatódik. Új futtatáshoz válassza az Átvizsgálás újra lehetőséget."
       },
       {
         "term": "Leállítva",

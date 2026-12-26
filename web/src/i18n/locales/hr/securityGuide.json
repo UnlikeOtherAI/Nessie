@@ -100,7 +100,7 @@
       "Otvorite <strong>Sigurnost</strong> → <strong>Nessie MCP</strong>.",
       "Pročitajte <strong>Programi prijavljeni kao vi</strong>: svaki program, je li <strong>Aktivno</strong>, <strong>Isteklo</strong> ili <strong>Opozvano</strong>, i kada istječe.",
       "Pritisnite program da vidite što smije raditi, koje timove i poštanske sandučiće smije doseći i kada je zadnji put korišten.",
-      "Da biste završili njegov pristup, pritisnite <strong>Opozovi</strong>."
+      "Da završite njegov pristup, pritisnite <strong>Opozovi</strong> i potvrdite."
     ],
     "after": [
       "Pristup traje do prikazanog datuma, ili dok se ne opozove, ili dok ne prođe 90 dana bez korištenja.",

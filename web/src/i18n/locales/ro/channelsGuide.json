@@ -140,7 +140,7 @@
       "Scrieți anunțul, bifați <strong>Necesită confirmare</strong> și trimiteți-l."
     ],
     "items": [
-      "<strong>Anunțurile obligatorii ale administratorilor</strong> trimit o alertă pentru fiecare postare a administratorului către fiecare persoană activă din echipa sau organizația canalului. Suprimarea canalului nu le oprește, iar canalul trebuie să rămână public.",
+      "<strong>Anunțurile obligatorii ale administratorilor</strong> trimite o alertă pentru fiecare postare a administratorului către fiecare persoană activă din echipa canalului, cu excepția oaspeților. Dezactivarea sunetului canalului nu le oprește, iar canalul trebuie să rămână public.",
       "Cititorii apasă <strong>Confirmați</strong>. Răspunsurile sunt dezactivate la un anunț care necesită confirmare.",
       "Autorul și ceilalți administratori de anunțuri apasă <strong>Vizualizați confirmările</strong> ca să vadă cine a confirmat, cine l-a văzut fără să confirme și cine nu l-a văzut.",
       "Administratorul care l-a postat poate apăsa <strong>Reamintiți celor neconfirmați</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Păstrați un canal la îndemână",
     "steps": [
-      "Deschideți canalul și apăsați <strong>Adăugați la favorite</strong> în antet. Se mută sub <strong>Starred</strong> în meniu.",
-      "Ca să-l scoateți din nou, apăsați <strong>Eliminați din favorite</strong>."
+      "Deschideți canalul și apăsați <strong>Adaugă la Starred</strong> din antet. Acesta se mută în <strong>Starred</strong> din meniu.",
+      "Ca să-l scoateți din nou, apăsați <strong>Elimină din Starred</strong>."
     ],
     "after": [
       "Stelele vă aparțin și echipei în care sunteți."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Bine de știut",
     "items": [
-      "Aplicația web nu are un buton prin care să părăsiți singur un canal. Cereți unui membru sau unui proprietar ori administrator al organizației să vă elimine. Aplicațiile pentru iPhone și Android oferă <strong>Părăsiți canalul</strong>.",
+      "Ca să părăsiți un canal pe web, apăsați <strong>Detalii</strong> în antetul lui, apoi <strong>Părăsiți canalul</strong> la baza secțiunii <strong>General</strong>. Aplicațiile pentru iPhone și Android oferă și ele <strong>Părăsiți canalul</strong>. Ca să reintrați într-un canal protejat, solicitați acces.",
       "Canalele doar pentru citire spun asta deasupra câmpului de mesaj. Alăturarea la unul nu îi permite unui membru să posteze în el.",
       "Ca să sunați persoanele dintr-o conversație, vedeți <calls>apelurile</calls>.",
       "Ca să alegeți cum sunteți anunțat despre mesaje, vedeți <notifications>preferințele de notificare</notifications>."

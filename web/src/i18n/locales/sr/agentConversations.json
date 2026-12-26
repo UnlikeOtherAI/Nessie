@@ -7,12 +7,12 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
-      "У апликацијама за телефон крените са картице <strong>Kanali</strong> и отворите разговор. Картице за одобрења и дозволе појављују се тамо, па можете одговорити без прегледача.",
-      "Алати уз поље поруке прилажу датотеке, постављају циљ или покрећу дубинско истраживање. Који се појављују зависи од агента, вашег тима и дозвола.",
+      "U aplikacijama za telefon počnite od kartice <strong>Kanali</strong> i otvorite razgovor. Kartice za odobrenje i dozvolu pojavljuju se tu, pa možete da odgovorite bez pregledača.",
+      "Alatke u polju za poruke prikače fajlove, postavljaju cilj ili pokreću duboko istraživanje. Koje će se pojaviti zavisi od agenta, vašeg tima i vaših dozvola.",
       "U meniju poruke kopirajte vezu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
       "Otvorite <strong>Premnu poštu</strong> na vrhu <strong>Kanala</strong> da vidite nepročitano po projektima te <strong>Direktne</strong> i <strong>Zajedničke</strong>. Dodirnite poruku da je otvorite u razgovoru. Broje se samo kanali kojima pripadate. Pri svakom pridruživanju kanalu brojač kreće od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
-      "U aplikacijama za telefon otvorite <strong>Kanali</strong> i dodirnite plutajuće <strong>+</strong> iznad donjih kartica. Izaberite <strong>Poruka</strong> ili <strong>Kanal</strong>. <strong>Projekat</strong>, <strong>Agent</strong> i <strong>Zadatak</strong> se pojavljuju ako smete da ih pravite.",
+      "U aplikacijama za telefon otvorite <strong>Kanali</strong> i dodirnite plutajuće <strong>+</strong> iznad donjih kartica. Izaberite <strong>Poruka</strong> ili <strong>Kanal</strong>. <strong>Projekat</strong>, <strong>Web-mesto</strong>, <strong>Agent</strong> i <strong>Zadatak</strong> pojavljuju se ako smete da ih napravite.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacionoj traci. Dugme plus je skriveno dok je meni otvoren.",
       "<strong>Lični asistent</strong> u levom meniju je razgovor sa vašim sopstvenim asistentom. Zamolite asistenta da pronađe osobu na trenutnom spisku članova tima.",
       "Svaki agent sa kojim razgovarate ima svoje razgovore pod svojim imenom u meniju. <strong>Novi razgovor</strong> počinje još jedan.",
@@ -20,12 +20,12 @@
       "Na stranici agenta, <strong>Otvori razgovor</strong>.",
       "U kanalu ukucajte <strong>@</strong> i ime agenta.",
       "Da biste pozvali agenta, otvorite razgovor s njim u izabranom timu i pritisnite dugme za poziv. Za čuvanje transkripta morate imati dozvolu da pišete u tom razgovoru.",
-      "Među omiljenim stavkama vidite ljude, agente i sobe kojima imate pristup u izabranom timu.",
-      "На листи канала отворите мени поред назива пројекта и изаберите подешавања пројекта."
+      "<strong>Sa zvezdicom</strong> prikazuje ljude, agente i sobe kojima možete da pristupite u izabranom timu.",
+      "U Kanalima otvorite meni pored imena projekta i izaberite Podešavanja projekta."
     ]
   },
   "start": {
-    "emptyMenu": "Када у менију Канали пише да још нема разговора, изаберите Нови разговор да бисте отворили асистента и написали прву поруку.",
+    "emptyMenu": "Kada meni Kanala kaže „Još nema razgovora“, izaberite „Novi razgovor“ da otvorite asistenta i napišete prvu poruku.",
     "title": "Započnite razgovor",
     "steps": [
       "Otvorite agenta iz menija ili pritisnite <strong>Otvori razgovor</strong> na njegovoj stranici.",
@@ -38,19 +38,19 @@
     ]
   },
   "channels": {
-    "access": "Отворите јавни канал и изаберите придруживање. Приватни канал пронађите претрагом и затражите приступ. Сваки члан канала може да одобри приступ. У разговору остаје запис ко је затражио приступ и ко га је одобрио.",
+    "access": "Otvorite javni kanal i izaberite Pridruži se. Za zaštićeni kanal pronađite ga u Pretrazi i izaberite Zatraži pristup. Svaki član kanala može da odobri pristup. Razgovor beleži ko je tražio i ko je odobrio.",
     "title": "Agenti u kanalu",
     "items": [
-      "Ако канал изгледа празно, отворите <strong>Непрочитане поруке</strong> у каналу да бисте пронашли разговоре са непрочитаним порукама.",
+      "Ako kanal izgleda prazan, otvorite <strong>Nepročitane poruke</strong> iz kanala da pronađete razgovore sa nepročitanim porukama.",
       "Dodajte zajedničkog agenta u kanal preko <strong>Detalji</strong> → <strong>Agenti</strong> tog kanala. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Pomenite agenta sa <strong>@</strong> da mu postavite pitanje. U kanalu sa drugim ljudima odgovara u niti odgovora ispod vaše poruke, pa glavni razgovor ostaje pregledan; u razgovoru samo sa vama, odgovara u glavnom razgovoru.",
-      "Dok radi na poruci, ta poruka dobija reakciju 👀. Отворите реакције на поруку да бисте прегледали или потражили емоџије. Да бисте у нацрт додали емоџи, додирните + и изаберите Emoji. На оба места можете да изаберете категорију и тон коже.",
+      "Dok radi na poruci, ta poruka ima reakciju 👀. Otvorite reakcije poruke da pregledate ili pretražite emodži. Da dodate emodži u nacrt, dodirnite + i izaberite Emodži. U oba birača možete izabrati kategoriju i ton kože.",
       "Bez pominjanja, Jev, Nessie-jev model za odlučivanje, procenjuje da li poruka uopšte treba agenta. <strong>Detalji</strong> → <strong>Kako agenti odgovaraju</strong> postavljaju te izbore za kanal: koje reakcije agenti smeju da koriste i koje odluke vode ka daljem radu.",
       "Kada vas agent pomene sa <strong>@</strong> ili objavi karticu koja vas imenuje da odgovorite, dobijate unos u svom zvonu i isto obaveštenje na svojim uređajima kao kada vas pomene osoba. <strong>Podešavanja › Obaveštenja › Pominjanja</strong> uključuje ili isključuje obaveštenje na uređajima. Zaustavlja ga i utišavanje kanala; unos u zvonu ostaje."
     ]
   },
   "mentionTeammate": {
-    "openChat": "У каналу кликните или додирните истакнуто @име члана тима да бисте отворили директан разговор.",
+    "openChat": "U kanalu kliknite ili dodirnite istaknuto @ime kolege da otvorite direktan razgovor sa njim.",
     "title": "Pomenite osobu iz tima koja nije član kanala",
     "intro": "U objavi na kanalu ili odgovoru u niti upišite @, izaberite osobu i pritisnite Pošalji. Ako nije član kanala, Nessie prikazuje karticu samo vama, čak i na javnom kanalu. Svaki izbor objavljuje izvornu poruku tamo gde ste je napisali.",
     "choices": [
@@ -98,7 +98,7 @@
       "Imejl koji tamo napiše šalje se tek kad ga neka osoba odobri.",
       "Odatle ne koristi pregledač tima.",
       "Jednokratni podsetnik koji tu postavi vraća se u taj razgovor. Raspored koji se ponavlja dobija sopstveni razgovor pod <strong>U toku</strong>.",
-      "U privatnom kanalu ili grupnom razgovoru agent radi isto za svakoga ko ga zamoli: koristi ono što ta osoba može da čita, uključujući ono što su drugi tamo napisali. Izuzetak je istraživanje: počinje samo od onoga što je napisala sama osoba koja traži."
+      "U zaštićenom kanalu ili grupnom razgovoru agent radi isto za svakoga ko pita: koristi ono što ta osoba može da čita, uključujući ono što su drugi tamo napisali. Istraživanje je izuzetak: počinje samo od onoga što je osoba koja pita sama napisala."
     ]
   },
   "handoffs": {
@@ -143,7 +143,7 @@
       "Ispod kartice agent javlja kad je na zadatku postavio pitanje, kad je rad zapeo dok ga čovek ne pogleda i kad se rad završi ili zaustavi. Njegovi koraci ostaju u niti rada zadatka.",
       "Za odgovor napišite jednu poruku ispod kartice. Ako je namenjena radu na zadatku, agent je prosleđuje doslovno u nit rada zadatka, gde je čitaju ljudi koji mogu da otvore tu nit. Prilozi se ne prenose: dodajte datoteke na zadatak.",
       "Potrebna vam je dozvola za uređivanje table zadatka. Ako ste poslali više poruka, agent može da vas zamoli da odgovor ponovite u jednoj poruci ili da ga napišete na zadatku. Ako je rad završen ili agent ne može da prosledi odgovor, napišite ga na zadatku.",
-      "Ако у разговору више не желите новости о тикету, избришите његову картицу. Sam rad se nastavlja.",
+      "Da zaustavite vesti o zadatku u razgovoru, obrišite njegovu karticu. Rad na zadatku se nastavlja.",
       "Ako zadatak pređe u projekat koji ne možete da otvorite, njegov naslov se više ne prikazuje. Objavljuje se samo kraj rada, kao zadatak premešten u drugi projekat.",
       "Razgovor projekta ima karticu <strong>Zadaci</strong> sa radom agenta na tom projektu.",
       "Pošto premestite novosti projekta, rad koji je već u toku dobija novu karticu u novom razgovoru uz svoju sledeću novost."
@@ -161,7 +161,7 @@
   },
   "watch": {
     "title": "Pratite ga dok radi",
-    "text": "Dok agent radi, oblačić na kraju razgovora prikazuje njegovo ime i njegovu najnoviju misao. Izaberite ga da otvorite tok razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>. На телефону или таблету затворите приказ размишљања да бисте се вратили на исто место у разговору.",
+    "text": "Dok agent radi, na kraju razgovora pojavljuje se mehurić sa njegovim imenom i poslednjom mišlju. Izaberite ga da otvorite proces razmišljanja: svaki korak, alatku i rezultat do sada. Stranica agenta pokazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>. Na telefonu ili tabletu zatvorite proces razmišljanja da se vratite na isto mesto u razgovoru.",
     "figureAlt": "Dva agenta na poslu: svaki oblačić prikazuje ime agenta, njegovu najnoviju misao i dugmad za pauzu i zaustavljanje",
     "figureCaption": "Oblačić agenta koji radi, sa pauzom i zaustavljanjem."
   },
@@ -223,9 +223,9 @@
       "Neke kartice nude više od jednog odgovora. Predlog Dizajnera agenata, na primer, ima <strong>Prihvati</strong>, <strong>Izmeni</strong> i <strong>Odbij</strong>.",
       "Ako ste osoba koja mora da odobri, ali ne vidi taj razgovor, kartica stiže i u vaš razgovor sa Ličnim asistentom.",
       "Za imejl sa vašeg Gmail naloga, <strong>Odobri i ne pitaj ponovo</strong> ili <strong>Prestani da pitaš pre slanja imejla</strong> (<strong>za danas</strong>, <strong>30 dana</strong> ili <strong>dok ga ne isključim</strong>) čuva pravilo. Možete ga poništiti u <strong>Povezani nalozi</strong>. Nikada se ne primenjuje na raspored ili automatizaciju.",
-      "U Nessie-ju ne postoji zasebna lista odobrenja. Ona su u razgovoru iz kog su nastala. Kartica za imejl sa adrese agenta se zatvara kada odgovorite, a evidencija radnji čuva odluku. Program koji ste povezali može da navede i odluči o onima koja čekaju na vas, ako ste mu to dozvolili; pogledajte <connect>Povežite aplikaciju</connect>.",
-      "На картицу за одобрење или дозволу одговорите контролама на самој картици. Ako kartica traži da se prijavite kod provajdera, uradite to sa kartice.",
-      "Страницу или списак задатака можете отворити са картице за објављивање и после одлуке."
+      "U Nessie-ju nema posebne liste odobrenja. Ona su u razgovoru iz kog potiču. Kada odgovorite, kartica ostaje i kaže šta je odlučeno. Na webu kartica imejla kaže i ko je odlučio i kada. Dnevnik revizije čuva i odluku. Program koji ste povezali može da navede i odluči o onima koja čekaju vas, ako ste mu to dozvolili; pogledajte <connect>Povežite aplikaciju</connect>.",
+      "Odgovorite na karticu odobrenja ili dozvole kontrolama na samoj kartici. Ako kartica traži da se prijavite kod nekog pružaoca, uradite to sa kartice.",
+      "Stranicu ili listu zadataka sa kartice objave možete otvoriti i posle odluke."
     ],
     "figureAlt": "Kartica iz Dizajnera agenata koja predlaže agenta za prodaju, sa dugmadima Prihvati, Izmeni i Odbij",
     "figureCaption": "Kartica je pitanje i odgovor na jednom mestu."
@@ -346,7 +346,7 @@
       "Sirovi zvuk mikrofona i zvučnika šalje se direktno ka Fish Audio, OpenAI-ju ili Google-u i Nessie ga nikada ne čuva niti prosleđuje kao audio.",
       "Delovi transkripta šalju se u numerisanim grupama prema dozvolama za preuzimanje i politici čuvanja razgovora.",
       "Ako se veza prekine pre potvrde poslednje grupe, Nessie čuva primljeni tekst i označava zapis i datoteku kao delimične.",
-      "Позив траје док има кредита за његово плаћање. Ако понестане током позива, отприлике минут пре краја чућете три кратка звучна сигнала, агент ће се поздравити, а запис позива навешће да је понестало кредита.",
+      "Poziv traje dok ima kredita da ga plati. Ako ponestane kredita tokom poziva, čuju se tri kratka tona oko minut pre kraja, agent se oprašta, a zapis o pozivu kaže da su krediti ponestali.",
       "Aplikacije za iPhone, iPad i Android zovu istim glasom kao veb: Fish Audio, OpenAI ili Google, u zavisnosti od podešavanja agenta."
     ],
     "voice": "Da izaberete glas, otvorite stranicu agenta, <strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas</strong>. Lista je grupisana kao <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> i <strong>Google voice (gemini-4-live)</strong>; <strong>Podrazumevano za instalaciju</strong> ostavlja izbor vašem Nessie-ju. Pozivi na telefonski broj koriste zasebno podešavanje, <agentPhone>Glas za telefon</agentPhone>."

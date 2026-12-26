@@ -100,7 +100,7 @@
       "Otevřete <strong>Zabezpečení</strong> → <strong>Nessie MCP</strong>.",
       "Přečtěte si <strong>Programy přihlášené jako vy</strong>: u každého programu, zda je <strong>Aktivní</strong>, <strong>Platnost vypršela</strong> nebo <strong>Přístup zrušen</strong>, a kdy vyprší.",
       "Klikněte na program a uvidíte, co smí dělat, ke kterým týmům a schránkám má přístup a kdy byl naposledy použit.",
-      "Chcete-li jeho přístup ukončit, klikněte na <strong>Odvolat</strong>."
+      "Chcete-li ukončit jeho přístup, stiskněte <strong>Odvolat</strong> a potvrďte."
     ],
     "after": [
       "Přístup platí do zobrazeného data, nebo dokud nebude odvolán, nebo dokud nebude 90 dní nepoužit.",

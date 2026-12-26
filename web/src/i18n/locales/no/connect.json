@@ -44,7 +44,7 @@
     "heading": "Hva du bestemmer når du kobler til",
     "intro": "Velg teamet ditt i nettleseren ved hjelp av organisasjonens navn og teamets bilde eller initialer. På <strong>Koble til et program</strong> kontrollerer du kontoen, teamet og returadressen. Fortsett bare hvis du nettopp startet tilkoblingen i den appen.",
     "items": [
-      "<strong>Hva den får lov til.</strong> Hvis appen ikke ber om godkjenningstillatelser, er <strong>Alle forespurte tillatelser</strong> avkrysset. Fjern krysset for å velge tillatelser én etter én, fra en tom liste. Hvis appen også ber om godkjenningstillatelser, vises ikke den boksen: hver tillatelse står oppført, med godkjenningstillatelsene uten kryss og de andre med kryss. <strong>Kryss av alle</strong> og <strong>Fjern alle</strong> endrer alle tillatelser unntatt godkjenningene. Å publisere et dokument er aldri en tillatelse: appen kan bare be om det, og du godkjenner hver gang.",
+      "<strong>Hva den får lov til.</strong> Hvis appen ikke ber om godkjenningstillatelser, er <strong>Alle forespurte tillatelser</strong> krysset av. Fjern krysset for å velge tillatelser én etter én, med en tom liste først. Hvis appen også ber om godkjenningstillatelser, vises ikke den boksen: hver tillatelse listes, godkjenningene er ikke krysset av, og de andre er krysset av. <strong>Kryss av alle</strong> og <strong>Fjern alle</strong> endrer alle tillatelser unntatt godkjenningene. Å publisere et dokument er ikke en egen tillatelse: appen spør, og forespørselen krever en godkjenning. Du gir den, med mindre du har krysset av <strong>Avgjør godkjenninger for deg</strong>, som lar appen godkjenne forespørsler selv, også sine egne.",
       "<strong>Hvilke team.</strong> For tilkoblinger som tilbyr et valg, begynner du med det gjeldende teamet eller velger <strong>Alle teamene mine</strong>. Det inkluderer team du blir med i senere. Appen arbeider i ett team om gangen, og reglene til hvert team gjelder."
     ],
     "lifetime": "En kobling varer til du trekker den tilbake, eller til appen ikke har brukt den på 90 dager. Hver gang appen bruker den, starter de 90 dagene på nytt."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Se og koble fra det du har koblet til",
-    "body": "Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong> og velg programmet for å gå gjennom tillatelsene og teamene. Velg <strong>Tilbakekall</strong> for å avslutte tilgangen. Organisasjonseiere og administratorer kan administrere organisasjonstilkoblinger under <strong>Admin › Sikkerhet › Nessie MCP</strong>."
+    "body": "Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong> og velg programmet for å se tillatelsene og teamene. Velg <strong>Trekk tilbake</strong> og bekreft for å avslutte tilgangen. Organisasjonseiere og administratorer kan administrere organisasjonsforbindelser under <strong>Admin › Sikkerhet › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Hvis noe går galt",

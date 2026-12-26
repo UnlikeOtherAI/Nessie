@@ -16,7 +16,7 @@
   "before": {
     "title": "Voordat je begint",
     "text": [
-      "Voeg het account toe in het <financeCash>kasboek</financeCash>. Koppelen, importeren en een bank koppelen vraagt de rol <strong>Boekhouder</strong>; een lezer kan alleen kijken. Heeft je team meer dan één bedrijf, dan tonen deze pagina's het standaardbedrijf."
+      "Voeg de rekening toe in het <financeCash>kasboek</financeCash>. Koppelen, importeren en een bank verbinden vraagt de rol <strong>Boekhouder</strong>; een lezer kan alleen kijken. Heeft je team meer dan één bedrijf, dan tonen deze pagina's het bedrijf dat je op het Financieel overzicht hebt gekozen en noemen ze het bovenaan."
     ]
   },
   "connect": {

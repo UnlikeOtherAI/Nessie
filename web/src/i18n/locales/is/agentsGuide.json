@@ -72,7 +72,7 @@
       "<strong>Gefðu honum hlutverk á rás í Viðskiptavinum</strong> — með hlutverk á rás les hann rásina, og með hlutverk sem semur drög eða svarar svarar hann viðskiptavinum þar. Stjórnandi rásarinnar gefur hlutverkið. Þegar línan segir að endurnýja þurfi hlutverkið opnarðu rásina og endurnýjar það.",
       "<strong>Leyfðu honum að gera rannsóknir</strong> — leyfir honum að rannsaka fyrirtæki og markaði. Eigandi eða stjórnandi fyrirtækisins leyfir það á síðu rannsóknarþjónustunnar. Sé rannsóknum ekki kveikt á fyrir teymið segir línan að kveikja þurfi á þeim fyrst.",
       "<strong>Tengdu viðskiptavinaskrár teymisins</strong> — teymið velur hvar viðskiptavinaskrárnar eru geymdar. Sýnt þar til valið er gert.",
-      "<strong>Leyfðu þessum umboðsmanni að lesa viðskiptavinaskrár</strong> — kveikir á verkfærinu sem les viðskiptavinaskrár. Eigandi eða stjórnandi fyrirtækisins gerir það; línan opnar rofann undir Aðgangi umboðsmannsins."
+      "<strong>Leyfðu þessum umboðsmanni að lesa viðskiptavinaskrár</strong> — kveikir á verkfærinu sem les viðskiptavinaskrár. Eigandi eða stjórnandi stofnunarinnar gerir það; línan opnar rofann undir <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hjá umboðsmanninum."
     ],
     "rowsAfter": "Lína sem þú getur ekki sinnt sjálf(ur) segir hver getur það og hefur engan tengil. Þegar allar línur eru búnar kemur ein lína í stað listans: <strong>Tilbúinn.</strong> <strong>Opnaðu verkefnasamtal hans til að fela honum vinnu.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins. Það sem umboðsmaðurinn lærir um óskir þínar í samtali geymist í minni hans. Þú breytir varanlegum fyrirmælum hans hér.",
       "Fyrirmælin mega vera eins löng og verkið krefst: umboðsmaðurinn les þau alltaf í heild. Þegar þau eru löng bendir <strong>Um</strong> á það, því styttri fyrirmæli skilja eftir meira rými fyrir sjálft verkið.",
-      "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkomu</strong>: undir <strong>Hvernig umboðsmaðurinn talar við þig</strong> velurðu stíl, svo sem <strong>Stutt og beint</strong>, og breytir síðan orðalaginu. Vinnustíll hans er geymdur í <code>personality.md</code>. Röddin sem hann notar í símtölum er stillt undir <strong>Líkan</strong>.",
+      "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: undir <strong>Hvernig umboðsmaðurinn talar við þig</strong> velurðu stíl, til dæmis <strong>Stutt og beint</strong>, og breytir síðan orðalaginu. Vinnulag hans er geymt í <code>personality.md</code>. Röddin sem hann notar í símtölum er stillt undir <strong>Líkan</strong> → <strong>Fleiri valkostir</strong>.",
       "<strong>Ítarlegt</strong> → <strong>Skjöl</strong> er eigið skjalasvæði umboðsmannsins. Settu þar viðmiðunarefni og hann les það þegar hann vinnur. Skjal má deila þrengra en umboðsmanninum sjálfum.",
       "Ef <strong>About</strong> sýnir <strong>Restore required instructions</strong> hefur einhver sett skrá sem umboðsmaðurinn þarf í geymslu. Sá sem stjórnar umboðsmanninum getur valið <strong>Restore required file</strong> til að endurheimta hana með vistuðum ferli.",
       "Ef nýrri drög birtast á flipanum <strong>Um</strong> skaltu velja <strong>Opna drög</strong> til að fara yfir þau. Veldu <strong>Nota drög v…</strong> eða <strong>Halda núverandi útgáfu</strong> og staðfestu valið. Báðar útgáfur varðveitast í ferlinum. Til að velja útgáfu þarftu að geta breytt umboðsmanninum og lesið allar útgáfur skrárinnar.",
@@ -246,7 +246,7 @@
       "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
       "Undir <strong>Hversu hæfur á hann að vera?</strong> velurðu stig, frá <strong>Lágt</strong> til <strong>Ultra</strong>. Hvert sýnir hvaða líkan það keyrir á og um það bil hversu mörg svör eða lengri verkefni einhver fjöldi eininga kaupir; hærra stig kostar meira fyrir sömu vinnu. Stig sem þú mátt ekki velja er grátt og segir hvers vegna; sjá <levelAccess>Hver getur valið stig</levelAccess>.",
       "Undir <strong>Hugsun</strong> heldurðu <strong>Staðlað</strong>, eða velur <strong>Hratt</strong> fyrir hraðari svör eða <strong>Ítarleg</strong> fyrir vandvirkari; sjá <thinking>Hugsun</thinking>.",
-      "Opnaðu <strong>Fleiri valkostir</strong> til að stilla <strong>Vinnusamhengi</strong> og <strong>Rödd</strong> símtalsins. Á einu af þínum eigin líkönum birtist einnig <strong>Hugsun</strong>, sem ákvarðar hversu mikið líkanið hugsar."
+      "Opnaðu <strong>Fleiri valkostir</strong> til að stilla <strong>Vinnusamhengi</strong> og <strong>Rödd</strong> símtalsins. Á einu af þínum eigin líkönum birtist líka <strong>Hugsunarstyrkur</strong>, sem stillir hversu mikið líkanið hugsar."
     ],
     "notes": [
       "Þú velur stig, aldrei líkan eftir nafni. Þeir sem reka Nessie velja líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þeir breyta því notar umboðsmaðurinn þinn nýja líkanið frá næstu keyrslu.",
@@ -270,7 +270,7 @@
         "Þeir sem reka Nessie ákveða hvað Staðlað og Ítarleg þýða á hverju stigi. Val þitt heldur merkingu sinni þegar þú færir umboðsmanninn á annað stig.",
         "Ef stig hættir að bjóða val umboðsmannsins notar umboðsmaðurinn Staðlað, og líkanreiturinn hans segir það.",
         "Hratt eða Ítarleg birtist við hliðina á stiginu á flipanum <strong>Um</strong> hjá umboðsmanninum og í umboðsmannaspjaldi rásar, til dæmis <strong>Hátt · Ítarleg hugsun</strong>. Staðlað bætir engu við.",
-        "Á einu af þínum eigin líkönum koma önnur valkostir fyrir <strong>Hugsun</strong> í staðinn: <strong>Fleiri valkostir</strong> sýnir <strong>Hugsun</strong> á kvarða þjónustuveitunnar sjálfrar, frá <strong>Slökkt</strong> upp í <strong>Ultra</strong>."
+        "Á einu af þínum eigin líkönum koma valkostir <strong>Hugsun</strong> í staðinn: <strong>Fleiri valkostir</strong> sýnir <strong>Hugsunarstyrkur</strong> á kvarða þjónustuveitunnar, frá <strong>Slökkt</strong> til <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Umboðsmenn í símaforritunum",
     "text": [
-      "iPhone-, iPad- og Android-forritin eru með eigin skjái fyrir umboðsmenn. Opnaðu <strong>Stjórnun</strong>, í neðstu stikunni eða undir <strong>Meira</strong>, og síðan <strong>Umboðsmenn</strong>."
+      "iPhone-, iPad- og Android-forritin eru ekki komin út ennþá: aðeins fólk sem hefur fengið prufuútgáfu hefur þau. Þau hafa sína eigin skjái fyrir umboðsmenn. Opnaðu <strong>Stjórnun</strong>, í neðri stikunni eða undir <strong>Meira</strong>, og síðan <strong>Umboðsmenn</strong>."
     ],
     "items": [
       "Notaðu merkin <strong>Mín</strong>, <strong>Sameiginlegt</strong> og <strong>Innbyggt</strong>, og <strong>Nýr umboðsmaður</strong> til að bæta við einum. <strong>Verslun umboðsmanna</strong> er flipi við hliðina á <strong>Umboðsmenn</strong>.",

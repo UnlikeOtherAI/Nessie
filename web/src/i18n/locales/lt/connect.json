@@ -44,7 +44,7 @@
     "heading": "Ką nusprendžiate prisijungdami",
     "intro": "Naršyklėje pasirinkite komandą pagal organizacijos pavadinimą ir komandos paveikslėlį arba inicialus. Skiltyje <strong>Connect a program</strong> patikrinkite paskyrą, komandą ir grįžimo adresą. Tęskite tik tuo atveju, jei ką tik pradėjote jungimąsi toje programoje.",
     "items": [
-      "<strong>Ką ji gali daryti.</strong> Jei programėlė neprašo patvirtinimo leidimų, pažymėtas <strong>Visi prašomi leidimai</strong>. Jį išjunkite, kad leidimus pasirinktumėte patys, pradedant nuo tuščio sąrašo. Jei programėlė prašo ir patvirtinimo leidimų, tas langelis nerodomas: kiekvienas leidimas išvardytas, patvirtinimo leidimai išjungti, o kiti įjungti. <strong>Pažymėti visus</strong> ir <strong>Išvalyti visus</strong> keičia visus leidimus, išskyrus patvirtinimo leidimus. Dokumento paskelbimas niekada nėra leidimas: programėlė gali tik paprašyti, o kiekvieną kartą patvirtinate jūs.",
+      "<strong>Ką ji gali daryti.</strong> Jei programa nereikalauja patvirtinimo leidimų, pažymėtas <strong>Visi prašomi leidimai</strong>. Atžymėkite jį, kad pasirinktumėte leidimus po vieną, pradėdami nuo tuščio sąrašo. Jei programa taip pat prašo patvirtinimo leidimų, šis langelis nerodomas: kiekvienas leidimas išvardijamas, patvirtinimo leidimai neparinkti, o kiti pažymėti. <strong>Pažymėti visus</strong> ir <strong>Išvalyti visus</strong> keičia visus leidimus, išskyrus patvirtinimo leidimus. Dokumento publikavimas nėra atskiras leidimas: programa paprašo, o prašymui reikia patvirtinimo. Jį suteikiate jūs, nebent pažymėjote <strong>Priimti patvirtinimus jūsų vietoje</strong>, kuris leidžia programai pačiai patvirtinti prašymus, įskaitant savo.",
       "<strong>Kurios komandos.</strong> Jei ryšiui siūloma rinktis, pradėkite nuo dabartinės komandos arba pasirinkite <strong>Visos mano komandos</strong>. Tai apima ir vėliau prisijungtas komandas. Programa vienu metu veikia vienoje komandoje, o taikomos kiekvienos komandos taisyklės."
     ],
     "lifetime": "Jungtis galioja, kol ją panaikinsite arba kol programa 90 dienų jos nenaudos. Kiekvieną kartą programai ją panaudojus, 90 dienų skaičiavimas prasideda iš naujo."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Ką prijungėte — matyti ir atjungti",
-    "body": "Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong> ir pasirinkite programą, kad peržiūrėtumėte jos leidimus ir komandas. Pasirinkite <strong>Atšaukti</strong>, kad nutrauktumėte prieigą. Organizacijos savininkai ir administratoriai gali tvarkyti organizacijos ryšius skiltyje <strong>Administravimas › Sauga › Nessie MCP</strong>."
+    "body": "Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong> ir pasirinkite programą, kad peržiūrėtumėte jos leidimus ir komandas. Pasirinkite <strong>Panaikinti</strong> ir patvirtinkite, kad nutrauktumėte jos prieigą. Organizacijos savininkai ir administratoriai gali valdyti organizacijos prijungimus skiltyje <strong>Administravimas › Sauga › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Kai kas nors nepavyksta",

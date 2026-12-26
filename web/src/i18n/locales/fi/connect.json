@@ -44,7 +44,7 @@
     "heading": "Mitä päätät yhdistäessäsi",
     "intro": "Valitse selaimessa tiimisi organisaation nimen sekä tiimin kuvan tai nimikirjainten perusteella. Tarkista tili, tiimi ja palautusosoite kohdassa <strong>Yhdistä ohjelma</strong>. Jatka vain, jos olet juuri aloittanut yhteyden kyseisessä sovelluksessa.",
     "items": [
-      "<strong>Mitä se saa tehdä.</strong> Jos sovellus ei pyydä hyväksyntälupia, <strong>Kaikki pyydetyt luvat</strong> on valittuna. Poista valinta valitaksesi luvat yksi kerrallaan tyhjästä listasta. Jos sovellus pyytää myös hyväksyntälupia, tätä ruutua ei näytetä: jokainen lupa on listattu, hyväksyntäluvat ilman valintaa ja muut valittuina. <strong>Valitse kaikki</strong> ja <strong>Tyhjennä kaikki</strong> muuttavat kaikkia muita lupia paitsi hyväksyntälupia. Julkaisu ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen pyynnön erikseen.",
+      "<strong>Mitä sovellus saa tehdä.</strong> Jos sovellus ei pyydä hyväksyntäoikeuksia, <strong>Kaikki pyydetyt oikeudet</strong> on valittuna. Poista valinta, jos haluat valita oikeudet yksitellen alkaen tyhjästä listasta. Jos sovellus pyytää myös hyväksyntäoikeuksia, tätä ruutua ei näytetä: jokainen oikeus on listattu niin, että hyväksyntäoikeudet ovat valitsematta ja muut valittuina. <strong>Valitse kaikki</strong> ja <strong>Tyhjennä kaikki</strong> muuttavat kaikkia oikeuksia paitsi hyväksyntäoikeuksia. Asiakirjan julkaiseminen ei ole oma oikeutensa: sovellus kysyy, ja pyyntö vaatii hyväksynnän. Annat sen itse, ellet ole valinnut <strong>Päätä hyväksynnät puolestasi</strong>, jolloin sovellus saa hyväksyä pyynnöt itse, myös omansa.",
       "<strong>Mitkä tiimit.</strong> Jos haluat valita yhteyksiä, aloita nykyisestä tiimistäsi tai valitse <strong>Kaikki tiimini</strong>. Tämä sisältää joukkueet, joihin liityt myöhemmin. Sovellus toimii yhdessä tiimissä kerrallaan ja jokaisen joukkueen säännöt ovat voimassa."
     ],
     "lifetime": "Yhteys on voimassa, kunnes peruutat sen tai kunnes sovellus on 90 päivää käyttämättä sitä. Jokainen sovelluksen käyttökerta aloittaa 90 päivän laskennan alusta."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Yhdistettyjen sovellusten näkeminen ja irrottaminen",
-    "body": "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong> ja valitse ohjelma tarkistaaksesi sen luvat ja tiimit. Lopeta sen käyttö valitsemalla <strong>Peruuta</strong>. Organisaation omistajat ja järjestelmänvalvojat voivat hallita organisaation yhteyksiä <strong>Järjestelmänvalvoja › Suojaus › Nessie MCP</strong>."
+    "body": "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong> ja valitse ohjelma tarkistaaksesi sen oikeudet ja tiimit. Valitse <strong>Peruuta oikeus</strong> ja vahvista, niin sen käyttöoikeus päättyy. Organisaation omistajat ja ylläpitäjät hallitsevat organisaation yhteyksiä kohdassa <strong>Järjestelmänvalvoja › Suojaus › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Jos jokin menee pieleen",

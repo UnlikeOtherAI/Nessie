@@ -462,7 +462,7 @@
       "title": "Kelola akses otomatis",
       "items": [
         "Matikan <strong>Tambahkan orang secara otomatis</strong> untuk menjeda semua domain sekaligus. Konfirmasi dengan <strong>Jeda penambahan orang</strong>.",
-        "Sebuah domain menampilkan <strong>Menunggu DNS</strong>, <strong>Terverifikasi — belum aktif</strong>, <strong>Aktif</strong>, <strong>Dijeda</strong> atau <strong>Dilepas</strong>. Penyedia email pribadi tidak dapat digunakan, dan setiap subdomain diverifikasi secara terpisah.",
+        "Sebuah domain menampilkan <strong>Menunggu DNS</strong>, <strong>Terverifikasi, belum aktif</strong>, <strong>Aktif</strong>, <strong>Dijeda</strong> atau <strong>Dilepas</strong>. Penyedia email pribadi tidak dapat dipakai, dan setiap subdomain diverifikasi secara terpisah.",
         "Jika catatan DNS tidak lagi berfungsi, tekan <strong>Terbitkan catatan baru</strong>.",
         "Tekan <strong>Tambahkan orang yang sudah ada di sini</strong> untuk menambahkan orang yang cocok dan sudah bergabung sebelumnya. Jalannya menampilkan berapa orang yang diperiksa, cocok, ditambahkan, sudah memiliki akses, atau gagal. <strong>Hentikan penambahan</strong> mengakhirinya dan <strong>Jalankan lagi</strong> mengulanginya.",
         "Jika penyedia login Anda tidak lagi menerima administrator yang mengatur sebuah domain, tekan <strong>Otorisasi ulang</strong> lalu nama timnya.",

@@ -53,7 +53,7 @@
       },
       {
         "term": "Pas d’agent",
-        "meaning": "Un agent fa una part de la feina. Tria l’agent i el <strong>Canal</strong>, escriu la <strong>Instrucció</strong> i, si vols, un <strong>Assumpte (opcional)</strong>, un nom curt per a la feina. L’assumpte no inicia un fil nou: l’agent respon al canal."
+        "meaning": "Un agent fa una part de la feina. Tria l'agent i el <strong>Canal</strong>, escriu la <strong>Instrucció</strong> i, si vols, un <strong>Nom de la tasca (opcional)</strong>, un nom curt per a la feina. El nom no inicia un fil nou: l'agent respon al canal."
       },
       {
         "term": "Cerca web i Obtén web",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Envia missatge",
-        "meaning": "Publica un missatge fix sense executar cap agent. De moment no té camps propis: afegeix <code>body</code> i <code>channelId</code> a <strong>JSON avançat</strong>. L’identificador del canal és la darrera part de la seva adreça."
+        "meaning": "Publica un missatge fix sense executar un agent. Tria el <strong>Canal</strong> i escriu el <strong>Missatge</strong>. Una execució que inicies es publica com a tu, així que has de ser membre d'aquell canal."
       },
       {
         "term": "Transforma",

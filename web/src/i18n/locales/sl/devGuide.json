@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev v aplikacijah za telefon",
-    "intro": "V aplikacijah za telefon odprite <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong>, <strong>Builderella</strong>, <strong>Neuspešni CI</strong>, <strong>DeepTest</strong> in <strong>Nastavitve modelov</strong>, nato naloge, ki potrebujejo vas, in naloge v teku), na kateremkoli zaslonu pa lahko povlečete navzdol, da ga znova preberete.",
+    "intro": "Aplikacije za iPhone, iPad in Android še niso na voljo: imajo jih samo osebe, ki so dobile testno različico. V njih odprite <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se njegov meni (<strong>Delo</strong>, <strong>Naprave</strong>, <strong>Builderella</strong>, <strong>Neuspešni CI</strong>, <strong>DeepTest</strong> in <strong>Nastavitve modelov</strong>, nato naloge, ki čakajo na vas, in naloge v teku), na katerem koli zaslonu pa ga lahko znova preberete s povlekom navzdol.",
     "items": [
       "<strong>Delo</strong>: preklapljajte med <strong>V teku</strong> in <strong>Končano</strong> ter odprite nalogo.",
       "Naloga: preberite njeno stopnjo, njene programerske seje in <strong>Kaj se je zgodilo</strong>, pod <strong>Kje se izvaja</strong> pa izberite platformo ali napravo. Ko seja čaka na vas, pritisnite <strong>Odgovori v T3 Code</strong>.",

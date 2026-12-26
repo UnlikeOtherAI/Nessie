@@ -357,7 +357,7 @@
   "phones": {
     "title": "Clients in den Handy-Apps verwenden",
     "items": [
-      "Auf iPhone, iPad und Android öffnet sich Clients als native Bildschirme, darunter das Dashboard, der Posteingang, der Postausgang, Kontakte, Unternehmen, Newsletter, Kontaktformulare, Outreach, Mail und Kalender.",
+      "Die Apps für iPhone, iPad und Android sind noch nicht veröffentlicht: Nur Personen mit einem Testbuild haben sie. Darin öffnet sich Clients als native Bildschirme, mit Dashboard, Posteingang, Postausgang, Kontakten, Unternehmen, Newslettern, Kontaktformularen, Outreach, E-Mail und Kalender.",
       "Tippen Sie im Clients-Menü auf die drei Punkte neben einem Postfach, um dessen Einstellungen zu öffnen."
     ]
   }

@@ -197,7 +197,7 @@
       "title": "Zmień zdjęcie profilowe",
       "steps": [
         "Otwórz <strong>Twoje ustawienia</strong> → <strong>Profil</strong>.",
-        "W sekcji <strong>Zdjęcie profilowe</strong> naciśnij <strong>Prześlij zdjęcie</strong> albo <strong>Zamień zdjęcie</strong> i wybierz plik PNG, JPG lub WebP o rozmiarze do 5 MB.",
+        "Pod <strong>Zdjęcie profilu</strong> naciśnij <strong>Prześlij zdjęcie</strong> i wybierz plik PNG, JPG lub WebP o rozmiarze do 5 MB.",
         "Przeciągnij obraz, aby go przesunąć, a suwakiem przybliż. Naciśnij <strong>Zapisz zdjęcie</strong>."
       ],
       "after": [

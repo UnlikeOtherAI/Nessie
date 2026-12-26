@@ -72,7 +72,7 @@
       "<strong>Anna talle roll Klientide kanalis</strong> — rolliga kanalis ta loeb seda kanalit ning rolliga, mis koostab mustandeid või vastab, vastab ta seal klientidele. Rolli annab kanali haldur. Kui rida ütleb, et roll tuleb uuendada, ava kanal ja uuenda see.",
       "<strong>Luba tal uuringuid teha</strong> — lubab tal uurida ettevõtteid ja turge. Organisatsiooni omanik või administraator lubab seda uuringuteenuse lehel. Kui uuringud pole meeskonnale sisse lülitatud, ütleb rida, et lülita need esmalt sisse.",
       "<strong>Ühenda oma meeskonna kliendikirjed</strong> — meeskond valib, kus tema kliendikirjeid hoitakse. Näidatakse seni, kuni valik on tehtud.",
-      "<strong>Luba sellel agendil kliendikirjeid lugeda</strong> — lülitab sisse tööriista, mis loeb kliendikirjeid. Seda teeb organisatsiooni omanik või administraator; rida avab lüliti agendi vahekaardil Ligipääs."
+      "<strong>Luba sellel agendil kliendikirjeid lugeda</strong> — lülitab sisse tööriista, mis loeb kliendikirjeid. Seda teeb organisatsiooni omanik või administraator; rida avab lüliti agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all."
     ],
     "rowsAfter": "Rida, mida sa ise teha ei saa, ütleb, kes saab, ja sellel pole linki. Kui kõik read on tehtud, asendab loendi üks rida: <strong>Valmis.</strong> <strong>Ava tema projekti vestlus, et talle tööd anda.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Juhised</strong> vahekaardil <strong>Teave</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>. Vestluses õpitud eelistused jäävad mällu. Agendi püsijuhiseid saad muuta siin.",
       "Juhised võivad olla nii pikad, kui töö nõuab: agent loeb need alati täielikult läbi. Kui need on pikad, märgib <strong>Teave</strong> seda, sest lühemad juhised jätavad tööle endale rohkem ruumi.",
-      "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: jaotises <strong>Kuidas agent sinuga räägib</strong> vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda sõnastust. Tema töölaad on hoitud failis <code>personality.md</code>. Kõnedes kasutatav hääl määratakse jaotises <strong>Mudel</strong>.",
+      "Juhiste all asuv <strong>Rohkem valikuid</strong> sisaldab <strong>Hääl ja toon</strong>: jaotises <strong>Kuidas agent sinuga räägib</strong> vali stiil, näiteks <strong>Lühike ja otsene</strong>, ning muuda seejärel sõnastust. Tema töölaad on failis <code>personality.md</code>. Kõnedes kasutatav hääl määratakse jaotises <strong>Mudel</strong> → <strong>Rohkem valikuid</strong>.",
       "<strong>Täpsemalt</strong> → <strong>Dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
       "Kui <strong>About</strong> näitab <strong>Restore required instructions</strong>, arhiveeris keegi faili, mida agent vajab. Agendi haldaja saab valida <strong>Restore required file</strong>, et taastada fail koos salvestatud ajalooga.",
       "Kui vahekaardil <strong>Teave</strong> on uuem mustand, vali selle ülevaatamiseks <strong>Ava mustand</strong>. Vali <strong>Kasuta mustandit v…</strong> või <strong>Säilita praegune versioon</strong> ja kinnita valik. Mõlemad versioonid jäävad ajalukku. Versiooni valimiseks peab teil olema õigus agenti muuta ja faili kõiki versioone lugeda.",
@@ -246,7 +246,7 @@
       "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
       "Jaotises <strong>Kui võimekas ta peaks olema?</strong> vali tase vahemikust <strong>Madal</strong> kuni <strong>Ülim</strong>. Iga tase näitab mudelit, millel see töötab, ja umbkaudu, mitu vastust või pikemat ülesannet teatud arvu krediitidega saab; kõrgem tase maksab sama töö eest rohkem. Tase, mida sa ei tohi valida, on hall ja ütleb, miks; vaata <levelAccess>Kes saab taset valida</levelAccess>.",
       "Jaotises <strong>Mõtlemine</strong> jäta <strong>Standardne</strong>, või vali <strong>Kiire</strong> kiiremate vastuste või <strong>Sügav</strong> hoolikamate jaoks; vaata <thinking>Mõtlemine</thinking>.",
-      "Ava <strong>Rohkem valikuid</strong>, et seada <strong>Töökontekst</strong> ja kõne <strong>Hääl</strong>. Ühe oma mudeli puhul näitab see ka <strong>Mõtlemist</strong>, mis määrab, kui palju see mudel mõtleb."
+      "Ava <strong>Rohkem valikuid</strong>, et seadistada <strong>Töökontekst</strong> ja kõne <strong>Hääl</strong>. Ühe sinu enda mudeli puhul näitab see ka <strong>Mõtlemise pingutus</strong>, mis määrab, kui kõvasti see mudel mõtleb."
     ],
     "notes": [
       "Sa valid taseme, mitte kunagi mudelit nime järgi. Nessiet käitavad inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutab sinu agent uut mudelit alates oma järgmisest käitusest.",
@@ -270,7 +270,7 @@
         "Nessiet käitavad inimesed otsustavad, mida Standardne ja Sügav igal tasemel tähendavad. Sinu valik säilitab oma tähenduse, kui viid agendi teisele tasemele.",
         "Kui tase lõpetab agendi valiku pakkumise, kasutab agent Standardset ja mudeli väli ütleb seda.",
         "Kiire või Sügav kuvatakse taseme kõrval agendi vahekaardil <strong>Teave</strong> ja kanali agendi paneelil, näiteks <strong>Kõrge · sügav mõtlemine</strong>. Standardne ei lisa midagi.",
-        "Ühe oma mudeli puhul asendatakse taseme <strong>Mõtlemise</strong> valikud: <strong>Rohkem valikuid</strong> näitab <strong>Mõtlemist</strong> teenusepakkuja enda skaalal, <strong>Väljast</strong> kuni <strong>Ülimani</strong>."
+        "Ühe sinu enda mudeli puhul asendatakse taseme <strong>Mõtlemine</strong> valikud: <strong>Rohkem valikuid</strong> näitab <strong>Mõtlemise pingutust</strong> teenusepakkuja enda skaalal, <strong>Väljas</strong>-st kuni <strong>Ultra</strong>-ni."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agendid telefonirakendustes",
     "text": [
-      "iPhone’i, iPad’i ja Androidi rakendustel on agentide jaoks oma ekraanid. Ava <strong>Admin</strong>, kas alumisest ribast või jaotisest <strong>Rohkem</strong>, seejärel <strong>Agendid</strong>."
+      "iPhone’i, iPadi ja Androidi rakendused ei ole veel valmis: neid on ainult inimestel, kellele on antud testversioon. Neil on oma agentide ekraanid. Ava alumisest ribast või menüüst <strong>Rohkem</strong> <strong>Admin</strong> ja seejärel <strong>Agendid</strong>."
     ],
     "items": [
       "Kasuta nuppe <strong>Minu</strong>, <strong>Jagatud</strong> ja <strong>Sisseehitatud</strong> ning lisamiseks <strong>Uus agent</strong>. <strong>Agent Store</strong> on sakk <strong>Agendid</strong> kõrval.",

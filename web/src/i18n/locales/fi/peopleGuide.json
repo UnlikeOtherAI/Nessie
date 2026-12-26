@@ -462,7 +462,7 @@
       "title": "Hallinnoi automaattista pääsyä",
       "items": [
         "Kytke <strong>Lisää ihmisiä automaattisesti</strong> pois päältä, jolloin kaikki verkkotunnukset keskeytyvät kerralla. Vahvista painamalla <strong>Keskeytä ihmisten lisääminen</strong>.",
-        "Verkkotunnuksen kohdalla näkyy <strong>Odottaa DNS:ää</strong>, <strong>Vahvistettu — ei vielä päällä</strong>, <strong>Päällä</strong>, <strong>Keskeytetty</strong> tai <strong>Vapautettu</strong>. Henkilökohtaisia sähköpostipalveluja ei voi käyttää, ja jokainen alidomain vahvistetaan erikseen.",
+        "Verkkotunnus näyttää <strong>Odottaa DNS:ää</strong>, <strong>Vahvistettu, ei vielä päällä</strong>, <strong>Päällä</strong>, <strong>Keskeytetty</strong> tai <strong>Vapautettu</strong>. Henkilökohtaisia sähköpostipalveluja ei voi käyttää, ja jokainen aliverkkotunnus vahvistetaan erikseen.",
         "Jos DNS-tietue ei enää toimi, paina <strong>Luo uusi tietue</strong>.",
         "Paina <strong>Lisää jo paikalla olevat ihmiset</strong> lisätäksesi aiemmin liittyneet vastaavat ihmiset. Ajo näyttää, kuinka monta tarkistettiin, täsmäsi, lisättiin, oli jo käytössä tai epäonnistui. <strong>Lopeta lisääminen</strong> lopettaa ajon ja <strong>Aja uudelleen</strong> toistaa sen.",
         "Jos kirjautumispalvelusi ei enää hyväksy verkkotunnuksen määrittänyttä ylläpitäjää, paina <strong>Valtuuta uudelleen</strong> ja sen jälkeen tiimin nimeä.",

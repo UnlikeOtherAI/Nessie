@@ -357,7 +357,7 @@
   "phones": {
     "title": "Uporaba Clients v aplikacijah za telefon",
     "items": [
-      "Na iPhone, iPad in Android se Clients odpre kot nativni zasloni, vključno z Nadzorno ploščo, Prejetim, Odhodnim nabiralnikom, stiki, podjetji, e-novicami, kontaktnimi obrazci, obveščanjem, pošto in koledarjem.",
+      "Aplikacije za iPhone, iPad in Android še niso na voljo: imajo jih samo osebe, ki so dobile testno različico. V njih se Clients odpre kot izvorni zasloni, vključno z Dashboard, Inbox, Outbox, stiki, podjetji, glasili, obrazci za stik, dosegom, pošto in koledarjem.",
       "Tapnite tri pike ob predalu v meniju Clients, da odprete njegove nastavitve."
     ]
   }

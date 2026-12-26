@@ -82,7 +82,8 @@
     ],
     "after": [
       "Na spisku možete otvoriti <strong>Postavke fakture</strong>, otvoriti kalendar usklađenosti posla, izabrati <strong>Postavi kao zadano</strong> ili <strong>Arhiviraj</strong>. Na ovom ekranu nema načina da izmijenite sačuvani posao. Prvi posao koji dodate preuzima evidencije vođene prije njega.",
-      "<strong>Računi</strong>, <strong>Transakcije</strong>, <strong>Priznanice</strong>, dobavljači i bankovno usklađivanje prikazuju knjige zadanog posla. Izbor drugog posla na pregledu mijenja postavke fakture i prikaze fakture i usklađenosti, ne blagajnu. <strong>Postavi kao zadano</strong> mijenja koju blagajničku knjigu cijeli tim vidi."
+      "Svaka firma vodi sopstvene knjige. Firma koju izaberete na pregledu je ona čije račune, transakcije, priznanice, dobavljače, izvode, izvještaje i glavnu knjigu vidite i mijenjate. Kad tim ima više firmi, te stranice je imenuju na vrhu. Izbor je samo vaš i ne mijenja ništa za druge.",
+      "Podrazumijevana firma je ona koju vidite dok ne izaberete drugu. Troškovi osoblja, plate i unosi koje pripremi agent uvijek idu u njene knjige."
     ]
   },
   "phone": {

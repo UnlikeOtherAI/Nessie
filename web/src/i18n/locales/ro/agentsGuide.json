@@ -72,7 +72,7 @@
       "<strong>Dați-i un rol pe un canal Clienți</strong> — cu un rol pe un canal, citește canalul respectiv; cu un rol care redactează sau răspunde, răspunde acolo clienților. Rolul îl dă un manager al canalului. Când rândul spune că rolul trebuie reînnoit, deschideți canalul și reînnoiți-l.",
       "<strong>Permiteți-i să facă cercetări</strong> — îi permite să cerceteze firme și piețe. Un proprietar sau administrator al organizației îl permite pe pagina serviciului de cercetare. Când cercetarea nu este activată pentru echipă, rândul spune să o activați mai întâi.",
       "<strong>Conectați fișele de client ale echipei dvs.</strong> — echipa alege unde se păstrează fișele ei de client. Apare până când se face această alegere.",
-      "<strong>Permiteți acestui agent să citească fișele de client</strong> — activează instrumentul care citește fișele de client. O face un proprietar sau administrator al organizației; rândul deschide comutatorul din Accesul agentului."
+      "<strong>Permiteți acestui agent să citească fișele de client</strong> — pornește instrumentul care citește fișele de client. Îl activează un proprietar sau un administrator al organizației; rândul deschide comutatorul de sub <strong>Avansat</strong> → <strong>Acces</strong> al agentului."
     ],
     "rowsAfter": "Un rând pe care nu îl puteți face singur spune cine îl poate face și nu are link. Când toate rândurile sunt făcute, lista este înlocuită cu o singură linie: <strong>Gata.</strong> <strong>Deschideți conversația proiectului lui ca să îi dați de lucru.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instrucțiunile</strong>, de pe fila <strong>Despre</strong>, sunt punctul de plecare al fiecărei rulări. Spuneți la ce servește agentul, cum trebuie să lucreze și când trebuie să întrebe. Sunt salvate ca documentul <code>AGENTS.md</code> al agentului. Preferințele pe care agentul le învață într-o conversație rămân în memorie. Pentru a-i schimba instrucțiunile permanente, editați-le aici.",
       "Instrucțiunile pot fi atât de lungi cât cere munca: agentul le citește mereu integral. Când sunt lungi, <strong>Despre</strong> semnalează acest lucru, pentru că instrucțiunile mai scurte lasă mai mult loc pentru munca propriu-zisă.",
-      "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conțin <strong>Voce și mod</strong>: sub <strong>Cum vorbește agentul cu dumneavoastră</strong>, alegeți un stil, precum <strong>Scurt și direct</strong>, apoi editați formularea. Stilul său de lucru se păstrează în <code>personality.md</code>. Vocea pe care o folosește la apeluri se stabilește sub <strong>Model</strong>.",
+      "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conține <strong>Voce și mod</strong>: sub <strong>Cum vorbește agentul cu dvs.</strong>, alegeți un stil, cum ar fi <strong>Scurt și direct</strong>, apoi modificați formularea. Stilul său de lucru este păstrat în <code>personality.md</code>. Vocea pe care o folosește la apeluri se setează la <strong>Model</strong> → <strong>Mai multe opțiuni</strong>.",
       "<strong>Avansat</strong> → <strong>Documente</strong> este spațiul de documente propriu al agentului. Puneți acolo materialul de referință, iar el îl citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
       "Dacă <strong>About</strong> afișează <strong>Restore required instructions</strong>, cineva a arhivat un fișier de care agentul are nevoie. Persoana care gestionează agentul poate alege <strong>Restore required file</strong> pentru a-l restaura cu istoricul salvat.",
       "Dacă în fila <strong>Despre</strong> apare o schiță mai nouă, selectează <strong>Deschide schița</strong> pentru a o verifica. Alege <strong>Folosește schița v…</strong> sau <strong>Păstrează versiunea actuală</strong> și confirmă alegerea. Ambele versiuni rămân în istoric. Pentru a alege o versiune, trebuie să poți edita agentul și citi toate versiunile fișierului.",
@@ -246,7 +246,7 @@
       "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
       "Sub <strong>Cât de capabil ar trebui să fie?</strong>, alegeți un nivel, de la <strong>Scăzut</strong> la <strong>Ultra</strong>. Fiecare arată modelul pe care rulează și aproximativ câte răspunsuri sau sarcini mai lungi cumpără un anumit număr de credite; un nivel mai înalt costă mai mult pentru aceeași muncă. Un nivel pe care nu îl puteți alege apare estompat și spune de ce; vedeți <levelAccess>Cine poate alege un nivel</levelAccess>.",
       "Sub <strong>Gândire</strong>, păstrați <strong>Standard</strong> sau alegeți <strong>Rapid</strong> pentru răspunsuri mai rapide ori <strong>Profund</strong> pentru unele mai atente; vedeți <thinking>Gândire</thinking>.",
-      "Deschideți <strong>Mai multe opțiuni</strong> ca să setați <strong>Contextul de lucru</strong> și <strong>Vocea</strong> pentru apel. Pentru unul dintre propriile modele, apare și <strong>Gândire</strong>, care stabilește cât de mult gândește modelul."
+      "Deschideți <strong>Mai multe opțiuni</strong> ca să setați <strong>Contextul de lucru</strong> și <strong>Voce</strong> pentru apeluri. Pentru unul dintre propriile modele, apare și <strong>Efort de raționament</strong>, care arată cât de mult gândește acel model."
     ],
     "notes": [
       "Alegeți un nivel, niciodată un model după nume. Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât de mult gândește. Când îl schimbă, agentul dvs. folosește noul model de la rularea următoare.",
@@ -270,7 +270,7 @@
         "Cei care administrează Nessie decid ce înseamnă Standard și Profund pentru fiecare nivel. Alegerea dvs. își păstrează sensul când mutați agentul pe alt nivel.",
         "Dacă un nivel nu mai oferă alegerea agentului, agentul folosește Standard, iar câmpul modelului o spune.",
         "Rapid sau Profund apare lângă nivel pe fila <strong>Despre</strong> a agentului și în panoul agentului dintr-un canal, de exemplu <strong>Ridicat · Gândire profundă</strong>. Standard nu adaugă nimic.",
-        "Pe unul dintre propriile modele, opțiunile <strong>Gândire</strong> ale nivelului sunt înlocuite: <strong>Mai multe opțiuni</strong> arată <strong>Gândire</strong> pe scala furnizorului, de la <strong>Dezactivat</strong> până la <strong>Ultra</strong>."
+        "Pentru unul dintre propriile modele, alegerile <strong>Gândire</strong> ale nivelului sunt înlocuite: <strong>Mai multe opțiuni</strong> arată <strong>Efort de raționament</strong> pe scala furnizorului, de la <strong>Dezactivat</strong> până la <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenții în aplicațiile de telefon",
     "text": [
-      "Aplicațiile pentru iPhone, iPad și Android au ecrane proprii pentru agenți. Deschideți <strong>Admin</strong>, în bara de jos sau sub <strong>Mai multe</strong>, apoi <strong>Agenți</strong>."
+      "Aplicațiile pentru iPhone, iPad și Android nu sunt încă disponibile: doar persoanele cărora li s-a dat o versiune de test le au. Au propriile ecrane pentru agenți. Deschideți <strong>Admin</strong>, în bara de jos sau sub <strong>Mai multe</strong>, apoi <strong>Agenți</strong>."
     ],
     "items": [
       "Folosiți cipurile <strong>Ale mele</strong>, <strong>Partajate</strong> și <strong>Încorporate</strong>, iar <strong>Agent nou</strong> ca să adăugați unul. <strong>Agent Store</strong> este o filă lângă <strong>Agenți</strong>.",

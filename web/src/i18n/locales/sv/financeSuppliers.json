@@ -14,7 +14,7 @@
   "before": {
     "title": "Innan du börjar",
     "text": [
-      "Att lägga till leverantörer och registrera fakturor kräver rollen <strong>Bokförare</strong>. För att registrera en betalning behöver du ett konto i fakturans valuta. Se <financeCash>kassaboken</financeCash>. Om ditt team har fler än ett företag ser du standardföretaget."
+      "Att lägga till leverantörer och registrera fakturor kräver rollen <strong>Bokförare</strong>. För att registrera en betalning behöver du ett konto i fakturans valuta: se <financeCash>kassaboken</financeCash>. Om ditt team har fler än ett företag ser du leverantörerna för det du valt på Ekonomiöversikten."
     ]
   },
   "suppliers": {

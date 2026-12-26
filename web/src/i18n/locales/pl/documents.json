@@ -77,7 +77,7 @@
       "steps": [
         "Otwórz Dokumenty i wybierz <strong>Nowy</strong> → <strong>Przestrzeń…</strong> albo naciśnij <strong>+</strong> obok <strong>Przestrzenie</strong> w drzewie.",
         "Nadaj jej <strong>Nazwę</strong>.",
-        "Wybierz jej <strong>Widoczność</strong>. <strong>Organizacja</strong> otwiera ją dla wszystkich w zespole, a <strong>Projekt</strong> — dla wszystkich w jednym projekcie. Przestrzenie <strong>Prywatne</strong>, <strong>Zespołowe</strong> i <strong>Kanałowe</strong> są otwarte tylko dla osób i agentów, których dodasz.",
+        "Wybierz jego <strong>Widoczność</strong>. <strong>Organizacja</strong> udostępnia go wszystkim w zespole, a <strong>Projekt</strong> wszystkim w jednym projekcie. Przestrzenie <strong>Prywatne</strong> i <strong>Kanał</strong> są otwarte tylko dla ciebie oraz dla osób i agentów, których dodasz. Przestrzeń <strong>Zespół</strong> otwiera się też agentom, które pracują w kanałach zespołu.",
         "Zaznacz te <strong>Agenty</strong>, które mogą w niej czytać i zapisywać.",
         "Naciśnij <strong>Utwórz przestrzeń</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agent może przeglądać dokumenty projektu za każdym razem, gdy ktoś je zapisze — sprawdzając umowę, aktualizując podsumowanie albo informując kanał o zmianie."
       ],
       "steps": [
-        "W Dokumentach projektu albo w przestrzeni, którą widzą wszyscy w organizacji, kliknij folder, dokument lub plik prawym przyciskiem i wybierz <strong>Powiadom agenta, gdy to się zmieni…</strong>.",
+        "W Dokumentach projektu albo w przestrzeni widocznej dla wszystkich w zespole kliknij prawym przyciskiem folder, dokument lub plik i wybierz <strong>Powiadom agenta, gdy to się zmieni…</strong>.",
         "Wybierz agenta i kanał, na który raportuje.",
         "Wybierz, co go obudzi: dokumenty, pliki albo oba, przy <strong>Każdym zapisie</strong> lub tylko przy <strong>Publikacji</strong>.",
         "Ustaw <strong>Okno wyciszenia</strong>: ile czasu agent czeka po pierwszym zapisie, tak aby seria edycji stała się jednym przeglądem.",

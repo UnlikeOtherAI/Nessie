@@ -140,7 +140,7 @@
       "Skrifaðu tilkynninguna, hakaðu í <strong>Krefst staðfestingar</strong> og sendu hana."
     ],
     "items": [
-      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> senda viðvörun fyrir hverja færslu stjórnanda til hvers virks einstaklings í teymi eða fyrirtæki rásarinnar. Að þagga rásina slekkur ekki á þeim, og rásin verður að vera opinber.",
+      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> sendir viðvörun fyrir hverja færslu stjórnanda til allra virkra einstaklinga í rás teymisins, nema gesta. Þöggun rásarinnar slekkur ekki á þeim og rásin verður að vera áfram opinber.",
       "Lesendur ýta á <strong>Staðfesta</strong>. Svör eru óvirk við tilkynningu sem krefst staðfestingar.",
       "Höfundur og aðrir stjórnendur tilkynninga ýta á <strong>Skoða staðfestingar</strong> til að sjá hverjir hafa staðfest, hverjir hafa séð hana án þess að staðfesta og hverjir hafa ekki séð hana.",
       "Stjórnandinn sem birti hana getur ýtt á <strong>Minna á þá sem hafa ekki staðfest</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Hafðu rás við höndina",
     "steps": [
-      "Opnaðu rásina og ýttu á <strong>Bæta við eftirlæti</strong> í haus. Hún færist undir <strong>Stjörnumerkt</strong> í valmyndinni.",
-      "Til að taka hana út aftur skaltu ýta á <strong>Fjarlægja eftirlæti</strong>."
+      "Opnaðu rásina og ýttu á <strong>Bæta í Stjörnumerkt</strong> í hausnum. Hún færist í <strong>Stjörnumerkt</strong> í valmyndinni.",
+      "Til að taka hana út aftur skaltu ýta á <strong>Fjarlægja úr Stjörnumerkt</strong>."
     ],
     "after": [
       "Stjörnur tilheyra þér og teyminu sem þú ert í."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Gott að vita",
     "items": [
-      "Vefforritið hefur engan hnapp til að yfirgefa rás sjálfur. Biddu meðlim eða eiganda eða stjórnanda fyrirtækisins að fjarlægja þig. iPhone- og Android-öppin bjóða <strong>Yfirgefa rás</strong>.",
+      "Til að yfirgefa rás í vefútgáfunni skaltu ýta á <strong>Upplýsingar</strong> í hausnum hennar og síðan á <strong>Yfirgefa rás</strong> neðst undir <strong>Almennt</strong>. iPhone- og Android-forritin bjóða <strong>Yfirgefa rás</strong> líka. Til að ganga aftur í varða rás skaltu biðja um aðgang.",
       "Rásir sem aðeins er hægt að lesa segja það fyrir ofan skilaboðareitinn. Að taka þátt í einni leyfir meðlim ekki að birta í henni.",
       "Til að hringja í fólkið í samtali, sjá <calls>símtöl</calls>.",
       "Til að velja hvernig þú ert látin/ur vita af skilaboðum, sjá <notifications>stillingar tilkynninga</notifications>."

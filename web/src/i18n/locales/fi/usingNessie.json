@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Puhelinsovellukset",
       "items": [
+        "iPhone-, iPad- ja Android-sovellukset eivät ole vielä julkaistu: niitä on vain ihmisillä, jotka ovat saaneet testiversion.",
         "Kun uudet puhelinsovellukset on päivitetty, kaikki kirjautuvat kerran uudelleen. Myös sovelluksen poistaminen ja uudelleenasennus kirjaa sinut ulos.",
         "Yhdessä puhelimessa voi olla enintään kuusi tiliä; lisää ja vaihda niitä tilivalikossa. Uloskirjautuminen poistaa puhelimesta kyseisen tilin tallennetut tiedot ja ilmoitukset.",
         "Sovellukset säilyttävät kopion keskusteluista, projekteista, tiketeistä, dokumenteista, taulukoista, koontinäytöistä, asiakasluetteloista ja Perheestä, joten näytöt avautuvat heti ja päivittyvät sitten.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automaatiot",
-          "meaning": "Aikataulutettu tehtävä pysähtyy, työnkulun ajo epäonnistuu, eräajo tarvitsee huomiota, taulun lähde lakkaa synkronoimasta tai tiketin liipaisin tarvitsee koneen käyttöoikeuden."
+          "meaning": "Ajastettu tehtävä pysähtyy, työnkulun ajo epäonnistuu, eräajo vaatii huomiota tai taulun lähde lakkaa synkronoimasta."
         },
         {
           "term": "Tietokoneet ja koodaus",
@@ -127,7 +128,7 @@
         "Paina <strong>Lähetä palautetta</strong>."
       ],
       "text": [
-        "Palaute tallennetaan GitHub-ongelmana, johon liitetään nimesi ja sähköpostiosoitteesi. Oletuksena se menee Nessien julkiseen repositorioon, joten älä kirjoita siihen mitään yksityistä. Liitettyä tiedostoa ei kopioida sinne, vain sen nimi."
+        "Otsikkosi ja tietosi tallennetaan GitHubiin issueksi, oletuksena Nessien julkiseen repositorioon, joten älä kirjoita niihin mitään yksityistä. Issue ei sisällä nimeäsi, sähköpostiosoitettasi tai organisaatiotasi. Liitetiedosto pysyy Nessiessä; tiedostoa tai sen nimeä ei kopioida GitHubiin."
       ],
       "after": [
         "<strong>Palautteesi</strong> luettelee lähettämäsi. <strong>Lähetetty GitHubiin</strong> -kohdassa on linkki <strong>Näytä ongelma</strong>. <strong>Kirjattu</strong> tarkoittaa, että Nessie tallensi palautteen ilman ongelman luomista, ja <strong>Lähetys epäonnistui</strong> tarkoittaa, että ongelman luominen epäonnistui, vaikka Nessie säilytti tekstisi."

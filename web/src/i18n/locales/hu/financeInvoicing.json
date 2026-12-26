@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Mire terjednek ki az országszabályok",
     "text": [
-      "A kibocsátó ország a vállalkozást követi. A Nessie a 27 uniós ország és az Egyesült Királyság számlázási szabályait tartalmazza. A dokumentum kibocsátási és teljesítési dátumának 2026-ban vagy 2027-ben kell esnie, vagy 2026-ban, ha a 2026-tal jelölt, két régebbi brit vagy cseh szabálykészlet egyikét használja. Ha országot választ, az <strong>Adó és szabályok</strong> alatt egy kártya mutatja annak pénznemét, a normál és a csökkentett ÁFA-kulcsot, az ÁFA-szám formátumát, a cégnyilvántartást, azt, hogy meddig kell megőrizni a nyilvántartásokat, és az elektronikus számlázás 2026-os helyzetét."
+      "A kibocsátó ország a vállalkozási egységet követi. A Nessie számlázási szabályokat tartalmaz a 27 EU-tagállamra és az Egyesült Királyságra. A <strong>Bizonylatszabályok</strong> alatti minden választás megmutatja, mely dátumokra vonatkozik. Egy számla kibocsátási és teljesítési dátumának is ezeken belül kell esnie: az EU- és az Egyesült Királyság-szabályoknál 2026 és 2027, a két régebbi brit és cseh szabálykészletnél csak 2026. Ha országot választ, az <strong>Adó és szabályok</strong> alatti kártya megmutatja a pénznemet, a normál és csökkentett ÁFA-kulcsokat, az ÁFA-szám formátumát, a cégjegyzékszámot, a nyilvántartások megőrzési idejét, és azt, hogy kell-e elektronikus számla.",
+      "Ha a vállalkozása még régebbi brit vagy cseh szabálykészletet használ, változtassa meg, mielőtt 2027-re számláz. Egy pénzügyi adminisztrátor megnyitja az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Kibocsátó és számozás</strong> › <strong>Adó és szabályok</strong> részt, a <strong>Bizonylatszabályok</strong> alatt kiválasztja az újabb szabályokat, és megnyomja a <strong>Kibocsátói adatok mentése</strong> gombot. Előbb készítse el a régebbi szabályok szerint kibocsátott számlák jóváírásait. A jóváírásnak arra a szabályra van szüksége, amely szerint a számla készült, és ezek a szabályok nem fedik a 2026. december 31-e utáni jóváírást."
     ],
     "items": [
-      "A szabályok kiterjednek a normál, a csökkentett, a nulla kulcsú és a mentes számlákra, az ÁFA-regisztráció nélküli vállalkozás számlájára, az EU-s vállalkozások közötti fordított adózásra, az ÁFA hatályán kívüli exportra, valamint a devizás számla helyi ÁFA-átszámítására.",
+      "Az EU- és brit szabályok kiterjednek a normál, csökkentett és nulla kulcsú számlákra, az ÁFA-regisztrálatlan vállalkozás számláira, az EU-s vállalkozások közötti fordított adózásra, az ÁFA-hatályon kívüli exportra és a devizás számla helyi ÁFA-átszámítására. A régebbi brit és cseh szabályok csak a belföldi számlákra terjednek ki normál kulcson, vagy ÁFA-regisztrálatlan vállalkozás számláira. Az adómentes teljesítések nem tartoznak bele.",
       "A <strong>(nem támogatott)</strong> jelölésű lehetőségek, például a pénzforgalmi elszámolás, az átalányadózás, a különbözeti adózás, az ÁFA-csoportok, az önszámlázás és Észak-Írország, nem használhatók dokumentum kibocsátására.",
       "Egyesült Királyság: a normál kulcsú ÁFA-hoz dátumozott adózási időpont-szabályzat is kell, bizonyítékkal. Ez az oldal megmutatja, hogy van-e rögzítve, de nem tudja hozzáadni. Ennek hiányában nem állíthat ki normál kulcsú brit számlát.",
       "Cseh Köztársaság: a tranzakcióért és a könyvelési tételért felelős személyek mindketten rögzítenek egy nyilatkozatot, mielőtt dokumentum kibocsátható.",
-      "Ahol az ország strukturált elektronikus számlát követel meg, a kártya ezt jelzi. Ellenőrizze ezt, mielőtt ott a PDF-re támaszkodik."
+      "Ahol egy ország strukturált elektronikus számlát követel meg, a kártya ezt jelzi, és a Nessie nem tud PDF-számlát készíteni. ÁFA-regisztrált vállalkozások belföldi számláira a Nessie ezt Németországban és Szlovákiában 2027. január 1-jétől alkalmazza."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Nyissa meg a kiállított helyesbítő számlát a <strong>Pénzügyek</strong> › <strong>Helyesbítő számlák</strong> menüpontban. A jóváírás felhasználásához válassza a <strong>Hozzárendelés egy számlához</strong> lehetőséget, a már visszaadott pénzhez pedig a <strong>Megfigyelt visszatérítés rögzítése</strong> lehetőséget."
     ],
     "after": [
-      "A helyesbítő számla kiállítása, felhasználása és a pénz visszaadása külön lépések. A ki nem osztott jóváírás nem fizet ki egy számlát, a visszatérítés rögzítése pedig nem küld pénzt."
+      "Ha a Nessie nem fogadja el a jóváírás dátumát, olvassa el a fenti országszabályok részt. A jóváírás kiállítása, alkalmazása és a pénz visszafizetése külön lépések. A ki nem osztott jóváírás nem fizet ki számlát, a visszatérítési bejegyzés pedig nem küld pénzt."
     ]
   },
   "payments": {

@@ -357,7 +357,7 @@
   "phones": {
     "title": "Clients'ı telefon uygulamalarında kullanın",
     "items": [
-      "iPhone, iPad ve Android'de Clients; Panel, Gelen Kutusu, Outbox, kişiler, işletmeler, bültenler, iletişim formları, toplu iletişim, posta ve takvim dahil olmak üzere yerel ekranlar olarak açılır.",
+      "iPhone, iPad ve Android uygulamaları henüz yayında değil: yalnızca test sürümü verilen kişiler bunlara sahip. Bunlarda Clients yerel ekranlar olarak açılır; Dashboard, Inbox, Outbox, kişiler, işletmeler, bültenler, iletişim formları, toplu iletişim, posta ve takvim dahil.",
       "Ayarlarını açmak için Clients menüsünde bir posta kutusunun yanındaki üç noktaya dokunun."
     ]
   }

@@ -46,7 +46,7 @@
       "Kui esitamine on tehtud, vali <strong>Märgi esitatuks</strong>."
     ],
     "after": [
-      "Kohandatud tähtaeg näitab nii uut kuupäeva kui ka seadusest tulenevat kuupäeva. <strong>Märgi esitatuks</strong> salvestab selle ainult Nessies, peatab selle meeldetuletused ja seda ei saa sellel lehel tagasi võtta. Esitamise enda tõendiks seo see pileti kaudu kuu lõpu lehelt: vaata <ledger>Pearaamat, aruanded ja kuu lõpp</ledger>."
+      "Muudetud tähtaeg näitab nii uut kuupäeva kui seadusjärgset kuupäeva. <strong>Märgi esitatuks</strong> ainult salvestab selle Nessies ja peatab selle meeldetuletused. Kui valisid selle eksikombel, avab <strong>Märgi esitamata</strong> tähtaja uuesti koos meeldetuletustega. Et hoida esitust ise tõendina, lingi see kuu lõpu lehel pileti kaudu: vaata <ledger>Pearaamatut, aruandeid ja kuu lõppu</ledger>."
     ]
   },
   "reminders": {

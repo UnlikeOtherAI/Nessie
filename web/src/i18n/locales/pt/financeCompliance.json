@@ -46,7 +46,7 @@
       "Quando a entrega tiver sido feita, escolha <strong>Marcar como enviado</strong>."
     ],
     "after": [
-      "Um prazo ajustado mostra a nova data e também a legal. <strong>Marcar como enviado</strong> regista-o apenas no Nessie, para os lembretes e não pode ser desfeito nesta página. Para guardar a própria entrega como prova, associe-a a partir de um bilhete na página de fecho do mês: veja <ledger>Razão geral, relatórios e fecho do mês</ledger>."
+      "Um prazo ajustado mostra a nova data e a data legal. <strong>Marcar como enviado</strong> regista apenas isso no Nessie e para os lembretes. Se o escolheu por engano, <strong>Marcar como não enviado</strong> reabre o prazo com os seus lembretes. Para guardar a própria entrega como prova, associe-a a um ticket na página de fecho do mês: veja <ledger>Razão geral, relatórios e fecho do mês</ledger>."
     ]
   },
   "reminders": {

@@ -140,7 +140,7 @@
       "Skriv meddelelsen, sæt flueben ved <strong>Kræver bekræftelse</strong>, og send den."
     ],
     "items": [
-      "<strong>Obligatoriske admin-meddelelser</strong> sender en advarsel for hvert admin-opslag til hver aktiv person i kanalens team eller organisation. At slå kanalen på lydløs slår ikke disse fra, og kanalen skal forblive offentlig.",
+      "<strong>Obligatoriske admin-meddelelser</strong> sender en besked for hvert admin-opslag til hver aktiv person i kanalens team, undtagen gæster. At slå kanalen fra ændrer ikke dette, og kanalen skal forblive offentlig.",
       "Læsere trykker på <strong>Bekræft</strong>. Svar er slået fra på en meddelelse, der kræver bekræftelse.",
       "Forfatteren og de andre admin-meddelelsesadministratorer trykker på <strong>Se bekræftelser</strong> for at se, hvem der har bekræftet, hvem der har set den uden at bekræfte, og hvem der ikke har set den.",
       "Admin, der har sendt den, kan trykke på <strong>Påmind dem, der ikke har bekræftet</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Hold en kanal ved hånden",
     "steps": [
-      "Åbn kanalen, og tryk på <strong>Tilføj favorit</strong> i headeren. Den flytter til <strong>Stjernemarkeret</strong> i menuen.",
-      "For at fjerne den igen trykker du på <strong>Fjern favorit</strong>."
+      "Åbn kanalen og tryk på <strong>Føj til Stjernemarkeret</strong> i headeren. Den flyttes til <strong>Stjernemarkeret</strong> i menuen.",
+      "Vil du fjerne den igen, trykker du på <strong>Fjern fra Stjernemarkeret</strong>."
     ],
     "after": [
       "Stjerner hører til dig og til det team, du er i."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Godt at vide",
     "items": [
-      "Webappen har ingen knap til selv at forlade en kanal. Bed et medlem eller en organisationsejer eller -administrator om at fjerne dig. iPhone- og Android-appene tilbyder <strong>Forlad kanal</strong>.",
+      "For at forlade en kanal på nettet trykker du på <strong>Detaljer</strong> i dens header og derefter på <strong>Forlad kanal</strong> nederst under <strong>Generelt</strong>. iPhone- og Android-apperne tilbyder også <strong>Forlad kanal</strong>. For at blive medlem af en beskyttet kanal igen skal du anmode om adgang.",
       "Skrivebeskyttede kanaler siger det over beskedfeltet. At deltage i en sådan giver ikke et medlem ret til at skrive i den.",
       "For at ringe til personerne i en samtale, se <calls>opkald</calls>.",
       "For at vælge, hvordan du får besked om beskeder, se <notifications>indstillinger for underretninger</notifications>."

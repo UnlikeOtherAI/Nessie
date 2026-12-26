@@ -77,7 +77,7 @@
       "steps": [
         "Iftaħ Dokumenti u agħżel <strong>Ġdid</strong> → <strong>Spazju…</strong>, jew agħfas <strong>+</strong> ħdejn <strong>Spazji</strong> fis-siġra.",
         "Agħtih <strong>Isem</strong>.",
-        "Agħżel il-<strong>Viżibilità</strong> tiegħu. <strong>Organizzazzjoni</strong> jiftaħha għal kulħadd fit-tim, u <strong>Proġett</strong> għal kulħadd f’proġett wieħed. Spazji <strong>Privat</strong>, <strong>Tim</strong> u <strong>Kanal</strong> jinfetħu biss għan-nies u l-aġenti li tiżid.",
+        "Agħżel il-<strong>Viżibilità</strong> tiegħu. <strong>Organizzazzjoni</strong> tiftaħha għal kulħadd fit-tim, u <strong>Proġett</strong> għal kulħadd f’proġett wieħed. Spazji <strong>Privat</strong> u <strong>Kanal</strong> jinfetħu biss għalik u għan-nies u l-aġenti li tiżid. Spazju <strong>Tat-tim</strong> jinfetaħ ukoll għall-aġenti li jaħdmu fil-kanali tat-tim.",
         "Immarka kwalunkwe <strong>Aġenti</strong> li għandhom jistgħu jaqraw u jikitbu fih.",
         "Agħfas <strong>Oħloq spazju</strong>."
       ]
@@ -533,7 +533,7 @@
         "Aġent jista’ jirrevedi d-dokumenti ta’ proġett kull darba li xi ħadd isejvjahom — jiċċekkja kuntratt, jaġġorna sommarju jew jgħid lil kanal x’nbidel."
       ],
       "steps": [
-        "F’Docs ta’ proġett, jew f’spazju li kulħadd fl-organizzazzjoni jista’ jara, ikklikkja bil-lemin fuq folder, dokument jew fajl u agħżel <strong>Għid lil aġent meta dan jinbidel…</strong>.",
+        "F’Docs ta’ proġett, jew f’spazju li kulħadd fit-tim jista’ jara, ikklikkja bil-lemin fuq folder, dokument jew fajl u agħżel <strong>Għid lil aġent meta dan jinbidel…</strong>.",
         "Agħżel l-aġent u l-kanal fejn jirrapporta.",
         "Agħżel x’jqajjem it-trigger: dokumenti, fajls jew it-tnejn, fuq <strong>Kull salvataġġ</strong> jew biss fuq <strong>Ippubblikar</strong>.",
         "Issettja l-<strong>Finestra ta’ silenzju</strong>: kemm jistenna l-aġent wara l-ewwel save, sabiex serje ta’ bidliet issir reviżjoni waħda.",

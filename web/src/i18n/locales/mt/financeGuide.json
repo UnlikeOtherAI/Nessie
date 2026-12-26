@@ -82,7 +82,8 @@
     ],
     "after": [
       "Fil-lista tista’ tiftaħ <strong>Impostazzjonijiet tal-fatturi</strong>, tiftaħ il-kalendarju tal-konformità tan-negozju, tagħżel <strong>Agħmel predefinit</strong> jew <strong>Arkivja</strong>. M’hemmx mod li teditja negozju ssejvjat f’din il-paġna. L-ewwel negozju li tiżid jieħu r-records li nżammu qabel.",
-      "<strong>Kontijiet</strong>, <strong>Tranżazzjonijiet</strong>, <strong>Riċevuti</strong>, il-fornituri u l-konċiljazzjoni tal-bank juru l-kotba tan-negozju predefinit. Jekk tagħżel negozju ieħor fil-ħarsa ġenerali, jinbidel l-issettjar tal-fatturi u l-ħarsiet tal-fatturi u tal-konformità, mhux il-ktieb tal-flus. <strong>Agħmel predefinit</strong> ibiddel liema ktieb tal-flus jara t-tim kollu."
+      "Kull negozju jżomm il-kotba tiegħu. In-negozju li tagħżel fl-ħarsa ġenerali huwa dak li l-kontijiet, it-tranżazzjonijiet, ir-riċevuti, il-fornituri, l-istatimenti tal-bank, ir-rapporti u l-ledger tiegħu li tara u tbiddel. Meta t-tim ikollu aktar minn negozju wieħed, dawk il-paġni jsemmuh fil-quċċata. L-għażla hija tiegħek biss u ma tbiddel xejn għal nies oħra.",
+      "In-negozju default huwa dak li tara sakemm tagħżel ieħor. L-infiq tal-istaff, il-payroll u l-entrati ppreparati minn aġent dejjem imorru fil-kotba tiegħu."
     ]
   },
   "phone": {

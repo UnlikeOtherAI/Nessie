@@ -197,7 +197,7 @@
       "title": "Cambia la foto del profilo",
       "steps": [
         "Apri <strong>Le tue impostazioni</strong> → <strong>Profilo</strong>.",
-        "Sotto <strong>Foto del profilo</strong>, premi <strong>Carica foto</strong> o <strong>Sostituisci foto</strong> e scegli un file PNG, JPG o WebP fino a 5 MB.",
+        "In <strong>Foto del profilo</strong>, premi <strong>Carica foto</strong> e scegli un file PNG, JPG o WebP fino a 5 MB.",
         "Trascina l’immagine per spostarla e usa il cursore per ingrandirla. Premi <strong>Salva foto</strong>."
       ],
       "after": [

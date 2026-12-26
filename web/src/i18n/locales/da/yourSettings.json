@@ -197,7 +197,7 @@
       "title": "Skift dit profilfoto",
       "steps": [
         "Åbn <strong>Dine indstillinger</strong> → <strong>Profil</strong>.",
-        "Under <strong>Profilfoto</strong> trykker du på <strong>Upload foto</strong> eller <strong>Erstat foto</strong>, og vælger en PNG-, JPG- eller WebP-fil på op til 5 MB.",
+        "Under <strong>Profilfoto</strong> trykker du på <strong>Upload foto</strong> og vælger en PNG-, JPG- eller WebP-fil på op til 5 MB.",
         "Træk billedet for at flytte det, og brug skyderen til at zoome. Tryk på <strong>Gem foto</strong>."
       ],
       "after": [

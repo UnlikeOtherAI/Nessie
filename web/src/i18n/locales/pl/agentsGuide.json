@@ -72,7 +72,7 @@
       "<strong>Daj mu rolę na kanale w Clients</strong> — z rolą na kanale czyta go, a z rolą, która przygotowuje szkice lub odpowiada, odpowiada tam klientom. Rolę nadaje zarządzający kanałem. Gdy wiersz mówi, że rolę trzeba odnowić, otwórz kanał i odnów ją.",
       "<strong>Pozwól mu prowadzić badania</strong> — pozwala mu badać firmy i rynki. Zezwala na to właściciel lub administrator organizacji na stronie usługi badawczej. Gdy badania nie są włączone dla zespołu, wiersz mówi, że najpierw trzeba je włączyć.",
       "<strong>Połącz rekordy klientów zespołu</strong> — zespół wybiera, gdzie przechowuje rekordy klientów. Wiersz jest widoczny, dopóki ten wybór nie zostanie dokonany.",
-      "<strong>Pozwól temu agentowi czytać rekordy klientów</strong> — włącza narzędzie, które czyta rekordy klientów. Robi to właściciel lub administrator organizacji; wiersz otwiera przełącznik w Dostępie agenta."
+      "<strong>Pozwól temu agentowi czytać rekordy klientów</strong> — włącza narzędzie, które czyta rekordy klientów. Robi to właściciel lub administrator organizacji; wiersz otwiera przełącznik pod <strong>Zaawansowane</strong> → <strong>Dostęp</strong> na stronie agenta."
     ],
     "rowsAfter": "Wiersz, którego sam nie możesz wykonać, mówi, kto może, i nie ma odnośnika. Gdy każdy wiersz jest gotowy, listę zastępuje jedna linia: <strong>Gotowe.</strong> <strong>Otwórz jego rozmowę projektu, by zlecić mu pracę.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instrukcje</strong>, na karcie <strong>O agencie</strong>, to miejsce, od którego zaczyna się każde uruchomienie. Opisz, do czego agent służy, jak ma pracować i kiedy ma pytać. Są zapisywane jako dokument <code>AGENTS.md</code> agenta. Preferencje poznane w rozmowie pozostają w pamięci agenta. Aby zmienić jego stałe instrukcje, edytuj je tutaj.",
       "Instrukcje mogą być tak długie, jak wymaga tego praca: agent zawsze czyta je w całości. Gdy są długie, <strong>O agencie</strong> o tym informuje, bo krótsze instrukcje zostawiają więcej miejsca na samą pracę.",
-      "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: w sekcji <strong>Jak agent się do ciebie zwraca</strong> wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem zmień sformułowania. Jego styl pracy jest zapisany w <code>personality.md</code>. Głos, którym mówi w rozmowach telefonicznych, ustawiasz w sekcji <strong>Model</strong>.",
+      "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób mówienia</strong>: pod <strong>Jak agent mówi do ciebie</strong> wybierz styl, na przykład <strong>Krótko i konkretnie</strong>, a potem edytuj treść. Jego styl pracy jest zapisany w <code>personality.md</code>. Głos, którym mówi w połączeniach, ustawiasz w <strong>Model</strong> → <strong>Więcej opcji</strong>.",
       "<strong>Zaawansowane</strong> → <strong>Dokumenty</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały referencyjne, a agent będzie je czytał podczas pracy. Dokument można udostępnić węziej niż samego agenta.",
       "Jeśli w sekcji <strong>Informacje</strong> widnieje opcja <strong>Przywróć wymagane instrukcje</strong>, ktoś zarchiwizował plik potrzebny agentowi. Osoba zarządzająca agentem może wybrać <strong>Przywróć wymagany plik</strong>, aby odtworzyć go wraz z zapisaną historią.",
       "Jeśli na karcie <strong>Informacje</strong> pojawi się nowsza wersja robocza, wybierz <strong>Otwórz wersję roboczą</strong>, aby ją sprawdzić. Wybierz <strong>Użyj wersji roboczej v…</strong> lub <strong>Zachowaj bieżącą wersję</strong> i potwierdź wybór. Obie wersje pozostaną w historii. Aby wybrać wersję, musisz mieć uprawnienia do edycji agenta i odczytu wszystkich wersji pliku.",
@@ -246,7 +246,7 @@
       "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
       "W sekcji <strong>Jak zdolny ma być?</strong> wybierz poziom, od <strong>Niski</strong> do <strong>Ultra</strong>. Każdy pokazuje model, na którym działa, i mniej więcej ile odpowiedzi lub dłuższych zadań kupuje określona liczba kredytów; wyższy poziom kosztuje więcej przy tej samej pracy. Poziom, którego nie możesz wybrać, jest wyszarzony i podaje powód; zobacz <levelAccess>Kto może wybrać poziom</levelAccess>.",
       "W sekcji <strong>Myślenie</strong> zostaw <strong>Standardowe</strong>, albo wybierz <strong>Szybkie</strong>, aby uzyskać szybsze odpowiedzi, lub <strong>Głębokie</strong>, aby były bardziej przemyślane; zobacz <thinking>Myślenie</thinking>.",
-      "Otwórz <strong>Więcej opcji</strong>, aby ustawić <strong>Kontekst roboczy</strong> i <strong>Głos</strong> rozmów. Przy jednym z twoich własnych modeli pojawia się też <strong>Myślenie</strong>, które określa, jak mocno ten model myśli."
+      "Otwórz <strong>Więcej opcji</strong>, aby ustawić <strong>Kontekst roboczy</strong> oraz <strong>Głos</strong> do połączeń. Przy jednym z twoich własnych modeli pokazuje się też <strong>Poziom rozumowania</strong>, który określa, jak mocno ten model myśli."
     ],
     "notes": [
       "Wybierasz poziom, nigdy model po nazwie. Osoby prowadzące Nessie wybierają model stojący za każdym poziomem i to, jak intensywnie myśli. Gdy go zmienią, twój agent używa nowego modelu od następnego uruchomienia.",
@@ -270,7 +270,7 @@
         "Osoby prowadzące Nessie decydują, co Standardowe i Głębokie znaczą na każdym poziomie. Twój wybór zachowuje swoje znaczenie, gdy przeniesiesz agenta na inny poziom.",
         "Jeśli poziom przestaje oferować wybór agenta, agent używa Standardowego, a jego pole modelu to mówi.",
         "Szybkie lub Głębokie pojawia się obok poziomu na karcie <strong>O agencie</strong> agenta i w panelu agenta na kanale, na przykład <strong>Wysoki · Głębokie myślenie</strong>. Standardowe nic nie dodaje.",
-        "Przy jednym z twoich własnych modeli wybory poziomu <strong>Myślenie</strong> są zastąpione: <strong>Więcej opcji</strong> pokazuje <strong>Myślenie</strong> w skali dostawcy, od <strong>Wyłączone</strong> do <strong>Ultra</strong>."
+        "Przy jednym z twoich własnych modeli wybory <strong>Myślenie</strong> na poziomie zostają zastąpione: <strong>Więcej opcji</strong> pokazuje <strong>Poziom rozumowania</strong> w skali dostawcy, od <strong>Wyłączone</strong> do <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenci w aplikacjach na telefon",
     "text": [
-      "Aplikacje na iPhone, iPad i Android mają własne ekrany dla agentów. Otwórz <strong>Administracja</strong>, na dolnym pasku albo pod <strong>Więcej</strong>, a potem <strong>Agenci</strong>."
+      "Aplikacje na iPhone, iPad i Androida jeszcze nie są dostępne: mają je tylko osoby, które dostały wersję testową. Mają własne ekrany dla agentów. Otwórz <strong>Administracja</strong> na dolnym pasku lub pod <strong>Więcej</strong>, a potem <strong>Agenci</strong>."
     ],
     "items": [
       "Użyj znaczników <strong>Moje</strong>, <strong>Wspólne</strong> i <strong>Wbudowane</strong> oraz <strong>Nowy agent</strong>, aby dodać jednego. <strong>Sklepu agentów</strong> to zakładka obok <strong>Agenci</strong>.",

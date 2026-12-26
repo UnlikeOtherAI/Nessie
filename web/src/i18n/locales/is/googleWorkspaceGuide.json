@@ -19,7 +19,7 @@
       "Innskráning hjá Google þarf að vera sett upp í Nessie þínu. Ef síðan segir að Google sé ekki tiltækt, spurðu þann sem sér um kerfið.",
       "Notaðu þinn eigin Google aðgang. Í Google Workspace stofnun getur stjórnandinn þinn takmarkað hvaða heimildir þú getur veitt.",
       "Heimild sem er merkt <strong>Not available yet</strong> hefur ekki verið virkjuð í Nessie þínu. Sá sem sér um kerfið þarf að virkja hana áður en nokkur getur veitt hana. Drive, Docs, Sheets og Slides eru ekki virkjuð sjálfgefið.",
-      "Persónulegi aðstoðarmaðurinn þinn getur notað Google um leið og þú hefur veitt heimild. Hver annar umboðsmaður þarf einnig að hafa Google verkfærin sín kveikt, undir <strong>Aðgangur</strong> á síðu hans."
+      "Personal Assistant þinn getur notað Google um leið og þú hefur veitt heimild. Hver annar umboðsmaður þarf líka að kveikja á Google-verkfærum sínum undir <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> á síðu hans."
     ]
   },
   "connect": {

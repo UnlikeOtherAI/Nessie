@@ -77,7 +77,7 @@
       "steps": [
         "Otevřete Dokumenty a zvolte <strong>Nové</strong> → <strong>Prostor…</strong>, nebo stiskněte <strong>+</strong> vedle <strong>Prostorů</strong> ve stromu.",
         "Dejte mu <strong>Název</strong>.",
-        "Zvolte jeho <strong>Viditelnost</strong>. <strong>Organizace</strong> jej otevře všem v týmu a <strong>Projekt</strong> všem v jednom projektu. Prostory <strong>Soukromé</strong>, <strong>Tým</strong> a <strong>Kanál</strong> jsou otevřené jen lidem a agentům, které přidáte.",
+        "Zvolte jeho <strong>Viditelnost</strong>. <strong>Organizace</strong> ho otevře všem v týmu a <strong>Projekt</strong> všem v jednom projektu. Prostory <strong>Soukromý</strong> a <strong>Kanál</strong> jsou otevřené jen vám a lidem a agentům, které přidáte. Prostor <strong>Týmový</strong> se otevře také agentům, kteří pracují v kanálech týmu.",
         "Zaškrtněte všechny <strong>Agenty</strong>, kteří v něm mohou číst a psát.",
         "Stiskněte <strong>Vytvořit prostor</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agent může kontrolovat dokumenty projektu pokaždé, když je někdo uloží — kontroluje smlouvu, aktualizuje shrnutí nebo oznamuje kanálu, co se změnilo."
       ],
       "steps": [
-        "V Dokumentech projektu nebo v prostoru, který vidí každý v organizaci, klikněte pravým tlačítkem na složku, dokument nebo soubor a zvolte <strong>Řekni agentovi, když se toto změní…</strong>.",
+        "V Dokumentech projektu nebo v prostoru, který vidí všichni v týmu, klikněte pravým tlačítkem na složku, dokument nebo soubor a zvolte <strong>Upozornit agenta na změny…</strong>.",
         "Zvolte agenta a kanál, do kterého hlásí.",
         "Zvolte, co ho probudí: dokumenty, soubory nebo obojí, a to při <strong>Každém uložení</strong>, nebo jen při <strong>Zveřejnění</strong>.",
         "Nastavte <strong>Klidové okno</strong>: jak dlouho agent po prvním uložení čeká, aby se série úprav změnila v jednu kontrolu.",

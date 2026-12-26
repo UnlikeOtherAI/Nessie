@@ -89,13 +89,13 @@
     "supported": {
       "heading": "Svaka aplikacija koju Nessie podržava",
       "body": "Otvorite <strong>Apps</strong> i izaberite <strong>Verified by Nessie</strong>. U odeljku <strong>Every app Nessie supports</strong> možete da pretražite svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih sopstvenih konektora, a <strong>Reviewed by Nessie</strong> sopstveni konektor dobavljača: Nessie je proverio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa pravim nalogom.",
-      "audience": "Када повезујете апликацију, изаберите ко може да користи налог. Прилагођени избор омогућава да додате људе, пројекте или све пројекте. Приступ касније можете променити на картици са налозима апликације.",
+      "audience": "Kada povezujete aplikaciju, izaberite ko može da koristi nalog. Izaberite Prilagođeno da dodate ljude, projekte ili sve projekte. Kasnije ovo možete promeniti pod karticom Nalozi te aplikacije.",
       "accounts": "Svaka aplikacija može da drži onoliko povezanih naloga koliko vam je potrebno, čak i u okviru iste publike. Prilikom povezivanja unesite neobaveznu oznaku naloga — na primer Test ili Produkcija — ili je kasnije izmenite putem opcije Uredi publiku. Za Odoo, Google Analytics, Stripe i Fermentea, svaki nalog takođe ima prekidač <strong>Basic tools</strong> i <strong>Full toolset</strong> pod <strong>Accounts</strong>: Basic daje agentima svakodnevne alate, a Full dodaje svaku operaciju koju usluga dokumentuje.",
       "required": "Svaki član povezuje lični nalog za svaku obaveznu aplikaciju. Administratori tima mogu zahtevati aplikaciju za tim. Administratori organizacije mogu je zahtevati i za organizaciju ili projekat. Pri prijavi ili posle osvežavanja izaberite Poveži pored svake obavezne aplikacije. Manji brojevi prioriteta prikazuju se prvi. Pogledajte <connections>Veze</connections> za to šta svaka osoba povezuje i gde."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Агенти могу да читају, праве, мењају и бришу Odoo записе у складу са дозволама вашег налога. Ви одобравате сваку промену.",
+      "purpose": "Agenti mogu da čitaju, kreiraju, menjaju i brišu Odoo zapise sa dozvolama vašeg naloga. Svaku promenu odobravate vi.",
       "where": "Otvorite <strong>Apps</strong>, pronađite policu <strong>Verified by Nessie</strong> i izaberite <strong>Odoo</strong>. Pregledajte detalje, izaberite ko može da koristi vezu i potvrdite <strong>Connect Odoo</strong>.",
       "before": "Koristite Odoo 19 ili noviji uz pristup spoljašnjem API-ju. Za Odoo Online potreban je Custom plan. Napravite API ključ u <strong>Preferences → Account Security → New API Key</strong>. Pogledajte <odooApi>Odoo vodič za spoljašnji JSON-2 API</odooApi>. Pripremite HTTPS adresu Odoo sajta. Naziv baze podataka dodajte samo ako ga server zahteva.",
       "steps": [
@@ -113,11 +113,11 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Читајте GA4 извештаје и управљајте производима, токовима података, кључним догађајима и прилагођеним дефиницијама.",
+      "purpose": "Čitanje GA4 izveštaja i upravljanje svojstvima, tokovima podataka, ključnim događajima i prilagođenim definicijama.",
       "where": "Otvorite <strong>Apps</strong>, pronađite policu <strong>Verified by Nessie</strong> i izaberite <strong>Google Analytics</strong>. Pregledajte detalje, izaberite ko može da koristi vezu i potvrdite <strong>Connect Google Analytics</strong>.",
       "before": "Prijavite se Google nalogom koji može da čita potrebna GA4 svojstva. Ako prijava nije dostupna, zamolite Nessie administratora da podesi Google Analytics vezu.",
       "steps": [
-        "Пријавите се на Google и проверите дозволе. Поново повежите налог само за читање да бисте дозволили измене.",
+        "Prijavite se na Google i pregledajte dozvole. Ponovo povežite postojeći nalog samo za čitanje da biste dozvolili izmene.",
         "Kada Nessie proveri vezu, biće spremna za publiku koju ste izabrali."
       ],
       "goodToKnow": "U <strong>Accounts</strong> možete da osvežite pristup ili prekinete vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako im se pristup ne odbije. Za vezu projekta ili kanala dodelite pristup svakom agentu u odeljku <strong>Agents with access</strong>. Veza projekta ili kanala ne deli vašu Google prijavu; svaka osoba čija pokretanja je koriste mora da poveže svoj Google nalog."
@@ -205,7 +205,7 @@
       ],
       "goodToKnow": "Pre nego što doda belešku, agent vas pita u razgovoru i ništa se ne dodaje dok ne odobrite. Belešku za kupca WooCommerce mu šalje e-poštom. Lozinka je lična: kod veze za projekat ili kanal svako dodaje svoju."
     },
-    "shopifyAdmin": "У апликацијама отворите Shopify Admin и изаберите лично повезивање. У Shopify Dev Dashboard објавите апликацију своје организације са потребним дозволама и инсталирајте је у продавницу. У Nessie унесите поддомен продавнице, ID клијента и тајни кључ клијента. Агент може да провери дозволе и прочита податке продавнице. Сваку промену одобравате у разговору.",
+    "shopifyAdmin": "U odeljku Aplikacije otvorite Shopify Admin i izaberite Poveži za sebe. U Shopify Dev Dashboard-u objavite aplikaciju vaše organizacije sa dozvolama koje su vam potrebne i instalirajte je na svoju prodavnicu. U Nessie unesite poddomen prodavnice, client ID i client secret. Zamolite agenta da proveri svoj pristup ili pročita podatke prodavnice. Svaku promenu odobravajte u razgovoru.",
     "shopify": {
       "heading": "Shopify",
       "purpose": "Povežite Shopify prodavnicu da bi agent mogao da čita porudžbine, proizvode i kupce i zameni belešku porudžbine.",
@@ -335,7 +335,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "У апликацијама отворите Stripe и додајте ограничени кључ. Да бисте га направили у Stripe-у, отворите <strong>Developers → API keys → Create secret key</strong>, изаберите <strong>Sharing with a third-party service</strong> и подесите његове дозволе. Nessie тражи одобрење за сваку промену, укључујући повраћај новца. Са продукцијским кључем Nessie само чита, па за измене користите кључ тестног окружења."
+      "body": "U Aplikacijama otvorite Stripe i dodajte ograničeni ključ. Da ga napravite u Stripe-u, otvorite <strong>Developers → API keys → Create secret key</strong>, izaberite <strong>Sharing with a third-party service</strong> i podesite dozvole. Nessie traži da odobrite svaku promenu, uključujući povraćaje. Nessie čita samo pomoću pravog ključa, pa za promene koristite probni ključ."
     }
   },
   "inbound": {
@@ -349,7 +349,7 @@
     "credential": {
       "heading": "Šta je zapravo upareni akreditiv",
       "intro": "Ovo treba dobro razumeti, jer je očigledan model u glavi — API ključ sa priloženim dozvolama — pogrešan.",
-      "notIdentity": "Упарени креденцијал идентификује особу која га је овластила. Сваки позив проверава додељене опсеге и тренутни приступ те особе. Неке радње такође захтевају одобрење особе.",
+      "notIdentity": "Upareni pristupni podatak identifikuje osobu koja ga je ovlastila. Svaki poziv proverava odobrene dozvole i trenutni pristup osobe. Neke radnje takođe zahtevaju odobrenje osobe.",
       "liveness": "Živost se ponovo čita pri svakom pozivu, nikada se ne uzima iz tokena: opoziv, istek, verzija tokena korisnika, njegovo članstvo u organizaciji i njegova tekuća uloga. Degradacija, deaktivacija ili „odjavi me svuda“ stižu na agentov sledeći poziv, a ne tek na isteku akreditiva.",
       "token": "Token je neproziran, sa prefiksom <code>nag1_</code>, čuva se samo kao SHA-256 heš. Veza koja se osvežava traje dok se ne opozove ili dok 90 dana ne bude neiskorišćena; veza koja se ne osvežava traje do kraja prijave odobravaoca. Odbija se sa konkretnim <code>403</code> na svakoj ruti osim MCP krajnje tačke — predstavljanje na drugom mestu nije delimičan uspeh koji treba ponoviti, i zato „pozajmio sam agentu svoje table“ ne znači „pozajmio sam mu svoj nalog“."
     },
@@ -375,26 +375,26 @@
       "intro": "U odeljku <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> pregledajte pristup programa i dodajte svoj trenutni tim. <strong>Svi moji timovi</strong> uključuju timove kojima se pridružite kasnije. Koristite <code>nessie_team_list</code> za prikaz povezanih timova, a <code>nessie_team_target</code> za pronalaženje tima.",
       "scopeHeader": "Obim",
       "reachesHeader": "Dopire do",
-      "htmlEdit": "Да бисте изменили HTML датотеку у Документима, дајте асистенту израз који се у датотеци појављује само једном и текст којим треба да га замени.",
+      "htmlEdit": "Da izmenite HTML datoteku u Dokumentima, dajte asistentu frazu koja se u datoteci pojavljuje samo jednom i tekst kojim je treba zameniti.",
       "archiveUpload": "Zatražite od povezanog asistenta da otpremi ZIP datoteku u Dokumente. Može da sačuva arhivu, raspakuje je u fasciklu ili uveze <code>.wf.zip</code> kao skicu interfejsa koju možete da uređujete.",
       "rows": {
         "boardsRead": "Projekti, table, zadaci (sa komentarima, fajlovima, oznakama, vrstama i kontrolnim listama), spremnost i signali kvaliteta projekta i zapamćene inženjerske ispravke",
         "boardsWrite": "Kreirajte table u projektima koje možete da uređujete; kreirajte, menjajte, pomerajte i brišite Nessie zadatke i kontrolne liste; upravljajte proverama kvaliteta projekta; i beležite, proveravajte, rešavajte ili povlačite zapamćene inženjerske ispravke.",
-        "documentsRead": "Читајте приступачне знања просторе, документе, табелама и табелама.",
-        "documentsWrite": "Креирајте тимске документне просторе и мењајте документе и табеле. Мењајте таблице и бришите редове, колоне или таблице. Управлявајте политиком дељења и опозивајте јавне линкове где је то дозвољено.",
-        "clientsRead": "Čitajte razgovore, kontakte, biltene, izveštaje o dostavi i podešavanja kanala kojima можете pristupiti.",
-        "clientsWrite": "Upravljajte razgovorima, kontaktima, sačuvanim odgovorima, kanalima, agentima kanala i potpisima e-pošte. Pripremajte uvoze i biltenе, brišite nacrte i otkažite zakazano slanje. Pripremite nacrte za ponovno slanje biltena.",
+        "documentsRead": "Čitanje dostupnih prostora za dokumente, dokumenata, spreadsheet-a i tabela.",
+        "documentsWrite": "Kreiranje timskih prostora za dokumente i izmena dokumenata i spreadsheet-a. Menjanje tabela i brisanje redova, kolona ili tabela. Upravljanje pravilima deljenja i opozivanje javnih linkova gde je to dozvoljeno.",
+        "clientsRead": "Čitanje razgovora, kontakata, biltena, izveštaja o isporuci i podešavanja kanala kojima imate pristup.",
+        "clientsWrite": "Upravljanje razgovorima, kontaktima, sačuvanim odgovorima, kanalima, agentima kanala i potpisima e-pošte. Uvoz kontakata, priprema biltena, brisanje nacrta i otkazivanje zakazanih slanja. Priprema nacrta za ponovno slanje biltena.",
         "clientsSend": "Šaljite poruke i pregledane kampanje za kontakt. Šaljite, zakažite, testirajte ili nastavite biltene. Odredite publiku pre slanja ili zakazivanja.",
         "websiteTools": "Alati stranice registrovanog sajta vašeg tima, koji rade u pregledaču u oblaku kojim smete da upravljate.",
         "agentsRead": "Agenti koje vidite, kako je svaki podešen i kojim podagentima svaki predaje posao",
-        "agentsWrite": "Креирајте и управлявајте агентима, укључујући вештине, суб-агенте, канале, окидаче и алатке. Уредите <code>AGENTS.md</code> и <code>personality.md</code> агената за које тренутно имате право уређивања. Објављивање захтева одобрење.",
+        "agentsWrite": "Kreiranje i upravljanje agentima, uključujući veštine, pod-agente, kanale, okidače i alate. Izmena <code>AGENTS.md</code> i <code>personality.md</code> za agente za koje trenutno imate dozvolu za izmenu. Objavljivanje zahteva odobrenje.",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, kada su ljudi zajedno slobodni, i vaše radno vreme i odsustva",
         "calendarWrite": "Menjajte dostupnost i vidljivost, zakažite sastanke koji uključuju goste, kreirajte, menjajte ili brišite kalendare i događaje čuvane u Nessieju, te planirajte smene i putovanja za ljude koji su na njima.",
         "codingSessionsRead": "Čitajte programske razgovore i dozvoljene datoteke na povezanim računarima, pregledajte podešavanja modela u Razvoju i čitajte rezimee inženjerskih retrospektiva zasnovanih na tragovima.",
         "codingSessionsExecute": "Pokrenite i kontrolišite programerski rad, ažurirajte podešavanja modela u Razvoju gde je to dozvoljeno, zatražite sačuvane uvoze i opozovite dozvole za uvoz. Programerski rad može menjati datoteke ili pokretati komande. Čitanje istorije zahteva sopstvenu dozvolu.",
-        "financeRead": "Читајте Финансијске записе, извештаје и прегледе конверзије валута одабраног тима у оквиру ваших овлашћења. Детали клијената такође захтевају Читање клијената. Прегледајте банковне CSV датотеке, пронађите одговарајуће рачуне и преузмите сачуване извештаје.",
-        "financeWrite": "Припремајте Финансијске записе и чувајте подешавања извештавања, извозе и нацрте рачуна. Особа и даље увози изводе и одобрава финансијске радње.",
-        "mailRead": "Претражујте и читајте мејл уживо у поштанским кутијама које одобрите или које подешавање приступа налогу чини доступним.",
+        "financeRead": "Čitanje evidencije, izveštaja i pregleda konverzije valuta za finansije izabranog tima u okviru vaših dozvola. Pojedinosti o klijentima zahtevaju i dozvolu Čitanje klijenata. Pregled bankovnih CSV datoteka, pronalaženje odgovarajućih priznanica i preuzimanje sačuvanih izveštaja.",
+        "financeWrite": "Priprema evidencije za finansije i čuvanje podešavanja izveštavanja, izvoza i nacrta računa. Osoba i dalje uvozi izvode i odobrava finansijske radnje.",
+        "mailRead": "Pretraga i čitanje pošte uživo u poštanskim sandučićima koje odobravate ili koje podešavanje pristupa naloga čini dostupnim.",
         "mailWrite": "Razvrstavanje pošte u tim sandučadima, nacrti i radnje nad porukom",
         "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Svaka poruka može se poništiti 15 sekundi",
         "channelsRead": "Sažetak nepročitanog, niti, kanali i direktne poruke",
@@ -406,15 +406,15 @@
       "trackers": "Ne postoji zasebna porodica alata za spoljne pratioce. Tabla je tabla bez obzira na to da li zadaci nastaju u Nessie-ju ili se preslikavaju iz Linear-a, Jira-e, GitHub-a ili Trello-a, pa jedan skup alata pokriva oba, a svaki zadatak kaže koji je. Razlika je u pisanju: tabla preslikana iz izvora samo za čitanje odbija pisanje rečima, kažući agentu da drugi sistem poseduje zadatak i da ponavljanje neće pomoći."
     },
     "inheritance": {
-      "heading": "Приступ упарених апликација (Let paired apps use my access)",
-      "body": "Oво укључите у Подешавања › Безбедност › Nessie MCP. Постојеће и будуће апликације које су упарене са uređajem, а немају ограничења по жетону или ресурсу, могу да користе ваше тренутне дозволе у тимовима којима сте овлашћени да приступите. OAuth апликације задржавају опсеге на својој тренутној жетон-адреси и крајњој тачки за коју је издата. Апликације упарене са одређеном крајњом тачком тима задржавају своја оригинална овлашћења.",
-      "limits": "Чланство у тиму и приступ сваком ресурсу и даље важе. Уз <code>mail_read</code>, апликације које испуњавају услове могу да читају вашу сопствену повезану поштанску кутију и сваку дељену поштанску кутију коју можете да читате у овлашћеном тиму. Искључите ово подешавање овде да бисте вратили оригиналне опсеге и изборе поштанских кутија сваке апликације, или опозовите појединачну апликацију."
+      "heading": "Dozvoli uparenim aplikacijama da koriste moj pristup",
+      "body": "Uključite ovo u Vaša podešavanja › Bezbednost › Nessie MCP. Postojeće i buduće aplikacije uparene s uređajem, bez ograničenja tokena ili resursa, mogu da koriste vaše trenutne dozvole u timovima kojima je pristup ovlašćen. OAuth aplikacije zadržavaju dozvole na svom trenutnom tokenu i krajnjoj tački za koju je izdat. Aplikacije uparene s određenom krajnjom tačkom tima zadržavaju svoja prvobitna odobrenja.",
+      "limits": "Članstvo u timu i pristup svakom resursu i dalje važe. Uz <code>mail_read</code>, pogodne aplikacije mogu da čitaju vaš povezani poštanski sandučić i svaki zajednički sandučić koji možete da čitate u ovlašćenom timu. Isključite podešavanje ovde da vratite prvobitne dozvole i izbor sandučića svake aplikacije, ili opozovite pojedinačnu aplikaciju."
     },
     "publishing": {
       "heading": "Objavljivanje dokumenta je odobrenje, nikada obim",
-      "rule": "Особа одобрава документ и верзију пре него што се објави.",
-      "approval": "<code>nessie_doc_publish</code> отвара одобрење и враћа <code>{ status: \"awaiting_approval\", approvalId }</code>. Поновни захтев за исти нацрт враћа постојеће одобрење.",
-      "noScope": "<code>nessie_doc_publish</code> захтева <code>documents_write</code> да би затражио одобрење.",
+      "rule": "Osoba odobrava dokument i verziju pre objavljivanja.",
+      "approval": "<code>nessie_doc_publish</code> otvara odobrenje i vraća <code>{ status: \"awaiting_approval\", approvalId }</code>. Ponovljeni zahtev za isti nacrt vraća postojeće odobrenje.",
+      "noScope": "<code>nessie_doc_publish</code> zahteva <code>documents_write</code> da bi tražio odobrenje.",
       "identities": "Na zahtevu se beleže dva identiteta, a razlika je presudna. <strong>Podnosilac je akreditiv</strong>, nikada čovek u čije ime radi. <strong>Potrebni odobravalac je taj čovek</strong>, i samo on sme da odgovori. Da je zahtev imenovao osobu kao podnosioca, pravilo koje sprečava da neko odobri sopstveni zahtev diskvalifikovalo bi jedinu osobu koja ima pravo da odluči."
     },
     "revoking": {
@@ -426,8 +426,8 @@
       "heading": "Dozvole i odobrenja",
       "intro": "Neke radnje imaju posebne zahteve.",
       "items": [
-        "Приватни окидачи су видљиви само свом власнику и обично се извршавају у име те особе. Тимски окидачи обично се извршавају у име агента. Sentry вебхуци и окидачи токова послова имају сопствено овлашћење. Промене MCP окидача такође захтевају приступ власника или администратора организације.",
-        "Извештаји билтена су само за читање. Одредите нове примаоце пре слања.",
+        "Privatni okidači vidljivi su samo vlasniku i obično se izvršavaju kao ta osoba. Okidači za ceo tim obično se izvršavaju kao agent. Sentry veb-kuke i okidači tokova rada imaju sopstvena ovlašćenja. Izmene MCP okidača takođe zahtevaju pristup vlasnika ili administratora organizacije.",
+        "Izveštaji biltena su samo za čitanje. Pre isporuke razrešite novu publiku.",
         "Odobrite objavljivanje dokumenta u Nessieju. Finansijske radnje kao što su knjiženje novca, overavanje izjava i izdavanje ili slanje faktura i dalje zahtevaju osobu."
       ]
     },

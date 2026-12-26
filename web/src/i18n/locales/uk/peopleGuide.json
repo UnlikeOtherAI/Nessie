@@ -462,7 +462,7 @@
       "title": "Керування автоматичним доступом",
       "items": [
         "Вимкніть <strong>Add people automatically</strong>, щоб призупинити всі домени одразу. Підтвердьте кнопкою <strong>Pause adding people</strong>.",
-        "Домен показує <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> або <strong>Released</strong>. Особисті поштові сервіси не можна використовувати, а кожен піддомен перевіряється окремо.",
+        "Домен має стан <strong>Очікує DNS</strong>, <strong>Перевірено, ще не увімкнено</strong>, <strong>Увімкнено</strong>, <strong>Призупинено</strong> або <strong>Звільнено</strong>. Особисті поштові сервіси не можна використовувати, і кожен піддомен перевіряється окремо.",
         "Якщо запис DNS більше не працює, натисніть <strong>Issue a new record</strong>.",
         "Натисніть <strong>Додати людей, які вже тут</strong>, щоб додати людей, які відповідають правилу і приєдналися раніше. Запуск показує, скільки людей перевірено, співпало, додано, уже мали доступ або з помилкою. <strong>Stop adding</strong> завершує його, а <strong>Run again</strong> повторює.",
         "Якщо ваш провайдер входу більше не приймає адміністратора, який налаштував домен, натисніть <strong>Re-authorize</strong>, а потім назву команди.",

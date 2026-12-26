@@ -82,7 +82,8 @@
     ],
     "after": [
       "In der Liste können Sie die <strong>Rechnungseinstellungen</strong> öffnen, den Compliance-Kalender des Betriebs öffnen oder <strong>Als Standard festlegen</strong> oder <strong>Archivieren</strong> wählen. Auf diesem Bildschirm lässt sich ein gespeicherter Betrieb nicht bearbeiten. Der erste Betrieb, den Sie anlegen, übernimmt die Datensätze, die davor geführt wurden.",
-      "<strong>Konten</strong>, <strong>Transaktionen</strong>, <strong>Belege</strong>, Lieferanten und Bankabgleich zeigen die Bücher des Standardbetriebs. Wenn Sie auf der Übersicht einen anderen Betrieb wählen, ändern sich die Rechnungseinstellungen sowie die Rechnungs- und Compliance-Ansichten, nicht das Kassenbuch. <strong>Als Standard festlegen</strong> ändert, welches Kassenbuch das ganze Team sieht."
+      "Jeder Betrieb führt seine eigenen Bücher. Der Betrieb, den Sie in der Übersicht wählen, bestimmt, welche Konten, Buchungen, Belege, Lieferanten, Kontoauszüge, Berichte und welches Hauptbuch Sie sehen und ändern. Hat das Team mehr als einen Betrieb, nennen diese Seiten ihn oben. Die Auswahl gilt nur für Sie und ändert nichts für andere.",
+      "Der Standardbetrieb ist der, den Sie sehen, bis Sie einen anderen wählen. Mitarbeiterausgaben, Gehaltsabrechnungen und Buchungen, die ein Agent vorbereitet, gehen immer in dessen Bücher."
     ]
   },
   "phone": {

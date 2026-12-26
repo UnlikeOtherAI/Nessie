@@ -19,7 +19,7 @@
       "Google oturum açması Nessie'nizde kurulmuş olmalıdır. Sayfa Google'ın kullanılamadığını söylüyorsa, bunu yönetene sorun.",
       "Kendi Google hesabınızı kullanın. Bir Google Workspace kuruluşunda, yöneticiniz verebileceğiniz izinleri sınırlayabilir.",
       "<strong>Not available yet</strong> işaretli bir izin Nessie'nizde henüz etkinleştirilmemiştir. Bunu yöneten kişinin etkinleştirmesi gerekir, aksi halde kimse veremez. Drive, Docs, Sheets ve Slides varsayılan olarak etkin değildir.",
-      "Kişisel Asistanınız, bir izni verdiğiniz anda Google'ı kullanabilir. Diğer her ajanın da sayfasındaki <strong>Erişim</strong> altında Google araçlarının açık olması gerekir."
+      "Kişisel Asistanınız, bir izin verdiğiniz anda Google’ı kullanabilir. Diğer her ajanın da sayfasındaki <strong>Gelişmiş</strong> → <strong>Erişim</strong> altında Google araçlarının açık olması gerekir."
     ]
   },
   "connect": {

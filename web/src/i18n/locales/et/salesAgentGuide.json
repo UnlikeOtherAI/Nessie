@@ -127,7 +127,7 @@
       "Ava <strong>Admin</strong> › <strong>Kliendid</strong> ja e-posti kanal või telefoninumber, millelt sõnumid lahkuvad.",
       "Jaotises <strong>Agendid</strong> vajuta <strong>Vali agent</strong> ja vali ta. E-posti kanalil vali <strong>Päringul</strong>: „Loeb ja koostab mustandeid, kui palutakse. Vaata e-kiri üle ja vajuta ise Saada.“ Teistel kanalitel nimetatakse sama roll <strong>Aitab, kui palutakse</strong>.",
       "Vajuta <strong>Lisa agent</strong>. Hoia alles iga agent, mis juba kanalile vastab; see aitab ainult siis, kui palutakse.",
-      "Agendi vahekaardil <strong>Ligipääs</strong> otsi tööriistu märksõnaga <strong>client</strong> ja kontrolli, et <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong> on sisse lülitatud."
+      "Agendi lehel <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all otsi tööriistu sõnaga <strong>client</strong> ja kontrolli, et <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong> oleksid sisse lülitatud."
     ],
     "after": [
       "Tööriistad ja kanal on kaks eraldi sammu. Kui tööriistad on sees, aga agent ei ole kanalil, pole tal kust sõnumeid ette valmistada.",

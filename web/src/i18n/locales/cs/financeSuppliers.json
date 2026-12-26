@@ -14,7 +14,7 @@
   "before": {
     "title": "Než začnete",
     "text": [
-      "Přidávání dodavatelů a zaznamenávání faktur vyžaduje roli <strong>Účetní</strong>. Chcete-li zaznamenat platbu, potřebujete účet v měně faktury: viz <financeCash>pokladní kniha</financeCash>. Pokud má váš tým více podniků, vidíte výchozí podnik."
+      "Přidání dodavatelů a zaznamenání faktur vyžaduje roli <strong>Účetní</strong>. Chcete-li zaznamenat platbu, potřebujete účet v měně faktury: viz <financeCash>pokladní kniha</financeCash>. Pokud má váš tým více firem, vidíte dodavatele té, kterou jste zvolili na přehledu financí."
     ]
   },
   "suppliers": {

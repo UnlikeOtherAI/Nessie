@@ -15,7 +15,7 @@
     "title": "Înainte de a începe",
     "items": [
       "Trebuie să fiți membru al conversației, iar aceasta trebuie să aibă cel puțin o altă persoană. O notă pentru dvs. nu are buton de apel.",
-      "Într-o conversație cu un agent, butonul este <strong>Sunați asistentul</strong>, adică un apel vocal cu agentul. Vedeți <voice>apelurile vocale</voice>.",
+      "Într-o conversație cu un agent, butonul pornește un apel vocal cu acel agent. În conversația cu asistentul dvs. personal scrie <strong>Sunați asistentul</strong>; cu orice alt agent scrie <strong>Apel vocal</strong>. Vedeți <voice>apelurile vocale</voice>.",
       "Echipa dvs. are nevoie de un serviciu de apeluri, iar unele servicii cer ca și contul dvs. să fie conectat. Vedeți secțiunile de mai jos."
     ]
   },

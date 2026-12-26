@@ -197,7 +197,7 @@
       "title": "Profilkép módosítása",
       "steps": [
         "Nyissa meg az <strong>Az Ön beállításai</strong> → <strong>Profil</strong> részt.",
-        "A <strong>Profilkép</strong> alatt nyomja meg a <strong>Fénykép feltöltése</strong> vagy a <strong>Fénykép cseréje</strong> gombot, és válasszon legfeljebb 5 MB-os PNG, JPG vagy WebP fájlt.",
+        "A <strong>Profilkép</strong> alatt nyomja meg a <strong>Fénykép feltöltése</strong> gombot, és válasszon PNG, JPG vagy WebP fájlt, legfeljebb 5 MB-ot.",
         "Húzza a képet a mozgatáshoz, a csúszkával nagyítson. Nyomja meg a <strong>Fénykép mentése</strong> gombot."
       ],
       "after": [

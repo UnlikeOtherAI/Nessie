@@ -53,7 +53,7 @@
       },
       {
         "term": "Agenttivaihe",
-        "meaning": "Agentti tekee osan työstä. Valitse agentti ja <strong>Kanava</strong>, kirjoita <strong>Ohje</strong> ja halutessasi <strong>Aihe (valinnainen)</strong>, lyhyt nimi työlle. Aihe ei aloita uutta ketjua: agentti vastaa kanavassa."
+        "meaning": "Agentti tekee työn. Valitse agentti ja <strong>Kanava</strong>, kirjoita <strong>Ohje</strong> ja halutessasi <strong>Tehtävän nimi (valinnainen)</strong>, lyhyt nimi työlle. Nimi ei aloita uutta ketjua: agentti vastaa kanavassa."
       },
       {
         "term": "Web Search ja Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Lähettää kiinteän viestin ilman agentin ajamista. Sillä ei ole vielä omia kenttiä: lisää <code>body</code> ja <code>channelId</code> kohdassa <strong>Lisäasetukset JSON</strong>. Kanavan tunnus on sen osoitteen viimeinen osa."
+        "meaning": "Lähettää kiinteän viestin ajamatta agenttia. Valitse <strong>Kanava</strong> ja kirjoita <strong>Viesti</strong>. Käynnistämäsi ajo lähettää viestin sinun nimissäsi, joten sinun täytyy olla kyseisen kanavan jäsen."
       },
       {
         "term": "Transform",

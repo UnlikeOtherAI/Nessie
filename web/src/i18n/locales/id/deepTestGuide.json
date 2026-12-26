@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Pilih <strong>Proyek baru</strong>. Jendela proyek baru terbuka di <strong>Di mana kodenya?</strong>",
-      "Biarkan <strong>Server Git lain</strong> terpilih. Pilihan ini bekerja dengan repositori apa pun yang dapat Anda jangkau dengan alamat dan token, termasuk repositori di GitHub dan GitLab. Pilihan GitHub dan GitLab menyatakan bahwa tidak ada akun yang terhubung.",
+      "Pilih lokasi repositori: <strong>GitHub</strong>, <strong>GitLab</strong> atau <strong>Server Git lain</strong>. Ketiganya dibaca dengan cara yang sama, dengan alamat dan token.",
       "Masukkan <strong>Alamat repositori</strong> (alamat yang akan Anda clone), <strong>Token akses hanya-baca</strong> yang dapat membaca repositori itu saja, dan <strong>Cabang</strong>. Pilih <strong>Lanjutkan</strong>.",
       "Centang pernyataan bahwa organisasi Anda memiliki repositori itu, atau memiliki izin tertulis dari pemiliknya untuk mengujinya. Nama Anda yang sudah diverifikasi dan tanggalnya dicatat bersamanya. Pilih <strong>Lanjutkan</strong>.",
       "Beri proyek <strong>Nama proyek</strong>, tambahkan <strong>Orang yang dapat membukanya</strong>, dan pilih <strong>Buat proyek</strong>.",
       "Pilih <strong>Buka proyek</strong>."
     ],
     "after": [
-      "Membuat proyek juga mencoba memulai tinjauan pertamanya. Jika proyek masih menyatakan <strong>Belum ditinjau</strong>, pilih <strong>Mulai tinjauan</strong>."
+      "Membuat proyek juga memulai tinjauan pertamanya. Jika langkah terakhir mengatakan bahwa tinjauan tidak dapat dimulai, buka proyek dan pilih <strong>Mulai tinjauan</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Membaca temuan",
     "steps": [
       "Buka proyek dan pilih <strong>Temuan</strong>. Setiap baris memiliki tingkat keparahan, temuannya, seberapa yakin DeepTest, dan tiketnya.",
-      "Pilih sebuah temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Ditemukan</strong>, dan <strong>Aturan yang dilanggar</strong>.",
+      "Pilih temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Perbaiki sebelum</strong>, <strong>Ditemukan</strong> dan <strong>Aturan yang dilanggar</strong>.",
       "Baca <strong>Yang ditemukan DeepTest</strong> dan <strong>Bukti</strong>, yaitu kode tempat temuan itu bersandar. Di sana disebutkan apakah kode cocok dengan commit yang ditinjau atau tidak dapat dibandingkan dengannya.",
       "Baca <strong>Mengapa ini penting</strong> dan <strong>Cara memperbaikinya</strong>.",
       "Periksa <strong>Pendapat kedua</strong>. Temuan di bawah Tinggi tidak dikirim ke peninjau kedua."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritis",
-        "meaning": "Siapa pun dapat memakainya sekarang untuk menjangkau data atau uang."
+        "meaning": "Siapa pun kini dapat memakainya untuk menjangkau data atau uang. Perbaiki dalam 48 jam."
       },
       {
         "term": "Tinggi",
-        "meaning": "Kelemahan serius yang memerlukan akses atau keahlian tertentu untuk dipakai."
+        "meaning": "Kelemahan serius yang memerlukan sebagian akses atau keahlian untuk dipakai. Perbaiki dalam 7 hari."
       },
       {
         "term": "Sedang",
-        "meaning": "Kerusakan terbatas, atau sulit dijangkau."
+        "meaning": "Kerusakan terbatas, atau sulit dijangkau. Perbaiki dalam 30 hari."
       },
       {
         "term": "Rendah",
-        "meaning": "Melemahkan sebuah perlindungan tanpa membuka jalan masuk."
+        "meaning": "Melemahkan suatu perlindungan tanpa membuka jalan masuk. Perbaiki dalam kuartal berikutnya."
       },
       {
         "term": "Dikonfirmasi",
@@ -110,7 +110,7 @@
       "Nanti, pilih <strong>Buka tiket</strong> pada temuan yang sama untuk kembali ke sana."
     ],
     "after": [
-      "Kolom tiket menampilkan <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Diperbaiki, belum diperiksa ulang</strong>."
+      "Kolom tiket menampilkan <strong>Belum ada tiket</strong> sampai saat itu, dan sesudahnya <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Diperbaiki, belum diperiksa ulang</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Membutuhkan Anda",
-        "meaning": "Tinjauan berhenti dan memerlukan sesuatu dari Anda, misalnya akses baru ke repositori."
+        "meaning": "Tinjauan berhenti sebelum selesai, atau seseorang menjedanya di DeepTest. Tinjauan tidak berlanjut sendiri. Pilih Tinjau lagi untuk menjalankan yang baru."
       },
       {
         "term": "Dihentikan",

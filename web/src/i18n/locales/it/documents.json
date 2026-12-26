@@ -77,7 +77,7 @@
       "steps": [
         "Apri Documenti e scegli <strong>Nuovo</strong> → <strong>Spazio…</strong>, oppure premi <strong>+</strong> accanto a <strong>Spazi</strong> nell’albero.",
         "Dagli un <strong>Nome</strong>.",
-        "Scegli la sua <strong>Visibilità</strong>. <strong>Organizzazione</strong> lo apre a tutti nel team, e <strong>Progetto</strong> a tutti in un progetto. Gli spazi <strong>Privato</strong>, <strong>Team</strong> e <strong>Canale</strong> sono aperti solo alle persone e agli agenti che aggiungi.",
+        "Scegli la sua <strong>Visibilità</strong>. <strong>Organizzazione</strong> lo apre a tutti nel team, e <strong>Progetto</strong> a tutti in un progetto. Gli spazi <strong>Privato</strong> e <strong>Canale</strong> sono aperti solo a te e alle persone e agli agenti che aggiungi. Uno spazio <strong>Team</strong> si apre anche agli agenti che lavorano nei canali del team.",
         "Seleziona gli <strong>Agenti</strong> che devono poter leggere e scrivere al suo interno.",
         "Premi <strong>Crea spazio</strong>."
       ]
@@ -533,7 +533,7 @@
         "Un agente può rivedere i documenti di un progetto ogni volta che qualcuno li salva — controllando un contratto, aggiornando un riassunto o dicendo a un canale cosa è cambiato."
       ],
       "steps": [
-        "Nei Docs di un progetto, oppure in uno spazio che tutti nell’organizzazione possono vedere, fai clic destro su una cartella, un documento o un file e scegli <strong>Avvisa un agente quando questo cambia…</strong>.",
+        "Nei Docs di un progetto, o in uno spazio che tutti nel team possono vedere, fai clic destro su una cartella, un documento o un file e scegli <strong>Avvisa un agente quando cambia…</strong>.",
         "Scegli l’agente e il canale in cui riferisce.",
         "Scegli cosa lo sveglia: documenti, file o entrambi, a ogni <strong>Salvataggio</strong> oppure solo a una <strong>Pubblicazione</strong>.",
         "Imposta la <strong>Finestra di calma</strong>: quanto tempo attende l’agente dopo il primo salvataggio, così una raffica di modifiche diventa un’unica revisione.",

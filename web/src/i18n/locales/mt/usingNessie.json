@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "L-apps tal-mowbajl",
       "items": [
+        "L-apps tal-iPhone, iPad u Android għadhom mhux ħierġa: biss dawk in-nies li ngħataw verżjoni tat-test għandhom aċċess għalihom.",
         "Wara l-aġġornament għall-apps il-ġodda, kulħadd jidħol darba oħra. Jekk tħassar app u terġa’ tinstallaha, tinħareġ ukoll.",
         "Mowbajl wieħed iżomm sa sitt kontijiet; żidhom u ibdelhom mill-menu tal-kont. Meta toħroġ, id-data salvata u n-notifiki ta’ dak il-kont jitneħħew mill-mowbajl.",
         "L-apps iżommu kopja taċ-chats, proġetti, biljetti, dokumenti, tabelli, dashboards, listi tal-klijenti u Familja, biex l-iskrins jinfetħu minnufih u mbagħad jaġġornaw.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Awtomazzjonijiet",
-          "meaning": "Kompitu skedat jieqaf, run ta’ workflow jfalli, xogħol bil-gruppi jeħtieġ attenzjoni, sors ta’ bord jieqaf jissinkronizza, jew ticket trigger jeħtieġ aċċess tal-magna."
+          "meaning": "Kompitu skedat jieqaf, run ta’ workflow jfalli, xogħol bil-gruppi jeħtieġ attenzjoni, jew sors tal-bord jieqaf jissinkronizza."
         },
         {
           "term": "Kompjuters u kodifikazzjoni",
@@ -127,7 +128,7 @@
         "Ipprema <strong>Ibgħat feedback</strong>."
       ],
       "text": [
-        "Il-feedback jiġi mfassal bħala issue fuq GitHub li jġib l-isem u l-indirizz tal-email tiegħek. B’mod awtomatiku jmur lir-repożitorju pubbliku ta’ Nessie, għalhekk tikteb hemm xejn privat. Il-fajl mehmuż innifsu ma jiġix ikkopjat hemm, u jiġi kkopjat biss l-isem tiegħu."
+        "It-titlu u d-dettalji tiegħek jitniżżlu bħala kwistjoni fuq GitHub, b’mod default fir-repożitorju pubbliku ta’ Nessie, għalhekk tikteb xejn privat fihom. Il-kwistjoni ma tinkludix ismek, l-indirizz tal-email tiegħek jew l-organizzazzjoni tiegħek. Fajl imqabbad jibqa’ f’Nessie; la l-fajl u lanqas ismu ma jiġu kkopjati fuq GitHub."
       ],
       "after": [
         "<strong>Il-feedback tiegħek</strong> telenka dak li bgħatt. <strong>Mibgħut lil GitHub</strong> għandu link <strong>Ara l-issue</strong>. <strong>Irreġistrat</strong> ifisser li Nessie salvatu mingħajr ma ftħet issue, u <strong>Bgħit falla</strong> ifisser li l-ftuħ falla, għalkemm Nessie żammet it-test tiegħek."

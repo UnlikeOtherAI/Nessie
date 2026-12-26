@@ -19,7 +19,7 @@
       "A Google-bejelentkezést be kell állítani a Nessie-ben. Ha az oldal azt írja, hogy a Google nem érhető el, kérdezze meg azt, aki kezeli.",
       "Saját Google-fiókot használjon. Egy Google Workspace szervezetben a rendszergazda korlátozhatja, mely engedélyeket adhatja meg.",
       "A <strong>Még nem érhető el</strong> jelölésű engedélyt a Nessie-ben még nem engedélyezték. Aki kezeli, köteles engedélyezni, mielőtt bárki megadhatná. A Drive, a Docs, a Sheets és a Slides alapértelmezés szerint nincs engedélyezve.",
-      "A személyi asszisztense használhatja a Google-t, amint megadott egy engedélyt. Bármely más ügynöknek be kell kapcsolni a Google-eszközeit is, az oldalán a <strong>Hozzáférés</strong> alatt."
+      "A Személyi asszisztens használhatja a Google-t, amint megadott egy engedélyt. Bármely más ügynöknek is be kell kapcsolni a Google-eszközeit az oldalán a <strong>Speciális</strong> → <strong>Hozzáférés</strong> alatt."
     ]
   },
   "connect": {

@@ -21,7 +21,7 @@
     "title": "Než začnete",
     "text": [
       "Přijměte podmínky Financí a mějte roli u peněžní knihy: viz <finance>Finance</finance>. Čtenář může jen nahlížet; účetní může zapisovat a upravovat.",
-      "Má-li váš tým více podniků, peněžní kniha ukazuje výchozí podnik."
+      "Pokud má váš tým více firem, pokladní kniha ukazuje tu, kterou jste zvolili na přehledu financí, a nahoře ji uvádí."
     ]
   },
   "accounts": {

@@ -46,7 +46,7 @@
       "Bildirim yapıldığında <strong>Gönderildi olarak işaretle</strong>’yi seçin."
     ],
     "after": [
-      "Düzenlenmiş bir son tarih hem yeni tarihini hem de yasal tarihini gösterir. <strong>Gönderildi olarak işaretle</strong> yalnızca bunu Nessie’de kaydeder, hatırlatmalarını durdurur ve bu sayfadan geri alınamaz. Bildirimin kendisini kanıt olarak tutmak için, ay sonu sayfasındaki bir bilet üzerinden bağlayın: bkz. <ledger>Genel defter, raporlar ve ay sonu</ledger>."
+      "Düzeltilmiş bir son tarih, yeni tarihini ve yasal tarihini birlikte gösterir. <strong>Gönderildi olarak işaretle</strong> bunu yalnızca Nessie’de kaydeder ve hatırlatmalarını durdurur. Yanlışlıkla seçtiyseniz, <strong>Gönderilmedi olarak işaretle</strong> son tarihi hatırlatmalarıyla yeniden açar. Dosyanın kendisini kanıt olarak tutmak için, ay sonu sayfasındaki bir görevden bağlayın: bkz. <ledger>Genel defter, raporlar ve ay sonu</ledger>."
     ]
   },
   "reminders": {

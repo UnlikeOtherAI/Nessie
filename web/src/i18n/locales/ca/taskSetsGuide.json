@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Per a què serveixen les tasques per lots",
     "text": [
-      "Una tasca per lots recorre una llista d’un element a la vegada: investigar cada empresa d’un spreadsheet, o resumir cada registre d’un fitxer. Un model fa la mateixa feina per a cada element i Nessie guarda tots els resultats.",
-      "El menú anomena la funció <strong>Tasques per lots</strong>. Les seves pàgines anomenen cadascuna conjunt de tasques. És el mateix."
+      "Una tasca per lots treballa una llista un element a la vegada: investiga cada empresa d'un spreadsheet, o resumeix cada registre d'un fitxer. Un mateix model fa la mateixa feina per a cada element i Nessie guarda tots els resultats."
     ]
   },
   "where": {
     "title": "On trobar-los",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Tasques per lots</strong> → <strong>Nou conjunt de tasques</strong>.",
+      "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Tasques per lots</strong> → <strong>Nova tasca per lots</strong>.",
       "A Documents, obre un fitxer CSV, TSV, SQLite, JSON o JSON Lines i després <strong>Més accions del fitxer</strong> → <strong>Processa amb una tasca per lots</strong>. En un llibre d’Excel pujat, tria <strong>Processa les files</strong>.",
-      "Obre un conjunt de tasques de la llista per veure’n el progrés i els seus elements.",
+      "Obre una tasca per lots a la llista per veure'n el progrés i els elements.",
       "Les aplicacions de telèfon i tauleta també tenen Tasques per lots dins d’Automatitzacions."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Necessites un model que faci la feina: un dels models de la teva organització, un del teu propi pla de models, o un model local en un ordinador connectat a Nessie. Mira <models>Models locals</models>.",
       "Per a un fitxer d’entrada, puja’l primer a <documents>Documents</documents>.",
-      "Un conjunt de tasques és teu. Pertany a l’equip que tens seleccionat, i només tu el pots veure i executar."
+      "Una tasca per lots és teva. Pertany a l'equip que has seleccionat, i només tu la pots veure i executar."
     ]
   },
   "create": {
-    "title": "Crea un conjunt de tasques",
+    "title": "Crea una tasca per lots",
     "steps": [
-      "Tria <strong>Nou conjunt de tasques</strong>.",
+      "Tria <strong>Nova tasca per lots</strong>.",
       "Posa-li un <strong>Nom</strong> i un <strong>Objectiu</strong>.",
       "A <strong>Instruccions compartides</strong>, explica què cal fer amb cada element, com ha de ser el resultat i com s’ha de registrar que no s’ha trobat res.",
       "Tria el processador, l’entrada, la sortida i, si vols, un agent que s’hi faci càrrec després.",
-      "Tria <strong>Crea el conjunt de tasques</strong>. Es desa com a <strong>Esborrany</strong>; no s’executa res fins que l’inicies."
+      "Tria <strong>Crea la tasca per lots</strong>. Es desa com a <strong>Esborrany</strong>; no s'executa res fins que la iniciïs."
     ],
     "after": [
-      "Mentre un conjunt de tasques no s’ha acabat, obre <strong>Edita el conjunt de tasques</strong> a la seva pàgina per canviar-lo. Els canvis es desen a mesura que els fas. No pots editar mentre un element s’està executant, i el fitxer d’entrada queda fix quan el conjunt ja té elements."
+      "Mentre una tasca per lots no estigui acabada, obre <strong>Edita la tasca per lots</strong> a la seva pàgina per canviar-la. Els canvis es desen a mesura que els fas. No pots editar mentre un element s'està executant, i el fitxer d'entrada queda fix quan la tasca ja té elements."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Sense recerca web</strong>, o <strong>La cerca configurada del processador</strong>. Un model local necessita la cerca d’Ollama configurada al seu ordinador; sense ella, la tasca s’atura i ho diu."
       },
       {
-        "term": "Sol·licituds en paral·lel entre conjunts de tasques",
-        "meaning": "Cada conjunt de tasques executa un element a la vegada. Això limita quants conjunts fan servir el mateix processador alhora. El valor per defecte és 1."
+        "term": "Peticions en paral·lel entre tasques per lots",
+        "meaning": "Cada tasca per lots executa un element a la vegada. Això limita quantes tasques per lots fan servir el mateix processador alhora. El valor per defecte és 1."
       },
       {
         "term": "Intents màxims per element",
-        "meaning": "Quantes vegades es prova un element que falla abans que el conjunt s’aturi. El valor per defecte és 3 i el màxim és 10."
+        "meaning": "Quantes vegades es torna a provar un element que falla abans que la tasca s'aturi. El valor per defecte és 3 i el màxim és 10."
       }
     ]
   },
   "input": {
     "title": "Tria l’entrada",
     "text": [
-      "Escull un fitxer a <strong>Fitxer d’entrada</strong>, o deixa-ho buit i afegeix tu els elements. El conjunt fa servir la versió que has triat, encara que el fitxer s’editi més tard."
+      "Tria un fitxer sota <strong>Fitxer d'entrada</strong>, o deixa'l buit i afegeix els elements tu mateix. La tasca fa servir la versió que has triat, encara que el fitxer s'editi més tard."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Afegeix tu els elements",
     "steps": [
-      "Crea el conjunt de tasques sense fitxer d’entrada.",
+      "Crea la tasca per lots sense fitxer d'entrada.",
       "A la seva pàgina, tria <strong>Afegeix element</strong> mentre encara és un esborrany.",
       "Escriu les <strong>Instruccions de l’element</strong>. Posa el <strong>Tipus d’entrada</strong> a Text o JSON i omple les <strong>Dades d’entrada</strong> si l’element les necessita.",
       "Si l’element es basa en altres d’anteriors, tria’ls a <strong>Afegeix un requisit previ</strong>. Els seus resultats es passen a aquest element.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Tria on van els resultats",
     "text": [
-      "Cada resultat es guarda al conjunt de tasques. <strong>Desa els resultats com a</strong> decideix si Nessie també escriu un fitxer."
+      "Cada resultat es guarda a la tasca per lots. <strong>Desa els resultats com a</strong> decideix si Nessie també escriu un fitxer."
     ],
     "terms": [
       {
-        "term": "Resultats en aquest conjunt de tasques",
+        "term": "Resultats d'aquesta tasca per lots",
         "meaning": "Cap fitxer. Obre cada element per llegir-ne el resultat."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "A <strong>Receptor (opcional)</strong>, tria un <strong>Agent receptor</strong>.",
       "Tria la <strong>Conversa receptora</strong> on ha de continuar.",
-      "Escriu les <strong>Instruccions del receptor</strong>. Quan el conjunt acaba, l’agent rep els resultats amb elles."
+      "Escriu les <strong>Instruccions del receptor</strong>. Quan la tasca acaba, l'agent rep els resultats amb aquestes instruccions."
     ],
     "after": [
-      "La pàgina del conjunt mostra l’enviament com a <strong>No enviat</strong>, <strong>Pendent</strong>, <strong>Lliurat</strong> o <strong>Bloquejat</strong>. Si està bloquejat, revisa la conversa i tria <strong>Reintenta l’enviament</strong>. Els elements acabats no es tornen a executar. Estar en una conversa no permet, per si sol, que un agent comparteixi allà dades que els altres no poden veure."
+      "La pàgina de la tasca mostra l'enviament com a <strong>No enviat</strong>, <strong>Pendent</strong>, <strong>Lliurat</strong> o <strong>Bloquejat</strong>. Si està bloquejat, mira la conversa i tria <strong>Torna a provar l'enviament</strong>. Els elements acabats no es tornen a executar. Estar en una conversa no permet, per si mateix, que un agent comparteixi allà dades que els altres no podrien veure."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Tria <strong>Inicia el processament</strong>. Primer s’importa un fitxer i després els elements s’executen un per un.",
       "Segueix el recompte d’elements acabats. <strong>Obre l’element actual</strong> mostra el que s’executa ara, i <strong>Actualitza</strong> llegeix l’estat més recent.",
-      "Per parar una estona, tria <strong>Posa el conjunt de tasques en pausa</strong>. L’element actual s’atura i després el conjunt espera. <strong>Reprèn el conjunt de tasques</strong> continua i conserva els resultats acabats.",
-      "Per parar del tot, tria <strong>Cancel·la el conjunt de tasques</strong>. Un conjunt cancel·lat no es pot reprendre."
+      "Per aturar-la una estona, tria <strong>Posa la tasca per lots en pausa</strong>. L'element actual s'atura i després la tasca espera. <strong>Reprèn la tasca per lots</strong> continua i conserva els resultats acabats.",
+      "Per aturar-la del tot, tria <strong>Cancel·la la tasca per lots</strong>. Una tasca cancel·lada no es pot reprendre."
     ],
     "after": [
       "Quan acaba, <strong>Obre la sortida desada</strong> obre el fitxer, i <strong>Obre el fitxer d’entrada</strong> i <strong>Obre la conversa receptora</strong> et porten als altres dos extrems."
@@ -147,16 +146,16 @@
     "steps": [
       "Obre l’element a la taula <strong>Elements</strong>. Mostra l’estat, el motiu, el nombre d’intents, l’entrada i qualsevol resultat.",
       "Si ha fallat o espera un requisit previ, tria <strong>Reintenta l’element</strong> o <strong>Omet l’element</strong>. Només es pot reintentar o ometre el següent element no acabat.",
-      "Després d’ometre un element, el conjunt queda en pausa. Tria <strong>Reprèn el conjunt de tasques</strong>."
+      "Després d'un salt, la tasca queda en pausa. Tria <strong>Reprèn la tasca per lots</strong>."
     ],
     "after": [
       "Pots editar les instruccions, l’entrada i els requisits previs d’un element que no s’ha completat. Un element el requisit previ del qual s’ha omès queda bloquejat fins que canviïs els seus requisits previs."
     ]
   },
   "attention": {
-    "title": "Quan un conjunt necessita atenció",
+    "title": "Quan una tasca necessita atenció",
     "text": [
-      "La pàgina del conjunt mostra el motiu. Arregla’l i després reprèn el conjunt o reintenta l’element."
+      "La pàgina de la tasca mostra el motiu. Corregeix-lo i després reprèn la tasca o torna a provar l'element."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "L’entrada o la sortida no està disponible o ha canviat",
-        "meaning": "Restaura el teu accés o el fitxer. Si el fitxer en si ha canviat, crea un conjunt nou a partir de la versió que vulguis. Si la carpeta de sortida ja no hi és, tria’n una altra."
+        "meaning": "Restaura el teu accés o el fitxer. Si el mateix fitxer ha canviat, crea una tasca nova a partir de la versió que vols. Si la carpeta de sortida ja no hi és, tria'n una altra."
       },
       {
         "term": "No s’ha pogut arribar al receptor",
@@ -204,7 +203,7 @@
         "meaning": "Restaura el teu accés a l’organització i a l’entrada, i després reintenta."
       },
       {
-        "term": "Demana a un administrador que revisi aquest conjunt",
+        "term": "Demana a un administrador que revisi aquesta tasca",
         "meaning": "No s’ha pogut verificar un registre o un permís. Un administrador de l’organització l’ha de revisar."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Què volen dir les paraules",
     "terms": [
       {
-        "term": "Estat del conjunt",
+        "term": "Estat de la tasca",
         "meaning": "<strong>Esborrany</strong>, <strong>Important</strong>, <strong>Llest</strong>, <strong>Processant</strong>, <strong>Esperant</strong> (per capacitat o per un ordinador), <strong>En pausa</strong>, <strong>Cal atenció</strong>, <strong>Completat</strong> o <strong>Cancel·lat</strong>."
       },
       {

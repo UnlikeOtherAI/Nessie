@@ -140,7 +140,7 @@
       "Napišite obavještenje, označite <strong>Zahtijeva potvrdu</strong> i pošaljite ga."
     ],
     "items": [
-      "<strong>Obavezna administratorska obavještenja</strong> šalju upozorenje za svaku objavu administratora svakoj aktivnoj osobi u timu ili organizaciji kanala. Utišavanje kanala ih ne isključuje, a kanal mora ostati javan.",
+      "<strong>Obavezna administratorska obavještenja</strong> šalje upozorenje za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima. Isključivanje zvuka kanala ih ne gasi, a kanal mora ostati javan.",
       "Čitaoci pritiskaju <strong>Potvrdi prijem</strong>. Odgovori su isključeni kod obavještenja koje traži potvrdu.",
       "Autor i drugi administratori obavještenja pritisnu <strong>Pregledaj potvrde</strong> da vide ko je potvrdio, ko je pogledao bez potvrde i ko nije pogledao.",
       "Administrator koji ga je objavio može pritisnuti <strong>Podsjeti one koji nisu potvrdili</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Držite kanal pri ruci",
     "steps": [
-      "Otvorite kanal i pritisnite <strong>Dodaj u omiljene</strong> u zaglavlju. Prebacuje se pod <strong>Označeno zvjezdicom</strong> u meniju.",
-      "Da ga ponovo uklonite, pritisnite <strong>Ukloni iz omiljenih</strong>."
+      "Otvorite kanal i pritisnite <strong>Dodaj u Označeno zvjezdicom</strong> u zaglavlju. Kanal se premješta u <strong>Označeno zvjezdicom</strong> u meniju.",
+      "Da ga ponovo uklonite, pritisnite <strong>Ukloni iz Označeno zvjezdicom</strong>."
     ],
     "after": [
       "Oznake zvjezdicom pripadaju vama i timu u kojem ste."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Web aplikacija nema dugme za napuštanje kanala. Zamolite člana ili vlasnika ili administratora organizacije da vas ukloni. Aplikacije za iPhone i Android nude <strong>Napusti kanal</strong>.",
+      "Da napustite kanal na webu, pritisnite <strong>Detalji</strong> u njegovom zaglavlju, pa <strong>Napusti kanal</strong> na dnu kartice <strong>Opšte</strong>. Aplikacije za iPhone i Android također nude <strong>Napusti kanal</strong>. Da se ponovo pridružite zaštićenom kanalu, zatražite pristup.",
       "Kanali samo za čitanje to navode iznad polja za poruke. Pridruživanje takvom kanalu ne omogućava članu da u njemu objavljuje.",
       "Da pozovete ljude u razgovoru, pogledajte <calls>pozive</calls>.",
       "Da izaberete kako ćete biti obaviješteni o porukama, pogledajte <notifications>postavke obavještenja</notifications>."

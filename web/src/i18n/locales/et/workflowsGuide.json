@@ -53,7 +53,7 @@
       },
       {
         "term": "Agendi samm",
-        "meaning": "Agent teeb tööd. Vali agent ja <strong>Kanal</strong>, kirjuta <strong>Juhis</strong> ning soovi korral <strong>Teema (valikuline)</strong>, töö lühike nimi. Teema ei alusta uut lõime: agent vastab kanalis."
+        "meaning": "Agent teeb tööd. Vali agent ja <strong>Kanal</strong>, kirjuta <strong>Juhis</strong> ning soovi korral <strong>Ülesande nimi (valikuline)</strong>, töö lühike nimi. Nimi ei alusta uut lõimet: agent vastab kanalis."
       },
       {
         "term": "Veebiotsing ja veebilugemine",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Sõnumi saatmine",
-        "meaning": "Postitab kindla sõnumi ilma agenti käivitamata. Sellel ei ole veel omi välju: lisa <code>body</code> ja <code>channelId</code> jaotises <strong>Täpsem JSON</strong>. Kanali id on selle aadressi viimane osa."
+        "meaning": "Postitab kindla sõnumi ilma agenti käivitamata. Vali <strong>Kanal</strong> ja kirjuta <strong>Sõnum</strong>. Käivitus postitab sinu nimel, seega pead olema selle kanali liige."
       },
       {
         "term": "Teisendus",

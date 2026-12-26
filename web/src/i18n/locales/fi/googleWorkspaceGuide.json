@@ -19,7 +19,7 @@
       "Google-kirjautuminen täytyy määrittää Nessieen. Jos sivu sanoo, ettei Google ole käytettävissä, kysy siitä, joka sitä ylläpitää.",
       "Käytä omaa Google-tiliäsi. Google Workspace -organisaatiossa ylläpitäjäsi voi rajoittaa, mitä oikeuksia voit myöntää.",
       "Oikeus, jonka kohdalla lukee <strong>Ei vielä saatavilla</strong>, ei ole otettu käyttöön Nessiessäsi. Sen ylläpitäjän täytyy ottaa se käyttöön, ennen kuin kukaan voi myöntää sen. Drive, Docs, Sheets ja Slides eivät ole oletuksena käytössä.",
-      "Henkilökohtainen avustajasi voi käyttää Googlea heti, kun olet myöntänyt oikeuden. Muun agentin Google-työkalut täytyy kytkeä päälle kohdassa <strong>Käyttöoikeudet</strong> sen sivulla."
+      "Henkilökohtainen avustajasi voi käyttää Googlea heti, kun olet myöntänyt luvan. Muut agentit tarvitsevat lisäksi Google-työkalunsa päälle kohdasta <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> agentin sivulla."
     ]
   },
   "connect": {

@@ -69,7 +69,7 @@
       "Aizpildiet <strong>Nosaukumu</strong>, <strong>Kam tā paredzēta</strong> un <strong>Vispirms uzrakstīta</strong>, pēc tam nospiediet <strong>Izveidot veidni</strong>.",
       "Uzrakstiet tekstu katram kanālam. Teksts var būt līdz 1600 rakstzīmēm; e-pastam ir temats un ziņa.",
       "Nospiediet <strong>Pievienot valodu</strong> vai izmantojiet <strong>Tulkot…</strong> pirmajā valodā, lai pievienotu pārējās.",
-      "WhatsApp teksta izmaiņas izvēlnē ir <strong>Iesniegt apstiprināšanai</strong>. Tas nedarbojas ar WhatsApp numuru, kas savienots zem <channels>Klientu kanāli</channels>."
+      "WhatsApp teksts paredzēts atbildēm. WhatsApp numurs, kas pieslēgts sadaļā <channels>Klientu kanāli</channels>, nevar iesniegt sagatavju apstiprināšanai."
     ],
     "after": [
       "Veidni var ievietot atbildē iesūtnē arī ar <strong>Ievietot veidni</strong>."

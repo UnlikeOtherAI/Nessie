@@ -140,7 +140,7 @@
       "Uzrakstiet paziņojumu, atzīmējiet <strong>Requires confirmation</strong> un nosūtiet to."
     ],
     "items": [
-      "<strong>Mandatory admin announcements</strong> nosūta brīdinājumu par katru administratora ziņu katram aktīvam cilvēkam kanāla komandā vai organizācijā. Kanāla izslēgšana šos neizslēdz, un kanālam jāpaliek publiskam.",
+      "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katram aktīvam dalībniekam kanāla komandā, izņemot viesus. Kanāla izslēgšana tos neizslēdz, un kanālam jāpaliek publiskam.",
       "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums.",
       "Autors un citi paziņojumu administratori nospiež <strong>Skatīt apstiprinājumus</strong>, lai redzētu, kas ir apstiprinājis, kas to ir redzējis, bet nav apstiprinājis, un kas to nav redzējis.",
       "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Turiet kanālu pie rokas",
     "steps": [
-      "Atveriet kanālu un galvenē nospiediet <strong>Pievienot izlasē</strong>. Tas pārvietojas uz <strong>Atzīmēts</strong> izvēlnē.",
-      "Lai to atkal izņemtu, nospiediet <strong>Noņemt no izlases</strong>."
+      "Atveriet kanālu un galvenē nospiediet <strong>Pievienot sadaļai Atzīmēts</strong>. Tas pārvietojas uz <strong>Atzīmēts</strong> izvēlnē.",
+      "Lai to atkal izņemtu, nospiediet <strong>Noņemt no sadaļas Atzīmēts</strong>."
     ],
     "after": [
       "Atzīmes pieder jums un komandai, kurā esat."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "Tīmekļa lietotnē nav pogas, ar kuru pats atstātu kanālu. Lūdziet dalībniekam vai organizācijas īpašniekam vai administratoram jūs noņemt. iPhone un Android lietotnēs ir <strong>Atstāt kanālu</strong>.",
+      "Lai pamestu kanālu tīmeklī, nospiediet <strong>Informācija</strong> tā galvenē, pēc tam <strong>Atstāt kanālu</strong> apakšā sadaļā <strong>Vispārīgi</strong>. iPhone un Android lietotnēs ir arī <strong>Atstāt kanālu</strong>. Lai atkal pievienotos aizsargātam kanālam, pieprasiet piekļuvi.",
       "Kanāli tikai lasīšanai to pasaka virs ziņojumu lauka. Pievienošanās šādam kanālam dalībniekam neļauj tajā publicēt.",
       "Lai zvanītu cilvēkiem sarunā, skatiet <calls>zvanus</calls>.",
       "Lai izvēlētos, kā jūs informē par ziņojumiem, skatiet <notifications>paziņojumu iestatījumus</notifications>."

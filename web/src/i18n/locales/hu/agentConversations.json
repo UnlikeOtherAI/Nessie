@@ -12,7 +12,7 @@
       "Az üzenet menüjéből kimásolhatod a hivatkozást, amely a megfelelő csapat beszélgetésében nyitja meg az üzenetet, vagy olvasatlanként jelölheted meg magadnak.",
       "Nyissa meg a <strong>Beérkezett</strong> részt a <strong>Csatornák</strong> tetején, hogy projektenként, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csoportban lássa az olvasatlanokat. Koppintson egy üzenetre a beszélgetésben való megnyitáshoz. Csak azok a csatornák számítanak, amelyeknek tagja. Minden csatlakozáskor a számláló nulláról indul.",
       "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
-      "A telefonos alkalmazásokban nyissa meg a <strong>Csatornák</strong> menüt, és koppintson a lebegő <strong>+</strong> gombra az alsó fülek felett. Válassza az <strong>Üzenet</strong> vagy a <strong>Csatornát</strong> lehetőséget. A <strong>Projekt</strong>, az <strong>Ügynök</strong> és a <strong>Jegy</strong> lehetőség akkor jelenik meg, ha létrehozhatja őket.",
+      "A telefonos alkalmazásokban nyissa meg a <strong>Csatornák</strong> részt, és koppintson a lebegő <strong>+</strong> gombra az alsó fülek fölött. Válasszon: <strong>Üzenet</strong> vagy <strong>Csatornát</strong>. A <strong>Projekt</strong>, a <strong>Weboldal</strong>, az <strong>Ügynök</strong> és a <strong>Jegy</strong> csak akkor jelenik meg, ha létrehozhat ilyet.",
       "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
       "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése. Kérje meg az asszisztensét, hogy keressen meg valakit a csapat aktuális taglistáján.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
@@ -20,7 +20,7 @@
       "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
       "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét.",
       "Az ügynök felhívásához nyissa meg a vele folytatott beszélgetést a kiválasztott csapatban, és nyomja meg a hívás gombot. A leirat mentéséhez jogosultság szükséges ahhoz, hogy üzenetet küldjön ebbe a beszélgetésbe.",
-      "A kedvencek között azok a személyek, ügynökök és szobák jelennek meg, amelyekhez hozzáfér a kiválasztott csapatban.",
+      "A <strong>Csillagozott</strong> mutatja azokat a személyeket, ügynököket és szobákat, amelyekhez a kiválasztott csapatban hozzáfér.",
       "A csatornák listájában a projekt neve melletti menüből nyithatja meg a projekt beállításait."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Nyisd meg a nyilvános csatornát, és válaszd a csatlakozást. A privát csatornát kereséssel találhatod meg, majd hozzáférést kérhetsz. A kérést a csatorna bármely tagja jóváhagyhatja. A beszélgetésben látható, ki kért hozzáférést és ki adta meg.",
+    "access": "Nyisson meg egy nyilvános csatornát, és válassza a Csatlakozás lehetőséget. Védett csatornához keresse meg a Keresésben, és válassza a Hozzáférés kérése lehetőséget. Bármely csatornatag megadhatja a hozzáférést. A beszélgetés rögzíti, ki kérte és ki adta meg.",
     "title": "Ügynökök egy csatornában",
     "items": [
       "Ha egy csatorna üresnek tűnik, nyisd meg benne az <strong>Olvasatlan üzenetek</strong> nézetet az olvasatlan üzeneteket tartalmazó beszélgetésekhez.",
@@ -98,7 +98,7 @@
       "Az ott megírt e-mail csak akkor megy el, ha egy személy jóváhagyja.",
       "Onnan nem használja a csapat böngészőjét.",
       "Az ott beállított egyszeri emlékeztető abba a beszélgetésbe tér vissza. Az ismétlődő ütemezés saját beszélgetést kap az <strong>Folyamatban</strong> alatt.",
-      "Privát csatornán vagy csoportos beszélgetésben az ügynök ugyanígy dolgozik bárkinek, aki kéri: azt használja, amit az illető el tud olvasni, beleértve azt is, amit mások írtak ott. A kutatás a kivétel: csak abból indul ki, amit a kérő maga írt."
+      "Védett csatornában vagy csoportos beszélgetésben az ügynök mindenkinek ugyanúgy dolgozik, aki kéri: azt használja, amit az illető olvashat, beleértve a mások által ott írt üzeneteket is. A kutatás a kivétel: az csak abból indul ki, amit a kérdező maga írt."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Egyes kártyák több válaszlehetőséget kínálnak. Az Ügynöktervező javaslatánál például az <strong>Elfogadás</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
       "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
       "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
-      "A Nessie-ban nincs külön jóváhagyási lista. Ezek abban a beszélgetésben vannak, ahonnan érkeztek. Az ügynök saját címéről érkező e-mail kártyája az Ön válasza után bezárul, az auditnapló pedig megőrzi a döntést. Egy csatlakoztatott program, ha engedélyezte, listázhatja és eldöntheti az Önre váró jóváhagyásokat; lásd: <connect>Alkalmazás csatlakoztatása</connect>.",
+      "A Nessie-ben nincs külön jóváhagyási lista. A jóváhagyások abban a beszélgetésben vannak, ahonnan jöttek. Miután válaszolt, a kártya megmarad, és megmutatja, mi lett a döntés. A weben egy e-mail kártyája azt is megmutatja, ki döntött és mikor. Az auditnapló is megőrzi a döntést. Az Ön által engedélyezett csatlakoztatott program listázhatja és eldöntheti az Önre váró jóváhagyásokat; lásd: <connect>Alkalmazás csatlakoztatása</connect>.",
       "A jóváhagyási vagy engedélykártyára a kártyán lévő vezérlőkkel válaszolhat. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg.",
       "A közzétételi kártyáról a döntés után is megnyithatod az oldalt vagy a teendőlistát."
     ],

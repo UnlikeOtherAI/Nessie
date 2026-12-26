@@ -462,7 +462,7 @@
       "title": "Administrer automatisk tilgang",
       "items": [
         "Slå av <strong>Legg til folk automatisk</strong> for å sette alle domener på pause samtidig. Bekreft med <strong>Pause tillegging av folk</strong>.",
-        "Et domene viser <strong>Venter på DNS</strong>, <strong>Bekreftet — ikke på ennå</strong>, <strong>Aktiv</strong>, <strong>Pauset</strong> eller <strong>Frigitt</strong>. Private e-postleverandører kan ikke brukes, og hvert underdomene bekreftes for seg.",
+        "Et domene viser <strong>Venter på DNS</strong>, <strong>Verifisert, ikke på ennå</strong>, <strong>Aktiv</strong>, <strong>Pauset</strong> eller <strong>Frigitt</strong>. Personlige e-postleverandører kan ikke brukes, og hvert underdomene verifiseres for seg.",
         "Hvis en DNS-post ikke fungerer lenger, trykk på <strong>Utsted en ny post</strong>.",
         "Trykk på <strong>Legg til folk som allerede er her</strong> for å legge til personer som passer og som ble med tidligere. Kjøringen viser hvor mange som ble sjekket, passet, lagt til, allerede hadde tilgang eller mislyktes. <strong>Stopp tillegging</strong> avslutter den, og <strong>Kjør på nytt</strong> gjentar den.",
         "Hvis innloggingsleverandøren din ikke lenger godtar administratoren som satte opp et domene, trykk på <strong>Autoriser på nytt</strong>, etterfulgt av teamnavnet.",

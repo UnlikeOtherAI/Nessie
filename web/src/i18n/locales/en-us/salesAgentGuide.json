@@ -127,7 +127,7 @@
       "Open <strong>Admin</strong> › <strong>Clients</strong> and the email channel or phone number the messages will leave from.",
       "Under <strong>Agents</strong>, press <strong>Choose an agent</strong> and pick it. On an email channel choose <strong>On request</strong>: “Reads and drafts when asked. Review the email and press Send yourself.” On other channels the same role is called <strong>Helps when asked</strong>.",
       "Press <strong>Add agent</strong>. Keep any agent that already answers the channel; this one only helps when asked.",
-      "On the agent’s <strong>Access</strong> tab, search the tools for <strong>client</strong> and check that <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> and <strong>Rewrite Client Messages</strong> are on."
+      "Under the agent’s <strong>Advanced</strong> → <strong>Access</strong>, search the tools for <strong>client</strong> and check that <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong>, and <strong>Rewrite Client Messages</strong> are on."
     ],
     "after": [
       "The tools and the channel are two separate steps. With the tools on but the agent not on the channel, it has nowhere to prepare messages from.",

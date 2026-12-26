@@ -72,7 +72,7 @@
       "<strong>Give it a role on a Clients channel</strong> — egy csatornán szerepkörrel olvassa a csatornát, a piszkozatot író vagy válaszoló szerepkörrel pedig ott válaszol az ügyfeleknek. A szerepkört a csatorna kezelője adja. Ha a sor azt mondja, hogy a szerepkört meg kell újítani, nyissa meg a csatornát, és újítsa meg.",
       "<strong>Let it run research</strong> — lehetővé teszi, hogy cégeket és piacokat kutasson. Egy szervezettulajdonos vagy -adminisztrátor engedélyezi a kutatási szolgáltatás oldalán. Ha a csapatnál nincs bekapcsolva a kutatás, a sor azt mondja, hogy először kapcsolja be.",
       "<strong>Connect your team’s client records</strong> — a csapat választja meg, hol tárolja az ügyfélrekordjait. Addig látszik, amíg ez a választás meg nem történik.",
-      "<strong>Let this agent read client records</strong> — bekapcsolja az ügyfélrekordokat olvasó eszközt. Egy szervezettulajdonos vagy -adminisztrátor teheti meg; a sor megnyitja a kapcsolót az ügynök Hozzáférés lapján."
+      "<strong>Az ügynök olvashassa az ügyfélnyilvántartást</strong> — bekapcsolja azt az eszközt, amely az ügyfélnyilvántartást olvassa. Ezt szervezeti tulajdonos vagy adminisztrátor teheti meg; a sor megnyitja a kapcsolót az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> része alatt."
     ],
     "rowsAfter": "Az a sor, amelyet Ön nem tud elvégezni, megmondja, ki tudja, és nincs benne hivatkozás. Ha minden sor kész, a lista helyére egyetlen sor kerül: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek. A beszélgetésekből megismert preferenciák az ügynök memóriájában maradnak. Az ügynök állandó utasításait itt szerkesztheti.",
       "Az utasítások olyan hosszúak lehetnek, amilyet a munka megkíván: az ügynök mindig teljes egészében elolvassa őket. Ha hosszúak, a <strong>Névjegy</strong> jelzi ezt, mert a rövidebb utasítások több helyet hagynak magának a munkának.",
-      "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és stílus</strong> részt: a <strong>Hogyan beszél az ügynök Önnel</strong> alatt válasszon stílust, például a <strong>Tömör és egyenes</strong> stílust, majd szerkessze a szöveget. Munkastílusa a <code>personality.md</code> fájlban van. A hívásokon használt hangot a <strong>Modell</strong> alatt állíthatja be.",
+      "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és modor</strong> részt: a <strong>Hogyan beszél az ügynök Önnel</strong> alatt válasszon stílust, például a <strong>Rövid és egyenes</strong> lehetőséget, majd szerkessze a szöveget. A munkastílusa a <code>personality.md</code> fájlban marad meg. A hívásokon használt hangot a <strong>Modell</strong> → <strong>További beállítások</strong> alatt állítja be.",
       "A <strong>Speciális</strong> → <strong>Dokumentumok</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
       "Ha az <strong>Információk</strong> alatt a <strong>Kötelező utasítások visszaállítása</strong> jelenik meg, valaki archivált egy fájlt, amelyre az ügynöknek szüksége van. Az ügynök kezelője a <strong>Kötelező fájl visszaállítása</strong> lehetőséggel állíthatja vissza a mentett előzményekkel együtt.",
       "Ha az <strong>Információk</strong> lapon újabb piszkozat jelenik meg, nézze át a <strong>Piszkozat megnyitása</strong> gombbal. Válassza a <strong>Piszkozat használata (v…)</strong> vagy a <strong>Jelenlegi verzió megtartása</strong> lehetőséget, majd erősítse meg a választását. Mindkét verzió megmarad az előzményekben. A verzió kiválasztásához jogosultság kell az ügynök szerkesztéséhez és a fájl összes verziójának olvasásához.",
@@ -246,7 +246,7 @@
       "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
       "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint ugyanannyi munkáért többet kerül. Az a szint, amelyet nem választhat, szürke, és megmondja, miért; lásd: <levelAccess>Ki választhat szintet</levelAccess>.",
       "A <strong>Gondolkodás</strong> alatt hagyja a <strong>Standard</strong> beállítást, vagy válassza a <strong>Gyors</strong> lehetőséget a gyorsabb válaszokhoz, illetve a <strong>Mély</strong> lehetőséget az alaposabbakhoz; lásd: <thinking>Gondolkodás</thinking>.",
-      "A <strong>További beállítások</strong> alatt állítsa be a <strong>Munkakörnyezet</strong> értékét és a hívás <strong>Hang</strong> beállítását. Saját modell esetén itt megjelenik a <strong>Gondolkodás</strong> is, amely megadja, mennyire gondolkodjon keményen a modell."
+      "Nyissa meg a <strong>További beállítások</strong> részt a <strong>Munkakörnyezet</strong> és a hívási <strong>Hang</strong> beállításához. Ha az egyik saját modellje van, itt látható a <strong>Gondolkodás mélysége</strong> is, amely azt adja meg, mennyit gondolkodjon a modell."
     ],
     "notes": [
       "Szintet választ, soha nem modellt név szerint. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
@@ -270,7 +270,7 @@
         "Azok, akik a Nessie-t üzemeltetik, döntik el, mit jelent a Standard és a Mély az egyes szinteken. Az Ön választása megtartja jelentését, ha az ügynököt másik szintre helyezi át.",
         "Ha egy szint már nem kínálja az ügynök választását, az ügynök a Standardot használja, a modellmezője pedig ezt jelzi.",
         "A Gyors vagy Mély a szint mellett jelenik meg az ügynök <strong>Névjegy</strong> lapján és a csatorna ügynök-panelén, például: <strong>Magas · Mély gondolkodás</strong>. A Standard nem tesz hozzá semmit.",
-        "Saját modell esetén a szint <strong>Gondolkodás</strong> választásai helyettesítve vannak: a <strong>További beállítások</strong> alatt a <strong>Gondolkodás</strong> a szolgáltató saját skáláján jelenik meg, a <strong>Ki</strong> értéktől az <strong>Ultra</strong>-ig."
+        "Saját modell esetén a szint <strong>Gondolkodás</strong> választásai helyett a <strong>További beállítások</strong> mutatja a <strong>Gondolkodás mélysége</strong> beállítást, a szolgáltató saját skáláján, a <strong>Ki</strong> és az <strong>Ultra</strong> között."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Ügynökök a telefonos alkalmazásokban",
     "text": [
-      "Az iPhone, iPad és Android alkalmazásoknak saját képernyőjük van az ügynökökhöz. Nyissa meg az <strong>Admin</strong> menüt az alsó sávban vagy a <strong>Továbbiak</strong> alatt, majd az <strong>Ügynökök</strong> részt."
+      "Az iPhone-, iPad- és Android-alkalmazások még nem jelentek meg: csak azok használhatják, akik teszt-verziót kaptak. Saját képernyőik vannak az ügynökökhöz. Nyissa meg az <strong>Admin</strong> részt az alsó sávban vagy a <strong>További</strong> alatt, majd az <strong>Ügynökök</strong> lehetőséget."
     ],
     "items": [
       "Használja a <strong>Saját</strong>, a <strong>Megosztott</strong> és a <strong>Beépített</strong> címkéket, és az <strong>Új ügynök</strong> gombot, ha újat ad hozzá. Az <strong>Agent Store</strong> az <strong>Ügynökök</strong> mellett lévő fül.",

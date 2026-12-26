@@ -77,7 +77,7 @@
       "steps": [
         "Abre Documentos y elige <strong>Nuevo</strong> → <strong>Espacio…</strong>, o pulsa <strong>+</strong> junto a <strong>Espacios</strong> en el árbol.",
         "Ponle un <strong>Nombre</strong>.",
-        "Elige su <strong>Visibilidad</strong>. <strong>Organización</strong> lo abre a todo el equipo, y <strong>Proyecto</strong> a todos los de un proyecto. Los espacios <strong>Privado</strong>, <strong>Equipo</strong> y <strong>Canal</strong> solo están abiertos a las personas y agentes que añadas.",
+        "Elige su <strong>Visibilidad</strong>. <strong>Organización</strong> lo abre a todo el equipo, y <strong>Proyecto</strong> a todos los de un proyecto. Los espacios <strong>Privado</strong> y <strong>Canal</strong> solo están abiertos para ti y para las personas y agentes que añadas. Un espacio de <strong>Equipo</strong> también se abre a los agentes que trabajan en los canales del equipo.",
         "Marca los <strong>Agentes</strong> que deban poder leer y escribir en él.",
         "Pulsa <strong>Crear espacio</strong>."
       ]
@@ -533,7 +533,7 @@
         "Un agente puede revisar los documentos de un proyecto cada vez que alguien los guarda: comprobar un contrato, actualizar un resumen o avisar a un canal de lo que cambió."
       ],
       "steps": [
-        "En los Documentos de un proyecto, o en un espacio que todos en la organización pueden ver, haz clic derecho en una carpeta, documento o archivo y elige <strong>Avisar a un agente cuando esto cambie…</strong>.",
+        "En los Documentos de un proyecto, o en un espacio que todo el equipo puede ver, haz clic derecho en una carpeta, documento o archivo y elige <strong>Avisar a un agente cuando cambie…</strong>.",
         "Elige el agente y el canal donde informa.",
         "Elige qué lo despierta: documentos, archivos o ambos, en <strong>Cada guardado</strong> o solo en <strong>Una publicación</strong>.",
         "Define la <strong>Ventana de calma</strong>: cuánto espera el agente tras el primer guardado, para que una ráfaga de ediciones se convierta en una sola revisión.",

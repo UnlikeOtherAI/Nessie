@@ -462,7 +462,7 @@
       "title": "管理自动访问",
       "items": [
         "关闭 <strong>自动添加人员</strong> 可一次暂停所有域名。使用 <strong>暂停添加人员</strong> 确认。",
-        "域名会显示 <strong>等待 DNS</strong>、<strong>已验证,尚未开启</strong>、<strong>已开启</strong>、<strong>已暂停</strong> 或 <strong>已释放</strong>。不能使用个人电子邮件服务商,每个子域名分别验证。",
+        "域名会显示<strong>等待 DNS</strong>、<strong>已验证，尚未开启</strong>、<strong>已开启</strong>、<strong>已暂停</strong>或<strong>已释放</strong>。不能使用个人电子邮件服务商，并且每个子域名都单独验证。",
         "如果某条 DNS 记录已失效,请按 <strong>生成新记录</strong>。",
         "按 <strong>添加已在这里的人员</strong>,可添加之前加入的符合条件的人员。运行结果会显示检查、匹配、添加、已有访问权限或失败的数量。<strong>停止添加</strong> 会结束该运行,<strong>再次运行</strong> 会重复一次。",
         "如果你的登录提供方不再接受设置某个域名的管理员,请按 <strong>重新授权</strong>,然后按团队名称操作。",

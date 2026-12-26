@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Escolha <strong>Novo projeto</strong>. A janela do novo projeto abre-se em <strong>Onde está o código?</strong>",
-      "Mantenha selecionado <strong>Outro servidor Git</strong>. Funciona com qualquer repositório a que consiga aceder com um endereço e um token, incluindo repositórios no GitHub e no GitLab. As opções GitHub e GitLab indicam que nenhuma conta está ligada.",
+      "Escolha onde está o repositório: <strong>GitHub</strong>, <strong>GitLab</strong> ou <strong>Outro servidor Git</strong>. Os três são lidos da mesma forma, com um endereço e um token.",
       "Introduza o <strong>Endereço do repositório</strong> (o endereço a partir do qual faria o clone), um <strong>Token de acesso só de leitura</strong> que possa ler apenas esse repositório, e o <strong>Ramo</strong>. Escolha <strong>Continuar</strong>.",
       "Marque a declaração de que a sua organização é dona do repositório, ou tem autorização escrita do seu proprietário para o testar. O seu nome verificado e a data ficam registados com ela. Escolha <strong>Continuar</strong>.",
       "Dê ao projeto um <strong>Nome do projeto</strong>, acrescente as <strong>Pessoas que a podem abrir</strong> e escolha <strong>Criar projeto</strong>.",
       "Escolha <strong>Abrir o projeto</strong>."
     ],
     "after": [
-      "Criar o projeto também tenta iniciar a sua primeira revisão. Se o projeto ainda disser <strong>Ainda não revisto</strong>, escolha <strong>Iniciar uma revisão</strong>."
+      "Ao criar o projeto, começa também a primeira revisão. Se o último passo disser que a revisão não pôde ser iniciada, abra o projeto e escolha <strong>Iniciar uma revisão</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Ler as conclusões",
     "steps": [
       "Abra o projeto e escolha <strong>Conclusões</strong>. Cada linha tem uma gravidade, a conclusão, o grau de confiança do DeepTest e o seu ticket.",
-      "Escolha uma conclusão. A página começa pelo que está errado e depois por <strong>Onde</strong>, <strong>Encontrado</strong> e <strong>Regra violada</strong>.",
+      "Escolha um achado. A página começa pelo que está errado e depois por <strong>Onde</strong>, <strong>Corrigir até</strong>, <strong>Encontrado</strong> e <strong>Regra violada</strong>.",
       "Leia <strong>O que o DeepTest encontrou</strong> e a <strong>Prova</strong>, o código em que a conclusão assenta. Indica se o código corresponde ao commit revisto ou se não foi possível compará-lo com ele.",
       "Leia <strong>Porque importa</strong> e <strong>Como corrigir</strong>.",
       "Veja a <strong>Segunda opinião</strong>. As conclusões abaixo de Alta não são enviadas a um segundo revisor."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Crítica",
-        "meaning": "Qualquer pessoa a pode usar agora para chegar a dados ou dinheiro."
+        "meaning": "Qualquer pessoa pode usá-la já para chegar a dados ou dinheiro. Corrigir em 48 horas."
       },
       {
         "term": "Alta",
-        "meaning": "Uma fragilidade grave que exige algum acesso ou competência para ser usada."
+        "meaning": "Uma fraqueza grave que exige algum acesso ou competência para ser usada. Corrigir em 7 dias."
       },
       {
         "term": "Média",
-        "meaning": "Dano limitado, ou difícil de alcançar."
+        "meaning": "Dano limitado, ou difícil de atingir. Corrigir em 30 dias."
       },
       {
         "term": "Baixa",
-        "meaning": "Enfraquece uma proteção sem abrir uma entrada."
+        "meaning": "Enfraquece uma proteção sem abrir uma porta de entrada. Corrigir no próximo trimestre."
       },
       {
         "term": "Confirmada",
@@ -110,7 +110,7 @@
       "Mais tarde, escolha <strong>Abrir ticket</strong> na mesma conclusão para voltar a ele."
     ],
     "after": [
-      "A coluna do ticket mostra <strong>A fazer</strong>, <strong>Em curso</strong> ou <strong>Corrigida, por reverificar</strong>."
+      "A coluna de tickets mostra <strong>Sem ticket ainda</strong> até lá e, depois, <strong>A fazer</strong>, <strong>Em curso</strong> ou <strong>Corrigido, não reverificado</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Precisa de si",
-        "meaning": "A revisão parou e precisa de algo da sua parte, por exemplo de um novo acesso ao repositório."
+        "meaning": "A revisão parou antes de terminar, ou alguém a pausou no DeepTest. Não continua sozinha. Escolha Rever novamente para iniciar uma nova."
       },
       {
         "term": "Parada",

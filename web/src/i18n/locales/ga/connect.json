@@ -44,7 +44,7 @@
     "heading": "Cad a chinneann tú nuair a nascann tú",
     "intro": "Sa bhrabhsálaí, roghnaigh d’fhoireann de réir ainm na heagraíochta agus phictiúr nó inisealacha na foirne. Ar <strong>Connect a program</strong>, seiceáil an cuntas, an fhoireann agus an seoladh fillte. Lean ar aghaidh ach amháin má thosaigh tú an ceangal san aip sin díreach anois.",
     "items": [
-      "<strong>Cad is féidir leis a dhéanamh.</strong> Mura n-iarrann an aip aon chead formheasa, bíonn <strong>Gach cead iarrtha</strong> marcáilte. Dímharcáil é chun ceadanna a roghnú ceann ar cheann, ag tosú ó liosta folamh. Má iarrann an aip ceadanna formheasa freisin, ní thaispeántar an bosca sin: liostaítear gach cead, agus na ceadanna formheasa dímharcáilte agus na cinn eile marcáilte. Athraíonn <strong>Marcáil uile</strong> agus <strong>Glan uile</strong> gach cead ach amháin na ceadanna formheasa. Ní cead é foilsiú doiciméid riamh: ní féidir leis an aip ach iarraidh, agus ceadaíonn tú gach ceann acu.",
+      "<strong>Cad is féidir leis a dhéanamh.</strong> Mura n-iarrann an aip aon chead ceadaithe, tá <strong>Gach cead iarrtha</strong> marcáilte. Dímharcáil é chun ceadanna a roghnú ceann ar cheann, ag tosú ó liosta folamh. Má iarrann an aip cead ceadaithe freisin, ní thaispeántar an bosca sin: liostaítear gach cead, na ceadanna ceadaithe dímharcáilte agus na cinn eile marcáilte. Athraíonn <strong>Marcáil uile</strong> agus <strong>Glan uile</strong> gach cead ach amháin na ceadanna ceadaithe. Ní cead ar leith é foilsiú doiciméid: iarrann an aip air, agus teastaíonn ceadú don iarraidh. Tugann tusa é, mura marcáil tú <strong>Déan cinntí ceadaithe ar do shon</strong>, rud a ligeann don aip ceadanna a dhéanamh uirthi féin, lena n-áirítear a cuid féin.",
       "<strong>Cé na foirne.</strong> Maidir le ceangail a thairgeann rogha, tosaigh le d’fhoireann reatha nó roghnaigh <strong>All my teams</strong>. Áirítear leis sin foirne a nglacann tú leo níos déanaí. Oibríonn an aip i bhfoireann amháin ag an am agus bíonn rialacha gach foirne i bhfeidhm."
     ],
     "lifetime": "Maireann nasc go dtí go gcúlghairfidh tú é, nó go dtí go mbeidh an aip 90 lá gan an nasc a úsáid. Gach uair a úsáideann an aip é, tosaíonn na 90 lá arís."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Na nasca a chuir tú a fheiceáil agus a dhínascadh",
-    "body": "Oscail <strong>Your settings › Security › Nessie MCP</strong> agus roghnaigh an clár chun a cheadanna agus a fhoirne a athbhreithniú. Roghnaigh <strong>Revoke</strong> chun a rochtain a chríochnú. Is féidir le húinéirí agus riarthóirí na heagraíochta ceangail eagraíochta a bhainistiú in <strong>Admin › Security › Nessie MCP</strong>."
+    "body": "Oscail <strong>Do shocruithe › Slándáil › Nessie MCP</strong> agus roghnaigh an clár chun a cheadanna agus a fhoirne a athbhreithniú. Roghnaigh <strong>Cúlghair</strong> agus deimhnigh chun a rochtain a chur deireadh. Is féidir le húinéirí agus riarthóirí eagraíochta naisc eagraíochta a bhainistiú faoi <strong>Admin › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Má théann rud éigin mícheart",

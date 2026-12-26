@@ -9,7 +9,7 @@
     "title": "Onde o encontrar",
     "items": [
       "<strong>Admin</strong> › <strong>Endereços de email</strong> lista as suas próprias contas ligadas e, para os proprietários e administradores da organização, os endereços partilhados da equipa selecionada. Carregue num endereço para abrir a respetiva página.",
-      "O separador <strong>Assinaturas de email</strong> na mesma página guarda as assinaturas. Aparece para os proprietários e administradores da organização e para as pessoas que gerem as assinaturas da equipa.",
+      "O separador <strong>Assinaturas de email</strong> da mesma página guarda as assinaturas. Aparece para os proprietários e administradores da organização e para os proprietários e administradores da equipa selecionada.",
       "Os seus próprios dados de assinatura e a sua escolha estão em <strong>As suas definições</strong> › <strong>Perfil</strong>.",
       "Para responder a clientes a partir de um endereço, adicione-o ao Clients. Veja <channels>Canais de clientes</channels>. Para ler o seu próprio correio, veja <inbox>Caixa de entrada de email</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Guarde mais do que uma assinatura",
     "text": [
-      "A lista <strong>Assinaturas de email</strong> no topo do separador guarda a <strong>Predefinição da empresa</strong>, as <strong>Assinaturas da organização</strong> e as <strong>Assinaturas da equipa</strong>. Escolha <strong>Adicionar uma assinatura</strong> no grupo que pretende, dê-lhe um nome e guarde. Se apagar uma, as pessoas que a usavam voltam à predefinição da empresa."
+      "A lista de <strong>Assinaturas de email</strong> no topo do separador guarda a <strong>Predefinição da empresa</strong>, as <strong>Assinaturas da organização</strong> e as <strong>Assinaturas da equipa</strong>. Escolha <strong>Adicionar uma assinatura</strong> no grupo que quiser, dê-lhe um nome e guarde. Ao apagar uma, as pessoas que a usavam voltam à predefinição da empresa. Os proprietários e administradores da organização podem adicionar assinaturas da organização e da equipa. Os proprietários e administradores de uma equipa podem adicionar assinaturas para a sua própria equipa."
     ]
   },
   "mine": {

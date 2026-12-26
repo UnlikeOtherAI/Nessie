@@ -357,7 +357,7 @@
   "phones": {
     "title": "Usa Clienti nelle app per telefono",
     "items": [
-      "Su iPhone, iPad e Android, Clienti si apre come schermate native, con la Dashboard, la Posta in arrivo, la Posta in uscita, i contatti, le aziende, le newsletter, i moduli di contatto, gli invii massivi, la posta e il calendario.",
+      "Le app per iPhone, iPad e Android non sono ancora uscite: le hanno solo le persone che hanno ricevuto una build di prova. In esse, Clienti si apre come schermate native, tra cui Dashboard, Posta in arrivo, Posta in uscita, contatti, aziende, newsletter, moduli di contatto, outreach, posta e calendario.",
       "Tocca i tre puntini accanto a una casella nel menu Clienti per aprirne le impostazioni."
     ]
   }

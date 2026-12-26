@@ -127,7 +127,7 @@
       "Oscail <strong>Admin</strong> › <strong>Clients</strong> agus an cainéal ríomhphoist nó an uimhir ghutháin as a bhfágfaidh na teachtaireachtaí.",
       "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong> agus roghnaigh é. Ar chainéal ríomhphoist roghnaigh <strong>Ar iarraidh</strong>: “Léann agus dréachtaíonn sé nuair a iarrtar air. Athbhreithnigh an ríomhphost agus brúigh Seol tú féin.” Ar chainéil eile is <strong>Cabhraíonn nuair a iarrtar</strong> an t-ainm ar an ról céanna.",
       "Brúigh <strong>Cuir gníomhaire leis</strong>. Coinnigh aon ghníomhaire atá ag freagairt don chainéal cheana; ní chabhraíonn an gníomhaire seo ach nuair a iarrtar air.",
-      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, cuardaigh na huirlisí le haghaidh <strong>client</strong> agus seiceáil go bhfuil <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> agus <strong>Rewrite Client Messages</strong> ar siúl."
+      "Faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire, cuardaigh na huirlisí le haghaidh <strong>client</strong> agus seiceáil go bhfuil <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> agus <strong>Rewrite Client Messages</strong> ar siúl."
     ],
     "after": [
       "Is dhá chéim ar leith iad na huirlisí agus an cainéal. Má tá na huirlisí ar siúl ach nach bhfuil an gníomhaire ar an gcainéal, níl aon áit aige chun teachtaireachtaí a ullmhú uaithi.",

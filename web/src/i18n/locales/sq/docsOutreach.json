@@ -69,7 +69,7 @@
       "Plotësoni <strong>Emrin</strong>, <strong>Për çfarë është</strong> dhe <strong>Shkruar për herë të parë në</strong>, pastaj shtypni <strong>Krijo shabllonin</strong>.",
       "Shkruani tekstin për çdo kanal. Një tekst mund të ketë deri në 1.600 karaktere; një email ka një subjekt dhe një mesazh.",
       "Shtypni <strong>Shto një gjuhë</strong>, ose përdorni <strong>Përkthe…</strong> te gjuha e parë, për të shtuar të tjerat.",
-      "Një tekst WhatsApp ka <strong>Dërgo për miratim</strong> në menynë e tij. Ai nuk funksionon me një numër WhatsApp të lidhur te <channels>Kanalet e klientëve</channels>."
+      "Një tekst WhatsApp është për përgjigjet. Një numër WhatsApp i lidhur te <channels>Kanalet e klientëve</channels> nuk mund të dërgojë shabllone për miratim."
     ],
     "after": [
       "Një shabllon mund të futet edhe në një përgjigje në Kutinë hyrëse me <strong>Fut shabllonin</strong>."

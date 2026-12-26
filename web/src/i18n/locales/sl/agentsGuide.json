@@ -72,7 +72,7 @@
       "<strong>Dajte mu vlogo na kanalu v Clients</strong> — z vlogo na kanalu ta kanal bere, z vlogo, ki pripravlja osnutke ali odgovarja, pa tam odgovarja strankam. Vlogo dodeli upravljavec kanala. Ko vrstica pove, da je treba vlogo obnoviti, odprite kanal in jo obnovite.",
       "<strong>Dovolite mu raziskave</strong> — omogoči mu raziskovanje podjetij in trgov. Dovoli ga lastnik ali skrbnik organizacije na strani storitve za raziskave. Kadar raziskave za ekipo niso vklopljene, vrstica pove, da jih je treba najprej vklopiti.",
       "<strong>Povežite zapise strank vaše ekipe</strong> — ekipa izbere, kje se hranijo njeni zapisi strank. Prikazano je, dokler ta izbira ni narejena.",
-      "<strong>Dovolite temu agentu branje zapisov strank</strong> — vklopi orodje, ki bere zapise strank. To naredi lastnik ali skrbnik organizacije; vrstica odpre stikalo v Dostopu agenta."
+      "<strong>Dovolite temu agentu branje zapisov strank</strong> — vklopi orodje, ki bere zapise strank. To lahko stori lastnik ali skrbnik organizacije; vrstica odpre stikalo pod <strong>Napredno</strong> → <strong>Dostop</strong> agenta."
     ],
     "rowsAfter": "Vrstica, ki je sami ne morete opraviti, pove, kdo jo lahko, in nima povezave. Ko je vsaka vrstica opravljena, seznam nadomesti ena vrstica: <strong>Pripravljeno.</strong> <strong>Odprite njegov pogovor projekta, da mu date delo.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Navodila</strong>, na zavihku <strong>O agentu</strong>, so mesto, kjer se začne vsak zagon. Povejte, za kaj je agent, kako naj dela in kdaj naj vpraša. Shranjena so kot dokument <code>AGENTS.md</code> agenta. Nastavitve, ki jih agent spozna v pogovoru, ostanejo v njegovem pomnilniku. Njegova stalna navodila lahko uredite tukaj.",
       "Navodila so lahko tako dolga, kot zahteva delo: agent jih vedno prebere v celoti. Ko so dolga, <strong>O agentu</strong> to navede, ker krajša navodila pustijo več prostora za samo delo.",
-      "<strong>Več možnosti</strong> pod navodili vsebuje <strong>Glas in slog</strong>: pod <strong>Kako agent govori z vami</strong> izberite slog, na primer <strong>Kratko in neposredno</strong>, nato uredite besedilo. Njegov delovni slog se hrani v <code>personality.md</code>. Glas, ki ga uporablja pri klicih, nastavite pod <strong>Model</strong>.",
+      "<strong>Več možnosti</strong> pod navodili vsebuje <strong>Glas in ton</strong>: pod <strong>Kako vam agent govori</strong> izberite slog, na primer <strong>Kratko in neposredno</strong>, nato uredite besedilo. Njegov delovni slog je shranjen v <code>personality.md</code>. Glas, ki ga agent uporablja pri klicih, nastavite pod <strong>Model</strong> → <strong>Več možnosti</strong>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov lasten prostor za dokumente. Tja dajte referenčno gradivo, agent pa ga prebere, ko dela. Dokument je lahko deljen ožje kot agent.",
       "Če je v razdelku <strong>O agentu</strong> prikazano <strong>Obnovitev zahtevanih navodil</strong>, je nekdo arhiviral datoteko, ki jo agent potrebuje. Oseba, ki upravlja agenta, lahko izbere <strong>Obnovi zahtevano datoteko</strong> in jo obnovi s shranjeno zgodovino.",
       "Če je v razdelku <strong>O agentu</strong> novejši osnutek, ga preglejte z možnostjo <strong>Odpri osnutek</strong>. Izberite <strong>Uporabi osnutek v…</strong> ali <strong>Obdrži trenutno različico</strong> in potrdite izbiro. Obe različici ostaneta v zgodovini. Če želite izbrati različico, morate imeti dovoljenje za urejanje agenta in branje vseh različic datoteke.",
@@ -246,7 +246,7 @@
       "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
       "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka prikazuje model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven pri enakem delu stane več. Raven, ki je ne smete izbrati, je zatemnjena in pove, zakaj; glejte <levelAccess>Kdo lahko izbere raven</levelAccess>.",
       "Pod <strong>Razmišljanje</strong> pustite <strong>Standardno</strong> ali izberite <strong>Hitro</strong> za hitrejše odgovore oziroma <strong>Globoko</strong> za temeljitejše; glejte <thinking>Razmišljanje</thinking>.",
-      "Odprite <strong>Več možnosti</strong>, da nastavite <strong>Delovni kontekst</strong> in <strong>Glas</strong> za klic. Pri enem od vaših lastnih modelov se prikaže tudi <strong>Razmišljanje</strong>, ki določa, kako močno model razmišlja."
+      "Odprite <strong>Več možnosti</strong>, da nastavite <strong>Delovni kontekst</strong> in <strong>Glas</strong> za klice. Pri enem od vaših lastnih modelov se prikaže tudi <strong>Napor razmišljanja</strong>, ki določa, kako zelo model razmišlja."
     ],
     "notes": [
       "Izberete raven, nikoli model po imenu. Ljudje, ki vodijo Nessie, izberejo model za vsako raven in koliko močno razmišlja. Ko ga zamenjajo, vaš agent uporablja novi model od naslednjega zagona.",
@@ -270,7 +270,7 @@
         "Ljudje, ki vodijo Nessie, odločijo, kaj pomenita Standardno in Globoko na vsaki ravni. Vaša izbira ohrani svoj pomen, ko agenta premaknete na drugo raven.",
         "Če raven preneha ponujati izbiro agenta, agent uporabi Standardno, njegovo polje modela pa to pove.",
         "Hitro ali Globoko se prikaže poleg ravni na zavihku <strong>O agentu</strong> in v stranskem predalu agenta v kanalu, na primer <strong>Visoka · Globoko razmišljanje</strong>. Standardno ne doda ničesar.",
-        "Pri enem od vaših lastnih modelov so izbire stopnje <strong>Razmišljanje</strong> nadomeščene: <strong>Več možnosti</strong> prikaže <strong>Razmišljanje</strong> na lestvici ponudnika, od <strong>Izklopljeno</strong> do <strong>Ultra</strong>."
+        "Pri enem od vaših lastnih modelov so izbire za <strong>Razmišljanje</strong> nadomeščene: <strong>Več možnosti</strong> prikaže <strong>Napor razmišljanja</strong> na lestvici ponudnika, od <strong>Izklopljeno</strong> do <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenti v aplikacijah za telefon",
     "text": [
-      "Aplikacije za iPhone, iPad in Android imajo lastne zaslone za agente. Odprite <strong>Admin</strong>, v spodnji vrstici ali pod <strong>Več</strong>, nato <strong>Agenti</strong>."
+      "Aplikacije za iPhone, iPad in Android še niso na voljo: imajo jih samo osebe, ki so dobile testno različico. Imajo svoje zaslone za agente. Odprite <strong>Admin</strong> v spodnji vrstici ali pod <strong>Več</strong>, nato <strong>Agenti</strong>."
     ],
     "items": [
       "Uporabite oznake <strong>Moji</strong>, <strong>Skupni</strong> in <strong>Vgrajeni</strong> ter <strong>Nov agent</strong>, da dodate enega. <strong>Agent Store</strong> je zavihek ob <strong>Agenti</strong>.",

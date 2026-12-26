@@ -49,7 +49,7 @@
       "Ako njegova stranica kaže da Nessie ne može da potvrdi da je još vaš, izaberite <strong>Potvrdi da je moj</strong>."
     ],
     "after": [
-      "Када се пријавите у тим или се ваша сесија освежи, Nessie аутоматски обнавља приступ недавно активним рачунарима тог тима. Ако обнова не успе, дугме види само власник."
+      "Kada se prijavite, prebacite na ovaj tim ili osvežite sesiju, Nessie automatski obnavlja pristup računarima koje ste uparili s timom, a koji su bili aktivni u poslednja 24 sata. Dugme vidite samo vi ako obnavljanje ne uspe."
     ]
   },
   "operations": {
@@ -85,7 +85,7 @@
     },
     "pairing": {
       "heading": "Povezivanje dokazuje mašinu, a osoba potvrđuje",
-      "twoSided": "Povezivanje je dvostrani dokaz. Nessie Computer od Nessie-ja traži osmocifreni kod za uparivanje, koji važi deset minuta i radi jednom; Nessie zadržava samo ono što mu treba da pronađe taj pokušaj. Истек кода не прекида везу са већ упареним рачунаром.",
+      "twoSided": "Povezivanje je dvostrani dokaz. Nessie Computer traži od sistema Nessie osmocifreni kod za uparivanje, koji važi deset minuta i može da se iskoristi jednom. Nessie čuva samo ono što mu je potrebno da pronađe taj pokušaj. Isticanje koda ne prekida vezu već uparenog računara.",
       "machine": "Na mašini, Nessie Computer generiše Ed25519 par ključeva, čuva ga u skladištu zaštićenom OS-om samo za vlasnika i upisuje tačan potpisan zahtev na disk <em>pre</em> bilo kakvog mrežnog poziva — tako se izgubljeni odgovor može ponoviti sa istim pripremljenim ključem, umesto da se tiho poveže dvaput. Nessie čuva javni ključ i njegov otisak. Nikada ne čuva privatni ključ.",
       "confirm": "Otvorite <strong>Dodaj računar</strong> u odeljku <strong>Računala</strong> ili slijedite <strong>Otvori Nessie za dovršetak</strong> iz aplikacije. Unesite kod i prije povezivanja proverite prikazano računar i tim.",
       "lostKey": "Mašina koja izgubi ključ ne može da povrati svoj zapis. Prekine se veza i ponovo se povezuje kao novi računar. Rotacija ključa je, nasuprot tome, jedna transakcija potpisana i starim i novim ključem."
@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Pisanja idu u kopiju, a samo osoba ih objavljuje",
       "draft": "Agent nikada ne piše u vaše fajlove. <code>file.write</code> pravi ograničeno copy-on-write stablo unutar sopstvenog direktorijuma stanja Nessie Computer-a, vezano za izvršavanje, a kasnija čitanja i liste za to izvršavanje vide nacrt. Rad gosta, uključujući sesije kodiranja, koristi isti copy-on-write privremeni prostor.",
-      "promote": "Primena nacrta u pravi radni prostor je jedna radnja, <code>workspace.promote</code>, i to je jedini upis na računar u sistemu. Ona nema nikakvu šemu namenjenu modelu: nijedan agent, nijedan asistent i nijedna putanja koju zadaje pozivalac ne mogu nacrt pretvoriti u upis na računar. Umesto toga, osoba otvara <strong>Vaši pregledani nacrti</strong>, pritisne <strong>Pregledaj i primeni</strong> i potvrdi svojom trenutnom lozinkom. Server zatim ponovo proverava potvrđeni sažetak pregleda, sažetak manifesta, polazno izvršavanje, korisnika i agenta, reviziju ovlašćenja, odobrenje operacije i aktivnu lokalnu politiku, pre nego što napravi naredbu. Na računaru Nessie Computer sam ponovo gradi manifest i odbija sažetak koji se promenio, tako da izmena napravljena posle pregleda ne može da prođe na osnovu odobrenja tog pregleda.",
+      "promote": "Primena nacrta na stvarni radni prostor je jedna operacija, <code>workspace.promote</code>, i to je jedini upis na računar u sistemu. Za nju nema šeme ni za jedan model: nijedan agent, nijedan asistent i nijedna putanja koju zadaje pozivalac ne mogu nacrt pretvoriti u upis na računar. Umesto toga, osoba otvara <strong>Vaši pregledani nacrti</strong>, pritisne <strong>Pregledaj i primeni</strong> i potvrdi trenutnom lozinkom ili kodom poslatim na e-adresu za prijavu, ako nalog nema lozinku. Server zatim ponovo proverava potvrđeni digest pregleda, digest manifesta, polazno izvršavanje, korisnika i agenta, reviziju ovlašćenja, odobrenje za operaciju i aktivna lokalna pravila, pa tek onda pravi komandu. Na računaru Nessie Computer sam ponovo gradi manifest i odbija digest koji se promenio. Zato izmena načinjena posle pregleda ne može da se provuče uz odobrenje pregleda.",
       "apply": "Sama primena zasnovana je na deskriptorima i beleži se u dnevnik. Native pomoćnik prima koren radnog prostora i nacrt kao već otvorene direktorijumske deskriptore, nikada kao putanje; proverava svaku komponentu operacijama bez praćenja veza, odbija simboličke veze, tvrde veze, posebne fajlove i prelaze preko montiranja, i vodi dnevnik „sve ili oporavak“, tako da pad ili završi proverjeni manifest ili vrati prvobitno stanje pre nego što se bilo šta pokrene."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Šta operater dodeljuje i kako to ponovo oduzima",
       "exact": "Dozvola za korišćenje računara nije jedan prekidač. Agent može pozvati operaciju samo kada ima dodelu za taj <em>tačan</em> računar i tu <em>tačnu</em> operaciju, <em>i</em> obična logička politika alata to dozvoljava, <em>i</em> obim izvršavanja se poklapa, <em>i</em> lokalna politika same mašine to dopušta. Dodeljivanje jedne operacije jednom računaru zato ništa ne ovlašćuje na drugom, a ništa ne dopire dalje od onoga što vlasnik mašine dozvoljava na njoj.",
       "immediate": "Pristup agenta i deljenje stupaju na snagu odmah na samoj stranici, bez nastavka odobrenja, bez upita za lozinku i bez koraka ponovne autentifikacije. Na kartici <strong>Agenti</strong> računara, menadžer direktno uključuje ili isključuje pristup agenta mašini; na <strong>Osobe</strong> daje osobi pravo Može da koristi ili Administrator, ili proširuje korišćenje na projekat ili na sve u tekućem timu, na isti način. U sopstvenom razgovoru sa asistentom — samo tamo, nikada u deljenom kanalu, zakazanom poslu ili izvršavanju drugog agenta — asistent umesto toga može pripremiti promenu pristupa agenta ili dodele, što objavljuje potvrdnu karticu u tom razgovoru; ništa se ne menja dok ne pritisnete Dozvoli pristup na njoj, a tekst četa nikada nije potvrda.",
-      "password": "Dve izmene i dalje traže da u trenutku potvrde ponovo unesete svoju trenutnu lozinku: dodela koju priprema asistent, a kojom osoba, a ne agent, dobija računar; i primena pregledanog nacrta. Isključivanje ili uklanjanje računara namerno ne traži ni jedno ni drugo, jer prekidač za hitno zaustavljanje nikada ne sme biti teži za dohvatanje od onoga što zaustavlja. Revizioni zapis beleži osobu koja je radila i učešće asistenta odvojeno.",
+      "password": "Dve promene i dalje traže da potvrdite identitet u trenutku potvrde, trenutnom lozinkom ili, ako nalog nema lozinku, kodom poslatim na e-adresu za prijavu. Prva je dodela koju priprema asistent, a koja mašinu daje osobi, a ne agentu. Druga je primena pregledanog nacrta. Isključivanje ili uklanjanje mašine namerno ne traži ništa od toga, jer prekidač za hitno zaustavljanje nikada ne sme biti teži za pristup od onoga što zaustavlja. Revizija beleži osobu koja je radila i učešće asistenta odvojeno.",
       "states": "Računar prolazi kroz mali, eksplicitan skup stanja:",
       "lifecycle": "Otvorite <strong>Isključi ili ukloni</strong> na stranici računari. Koristite <strong>Privremeno isključi</strong> da biste zaustavili novi rad i <strong>Uključi</strong> za nastavak. <strong>Odspoji</strong> završava uparivanje. <strong>Ukloni iz Nessieja</strong> uklanja i računar s spiska. Ako ste ga pauzirali na računaru, nastavite ga ondje."
     }
@@ -205,7 +205,7 @@
     },
     "upgrading": {
       "heading": "Nadogradnja",
-      "body": "Nadogradite CLI preko Homebrew-a, APT-a ili DNF-a, pa ponovo pokrenite servis svakog tima sa <code>disable</code>, a zatim <code>enable</code>. WinGet nadograđuje Nessie Computer za Windows. Direktni Nessie Desktop instaleri nude potpisana ažuriranja unutar aplikacije; MSI i Debian instalacije koriste svoj upravljač paketa. Povezani timovi i lokalne dozvole preživljavaju nadogradnje."
+      "body": "Nadogradite CLI preko Homebrew-a, APT-a ili DNF-a, pa za svaki tim ponovo pokrenite servis komandama <code>disable</code> i zatim <code>enable</code>. WinGet nadograđuje Nessie Computer za Windows. Nessie Desktop još ne instalira nove verzije sam: preuzmite najnoviji instalacioni program sa <download>stranice za preuzimanje</download> i instalirajte ga preko postojećeg. Ako je MSI instalirao alat za raspoređivanje, taj alat mora da isporuči novu verziju. Povezani timovi i lokalne dozvole ostaju sačuvani posle nadogradnje."
     },
     "removing": {
       "heading": "Zaustavljanje i uklanjanje",

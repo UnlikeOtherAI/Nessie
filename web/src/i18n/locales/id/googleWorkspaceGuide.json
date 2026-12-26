@@ -19,7 +19,7 @@
       "Masuk dengan Google harus sudah disiapkan di Nessie Anda. Jika halaman menyatakan Google tidak tersedia, tanyakan kepada orang yang mengelolanya.",
       "Gunakan akun Google Anda sendiri. Dalam organisasi Google Workspace, administrator Anda mungkin membatasi izin apa saja yang bisa Anda berikan.",
       "Izin yang bertanda <strong>Not available yet</strong> belum diaktifkan di Nessie Anda. Orang yang mengelolanya harus mengaktifkannya dulu sebelum siapa pun bisa memberikannya. Drive, Docs, Sheets, dan Slides tidak diaktifkan secara default.",
-      "Asisten Pribadi Anda bisa memakai Google begitu Anda memberikan izin. Agen lain juga memerlukan alat Google-nya dinyalakan, di bawah <strong>Akses</strong> pada halamannya."
+      "Asisten Pribadi Anda dapat memakai Google begitu Anda memberikan izin. Agen lain juga perlu menyalakan alat Google-nya, di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> pada halamannya."
     ]
   },
   "connect": {

@@ -82,7 +82,8 @@
     ],
     "after": [
       "A la llista pots obrir <strong>Configuració de factures</strong>, obrir el calendari de compliment de l’empresa, triar <strong>Defineix com a predeterminada</strong> o <strong>Arxiva</strong>. No hi ha manera d’editar una empresa desada en aquesta pantalla. La primera empresa que afegeixes assumeix els registres guardats abans.",
-      "<strong>Comptes</strong>, <strong>Transaccions</strong>, <strong>Justificants</strong>, proveïdors i la conciliació bancària mostren els llibres de l’empresa predeterminada. Triar una altra empresa a la visió general canvia la configuració de factures i les vistes de factures i compliment, però no el llibre de caixa. <strong>Defineix com a predeterminada</strong> canvia quin llibre de caixa veu tot l’equip."
+      "Cada negoci guarda els seus propis llibres. El negoci que triïs a la visió general és el que veus i canvies als comptes, transaccions, rebuts, proveïdors, extractes bancaris, informes i llibre major. Quan l'equip té més d'un negoci, aquestes pàgines el diuen a la part superior. L'elecció és només teva i no canvia res per a les altres persones.",
+      "El negoci predeterminat és el que veus fins que en triïs un altre. Les despeses del personal, la nòmina i els assentaments preparats per un agent sempre van als seus llibres."
     ]
   },
   "phone": {

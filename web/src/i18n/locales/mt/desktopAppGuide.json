@@ -92,7 +92,7 @@
       "Meta Nessie jgħid <strong>Kompjuter konness</strong>, agħżel <strong>Kompli</strong> u iddeċiedi min ieħor jista’ jużah."
     ],
     "after": [
-      "Kompjuter konness b’dan il-mod jaħdem biss waqt li Nessie Desktop ikun qed jaħdem. Wara li tagħlaq u terġa’ tiftaħ l-app, iftaħ il-kompjuter f’<strong>Kompjuters</strong>, agħżel <strong>Ibda jew waqqaf Nessie Computer fuq dan l-apparat</strong>, imbagħad <strong>Ibda l-kompjuter</strong>.",
+      "Kompjuter konness b’dan il-mod jaħdem biss waqt li Nessie Desktop ikun qed jaħdem. Meta tiftaħ l-app mill-ġdid, terġa’ tgħaqqad waħedha sakemm ma kinux waqaftha int. Jekk il-kompjuter għadu jidher offline, il-verżjoni tiegħek tista’ tkun eqdem: iftaħ il-kompjuter f’<strong>Kompjuters</strong>, agħżel <strong>Ibda jew waqqaf Nessie Computer fuq dan l-apparat</strong>, imbagħad <strong>Ibda l-kompjuter</strong>.",
       "Għal kompjuter li għandu jibqa’ disponibbli, jew biex tagħti permess għal aktar programmi jew folders, installa <setup>Nessie Computer</setup> u qabbad dak minflok."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Żommu aġġornat",
     "text": [
       "Bidliet f’Nessie innifsu jaslu għall-app bl-istess mod kif jaslu għall-browser: meta l-app titgħabba mill-ġdid.",
-      "L-app għandha wkoll verżjonijiet tagħha. Meta ssib waħda aktar ġdida, tistaqsi <strong>Taġġorna Nessie?</strong> Agħżel <strong>Aġġorna issa</strong>, <strong>Tfakkarni għada</strong> jew <strong>Aqbeż din il-verżjoni</strong>. L-aġġornament jerġa’ jibda l-app.",
-      "Tista’ wkoll tniżżel l-aħħar verżjoni mill-<download>paġna tat-tniżżil</download> u tinstallaha fuq dik li għandek. App installata mill-fajl MSI ma taġġornax lilha nnifisha."
+      "L-app għandha wkoll verżjonijiet tagħha, u għadha ma tinstallahomx waħedha. Nizzel l-aħħar verżjoni mill-<download>paġna tat-tniżżil</download> u installaha fuq dik li għandek. Kompjuter li konnettejt jibqa’ konness.",
+      "Jekk tinfetaħ tieqa li tgħid <strong>Aġġorna Nessie?</strong>, agħżel <strong>Aġġorna issa</strong>, <strong>Tfakkarni għada</strong> jew <strong>Aqbeż din il-verżjoni</strong>. L-aġġornament iwaqqaf u jerġa’ jibda l-app."
     ]
   },
   "deploy": {

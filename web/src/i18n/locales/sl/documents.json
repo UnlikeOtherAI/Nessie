@@ -77,7 +77,7 @@
       "steps": [
         "Odprite Dokumente in izberite <strong>Novo</strong> → <strong>Prostor…</strong>, ali pritisnite <strong>+</strong> ob <strong>Prostori</strong> v drevesu.",
         "Dajte mu <strong>Ime</strong>.",
-        "Izberite njegovo <strong>Vidnost</strong>. <strong>Organizacija</strong> ga odpre vsem v ekipi, <strong>Projekt</strong> pa vsem v enem projektu. Prostori <strong>Zasebno</strong>, <strong>Ekipa</strong> in <strong>Kanal</strong> so odprti samo osebam in agentom, ki jih dodate.",
+        "Izberite njegovo <strong>Vidnost</strong>. <strong>Organizacija</strong> ga odpre vsem v ekipi, <strong>Projekt</strong> pa vsem v enem projektu. Prostora <strong>Zasebno</strong> in <strong>Kanal</strong> sta odprta samo vam ter osebam in agentom, ki jih dodate. Prostor <strong>Ekipni</strong> se odpre tudi agentom, ki delajo v kanalih ekipe.",
         "Označite vse <strong>Agente</strong>, ki naj lahko berejo in pišejo vanj.",
         "Pritisnite <strong>Ustvari prostor</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agent lahko pregleda dokumente projekta vsakič, ko jih nekdo shrani – preveri pogodbo, posodobi povzetek ali pove kanalu, kaj se je spremenilo."
       ],
       "steps": [
-        "V Dokumentih projekta ali v prostoru, ki ga lahko vidi vsak v organizaciji, z desnim klikom kliknite mapo, dokument ali datoteko in izberite <strong>Povej agentu, ko se to spremeni…</strong>.",
+        "V Dokumentih projekta ali v prostoru, ki ga lahko vidijo vsi v ekipi, z desno tipko kliknite mapo, dokument ali datoteko in izberite <strong>Povej agentu, ko se to spremeni…</strong>.",
         "Izberite agenta in kanal, v katerega poroča.",
         "Izberite, kaj ga prebudi: dokumenti, datoteke ali oboje, ob <strong>Vsakem shranjevanju</strong> ali samo ob <strong>Objavi</strong>.",
         "Nastavite <strong>Tiho okno</strong>: koliko časa agent čaka po prvem shranjevanju, da se serija urejanj zbere v en pregled.",

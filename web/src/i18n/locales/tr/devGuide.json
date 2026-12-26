@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Telefon uygulamalarında Dev",
-    "intro": "Telefon uygulamalarında <strong>Daha fazla</strong>'yı açın ve <strong>Dev</strong>'i seçin. Dev, kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ve <strong>Model preferences</strong>, ardından size ihtiyaç duyan görevler ile üzerinde çalışılan görevler). Bunu yeniden okumak için herhangi bir ekranda aşağı çekebilirsiniz.",
+    "intro": "iPhone, iPad ve Android uygulamaları henüz yayında değil: yalnızca test sürümü verilen kişiler bunlara sahip. Bunlarda <strong>Diğer</strong>’i açın ve <strong>Dev</strong>’i seçin. Menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ve <strong>Model preferences</strong>, ardından size ihtiyaç duyan görevler ve devam eden görevler) ve tekrar okumak için herhangi bir ekranda aşağı çekebilirsiniz.",
     "items": [
       "<strong>Work</strong>: <strong>In progress</strong> (Devam eden) ile <strong>Done</strong> (Tamamlanan) arasında geçiş yapın ve bir görev açın.",
       "Bir görev: aşamasını, kodlama oturumlarını ve <strong>What happened</strong> (Ne oldu) bölümünü okuyun; platformu ya da makineyi <strong>Where it runs</strong> (Nerede çalışır) altından seçin. Bir oturum sizi beklerken <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basın.",

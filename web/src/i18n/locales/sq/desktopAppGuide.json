@@ -92,7 +92,7 @@
       "Kur Nessie thotë <strong>Kompjuteri u lidh</strong>, zgjidhni <strong>Vazhdo</strong> dhe vendosni kush tjetër mund ta përdorë."
     ],
     "after": [
-      "Një kompjuter i lidhur kështu punon vetëm ndërsa Nessie Desktop është i hapur. Pasi e mbyllni dhe e rihapni aplikacionin, hapeni kompjuterin te <strong>Kompjuterët</strong>, zgjidhni <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>, pastaj <strong>Nis kompjuterin</strong>.",
+      "Një kompjuter i lidhur kështu punon vetëm ndërsa Nessie Desktop është hapur. Kur hapni përsëri aplikacionin, rilidhet vetë, përveç nëse e keni ndaluar. Nëse kompjuteri del ende offline, versioni juaj mund të jetë më i vjetër: hapni kompjuterin te <strong>Kompjuterët</strong>, zgjidhni <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>, pastaj <strong>Nis kompjuterin</strong>.",
       "Për një kompjuter që duhet të mbetet i disponueshëm, ose për të lejuar programe dhe më shumë dosje, instaloni <setup>Nessie Computer</setup> dhe lidheni atë."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Mbajeni të përditësuar",
     "text": [
       "Ndryshimet te vetë Nessie arrijnë te aplikacioni në të njëjtën mënyrë si te shfletuesi: kur ringarkohet aplikacioni.",
-      "Aplikacioni ka edhe versionet e veta. Kur gjen një version më të ri, pyet <strong>Të përditësohet Nessie?</strong> Zgjidhni <strong>Përditëso tani</strong>, <strong>Më kujto nesër</strong> ose <strong>Kalo këtë version</strong>. Përditësimi e rinis aplikacionin.",
-      "Mund ta shkarkoni versionin më të fundit nga <download>faqja e shkarkimit</download> dhe ta instaloni mbi atë që keni. Një aplikacion i instaluar nga skedari MSI nuk përditësohet vetë."
+      "Aplikacioni ka versionet e veta dhe nuk i instalon vetë ende. Shkarkoni versionin më të ri nga <download>faqja e shkarkimit</download> dhe instaloni mbi atë që keni. Një kompjuter i lidhur mbetet i lidhur.",
+      "Nëse një dritare pyet <strong>Të përditësohet Nessie?</strong>, zgjidhni <strong>Përditëso tani</strong>, <strong>Më kujto nesër</strong> ose <strong>Kalo këtë version</strong>. Përditësimi e rinis aplikacionin."
     ]
   },
   "deploy": {

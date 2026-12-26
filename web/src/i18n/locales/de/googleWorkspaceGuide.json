@@ -19,7 +19,7 @@
       "Die Google-Anmeldung muss auf Ihrem Nessie eingerichtet sein. Wenn die Seite sagt, dass Google nicht verfügbar ist, fragen Sie die Person, die Nessie betreibt.",
       "Verwenden Sie Ihr eigenes Google-Konto. In einer Google-Workspace-Organisation kann Ihr Administrator einschränken, welche Berechtigungen Sie erteilen können.",
       "Eine Berechtigung mit <strong>Noch nicht verfügbar</strong> ist auf Ihrem Nessie nicht aktiviert. Wer Nessie betreibt, muss sie aktivieren, bevor jemand sie erteilen kann. Drive, Docs, Sheets und Slides sind standardmäßig nicht aktiviert.",
-      "Ihr persönlicher Assistent kann Google nutzen, sobald Sie eine Berechtigung erteilt haben. Jeder andere Agent braucht zusätzlich seine Google-Werkzeuge, eingeschaltet unter <strong>Zugriff</strong> auf seiner Seite."
+      "Ihr persönlicher Assistent kann Google nutzen, sobald Sie eine Berechtigung erteilt haben. Jeder andere Agent braucht außerdem seine Google-Werkzeuge, die unter <strong>Erweitert</strong> → <strong>Zugriff</strong> auf seiner Seite eingeschaltet sein müssen."
     ]
   },
   "connect": {

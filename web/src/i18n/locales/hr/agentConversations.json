@@ -12,7 +12,7 @@
       "U izborniku poruke kopirajte poveznicu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
       "Otvorite <strong>Pristiglu poštu</strong> na vrhu <strong>Kanala</strong> da vidite nepročitano po projektima te <strong>Izravne</strong> i <strong>Zajedničke</strong>. Dodirnite poruku da je otvorite u razgovoru. Broje se samo kanali kojima pripadate. Pri svakom pridruživanju kanalu brojač kreće od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
-      "U aplikacijama za telefon otvorite <strong>Kanali</strong> i dodirnite plutajući <strong>+</strong> iznad donjih kartica. Izaberite <strong>Poruka</strong> ili <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> i <strong>Zadatak</strong> se pojavljuju ako ih smijete stvarati.",
+      "U aplikacijama za telefon otvorite <strong>Kanali</strong> i dodirnite plutajući gumb <strong>+</strong> iznad donjih kartica. Odaberite <strong>Poruka</strong> ili <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Web-mjesto</strong>, <strong>Agent</strong> i <strong>Zadatak</strong> pojavljuju se ako ih smijete stvoriti.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Gumb plus skriven je dok je izbornik otvoren.",
       "<strong>Personal Assistant</strong> u lijevom izborniku je razgovor s vašim vlastitim asistentom. Zamolite asistenta da pronađe osobu na trenutačnom popisu članova tima.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>Novi razgovor</strong> pokreće novi.",
@@ -20,7 +20,7 @@
       "Na stranici agenta: <strong>Otvori razgovor</strong>.",
       "U kanalu upišite <strong>@</strong> i ime agenta.",
       "Da biste nazvali agenta, otvorite razgovor s njim u odabranom timu i pritisnite gumb za poziv. Za spremanje prijepisa potrebno vam je dopuštenje za pisanje u tom razgovoru.",
-      "Među omiljenim stavkama vidite osobe, agente i sobe kojima imate pristup u odabranom timu.",
+      "<strong>Označeno zvjezdicom</strong> prikazuje osobe, agente i sobe kojima možete pristupiti u odabranom timu.",
       "Na popisu kanala otvorite izbornik uz naziv projekta da biste pristupili njegovim postavkama."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Otvorite javni kanal i odaberite pridruživanje. Privatni kanal pronađite u pretraživanju i zatražite pristup. Svaki član kanala može odobriti pristup. U razgovoru ostaje zabilježeno tko je zatražio pristup i tko ga je odobrio.",
+    "access": "Otvorite javni kanal i odaberite Pridruži se. Za zaštićeni kanal potražite ga u Pretraži i odaberite Zatraži pristup. Svaki član kanala može odobriti pristup. Razgovor bilježi tko je tražio pristup i tko ga je odobrio.",
     "title": "Agenti u kanalu",
     "items": [
       "Ako kanal izgleda prazno, u njemu otvorite <strong>Nepročitane poruke</strong> kako biste pronašli razgovore s nepročitanim porukama.",
@@ -98,7 +98,7 @@
       "E-pošta koju ondje napiše šalje se tek kad je neka osoba odobri.",
       "Odande ne koristi preglednik tima.",
       "Jednokratni podsjetnik koji ondje postavi vraća se u taj razgovor. Raspored koji se ponavlja dobiva vlastiti razgovor pod <strong>U tijeku</strong>.",
-      "U privatnom kanalu ili grupnom razgovoru agent radi jednako za svakoga tko ga zamoli: koristi ono što ta osoba može čitati, uključujući ono što su drugi ondje napisali. Iznimka je istraživanje: počinje samo od onoga što je napisala sama osoba koja traži."
+      "U zaštićenom kanalu ili grupnom razgovoru agent radi jednako za onoga tko pita: koristi ono što ta osoba smije čitati, uključujući ono što su drugi tamo napisali. Istraživanje je iznimka: počinje samo od onoga što je osoba koja pita sama napisala."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Neke kartice nude više od jednog odgovora. Prijedlog Agent Designera, primjerice, ima <strong>Prihvati</strong>, <strong>Uredi</strong> i <strong>Odbij</strong>.",
       "Ako ste osoba koja mora odobriti, ali ne vidi taj razgovor, karticu dobivate i u razgovoru s Personal Assistantom.",
       "Za e-poštu iz vašeg Gmaila, <strong>Odobri i više ne pitaj</strong> ili <strong>Prestani pitati prije slanja e-pošte</strong> (<strong>za danas</strong>, <strong>za 30 dana</strong> ili <strong>dok ne isključim</strong>) sprema pravilo. Možete ga poništiti pod <strong>Povezani računi</strong>. Nikad se ne primjenjuje na raspored ni na automatizaciju.",
-      "U Nessieju nema zasebnog popisa odobrenja. Nalaze se u razgovoru iz kojeg potječu. Kartica za e-poštu s agentove adrese zatvara se čim odgovorite, a revizijski zapisnik čuva odluku. Program koji ste povezali može popisati i odlučiti o onima koji čekaju vas, ako ste to dopustili; pogledajte <connect>Povežite aplikaciju</connect>.",
+      "U Nessieju nema zasebnog popisa odobrenja. Nalaze se u razgovoru iz kojeg potječu. Kad odgovorite, kartica ostaje i kaže što je odlučeno. Na webu kartica e-poruke također kaže tko je odlučio i kada. Revizijski dnevnik čuva i tu odluku. Program koji ste povezali može popisati i odlučivati o odobrenjima koja čekaju vas, ako ste to dopustili; vidi <connect>Povežite aplikaciju</connect>.",
       "Na karticu za odobrenje ili dopuštenje odgovorite kontrolama na samoj kartici. Ako kartica traži da se prijavite kod pružatelja usluge, učinite to s kartice.",
       "Stranicu ili popis zadataka možete otvoriti s kartice za objavu i nakon odluke."
     ],

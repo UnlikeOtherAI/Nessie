@@ -16,7 +16,7 @@
   "before": {
     "title": "Prije nego što počnete",
     "text": [
-      "Dodajte račun u <financeCash>blagajničku knjigu</financeCash>. Podudaranje, uvoz i povezivanje banke traže ulogu <strong>Knjigovođa</strong>; čitalac može samo gledati. Ako vaš tim ima više poslova, ove stranice prikazuju zadani posao."
+      "Dodajte račun u <financeCash>knjizi gotovine</financeCash>. Za usklađivanje, uvoz i povezivanje banke potrebna je uloga <strong>Knjigovođa</strong>; čitalac može samo da gleda. Ako vaš tim ima više firmi, ove stranice prikazuju onu koju ste izabrali na pregledu finansija i imenuju je na vrhu."
     ]
   },
   "connect": {

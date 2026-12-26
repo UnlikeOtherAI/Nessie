@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Mihin eräajot on tarkoitettu",
     "text": [
-      "Eräajo käy listan läpi yksi kohde kerrallaan: se tutkii jokaisen yrityksen spreadsheetissä tai tiivistää jokaisen tietueen tiedostosta. Yksi malli tekee saman työn jokaiselle kohteelle, ja Nessie säilyttää jokaisen tuloksen.",
-      "Valikossa ominaisuus on nimeltään <strong>Eräajot</strong>. Sen sivut kutsuvat jokaista tehtäväjoukoksi. Ne ovat sama asia."
+      "Eräajo käy listan läpi kohde kerrallaan: esimerkiksi tutkii jokaisen yrityksen taulukkolaskennasta tai tiivistää jokaisen tietueen tiedostosta. Yksi malli tekee saman työn jokaiselle kohteelle, ja Nessie säilyttää jokaisen tuloksen."
     ]
   },
   "where": {
     "title": "Mistä ne löytyvät",
     "items": [
-      "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Eräajot</strong> → <strong>Uusi tehtäväjoukko</strong>.",
+      "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Eräajot</strong> → <strong>Uusi eräajo</strong>.",
       "Avaa Dokumenteissa CSV-, TSV-, SQLite-, JSON- tai JSON Lines -tiedosto ja valitse sitten <strong>Muut tiedostotoiminnot</strong> → <strong>Käsittele eräajolla</strong>. Ladatussa Excel-työkirjassa valitse <strong>Käsittele rivit</strong>.",
-      "Avaa tehtäväjoukko luettelosta nähdäksesi sen edistymisen ja kohteet.",
+      "Avaa eräajo listasta nähdäksesi sen edistymisen ja kohteet.",
       "Puhelin- ja tablet-sovelluksissa Eräajot löytyvät myös kohdasta Automaatiot."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Tarvitset mallin, joka tekee työn: yhden organisaatiosi malleista, yhden omasta mallipaketistasi tai paikallisen mallin tietokoneella, joka on yhdistetty Nessieen. Katso <models>Paikalliset mallit</models>.",
       "Syötteenä käytettävä tiedosto on ensin ladattava <documents>Dokumentteihin</documents>.",
-      "Tehtäväjoukko on sinun. Se kuuluu valitsemaasi tiimiin, ja vain sinä näet sen ja voit ajaa sen."
+      "Eräajo on sinun. Se kuuluu valitsemallesi tiimille, ja vain sinä voit nähdä ja käynnistää sen."
     ]
   },
   "create": {
-    "title": "Luo tehtäväjoukko",
+    "title": "Luo eräajo",
     "steps": [
-      "Valitse <strong>Uusi tehtäväjoukko</strong>.",
+      "Valitse <strong>Uusi eräajo</strong>.",
       "Anna sille <strong>Nimi</strong> ja <strong>Tavoite</strong>.",
       "Kohdassa <strong>Yhteiset ohjeet</strong> kerro, mitä jokaiselle kohteelle tehdään, miltä tulos näyttää ja miten kirjataan, ettei mitään löytynyt.",
       "Valitse käsittelijä, syöte, tuloste ja halutessasi agentti, joka jatkaa työtä sen jälkeen.",
-      "Valitse <strong>Luo tehtäväjoukko</strong>. Se tallentuu <strong>Luonnoksena</strong>; mikään ei käynnisty ennen kuin aloitat sen."
+      "Valitse <strong>Luo eräajo</strong>. Se tallennetaan <strong>Luonnoksena</strong>; mitään ei aja, ennen kuin käynnistät sen."
     ],
     "after": [
-      "Kun tehtäväjoukko on kesken, avaa sen sivulla <strong>Muokkaa tehtäväjoukkoa</strong> muuttaaksesi sitä. Muutokset tallentuvat heti, kun teet ne. Et voi muokata, kun kohde on käynnissä, ja syötetiedosto on lukittu, kun joukossa on kohteita."
+      "Kun eräajo on kesken, avaa sen sivulta <strong>Muokkaa eräajoa</strong> ja muuta sitä. Muutokset tallentuvat heti, kun teet ne. Et voi muokata, kun kohde on käynnissä, ja syötetiedosto on lukittu, kun eräajossa on kohteita."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Ei verkkotutkimusta</strong> tai <strong>Käsittelijän asetettu haku</strong>. Paikallinen malli tarvitsee Ollama-haun asetettuna tietokoneelleen; ilman sitä ajo pysähtyy ja kertoo siitä."
       },
       {
-        "term": "Rinnakkaiset pyynnöt tehtäväjoukkojen välillä",
-        "meaning": "Jokainen tehtäväjoukko käsittelee yhden kohteen kerrallaan. Tämä rajoittaa, kuinka monta tehtäväjoukkoa käyttää samaa käsittelijää samanaikaisesti. Oletus on 1."
+        "term": "Rinnakkaiset pyynnöt eri eräajojen välillä",
+        "meaning": "Kukin eräajo käy läpi yhden kohteen kerrallaan. Tämä rajoittaa, kuinka monta eräajoa voi käyttää samaa prosessoria yhtä aikaa. Oletus on 1."
       },
       {
         "term": "Yrityksiä kohdetta kohden enintään",
-        "meaning": "Kuinka monta kertaa epäonnistunutta kohdetta yritetään uudelleen ennen kuin joukko pysähtyy. Oletus on 3 ja suurin sallittu 10."
+        "meaning": "Kuinka monta kertaa epäonnistunut kohde yritetään uudelleen ennen kuin eräajo pysähtyy. Oletus on 3 ja enimmäismäärä 10."
       }
     ]
   },
   "input": {
     "title": "Valitse syöte",
     "text": [
-      "Valitse tiedosto kohdasta <strong>Syötetiedosto</strong> tai jätä se pois ja lisää kohteet itse. Joukko käyttää valitsemaasi versiota, vaikka tiedostoa muokattaisiin myöhemmin."
+      "Valitse tiedosto kohdasta <strong>Syötetiedosto</strong>, tai jätä se pois ja lisää kohteet itse. Eräajo käyttää valitsemaasi versiota, vaikka tiedostoa muokattaisiin myöhemmin."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Lisää kohteet itse",
     "steps": [
-      "Luo tehtäväjoukko ilman syötetiedostoa.",
+      "Luo eräajo ilman syötetiedostoa.",
       "Valitse sen sivulla <strong>Lisää kohde</strong>, kun se on vielä luonnos.",
       "Kirjoita <strong>Kohteen ohjeet</strong>. Aseta <strong>Syötetyypiksi</strong> Teksti tai JSON ja täytä <strong>Syötetiedot</strong>, jos kohde niitä tarvitsee.",
       "Jos kohde rakentuu aiempien kohteiden varaan, valitse ne kohdassa <strong>Lisää edeltävä kohde</strong>. Niiden tulokset annetaan tälle kohteelle.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Valitse, minne tulokset menevät",
     "text": [
-      "Jokainen tulos säilyy tehtäväjoukossa. <strong>Tallenna tulokset muodossa</strong> päättää, kirjoittaako Nessie myös tiedoston."
+      "Jokainen tulos säilytetään eräajossa. <strong>Tallenna tulokset muodossa</strong> päättää, kirjoittaako Nessie myös tiedoston."
     ],
     "terms": [
       {
-        "term": "Tulokset tässä tehtäväjoukossa",
+        "term": "Tulokset tässä eräajossa",
         "meaning": "Ei tiedostoa. Avaa jokainen kohde lukeaksesi sen tuloksen."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Kohdassa <strong>Vastaanottaja (valinnainen)</strong> valitse <strong>Vastaanottava agentti</strong>.",
       "Valitse <strong>Vastaanottajan keskustelu</strong>, jossa työ jatkuu.",
-      "Kirjoita <strong>Vastaanottajan ohjeet</strong>. Kun joukko valmistuu, agentti saa tulokset ohjeineen."
+      "Kirjoita <strong>Vastaanottajan ohjeet</strong>. Kun eräajo päättyy, agentti saa tulokset niiden kanssa."
     ],
     "after": [
-      "Joukkosivu näyttää toimituksen tilana <strong>Ei lähetetty</strong>, <strong>Odottaa</strong>, <strong>Toimitettu</strong> tai <strong>Estynyt</strong>. Jos toimitus on estynyt, tarkista keskustelu ja valitse <strong>Yritä toimitusta uudelleen</strong>. Valmiita kohteita ei ajeta uudelleen. Se, että agentti on keskustelussa, ei yksinään anna sille lupaa jakaa siellä tietoja, joita muut eivät näe."
+      "Eräajon sivulla toimitus näkyy tilassa <strong>Ei lähetetty</strong>, <strong>Odottaa</strong>, <strong>Toimitettu</strong> tai <strong>Estynyt</strong>. Jos se on estynyt, tarkista keskustelu ja valitse <strong>Yritä toimitusta uudelleen</strong>. Valmiita kohteita ei ajeta uudelleen. Se, että agentti on keskustelussa, ei yksinään anna sille lupaa jakaa siellä tietoja, joita muut eivät näe."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Valitse <strong>Aloita käsittely</strong>. Tiedosto tuodaan ensin, ja sen jälkeen kohteet käsitellään yksi kerrallaan.",
       "Seuraa valmiiden kohteiden määrää. <strong>Avaa käsiteltävä kohde</strong> näyttää juuri käynnissä olevan kohteen, ja <strong>Päivitä</strong> lukee uusimman tilan.",
-      "Keskeyttääksesi hetkeksi valitse <strong>Keskeytä tehtäväjoukko</strong>. Käsiteltävä kohde pysähtyy, ja joukko odottaa. <strong>Jatka tehtäväjoukkoa</strong> jatkaa ajoa ja säilyttää valmiit tulokset.",
-      "Lopettaaksesi lopullisesti valitse <strong>Peru tehtäväjoukko</strong>. Peruttua joukkoa ei voi jatkaa."
+      "Keskeyttääksesi hetkeksi valitse <strong>Keskeytä eräajo</strong>. Nykyinen kohde pysähtyy, minkä jälkeen eräajo odottaa. <strong>Jatka eräajoa</strong> jatkaa ja säilyttää valmiit tulokset.",
+      "Lopettaaksesi pysyvästi valitse <strong>Peruuta eräajo</strong>. Peruutettua eräajoa ei voi jatkaa."
     ],
     "after": [
       "Kun ajo päättyy, <strong>Avaa tallennettu tulos</strong> avaa tiedoston, ja <strong>Avaa syötetiedosto</strong> sekä <strong>Avaa vastaanottajan keskustelu</strong> vievät muihin kahteen päähän."
@@ -147,16 +146,16 @@
     "steps": [
       "Avaa kohde taulukossa <strong>Kohteet</strong>. Siinä näkyvät tila, syy, yritysten määrä, syöte ja mahdollinen tulos.",
       "Jos kohde epäonnistui tai odottaa edeltävää kohdetta, valitse <strong>Yritä kohdetta uudelleen</strong> tai <strong>Ohita kohde</strong>. Vain seuraava keskeneräinen kohde voidaan yrittää uudelleen tai ohittaa.",
-      "Kohteen ohittamisen jälkeen joukko keskeytyy. Valitse <strong>Jatka tehtäväjoukkoa</strong>."
+      "Ohituksen jälkeen eräajo on keskeytetty. Valitse <strong>Jatka eräajoa</strong>."
     ],
     "after": [
       "Voit muokata ohjeita, syötettä ja edeltäviä kohteita kohteessa, joka ei ole valmis. Kohde, jonka edeltävä kohde ohitettiin, pysyy estyneenä, kunnes muutat sen edeltäviä kohteita."
     ]
   },
   "attention": {
-    "title": "Kun joukko vaatii huomiota",
+    "title": "Kun eräajo vaatii huomiota",
     "text": [
-      "Joukkosivu näyttää syyn. Korjaa se ja jatka joukkoa tai yritä kohdetta uudelleen."
+      "Eräajon sivu näyttää syyn. Korjaa se ja jatka eräajoa tai yritä kohdetta uudelleen."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Syöte tai tuloste ei ole saatavilla tai se on muuttunut",
-        "meaning": "Palauta pääsysi tai tiedosto. Jos tiedosto itse muuttui, luo uusi joukko haluamastasi versiosta. Jos tulostekansio on poissa, valitse toinen."
+        "meaning": "Palauta käyttöoikeutesi tai tiedosto. Jos tiedosto itse muuttui, luo uusi eräajo haluamastasi versiosta. Jos tulostuskansio on poissa, valitse toinen."
       },
       {
         "term": "Vastaanottajaan ei saatu yhteyttä",
@@ -204,7 +203,7 @@
         "meaning": "Palauta pääsysi organisaatioon ja syötteeseen ja yritä uudelleen."
       },
       {
-        "term": "Pyydä ylläpitäjää tarkistamaan tämä joukko",
+        "term": "Pyydä ylläpitäjää tarkistamaan tämä eräajo",
         "meaning": "Tietuetta tai oikeutta ei voitu vahvistaa. Organisaation ylläpitäjän on katsottava sitä."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Mitä sanat tarkoittavat",
     "terms": [
       {
-        "term": "Joukon tila",
+        "term": "Eräajon tila",
         "meaning": "<strong>Luonnos</strong>, <strong>Tuodaan</strong>, <strong>Valmis</strong>, <strong>Käsitellään</strong>, <strong>Odottaa</strong> (kapasiteetin tai tietokoneen vuoksi), <strong>Keskeytetty</strong>, <strong>Vaatii huomiota</strong>, <strong>Valmistunut</strong> tai <strong>Peruttu</strong>."
       },
       {

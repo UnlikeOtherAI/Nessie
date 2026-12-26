@@ -14,7 +14,7 @@
   "before": {
     "title": "Prieš pradedant",
     "text": [
-      "Tiekėjus pridėti ir sąskaitas įrašyti reikia vaidmens <strong>Buhalteris</strong>. Mokėjimui įrašyti reikia kasos sąskaitos, kurios valiuta tokia pati kaip sąskaitos: žr. <financeCash>kasos knygą</financeCash>. Jei jūsų komandai priklauso daugiau nei vienas verslas, matote numatytąjį verslą."
+      "Pridėti tiekėjus ir įrašyti gautas sąskaitas reikia <strong>Buhalterio</strong> vaidmens. Norėdami įrašyti mokėjimą, reikia sąskaitos tos valiutos, kuria išrašyta sąskaita: žr. <financeCash>kasos knygą</financeCash>. Jei jūsų komanda turi daugiau nei vieną verslą, matote to verslo, kurį pasirinkote Finansų apžvalgoje, tiekėjus."
     ]
   },
   "suppliers": {

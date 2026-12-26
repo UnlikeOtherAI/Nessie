@@ -46,7 +46,7 @@
       "Kad iesniegums ir iesniegts, izvēlieties <strong>Atzīmēt iesniegtu</strong>."
     ],
     "after": [
-      "Pielāgotajam termiņam redzams gan jaunais datums, gan likumā noteiktais. <strong>Atzīmēt iesniegtu</strong> tikai ieraksta Nessie, aptur tā atgādinājumus un šajā lapā to nevar atsaukt. Lai paturētu pašu iesniegumu kā pierādījumu, saistiet to no biļetes mēneša beigu lapā: skatiet <ledger>Vispārējā virsgrāmata, pārskati un mēneša beigas</ledger>."
+      "Pielāgotajā termiņā ir redzams gan jaunais datums, gan likumā noteiktais. <strong>Atzīmēt iesniegtu</strong> to tikai ieraksta Nessie un aptur atgādinājumus. Ja to izvēlējāties kļūdainīgi, <strong>Atzīmēt neiesniegtu</strong> atver termiņu atkal ar atgādinājumiem. Lai pašu iesniegumu saglabātu kā pierādījumu, piesaistiet to uzdevumam mēneša beigu lapā: skatiet <ledger>Virsgrāmata, pārskati un mēneša beigas</ledger>."
     ]
   },
   "reminders": {

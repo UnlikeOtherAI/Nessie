@@ -100,7 +100,7 @@
       "Ouvrez <strong>Sécurité</strong> → <strong>Nessie MCP</strong>.",
       "Lisez <strong>Programmes connectés en votre nom</strong> : chaque programme, qu’il soit <strong>Active</strong>, <strong>Expiré</strong> ou <strong>Révoqué</strong>, et la date à laquelle il expire.",
       "Appuyez sur un programme pour voir ce qu’il peut faire, les équipes et boîtes aux lettres auxquelles il peut accéder et la date de sa dernière utilisation.",
-      "Pour mettre fin à son accès, appuyez sur <strong>Révoquer</strong>."
+      "Pour mettre fin à son accès, appuyez sur <strong>Révoquer</strong> et confirmez."
     ],
     "after": [
       "L’accès dure jusqu’à la date indiquée, ou jusqu’à sa révocation, ou jusqu’à 90 jours sans utilisation.",

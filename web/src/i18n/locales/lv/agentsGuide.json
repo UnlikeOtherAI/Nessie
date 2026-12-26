@@ -72,7 +72,7 @@
       "<strong>Dodiet tam lomu Klientu kanālā</strong> — ar lomu kanālā tas lasa šo kanālu, bet ar lomu, kas gatavo melnrakstus vai atbild, tur atbild klientiem. Lomu dod kanāla pārvaldnieks. Kad rindā rakstīts, ka loma jāatjauno, atveriet kanālu un atjaunojiet to.",
       "<strong>Ļaujiet tam veikt izpēti</strong> — ļauj pētīt uzņēmumus un tirgus. Organizācijas īpašnieks vai administrators to atļauj izpētes pakalpojuma lapā. Kad izpēte komandai nav ieslēgta, rinda saka, ka tā jāieslēdz vispirms.",
       "<strong>Savienojiet savas komandas klientu ierakstus</strong> — komanda izvēlas, kur tiek glabāti tās klientu ieraksti. Rāda, kamēr izvēle nav izdarīta.",
-      "<strong>Ļaujiet šim aģentam lasīt klientu ierakstus</strong> — ieslēdz rīku, kas lasa klientu ierakstus. To dara organizācijas īpašnieks vai administrators; rinda atver slēdzi aģenta cilnē Piekļuve."
+      "<strong>Ļaujiet šim aģentam lasīt klientu ierakstus</strong> — ieslēdz rīku, kas lasa klientu ierakstus. To dara organizācijas īpašnieks vai administrators; rinda atver slēdzi zem aģenta <strong>Papildu</strong> → <strong>Piekļuve</strong>."
     ],
     "rowsAfter": "Rinda, ko nevarat izpildīt paši, saka, kas to var, un tai nav saites. Kad visas rindas ir izpildītas, sarakstu aizstāj viena rinda: <strong>Gatavs.</strong> <strong>Atveriet tā projekta sarunu, lai dotu tam darbu.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Norādījumi</strong> cilnē <strong>Par</strong> ir vieta, kur sākas katra izpilde. Pastāstiet, kam aģents paredzēts, kā tam jādarbojas un kad tam jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>. Sarunā apgūtās vēlmes paliek aģenta atmiņā. Aģenta pastāvīgos norādījumus varat mainīt šeit.",
       "Norādījumi var būt tik gari, cik darbam vajag: aģents tos vienmēr izlasa pilnībā. Ja tie ir gari, <strong>Par</strong> to norāda, jo īsāki norādījumi atstāj vairāk vietas pašam darbam.",
-      "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un stils</strong>: sadaļā <strong>Kā aģents runā ar jums</strong> izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet tekstu. Tā darba stils tiek glabāts failā <code>personality.md</code>. Balss, ko tas izmanto zvanos, tiek iestatīta sadaļā <strong>Modelis</strong>.",
+      "<strong>Papildu opcijas</strong> zem instrukcijām satur <strong>Balsi un manieres</strong>: zem <strong>Kā aģents jums runā</strong> izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu. Tā darba stils tiek glabāts failā <code>personality.md</code>. Balss, ko tas lieto zvanos, tiek iestatīta sadaļā <strong>Modelis</strong> → <strong>Papildu opcijas</strong>.",
       "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
       "Ja <strong>About</strong> rāda <strong>Restore required instructions</strong>, kāds ir arhivējis aģentam nepieciešamu failu. Aģenta pārvaldītājs var izvēlēties <strong>Restore required file</strong>, lai to atjaunotu kopā ar saglabāto vēsturi.",
       "Ja cilnē <strong>Par aģentu</strong> redzams jaunāks melnraksts, atlasiet <strong>Atvērt melnrakstu</strong>, lai to pārskatītu. Izvēlieties <strong>Izmantot melnrakstu v…</strong> vai <strong>Paturēt pašreizējo versiju</strong> un apstipriniet izvēli. Abas versijas paliks vēsturē. Lai izvēlētos versiju, jums ir jābūt tiesībām rediģēt aģentu un lasīt visas faila versijas.",
@@ -246,7 +246,7 @@
       "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
       "Zem <strong>Cik spējīgam tam jābūt?</strong> izvēlieties līmeni no <strong>Zems</strong> līdz <strong>Ultra</strong>. Katrs rāda modeli, uz kura tas darbojas, un aptuveni, cik atbilžu vai garāku uzdevumu var nopirkt par noteiktu kredītu skaitu; augstāks līmenis par tiem pašiem darbiem maksā vairāk. Līmenis, ko nedrīkstat izvēlēties, ir pelēks un norāda iemeslu; skatiet <levelAccess>Kas var izvēlēties līmeni</levelAccess>.",
       "Zem <strong>Domāšana</strong> paturiet <strong>Standarta</strong>, vai izvēlieties <strong>Ātra</strong>, lai saņemtu ātrākas atbildes, vai <strong>Dziļa</strong>, lai saņemtu rūpīgākas; skatiet <thinking>Domāšana</thinking>.",
-      "Atveriet <strong>Papildu opcijas</strong>, lai iestatītu <strong>Darba konteksts</strong> un zvana <strong>Balss</strong>. Vienā no jūsu pašu modeļiem tur rāda arī <strong>Domāšana</strong>, kas nosaka, cik smagi šis modelis domā."
+      "Atveriet <strong>Papildu opcijas</strong>, lai iestatītu <strong>Darba kontekstu</strong> un zvanu <strong>Balsi</strong>. Vienam no jūsu pašu modeļiem tiek rādīta arī <strong>Domāšanas pūles</strong>, kas nosaka, cik smagi šis modelis domā."
     ],
     "notes": [
       "Jūs izvēlaties līmeni, nevis modeli pēc nosaukuma. Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik smagi tas domā. Kad viņi to maina, jūsu aģents no nākamās izpildes izmanto jauno modeli.",
@@ -270,7 +270,7 @@
         "Cilvēki, kas vada Nessie, lemj, ko Standarta un Dziļa nozīmē katrā līmenī. Jūsu izvēle saglabā savu nozīmi, kad pārvietojat aģentu uz citu līmeni.",
         "Ja līmenis vairs nepiedāvā aģenta izvēli, aģents izmanto Standarta, un tā modeļa lauks to norāda.",
         "Ātra vai Dziļa tiek rādīts līmenim blakus aģenta cilnē <strong>Par</strong> un kanāla aģenta panelī, piemēram, <strong>Augsts · dziļa domāšana</strong>. Standarta nekā nepievieno.",
-        "Vienā no jūsu pašu modeļiem līmeņa izvēles <strong>Domāšana</strong> tiek aizstātas: <strong>Papildu opcijas</strong> rāda <strong>Domāšana</strong> pakalpojumu sniedzēja skalā, no <strong>Izslēgts</strong> līdz <strong>Ultra</strong>."
+        "Vienam no jūsu pašu modeļiem līmeņa izvēles <strong>Domāšana</strong> tiek aizstātas: <strong>Papildu opcijas</strong> rāda <strong>Domāšanas pūles</strong> pakalpojumu sniedzēja skalā, no <strong>Izslēgts</strong> līdz <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Aģenti tālruņa lietotnēs",
     "text": [
-      "iPhone, iPad un Android lietotnēm ir savi aģentu ekrāni. Atveriet <strong>Admin</strong> apakšējā joslā vai zem <strong>Vairāk</strong>, pēc tam <strong>Aģenti</strong>."
+      "iPhone, iPad un Android lietotnes vēl nav izlaistas: tās ir tikai cilvēkiem, kam dota testa versija. Tām ir savi aģentu ekrāni. Atveriet <strong>Admin</strong> apakšējā joslā vai zem <strong>Vairāk</strong>, pēc tam <strong>Aģenti</strong>."
     ],
     "items": [
       "Izmantojiet čipus <strong>Mani</strong>, <strong>Kopīgots</strong> un <strong>Iebūvēts</strong>, un <strong>Jauns aģents</strong>, lai pievienotu vienu. <strong>Aģentu veikals</strong> ir cilne blakus <strong>Aģenti</strong>.",

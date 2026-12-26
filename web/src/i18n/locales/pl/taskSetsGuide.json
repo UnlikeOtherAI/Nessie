@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Do czego służą zadania wsadowe",
     "text": [
-      "Zadanie wsadowe przechodzi przez listę pozycja po pozycji: sprawdza każdą firmę z arkusza albo podsumowuje każdy rekord w pliku. Jeden model wykonuje tę samą pracę dla każdej pozycji, a Nessie zachowuje wszystkie wyniki.",
-      "W menu funkcja nazywa się <strong>Zadania wsadowe</strong>. Na stronach każde zadanie nazywa się zestawem zadań. To jedno i to samo."
+      "Zadanie wsadowe przechodzi przez listę jedną pozycję naraz: badanie każdej firmy z jednego spreadsheetu albo streszczenie każdego rekordu w pliku. Jeden model wykonuje tę samą pracę dla każdej pozycji, a Nessie zachowuje każdy wynik."
     ]
   },
   "where": {
     "title": "Gdzie je znaleźć",
     "items": [
-      "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Zadania wsadowe</strong> → <strong>Nowy zestaw zadań</strong>.",
+      "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Zadania wsadowe</strong> → <strong>Nowe zadanie wsadowe</strong>.",
       "W Dokumentach otwórz plik CSV, TSV, SQLite, JSON lub JSON Lines, a potem <strong>Więcej działań pliku</strong> → <strong>Przetwórz zadaniem wsadowym</strong>. Przy przesłanym skoroszycie Excel wybierz <strong>Przetwórz wiersze</strong>.",
-      "Otwórz zestaw zadań na liście, aby zobaczyć jego postęp i pozycje.",
+      "Otwórz zadanie wsadowe na liście, aby zobaczyć jego postęp i pozycje.",
       "Aplikacje na telefon i tablet mają Zadania wsadowe także w sekcji Automatyzacje."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Potrzebujesz modelu, który wykona pracę: jednego z modeli twojej organizacji, jednego z twojego własnego planu modeli albo lokalnego modelu na komputerze połączonym z Nessie. Zobacz <models>Modele lokalne</models>.",
       "Jeśli wejściem ma być plik, najpierw prześlij go do <documents>Dokumentów</documents>.",
-      "Zestaw zadań jest twój. Należy do wybranego zespołu, a tylko ty możesz go zobaczyć i uruchomić."
+      "Zadanie wsadowe jest twoje. Należy do wybranego zespołu, a widzieć je i uruchamiać możesz tylko ty."
     ]
   },
   "create": {
-    "title": "Utwórz zestaw zadań",
+    "title": "Utwórz zadanie wsadowe",
     "steps": [
-      "Wybierz <strong>Nowy zestaw zadań</strong>.",
+      "Wybierz <strong>Nowe zadanie wsadowe</strong>.",
       "Podaj <strong>Nazwę</strong> i <strong>Cel</strong>.",
       "W sekcji <strong>Wspólne instrukcje</strong> napisz, co zrobić z każdą pozycją, jak ma wyglądać wynik i jak zapisać, że niczego nie znaleziono.",
       "Wybierz przetwarzającego, wejście, wyjście i, jeśli chcesz, agenta, który przejmie wyniki później.",
-      "Wybierz <strong>Utwórz zestaw zadań</strong>. Zestaw zostaje zapisany jako <strong>Szkic</strong>; nic nie działa, dopóki go nie uruchomisz."
+      "Wybierz <strong>Utwórz zadanie wsadowe</strong>. Zostaje zapisane jako <strong>Szkic</strong>; nic nie rusza, dopóki go nie uruchomisz."
     ],
     "after": [
-      "Dopóki zestaw zadań nie jest ukończony, otwórz na jego stronie <strong>Edytuj zestaw zadań</strong>, aby go zmienić. Zmiany zapisują się od razu. Nie można edytować, gdy pozycja jest w toku, a plik wejściowy jest stały, gdy zestaw ma już pozycje."
+      "Dopóki zadanie wsadowe nie jest skończone, otwórz na jego stronie <strong>Edytuj zadanie wsadowe</strong>, aby je zmienić. Zmiany zapisują się w miarę ich wprowadzania. Nie można edytować, gdy pozycja jest w toku, a plik wejściowy jest ustalony, gdy zadanie ma już pozycje."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Bez wyszukiwania w sieci</strong> albo <strong>Skonfigurowane wyszukiwanie przetwarzającego</strong>. Model lokalny potrzebuje wyszukiwania Ollama ustawionego na swoim komputerze; bez tego zadanie zatrzymuje się i o tym informuje."
       },
       {
-        "term": "Równoległe żądania między zestawami zadań",
-        "meaning": "Każdy zestaw zadań przetwarza jedną pozycję naraz. To ogranicza, ile zestawów zadań jednocześnie korzysta z tego samego przetwarzającego. Domyślnie 1."
+        "term": "Równoległe żądania między zadaniami wsadowymi",
+        "meaning": "Każde zadanie wsadowe wykonuje jedną pozycję naraz. To ogranicza, ile zadań wsadowych jednocześnie korzysta z tego samego procesora. Domyślnie 1."
       },
       {
         "term": "Maksymalna liczba prób na pozycję",
-        "meaning": "Ile razy nieudana pozycja jest ponawiana, zanim zestaw się zatrzyma. Domyślnie 3, najwięcej 10."
+        "meaning": "Jak często nieudana pozycja jest ponawiana, zanim zadanie się zatrzyma. Domyślnie 3, najwięcej 10."
       }
     ]
   },
   "input": {
     "title": "Wybierz wejście",
     "text": [
-      "Wybierz plik w sekcji <strong>Plik wejściowy</strong> albo zostaw to pole puste i dodaj pozycje ręcznie. Zestaw używa wersji, którą wybrałeś, nawet jeśli plik zostanie później zmieniony."
+      "Wybierz plik w <strong>Plik wejściowy</strong> albo zostaw go puste i dodaj pozycje ręcznie. Zadanie używa wersji, którą wybrałeś, nawet jeśli plik zostanie później zmieniony."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Dodaj pozycje ręcznie",
     "steps": [
-      "Utwórz zestaw zadań bez pliku wejściowego.",
+      "Utwórz zadanie wsadowe bez pliku wejściowego.",
       "Na jego stronie wybierz <strong>Dodaj pozycję</strong>, dopóki zestaw jest jeszcze szkicem.",
       "Napisz <strong>Instrukcje pozycji</strong>. Ustaw <strong>Typ wejścia</strong> na Tekst albo JSON i wypełnij <strong>Dane wejściowe</strong>, jeśli pozycja ich potrzebuje.",
       "Jeśli pozycja opiera się na wcześniejszych, wybierz je w sekcji <strong>Dodaj warunek wstępny</strong>. Ich wyniki zostaną przekazane tej pozycji.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Wybierz, dokąd trafią wyniki",
     "text": [
-      "Każdy wynik zostaje zapisany w zestawie zadań. <strong>Zapisz wyniki jako</strong> decyduje, czy Nessie zapisze także plik."
+      "Każdy wynik jest zachowany przy zadaniu wsadowym. <strong>Zapisz wyniki jako</strong> decyduje, czy Nessie zapisze też plik."
     ],
     "terms": [
       {
-        "term": "Wyniki w tym zestawie zadań",
+        "term": "Wyniki w tym zadaniu wsadowym",
         "meaning": "Bez pliku. Otwórz każdą pozycję, aby przeczytać jej wynik."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "W sekcji <strong>Odbiorca (opcjonalnie)</strong> wybierz <strong>Agenta odbiorcę</strong>.",
       "Wybierz <strong>Rozmowę odbiorcy</strong>, w której praca ma być kontynuowana.",
-      "Napisz <strong>Instrukcje odbiorcy</strong>. Gdy zestaw się skończy, agent dostanie wyniki razem z nimi."
+      "Napisz <strong>Instrukcje odbiorcy</strong>. Gdy zadanie się skończy, agent dostaje wyniki razem z nimi."
     ],
     "after": [
-      "Strona zestawu pokazuje dostawę jako <strong>Nie wysłano</strong>, <strong>Oczekujące</strong>, <strong>Dostarczono</strong> albo <strong>Zablokowane</strong>. Jeśli jest zablokowana, sprawdź rozmowę i wybierz <strong>Ponów dostawę</strong>. Gotowe pozycje nie są uruchamiane ponownie. Sama obecność w rozmowie nie pozwala agentowi udostępnić tam danych, których nie widzą pozostali."
+      "Strona zadania pokazuje dostarczenie jako <strong>Nie wysłano</strong>, <strong>Oczekujące</strong>, <strong>Dostarczono</strong> albo <strong>Zablokowane</strong>. Jeśli jest zablokowane, sprawdź rozmowę i wybierz <strong>Ponów dostarczenie</strong>. Gotowe pozycje nie są uruchamiane ponownie. Samo bycie w rozmowie nie pozwala agentowi udostępnić tam danych, których inni nie mogą zobaczyć."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Wybierz <strong>Rozpocznij przetwarzanie</strong>. Najpierw plik zostaje zaimportowany, potem pozycje działają jedna po drugiej.",
       "Śledź licznik ukończonych pozycji. <strong>Otwórz bieżącą pozycję</strong> pokazuje tę, która działa teraz, a <strong>Odśwież</strong> wczytuje najnowszy stan.",
-      "Aby zatrzymać na chwilę, wybierz <strong>Wstrzymaj zestaw zadań</strong>. Bieżąca pozycja się zatrzymuje, a zestaw czeka. <strong>Wznów zestaw zadań</strong> prowadzi dalej i zachowuje gotowe wyniki.",
-      "Aby zatrzymać na dobre, wybierz <strong>Anuluj zestaw zadań</strong>. Anulowanego zestawu nie można wznowić."
+      "Aby zatrzymać na chwilę, wybierz <strong>Wstrzymaj zadanie wsadowe</strong>. Bieżąca pozycja się zatrzymuje, a zadanie czeka. <strong>Wznów zadanie wsadowe</strong> kontynuuje i zachowuje gotowe wyniki.",
+      "Aby zatrzymać na dobre, wybierz <strong>Anuluj zadanie wsadowe</strong>. Anulowanego zadania nie można wznowić."
     ],
     "after": [
       "Po zakończeniu <strong>Otwórz zapisane wyjście</strong> otwiera plik, a <strong>Otwórz plik wejściowy</strong> i <strong>Otwórz rozmowę odbiorcy</strong> prowadzą do dwóch pozostałych końców."
@@ -147,16 +146,16 @@
     "steps": [
       "Otwórz pozycję w tabeli <strong>Pozycje</strong>. Pokazuje status, powód, liczbę prób, wejście i wynik.",
       "Jeśli pozycja się nie udała albo czeka na warunek wstępny, wybierz <strong>Ponów pozycję</strong> albo <strong>Pomiń pozycję</strong>. Można to zrobić tylko z następną nieukończoną pozycją.",
-      "Po pominięciu zestaw zostaje wstrzymany. Wybierz <strong>Wznów zestaw zadań</strong>."
+      "Po pominięciu zadanie zostaje wstrzymane. Wybierz <strong>Wznów zadanie wsadowe</strong>."
     ],
     "after": [
       "Możesz zmienić instrukcje, wejście i warunki wstępne pozycji, która nie została ukończona. Pozycja, której warunek wstępny został pominięty, pozostaje zablokowana, dopóki nie zmienisz jej warunków."
     ]
   },
   "attention": {
-    "title": "Gdy zestaw wymaga uwagi",
+    "title": "Gdy zadanie wymaga uwagi",
     "text": [
-      "Strona zestawu pokazuje powód. Napraw go, a potem wznów zestaw albo ponów pozycję."
+      "Strona zadania pokazuje powód. Napraw go, a potem wznów zadanie albo ponów pozycję."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Wejście lub wyjście jest niedostępne albo zmienione",
-        "meaning": "Przywróć swój dostęp lub plik. Jeśli sam plik się zmienił, utwórz nowy zestaw z wybranej wersji. Jeśli folder wyjściowy zniknął, wybierz inny."
+        "meaning": "Przywróć swój dostęp albo plik. Jeśli sam plik się zmienił, utwórz nowe zadanie z wybraną wersją. Jeśli folder wyjściowy zniknął, wybierz inny."
       },
       {
         "term": "Nie udało się dotrzeć do odbiorcy",
@@ -204,7 +203,7 @@
         "meaning": "Przywróć swój dostęp do organizacji i do wejścia, a potem ponów."
       },
       {
-        "term": "Poproś administratora o przejrzenie tego zestawu",
+        "term": "Poproś administratora o przegląd tego zadania",
         "meaning": "Nie udało się zweryfikować rekordu ani uprawnienia. Administrator organizacji musi na to spojrzeć."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Znaczenie słów",
     "terms": [
       {
-        "term": "Status zestawu",
+        "term": "Status zadania",
         "meaning": "<strong>Szkic</strong>, <strong>Importowanie</strong>, <strong>Gotowe</strong>, <strong>Przetwarzanie</strong>, <strong>Oczekuje</strong> (na wolne miejsce albo komputer), <strong>Wstrzymane</strong>, <strong>Wymaga uwagi</strong>, <strong>Ukończona</strong> albo <strong>Anulowany</strong>."
       },
       {

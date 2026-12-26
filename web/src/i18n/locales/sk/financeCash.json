@@ -21,7 +21,7 @@
     "title": "Predtým, než začnete",
     "text": [
       "Prijmite podmienky Financií a majte rolu pre peňažný denník: pozrite si <finance>Financie</finance>. Čitateľ môže iba nazerať; účtovník môže zaznamenávať a upravovať.",
-      "Ak má váš tím viac firiem, peňažný denník ukazuje predvolenú firmu."
+      "Ak má váš tím viac podnikov, pokladničná kniha zobrazuje ten, ktorý ste vybrali v prehľade Financie, a v hornej časti ho pomenúva."
     ]
   },
   "accounts": {

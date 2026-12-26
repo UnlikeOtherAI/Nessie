@@ -69,7 +69,7 @@
       "Užpildykite <strong>Pavadinimą</strong>, <strong>Kam skirtas</strong> ir <strong>Pirmiausia parašytas</strong>, tada paspauskite <strong>Sukurti šabloną</strong>.",
       "Parašykite tekstą kiekvienam kanalui. SMS tekstas gali būti iki 1 600 simbolių; el. laiškas turi temą ir žinutę.",
       "Paspauskite <strong>Pridėti kalbą</strong> arba naudokite <strong>Versti…</strong> pirmoje kalboje, kad pridėtumėte kitas.",
-      "WhatsApp tekstas savo meniu turi <strong>Pateikti patvirtinimui</strong>. Jis neveikia su WhatsApp numeriu, prijungtu skiltyje <channels>Kliento kanalai</channels>."
+      "WhatsApp formuluotė skirta atsakymams. WhatsApp numeris, prijungtas skiltyje <channels>Kliento kanalai</channels>, negali pateikti šablonų patvirtinimui."
     ],
     "after": [
       "Šabloną galima įdėti į atsakymą Gautuosiuose su <strong>Įterpti šabloną</strong>."

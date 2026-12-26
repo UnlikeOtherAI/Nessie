@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev sna haipeanna fóin",
-    "intro": "Sna haipeanna guthán, oscail <strong>More</strong> agus roghnaigh <strong>Dev</strong>. Osclaíonn sé ar a roghchlár (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> agus <strong>Model preferences</strong>, agus ansin na ticéid a theastaíonn uait iad agus na ticéid atá ar siúl), agus is féidir leat tarraingt síos ar aon scáileán chun é a léamh arís.",
+    "intro": "Níl aipeanna iPhone, iPad agus Android amuigh fós: níl ach daoine a fuair leagan tástála acu in ann iad a úsáid. Iontu, oscail <strong>Tuilleadh</strong> agus roghnaigh <strong>Dev</strong>. Osclaíonn sé ar a roghchlár (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> agus <strong>Model preferences</strong>, ansin ticéid a theastaíonn uait agus ticéid atá ar siúl), agus is féidir leat tarraingt síos ar aon scáileán chun é a léamh arís.",
     "items": [
       "<strong>Work</strong>: athraigh idir <strong>In progress</strong> agus <strong>Done</strong> agus oscail ticéad.",
       "Ticéad: léigh a chéim, a sheisiúin códaithe agus <strong>What happened</strong>, agus roghnaigh an t-ardán nó an meaisín faoi <strong>Where it runs</strong>. Nuair a bhíonn seisiún ag fanacht leat, brúigh <strong>Answer in T3 Code</strong>.",

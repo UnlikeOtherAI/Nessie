@@ -53,7 +53,7 @@
       },
       {
         "term": "Hapi i agjentit",
-        "meaning": "Një agjent kryen një pjesë pune. Zgjidhni agjentin dhe <strong>Kanalin</strong>, shkruani <strong>Udhëzimin</strong> dhe, nëse dëshironi, një <strong>Temë (opsionale)</strong>, një emër i shkurtër për punën. Tema nuk nis një fije të re: agjenti përgjigjet në kanal."
+        "meaning": "Një agjent kryen një pjesë pune. Zgjidhni agjentin dhe <strong>Kanalin</strong>, shkruani <strong>Udhëzimin</strong> dhe, nëse dëshironi, një <strong>Emër detyre (opsionale)</strong>, një emër të shkurtër për punën. Emri nuk hap një bisedë të re: agjenti përgjigjet në kanal."
       },
       {
         "term": "Kërkimi në web dhe marrja e faqes",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Dërgo mesazh",
-        "meaning": "Poston një mesazh fiks pa ekzekutuar një agjent. Ende nuk ka fusha të veta: shtoni <code>body</code> dhe <code>channelId</code> nën <strong>JSON i avancuar</strong>. Id-ja e kanalit është pjesa e fundit e adresës së tij."
+        "meaning": "Poston një mesazh të fiksuar pa ekzekutuar një agjent. Zgjidhni <strong>Kanalin</strong> dhe shkruani <strong>Mesazhin</strong>. Një ekzekutim që nisni postohet në emrin tuaj, prandaj duhet të jeni anëtar i atij kanali."
       },
       {
         "term": "Transformo",

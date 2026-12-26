@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev telefonirakendustes",
-    "intro": "Telefoni rakendustes ava <strong>More</strong> ja vali <strong>Dev</strong>. See avaneb oma menüüs (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Model preferences</strong>, seejärel ticketid, mis vajavad sind, ja ticketid töös). Menüü saad uuesti avada, kui tõmbad mis tahes ekraanil allapoole.",
+    "intro": "iPhone’i, iPadi ja Androidi rakendused ei ole veel valmis: neid on ainult inimestel, kellele on antud testversioon. Neis ava <strong>Rohkem</strong> ja vali <strong>Dev</strong>. See avaneb oma menüüsse (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Mudelieelistused</strong>, seejärel pileteid, mis vajavad sinu tähelepanu, ja töös olevaid pileteid). Iga ekraani saab uuesti lugemiseks alla tõmmata.",
     "items": [
       "<strong>Work</strong>: lülitu vaadete <strong>In progress</strong> ja <strong>Done</strong> vahel ning ava pilet.",
       "Pilet: loe selle etappi, selle kodeerimisseansse ja jaotist <strong>What happened</strong> ning vali platvorm või masin jaotises <strong>Where it runs</strong>. Kui seanss ootab sind, vajuta <strong>Answer in T3 Code</strong>.",

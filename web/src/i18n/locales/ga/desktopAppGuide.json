@@ -92,7 +92,7 @@
       "Nuair a deir Nessie <strong>Computer connected</strong>, roghnaigh <strong>Lean ar aghaidh</strong> agus socraigh cé eile a fhéadfaidh é a úsáid."
     ],
     "after": [
-      "Oibríonn ríomhaire a nasctar sa dóigh seo ach amháin fad is atá Nessie Desktop ag rith. Tar éis duit an aip a dhúnadh agus a athoscailt, oscail an ríomhaire i <strong>Computers</strong>, roghnaigh <strong>Tosaigh nó stad de Nessie Computer ar an ngléas seo</strong>, ansin <strong>Start computer</strong>.",
+      "Oibríonn computer atá ceangailte sa tslí seo ach amháin an t-am a bhfuil Nessie Desktop ag rith. Nuair a osclaíonn tú an aip arís, athnascann sé leis féin mura stopais é. Má thaispeánann an computer fós mar as líne, b'fhéidir go bhfuil do leagan níos sine: oscail an computer in <strong>Computers</strong>, roghnaigh <strong>Tosaigh nó stop Nessie Computer ar an ngléas seo</strong>, ansin <strong>Tosaigh an computer</strong>.",
       "Le haghaidh ríomhaire ba cheart a bheith ar fáil i gcónaí, nó chun cláir agus fillteáin eile a cheadú, suiteáil <setup>Nessie Computer</setup> agus nasc é sin ina ionad."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Coinnigh go hathnuaite í",
     "text": [
       "Léiríonn an aip athruithe ar Nessie féin ar an dóigh chéanna leis an mbrabhsálaí: nuair a athlódálann an aip.",
-      "Tá leaganacha dá chuid féin ag an aip freisin. Nuair a fhaigheann sí leagan níos nuaí, fiafraíonn sí <strong>Update Nessie?</strong> Roghnaigh <strong>Update now</strong>, <strong>Remind me tomorrow</strong> nó <strong>Skip this version</strong>. Atosaíonn an aip nuair a nuashonraítear í.",
-      "Is féidir leat an leagan is nuaí a íoslódáil ón <download>leathanach íoslódála</download> freisin agus é a shuiteáil thar an leagan atá agat. Ní nuashonraíonn aip a suiteáladh ó chomhad MSI í féin."
+      "Tá leaganacha ag an aip féin freisin, agus ní shuiteálann sí iad léi féin fós. Íoslódáil an leagan is nua ón <download>leathanach íoslódála</download> agus suiteáil thar an gcéad cheann atá agat. Fanann computer a nasc tú ceangailte.",
+      "Má iarrann fuinneog <strong>Update Nessie?</strong>, roghnaigh <strong>Nuashonraigh anois</strong>, <strong>Cuir i gcuimhne dom amárach</strong> nó <strong>Scipeáil an leagan seo</strong>. Atosaíonn an nuashonrú an aip."
     ]
   },
   "deploy": {

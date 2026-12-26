@@ -14,7 +14,7 @@
   "before": {
     "title": "Mielőtt elkezdené",
     "text": [
-      "Szállítók hozzáadásához és számlák rögzítéséhez a <strong>Könyvelő</strong> szerepkör kell. Fizetés rögzítéséhez a számla pénznemében kell egy számlája: lásd a <financeCash>pénztárkönyvet</financeCash>. Ha a csapatának egynél több üzlete van, az alapértelmezett üzletet látja."
+      "Szállítók hozzáadásához és számlák rögzítéséhez <strong>Könyvelő</strong> szerep kell. Fizetés rögzítéséhez a számla pénznemében kell számlával rendelkeznie: lásd: a <financeCash>pénztárkönyv</financeCash>. Ha a csapatának több vállalkozása van, a Pénzügyi áttekintésnél kiválasztott vállalkozás szállítóit látja."
     ]
   },
   "suppliers": {

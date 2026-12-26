@@ -16,7 +16,7 @@
   "before": {
     "title": "Antes de empezar",
     "text": [
-      "Añade la cuenta en el <financeCash>libro de caja</financeCash>. Conciliar, importar y conectar un banco necesitan el rol <strong>Contable</strong>; un lector solo puede mirar. Si tu equipo tiene más de un negocio, estas páginas muestran el negocio predeterminado."
+      "Añade la cuenta en el <financeCash>libro de caja</financeCash>. Para emparejar, importar y conectar un banco se necesita el rol <strong>Contable</strong>; un lector solo puede consultar. Si tu equipo tiene más de un negocio, estas páginas muestran el que elegiste en la vista general de Finanzas y lo indican en la parte superior."
     ]
   },
   "connect": {

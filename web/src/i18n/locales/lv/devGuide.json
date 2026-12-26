@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev tālruņa lietotnēs",
-    "intro": "Tālruņa lietotnēs atveriet <strong>Vairāk</strong> un izvēlieties <strong>Dev</strong>. Tā atveras savā izvēlnē (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> un <strong>Model preferences</strong>, tad ticket, kuriem nepieciešama jūsu rīcība, un ticket darbā), un jebkurā ekrānā varat velkt uz leju, lai to atsvaidzinātu.",
+    "intro": "iPhone, iPad un Android lietotnes vēl nav izlaistas: tās ir tikai cilvēkiem, kam dota testa versija. Tajās atveriet <strong>Vairāk</strong> un izvēlieties <strong>Dev</strong>. Tā atveras ar savu izvēlni (<strong>Darbs</strong>, <strong>Ierīces</strong>, <strong>Builderella</strong>, <strong>Neizdevušies CI</strong>, <strong>DeepTest</strong> un <strong>Modeļu iestatījumi</strong>), pēc tam uzdevumi, kuriem vajadzīga jūsu rīcība, un procesā esošie uzdevumi. Jebkurā ekrānā varat vilkt uz leju, lai to atkal izlasītu.",
     "items": [
       "<strong>Work</strong>: pārslēdzieties starp <strong>In progress</strong> un <strong>Done</strong> un atveriet uzdevumu.",
       "Uzdevums: izlasiet tā posmu, tā kodēšanas sesijas un <strong>What happened</strong>, un sadaļā <strong>Where it runs</strong> izvēlieties platformu vai mašīnu. Kad sesija gaida jūs, nospiediet <strong>Answer in T3 Code</strong>.",

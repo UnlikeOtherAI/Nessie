@@ -127,7 +127,7 @@
       "<strong>Yönetici</strong> › <strong>Clients</strong>’ı ve iletilerin çıkacağı e-posta kanalını ya da telefon numarasını açın.",
       "<strong>Ajanlar</strong> altında <strong>Bir ajan seç</strong>’e basın ve onu seçin. Bir e-posta kanalında <strong>İstek üzerine</strong>’yi seçin: “İstendiğinde okur ve taslak hazırlar. E-postayı inceleyin ve kendiniz Gönder’e basın.” Diğer kanallarda aynı rol <strong>İstendiğinde yardım eder</strong> olarak adlandırılır.",
       "<strong>Ajan ekle</strong>’ye basın. Kanala zaten yanıt veren bir ajan varsa onu tutun; bu ajan yalnızca istendiğinde yardım eder.",
-      "Ajanın <strong>Erişim</strong> sekmesinde araçlarda <strong>client</strong> arayın ve <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ve <strong>Rewrite Client Messages</strong>’ın açık olduğunu kontrol edin."
+      "Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde araçlarda <strong>client</strong> arayın ve <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ve <strong>Rewrite Client Messages</strong>’ın açık olduğunu kontrol edin."
     ],
     "after": [
       "Araçlar ve kanal iki ayrı adımdır. Araçlar açıkken ama ajan kanalda değilse, iletileri hazırlayabileceği bir yer yoktur.",

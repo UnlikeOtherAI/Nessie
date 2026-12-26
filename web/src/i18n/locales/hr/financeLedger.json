@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Novčani tok</strong> prikazuje primitke, isplate i neto promet u svakoj izvornoj valuti. Prijenosi se pojavljuju među izvornim unosima i ne ulaze u ukupne iznose novčanog toka. Ispravci se broje na datum ispravka.",
-      "Preračunati ukupni iznosi koriste tečaj spremljen za datum knjiženja svakog unosa i navode koliko je unosa izostavljeno. Gumb <strong>Postavke</strong> pored te poruke otvara <strong>Postavke financija</strong> › <strong>Izvještavanje</strong>, gdje možete dodati nedostajuće tečajeve."
+      "Preračunati zbrojevi koriste tečaj spremljen za datum knjiženja svakog unosa i kažu koliko je unosa izostavljeno. Odaberite <strong>Postavke financija › Izvještavanje</strong> pored te poruke da dodate nedostajuće tečajeve. U aplikacijama za iOS i Android dodirnite samu poruku."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Riješite provjere: <strong>Potvrde koje čekaju unos</strong>, <strong>Nepovezani retci banke</strong> i <strong>Neproknjiženi izvori do kraja mjeseca</strong>. Odaberite redak da otvorite ono što je ostalo.",
       "Odaberite <strong>Zatvaranje razdoblja</strong> ako želite zaključati mjesec u glavnoj knjizi.",
       "Da biste uključili potvrdu predaje prijave ili drugi dokaz, priložite ga uz zadatak u ovom timu, odaberite <strong>Poveži dokaz prijave iz zadatka</strong> i izaberite datoteku.",
-      "Ako se pod <strong>Paket za</strong> pojavi izbor države, odaberite državu ili <strong>Interni pregled</strong>. Paketi za države obuhvaćaju mjesece u 2026.",
+      "Ako se pod <strong>Paket za</strong> pojavi izbor zemlje, odaberite zemlju ili <strong>Interni pregled</strong>. Paketi za zemlje pokrivaju mjesece u 2026. Za svaki drugi mjesec preuzmite paket internog pregleda.",
       "Ako možda izvozite plaće, označite <strong>Uključi finalizirane plaće</strong> da one budu u istom ZIP-u.",
       "Odaberite <strong>Preuzmi mjesečni ZIP</strong>."
     ],

@@ -92,7 +92,7 @@
       "Gdy Nessie napisze <strong>Komputer połączony</strong>, wybierz <strong>Kontynuuj</strong> i zdecyduj, kto jeszcze może z niego korzystać."
     ],
     "after": [
-      "Komputer połączony w ten sposób działa tylko wtedy, gdy Nessie Desktop jest uruchomiony. Po zamknięciu i ponownym otwarciu aplikacji otwórz komputer w <strong>Komputery</strong>, wybierz <strong>Uruchom lub zatrzymaj Nessie Computer na tym urządzeniu</strong>, a potem <strong>Uruchom komputer</strong>.",
+      "Komputer połączony w ten sposób działa tylko wtedy, gdy Nessie Desktop jest uruchomiony. Po ponownym otwarciu aplikacji łączy się sam, chyba że wcześniej go zatrzymałeś. Jeśli komputer nadal pokazuje się jako offline, twoja wersja może być starsza: otwórz komputer w <strong>Komputery</strong>, wybierz <strong>Uruchom lub zatrzymaj Nessie Computer na tym urządzeniu</strong>, a potem <strong>Uruchom komputer</strong>.",
       "Jeśli komputer ma być stale dostępny albo chcesz zezwolić na programy i kolejne foldery, zainstaluj <setup>Nessie Computer</setup> i połącz go zamiast tego."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Utrzymuj aktualność",
     "text": [
       "Zmiany w samym Nessie docierają do aplikacji tak samo jak do przeglądarki: gdy aplikacja się przeładuje.",
-      "Aplikacja ma też własne wersje. Gdy znajdzie nowszą, pyta <strong>Zaktualizować Nessie?</strong> Wybierz <strong>Zaktualizuj teraz</strong>, <strong>Przypomnij mi jutro</strong> albo <strong>Pomiń tę wersję</strong>. Aktualizacja uruchamia aplikację ponownie.",
-      "Możesz też pobrać najnowszą wersję ze <download>strony pobierania</download> i zainstalować ją na miejscu obecnej. Aplikacja zainstalowana z pliku MSI nie aktualizuje się sama."
+      "Aplikacja ma też własne wersje i na razie sama ich nie instaluje. Pobierz najnowszą wersję ze <download>strony pobierania</download> i zainstaluj ją nad obecną. Połączony komputer pozostaje połączony.",
+      "Jeśli okno zapyta <strong>Zaktualizować Nessie?</strong>, wybierz <strong>Zaktualizuj teraz</strong>, <strong>Przypomnij jutro</strong> albo <strong>Pomiń tę wersję</strong>. Aktualizacja uruchamia aplikację ponownie."
     ]
   },
   "deploy": {

@@ -24,7 +24,7 @@
     "steps": [
       "In alto nella pagina dell’agente, premi <strong>Apri conversazione</strong>. Invia questo messaggio, mettendo il tuo indirizzo al posto di [your address]: “Manda un’email a [your address] con oggetto Il tuo ordine di catering. Scrivi che consegneremo 20 pranzi venerdì alle 12:00 e firmala a nome del caffè.”",
       "Aspetta la scheda intitolata <strong>Email da inviare</strong>. Leggi a chi va, l’oggetto e il messaggio. Non è ancora stato inviato nulla.",
-      "Premi <strong>Invia email</strong>. La scheda si chiude, Menu writer prosegue e l’email arriva al tuo indirizzo."
+      "Premi <strong>Invia email</strong>. La scheda passa a <strong>Azione approvata</strong>, Menu writer prosegue e l’email va al tuo indirizzo."
     ],
     "after": [
       "Una scheda a cui nessuno risponde scade dopo 30 minuti e non viene inviato nulla."
@@ -34,13 +34,13 @@
     "title": "3. Rifiutane una",
     "steps": [
       "Nella stessa conversazione scrivi: “Manda di nuovo un’email allo stesso indirizzo per dire che da ora la consegna è gratuita.” Compare una nuova scheda <strong>Email da inviare</strong>.",
-      "Premi <strong>Annulla</strong>. La scheda si chiude e l’email non viene inviata. Per ottenere un messaggio diverso, dì a Menu writer cosa cambiare."
+      "Premi <strong>Annulla</strong>. La scheda passa a <strong>Rifiutata</strong> e l’email non viene inviata. Per ottenere un messaggio diverso, dì a Menu writer cosa cambiare."
     ]
   },
   "history": {
     "title": "4. Trova le tue decisioni",
     "text": [
-      "La scheda non resta nella conversazione dopo la tua risposta. Il registro di controllo conserva la traccia."
+      "La scheda resta nella conversazione e indica cosa è stato deciso. Sul web indica anche chi ha deciso e quando. Il registro di controllo conserva la registrazione completa."
     ],
     "steps": [
       "Apri <strong>Admin</strong>, poi <strong>Sicurezza</strong>, poi <strong>Registro di controllo</strong>. Serve un proprietario o un amministratore dell’organizzazione.",

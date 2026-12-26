@@ -72,7 +72,7 @@
       "<strong>Dajte mu ulogu na kanalu u Klijentima</strong> — sa ulogom na kanalu čita taj kanal, a sa ulogom koja priprema nacrte ili odgovara, tamo odgovara kupcima. Ulogu dodeljuje menadžer kanala. Kada red kaže da ulogu treba obnoviti, otvorite kanal i obnovite je.",
       "<strong>Dozvolite mu istraživanje</strong> — omogućava mu istraživanje firmi i tržišta. Dozvoljava ga vlasnik ili administrator organizacije na stranici usluge za istraživanje. Kada istraživanje nije uključeno za tim, red kaže da ga prvo treba uključiti.",
       "<strong>Povežite zapise klijenata vašeg tima</strong> — tim bira gde se čuvaju njegovi zapisi klijenata. Prikazuje se dok se taj izbor ne napravi.",
-      "<strong>Dozvolite ovom agentu da čita zapise klijenata</strong> — uključuje alat koji čita zapise klijenata. To radi vlasnik ili administrator organizacije; red otvara prekidač u Pristupu agenta."
+      "<strong>Dozvoli ovom agentu da čita zapise klijenata</strong> — uključuje alatku koja čita zapise klijenata. Vlasnik ili administrator organizacije to radi; red otvara prekidač ispod <strong>Napredno</strong> → <strong>Pristup</strong> agenta."
     ],
     "rowsAfter": "Red koji sami ne možete da izvršite kaže ko može, i nema vezu. Kada je svaki red gotov, listu zamenjuje jedan red: <strong>Spremno.</strong> <strong>Otvorite njegov razgovor projekta da mu zadate posao.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Uputstva</strong>, na kartici <strong>O agentu</strong>, su mesto na kome počinje svako izvršavanje. Recite čemu agent služi, kako treba da radi i kada treba da pita. Čuvaju se kao dokument agenta <code>AGENTS.md</code>. Postavke koje agent nauči iz razgovora ostaju u njegovoj memoriji. Ovde možete da promenite njegova stalna uputstva.",
       "Uputstva mogu da budu duga koliko posao zahteva: agent ih uvek čita u celosti. Kada su duga, <strong>O agentu</strong> to navodi, jer kraća uputstva ostavljaju više prostora za sam posao.",
-      "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i način</strong>: pod <strong>Kako vam agent govori</strong> izaberite stil kao što je <strong>Kratko i direktno</strong>, zatim izmenite formulaciju. Njegov način rada čuva se u <code>personality.md</code>. Glas kojim govori u pozivima podešava se pod <strong>Model</strong>.",
+      "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i ton</strong>: pod <strong>Kako agent razgovara sa vama</strong> izaberite stil, na primer <strong>Kratko i jasno</strong>, pa izmenite formulaciju. Njegov radni stil čuva se u <code>personality.md</code>. Glas koji koristi u pozivima podešava se pod <strong>Model</strong> → <strong>Više opcija</strong>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> su prostor agentovih sopstvenih dokumenata. Stavite tu referentni materijal, i on ga čita dok radi. Dokument se može deliti uže nego sam agent.",
       "Ako <strong>O agentu</strong> prikazuje <strong>Potrebno je vratiti uputstva</strong>, neko je arhivirao datoteku koja je agentu potrebna. Osoba koja upravlja agentom može odabrati <strong>Vrati potrebnu datoteku</strong> da bi je vratila sa spremljenom poviješću.",
       "Ako se na kartici <strong>O agentu</strong> pojavi noviji nacrt, izaberite <strong>Otvori nacrt</strong> da ga pregledate. Izaberite <strong>Upotrebi nacrt v…</strong> ili <strong>Zadrži trenutnu verziju</strong> i potvrdite izbor. Obe verzije ostaju u istoriji. Da biste izabrali verziju, morate imati dozvolu da uređujete agenta i čitate sve verzije datoteke.",
@@ -212,7 +212,7 @@
     "items": [
       "<strong>Ko sme da ga koristi</strong> — da li je agent privatan ili deljen sa timom, i ko ga poseduje.",
       "<strong>Alati i aplikacije</strong> — Nessie-jevi sopstveni alati, kao što su veb pretraga, dokumenti i zadaci, i aplikacije koje je vaš tim povezao.",
-      "<strong>Сесије програмирања</strong> — засебне дозволе за читање и управљање сесијама. Укључивање дозволе не чини неподржану радњу доступном.",
+      "<strong>Sesije kodiranja</strong> — zasebne dozvole za čitanje i upravljanje sesijama. Uključivanje dozvole ne čini dostupnim operaciju koja nije podržana.",
       "<strong>Pregledač u oblaku</strong> — dozvoljava agentu da koristi sajtove u pregledaču tima. Vlasnik ili administrator organizacije ga uključuje. Pogledajte <browsers>agente sa pregledačima</browsers>.",
       "<strong>Imejl</strong> — daje agentu sopstvenu imejl adresu.",
       "<strong>Računala, aplikacije i istraživanje</strong> vodi na mesta na kojima dodjeljujete pristup. Koristite karticu <strong>Agenti</strong> na računaru, <strong>Agenti s pristupom</strong> u aplikaciji ili stranicu usluge za istraživanje. Da biste agentu dopustili korištenje povezanog računa, slijedite poveznicu na <strong>Povezani računi</strong> i upravljajte pristupom na samom računu.",
@@ -246,7 +246,7 @@
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
       "Pod <strong>Koliko treba da bude sposoban?</strong> izaberite nivo, od <strong>Nizak</strong> do <strong>Ultra</strong>. Svaki prikazuje model na kome radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viši nivo košta više za isti posao. Nivo koji ne smete da izaberete je zasivljen i kaže zašto; pogledajte <levelAccess>Ko može da bira nivo</levelAccess>.",
       "Pod <strong>Razmišljanje</strong> zadržite <strong>Standardno</strong> ili izaberite <strong>Brzo</strong> za brže odgovore ili <strong>Duboko</strong> za pažljivije; pogledajte <thinking>Razmišljanje</thinking>.",
-      "Otvorite <strong>Više opcija</strong> da podesite <strong>Radni kontekst</strong> i <strong>Glas</strong> za pozive. Na jednom od sopstvenih modela prikazuje se i <strong>Razmišljanje</strong>, koje određuje koliko taj model intenzivno razmišlja."
+      "Otvorite <strong>Više opcija</strong> da podesite <strong>Radni kontekst</strong> i <strong>Glas</strong> za poziv. Na jednom od vaših modela prikazuje se i <strong>Napor razmišljanja</strong>, koji određuje koliko se taj model trudi."
     ],
     "notes": [
       "Birate nivo, nikada model po imenu. Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko naporno razmišlja. Kada ga promene, vaš agent koristi novi model od sledećeg izvršavanja.",
@@ -270,7 +270,7 @@
         "Ljudi koji vode Nessie odlučuju šta Standardno i Duboko znače na svakom nivou. Vaš izbor zadržava svoje značenje kada agenta prebacite na drugi nivo.",
         "Ako nivo prestane da nudi izbor agenta, agent koristi Standardno, a njegovo polje modela to kaže.",
         "Brzo ili Duboko se prikazuje pored nivoa na kartici <strong>O agentu</strong> i u panelu agenta u kanalu, na primer <strong>Visoko · Duboko razmišljanje</strong>. Standardno ne dodaje ništa.",
-        "Na jednom od sopstvenih modela izbori <strong>Razmišljanje</strong> na nivou se zamenjuju: <strong>Više opcija</strong> prikazuje <strong>Razmišljanje</strong> na skali samog dobavljača, od <strong>Isključeno</strong> do <strong>Ultra</strong>."
+        "Na jednom od vaših modela izbori <strong>Razmišljanje</strong> na nivou su zamenjeni: <strong>Više opcija</strong> prikazuje <strong>Napor razmišljanja</strong> na skali pružaoca, od <strong>Isključeno</strong> do <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenti u aplikacijama za telefon",
     "text": [
-      "Aplikacije za iPhone, iPad i Android imaju sopstvene ekrane za agente. Otvorite <strong>Admin</strong>, u donjoj traci ili pod <strong>Više</strong>, zatim <strong>Agenti</strong>."
+      "Aplikacije za iPhone, iPad i Android još nisu izašle: imaju ih samo ljudi kojima je dat probni build. Imaju svoje ekrane za agente. Otvorite <strong>Admin</strong>, u donjoj traci ili pod <strong>Više</strong>, pa <strong>Agenti</strong>."
     ],
     "items": [
       "Koristite čipove <strong>Moje</strong>, <strong>Deljeni</strong> i <strong>Ugrađeni</strong>, a <strong>Novi agent</strong> da dodate jednog. <strong>Prodavnica agenata</strong> je kartica pored <strong>Agenti</strong>.",

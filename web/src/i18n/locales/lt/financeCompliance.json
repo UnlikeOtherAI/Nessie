@@ -46,7 +46,7 @@
       "Kai pateikimas atliktas, pasirinkite <strong>Pažymėti kaip pateiktą</strong>."
     ],
     "after": [
-      "Pakeistas terminas rodo ir naują datą, ir įstatyminę. <strong>Pažymėti kaip pateiktą</strong> tik įrašo tai Nessie, sustabdo jo priminimus ir šiame puslapyje negali būti atšaukta. Norėdami išlaikyti patį pateikimą kaip įrodymą, susiekite jį iš užduoties mėnesio pabaigos puslapyje: žr. <ledger>Didžioji knyga, ataskaitos ir mėnesio pabaiga</ledger>."
+      "Pakoreguotame termine rodoma ir nauja, ir įstatyminė data. <strong>Pažymėti kaip pateiktą</strong> tik įrašo tai Nessie ir sustabdo priminimus. Jei tai pasirinkote per klaidą, <strong>Pažymėti kaip nepateiktą</strong> terminą vėl atidaro su priminimais. Norėdami palikti pačią deklaraciją kaip įrodymą, susiekite ją iš užduoties mėnesio pabaigos puslapyje: žr. <ledger>Pagrindinė knyga, ataskaitos ir mėnesio pabaiga</ledger>."
     ]
   },
   "reminders": {

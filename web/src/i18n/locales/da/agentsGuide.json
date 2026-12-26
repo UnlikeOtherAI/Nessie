@@ -72,7 +72,7 @@
       "<strong>Giv den en rolle på en Clients-kanal</strong> — med en rolle på en kanal læser den kanalen, og med en rolle, der udkaster eller svarer, svarer den kunder dér. En manager af kanalen giver rollen. Når rækken siger, at rollen skal fornyes, åbner du kanalen og fornyer den.",
       "<strong>Lad den lave research</strong> — lader den researche virksomheder og markeder. En organisationsejer eller administrator tillader det på researchtjenestens side. Er research ikke slået til for teamet, siger rækken, at du først skal slå det til.",
       "<strong>Forbind dit teams kundeposter</strong> — teamet vælger, hvor dets kundeposter opbevares. Vises, indtil valget er truffet.",
-      "<strong>Lad denne agent læse kundeposter</strong> — slår værktøjet til, der læser kundeposter. En organisationsejer eller administrator gør det; rækken åbner kontakten under agentens Adgang."
+      "<strong>Lad denne agent læse kundeposter</strong> — tænder for værktøjet, der læser kundeposter. En organisationsejer eller admin gør det; rækken åbner kontakten under agentens <strong>Avanceret</strong> → <strong>Adgang</strong>."
     ],
     "rowsAfter": "En række, du ikke selv kan klare, siger, hvem der kan, og har intet link. Når alle rækker er færdige, erstattes listen af én linje: <strong>Klar.</strong> <strong>Åbn dens projektsamtale for at give den arbejde.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instruktioner</strong>, på fanen <strong>Om</strong>, er der, hvor hver kørsel starter. Skriv, hvad agenten er til, hvordan den skal arbejde, og hvornår den skal spørge. De gemmes som agentens <code>AGENTS.md</code>-dokument. Præferencer, som agenten lærer i en samtale, bliver i hukommelsen. Du kan ændre agentens faste instruktioner her.",
       "Instruktionerne må være så lange, som arbejdet kræver: agenten læser dem altid i deres helhed. Når de er lange, siger <strong>Om</strong> det, fordi kortere instruktioner giver mere plads til selve arbejdet.",
-      "<strong>Flere muligheder</strong> under instruktionerne indeholder <strong>Stemme og måde</strong>: under <strong>Hvordan agenten taler til dig</strong> vælger du en stil, for eksempel <strong>Kort og direkte</strong>, og redigerer derefter ordlyden. Dens arbejdsstil gemmes i <code>personality.md</code>. Stemmen, den bruger i opkald, sættes under <strong>Model</strong>.",
+      "<strong>Flere muligheder</strong> under instruktionerne rummer <strong>Stemme og tone</strong>: under <strong>Hvordan agenten taler til dig</strong> vælger du en stil, fx <strong>Kort og direkte</strong>, og redigerer derefter formuleringen. Dens arbejdsstil gemmes i <code>personality.md</code>. Stemmen den bruger i opkald, indstilles under <strong>Model</strong> → <strong>Flere muligheder</strong>.",
       "<strong>Avanceret</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Læg referencemateriale der, og den læser det, når den arbejder. Et dokument kan deles snævrere end agenten.",
       "Hvis <strong>Om</strong> viser <strong>Gendan nødvendige instruktioner</strong>, har nogen arkiveret en fil, agenten har brug for. Den person, der administrerer agenten, kan vælge <strong>Gendan nødvendig fil</strong> for at gendanne den med dens gemte historik.",
       "Hvis der er et nyere udkast under <strong>Om</strong>, kan du gennemgå det med <strong>Åbn udkast</strong>. Vælg <strong>Brug udkast v…</strong> eller <strong>Behold nuværende version</strong>, og bekræft valget. Begge versioner bliver i historikken. For at vælge en version skal du kunne redigere agenten og læse alle versioner af filen.",
@@ -246,7 +246,7 @@
       "Åbn agentens fane <strong>Om</strong>, og gå til <strong>Model</strong>.",
       "Under <strong>Hvor dygtig skal den være?</strong> vælger du et niveau, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser den model, det kører på, og cirka hvor mange svar eller længere opgaver et antal kreditter køber; et højere niveau koster mere for det samme arbejde. Et niveau, du ikke må vælge, er gråt og siger hvorfor; se <levelAccess>Hvem kan vælge et niveau</levelAccess>.",
       "Under <strong>Tænkning</strong> beholder du <strong>Standard</strong>, eller du vælger <strong>Hurtig</strong> for hurtigere svar eller <strong>Grundig</strong> for mere omhyggelige; se <thinking>Tænkning</thinking>.",
-      "Åbn <strong>Flere muligheder</strong> for at sætte <strong>Arbejdskontekst</strong> og opkaldets <strong>Stemme</strong>. På en af dine egne modeller vises der også <strong>Tænkning</strong>, som bestemmer, hvor meget den model tænker."
+      "Åbn <strong>Flere muligheder</strong> for at indstille <strong>Arbejdskontekst</strong> og opkaldets <strong>Stemme</strong>. På en af dine egne modeller vises også <strong>Tænkeindsats</strong>, som angiver, hvor hårdt modellen tænker."
     ],
     "notes": [
       "Du vælger et niveau, aldrig en model ved navn. De personer, der driver Nessie, vælger modellen bag hvert niveau og hvor hårdt den tænker. Når de ændrer det, bruger din agent den nye model fra sin næste kørsel.",
@@ -270,7 +270,7 @@
         "De personer, der driver Nessie, bestemmer, hvad Standard og Grundig betyder på hvert niveau. Dit valg beholder sin betydning, når du flytter agenten til et andet niveau.",
         "Hvis et niveau ikke længere tilbyder agentens valg, bruger agenten Standard, og dens modelfelt siger det.",
         "Hurtig eller Grundig vises ved siden af niveauet på agentens fane <strong>Om</strong> og i en kanals agentpanel, for eksempel <strong>Høj · Grundig tænkning</strong>. Standard tilføjer intet.",
-        "På en af dine egne modeller erstattes niveauets valg for <strong>Tænkning</strong>: <strong>Flere muligheder</strong> viser <strong>Tænkning</strong> på leverandørens egen skala, fra <strong>Fra</strong> til <strong>Ultra</strong>."
+        "På en af dine egne modeller erstattes niveauets valg under <strong>Tænkning</strong>: <strong>Flere muligheder</strong> viser <strong>Tænkeindsats</strong> på udbyderens egen skala, fra <strong>Fra</strong> til <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agenter i telefonappene",
     "text": [
-      "iPhone-, iPad- og Android-appene har egne skærme til agenter. Åbn <strong>Admin</strong> i bundlinjen eller under <strong>Mere</strong>, og derefter <strong>Agenter</strong>."
+      "iPhone-, iPad- og Android-apperne er ikke udgivet endnu: kun personer, der har fået en testversion, har dem. De har egne skærme til agenter. Åbn <strong>Admin</strong> i den nederste bjælke eller under <strong>Mere</strong>, og vælg derefter <strong>Agenter</strong>."
     ],
     "items": [
       "Brug mærkerne <strong>Mine</strong>, <strong>Delt</strong> og <strong>Indbygget</strong>, og <strong>Ny agent</strong> for at tilføje en. <strong>Agent Store</strong> er en fane ved siden af <strong>Agenter</strong>.",

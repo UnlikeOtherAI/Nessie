@@ -127,7 +127,7 @@
       "Hapni <strong>Admin</strong> › <strong>Klientët</strong> dhe kanalin e emailit ose numrin e telefonit nga do të dalin mesazhet.",
       "Nën <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong> dhe zgjidheni. Te një kanal emaili zgjidhni <strong>Me kërkesë</strong>: “Lexon dhe harton kur kërkohet. Shqyrtoni emailin dhe shtypni vetë Dërgo.” Në kanale të tjera, i njëjti rol quhet <strong>Ndihmon kur kërkohet</strong>.",
       "Shtypni <strong>Shto agjentin</strong>. Mbajeni çdo agjent që përgjigjet tashmë kanalit; ky ndihmon vetëm kur i kërkohet.",
-      "Te skeda <strong>Qasja</strong> e agjentit, kërkoni te mjetet për <strong>client</strong> dhe kontrolloni që <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> dhe <strong>Rewrite Client Messages</strong> janë të ndezura."
+      "Nën <strong>Të avancuara</strong> → <strong>Qasja</strong> të agjentit, kërkoni mjetet për <strong>client</strong> dhe kontrolloni që <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> dhe <strong>Rewrite Client Messages</strong> të jenë të ndezura."
     ],
     "after": [
       "Mjetet dhe kanali janë dy hapa të veçantë. Me mjetet të ndezura por agjentin jo në kanal, nuk ka nga të përgatisë mesazhe.",

@@ -140,7 +140,7 @@
       "Kirjoita ilmoitus, valitse ruutu <strong>Vaatii vahvistuksen</strong> ja lähetä se."
     ],
     "items": [
-      "<strong>Pakolliset ylläpitäjän ilmoitukset</strong> lähettää hälytyksen jokaisesta ylläpitäjän julkaisusta jokaiselle aktiiviselle henkilölle kanavan tiimissä tai organisaatiossa. Kanavan mykistäminen ei kytke näitä pois, ja kanavan on pysyttävä julkisena.",
+      "<strong>Pakolliset ylläpitäjän ilmoitukset</strong> lähettää hälytyksen jokaisesta ylläpitäjän viestistä jokaiselle aktiiviselle henkilölle kanavan tiimissä, vieraita lukuun ottamatta. Kanavan mykistäminen ei kytke näitä pois, ja kanavan on oltava julkinen.",
       "Lukijat painavat <strong>Kuittaa</strong>. Vastaukset on kytketty pois ilmoituksesta, joka vaatii vahvistuksen.",
       "Kirjoittaja ja muut ilmoitusten ylläpitäjät voivat painaa <strong>Näytä vahvistukset</strong>, nähdäkseen, ketkä ovat kuitanneet, ketkä ovat nähneet ilmoituksen vahvistamatta ja ketkä eivät ole nähneet sitä.",
       "Ilmoituksen julkaissut ylläpitäjä voi painaa <strong>Muistuta vahvistamattomia</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Pidä kanava käsilläsi",
     "steps": [
-      "Avaa kanava ja paina yläpalkista <strong>Lisää suosikki</strong>. Se siirtyy valikossa kohtaan <strong>Tähditty</strong>.",
-      "Poistaaksesi sen taas paina <strong>Poista suosikeista</strong>."
+      "Avaa kanava ja paina ylätunnisteessa <strong>Lisää Tähdityiksi</strong>. Se siirtyy valikossa kohtaan <strong>Tähditty</strong>.",
+      "Poistaaksesi sen takaisin paina <strong>Poista Tähdityistä</strong>."
     ],
     "after": [
       "Tähdet kuuluvat sinulle ja tiimille, jossa olet."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "Verkkosovelluksessa ei ole painiketta, jolla voisit poistua kanavasta itse. Pyydä jäsentä tai organisaation omistajaa tai ylläpitäjää poistamaan sinut. iPhone- ja Android-sovellukset tarjoavat <strong>Poistu kanavasta</strong>.",
+      "Poistuaksesi kanavasta verkossa paina sen ylätunnisteessa <strong>Tiedot</strong> ja sitten <strong>Poistu kanavasta</strong> kohdan <strong>Yleiset</strong> alareunassa. iPhone- ja Android-sovelluksissa on myös <strong>Poistu kanavasta</strong>. Liittyäksesi suojattuun kanavaan uudelleen, pyydä pääsyä.",
       "Vain luku -kanavat kertovat siitä viestikentän yläpuolella. Kanavaan liittyminen ei anna jäsenelle oikeutta kirjoittaa siihen.",
       "Keskustelun ihmisten soittamiseen katso <calls>puhelut</calls>.",
       "Miten sinulle ilmoitetaan viesteistä, katso <notifications>ilmoitusasetukset</notifications>."

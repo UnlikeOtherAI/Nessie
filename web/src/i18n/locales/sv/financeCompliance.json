@@ -46,7 +46,7 @@
       "När inlämningen är gjord väljer du <strong>Markera som inlämnad</strong>."
     ],
     "after": [
-      "En justerad tidsfrist visar både sitt nya datum och det lagstadgade. <strong>Markera som inlämnad</strong> registrerar bara det i Nessie, stoppar dess påminnelser och kan inte ångras på den här sidan. För att behålla själva inlämningen som underlag, koppla den från ett ärende på månadsslutssidan. Se <ledger>Huvudbok, rapporter och månadsslut</ledger>."
+      "En justerad deadline visar både sitt nya datum och det lagstadgade. <strong>Markera som inlämnad</strong> registrerar bara det i Nessie och stoppar påminnelserna. Om du valde det av misstag öppnar <strong>Markera som ej inlämnad</strong> deadlinen igen med sina påminnelser. Vill du behålla själva inlämningen som bevis, länka den från ett ärende på sidan för månadsavslut: se <ledger>Huvudbok, rapporter och månadsavslut</ledger>."
     ]
   },
   "reminders": {

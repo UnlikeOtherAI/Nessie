@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Aplicațiile pentru telefon",
       "items": [
+        "Aplicațiile pentru iPhone, iPad și Android nu sunt încă disponibile: doar persoanele cărora li s-a dat o versiune de test le au.",
         "După actualizarea la noile aplicații pentru telefon, toată lumea se autentifică încă o dată. Ștergerea și reinstalarea unei aplicații vă deconectează.",
         "Un telefon poate avea până la șase conturi; le adăugați și le schimbați din meniul contului. Deconectarea elimină de pe telefon datele salvate și notificările acelui cont.",
         "Aplicațiile păstrează o copie a conversațiilor, proiectelor, tichetelor, documentelor, tabelelor, tablourilor de bord, listelor de clienți și a secțiunii Familie, astfel că ecranele se deschid imediat și apoi se actualizează.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizări",
-          "meaning": "O sarcină programată se oprește, o rulare a unui flux de lucru eșuează, o sarcină în lot are nevoie de atenție, o sursă a unei table nu mai sincronizează sau un declanșator de tichet are nevoie de acces la mașină."
+          "meaning": "Se oprește o sarcină programată, eșuează o rulare de flux de lucru, o sarcină în lot are nevoie de atenție sau o sursă de panou nu mai sincronizează."
         },
         {
           "term": "Calculatoare și programare",
@@ -127,7 +128,7 @@
         "Apăsați <strong>Trimite feedback</strong>."
       ],
       "text": [
-        "Feedbackul se înregistrează ca o problemă GitHub care poartă numele și adresa dvs. de e-mail. Implicit, merge în depozitul public al Nessie, deci nu scrieți nimic privat în el. Fișierul atașat nu este copiat acolo, doar numele lui."
+        "Titlul și detaliile dvs. se depun ca problemă GitHub, implicit în depozitul public al Nessie, așa că nu scrieți nimic privat în ele. Problema nu conține numele, adresa de e-mail sau organizația dvs. Un fișier atașat rămâne în Nessie; nici fișierul, nici numele lui nu se copiază pe GitHub."
       ],
       "after": [
         "<strong>Feedbackul dvs.</strong> listează ce ați trimis. <strong>Trimis pe GitHub</strong> are un link <strong>Vezi problema</strong>. <strong>Înregistrată</strong> înseamnă că Nessie l-a salvat fără să deschidă o problemă, iar <strong>Trimitere eșuată</strong> înseamnă că deschiderea a eșuat, deși Nessie a păstrat textul dvs."

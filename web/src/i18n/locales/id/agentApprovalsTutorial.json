@@ -24,7 +24,7 @@
     "steps": [
       "Di bagian atas halaman agen, tekan <strong>Buka percakapan</strong>. Kirim pesan ini, dengan mengganti [your address] dengan alamat Anda sendiri: “Kirim email ke [your address] dengan subjek Pesanan katering Anda. Tulis bahwa kami akan mengantar 20 makan siang pada Jumat pukul 12.00, dan tanda tangani dari kafe.”",
       "Tunggu kartu berjudul <strong>Email yang akan dikirim</strong>. Baca tujuannya, subjeknya, dan pesannya. Belum ada yang terkirim.",
-      "Tekan <strong>Kirim email</strong>. Kartu tertutup, Penulis menu melanjutkan kerjanya, dan email terkirim ke alamat Anda."
+      "Tekan <strong>Kirim email</strong>. Kartu berubah menjadi <strong>Tindakan disetujui</strong>, Menu writer tetap berjalan dan email dikirim ke alamat Anda."
     ],
     "after": [
       "Kartu yang tidak dijawab akan kedaluwarsa setelah 30 menit, dan tidak ada yang terkirim."
@@ -34,13 +34,13 @@
     "title": "3. Tolak salah satu",
     "steps": [
       "Dalam percakapan yang sama, kirim: “Kirim email ke alamat yang sama lagi untuk memberi tahu bahwa pengantaran sekarang gratis.” Kartu <strong>Email yang akan dikirim</strong> yang baru muncul.",
-      "Tekan <strong>Batal</strong>. Kartu tertutup dan email tidak terkirim. Untuk mendapat pesan yang berbeda, beri tahu Penulis menu apa yang harus diubah."
+      "Tekan <strong>Batal</strong>. Kartu berubah menjadi <strong>Ditolak</strong> dan email tidak dikirim. Untuk mendapatkan pesan yang berbeda, beri tahu Menu writer apa yang harus diubah."
     ]
   },
   "history": {
     "title": "4. Temukan keputusan Anda",
     "text": [
-      "Kartu tidak tetap ada di percakapan setelah Anda menjawabnya. Log audit menyimpan catatannya."
+      "Kartu tetap ada dalam percakapan dan menyatakan apa yang diputuskan. Di web, kartu juga menyatakan siapa yang memutuskan dan kapan. Log audit menyimpan catatan lengkapnya."
     ],
     "steps": [
       "Buka <strong>Admin</strong>, lalu <strong>Keamanan</strong>, lalu <strong>Log audit</strong>. Langkah ini memerlukan pemilik atau admin organisasi.",

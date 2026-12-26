@@ -92,7 +92,7 @@
       "Až Nessie zobrazí <strong>Počítač připojen</strong>, zvolte <strong>Pokračovat</strong> a rozhodněte, kdo jiný ho může používat."
     ],
     "after": [
-      "Počítač připojený tímto způsobem funguje jen tehdy, když běží Nessie Desktop. Po zavření a znovu otevření aplikace otevřete počítač v <strong>Počítače</strong>, zvolte <strong>Spustit nebo zastavit Nessie Computer na tomto zařízení</strong> a poté <strong>Spustit počítač</strong>.",
+      "Počítač připojený tímto způsobem funguje jen tehdy, když běží Nessie Desktop. Když aplikaci znovu otevřete, připojí se sama, pokud jste ji nezastavili. Pokud počítač stále ukazuje jako offline, vaše verze může být starší: otevřete počítač v <strong>Počítače</strong>, zvolte <strong>Spustit nebo zastavit Nessie Computer na tomto zařízení</strong> a pak <strong>Spustit počítač</strong>.",
       "Pro počítač, který má být stále dostupný, nebo pro povolení programů a dalších složek nainstalujte <setup>Nessie Computer</setup> a připojte ten."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Udržujte to aktuální",
     "text": [
       "Změny samotného Nessie se do aplikace dostanou stejně jako do prohlížeče: když se načte znovu.",
-      "Aplikace má také vlastní verze. Když najde novější, zeptá se <strong>Aktualizovat Nessie?</strong> Zvolte <strong>Aktualizovat</strong>, <strong>Připomenout zítra</strong> nebo <strong>Přeskočit tuto verzi</strong>. Aktualizace aplikaci restartuje.",
-      "Nejnovější verzi můžete také stáhnout na <download>stránce ke stažení</download> a nainstalovat ji přes stávající. Aplikace nainstalovaná ze souboru MSI se sama neaktualizuje."
+      "Aplikace má také vlastní verze a zatím je sama neinstaluje. Stáhněte nejnovější verzi ze <download>stránky ke stažení</download> a nainstalujte ji přes stávající. Připojený počítač zůstane připojen.",
+      "Pokud se objeví okno <strong>Aktualizovat Nessie?</strong>, zvolte <strong>Aktualizovat</strong>, <strong>Připomenout zítra</strong> nebo <strong>Přeskočit tuto verzi</strong>. Aktualizace aplikaci restartuje."
     ]
   },
   "deploy": {

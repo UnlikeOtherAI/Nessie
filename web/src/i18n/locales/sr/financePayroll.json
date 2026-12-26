@@ -91,7 +91,7 @@
     ]
   },
   "payRuns": {
-    "title": "Обрачун зарада",
+    "title": "Obračun zarada",
     "steps": [
       "U <strong>Obračun zarada</strong> izaberite <strong>Pokreni obračun zarada</strong> i izaberite poslodavca. Proverite predložene nedeljne ili mesečne datume, po potrebi prilagodite period i <strong>Dan isplate</strong>, i izaberite valutu. Za britanski obračun proverite i <strong>Datum isplate za britanski porez</strong>, koji se koristi za PAYE.",
       "Otvorite svaku osobu i unesite njenu zaradu. Izaberite <strong>Unesi iznose ručno</strong> i navedite odakle su brojke, koristite <strong>Izračunaj zaradu</strong> tamo gde Nessie može da izračuna, ili uvezite iznose iz fajla. Da koristite redovnu stavku, izaberite <strong>Dodaj redovnu stavku zarade</strong> i unesite njen iznos.",

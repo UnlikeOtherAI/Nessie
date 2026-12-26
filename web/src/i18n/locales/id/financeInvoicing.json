@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Apa yang dicakup aturan negara",
     "text": [
-      "Negara penerbit mengikuti entitas bisnis. Nessie memiliki aturan penagihan untuk 27 negara Uni Eropa dan Inggris Raya. Tanggal penerbitan dan tanggal penyerahan dokumen harus jatuh pada 2026 atau 2027, atau pada 2026 jika Anda memakai salah satu dari dua set aturan Inggris atau Ceko yang lebih lama dan ditandai 2026. Ketika Anda memilih negara, kartu di <strong>Pajak dan aturan</strong> menampilkan mata uangnya, tarif PPN standar dan tarif yang diringankan, format nomor PPN, register perusahaan, berapa lama catatan harus disimpan, dan posisinya terkait faktur elektronik 2026."
+      "Negara penerbit mengikuti entitas bisnis. Nessie memiliki aturan faktur untuk 27 negara Uni Eropa dan Inggris. Setiap pilihan di bawah <strong>Aturan dokumen</strong> menampilkan tanggal yang dicakupnya. Tanggal terbit dan tanggal penyerahan faktur harus berada dalam rentang tersebut: 2026 dan 2027 untuk aturan UE dan Inggris, dan hanya 2026 untuk dua kumpulan aturan Inggris dan Ceko yang lebih lama. Ketika Anda memilih sebuah negara, kartu di <strong>Pajak dan aturan</strong> menampilkan mata uangnya, tarif PPN standar dan tarif berkurang, format nomor PPN, daftar perusahaan, berapa lama catatan harus disimpan, dan apakah faktur elektronik wajib.",
+      "Jika bisnis Anda masih memakai kumpulan aturan Inggris atau Ceko yang lebih lama, ubahlah sebelum Anda membuat faktur untuk 2027. Admin Keuangan membuka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Penerbit dan penomoran</strong> › <strong>Pajak dan aturan</strong>, memilih aturan yang lebih baru di bawah <strong>Aturan dokumen</strong>, lalu memilih <strong>Simpan detail penerbit</strong>. Siapkan dulu nota kredit untuk faktur yang diterbitkan di bawah aturan lama. Nota kredit memerlukan aturan dari faktur asalnya, dan aturan tersebut tidak mencakup nota kredit yang bertanggal setelah 31 Desember 2026."
     ],
     "items": [
-      "Aturan ini mencakup faktur tarif standar, tarif yang diringankan, tarif nol, dan yang dibebaskan, faktur dari usaha yang tidak terdaftar PPN, reverse charge antar usaha di UE, ekspor di luar cakupan PPN, serta konversi PPN lokal pada faktur dalam mata uang asing.",
+      "Aturan UE dan Inggris mencakup faktur tarif standar, tarif berkurang dan tarif nol, faktur dari bisnis yang tidak terdaftar PPN, reverse charge antarbisnis UE, ekspor di luar cakupan PPN, serta konversi PPN lokal pada faktur dalam mata uang asing. Aturan Inggris dan Ceko yang lebih lama hanya mencakup faktur domestik dengan tarif standar atau dari bisnis yang tidak terdaftar PPN. Penyerahan yang dibebaskan tidak tercakup.",
       "Opsi yang ditandai <strong>(tidak didukung)</strong>, seperti akuntansi kas, tarif tetap, skema margin, grup PPN, self billing, dan Irlandia Utara, tidak dapat dipakai untuk menerbitkan dokumen.",
       "Inggris Raya: PPN tarif standar juga memerlukan kebijakan titik pajak yang bertanggal beserta buktinya. Halaman ini menunjukkan apakah kebijakan itu tercatat dan tidak dapat menambahkannya. Tanpa kebijakan itu, Anda tidak dapat menerbitkan faktur tarif standar Inggris.",
       "Republik Ceko: pihak yang bertanggung jawab atas transaksi dan atas pencatatan akuntansi masing-masing mencatat pernyataan sebelum dokumen dapat diterbitkan.",
-      "Jika suatu negara mewajibkan faktur elektronik terstruktur, kartu akan menyatakannya. Periksa ini sebelum Anda mengandalkan PDF di negara tersebut."
+      "Jika sebuah negara mewajibkan faktur elektronik terstruktur, kartu akan menyebutkannya dan Nessie tidak dapat menyiapkan faktur itu sebagai PDF. Untuk faktur domestik dari bisnis terdaftar PPN, Nessie menerapkan ini untuk Jerman dan Slovakia mulai 1 Januari 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Buka nota kredit yang sudah terbit dari <strong>Keuangan</strong> › <strong>Nota kredit</strong>. Pilih <strong>Alokasikan ke faktur</strong> untuk memakai kredit, atau <strong>Catat pengembalian dana yang sudah diamati</strong> untuk uang yang sudah Anda kembalikan."
     ],
     "after": [
-      "Menerbitkan nota kredit, menerapkannya, dan mengembalikan uang adalah langkah yang terpisah. Kredit yang belum dialokasikan tidak membayar faktur, dan catatan pengembalian dana tidak mengirim uang apa pun."
+      "Jika Nessie menolak tanggal nota kredit, baca bagian aturan negara di atas. Menerbitkan nota kredit, menerapkannya, dan mengembalikan uang adalah langkah yang terpisah. Kredit yang belum dialokasikan tidak melunasi faktur, dan catatan pengembalian dana tidak mengirim uang apa pun."
     ]
   },
   "payments": {

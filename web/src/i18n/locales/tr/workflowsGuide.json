@@ -53,7 +53,7 @@
       },
       {
         "term": "Ajan adımı",
-        "meaning": "Bir ajan bir işi yapar. Ajanı ve <strong>Kanal</strong>'ı seçin, <strong>Talimat</strong> yazın ve isterseniz işin kısa adı olan <strong>Konu (isteğe bağlı)</strong> girin. Konu yeni bir ileti dizisi başlatmaz: ajan kanalda yanıt verir."
+        "meaning": "Bir ajan bir iş yapar. Ajanı ve <strong>Kanal</strong>’ı seçin, <strong>Talimat</strong>’ı yazın ve isterseniz kısa bir iş adı olan <strong>Görev adı (isteğe bağlı)</strong>’nı girin. Ad yeni bir konu başlatmaz: ajan kanalda yanıt verir."
       },
       {
         "term": "Web Search ve Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Bir ajan çalıştırmadan sabit bir ileti gönderir. Henüz kendi alanları yok: <strong>Gelişmiş JSON</strong> altına <code>body</code> ve <code>channelId</code> ekleyin. Kanalın kimliği, adresinin son kısmıdır."
+        "meaning": "Bir ajan çalıştırmadan sabit bir ileti gönderir. <strong>Kanal</strong>’ı seçin ve <strong>Mesaj</strong>’ı yazın. Başlattığınız bir çalıştırma sizin adınıza gönderilir, bu yüzden o kanalın üyesi olmanız gerekir."
       },
       {
         "term": "Transform",

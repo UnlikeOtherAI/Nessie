@@ -9,7 +9,7 @@
     "items": [
       "<strong>Vlastník</strong> nebo <strong>Správce</strong> organizace spravuje organizaci a její týmy. Oba mají stejná oprávnění ke správě. Předat vlastnictví může jen vlastník.",
       "Vlastník nebo správce jednoho týmu spravuje lidi v tom týmu: jeho členy, hosty a dohlížené členy. Viz <people>Lidé a přihlašování</people>.",
-      "<strong>Správce fakturace</strong> vidí společný zůstatek kreditů organizace a může provádět platby. Viz <billing>Fakturace</billing>."
+      "Tam, kde Nessie píše <strong>Správce fakturace</strong>, míní vlastníka nebo správce organizace. Jen oni vidí sdílený kreditní zůstatek a provádějí platby. Viz <billing>Fakturace</billing>."
     ]
   },
   "where": {

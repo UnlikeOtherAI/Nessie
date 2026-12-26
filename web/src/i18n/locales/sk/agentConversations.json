@@ -12,7 +12,7 @@
       "V ponuke správy skopírujte odkaz, ktorý ju otvorí v správnom tíme a konverzácii, alebo si ju označte ako neprečítanú.",
       "Otvorte <strong>Doručenú poštu</strong> navrchu v <strong>Kanáloch</strong> a uvidíte neprečítané správy po projektoch a v častiach <strong>Priame</strong> a <strong>Zdieľané</strong>. Ťuknutím správu otvoríte v konverzácii. Do počtu neprečítaných sa rátajú len kanály, ktorých ste členom. Po každom pripojení ku kanálu sa počet začína od nuly.",
       "V časti <strong>Kanály</strong> zobrazuje každá zbalená sekcia celkový počet neprečítaných položiek, ktoré obsahuje.",
-      "V mobilných aplikáciách otvorte <strong>Kanály</strong> a ťuknite na plávajúce <strong>+</strong> nad spodnými kartami. Vyberte <strong>Správa</strong> alebo <strong>Kanál</strong>. <strong>Projekt</strong>, <strong>Agent</strong> a <strong>Tiket</strong> sa zobrazia, ak ich môžete vytvárať.",
+      "V aplikáciách pre telefón otvorte <strong>Kanály</strong> a ťuknite na plávajúce tlačidlo <strong>+</strong> nad spodnou lištou. Vyberte <strong>Správa</strong> alebo <strong>Kanál</strong>. <strong>Projekt</strong>, <strong>Web</strong>, <strong>Agent</strong> a <strong>Tiket</strong> sa zobrazia, ak ich smiete vytvárať.",
       "V mobilnej aplikácii ťuknite na <strong>Viac</strong> v dolnej navigačnej lište. Tlačidlo plus zostane skryté, kým je ponuka otvorená.",
       "<strong>Osobný asistent</strong> v ľavom menu je konverzácia s vaším vlastným asistentom. Požiadajte asistenta, aby niekoho vyhľadal v aktuálnom zozname členov tímu.",
       "Každý agent, s ktorým hovoríte, má konverzácie pod svojím menom v menu. <strong>Nová konverzácia</strong> začne ďalšiu.",
@@ -20,7 +20,7 @@
       "Na stránke agenta: <strong>Otvoriť konverzáciu</strong>.",
       "V kanáli napíšte <strong>@</strong> a meno agenta.",
       "Ak chcete agentovi zavolať, otvorte jeho konverzáciu vo vybranom tíme a stlačte tlačidlo hovoru. Na uloženie prepisu potrebujete oprávnenie prispievať do tejto konverzácie.",
-      "V obľúbených nájdete ľudí, agentov a miestnosti, ku ktorým máte prístup vo vybranom tíme.",
+      "<strong>S hviezdičkou</strong> zobrazuje ľudí, agentov a miestnosti, ku ktorým máte prístup vo vybranom tíme.",
       "V zozname kanálov otvorte ponuku vedľa názvu projektu a vyberte nastavenia projektu."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Otvorte verejný kanál a vyberte možnosť pripojiť sa. Súkromný kanál nájdite vo vyhľadávaní a požiadajte o prístup. Prístup môže udeliť ktorýkoľvek člen kanála. V konverzácii ostane záznam o tom, kto požiadal o prístup a kto ho udelil.",
+    "access": "Otvorte verejný kanál a vyberte Pridať sa. Pre chránený kanál ho nájdite pomocou Hľadať a vyberte Požiadať o prístup. Prístup môže udeliť ktorýkoľvek člen kanála. Konverzácia zaznamenáva, kto žiadal a kto prístup udelil.",
     "title": "Agenti v kanáli",
     "items": [
       "Ak kanál vyzerá prázdny, otvorte v ňom <strong>Neprečítané správy</strong> a nájdete konverzácie s neprečítanými správami.",
@@ -98,7 +98,7 @@
       "E-mail, ktorý tam napíše, sa odošle, až keď ho niekto schváli.",
       "Prehliadač tímu odtiaľ nepoužíva.",
       "Jednorazová pripomienka, ktorú tam nastaví, sa vráti do tej konverzácie. Plán, ktorý sa opakuje, dostane vlastnú konverzáciu v sekcii <strong>Prebiehajúce</strong>.",
-      "V súkromnom kanáli alebo skupinovej konverzácii agent pracuje rovnako pre každého, kto ho požiada: používa to, čo si ten človek môže prečítať, vrátane toho, čo tam napísali ostatní. Výnimkou je výskum: začne len z toho, čo napísal sám ten, kto žiada."
+      "V chránenom kanáli alebo skupinovej konverzácii agent pracuje rovnako pre každého, kto ho požiada: používa to, čo daná osoba môže čítať, vrátane toho, čo tam napísali iní. Výskum je výnimka: začína iba od toho, čo napísala sama osoba, ktorá ho žiada."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Niektoré karty ponúkajú viac odpovedí. Návrh Dizajnéra agentov má napríklad <strong>Prijať</strong>, <strong>Upraviť</strong> a <strong>Odmietnuť</strong>.",
       "Ak ste osoba, ktorá musí schváliť, ale nevidíte túto konverzáciu, karta príde aj do vašej konverzácie s Osobným asistentom.",
       "Pri e-maile z vášho vlastného Gmailu <strong>Schváliť a už nepýtať</strong> alebo <strong>Prestať sa pýtať pred odoslaním e-mailu</strong> (<strong>na dnes</strong>, <strong>na 30 dní</strong> alebo <strong>dokým to nevypnem</strong>) uloží pravidlo. Môžete ho zrušiť v <strong>Pripojených účtoch</strong>. Nikdy sa neuplatňuje na plán ani na automatizáciu.",
-      "V Nessie nie je samostatný zoznam schválení. Sú v konverzácii, z ktorej prišli. Karta pre e-mail z adresy agenta sa po odpovedi zavrie a záznam auditu uchová rozhodnutie. Program, ktorý ste pripojili, môže vypísať a rozhodnúť čakajúce schválenia, ak ste to povolili; pozrite si <connect>Pripojte aplikáciu</connect>.",
+      "V Nessie nie je samostatný zoznam schválení. Sú v konverzácii, odkiaľ pochádzajú. Keď odpoviete, karta zostane a ukazuje, o čom sa rozhodlo. Na webe karta e-mailu uvádza aj to, kto a kedy rozhodol. Auditný záznam uchováva aj rozhodnutie. Program, ktorý ste pripojili, môže vypísať a rozhodnúť schválenia čakajúce na vás, ak ste to povolili; pozrite <connect>Pripojiť aplikáciu</connect>.",
       "Na kartu schválenia alebo povolenia odpoviete ovládacími prvkami priamo na karte. Ak vás karta žiada o prihlásenie k poskytovateľovi, urobte to z karty.",
       "Stránku alebo zoznam úloh môžete z karty na schválenie zverejnenia otvoriť aj po rozhodnutí."
     ],

@@ -104,7 +104,7 @@
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Izmeni</strong> menja njegova podešavanja. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dostigne zadato vreme završetka, poslednji zakazani zadatak i dalje može da se izvrši.",
       "Raspored postavljen da se izvrši jednom prelazi pod <strong>Završeno</strong> kada prođe njegovo vreme: jedan red sa vremenom izvršavanja i ishodom. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Izmeni</strong> na njegovoj stranici i zadajte novo vreme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta, aktivni okidači su uvek svi prikazani, iznad završenih. Lista završenih je podeljena na stranice; menjate ih na dnu. Pod <strong>Automatizacije</strong>, filter <strong>Završeno</strong> prikazuje završene okidače kojima imate pristup.",
-      "Брисање окидача за задатке чува историју рада. <strong>Pauzirajte</strong> ostale okidače koji imaju istoriju isporuka. После наставка отворите већ додељени задатак и изаберите „<strong>Покрени сада</strong>“ поред окидача. Доделе током паузе не покрећу рад аутоматски.",
+      "Brisanje okidača za zadatak zaustavlja automatizaciju i čuva istoriju rada na zadatku. Za ostale okidače sa istorijom isporuke koristite <strong>Pauziraj</strong>. Posle nastavka okidača za zadatak otvorite zadatak koji je već dodeljen i izaberite <strong>Pokreni sada</strong> pored tog okidača da biste pokrenuli rad. Dodele napravljene dok je okidač bio pauziran ne pokreću rad same od sebe.",
       "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da uradite. <strong>Ponovo autorizuj</strong> ga pokreće ponovo, kada otklonite uzrok."
     ]
   },
@@ -114,10 +114,10 @@
       "Otvorite okidač prema nazivu. Za raspored ili interval proverite <strong>Sledeće pokretanje</strong>. Okidač može biti <strong>Uključen</strong> i kada njegovo posljednje pokretanje nije uspjelo, zato proverite i najnoviji ishod.",
       "U odeljku <strong>Nedavne isporuke</strong> pronađite vreme i izvor pokušaja. <strong>Isporučeno</strong> znači da je pokretanje započelo. Provjerite njegov status i odredišni razgovor za rezultat. <strong>Neuspjelo</strong> znači da se pokretanje nije moglo započeti. <strong>Preskočeno</strong> može značiti da nije bilo ničega za učiniti ili da je prethodno pokretanje još trajalo. Pročitajte razlog uz rezultat ako je prikazan.",
       "Za stariji pokušaj koristite <strong>Sledeću stranicu</strong> ili promijenite <strong>Stavke po stranici</strong>. Ako okidač zahtijeva pažnju, slijedite uputstva na njegovoj stranici prije ponovog pokušaja.",
-      "Отворите запис тока размишљања у разговору да видите који је окидач покренуо извршавање, ако му имате приступ."
+      "Otvorite dnevnik razmišljanja u razgovoru da vidite koji je okidač pokrenuo rad, ako imate pristup."
     ]
   },
-  "connectedSourceDoorways": "Ако имате приступ извору, отворите га на картици Окидачи агента или у одељку Покренуо у приказу извршавања.",
+  "connectedSourceDoorways": "Ako imate pristup povezanom izvoru, otvorite ga iz kartice Okidači agenta ili iz stavke Pokrenuo na radu.",
   "oneTimeStarts": {
     "title": "Jednokratna pokretanja",
     "text": "Pokretanje obaveze ili instaliranog toka rada beleži jednokratnu isporuku u Administracija → Automatizacije. Potvrdu pokretanja u tom timu vidi samo osoba koja ga je pokrenula. Otvorite ručni okidač da je vidite. Rezultat i poslove koje je pokrenulo pogledajte u prvobitnom izvršenju. Obična poruka u razgovoru ne zahteva okidač."
@@ -185,8 +185,8 @@
     ]
   },
   "failurePause": {
-    "title": "Пауза после грешака",
-    "text": "Заказани окидач паузира се после три узастопна неуспеха. Погледајте грешку у Окидачима и наставите после исправке."
+    "title": "Pauza posle grešaka",
+    "text": "Zakazani okidač se pauzira posle tri uzastopne greške. Otvorite okidač iz njegovog upozorenja, pročitajte grešku i izaberite Nastavi kada je ispravite. Uspešan rad ili Nastavi briše brojač."
   },
   "events": {
     "title": "Izaberite događaj",

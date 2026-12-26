@@ -127,7 +127,7 @@
       "Öppna <strong>Admin</strong> › <strong>Clients</strong> och e-postkanalen eller telefonnumret meddelandena ska lämna ifrån.",
       "Under <strong>Agenter</strong> trycker du på <strong>Välj en agent</strong> och väljer den. På en e-postkanal väljer du <strong>På begäran</strong>: ”Läser och skriver utkast när den ombeds. Granska e-postmeddelandet och tryck på Skicka själv.” På andra kanaler heter samma roll <strong>Hjälper till när den ombeds</strong>.",
       "Tryck på <strong>Lägg till agent</strong>. Behåll alla agenter som redan svarar på kanalen; den här hjälper bara när den ombeds.",
-      "På agentens flik <strong>Åtkomst</strong>, sök efter <strong>client</strong> bland verktygen och kontrollera att <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> och <strong>Rewrite Client Messages</strong> är påslagna."
+      "Under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> söker du efter <strong>client</strong> bland verktygen och kontrollerar att <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> och <strong>Rewrite Client Messages</strong> är på."
     ],
     "after": [
       "Verktygen och kanalen är två separata steg. Med verktygen på men agenten inte på kanalen har den ingenstans att förbereda meddelanden från.",

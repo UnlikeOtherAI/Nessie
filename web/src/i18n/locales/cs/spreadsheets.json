@@ -40,7 +40,7 @@
         "Zvolte <strong>Otevřít jako spreadsheet</strong>. Nessie soubor přečte a otevře nový spreadsheet ve stejné složce."
       ],
       "after": [
-        "Původní soubor zůstane beze změny tam, kde je. To je něco jiného než import souboru z počítače: ten vytvoří spreadsheet hned. Chcete-li vybrat soubor pro jednu složku, klikněte pravým tlačítkem na prázdné místo ve složce a zvolte <strong>Ze souboru .xlsx, .csv nebo .tsv</strong>.",
+        "Původní soubor zůstane na místě beze změny. Liší se to od importu souboru z počítače: ten vytvoří tabulku hned. Chcete-li zvolit soubor pro jednu složku, klikněte pravým tlačítkem na prázdné místo ve složce a zvolte <strong>Importovat tabulku…</strong>.",
         "Musíte mít právo upravovat složku. U starého souboru .xls je tato volba šedá: uložte ho jako .xlsx a nahrajte tento soubor."
       ]
     },

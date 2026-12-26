@@ -40,7 +40,7 @@
         "Pilih <strong>Buka sebagai spreadsheet</strong>. Nessie membaca berkas dan membuka spreadsheet baru di folder yang sama."
       ],
       "after": [
-        "Berkas asli tetap di tempatnya, tidak berubah. Ini berbeda dengan memasukkan berkas dari komputer Anda: itu langsung membuat spreadsheet. Untuk memilih berkas bagi satu folder, klik kanan bagian kosong di folder lalu pilih <strong>Dari .xlsx, .csv, atau .tsv</strong>.",
+        "Berkas asli tetap di tempatnya, tidak berubah. Ini berbeda dengan mengambil berkas dari komputer Anda: itu langsung membuat spreadsheet. Untuk memilih berkas bagi satu folder, klik kanan bagian kosong folder dan pilih <strong>Impor spreadsheet…</strong>.",
         "Anda harus dapat menyunting folder itu. Berkas .xls lama membuat opsinya abu-abu: simpan sebagai .xlsx dan unggah berkas itu."
       ]
     },

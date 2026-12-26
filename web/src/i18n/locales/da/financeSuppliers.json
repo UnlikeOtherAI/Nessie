@@ -14,7 +14,7 @@
   "before": {
     "title": "Før du begynder",
     "text": [
-      "At tilføje leverandører og registrere regninger kræver rollen <strong>Bogholder</strong>. For at registrere en betaling skal du have en konto i regningens valuta. Se <financeCash>kassebogen</financeCash>. Hvis dit team har mere end én virksomhed, ser du standardvirksomheden."
+      "At tilføje leverandører og registrere regninger kræver rollen <strong>Bogholder</strong>. For at registrere en betaling skal du have en konto i regningens valuta: se <financeCash>kassebogen</financeCash>. Hvis dit team har mere end én virksomhed, ser du leverandørerne for den, du valgte i finansoversigten."
     ]
   },
   "suppliers": {

@@ -100,7 +100,7 @@
   "signIn": {
     "mobileLaunch": "如果需要重新登录，应用会打开登录界面。在顶部选择团队，即可为整个应用切换团队。在一台设备上更改主题或专注模式后，已登录同一账号的其他设备也会随之更新。",
     "heading": "登录",
-    "intro": "在手机或平板上，使用你在浏览器中使用 Nessie Cloud 时所用的同一个 UnlikeOtherAI 账户。",
+    "intro": "iPhone、iPad 和 Android 应用尚未推出：只有获得测试版本的人才能使用。如果你有这些应用，请使用你在浏览器中用于 Nessie Cloud 的同一 UnlikeOtherAI 账户登录。",
     "flow": "该集成采用配置 JWT 流程，而非标准 OIDC：API 在 <code>GET /api/auth/sso/config</code> 提供已签名的 RS256 配置文档，并在 <code>GET /.well-known/jwks.json</code> 提供对应的 JWKS，两者都位于 API 主机上。设置它是一次性的操作流程：生成一个 RSA-2048 密钥对，并设置 <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code> 和 <code>UOA_CONTACT_EMAIL</code>；点击一次按钮，以发起集成请求；等待该请求获批，届时会向联系地址发送一个携带客户端密钥的一次性链接；然后设置 <code>UOA_CLIENT_SECRET</code> 并重新启动 API。每个域名下的 <code>kid</code> 必须唯一。",
     "iphoneDuo": "在 iPhone Duo 上，展开并转动手机，即可横屏或竖屏使用 Nessie。外屏始终保持竖屏。两个显示屏的侧边栏都会显示所有可用的功能入口。",
     "switchHeading": "切换团队",

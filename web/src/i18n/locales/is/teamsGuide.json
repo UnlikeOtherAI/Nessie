@@ -9,7 +9,7 @@
     "items": [
       "<strong>Eigandi</strong> eða <strong>Stjórnandi</strong> stofnunarinnar stýrir stofnuninni og teymum hennar. Báðir hafa sömu stjórnunarheimildir. Aðeins eigandinn getur afhent eignarhaldið.",
       "Eigandi eða stjórnandi eins teymis stýrir fólkinu í því teymi: meðlimum þess, gestum og þeim sem eru undir eftirliti. Sjá <people>Fólk og innskráning</people>.",
-      "<strong>Reikningsstjóri</strong> getur séð sameiginlega inneignarstöðu stofnunarinnar og greitt. Sjá <billing>Reikningar</billing>."
+      "Þar sem Nessie segir <strong>Reikningsstjóri</strong> er átt við eiganda eða stjórnanda stofnunarinnar. Aðeins þau sjá sameiginlega inneignarstöðu og geta greitt. Sjá <billing>Innheimtu</billing>."
     ]
   },
   "where": {

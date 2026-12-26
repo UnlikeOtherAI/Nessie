@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Wählen Sie <strong>Neues Projekt</strong>. Das Fenster für das neue Projekt öffnet sich bei <strong>Wo liegt der Code?</strong>",
-      "Lassen Sie <strong>Anderer Git-Server</strong> ausgewählt. Es funktioniert mit jedem Repository, das Sie mit einer Adresse und einem Token erreichen, auch mit Repositories auf GitHub und GitLab. Bei den Optionen GitHub und GitLab steht, dass kein Konto verbunden ist.",
+      "Wählen Sie, wo das Repository liegt: <strong>GitHub</strong>, <strong>GitLab</strong> oder <strong>Anderer Git-Server</strong>. Alle drei werden gleich gelesen, mit einer Adresse und einem Token.",
       "Geben Sie die <strong>Repository-Adresse</strong> (die Adresse, von der Sie klonen würden), ein <strong>Nur-Lese-Zugriffstoken</strong>, das genau dieses Repository lesen kann, und den <strong>Branch</strong> ein. Wählen Sie <strong>Fortsetzen</strong>.",
       "Setzen Sie den Haken bei der Erklärung, dass Ihre Organisation das Repository besitzt oder die schriftliche Erlaubnis des Eigentümers hat, es zu prüfen. Ihr geprüfter Name und das Datum werden dazu gespeichert. Wählen Sie <strong>Fortsetzen</strong>.",
       "Geben Sie dem Projekt einen Namen im Feld <strong>Projektname</strong>, fügen Sie die <strong>Personen, die es öffnen können</strong> hinzu und wählen Sie <strong>Projekt erstellen</strong>.",
       "Wählen Sie <strong>Projekt öffnen</strong>."
     ],
     "after": [
-      "Beim Anlegen versucht das Projekt auch, seine erste Prüfung zu starten. Steht im Projekt noch <strong>Noch nicht geprüft</strong>, wählen Sie <strong>Prüfung starten</strong>."
+      "Beim Anlegen des Projekts startet auch seine erste Prüfung. Wenn der letzte Schritt sagt, dass die Prüfung nicht gestartet werden konnte, öffnen Sie das Projekt und wählen Sie <strong>Prüfung starten</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Die Befunde lesen",
     "steps": [
       "Öffnen Sie das Projekt und wählen Sie <strong>Befunde</strong>. Jede Zeile hat einen Schweregrad, den Befund, wie sicher sich DeepTest ist, und das Ticket.",
-      "Wählen Sie einen Befund. Die Seite beginnt damit, was falsch ist, dann folgen <strong>Wo</strong>, <strong>Gefunden</strong> und <strong>Verletzte Regel</strong>.",
+      "Wählen Sie einen Befund. Die Seite beginnt mit dem Fehler, danach folgen <strong>Wo</strong>, <strong>Beheben bis</strong>, <strong>Gefunden</strong> und <strong>Verletzte Regel</strong>.",
       "Lesen Sie <strong>Was DeepTest gefunden hat</strong> und den <strong>Nachweis</strong>, also den Code, auf dem der Befund beruht. Dort steht, ob der Code dem geprüften Commit entspricht oder sich nicht mit ihm vergleichen ließ.",
       "Lesen Sie <strong>Warum es wichtig ist</strong> und <strong>Wie es behoben wird</strong>.",
       "Prüfen Sie die <strong>Zweite Meinung</strong>. Befunde unterhalb von Hoch gehen nicht an einen zweiten Prüfer."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritisch",
-        "meaning": "Jede Person kann es jetzt nutzen, um an Daten oder Geld zu gelangen."
+        "meaning": "Jede Person kann sie jetzt nutzen, um an Daten oder Geld zu gelangen. Innerhalb von 48 Stunden beheben."
       },
       {
         "term": "Hoch",
-        "meaning": "Eine ernste Schwäche, die etwas Zugriff oder Können zur Nutzung braucht."
+        "meaning": "Eine ernste Schwachstelle, die etwas Zugang oder Können zur Ausnutzung braucht. Innerhalb von 7 Tagen beheben."
       },
       {
         "term": "Mittel",
-        "meaning": "Begrenzter Schaden oder schwer zu erreichen."
+        "meaning": "Begrenzter Schaden oder schwer zu erreichen. Innerhalb von 30 Tagen beheben."
       },
       {
         "term": "Niedrig",
-        "meaning": "Schwächt einen Schutz, ohne einen Weg hinein zu öffnen."
+        "meaning": "Schwächt einen Schutz, ohne einen Weg hinein zu öffnen. Im nächsten Quartal beheben."
       },
       {
         "term": "Bestätigt",
@@ -110,7 +110,7 @@
       "Später wählen Sie bei demselben Befund <strong>Ticket öffnen</strong>, um dorthin zurückzukehren."
     ],
     "after": [
-      "Die Ticketspalte zeigt <strong>Zu erledigen</strong>, <strong>In Arbeit</strong> oder <strong>Behoben, nicht erneut geprüft</strong>."
+      "Die Ticketspalte zeigt bis dahin <strong>Noch kein Ticket</strong>, danach <strong>Zu erledigen</strong>, <strong>In Bearbeitung</strong> oder <strong>Behoben, nicht erneut geprüft</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Wartet auf Sie",
-        "meaning": "Die Prüfung ist angehalten und braucht etwas von Ihnen, etwa neuen Zugriff auf das Repository."
+        "meaning": "Die Prüfung wurde beendet, bevor sie fertig war, oder jemand hat sie in DeepTest angehalten. Sie läuft nicht von selbst weiter. Wählen Sie Erneut prüfen, um eine neue zu starten."
       },
       {
         "term": "Angehalten",

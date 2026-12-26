@@ -19,7 +19,7 @@
       "需要在你的 Nessie 上设置 Google 登录。如果页面显示 Google 不可用，请询问负责运营的人。",
       "使用你自己的 Google 账户。在 Google Workspace 组织中，你的管理员可能会限制你可以授予的权限。",
       "标记为<strong>Not available yet</strong>的权限尚未在你的 Nessie 上启用。负责运营的人必须先启用，任何人才能授予。Drive、Docs、Sheets 和 Slides 默认未启用。",
-      "只要你授予了权限，你的个人助理即可使用 Google。其他任何智能体还需在其页面的<strong>访问权限</strong>下打开其 Google 工具。"
+      "一旦你授予权限，你的个人助理就可以使用 Google。任何其他智能体同样需要在其页面上的<strong>高级</strong> → <strong>访问权限</strong>下开启其 Google 工具。"
     ]
   },
   "connect": {

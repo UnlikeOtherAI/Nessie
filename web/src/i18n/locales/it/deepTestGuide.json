@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Scegli <strong>Nuovo progetto</strong>. Si apre la finestra del nuovo progetto su <strong>Dove si trova il codice?</strong>",
-      "Lascia selezionato <strong>Un altro server Git</strong>. Funziona con qualsiasi repository che puoi raggiungere con un indirizzo e un token, inclusi i repository su GitHub e GitLab. Le scelte GitHub e GitLab indicano che nessun account è collegato.",
+      "Scegli dove si trova il repository: <strong>GitHub</strong>, <strong>GitLab</strong> o <strong>Un altro server Git</strong>. Tutti e tre si leggono allo stesso modo, con un indirizzo e un token.",
       "Inserisci l’<strong>Indirizzo del repository</strong> (quello da cui cloneresti), un <strong>Token di accesso in sola lettura</strong> che possa leggere quel solo repository, e il <strong>Branch</strong>. Scegli <strong>Continua</strong>.",
       "Spunta la dichiarazione che la tua organizzazione possiede il repository, o ha il permesso scritto del suo proprietario per testarlo. Insieme vengono registrati il tuo nome verificato e la data. Scegli <strong>Continua</strong>.",
       "Dai al progetto un <strong>Nome del progetto</strong>, aggiungi le <strong>Persone che possono aprirlo</strong> e scegli <strong>Crea progetto</strong>.",
       "Scegli <strong>Apri il progetto</strong>."
     ],
     "after": [
-      "Creare il progetto prova anche ad avviare la sua prima revisione. Se il progetto dice ancora <strong>Non ancora revisionato</strong>, scegli <strong>Avvia una revisione</strong>."
+      "Creare il progetto avvia anche la sua prima revisione. Se l’ultimo passo dice che la revisione non è potuta partire, apri il progetto e scegli <strong>Avvia una revisione</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Leggi i rilievi",
     "steps": [
       "Apri il progetto e scegli <strong>Rilievi</strong>. Ogni riga ha una gravità, il rilievo, quanto è sicuro DeepTest e il suo ticket.",
-      "Scegli un rilievo. La pagina inizia con ciò che non va, poi <strong>Dove</strong>, <strong>Trovato</strong> e <strong>Regola violata</strong>.",
+      "Scegli un problema. La pagina inizia con ciò che non va, poi <strong>Dove</strong>, <strong>Correggere entro</strong>, <strong>Trovato</strong> e <strong>Regola violata</strong>.",
       "Leggi <strong>Cosa ha trovato DeepTest</strong> e <strong>Prove</strong>, il codice su cui si basa il rilievo. Indica se il codice corrisponde al commit revisionato o se non è stato possibile confrontarlo con esso.",
       "Leggi <strong>Perché è importante</strong> e <strong>Come correggerlo</strong>.",
       "Controlla il <strong>Secondo parere</strong>. I rilievi sotto Alto non vengono inviati a un secondo revisore."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Critico",
-        "meaning": "Chiunque può usarlo subito per raggiungere dati o denaro."
+        "meaning": "Chiunque può usarla ora per accedere a dati o denaro. Correggere entro 48 ore."
       },
       {
         "term": "Alta",
-        "meaning": "Una debolezza grave che richiede un certo accesso o competenza per essere sfruttata."
+        "meaning": "Un punto debole serio che richiede un certo accesso o competenza per essere sfruttato. Correggere entro 7 giorni."
       },
       {
         "term": "Media",
-        "meaning": "Danno limitato, oppure difficile da raggiungere."
+        "meaning": "Danno limitato, o difficile da raggiungere. Correggere entro 30 giorni."
       },
       {
         "term": "Bassa",
-        "meaning": "Indebolisce una protezione senza aprire una via d’accesso."
+        "meaning": "Indebolisce una protezione senza aprire una via d’accesso. Correggere entro il prossimo trimestre."
       },
       {
         "term": "Confermato",
@@ -110,7 +110,7 @@
       "Più tardi, scegli <strong>Apri ticket</strong> sullo stesso rilievo per tornarci."
     ],
     "after": [
-      "La colonna dei ticket mostra <strong>Da fare</strong>, <strong>In corso</strong> o <strong>Corretto, non ancora ricontrollato</strong>."
+      "Fino ad allora la colonna dei ticket mostra <strong>Nessun ticket ancora</strong>, poi <strong>Da fare</strong>, <strong>In corso</strong> o <strong>Corretto, non ancora ricontrollato</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Ha bisogno di te",
-        "meaning": "La revisione si è fermata e ha bisogno di qualcosa da te, per esempio un nuovo accesso al repository."
+        "meaning": "La revisione si è fermata prima di finire, oppure qualcuno l’ha messa in pausa in DeepTest. Non riprende da sola. Scegli Rivedi di nuovo per eseguirne una nuova."
       },
       {
         "term": "Fermata",

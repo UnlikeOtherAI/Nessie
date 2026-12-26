@@ -40,7 +40,7 @@
         "Veldu <strong>Opna sem spreadsheet</strong>. Nessie les skrána og opnar nýtt spreadsheet í sömu möppu."
       ],
       "after": [
-        "Upprunalega skráin er áfram þar sem hún er, óbreytt. Þetta er ólíkt því að sækja skrá af tölvunni þinni: það býr til spreadsheet strax. Til að velja skrá fyrir eina möppu, hægrismelltu á autt svæði í möppunni og veldu <strong>Úr .xlsx, .csv eða .tsv</strong>.",
+        "Upprunalega skráin er áfram þar sem hún er, óbreytt. Þetta er ólíkt því að flytja inn skrá úr tölvunni þinni: það býr til spreadsheet strax. Til að velja skrá fyrir eina möppu skaltu hægrismella á autt svæði í möppunni og velja <strong>Flytja inn spreadsheet…</strong>.",
         "Þú þarft að geta breytt möppunni. Gömul .xls-skrá hefur valkostinn grána: vistaðu hana sem .xlsx og hladdu henni upp."
       ]
     },

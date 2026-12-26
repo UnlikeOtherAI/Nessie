@@ -44,7 +44,7 @@
     "heading": "Amit Ön dönt el a csatlakozáskor",
     "intro": "A böngészőben válassza ki csapatát a szervezet neve és a csapat képe vagy kezdőbetűi alapján. A <strong>Program csatlakoztatása</strong> oldalon ellenőrizd a fiókot, a csapatot és a visszatérési címet. Csak akkor folytasd, ha éppen most indítottad el a kapcsolatot ebben az alkalmazásban.",
     "items": [
-      "<strong>Mit tehet.</strong> Ha az alkalmazás nem kér jóváhagyási engedélyeket, az <strong>Az összes kért engedély</strong> be van jelölve. Vegye ki a jelölést, hogy engedélyenként válasszon egy üres listából kiindulva. Ha az alkalmazás jóváhagyási engedélyeket is kér, ez a jelölőnégyzet nem látszik: minden engedély listázva van, a jóváhagyási engedélyek jelöletlenül, a többi bejelölve. A <strong>Mind bejelölése</strong> és a <strong>Mind törlése</strong> a jóváhagyási engedélyek kivételével minden engedélyt módosít. Egy dokumentum közzététele soha nem engedély: az alkalmazás csak kérhet, és Ön hagyja jóvá mindegyiket.",
+      "<strong>Mit tehet.</strong> Ha az alkalmazás nem kér jóváhagyási engedélyt, az <strong>Az összes kért engedély</strong> be van jelölve. Vegye ki a jelölést, ha egyenként szeretné kiválasztani az engedélyeket, üres listával indulva. Ha az alkalmazás jóváhagyási engedélyeket is kér, ez a jelölőnégyzet nem látszik: minden engedély listázva van, a jóváhagyásiak jelöletlenül, a többiek bejelölve. Az <strong>Mind bejelölése</strong> és a <strong>Mind törlése</strong> a jóváhagyásiak kivételével minden engedélyt megváltoztat. Dokumentum közzététele nem önálló engedély: az alkalmazás kérdez, és a kérés jóváhagyást igényel. Ön adja meg, hacsak nem jelölte be a <strong>Jóváhagyásokról dönt Ön helyett</strong> lehetőséget, amely lehetővé teszi, hogy az alkalmazás maga hagyja jóvá a kéréseket, az övéit is beleértve.",
       "<strong>Mely csapatok.</strong> Ha a kapcsolat választást kínál, kezdd az aktuális csapatoddal, vagy válaszd az <strong>Összes csapatom</strong> lehetőséget. Ez a később csatlakozó csapatokat is tartalmazza. Az alkalmazás egyszerre egy csapatban működik, és minden csapat szabályai érvényesek."
     ],
     "lifetime": "A kapcsolat addig érvényes, amíg Ön vissza nem vonja, vagy amíg az alkalmazás 90 napig nem használja. Az alkalmazás minden használatakor a 90 nap újrakezdődik."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Az Ön által csatlakoztatott dolgok megtekintése és bontása",
-    "body": "Nyisd meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüt, és válaszd ki a programot az engedélyek és a csapatok áttekintéséhez. A hozzáférés megszüntetéséhez válaszd a <strong>Visszavonás</strong> lehetőséget. A szervezet tulajdonosai és adminisztrátorai a szervezeti kapcsolatokat az <strong>Admin › Biztonság › Nessie MCP</strong> menüben kezelhetik."
+    "body": "Nyissa meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> részt, és válassza ki a programot a jogosultságainak és csapatainak áttekintéséhez. Válassza a <strong>Visszavonás</strong> gombot, majd erősítse meg, hogy megszüntesse a hozzáférését. A szervezeti tulajdonosok és adminisztrátorok az <strong>Admin › Biztonság › Nessie MCP</strong> részben kezelhetik a szervezeti kapcsolatokat."
   },
   "trouble": {
     "heading": "Ha valami hibásan működik",

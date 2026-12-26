@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev w aplikacjach na telefon",
-    "intro": "W aplikacjach na telefon otwórz <strong>Więcej</strong> i wybierz <strong>Dev</strong>. Otworzy się jego menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferencje modeli</strong>, a potem zgłoszenia wymagające Twojej uwagi i zgłoszenia w toku). Na dowolnym ekranie możesz pociągnąć w dół, aby otworzyć je ponownie.",
+    "intro": "Aplikacje na iPhone, iPad i Androida jeszcze nie są dostępne: mają je tylko osoby, które dostały wersję testową. W nich otwórz <strong>Więcej</strong> i wybierz <strong>Dev</strong>. Otwiera się menu (<strong>Praca</strong>, <strong>Maszyny</strong>, <strong>Builderella</strong>, <strong>Nieudane CI</strong>, <strong>DeepTest</strong> i <strong>Preferencje modeli</strong>, a potem zgłoszenia, które czekają na ciebie, i zgłoszenia w toku). Na każdym ekranie możesz pociągnąć w dół, aby przeczytać je ponownie.",
     "items": [
       "<strong>Work</strong>: przełączaj się między <strong>In progress</strong> (W toku) a <strong>Done</strong> (Gotowe) i otwórz zgłoszenie.",
       "Zgłoszenie: przeczytaj jego etap, jego sesje programistyczne i <strong>What happened</strong> (Co się stało), a platformę lub maszynę wybierz w <strong>Where it runs</strong> (Gdzie działa). Gdy sesja na ciebie czeka, naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code).",

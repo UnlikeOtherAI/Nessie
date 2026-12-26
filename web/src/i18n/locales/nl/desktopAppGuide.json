@@ -92,7 +92,7 @@
       "Als Nessie <strong>Computer verbonden</strong> zegt, kies je <strong>Doorgaan</strong> en bepaal je wie hem verder mag gebruiken."
     ],
     "after": [
-      "Een computer die zo is verbonden, werkt alleen zolang Nessie Desktop draait. Nadat je de app hebt gesloten en weer geopend, open je de computer in <strong>Computers</strong>, kies je <strong>Nessie Computer op dit apparaat starten of stoppen</strong> en daarna <strong>Computer starten</strong>.",
+      "Een computer die zo is verbonden, werkt alleen zolang Nessie Desktop draait. Als je de app weer opent, verbindt hij zich vanzelf opnieuw, tenzij je hem had gestopt. Als de computer nog steeds offline staat, is je versie misschien ouder: open de computer in <strong>Computers</strong>, kies <strong>Nessie Computer op dit apparaat starten of stoppen</strong> en daarna <strong>Computer starten</strong>.",
       "Voor een computer die altijd beschikbaar moet zijn, of om programma’s en meer mappen toe te staan, installeer je <setup>Nessie Computer</setup> en verbind je die."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Houd het up-to-date",
     "text": [
       "Wijzigingen in Nessie zelf komen in de app op dezelfde manier als in de browser: wanneer de app opnieuw laadt.",
-      "De app heeft ook eigen versies. Wanneer hij een nieuwere vindt, vraagt hij <strong>Nessie bijwerken?</strong> Kies <strong>Nu bijwerken</strong>, <strong>Morgen herinneren</strong> of <strong>Deze versie overslaan</strong>. Bijwerken start de app opnieuw.",
-      "Je kunt de nieuwste versie ook downloaden van de <download>downloadpagina</download> en die installeren over de versie die je hebt. Een app die is geïnstalleerd vanuit het MSI-bestand werkt zichzelf niet bij."
+      "De app heeft ook eigen versies, en die installeert hij nog niet zelf. Download de nieuwste versie via de <download>downloadpagina</download> en installeer die over de versie die je hebt. Een computer die je hebt verbonden, blijft verbonden.",
+      "Als een venster <strong>Nessie bijwerken?</strong> vraagt, kies dan <strong>Nu bijwerken</strong>, <strong>Morgen herinneren</strong> of <strong>Deze versie overslaan</strong>. Bijwerken start de app opnieuw."
     ]
   },
   "deploy": {

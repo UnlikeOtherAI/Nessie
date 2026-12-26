@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Izberite <strong>Nov projekt</strong>. Odpre se okno za nov projekt na <strong>Kje je koda?</strong>",
-      "Pustite izbrano <strong>Drug strežnik Git</strong>. Deluje z vsakim skladiščem, do katerega dosežete z naslovom in žetonom, vključno s skladišči na GitHub in GitLab. Izbiri GitHub in GitLab pove, da nobeden račun ni povezan.",
+      "Izberite, kje je repozitorij: <strong>GitHub</strong>, <strong>GitLab</strong> ali <strong>Drug strežnik Git</strong>. Vse tri se vnesejo enako, z naslovom in žetonom.",
       "Vnesite <strong>Naslov skladišča</strong> (naslov, iz katerega bi ga klonirali), <strong>Žeton za dostop samo za branje</strong>, ki lahko bere samo to skladišče, in <strong>Vejo</strong>. Izberite <strong>Nadaljuj</strong>.",
       "Obkljukajte izjavo, da vaša organizacija je lastnica skladišča ali ima pisno dovoljenje lastnika za testiranje. Skupaj z njo se zabeležita vaše preverjeno ime in datum. Izberite <strong>Nadaljuj</strong>.",
       "Projektu dajte <strong>Ime projekta</strong>, dodajte <strong>Osebe, ki jo lahko odprejo</strong> in izberite <strong>Ustvari projekt</strong>.",
       "Izberite <strong>Odpri projekt</strong>."
     ],
     "after": [
-      "Ob ustvarjanju projekta se poskusi zagnati tudi prvi pregled. Če projekt še vedno pove <strong>Še ni pregledano</strong>, izberite <strong>Začni pregled</strong>."
+      "Z ustvarjanjem projekta se začne tudi prvi pregled. Če zadnji korak pravi, da pregleda ni bilo mogoče začeti, odprite projekt in izberite <strong>Začni pregled</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Preberite ugotovitve",
     "steps": [
       "Odprite projekt in izberite <strong>Ugotovitve</strong>. Vsaka vrstica ima resnost, ugotovitev, kako prepričan je DeepTest in njeno nalogo.",
-      "Izberite ugotovitev. Stran se začne s tem, kaj ni v redu, nato <strong>Kje</strong>, <strong>Najdeno</strong> in <strong>Prekršeno pravilo</strong>.",
+      "Izberite ugotovitev. Stran najprej pove, kaj je narobe, nato <strong>Kje</strong>, <strong>Popravi do</strong>, <strong>Najdeno</strong> in <strong>Kršeno pravilo</strong>.",
       "Preberite <strong>Kaj je DeepTest našel</strong> in <strong>Dokazi</strong>, kodo, na kateri temelji ugotovitev. Pove, ali se koda ujema s pregledano revizijo ali je ni bilo mogoče primerjati z njo.",
       "Preberite <strong>Zakaj je pomembno</strong> in <strong>Kako odpraviti</strong>.",
       "Preverite <strong>Drugo mnenje</strong>. Ugotovitve pod stopnjo Visoka drugemu pregledovalcu ne pošljemo."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Kritično",
-        "meaning": "Kdorkoli jo lahko zdaj uporabi za dostop do podatkov ali denarja."
+        "meaning": "Kdorkoli lahko zdaj s tem doseže podatke ali denar. Popravite v 48 urah."
       },
       {
         "term": "Visoka",
-        "meaning": "Resna šibkost, ki zahteva določen dostop ali znanje za uporabo."
+        "meaning": "Resna pomanjkljivost, ki zahteva nekaj dostopa ali znanja za izkoriščanje. Popravite v 7 dneh."
       },
       {
         "term": "Srednja",
-        "meaning": "Omejena škoda ali težko dosegljivo."
+        "meaning": "Omejena škoda ali težko dosegljivo. Popravite v 30 dneh."
       },
       {
         "term": "Nizka",
-        "meaning": "Oslabi zaščito, ne da bi odprl pot noter."
+        "meaning": "Oslabi zaščito, ne da bi odprl pot noter. Popravite v naslednjem četrtletju."
       },
       {
         "term": "Potrjeno",
@@ -110,7 +110,7 @@
       "Pozneje izberite <strong>Odpri nalogo</strong> pri isti ugotovitvi, da se vrnete k njej."
     ],
     "after": [
-      "Stolpec nalog prikazuje <strong>Za narediti</strong>, <strong>V teku</strong> ali <strong>Popravljeno, ni ponovno preverjeno</strong>."
+      "Stolpec za naloge do tedaj prikazuje <strong>Še ni naloge</strong>, potem pa <strong>Za narediti</strong>, <strong>V teku</strong> ali <strong>Popravljeno, ni ponovno preverjeno</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Potrebuje vas",
-        "meaning": "Pregled se je ustavil in potrebuje nekaj od vas, na primer nov dostop do skladišča."
+        "meaning": "Pregled se je ustavil, preden je končal, ali ga je nekdo v DeepTestu zaustavil. Sam se ne nadaljuje. Za nov zagon izberite Pregled znova."
       },
       {
         "term": "Ustavljeno",

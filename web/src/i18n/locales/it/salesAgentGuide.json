@@ -127,7 +127,7 @@
       "Apri <strong>Admin</strong> › <strong>Clienti</strong> e il canale email o il numero di telefono da cui partiranno i messaggi.",
       "In <strong>Agenti</strong>, premi <strong>Scegli un agente</strong> e selezionalo. Su un canale email scegli <strong>Su richiesta</strong>: «Legge e redige quando richiesto. Rivedi l’email e premi Invia tu stesso.» Sugli altri canali lo stesso ruolo si chiama <strong>Aiuta su richiesta</strong>.",
       "Premi <strong>Aggiungi agente</strong>. Mantieni qualsiasi agente che già risponde al canale; questo aiuta solo su richiesta.",
-      "Nella scheda <strong>Accesso</strong> dell’agente, cerca tra gli strumenti <strong>client</strong> e controlla che <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> e <strong>Rewrite Client Messages</strong> siano attivi."
+      "Sotto <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente, cerca tra gli strumenti <strong>client</strong> e verifica che <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> e <strong>Rewrite Client Messages</strong> siano attivi."
     ],
     "after": [
       "Gli strumenti e il canale sono due passaggi separati. Con gli strumenti attivi ma l’agente non nel canale, non ha da dove preparare i messaggi.",

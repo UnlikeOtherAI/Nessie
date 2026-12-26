@@ -77,7 +77,7 @@
       "steps": [
         "Opnaðu Skjöl og veldu <strong>Nýtt</strong> → <strong>Svæði…</strong>, eða ýttu á <strong>+</strong> við hlið <strong>Svæði</strong> í trénu.",
         "Gefðu því <strong>Heiti</strong>.",
-        "Veldu <strong>Sýnileika</strong>. <strong>Fyrirtæki</strong> opnar það fyrir öllum í teyminu, og <strong>Verkefni</strong> fyrir öllum í einu verkefni. <strong>Einkamál</strong>, <strong>Teymi</strong> og <strong>Rás</strong> svæði eru aðeins opin fólkinu og umboðsmönnunum sem þú bætir við.",
+        "Veldu <strong>Sýnileika</strong>. <strong>Fyrirtæki</strong> opnar það fyrir öllum í teyminu og <strong>Verkefni</strong> fyrir öllum í einu verkefni. <strong>Einka</strong> og <strong>Rás</strong> svæði eru aðeins opin þér og fólkinu og umboðsmönnunum sem þú bætir við. <strong>Teymi</strong> svæði opnast líka fyrir umboðsmönnum sem vinna í rásum teymisins.",
         "Merktu við hverja <strong>Umboðsmenn</strong> sem eiga að geta lesið og skrifað í það.",
         "Ýttu á <strong>Búa til svæði</strong>."
       ]
@@ -533,7 +533,7 @@
         "Umboðsmaður getur yfirfarið skjöl verkefnis í hvert skipti sem einhver vistar þau — yfirfarið samning, uppfært samantekt eða sagt rás hvað breyttist."
       ],
       "steps": [
-        "Í Skjölum verkefnis, eða í svæði sem allir í fyrirtækinu sjá, hægri-smelltu á möppu, skjal eða skrá og veldu <strong>Segðu umboðsmanni þegar þetta breytist…</strong>.",
+        "Í Docs verkefnis, eða í svæði sem allir í teyminu sjá, hægrismelltu á möppu, skjal eða skrá og veldu <strong>Segðu umboðsmanni þegar þetta breytist…</strong>.",
         "Veldu umboðsmanninn og rásina þar sem hann skilar niðurstöðum.",
         "Veldu hvað vekur hann: skjöl, skrár eða hvort tveggja, á <strong>Hverri vistun</strong> eða aðeins við <strong>Birtingu</strong>.",
         "Stilltu <strong>Rólegan glugga</strong>: hversu lengi umboðsmaðurinn bíður eftir fyrstu vistun, svo að hrina breytinga verði ein yfirferð.",

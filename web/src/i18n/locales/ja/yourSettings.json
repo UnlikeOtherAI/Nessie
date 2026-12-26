@@ -197,7 +197,7 @@
       "title": "プロフィール写真を変更する",
       "steps": [
         "<strong>あなたの設定</strong> → <strong>プロフィール</strong>を開きます。",
-        "<strong>プロフィール写真</strong>の下で、<strong>写真をアップロード</strong>または<strong>写真を差し替え</strong>を押し、5MB以下のPNG、JPG、またはWebPファイルを選びます。",
+        "<strong>プロフィール写真</strong>の下で<strong>写真をアップロード</strong>を押し、5 MB以下のPNG、JPG、またはWebPファイルを選びます。",
         "画像をドラッグして位置を調整し、スライダーで拡大または縮小します。<strong>写真を保存</strong>を押します。"
       ],
       "after": [

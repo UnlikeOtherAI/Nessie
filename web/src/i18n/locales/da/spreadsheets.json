@@ -40,7 +40,7 @@
         "Vælg <strong>Åbn som regneark</strong>. Nessie læser filen og åbner et nyt regneark i samme mappe."
       ],
       "after": [
-        "Den oprindelige fil bliver, hvor den er, uændret. Det er noget andet end at hente en fil fra din computer: det laver straks et regneark. For at vælge en fil til én mappe, højreklik på et tomt sted i mappen og vælg <strong>Fra en .xlsx, .csv eller .tsv</strong>.",
+        "Den oprindelige fil bliver, hvor den er, uændret. Det er noget andet end at hente en fil fra din computer: det opretter straks et spreadsheet. For at vælge en fil til én mappe højreklikker du på et tomt sted i mappen og vælger <strong>Importer spreadsheet…</strong>.",
         "Du skal kunne redigere mappen. En gammel .xls-fil har muligheden nedtonet: gem den som .xlsx, og upload den."
       ]
     },

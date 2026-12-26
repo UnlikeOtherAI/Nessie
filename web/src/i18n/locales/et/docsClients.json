@@ -357,7 +357,7 @@
   "phones": {
     "title": "Kasuta Kliente telefoni rakendustes",
     "items": [
-      "iPhone'is, iPadis ja Androidis avaneb Kliendid natiivsete ekraanidena, sealhulgas Dashboard, Postkast, Väljuv kast, kontaktid, ettevõtted, uudiskirjad, kontaktivormid, väljuvad sõnumid, post ja kalender.",
+      "iPhone’i, iPadi ja Androidi rakendused ei ole veel valmis: neid on ainult inimestel, kellele on antud testversioon. Neis avaneb Clients natiivsete ekraanidena, sealhulgas Dashboard, Inbox, Outbox, kontaktid, ettevõtted, uudiskirjad, kontaktivormid, outreach, post ja kalender.",
       "Klientide menüüs puuduta postkasti kõrval olevaid kolme punkti, et avada selle seaded."
     ]
   }

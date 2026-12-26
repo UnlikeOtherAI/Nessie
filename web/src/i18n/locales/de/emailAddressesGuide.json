@@ -9,7 +9,7 @@
     "title": "So finden Sie ihn",
     "items": [
       "<strong>Admin</strong> › <strong>E-Mail-Adressen</strong> zeigt Ihre eigenen verbundenen Konten und, für Inhaber und Admins der Organisation, die gemeinsamen Adressen des ausgewählten Teams. Tippen Sie auf eine Adresse, um ihre Seite zu öffnen.",
-      "Der Tab <strong>E-Mail-Signaturen</strong> auf derselben Seite enthält die Signaturen. Er erscheint für Inhaber und Admins der Organisation und für Personen, die die Team-Signaturen verwalten.",
+      "Der Reiter <strong>E-Mail-Signaturen</strong> auf derselben Seite enthält die Signaturen. Er erscheint für Organisationsinhaber und Admins sowie für Inhaber und Admins des ausgewählten Teams.",
       "Ihre eigenen Signaturangaben und Ihre Auswahl finden Sie unter <strong>Ihre Einstellungen</strong> › <strong>Profil</strong>.",
       "Um von einer Adresse aus Kunden zu antworten, fügen Sie sie zu Kunden hinzu. Siehe <channels>Kundenkanäle</channels>. Um Ihren eigenen Posteingang zu lesen, siehe <inbox>E-Mail-Posteingang</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Mehr als eine Signatur behalten",
     "text": [
-      "Die Liste <strong>E-Mail-Signaturen</strong> oben auf dem Tab enthält den <strong>Unternehmensstandard</strong>, die <strong>Signaturen der Organisation</strong> und die <strong>Team-Signaturen</strong>. Wählen Sie unter der gewünschten Gruppe <strong>Signatur hinzufügen</strong>, geben Sie ihr einen Namen und speichern Sie sie. Wenn Sie eine löschen, erhalten die Personen, die sie verwendet haben, wieder den Unternehmensstandard."
+      "Die Liste <strong>E-Mail-Signaturen</strong> oben im Reiter enthält den <strong>Unternehmensstandard</strong>, die <strong>Signaturen der Organisation</strong> und die <strong>Team-Signaturen</strong>. Wählen Sie unter der gewünschten Gruppe <strong>Signatur hinzufügen</strong>, geben Sie ihr einen Namen und speichern Sie. Wird eine gelöscht, erhalten die Personen, die sie verwendet haben, wieder den Unternehmensstandard. Organisationsinhaber und Admins können Signaturen der Organisation und des Teams hinzufügen. Inhaber und Admins eines Teams können Signaturen für das eigene Team hinzufügen."
     ]
   },
   "mine": {

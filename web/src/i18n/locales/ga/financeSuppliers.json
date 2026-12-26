@@ -14,7 +14,7 @@
   "before": {
     "title": "Sula dtosaíonn tú",
     "text": [
-      "Chun soláthraithe a chur leis agus billí a thaifeadadh, teastaíonn ról <strong>Cuntasóir</strong>. Chun íocaíocht a thaifeadadh, teastaíonn cuntas uait san airgeadra céanna leis an mbille: féach an <financeCash>leabhar airgid</financeCash>. Má tá níos mó ná gnó amháin ag do fhoireann, feiceann tú an gnó réamhshocraithe."
+      "Chun soláthraithe a chur leis agus billí a thaifeadadh, teastaíonn ról <strong>Cuntasóir</strong>. Chun íocaíocht a thaifeadadh, teastaíonn cuntas san airgeadra atá ar an mbille: féach an <financeCash>leabhar airgid</financeCash>. Má tá níos mó ná gnó amháin ag do fhoireann, feiceann tú soláthraithe an cheann a roghnaigh tú ar an bhforbhreathnú Finance."
     ]
   },
   "suppliers": {

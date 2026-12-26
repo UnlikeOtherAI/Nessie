@@ -77,7 +77,7 @@
       "steps": [
         "Avaa Dokumentit ja valitse <strong>Uusi</strong> → <strong>Tila…</strong>, tai paina puussa <strong>Tilat</strong>-kohdan vieressä <strong>+</strong>.",
         "Anna sille <strong>Nimi</strong>.",
-        "Valitse sen <strong>Näkyvyys</strong>. <strong>Organisaatio</strong> avaa tilan kaikille tiimissä, ja <strong>Projekti</strong> kaikille yhdessä projektissa. <strong>Yksityinen</strong>, <strong>Tiimi</strong> ja <strong>Kanava</strong> -tilat ovat avoinna vain niille henkilöille ja agenteille, jotka lisäät.",
+        "Valitse sen <strong>Näkyvyys</strong>. <strong>Organisaatio</strong> avaa tilan kaikille tiimissä, ja <strong>Projekti</strong> kaikille yhdessä projektissa. <strong>Yksityinen</strong> ja <strong>Kanava</strong>-tilat ovat auki vain sinulle sekä henkilöille ja agenteille, jotka lisäät. <strong>Tiimi</strong>-tila aukeaa myös agenteille, jotka työskentelevät tiimin kanavissa.",
         "Rastita ne <strong>Agentit</strong>, joiden pitää voida lukea ja kirjoittaa siihen.",
         "Paina <strong>Luo tila</strong>."
       ]
@@ -533,7 +533,7 @@
         "Agentti voi tarkistaa projektin dokumentit aina, kun joku tallentaa ne — tarkistaen sopimuksen, päivittäen yhteenvedon tai kertoen kanavalle, mikä muuttui."
       ],
       "steps": [
-        "Projektin Docs-kohdassa tai tilassa, jonka kaikki organisaatiossa näkevät, napsauta kansiota, dokumenttia tai tiedostoa hiiren oikealla ja valitse <strong>Kerro agentille, kun tämä muuttuu…</strong>.",
+        "Projektin Docs-osiossa tai tilassa, jonka kaikki tiimissä näkevät, napsauta hiiren kakkospainikkeella kansiota, dokumenttia tai tiedostoa ja valitse <strong>Kerro agentille, kun tämä muuttuu…</strong>.",
         "Valitse agentti ja kanava, johon se raportoi.",
         "Valitse, mikä sen herättää: dokumentit, tiedostot tai molemmat, <strong>Jokaisella tallennuksella</strong> tai vain <strong>Julkaisussa</strong>.",
         "Aseta <strong>Hiljainen ikkuna</strong>: kuinka kauan agentti odottaa ensimmäisen tallennuksen jälkeen, jotta muokkausten sarja muuttuu yhdeksi tarkistukseksi.",

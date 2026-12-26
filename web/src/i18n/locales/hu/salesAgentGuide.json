@@ -127,7 +127,7 @@
       "Nyissa meg az <strong>Admin</strong> › <strong>Clients</strong> menüt, és azt az e-mail-csatornát vagy telefonszámot, ahonnan az üzenetek kimennek.",
       "Az <strong>Ügynökök</strong> alatt nyomja meg az <strong>Ügynök kiválasztása</strong> gombot, és válassza ki. E-mail-csatornánál válassza a <strong>Kérésre</strong> lehetőséget: „Kérésre olvas és piszkozatot készít. Nézze át az e-mailt, és nyomja meg Ön a Küldés gombot.” Más csatornákon ugyanezt a szerepet <strong>Kérésre segít</strong> néven hívják.",
       "Nyomja meg az <strong>Ügynök hozzáadása</strong> gombot. Tartsa meg azt az ügynököt, amely már válaszol a csatornán; ez csak kérésre segít.",
-      "Az ügynök <strong>Hozzáférés</strong> lapján keressen az eszközök között a <strong>client</strong> szóra, és ellenőrizze, hogy a <strong>Prepare Client Messages</strong>, a <strong>Read The Outbox</strong> és a <strong>Rewrite Client Messages</strong> be van kapcsolva."
+      "Az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> részében az eszközök között keressen rá a <strong>client</strong> szóra, és ellenőrizze, hogy az <strong>Ügyfél-üzenetek előkészítése</strong>, a <strong>Kimenő olvasása</strong> és az <strong>Ügyfél-üzenetek átírása</strong> be legyen kapcsolva."
     ],
     "after": [
       "Az eszközök és a csatorna két külön lépés. Ha az eszközök be vannak kapcsolva, de az ügynök nincs a csatornán, nincs hol előkészítenie az üzeneteket.",

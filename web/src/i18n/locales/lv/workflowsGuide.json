@@ -53,7 +53,7 @@
       },
       {
         "term": "Aģenta solis",
-        "meaning": "Aģents veic kādu darba daļu. Izvēlieties aģentu un <strong>Kanālu</strong>, uzrakstiet <strong>Norādījumu</strong> un, ja vēlaties, <strong>Tēmu (pēc izvēles)</strong>, īsu darba nosaukumu. Tēma neuzsāk jaunu pavedienu: aģents atbild kanālā."
+        "meaning": "Aģents veic kādu darbu. Izvēlieties aģentu un <strong>Kanālu</strong>, uzrakstiet <strong>Norādījumu</strong> un, ja vēlaties, <strong>Uzdevuma nosaukums (neobligāts)</strong> — īsu darba nosaukumu. Nosaukums neuzsāk jaunu pavedienu: aģents atbild kanālā."
       },
       {
         "term": "Tīmekļa meklēšana un tīmekļa iegūšana",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Ziņas sūtīšana",
-        "meaning": "Publicē fiksētu ziņu bez aģenta palaišanas. Tai pašai nav savu lauku: pievienojiet <code>body</code> un <code>channelId</code> sadaļā <strong>Papildu JSON</strong>. Kanāla identifikators ir tā adreses pēdējā daļa."
+        "meaning": "Ievieto fiksētu ziņojumu, neizpildot aģentu. Izvēlieties <strong>Kanālu</strong> un uzrakstiet <strong>Ziņojumu</strong>. Palaists darbs ievieto ziņu jūsu vārdā, tāpēc jums jābūt šī kanāla dalībniekam."
       },
       {
         "term": "Pārveidošana",

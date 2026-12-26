@@ -92,7 +92,7 @@
       "Ko Nessie pokaže <strong>Računalnik povezan</strong>, izberite <strong>Nadaljuj</strong> in odločite, kdo drug ga lahko uporablja."
     ],
     "after": [
-      "Računalnik, povezan na ta način, deluje samo, dokler teče Nessie Desktop. Ko aplikacijo zaprete in znova odprete, odprite računalnik v <strong>Računalniki</strong>, izberite <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>, nato <strong>Zaženi računalnik</strong>.",
+      "Računalnik, povezan na ta način, deluje samo, dokler teče Nessie Desktop. Ko znova odprete aplikacijo, se sama znova poveže, razen če ste jo ustavili. Če računalnik še vedno kaže kot nedosegljiv, je vaša različica morda starejša: odprite računalnik v <strong>Računalniki</strong>, izberite <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>, nato <strong>Zaženi računalnik</strong>.",
       "Za računalnik, ki naj ostane na voljo, ali za dovoljenje programov in dodatnih map namestite <setup>Nessie Computer</setup> in tega povežite namesto tega."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Ohranjajte jo posodobljeno",
     "text": [
       "Spremembe v samem Nessieju pridejo do aplikacije na enak način kot do brskalnika: ko se stran znova naloži.",
-      "Aplikacija ima tudi lastne različice. Ko najde novejšo, vpraša <strong>Posodobim Nessie?</strong> Izberite <strong>Posodobi zdaj</strong>, <strong>Opomni me jutri</strong> ali <strong>Preskoči to različico</strong>. Posodobitev aplikacijo znova zažene.",
-      "Najnovejšo različico lahko prenesete tudi na <download>strani za prenos</download> in jo namestite čez obstoječo. Aplikacija, nameščena iz datoteke MSI, se ne posodablja sama."
+      "Aplikacija ima tudi svoje različice in jih še ne namesti sama. Najnovejšo različico prenesite na <download>strani za prenos</download> in jo namestite čez obstoječo. Povezan računalnik ostane povezan.",
+      "Če se prikaže okno <strong>Posodobim Nessie?</strong>, izberite <strong>Posodobi zdaj</strong>, <strong>Opomni me jutri</strong> ali <strong>Preskoči to različico</strong>. Posodobitev znova zažene aplikacijo."
     ]
   },
   "deploy": {

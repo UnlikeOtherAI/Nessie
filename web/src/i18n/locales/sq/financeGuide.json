@@ -82,7 +82,8 @@
     ],
     "after": [
       "Në listë mund të hapni <strong>Cilësimet e faturave</strong>, të hapni kalendarin e pajtueshmërisë së biznesit, të zgjidhni <strong>Vendos si parazgjedhje</strong> ose <strong>Arkivo</strong>. Nuk ka mënyrë për të redaktuar një biznes të ruajtur në këtë ekran. Biznesi i parë që shtoni merr përsipër regjistrat e mbajtura më parë.",
-      "<strong>Llogaritë</strong>, <strong>Transaksionet</strong>, <strong>Dëftesat</strong>, furnitorët dhe rakordimi bankar tregojnë librat e biznesit parazgjedhje. Zgjedhja e një biznesi tjetër në përmbledhje ndryshon cilësimet e faturave dhe pamjet e faturave dhe të pajtueshmërisë, jo librin e arkës. <strong>Vendos si parazgjedhje</strong> ndryshon cilin libër arke e sheh i tërë ekipi."
+      "Çdo biznes mban librat e vet. Biznesi që zgjidhni te përmbledhja është ai, llogaritë, transaksionet, faturat e arkëtimit, furnizuesit, deklaratat bankare, raportet dhe libri i madh i të cilit shihni dhe ndryshoni. Kur ekipi ka më shumë se një biznes, këto faqe e emërtojnë në krye. Zgjedhja është vetëm e juaja dhe nuk ndryshon asgjë për personat e tjerë.",
+      "Biznesi parazgjedhur është ai që shihni derisa të zgjidhni një tjetër. Shpenzimet e stafit, paga dhe regjistrimet e përgatitura nga një agjent shkojnë gjithmonë te librat e tij."
     ]
   },
   "phone": {

@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev في تطبيقات الهاتف",
-    "intro": "في تطبيقات الهاتف، افتح <strong>المزيد</strong> واختر <strong>Dev</strong>. يفتح على قائمته (<strong>العمل</strong> و<strong>الأجهزة</strong> و<strong>Builderella</strong> و<strong>فشل CI</strong> و<strong>DeepTest</strong> و<strong>تفضيلات النماذج</strong>، ثم التذاكر التي تحتاج إليك والتذاكر قيد التنفيذ)، ويمكنك سحب الشاشة لأسفل في أي شاشة لعرضها من جديد.",
+    "intro": "تطبيقات iPhone وiPad وAndroid غير متاحة بعد: لا يملكها إلا من حصلوا على نسخة تجريبية. وفيها افتح <strong>المزيد</strong> واختر <strong>Dev</strong>. تفتح القائمة الخاصة بها (<strong>العمل</strong> و<strong>الأجهزة</strong> و<strong>Builderella</strong> و<strong>فشل CI</strong> و<strong>DeepTest</strong> و<strong>تفضيلات النماذج</strong>، ثم التذاكر التي تحتاج إليك والتذاكر قيد التنفيذ)، ويمكنك أن تسحب الشاشة إلى الأسفل في أي شاشة لتقرأها مرة أخرى.",
     "items": [
       "<strong>العمل</strong>: بدّل بين <strong>قيد التنفيذ</strong> و<strong>مكتملة</strong>، وافتح تذكرة.",
       "تذكرة: اقرأ مرحلتها وجلسات البرمجة فيها و<strong>ما حدث</strong>، واختر المنصة أو الجهاز ضمن <strong>مكان التشغيل</strong>. عندما تنتظر جلسة ردّك، اضغط <strong>الرد في T3 Code</strong>.",

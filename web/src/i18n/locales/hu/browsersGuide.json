@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Bejelentkezések és jelszavak",
     "items": [
-      "<strong>Jelentkezzen be egyszer.</strong> Nyissa meg a saját magával folytatott beszélgetését, nyomja meg a <strong>Böngésző</strong> gombot, válassza a <strong>Csapat</strong> lehetőséget, és jelentkezzen be a fiókba a megszokott módon. A Nessie kéri, hogy erősítse meg: a bejelentkezés az egész csapattal megosztott. Ettől kezdve a böngészőhozzáféréssel rendelkező ügynökök abban a fiókban dolgoznak.",
+      "<strong>Jelentkezzen be egyszer.</strong> Nyissa meg a saját beszélgetését önmagával, nyomja meg a <strong>Böngésző</strong> gombot, válassza a <strong>Csapat</strong> lehetőséget, majd jelentkezzen be a fiókba a szokásos módon. A Nessie megkéri, hogy erősítse meg: a bejelentkezés az egész csapattal megosztott. Ettől kezdve a böngészőhozzáféréssel rendelkező ügynökök ebben a fiókban dolgoznak. A saját böngészőjéből végzett bejelentkezések nem másolódnak át.",
       "<strong>A személyes marad személyes.</strong> Saját fiókjaihoz válassza a <strong>Személyes</strong> lehetőséget. Ezeket csak az Ön saját ügynökeivel folytatott privát beszélgetéseiben használják.",
       "<strong>A jelszavak az emberekné maradnak.</strong> Ha egy oldal jelszót vagy kódot kér, az ügynök egy kártyán a beszélgetésben kéri Öntől. Amit beír, az közvetlenül az oldal mezőjébe kerül; az ügynök nem látja, és nem tárolódik a beszélgetésben."
     ]

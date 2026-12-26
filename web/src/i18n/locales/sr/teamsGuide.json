@@ -9,7 +9,7 @@
     "items": [
       "<strong>Vlasnik</strong> ili <strong>Admin</strong> organizacije upravlja organizacijom i njenim timovima. Oba imaju ista prava upravljanja. Samo vlasnik može da preda vlasništvo.",
       "Vlasnik ili administrator jednog tima upravlja ljudima tog tima: njegovim članovima, gostima i članovima pod nadzorom. Pogledajte <people>Ljudi i prijava</people>.",
-      "<strong>Menadžer naplate</strong> vidi zajedničko stanje kredita organizacije i može da vrši uplate. Pogledajte <billing>Naplatu</billing>."
+      "Gde Nessie piše <strong>menadžer naplate</strong>, misli se na vlasnika ili administratora organizacije. Samo oni mogu da vide zajednički kreditni saldo i vrše uplate. Vidi <billing>Naplatu</billing>."
     ]
   },
   "where": {
@@ -140,7 +140,7 @@
     ]
   },
   "ownAddress": {
-    "title": "Сопствена адреса тима",
+    "title": "Koristite sopstvenu adresu tima",
     "text": [
       "Možete da usmerite domen koji posedujete na jedan tim. Kada ga otvore, ljudi odlaze na uobičajenu adresu tima, koja i dalje radi."
     ],

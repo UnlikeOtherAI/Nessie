@@ -127,7 +127,7 @@
       "Öffnen Sie <strong>Admin</strong> › <strong>Clients</strong> und den E-Mail-Kanal oder die Telefonnummer, von der die Nachrichten ausgehen.",
       "Drücken Sie unter <strong>Agenten</strong> auf <strong>Agent auswählen</strong> und wählen Sie ihn. Auf einem E-Mail-Kanal wählen Sie <strong>Auf Anfrage</strong>: „Liest und entwirft, wenn er gefragt wird. Prüfen Sie die E-Mail und drücken Sie selbst auf Senden.“ Auf anderen Kanälen heißt dieselbe Rolle <strong>Hilft auf Anfrage</strong>.",
       "Drücken Sie <strong>Agent hinzufügen</strong>. Behalten Sie jeden Agenten, der diesen Kanal bereits beantwortet; dieser hilft nur auf Anfrage.",
-      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten in den Werkzeugen nach <strong>client</strong> und prüfen Sie, ob <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> und <strong>Rewrite Client Messages</strong> eingeschaltet sind."
+      "Suchen Sie unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten die Werkzeuge nach <strong>client</strong> und prüfen Sie, dass <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> und <strong>Rewrite Client Messages</strong> eingeschaltet sind."
     ],
     "after": [
       "Die Werkzeuge und der Kanal sind zwei getrennte Schritte. Sind die Werkzeuge an, der Agent aber nicht auf dem Kanal, hat er keinen Ort, von dem aus er Nachrichten vorbereiten könnte.",

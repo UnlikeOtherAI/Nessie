@@ -197,7 +197,7 @@
       "title": "更改个人头像照片",
       "steps": [
         "打开<strong>你的设置</strong> → <strong>个人资料</strong>。",
-        "在<strong>个人资料照片</strong>下，点按<strong>上传照片</strong>或<strong>更换照片</strong>，然后选择不超过 5 MB 的 PNG、JPG 或 WebP 文件。",
+        "在<strong>个人资料照片</strong>下，按下<strong>上传照片</strong>，然后选择一个不超过 5 MB 的 PNG、JPG 或 WebP 文件。",
         "拖动图片以移动位置，使用滑块进行缩放。点按<strong>保存照片</strong>。"
       ],
       "after": [

@@ -77,7 +77,7 @@
       "steps": [
         "Atveriet Dokumentus un izvēlieties <strong>Jauns</strong> → <strong>Telpa…</strong>, vai nospiediet <strong>+</strong> blakus <strong>Telpas</strong> kokā.",
         "Dodiet tai <strong>Nosaukumu</strong>.",
-        "Izvēlieties tās <strong>Redzamību</strong>. <strong>Organizācija</strong> to atver visiem komandā, bet <strong>Projekts</strong> — visiem vienā projektā. <strong>Privāta</strong>, <strong>Komanda</strong> un <strong>Kanāls</strong> telpas ir atvērtas tikai personām un aģentiem, ko pievienojat.",
+        "Izvēlieties tās <strong>Redzamību</strong>. <strong>Organizācija</strong> to atver visiem komandā, un <strong>Projekts</strong> — visiem vienā projektā. <strong>Privāta</strong> un <strong>Kanālu</strong> telpa ir atvērta tikai jums un cilvēkiem un aģentiem, kurus pievienojat. <strong>Komandas</strong> telpa atveras arī aģentiem, kas darbojas komandas kanālos.",
         "Atzīmējiet visus <strong>Aģentus</strong>, kam jāvar lasīt un rakstīt tajā.",
         "Nospiediet <strong>Izveidot telpu</strong>."
       ]
@@ -533,7 +533,7 @@
         "Aģents var pārskatīt projekta dokumentus katru reizi, kad kāds tos saglabā — pārbaudīt līgumu, atjaunināt kopsavilkumu vai pastāstīt kanālam, kas mainījās."
       ],
       "steps": [
-        "Projekta Dokumentos vai telpā, ko ikviens organizācijā var redzēt, ar peles labo pogu noklikšķiniet uz mapes, dokumenta vai faila un izvēlieties <strong>Pastāstīt aģentam, kad šis mainās…</strong>.",
+        "Projekta Docs vai telpā, ko redz visa komanda, ar peles labo pogu noklikšķiniet uz mapes, dokumenta vai faila un izvēlieties <strong>Pastāstīt aģentam, kad šis mainās…</strong>.",
         "Izvēlieties aģentu un kanālu, kurā tas ziņo.",
         "Izvēlieties, kas to pamodina: dokumenti, faili vai abi, pie <strong>Katras saglabāšanas</strong> vai tikai pie <strong>Publicēšanas</strong>.",
         "Iestatiet <strong>Klusuma logu</strong>: cik ilgi aģents gaida pēc pirmās saglabāšanas, lai vairāku rediģēšanu sērija kļūtu par vienu pārskatīšanu.",

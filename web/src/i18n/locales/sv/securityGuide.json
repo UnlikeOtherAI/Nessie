@@ -100,7 +100,7 @@
       "Öppna <strong>Säkerhet</strong> → <strong>Nessie MCP</strong>.",
       "Läs <strong>Program inloggade som dig</strong>: varje program, om det är <strong>Aktiv</strong>, <strong>Utgången</strong> eller <strong>Återkallad</strong>, och när det går ut.",
       "Tryck på ett program för att se vad det kan göra, vilka team och brevlådor det når och när det senast användes.",
-      "För att avsluta dess åtkomst, tryck på <strong>Återkalla</strong>."
+      "För att avsluta dess åtkomst trycker du på <strong>Återkalla</strong> och bekräftar."
     ],
     "after": [
       "Åtkomsten gäller till det datum som visas, eller tills den återkallas eller har varit oanvänd i 90 dagar.",

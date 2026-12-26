@@ -72,7 +72,7 @@
       "<strong>Suteikite jam vaidmenį Klientų kanale</strong> — turėdamas vaidmenį kanale, jis skaito tą kanalą, o turėdamas vaidmenį, kuris rengia juodraščius arba atsako, ten atsako klientams. Vaidmenį suteikia kanalo vadovas. Kai eilutėje parašyta, kad vaidmenį reikia atnaujinti, atidarykite kanalą ir atnaujinkite.",
       "<strong>Leiskite jam atlikti tyrimus</strong> — leidžia tirti įmones ir rinkas. Organizacijos savininkas arba administratorius tai leidžia tyrimų paslaugos puslapyje. Kai komandai tyrimai neįjungti, eilutėje parašyta, kad pirmiausia juos reikia įjungti.",
       "<strong>Prijunkite savo komandos klientų įrašus</strong> — komanda pasirenka, kur laikomi jos klientų įrašai. Rodoma, kol pasirinkimas nepadarytas.",
-      "<strong>Leiskite šiam agentui skaityti klientų įrašus</strong> — įjungia įrankį, kuris skaito klientų įrašus. Tai daro organizacijos savininkas arba administratorius; eilutė atidaro jungiklį agento skirtuke Prieiga."
+      "<strong>Leiskite šiam agentui skaityti klientų įrašus</strong> — įjungia įrankį, kuris skaito klientų įrašus. Tai daro organizacijos savininkas ar administratorius; eilutė atveria jungiklį po agento <strong>Išplėstinė</strong> → <strong>Prieiga</strong>."
     ],
     "rowsAfter": "Eilutė, kurios negalite atlikti patys, nurodo, kas gali, ir neturi nuorodos. Kai visos eilutės atliktos, sąrašą pakeičia viena eilutė: <strong>Paruošta.</strong> <strong>Atidarykite jo projekto pokalbį, kad paskirtumėte jam darbo.</strong>",
     "notes": [
@@ -190,7 +190,7 @@
     "items": [
       "<strong>Instrukcijos</strong>, skirtuke <strong>Apie</strong>, yra vieta, kur prasideda kiekvienas vykdymas. Nurodykite, kam agentas skirtas, kaip jis turi dirbti ir kada turi klausti. Jos išsaugomos kaip agento dokumentas <code>AGENTS.md</code>. Per pokalbį sužinotos nuostatos lieka agento atmintyje. Čia galite redaguoti nuolatinius agento nurodymus.",
       "Instrukcijos gali būti tokios ilgos, kokių reikia darbui: agentas visada jas perskaito visas. Kai jos ilgos, <strong>Apie</strong> tai nurodo, nes trumpesnės instrukcijos palieka daugiau vietos pačiam darbui.",
-      "<strong>Daugiau parinkčių</strong> po nurodymais turi <strong>Balsas ir stilius</strong>: skiltyje <strong>Kaip agentas kalba su jumis</strong> pasirinkite stilių, pavyzdžiui, <strong>Trumpai ir tiesiai</strong>, tada redaguokite tekstą. Jo darbo stilius saugomas faile <code>personality.md</code>. Balsas, kuriuo jis kalba skambučiuose, nustatomas skiltyje <strong>Modelis</strong>.",
+      "<strong>Daugiau parinkčių</strong> po instrukcijomis turi <strong>Balsas ir manieros</strong>: skiltyje <strong>Kaip agentas kalba su jumis</strong> pasirinkite stilių, pavyzdžiui <strong>Trumpas ir tiesioginis</strong>, tada redaguokite formuluotę. Jo darbo stilius saugomas <code>personality.md</code>. Balsas, kurį jis naudoja skambučiuose, nustatomas skiltyje <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong>.",
       "<strong>Išplėstinė</strong> → <strong>Dokumentai</strong> yra paties agento dokumentų erdvė. Čia dėkite nuorodinę medžiagą – ją agentas skaito dirbdamas. Dokumentą galima bendrinti siauriau nei patį agentą.",
       "Jei skiltyje <strong>Apie</strong> rodoma <strong>Atkurti būtinas instrukcijas</strong>, kažkas suarchyvavo agentui reikalingą failą. Agentą valdantis asmuo gali pasirinkti <strong>Atkurti būtiną failą</strong>, kad jį atkurtų su išsaugota istorija.",
       "Jei skiltyje <strong>Apie</strong> matote naujesnį juodraštį, pasirinkite <strong>Atverti juodraštį</strong> ir jį peržiūrėkite. Pasirinkite <strong>Naudoti juodraštį v…</strong> arba <strong>Palikti dabartinę versiją</strong> ir patvirtinkite. Abi versijos lieka istorijoje. Norėdami pasirinkti versiją, turite turėti teisę redaguoti agentą ir skaityti visas failo versijas.",
@@ -246,7 +246,7 @@
       "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
       "Skiltyje <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis daugiau mąsto ir tam pačiam darbui kainuoja daugiau. Lygis, kurio negalite pasirinkti, yra pilkas ir nurodo priežastį; žr. <levelAccess>Kas gali pasirinkti lygį</levelAccess>.",
       "Skiltyje <strong>Mąstymas</strong> palikite <strong>Standartinis</strong>, arba pasirinkite <strong>Greitas</strong>, kad atsakymai ateitų greičiau, ar <strong>Gilus</strong>, kad atsakymai būtų atidesni; žr. <thinking>Mąstymas</thinking>.",
-      "Atidarykite <strong>Daugiau parinkčių</strong>, kad nustatytumėte <strong>Darbo kontekstas</strong> ir skambučio <strong>Balsas</strong>. Jei naudojate savo modelį, čia rodomas ir <strong>Mąstymas</strong>, kuris nustato, kiek sunkiai tas modelis mąsto."
+      "Atidarykite <strong>Daugiau parinkčių</strong>, kad nustatytumėte <strong>Darbo kontekstas</strong> ir skambučių <strong>Balsas</strong>. Su vienu iš jūsų pačių modelių rodomas ir <strong>Mąstymo pastangos</strong>, kuris nustato, kiek sunkiai tas modelis mąsto."
     ],
     "notes": [
       "Pasirenkate lygį, o ne modelį pagal pavadinimą. Nessie valdantys žmonės parenka modelį kiekvienam lygiui ir tai, kiek jis turi mąstyti. Kai jie tai pakeičia, jūsų agentas nuo kito vykdymo naudoja naują modelį.",
@@ -270,7 +270,7 @@
         "Nessie valdantys žmonės nusprendžia, ką Standartinis ir Gilus reiškia kiekviename lygyje. Jūsų pasirinkimas išlaiko savo prasmę, kai perkeliate agentą į kitą lygį.",
         "Jei lygis nebesiūlo agento pasirinkimo, agentas naudoja Standartinį, o jo modelio laukas tai nurodo.",
         "Greitas arba Gilus rodomas šalia lygio agento skirtuke <strong>Apie</strong> ir kanalo agento šone, pavyzdžiui, <strong>Aukštas · gilus mąstymas</strong>. Standartinis nieko nepridėda.",
-        "Savo modelyje lygio <strong>Mąstymas</strong> pasirinkimai pakeičiami: <strong>Daugiau parinkčių</strong> rodo <strong>Mąstymas</strong> paslaugos teikėjo skalėje – nuo <strong>Išjungta</strong> iki <strong>Ultra</strong>."
+        "Su vienu iš jūsų pačių modelių lygio <strong>Mąstymas</strong> pasirinkimai pakeičiami: <strong>Daugiau parinkčių</strong> rodo <strong>Mąstymo pastangos</strong> pagal tiekėjo skalę, nuo <strong>Išjungta</strong> iki <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -612,7 +612,7 @@
   "phoneApps": {
     "title": "Agentai telefono programose",
     "text": [
-      "iPhone, iPad ir Android programos turi savo agentų ekranus. Atidarykite <strong>Administravimas</strong> apatinėje juostoje arba skiltyje <strong>Daugiau</strong>, tada <strong>Agentai</strong>."
+      "iPhone, iPad ir Android programos dar nepasirodė: jas turi tik žmonės, kuriems duotas bandomasis leidimas. Jose agentams skirti atskiri ekranai. Atidarykite <strong>Administravimas</strong> apatinėje juostoje arba skiltyje <strong>Daugiau</strong>, tada <strong>Agentai</strong>."
     ],
     "items": [
       "Naudokite žymas <strong>Mano</strong>, <strong>Bendri</strong> ir <strong>Įmontuoti</strong>, o naują agentą pridėkite su <strong>Naujas agentas</strong>. <strong>Agentų parduotuvė</strong> yra skirtukas šalia <strong>Agentai</strong>.",

@@ -44,7 +44,7 @@
     "heading": "Ce decideți când vă conectați",
     "intro": "În browser, alege echipa după numele organizației și după imaginea sau inițialele echipei. Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
     "items": [
-      "<strong>Ce poate face.</strong> Dacă aplicația nu cere permisiuni de aprobare, <strong>Toate permisiunile solicitate</strong> este bifată. Debifați-o ca să alegeți permisiunile una câte una, pornind de la o listă goală. Dacă aplicația cere și permisiuni de aprobare, caseta aceea nu se afișează: fiecare permisiune este listată, cu cele de aprobare debifate și celelalte bifate. <strong>Bifați tot</strong> și <strong>Golește tot</strong> schimbă fiecare permisiune, cu excepția celor de aprobare. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dvs. aprobați fiecare cerere.",
+      "<strong>Ce are voie să facă.</strong> Dacă aplicația nu cere permisiuni de aprobare, <strong>Toate permisiunile solicitate</strong> este bifată. Debifați-o ca să alegeți permisiunile una câte una, pornind de la o listă goală. Dacă aplicația cere și permisiuni de aprobare, această casetă nu apare: fiecare permisiune este listată, cele de aprobare debifate, iar celelalte bifate. <strong>Bifați tot</strong> și <strong>Șterge tot</strong> schimbă fiecare permisiune, cu excepția celor de aprobare. Publicarea unui document nu este o permisiune separată: aplicația întreabă, iar cererea necesită o aprobare. Le acordați dvs., cu excepția cazului în care ați bifat <strong>Decide aprobările în locul dvs.</strong>, ceea ce permite aplicației să aprobe singură cererile, inclusiv pe ale sale.",
       "<strong>Ce echipe.</strong> Pentru conexiunile care oferă o alegere, începeți cu echipa actuală sau selectați <strong>Toate echipele mele</strong>. Aceasta include echipele la care vă alăturați mai târziu. Aplicația funcționează într-o singură echipă la un moment dat și se aplică regulile fiecărei echipe."
     ],
     "lifetime": "O conexiune durează până o revocați sau până când aplicația nu o folosește timp de 90 de zile. De fiecare dată când aplicația o folosește, cele 90 de zile încep din nou."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Vedeți și deconectați ce ați conectat",
-    "body": "Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong> și selectați programul pentru a-și revizui permisiunile și echipele. Selectați <strong>Revoke</strong> pentru a încheia accesul. Proprietarii și administratorii organizațiilor pot gestiona conexiunile organizației în <strong>Admin › Securitate › Nessie MCP</strong>."
+    "body": "Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong> și selectați programul ca să vedeți permisiunile și echipele lui. Selectați <strong>Revocați</strong> și confirmați ca să încheiați accesul lui. Proprietarii și administratorii organizației pot gestiona conexiunile organizației la <strong>Admin › Securitate › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Dacă ceva nu merge",

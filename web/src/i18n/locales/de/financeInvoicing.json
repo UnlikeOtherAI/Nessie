@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Was die Länderregeln abdecken",
     "text": [
-      "Das Ausstellungsland folgt der Geschäftseinheit. Nessie hat Rechnungsregeln für die 27 EU-Länder und das Vereinigte Königreich. Das Ausstellungs- und das Lieferdatum eines Belegs müssen in 2026 oder 2027 liegen, oder in 2026, wenn Sie eines der beiden älteren Regelwerke für das Vereinigte Königreich oder Tschechien nutzen, die mit 2026 markiert sind. Wenn Sie ein Land wählen, zeigt eine Karte unter <strong>Steuern und Regeln</strong> seine Währung, die regulären und ermäßigten Umsatzsteuersätze, das Format der Umsatzsteuer-Nummer, das Handelsregister, wie lange Unterlagen aufbewahrt werden müssen, und seine elektronische Rechnungslage für 2026."
+      "Das Ausstellungsland richtet sich nach der Betriebseinheit. Nessie hat Rechnungsregeln für die 27 EU-Länder und das Vereinigte Königreich. Jede Auswahl unter <strong>Belegregeln</strong> zeigt die Zeiträume, die sie abdeckt. Das Ausstellungs- und das Lieferdatum einer Rechnung müssen beide darin liegen: 2026 und 2027 für die EU- und UK-Regeln, und nur 2026 für die beiden älteren UK- und tschechischen Regelwerke. Wenn Sie ein Land wählen, zeigt eine Karte unter <strong>Steuern und Regeln</strong> Währung, Regelsteuersatz und ermäßigten USt-Satz, Format der USt-Nummer, Handelsregister, wie lange Unterlagen aufbewahrt werden müssen und ob elektronische Rechnungen verlangt sind.",
+      "Nutzt Ihr Betrieb noch ein älteres UK- oder tschechisches Regelwerk, ändern Sie es, bevor Sie für 2027 abrechnen. Ein Finanz-Administrator öffnet <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong> › <strong>Steuern und Regeln</strong>, wählt unter <strong>Belegregeln</strong> das neuere Regelwerk und wählt <strong>Ausstellerdaten speichern</strong>. Erstellen Sie zuerst alle Gutschriften für Rechnungen, die nach den älteren Regeln ausgestellt wurden. Eine Gutschrift braucht die Regeln, nach denen ihre Rechnung ausgestellt wurde, und diese Regeln gelten nicht für eine Gutschrift mit einem Datum nach dem 31. Dezember 2026."
     ],
     "items": [
-      "Die Regeln decken Rechnungen mit regulärem, ermäßigtem, nullsteuerpflichtigem und steuerbefreitem Umsatz ab, Rechnungen von einem Betrieb ohne Umsatzsteuer-Registrierung, das Reverse-Charge-Verfahren zwischen EU-Unternehmen, Ausfuhren außerhalb der Umsatzsteuer sowie die lokale Umrechnung der Umsatzsteuer bei einer Rechnung in Fremdwährung.",
+      "Die EU- und UK-Regeln decken Rechnungen mit Normal-, ermäßigtem und nullprozentigem Steuersatz ab, Rechnungen von einem Betrieb ohne USt-Registrierung, Reverse Charge zwischen EU-Betrieben, Ausfuhren außerhalb des Umsatzsteuerbereichs sowie die lokale USt-Umrechnung bei einer Rechnung in Fremdwährung. Die älteren UK- und tschechischen Regeln decken nur Inlandsrechnungen mit Normalsteuersatz oder von einem Betrieb ohne USt-Registrierung ab. Steuerbefreite Umsätze sind nicht abgedeckt.",
       "Optionen mit der Markierung <strong>(nicht unterstützt)</strong>, etwa Ist-Versteuerung, Pauschalverfahren, Margenbesteuerung, Umsatzsteuergruppen, Gutschriftverfahren und Nordirland, lassen sich nicht zum Ausstellen eines Belegs verwenden.",
       "Vereinigtes Königreich: Umsatzsteuer mit regulärem Satz braucht außerdem eine datierte Steuerzeitpunkt-Regel mit Nachweis. Diese Seite zeigt, ob eine erfasst ist, und kann sie nicht ergänzen. Ohne sie können Sie keine Rechnung mit regulärem Satz für das Vereinigte Königreich ausstellen.",
       "Tschechische Republik: Die für den Geschäftsvorfall und für die Buchung Verantwortlichen geben jeweils eine Erklärung ab, bevor ein Beleg ausgestellt werden kann.",
-      "Wo ein Land strukturierte elektronische Rechnungen verlangt, sagt die Karte das. Prüfen Sie das, bevor Sie dort auf ein PDF vertrauen."
+      "Verlangt ein Land strukturierte elektronische Rechnungen, sagt die Karte das, und Nessie kann die Rechnung nicht als PDF erstellen. Für Inlandsrechnungen von USt-registrierten Betrieben gilt dies für Deutschland und die Slowakei ab dem 1. Januar 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Öffnen Sie die ausgestellte Gutschrift unter <strong>Finanzen</strong> › <strong>Gutschriften</strong>. Wählen Sie <strong>Einer Rechnung zuordnen</strong>, um die Gutschrift zu verwenden, oder <strong>Erfolgte Erstattung erfassen</strong> für Geld, das Sie bereits zurückgezahlt haben."
     ],
     "after": [
-      "Eine Gutschrift ausstellen, sie zuordnen und Geld zurückzahlen sind getrennte Schritte. Eine Gutschrift, die Sie nicht zugeordnet haben, bezahlt keine Rechnung, und eine erfasste Erstattung überweist kein Geld."
+      "Lehnt Nessie das Datum einer Gutschrift ab, lesen Sie den Abschnitt zu den Ländergrundlagen oben. Eine Gutschrift ausstellen, sie anwenden und Geld zurückzahlen sind getrennte Schritte. Nicht zugeordnete Gutschrift bezahlt keine Rechnung, und ein Rückerstattungsvermerk schickt kein Geld."
     ]
   },
   "payments": {

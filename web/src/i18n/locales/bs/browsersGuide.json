@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Prijave i lozinke",
     "items": [
-      "<strong>Prijavite se jednom.</strong> Otvorite svoj razgovor sa samim sobom, pritisnite <strong>Pregledač</strong>, izaberite <strong>Tim</strong> i prijavite se na nalog kako to uvijek radite. Nessie traži da potvrdite da je prijava zajednička cijelom timu. Od tada agenti s pristupom pregledaču rade na tom nalogu.",
+      "<strong>Prijavite se jednom.</strong> Otvorite razgovor sa samim sobom, pritisnite <strong>Pregledač</strong>, izaberite <strong>Tim</strong> i prijavite se na nalog kao i uvijek. Nessie traži da potvrdite da se prijava dijeli sa cijelim timom. Od tada agenti s pristupom pregledaču rade na tom nalogu. Prijave iz vašeg vlastitog pregledača ne kopiraju se.",
       "<strong>Lično ostaje lično.</strong> Izaberite <strong>Lično</strong> za svoje vlastite naloge. Koriste se samo u vašim privatnim razgovorima s vašim agentima.",
       "<strong>Lozinke ostaju kod ljudi.</strong> Kad stranica traži lozinku ili kod, agent vas pita za to karticom u razgovoru. Ono što ukucate ide direktno u polje na toj stranici; agent to nikad ne vidi i ne čuva se u razgovoru."
     ]

@@ -14,7 +14,7 @@
   "before": {
     "title": "Abans de començar",
     "text": [
-      "Afegir proveïdors i registrar factures necessita el rol <strong>Comptable</strong>. Per registrar un pagament necessites un compte en la moneda de la factura: consulta el <financeCash>llibre de caixa</financeCash>. Si el teu equip té més d’una empresa, veus l’empresa per defecte."
+      "Afegir proveïdors i registrar factures de compra necessita el rol <strong>Comptable</strong>. Per registrar un pagament necessites un compte en la moneda de la factura: consulta el <financeCash>llibre de caixa</financeCash>. Si el teu equip té més d'un negoci, veus els proveïdors del que has triat a la visió general de Finances."
     ]
   },
   "suppliers": {

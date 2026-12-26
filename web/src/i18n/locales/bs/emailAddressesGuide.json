@@ -9,7 +9,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>Admin</strong> › <strong>Adrese e-pošte</strong> prikazuje vaše povezane račune i, za vlasnike i administratore organizacije, zajedničke adrese izabranog tima. Pritisnite adresu da otvorite njenu stranicu.",
-      "Kartica <strong>Potpisi e-pošte</strong> na istoj stranici sadrži potpise. Prikazuje se vlasnicima i administratorima organizacije i ljudima koji upravljaju potpisima tima.",
+      "Kartica <strong>Potpisi e-pošte</strong> na istoj stranici sadrži potpise. Prikazuje se vlasnicima i administratorima organizacije te vlasnicima i administratorima izabranog tima.",
       "Vaši lični podaci za potpis i izbor nalaze se pod <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
       "Da odgovarate kupcima sa adrese, dodajte je u Clients. Pogledajte <channels>Kanali za kupce</channels>. Da čitate svoju poštu, pogledajte <inbox>Pristigla e-pošta</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Čuvajte više potpisa",
     "text": [
-      "Spisak <strong>Potpisi e-pošte</strong> na vrhu kartice sadrži <strong>Zadani potpis firme</strong>, <strong>Potpisi organizacije</strong> i <strong>Potpisi tima</strong>. Izaberite <strong>Dodaj potpis</strong> ispod grupe koju želite, dajte mu ime i sačuvajte ga. Brisanje vraća ljude koji su ga koristili na zadani potpis firme."
+      "Spisak <strong>Potpisi e-pošte</strong> na vrhu kartice sadrži <strong>Podrazumijevani potpis kompanije</strong>, <strong>Potpisi organizacije</strong> i <strong>Potpisi tima</strong>. Izaberite <strong>Dodaj potpis</strong> ispod grupe koju želite, dajte mu naziv i sačuvajte. Brisanjem se osobe koje su ga koristile vraćaju na podrazumijevani potpis kompanije. Vlasnici i administratori organizacije mogu dodavati potpise organizacije i tima. Vlasnici i administratori tima mogu dodavati potpise za svoj tim."
     ]
   },
   "mine": {

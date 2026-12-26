@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Çfarë mbulojnë rregullat e vendit",
     "text": [
-      "Vendi lëshues ndjek subjektin e biznesit. Nessie ka rregulla faturimi për 27 vendet e BE-së dhe Mbretërinë e Bashkuar. Datat e lëshimit dhe të furnizimit të një dokumenti duhet të bien në 2026 ose 2027, ose në 2026 nëse përdorni një nga dy grupet e vjetra të rregullave të MB-së ose Çekisë të shënuara 2026. Kur zgjidhni një vend, një kartelë te <strong>Taksat dhe rregullat</strong> shfaq monedhën e tij, normat standarde dhe të reduktuara të TVSH-së, formatin e numrit të TVSH-së, regjistrin e kompanive, sa kohë duhet të mbahen regjistrat dhe pozicionin e tij për faturimin elektronik 2026."
+      "Vendi i lëshimit ndjek subjektin e biznesit. Nessie ka rregulla faturimi për 27 vendet e BE-së dhe Mbretërinë e Bashkuar. Çdo zgjedhje nën <strong>Rregullat e dokumentit</strong> shfaq datat që mbulon. Data e lëshimit dhe data e furnizimit të një fature duhet të bien brenda tyre: 2026 dhe 2027 për rregullat e BE-së dhe të MB-së, dhe vetëm 2026 për dy grupet e vjetra të MB-së dhe Çekisë. Kur zgjidhni një vend, një kartelë te <strong>Taksat dhe rregullat</strong> shfaq monedhën, normat standarde dhe të reduktuara të TVSH-së, formatin e numrit të TVSH-së, regjistrin e kompanisë, sa kohë duhen mbajtur dokumentet dhe nëse kërkon fatura elektronike.",
+      "Nëse biznesi juaj ende përdor një grup të vjetër rregullash të MB-së ose të Çekisë, ndryshojeni para se të faturoni për vitin 2027. Një administrator i Financave hap <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Lëshuesi dhe numërimi</strong> › <strong>Taksat dhe rregullat</strong>, zgjedh rregullat e reja nën <strong>Rregullat e dokumentit</strong> dhe zgjedh <strong>Ruaj detajet e lëshuesit</strong>. Përgatitni më parë çdo notë krediti për faturat e lëshuara sipas rregullave të vjetra. Një notë krediti ka nevojë për rregullat sipas të cilave u lëshua fatura e saj, dhe ato rregulla nuk mbulojnë një notë krediti të datës pas 31 dhjetorit 2026."
     ],
     "items": [
-      "Rregullat mbulojnë faturat me normë standarde, të reduktuar, zero dhe të përjashtuar, faturat nga një biznes që nuk është regjistruar për TVSH, transferimin e taksës (reverse charge) mes bizneseve të BE-së, eksportet jashtë fushës së TVSH-së, dhe konvertimin lokal të TVSH-së për një faturë në monedhë të huaj.",
+      "Rregullat e BE-së dhe të MB-së mbulojnë faturat me normë standarde, të reduktuar dhe zero, faturat nga një biznes që nuk është i regjistruar për TVSH, tatimin e kundërt midis bizneseve të BE-së, eksportet jashtë fushës së TVSH-së, dhe konvertimin lokal të TVSH-së në një faturë me monedhë të huaj. Rregullat e vjetra të MB-së dhe të Çekisë mbulojnë vetëm faturat vendase me normë standarde ose nga një biznes që nuk është i regjistruar për TVSH. Furnizimet e përjashtuara nuk mbulohen.",
       "Opsionet e shënuara <strong>(e pambështetur)</strong>, si kontabiliteti me para në dorë, norma e sheshtë, skemat e marzhit, grupet e TVSH-së, vetëfaturimi dhe Irlanda e Veriut, nuk mund të përdoren për të lëshuar një dokument.",
       "Mbretëria e Bashkuar: TVSH me normë standarde kërkon gjithashtu një politikë të datësuar të pikës së taksës, me prova. Kjo faqe tregon nëse ajo është regjistruar dhe nuk mund ta shtojë vetë. Pa të, nuk mund të lëshoni një faturë të Mbretërisë së Bashkuar me normë standarde.",
       "Republika Çeke: personat përgjegjës për transaksionin dhe për hyrjen kontabël regjistrojnë secili një deklaratë përpara se të mund të lëshohet një dokument.",
-      "Aty ku një vend kërkon fatura elektronike të strukturuara, kartela e thotë këtë. Kontrolloni këtë përpara se të mbështeteni te një PDF atje."
+      "Kur një vend kërkon fatura elektronike të strukturuara, kartela e thotë këtë dhe Nessie nuk mund ta përgatitë faturën si PDF. Për faturat vendase nga biznese të regjistruara për TVSH, Nessie e zbaton këtë për Gjermaninë dhe Sllovakinë nga 1 janari 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Hapni shënimin e lëshuar të kreditit nga <strong>Financat</strong> › <strong>Shënimet e kreditit</strong>. Zgjidhni <strong>Cakto te një faturë</strong> për të përdorur kredinë, ose <strong>Regjistro një kthim parash</strong> për para që i keni kthyer tashmë."
     ],
     "after": [
-      "Lëshimi i një shënimi kredie, përdorimi i tij dhe kthimi i parave janë hapa të veçantë. Kredia që nuk është caktuar nuk paguan një faturë, dhe regjistrimi i një kthimi nuk dërgon asnjë para."
+      "Nëse Nessie refuzon datën e një note krediti, lexoni seksionin e rregullave të vendit më sipër. Lëshimi i një note krediti, aplikimi i saj dhe kthimi i parave janë hapa të veçantë. Kredia që nuk është caktuar nuk paguan një faturë, dhe një regjistrim rimbursimi nuk dërgon asnjë lek të vetëm."
     ]
   },
   "payments": {

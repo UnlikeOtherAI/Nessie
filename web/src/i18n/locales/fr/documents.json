@@ -77,7 +77,7 @@
       "steps": [
         "Ouvrez Documents et choisissez <strong>Nouveau</strong> → <strong>Espace…</strong>, ou appuyez sur <strong>+</strong> à côté de <strong>Espaces</strong> dans l’arborescence.",
         "Donnez-lui un <strong>Nom</strong>.",
-        "Choisissez sa <strong>Visibilité</strong>. <strong>Organisation</strong> l’ouvre à tous les membres de l’équipe, et <strong>Projet</strong> à tous les membres d’un seul projet. Les espaces <strong>Privé</strong>, <strong>Équipe</strong> et <strong>Canal</strong> ne sont ouverts qu’aux personnes et aux agents que vous ajoutez.",
+        "Choisissez sa <strong>Visibilité</strong>. <strong>Organisation</strong> l’ouvre à toute l’équipe, et <strong>Projet</strong> à toutes les personnes d’un projet. Les espaces <strong>Privé</strong> et <strong>Canal</strong> ne sont ouverts qu’à vous et aux personnes et agents que vous ajoutez. Un espace <strong>Équipe</strong> s’ouvre aussi aux agents qui travaillent dans les canaux de l’équipe.",
         "Cochez les <strong>Agents</strong> qui doivent pouvoir lire et écrire dedans.",
         "Appuyez sur <strong>Créer l’espace</strong>."
       ]
@@ -533,7 +533,7 @@
         "Un agent peut relire les documents d’un projet chaque fois que quelqu’un les enregistre — pour vérifier un contrat, mettre à jour une synthèse ou indiquer à un canal ce qui a changé."
       ],
       "steps": [
-        "Dans les Docs d’un projet, ou dans un espace que toute l’organisation peut voir, faites un clic droit sur un dossier, un document ou un fichier et choisissez <strong>Prévenir un agent lorsque ceci change…</strong>.",
+        "Dans les Docs d’un projet, ou dans un espace que toute l’équipe peut voir, faites un clic droit sur un dossier, un document ou un fichier et choisissez <strong>Avertir un agent en cas de changement…</strong>.",
         "Choisissez l’agent et le canal dans lequel il fait son rapport.",
         "Choisissez ce qui le réveille : documents, fichiers ou les deux, à <strong>Chaque enregistrement</strong> ou seulement lors d’une <strong>Publication</strong>.",
         "Réglez la <strong>Fenêtre de calme</strong> : le délai que l’agent attend après le premier enregistrement, afin qu’une rafale de modifications donne une seule relecture.",

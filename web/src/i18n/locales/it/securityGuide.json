@@ -100,7 +100,7 @@
       "Apri <strong>Sicurezza</strong> → <strong>Nessie MCP</strong>.",
       "Leggi <strong>Programmi connessi come te</strong>: ogni programma, se è <strong>Attiva</strong>, <strong>Scaduta</strong> o <strong>Revocata</strong>, e quando scade.",
       "Premi un programma per vedere cosa può fare, quali team e quali caselle di posta può raggiungere e quando è stato usato l’ultima volta.",
-      "Per interrompere il suo accesso, premi <strong>Revoca</strong>."
+      "Per terminarne l’accesso, premi <strong>Revoca</strong> e conferma."
     ],
     "after": [
       "L’accesso dura fino alla data indicata, oppure finché non viene revocato o resta senza uso per 90 giorni.",

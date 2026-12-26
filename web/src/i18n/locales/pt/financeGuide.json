@@ -82,7 +82,8 @@
     ],
     "after": [
       "Na lista pode abrir as <strong>Definições de faturas</strong>, abrir o calendário de conformidade do negócio, escolher <strong>Definir como predefinido</strong> ou <strong>Arquivar</strong>. Não há forma de editar um negócio guardado neste ecrã. O primeiro negócio que adicionar assume os registos guardados antes dele.",
-      "<strong>Contas</strong>, <strong>Transações</strong>, <strong>Recibos</strong>, fornecedores e a reconciliação bancária mostram os livros do negócio predefinido. Escolher outro negócio na visão geral altera as definições de faturas e as vistas de faturas e de conformidade, não o livro de caixa. <strong>Definir como predefinido</strong> altera qual o livro de caixa que toda a equipa vê."
+      "Cada negócio mantém as suas próprias contas. O negócio que escolher na visão geral é aquele cujas contas, movimentos, recibos, fornecedores, extratos bancários, relatórios e razão vê e altera. Quando a equipa tem mais de um negócio, estas páginas indicam o nome no topo. A escolha é só sua e não altera nada para as outras pessoas.",
+      "O negócio predefinido é aquele que vê até escolher outro. As despesas de colaboradores, os salários e os lançamentos preparados por um agente vão sempre para os seus livros."
     ]
   },
   "phone": {

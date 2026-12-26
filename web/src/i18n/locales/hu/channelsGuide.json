@@ -140,7 +140,7 @@
       "Írja meg a közleményt, jelölje be a <strong>Megerősítés szükséges</strong> jelölőnégyzetet, és küldje el."
     ],
     "items": [
-      "A <strong>Kötelező adminisztrátori közlemények</strong> riasztást küld minden adminisztrátori bejegyzésről a csatorna csapatának vagy szervezetének minden aktív személyének. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia.",
+      "<strong>Kötelező adminisztrátori közlemények</strong>: minden adminisztrátori bejegyzésről értesítés megy a csatorna csapatának minden aktív tagjának, a vendégek kivételével. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia.",
       "Az olvasók megnyomják a <strong>Nyugtázás</strong> gombot. Megerősítést kérő közleményen a válaszadás ki van kapcsolva.",
       "A közlemény szerzője és a többi közleményadminisztrátor a <strong>Megerősítések megtekintése</strong> gombbal láthatja, ki nyugtázta, ki látta, de nem erősítette meg, és ki nem látta.",
       "A közzétevő adminisztrátor megnyomhatja a <strong>Emlékeztetés a meg nem erősítőknek</strong> gombot."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Csatorna kézben tartása",
     "steps": [
-      "Nyissa meg a csatornát, és nyomja meg a fejlécben a <strong>Kedvenc hozzáadása</strong> gombot. A csatorna a menüben a <strong>Csillagozott</strong> alá kerül.",
-      "A kivételéhez nyomja meg a <strong>Kedvenc eltávolítása</strong> gombot."
+      "Nyissa meg a csatornát, és a fejlécben nyomja meg a <strong>Hozzáadás a Csillagozotthoz</strong> gombot. A csatorna átkerül a menü <strong>Csillagozott</strong> részébe.",
+      "Ha ki szeretné venni, nyomja meg az <strong>Eltávolítás a Csillagozottól</strong> gombot."
     ],
     "after": [
       "A csillagok Önhöz és ahhoz a csapathoz tartoznak, amelyben van."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Jó tudni",
     "items": [
-      "A webalkalmazásban nincs gomb, amellyel Ön maga léphetne ki a csatornából. Kérje meg egy tagot vagy a szervezet tulajdonosát vagy rendszergazdáját, hogy távolítsa el Önt. Az iPhone- és Android-alkalmazások kínálják a <strong>Csatorna elhagyása</strong> lehetőséget.",
+      "Csatorna elhagyásához a weben nyomja meg a fejlécben a <strong>Részletek</strong> gombot, majd az <strong>Általános</strong> fül alján a <strong>Csatorna elhagyása</strong> gombot. Az iPhone- és Android-alkalmazások is kínálják a <strong>Csatorna elhagyása</strong> lehetőséget. A védett csatornához való újracsatlakozáshoz hozzáférést kell kérnie.",
       "A csak olvasható csatornák ezt az üzenetmező felett jelzik. Ha csatlakozik hozzájuk, a tag attól még nem írhat bennük.",
       "A beszélgetés résztvevőinek hívásához lásd: <calls>hívások</calls>.",
       "Az üzenetekről szóló értesítések beállításához lásd: <notifications>értesítési beállítások</notifications>."

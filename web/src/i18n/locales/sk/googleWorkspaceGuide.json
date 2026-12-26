@@ -19,7 +19,7 @@
       "Prihlásenie cez Google musí byť nastavené vo vašom Nessie. Ak stránka hovorí, že Google nie je dostupný, opýtajte sa toho, kto ho spravuje.",
       "Použite svoj vlastný účet Google. V organizácii Google Workspace môže váš správca obmedziť, ktoré povolenia môžete udeliť.",
       "Povolenie označené <strong>Not available yet</strong> ešte nie je vo vašom Nessie zapnuté. Ten, kto ho spravuje, ho musí zapnúť, kým ho ktokoľvek môže udeliť. Drive, Docs, Hárky a Slides nie sú štandardne zapnuté.",
-      "Váš osobný asistent môže používať Google hneď, ako udelíte povolenie. Každý ďalší agent potrebuje tiež zapnuté nástroje Google pod <strong>Prístup</strong> na svojej stránke."
+      "Váš osobný asistent môže používať Google hneď po udelení oprávnenia. Každý ďalší agent potrebuje mať zapnuté svoje nástroje Google v sekcii <strong>Rozšírené</strong> → <strong>Prístup</strong> na jeho stránke."
     ]
   },
   "connect": {

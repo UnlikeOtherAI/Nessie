@@ -2,16 +2,15 @@
   "purpose": {
     "title": "Kam skirtos paketinės užduotys",
     "text": [
-      "Paketinė užduotis apdoroja sąrašą po vieną elementą: ištiria kiekvieną įmonę spreadsheet arba apibendrina kiekvieną įrašą faile. Vienas modelis atlieka tą patį darbą kiekvienam elementui, o Nessie išsaugo visus rezultatus.",
-      "Meniu funkcija vadinama <strong>Paketinės užduotys</strong>. Jos puslapiuose kiekviena vadinama užduočių grupe. Tai tas pats dalykas."
+      "Paketinė užduotis apdoroja sąrašą po vieną elementą: ištiria kiekvieną įmonę spreadsheet'e arba apibendrina kiekvieną failo įrašą. Vienas modelis atlieka tą patį darbą kiekvienam elementui, o Nessie išsaugo visus rezultatus."
     ]
   },
   "where": {
     "title": "Kur juos rasti",
     "items": [
-      "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Paketinės užduotys</strong> → <strong>Nauja užduočių grupė</strong>.",
+      "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Paketinės užduotys</strong> → <strong>Nauja paketinė užduotis</strong>.",
       "Dokumentuose atidarykite CSV, TSV, SQLite, JSON ar JSON Lines failą, tada <strong>Daugiau failo veiksmų</strong> → <strong>Apdoroti paketine užduotimi</strong>. Įkeltoje Excel darbo knygoje pasirinkite <strong>Apdoroti eilutes</strong>.",
-      "Sąraše atidarykite užduočių grupę, kad pamatytumėte jos eigą ir elementus.",
+      "Atidarykite paketinę užduotį sąraše, kad pamatytumėte jos eigą ir elementus.",
       "Telefono ir planšetės programose Paketinės užduotys taip pat yra skiltyje Automatizavimas."
     ]
   },
@@ -20,20 +19,20 @@
     "items": [
       "Reikia modelio, kuris atliktų darbą: vieno iš jūsų organizacijos modelių, modelio pagal jūsų asmeninį modelių planą arba vietinio modelio kompiuteryje, prijungtame prie Nessie. Žr. <models>Vietiniai modeliai</models>.",
       "Kaip įvesties failą naudokite failą, kurį pirma įkeliate į <documents>Dokumentus</documents>.",
-      "Užduočių grupė yra jūsų. Ji priklauso komandai, kurią pasirinkote, ir tik jūs galite ją matyti ir paleisti."
+      "Paketinė užduotis yra jūsų. Ji priklauso pasirinktai komandai, ir tik jūs galite ją matyti ir paleisti."
     ]
   },
   "create": {
-    "title": "Sukurti užduočių grupę",
+    "title": "Sukurkite paketinę užduotį",
     "steps": [
-      "Pasirinkite <strong>Nauja užduočių grupė</strong>.",
+      "Pasirinkite <strong>Nauja paketinė užduotis</strong>.",
       "Suteikite jai <strong>Pavadinimą</strong> ir <strong>Tikslą</strong>.",
       "Skiltyje <strong>Bendrosios instrukcijos</strong> nurodykite, ką daryti su kiekvienu elementu, kaip turi atrodyti rezultatas ir kaip įrašyti, kad nieko nerasta.",
       "Pasirinkite apdorotoją, įvestį, išvestį ir, jei norite, agentą, kuris perims darbą vėliau.",
-      "Pasirinkite <strong>Sukurti užduočių grupę</strong>. Ji išsaugoma kaip <strong>Juodraštis</strong>; nieko nevyksta, kol jos nepradedate."
+      "Pasirinkite <strong>Sukurti paketinę užduotį</strong>. Ji išsaugoma kaip <strong>Juodraštis</strong>; nieko nevyksta, kol jos nepradedate."
     ],
     "after": [
-      "Kol užduočių grupė nebaigta, norėdami ją pakeisti, jos puslapyje atidarykite <strong>Redaguoti užduočių grupę</strong>. Pakeitimai išsaugomi, kai juos darote. Redaguoti negalite, kol vykdomas elementas, o įvesties failas fiksuojamas, kai grupėje jau yra elementų."
+      "Kol paketinė užduotis nebaigta, norėdami ją pakeisti, jos puslapyje atidarykite <strong>Redaguoti paketinę užduotį</strong>. Pakeitimai išsaugomi, kai juos darote. Redaguoti negalite, kol vykdomas elementas, o įvesties failas fiksuojamas, kai užduotyje atsiranda elementų."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Be interneto tyrimo</strong> arba <strong>Apdorojimo modelio sukonfigūruota paieška</strong>. Vietiniam modeliui jo kompiuteryje turi būti nustatyta Ollama paieška; be jos darbas sustoja ir apie tai pranešama."
       },
       {
-        "term": "Lygiagretūs užklausos tarp užduočių grupių",
-        "meaning": "Kiekviena užduočių grupė apdoroja po vieną elementą. Tai riboja, kiek užduočių grupių vienu metu naudoja tą patį apdorotoją. Numatytasis dydis yra 1."
+        "term": "Lygiagretūs užklausimai tarp paketinių užduočių",
+        "meaning": "Kiekviena paketinė užduotis vykdo vieną elementą vienu metu. Tai riboja, kiek paketinių užduočių vienu metu naudoja tą patį procesorių. Numatytasis yra 1."
       },
       {
         "term": "Didžiausias bandymų skaičius elementui",
-        "meaning": "Kiek kartų bandoma elementą, kurio apdorojimas nepavyksta, prieš grupei sustojant. Numatytasis skaičius yra 3, o didžiausias — 10."
+        "meaning": "Kiek kartų bandoma elementas, kuris nepavyksta, prieš užduočiai sustojant. Numatytasis yra 3, daugiausia 10."
       }
     ]
   },
   "input": {
     "title": "Pasirinkite įvestį",
     "text": [
-      "Pasirinkite failą skiltyje <strong>Įvesties failas</strong> arba palikite tuščią ir elementus pridėkite patys. Grupė naudoja jūsų pasirinktą versiją, net jei failas vėliau pakeičiamas."
+      "Pasirinkite failą skiltyje <strong>Įvesties failas</strong> arba palikite jį tuščią ir elementus pridėkite patys. Užduotis naudoja jūsų pasirinktą versiją, net jei failas vėliau bus pakeistas."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Pridėti elementus patiems",
     "steps": [
-      "Sukurkite užduočių grupę be įvesties failo.",
+      "Sukurkite paketinę užduotį be įvesties failo.",
       "Jos puslapyje, kol ji dar juodraštis, pasirinkite <strong>Pridėti elementą</strong>.",
       "Parašykite <strong>Elemento instrukcijas</strong>. Nustatykite <strong>Įvesties tipą</strong> į Tekstas arba JSON ir užpildykite <strong>Įvesties duomenis</strong>, jei elementui jų reikia.",
       "Jei elementas remiasi ankstesniais, pasirinkite juos skiltyje <strong>Pridėti būtiną sąlygą</strong>. Jų rezultatai perduodami šiam elementui.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Pasirinkite, kur eina rezultatai",
     "text": [
-      "Kiekvienas rezultatas išsaugomas užduočių grupėje. <strong>Išsaugoti rezultatus kaip</strong> nusprendžia, ar Nessie taip pat įrašo failą."
+      "Kiekvienas rezultatas išsaugomas paketinėje užduotyje. <strong>Išsaugoti rezultatus kaip</strong> nusprendžia, ar Nessie taip pat įrašo failą."
     ],
     "terms": [
       {
-        "term": "Rezultatai šioje užduočių grupėje",
+        "term": "Rezultatai šioje paketinėje užduotyje",
         "meaning": "Failo nėra. Atidarykite kiekvieną elementą, kad perskaitytumėte jo rezultatą."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Skiltyje <strong>Gavėjas (neprivaloma)</strong> pasirinkite <strong>Gavėjo agentą</strong>.",
       "Pasirinkite <strong>Gavėjo pokalbį</strong>, kuriame jis turėtų tęsti darbą.",
-      "Parašykite <strong>Gavėjo instrukcijas</strong>. Kai grupė baigiasi, agentas gauna rezultatus kartu su jomis."
+      "Parašykite <strong>Gavėjo instrukcijas</strong>. Kai paketinė užduotis baigiasi, agentas gauna rezultatus kartu su jomis."
     ],
     "after": [
-      "Grupės puslapyje pristatymas rodomas kaip <strong>Neišsiųsta</strong>, <strong>Laukiama</strong>, <strong>Pristatyta</strong> arba <strong>Užblokuota</strong>. Jei jis užblokuotas, patikrinkite pokalbį ir pasirinkite <strong>Bandyti pristatyti iš naujo</strong>. Baigti elementai nevykdomi iš naujo. Vien tai, kad agentas yra pokalbyje, nereiškia, kad jis gali ten bendrinti duomenis, kurių kiti nemato."
+      "Paketinės užduoties puslapyje pristatymas rodomas kaip <strong>Neišsiųsta</strong>, <strong>Laukiama</strong>, <strong>Pristatyta</strong> arba <strong>Užblokuota</strong>. Jei jis užblokuotas, patikrinkite pokalbį ir pasirinkite <strong>Bandyti pristatyti dar kartą</strong>. Baigti elementai nevykdomi iš naujo. Tai, kad agentas yra pokalbyje, savaime nesuteikia jam teisės bendrinti ten duomenų, kurių kiti gali nematyti."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Pasirinkite <strong>Pradėti apdorojimą</strong>. Pirma importuojamas failas, tada elementai vykdomi vienas po kito.",
       "Sekite baigtų elementų skaičių. <strong>Atidaryti dabartinį elementą</strong> rodo šiuo metu vykdomą elementą, o <strong>Atnaujinti</strong> nuskaito naujausią būseną.",
-      "Norėdami sustabdyti laikinai, pasirinkite <strong>Pristabdyti užduočių grupę</strong>. Dabartinis elementas sustoja, tada grupė laukia. <strong>Tęsti užduočių grupę</strong> tęsia darbą ir išlaiko baigtus rezultatus.",
-      "Norėdami sustabdyti visam laikui, pasirinkite <strong>Atšaukti užduočių grupę</strong>. Atšaukta grupė negali būti tęsiama."
+      "Norėdami laikinai sustabdyti, pasirinkite <strong>Pristabdyti paketinę užduotį</strong>. Dabartinis elementas sustoja, tada užduotis laukia. <strong>Tęsti paketinę užduotį</strong> tęsia darbą ir išlaiko baigtus rezultatus.",
+      "Norėdami sustabdyti galutinai, pasirinkite <strong>Atšaukti paketinę užduotį</strong>. Atšauktos paketinės užduoties tęsti negalima."
     ],
     "after": [
       "Baigus <strong>Atidaryti išsaugotą rezultatą</strong> atidaro failą, o <strong>Atidaryti įvesties failą</strong> ir <strong>Atidaryti gavėjo pokalbį</strong> nuveda prie kitų dviejų galų."
@@ -147,16 +146,16 @@
     "steps": [
       "Atidarykite elementą lentelėje <strong>Elementai</strong>. Ten rodoma būsena, priežastis, bandymų skaičius, įvestis ir bet koks rezultatas.",
       "Jei elementas nepavyko arba laukia būtinos sąlygos, pasirinkite <strong>Bandyti elementą iš naujo</strong> arba <strong>Praleisti elementą</strong>. Bandyti iš naujo ar praleisti galima tik kitą nebaigtą elementą.",
-      "Praleidus elementą, grupė pristabdoma. Pasirinkite <strong>Tęsti užduočių grupę</strong>."
+      "Po praleidimo paketinė užduotis pristabdoma. Pasirinkite <strong>Tęsti paketinę užduotį</strong>."
     ],
     "after": [
       "Galite keisti nebaigto elemento instrukcijas, įvestį ir būtinas sąlygas. Elementas, kurio būtina sąlyga buvo praleista, lieka užblokuotas, kol pakeisite jo būtinas sąlygas."
     ]
   },
   "attention": {
-    "title": "Kai grupei reikia dėmesio",
+    "title": "Kai paketinei užduočiai reikia dėmesio",
     "text": [
-      "Grupės puslapyje rodoma priežastis. Ją ištaisykite, tada tęskite grupę arba bandykite elementą iš naujo."
+      "Paketinės užduoties puslapyje rodoma priežastis. Ištaisykite ją, tada tęskite užduotį arba bandykite elementą dar kartą."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Įvestis arba išvestis nepasiekiama arba pakeista",
-        "meaning": "Atkurkite savo prieigą arba failą. Jei pats failas pasikeitė, sukurkite naują grupę iš versijos, kurios norite. Jei išvesties aplanko nebėra, pasirinkite kitą."
+        "meaning": "Atkurkite savo prieigą arba failą. Jei pats failas pasikeitė, sukurkite naują užduotį iš versijos, kurios norite. Jei išvesties aplankas dingo, pasirinkite kitą."
       },
       {
         "term": "Gavėjo nepavyko pasiekti",
@@ -204,7 +203,7 @@
         "meaning": "Atkurkite savo prieigą prie organizacijos ir įvesties, tada bandykite dar kartą."
       },
       {
-        "term": "Paprašykite administratoriaus peržiūrėti šią grupę",
+        "term": "Paprašykite administratoriaus peržiūrėti šią paketinę užduotį",
         "meaning": "Įrašo ar leidimo nepavyko patikrinti. Ją turi peržiūrėti organizacijos administratorius."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Ką reiškia žodžiai",
     "terms": [
       {
-        "term": "Grupės būsena",
+        "term": "Užduoties būsena",
         "meaning": "<strong>Juodraštis</strong>, <strong>Importuojama</strong>, <strong>Paruoštas</strong>, <strong>Apdorojama</strong>, <strong>Laukia</strong> (dėl talpos ar kompiuterio), <strong>Pristabdyta</strong>, <strong>Reikia dėmesio</strong>, <strong>Baigta</strong> arba <strong>Atšaukta</strong>."
       },
       {

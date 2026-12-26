@@ -1,8 +1,8 @@
 {
-  "codingLaunch": "Да бисте покретали сесије програмирања из повезане апликације, отворите Ваша подешавања → Безбедност → Nessie MCP. Изаберите апликацију, T3 окружење и Nessie агента и потврдите дозволу. Можете је опозвати на истој страници.",
+  "codingLaunch": "Da pokrenete sesije kodiranja iz povezane aplikacije, otvorite Vaše postavke → Sigurnost → Nessie MCP. Izaberite aplikaciju, T3 okruženje i Nessie agenta, pa dozvolite pokretanje. Dozvolu opozovite na istoj stranici.",
   "approvals": {
-    "heading": "Дозволе за одобравање",
-    "body": "Када повезујете апликацију, изаберите <code>approvals_read</code> да би видела захтеве који у овом тиму чекају вашу одлуку. Изаберите <code>approvals_write</code> ако апликација сме да одобрава или одбија захтеве у ваше име."
+    "heading": "Dozvole za odobrenja",
+    "body": "Pri povezivanju aplikacije izaberite <code>approvals_read</code> da ona vidi zahteve koji čekaju vas u ovom timu. Izaberite <code>approvals_write</code> ako sme da odobrava ili odbija umesto vas."
   },
   "address": {
     "heading": "Adresa",
@@ -42,9 +42,9 @@
   },
   "decide": {
     "heading": "Šta odlučujete kada se povežete",
-    "intro": "У прегледачу изаберите тим према називу организације и слици или иницијалима тима. Na ekranu <strong>Poveži program</strong> proverite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
+    "intro": "Izaberite „Nastavi u pregledaču“, pa izaberite svoj tim po organizaciji i slici ili inicijalima. Na <strong>Povežite program</strong> proverite nalog, tim i adresu za povratak. Nastavite samo ako ste upravo pokrenuli povezivanje u toj aplikaciji.",
     "items": [
-      "<strong>Šta sme da radi.</strong> Ako aplikacija ne traži dozvole za odobrenje, <strong>Sve tražene dozvole</strong> je označeno. Odznačite je da biste birali dozvole jednu po jednu, počevši od prazne liste. Ako aplikacija traži i dozvole za odobrenje, to polje se ne prikazuje: svaka dozvola je navedena, dozvole za odobrenje su odznačene, a ostale označene. <strong>Označi sve</strong> i <strong>Poništi sve</strong> menjaju svaku dozvolu osim dozvola za odobrenje. Objavljivanje dokumenta nikada nije dozvola: aplikacija može samo da traži, a vi odobravate svaki zahtev.",
+      "<strong>Šta sme da radi.</strong> Ako aplikacija ne traži dozvole za odobrenja, polje <strong>Sve tražene dozvole</strong> je označeno. Odznačite ga da biste birali dozvole jednu po jednu, počevši od prazne liste. Ako aplikacija traži i dozvole za odobrenja, to polje se ne prikazuje: svaka dozvola je navedena, dozvole za odobrenja su neoznačene, a ostale označene. <strong>Označi sve</strong> i <strong>Obriši sve</strong> menjaju sve dozvole osim onih za odobrenja. Objava dokumenta nije posebna dozvola: aplikacija pita, a zahtev traži odobrenje. Odobravate ga vi, osim ako ste označili <strong>Odlučuj o odobrenjima umesto mene</strong>, što aplikaciji dozvoljava da sama odobrava zahteve, uključujući svoje.",
       "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutnim timom ili izaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima."
     ],
     "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija ne bude koristila vezu 90 dana. Svako korišćenje ponovo pokreće 90 dana."
@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Pregled i prekidanje onoga što ste povezali",
-    "body": "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> i izaberite program da biste pregledali njegova dopuštenja i timove. Izaberite <strong>Opozovi</strong> da biste prekinuli njegov pristup. Vlasnici i administratori organizacije mogu upravljati vezama organizacije u <strong>Admin › Sigurnost › Nessie MCP</strong>."
+    "body": "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> i izaberite program da pregledate njegove dozvole i timove. Izaberite <strong>Opozovi</strong> i potvrdite da bi mu pristup prestao. Vlasnici i administratori organizacije mogu da upravljaju vezama organizacije u <strong>Admin › Sigurnost › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Ako nešto pođe po zlu",

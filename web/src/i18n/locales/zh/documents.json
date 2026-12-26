@@ -77,7 +77,7 @@
       "steps": [
         "打开“文档”，选择<strong>新建</strong> → <strong>空间…</strong>，或在树中按下<strong>空间</strong>旁边的 <strong>+</strong>。",
         "为其填写<strong>名称</strong>。",
-        "选择其<strong>可见范围</strong>。<strong>组织</strong>会将其开放给团队中的每个人，<strong>项目</strong>则开放给某一项目中的每个人。<strong>私有</strong>、<strong>团队</strong>和<strong>频道</strong>空间只向你添加的人员和智能体开放。",
+        "选择其<strong>可见性</strong>。<strong>组织</strong>会向团队中的所有人开放，<strong>项目</strong>会向某个项目中的所有人开放。<strong>私有</strong>和<strong>频道</strong>空间仅对你以及你添加的人员和智能体开放。<strong>团队</strong>空间也会向在团队频道中工作的智能体开放。",
         "勾选任何应当能在其中阅读和编辑的<strong>智能体</strong>。",
         "按下<strong>创建空间</strong>。"
       ]
@@ -533,7 +533,7 @@
         "每当有人保存项目的文档时，智能体都可以对其进行审阅——检查合同、更新摘要，或告知频道发生了哪些变更。"
       ],
       "steps": [
-        "在项目的“文档”中，或在组织中每个人都能看到的空间中，右键单击某个文件夹、文档或文件，然后选择<strong>此内容变更时通知智能体…</strong>。",
+        "在项目的文档中，或在团队中所有人都能看到的空间里，右键单击文件夹、文档或文件，然后选择<strong>此内容变更时通知智能体…</strong>。",
         "选择智能体，以及它汇报所用的频道。",
         "选择哪些变更会唤醒它：文档、文件或两者皆可，并选择在<strong>每次保存</strong>时还是仅在<strong>发布</strong>时。",
         "设置<strong>静默窗口</strong>：智能体在第一次保存之后等待多久，使一连串的编辑合并为一次审阅。",

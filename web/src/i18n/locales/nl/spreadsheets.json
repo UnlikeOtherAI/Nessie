@@ -40,7 +40,7 @@
         "Kies <strong>Openen als spreadsheet</strong>. Nessie leest het bestand en opent een nieuwe spreadsheet in dezelfde map."
       ],
       "after": [
-        "Het oorspronkelijke bestand blijft onveranderd op zijn plaats. Dit verschilt van een bestand van je computer importeren: dat maakt meteen een spreadsheet. Om een bestand voor één map te kiezen, klik je met de rechtermuisknop op een leeg deel van de map en kies je <strong>Uit een .xlsx-, .csv- of .tsv-bestand</strong>.",
+        "Het oorspronkelijke bestand blijft onveranderd op zijn plek staan. Dat is anders dan een bestand van je computer binnenhalen: dat maakt meteen een spreadsheet. Om een bestand voor één map te kiezen, klik je met de rechtermuisknop op een leeg deel van de map en kies je <strong>Spreadsheet importeren…</strong>.",
         "Je moet de map kunnen bewerken. Bij een oud .xls-bestand is de optie grijs: sla het op als .xlsx en upload dat."
       ]
     },

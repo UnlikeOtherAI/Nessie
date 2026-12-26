@@ -12,7 +12,7 @@
       "Din meniul mesajului, copiază linkul pentru a-l deschide în echipa și conversația potrivite sau marchează-l ca necitit pentru tine.",
       "Deschideți <strong>Mesaje primite</strong> în partea de sus a <strong>Canalelor</strong> pentru a vedea necititele pe proiecte, <strong>Directe</strong> și <strong>Partajate</strong>. Atingeți un mesaj pentru a-l deschide în conversație. Se numără doar canalele din care faceți parte. La fiecare intrare într-un canal, contorul pornește de la zero.",
       "În <strong>Canale</strong>, fiecare secțiune restrânsă afișează numărul total de elemente necitite din ea.",
-      "În aplicațiile de telefon, deschideți <strong>Canale</strong> și atingeți butonul plutitor <strong>+</strong> de deasupra filelor de jos. Alegeți <strong>Mesaj</strong> sau <strong>Canal</strong>. <strong>Proiect</strong>, <strong>Agent</strong> și <strong>Tichet</strong> apar dacă aveți voie să le creați.",
+      "În aplicațiile de telefon, deschideți <strong>Canale</strong> și atingeți butonul plutitor <strong>+</strong> de deasupra barei de jos. Alegeți <strong>Mesaj</strong> sau <strong>Canal</strong>. <strong>Proiect</strong>, <strong>Site web</strong>, <strong>Agent</strong> și <strong>Tichet</strong> apar dacă aveți voie să le creați.",
       "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
       "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal. Cereți-i asistentului să caute o persoană în lista actuală a membrilor echipei.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
@@ -20,7 +20,7 @@
       "Pe pagina unui agent, <strong>Deschide conversația</strong>.",
       "Într-un canal, scrieți <strong>@</strong> și numele agentului.",
       "Pentru a apela un agent, deschideți conversația cu el în echipa selectată și apăsați butonul de apel. Pentru a salva transcrierea, aveți nevoie de permisiunea de a publica în conversația respectivă.",
-      "În lista de favorite apar persoanele, agenții și sălile la care aveți acces în echipa selectată.",
+      "<strong>Starred</strong> arată persoanele, agenții și camerele la care aveți acces în echipa selectată.",
       "În lista de canale, deschide meniul de lângă numele proiectului și alege setările proiectului."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Deschide un canal public și alege să te alături. Pentru un canal privat, găsește-l prin căutare și cere acces. Orice membru al canalului poate acorda acces. Conversația arată cine a cerut acces și cine l-a acordat.",
+    "access": "Deschideți un canal public și alegeți Alăturați-vă. Pentru un canal protejat, găsiți-l în Search și alegeți Solicitați acces. Orice membru al canalului poate acorda acces. Conversația notează cine a cerut și cine a acordat.",
     "title": "Agenți într-un canal",
     "items": [
       "Dacă un canal pare gol, deschide <strong>Mesaje necitite</strong> din canal pentru a găsi conversațiile cu mesaje necitite.",
@@ -98,7 +98,7 @@
       "Un e-mail pe care îl scrie acolo este trimis doar după ce o persoană îl aprobă.",
       "De acolo nu folosește browserul echipei.",
       "Un memento unic pe care îl setează acolo revine în acea conversație. O programare care se repetă primește o conversație proprie, sub <strong>În curs</strong>.",
-      "Într-un canal privat sau într-o conversație de grup, agentul lucrează la fel pentru oricine îi cere: folosește ce poate citi acea persoană, inclusiv ce au scris alții acolo. Cercetarea este excepția: pornește doar de la ce a scris chiar persoana care cere."
+      "Într-un canal protejat sau o conversație de grup, agentul lucrează la fel pentru oricine cere: folosește ce poate citi acea persoană, inclusiv ce au scris alții acolo. Cercetarea face excepție: pornește doar din ce a scris chiar persoana care întreabă."
     ]
   },
   "handoffs": {
@@ -223,7 +223,7 @@
       "Unele carduri oferă mai multe răspunsuri. Propunerea Agent Designer, de exemplu, are <strong>Acceptă</strong>, <strong>Editați</strong> și <strong>Refuză</strong>.",
       "Dacă dvs. sunteți persoana care trebuie să aprobe, dar nu puteți vedea acea conversație, cardul ajunge și în conversația dvs. cu Personal Assistant.",
       "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări.",
-      "În Nessie nu există o listă separată de aprobări. Ele se află în conversația din care au venit. Cardul pentru un e-mail trimis de la adresa agentului se închide după ce răspundeți, iar jurnalul de audit păstrează decizia. Un program conectat poate lista și decide aprobările care vă așteaptă, dacă i-ați permis asta; vedeți <connect>Conectați o aplicație</connect>.",
+      "În Nessie nu există o listă separată de aprobări. Ele se află în conversația din care au pornit. Odată ce răspundeți, cardul rămâne și spune ce s-a hotărât. Pe web, cardul unui e-mail spune și cine a decis și când. Jurnalul de audit păstrează și decizia. Un program conectat poate enumera și decide aprobările care vă așteaptă, dacă i-ați permis; vedeți <connect>Conectați o aplicație</connect>.",
       "Răspundeți la un card de aprobare sau permisiune cu controalele de pe card. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card.",
       "Poți deschide pagina sau lista de sarcini din cardul de publicare chiar și după ce ai luat o decizie."
     ],

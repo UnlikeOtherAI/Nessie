@@ -1,18 +1,17 @@
 {
   "purpose": {
-    "title": "Wofür Stapelaufgaben da sind",
+    "title": "Wofür Stapelaufträge da sind",
     "text": [
-      "Eine Stapelaufgabe arbeitet eine Liste Punkt für Punkt ab: jede Firma in einem Spreadsheet recherchieren oder jeden Datensatz in einer Datei zusammenfassen. Ein Modell erledigt für jeden Eintrag dieselbe Aufgabe, und Nessie bewahrt jedes Ergebnis auf.",
-      "Das Menü nennt die Funktion <strong>Stapelaufgaben</strong>. Ihre Seiten nennen jede einzelne einen Aufgabensatz. Es ist dasselbe."
+      "Ein Stapelauftrag arbeitet eine Liste Punkt für Punkt ab: Recherche zu jedem Unternehmen in einer Tabelle oder Zusammenfassung jedes Datensatzes in einer Datei. Ein Modell erledigt dieselbe Arbeit für jeden Punkt, und Nessie bewahrt jedes Ergebnis auf."
     ]
   },
   "where": {
     "title": "Wo Sie sie finden",
     "items": [
-      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Stapelaufgaben</strong> → <strong>Neues Aufgabenset</strong>.",
+      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Stapelaufträge</strong> → <strong>Neuer Stapelauftrag</strong>.",
       "Öffnen Sie in Dokumente eine CSV-, TSV-, SQLite-, JSON- oder JSON-Lines-Datei und wählen Sie dann <strong>Weitere Dateiaktionen</strong> → <strong>Mit Stapelauftrag verarbeiten</strong>. Bei einer hochgeladenen Excel-Arbeitsmappe wählen Sie <strong>Zeilen verarbeiten</strong>.",
-      "Öffnen Sie einen Aufgabensatz in der Liste, um seinen Fortschritt und seine Artikel zu sehen.",
-      "Auch die Apps für Telefon und Tablet haben die Stapelaufgaben ebenfalls unter Automatisierungen."
+      "Öffnen Sie einen Stapelauftrag in der Liste, um seinen Fortschritt und seine Punkte zu sehen.",
+      "Auch die Apps für Telefon und Tablet haben die Stapelaufträge ebenfalls unter Automatisierungen."
     ]
   },
   "before": {
@@ -20,20 +19,20 @@
     "items": [
       "Sie brauchen ein Modell, das die Arbeit erledigt: eines der Modelle Ihrer Organisation, eines aus Ihrem eigenen Modelltarif oder ein lokales Modell auf einem mit Nessie verbundenen Computer. Siehe <models>Lokale Modelle</models>.",
       "Für eine Datei als Eingabe laden Sie sie zuerst unter <documents>Dokumente</documents> hoch.",
-      "Ein Aufgabensatz gehört Ihnen. Er gehört zum Team, das Sie gewählt haben, und nur Sie können ihn sehen und ausführen."
+      "Ein Stapelauftrag gehört Ihnen. Er gehört zum ausgewählten Team, und nur Sie können ihn sehen und ausführen."
     ]
   },
   "create": {
-    "title": "Einen Aufgabensatz erstellen",
+    "title": "Stapelauftrag anlegen",
     "steps": [
-      "Wählen Sie <strong>Neues Aufgabenset</strong>.",
+      "Wählen Sie <strong>Neuer Stapelauftrag</strong>.",
       "Geben Sie ihm einen <strong>Namen</strong> und ein <strong>Ziel</strong>.",
       "Beschreiben Sie unter <strong>Gemeinsame Anweisungen</strong>, was mit jedem Artikel geschehen soll, wie das Ergebnis aussehen soll und wie festgehalten wird, dass nichts gefunden wurde.",
       "Wählen Sie den Prozessor, die Eingabe, die Ausgabe und, falls gewünscht, einen Agenten, der danach übernimmt.",
-      "Wählen Sie <strong>Aufgabensatz erstellen</strong>. Er wird als <strong>Entwurf</strong> gespeichert; nichts läuft, bis Sie ihn starten."
+      "Wählen Sie <strong>Stapelauftrag erstellen</strong>. Er wird als <strong>Entwurf</strong> gespeichert; nichts läuft, bis Sie ihn starten."
     ],
     "after": [
-      "Solange ein Aufgabensatz nicht fertig ist, öffnen Sie auf seiner Seite <strong>Aufgabensatz bearbeiten</strong>, um ihn zu ändern. Änderungen werden gespeichert, sobald Sie sie machen. Während ein Artikel läuft, können Sie nicht bearbeiten, und die Eingabedatei steht fest, sobald der Satz Artikel hat."
+      "Solange ein Stapelauftrag nicht fertig ist, öffnen Sie auf seiner Seite <strong>Stapelauftrag bearbeiten</strong>, um ihn zu ändern. Änderungen werden beim Machen gespeichert. Bearbeiten ist nicht möglich, während ein Punkt läuft, und die Eingabedatei ist festgelegt, sobald der Auftrag Punkte hat."
     ]
   },
   "processor": {
@@ -48,19 +47,19 @@
         "meaning": "<strong>Keine Webrecherche</strong> oder <strong>Vom Prozessor konfigurierte Suche</strong>. Ein lokales Modell braucht auf seinem Computer eine eingerichtete Ollama-Suche; ohne sie stoppt der Auftrag und sagt das."
       },
       {
-        "term": "Parallele Anfragen über Aufgabensätze hinweg",
-        "meaning": "Jeder Aufgabensatz arbeitet jeweils einen Artikel ab. Das begrenzt, wie viele Aufgabensätze gleichzeitig denselben Prozessor nutzen. Der Standardwert ist 1."
+        "term": "Parallele Anfragen über Stapelaufträge hinweg",
+        "meaning": "Jeder Stapelauftrag arbeitet einen Punkt nach dem anderen ab. Das begrenzt, wie viele Stapelaufträge gleichzeitig denselben Prozessor nutzen. Der Standardwert ist 1."
       },
       {
         "term": "Höchstzahl an Versuchen pro Artikel",
-        "meaning": "Wie oft ein fehlgeschlagener Artikel versucht wird, bevor der Satz anhält. Der Standardwert ist 3, der höchste Wert ist 10."
+        "meaning": "Wie oft ein fehlgeschlagener Punkt erneut versucht wird, bevor der Auftrag stoppt. Der Standardwert ist 3, das Höchstmaß 10."
       }
     ]
   },
   "input": {
     "title": "Die Eingabe wählen",
     "text": [
-      "Wählen Sie unter <strong>Eingabedatei</strong> eine Datei aus oder lassen Sie das Feld leer und fügen Sie die Artikel selbst hinzu. Der Satz verwendet die Version, die Sie gewählt haben, auch wenn die Datei später bearbeitet wird."
+      "Wählen Sie unter <strong>Eingabedatei</strong> eine Datei aus oder lassen Sie das Feld leer und fügen Sie die Punkte selbst hinzu. Der Auftrag verwendet die Version, die Sie gewählt haben, auch wenn die Datei später geändert wird."
     ],
     "terms": [
       {
@@ -88,7 +87,7 @@
   "manual": {
     "title": "Artikel selbst hinzufügen",
     "steps": [
-      "Erstellen Sie den Aufgabensatz ohne Eingabedatei.",
+      "Legen Sie den Stapelauftrag ohne Eingabedatei an.",
       "Wählen Sie auf seiner Seite <strong>Artikel hinzufügen</strong>, solange er noch ein Entwurf ist.",
       "Schreiben Sie die <strong>Artikelanleitung</strong>. Stellen Sie <strong>Eingabetyp</strong> auf Text oder JSON und füllen Sie <strong>Eingabedaten</strong> aus, wenn der Artikel sie braucht.",
       "Baut der Artikel auf früheren auf, wählen Sie diese unter <strong>Voraussetzung hinzufügen</strong>. Ihre Ergebnisse werden an diesen Artikel übergeben.",
@@ -98,11 +97,11 @@
   "output": {
     "title": "Festlegen, wohin die Ergebnisse gehen",
     "text": [
-      "Jedes Ergebnis wird im Aufgabensatz aufbewahrt. <strong>Ergebnisse speichern unter</strong> bestimmt, ob Nessie außerdem eine Datei schreibt."
+      "Jedes Ergebnis wird im Stapelauftrag gespeichert. <strong>Ergebnisse speichern unter</strong> legt fest, ob Nessie zusätzlich eine Datei schreibt."
     ],
     "terms": [
       {
-        "term": "Ergebnisse in diesem Aufgabensatz",
+        "term": "Ergebnisse in diesem Stapelauftrag",
         "meaning": "Keine Datei. Öffnen Sie jeden Artikel, um sein Ergebnis zu lesen."
       },
       {
@@ -124,10 +123,10 @@
     "steps": [
       "Wählen Sie unter <strong>Empfänger (optional)</strong> einen <strong>Empfängeragenten</strong>.",
       "Wählen Sie das <strong>Gespräch mit dem Empfänger</strong>, in dem es weitergehen soll.",
-      "Schreiben Sie die <strong>Anleitung zum Empfänger</strong>. Wenn der Satz fertig ist, erhält der Agent die Ergebnisse zusammen mit dieser Anleitung."
+      "Schreiben Sie die <strong>Anleitung zum Empfänger</strong>. Wenn der Auftrag fertig ist, bekommt der Agent die Ergebnisse mit dieser Anleitung."
     ],
     "after": [
-      "Die Seite des Satzes zeigt die Zustellung als <strong>Nicht gesendet</strong>, <strong>Ausstehend</strong>, <strong>Zugestellt</strong> oder <strong>Blockiert</strong>. Ist sie blockiert, prüfen Sie das Gespräch und wählen Sie <strong>Zustellung erneut versuchen</strong>. Fertige Artikel werden nicht erneut ausgeführt. Dass ein Agent in einem Gespräch ist, erlaubt ihm allein noch nicht, dort Daten zu teilen, die andere möglicherweise nicht sehen."
+      "Die Seite des Auftrags zeigt die Zustellung als <strong>Nicht gesendet</strong>, <strong>Ausstehend</strong>, <strong>Zugestellt</strong> oder <strong>Blockiert</strong>. Ist sie blockiert, prüfen Sie die Unterhaltung und wählen Sie <strong>Zustellung erneut versuchen</strong>. Die fertigen Punkte laufen nicht noch einmal. Dass ein Agent in einer Unterhaltung ist, erlaubt ihm allein nicht, Daten dort zu teilen, die andere nicht sehen dürfen."
     ]
   },
   "run": {
@@ -135,8 +134,8 @@
     "steps": [
       "Wählen Sie <strong>Beginnen Sie mit der Verarbeitung</strong>. Zuerst wird eine Datei importiert, danach laufen die Artikel nacheinander.",
       "Verfolgen Sie die Anzahl der abgeschlossenen Artikel. <strong>Aktuelles Element öffnen</strong> zeigt den gerade laufenden Artikel, und <strong>Aktualisieren</strong> liest den neuesten Stand.",
-      "Um vorübergehend anzuhalten, wählen Sie <strong>Aufgabensatz pausieren</strong>. Der aktuelle Artikel hält an, dann wartet der Satz. <strong>Aufgabensatz fortsetzen</strong> macht weiter und behält die fertigen Ergebnisse.",
-      "Um endgültig anzuhalten, wählen Sie <strong>Aufgabensatz abbrechen</strong>. Ein abgebrochener Satz lässt sich nicht fortsetzen."
+      "Um eine Weile anzuhalten, wählen Sie <strong>Stapelauftrag pausieren</strong>. Der laufende Punkt stoppt, danach wartet der Auftrag. <strong>Stapelauftrag fortsetzen</strong> läuft weiter und behält die fertigen Ergebnisse.",
+      "Um endgültig anzuhalten, wählen Sie <strong>Stapelauftrag abbrechen</strong>. Ein abgebrochener Auftrag kann nicht fortgesetzt werden."
     ],
     "after": [
       "Wenn er fertig ist, öffnet <strong>Gespeicherte Ausgabe öffnen</strong> die Datei. <strong>Eingabedatei öffnen</strong> und <strong>Öffnen Sie das Gespräch mit dem Empfänger</strong> führen zu den beiden anderen Enden."
@@ -147,16 +146,16 @@
     "steps": [
       "Öffnen Sie den Artikel in der Tabelle <strong>Elemente</strong>. Sie zeigt den Status, den Grund, die Zahl der Versuche, die Eingabe und ein eventuelles Ergebnis.",
       "Ist er fehlgeschlagen oder wartet er auf eine Voraussetzung, wählen Sie <strong>Element erneut versuchen</strong> oder <strong>Artikel überspringen</strong>. Nur der nächste nicht fertige Artikel kann erneut versucht oder übersprungen werden.",
-      "Nach einem Überspringen ist der Satz pausiert. Wählen Sie <strong>Aufgabensatz fortsetzen</strong>."
+      "Nach einem Überspringen ist der Auftrag pausiert. Wählen Sie <strong>Stapelauftrag fortsetzen</strong>."
     ],
     "after": [
       "Sie können die Anleitung, Eingabe und Voraussetzungen eines Artikels ändern, der nicht abgeschlossen ist. Ein Artikel, dessen Voraussetzung übersprungen wurde, bleibt blockiert, bis Sie seine Voraussetzungen ändern."
     ]
   },
   "attention": {
-    "title": "Wenn ein Satz Aufmerksamkeit braucht",
+    "title": "Wenn ein Auftrag Aufmerksamkeit braucht",
     "text": [
-      "Die Seite des Satzes zeigt den Grund. Beheben Sie ihn und setzen Sie dann den Satz fort oder versuchen Sie den Artikel erneut."
+      "Die Seite des Auftrags nennt den Grund. Beheben Sie ihn und setzen Sie dann den Auftrag fort oder wiederholen Sie den Punkt."
     ],
     "terms": [
       {
@@ -193,7 +192,7 @@
       },
       {
         "term": "Eingabe oder Ausgabe ist nicht verfügbar oder hat sich geändert",
-        "meaning": "Stellen Sie Ihren Zugriff oder die Datei wieder her. Wenn sich die Datei selbst geändert hat, erstellen Sie einen neuen Satz aus der gewünschten Version. Ist der Ausgabeordner weg, wählen Sie einen anderen."
+        "meaning": "Stellen Sie Ihren Zugriff oder die Datei wieder her. Wurde die Datei selbst geändert, legen Sie einen neuen Auftrag aus der gewünschten Version an. Ist der Ausgabeordner weg, wählen Sie einen anderen."
       },
       {
         "term": "Der Empfänger war nicht erreichbar",
@@ -204,7 +203,7 @@
         "meaning": "Stellen Sie Ihren Zugriff auf die Organisation und auf die Eingabe wieder her und versuchen Sie es dann erneut."
       },
       {
-        "term": "Bitten Sie einen Administrator, diesen Satz zu prüfen",
+        "term": "Eine Administratorin oder einen Administrator bitten, diesen Auftrag zu prüfen",
         "meaning": "Ein Datensatz oder eine Berechtigung konnte nicht geprüft werden. Ein Administrator der Organisation muss ihn ansehen."
       }
     ]
@@ -213,7 +212,7 @@
     "title": "Was die Begriffe bedeuten",
     "terms": [
       {
-        "term": "Satzstatus",
+        "term": "Auftragsstatus",
         "meaning": "<strong>Entwurf</strong>, <strong>Wird importiert</strong>, <strong>Bereit</strong>, <strong>In Bearbeitung</strong>, <strong>Wartet</strong> (auf Kapazität oder einen Computer), <strong>Pausiert</strong>, <strong>Braucht Aufmerksamkeit</strong>, <strong>Abgeschlossen</strong> oder <strong>Abgebrochen</strong>."
       },
       {
