@@ -389,7 +389,7 @@
         "agentsRead": "Agentit, jotka näet, miten kukin on asetettu ja mille aliagenteille se antaa työtä",
         "agentsWrite": "Luo ja hallinnoi agenteja, mukaan lukien taidot, alagentit, kanavat, laukaisut ja työkalut. Muokkaa niiden agenttien <code>AGENTS.md</code>- ja <code>personality.md</code>-tiedostoja, joita sinulla on tällä hetkellä oikeus muokata. Julkaiseminen vaatii hyväksynnän.",
         "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
-        "calendarWrite": "Muuta saatavuutta ja näkyvyyttä, ajoita kokouksia, joihin kutsutaan vieraita, sekä luo, muokkaa tai poista Nessiessä säilytettävää kalentereja ja tapahtumia.",
+        "calendarWrite": "Muuta saatavuutta ja näkyvyyttä, ajoita kokouksia, joihin kutsutaan vieraita, luo, muokkaa tai poista Nessiessä säilytettävää kalentereja ja tapahtumia sekä suunnittele vuoroja ja ajomatkoja niihin osallistuville ihmisille.",
         "codingSessionsRead": "Lue koodauskeskusteluja ja sallittuja tiedostoja yhdistetyiltä tietokoneilta, tarkastele Dev-malliasetuksia ja lue jälkipohjaisia kehitysretrojen yhteenvetoja.",
         "codingSessionsExecute": "Käynnistä ja hallitse koodaustyötä, päivitä Dev-malliasetuksia kun se on sallittua, pyydä tallennettuja tuonteja ja peru tuontioikeuksia. Koodaustyö voi muuttaa tiedostoja tai suorittaa komentoja. Historian lukemiseen tarvitaan oma lupansa.",
         "financeRead": "Lue valitun tiimin rahoitustiedot, raportit ja valuutanmuunnosten esikatselut omien käyttöoikeuksiesi puitteissa. Asiakastiedot edellyttävät myös lisäksi asiakaslukuoikeutta. Esikatsele pankin CSV-tiedostoja, etsi vastaavia kuitteja ja lataa tallennettuja raportteja.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalenteri",
-          "covers": "Kuka on varattu, poissa tai vapaana, työaikasi ja vapaasi, kokoukset ja Nessie-kalenterit."
+          "covers": "Kuka on varattu, poissa tai vapaana, työaikasi ja vapaasi, kokoukset, vuorot ja Nessie-kalenterit."
         },
         "clientsInbox": {
           "title": "Asiakkaat: Saapuneet",

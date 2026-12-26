@@ -389,7 +389,7 @@
         "agentsRead": "Agentene du kan se, hvordan hver er satt opp, og hvilke underagenter den gir arbeid til",
         "agentsWrite": "Opprett og administrer agenter, inkludert ferdigheter, underagenter, kanaler, utløsere og verktøy. Rediger <code>AGENTS.md</code> og <code>personality.md</code> for agenter du har rett til å redigere nå. Publisering krever godkjenning.",
         "calendarRead": "Teamets kalender slik hver person viser den, når folk er ledige sammen, og din egen arbeidstid og fravær",
-        "calendarWrite": "Endre tilgjengelighet og synlighet, planlegg møter som inviterer gjester, og opprett, rediger eller slett kalendere og avtaler som lagres i Nessie.",
+        "calendarWrite": "Endre tilgjengelighet og synlighet, planlegg møter som inviterer gjester, opprett, rediger eller slett kalendere og avtaler som lagres i Nessie, og planlegg vakter og kjøring for personene som er med i dem.",
         "codingSessionsRead": "Les kodesamtaler og tillatte filer på tilkoblede datamaskiner, se modellvalg i Utvikling og les sporingsbaserte sammendrag av utviklingsretrospektiver.",
         "codingSessionsExecute": "Start og kontroller kodingsarbeid, oppdater modellvalg i Utvikling der det er tillatt, be om beholdte importer og opphev importtilganger. Kodingsarbeid kan endre filer eller kjøre kommandoer. Lesing av historikk krever egen tilgang.",
         "financeRead": "Les teamets økonomiposter, rapporter og forhåndsvisninger av valutaomregning innenfor dine tillatelser. Kundedetaljer krever også Les kunder. Forhåndsvis bankens CSV-filer, finn samsvarende kvitteringer og last ned lagrede rapporter.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalender",
-          "covers": "Hvem som er opptatt, borte eller ledig, arbeidstidene dine og fri, møter og Nessie-kalendere."
+          "covers": "Hvem som er opptatt, borte eller ledig, arbeidstidene dine og fri, møter, vakter og Nessie-kalendere."
         },
         "clientsInbox": {
           "title": "Kunder: Innboks",

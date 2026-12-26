@@ -389,7 +389,7 @@
         "agentsRead": "Els agents que pots veure, com està configurat cadascun i a quins subagents delega feina",
         "agentsWrite": "Crea i gestiona agents, incloent-hi habilitats, subagents, canals, disparadors i eines. Edita <code>AGENTS.md</code> i <code>personality.md</code> dels agents que tens permís per editar en aquell moment. La publicació requereix aprovació.",
         "calendarRead": "El calendari de l’equip tal com el mostra cadascú, quan les persones estan lliures alhora, i el teu propi horari laboral i les teves absències",
-        "calendarWrite": "Canvia disponibilitat i visibilitat, programa reunions que conviden assistents, i crea, edita o elimina calendaris i esdeveniments desats a Nessie.",
+        "calendarWrite": "Canvia disponibilitat i visibilitat, programa reunions que conviden assistents, crea, edita o elimina calendaris i esdeveniments desats a Nessie, i planifica torns i desplaçaments per a les persones que hi participen.",
         "codingSessionsRead": "Llegeix converses de codificació i fitxers permesos en ordinadors connectats, inspecciona les preferències de models de Dev i llegeix resums de retrospectives d'enginyeria basades en traces.",
         "codingSessionsExecute": "Inicia i controla feines de codificació, actualitza les preferències de models de Dev quan sigui permès, sol·licita imports retinguts i revoca autoritzacions d'import. La feina de codificació pot modificar fitxers o executar ordres. Llegir l'historial requereix el seu propi permís.",
         "financeRead": "Llegeix els registres financers, els informes i les previsualitzacions de conversió de moneda de l'equip seleccionat dins dels teus permisos. Els detalls dels clients també requereixen Llegar clients. Previsualitza CSV bancaris, cerca rebuts coincidents i descarrega informes desats.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Calendari",
-          "covers": "Qui està ocupat, fora o lliure, el vostre horari i les vacances, reunions i calendaris de Nessie."
+          "covers": "Qui està ocupat, fora o lliure, el vostre horari i les vacances, reunions, torns i calendaris de Nessie."
         },
         "clientsInbox": {
           "title": "Clients: Safata d’entrada",

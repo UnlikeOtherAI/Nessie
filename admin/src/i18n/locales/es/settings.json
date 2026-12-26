@@ -1035,7 +1035,7 @@
       },
       "calendar_write": {
         "label": "Cambiar tu calendario",
-        "detail": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y programar reuniones en tu calendario. Los invitados reciben invitaciones."
+        "detail": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, programar reuniones en tu calendario, y planificar eventos, turnos y desplazamientos en los calendarios de Nessie que puedes modificar. Los invitados reciben invitaciones."
       },
       "finance_read": {
         "label": "Leer Finanzas",

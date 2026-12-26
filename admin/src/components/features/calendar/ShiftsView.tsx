@@ -68,7 +68,8 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
 
   const data = schedule.data
   const events = useMemo(() => (data ? scheduledEvents(data) : []), [data])
-  const byId = useMemo(() => new Map([...data?.against ?? [], ...events].map((event) => [event.id, event])), [data, events])
+  const byId = useMemo(() =>
+    new Map([...data?.against ?? [], ...events].map((event) => [event.id, event])), [data, events])
   const eventOf = useCallback((id: string) => byId.get(id), [byId])
   const checks = useMemo(() => (data ? checksWithBusy(data, week.data?.people) : []), [data, week.data])
   const people = useMemo(() => data?.people ?? [], [data])

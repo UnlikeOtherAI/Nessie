@@ -389,7 +389,7 @@
         "agentsRead": "De agents die je kunt zien, hoe elk is ingesteld en aan welke subagents het werk doorgeeft",
         "agentsWrite": "Maak en beheer agents, inclusief skills, sub-agents, kanalen, triggers en tools. Bewerk <code>AGENTS.md</code> en <code>personality.md</code> van agents die je momenteel mag bewerken. Publiceren vereist goedkeuring.",
         "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
-        "calendarWrite": "Beschikbaarheid en zichtbaarheid wijzigen, vergaderingen inplannen met genodigden, en agenda's en evenementen aanmaken, bewerken of verwijderen die in Nessie worden bewaard.",
+        "calendarWrite": "Beschikbaarheid en zichtbaarheid wijzigen, vergaderingen inplannen met genodigden, agenda's en evenementen aanmaken, bewerken of verwijderen die in Nessie worden bewaard, en diensten en reizen plannen voor de mensen die erbij betrokken zijn.",
         "codingSessionsRead": "Codinggesprekken en toegestane bestanden op verbonden computers lezen, modelvoorkeuren in Ontwikkeling bekijken en samenvattingen van trace-gebaseerde engineering-retro’s lezen.",
         "codingSessionsExecute": "Codingwerk starten en aansturen, modelvoorkeuren in Ontwikkeling bijwerken waar toegestaan, vastgehouden imports aanvragen en importrechten intrekken. Codingwerk kan bestanden wijzigen of opdrachten uitvoeren. Het lezen van de geschiedenis vereist een aparte machtiging.",
         "financeRead": "Lees de Finance-records, rapporten en voorbeeldberekeningen voor valutaconversie van het geselecteerde team binnen je machtigingen. Klantgegevens vereisen ook Lees klanten. Bekijk een voorbeeld van bank-CSV’s, zoek bijpassende bonnen en download opgeslagen rapporten.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Agenda",
-          "covers": "Wie bezet, afwezig of vrij is, je werktijden en verlof, vergaderingen en Nessie-agenda's."
+          "covers": "Wie bezet, afwezig of vrij is, je werktijden en verlof, vergaderingen, diensten en Nessie-agenda's."
         },
         "clientsInbox": {
           "title": "Klanten: Postvak",

@@ -389,7 +389,7 @@
         "agentsRead": "Agenti, které vidíte, jak je každý nastaven a kterým podřízeným agentům předává práci",
         "agentsWrite": "Vytvářet a spravovat agenty včetně jejich dovedností, podagentů, kanálů, spouštěčů a nástrojů. Upravovat <code>AGENTS.md</code> a <code>personality.md</code> agentů, které právě smíte upravovat. Publikování schvaluje člověk.",
         "calendarRead": "Kalendář vašeho týmu v rozsahu, v jakém ho každý ukazuje, kdy mají lidé společně volno, a vaše vlastní pracovní doba a volno",
-        "calendarWrite": "Měnit dostupnost a viditelnost, plánovat schůzky s pozvanými hosty a vytvářet, upravovat nebo mazat kalendáře a události vedené v Nessie.",
+        "calendarWrite": "Měnit dostupnost a viditelnost, plánovat schůzky s pozvanými hosty, vytvářet, upravovat nebo mazat kalendáře a události vedené v Nessie, a plánovat směny a cesty pro lidi, kteří na nich jsou.",
         "codingSessionsRead": "Číst programátorské konverzace a povolené soubory na připojených počítačích, kontrolovat předvolby modelů ve Vývoji a číst souhrny inženýrských retrospektiv podložených stopami.",
         "codingSessionsExecute": "Spouštět a řídit programátorskou práci, upravovat předvolby modelů ve Vývoji tam, kde je to povoleno, vyžadovat uchované importy a odebírat povolení k importu. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění.",
         "financeRead": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty. Zobrazovat náhled bankovních CSV, vyhledávat odpovídající účtenky a stahovat uložené sestavy.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalendář",
-          "covers": "Kdo je zaneprázdněn, pryč nebo volný, vaše pracovní doba a volno, schůzky a kalendáře Nessie."
+          "covers": "Kdo je zaneprázdněn, pryč nebo volný, vaše pracovní doba a volno, schůzky, směny a kalendáře Nessie."
         },
         "clientsInbox": {
           "title": "Klienti: Doručené",

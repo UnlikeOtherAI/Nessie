@@ -1035,7 +1035,7 @@
       },
       "calendar_write": {
         "label": "Ihren Kalender ändern",
-        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen."
+        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern, Termine in Ihrem Kalender planen sowie Ereignisse, Schichten und Fahrten in den Nessie-Kalendern planen, die Sie ändern dürfen. Gäste erhalten Einladungen."
       },
       "finance_read": {
         "label": "Finanzen lesen",

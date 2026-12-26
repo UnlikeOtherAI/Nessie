@@ -1035,7 +1035,7 @@
       },
       "calendar_write": {
         "label": "Modificare il tuo calendario",
-        "detail": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e pianificare riunioni nel tuo calendario. Gli invitati ricevono gli inviti."
+        "detail": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, pianificare riunioni nel tuo calendario, e pianificare eventi, turni e tragitti nei calendari Nessie che puoi modificare. Gli invitati ricevono gli inviti."
       },
       "finance_read": {
         "label": "Leggere le Finanze",

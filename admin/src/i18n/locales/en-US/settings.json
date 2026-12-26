@@ -1035,7 +1035,7 @@
       },
       "calendar_write": {
         "label": "Change your calendar",
-        "detail": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations."
+        "detail": "Change your working hours, time off and what your team sees of your calendar, schedule meetings on your calendar, and plan events, shifts and journeys in the Nessie calendars you may change. Guests receive invitations."
       },
       "finance_read": {
         "label": "Read Finance",

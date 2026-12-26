@@ -389,7 +389,7 @@
         "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
         "agentsWrite": "Izveidot un pārvaldīt aģentus, tostarp iemaņas, apakšagentus, kanālus, trigerus un rīkus. Rediģēt <code>AGENTS.md</code> un <code>personality.md</code> tiem aģentiem, kurus pašlaik drīkstat rediģēt. Publicēšanai ir nepieciešama apstiprināšana.",
         "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
-        "calendarWrite": "Mainīt pieejamību un redzamību, ieplānot sapulces, kurās aicināti viesi, kā arī izveidot, rediģēt vai dzēst Nessie glabātās kalendārus un notikumus.",
+        "calendarWrite": "Mainīt pieejamību un redzamību, ieplānot sapulces, kurās aicināti viesi, izveidot, rediģēt vai dzēst Nessie glabātās kalendārus un notikumus, kā arī ieplānot maiņas un braucienus cilvēkiem, kuri tajās iesaistīti.",
         "codingSessionsRead": "Lasīt kodēšanas sarunas un atļautās datnes savienotajos datoros, skatīt Dev modeļu preferences un lasīt ierakstos balstītu inženierijas retrospektīvu kopsavilkumus.",
         "codingSessionsExecute": "Sākt un vadīt kodēšanas darbu, atjaunināt Dev modeļu preferences, kur tas ir atļauts, pieprasīt saglabātos importus un atsaukt importu piešķīrumus. Kodēšanas darbs var mainīt datnes vai izpildīt komandas. Vēstures lasīšanai ir nepieciešama atsevišķa atļauja.",
         "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus. Priekšskatīt bankas CSV datnes, atrast atbilstošās kvītis un lejupielādēt saglabātās atskaites.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalendārs",
-          "covers": "Kas ir aizņemts, prombūtnē vai brīvs, jūsu darba laiks un atvaļinājumi, sanāksmes un Nessie kalendāri."
+          "covers": "Kas ir aizņemts, prombūtnē vai brīvs, jūsu darba laiks un atvaļinājumi, sanāksmes, maiņas un Nessie kalendāri."
         },
         "clientsInbox": {
           "title": "Klienti: Iesūtne",
