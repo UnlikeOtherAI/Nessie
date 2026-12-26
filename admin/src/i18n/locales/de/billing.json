@@ -24,9 +24,6 @@
     "fixedSeatsError": "Wählen Sie eine feste Sitzanzahl von 1 bis 1.000.000.",
     "comparePlans": "Tarife vergleichen",
     "actionError": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
-    "unavailable": "Die Abrechnung ist nicht verfügbar.",
-    "loading": "Kundenabrechnung wird geladen…",
-    "totalDue": "Gesamtbetrag",
     "currencyTotals": "Summen für {{count}} Währungen",
     "totalUnavailable": "Nicht verfügbar",
     "chargesBreakdown": "Monatlich {{monthly}} · Nutzung {{usage}} · Extras {{addons}} · Credits {{credits}}",
@@ -47,24 +44,11 @@
     "currencyTotals_other": "Summen für {{count}} Währungen"
   },
   "credits": {
-    "usedByService": "Verbrauch nach Dienst",
-    "noneUsed": "Noch keine Credits verbraucht.",
-    "managerAttribution": "{{users}} Nutzer · {{unattributed}} nicht zugeordnet",
-    "memberAttribution": "Sie: {{yours}} · Andere Teammitglieder: {{others}} · Nicht zugeordnet: {{unattributed}}",
-    "recentActivity": "Letzte Aktivitäten",
-    "noRecentActivity": "Keine aktuellen Credit-Buchungen.",
-    "remaining": "{{amount}} verbleibend",
     "autoTopUp": "Automatische Aufladung",
     "paymentStatus": "Zahlungsmethode: {{status}}",
-    "autoTopUpManagerOnly": "Nur Abrechnungsverantwortliche können die automatische Aufladung ändern.",
-    "viewStatement": "Abrechnung anzeigen",
     "buyCredits": "Credits kaufen",
-    "unavailable": "Credits sind nicht verfügbar.",
     "loading": "Credits werden geladen…",
     "balance": "Credit-Guthaben",
-    "fullTeamDetail": "Details für das gesamte Team",
-    "yourUsageTeamTotals": "Ihre Nutzung und Teamsummen",
-    "summary": "{{added}} hinzugefügt · {{used}} verbraucht · {{pending}} ausstehend",
     "attention": {
       "low_credits": "Der Organisation gehen die Credits aus.",
       "credits_exhausted": "Die Organisation hat keine Credits mehr.",
@@ -152,18 +136,13 @@
     "noServiceActivity": "In diesem Zeitraum gab es keine Aktivität verbundener Dienste.",
     "productsUsed": "Genutzte Produkte",
     "noUserUsage": "In diesem Zeitraum gab es keine gemessene Nutzung pro Person.",
-    "lineItems": "Abrechnungspositionen",
-    "noLineItems": "Keine Positionen für Abonnements, Nutzung, Extras, Credits oder Korrekturen.",
     "usage": "Nutzung",
     "usageBreakdown": "Nutzungsübersicht",
     "products": "Produkte",
-    "people": "Personen",
     "providers": "Anbieter",
-    "billedBy": "abgerechnet über {{product}}",
     "callsLabel": "Aufrufe",
     "calledThrough": "Aufgerufen über",
     "linesOf": "{{lines}} von {{total}} Positionen",
-    "noMeteredUsage": "In diesem Zeitraum gab es keine gemessene Nutzung.",
     "providerGrouping": "Die Übersicht ist nach abgerechnetem Dienst gruppiert. Die Nutzung einzelner KI-Anbieter ist hier nicht verfügbar.",
     "usageCharge": "Nutzungsgebühr",
     "access": {
@@ -331,12 +310,6 @@
       "written_off": "Abgeschrieben"
     }
   },
-  "paymentMethod": {
-    "missing": "Keine Karte",
-    "ready": "Bereit",
-    "requires_action": "Bestätigung erforderlich",
-    "expired": "Abgelaufen"
-  },
   "recovery": {
     "creditsExhausted": "Uns sind die Tokens ausgegangen, deshalb können wir gerade keine KI-Anfragen bearbeiten. Bitte lade Guthaben auf, um weiterzumachen.",
     "manage": "Zur Abrechnung",
@@ -370,8 +343,7 @@
       "UK": "In Pfund abrechnen (GBP)",
       "US": "In US-Dollar abrechnen (USD)",
       "EUROPE": "In Euro abrechnen (EUR)"
-    },
-    "billedIn": "Abrechnung in {{currency}}"
+    }
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Wählen Sie zuerst die Abrechnungsregion dieser Organisation.",

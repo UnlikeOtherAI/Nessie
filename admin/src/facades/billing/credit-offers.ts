@@ -1,5 +1,4 @@
-import type { BillingCreditAmount, BillingCreditsManagerV1,
-  BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCreditAmount, BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
 import { formatCreditCount } from './credit-display'
 
 type CreditOffer = BillingCreditsManagerV1['funding_policy']['offers'][number]
@@ -64,14 +63,3 @@ t: Translate, locale?: string): string => t('autoTopUp.option', {
   credits: creditsFigure(option.refill_credits_received, Boolean(option.credit_rate), t, locale),
   cap: option.monthly_cap.display,
 })
-
-/**
- * A credits view's region-currency value (credits protocol 2.3.0: the balance or an entry), or null when there is
- * none to show. A USD region's is credits at 1,000 per dollar, which the view already says, so it stays as it
- * was; only GBP and EUR are shown.
- */
-export const regionCurrencyValue = <T extends { currency: string }>(value: T | null | undefined): T | null =>
-  value && value.currency !== 'USD' ? value : null
-
-export const isManagerCredits = (credits: BillingCreditsV1): credits is BillingCreditsManagerV1 =>
-  credits.viewer.role === 'billing_manager'
