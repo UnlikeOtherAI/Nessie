@@ -90,7 +90,7 @@
     "items": [
       "<strong>Masuk sekali.</strong> Buka percakapan Anda dengan diri sendiri, tekan <strong>Peramban</strong>, pilih <strong>Tim</strong>, lalu masuk ke akun seperti biasa. Nessie meminta Anda mengonfirmasi bahwa masuk tersebut dibagikan kepada seluruh tim. Sejak saat itu, agen dengan akses peramban bekerja di akun tersebut.",
       "<strong>Yang pribadi tetap pribadi.</strong> Pilih <strong>Pribadi</strong> untuk akun Anda sendiri. Akun itu hanya digunakan dalam percakapan pribadi Anda dengan agen Anda sendiri.",
-      "<strong>Kata sandi tetap pada orangnya.</strong> Ketika sebuah halaman memerlukan kata sandi atau kode, agen meminta Anda dengan kartu dalam percakapan. Apa yang Anda ketik langsung masuk ke kolom di halaman itu; agen tidak pernah melihatnya, dan itu tidak disimpan dalam percakapan."
+      "<strong>Kata sandi tetap pada orangnya.</strong> Ketika sebuah halaman memerlukan kata sandi atau kode, agen meminta Anda dengan kartu dalam percakapan yang menunjukkan apakah login itu untuk browser Anda sendiri atau browser bersama tim. Apa yang Anda ketik langsung masuk ke kolom di halaman itu; agen tidak pernah melihatnya, dan itu tidak disimpan dalam percakapan."
     ]
   },
   "words": {

@@ -90,7 +90,7 @@
     "items": [
       "<strong>Accedi una volta.</strong> Apri la tua conversazione con te stesso, premi <strong>Browser</strong>, scegli <strong>Team</strong> e accedi all’account nel modo che usi di solito. Nessie ti chiede di confermare che l’accesso sia condiviso con l’intero team. Da quel momento, gli agenti con accesso al browser lavorano in quell’account.",
       "<strong>Il personale resta personale.</strong> Scegli <strong>Personale</strong> per i tuoi account. Vengono usati solo nelle tue conversazioni private con i tuoi agenti.",
-      "<strong>Le password restano alle persone.</strong> Quando una pagina richiede una password o un codice, l’agente te lo chiede con una scheda nella conversazione. Ciò che digiti va direttamente nel campo di quella pagina; l’agente non lo vede e non viene conservato nella conversazione."
+      "<strong>Le password restano alle persone.</strong> Quando una pagina richiede una password o un codice, l’agente te lo chiede con una scheda nella conversazione che indica se l’accesso riguarda il tuo browser personale o il browser condiviso del team. Ciò che digiti va direttamente nel campo di quella pagina; l’agente non lo vede e non viene conservato nella conversazione."
     ]
   },
   "words": {

@@ -90,7 +90,7 @@
     "items": [
       "<strong>Bir kez oturum açın.</strong> Kendinizle olan sohbetinizi açın, <strong>Tarayıcı</strong>’ya basın, <strong>Ekip</strong>’i seçin ve hesaba her zamanki gibi oturum açın. Nessie, oturumun tüm ekiple paylaşıldığını onaylamanızı ister. Bundan sonra tarayıcı erişimi olan ajanlar o hesapta çalışır.",
       "<strong>Kişisel olan kişisel kalır.</strong> Kendi hesaplarınız için <strong>Kişisel</strong>’i seçin. Bunlar yalnızca kendi ajanlarınızla olan özel sohbetlerinizde kullanılır.",
-      "<strong>Parolalar insanlarda kalır.</strong> Bir sayfa parola ya da kod istediğinde, ajan bunu sohbetteki bir kartla sizden ister. Yazdığınız şey doğrudan o sayfadaki alana gider; ajan onu hiç görmez ve sohbette saklanmaz."
+      "<strong>Parolalar insanlarda kalır.</strong> Bir sayfa parola ya da kod istediğinde, ajan bunu oturum açmanın kendi tarayıcınız için mi yoksa ekibin paylaşılan tarayıcısı için mi olduğunu gösteren sohbetteki bir kartla sizden ister. Yazdığınız şey doğrudan o sayfadaki alana gider; ajan onu hiç görmez ve sohbette saklanmaz."
     ]
   },
   "words": {

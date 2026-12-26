@@ -28,7 +28,7 @@
       ],
       "after": [
         "Klik eller tryk én gang på et dokument for at åbne det fra dokumenttræet eller et projekts <strong>Docs</strong>-menu.",
-        "<strong>Sortér</strong> ordner en mappe efter navn, dato for ændring, dato for oprettelse, størrelse eller type. Stribben nederst tæller, hvad der er i mappen, og viser, hvor meget af din organisations lager der bruges."
+        "<strong>Sortér</strong> ordner en mappe efter navn, dato for ændring, dato for oprettelse, størrelse eller type. Stribben nederst tæller, hvad der er i mappen, og for organisationens ejere og administratorer viser den, hvor meget lagerplads der bruges."
       ]
     },
     "search": {

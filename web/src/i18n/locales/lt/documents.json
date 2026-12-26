@@ -28,7 +28,7 @@
       ],
       "after": [
         "Norėdami atidaryti dokumentą iš dokumentų medžio arba projekto meniu <strong>Docs</strong>, spustelėkite arba bakstelėkite jį vieną kartą.",
-        "<strong>Rūšiuoti</strong> išrikiuoja aplanką pagal pavadinimą, pakeitimo datą, sukūrimo datą, dydį ar tipą. Juosta apačioje suskaičiuoja, kas yra aplanke, ir parodo, kiek organizacijos saugyklos yra panaudota."
+        "<strong>Rūšiuoti</strong> išrikiuoja aplanką pagal pavadinimą, pakeitimo datą, sukūrimo datą, dydį ar tipą. Juosta apačioje suskaičiuoja, kas yra aplanke, o organizacijos savininkams ir administratoriams rodo, kiek saugyklos yra panaudota."
       ]
     },
     "search": {

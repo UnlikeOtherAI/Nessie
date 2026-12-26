@@ -90,7 +90,7 @@
     "items": [
       "<strong>Sign in once.</strong> Open your conversation with yourself, press <strong>Browser</strong>, choose <strong>Team</strong> and sign in to the account the way you always do. Nessie asks you to confirm that the sign-in is shared with the whole team. From then on, agents with browser access work in that account.",
       "<strong>Personal stays personal.</strong> Choose <strong>Personal</strong> for your own accounts. They are used only in your private conversations with your own agents.",
-      "<strong>Passwords stay with people.</strong> When a page needs a password or a code, the agent asks you for it with a card in the conversation. What you type goes straight into the field on that page; the agent never sees it, and it is not kept in the conversation."
+      "<strong>Passwords stay with people.</strong> When a page needs a password or a code, the agent asks you for it with a card in the conversation that shows whether the sign-in is for your own browser or the team’s shared browser. What you type goes straight into the field on that page; the agent never sees it, and it is not kept in the conversation."
     ]
   },
   "words": {

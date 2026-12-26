@@ -90,7 +90,7 @@
     "items": [
       "<strong>Kirjaudu kerran.</strong> Avaa keskustelu itsesi kanssa, paina <strong>Selain</strong>, valitse <strong>Tiimi</strong> ja kirjaudu tilille tavalliseen tapaasi. Nessie pyytää vahvistamaan, että kirjautuminen jaetaan koko tiimin kanssa. Siitä lähtien agentit, joilla on selainoikeus, työskentelevät tuolla tilillä.",
       "<strong>Henkilökohtainen pysyy henkilökohtaisena.</strong> Valitse <strong>Henkilökohtainen</strong> omille tileillesi. Niitä käytetään vain omissa yksityisissä keskusteluissasi omien agenttiesi kanssa.",
-      "<strong>Salasanat pysyvät ihmisillä.</strong> Kun sivu tarvitsee salasanan tai koodin, agentti pyytää sitä keskustelun kortilla. Kirjoittamasi menee suoraan sen sivun kenttään; agentti ei näe sitä, eikä sitä tallenneta keskusteluun."
+      "<strong>Salasanat pysyvät ihmisillä.</strong> Kun sivu tarvitsee salasanan tai koodin, agentti pyytää sitä keskustelun kortilla, joka kertoo, onko kirjautuminen omaan selaimeesi vai tiimin jaettuun selaimeen. Kirjoittamasi menee suoraan sen sivun kenttään; agentti ei näe sitä, eikä sitä tallenneta keskusteluun."
     ]
   },
   "words": {

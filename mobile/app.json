@@ -83,9 +83,6 @@
           "ios": {
             "deploymentTarget": "17.0",
             "useFrameworks": "static"
-          },
-          "android": {
-            "usesCleartextTraffic": true
           }
         }
       ],
@@ -98,6 +95,7 @@
       "expo-web-browser",
       "./plugins/with-android-release-signing",
       "./plugins/with-android-gradle-version",
+      "./plugins/with-android-network-security",
       "./plugins/with-android-pages",
       "./plugins/with-kelpie-android",
       [

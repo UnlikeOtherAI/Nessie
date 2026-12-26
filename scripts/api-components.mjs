@@ -70,6 +70,7 @@ const EXACT_TEST_OWNER = {
   'safeguarding-review-db': 'foundation',
   'security-hardening-batch2': 'foundation',
   'security-hardening-batch3': 'foundation',
+  'security-hardening-group-b': 'foundation',
   'selected-team-people': 'foundation',
   'selected-team-refresh-postgres': 'foundation',
   'selected-team-user-directory-postgres': 'foundation',

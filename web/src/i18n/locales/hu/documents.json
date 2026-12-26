@@ -28,7 +28,7 @@
       ],
       "after": [
         "A dokumentumfában vagy egy projekt <strong>Dokumentumok</strong> menüjében egy kattintással vagy koppintással nyithat meg egy dokumentumot.",
-        "A <strong>Rendezés</strong> név, módosítás dátuma, létrehozás dátuma, méret vagy típus szerint rendezi a mappát. Az alsó sáv megszámolja a mappa tartalmát, és megmutatja, a szervezete tárhelyéből mennyi van használatban."
+        "A <strong>Rendezés</strong> név, módosítás dátuma, létrehozás dátuma, méret vagy típus szerint rendezi a mappát. Az alsó sáv megszámolja a mappa tartalmát, a szervezet tulajdonosainak és adminisztrátorainak pedig megmutatja, mennyi tárhely van használatban."
       ]
     },
     "search": {

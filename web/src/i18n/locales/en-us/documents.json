@@ -28,7 +28,7 @@
       ],
       "after": [
         "In the Documents tree or a project’s <strong>Docs</strong> menu, click or tap a document once to open it.",
-        "<strong>Sort</strong> orders a folder by name, date modified, date created, size or kind. The strip at the bottom counts what is in the folder and shows how much of your organization’s storage is used."
+        "<strong>Sort</strong> orders a folder by name, date modified, date created, size or kind. The strip at the bottom counts what is in the folder and, for organization owners and admins, shows how much storage is used."
       ]
     },
     "search": {

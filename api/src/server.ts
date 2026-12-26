@@ -33,6 +33,7 @@ import { registerNativeDeltaHook } from './lib/native-delta/hook.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
 import { API_SECURITY_HEADERS } from './lib/security-headers.js'
+import { selectWebsocketSubprotocol } from './lib/websocket-token.js'
 import { createLifecycleState } from './lifecycle.js'
 import { createRealtimeHub } from './realtime/hub.js'
 import { runReconcile } from './db/reconcile-cli.js'
@@ -241,7 +242,7 @@ export const buildApp = async (
   }))
   await app.register(cookie)
   await app.register(websocket, {
-    options: { maxPayload: 1024 * 1024 },
+    options: { maxPayload: 1024 * 1024, handleProtocols: selectWebsocketSubprotocol },
     errorHandler(error, socket, request) {
       captureApiFault(error, 'websocket', 'handler_failed', request)
       if (socket.readyState < 2) socket.close(1011, 'WebSocket unavailable')

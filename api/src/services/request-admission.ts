@@ -15,6 +15,7 @@ import {
   type SessionTokenClaims,
 } from '../auth/session.js'
 import { sendApiError } from '../lib/api.js'
+import { getWebsocketUpgradeToken } from '../lib/websocket-token.js'
 import { createActorContextFromClaims } from './auth.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import {
@@ -50,8 +51,9 @@ const UOA_REVOKED: Refusal = { ok: false, status: 403, code: 'UOA_ACCESS_REVOKED
   message: 'Sign in with UnlikeOtherAI to verify your current access.' }
 
 /**
- * Reads a bearer from the normal header, or from a WebSocket upgrade query
- * where browsers cannot set request headers.
+ * Reads a bearer from the `Authorization` header, or on opted-in WebSocket
+ * upgrade routes from `Sec-WebSocket-Protocol: nessie.bearer, <token>` (or the
+ * legacy `?token=` query string during migration).
  */
 export const getAuthorizationToken = (request: FastifyRequest): string | null => {
   const header = request.headers.authorization
@@ -60,15 +62,7 @@ export const getAuthorizationToken = (request: FastifyRequest): string | null =>
     if (scheme === 'Bearer' && token) return token
   }
 
-  if (
-    request.routeOptions?.config?.websocketToken === true
-    && request.headers.upgrade?.toLowerCase() === 'websocket'
-  ) {
-    const query = request.query as { token?: unknown } | undefined
-    if (query && typeof query.token === 'string' && query.token) return query.token
-  }
-
-  return null
+  return getWebsocketUpgradeToken(request)
 }
 
 /**

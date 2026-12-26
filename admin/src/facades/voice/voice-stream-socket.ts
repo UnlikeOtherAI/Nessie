@@ -7,6 +7,7 @@ import {
 } from '@nessie/schemas'
 
 import { getBaseUrl } from '../../lib/api-client'
+import { websocketAuthProtocols } from '../agents/realtime-snapshot'
 
 /**
  * Authenticated app-to-Nessie WebSocket open for the duration of a voice call.
@@ -33,15 +34,12 @@ export const redactVoiceUrlSecrets = (value: string): string =>
     .replace(/([?&](?:access_token|token|key)=)[^&\s]+/gi, '$1[redacted]')
     .replace(/(bearer\s+)[^\s]+/gi, '$1[redacted]')
 
-/** Resolves the WebSocket URL for `/api/v1/messaging/voice/sessions/:id/stream` (keeping tokens out of errors). */
-export const resolveVoiceStreamUrl = (streamPath: string, token?: string | null): string => {
+/** Resolves the WebSocket URL for `/api/v1/messaging/voice/sessions/:id/stream`. */
+export const resolveVoiceStreamUrl = (streamPath: string): string => {
   const baseUrl = getBaseUrl()
   const origin = baseUrl || window.location.origin
   const url = new URL(streamPath, origin)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
-  if (token) {
-    url.searchParams.set('token', token)
-  }
   return url.toString()
 }
 
@@ -63,7 +61,7 @@ export type VoiceStreamToolResult = {
 export type VoiceStreamSocketDeps = {
   streamPath: string
   getToken?: () => string | null
-  createSocket?: (url: string) => WebSocket
+  createSocket?: (url: string, protocols?: string | string[]) => WebSocket
   onAssistantReply?: (text: string) => void
   onChatUpdated?: (threadId: string) => void
   onRecordWritten?: () => void
@@ -241,11 +239,14 @@ export const createVoiceStreamSocket = (deps: VoiceStreamSocketDeps): VoiceStrea
     if (closed) return Promise.resolve()
     if (connectPromise) return connectPromise
     const token = deps.getToken?.() ?? null
-    const url = resolveVoiceStreamUrl(deps.streamPath, token)
-    const createWs = deps.createSocket ?? ((target: string) => new WebSocket(target))
+    const url = resolveVoiceStreamUrl(deps.streamPath)
+    const protocols = token ? websocketAuthProtocols(token) : undefined
+    const createWs = deps.createSocket
+      ?? ((target: string, subprotocols?: string | string[]) =>
+        (subprotocols ? new WebSocket(target, subprotocols) : new WebSocket(target)))
 
     connectPromise = new Promise<void>((resolve, reject) => {
-      const ws = createWs(url)
+      const ws = createWs(url, protocols)
       socket = ws
       let settled = false
 

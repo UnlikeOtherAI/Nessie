@@ -54,5 +54,5 @@ export type VoiceCallDeps = {
   /** Reads the caller's bearer token for authenticating `/api/v1/messaging/voice/sessions/:id/stream`. */
   getStreamToken?: () => string | null
   /** Optional WebSocket factory override for tests. */
-  createStreamSocket?: (url: string) => WebSocket
+  createStreamSocket?: (url: string, protocols?: string | string[]) => WebSocket
 }

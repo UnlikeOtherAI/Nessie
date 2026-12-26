@@ -28,7 +28,7 @@
       ],
       "after": [
         "Untuk membuka dokumen dari pohon dokumen atau menu <strong>Dokumen</strong> proyek, klik atau ketuk dokumen itu sekali.",
-        "<strong>Urutkan</strong> mengurutkan folder menurut nama, tanggal diubah, tanggal dibuat, ukuran, atau jenis. Bilah di bagian bawah menghitung isi folder dan menampilkan berapa banyak penyimpanan organisasi Anda yang terpakai."
+        "<strong>Urutkan</strong> mengurutkan folder menurut nama, tanggal diubah, tanggal dibuat, ukuran, atau jenis. Bilah di bagian bawah menghitung isi folder dan, bagi pemilik serta admin organisasi, menampilkan berapa banyak penyimpanan yang terpakai."
       ]
     },
     "search": {

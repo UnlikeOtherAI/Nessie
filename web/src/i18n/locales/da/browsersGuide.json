@@ -90,7 +90,7 @@
     "items": [
       "<strong>Log ind én gang.</strong> Åbn din samtale med dig selv, tryk på <strong>Browser</strong>, vælg <strong>Team</strong>, og log ind på kontoen, som du plejer. Nessie beder dig bekræfte, at login deles med hele teamet. Fra da af arbejder agenter med browseradgang i den konto.",
       "<strong>Personligt forbliver personligt.</strong> Vælg <strong>Personlig</strong> for dine egne konti. De bruges kun i dine private samtaler med dine egne agenter.",
-      "<strong>Adgangskoder bliver hos personerne.</strong> Når en side kræver en adgangskode eller en kode, beder agenten dig om den med et kort i samtalen. Det du skriver, går direkte ind i feltet på den side; agenten ser det aldrig, og det gemmes ikke i samtalen."
+      "<strong>Adgangskoder bliver hos personerne.</strong> Når en side kræver en adgangskode eller en kode, beder agenten dig om den med et kort i samtalen, der viser, om loginnet gælder din egen browser eller teamets delte browser. Det du skriver, går direkte ind i feltet på den side; agenten ser det aldrig, og det gemmes ikke i samtalen."
     ]
   },
   "words": {

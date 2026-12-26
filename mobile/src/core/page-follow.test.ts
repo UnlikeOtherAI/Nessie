@@ -17,11 +17,11 @@ const setUp = () => {
   })
   navigation.begin(sessionOf())
   const { messages, report } = faults()
-  const sockets: Array<SocketEvents & { live: boolean }> = []
+  const sockets: Array<SocketEvents & { live: boolean; url: string; protocols?: string[] }> = []
   const feed = new ActivityFeed({
     apiOrigin: 'https://api.example.com', report, wait: () => settled(),
-    socket: (_url, events) => {
-      const socket = { ...events, live: true }
+    socket: (url, events, protocols) => {
+      const socket = { ...events, live: true, url, protocols }
       sockets.push(socket)
       return { send: () => undefined, close: () => { socket.live = false } }
     },
@@ -112,6 +112,15 @@ test('only an address of the app is opened, and nothing in the background', () =
   assert.equal(listening(), false)
   foreground(true)
   assert.equal(listening(), true)
+})
+
+test('activity socket authenticates via Sec-WebSocket-Protocol without putting the bearer token in the URL', () => {
+  const { follow, navigation, sockets } = setUp()
+  navigation.open(room(1))
+  follow.remember(`${THREAD}/${MESSAGE}`)
+  assert.equal(sockets.length, 1)
+  assert.equal(sockets[0]?.url, 'wss://api.example.com/api/v1/messaging/activity')
+  assert.deepEqual(sockets[0]?.protocols, ['nessie.bearer', sessionOf().token])
 })
 
 test('nothing is remembered for the next person', () => {

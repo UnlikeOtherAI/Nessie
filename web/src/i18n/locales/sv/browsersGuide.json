@@ -90,7 +90,7 @@
     "items": [
       "<strong>Logga in en gång.</strong> Öppna din konversation med dig själv, tryck på <strong>Browser</strong>, välj <strong>Team</strong> och logga in på kontot som du brukar. Nessie ber dig bekräfta att inloggningen delas med hela teamet. Därefter arbetar agenter med webbläsaråtkomst i det kontot.",
       "<strong>Personligt förblir personligt.</strong> Välj <strong>Personlig</strong> för dina egna konton. De används bara i dina privata konversationer med dina egna agenter.",
-      "<strong>Lösenord stannar hos personer.</strong> När en sida behöver ett lösenord eller en kod frågar agenten efter det med ett kort i konversationen. Det du skriver går direkt in i fältet på sidan; agenten ser det aldrig, och det sparas inte i konversationen."
+      "<strong>Lösenord stannar hos personer.</strong> När en sida behöver ett lösenord eller en kod frågar agenten efter det med ett kort i konversationen som visar om inloggningen gäller din egen webbläsare eller teamets delade webbläsare. Det du skriver går direkt in i fältet på sidan; agenten ser det aldrig, och det sparas inte i konversationen."
     ]
   },
   "words": {

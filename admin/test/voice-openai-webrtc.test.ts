@@ -97,7 +97,7 @@ class FakeStreamSocket {
   onclose: (() => void) | null = null
   onerror: (() => void) | null = null
 
-  constructor(readonly url: string) {
+  constructor(readonly url: string, readonly protocols?: string | string[]) {
     FakeStreamSocket.instances.push(this)
     queueMicrotask(() => {
       this.onopen?.()
@@ -231,7 +231,7 @@ test('OpenAI gpt-live-1.1 call exchanges single-trip WebRTC SDP, streams numbere
       readAssistantReplies: async () => ({ replies: [] }),
     } as never,
     getStreamToken: () => 'nvc1_stream_secret',
-    createStreamSocket: (url) => new FakeStreamSocket(url) as unknown as WebSocket,
+    createStreamSocket: (url, protocols) => new FakeStreamSocket(url, protocols) as unknown as WebSocket,
     onState: (state) => {
       latestState = state
     },
@@ -243,7 +243,8 @@ test('OpenAI gpt-live-1.1 call exchanges single-trip WebRTC SDP, streams numbere
 
     assert.equal(capturedOffer, 'v=0\r\na=browser-offer\r\n')
     assert.equal(FakeStreamSocket.instances.length, 1)
-    assert.match(FakeStreamSocket.instances[0]!.url, /\?token=nvc1_stream_secret/)
+    assert.doesNotMatch(FakeStreamSocket.instances[0]!.url, /token=/)
+    assert.deepEqual(FakeStreamSocket.instances[0]!.protocols, ['nessie.bearer', 'nvc1_stream_secret'])
     const pc = FakePeerConnection.instances[0]!
     assert.equal(pc.remoteDescription?.sdp, 'v=0\r\na=openai-answer\r\n')
     const dc = pc.channel!

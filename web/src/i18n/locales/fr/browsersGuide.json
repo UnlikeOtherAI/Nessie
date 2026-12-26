@@ -90,7 +90,7 @@
     "items": [
       "<strong>Connectez-vous une fois.</strong> Ouvrez votre conversation avec vous-même, appuyez sur <strong>Navigateur</strong>, choisissez <strong>Équipe</strong> et connectez-vous au compte comme vous le faites d’habitude. Nessie vous demande de confirmer que la connexion est partagée avec toute l’équipe. Dès lors, les agents qui ont accès au navigateur travaillent dans ce compte.",
       "<strong>Le personnel reste personnel.</strong> Choisissez <strong>Personnel</strong> pour vos propres comptes. Ils ne servent que dans vos conversations privées avec vos propres agents.",
-      "<strong>Les mots de passe restent entre les mains des personnes.</strong> Lorsqu’une page demande un mot de passe ou un code, l’agent vous le demande au moyen d’une carte dans la conversation. Ce que vous saisissez va directement dans le champ de cette page ; l’agent ne le voit jamais, et il n’est pas conservé dans la conversation."
+      "<strong>Les mots de passe restent entre les mains des personnes.</strong> Lorsqu’une page demande un mot de passe ou un code, l’agent vous le demande au moyen d’une carte dans la conversation précisant si la connexion concerne votre propre navigateur ou le navigateur partagé de l’équipe. Ce que vous saisissez va directement dans le champ de cette page ; l’agent ne le voit jamais, et il n’est pas conservé dans la conversation."
     ]
   },
   "words": {

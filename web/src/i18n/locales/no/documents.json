@@ -28,7 +28,7 @@
       ],
       "after": [
         "Klikk eller trykk én gang på et dokument for å åpne det fra dokumenttreet eller menyen <strong>Dokumenter</strong> i et prosjekt.",
-        "<strong>Sorter</strong> ordner en mappe etter navn, dato for endring, dato for opprettelse, størrelse eller type. Linjen nederst teller hva som er i mappen, og viser hvor mye av organisasjonens lagringsplass som er brukt."
+        "<strong>Sorter</strong> ordner en mappe etter navn, dato for endring, dato for opprettelse, størrelse eller type. Linjen nederst teller hva som er i mappen, og viser for organisasjonseiere og administratorer hvor mye lagringsplass som er brukt."
       ]
     },
     "search": {

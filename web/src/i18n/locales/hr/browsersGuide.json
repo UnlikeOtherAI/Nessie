@@ -90,7 +90,7 @@
     "items": [
       "<strong>Prijavite se jednom.</strong> Otvorite svoj razgovor sa samim sobom, pritisnite <strong>Preglednik</strong>, odaberite <strong>Tim</strong> i prijavite se na račun kako inače radite. Nessie traži da potvrdite da se prijava dijeli sa cijelim timom. Od tada agenti s pristupom pregledniku rade u tom računu.",
       "<strong>Osobno ostaje osobno.</strong> Odaberite <strong>Osobno</strong> za svoje vlastite račune. Koriste se samo u vašim privatnim razgovorima s vlastitim agentima.",
-      "<strong>Lozinke ostaju kod ljudi.</strong> Kad stranica traži lozinku ili kôd, agent vas to pita karticom u razgovoru. Ono što upišete ide izravno u polje na toj stranici; agent to nikad ne vidi i ne čuva se u razgovoru."
+      "<strong>Lozinke ostaju kod ljudi.</strong> Kad stranica traži lozinku ili kôd, agent vas to pita karticom u razgovoru koja pokazuje odnosi li se prijava na vaš vlastiti preglednik ili na dijeljeni preglednik tima. Ono što upišete ide izravno u polje na toj stranici; agent to nikad ne vidi i ne čuva se u razgovoru."
     ]
   },
   "words": {

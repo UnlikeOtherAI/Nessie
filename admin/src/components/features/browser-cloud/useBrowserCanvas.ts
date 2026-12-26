@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { BrowserViewport } from '@nessie/schemas'
 
+import { websocketAuthProtocols } from '../../../facades/agents/realtime-snapshot'
 import { useCloudBrowserScreenshot, type HumanBrowserInput } from '../../../facades/browser-cloud/hooks'
 import { getBaseUrl } from '../../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../../lib/team-content-context'
@@ -61,14 +62,13 @@ const useDocumentVisible = (target: Document): boolean => {
   return visible
 }
 
-const canvasUrl = (sessionId: string, token: string, mode: BrowserCanvasMode): string => {
+const canvasUrl = (sessionId: string, mode: BrowserCanvasMode): string => {
   const base = getBaseUrl()
   const url = base ? new URL(base) : new URL(window.location.href)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   url.pathname = `/api/v1/executors/browser-sessions/${sessionId}/canvas`
   url.search = ''
   url.hash = ''
-  url.searchParams.set('token', token)
   if (mode === 'watch') url.searchParams.set('watch', '1')
   return url.toString()
 }
@@ -124,7 +124,7 @@ export const useBrowserCanvas = (
 
   useEffect(() => {
     if (!isCurrentTeamContent(context) || !live || !visible || !token) return undefined
-    const socket = new WebSocket(canvasUrl(sessionId, token, mode))
+    const socket = new WebSocket(canvasUrl(sessionId, mode), websocketAuthProtocols(token))
     socketRef.current = socket
     let retryTimer: number | null = null
     const retire = (): void => {

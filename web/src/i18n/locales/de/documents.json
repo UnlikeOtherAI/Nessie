@@ -28,7 +28,7 @@
       ],
       "after": [
         "Klicken oder tippen Sie einmal auf ein Dokument, um es aus dem Dokumentenbaum oder dem Menü <strong>Docs</strong> eines Projekts zu öffnen.",
-        "<strong>Sortieren</strong> ordnet einen Ordner nach Name, Änderungsdatum, Erstelldatum, Größe oder Art. Die Leiste unten zählt, was im Ordner liegt, und zeigt, wie viel vom Speicher Ihrer Organisation belegt ist."
+        "<strong>Sortieren</strong> ordnet einen Ordner nach Name, Änderungsdatum, Erstelldatum, Größe oder Art. Die Leiste unten zählt, was im Ordner liegt, und zeigt Eigentümern und Administratoren der Organisation, wie viel Speicher belegt ist."
       ]
     },
     "search": {

@@ -19,6 +19,7 @@ import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
 import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
+import { getWebsocketUpgradeToken } from './websocket-token.js'
 
 type GlobalAuthHookDeps = Pick<
   ServerContext,
@@ -40,17 +41,6 @@ const bearerToken = (header: string | undefined): string | null => {
   if (!header?.startsWith('Bearer ')) return null
   const token = header.slice('Bearer '.length).trim()
   return token.length > 0 ? token : null
-}
-
-const websocketQueryToken = (request: FastifyRequest): string | null => {
-  if (
-    request.routeOptions?.config?.websocketToken !== true
-    || request.headers.upgrade?.toLowerCase() !== 'websocket'
-  ) {
-    return null
-  }
-  const token = (request.query as { token?: unknown } | undefined)?.token
-  return typeof token === 'string' && token.trim().length > 0 ? token.trim() : null
 }
 
 /**
@@ -133,7 +123,8 @@ export const registerGlobalAuthHook = (
     // rather than by trying the JWT verifier first and falling through: a
     // credential that fails here must produce a voice-specific 401 the native
     // client can act on (re-provision, or stop) rather than a generic one.
-    const presented = bearerToken(request.headers.authorization) ?? websocketQueryToken(request)
+    const presented = bearerToken(request.headers.authorization)
+      ?? getWebsocketUpgradeToken(request, { logLegacyQuery: true })
     if (presented && isVoiceCredentialToken(presented)) {
       if (request.routeOptions.config.voiceCredential !== true) {
         // The scope, enforced. Presenting it anywhere else is not a partial

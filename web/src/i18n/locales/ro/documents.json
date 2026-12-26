@@ -28,7 +28,7 @@
       ],
       "after": [
         "Pentru a deschide un document din arborele de documente sau din meniul <strong>Documente</strong> al unui proiect, faceți clic sau atingeți documentul o singură dată.",
-        "<strong>Sortează</strong> ordonează un dosar după nume, data modificării, data creării, dimensiune sau tip. Banda de jos numără ce se află în dosar și arată cât din spațiul de stocare al organizației dvs. este folosit."
+        "<strong>Sortează</strong> ordonează un dosar după nume, data modificării, data creării, dimensiune sau tip. Banda de jos numără ce se află în dosar și, pentru proprietarii și administratorii organizației, arată cât spațiu de stocare este folosit."
       ]
     },
     "search": {

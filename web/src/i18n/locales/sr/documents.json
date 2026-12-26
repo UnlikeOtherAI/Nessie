@@ -28,7 +28,7 @@
       ],
       "after": [
         "Da otvorite dokument iz stabla dokumenata ili iz menija <strong>Docs</strong> u projektu, kliknite ili dodirnite dokument jednom.",
-        "<strong>Sortiraj</strong> razvrstava fasciklu po imenu, datumu izmene, datumu kreiranja, veličini ili vrsti. Traka na dnu broji šta je u fascikli i prikazuje koliko se od skladišta vaše organizacije koristi."
+        "<strong>Sortiraj</strong> razvrstava fasciklu po imenu, datumu izmene, datumu kreiranja, veličini ili vrsti. Traka na dnu broji šta je u fascikli, a vlasnicima i administratorima organizacije prikazuje koliko se skladišta koristi."
       ]
     },
     "search": {

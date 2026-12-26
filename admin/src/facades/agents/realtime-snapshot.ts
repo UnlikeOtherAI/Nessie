@@ -20,19 +20,29 @@ export type AgentActivityRealtimeState = {
 
 export type WsServerMessage = z.infer<typeof WsServerMessageSchema>
 
-export const resolveWebSocketUrl = (token: string): string => {
+export const WEBSOCKET_BEARER_SUBPROTOCOL = 'nessie.bearer'
+
+/**
+ * Formats the RFC 6455 `Sec-WebSocket-Protocol` offer used to authenticate
+ * browser WebSockets without placing bearer tokens in URLs or proxy logs.
+ */
+export const websocketAuthProtocols = (token: string): [string, string] => [
+  WEBSOCKET_BEARER_SUBPROTOCOL,
+  token,
+]
+
+export const resolveWebSocketUrl = (): string => {
   const baseUrl = getBaseUrl()
   if (baseUrl) {
     const url = new URL(baseUrl)
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
     url.pathname = '/api/v1/messaging/activity'
-    url.searchParams.set('token', token)
+    url.search = ''
     return url.toString()
   }
 
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
   const url = new URL(`${protocol}//${window.location.host}/api/v1/messaging/activity`)
-  url.searchParams.set('token', token)
   return url.toString()
 }
 

@@ -90,7 +90,7 @@
     "items": [
       "<strong>Inicie sessão uma vez.</strong> Abra a sua conversa consigo mesmo, carregue em <strong>Navegador</strong>, escolha <strong>Equipa</strong> e inicie sessão na conta da forma habitual. O Nessie pede-lhe que confirme que o início de sessão é partilhado com a equipa inteira. A partir daí, os agentes com acesso ao navegador trabalham nessa conta.",
       "<strong>O pessoal continua pessoal.</strong> Escolha <strong>Pessoal</strong> para as suas próprias contas. São usadas apenas nas suas conversas privadas com os seus próprios agentes.",
-      "<strong>As palavras-passe ficam com as pessoas.</strong> Quando uma página precisa de uma palavra-passe ou de um código, o agente pede-lho com um cartão na conversa. O que escrever segue diretamente para o campo dessa página; o agente nunca o vê, e não fica guardado na conversa."
+      "<strong>As palavras-passe ficam com as pessoas.</strong> Quando uma página precisa de uma palavra-passe ou de um código, o agente pede-lho com um cartão na conversa que indica se o início de sessão é para o seu próprio navegador ou para o navegador partilhado da equipa. O que escrever segue diretamente para o campo dessa página; o agente nunca o vê, e não fica guardado na conversa."
     ]
   },
   "words": {

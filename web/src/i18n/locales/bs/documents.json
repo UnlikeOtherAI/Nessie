@@ -28,7 +28,7 @@
       ],
       "after": [
         "Da otvorite dokument iz stabla dokumenata ili iz menija <strong>Dokumenti</strong> u projektu, kliknite ili dodirnite dokument jednom.",
-        "<strong>Sortiraj</strong> poredi fasciklu po nazivu, datumu izmjene, datumu kreiranja, veličini ili vrsti. Traka pri dnu broji šta je u fascikli i pokazuje koliki dio prostora za pohranu vaše organizacije je zauzet."
+        "<strong>Sortiraj</strong> poredi fasciklu po nazivu, datumu izmjene, datumu kreiranja, veličini ili vrsti. Traka pri dnu broji šta je u fascikli, a vlasnicima i administratorima organizacije pokazuje koliko je prostora za pohranu zauzeto."
       ]
     },
     "search": {

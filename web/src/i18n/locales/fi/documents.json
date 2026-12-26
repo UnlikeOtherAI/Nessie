@@ -28,7 +28,7 @@
       ],
       "after": [
         "Avaa dokumentti napsauttamalla tai napauttamalla sitä kerran dokumenttipuussa tai projektin <strong>Docs</strong>-valikossa.",
-        "<strong>Lajittele</strong> järjestää kansion nimen, muokkauspäivän, luontipäivän, koon tai tyypin mukaan. Alareunan palkki laskee kansion sisällön ja näyttää, kuinka paljon organisaatiosi tallennustilaa on käytössä."
+        "<strong>Lajittele</strong> järjestää kansion nimen, muokkauspäivän, luontipäivän, koon tai tyypin mukaan. Alareunan palkki laskee kansion sisällön ja näyttää organisaation omistajille ja ylläpitäjille, kuinka paljon tallennustilaa on käytössä."
       ]
     },
     "search": {

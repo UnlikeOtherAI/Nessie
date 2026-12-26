@@ -90,7 +90,7 @@
     "items": [
       "<strong>Prihláste sa raz.</strong> Otvorte svoju konverzáciu sám so sebou, stlačte <strong>Prehliadač</strong>, vyberte <strong>Tím</strong> a prihláste sa do účtu tak, ako to vždy robíte. Nessie vás požiada potvrdiť, že prihlásenie je zdieľané s celým tímom. Odvtedy agenti s prístupom k prehliadaču pracujú v tomto účte.",
       "<strong>Osobné zostáva osobné.</strong> Vyberte <strong>Osobný</strong> pre svoje vlastné účty. Používajú sa iba vo vašich súkromných konverzáciách s vlastnými agentmi.",
-      "<strong>Heslá zostávajú pri ľuďoch.</strong> Keď stránka potrebuje heslo alebo kód, agent vás o ňu požiada kartou v konverzácii. Čo napíšete, ide priamo do poľa na tej stránke; agent to nikdy nevidí a neuchováva sa to v konverzácii."
+      "<strong>Heslá zostávajú pri ľuďoch.</strong> Keď stránka potrebuje heslo alebo kód, agent vás oň požiada kartou v konverzácii, ktorá ukazuje, či ide o prihlásenie do vášho vlastného prehliadača alebo do zdieľaného prehliadača tímu. Čo napíšete, ide priamo do poľa na tej stránke; agent to nikdy nevidí a neuchováva sa to v konverzácii."
     ]
   },
   "words": {

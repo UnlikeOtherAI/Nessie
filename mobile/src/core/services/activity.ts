@@ -3,7 +3,11 @@ import { fieldsOf, textOf } from '../navigation/read'
 import { SessionEndedError } from '../session/request'
 
 export type SocketEvents = { open(): void; message(data: unknown): void; close(): void }
-export type OpenSocket = (url: string, events: SocketEvents) => { send(data: string): void; close(): void }
+export type OpenSocket = (
+  url: string,
+  events: SocketEvents,
+  protocols?: string[],
+) => { send(data: string): void; close(): void }
 
 /** Hears what the server tells this person, wherever they are signed in. */
 export type Follower = {
@@ -74,8 +78,8 @@ export class ActivityFeed {
       if (!live) return
       const { me, token } = context.session()
       const scope = { organizationId: me.context.organizationId }
-      // The bearer travels in the address here, as on the web. It is never reported.
-      const address = `${apiOrigin.replace(/^http/, 'ws')}/api/v1/messaging/activity?token=${encodeURIComponent(token)}`
+      // Carry the bearer in Sec-WebSocket-Protocol rather than the URL query.
+      const address = `${apiOrigin.replace(/^http/, 'ws')}/api/v1/messaging/activity`
       const opened = socket(address, {
         open: () => {
           opened.send(JSON.stringify({
@@ -100,7 +104,7 @@ export class ActivityFeed {
             if (!(error instanceof SessionEndedError)) report(error)
           })
         },
-      })
+      }, ['nessie.bearer', token])
       connection = opened
     }
 

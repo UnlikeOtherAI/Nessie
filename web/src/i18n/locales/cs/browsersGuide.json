@@ -90,7 +90,7 @@
     "items": [
       "<strong>Přihlaste se jednou.</strong> Otevřete svou konverzaci sama se sebou, stiskněte <strong>Prohlížeč</strong>, zvolte <strong>Tým</strong> a přihlaste se k účtu obvyklým způsobem. Nessie vás požádá o potvrzení, že přihlášení je sdílené s celým týmem. Od té chvíle agenti s přístupem k prohlížeči pracují v tomto účtu.",
       "<strong>Osobní zůstává osobní.</strong> Pro vlastní účty zvolte <strong>Osobní</strong>. Používají se jen ve vašich soukromých konverzacích s vašimi vlastními agenty.",
-      "<strong>Hesla zůstávají u lidí.</strong> Když stránka potřebuje heslo nebo kód, agent vás o něj požádá kartou v konverzaci. Co napíšete, jde přímo do pole na té stránce; agent to nevidí a nezůstává to v konverzaci."
+      "<strong>Hesla zůstávají u lidí.</strong> Když stránka potřebuje heslo nebo kód, agent vás o něj požádá kartou v konverzaci, na které vidíte, zda jde o přihlášení ve vašem vlastním prohlížeči, nebo ve sdíleném prohlížeči týmu. Co napíšete, jde přímo do pole na té stránce; agent to nevidí a nezůstává to v konverzaci."
     ]
   },
   "words": {

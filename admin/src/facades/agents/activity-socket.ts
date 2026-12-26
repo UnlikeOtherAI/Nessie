@@ -16,6 +16,7 @@ import { WsServerMessageSchema, type WsSnapshot } from '@nessie/schemas'
 import { streamRetryDelayMs } from '../threads/stream-retry'
 import {
   resolveWebSocketUrl,
+  websocketAuthProtocols,
   type RealtimeConnectionState,
   type WsServerMessage,
 } from './realtime-snapshot'
@@ -207,7 +208,7 @@ function connect(): void {
   sentSubscriptions = ''
   publishState('connecting')
 
-  const opened = new WebSocket(resolveWebSocketUrl(token))
+  const opened = new WebSocket(resolveWebSocketUrl(), websocketAuthProtocols(token))
   // The same subscriber can survive a reconnect or a token rotation. Its
   // acknowledgement belongs only to this particular transport.
   let acknowledged = new WeakMap<ActivitySubscriber, string>()

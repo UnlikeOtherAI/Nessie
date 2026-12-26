@@ -104,8 +104,8 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
   const shared = { app, entrance, report }
   const feed = new ActivityFeed({
     apiOrigin, wait, report,
-    socket: (url, events) => {
-      const socket = new WebSocket(url)
+    socket: (url, events, protocols) => {
+      const socket = protocols ? new WebSocket(url, protocols) : new WebSocket(url)
       socket.onopen = () => events.open()
       socket.onmessage = event => events.message(event.data)
       socket.onclose = () => events.close()
