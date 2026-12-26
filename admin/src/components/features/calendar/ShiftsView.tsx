@@ -32,6 +32,7 @@ import {
 } from './shift-rows'
 import { useCalendarPlan } from './useCalendarPlan'
 import { checkSentence, useCalendarWords } from './useCalendarWords'
+import { useDragRefused } from './useDragRefused'
 import { usePlanDrag } from './usePlanDrag'
 import { namesOn, type PlanSnapshot } from './plan-site-agent'
 import { usePlanSiteAgent } from './usePlanSiteAgent'
@@ -64,6 +65,7 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   // People's own calendars are asked beside the plan, never before it is drawn.
   const week = useTeamCalendarWeek(schedule.data ? teamId : null, plan.from, plan.to)
   const change = useChangeCalendarEvent()
+  const refused = useDragRefused()
   const [copying, setCopying] = useState(false)
 
   const data = schedule.data
@@ -83,8 +85,8 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const canPlan = data?.canPlan ?? false
 
   const open = (event: NessieCalendarEvent) => { void openRoute(calendarEventPath(event.id)) }
-  const save = (event: Pick<NessieCalendarEvent, 'id'>, patch: Partial<NessieEventPatch>) =>
-    change.mutate({ eventId: event.id, patch })
+  const save = (event: Pick<NessieCalendarEvent, 'id' | 'title' | 'leg'>, patch: Partial<NessieEventPatch>) =>
+    change.mutate({ eventId: event.id, patch }, { onError: refused(words.titleOf(event)) })
   const add = (row: string, day: Date) => onNew({
     kind: 'shift', calendarId: data?.scheduleCalendarId ?? 'schedule', ...cellStart(row, by),
     start: new Date(day.getFullYear(), day.getMonth(), day.getDate(), SHIFT_HOURS.from),
@@ -105,7 +107,7 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     return missing > 0 ? [[event.id, t('mark.open', { count: missing })] as const] : []
   }))
   const drag = usePlanDrag({
-    onMove: (entry, span) => save(entry, { start: span.start.toISOString(), end: span.end.toISOString() }),
+    onMove: (entry, span) => save(entry.event ?? entry, { start: span.start.toISOString(), end: span.end.toISOString() }),
     onPlan: () => undefined,
   })
   const board: BoardShared = {
