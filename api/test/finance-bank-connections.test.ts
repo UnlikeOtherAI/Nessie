@@ -35,7 +35,9 @@ test('human Finance settings scope consent, keep tokens private and never post b
       assert.equal(input.bankId, '42')
       assert.equal(input.teamId, teamId)
       assert.equal(input.actorId, userId)
-      assert.match(new URL(input.returnUrl).pathname, /\/admin\/finance$/)
+      const back = new URL(input.returnUrl)
+      assert.match(back.pathname, /\/admin\/finance$/)
+      assert.deepEqual([...back.searchParams.keys()], ['bankReturn'], 'a team without businesses names none')
       calls++
       return { link_token: 'private-link', hosted_link_url: applicant, expiration: new Date(Date.now() + 1800000).toISOString() }
     },
