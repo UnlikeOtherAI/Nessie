@@ -2039,7 +2039,7 @@
     "apiKinds": {
       "public_open_api": "Veřejné API",
       "keyed_api": "API s klíčem",
-      "manual_or_agent": "Ručně / agent"
+      "manual_or_agent": "Ručně"
     },
     "signals": {
       "legal_name": "Obchodní firma",

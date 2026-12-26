@@ -292,7 +292,8 @@
       "verified_other": "Se han comprobado los {{entries}} y ninguno se ha modificado.",
       "intact_one": "El registro {{entries}} anterior está intacto.",
       "intact_other": "Los {{entries}} anteriores están intactos.",
-      "noneIntact": "No se pudo confirmar ningún registro anterior.",
+      "noneIntact": "No se pudo confirmar ningún registro anterior en el registro de este equipo.",
+      "otherTeam": "El registro no coincide con lo que se grabó. La discrepancia está en un registro de otro equipo o en uno privado, así que no se puede abrir aquí.",
       "trailMismatch": "El registro no coincide con lo que se guardó.",
       "breaks": {
         "broken_link": "Justo antes de este registro se eliminó, añadió o reordenó otro.",

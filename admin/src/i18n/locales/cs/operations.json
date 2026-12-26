@@ -292,7 +292,8 @@
       "verified_other": "Všech {{entries}} bylo ověřeno a žádný nebyl změněn.",
       "intact_one": "Před ním je neporušený {{entries}}.",
       "intact_other": "Před ním je neporušených {{entries}}.",
-      "noneIntact": "Žádný předchozí záznam se nepodařilo potvrdit.",
+      "noneIntact": "Před ním nelze potvrdit žádný záznam v protokolu tohoto týmu.",
+      "otherTeam": "Stopa se neshoduje s tím, co bylo zaznamenáno. Neshoda je v záznamu jiného týmu nebo v soukromém záznamu, proto ji tady nelze otevřít.",
       "trailMismatch": "Protokol neodpovídá zaznamenanému stavu.",
       "breaks": {
         "broken_link": "Bezprostředně před tímto záznamem byl jiný záznam odebrán, přidán nebo přesunut.",

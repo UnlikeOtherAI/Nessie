@@ -28,7 +28,7 @@
   },
   "delivery": {
     "ended": {
-      "cancelled": "Este envío se canceló antes de enviarse.",
+      "cancelled": "Envío detenido: este envío se canceló.",
       "rejected": "Este envío no se aprobó, así que no se envió nada."
     },
     "goingOut": "Los mensajes salen unos pocos por minuto. Puedes salir de esta página.",
@@ -328,7 +328,7 @@
     "startedOn": "Envío iniciado {{when}}",
     "approved": "Programado",
     "cancelled": "Cancelado",
-    "cancelledSentence": "No se envió nada",
+    "cancelledSentence": "Envío detenido",
     "draft": "Borrador",
     "editedOn": "Editado {{when}}",
     "paused": "En pausa",

@@ -224,7 +224,8 @@
       "people_other": "{{count}} Personen können es öffnen, sobald sie ihre Identität bestätigt haben.",
       "close": "Schließen",
       "open": "Projekt öffnen",
-      "notStarted": "Das Projekt wurde angelegt, aber seine erste Prüfung konnte nicht gestartet werden. Öffnen Sie das Projekt und wählen Sie Prüfung starten."
+      "notStarted": "Das Projekt wurde angelegt, aber seine erste Prüfung konnte nicht gestartet werden. Öffnen Sie das Projekt und wählen Sie Prüfung starten.",
+      "notStartedAgain": "Das Projekt wurde erstellt, aber seine erste Prüfung konnte nicht gestartet werden. Öffnen Sie das Projekt und wählen Sie Erneut prüfen."
     }
   },
   "ask": {

@@ -29,7 +29,7 @@
   },
   "delivery": {
     "ended": {
-      "cancelled": "Tato rozesílka byla zrušena dřív, než se odeslala.",
+      "cancelled": "Odesílání se zastavilo: tato rozesílka byla zrušena.",
       "rejected": "Tato rozesílka nebyla schválena, takže se nic neodeslalo."
     },
     "goingOut": "Zprávy odcházejí po několika za minutu. Tuto stránku můžete zavřít.",
@@ -341,7 +341,7 @@
     "startedOn": "Odesílání zahájeno {{when}}",
     "approved": "Naplánováno",
     "cancelled": "Zrušeno",
-    "cancelledSentence": "Nic se neodeslalo",
+    "cancelledSentence": "Odesílání zastaveno",
     "draft": "Koncept",
     "editedOn": "Upraveno {{when}}",
     "paused": "Pozastaveno",

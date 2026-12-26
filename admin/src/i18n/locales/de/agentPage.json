@@ -113,6 +113,7 @@
     "newDescription": "Ein neuer Agent, noch nicht gespeichert. Agent erstellen speichert es.",
     "newTitle": "Neue Agentenseite",
     "tabTitle": "Registerkarte {{tab}} der Agentenseite",
+    "surfaceTitle": "{{surface}} unter {{advanced}} auf der Agentenseite",
     "helpTitle": "Hilfe zu diesem Agenten",
     "helpBody": "Die Registerkarten zeigen die Anweisungen, den Zugriff und die Einstellungen des Agenten. Wenn Sie den Agenten bearbeiten dürfen, werden Änderungen automatisch gespeichert. Der Agenten-Designer kann Sie dabei unterstützen, wenn er verfügbar ist."
   },

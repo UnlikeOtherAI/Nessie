@@ -23,6 +23,8 @@
     "With a keyboard attached, Shift+N makes a new folder in Documents.",
     "Test run in the workflow designer runs the workflow as you saved it. The Message Send step lists only channels you can post in.",
     "A finished batch job whose delivery was blocked can be given another receiver. Receiver lists offer only conversations the chosen agent is in.",
-    "People who can only view a dashboard are no longer offered Edit or Rename."
+    "People who can only view a dashboard are no longer offered Edit or Rename.",
+    "Finance names the business it works on. Payroll follows it, and a retry or a link to a record goes back to the same business.",
+    "A filing deadline you added yourself is labelled Manual."
   ]
 }

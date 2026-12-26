@@ -28,7 +28,7 @@
   },
   "delivery": {
     "ended": {
-      "cancelled": "Questo invio è stato annullato prima di partire.",
+      "cancelled": "Invio interrotto: questo invio è stato annullato.",
       "rejected": "Questo invio non è stato approvato, quindi non è partito nulla."
     },
     "goingOut": "I messaggi partono pochi al minuto. Puoi lasciare questa pagina.",
@@ -328,7 +328,7 @@
     "startedOn": "Invio iniziato {{when}}",
     "approved": "Programmato",
     "cancelled": "Annullato",
-    "cancelledSentence": "Non è stato inviato nulla",
+    "cancelledSentence": "Invio interrotto",
     "draft": "Bozza",
     "editedOn": "Modificato {{when}}",
     "paused": "In pausa",

@@ -226,7 +226,8 @@
       "people_other": "{{count}} personnes pourront l’ouvrir une fois leur identité vérifiée.",
       "close": "Fermer",
       "open": "Ouvrir le projet",
-      "notStarted": "Le projet a été créé, mais son premier examen n’a pas pu démarrer. Ouvrez le projet et choisissez Démarrer un examen."
+      "notStarted": "Le projet a été créé, mais son premier examen n’a pas pu démarrer. Ouvrez le projet et choisissez Démarrer un examen.",
+      "notStartedAgain": "Le projet a été créé, mais son premier examen n’a pas pu être lancé. Ouvrez le projet et choisissez Relancer l’examen."
     }
   },
   "ask": {

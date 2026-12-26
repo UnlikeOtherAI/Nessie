@@ -228,7 +228,8 @@
       "people_other": "{{count}} lidí ho může otevřít, až ověří svou totožnost.",
       "close": "Zavřít",
       "open": "Otevřít projekt",
-      "notStarted": "Projekt byl vytvořen, ale první kontrolu nebylo možné spustit. Otevřete projekt a zvolte Spustit kontrolu."
+      "notStarted": "Projekt byl vytvořen, ale první kontrolu nebylo možné spustit. Otevřete projekt a zvolte Spustit kontrolu.",
+      "notStartedAgain": "Projekt byl vytvořen, ale jeho první kontrolu nebylo možné spustit. Otevřete projekt a zvolte Zkontrolovat znovu."
     }
   },
   "ask": {

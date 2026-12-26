@@ -19,6 +19,12 @@
     "Changing a contact form’s list no longer moves a confirmation that is still waiting onto the new list.",
     "The summary of what an agent may do on a Nessie Computer follows your language. Cards, tool names and sharing text say computer and team.",
     "A request a connected program files in Finance stays with the business it was filed for, also after another business becomes the default.",
-    "Save to Finance from an email puts the receipt in the default business and its link opens it there."
+    "Save to Finance from an email puts the receipt in the default business and its link opens it there.",
+    "Payroll follows the business you chose and names it. Payroll imports and their history are shown for the default business only.",
+    "Calculated pay is saved to the pay run’s own business, also when another business is the default.",
+    "A link to a Finance record opens it in the business that holds it, and Try again stays in the business you were in.",
+    "A receipt opened from a link is shown and decided under the business that holds it.",
+    "Changing the month keeps the accountant download.",
+    "A filing deadline you added yourself is labelled Manual."
   ]
 }

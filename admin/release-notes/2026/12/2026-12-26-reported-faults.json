@@ -28,6 +28,7 @@
     "A finished batch job whose delivery was blocked can be given another receiver. Receiver lists offer only conversations the chosen agent is in, and Resume waits until the paused item has stopped.",
     "People who can only view a dashboard are no longer offered Edit or Rename.",
     "Removed controls that led nowhere: the organisation-wide team switch, the HubSpot import source and Replace photo when no photo was uploaded.",
-    "The guides at nessie.works/docs are corrected to match, in every language."
+    "The guides at nessie.works/docs are corrected to match, in every language.",
+    "The questions asked before a channel is archived or deleted follow your language."
   ]
 }

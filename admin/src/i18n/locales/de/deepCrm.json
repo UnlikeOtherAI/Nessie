@@ -31,7 +31,7 @@
     "toolCount": "{{count}} Tools in {{groups}} Gruppen"
   },
   "crmSettings": {
-    "ready": "Agenten nutzen DeepCRM für dieses Team im Namen der Person, für die sie handeln. Die Tools wählen Sie im Tab Zugriff jedes Agenten.",
+    "ready": "Agenten nutzen DeepCRM für dieses Team im Namen der Person, für die sie handeln. Die Tools wählen Sie auf der Seite jedes Agenten unter Erweitert im Tab Zugriff.",
     "openAgents": "Agenten öffnen",
     "notSynced": "Agenten können DeepCRM nutzen, sobald seine Tools gelesen sind."
   },

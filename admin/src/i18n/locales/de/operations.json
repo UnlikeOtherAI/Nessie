@@ -292,7 +292,8 @@
       "verified_other": "Alle {{entries}} wurden geprüft und nicht verändert.",
       "intact_one": "Der {{entries}} davor ist intakt.",
       "intact_other": "Die {{entries}} davor sind intakt.",
-      "noneIntact": "Kein vorheriger Eintrag konnte bestätigt werden.",
+      "noneIntact": "Vor ihm konnte kein Eintrag im Protokoll dieses Teams bestätigt werden.",
+      "otherTeam": "Das Protokoll stimmt nicht mit dem Aufgezeichneten überein. Die Abweichung liegt im Eintrag eines anderen Teams oder in einem privaten Eintrag, daher kann sie hier nicht geöffnet werden.",
       "trailMismatch": "Das Protokoll stimmt nicht mit den Aufzeichnungen überein.",
       "breaks": {
         "broken_link": "Direkt vor diesem Eintrag wurde ein Eintrag entfernt, hinzugefügt oder neu angeordnet.",

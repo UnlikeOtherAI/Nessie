@@ -28,7 +28,7 @@
   },
   "delivery": {
     "ended": {
-      "cancelled": "Cet envoi groupé a été annulé avant d’être envoyé.",
+      "cancelled": "Envoi arrêté : cet envoi groupé a été annulé.",
       "rejected": "Cet envoi groupé n’a pas été approuvé, rien n’a donc été envoyé."
     },
     "goingOut": "Les messages partent quelques-uns par minute. Vous pouvez quitter cette page.",
@@ -328,7 +328,7 @@
     "startedOn": "Envoi commencé {{when}}",
     "approved": "Programmé",
     "cancelled": "Annulé",
-    "cancelledSentence": "Rien n’a été envoyé",
+    "cancelledSentence": "Envoi arrêté",
     "draft": "Brouillon",
     "editedOn": "Modifié {{when}}",
     "paused": "En pause",

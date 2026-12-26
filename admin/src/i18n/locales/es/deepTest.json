@@ -226,7 +226,8 @@
       "people_other": "{{count}} personas podrán abrirlo cuando verifiquen su identidad.",
       "close": "Cerrar",
       "open": "Abrir el proyecto",
-      "notStarted": "El proyecto se creó, pero no se pudo iniciar su primera revisión. Abre el proyecto y elige Iniciar una revisión."
+      "notStarted": "El proyecto se creó, pero no se pudo iniciar su primera revisión. Abre el proyecto y elige Iniciar una revisión.",
+      "notStartedAgain": "El proyecto se creó, pero no se pudo iniciar su primera revisión. Abre el proyecto y elige Revisar de nuevo."
     }
   },
   "ask": {

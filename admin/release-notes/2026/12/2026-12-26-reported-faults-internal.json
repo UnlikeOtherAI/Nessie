@@ -34,6 +34,7 @@
     "A payroll payment date is checked in the time zone of the payroll book’s own business.",
     "Leaving a channel and admitting a member write their audit record inside the change’s own transaction.",
     "New program tool nessie_channels_leave. Dashboard reads return viewerCanEdit. A designer test run sends useSavedGraph, which only workflow admins may use; every other run keeps the installed graph.",
-    "A register check accepts manual as its only recorder."
+    "A register check accepts manual as its only recorder.",
+    "A payroll command that names a pay run and no business is written to the book of that pay run’s business."
   ]
 }

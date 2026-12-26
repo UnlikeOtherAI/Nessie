@@ -139,9 +139,9 @@
   "sharing": {
     "description": "Přidaní lidé uvidí výstup terminálu této relace včetně historie. Nemohou psát ani ji ovládat.",
     "email": "E-mail uživatele",
-    "placeholder": "Někdo ve vaší organizaci",
+    "placeholder": "Někdo v tomto týmu",
     "add": "Přidat diváka",
-    "error": "Sdílení se nepodařilo upravit. Zadejte aktivního uživatele Nessie ve vaší organizaci.",
+    "error": "Sdílení se nepodařilo upravit. Zadejte aktivního člena tohoto týmu.",
     "loading": "Načítání diváků…",
     "loadError": "Diváky se nepodařilo načíst.",
     "viewers": "Diváci relace",
@@ -338,6 +338,57 @@
       "expired": "Tato žádost nebo oprávnění vypršely. Vytvořte novou žádost.",
       "revoked": "Oprávnění odvoláno. Tento klíč již nemůže autorizovat nové kontroly spouštění."
     }
+  },
+  "permissions": {
+    "browserLimited": "Přístup k prohlížeči je omezen na weby schválené na počítači.",
+    "codingIsolated": "Programování probíhá v izolované kopii. Přihlašovací údaje zůstávají na počítači.",
+    "promotionApproval": "Použití změn z konceptu na počítači stále vyžaduje schválení osobou.",
+    "loadFailed": "Oprávnění počítače nelze načíst.",
+    "approveFirst": "Před přidáním agenta schvalte oprávnění počítače.",
+    "folders": "Složky ({{count}}):",
+    "foldersUnnamed": "Složky:",
+    "foldersUnnamedText": "jedna složka; její název tato starší konfigurace počítače neposkytla.",
+    "foldersSingle": "— spouštění programů nebo programování vyžaduje výběr jediné složky na počítači.",
+    "apps": "Místní aplikace ({{count}}):",
+    "appsNotEnabled": "(používání jejich nástrojů není povoleno)",
+    "appsNone": "Místní aplikace: žádná není vybrána.",
+    "appsNoneText": "Než agent použije jejich nástroje, vyberte na počítači aplikaci.",
+    "programs": "Povolené programy ({{count}}):",
+    "programsNotEnabled": "(spouštění programů není povoleno)",
+    "programsNone": "Povolené programy: žádné nejsou uvedeny.",
+    "programsNoneText": "Žádný program nelze spustit, dokud není na počítači některý vybrán."
+  },
+  "codingAgents": {
+    "label": "Programovací agenti na tomto počítači:",
+    "agent": "{{agent}} ({{terms}})",
+    "inFolders": "{{agents}} v {{folders}}",
+    "noPreAllowed": "bez předem povolených příkazů",
+    "preAllowed_one": "{{count}} předem povolený příkaz",
+    "preAllowed_other": "{{count}} předem povolených příkazů",
+    "sandbox": "sandbox {{sandbox}}",
+    "claudeModes": {
+      "acceptEdits": "přijímat úpravy",
+      "auto": "automatický režim",
+      "bypassPermissions": "obchází oprávnění",
+      "default": "vlastní nastavení na počítači",
+      "dontAsk": "zamítá, co není předem povoleno",
+      "manual": "ruční schválení",
+      "plan": "režim plánu"
+    },
+    "codexModes": {
+      "approveForMe": "schvaluje své vlastní požadavky",
+      "bypassApprovalsAndSandbox": "bez schvalování a bez sandboxu",
+      "default": "vlastní nastavení na počítači",
+      "fullAuto": "plně automatický"
+    },
+    "terminalRules": "jakýkoli program, který pravidla příkazů tohoto počítače povolují, v jakékoli složce, s plnou pravomocí uživatele hostitele",
+    "terminalOne": "jeden program nastavený na počítači, s plnou pravomocí uživatele hostitele",
+    "quota_one": "Každý agent smí pro osobu, pro kterou pracuje, mít otevřenou jednu relaci.",
+    "quota_other": "Každý agent smí pro osobu, pro kterou pracuje, mít otevřené až {{count}} relací současně.",
+    "mergeAllowed": "Claude Code smí bez dotazu odesílat, otevírat, sledovat a slučovat pull requesty.",
+    "mergeAsks": "Claude Code se musí zeptat před {{commands}}, takže práce tady skončí u otevřeného pull requestu.",
+    "environment": "Má k dispozici proměnné {{names}}.",
+    "account": "Pracují jako uživatel tohoto počítače, s jeho soubory a přihlášeními. Konfigurace"
   },
   "operations": {
     "file": {

@@ -113,6 +113,7 @@
     "newDescription": "Un nuevo agente, aún no salvado. Crear agente lo guarda.",
     "newTitle": "Nueva página de agente",
     "tabTitle": "Pestaña {{tab}} de la página del agente",
+    "surfaceTitle": "{{surface}} en {{advanced}} de la página del agente",
     "helpTitle": "Ayuda con este agente",
     "helpBody": "Las pestañas muestran las instrucciones, el acceso y la configuración del agente. Si tienes permiso para editarlo, los cambios se guardan automáticamente. El Diseñador de agentes puede ayudarte con estos cambios cuando esté disponible."
   },

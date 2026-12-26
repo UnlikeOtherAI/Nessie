@@ -138,9 +138,9 @@
   "sharing": {
     "description": "Las personas añadidas pueden ver la salida del terminal de esta sesión, incluido su historial. No pueden escribir ni controlarla.",
     "email": "Correo de la persona",
-    "placeholder": "Alguien de tu organización",
+    "placeholder": "Alguien de este equipo",
     "add": "Añadir lector",
-    "error": "No se pudo actualizar el uso compartido. Usa una persona activa de Nessie de tu organización.",
+    "error": "No se pudo actualizar el uso compartido. Usa una persona activa de este equipo.",
     "loading": "Cargando lectores…",
     "loadError": "No se pudieron cargar los lectores.",
     "viewers": "Lectores de la sesión",
@@ -336,6 +336,57 @@
       "expired": "Esta solicitud o permiso ha caducado. Inicie una nueva solicitud.",
       "revoked": "Permiso revocado. Esta clave ya no puede autorizar nuevas comprobaciones de ejecución."
     }
+  },
+  "permissions": {
+    "browserLimited": "El acceso al navegador se limita a los sitios aprobados en el ordenador.",
+    "codingIsolated": "El código se ejecuta en una copia aislada. Los datos de acceso se quedan en el ordenador.",
+    "promotionApproval": "Aplicar cambios de borrador al ordenador sigue necesitando la aprobación de una persona.",
+    "loadFailed": "No se pudieron cargar los permisos del ordenador.",
+    "approveFirst": "Aprueba los permisos del ordenador antes de añadir un agente.",
+    "folders": "Carpetas ({{count}}):",
+    "foldersUnnamed": "Carpetas:",
+    "foldersUnnamedText": "una carpeta; su nombre no lo proporcionó la configuración anterior de este ordenador.",
+    "foldersSingle": "— ejecutar programas o escribir código requiere elegir una sola carpeta en el ordenador.",
+    "apps": "Aplicaciones locales ({{count}}):",
+    "appsNotEnabled": "(usar sus herramientas no está activado)",
+    "appsNone": "Aplicaciones locales: ninguna seleccionada.",
+    "appsNoneText": "Elige una aplicación en el ordenador antes de que un agente pueda usar sus herramientas.",
+    "programs": "Programas permitidos ({{count}}):",
+    "programsNotEnabled": "(ejecutar programas no está activado)",
+    "programsNone": "Programas permitidos: ninguno indicado.",
+    "programsNoneText": "Ningún programa puede ejecutarse hasta que se elija uno en el ordenador."
+  },
+  "codingAgents": {
+    "label": "Agentes de programación en este ordenador:",
+    "agent": "{{agent}} ({{terms}})",
+    "inFolders": "{{agents}} en {{folders}}",
+    "noPreAllowed": "sin comandos preautorizados",
+    "preAllowed_one": "{{count}} comando preautorizado",
+    "preAllowed_other": "{{count}} comandos preautorizados",
+    "sandbox": "entorno aislado {{sandbox}}",
+    "claudeModes": {
+      "acceptEdits": "aceptar ediciones",
+      "auto": "modo automático",
+      "bypassPermissions": "omite los permisos",
+      "default": "su propia configuración en el ordenador",
+      "dontAsk": "rechaza lo que no esté preautorizado",
+      "manual": "aprobación manual",
+      "plan": "modo de planificación"
+    },
+    "codexModes": {
+      "approveForMe": "aprueba sus propias solicitudes",
+      "bypassApprovalsAndSandbox": "sin aprobaciones y sin entorno aislado",
+      "default": "su propia configuración en el ordenador",
+      "fullAuto": "automático completo"
+    },
+    "terminalRules": "cualquier programa que permitan las reglas de comandos de este ordenador, en cualquier carpeta, con toda la autoridad del usuario del sistema anfitrión",
+    "terminalOne": "un programa configurado en el ordenador, con toda la autoridad del usuario del sistema anfitrión",
+    "quota_one": "Cada agente puede mantener abierta una sesión a la vez para la persona para la que trabaja.",
+    "quota_other": "Cada agente puede mantener abiertas hasta {{count}} sesiones a la vez para la persona para la que trabaja.",
+    "mergeAllowed": "Claude Code puede enviar, abrir, vigilar y fusionar pull requests sin preguntar.",
+    "mergeAsks": "Claude Code debe preguntar antes de {{commands}}, así que el trabajo aquí se detiene en una pull request abierta.",
+    "environment": "Con las variables {{names}}.",
+    "account": "Trabajan como el usuario de este ordenador, con sus archivos y sus inicios de sesión. La configuración"
   },
   "operations": {
     "file": {

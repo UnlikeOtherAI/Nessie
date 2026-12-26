@@ -23592,13 +23592,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sdílení se nepodařilo upravit. Zadejte aktivního uživatele Nessie ve vaší organizaci."
+            "value": "Sdílení se nepodařilo upravit. Zadejte aktivního člena tohoto týmu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Freigabe konnte nicht aktualisiert werden. Verwenden Sie eine aktive Nessie-Person aus Ihrer Organisation."
+            "value": "Freigabe konnte nicht aktualisiert werden. Verwenden Sie ein aktives Mitglied dieses Teams."
           }
         },
         "en": {
@@ -23622,19 +23622,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo actualizar el uso compartido. Usa una persona activa de Nessie de tu organización."
+            "value": "No se pudo actualizar el uso compartido. Usa una persona activa de este equipo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de modifier le partage. Utilisez une personne Nessie active de votre organisation."
+            "value": "Impossible de modifier le partage. Utilisez un membre actif de cette équipe."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile aggiornare la condivisione. Usa una persona Nessie attiva della tua organizzazione."
+            "value": "Impossibile aggiornare la condivisione. Usa una persona Nessie attiva di questo team."
           }
         }
       }

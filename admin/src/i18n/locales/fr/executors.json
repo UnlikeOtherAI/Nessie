@@ -138,9 +138,9 @@
   "sharing": {
     "description": "Les personnes ajoutées peuvent voir la sortie du terminal de cette session, y compris son historique. Elles ne peuvent ni saisir du texte ni la contrôler.",
     "email": "E-mail de la personne",
-    "placeholder": "Une personne de votre organisation",
+    "placeholder": "Une personne de cette équipe",
     "add": "Ajouter un lecteur",
-    "error": "Impossible de modifier le partage. Utilisez une personne Nessie active de votre organisation.",
+    "error": "Impossible de modifier le partage. Utilisez un membre actif de cette équipe.",
     "loading": "Chargement des lecteurs…",
     "loadError": "Impossible de charger les lecteurs.",
     "viewers": "Lecteurs de la session",
@@ -336,6 +336,57 @@
       "expired": "Cette demande ou autorisation a expiré. Créez une nouvelle demande.",
       "revoked": "Autorisation révoquée. Cette clé ne peut plus autoriser de nouvelles vérifications d’exécution."
     }
+  },
+  "permissions": {
+    "browserLimited": "L’accès au navigateur est limité aux sites approuvés sur l’ordinateur.",
+    "codingIsolated": "Le code s’exécute dans une copie isolée. Les identifiants de connexion restent sur l’ordinateur.",
+    "promotionApproval": "Appliquer les brouillons à l’ordinateur nécessite toujours l’approbation d’une personne.",
+    "loadFailed": "Les autorisations de l’ordinateur n’ont pas pu être chargées.",
+    "approveFirst": "Approuvez les autorisations de l’ordinateur avant d’ajouter un agent.",
+    "folders": "Dossiers ({{count}}) :",
+    "foldersUnnamed": "Dossiers :",
+    "foldersUnnamedText": "un dossier ; son nom n’a pas été fourni par cette ancienne configuration de l’ordinateur.",
+    "foldersSingle": "— l’exécution de programmes ou le codage exige de sélectionner un seul dossier sur l’ordinateur.",
+    "apps": "Applications locales ({{count}}) :",
+    "appsNotEnabled": "(l’utilisation de leurs outils n’est pas activée)",
+    "appsNone": "Applications locales : aucune sélectionnée.",
+    "appsNoneText": "Choisissez une application sur l’ordinateur avant qu’un agent puisse utiliser ses outils.",
+    "programs": "Programmes autorisés ({{count}}) :",
+    "programsNotEnabled": "(l’exécution de programmes n’est pas activée)",
+    "programsNone": "Programmes autorisés : aucun nommé.",
+    "programsNoneText": "Aucun programme ne peut s’exécuter tant qu’un n’est pas sélectionné sur l’ordinateur."
+  },
+  "codingAgents": {
+    "label": "Agents de codage sur cet ordinateur :",
+    "agent": "{{agent}} ({{terms}})",
+    "inFolders": "{{agents}} dans {{folders}}",
+    "noPreAllowed": "aucune commande préautorisée",
+    "preAllowed_one": "{{count}} commande préautorisée",
+    "preAllowed_other": "{{count}} commandes préautorisées",
+    "sandbox": "sandbox {{sandbox}}",
+    "claudeModes": {
+      "acceptEdits": "accepter les modifications",
+      "auto": "mode automatique",
+      "bypassPermissions": "contourne les autorisations",
+      "default": "ses propres réglages sur l’ordinateur",
+      "dontAsk": "refuse ce qui n’est pas préautorisé",
+      "manual": "validation manuelle",
+      "plan": "mode plan"
+    },
+    "codexModes": {
+      "approveForMe": "approuve ses propres demandes",
+      "bypassApprovalsAndSandbox": "aucune validation ni sandbox",
+      "default": "ses propres réglages sur l’ordinateur",
+      "fullAuto": "automatique complet"
+    },
+    "terminalRules": "tout programme autorisé par les règles de commande de cet ordinateur, dans tout dossier, avec les pleins droits de l’utilisateur de l’hôte",
+    "terminalOne": "un programme configuré sur l’ordinateur, avec les pleins droits de l’utilisateur de l’hôte",
+    "quota_one": "Chaque agent peut garder une session ouverte à la fois pour la personne pour laquelle il travaille.",
+    "quota_other": "Chaque agent peut garder jusqu’à {{count}} sessions ouvertes à la fois pour la personne pour laquelle il travaille.",
+    "mergeAllowed": "Claude Code peut pousser, ouvrir, suivre et fusionner des pull requests sans demander.",
+    "mergeAsks": "Claude Code doit demander avant de {{commands}}, donc le travail ici s’arrête à une pull request ouverte.",
+    "environment": "Avec les variables {{names}}.",
+    "account": "Ils travaillent sous l’utilisateur de cet ordinateur, avec ses fichiers et ses connexions. Configuration"
   },
   "operations": {
     "file": {

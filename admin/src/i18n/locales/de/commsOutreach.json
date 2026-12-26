@@ -28,7 +28,7 @@
   },
   "delivery": {
     "ended": {
-      "cancelled": "Diese Aussendung wurde abgebrochen, bevor sie gesendet wurde.",
+      "cancelled": "Versand gestoppt: Diese Aussendung wurde abgebrochen.",
       "rejected": "Diese Aussendung wurde nicht freigegeben, also wurde nichts gesendet."
     },
     "goingOut": "Die Nachrichten gehen mit einigen pro Minute hinaus. Sie können diese Seite verlassen.",
@@ -328,7 +328,7 @@
     "startedOn": "Versand gestartet {{when}}",
     "approved": "Geplant",
     "cancelled": "Abgebrochen",
-    "cancelledSentence": "Nichts wurde gesendet",
+    "cancelledSentence": "Versand gestoppt",
     "draft": "Entwurf",
     "editedOn": "Bearbeitet {{when}}",
     "paused": "Pausiert",

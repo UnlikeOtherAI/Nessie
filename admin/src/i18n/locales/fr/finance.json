@@ -2038,7 +2038,7 @@
     "apiKinds": {
       "public_open_api": "API ouverte",
       "keyed_api": "API avec clé",
-      "manual_or_agent": "Manuel / agent"
+      "manual_or_agent": "Manuel"
     },
     "signals": {
       "legal_name": "Dénomination sociale",

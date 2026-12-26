@@ -138,9 +138,9 @@
   "sharing": {
     "description": "Le persone aggiunte possono vedere l’output del terminale di questa sessione, inclusa la cronologia. Non possono digitare o controllarla.",
     "email": "E-mail della persona",
-    "placeholder": "Qualcuno della tua organizzazione",
+    "placeholder": "Qualcuno di questo team",
     "add": "Aggiungi lettore",
-    "error": "Impossibile aggiornare la condivisione. Usa una persona Nessie attiva della tua organizzazione.",
+    "error": "Impossibile aggiornare la condivisione. Usa una persona Nessie attiva di questo team.",
     "loading": "Caricamento dei lettori…",
     "loadError": "Impossibile caricare i lettori.",
     "viewers": "Lettori della sessione",
@@ -336,6 +336,57 @@
       "expired": "Questa richiesta o autorizzazione è scaduta. Avvia una nuova richiesta.",
       "revoked": "Autorizzazione revocata. Questa chiave non può più autorizzare nuove verifiche di esecuzione."
     }
+  },
+  "permissions": {
+    "browserLimited": "L’accesso al browser è limitato ai siti approvati sul computer.",
+    "codingIsolated": "Il codice viene eseguito in una copia isolata. I dati di accesso restano sul computer.",
+    "promotionApproval": "Applicare le modifiche in bozza al computer richiede ancora l’approvazione di una persona.",
+    "loadFailed": "Non è stato possibile caricare i permessi del computer.",
+    "approveFirst": "Approva i permessi del computer prima di aggiungere un agente.",
+    "folders": "Cartelle ({{count}}):",
+    "foldersUnnamed": "Cartelle:",
+    "foldersUnnamedText": "una cartella; il suo nome non è stato fornito da questa configurazione meno recente del computer.",
+    "foldersSingle": "— eseguire programmi o codice richiede di selezionare una sola cartella sul computer.",
+    "apps": "App locali ({{count}}):",
+    "appsNotEnabled": "(usare i loro strumenti non è attivo)",
+    "appsNone": "App locali: nessuna selezionata.",
+    "appsNoneText": "Scegli un’app sul computer prima che un agente possa usarne gli strumenti.",
+    "programs": "Programmi consentiti ({{count}}):",
+    "programsNotEnabled": "(l’esecuzione di programmi non è attiva)",
+    "programsNone": "Programmi consentiti: nessuno indicato.",
+    "programsNoneText": "Nessun programma può essere eseguito finché non ne viene selezionato uno sul computer."
+  },
+  "codingAgents": {
+    "label": "Agenti di codice su questo computer:",
+    "agent": "{{agent}} ({{terms}})",
+    "inFolders": "{{agents}} in {{folders}}",
+    "noPreAllowed": "nessun comando preautorizzato",
+    "preAllowed_one": "{{count}} comando preautorizzato",
+    "preAllowed_other": "{{count}} comandi preautorizzati",
+    "sandbox": "sandbox {{sandbox}}",
+    "claudeModes": {
+      "acceptEdits": "accetta modifiche",
+      "auto": "modalità automatica",
+      "bypassPermissions": "ignora i permessi",
+      "default": "proprie impostazioni sul computer",
+      "dontAsk": "nega ciò che non è preautorizzato",
+      "manual": "approvazione manuale",
+      "plan": "modalità piano"
+    },
+    "codexModes": {
+      "approveForMe": "approva le proprie richieste",
+      "bypassApprovalsAndSandbox": "nessuna approvazione e nessuna sandbox",
+      "default": "proprie impostazioni sul computer",
+      "fullAuto": "automatica completa"
+    },
+    "terminalRules": "qualsiasi programma consentito dalle regole di comando di questo computer, in qualsiasi cartella, con piena autorità dell’utente di sistema",
+    "terminalOne": "un programma configurato sul computer, con piena autorità dell’utente di sistema",
+    "quota_one": "Ogni agente può tenere aperta una sessione alla volta per la persona per cui lavora.",
+    "quota_other": "Ogni agente può tenere aperte fino a {{count}} sessioni alla volta per la persona per cui lavora.",
+    "mergeAllowed": "Claude Code può inviare, aprire, seguire e unire pull request senza chiedere.",
+    "mergeAsks": "Claude Code deve chiedere prima di {{commands}}, quindi il lavoro qui si ferma a una pull request aperta.",
+    "environment": "Con le variabili {{names}}.",
+    "account": "Lavorano come utente di questo computer, con i suoi file e i suoi accessi. Configurazione"
   },
   "operations": {
     "file": {

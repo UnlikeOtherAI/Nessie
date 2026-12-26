@@ -71,7 +71,7 @@
     "label": "Öffentliche Webseiten durchsuchen und lesen",
     "onHelp": "Er kann Dinge nachschlagen und Seiten im öffentlichen Web öffnen.",
     "offHelp": "Er arbeitet nur mit dem, was er bekommt, und dem, was er in Nessie erreichen kann.",
-    "mixed": "Einige Web-Tools sind deaktiviert. Jedes einzelne finden Sie auf dem Tab Zugang.",
+    "mixed": "Einige Web-Tools sind deaktiviert. Jedes einzelne finden Sie unter Erweitert im Tab Zugriff.",
     "saved": "Gespeichert.",
     "saveFailed": "Der Webzugriff konnte nicht geändert werden. Es wurde nichts gespeichert."
   },

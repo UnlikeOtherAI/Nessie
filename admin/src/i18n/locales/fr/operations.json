@@ -292,7 +292,8 @@
       "verified_other": "Les {{entries}} ont été vérifiées et aucune n’a été modifiée.",
       "intact_one": "L’entrée {{entries}} précédente est intacte.",
       "intact_other": "Les {{entries}} précédentes sont intactes.",
-      "noneIntact": "Aucune entrée précédente n’a pu être confirmée.",
+      "noneIntact": "Aucune entrée du journal de cette équipe n’a pu être confirmée avant elle.",
+      "otherTeam": "Le journal ne correspond pas à ce qui a été enregistré. L’écart se trouve dans l’entrée d’une autre équipe ou dans une entrée privée, donc il ne peut pas être ouvert ici.",
       "trailMismatch": "Le journal ne correspond pas à ce qui a été enregistré.",
       "breaks": {
         "broken_link": "Une entrée a été supprimée, ajoutée ou déplacée juste avant celle-ci.",

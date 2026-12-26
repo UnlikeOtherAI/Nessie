@@ -29846,13 +29846,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ručně / agent"
+            "value": "Ručně"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manuell / Agent"
+            "value": "Manuell"
           }
         },
         "en-GB": {
@@ -29876,19 +29876,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manual / agente"
+            "value": "Manual"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manuel / agent"
+            "value": "Manuel"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manuale / agente"
+            "value": "Manuale"
           }
         }
       }

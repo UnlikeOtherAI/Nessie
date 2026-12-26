@@ -2038,7 +2038,7 @@
     "apiKinds": {
       "public_open_api": "Offene API",
       "keyed_api": "API mit Schlüssel",
-      "manual_or_agent": "Manuell / Agent"
+      "manual_or_agent": "Manuell"
     },
     "signals": {
       "legal_name": "Firmenname",

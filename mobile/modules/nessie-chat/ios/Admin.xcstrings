@@ -221636,13 +221636,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žádný předchozí záznam se nepodařilo potvrdit."
+            "value": "Před ním nelze potvrdit žádný záznam v protokolu tohoto týmu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein vorheriger Eintrag konnte bestätigt werden."
+            "value": "Vor ihm konnte kein Eintrag im Protokoll dieses Teams bestätigt werden."
           }
         },
         "en-GB": {
@@ -221660,19 +221660,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo confirmar ningún registro anterior."
+            "value": "No se pudo confirmar ningún registro anterior en el registro de este equipo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune entrée précédente n’a pu être confirmée."
+            "value": "Aucune entrée du journal de cette équipe n’a pu être confirmée avant elle."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile confermare alcuna voce precedente."
+            "value": "Non è stato possibile confermare nessuna voce precedente del registro di questo team."
           }
         }
       }
@@ -221789,6 +221789,18 @@
             "value": "The trail does not match what was recorded. The mismatch is in another team’s entry or a private one, so it cannot be opened here."
           }
         },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopa se neshoduje s tím, co bylo zaznamenáno. Neshoda je v záznamu jiného týmu nebo v soukromém záznamu, proto ji tady nelze otevřít."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Protokoll stimmt nicht mit dem Aufgezeichneten überein. Die Abweichung liegt im Eintrag eines anderen Teams oder in einem privaten Eintrag, daher kann sie hier nicht geöffnet werden."
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
@@ -221799,6 +221811,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "The trail does not match what was recorded. The mismatch is in another team’s entry or a private one, so it cannot be opened here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro no coincide con lo que se grabó. La discrepancia está en un registro de otro equipo o en uno privado, así que no se puede abrir aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le journal ne correspond pas à ce qui a été enregistré. L’écart se trouve dans l’entrée d’une autre équipe ou dans une entrée privée, donc il ne peut pas être ouvert ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il percorso non corrisponde a quanto registrato. La discrepanza riguarda una voce di un altro team o una voce privata, quindi qui non può essere aperta."
           }
         }
       }
@@ -337711,6 +337741,214 @@
         }
       }
     },
+    "settingsConnections.localInference.teamShare.own": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex on {{computer}} answers everyone in the team on your own plan, including work this agent starts by itself. Prompts and replies go to OpenAI under your account."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex na počítači {{computer}} odpovídá celému týmu v rámci vašeho vlastního tarifu, včetně práce, kterou tento agent začne sám. Požadavky i odpovědi putují k OpenAI pod vaším účtem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex auf {{computer}} antwortet allen im Team mit deinem eigenen Tarif, auch bei Arbeit, die dieser Agent selbst beginnt. Anfragen und Antworten gehen unter deinem Konto an OpenAI."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex on {{computer}} answers everyone in the team on your own plan, including work this agent starts by itself. Prompts and replies go to OpenAI under your account."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex on {{computer}} answers everyone in the team on your own plan, including work this agent starts by itself. Prompts and replies go to OpenAI under your account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex en {{computer}} responde a todo el equipo con tu propio plan, incluido el trabajo que este agente inicia por su cuenta. Las solicitudes y las respuestas van a OpenAI con tu cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex sur {{computer}} répond à toute l’équipe avec votre propre abonnement, y compris pour le travail que cet agent commence de lui-même. Les demandes et les réponses vont à OpenAI sous votre compte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex su {{computer}} risponde a tutto il team con il tuo piano, compreso il lavoro che questo agente avvia da solo. Le richieste e le risposte vanno a OpenAI con il tuo account."
+          }
+        }
+      }
+    },
+    "settingsConnections.localInference.teamShare.ownBody": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone in the team can then use this agent on your own plan, and so does the work it starts by itself. It counts towards your limits, and prompts and replies go to OpenAI under your account. The agent answers only while {{computer}} is on."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenta pak může na váš vlastní tarif používat celý tým a poběží na něj i práce, kterou agent začne sám. Čerpá to vaše limity a požadavky i odpovědi putují k OpenAI pod vaším účtem. Agent odpovídá, jen když je počítač {{computer}} zapnutý."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach können alle im Team diesen Agenten mit deinem eigenen Tarif nutzen, und auch Arbeit, die er selbst beginnt, läuft darüber. Das zählt zu deinen Limits, und Anfragen und Antworten gehen unter deinem Konto an OpenAI. Der Agent antwortet nur, solange {{computer}} eingeschaltet ist."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone in the team can then use this agent on your own plan, and so does the work it starts by itself. It counts towards your limits, and prompts and replies go to OpenAI under your account. The agent answers only while {{computer}} is on."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone in the team can then use this agent on your own plan, and so does the work it starts by itself. It counts towards your limits, and prompts and replies go to OpenAI under your account. The agent answers only while {{computer}} is on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo el equipo podrá usar este agente con tu propio plan, y también lo usará el trabajo que inicie por su cuenta. Cuenta para tus límites, y las solicitudes y las respuestas van a OpenAI con tu cuenta. El agente solo responde mientras {{computer}} esté encendido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute l’équipe pourra alors utiliser cet agent avec votre propre abonnement, tout comme le travail qu’il commence de lui-même. Cela compte dans vos limites, et les demandes et les réponses vont à OpenAI sous votre compte. L’agent ne répond que lorsque {{computer}} est allumé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto il team potrà usare questo agente con il tuo piano, e lo userà anche il lavoro che avvia da solo. Conta nei tuoi limiti, e le richieste e le risposte vanno a OpenAI con il tuo account. L’agente risponde solo mentre {{computer}} è acceso."
+          }
+        }
+      }
+    },
+    "settingsConnections.localInference.teamShare.ownConfirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my Codex plan"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použít můj tarif Codex"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meinen Codex-Tarif nutzen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my Codex plan"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my Codex plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar mi plan de Codex"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser mon abonnement Codex"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa il mio piano Codex"
+          }
+        }
+      }
+    },
+    "settingsConnections.localInference.teamShare.ownTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let this agent use your Codex plan?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povolit tomuto agentovi váš tarif Codex?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darf dieser Agent deinen Codex-Tarif nutzen?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let this agent use your Codex plan?"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let this agent use your Codex plan?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Permitir que este agente use tu plan de Codex?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser cet agent à utiliser votre abonnement Codex ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentire a questo agente di usare il tuo piano Codex?"
+          }
+        }
+      }
+    },
     "settingsConnections.localInference.teamShare.remove": {
       "localizations": {
         "en": {
@@ -353047,6 +353285,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Torna alle aziende"
+          }
+        }
+      }
+    },
+    "shell.navigation.parents.backCalendar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Calendar"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zpět do kalendáře"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zum Kalender"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Calendar"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Calendar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver al calendario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour au calendrier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna al calendario"
           }
         }
       }
@@ -385811,6 +386101,58 @@
         }
       }
     },
+    "taskSets.detail.changeReceiver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change receiver"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Změnit přijímač"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfänger ändern"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change receiver"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change receiver"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar receptor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer de destinataire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia ricevitore"
+          }
+        }
+      }
+    },
     "taskSets.detail.configuration": {
       "localizations": {
         "en": {
@@ -388099,6 +388441,58 @@
         }
       }
     },
+    "taskSets.form.noEligibleConversation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This agent is in none of your conversations. Add it to one, or choose another agent."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento agent není v žádné z vašich konverzací. Přidejte ho do některé, nebo zvolte jiného agenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Agent ist in keinem Ihrer Gespräche. Fügen Sie ihn einem hinzu oder wählen Sie einen anderen Agenten."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This agent is in none of your conversations. Add it to one, or choose another agent."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This agent is in none of your conversations. Add it to one, or choose another agent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este agente no está en ninguna de sus conversaciones. Añádalo a una o elija otro agente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet agent ne fait partie d’aucune de vos conversations. Ajoutez-le à l’une d’elles, ou choisissez un autre agent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo agente non è in nessuna delle tue conversazioni. Aggiungilo a una, oppure scegline un altro."
+          }
+        }
+      }
+    },
     "taskSets.form.noReceiver": {
       "localizations": {
         "en": {
@@ -388719,6 +389113,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Istruzioni del ricevitore"
+          }
+        }
+      }
+    },
+    "taskSets.form.receiverOnly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This batch job is finished, so only its receiver can change. Choose Retry delivery after you change it."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato dávková úloha je dokončena, takže ji může změnit jen její přijímač. Po změně zvolte Opakovat doručení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Stapelauftrag ist abgeschlossen, daher kann nur sein Empfänger geändert werden. Wählen Sie Zustellung erneut versuchen, nachdem Sie ihn geändert haben."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This batch job is finished, so only its receiver can change. Choose Retry delivery after you change it."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This batch job is finished, so only its receiver can change. Choose Retry delivery after you change it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este trabajo por lotes ha terminado, así que solo se puede cambiar su receptor. Elija Reintentar entrega después de cambiarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce traitement par lots est terminé, donc seul son destinataire peut le modifier. Choisissez Réessayer la livraison après l’avoir modifié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo processo batch è terminato, quindi si può cambiare solo il suo ricevitore. Scegli «Riprovare la consegna» dopo averlo cambiato."
           }
         }
       }
@@ -437551,6 +437997,110 @@
         }
       }
     },
+    "workflows.channelNotPostable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot post in this channel, so a run you start would fail. Choose another one."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do tohoto kanálu nemůžete psát, takže spuštěný běh by selhal. Zvolte jiný."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie können in diesem Kanal keine Beiträge schreiben, daher würde eine Ausführung, die Sie starten, fehlschlagen. Wählen Sie einen anderen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot post in this channel, so a run you start would fail. Choose another one."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot post in this channel, so a run you start would fail. Choose another one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes publicar en este canal, así que una ejecución que inicies fallaría. Elige otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous ne pouvez pas publier dans ce canal, donc une exécution que vous lancez échouerait. Choisissez-en un autre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non puoi pubblicare in questo canale, quindi un’esecuzione che avvii fallirebbe. Scegline un altro."
+          }
+        }
+      }
+    },
+    "workflows.channelUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This channel is no longer available. Choose another one."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento kanál již není dostupný. Zvolte jiný."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kanal ist nicht mehr verfügbar. Wählen Sie einen anderen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This channel is no longer available. Choose another one."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This channel is no longer available. Choose another one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este canal ya no está disponible. Elige otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce canal n’est plus disponible. Choisissez-en un autre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo canale non è più disponibile. Scegline un altro."
+          }
+        }
+      }
+    },
     "workflows.chooseChannel": {
       "localizations": {
         "en": {
@@ -454499,6 +455049,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trigger"
+          }
+        }
+      }
+    },
+    "workflows.unavailableChannel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable channel"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedostupný kanál"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal nicht verfügbar"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable channel"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable channel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canal no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canal indisponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canale non disponibile"
           }
         }
       }

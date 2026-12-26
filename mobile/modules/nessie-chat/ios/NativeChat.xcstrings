@@ -13160,6 +13160,36 @@
             "state": "translated",
             "value": "Admin announcements create in-app alerts for the team, except guests and the author."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení správců vytvářejí upozornění v aplikaci pro tým, kromě hostů a autora."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin-Ankündigungen erzeugen In-App-Benachrichtigungen für das Team, außer für Gäste und den Verfasser."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anuncios de administración crean alertas en la aplicación para el equipo, salvo los invitados y el autor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les annonces administratives créent des alertes dans l’application pour l’équipe, sauf les invités et l’auteur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli annunci degli amministratori creano avvisi nell’app per il team, eccetto gli ospiti e l’autore."
+          }
         }
       }
     },
@@ -97408,6 +97438,36 @@
             "state": "translated",
             "value": "Archived channels"
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivované kanály"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivierte Kanäle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canales archivados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canaux archivés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canali archiviati"
+          }
         }
       }
     },
@@ -97431,6 +97491,36 @@
             "state": "translated",
             "value": "There are no archived channels."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejsou tu žádné archivované kanály."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt keine archivierten Kanäle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay canales archivados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a aucun canal archivé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ci sono canali archiviati."
+          }
         }
       }
     },
@@ -97453,6 +97543,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Archived channels could not be loaded."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivované kanály nelze načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivierte Kanäle konnten nicht geladen werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los canales archivados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les canaux archivés n’ont pas pu être chargés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare i canali archiviati."
           }
         }
       }
@@ -101025,6 +101145,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "This post also alerts the team, except guests, as a channel announcement."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento příspěvek také upozorní tým kromě hostů jako oznámení kanálu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Beitrag benachrichtigt außerdem das Team, mit Ausnahme von Gästen, als Kanalankündigung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta publicación también avisa al equipo, salvo a los invitados, como anuncio del canal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette publication alerte aussi l’équipe, sauf les invités, comme annonce du canal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche questo post avvisa il team, eccetto gli ospiti, come annuncio del canale."
           }
         }
       }
@@ -121277,6 +121427,36 @@
             "state": "translated",
             "value": "Admin announcements alert the team, except guests and the author. These alerts are always on."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení správců upozorní tým kromě hostů a autora. Tato upozornění jsou vždy zapnutá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin-Ankündigungen benachrichtigen das Team, außer Gästen und dem Verfasser. Diese Hinweise sind immer aktiviert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anuncios de administración avisan al equipo, salvo a los invitados y al autor. Estas alertas siempre están activadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les annonces administratives alertent l’équipe, sauf les invités et l’auteur. Ces alertes sont toujours activées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli annunci degli amministratori avvisano il team, eccetto gli ospiti e l’autore. Questi avvisi sono sempre attivi."
+          }
         }
       }
     },
@@ -127804,13 +127984,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číst ho mohou jen jeho členové. Ostatní je nutné přidat."
+            "value": "Číst ho mohou jen jeho členové. Ostatní v týmu mohou najít jeho název a požádat o přístup."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur die Mitglieder können ihn lesen. Alle anderen müssen hinzugefügt werden."
+            "value": "Nur die Mitglieder können ihn lesen. Andere im Team können seinen Namen finden und Zugriff anfragen."
           }
         },
         "en": {
@@ -127834,19 +128014,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo sus miembros pueden leerlo. Hay que añadir a las demás personas."
+            "value": "Solo sus miembros pueden leerlo. Otras personas del equipo pueden encontrar su nombre y solicitar acceso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seuls ses membres peuvent le lire. Toute autre personne doit y être ajoutée."
+            "value": "Seuls ses membres peuvent le lire. Les autres personnes de l’équipe peuvent voir son nom et demander l’accès."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo i membri possono leggerlo. Tutti gli altri devono essere aggiunti."
+            "value": "Solo i membri possono leggerlo. Gli altri nel team possono vedere il suo nome e richiedere l’accesso."
           }
         }
       }

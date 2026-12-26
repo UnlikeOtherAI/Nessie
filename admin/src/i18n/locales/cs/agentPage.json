@@ -113,6 +113,7 @@
     "newDescription": "Nový agent, ještě neuložený. Vytvořit agenta to uloží.",
     "newTitle": "Nová stránka agenta",
     "tabTitle": "{{tab}} na stránce agenta",
+    "surfaceTitle": "{{surface}} v části {{advanced}} na stránce agenta",
     "helpTitle": "Pomoc s tímto agentem",
     "helpBody": "Na kartách najdete pokyny, přístup a nastavení agenta. Pokud smíte agenta upravovat, změny se ukládají automaticky. S úpravami vám může pomoci Návrhář agentů, pokud je dostupný."
   },

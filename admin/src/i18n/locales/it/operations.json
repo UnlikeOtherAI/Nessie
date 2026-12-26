@@ -292,7 +292,8 @@
       "verified_other": "Tutte le {{entries}} sono state verificate e nessuna è stata modificata.",
       "intact_one": "La voce {{entries}} precedente è integra.",
       "intact_other": "Le {{entries}} precedenti sono integre.",
-      "noneIntact": "Non è stato possibile confermare alcuna voce precedente.",
+      "noneIntact": "Non è stato possibile confermare nessuna voce precedente del registro di questo team.",
+      "otherTeam": "Il percorso non corrisponde a quanto registrato. La discrepanza riguarda una voce di un altro team o una voce privata, quindi qui non può essere aperta.",
       "trailMismatch": "Il registro non corrisponde a quanto registrato.",
       "breaks": {
         "broken_link": "Subito prima di questa voce ne è stata rimossa, aggiunta o riordinata un’altra.",

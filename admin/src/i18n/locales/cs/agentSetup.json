@@ -73,7 +73,7 @@
     "label": "Vyhledávat a číst veřejné webové stránky",
     "onHelp": "Může vyhledávat informace a otevírat stránky na veřejném webu.",
     "offHelp": "Pracuje jen s tím, co dostane, a s tím, k čemu má v Nessie přístup.",
-    "mixed": "Některé webové nástroje jsou vypnuté. Každý z nich najdete na kartě Přístup.",
+    "mixed": "Některé webové nástroje jsou vypnuté. Každý je v části Pokročilé, pod položkou Přístup.",
     "saved": "Uloženo.",
     "saveFailed": "Přístup k webu se nepodařilo změnit. Nic se neuložilo."
   },
