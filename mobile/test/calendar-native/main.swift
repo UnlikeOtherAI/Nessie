@@ -242,6 +242,13 @@ do {
   expectEqual(night.at(hour(12, 1)), 0.75)
   expectEqual(night.only(day(1)).at(hour(12, 1)), 0.5)
   expectEqual(PlanAxis([monday, day(1)], timed: []).at(hour(23)), 0.5, "after hours stands at their edge")
+  let board = PlanAxis([monday, day(1), day(2), day(3)], timed: [])
+  let shift = board.cells(hour(8, 1), hour(16, 1))
+  expectEqual([shift.from, shift.until], [0.25, 0.5], "on a board a shift takes its day whole")
+  let away = board.cells(monday, day(2))
+  expectEqual([away.from, away.until], [0, 0.5], "two whole days end with the second")
+  let late = board.cells(hour(22, 2), hour(6, 3))
+  expectEqual([late.from, late.until], [0.5, 1], "a night is on both of its days")
 }
 
 // What a shift would run into is asked while it is written, and only for work on a shared calendar.

@@ -177,6 +177,12 @@ class CalendarPlanTest {
         assertEquals(0.5, night.only(next).at(next.atPlanHour(12)), 0.0)
         assertEquals("after hours stands at their edge", 0.5,
             PlanAxis.of(listOf(monday, next), emptyList()).at(monday.atPlanHour(23)), 0.0)
+        val board = PlanAxis.of(List(4, monday::plusPlanDays), emptyList())
+        assertEquals("on a board a shift takes its day whole", 0.25..0.5,
+            board.cells(next.atPlanHour(8), next.atPlanHour(16)))
+        assertEquals("two whole days end with the second", 0.0..0.5, board.cells(monday, monday.plusPlanDays(2)))
+        assertEquals("a night is on both of its days", 0.5..1.0,
+            board.cells(monday.plusPlanDays(2).atPlanHour(22), monday.plusPlanDays(3).atPlanHour(6)))
     }
 
     @Test

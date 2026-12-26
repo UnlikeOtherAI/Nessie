@@ -43,13 +43,15 @@ struct PlanLane {
   var openLabel: (() -> Void)?
 }
 
-/// Lines of a plan over the same hours, or over the same days. Everything on them opens.
+/// Lines of a plan over the same hours, or over the same days. Everything on them opens. With the room of an iPad,
+/// the days are a board: each block takes its day whole and says what it is.
 struct PlanLanes: View {
   let lanes: [PlanLane]
   /// Left out where the lines are not the same day.
   var now: Date?
   var tone: (PlanEntry) -> NessieTone = planTone
   let open: (PlanEntry) -> Void
+  @Environment(\.horizontalSizeClass) private var width
 
   var body: some View {
     if let axis = lanes.first?.axis {
@@ -64,9 +66,12 @@ struct PlanLanes: View {
 
   private func lane(_ lane: PlanLane) -> NessieCalendarLane {
     let day = lane.axis.days.count == 1 ? lane.axis.days.first : nil
+    let isNamed = day != nil || width == .regular
     let blocks = lane.entries.map { entry in
       NessieCalendarBlock(
         span(entry.start, entry.end, lane.axis), label: entry.title + ", " + PlanClock.on(entry, day),
+        title: isNamed ? entry.title : nil,
+        detail: PlanClock.on(entry, day ?? ClientsCalendarClock.local.startOfDay(for: entry.start)),
         tone: tone(entry), action: entry.opens ? { open(entry) } : nil)
     }
     let working = lane.working?.map { span($0.lowerBound, $0.upperBound, lane.axis) } ?? [NessieCalendarSpan(0, 1)]
@@ -75,6 +80,8 @@ struct PlanLanes: View {
   }
 
   private func span(_ start: Date, _ end: Date, _ axis: PlanAxis) -> NessieCalendarSpan {
-    NessieCalendarSpan(CGFloat(axis.at(start)), CGFloat(axis.at(end)))
+    let isBoard = axis.days.count > 1 && width == .regular
+    let span = isBoard ? axis.cells(start, end) : (axis.at(start), axis.at(end))
+    return NessieCalendarSpan(CGFloat(span.0), CGFloat(span.1))
   }
 }

@@ -50,8 +50,8 @@ struct ClientsCalendarTimeline: View {
 
   private func block(_ interval: Range<Date>, in range: Range<Date>, title: String,
                      tone: NessieTone, action: (() -> Void)? = nil) -> NessieCalendarBlock {
-    NessieCalendarBlock(
-      span(interval, in: range), label: title + " · " + PlanClock.hours(interval.clamped(to: range), on: day),
-      tone: tone, action: action)
+    let hours = PlanClock.hours(interval.clamped(to: range), on: day)
+    return NessieCalendarBlock(
+      span(interval, in: range), label: title + " · " + hours, title: title, detail: hours, tone: tone, action: action)
   }
 }

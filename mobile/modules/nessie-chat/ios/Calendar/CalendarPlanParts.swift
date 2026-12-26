@@ -100,7 +100,10 @@ struct PlanChoice: View {
     NessieListRow(
       label, subtitle: all.first { $0.value == value }?.title ?? none, leading: icon.map { .icon($0) } ?? .none,
       accessory: .chevron
-    ) { picking = true }
+    ) {
+      planStopTyping()
+      picking = true
+    }
       .nessieSelectSheet(label, isPresented: $picking, options: all, selection: Binding(
         get: { value }, set: { if let next = $0, next != value { choose(next) } }), emptyTitle: none ?? "")
   }
@@ -123,6 +126,7 @@ struct PlanChoices: View {
       label, subtitle: chosen.isEmpty ? none : chosen, leading: icon.map { .icon($0) } ?? .none, accessory: .chevron
     ) {
       picked = Set(values)
+      planStopTyping()
       picking = true
     }
       .nessieSelectSheet(label, isPresented: $picking, options: options, selection: $picked, emptyTitle: none)
@@ -130,6 +134,12 @@ struct PlanChoices: View {
         if !open, picked != Set(values) { choose(options.map(\.value).filter(picked.contains)) }
       }
   }
+}
+
+/// Ends typing before a sheet opens over the form: a field left being typed in brings the keyboard back over the
+/// form when the sheet closes.
+func planStopTyping() {
+  UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }
 
 func planPeople(_ people: [ChatValue], reader: String) -> [NessieOption<String>] {

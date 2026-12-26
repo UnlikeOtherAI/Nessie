@@ -77,7 +77,9 @@ internal fun CalendarDayTimeline(
         onLabel: (() -> Unit)? = null) {
         lanes.add(NessieCalendarLane(label, detail, working.map(::span), entries.drop(start).map { entry ->
             NessieCalendarBlock(span(entry.interval), listOf(label, entry.label, time(entry))
-                .filter(String::isNotBlank).distinct().joinToString(" · "), entry.tone) { select(entry) }
+                .filter(String::isNotBlank).distinct().joinToString(" · "), entry.tone, entry.label, time(entry)) {
+                select(entry)
+            }
         }, onLabelClick = onLabel))
     }
     if (focus == null) {

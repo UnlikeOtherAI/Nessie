@@ -1,6 +1,7 @@
 import type { NessieCalendarLane, NessieCalendarTick } from '../../lists/NessieCalendarGrid'
 import type { NessieDay, NessieDayMark } from '../../lists/NessieDayGrid'
 import type { NessieChartSeries } from '../../charts/chartParts'
+import type { NessieTone } from '../../theme/theme'
 
 export const calendarTicks: NessieCalendarTick[] = [
   { position: 0, label: '08:00' }, { position: 0.5, label: '12:00' }, { position: 1, label: '16:00' },
@@ -24,6 +25,31 @@ export function calendarLanes(select: (title: string) => void): NessieCalendarLa
 }
 
 export const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+/** Blocks that say what they are: two people's shifts over the days of a week. */
+export const weekTicks: NessieCalendarTick[] = weekdays.map((label, index) => ({ position: index / 7, label }))
+
+export function weekLanes(select: (title: string) => void): NessieCalendarLane[] {
+  const shift = (day: number, title: string, detail: string, tone: NessieTone = 'accent', days = 1) => ({
+    span: { start: day / 7, end: (day + days) / 7 }, label: `${title}, ${detail}`, title, detail, tone,
+    onPress: () => select(title),
+  })
+  return [
+    {
+      label: 'Ana Novak', detail: '24 h of 40 h', working: [{ start: 0, end: 5 / 7 }],
+      onLabelPress: () => select('Ana Novak'),
+      blocks: [
+        shift(0, 'Kitchen fitting', '08:00–16:00'), shift(1, 'Kitchen fitting', '08:00–16:00'),
+        shift(1, 'Drive to site', '07:00–08:00', 'info'), shift(3, 'Away', 'All day', 'warning', 2),
+      ],
+    },
+    {
+      label: 'Sam Lee', detail: '8 h of 32 h', working: [{ start: 1 / 7, end: 5 / 7 }],
+      onLabelPress: () => select('Sam Lee'), blocks: [shift(2, 'Quote', '09:00–17:00', 'success')],
+    },
+  ]
+}
+
 const plannedDays: Record<number, NessieDayMark[]> = {
   2: [{ label: 'Kitchen fitting' }],
   9: [

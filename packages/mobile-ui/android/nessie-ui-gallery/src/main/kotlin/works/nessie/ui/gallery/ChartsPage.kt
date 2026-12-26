@@ -37,6 +37,9 @@ internal fun ChartsPage() {
         NessieCalendarGrid(calendarTicks, calendarLanes { event = it })
         if (event.isNotEmpty()) NessieText(event)
     }
+    Specimen("NessieCalendarGrid", "Blocks with a title name themselves where there is room.") {
+        NessieCalendarGrid(weekTicks, weekLanes { event = it })
+    }
     var day by remember { mutableStateOf(11) }
     Specimen("NessieDayGrid", "A month to look over. Days wide enough name what is on them.") {
         NessieDayGrid(weekdays, monthDays, day, { day = it })

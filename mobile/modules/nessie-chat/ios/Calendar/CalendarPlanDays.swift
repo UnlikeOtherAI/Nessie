@@ -110,6 +110,13 @@ struct PlanAxis {
     return (Double(index) + min(max(within, 0), 1)) / Double(days.count)
   }
 
+  /// The days something is on, each taken whole: a week as a board of days, whatever the hour.
+  func cells(_ start: Date, _ end: Date) -> (from: Double, until: Double) {
+    let first = days.lastIndex { $0 <= start } ?? 0
+    let last = max(first, days.lastIndex { $0 < end } ?? 0)
+    return (Double(first) / Double(days.count), Double(last + 1) / Double(days.count))
+  }
+
   func holds(_ date: Date) -> Bool { days.contains { hours(of: $0).contains(date) } }
 
   /// What there is to name along the line: the days, or for a single one its hours.

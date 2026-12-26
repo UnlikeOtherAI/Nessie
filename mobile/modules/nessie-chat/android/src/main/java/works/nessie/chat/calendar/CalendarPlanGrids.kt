@@ -39,7 +39,9 @@ internal class PlanLane(
 
 /**
  * Lines of a plan over the same hours, or over the same days. Everything on
- * them opens. [now] is left out where the lines are not the same day.
+ * them opens. With the room of a tablet, the days are a board: each block takes
+ * its day whole and says what it is. [now] is left out where the lines are not
+ * the same day.
  */
 @Composable
 internal fun PlanLanes(
@@ -47,15 +49,20 @@ internal fun PlanLanes(
     open: (PlanEntry) -> Unit,
 ) {
     val axis = lanes.firstOrNull()?.axis ?: return
+    val isWide = wideScreen()
     NessieCalendarGrid(axis.marks.map {
         NessieCalendarTick(axis.at(it), if (axis.days.size == 1) clock.time(it) else clock.weekday(it))
     }, lanes.map { lane ->
-        fun span(start: Date, end: Date) = NessieCalendarSpan(lane.axis.at(start), lane.axis.at(end))
+        val day = lane.axis.days.singleOrNull()
+        fun span(start: Date, end: Date) =
+            if (day == null && isWide) lane.axis.cells(start, end).let { NessieCalendarSpan(it.start, it.endInclusive) }
+            else NessieCalendarSpan(lane.axis.at(start), lane.axis.at(end))
         NessieCalendarLane(lane.label, lane.detail.orEmpty(),
             lane.working?.map { span(it.start, it.end) } ?: listOf(NessieCalendarSpan(0.0, 1.0)),
             lane.entries.map { entry ->
                 NessieCalendarBlock(span(entry.start, entry.end),
-                    "${entry.title}, ${clock.on(entry, lane.axis.days.singleOrNull())}", tone(entry),
+                    "${entry.title}, ${clock.on(entry, day)}", tone(entry),
+                    entry.title.takeIf { day != null || isWide }, clock.on(entry, day ?: startOfPlanDay(entry.start)),
                     if (entry.address != null || entry.connected != null) ({ open(entry) }) else null)
             }, lane.openLabel)
     }, Modifier.padding(horizontal = NessieSpace.s16), now = now?.takeIf(axis::holds)?.let(axis::at))

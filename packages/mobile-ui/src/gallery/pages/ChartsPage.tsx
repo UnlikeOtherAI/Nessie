@@ -18,6 +18,8 @@ import {
   trendCategories,
   trendSeries,
   trendValues,
+  weekLanes,
+  weekTicks,
   weekdays,
 } from '../examples/calendarAndTrendData'
 import { ArrangeGridSpecimen, BarRowsSpecimen, DonutChartSpecimen, ScatterChartSpecimen } from './ChartSpecimens'
@@ -47,6 +49,9 @@ export function ChartsPage() {
       <Specimen name="NessieCalendarGrid" note="Shared hours, selectable overlapping events and availability.">
         <NessieCalendarGrid ticks={calendarTicks} lanes={calendarLanes(setEvent)} />
         {event ? <NessieText accessibilityLiveRegion="polite">{event}</NessieText> : null}
+      </Specimen>
+      <Specimen name="NessieCalendarGrid" note="Blocks with a title name themselves where there is room.">
+        <NessieCalendarGrid ticks={weekTicks} lanes={weekLanes(setEvent)} />
       </Specimen>
       <Specimen name="NessieDayGrid" note="A month to look over. Days wide enough name what is on them.">
         <NessieDayGrid weekdays={weekdays} days={monthDays} selection={day} onSelect={setDay} />

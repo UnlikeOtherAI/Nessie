@@ -16,6 +16,27 @@ func calendarLanes(_ select: @escaping (String) -> Void) -> [NessieCalendarLane]
   ]
 }
 
+/// Blocks that say what they are: two people's shifts over the days of a week.
+let weekTicks = weekdays.indices.map { NessieCalendarTick(CGFloat($0) / 7, weekdays[$0]) }
+
+func weekLanes(_ select: @escaping (String) -> Void) -> [NessieCalendarLane] {
+  func shift(_ day: CGFloat, _ title: String, _ detail: String, _ tone: NessieTone = .accent, days: CGFloat = 1)
+    -> NessieCalendarBlock {
+    NessieCalendarBlock(
+      NessieCalendarSpan(day / 7, (day + days) / 7), label: title + ", " + detail, title: title, detail: detail,
+      tone: tone) { select(title) }
+  }
+  return [
+    NessieCalendarLane("Ana Novak", detail: "24 h of 40 h", working: [NessieCalendarSpan(0, 5 / 7)], blocks: [
+      shift(0, "Kitchen fitting", "08:00–16:00"), shift(1, "Kitchen fitting", "08:00–16:00"),
+      shift(1, "Drive to site", "07:00–08:00", .info), shift(3, "Away", "All day", .warning, days: 2)
+    ], onLabel: { select("Ana Novak") }),
+    NessieCalendarLane("Sam Lee", detail: "8 h of 32 h", working: [NessieCalendarSpan(1 / 7, 5 / 7)], blocks: [
+      shift(2, "Quote", "09:00–17:00", .success)
+    ], onLabel: { select("Sam Lee") })
+  ]
+}
+
 let weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 private let plannedDays: [Int: [NessieDayMark]] = [
   2: [NessieDayMark("Kitchen fitting")],

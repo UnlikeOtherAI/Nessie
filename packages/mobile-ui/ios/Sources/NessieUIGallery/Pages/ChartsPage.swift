@@ -26,6 +26,9 @@ struct ChartsPage: View {
       NessieCalendarGrid(ticks: calendarTicks, lanes: calendarLanes { event = $0 })
       if !event.isEmpty { Text(event).nessieText(.captionStrong) }
     }
+    Specimen("NessieCalendarGrid", "Blocks with a title name themselves where there is room.") {
+      NessieCalendarGrid(ticks: weekTicks, lanes: weekLanes { event = $0 })
+    }
     Specimen("NessieDayGrid", "A month to look over. Days wide enough name what is on them.") {
       NessieDayGrid(weekdays: weekdays, days: monthDays, selection: day) { day = $0 }
     }

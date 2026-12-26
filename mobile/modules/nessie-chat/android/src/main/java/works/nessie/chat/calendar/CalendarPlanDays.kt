@@ -87,6 +87,13 @@ internal class PlanAxis private constructor(val days: List<Date>, val from: Int,
         return (index + within.coerceIn(0.0, 1.0)) / days.size
     }
 
+    /** The days something is on, each taken whole: a week as a board of days, whatever the hour. */
+    fun cells(start: Date, end: Date): ClosedFloatingPointRange<Double> {
+        val first = days.indexOfLast { it <= start }.coerceAtLeast(0)
+        val last = days.indexOfLast { it < end }.coerceAtLeast(first)
+        return first.toDouble() / days.size..(last + 1).toDouble() / days.size
+    }
+
     fun holds(date: Date) = days.any { day -> hours(day).let { date >= it.start && date < it.end } }
 
     /** What there is to name along the line: the days, or for a single one its hours. */

@@ -70,13 +70,13 @@ private struct EventLinks: View {
         label: planText("field.project"), value: form.project, options: open.map { NessieOption($0.id, $0.label) },
         none: planText("none"), icon: .folder
       ) { form.project = $0 }
-      linked("ticket", form.ticket?.title, icon: .ticket) { findingTicket = true }
+      linked("ticket", form.ticket?.title, icon: .ticket) { find($findingTicket) }
       if let customer = form.customer {
         PlanCustomerName(api: api, customer: customer) { name in
-          linked("customer", name, icon: .contacts) { findingCustomer = true }
+          linked("customer", name, icon: .contacts) { find($findingCustomer) }
         }
       } else {
-        linked("customer", nil, icon: .contacts) { findingCustomer = true }
+        linked("customer", nil, icon: .contacts) { find($findingCustomer) }
       }
     }
     .planTask(api) { projects = (try? await api.get("/api/v1/tasks/projects").items) ?? [] }
@@ -95,6 +95,11 @@ private struct EventLinks: View {
         form.customer = $0
       }
     }
+  }
+
+  private func find(_ isFinding: Binding<Bool>) {
+    planStopTyping()
+    isFinding.wrappedValue = true
   }
 
   /// What is linked, taken off in one press, or the way to find one.
