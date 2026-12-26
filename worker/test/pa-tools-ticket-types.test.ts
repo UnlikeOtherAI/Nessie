@@ -144,7 +144,17 @@ dbTest('an agent reads a board\'s types, sets one on a ticket, and is told when 
 
     const cleared = await runTicketUpdateTool(context, { ticketId, typeId: null })
     assert.match(cleared.outputPreview, /- Crash on save \| ticketId=/)
-    assert.match((await runTicketReadTool(context, { ticketId })).outputPreview, /Type: none/)
+    const readBack = (await runTicketReadTool(context, { ticketId })).outputPreview
+    assert.match(readBack, /Type: none/)
+    assert.match(readBack, /Pull requests: none linked/)
+    // Work on the ticket opened a pull request that has merged since.
+    const thread = await prisma.thread.create({ data: { channelId, agentId, startedByUserId: requesterId } })
+    await prisma.agentTicketWork.create({ data: {
+      organizationId, agentId, taskId: ticketId, projectId, threadId: thread.id, status: 'active',
+      pullRequestUrl: 'https://example.test/pull/7', lastPrState: 'MERGED', prSeenAt: new Date('2026-12-26T03:19:01Z'),
+    } })
+    assert.match((await runTicketReadTool(context, { ticketId })).outputPreview,
+      /Pull requests:\n- https:\/\/example\.test\/pull\/7 \| merged, seen 2026-12-26T03:19Z/)
     // The history says the agent made the change, for the person who asked.
     const history = await prisma.taskEvent.findMany({
       where: { taskId: ticketId, eventType: 'type_changed' }, orderBy: { createdAt: 'asc' },

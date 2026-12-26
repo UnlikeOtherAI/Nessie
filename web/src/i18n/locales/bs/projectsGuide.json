@@ -65,6 +65,7 @@
       "<strong>Čeka odgovor osobe</strong>: agent je postavio pitanje ili treba odobrenje.",
       "<strong>Čeka drugi tiket</strong>: tiket o kojem zavisi nije završen.",
       "<strong>Spojeno, ali još uvijek U toku</strong>: kod je spojen, ali tiket nije zatvoren.",
+      "<strong>AI model agenta nije dostupan</strong> ili <strong>Posljednje pokretanje agenta nije uspjelo</strong>: agent je pokušao raditi na tiketu, ali nije mogao. Pokušat će ponovo u roku od sat vremena.",
       "<strong>Agent još nije počeo</strong> ili <strong>Agent je prestao raditi na njemu</strong>: tiket pripada agentu, ali nijedan posao nije u toku.",
       "<strong>Ništa ga ne pomjera</strong>: agent radi na tiketu, ali se najmanje sat vremena ništa nije dogodilo i ništa nije zakazano.",
       "<strong>Nema aktivnosti</strong>: niko nije dirao tiket tri dana."

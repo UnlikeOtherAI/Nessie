@@ -65,6 +65,7 @@
       "<strong>Válaszra vár egy személytől</strong>: az ügynök kérdést tett fel, vagy jóváhagyásra van szüksége.",
       "<strong>Másik jegyre vár</strong>: a jegy, amelytől függ, nincs kész.",
       "<strong>Egyesítve, de még Folyamatban</strong>: a kód egyesítve van, de a jegyet nem zárták le.",
+      "<strong>Az ügynök MI-modellje nem érhető el</strong> vagy <strong>Az ügynök utolsó futása sikertelen volt</strong>: az ügynök megpróbált dolgozni a jegyen, de nem tudott. Egy órán belül újra próbálja.",
       "<strong>Az ügynök nem kezdte el</strong> vagy <strong>Az ügynök abbahagyta a munkát rajta</strong>: a jegy egy ügynökhöz tartozik, de nem fut rajta munka.",
       "<strong>Semmi nem viszi előre</strong>: egy ügynök dolgozik a jegyen, de legalább egy órája nem történt semmi, és nincs is tervezve.",
       "<strong>Nincs tevékenység</strong>: senki nem nyúlt a jegyhez három napja."

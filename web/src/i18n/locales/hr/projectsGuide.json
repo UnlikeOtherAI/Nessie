@@ -65,6 +65,7 @@
       "<strong>Čeka odgovor osobe</strong>: agent je postavio pitanje ili treba odobrenje.",
       "<strong>Čeka drugi zadatak</strong>: zadatak o kojem ovisi nije završen.",
       "<strong>Spojeno, ali još uvijek U tijeku</strong>: kod je spojen, ali zadatak nije zatvoren.",
+      "<strong>AI model agenta nije dostupan</strong> ili <strong>Posljednje pokretanje agenta nije uspjelo</strong>: agent je pokušao raditi na zadatku, ali nije mogao. Pokušat će ponovno u roku od sat vremena.",
       "<strong>Agent još nije započeo</strong> ili <strong>Agent je prestao raditi na njemu</strong>: zadatak pripada agentu, ali nijedan rad nije u tijeku.",
       "<strong>Ništa ga ne pomiče</strong>: agent radi na zadatku, ali se najmanje sat vremena ništa nije dogodilo i ništa nije planirano.",
       "<strong>Nema aktivnosti</strong>: nitko nije dirao zadatak tri dana."

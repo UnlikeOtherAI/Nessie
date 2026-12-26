@@ -65,6 +65,7 @@
       "<strong>Laukiama, kol asmuo atsakys</strong>: agentas uždavė klausimą arba reikia patvirtinimo.",
       "<strong>Laukiama kitos užduoties</strong>: užduotis, nuo kurios ji priklauso, dar nepabaigta.",
       "<strong>Sujungta, bet vis dar Vykdoma</strong>: kodas sujungtas, bet užduotis neuždaryta.",
+      "<strong>Agento DI modelis nepasiekiamas</strong> arba <strong>Paskutinis agento paleidimas nepavyko</strong>: agentas bandė dirbti su užduotimi, bet negalėjo. Per valandą jis bandys dar kartą.",
       "<strong>Agentas dar nepradėjo</strong> arba <strong>Agentas nustojo dirbti su ja</strong>: užduotis priklauso agentui, bet darbas nevyksta.",
       "<strong>Niekas to nevaro į priekį</strong>: agentas dirba su užduotimi, bet bent valandą nieko nevyko ir nieko nenumatyta.",
       "<strong>Veiklos nėra</strong>: niekas tris dienas nelietė užduoties."

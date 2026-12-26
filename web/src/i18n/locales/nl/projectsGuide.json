@@ -65,6 +65,7 @@
       "<strong>Wacht op het antwoord van een persoon</strong>: een agent heeft een vraag gesteld of heeft een goedkeuring nodig.",
       "<strong>Wacht op een ander ticket</strong>: een ticket waarvan het afhangt is nog niet af.",
       "<strong>Samengevoegd, maar nog Bezig</strong>: de code is samengevoegd, maar het ticket is niet gesloten.",
+      "<strong>Het AI-model van de agent is niet beschikbaar</strong> of <strong>De laatste run van de agent is mislukt</strong>: de agent probeerde aan het ticket te werken, maar kon dat niet. Hij probeert het binnen een uur opnieuw.",
       "<strong>De agent is nog niet begonnen</strong> of <strong>De agent is er niet meer mee bezig</strong>: het ticket hoort bij een agent, maar er loopt geen werk.",
       "<strong>Niets zet het in beweging</strong>: een agent werkt aan het ticket, maar er is al minstens een uur niets gebeurd en niets is gepland.",
       "<strong>Geen activiteit</strong>: niemand heeft het ticket in drie dagen aangeraakt."

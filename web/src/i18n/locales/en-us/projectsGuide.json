@@ -65,6 +65,7 @@
       "<strong>Waiting for a person to answer</strong>: an agent asked a question or needs an approval.",
       "<strong>Waiting for another ticket</strong>: a ticket it depends on is not finished.",
       "<strong>Merged, but still In progress</strong>: the code is merged, but the ticket was not closed.",
+      "<strong>The agent’s AI model is unavailable</strong> or <strong>The agent’s last run failed</strong>: the agent tried to work on the ticket but could not. It tries again within an hour.",
       "<strong>The agent has not started</strong> or <strong>The agent stopped working on it</strong>: the ticket belongs to an agent, but no work is running.",
       "<strong>Nothing is moving it</strong>: an agent is working on the ticket, but nothing has happened for at least an hour and nothing is planned.",
       "<strong>No activity</strong>: nobody has touched the ticket for three days."

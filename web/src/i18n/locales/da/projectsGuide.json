@@ -65,6 +65,7 @@
       "<strong>Venter på, at en person svarer</strong>: en agent har stillet et spørgsmål eller har brug for en godkendelse.",
       "<strong>Venter på et andet ticket</strong>: et ticket, den afhænger af, er ikke færdigt.",
       "<strong>Merget, men stadig I gang</strong>: koden er merget, men ticketet blev ikke lukket.",
+      "<strong>Agentens AI-model er ikke tilgængelig</strong> eller <strong>Agentens seneste kørsel mislykkedes</strong>: agenten forsøgte at arbejde på ticketet, men kunne ikke. Den prøver igen inden for en time.",
       "<strong>Agenten er ikke startet</strong> eller <strong>Agenten er holdt op med at arbejde på det</strong>: ticketet hører til en agent, men der kører intet arbejde.",
       "<strong>Ingen arbejder på det</strong>: en agent arbejder på ticketet, men der er ikke sket noget i mindst en time, og intet er planlagt.",
       "<strong>Ingen aktivitet</strong>: ingen har rørt ticketet i tre dage."

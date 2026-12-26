@@ -65,6 +65,7 @@
       "<strong>Odottaa henkilön vastausta</strong>: agentti on esittänyt kysymyksen tai tarvitsee hyväksynnän.",
       "<strong>Odottaa toista tikettiä</strong>: tiketti, johon se nojaa, ei ole valmis.",
       "<strong>Yhdistetty, mutta yhä Työn alla</strong>: koodi on yhdistetty, mutta tikettiä ei suljettu.",
+      "<strong>Agentin tekoälymalli ei ole käytettävissä</strong> tai <strong>Agentin viimeisin ajo epäonnistui</strong>: agentti yritti työstää tikettiä, mutta ei pystynyt. Se yrittää uudelleen tunnin kuluessa.",
       "<strong>Agentti ei ole aloittanut</strong> tai <strong>Agentti lopetti sen työstämisen</strong>: tiketti kuuluu agentille, mutta mitään työtä ei ole käynnissä.",
       "<strong>Mikään ei etene</strong>: agentti työskentelee tiketin parissa, mutta mitään ei ole tapahtunut vähintään tuntiin eikä mitään ole suunniteltu.",
       "<strong>Ei aktiivisuutta</strong>: kukaan ei ole koskenut tikettiin kolmeen päivään."
