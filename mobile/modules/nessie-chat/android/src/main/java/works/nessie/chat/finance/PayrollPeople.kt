@@ -14,7 +14,8 @@ internal fun PayrollPeople(scope: PayrollScope) {
                 var actions by remember { mutableStateOf(false) }
                 NessieDisclosure(scope.session.finance("common.header.moreActions"), actions, { actions = it }) {
                     scope.Link("addPerson", "$PEOPLE_ROOT/new")
-                    scope.Link("importPeople", "$PEOPLE_ROOT/import")
+                    // An import writes to the default business only.
+                    if (scope.session.defaultFinanceBooks()) scope.Link("importPeople", "$PEOPLE_ROOT/import")
                 }
             }
             PayrollInbox(scope, null)

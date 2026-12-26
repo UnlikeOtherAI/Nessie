@@ -144,6 +144,9 @@ private fun ReviewActions(scope: PayrollScope) {
                 enabled = scope.ready, variant = NessieButtonVariant.Primary)
         }
         if (scope.correctable) scope.Link("correctRun", scope.runPath + "/correct")
-        if (scope.draft && scope.book.allows("entry")) scope.Link("import", scope.runPath + "/import")
+        // An import writes to the default business only.
+        if (scope.draft && scope.book.allows("entry") && scope.session.defaultFinanceBooks()) {
+            scope.Link("import", scope.runPath + "/import")
+        }
     }
 }

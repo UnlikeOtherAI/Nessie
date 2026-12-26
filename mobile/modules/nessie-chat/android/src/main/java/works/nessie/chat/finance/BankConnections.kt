@@ -39,7 +39,7 @@ private fun bankLink(text: String): String {
 
 private suspend fun PageSession.sendBankAction(action: String, id: String): String {
     require(financeId(id))
-    val result = post("$CONNECTIONS/$id/$action", JSONObject())
+    val result = post(booked("$CONNECTIONS/$id/$action"), JSONObject())
     require(result.id == id && result.text("status") in listOf("pending", "connected", "disconnected"))
     return result.text("status")
 }

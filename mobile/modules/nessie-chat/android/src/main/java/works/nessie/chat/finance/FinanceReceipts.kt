@@ -74,33 +74,45 @@ internal fun FinanceReceipts(session: PageSession, sessionId: String) {
         else -> "employee.title"
     }
     val includeEmployeeTabs = !staff && id == null && !creating
-    FinanceScreen(session, session.finance(title), actions) {
-        FinanceRead(session, actions, {
-            require(id == null || financeId(id))
-            coroutineScope {
-                val dataTask = async {
-                    val data = session.financeRead("$api?page=$page" + (id?.let { "&id=$it" } ?: ""))
-                    val rows = data.rows("rows")
-                    require(data.opt("rows") is JSONArray && data.getJSONArray("rows").length() == rows.size &&
-                        data.opt("more") is Boolean && rows.all {
-                            financeId(it.id) && it.optInt("revision") > 0 && it.obj("facts").text("label").isNotEmpty() &&
-                                it.text("state") in setOf("sent", "accepted", "returned")
-                        })
-                    data
+    // The business that holds an opened receipt, when a staff row says so.
+    var holder by remember { mutableStateOf("") }
+    FinanceRecordBusiness(session, holder) {
+        FinanceScreen(session, session.finance(title), actions) {
+            FinanceRead(session, actions, {
+                require(id == null || financeId(id))
+                coroutineScope {
+                    val dataTask = async {
+                        val data = session.financeRead("$api?page=$page" + (id?.let { "&id=$it" } ?: ""))
+                        val rows = data.rows("rows")
+                        require(data.opt("rows") is JSONArray && data.getJSONArray("rows").length() == rows.size &&
+                            data.opt("more") is Boolean && rows.all {
+                                financeId(it.id) && it.optInt("revision") > 0 && it.obj("facts").text("label").isNotEmpty() &&
+                                    it.text("state") in setOf("sent", "accepted", "returned")
+                            })
+                        data
+                    }
+                    val tabsTask = async { if (includeEmployeeTabs) session.loadEmployeeTabs() else emptyList() }
+                    dataTask.await() to tabsTask.await()
                 }
-                val tabsTask = async { if (includeEmployeeTabs) session.loadEmployeeTabs() else emptyList() }
-                dataTask.await() to tabsTask.await()
-            }
-        }) { (data, tabs), current ->
-            val rows = data.rows("rows")
-            if (id != null) {
-                val row = rows.firstOrNull { it.id == id }
-                if (row == null) NessieErrorState(session.finance("cash.recordMissing"))
-                else key(row.getInt("revision")) { FinanceSubmission(session, actions, sessionId, row, staff, current) }
-            } else if (creating) {
-                FinanceReceiptForm(session, actions, sessionId, null, current) { session.open("$EMPLOYEE/receipts/$it") }
-            } else {
-                FinanceReceiptList(session, rows, tabs, page, data.getBoolean("more"), staff, current)
+            }) { (data, tabs), current ->
+                val rows = data.rows("rows")
+                if (id != null) {
+                    val row = rows.firstOrNull { it.id == id }
+                    if (row == null) NessieErrorState(session.finance("cash.recordMissing"))
+                    else {
+                        // Nothing of the receipt shows until the page is named for the business that holds it.
+                        val owner = if (staff) row.text("entityId") else ""
+                        SideEffect { holder = owner }
+                        if (holder != owner) NessieSpinner(label = session.finance("cash.loading"))
+                        else key(row.getInt("revision")) {
+                            FinanceSubmission(session, actions, sessionId, row, staff, current)
+                        }
+                    }
+                } else if (creating) {
+                    FinanceReceiptForm(session, actions, sessionId, null, current) { session.open("$EMPLOYEE/receipts/$it") }
+                } else {
+                    FinanceReceiptList(session, rows, tabs, page, data.getBoolean("more"), staff, current)
+                }
             }
         }
     }
@@ -215,18 +227,23 @@ private fun FinanceSubmission(
     }
     val api = if (staff) EXPENSE_REVIEW else OWN_RECEIPTS
     val files = LocalFinanceFiles.current
+    // A staff row says whose books hold the receipt. The file and the decision go to those books.
+    val holder = row.text("entityId").ifEmpty { null }
     NessieSection {
         NessieListRow(session.finance("cash.download"), subtitle = row.text("filename"),
             accessory = NessieRowAccessory.Chevron, onClick = {
-                if (current()) files.save("$FINANCE_API/$api/" + row.id + "/original", row.text("filename"))
+                val path = financeBookPath("$FINANCE_API/$api/" + row.id + "/original", holder)
+                if (current()) files.save(session.booked(path), row.text("filename"))
             })
     }
     val receipt = row.text("receiptId")
+    val several = LocalFinanceBusinessNames.current.isNotEmpty()
     when {
         staff && state == "sent" -> FinanceDecision(session, actions, row, current)
         staff && state == "accepted" && financeId(receipt) -> NessiePageMargin {
             NessieButton(session.finance("cash.openReceipt"), {
-                if (current()) session.open("/finance/live/cash/receipts/$receipt")
+                val named = if (several && holder != null) "?entityId=$holder" else ""
+                if (current()) session.open("/finance/live/cash/receipts/$receipt$named")
             }, variant = NessieButtonVariant.Primary, fullWidth = true)
         }
         !staff && state == "returned" ->
@@ -249,7 +266,8 @@ private fun FinanceDecision(session: PageSession, actions: PageActions, row: JSO
         }) {
             val body = JSONObject().put("revision", row.getInt("revision"))
             if (note != null) body.put("reason", note)
-            session.post("$FINANCE_API/$EXPENSE_REVIEW/" + row.id, body)
+            val path = financeBookPath("$FINANCE_API/$EXPENSE_REVIEW/" + row.id, row.text("entityId").ifEmpty { null })
+            session.post(session.booked(path), body)
             actions.refresh()
         }
     }

@@ -99,8 +99,9 @@ internal suspend fun PageSession.financeAdmission(): FinanceAdmission = withCont
 @Composable
 internal fun FinancePage(session: PageSession) {
     FinanceBusiness.attach(LocalContext.current.applicationContext)
+    val linking = remember(session) { session.namingFinanceRecords() }
     key(session.route.owner, session.route.address) {
-        FinanceLeaveGuard(session) { FinanceFileHost(session) { AdmittedFinancePage(session) } }
+        FinanceLeaveGuard(linking) { FinanceFileHost(linking) { AdmittedFinancePage(linking) } }
     }
 }
 

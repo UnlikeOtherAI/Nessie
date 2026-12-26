@@ -6,7 +6,7 @@ import works.nessie.ui.*
 
 internal suspend fun PageSession.payrollRun(id: String): JSONObject {
     require(financeId(id))
-    val run = get("$FINANCE_API/payroll/periods/$id")
+    val run = get(booked("$FINANCE_API/payroll/periods/$id"))
     val arrays = listOf("entries", "outstandingPeople", "excludedPeople", "participationHistory", "differences")
     require(run.id == id && validPayPeriod(run) && run.text("currency").isNotEmpty())
     require(arrays.all { run.getJSONArray(it).length() == run.rows(it).size })
@@ -27,7 +27,7 @@ internal suspend fun PageSession.payrollDetail(): JSONObject {
     if (uri.pathSegments.getOrNull(3) != "payslips") return JSONObject()
     require(financeId(id))
     return try {
-        val slip = get("$FINANCE_API/payroll/payslips/$id")
+        val slip = get(booked("$FINANCE_API/payroll/payslips/$id"))
         require(slip.obj("entry").id == id && validPayPeriod(slip.obj("period")))
         require(slip.obj("view").getString("currency") == slip.obj("period").getString("currency"))
         slip.obj("view").getJSONArray("lines")
