@@ -9,16 +9,25 @@ extension DocsDesignContext {
 /// from the channel list is an ordinary one, as on the web.
 @MainActor enum DocsDesignChats {
   private static var contexts: [String: DocsDesignContext] = [:]
-  /// When the designer was asked for a page that had just been made, and its revision then, by the page's id.
-  private static var asked: [String: (at: Date, revision: Int)] = [:]
+  /// The revision of a page that had just been made when the designer was asked for it, by the page's id.
+  private static var asked: [String: Int] = [:]
   /// Pages that were asked for without some of the photos chosen for them.
   private static var short: Set<String> = []
+  private static var turns: [String: DocsDesignTurn] = [:]
 
   static func context(thread: String) -> DocsDesignContext? { contexts[thread] }
 
-  /// Whether the designer was asked for the page a moment ago and nothing has been written into it since.
+  /// What was last asked for on the page, kept while the app runs: the person may leave the page and come back.
+  static func turn(page id: String) -> DocsDesignTurn {
+    if let known = turns[id] { return known }
+    let turn = DocsDesignTurn()
+    turns[id] = turn
+    return turn
+  }
+
+  /// Whether the designer was asked for a new page, is still at it, and has written nothing into it yet.
   static func awaits(_ page: DocsPage) -> Bool {
-    asked[page.id].map { $0.revision == page.revision && Date().timeIntervalSince($0.at) < 180 } ?? false
+    asked[page.id] == page.revision && turn(page: page.id).question != nil
   }
 
   static func missedPhotos(page id: String) -> Bool { short.contains(id) }
@@ -32,18 +41,21 @@ extension DocsDesignContext {
     return "/channels/" + ClientsLink.segment(channel) + "/threads/" + ClientsLink.segment(thread)
   }
 
-  /// Says the first thing in it. `pictures` are files beside the page, by name.
+  /// Says something in it. `path` is the page of the wireframe on screen, `pictures` are files beside the page, by
+  /// name, and `isNew` says that nothing has been drawn on it yet.
   static func ask(
-    _ api: ChatAPI, page: DocsPage, words: String, pictures: [String], missedPhotos: Bool = false
+    _ api: ChatAPI, page: DocsPage, words: String, path: String? = nil, pictures: [String] = [],
+    missedPhotos: Bool = false, isNew: Bool = false
   ) async throws {
     let (_, thread) = try await conversation(api, page: page)
-    var about = DocsDesignContext(pageId: page.id, isWireframe: page.kind == "package").body
+    var about = DocsDesignContext(pageId: page.id, path: path, isWireframe: page.kind == "package").body
     if !pictures.isEmpty { about["pictures"] = pictures }
-    _ = try await api.get(
+    let sent = try await api.get(
       "/api/v1/messaging/threads/" + ClientsLink.segment(thread) + "/messages", "POST",
       ["clientMessageId": UUID().uuidString.lowercased(), "content": words, "wireframeContext": about])
-    asked[page.id] = (Date(), page.revision)
+    if isNew { asked[page.id] = page.revision }
     if missedPhotos { short.insert(page.id) }
+    turn(page: page.id).began(thread: thread, sentAt: sent["message"]["createdAt"].text)
   }
 
   private static func conversation(_ api: ChatAPI, page: DocsPage) async throws -> (channel: String, thread: String) {

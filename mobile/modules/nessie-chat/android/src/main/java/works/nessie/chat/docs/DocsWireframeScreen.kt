@@ -44,7 +44,6 @@ private fun rememberWireframeAround(session: PageSession, page: DocsPage): DocsW
 @Composable
 internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: String?, changed: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val actions = rememberActions()
     val player = rememberWireframePlayer(session, page)
     val around = rememberWireframeAround(session, page)
     val written = page.latestVersion?.body.orEmpty()
@@ -59,6 +58,9 @@ internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: Str
     val acting = remember { DocsActionState() }
     val mayTell = rememberMayTellAgents(session, page.spaceId)
     var detailed by remember { mutableStateOf(false) }
+    // Whether the person is telling the designer what to change.
+    var asking by remember { mutableStateOf(false) }
+    val turn = remember(page.id) { DocsDesignChats.turn(page.id) }
     val menu = buildList {
         add(NessieMenuItem(session.docs("action.details"), NessieIconName.List) { detailed = true })
         addAll(page.rowActions(session, around.writable, mayTell) { acting.request = it })
@@ -76,8 +78,7 @@ internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: Str
         DocsActions(session, acting) { gone -> if (gone) session.emit("back") else changed() }
         // The designer was asked for a new wireframe and has not begun: what is saved is an empty beginning.
         val waits = live.files == null && DocsDesignChats.awaits(page)
-        if (!waits) DocsWireframeHeader(session, page, player, around.writable, actions)
-        actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
+        if (!waits) DocsWireframeHeader(session, player, around.writable, turn.question != null) { asking = true }
         when {
             waits -> NessieEmptyState(
                 session.docs("design.working"), message = session.docs("design.workingHint"),
@@ -92,6 +93,7 @@ internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: Str
             if (around.writable) DocsWireframeStyle(session, page, player, changed)
         }
     }
+    DocsDesignAsk(session, page, player.view?.path, turn, asking, present = { asking = it }) { player.toast = it }
     DocsWireframeAsking(session, player) { key, value -> scope.launch { follow(player.answer(key, value)) } }
 }
 
@@ -130,7 +132,7 @@ private fun DocsWireframeStyle(
 /** Where the person is in the wireframe, the way to its other pages, and the designer who changes it. */
 @Composable
 private fun DocsWireframeHeader(
-    session: PageSession, page: DocsPage, player: DocsWireframePlayer, writable: Boolean, actions: PageActions,
+    session: PageSession, player: DocsWireframePlayer, writable: Boolean, works: Boolean, ask: () -> Unit,
 ) {
     val view = player.view ?: return
     val scope = rememberCoroutineScope()
@@ -151,14 +153,9 @@ private fun DocsWireframeHeader(
             // The designer changes the wireframe; this person says how, about the page they are looking at.
             if (writable) {
                 NessieButton(
-                    session.docs("wireframe.edit"),
-                    {
-                        actions.submitRecovering("designer", { it.refusal(session.docs("wireframe.chatError")) }) {
-                            session.open(DocsDesignChats.open(session, page, view.path))
-                        }
-                    },
-                    icon = NessieIconName.Message, variant = NessieButtonVariant.Primary,
-                    isLoading = actions.busy == "designer",
+                    session.docs(if (works) "design.changing" else "wireframe.edit"), ask,
+                    icon = if (works) NessieIconName.Sparkles else NessieIconName.Message,
+                    variant = NessieButtonVariant.Primary,
                 )
             }
         }

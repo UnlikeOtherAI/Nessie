@@ -227,7 +227,7 @@
       ],
       "after": [
         "Czat jest prywatny dla ciebie. Stronę widzą wszyscy, którzy mogą otworzyć plik, i oni też widzą, jak się zmienia.",
-        "W aplikacjach na telefon i tablet wybierz <strong>New website</strong> z menu folderu. Tam też widać, jak strona powstaje, a <strong>Edit with agent</strong> otwiera czat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> są tylko w przeglądarce i w aplikacji na komputer."
+        "W aplikacjach na telefon i tablet wybierz <strong>New website</strong> z menu folderu. Tam też widać, jak strona powstaje, a <strong>Edit with agent</strong> pyta, co chcesz zmienić. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> są tylko w przeglądarce i w aplikacji na komputer."
       ]
     },
     "websiteCode": {
@@ -427,7 +427,7 @@
         "Dotknij wiersza, aby w nim pisać. Przyciski nad nim formatują zaznaczone słowa albo to, co wpiszesz dalej, a edytor oferuje też <strong>Lista zadań</strong>, <strong>Separator</strong>, <strong>Tabela</strong>, <strong>Podkreślenie</strong> i <strong>Przekreślenie</strong>. Możesz publikować dokumenty i nazywać wersje.",
         "Arkusze można w aplikacjach tworzyć, importować i edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
         "Pliki tekstowe można edytować. Dźwięk i wideo odtwarzają się na stronie samego pliku. Pliki PDF i obrazy otwierają się w przeglądarce plików telefonu. Plik HTML ma widoki <strong>Preview</strong> i <strong>Code</strong>, a zmiany wprowadzone w Code zapisują się same. Aplikacja sama rysuje stronę i nigdy nie uruchamia jej skryptów, więc w przeglądarce może wyglądać inaczej; aby ją tam otworzyć, naciśnij <strong>Download</strong> i zapisz plik. Pliki SVG też są rysowane, a makiety szkieletowe otwierają się z działającymi stronami i linkami. Stuknij plik SVG, aby go powiększyć.",
-        "<strong>Edit with agent</strong> przy makiecie szkieletowej lub pliku HTML otwiera czat z agentem, który może je zmienić. Czat jest prywatny dla ciebie. Każdy, kto może otworzyć plik, widzi to, co zapisano. Cała reszta jest w menu <strong>More</strong> w pozycji <strong>Details</strong>: wersje, komentarze, udostępnianie, a dla makiety szkieletowej <strong>Cards</strong> lub <strong>Lines</strong>.",
+        "<strong>Edit with agent</strong> przy makiecie szkieletowej lub pliku HTML pyta, co chcesz zmienić. Agent wprowadza zmianę na twoich oczach, a cały czat z nim otworzysz w tym samym miejscu. Czat jest prywatny dla ciebie. Każdy, kto może otworzyć plik, widzi to, co zapisano. Cała reszta jest w menu <strong>More</strong> w pozycji <strong>Details</strong>: wersje, komentarze, udostępnianie, a dla makiety szkieletowej <strong>Cards</strong> lub <strong>Lines</strong>.",
         "Aby dodać notatkę, przytrzymaj palec, żeby zaznaczyć słowa w akapicie, a potem stuknij <strong>Dodaj notatkę</strong>. Stuknij oznaczony fragment, aby przeczytać jego notatkę i odpowiedzieć. Jeśli zaznaczenie wychodzi poza podział wiersza, notatka obejmuje słowa przed nim. W bloku kodu nie można zaznaczyć słów na potrzeby notatki.",
         "<strong>Historia wersji</strong> pokazuje jeden tekst zamiast dwóch kolumn. Usunięte słowa mają znak minus i są przekreślone. Dodane słowa mają znak plus i są podkreślone.",
         "Dokument z treścią, której aplikacja nie może zachować, otwiera się do odczytu. <strong>Edytuj mimo to</strong> pyta najpierw, bo zapis usuwa to, czego edytor nie może zachować.",

@@ -34,7 +34,9 @@ struct DrawingExplorer<Picture: View>: View {
             WorkflowZoomBar(
               viewport: $viewport, labels: labels, center: CGPoint(x: room.width / 2, y: room.height / 2),
               floor: lowest, ceiling: ceiling) { fit(room) }
-              .background(palette.surfaceRaised, in: RoundedRectangle(cornerRadius: NessieRadius.md))
+              // Solid: the drawing runs underneath it.
+              .background(palette.surface, in: RoundedRectangle.nessie(NessieRadius.md))
+              .nessieElevation(.floating)
               .padding(NessieSpace.s8)
           }
         }

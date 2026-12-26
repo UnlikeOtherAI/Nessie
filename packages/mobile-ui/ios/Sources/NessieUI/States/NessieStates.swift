@@ -357,6 +357,7 @@ private struct NessieToastModifier: ViewModifier {
         .foregroundStyle(palette.surface)
         .tint(palette.surface)
         .padding(.horizontal, NessieSpace.s16)
+        .padding(.vertical, NessieSpace.s8)
         .frame(minHeight: NessieSize.controlRegular)
         .background(palette.ink, in: RoundedRectangle.nessie(NessieRadius.lg))
         .nessieElevation(.floating)

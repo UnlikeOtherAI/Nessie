@@ -77,11 +77,13 @@ internal class DocsLiveDraft(
         if (saved == revision) settle()
     }
 
-    /** The screen is not in front, and the lane is closed. */
-    fun leave() {
+    /**
+     * Something stands over the screen, and the lane is closed. The page stays as it was last seen; the lane says
+     * what became of it when it opens again.
+     */
+    fun rest() {
         reading?.cancel()
         writes = false
-        settle()
     }
 
     private fun settle() {
@@ -131,6 +133,6 @@ internal fun rememberLiveDraft(
         presence.heard = { name, data -> if (name == "page.draft") live.hear(data) }
     }
     val visible = pageCanAcknowledge()
-    LaunchedEffect(live, visible) { if (!visible) live.leave() }
+    LaunchedEffect(live, visible) { if (!visible) live.rest() }
     return live
 }

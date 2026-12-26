@@ -55,6 +55,15 @@ struct DocsPresencePlace {
   var connected: () -> Void = {}
   var heard: (String, ChatValue) -> Void = { _, _ in }
   private var moving: Task<Void, Never>?
+  /// Whether the lane was open before.
+  private var hasOpened = false
+
+  /// What was saved while the lane was closed was not said on it, so it can be read now as well.
+  private func opened() {
+    if hasOpened { writerDone() }
+    hasOpened = true
+    connected()
+  }
 
   /// `surface` is what the page is to the others on it: a document or a wireframe.
   func run(api: ChatAPI, pageID: String, surface: String = "document", writerDone: @escaping () -> Void) async {
@@ -96,7 +105,7 @@ struct DocsPresencePlace {
       let began = Date()
       do {
         try await api.documentLane(pageID, clientID: clientID, connected: { [weak self] in
-          self?.connected()
+          self?.opened()
         }, receive: { [weak self] name, data in
           self?.receive(name, data)
         })

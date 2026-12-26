@@ -227,7 +227,7 @@
       ],
       "after": [
         "聊天仅你可见。页面与所有能打开该文件的人共享，他们也会看到页面的变化。",
-        "在手机和平板应用中，从文件夹的菜单里选择 <strong>New website</strong>。在那里同样能看到页面逐步画出来，<strong>Edit with agent</strong> 会打开聊天。<strong>Point & ask</strong>、<strong>Undo</strong> 和 <strong>Redo</strong> 只在浏览器和桌面应用中提供。"
+        "在手机和平板应用中，从文件夹的菜单里选择 <strong>New website</strong>。在那里同样能看到页面逐步画出来，<strong>Edit with agent</strong> 会询问你想更改什么。<strong>Point & ask</strong>、<strong>Undo</strong> 和 <strong>Redo</strong> 只在浏览器和桌面应用中提供。"
       ]
     },
     "websiteCode": {
@@ -427,7 +427,7 @@
         "点按某一行即可在其中输入。上方的按钮会对你选中的文字或接下来输入的文字设置格式，编辑器还提供<strong>Task list</strong>、<strong>Divider</strong>、<strong>表格</strong>、<strong>Underline</strong>和<strong>Strikethrough</strong>。你可以发布文档并为版本命名。",
         "应用中可以新建、导入和编辑电子表格。请参阅 <spreadsheets>Spreadsheets</spreadsheets>。",
         "文本文件可以编辑。音频和视频在文件自身的页面上播放。PDF 和图片用手机的查看器打开。HTML 文件提供 <strong>Preview</strong> 和 <strong>Code</strong>，你在 Code 中所做的更改会自动保存。应用自行绘制页面，从不运行其中的脚本，因此在浏览器中看起来可能有所不同；按 <strong>Download</strong> 保存文件，即可在浏览器中打开。SVG 文件同样会绘制显示，线框图打开后页面和链接均可正常使用。点按 SVG 文件可放大查看。",
-        "在线框图或 HTML 文件上点按 <strong>Edit with agent</strong>，会打开与可以修改它的智能体的聊天。该聊天仅你可见。所有能打开该文件的人都能看到已保存的内容。其他内容都在 <strong>More</strong> 菜单的 <strong>Details</strong> 中：版本、评论、共享，线框图还可以选择 <strong>Cards</strong> 或 <strong>Lines</strong>。",
+        "在线框图或 HTML 文件上点按 <strong>Edit with agent</strong>，会询问你想更改什么。智能体会在你眼前完成更改，你也可以从同一处打开与它的完整聊天。该聊天仅你可见。所有能打开该文件的人都能看到已保存的内容。其他内容都在 <strong>More</strong> 菜单的 <strong>Details</strong> 中：版本、评论、共享，线框图还可以选择 <strong>Cards</strong> 或 <strong>Lines</strong>。",
         "要添加备注，请长按以选中段落中的文字，然后点按<strong>添加备注</strong>。点按带标记的段落即可阅读其备注并回复。如果选区跨过换行，备注只取换行前的文字。无法在代码块中选中文字来添加备注。",
         "<strong>版本历史</strong>只显示一份文本，而不是两栏。删除的文字带有减号并加删除线。新增的文字带有加号并加下划线。",
         "如果文档包含应用无法保留的内容，它会打开供阅读。<strong>Edit anyway</strong>会先询问，因为保存会删除编辑器无法保留的内容。",

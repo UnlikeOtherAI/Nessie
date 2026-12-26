@@ -227,7 +227,7 @@
       ],
       "after": [
         "The chat is private to you. The page is shared with everyone who can open the file, and they see it change too.",
-        "In the phone and tablet apps, choose <strong>New website</strong> from the menu of a folder. You watch the page being drawn there too, and <strong>Edit with agent</strong> opens the chat. <strong>Point & ask</strong>, <strong>Undo</strong> and <strong>Redo</strong> are only in the browser and the desktop app."
+        "In the phone and tablet apps, choose <strong>New website</strong> from the menu of a folder. You watch the page being drawn there too, and <strong>Edit with agent</strong> asks what you want to change. <strong>Point & ask</strong>, <strong>Undo</strong> and <strong>Redo</strong> are only in the browser and the desktop app."
       ]
     },
     "websiteCode": {
@@ -427,7 +427,7 @@
         "Tap a line to write in it. The buttons above it format the words you select, or what you type next, and the editor also offers <strong>Task list</strong>, <strong>Divider</strong>, <strong>Table</strong>, <strong>Underline</strong>, and <strong>Strikethrough</strong>. You can publish documents and name versions.",
         "Spreadsheets can be created, imported and edited in the apps. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "Text files can be edited. Sound and video play on the file’s own page. PDFs and pictures open in the phone’s viewer. An HTML file has <strong>Preview</strong> and <strong>Code</strong>, and what you change in Code saves by itself. The app draws the page itself and never runs its scripts, so it may look different in a browser; press <strong>Download</strong> to save the file and open it there. SVG files are drawn too, and wireframes open with their pages and links working. Tap an SVG file to zoom in.",
-        "<strong>Edit with agent</strong> on a wireframe or an HTML file opens a chat with an agent that can change it. The chat is private to you. Everyone who can open the file sees what is saved. Everything else is in the <strong>More</strong> menu under <strong>Details</strong>: versions, comments, sharing and, for a wireframe, <strong>Cards</strong> or <strong>Lines</strong>.",
+        "<strong>Edit with agent</strong> on a wireframe or an HTML file asks what you want to change. An agent changes it while you watch, and you can open the whole chat with it from the same place. The chat is private to you. Everyone who can open the file sees what is saved. Everything else is in the <strong>More</strong> menu under <strong>Details</strong>: versions, comments, sharing and, for a wireframe, <strong>Cards</strong> or <strong>Lines</strong>.",
         "To add a note, touch and hold to select words in a paragraph, then tap <strong>Add note</strong>. Tap a marked passage to read its note and reply. If the selection runs over a line break, the note takes the words before it. You can’t select words in a code block for a note.",
         "<strong>Version history</strong> shows one text instead of two columns. Removed words have a minus sign and are struck through. Added words have a plus sign and are underlined.",
         "A document with content the app cannot keep opens to read. <strong>Edit anyway</strong> asks first, because saving removes what the editor cannot keep.",

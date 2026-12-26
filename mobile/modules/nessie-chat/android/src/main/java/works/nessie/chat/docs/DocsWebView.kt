@@ -203,7 +203,7 @@ private fun DocsWebPreview(
 /** The designer has the page to write, or nobody has asked for anything yet. */
 @Composable
 private fun DocsWebBlank(session: PageSession, page: DocsPage, isDraft: Boolean, writable: Boolean) {
-    if (isDraft || DocsDesignChats.awaits(page)) {
+    if (isDraft || DocsDesignChats.turn(page.id).question != null) {
         val missed = DocsDesignChats.missedPhotos(page.id)
         NessieEmptyState(
             session.docs("design.working"),

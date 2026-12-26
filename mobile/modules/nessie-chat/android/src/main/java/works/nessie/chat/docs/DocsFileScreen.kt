@@ -59,6 +59,10 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
     val pageFirst = drawnWeb && pin == null && version != null
     val code = remember(page.id) { mutableStateOf(false) }
     var detailed by remember { mutableStateOf(false) }
+    // Whether the person is telling the designer what to change.
+    var asking by remember(page.id) { mutableStateOf(false) }
+    var toast by remember(page.id) { mutableStateOf<NessieToast?>(null) }
+    val turn = remember(page.id) { DocsDesignChats.turn(page.id) }
     val menu = buildList {
         if (pageFirst) add(NessieMenuItem(session.docs("action.details"), NessieIconName.List) { detailed = true })
         if (writable) {
@@ -99,18 +103,16 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
         onRefresh = { changed() },
         floating = if (pageFirst && edits && !code.value) {
             {
-                // The designer changes the page; this person says how. Words typed here are saved as the screen goes.
-                NessieFAB(NessieIconName.Message, session.docs("wireframe.edit"), {
-                    actions.submitRecovering("designer", { it.refusal(session.docs("wireframe.chatError")) }) {
-                        session.open(DocsDesignChats.open(session, page))
-                    }
-                }, title = session.docs("wireframe.edit"))
+                val title = session.docs(if (turn.question == null) "wireframe.edit" else "design.changing")
+                val icon = if (turn.question == null) NessieIconName.Message else NessieIconName.Sparkles
+                NessieFAB(icon, title, { asking = true }, title = title)
             }
         } else {
             null
         },
+        toast = toast, onDismissToast = { toast = null },
     ) {
-        if (pageFirst && version != null) {
+        if (pageFirst) {
             actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
             DocsActions(session, acting) { gone -> if (gone) session.emit("back") else changed() }
             // Whoever changes the source has to know who else is in it.
@@ -190,6 +192,7 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
             }
         }, changed = changed)
     }
+    DocsDesignAsk(session, page, null, turn, asking, present = { asking = it }) { toast = it }
     if (detailed && version != null) {
         DocsDesignDetails(session, page, presence.peers, writable, changed, close = { detailed = false }) { open ->
             DocsWebAbout(session, page, version, writable, open) { gone ->

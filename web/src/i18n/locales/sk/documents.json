@@ -227,7 +227,7 @@
       ],
       "after": [
         "Chat je súkromný pre vás. Stránku vidí každý, kto môže súbor otvoriť, a zmeny sa zobrazujú aj jemu.",
-        "V aplikáciách pre telefón a tablet zvoľte v ponuke priečinka <strong>New website</strong>. Aj tam vidíte, ako sa stránka kreslí, a chat otvoríte cez <strong>Upraviť s agentom</strong>. <strong>Point & ask</strong>, <strong>Undo</strong> a <strong>Redo</strong> sú len v prehliadači a v aplikácii pre počítač."
+        "V aplikáciách pre telefón a tablet zvoľte v ponuke priečinka <strong>New website</strong>. Aj tam vidíte, ako sa stránka kreslí, a cez <strong>Upraviť s agentom</strong> poviete, čo zmeniť. <strong>Point & ask</strong>, <strong>Undo</strong> a <strong>Redo</strong> sú len v prehliadači a v aplikácii pre počítač."
       ]
     },
     "websiteCode": {
@@ -427,7 +427,7 @@
         "Ťuknite na riadok, aby ste doň mohli písať. Tlačidlá nad ním formátujú slová, ktoré označíte, alebo to, čo napíšete ďalej. Editor ponúka aj <strong>Zoznam úloh</strong>, <strong>Oddeľovač</strong>, <strong>Tabuľka</strong>, <strong>Podčiarknutie</strong> a <strong>Prečiarknutie</strong>. Dokumenty môžete zverejňovať a pomenovávať verzie.",
         "Tabuľkové hárky možno v aplikáciách vytvárať, importovať aj upravovať. Pozrite si <spreadsheets>Spreadsheety</spreadsheets>.",
         "Textové súbory sa dajú upravovať. Zvuk a video sa prehrávajú na stránke daného súboru. PDF a obrázky sa otvoria v prehliadači telefónu. Súbor HTML má zobrazenia <strong>Preview</strong> a <strong>Code</strong> a to, čo zmeníte v zobrazení Code, sa uloží samo. Aplikácia stránku vykresľuje sama a nikdy nespúšťa jej skripty, takže v prehliadači môže vyzerať inak; ak ju tam chcete otvoriť, stlačte <strong>Stiahnuť</strong> a súbor uložte. Vykresľujú sa aj súbory SVG a drôtené modely sa otvárajú s funkčnými stránkami a odkazmi. Ťuknutím na súbor SVG ho priblížite.",
-        "<strong>Upraviť s agentom</strong> pri drôtenom modeli alebo súbore HTML otvorí čet s agentom, ktorý ho môže zmeniť. Čet je súkromný pre vás. Každý, kto môže súbor otvoriť, vidí to, čo je uložené. Všetko ostatné je v ponuke <strong>Viac</strong> pod položkou <strong>Podrobnosti</strong>: verzie, komentáre, zdieľanie a pri drôtenom modeli <strong>Cards</strong> alebo <strong>Lines</strong>.",
+        "<strong>Upraviť s agentom</strong> pri drôtenom modeli alebo súbore HTML sa opýta, čo chcete zmeniť. Agent to mení, kým sa pozeráte, a celý čet s ním otvoríte z rovnakého miesta. Čet je súkromný pre vás. Každý, kto môže súbor otvoriť, vidí to, čo je uložené. Všetko ostatné je v ponuke <strong>Viac</strong> pod položkou <strong>Podrobnosti</strong>: verzie, komentáre, zdieľanie a pri drôtenom modeli <strong>Cards</strong> alebo <strong>Lines</strong>.",
         "Ak chcete pridať poznámku, podržaním prsta vyberte slová v odseku a ťuknite na <strong>Pridať poznámku</strong>. Ťuknutím na označenú pasáž si prečítate jej poznámku a môžete odpovedať. Ak výber presahuje zalomenie riadka, poznámka sa vzťahuje na slová pred ním. Slová v bloku kódu na poznámku vybrať nemožno.",
         "<strong>História verzií</strong> zobrazuje jeden text namiesto dvoch stĺpcov. Odstránené slová majú znamienko mínus a sú prečiarknuté. Pridané slová majú znamienko plus a sú podčiarknuté.",
         "Dokument s obsahom, ktorý aplikácia nedokáže zachovať, sa otvorí na čítanie. <strong>Aj tak upraviť</strong> sa najprv opýta, lebo uloženie odstráni to, čo editor nedokáže zachovať.",

@@ -227,7 +227,7 @@
       ],
       "after": [
         "Chat je privatan za vas. Stranicu dijeli svako ko može otvoriti datoteku i vidi kako se mijenja.",
-        "U aplikacijama za telefon i tablet odaberite <strong>New website</strong> u meniju fascikle. I tamo gledate kako se stranica crta, a <strong>Uredi s agentom</strong> otvara chat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> postoje samo u pregledniku i u aplikaciji za računar."
+        "U aplikacijama za telefon i tablet odaberite <strong>New website</strong> u meniju fascikle. I tamo gledate kako se stranica crta, a uz <strong>Uredi s agentom</strong> kažete šta treba promijeniti. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> postoje samo u pregledniku i u aplikaciji za računar."
       ]
     },
     "websiteCode": {
@@ -427,7 +427,7 @@
         "Dodirnite red da pišete u njemu. Dugmad iznad njega oblikuju označene riječi, ili ono što sljedeće ukucate, a uređivač nudi i <strong>Lista zadataka</strong>, <strong>Razdjelnik</strong>, <strong>Tabela</strong>, <strong>Podvučeno</strong> i <strong>Precrtano</strong>. Možete objavljivati dokumente i imenovati verzije.",
         "Proračunske tablice mogu se u aplikacijama praviti, uvoziti i uređivati. Pogledajte <spreadsheets>Spreadsheets</spreadsheets>.",
         "Tekstualne datoteke mogu se uređivati. Zvuk i video reproduciraju se na stranici same datoteke. PDF-ovi i slike otvaraju se u pregledniku telefona. Datoteka HTML ima <strong>Preview</strong> i <strong>Code</strong>, a ono što promijenite u prikazu Code čuva se samo. Aplikacija sama iscrtava stranicu i nikada ne pokreće njene skripte, pa u pregledniku može izgledati drugačije; pritisnite <strong>Preuzmi</strong> da sačuvate datoteku i tamo je otvorite. Iscrtavaju se i SVG datoteke, a žičani modeli otvaraju se sa stranicama i linkovima koji rade. Dodirnite SVG datoteku da je uvećate.",
-        "<strong>Uredi s agentom</strong> na žičanom modelu ili HTML datoteci otvara razgovor s agentom koji ih može izmijeniti. Razgovor je privatan za vas. Svi koji mogu otvoriti datoteku vide ono što je sačuvano. Sve ostalo je u meniju <strong>Više</strong> pod <strong>Detalji</strong>: verzije, komentari, dijeljenje, a za žičani model i <strong>Cards</strong> ili <strong>Lines</strong>.",
+        "<strong>Uredi s agentom</strong> na žičanom modelu ili HTML datoteci pita šta želite promijeniti. Agent to mijenja dok gledate, a cijeli razgovor s njim otvarate s istog mjesta. Razgovor je privatan za vas. Svi koji mogu otvoriti datoteku vide ono što je sačuvano. Sve ostalo je u meniju <strong>Više</strong> pod <strong>Detalji</strong>: verzije, komentari, dijeljenje, a za žičani model i <strong>Cards</strong> ili <strong>Lines</strong>.",
         "Da biste dodali bilješku, dodirnite i držite kako biste označili riječi u odlomku, a zatim dodirnite <strong>Dodaj bilješku</strong>. Dodirnite označeni odlomak da pročitate njegovu bilješku i odgovorite. Ako označeni dio prelazi preko prijeloma reda, bilješka uzima riječi prije njega. Ne možete označiti riječi u bloku koda za bilješku.",
         "<strong>Historija verzija</strong> prikazuje jedan tekst umjesto dvije kolone. Uklonjene riječi imaju znak minus i precrtane su. Dodane riječi imaju znak plus i podvučene su.",
         "Dokument sa sadržajem koji aplikacija ne može zadržati otvara se za čitanje. <strong>Ipak uredi</strong> prvo pita, jer čuvanje uklanja ono što uređivač ne može zadržati.",
