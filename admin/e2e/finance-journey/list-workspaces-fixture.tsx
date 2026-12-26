@@ -46,26 +46,37 @@ const payroll = {
     })) },
   canUse: () => true, refresh: () => {},
 } as unknown as PayrollSession
-const client = { get: async (path: string) => {
+// The one deadline, holding what it was last told so a press is read back.
+let calendarEntity = ''
+let submittedAt: string | null = null
+const deadline = () => ({
+  ...scope, id: me.user.id, entityId: calendarEntity,
+  entityName: businesses.find(entity => entity.id === calendarEntity)?.name,
+  currency: 'GBP', category: 'vat', obligationCode: 'vat', cadence: 'quarterly', periodKey: '2026-Q3',
+  periodStart: '2026-07-01', periodEnd: '2026-09-30', exportDialect: null, source: 'statutory_seed',
+  adjustedBy: null, adjustmentReason: null, nextReminderAt: null, lastRemindedAt: null,
+  submittedAt, submissionReference: null, notes: null,
+  createdAt: today + 'T00:00:00Z', updatedAt: today + 'T00:00:00Z',
+  title: 'Quarterly VAT return', countryCode: 'GB', authority: 'HMRC', status: submittedAt ? 'submitted' : 'overdue',
+  exportFormat: 'xml', daysRemaining: -2, dueDate: '2026-11-01', statutoryDueDate: '2026-11-01',
+  reminderDaysBefore: [7],
+})
+const client = { patch: async (path: string, body: unknown) => {
+  if (!path.endsWith('/compliance/obligations/' + me.user.id)) throw Error('Unsupported fixture write ' + path)
+  submittedAt = (body as { status?: string }).status === 'submitted' ? today + 'T00:00:00Z' : null
+  return deadline()
+}, get: async (path: string) => {
   const { pathname, searchParams: params } = new URL(path, location.origin)
   const area = params.get('area')
   if (pathname.endsWith('/entities')) return { ...scope, entities: businesses, defaultEntityId: me.user.id }
-  if (pathname.endsWith('/compliance/dashboard')) return {
-    ...scope, asOfDate: today, monitors: [], recentChanges: [],
-    obligations: params.has('entityId') ? [{
-      ...scope, id: me.user.id, entityId: params.get('entityId'),
-      entityName: businesses.find(entity => entity.id === params.get('entityId'))?.name,
-      currency: 'GBP', category: 'vat', obligationCode: 'vat', cadence: 'quarterly', periodKey: '2026-Q3',
-      periodStart: '2026-07-01', periodEnd: '2026-09-30', exportDialect: null, source: 'statutory_seed',
-      adjustedBy: null, adjustmentReason: null, nextReminderAt: null, lastRemindedAt: null,
-      submittedAt: null, submissionReference: null, notes: null,
-      createdAt: today + 'T00:00:00Z', updatedAt: today + 'T00:00:00Z',
-      title: 'Quarterly VAT return', countryCode: 'GB', authority: 'HMRC', status: 'overdue',
-      exportFormat: 'xml', daysRemaining: -2, dueDate: '2026-11-01', statutoryDueDate: '2026-11-01',
-      reminderDaysBefore: [7],
-    }] : [],
-    summary: { overdueCount: params.has('entityId') ? 1 : 0, dueWithin30DaysCount: 0, upcomingCount: 0, submittedCount: 0,
-      activeMonitorsCount: 0, unacknowledgedChangesCount: 0 },
+  if (pathname.endsWith('/compliance/dashboard')) {
+    calendarEntity = params.get('entityId') ?? ''
+    return {
+      ...scope, asOfDate: today, monitors: [], recentChanges: [],
+      obligations: calendarEntity ? [deadline()] : [],
+      summary: { overdueCount: calendarEntity && !submittedAt ? 1 : 0, dueWithin30DaysCount: 0, upcomingCount: 0,
+        submittedCount: submittedAt ? 1 : 0, activeMonitorsCount: 0, unacknowledgedChangesCount: 0 },
+    }
   }
   if (pathname.endsWith('/compliance/catalogue')) return { countries: [
     { countryCode: 'GB', countryName: 'United Kingdom', currency: 'GBP', taxAuthority: 'HMRC', exports: [], registers: [] },

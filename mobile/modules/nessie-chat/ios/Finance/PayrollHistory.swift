@@ -55,8 +55,10 @@ struct PayrollHistory: View {
     if !changes {
       PayrollPaymentHistory(scope: scope, allowUndo: false)
       if scope.book.allows("entry") {
-        PayrollImportHistory(scope: scope, hours: false)
-        PayrollImportHistory(scope: scope, hours: true)
+        if scope.session.defaultBooks {
+          PayrollImportHistory(scope: scope, hours: false)
+          PayrollImportHistory(scope: scope, hours: true)
+        }
       } else if papers.isEmpty && events.isEmpty { NessieNotice(payrollCopy("denied")).nessiePageMargin() }
     }
   }

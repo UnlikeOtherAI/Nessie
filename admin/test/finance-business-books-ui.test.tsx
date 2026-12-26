@@ -1,97 +1,143 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { JSDOM } from 'jsdom'
-import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import { Link, MemoryRouter } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { z } from 'zod'
-import { makeMe } from '../e2e/live-entitlements/data'
+import { EmployeeFinancePage } from '../src/components/features/finance/employee/EmployeeFinancePage'
 import { FinanceBusinessLine } from '../src/components/features/finance/entities/FinanceBusinessLine'
-import { ConnectedFinanceNativeProvider } from '../src/components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { useActiveFinanceEntity } from '../src/facades/finance-entities/active-entity'
 import { useFinanceGetRead } from '../src/facades/finance-shared/read'
-import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
-import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
+import { branch, head, mountFinanceBooks } from './support/finance-books-dom'
 
-const head = '10000000-0000-4000-8000-0000000000a1'
-const branch = '10000000-0000-4000-8000-0000000000b2'
+const record = '8d4130bc-d699-4cd2-942d-8d65791f3e7d'
+
+function Accounts() {
+  const query = useFinanceGetRead(['accounts'], '/api/v1/finance/cash?area=accounts',
+    z.object({ shown: z.string().nullable() }))
+  const { selectEntity } = useActiveFinanceEntity()
+  return <>
+    <FinanceBusinessLine />
+    <output>{query.data?.shown ?? 'none'}</output>
+    <button type="button" onClick={() => selectEntity(branch)}>Branch</button>
+    <Link to="/finance/live/cash/transactions">Next</Link>
+  </>
+}
+
+/** The accounts read, which answers with the business it was asked for. */
+const cashBooks = () => {
+  const asked: Array<string | null> = []
+  return {
+    asked,
+    get: (path: string) => {
+      if (!path.startsWith('/api/v1/finance/cash')) return undefined
+      const business = new URLSearchParams(path.split('?')[1]).get('entityId')
+      asked.push(business)
+      return { shown: business }
+    },
+  }
+}
+
+const shown = (document: Document) => document.querySelector('output')?.textContent
 
 test('the accounts page waits for the business, follows the switcher and keeps it on the next page', async () => {
-  const dom = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true, url: 'http://localhost/' })
-  const { window } = dom
-  const descriptors = new Map<string, PropertyDescriptor | undefined>()
-  for (const [name, value] of Object.entries({ window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true })) {
-    descriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
-    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
+  const books = cashBooks()
+  const view = await mountFinanceBooks({ url: '/finance/live/cash/accounts', page: <Accounts />,
+    get: books.get, holdEntities: true })
+  try {
+    assert.deepEqual(books.asked, [], 'nothing is read before the business is known')
+    await view.answerEntities()
+    assert.equal(shown(view.document), head)
+    assert.equal(view.line(), 'head')
+    await view.press(view.document.querySelector('button')!)
+    assert.equal(shown(view.document), branch)
+    assert.equal(view.line(), 'branch')
+    await view.press(view.document.querySelector('a')!)
+    assert.equal(shown(view.document), branch, 'a link that names no business keeps the chosen one')
+    assert.deepEqual(books.asked, [head, branch])
+  } finally {
+    await view.close()
   }
-  const root = createRoot(window.document.getElementById('root')!)
-  const queries = new QueryClient()
-  const me = makeMe()
-  me.user.superAdmin = true
-  const { organizationId, teamId } = me.context
-  const business = (id: string, slug: string, name: string) => ({
-    id, organizationId, teamId, slug, bookKey: slug, name, legalName: name, entityKind: 'company', countryCode: 'GB',
-    currency: 'GBP', legalForm: null, companyRegistrationNumber: null, taxId: null, vatNumber: null, vatRegistered: false,
-    fiscalYearStartMonth: 1, fiscalYearStartDay: 1, reportingTimezone: 'Europe/London', isDefault: id === head,
-    archivedAt: null, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
-  })
-  let answerEntities = () => {}
-  const entities = new Promise(resolve => {
-    answerEntities = () => resolve({ organizationId, teamId, defaultEntityId: head,
-      entities: [business(head, 'head', 'Head Ltd'), business(branch, 'branch', 'Branch Ltd')] })
-  })
-  const books: string[] = []
-  const client = { get: async (path: string) => {
-    if (path === '/api/v1/finance/entities') return entities
-    if (path.startsWith('/api/v1/finance/cash')) {
-      books.push(path)
-      return { shown: new URLSearchParams(path.split('?')[1]).get('entityId') }
-    }
-    throw new Error('Unexpected request ' + path)
-  } } as unknown as ApiClient
-  function Accounts() {
-    const query = useFinanceGetRead(['accounts'], '/api/v1/finance/cash?area=accounts', z.object({ shown: z.string().nullable() }))
-    const { selectEntity } = useActiveFinanceEntity()
-    return <>
-      <FinanceBusinessLine />
-      <output>{query.data?.shown ?? 'none'}</output>
-      <button type="button" onClick={() => selectEntity(branch)}>Branch</button>
-      <Link to="/finance/live/cash/transactions">Next</Link>
-    </>
+})
+
+test('a link that names a business keeps it on the next page', async () => {
+  const books = cashBooks()
+  const view = await mountFinanceBooks({ url: '/finance/live/cash/accounts?entityId=' + branch,
+    page: <Accounts />, get: books.get })
+  try {
+    assert.equal(view.line(), 'branch')
+    await view.press(view.document.querySelector('a')!)
+    assert.equal(shown(view.document), branch)
+    assert.ok(books.asked.every(business => business === branch), books.asked.join())
+  } finally {
+    await view.close()
   }
-  const shown = () => window.document.querySelector('output')?.textContent
-  const line = () => window.document.querySelector('[data-finance-business]')?.getAttribute('data-finance-business')
-  const press = (selector: string) => act(async () => {
-    window.document.querySelector(selector)!.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }))
+})
+
+test('a remembered business that was archived gives way to the default one', async () => {
+  const books = cashBooks()
+  const view = await mountFinanceBooks({ url: '/finance/live/cash/accounts', page: <Accounts />,
+    get: books.get, remembered: '10000000-0000-4000-8000-0000000000c3' })
+  try {
+    assert.equal(view.line(), 'head')
+    assert.deepEqual(books.asked, [head])
+  } finally {
+    await view.close()
+  }
+})
+
+test('a team with one business shows no business line and leaves record addresses alone', async () => {
+  const books = cashBooks()
+  const view = await mountFinanceBooks({ url: '/finance/live/cash/accounts/' + record, page: <Accounts />,
+    get: books.get, businesses: 'one' })
+  try {
+    assert.equal(view.document.querySelector('[data-finance-business]'), null)
+    assert.equal(view.addressBusiness(), null)
+    assert.deepEqual(books.asked, [head], 'its requests still name it')
+  } finally {
+    await view.close()
+  }
+})
+
+test('the address of one record names its business when there is more than one', async () => {
+  const books = cashBooks()
+  const view = await mountFinanceBooks({ url: '/finance/live/cash/accounts/' + record, page: <Accounts />,
+    get: books.get })
+  try {
+    assert.equal(view.addressBusiness(), head)
+    assert.equal(view.line(), 'head')
+  } finally {
+    await view.close()
+  }
+})
+
+test('a receipt another business holds is shown, read and decided under that business', async () => {
+  const posted: string[] = []
+  const asked: string[] = []
+  const row = { id: record, revision: 1, filename: 'taxi.pdf', submittedAt: '2026-11-03T10:00:00.000Z',
+    state: 'sent', reason: null, entityId: branch,
+    facts: { label: 'Taxi', date: '2026-11-02', money: { amount: '12.00', currency: 'GBP' }, paidBy: 'company' } }
+  const ids = { organizationId: '', teamId: '' }
+  const view = await mountFinanceBooks({
+    url: '/finance/live/cash/receipts?tab=review&submission=' + record,
+    page: <EmployeeFinancePage staff />,
+    holdEntities: true,
+    get: path => {
+      if (!path.startsWith('/api/v1/finance/expense-review?')) return undefined
+      asked.push(path)
+      return { ...ids, rows: [row], more: false }
+    },
+    post: path => { posted.push(path) },
   })
   try {
-    activateTeamContent({ apiOrigin: 'http://localhost', userId: me.user.id, organizationId, teamId })
-    await act(async () => root.render(<MemoryRouter initialEntries={['/finance/live/cash/accounts']}>
-      <ApiClientProvider client={client}><QueryClientProvider client={queries}>
-        <AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
-          <ConnectedFinanceNativeProvider><Accounts /></ConnectedFinanceNativeProvider>
-        </AuthSessionContext.Provider>
-      </QueryClientProvider></ApiClientProvider>
-    </MemoryRouter>))
-    assert.deepEqual(books, [], 'nothing is read before the business is known')
-    await act(async () => answerEntities())
-    assert.equal(shown(), head)
-    assert.equal(line(), 'head')
-    await press('button')
-    assert.equal(shown(), branch)
-    assert.equal(line(), 'branch')
-    await press('a')
-    assert.equal(shown(), branch, 'a link that names no business keeps the chosen one')
-    assert.deepEqual(books.map(path => new URLSearchParams(path.split('?')[1]).get('entityId')), [head, branch])
+    Object.assign(ids, { organizationId: view.organizationId, teamId: view.teamId })
+    await view.answerEntities()
+    assert.equal(view.line(), 'branch')
+    assert.equal(view.addressBusiness(), branch)
+    assert.match(asked.at(-1)!, new RegExp('entityId=' + branch))
+    const accept = [...view.document.querySelectorAll('button')].find(button => button.textContent === 'Accept')
+    assert.ok(accept, view.document.body.textContent ?? '')
+    await view.press(accept)
+    assert.deepEqual(posted, ['/api/v1/finance/expense-review/' + record + '?entityId=' + branch])
   } finally {
-    await act(async () => { root.unmount(); queries.clear() })
-    retireTeamContent()
-    window.close()
-    for (const [name, descriptor] of descriptors) {
-      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
-      else Reflect.deleteProperty(globalThis, name)
-    }
+    await view.close()
   }
 })

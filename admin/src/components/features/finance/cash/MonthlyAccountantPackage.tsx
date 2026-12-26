@@ -10,7 +10,7 @@ import { accountantMonth, accountantPeriod, previousAccountantMonth,
   effectiveAccountantModels } from '@nessie/schemas/finance-cash-reports'
 import { useSearchParams } from 'react-router-dom'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
-import { monthlyPackageDownload, useCashOverview,
+import { accountantModelFor, monthlyPackageDownload, useCashOverview,
   useMonthEndChecklist } from '../../../../facades/finance-cash-reports/api'
 import { generalLedgerError, generalLedgerPath, useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
 import { withQueryParams } from '../../../../lib/url'
@@ -43,7 +43,7 @@ export function MonthlyAccountantPackage() {
   const [includePay, setIncludePay] = useState(false)
   const payroll = canExportPay && includePay
   const models = effectiveAccountantModels(month)
-  const model = models.find(m => m.id === selected)
+  const model = accountantModelFor(month, selected)
   const countries = new Intl.DisplayNames([i18n.language], { type: 'region' })
   const failure = !params.get('month') && overview.isError ? overview : checklist.isError ? checklist : null
   const ledgerError = close.isError ? generalLedgerError(close.error) : undefined
@@ -65,9 +65,8 @@ export function MonthlyAccountantPackage() {
           setParams({ month: e.target.value }, { replace: true })
         }} />
       </FormField>
-      {!payrollOnly && (models.length > 1 || !model && selected !== 'internal') && <FormField className="finance-field" label={t('cashReports.packageCountry')}>
+      {!payrollOnly && models.length > 1 && <FormField className="finance-field" label={t('cashReports.packageCountry')}>
         <Select value={model?.id ?? ''} onChange={e => setSelected(e.target.value)}>
-          {!model && <option value="" disabled>{t('cashReports.packageCountry')}</option>}
           {models.map(m => <option key={m.id} value={m.id}>{m.country ? countries.of(m.country) : t('cashReports.internalPackage')}</option>)}
         </Select>
       </FormField>}

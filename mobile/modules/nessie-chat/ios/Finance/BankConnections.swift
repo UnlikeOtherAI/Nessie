@@ -188,7 +188,7 @@ struct BankConnections: View {
 
   private func send(_ action: String, id: String) async throws -> String {
     guard UUID(uuidString: id) != nil else { throw URLError(.badURL) }
-    let data = try await session.api.get(path + "/" + id + "/" + action, "POST", [:])
+    let data = try await session.api.get(session.booked(path + "/" + id + "/" + action), "POST", [:])
     guard data.id == id, ["pending", "connected", "disconnected"].contains(data["status"].text) else {
       throw URLError(.badServerResponse)
     }

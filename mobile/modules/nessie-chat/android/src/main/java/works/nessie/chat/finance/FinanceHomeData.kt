@@ -29,8 +29,14 @@ internal object FinanceBusiness {
 
     /** The team's default business, as it was last read. A retry after a restart must find its own request. */
     fun teamDefault(route: PageRoute): String? = store?.getString(defaultKey(route), null)
-    fun learn(route: PageRoute, teamDefault: String) {
-        store?.edit()?.putString(defaultKey(route), teamDefault)?.apply()
+
+    private fun severalKey(route: PageRoute) = PersonStore.key(route, "finance-entity-several/" + route.team)
+
+    /** Whether the team keeps books for more than one business, as it was last read. */
+    fun several(route: PageRoute) = store?.getBoolean(severalKey(route), false) == true
+
+    fun learn(route: PageRoute, teamDefault: String, several: Boolean) {
+        store?.edit()?.putString(defaultKey(route), teamDefault)?.putBoolean(severalKey(route), several)?.apply()
     }
 }
 
@@ -50,7 +56,7 @@ internal fun PageSession.financeEntities(page: JSONObject?): FinanceEntities {
         it.text("organizationId") == route.organization && it.text("teamId") == route.team &&
             financeId(it.id) && it.text("slug").isNotEmpty()
     })
-    if (page != null) FinanceBusiness.learn(route, page.text("defaultEntityId"))
+    if (page != null) FinanceBusiness.learn(route, page.text("defaultEntityId"), rows.size > 1)
     val id = if (requested != null) rows.singleOrNull { it.id == requested || it.text("slug") == requested }?.id
         // A business the person can no longer see gives way to the team's default.
         else listOfNotNull(FinanceBusiness.chosen(route), page?.text("defaultEntityId"))
@@ -95,6 +101,7 @@ internal suspend fun source(enabled: Boolean, load: suspend () -> JSONObject): H
 internal suspend fun PageSession.financeHome(includeReports: Boolean = true): FinanceHomeData = coroutineScope {
     val requestedEntity = uri.getQueryParameter("entityId")
     val defaultEntity = requestedEntity == null
+    val used = route.financeBusiness()
     val chosen = if (defaultEntity) FinanceBusiness.chosen(route) else null
     val entities = async { source("entities") }
     // The menu asks only what the person may do, which is the same for every business.
@@ -110,9 +117,13 @@ internal suspend fun PageSession.financeHome(includeReports: Boolean = true): Fi
     }
     val list = entities.await()
     val selection = financeEntities(list.data)
-    if (chosen != null && FinanceBusiness.gone(route, selection)) {
-        coroutineContext.cancelChildren()
-        return@coroutineScope financeHome(includeReports)
+    if (defaultEntity) {
+        FinanceBusiness.gone(route, selection)
+        // The books above were read for a business that is gone, or one that is no longer the default.
+        if (used != null && used != route.financeBusiness()) {
+            coroutineContext.cancelChildren()
+            return@coroutineScope financeHome(includeReports)
+        }
     }
     val valid = !selection.invalid && !list.failed
     val prefsSource = preferences.await()

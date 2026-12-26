@@ -29,6 +29,7 @@ internal data class FinanceBooks(
 
 internal suspend fun PageSession.financeBooks(): FinanceBooks = coroutineScope {
     val defaultEntity = uri.getQueryParameter("entityId") == null
+    val used = route.financeBusiness()
     val chosen = if (defaultEntity) FinanceBusiness.chosen(route) else null
     val listTask = async { source("entities") }
     val draftsTask = async { source("drafts/capabilities") }
@@ -37,9 +38,12 @@ internal suspend fun PageSession.financeBooks(): FinanceBooks = coroutineScope {
     require(!list.failed)
     val entities = financeEntities(list.data)
     require(!entities.invalid)
-    if (chosen != null && FinanceBusiness.gone(route, entities)) {
-        coroutineContext.cancelChildren()
-        return@coroutineScope financeBooks()
+    if (defaultEntity) {
+        FinanceBusiness.gone(route, entities)
+        if (used != null && used != route.financeBusiness()) {
+            coroutineContext.cancelChildren()
+            return@coroutineScope financeBooks()
+        }
     }
     val native = if (defaultEntity) defaultNativeTask.await() else source(entities.path("native/context"))
     val access = draftsTask.await()
