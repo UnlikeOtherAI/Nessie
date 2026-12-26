@@ -16,7 +16,7 @@ private func isUserDM(_ channel: ChatValue) -> Bool {
   channel["type"].text == "dm" && !["personal_assistant", "external_agent", "system_agent"].contains(kind(channel))
     && !channel["dmUserId"].text.isEmpty
 }
-private func isProjectOwned(_ channel: ChatValue) -> Bool {
+func isProjectOwned(_ channel: ChatValue) -> Bool {
   kind(channel) != "client_channel" && channel["scope"].text != "clients"
     && !channel["projectId"].text.isEmpty && !channel["projectName"].text.isEmpty
 }
@@ -317,13 +317,14 @@ extension ChannelsHomeData {
         read: assistantRoom.map { HomeReadScope.messages(channels: [$0.id], projects: []) },
         star: target)
     }
-    func header(_ id: String, _ title: String, unread count: Int, icon: String?, create: (String, String)?)
-      -> MenuEntry
+    func header(_ id: String, _ title: String, unread count: Int, icon: String?, create: (String, String)?,
+      startsFolded: Bool = false) -> MenuEntry
     {
-      let open = !collapsed.contains(id)
+      // A section that starts folded is remembered when opened; the others when closed.
+      let open = startsFolded ? expandedInbox.contains(id) : !collapsed.contains(id)
       let (text, label) = open ? (nil, nil) : badge(count)
       let toggle = String(format: L(open ? "Collapse %@" : "Expand %@"), title)
-      actions[id + "#toggle"] = .toggle(id)
+      actions[id + "#toggle"] = startsFolded ? .toggleInbox(id) : .toggle(id)
       var commands = [MenuCommand(id: id + "#toggle", label: toggle, role: "disclosure", icon: nil, danger: nil,
         disabled: false, items: nil)]
       if let (kind, label) = create {
@@ -776,6 +777,20 @@ extension ChannelsHomeData {
     section("dms", L("Direct messages"), unread: total(direct),
       create: ("message", L("Start a new chat")),
       read: readScope(for: direct), rows: direct)
+
+    // Archived channels: folded until opened (`ChannelsHomeArchived.swift`).
+    let archivedID = Self.archivedSectionID
+    entries.append(header(archivedID, L("Archived channels"), unread: 0, icon: "archive", create: nil,
+      startsFolded: true))
+    if expandedInbox.contains(archivedID) {
+      entries += archivedRooms.map { room in
+        row("archived:channel:" + room.id, title: room["label"].text, depth: 1,
+          icon: room["visibility"].text == "protected" ? "lock" : "channel",
+          hint: room["scope"].text == "standalone" ? nil : room["projectName"].text,
+          to: .path("/channels/" + room.id))
+      }
+      if archivedRooms.isEmpty { entries.append(note("archived:empty", archivedNote, depth: 1)) }
+    }
 
     var menu = ChannelsHomeMenu(column: MenuColumn(id: "channels", label: L("Channels"), entries: entries),
       actions: actions, context: context)
