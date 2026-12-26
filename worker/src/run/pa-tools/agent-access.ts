@@ -135,7 +135,7 @@ export const runAgentToolAccessSetTool = async (
   })
   if (requested.some((entry) => entry.source === 'executor' && entry.organizationId === member.organizationId)) {
     throw new Error(
-      'Executor logical tools are managed from the Executors access controls.',
+      'Computer tools are managed from the access controls on the Computers page.',
     )
   }
   const visibleInstances = await visibleMcpInstanceIds(context, member)

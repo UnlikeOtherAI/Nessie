@@ -146,7 +146,7 @@ dbTest('protected access revalidates owner, tenant, connector visibility, execut
     assert.match(await refusal(runAgentToolAccessSetTool(ownerContext, { agentId: foreignAgentId, enabled: true, toolRegistryEntryId: ownTool.id })), /not an editable tool-policy target|not found/i)
     assert.match(await refusal(runAgentToolAccessSetTool(ownerContext, { agentId, enabled: true, toolRegistryEntryId: otherPrivateTool.id })), /outside your accessible scope/)
     assert.match(await refusal(runAgentToolAccessSetTool(ownerContext, { agentId, enabled: true, toolRegistryEntryId: unjoinedChannelTool.id })), /outside your accessible scope/)
-    assert.match(await refusal(runAgentToolAccessSetTool(ownerContext, { agentId, enabled: true, toolRegistryEntryId: executorTool.id })), /Executors access controls/)
+    assert.match(await refusal(runAgentToolAccessSetTool(ownerContext, { agentId, enabled: true, toolRegistryEntryId: executorTool.id })), /access controls on the Computers page/)
     assert.equal(await prisma.toolGrant.count({ where: { agentId } }), 0)
 
     const granted = await runAgentToolAccessSetTool(ownerContext, { agentId, enabled: true, toolRegistryEntryId: ownTool.id })

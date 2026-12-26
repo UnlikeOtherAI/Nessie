@@ -45,7 +45,7 @@ export const setAgentExplicitToolGrantsAsPerson = async (
   })
   if (executorRow) {
     throw new AgentToolGrantError(409, 'EXECUTOR_LOGICAL_TOOL_MANAGED',
-      'Executor logical tools are managed from the Executors access controls.',
+      'Computer tools are managed from the access controls on the Computers page.',
       { toolRegistryEntryId: executorRow.id })
   }
   const target = await setAgentToolPoliciesForRegistryEntries(prisma, {
