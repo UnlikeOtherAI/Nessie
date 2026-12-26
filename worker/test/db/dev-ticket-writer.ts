@@ -4,7 +4,7 @@ import { checkFollowedSession } from './dev-ticket-follow.js'
 import { checkPlacement } from './dev-ticket-placement.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { checkPublication } from './dev-ticket-publication.js'
-import { currentWriter, recordThreadEvidence, unlinkedPull } from '../../src/run/dev-ticket-writer.js'
+import { currentWriter, recordThreadEvidence } from '../../src/run/dev-ticket-writer.js'
 import { provisionOwner } from '../../src/run/dev-ticket-provision.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -42,6 +42,20 @@ export const fixtureRead = (name: string) => name === 't3_project_read' ? {
 } : name === 'orchestrator_capabilities' ? { providers: [{ providerInstanceId: 'codex', driverKind: 'codex',
   models: [{ id: 'fixture', options: [{ id: 'effort', values: ['high'] }, { id: 'speed', values: ['normal'] }] }], canRunChildTask: true,
   constraints: [] }] } : null
+
+/** An open pull request of the session is pointed out until the ticket is linked. A closed one never is. */
+async function checkUnlinkedPull(prisma: Ctx['prisma'], id: string,
+  notice: (seen: Array<{ url: string; state: string }>) => Promise<string>) {
+  const open = [{ url: 'https://github.com/acme/app/pull/9', state: 'open' }]
+  const { prNumber, prHead } = (await readWriter(prisma, id))!
+  assert.ok(prNumber)
+  assert.equal(await notice(open), '')
+  await prisma.devTicketWriter.update({ where: { id }, data: { prNumber: null, prHead: null } })
+  assert.match(await notice(open), /not linked to this ticket: \S+\/9\. Link it now/)
+  assert.equal(await notice([{ ...open[0]!, state: 'closed' }]), '')
+  await prisma.devTicketWriter.update({ where: { id }, data: { prNumber, prHead } })
+  assert.equal(await notice([]), '')
+}
 
 export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environmentId: string,
   grant: (enabled: boolean) => Promise<unknown>) {
@@ -242,14 +256,12 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
     /switched to the branch/)
   await send({ ...a, requestKey: randomUUID(), message: 'Go back to your branch' })
   branch = reservedBranch
-  // A pull request the session opened is pointed out until the ticket is linked. A closed one never is.
-  pullRequests = [{ url: 'https://github.com/acme/app/pull/8', state: 'closed' }]
   assert.ok(!('notice' in await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)))
-  pullRequests.push({ url: 'https://github.com/acme/app/pull/9', state: 'open' })
-  const unlinked = await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)
-  assert.match('notice' in unlinked ? String(unlinked.notice) : '', /not linked to this ticket: \S+\/9\. Link it now/)
-  assert.equal(unlinkedPull({ ...(await readWriter(prisma, id))!, prNumber: 9 }, { pullRequests }), null)
-  pullRequests = []
+  await checkUnlinkedPull(prisma, id, async (seen) => {
+    pullRequests = seen
+    const log = await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)
+    return 'notice' in log ? String(log.notice) : ''
+  })
   assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-3')
   await checkFollowedSession(seed, reading, { id, branch, credentialDigest, routes })
   // A pre-upgrade pending turn (digest without audience proof) may still reconcile,
