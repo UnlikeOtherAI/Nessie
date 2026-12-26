@@ -89,6 +89,26 @@ export const DEV_THREAD_TOOLS = [
     + 'reviewer as its own subagent with the model and effort your instructions name, read-only on the pushed commit, fix '
     + 'the real findings and have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
+  tool('dev_thread_configure', 'Switch ticket thread provider or model',
+    'Switch the provider, model or effort of an idle ticket thread in place.',
+    'Change the provider, model or effort of this ticket’s linked T3 session in place using T3 Code’s native configure call, '
+    + 'with an exact modelSelection offered for its environment by dev_machines. Wait until the current turn finishes first.',
+    { sessionId, requestKey, modelSelection,
+      selectionReason: { type: 'string', description: 'Why this provider or model was selected.' } },
+    ['sessionId', 'requestKey', 'modelSelection', 'selectionReason'], false),
+  tool('dev_thread_move', 'Move ticket thread to another Computer',
+    'Move a ticket thread to another granted Computer and switch its provider or model.',
+    'Move this ticket’s linked T3 session to another granted Computer from dev_machines (for example when a required '
+    + 'provider, model, quota or platform is available there), keeping the same sessionId, branch and pull request. '
+    + 'If the session already moved itself with t3_thread_handoff, this adopts that thread on the destination and applies '
+    + 'modelSelection. Otherwise make sure the session is idle and has committed and pushed its branch first, and pass an '
+    + 'optional continuation message.',
+    { sessionId, requestKey, environmentId: { type: 'string', format: 'uuid' },
+      t3ProjectId: { type: 'string', description: 'The T3 project id in the destination environment.' },
+      modelSelection, selectionReason: { type: 'string', description: 'Why this Computer and provider/model were selected.' },
+      message, platform: { type: 'string', enum: ['linux', 'macos', 'windows'] },
+      requires: { type: 'array', items: { type: 'string' } } },
+    ['sessionId', 'requestKey', 'environmentId', 't3ProjectId', 'modelSelection', 'selectionReason'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '
     + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '

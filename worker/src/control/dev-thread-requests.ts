@@ -6,6 +6,8 @@ import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
 import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { followSession } from '../run/dev-ticket-follow.js'
+import { followThreadConfig } from '../run/dev-ticket-config.js'
+import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
@@ -14,7 +16,7 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
-  createMcpSecretResolver, DevT3Error, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
+  createMcpSecretResolver, DevT3Error, DevT3Refusal, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
   ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
@@ -85,11 +87,12 @@ type CoordinationSweep = {
   realtimeTransport?: PgRealtimeTransport
 }
 
-export async function checkDevThreadRequest(db: PrismaClient, candidate: Candidate, resolver: SecretResolver,
+export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: Candidate, resolver: SecretResolver,
   seam: TicketWorkSeam, connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(db),
   coordination?: CoordinationSweep) {
-  const { id, workId, triggerId, instanceId } = candidate
-  const link = await db.devThreadLink.findUnique({ where: { id } })
+  let candidate = initialCandidate
+  const { id, workId, triggerId } = candidate
+  let link = await db.devThreadLink.findUnique({ where: { id } })
   if (!link?.threadId) return
   const current = await permitted(db, link, candidate)
   if (!current) return
@@ -100,32 +103,72 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   const prepared = await seam.prepare?.({ trigger, workId }) ?? trigger
   if (prepared.ownerPreparationError) throw prepared.ownerPreparationError
   const writer = await readWriter(db, id)
-  if (writer) await currentWriter(db, writer, link, routes)
+  let route = writer ? await currentWriter(db, writer, link, routes) : undefined
   const coordinated = writer && await coordinationSession(db, writer)
   if (coordinated && coordinated.status !== 'open') return
   if (coordinated && writer && coordination) await checkQueuedContribution({
     prisma: db, writer, link, session: coordinated, humanAuthority: coordination.humanAuthority,
   })
-  const { client, credentialDigest } = await connect(db, resolver, organizationId, instanceId, triggerId)
+  const tryFollowHandoff = async () => {
+    if (!writer || coordinated || !route || !coordination?.ring) return false
+    const moved = await followHandedOffSession({
+      db, writer, link: link!, route, readRoutes: routes, resolver, connect,
+      encryption: coordination.ring, triggerId, ownerUserId: null,
+    })
+    if (!moved) return false
+    Object.assign(writer, moved.writer)
+    link = moved.link
+    candidate = { ...candidate, instanceId: moved.env.instanceId }
+    route = await currentWriter(db, writer, link, routes)
+    client = moved.client
+    return true
+  }
+  let client!: Awaited<ReturnType<typeof connect>>['client']
+  let credentialDigest = ''
+  try {
+    const connection = await connect(db, resolver, organizationId, candidate.instanceId, triggerId)
+    client = connection.client
+    credentialDigest = connection.credentialDigest
+  } catch (error) {
+    if (!(error instanceof DevT3Error) || !await tryFollowHandoff()) throw error
+    credentialDigest = link.credentialDigest
+  }
   if (writer && credentialDigest !== link.credentialDigest) return
   const drain = async () => {
     if (!writer || !coordinated || !coordination) return
-    await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated, client, routes, ...coordination })
+    await deliverTicketCoordination({ prisma: db, writer, link: link!, session: coordinated, client, routes, ...coordination })
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
-      realtimeTransport: coordination.realtimeTransport }, writer, link, coordinated, routes)
+      realtimeTransport: coordination.realtimeTransport }, writer, link!, coordinated, routes)
   }
   if (coordinated && writer?.pendingTurn) return drain()
   // Request identity and status suffice. Never include a prompt, answer, secret
   // or command in the delivery, work thread, or worker logs.
-  const raw = await client.read(link.threadId, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+  let raw: Awaited<ReturnType<typeof client.read>>
+  try {
+    raw = await client.read(link.threadId!, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+    if ((raw.thread.archived || raw.thread.settled || raw.thread.readOnly) && await tryFollowHandoff()) {
+      raw = await client.read(link.threadId!, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+    }
+  } catch (error) {
+    const lost = error instanceof DevT3Error || (error instanceof DevT3Refusal && error.code === 'thread_not_found')
+    if (!lost || !await tryFollowHandoff()) throw error
+    raw = await client.read(link.threadId!, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+  }
   if (writer) Object.assign(writer, await followSession(db, client, writer, link, raw))
+  if (writer && route) {
+    const synced = await followThreadConfig(db, writer, link, route, raw, coordination?.ring)
+    if (synced.changed) {
+      Object.assign(writer, synced.writer)
+      link = synced.link
+    }
+  }
   const page = await ticketTimeline(db, link, raw)
   const { thread } = page
   if (writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
   const closed = thread.settled || thread.archived
   const pending = coordinated && writer?.lastRunId && thread.activeRunId === writer.lastRunId
     && !closed && thread.pendingRequestCount > 0
-    ? await client.pendingQuestions(link.threadId) : []
+    ? await client.pendingQuestions(link.threadId!) : []
   if (coordinated && writer && pending.length) {
     await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
   }

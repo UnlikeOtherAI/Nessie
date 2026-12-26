@@ -4,6 +4,7 @@ import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.
 import { catalog, fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { checkT3Organize } from './dev-t3-organize-checks.js'
+import { checkTicketMigration } from './dev-ticket-migration.js'
 import assert from 'node:assert/strict'
 import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
@@ -482,6 +483,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       await grant(true)
       await checkWithdrawnLaunch(ctx, seed, environmentId)
     })
+  it('switches T3 providers in place and moves or follows sessions across Computers', async () => {
+    await checkTicketMigration(seed, ctx)
+  })
   registerTicketSpecialistTests(() => ({ ctx, seed }))
   it('routes setup to a Computer owner outside the ticket channel', async () => ownerCopy())
 })

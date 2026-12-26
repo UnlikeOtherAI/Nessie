@@ -241,3 +241,89 @@ test('a typed text refusal during a move restores the previous group', async () 
     { threadId: 'mine', action: 'group', group: previousGroup },
   ])
 })
+
+test('t3_thread_configure sends options as an object, normalizes responses, and enforces thread identity', async () => {
+  const calls: unknown[] = []
+  const client = new DevT3Client(async (tool, args) => {
+    calls.push([tool, args])
+    if (args.threadId === 'foreign') {
+      return { isError: false, content: [], structuredContent: {
+        threadId: 'other', modelSelection: { instanceId: 'codex', model: 'gpt-5' },
+      } }
+    }
+    if ((args.modelSelection as { model?: string } | undefined)?.model === 'missing') {
+      return { isError: true, content: [], structuredContent: { code: 'model_unavailable', message: 'Missing' } }
+    }
+    return { isError: false, content: [], structuredContent: {
+      threadId: args.threadId,
+      modelSelection: args.modelSelection
+        ? { instanceId: 'claudeAgent', model: 'claude-sonnet-4-6', options: [{ id: 'effort', value: 'high' }] }
+        : { instanceId: 'codex', model: 'gpt-5', options: { effort: 'medium' } },
+      runtimeMode: 'full-access', interactionMode: 'default',
+    } }
+  }, async () => {})
+  const readOnly = await client.configure('mine')
+  assert.deepEqual(readOnly.modelSelection, {
+    instanceId: 'codex', model: 'gpt-5', options: [{ id: 'effort', value: 'medium' }],
+  })
+  const updated = await client.configure('mine', {
+    instanceId: 'claudeAgent', model: 'claude-sonnet-4-6', options: [{ id: 'effort', value: 'high' }],
+  })
+  assert.deepEqual(updated.modelSelection, {
+    instanceId: 'claudeAgent', model: 'claude-sonnet-4-6', options: [{ id: 'effort', value: 'high' }],
+  })
+  await assert.rejects(client.configure('foreign'), { state: 'invalid_response' })
+  await assert.rejects(client.configure('mine', { instanceId: 'codex', model: 'missing', options: [] }),
+    { code: 'model_unavailable' })
+  assert.deepEqual(calls[0], ['t3_thread_configure', { threadId: 'mine' }])
+  assert.deepEqual(calls[1], ['t3_thread_configure', {
+    threadId: 'mine',
+    modelSelection: { instanceId: 'claudeAgent', model: 'claude-sonnet-4-6', options: { effort: 'high' } },
+  }])
+  assert.deepEqual(calls[3], ['t3_thread_configure', {
+    threadId: 'mine',
+    modelSelection: { instanceId: 'codex', model: 'missing' },
+  }])
+})
+
+test('findBranch locates a unique live thread on the issued branch and fails closed on ambiguity', async () => {
+  const at = '2026-12-26T12:00:00.000Z'
+  type Entry = { id: string; branch: string; archived?: boolean; settled?: boolean; readOnly?: true; missing?: boolean }
+  const find = (entries: Entry[], nextCursor: number | null = null, exclude?: string) => new DevT3Client(async (tool, args) => {
+    if (tool === 't3_thread_list') {
+      assert.equal(args.settled, false)
+      return { isError: false, content: [], structuredContent: {
+        projectId: 'app', nextCursor,
+        threads: entries.map(entry => ({ threadId: entry.id, title: 'Ticket', projectId: 'app' })),
+      } }
+    }
+    const entry = entries.find(item => item.id === args.threadId)!
+    if (entry.missing) {
+      return { isError: true, content: [], structuredContent: { code: 'thread_not_found', message: 'Gone' } }
+    }
+    return { isError: false, content: [], structuredContent: {
+      thread: { threadId: entry.id, projectId: 'app', title: 'Ticket', status: 'idle',
+        archived: Boolean(entry.archived), settled: Boolean(entry.settled), pendingRequestCount: 0,
+        ...(entry.readOnly ? { readOnly: true } : {}),
+        branch: entry.branch, worktreePath: '/wt/' + entry.id, providerInstanceId: 'codex', model: 'gpt-5',
+        updatedAt: at },
+      items: [], nextPosition: null, hasMore: false,
+    } }
+  }, async () => {}).findBranch('app', 'nessie/task/work', exclude)
+  const hit = await find([
+    { id: 't-archived', branch: 'nessie/task/work', archived: true },
+    { id: 't-settled', branch: 'nessie/task/work', settled: true },
+    { id: 't-readonly', branch: 'nessie/task/work', readOnly: true },
+    { id: 't-gone', branch: 'nessie/task/work', missing: true },
+    { id: 't-other', branch: 'nessie/other/work' },
+    { id: 't-live', branch: 'nessie/task/work' },
+  ])
+  assert.equal(hit?.thread.threadId, 't-live')
+  assert.equal(await find([{ id: 't-live', branch: 'nessie/task/work' }], null, 't-live'), null)
+  assert.equal(await find([
+    { id: 't-1', branch: 'nessie/task/work' },
+    { id: 't-2', branch: 'nessie/task/work' },
+  ]), null)
+  const full = Array.from({ length: 200 }, (_, i) => ({ id: 't-' + i, branch: 'other' }))
+  assert.equal(await find(full, 200), null)
+})

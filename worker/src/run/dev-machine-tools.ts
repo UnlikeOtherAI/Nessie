@@ -1,6 +1,6 @@
 import { currentWriter, readableEndedSession, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import { approvedT3Projects, matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
+import { devT3Connection, DevT3Error, linkedDevInterrupt, safeDevT3Field } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema,
   DevPlacementSchema, type DevMachinesInput } from '@nessie/schemas'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
@@ -45,7 +45,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           && await verifiedDevEnvironmentMachine(context.prisma, row, row.instanceId, row.machineId)
         if (!details(row.id, machineId)) continue
         const item: z.infer<typeof DevCapacityEnvironmentSchema> = {
-          id: row.id, projects: [], repositoryCheckout: 'unknown',
+          id: row.id,
+          ...(row.remoteEnvironmentId && safeDevT3Field(row.remoteEnvironmentId)
+            ? { t3EnvironmentId: row.remoteEnvironmentId } : {}),
+          projects: [], repositoryCheckout: 'unknown',
         }
         try {
           const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
@@ -74,7 +77,12 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       const machineId = row.machineId
         && await verifiedDevEnvironmentMachine(context.prisma, row, auth.env.instanceId, row.machineId)
       const routesOnHost = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
-      const item: z.infer<typeof DevCapacityEnvironmentSchema> = { id: row.id, projects: [], repositoryCheckout: 'unknown' }
+      const item: z.infer<typeof DevCapacityEnvironmentSchema> = {
+        id: row.id,
+        ...(row.remoteEnvironmentId && safeDevT3Field(row.remoteEnvironmentId)
+          ? { t3EnvironmentId: row.remoteEnvironmentId } : {}),
+        projects: [], repositoryCheckout: 'unknown',
+      }
       if (work) {
         const [active] = await context.prisma.$queryRaw<{ requestKey: string; sessionId: string }[]>`
           SELECT w.request_key AS "requestKey", w.id AS "sessionId" FROM dev_ticket_writers w
