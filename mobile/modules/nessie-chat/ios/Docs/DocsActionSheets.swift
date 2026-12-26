@@ -57,7 +57,7 @@ struct DocsActions: ViewModifier {
       }
       .nessieSheet(docsText("info.title"), isPresented: informing, size: .large) {
         switch request {
-        case .info(let page): DocsInfoSheet(api: api, subject: .page(page))
+        case .info(let page): DocsInfoSheet(api: api, subject: .page(page), reindexed: { changed(false) })
         case .spaceInfo(let id, let name): DocsInfoSheet(api: api, subject: .space(id: id, name: name))
         default: EmptyView()
         }

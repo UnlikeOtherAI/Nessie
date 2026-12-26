@@ -37,10 +37,13 @@ enum DocsSubject {
 struct DocsInfoSheet: View {
   let api: ChatAPI
   let subject: DocsSubject
+  /// Called once a page is being indexed again, so the list behind stops saying it failed.
+  var reindexed: () -> Void = {}
 
   @State private var info: ChatValue?
   @State private var names = DocsNames()
   @State private var failure: String?
+  @State private var retrying = false
 
   var body: some View {
     VStack(spacing: NessieSpace.s12) {
@@ -49,9 +52,29 @@ struct DocsInfoSheet: View {
         NessieSection(subject.title) {
           ForEach(rows(info), id: \.label) { row in NessieValueRow(row.label, value: row.value) }
         }
+        if case .page(let page) = subject, info["ownIndexing"]["state"].text == "failed" {
+          NessieButton(docsText("indexing.retry"), icon: .refresh, isLoading: retrying) {
+            Task { await retry(page.id) }
+          }
+          .nessiePageMargin()
+        }
       }
     }
     .task(id: subject.id) { await load() }
+  }
+
+  @MainActor private func retry(_ pageID: String) async {
+    guard !retrying else { return }
+    retrying = true
+    defer { retrying = false }
+    do {
+      try await DocsAPI.reindex(api, pageID: pageID)
+      reindexed()
+      await load()
+    } catch {
+      guard api.isActive else { return }
+      failure = (error as? ChatFailure)?.message ?? docsText("indexing.couldNotStart")
+    }
   }
 
   @MainActor private func load() async {
