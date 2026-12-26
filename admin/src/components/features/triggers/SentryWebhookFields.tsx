@@ -9,6 +9,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { TaskEpicField } from '../projects/kanban/TaskEpicField'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
+import { triggerWebhookUrl } from './trigger-webhook-url'
 import { getDefaultWebhookState } from './webhook-trigger-form'
 
 export type SentryWebhookFieldProps = {
@@ -17,13 +18,12 @@ export type SentryWebhookFieldProps = {
   secret: string
   setSecret: (value: string) => void
   trigger?: AgentTriggerRecord
-  webhookUrl: string
 }
 
 /** The existing webhook editor owns mode and destinations; credentials stay in ephemeral component state. */
 export const useSentryFields = ({
-  form, setForm, trigger, webhookUrl,
-}: Pick<SentryWebhookFieldProps, 'form' | 'setForm' | 'trigger' | 'webhookUrl'>) => {
+  form, setForm, trigger,
+}: Pick<SentryWebhookFieldProps, 'form' | 'setForm' | 'trigger'>) => {
   const { t } = useTranslation('triggers')
   const settings = (form.webhook ?? getDefaultWebhookState()).settings
   const { data: projects = [] } = useProjects(true)
@@ -61,7 +61,7 @@ export const useSentryFields = ({
       setSecretResult(t('sentry.secretUpdated'))
     } catch (error) { setSecretResult(formErrorMessage(error, t('sentry.secretFailed'))) }
   }
-  const endpoint = trigger ? webhookUrl.replace(/\/webhook$/, '/' + trigger.id + '/webhook') : ''
+  const endpoint = trigger ? triggerWebhookUrl(trigger.id) : ''
   return { t, settings, projects, boards, types, update, secretResult, setSecretResult, patch, patchRoute,
     saveSecret, endpoint }
 }

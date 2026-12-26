@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { triggerWebhookPath } from './trigger-webhook.js'
+
 export const RepositoryProviderSchema = z.enum(['github', 'forgejo'])
 export const RepositorySignalSchema = z.enum(['comments', 'reviews', 'checks'])
 export type RepositorySignal = z.infer<typeof RepositorySignalSchema>
@@ -115,7 +117,7 @@ export const RepositoryReplySchema = z.discriminatedUnion('kind', [
 export type RepositoryReply = z.infer<typeof RepositoryReplySchema>
 
 export const repositoryCallbackLabel = (source: RepositorySource, triggerId: string) => {
-  const endpoint = (source.callbackOrigin ?? '') + '/api/triggers/' + triggerId + '/webhook'
+  const endpoint = (source.callbackOrigin ?? '') + triggerWebhookPath(triggerId)
   const issued = new Set([source.callbackId, source.pendingInstall?.target])
   const urls = [...issued].filter(Boolean).map(marker => endpoint + '?attempt=' + marker)
   return (source.hookId ? '#' + source.hookId + ' ' : '') + (urls.join(' / ') || endpoint)
