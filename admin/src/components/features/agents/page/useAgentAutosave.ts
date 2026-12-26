@@ -175,6 +175,8 @@ export const useAgentAutosave = ({
   const reload = useRef<{ sentVersion: string | null } | null>(null)
   const held = useRef<AgentFieldPatch>({})
   const failedFields = useRef<readonly AgentField[]>([])
+  // What that save held. The form draws a refused choice back, so only this still has it, an own plan's yes with it.
+  const refused = useRef<AgentFieldPatch>({})
   // Whether this sitting's instruction saves left a version open on the server.
   const instructionsOpen = useRef(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -260,6 +262,7 @@ export const useAgentAutosave = ({
     const fields = (Object.keys(patch) as (keyof AgentFieldPatch)[])
       .filter((field): field is AgentField => field !== 'instructionsVersion')
     failedFields.current = fields
+    refused.current = patch
     const drawnBack = fields.filter((field) => !KEPT_ON_REFUSAL.includes(field)).flatMap(storedKeys)
     if (drawnBack.length > 0) dispatch({ fields: pick(stored.current, drawnBack), type: 'restore_fields' })
     setConflict(false)
@@ -336,7 +339,7 @@ export const useAgentAutosave = ({
     if (Object.keys(merged).length > 0) save(merged)
   }
 
-  /** The fields as the form shows them now: what Apply and Retry send. */
+  /** The fields as the form shows them now: what Apply sends, and Retry for a long text. */
   const valuesOf = (fields: readonly AgentField[]): AgentFieldPatch => {
     const { selectedModel: option, state: current } = latest.current
     const patch: Record<string, unknown> = {}
@@ -345,6 +348,15 @@ export const useAgentAutosave = ({
       else if (option) patch.model = option
     }
     return patch as AgentFieldPatch
+  }
+
+  /** Makes the refused choices again; a long text goes as it reads now. */
+  const retry = () => {
+    const fields = failedFields.current
+    const choices = Object.fromEntries(fields.filter((field) => !KEPT_ON_REFUSAL.includes(field))
+      .map((field) => [field, refused.current[field]])) as AgentFieldPatch
+    dispatch({ fields: storedValues(choices), type: 'restore_fields' })
+    commit({ ...choices, ...valuesOf(fields.filter((field) => KEPT_ON_REFUSAL.includes(field))) })
   }
 
   const unpropose = (field: AgentField) =>
@@ -466,7 +478,7 @@ export const useAgentAutosave = ({
     /** What the screen's one status line says. */
     status: {
       error: conflict ? i18n.t('autosave.conflict', { ns: 'common' }) : message,
-      onRetry: conflict || instructionConflict ? undefined : () => commit(valuesOf(failedFields.current)),
+      onRetry: conflict || instructionConflict ? undefined : retry,
       state: autosave.state === 'failed' && !message ? 'idle' as const : autosave.state,
     },
   }

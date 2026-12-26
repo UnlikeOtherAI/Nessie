@@ -8,8 +8,10 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { AgentModelField } from '../src/components/features/agents/designer/AgentModelField'
 import type { ChosenModelOption } from '../src/components/features/agents/designer/model-options'
+import { useAgentAutosave } from '../src/components/features/agents/page/useAgentAutosave'
 import { useAgentConfigForm } from '../src/components/features/agents/page/useAgentConfigForm'
-import type { AgentModelOption } from '../src/lib/api-client'
+import { useAgentDesigner } from '../src/components/features/agents/designer/useAgentDesigner'
+import type { AgentModelOption, AgentRecord } from '../src/lib/api-client'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { AuthSessionContext } from '../src/providers/auth-session-context'
 import { installTestGlobals } from './support/install-test-globals'
@@ -20,7 +22,7 @@ import { installTestGlobals } from './support/install-test-globals'
 const own = {
   displayName: 'Codex', localCliEngine: 'codex', localComputerLabel: 'dictator',
   localInferenceHostId: '11111111-1111-4111-8111-111111111111', localManifestDigest: 'a'.repeat(64),
-  contextTokens: 100_000, model: 'cli:codex', ownCodex: true, provider: 'local/ollama', source: 'local',
+  contextWindowTokens: 100_000, model: 'cli:codex', ownCodex: true, provider: 'local/ollama', source: 'local',
 } as unknown as AgentModelOption
 const level = { displayName: 'High', model: 'high', provider: 'ledger/openai', source: 'ledger' } as AgentModelOption
 
@@ -47,7 +49,17 @@ const mount = (t: TestContext) => {
     window.close()
   })
   const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)) })
-  const api = { get: async (path: string) => {
+  const sent: { path: string; body: Record<string, unknown> }[] = []
+  let refusals = 0
+  const write = (answer: unknown) => async (path: string, body: Record<string, unknown>) => {
+    sent.push({ path, body })
+    if (refusals > 0) {
+      refusals -= 1
+      throw new Error('The computer did not answer.')
+    }
+    return answer
+  }
+  const api = { post: write({ bindingId: 'binding' }), put: write({}), get: async (path: string) => {
     if (path.startsWith('/api/v1/agents/models')) return [own]
     if (path.startsWith('/api/v1/inference/tiers')) return { tiers: [], residency: null }
     if (path.startsWith('/api/v1/inference/local/hosts')) return { hosts: [] }
@@ -74,6 +86,8 @@ const mount = (t: TestContext) => {
       await settle()
     },
     document: window.document,
+    refuseNext: () => { refusals = 1 },
+    sent,
   }
 }
 
@@ -139,4 +153,42 @@ test('choosing it for a private new agent is no yes to the team it is shared wit
 
   await change(() => form.onModelSelect(own))
   assert.ok(form.blocker, 'a later choice without the yes takes it back')
+})
+
+test('Retry makes the refused choice again, the owner\'s yes with it', async t => {
+  const { render, refuseNext, sent } = mount(t)
+  const agent = { id: 'agent', name: 'Builder', visibility: 'team' } as AgentRecord
+  let page!: ReturnType<typeof useAgentAutosave> & { model: string; name: string }
+  const Probe = () => {
+    const { actions, state } = useAgentDesigner(undefined, [], agent.id)
+    const autosave = useAgentAutosave({ actions, agent, modelOnly: false, selectedModel: undefined, state })
+    page = { ...autosave, model: state.model, name: state.name }
+    return null
+  }
+  const change = (write: () => void) => act(async () => {
+    write()
+    await new Promise(resolve => setTimeout(resolve, 20))
+  })
+  await render(<Probe />)
+  refuseNext()
+  await change(() => page.edit.model({ ...own, ownPlanForTeam: true }))
+  assert.equal(page.status.state, 'failed')
+  assert.equal(page.model, '', 'the refused choice is drawn back')
+  assert.equal(sent.length, 1)
+
+  await change(() => page.status.onRetry!())
+  assert.equal(page.status.state, 'saved')
+  assert.equal(page.model, own.model)
+  assert.equal(sent[1]!.path, sent[0]!.path)
+  assert.deepEqual(sent[1]!.body, sent[0]!.body)
+  assert.equal(sent[1]!.body.ownPlanForTeam, true)
+  assert.equal(sent.length, 3, 'the agent is saved on the connection it prepared')
+
+  refuseNext()
+  await change(() => { page.edit.name('Architect') })
+  await change(() => page.edit.commitName())
+  assert.equal(page.name, '')
+  await change(() => page.status.onRetry!())
+  assert.equal(page.name, 'Architect')
+  assert.equal(sent.at(-1)!.body.name, 'Architect')
 })
