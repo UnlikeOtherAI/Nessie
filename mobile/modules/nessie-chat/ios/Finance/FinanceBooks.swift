@@ -29,13 +29,16 @@ struct FinanceBooks {
   static func read(_ session: FinanceSession) async throws -> Self {
     let requestedEntity = session.route.params["entityId"]
     let defaultEntity = requestedEntity == nil
+    let chosen = defaultEntity ? FinanceBusiness.chosen(session) : nil
     async let listRead = HomeSource.read(session, "entities")
     async let draftsRead = HomeSource.read(session, "drafts/capabilities")
-    async let defaultNative = HomeSource.read(session, "native/context", enabled: defaultEntity)
+    async let defaultNative = HomeSource.read(
+      session, FinanceEntities.path("native/context", chosen), enabled: defaultEntity)
     let list = try await listRead
     guard !list.failed else { throw URLError(.badServerResponse) }
     let entities = try FinanceEntities(list.data, requested: requestedEntity, session: session)
     guard !entities.invalid else { throw URLError(.badURL) }
+    if chosen != nil, FinanceBusiness.gone(entities, session) { return try await read(session) }
     let native: HomeSource
     let access: HomeSource
     if defaultEntity {

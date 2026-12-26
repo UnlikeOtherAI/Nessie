@@ -244,18 +244,28 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     assert.equal(q2Vat.dueDate, '2026-08-07')
     assert.equal(q2Vat.daysRemaining, 24)
 
-    // Manual & agent adjustment of due date + reminders while preserving statutoryDueDate
+    // Manual adjustment of due date + reminders while preserving statutoryDueDate
     const adjusted = await updateComplianceObligation(prisma, scopeA, q2Vat.id, {
       dueDate: '2026-08-14',
       reminderDaysBefore: [21, 7, 2],
-      adjustedBy: 'agent',
+      adjustedBy: 'manual',
       adjustmentReason: 'HMRC time-to-pay arrangement approved',
     }, now)
     assert.equal(adjusted.dueDate, '2026-08-14')
     assert.equal(adjusted.statutoryDueDate, '2026-08-07')
-    assert.equal(adjusted.adjustedBy, 'agent')
+    assert.equal(adjusted.adjustedBy, 'manual')
     assert.deepEqual(adjusted.reminderDaysBefore, [21, 7, 2])
     assert.equal(adjusted.daysRemaining, 31)
+
+    // A filing marked submitted by mistake opens again, with its reminders.
+    const filed = await updateComplianceObligation(prisma, scopeA, q2Vat.id,
+      { status: 'submitted', submissionReference: 'receipt-1' }, now)
+    assert.equal(filed.status, 'submitted')
+    assert.equal(filed.nextReminderAt, null)
+    const reopened = await updateComplianceObligation(prisma, scopeA, q2Vat.id, { status: 'upcoming' }, now)
+    assert.deepEqual([reopened.status, reopened.submittedAt, reopened.submissionReference],
+      [adjusted.status, null, null])
+    assert.equal(reopened.nextReminderAt, adjusted.nextReminderAt)
 
     // Custom deadline creation
     const custom = await createComplianceObligation(prisma, scopeA, {
@@ -333,11 +343,17 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
       }),
       /auto_api_not_supported/,
     )
+    // No agent checks a register, so a monitor cannot say that one does.
+    await assert.rejects(() => upsertRegisterMonitor(prisma, scopeA, {
+      entityId: deEntity.id,
+      externalCompanyId: 'HRB 12345 B',
+      monitorMode: 'agent_check',
+    } as never), { name: 'ZodError' })
     const deMonitor = await upsertRegisterMonitor(prisma, scopeA, {
       entityId: deEntity.id,
       registerCode: 'de_handelsregister',
       externalCompanyId: 'HRB 12345 B',
-      monitorMode: 'agent_check',
+      monitorMode: 'manual_portal',
     })
     // P1.22: observe-only (applyChanges: false) does not consume pending diff for subsequent applyChanges: true
     const deObserve = await syncRegisterMonitor(prisma, scopeA, deMonitor.id, {

@@ -7,13 +7,14 @@ import { createFinanceProposalService, type FinanceProposalDb as Db } from './fi
 import { receiptFileSha256 } from './finance-cash/receipts.js'
 import { saveFinanceCash } from './finance-cash/service.js'
 import { cashAmount, cashCurrency, dayString, FinanceCashError } from './finance-cash/values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from './finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceBookScope, type FinanceTenantScope } from './finance-entities/scope.js'
 
 const view = { resourceType: 'finance_cash', action: 'view' } as const
 type Command = z.infer<typeof FinanceCashPostReceiptSchema>
 
 async function postingReview(db: Db, scope: FinanceTenantScope, command: Command) {
-  const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
+  const book = await db.financeCashBook.findUnique({
+    where: financeBookKeyWhere(await resolveFinanceBookScope(db, scope)), select: { id: true } })
   if (!book) throw new FinanceCashError('not_found')
   const bookId = book.id
   const [receipt, account] = await Promise.all([

@@ -8,6 +8,6 @@ export const financePageHelp = (page: FinanceHelpPageId, t: HelpText): PageHelp 
   return {
     passages: [{ title, text: [summary] }, ...groups.map(group =>
       ({ title: group.title, terms: group.facts.map(({ label, value }) => ({ term: label, meaning: value })) }))],
-    guide: 'https://nessie.works/docs/clients#team-finance',
+    guide: 'https://nessie.works/docs/finance',
   }
 }

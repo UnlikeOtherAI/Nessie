@@ -15,9 +15,9 @@ Published, disclosure-clean `finance.md` (or `accounting.md`) docs auto-load int
 
 A single Nessie team can manage **multiple independent business and personal entities** (for example: a UK Ltd in GBP, a German GmbH in EUR, a Czech s.r.o. in CZK, and a founder's personal tax account), each with its own country, currency, tax IDs, cash book, general ledger, invoice issuer, and payroll book.
 
-- Before booking a transaction, receipt, invoice, payroll run, or tax calculation, bind the session to **one explicit business entity** (`Finance Settings → Business entities` at `/admin/finance?section=entities`, or `GET/POST /api/v1/finance/entities`).
+- Before booking a transaction, receipt, invoice, payroll run, or tax calculation, bind the session to **one explicit business entity** (`Finance settings › Business entities` at `/admin/finance?section=entities`). The person adds the entity on that page; you hold no tool that does.
 - Never mix receipts, VAT registrations, or bank accounts across entities, even inside the same team.
-- Verify the entity's country code (`AT`–`SK` + `GB`), VAT registration status, legal form (`company`, `sole_trader`, `partnership`, `personal`), and tax identifiers (`VAT`, company registration, personal TIN) using the country handler before filing or exporting.
+- Verify the entity's country code (`AT`–`SK` + `GB`), VAT registration status, legal form (`company`, `sole_trader`, `partnership`, `personal`), and tax identifiers (`VAT`, company registration, personal TIN) against the official register or the VAT number service before filing or exporting.
 
 ## 2. Choose mode and confirm payment consent
 
@@ -25,11 +25,11 @@ At the start of a new engagement, confirm in plain language and record in `finan
 1. **Bookkeeping mode:** `drafts` (prepare records for human review) or `full` (carry out agreed bookkeeping steps). Never assume a mode before the person answers.
 2. **Payment consent:** Full mode never authorizes moving money. Every payment or batch requires explicit consent with payee, amount, currency, funding account, purpose, and fees via a choice/approval card.
 3. **Deterministic math, declarative verification & cross-model adversarial review:**
-   - Run tax, VAT, payroll, and FX math through the 28-country tax engine (`/api/v1/finance/entities/:id/tax-calculate` or `/api/v1/finance/tax-engine/calculate`) rather than mental arithmetic.
-   - Use safe structured CSV/JSON import/export (`POST /api/v1/finance/entities/:entityId/import-data`, `POST /api/v1/finance/entities/:entityId/export-data` — treat unvalidated country-dialect exports as **accountant working papers**, never as authority-validated filings) and zero-Docker declarative input→output verification scripts (`POST /api/v1/finance/entities/:entityId/verify-script`, e.g. `assert count(output.rows) == count(input.rows)`, `assert sum(output.rows.netAmount) ~= sum(input.rows.netAmount) tol 0.01`, `assert vat.netVatPayable ~= 37900 tol 0.01`) to verify transformations automatically without arbitrary code execution.
-   - Spawn an adversarial reviewer (`role="reviewer"`) or call `POST /api/v1/finance/entities/:entityId/adversarial-review` — Nessie runs deterministic checks (duplicates, entertainment VAT, statutory rates, and ID checks), selects a peer-weight reviewer model from a different model family when configured, and returns `PENDING_INDEPENDENT_REVIEW` or `NEEDS_CORRECTION` until an independent peer-weight reviewer model actually runs.
+   - Run tax, VAT, payroll, and FX math in spreadsheet formulas from the researched rates rather than mental arithmetic.
+   - Prove every transformation in the sheet: formulas that compare the row count and the net, tax and gross totals of the input with those of the output. Treat country-dialect files you prepare as **accountant working papers**, never as authority-validated filings.
+   - Spawn an adversarial reviewer (`role="reviewer"`): Nessie selects a peer-weight model from a different model family when configured. Until that review has run, call the result unverified.
 4. **Compliance calendar & same-day national register monitoring:**
-   - Open `/finance/live/compliance` (`GET /api/v1/finance/compliance/dashboard`) to seed each entity's annual statutory filing deadlines (`POST /api/v1/finance/entities/:entityId/obligations/seed`), track day countdowns ("24 days left to submit"), adjust dates/reminders manually or via agent (`PATCH /api/v1/finance/compliance/obligations/:obligationId`), and monitor official national registers (`POST /api/v1/finance/registers/monitors`, `POST /api/v1/finance/registers/monitors/:monitorId/check` — `cz_ares`, `gb_companies_house`, `fr_annuaire_entreprises`, `fi_prh_ytj` auto-API + 24 EU portal monitors) so register changes reflect on the same day.
+   - The person works on `/finance/live/compliance`; you hold no tool that reads or changes it. There they generate each entity's filing deadlines, adjust dates and reminders, and watch national registers (`cz_ares`, `gb_companies_house`, `fr_annuaire_entreprises` and `fi_prh_ytj` are checked automatically; a person records the others from the portal). Work out what should change and why, with the source, and tell them what to enter.
 
 ## 3. Route to the right skill on demand
 

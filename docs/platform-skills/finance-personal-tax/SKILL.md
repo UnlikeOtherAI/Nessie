@@ -33,4 +33,4 @@ Open the matching `finance-accounting-{cc}` skill:
 
 ## 4. Verification before delivery
 
-Run figures through the country tax engine (`/api/v1/finance/tax-engine/calculate` or `/api/v1/finance/entities/:id/tax-calculate`), separate statutory estimates from binding filings, and obtain an independent arithmetic review before presenting take-home pay or tax liabilities.
+Calculate figures in spreadsheet formulas from the researched rates, separate statutory estimates from binding filings, and obtain an independent arithmetic review before presenting take-home pay or tax liabilities.

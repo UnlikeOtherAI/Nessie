@@ -77,7 +77,7 @@ private fun MonitorForm(desk: ComplianceScope, countries: List<JSONObject>, vali
     val country = countries.firstOrNull { it.text("countryCode") == code }
     val automatic = country?.rows("registers")?.any { it.optBoolean("supportsAutoApi") } == true
     val effective = if (!automatic && (mode.isEmpty() || mode == "auto_api")) "manual_portal" else mode
-    val modes = (if (automatic) listOf("", "auto_api") else emptyList()) + listOf("manual_portal", "agent_check")
+    val modes = (if (automatic) listOf("", "auto_api") else emptyList()) + listOf("manual_portal")
     val label = session.compliance("fields.monitorMode")
     NessieSection(title = session.compliance("registers.addTitle")) {
         ComplianceEntityPicker(desk, entity) { entity = it }

@@ -46,7 +46,7 @@
       "When the filing has been made, choose <strong>Mark submitted</strong>."
     ],
     "after": [
-      "An adjusted deadline shows both its new date and the statutory one. <strong>Mark submitted</strong> only records it in Nessie, stops its reminders and cannot be undone on this page. To keep the filing itself as evidence, link it from a ticket on the month end page: see <ledger>General ledger, reports and month end</ledger>."
+      "An adjusted deadline shows both its new date and the statutory one. <strong>Mark submitted</strong> only records it in Nessie and stops its reminders. If you chose it by mistake, <strong>Mark not submitted</strong> opens the deadline again with its reminders. To keep the filing itself as evidence, link it from a ticket on the month end page: see <ledger>General ledger, reports and month end</ledger>."
     ]
   },
   "reminders": {

@@ -11,7 +11,7 @@ Use this workflow when preparing corporate income tax (CIT), local business taxe
 
 Before applying any rate or rule:
 1. Confirm the **entity**, its **country of tax residence**, **legal form**, **accounting period** (start and end dates — several 2026/2027 rate changes key off either period start or period end), **VAT registration status**, and **functional currency**.
-2. Validate statutory identifiers (`VAT ID`, company registration number, tax ID) using the entity's country handler before preparing filings or exports.
+2. Validate statutory identifiers (`VAT ID`, company registration number, tax ID) against the official register or the VAT number service before preparing filings or exports.
 3. Load the matching country bundle `finance-accounting-{cc}` and open its `commercial-tax.md` reference (plus `SKILL.md` for VAT/month-end). Never extrapolate one EU state's rules to another.
 
 ## 2. Core commercial tax checks (every period)
@@ -21,7 +21,7 @@ Before applying any rate or rule:
 - **Corporate income tax & local trade taxes:** Distinguish headline CIT from SME bands, revenue cliffs (`SK`, `ES`, `HR`), marginal relief (`GB`), distributed-profit regimes (`EE`, `LV`), full imputation (`MT`), and mandatory local business taxes (`DE` Gewerbesteuer, `IT` IRAP, `HU` HIPA, `LU` ICC + NWT, `PT` Derrama, `FR` CFE/CVAE).
 - **Non-deductible add-backs & caps:** Flag client entertainment, fines/penalties, passenger-car VAT/CIT caps, thin-cap / ATAD 30% EBITDA interest limits, and loss carryforward caps before quoting taxable profit.
 - **Withholding taxes (WHT):** Check outbound dividend, interest, and royalty WHT alongside EU Parent-Subsidiary / Interest & Royalties Directive conditions, domestic participation exemptions, and non-cooperative jurisdiction defensive rules.
-- **Statutory accounting exports:** Generate the jurisdiction's native dialect through the injectable country handler (`POST /api/v1/finance/entities/:entityId/export-data` with `kind: "statutory_dialect"`, `format: "statutory"`; treat unvalidated outputs as working papers or structured drafts, not authority-validated filings) — e.g. `DE` DATEV EXTF CSV, `FR` 18-column pipe-delimited FEC, `SE` SIE4 `.se`, `CZ` EPO2 KH XML, `PL` JPK_V7M(3) XML, `PT`/`LU`/`NO`/`RO`/`BG`/`LT` SAF-T XML, `GB` MTD JSON.
+- **Statutory accounting exports:** Know the jurisdiction's native dialect, e.g. `DE` DATEV EXTF CSV, `FR` 18-column pipe-delimited FEC, `SE` SIE4 `.se`, `CZ` EPO2 KH XML, `PL` JPK_V7M(3) XML, `PT`/`LU`/`NO`/`RO`/`BG`/`LT` SAF-T XML, `GB` MTD JSON. Files you prepare are working papers for the accountant, not authority-validated filings.
 
 ## 3. Country skill router (`commercial-tax.md`)
 
@@ -34,6 +34,6 @@ Open the matching country skill for exact 2026/2027 rates, thresholds, deadlines
 
 ## 4. Verification, compliance calendar & cross-model review
 
-- **Compliance calendar & national registers:** Track every entity's statutory exports, day countdowns, adjusted due dates, and same-day national register changes (`gb_companies_house`, `cz_ares`, `fr_annuaire_entreprises`, `fi_prh_ytj`, and 24 EU portals) on `/finance/live/compliance` (reference: `docs/finance-research/country-exports-and-registers.md`).
-- **Declarative transformation checks:** Run safe, zero-Docker input→output assertion scripts (`POST /api/v1/finance/entities/:entityId/verify-script`) to verify row counts, net/VAT/gross totals, and statutory outputs automatically.
-- **Adversarial peer-weight review:** Reconcile totals through the country tax engine, never describe a draft as filed, and obtain an independent cross-model adversarial review (`role="reviewer"` or `POST /api/v1/finance/entities/:entityId/adversarial-review`) before finalizing any return pack.
+- **Compliance calendar & national registers:** The person tracks every entity's filing deadlines, adjusted due dates and register changes on `/finance/live/compliance`; you hold no tool that reads or changes it (reference: `docs/finance-research/country-exports-and-registers.md`).
+- **Transformation checks:** Compare row counts and net, VAT and gross totals of input and output with spreadsheet formulas.
+- **Adversarial peer-weight review:** Never describe a draft as filed, and obtain an independent cross-model adversarial review (`role="reviewer"`) before finalizing any return pack.

@@ -39,8 +39,7 @@
     "summary": "Soldes de trésorerie, sommes encore dues par les clients et accès à chaque tâche de Finances.",
     "balances": "Soldes des comptes de trésorerie. « {{reports}} » ouvre les flux d’une période et l’export.",
     "records": "Les lignes ouvrent « {{issuer}} », « {{invoices}} », « {{credits}} » et « {{settlements}} ».",
-    "outstanding": "Ce que les clients doivent sur les factures émises après encaissements et avoirs affectés, par devise.",
-    "more": "Les pages du livre de trésorerie, « {{drafts}} », « {{clients}} » et une démonstration avec des exemples."
+    "outstanding": "Ce que les clients doivent sur les factures émises après encaissements et avoirs affectés, par devise."
   },
   "accounts": {
     "summary": "Les comptes bancaires et de caisse de l’équipe et leurs soldes.",

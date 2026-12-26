@@ -339,7 +339,7 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
             discountPercent: line.discountPercent.value, tax: line.tax.value,
           })),
         })
-        const today = '2026-12-20'
+        const today = new Date().toISOString().slice(0, 10)
         const dueDays = appearance?.defaultDueDays ?? 14
         const dueDate = new Date(Date.parse(today + 'T00:00:00Z') + dueDays * 86_400_000).toISOString().slice(0, 10)
         const supplyContext =

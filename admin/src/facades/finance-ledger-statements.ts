@@ -6,6 +6,7 @@ import { useApiClient } from '../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from './finance-page-read'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../lib/uploads'
+import { financeBookPath } from './finance-entities/book-scope'
 
 const base = '/api/v1/finance/general-ledger/reports'
 const suffix = ({ from, until, bookId, throughSequence }: FinanceLedgerStatementQuery) =>
@@ -49,12 +50,12 @@ export function useLedgerActivity(accountId: string, selection: FinanceLedgerAct
 }
 
 export async function downloadLedgerStatement(report: FinanceLedgerStatement, format: 'csv' | 'json',
-  token: string | null, canUse: () => boolean) {
+  token: string | null, canUse: () => boolean, entityId: string | null) {
   const context = readTeamContentContext()
   await runInAdmittedTeamContent(context, async () => {
     if (!canUse()) throw new Error('Finance statement unavailable')
-    const bytes = Uint8Array.from(await readExportBytes(base + '/exports/' + format + '?' + suffix(report).toString(),
-      token, 32 * 1024 * 1024, context))
+    const bytes = Uint8Array.from(await readExportBytes(
+      financeBookPath(base + '/exports/' + format + '?' + suffix(report).toString(), entityId), token, 32 * 1024 * 1024, context))
     if (!canUse()) throw new Error('Finance statement unavailable')
     const name = 'accounting-statements-' + report.from + '--' + report.until
       + '-seq-' + report.throughSequence + '.' + format

@@ -14,8 +14,10 @@ import works.nessie.ui.*
 internal const val FINANCE_API = "/api/v1/finance"
 internal fun PageSession.finance(key: String, vararg args: Pair<String, Any?>) = copy.text("Finance", key, *args)
 
-internal suspend fun PageSession.financeRead(path: String, body: JSONObject? = null): JSONObject {
-    val data = page("$FINANCE_API/$path", body).getJSONObject("data")
+internal suspend fun PageSession.financeRead(
+    path: String, body: JSONObject? = null, anyBusiness: Boolean = false,
+): JSONObject {
+    val data = page("$FINANCE_API/" + if (anyBusiness) path else booked(path), body).getJSONObject("data")
     require(data.text("organizationId") == route.organization && data.text("teamId") == route.team)
     return data
 }
@@ -196,60 +198,62 @@ private fun AdmittedFinancePage(session: PageSession) {
         }
 
         val currentAdmitted = admitted
-        when {
-            failed -> FinanceScreen(session, session.finance("title"), actions) {
-                NessieErrorState(session.finance(if (denied) "financeNativeSummary.state.denied" else "terms.loadError"),
-                    onRetry = { FinanceAdmissionLease.clear(); actions.refresh() })
+        FinanceBookScope(session, currentAdmitted?.terms?.optBoolean("accepted") == true) {
+            when {
+                failed -> FinanceScreen(session, session.finance("title"), actions) {
+                    NessieErrorState(session.finance(if (denied) "financeNativeSummary.state.denied" else "terms.loadError"),
+                        onRetry = { FinanceAdmissionLease.clear(); actions.refresh() })
+                }
+                currentAdmitted == null -> NessieSpinner(label = session.finance("cash.loading"))
+                !currentAdmitted.terms.getBoolean("accepted") -> FinanceTerms(session, currentAdmitted.terms.obj("document"), actions)
+                session.uri.path == "/finance/live/month-end" -> FinanceMonthEnd(session)
+                (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "ledger") ||
+                    session.uri.pathSegments.getOrNull(2) == "general-ledger" -> FinanceLedger(session)
+                session.uri.pathSegments.getOrNull(3) == "transactions" && session.uri.pathSegments.size == 5 ->
+                    CashMovement(session)
+                session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "labels" -> CashLabels(session)
+                session.uri.path == CASH_ROOT + "reports" -> FinanceReports(session)
+                // The web redirects the retired cash preferences address to the reporting settings.
+                session.uri.path == CASH_ROOT + "preferences" ||
+                    (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "reporting") ->
+                    CashReporting(session)
+                session.uri.path?.startsWith(CASH_ROOT + "receipts/") == true -> CashReceiptPage(session)
+                session.uri.pathSegments.getOrNull(3) in listOf("templates", "schedules") -> CashPlans(session)
+                session.uri.path?.startsWith(CASH_ROOT + "suppliers/") == true && session.uri.pathSegments.size == 5 -> Payables(session)
+                session.uri.pathSegments.getOrNull(3) == "reconciliation" -> FinanceBank(session)
+                session.uri.path == "/admin/finance" && (session.uri.getQueryParameter("section") ?: "banks") == "banks" -> BankConnections(session)
+                session.uri.pathSegments.getOrNull(2) == "clients" -> FinanceCustomers(session)
+                session.uri.pathSegments.getOrNull(2) == "drafts" || (session.uri.path == "/finance/live/invoices" &&
+                    session.uri.getQueryParameter("tab") == "drafts") -> FinanceDrafts(session, currentAdmitted.sessionId)
+                session.uri.pathSegments.getOrNull(3) == "preparations" ||
+                    (session.uri.path == "/finance/live/invoices" && session.uri.getQueryParameter("tab") == "prepared") -> FinancePreparations(session, currentAdmitted.sessionId)
+                session.uri.pathSegments.getOrNull(2) in setOf("invoices", "credits") -> FinanceDocuments(session, currentAdmitted.sessionId)
+                session.uri.pathSegments.getOrNull(2) == "settlements" -> FinanceSettlements(session, currentAdmitted.sessionId)
+                session.uri.path == "/finance/live/compliance" -> FinanceCompliance(session)
+                session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "entities" -> FinanceBusinesses(session)
+                session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "access" -> FinanceAccess(session)
+                session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") in setOf("employers", "payroll") -> FinancePayrollSetup(session)
+                session.uri.path == "/finance/live/issuer" ||
+                    (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "issuer") -> FinanceIssuer(session, currentAdmitted.sessionId)
+                session.uri.pathSegments.getOrNull(2) == "payroll" && session.uri.pathSegments.getOrNull(3) != "time" -> StaffPayroll(session)
+                session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
+                session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
+                    CashEditor(session)
+                session.uri.path?.startsWith(CASH_ROOT) == true &&
+                    session.uri.getQueryParameter("tab") != "review" -> FinanceCashList(session)
+                session.uri.path == "/finance" && LocalPagePalette.current["besideList"] != "true" ->
+                    FinanceMenu(session, currentAdmitted.superAdmin)
+                session.uri.path in listOf("/finance", "/finance/live") -> FinanceHome(session, currentAdmitted.sessionId)
+                session.uri.path == "/finance/live/payroll/time" ||
+                    (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "time") ->
+                    FinanceTime(session)
+                session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "details" ->
+                    FinancePayrollDetails(session)
+                session.uri.path?.startsWith("$EMPLOYEE/payslips/") == true ||
+                    (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "payslips") ->
+                    FinancePayslips(session)
+                else -> FinanceReceipts(session, currentAdmitted.sessionId)
             }
-            currentAdmitted == null -> NessieSpinner(label = session.finance("cash.loading"))
-            !currentAdmitted.terms.getBoolean("accepted") -> FinanceTerms(session, currentAdmitted.terms.obj("document"), actions)
-            session.uri.path == "/finance/live/month-end" -> FinanceMonthEnd(session)
-            (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "ledger") ||
-                session.uri.pathSegments.getOrNull(2) == "general-ledger" -> FinanceLedger(session)
-            session.uri.pathSegments.getOrNull(3) == "transactions" && session.uri.pathSegments.size == 5 ->
-                CashMovement(session)
-            session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "labels" -> CashLabels(session)
-            session.uri.path == CASH_ROOT + "reports" -> FinanceReports(session)
-            // The web redirects the retired cash preferences address to the reporting settings.
-            session.uri.path == CASH_ROOT + "preferences" ||
-                (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "reporting") ->
-                CashReporting(session)
-            session.uri.path?.startsWith(CASH_ROOT + "receipts/") == true -> CashReceiptPage(session)
-            session.uri.pathSegments.getOrNull(3) in listOf("templates", "schedules") -> CashPlans(session)
-            session.uri.path?.startsWith(CASH_ROOT + "suppliers/") == true && session.uri.pathSegments.size == 5 -> Payables(session)
-            session.uri.pathSegments.getOrNull(3) == "reconciliation" -> FinanceBank(session)
-            session.uri.path == "/admin/finance" && (session.uri.getQueryParameter("section") ?: "banks") == "banks" -> BankConnections(session)
-            session.uri.pathSegments.getOrNull(2) == "clients" -> FinanceCustomers(session)
-            session.uri.pathSegments.getOrNull(2) == "drafts" || (session.uri.path == "/finance/live/invoices" &&
-                session.uri.getQueryParameter("tab") == "drafts") -> FinanceDrafts(session, currentAdmitted.sessionId)
-            session.uri.pathSegments.getOrNull(3) == "preparations" ||
-                (session.uri.path == "/finance/live/invoices" && session.uri.getQueryParameter("tab") == "prepared") -> FinancePreparations(session, currentAdmitted.sessionId)
-            session.uri.pathSegments.getOrNull(2) in setOf("invoices", "credits") -> FinanceDocuments(session, currentAdmitted.sessionId)
-            session.uri.pathSegments.getOrNull(2) == "settlements" -> FinanceSettlements(session, currentAdmitted.sessionId)
-            session.uri.path == "/finance/live/compliance" -> FinanceCompliance(session)
-            session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "entities" -> FinanceBusinesses(session)
-            session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "access" -> FinanceAccess(session)
-            session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") in setOf("employers", "payroll") -> FinancePayrollSetup(session)
-            session.uri.path == "/finance/live/issuer" ||
-                (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "issuer") -> FinanceIssuer(session, currentAdmitted.sessionId)
-            session.uri.pathSegments.getOrNull(2) == "payroll" && session.uri.pathSegments.getOrNull(3) != "time" -> StaffPayroll(session)
-            session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
-            session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
-                CashEditor(session)
-            session.uri.path?.startsWith(CASH_ROOT) == true &&
-                session.uri.getQueryParameter("tab") != "review" -> FinanceCashList(session)
-            session.uri.path == "/finance" && LocalPagePalette.current["besideList"] != "true" ->
-                FinanceMenu(session, currentAdmitted.superAdmin)
-            session.uri.path in listOf("/finance", "/finance/live") -> FinanceHome(session, currentAdmitted.sessionId)
-            session.uri.path == "/finance/live/payroll/time" ||
-                (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "time") ->
-                FinanceTime(session)
-            session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "details" ->
-                FinancePayrollDetails(session)
-            session.uri.path?.startsWith("$EMPLOYEE/payslips/") == true ||
-                (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "payslips") ->
-                FinancePayslips(session)
-            else -> FinanceReceipts(session, currentAdmitted.sessionId)
         }
     }
 }
@@ -274,7 +278,10 @@ internal fun FinanceScreen(
             NessieErrorState(session.finance(it), layout = NessieStateLayout.Inline)
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        if (files.confirm == null) content()
+        if (files.confirm == null) {
+            FinanceBusinessRow(session)
+            content()
+        }
     }
 }
 

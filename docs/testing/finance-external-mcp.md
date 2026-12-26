@@ -83,7 +83,7 @@ For a proposal the connection owns, `proposal_get` returns its reviewed message 
 
 A proposal link opens the record in the selected team. The signed reviewer sees the saved inputs and decides with current permission. Read the proposal again after a lost response. For an accepted decision, its receipt identifies the account, journal, bill, statement, receipt or document operation to open. A stale review needs a fresh proposal.
 
-`change_get` recovers the caller’s keyed cash or supplier operation. A successor can use `cash_operation_get` with the separate team recovery grant and current access to the underlying record. A frozen export containing receivables also requires current access to those sources. Tests withdraw a grant between the audit write and result delivery and check that the result is withheld.
+`operation_get` recovers the caller’s keyed cash or supplier operation. A successor can use `operation_get` (`mode` cash_operation) with the separate team recovery grant and current access to the underlying record. A frozen export containing receivables also requires current access to those sources. Tests withdraw a grant between the audit write and result delivery and check that the result is withheld.
 
 ## Protocol evidence
 

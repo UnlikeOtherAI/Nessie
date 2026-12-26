@@ -141,7 +141,7 @@ private fun ReceiptOriginal(session: PageSession, row: JSONObject, valid: () -> 
             NessieListRow(session.cashText("openOriginal"), subtitle = name, accessory = NessieRowAccessory.Chevron,
                 onClick = { if (valid()) showing = true })
         }
-        if (showing) ScopedAttachmentPreview(session, name, "$FINANCE_API/$path", kind, { showing = false })
+        if (showing) ScopedAttachmentPreview(session, name, session.booked("$FINANCE_API/$path"), kind, { showing = false })
     }
     FinanceDownload(session, session.cashText("download"), name, path, valid)
 }

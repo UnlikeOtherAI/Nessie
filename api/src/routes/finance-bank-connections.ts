@@ -12,6 +12,7 @@ import { saltEdgeSettings } from '../services/finance-bank/saltedge-client.js'
 import { createSaltEdgeProvider } from '../services/finance-bank/saltedge.js'
 import type { BankServices } from '../services/finance-bank/service.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import { readFinanceEntityQuery } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 const path = '/api/v1/finance/bank-connections'
@@ -31,12 +32,13 @@ export function registerFinanceBankConnections(app: FastifyInstance, deps: Route
   const run = createFinanceNativeRouteBoundary(deps)
   const services = { prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing, providers }
   app.get(path, (request, reply) => run(request, reply, false, async actor => {
-    if (!parse(empty, request.query, reply)) return
+    const { entityRef, query } = readFinanceEntityQuery(request)
+    if (!parse(empty, query, reply)) return
     const view = await bankAccess(deps.prisma, actor, 'view')
-    try { return await readBankSettings(services, actor, view) } finally { await view.recheckDelivery(deps.prisma) }
+    try { return await readBankSettings(services, actor, view, { entityId: entityRef }) } finally { await view.recheckDelivery(deps.prisma) }
   }))
   app.get(path + '/directory', (request, reply) => run(request, reply, false, async actor => {
-    const input = parse(FinanceBankDirectoryQuerySchema, request.query, reply)
+    const input = parse(FinanceBankDirectoryQuerySchema, readFinanceEntityQuery(request).query, reply)
     if (!input) return
     const view = await bankAccess(deps.prisma, actor, 'view')
     const link = await bankAccess(deps.prisma, actor, 'link')
@@ -49,7 +51,8 @@ export function registerFinanceBankConnections(app: FastifyInstance, deps: Route
   }))
   app.post(path, (request, reply) => run(request, reply, true, async actor => {
     const input = parse(FinanceBankStartSchema, request.body, reply)
-    if (!input || !parse(empty, request.query, reply)) return
+    const { entityRef, query } = readFinanceEntityQuery(request)
+    if (!input || !parse(empty, query, reply)) return
     const view = await bankAccess(deps.prisma, actor, 'view')
     const link = await bankAccess(deps.prisma, actor, 'link')
     try {
@@ -57,7 +60,8 @@ export function registerFinanceBankConnections(app: FastifyInstance, deps: Route
       const address = deps.teamHostBaseDomain && external ? await resolveTeamAppUrl(deps, external) : null
       const url = address ?? resolveAdminOrigin(deps.config)
       if (!url) throw new Error('Bank return address unavailable')
-      const result = await startBankConnection(services, [view, link], input.id, url, input.bankId)
+      const result = await startBankConnection(services, [view, link], input.id, url, input.bankId,
+        { entityId: entityRef })
       return FinanceBankStartedSchema.parse(result)
     } finally { await view.recheckDelivery(deps.prisma); await link.recheckDelivery(deps.prisma) }
   }))
@@ -65,7 +69,8 @@ export function registerFinanceBankConnections(app: FastifyInstance, deps: Route
     ['disconnect', disconnectBank]] as const) {
     app.post(path + '/:id/' + action, (request, reply) => run(request, reply, 'empty', async actor => {
       const params = parse(FinanceBankIdSchema, request.params, reply)
-      if (!params || !parse(empty, request.query, reply) || !parse(empty, request.body, reply)) return
+      if (!params || !parse(empty, readFinanceEntityQuery(request).query, reply)
+        || !parse(empty, request.body, reply)) return
       const view = await bankAccess(deps.prisma, actor, 'view')
       const write = await bankAccess(deps.prisma, actor, action === 'disconnect' ? 'revoke' : 'link')
       try { return FinanceBankActionResultSchema.parse(await execute(services, [view, write], params.id)) }

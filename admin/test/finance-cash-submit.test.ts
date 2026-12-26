@@ -68,7 +68,7 @@ test('a lost confirmation is retried with the same key so the schedule posts onc
     return { key: body.key, resultId: '28b2d9cd-8cbe-415d-96ad-d375cddbbf94' }
   } } as unknown as ApiClient
   await assert.rejects(submitCash(api, confirm, () => true), TypeError)
-  assert.deepEqual(uncertainCashOperations(), [keys[0]])
+  assert.deepEqual(uncertainCashOperations(), [{ key: keys[0], entityId: null }])
   await submitCash(api, confirm, () => true)
   assert.equal(keys[1], keys[0])
   assert.deepEqual(uncertainCashOperations(), [])

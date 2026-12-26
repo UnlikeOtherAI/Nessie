@@ -438,7 +438,7 @@ internal val issuerLaws = listOf(
         "following month. Cash/card invoices require ZDavPR fiscal confirmation"
   )),
   IssuerLaw(listOf(
-    "SK", "eInvoicingPdfAllowed", "23",
+    "SK", "eInvoicingPdfAllowed 2027-01-01", "23",
     "19%, 5%",
     "SK2022749619",
     "IČO (27082440)",
@@ -451,4 +451,9 @@ internal val issuerLaws = listOf(
     "Zákon č. 222/2004 Z. z. § 73: within 15 days of supply; intra-EU by 15th of " +
         "following month"
   ))
+)
+
+internal val issuerRuleDates = mapOf(
+  "v1" to "2026-01-01 2026-12-31",
+  "v2" to "2026-01-01 2027-12-31"
 )

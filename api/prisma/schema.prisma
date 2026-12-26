@@ -20319,7 +20319,7 @@ model FinanceComplianceObligation {
   @@map("finance_compliance_obligations")
 }
 
-/// National business/tax register monitor per entity (automatic open API, keyed API, or manual/agent portal watch).
+/// National business/tax register monitor per entity (automatic open API, keyed API, or a portal a person checks).
 model FinanceRegisterMonitor {
   id                String    @id @default(uuid()) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid

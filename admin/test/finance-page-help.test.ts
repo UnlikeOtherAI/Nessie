@@ -8,6 +8,7 @@ import { financeAssistantGuideText, financeGuideCall, readFinanceAssistantGuide 
   from '../src/facades/finance-help/assistant-reply'
 import { financeHelpContent, financeHelpGuide, financeHelpModel, type FinanceHelpText }
   from '../src/facades/finance-help/model'
+import { financePageHelp } from '../src/facades/finance-help/page-help'
 import { FINANCE_HELP_PAGES, financeHelpPage, type FinanceHelpPageId } from '../src/facades/finance-help/pages'
 import { FINANCE_PAGE_GUIDE_DESCRIPTION, financePageGuide }
   from '../src/components/features/finance/help/useFinancePageGuide'
@@ -140,6 +141,14 @@ test('every help page is complete in every language and quotes real control name
   }
 })
 
+test('the guide link opens a page the website lists, not an address it only redirects', () => {
+  const pages = readFileSync(new URL('../../web/src/pages/docs-pages.ts', import.meta.url), 'utf8')
+  const { guide } = financePageHelp('home', text('en-GB'))
+  assert.ok(guide)
+  assert.match(pages, new RegExp(`docsGuide\\('${new URL(guide).pathname}'`))
+  assert.equal(new URL(guide).hash, '')
+})
+
 test('the help names the control a person sees for the common tasks', () => {
   const t = text('en-GB')
   const guide = (page: FinanceHelpPageId) => JSON.stringify(financeHelpGuide(page, page, t))
@@ -157,6 +166,8 @@ test('the help names the control a person sees for the common tasks', () => {
   assert.match(guide('receipt'), /cannot read the image.{0,100}Choose a category.{0,100}Save category/)
   assert.match(guide('receipt'), /Change category.{0,150}Save category.{0,150}Edit categories and tags/)
   assert.match(guide('receipt'), /Suggest again.{0,260}Add categories/)
+  assert.match(guide('receipt'), /create one in “Finance settings”/)
+  assert.match(guide('reports'), /no saved exchange rate.{0,30}“Finance settings”/)
   assert.match(guide('settlements'), /Record received money/)
   assert.match(guide('settlement'), /Allocate to an invoice/)
   assert.match(guide('home'), /Bank reconciliation.{0,20}Import statement/)

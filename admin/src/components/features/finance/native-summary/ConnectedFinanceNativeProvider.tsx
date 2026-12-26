@@ -1,7 +1,9 @@
 import { settlementSelectors } from '../native-settlements/SettlementSelectors'
 import { useMemo, type ReactNode } from 'react'
+import { ApiClientProvider as CoreApiClientProvider } from '@nessie/client-core'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { ActiveFinanceEntityProvider, useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
+import { financeBookClient, FinanceBookScopeContext } from '../../../../facades/finance-entities/book-scope'
 import { createConnectedFinanceNativeActionGateway } from '../../../../facades/finance-native-actions/gateway'
 import { createFinanceNativeDocumentsHttpReader } from '../../../../facades/finance-native-summary/document-reader'
 import { createArtifact, downloadArtifact } from '../../../../facades/finance-native-preparations/api'
@@ -73,9 +75,22 @@ function ConnectedFinanceNativeInner({ children }: { children: ReactNode }) {
   </FinanceNativeIntegrationProvider>
 }
 
+/** Everything below reads and writes the books of the selected business, and of no other. */
+function FinanceBookProvider({ children }: { children: ReactNode }) {
+  const api = useApiClient()
+  const { bookEntityId, bookIsDefault, bookReady } = useActiveFinanceEntity()
+  const client = useMemo(() => financeBookClient(api, bookEntityId, bookIsDefault), [api, bookEntityId, bookIsDefault])
+  const scope = useMemo(() => ({ entityId: bookEntityId, ready: bookReady }), [bookEntityId, bookReady])
+  return <FinanceBookScopeContext.Provider value={scope}>
+    <CoreApiClientProvider client={client}>{children}</CoreApiClientProvider>
+  </FinanceBookScopeContext.Provider>
+}
+
 /** Shared production composition for Finance and its Clients entry points. Constructors perform no I/O. */
 export const ConnectedFinanceNativeProvider = ({ children }: { children: ReactNode }) => (
   <ActiveFinanceEntityProvider>
-    <ConnectedFinanceNativeInner>{children}</ConnectedFinanceNativeInner>
+    <FinanceBookProvider>
+      <ConnectedFinanceNativeInner>{children}</ConnectedFinanceNativeInner>
+    </FinanceBookProvider>
   </ActiveFinanceEntityProvider>
 )

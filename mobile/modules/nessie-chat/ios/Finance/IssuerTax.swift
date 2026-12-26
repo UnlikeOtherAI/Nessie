@@ -3,7 +3,7 @@ import SwiftUI
 
 struct IssuerLaw {
   let code: String
-  let mandate: String
+  private let permission: String
   let rate: String
   let reduced: String
   let example: String
@@ -13,9 +13,16 @@ struct IssuerLaw {
   let basis: String
   let deadline: String
 
+  /// "eInvoicingPdfAllowed 2027-01-01" becomes a mandate on that day.
+  var mandate: String {
+    let terms = permission.split(separator: " ").map(String.init)
+    let ended = terms.count > 1 && terms[1] <= DateFormatter.financeDay.string(from: Date())
+    return ended ? "eInvoicingMandate" : terms[0]
+  }
+
   init(_ fields: [String]) {
     code = fields[0]
-    mandate = fields[1]
+    permission = fields[1]
     rate = fields[2]
     reduced = fields[3]
     example = fields[4]

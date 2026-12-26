@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { cashExportCsv } from '../../services/finance-cash-reports/csv.js'
 import { cashExportDocument, freezeCashReport, readCashOverview, readCashReport,
   readFrozenCashReport } from '../../services/finance-cash-reports/service.js'
+import { financeBookScope } from '../../services/finance-entities/scope.js'
 import type { FinanceNativeRequirement } from '../../services/finance-native-access.js'
 import { readFinanceReceivablesWindow } from '../../services/finance-native-read/schedule-window.js'
 import { readCashReportPayables } from '../../services/finance-payables/service.js'
@@ -75,8 +76,8 @@ export const financeReportTools = (): McpToolDefinition[] => [
       const mode = ReportReadModeSchema.parse(input.mode ?? 'report')
       if (mode === 'download') {
         const format = z.enum(['csv', 'json']).parse(input.format)
-        const snapshot = await guardFinance(session, view, () => readFrozenCashReport(session.context.prisma,
-          session.scope, session.actor, z.string().uuid().parse(input.exportId), session.beforeRelease))
+        const snapshot = await guardFinance(session, view, async () => readFrozenCashReport(session.context.prisma,
+          await financeBookScope(session.context.prisma, session.scope), session.actor, z.string().uuid().parse(input.exportId), session.beforeRelease))
         if (snapshot.receivables) admitAtRelease(session, receivables)
         return {
           filename: `cash-report-${snapshot.period.since}--${snapshot.period.until}.${format}`,
@@ -93,11 +94,12 @@ export const financeReportTools = (): McpToolDefinition[] => [
             filter: FinanceNativeTransportFilterSchema.nullable().parse(input.filter ?? null),
           }, start))
       }
-      return guardFinance<unknown>(session, view, () => {
+      return guardFinance<unknown>(session, view, async () => {
         const { prisma } = session.context
-        if (!input.report) return readCashOverview(prisma, session.scope)
+        const book = await financeBookScope(prisma, session.scope)
+        if (!input.report) return readCashOverview(prisma, book)
         const { page, flow, sourceCurrency, ...period } = FinanceCashReportQuerySchema.parse(input.report)
-        return readCashReport(prisma, session.actor, session.scope, period, { page, flow, sourceCurrency })
+        return readCashReport(prisma, session.actor, book, period, { page, flow, sourceCurrency })
       })
     },
   }),

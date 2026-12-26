@@ -12,6 +12,7 @@ import { Input } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 function recordPath(target: FinanceCashRecoveryReference['target']) {
   const { id } = target
@@ -51,6 +52,7 @@ export function CashOperationLookup() {
   return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
     <ScreenHeader title={t('cash.operationLookup')} onBack={() => { void open('/finance/live/month-end') }} />
     <PageBody>
+      <FinanceBusinessLine />
       {capability.isLoading ? <p role="status">{t('cash.loading')}</p>
         : !available ? <p role="status">{t('cash.operationUnavailable')}</p> : <>
           <form className="grid max-w-md gap-3" onSubmit={event => {

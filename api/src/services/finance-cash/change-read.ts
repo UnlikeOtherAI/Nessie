@@ -31,7 +31,7 @@ export const readFinanceCashChange = (db: PrismaClient, actor: AuthorizedActionC
       select: { id: true, savedAt: true } })
     if (!frozen) return { key, committed: false as const }
     try {
-      await readFrozenCashReport(db, { organizationId, teamId }, actor, frozen.id, beforeRelease)
+      await readFrozenCashReport(db, { organizationId, teamId, entityKey: resolved.entityKey }, actor, frozen.id, beforeRelease)
     } catch (error) {
       if (error instanceof FinanceCashError && error.code === 'not_found')
         return { key, committed: false as const }

@@ -33,6 +33,7 @@ import { CashListPeriod } from './CashListPeriod'
 import { CashMovementDetail } from './CashMovementDetail'
 import { CashReceiptDetail } from './CashReceiptDetail'
 import { CashReportsWorkspace } from './CashReportsWorkspace'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -121,6 +122,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     footer={data ? <FinancePagedFooter page={page} pageSize={FINANCE_CASH_PAGE_SIZE} total={data.total}
       onPageChange={next => patchParams({ page: String(next) })} /> : undefined}
   >
+    <FinanceBusinessLine />
     {state?.cashSaved && <Notice role="status" tone="success">{t('cash.saved')}</Notice>}
     {filterReceipts ? receiptStatus !== 'all' && <p className="text-sm text-[color:var(--tx2)]">
       {t('cash.status')} · {t('cash.' + receiptStatus)}

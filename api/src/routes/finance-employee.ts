@@ -11,6 +11,7 @@ import { interactivePresence } from '../services/secret-reveal-verification.js'
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { receiptSuggestionDeps } from './finance-cash-receipt-category.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse, sendFinanceNativeTransportError } from './finance-native-boundary.js'
+import { financeBookScope, readFinanceEntityQuery } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 export const noFields = z.object({}).strict()
@@ -47,6 +48,10 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   const staff = createFinanceNativeRouteBoundary(deps)
   const me = '/api/v1/finance/me/receipts'
   const queue = '/api/v1/finance/expense-review'
+  // A list follows the business it is asked for; one receipt is found by its own id anywhere in the team.
+  const queueScope = async (tenant: { organizationId: string; teamId?: string | null }, entityRef?: string) =>
+    entityRef ? financeBookScope(deps.prisma, tenant, entityRef)
+      : { organizationId: tenant.organizationId, teamId: tenant.teamId! }
   const grants = [{ resourceType: 'finance_cash', action: 'view' }, { resourceType: 'finance_cash', action: 'edit' }] as const
   const upload = { bodyLimit: 14 * 1024 * 1024 + 1024 }
   app.get(me, (req, res) => own(req, res, async access => {
@@ -86,23 +91,25 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   }))
   app.get(queue, (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)
-    const query = parse(page, req.query, res)
-    if (query) return protect(grants, () => listEmployeeReceipts(deps.prisma,
-      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id,
+    const { entityRef, query: raw } = readFinanceEntityQuery(req)
+    const query = parse(page, raw, res)
+    if (query) return protect(grants, async () => listEmployeeReceipts(deps.prisma,
+      await queueScope(actor.tenant, query.id ? undefined : entityRef), undefined, query.page, query.id,
       req.headers[EMPLOYEE_RECEIPT_HISTORY_HEADER] === '1'))
   }))
   app.get(queue + '/count', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)
-    if (!parse(noFields, req.query, res)) return
-    const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
-    return protect(grants, async () => ({ ...scope, pending: await deps.prisma.financeEmployeeReceipt.count({
-      where: { book: scope, state: 'sent' },
-    }) }))
+    const { entityRef, query } = readFinanceEntityQuery(req)
+    if (!parse(noFields, query, res)) return
+    return protect(grants, async () => ({ organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
+      pending: await deps.prisma.financeEmployeeReceipt.count({
+        where: { book: await queueScope(actor.tenant, entityRef), state: 'sent' },
+      }) }))
   }))
   app.get(queue + '/:id/original', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)
     const ref = parse(params, req.params, res)
-    if (!ref || !parse(noFields, req.query, res)) return
+    if (!ref || !parse(noFields, readFinanceEntityQuery(req).query, res)) return
     const file = await protect(grants, () => employeeOriginal(deps.prisma, deps.fileService,
       { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, ref.id))
     return deliver(res, file)
@@ -110,7 +117,7 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   app.post(queue + '/:id', (req, res) => staff(req, res, true, async (actor, protect) => {
     interactivePresence(req, actor)
     const ref = parse(params, req.params, res)
-    if (!ref || !parse(noFields, req.query, res)) return
+    if (!ref || !parse(noFields, readFinanceEntityQuery(req).query, res)) return
     const input = parse(review, req.body, res)
     if (input) return protect(grants, () => reviewEmployeeReceipt(deps.prisma, actor, ref.id, input))
   }))

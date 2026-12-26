@@ -15,6 +15,7 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { FinanceInventoryScreen, FinancePagedFooter, parseFinancePage } from '../FinanceInventoryScreen'
 import { CashFacts } from './CashFacts'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function CashTemplates({ recordId }: { recordId?: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -54,6 +55,7 @@ export function CashTemplates({ recordId }: { recordId?: string }) {
     footer={!recordId && data ? <FinancePagedFooter hideWhenSingle page={page} pageSize={FINANCE_CASH_PAGE_SIZE}
       total={data.total} onPageChange={next => patchParams({ page: String(next) })} /> : undefined}
   >
+    <FinanceBusinessLine />
     {location.state?.cashSaved && <Notice role="status" tone="success">{t('cash.saved')}</Notice>}
     {!valid ? <p role="alert">{t('cash.recordMissing')}</p>
       : !data || query.isError ? <BankFeedback error={query.error} retry={query.refetch} />

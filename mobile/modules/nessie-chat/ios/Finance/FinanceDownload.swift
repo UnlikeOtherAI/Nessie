@@ -61,7 +61,7 @@ struct FinanceDownload: View {
         defer { if temporary?.id != file.id { file.remove() } }
         let resolved = try await artifact?.resolve(session)
         guard current(), !Task.isCancelled else { return }
-        try await session.api.download("/api/v1/finance/" + (resolved?.0 ?? path), to: file.url)
+        try await session.api.download("/api/v1/finance/" + (resolved?.0 ?? session.booked(path)), to: file.url)
         if let metadata = resolved?.1 { try await FinanceArtifact.verify(file.url, artifact: metadata) }
         guard current(), !Task.isCancelled else { return }
         temporary = file

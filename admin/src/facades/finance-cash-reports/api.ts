@@ -7,6 +7,7 @@ import type { ApiClient } from '@nessie/client-core'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 import { buildQueryString, withQueryParams } from '../../lib/url'
+import { financeBookPath } from '../finance-entities/book-scope'
 import { useScopedFinanceRead } from '../finance-shared/read'
 
 const base = '/api/v1/finance/cash/reports'
@@ -39,12 +40,13 @@ export const freezeCashReport = (api: ApiClient, period: FinanceReportPeriod, ca
 
 export async function downloadCashReport(
   id: string, format: 'csv' | 'json', period: FinanceReportPeriod, token: string | null, canUse: () => boolean,
+  entityId: string | null,
 ) {
   const context = readTeamContentContext()
   await runInAdmittedTeamContent(context, async () => {
     if (!canUse()) throw new Error('Report unavailable')
     const bytes = Uint8Array.from(await readExportBytes(
-      `${base}/exports/${encodeURIComponent(id)}/${format}`, token, 32 * 1024 * 1024, context,
+      financeBookPath(`${base}/exports/${encodeURIComponent(id)}/${format}`, entityId), token, 32 * 1024 * 1024, context,
     ))
     await saveDownloadBlob(new Blob([bytes], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
       `cash-report-${period.since}--${period.until}.${format}`, context)

@@ -14,7 +14,8 @@ import { makeMe } from '../e2e/live-entitlements/data'
 import { makeNativeActionsData, makeNativeActionReview, nativeFixtureReceipt, nativeActionId }
   from '../e2e/finance-native-actions/data'
 
-export const mountNativeAction = async (effects = true) => {
+export const mountNativeAction = async (effects = true,
+  prepareInvoice?: FinanceNativeActionGateway['prepareInvoice']) => {
   const me = makeMe('member'); me.user.superAdmin = true
   const data = makeNativeActionsData('GB', { organizationId: me.context.organizationId, teamId: me.context.teamId! })
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/finance/live/drafts' })
@@ -37,7 +38,8 @@ export const mountNativeAction = async (effects = true) => {
   const gateway: FinanceNativeActionGateway = {
     load: async () => { if (sourceDenied) throw new Error('source denied'); return structuredClone(data.invoice) },
     review: async input => {
-      review = makeNativeActionReview(data.invoice, input)
+      review = { ...makeNativeActionReview(data.invoice, input),
+        ...(prepareInvoice ? { preparationHash: 'a'.repeat(64) } : {}) }
       if (held) await held
       return structuredClone(review)
     },
@@ -47,6 +49,7 @@ export const mountNativeAction = async (effects = true) => {
       return { receipt, customerAvailability: 'not_asserted' }
     },
     issueInvoice: effects ? async command => { writes.push(command); throw new Error('No new effect is admitted') } : undefined,
+    prepareInvoice,
   }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   const root = createRoot(dom.window.document.getElementById('root')!)

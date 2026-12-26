@@ -4,7 +4,7 @@ import SwiftUI
 extension FinanceSession {
   func suggestReceipt(_ id: String, retry: Bool) async throws {
     guard active else { throw CancellationError() }
-    _ = try await api.get("/api/v1/finance/cash/receipts/" + id + "/category-suggestion", "POST",
+    _ = try await api.get(booked("/api/v1/finance/cash/receipts/" + id + "/category-suggestion"), "POST",
                           ["retry": retry, "allowImageProcessing": true])
   }
 }

@@ -47,7 +47,7 @@ export const financeTaskMap = group('where', [
   entry(own('map.pdf'), 'map.pdfWhere', { invoices: summaryKey('invoices'), pdf: documents('artifacts.pdf'),
     preparations: actions('preparation.inventory'), download: actions('preparation.downloadPdf'),
     email: delivery('open') }),
-  entry(own('map.settings'), 'map.settingsWhere', { preferences: fin('menu.preferences') }),
+  entry(own('map.settings'), 'map.settingsWhere', { preferences: fin('bankSettings.settings') }),
 ])
 
 export const homeHelp: Record<HomeHelpPage, FinanceHelpPageContent> = {

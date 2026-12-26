@@ -23,6 +23,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { FinanceReadState } from '../FinanceReadState'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function MonthlyAccountantPackage() {
   const { t, i18n } = useTranslation('finance')
@@ -57,6 +58,7 @@ export function MonthlyAccountantPackage() {
   return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
     <ScreenHeader title={t('cashReports.monthEnd')} onBack={() => { void open('/finance') }} />
     <PageBody><div className="grid gap-3">
+      <FinanceBusinessLine />
     <div className="flex flex-wrap items-end gap-3">
       <FormField label={t('cashReports.packageMonth')}>
         <FinanceInput type="month" value={month} onChange={e => {
@@ -106,6 +108,9 @@ export function MonthlyAccountantPackage() {
       key={month} selection={{ month }} canUse={access.canUse} />}
     {checklist.data?.canDownload && <p className="max-w-2xl text-sm text-[color:var(--tx2)]">
       {t('cashReports.accountantCoverage')}
+    </p>}
+    {checklist.data?.canDownload && period && !models.some(m => m.country) && <p role="status">
+      {t('cashReports.noCountryPackage')}
     </p>}
     {checklist.data?.canDownload && model && period && <ArchiveDownload primary
       {...monthlyPackageDownload(model, month, payroll)} label={t('cashReports.monthlyPackage')}

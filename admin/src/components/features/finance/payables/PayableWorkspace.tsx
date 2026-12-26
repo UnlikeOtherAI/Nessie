@@ -18,6 +18,7 @@ import { FinanceInventoryScreen, FinancePagedFooter, parseFinancePage } from '..
 import { FinanceReadState } from '../FinanceReadState'
 import { PayableForm } from './PayableForm'
 import { PayableProposalReview } from './PayableProposalReview'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function PayableWorkspace({ supplierId }: { supplierId: string }) {
   const [params] = useSearchParamPatch()
@@ -67,6 +68,7 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
     footer={!editor && data ? <FinancePagedFooter page={page} pageSize={FINANCE_PAYABLE_PAGE_SIZE}
       total={record?.adjustmentCount ?? data.count} onPageChange={selectPage} /> : undefined}
   >
+    <FinanceBusinessLine />
     {bill && !validBill.success ? <p role="alert">{t('cash.recordMissing')}</p>
       : query.isError || !data ? <FinanceReadState
         error={query.isError ? query.error : undefined}

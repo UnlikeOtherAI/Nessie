@@ -39,8 +39,7 @@
     "summary": "Saldos de tesorería, lo que los clientes aún deben y el acceso a todas las tareas de Finanzas.",
     "balances": "Saldos de las cuentas de tesorería. «{{reports}}» abre el flujo de caja de un periodo y la exportación.",
     "records": "Las filas abren «{{issuer}}», «{{invoices}}», «{{credits}}» y «{{settlements}}».",
-    "outstanding": "Lo que los clientes deben en facturas emitidas tras los cobros y abonos asignados, en cada moneda.",
-    "more": "Las páginas del libro de caja, «{{drafts}}», «{{clients}}» y una demostración con datos de ejemplo."
+    "outstanding": "Lo que los clientes deben en facturas emitidas tras los cobros y abonos asignados, en cada moneda."
   },
   "accounts": {
     "summary": "Las cuentas bancarias y de caja del equipo y sus saldos.",

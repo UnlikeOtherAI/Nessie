@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { listFinanceScheduleProposals } from '../services/finance-schedule-proposals.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import { listFinanceBookProposals, readFinanceEntityQuery } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 const target = z.object({ scheduleId: z.string().uuid().transform(value => value.toLowerCase()) }).strict()
@@ -13,7 +14,9 @@ export function registerFinanceScheduleProposalRoutes(app: FastifyInstance, deps
   app.get('/api/v1/finance/cash/schedules/:scheduleId/proposals', (request, reply) =>
     run(request, reply, false, async actor => {
       const params = parse(target, request.params, reply)
-      if (!params || !parse(empty, request.query, reply)) return undefined
-      return listFinanceScheduleProposals(deps.prisma, actor, params.scheduleId)
+      const { entityRef, query: raw } = readFinanceEntityQuery(request)
+      if (!params || !parse(empty, raw, reply)) return undefined
+      return listFinanceBookProposals(deps.prisma, actor.tenant, entityRef,
+        () => listFinanceScheduleProposals(deps.prisma, actor, params.scheduleId))
     }))
 }

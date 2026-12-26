@@ -160,7 +160,7 @@ test('setup rebase requires an exact authoritative rejection and retains the ori
 
 test('issuer presentation keeps dated controls and excludes unverified command material', () => {
   const form = { ...issuerForm(null), country: 'GB', legalForm: 'retained-unknown', vatEnd: 'dated' as const }
-  const display = issuerFormPresentation(form, { vatUntil: true }, false, false, key => key)
+  const display = issuerFormPresentation(form, { vatUntil: true }, false, false, key => key, day => day)
   assert.equal(display.identity.fields.find(field => field.id === 'legalForm')?.options.at(-1)?.id, 'retained-unknown')
   assert.equal(display.tax.flatMap(section => section.fields).find(field => field.id === 'vatUntil')?.error, 'invalidField')
   assert.equal(display.tax.flatMap(section => section.fields).find(field => field.id === 'ukMethod')?.disabled, true)
@@ -253,7 +253,7 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   assert.equal(ukBufferKey === issuerBufferKey(czEntity.id) && ukBufferKey !== null, false)
 
   // Locked country from bound FinanceEntity disables country/currency changes and restricts rules to that country
-  const lockedCz = issuerFormPresentation(czForm, {}, true, false, k => k, 'CZ')
+  const lockedCz = issuerFormPresentation(czForm, {}, true, false, k => k, day => day, 'CZ')
   const taxFields = lockedCz.tax.flatMap(section => section.fields)
   assert.equal(taxFields.find(f => f.id === 'country')?.disabled, true)
   assert.equal(taxFields.find(f => f.id === 'currency')?.disabled, true)
@@ -261,13 +261,19 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   const rulesOptions = taxFields.find(f => f.id === 'rules')?.options.map(o => o.id).filter(Boolean) ?? []
   assert.equal(rulesOptions.includes('v2:CZ'), true)
   assert.equal(rulesOptions.includes('v2:GB'), false)
+  // Each rule set shows the dates it covers.
+  const dated = issuerFormPresentation(czForm, {}, true, false,
+    (k, values) => k + '|' + (values?.from ?? '') + '|' + (values?.through ?? ''), day => day, 'CZ')
+    .tax.flatMap(section => section.fields).find(f => f.id === 'rules')?.options
+  assert.equal(dated?.find(o => o.id === 'v2:CZ')?.label, 'countryRules|2026-01-01|2027-12-31')
+  assert.equal(dated?.find(o => o.id === 'CZ')?.label, 'options.rules.CZ|2026-01-01|2026-12-31')
 
   // French issuer profile persists enterpriseSizeTier (large_or_eti / vat_group / sme_or_micro)
   // and renders selector for FR.
   const frForm = { ...issuerForm(null), country: 'FR', currency: 'EUR', rules: 'v2:FR', enterpriseSizeTier: 'sme_or_micro' }
   const frCmd = issuerSetup(issuerIds, null, frForm, key)
   assert.equal(frCmd.commercialProfile?.enterpriseSizeTier, 'sme_or_micro')
-  const frTax = issuerFormPresentation(frForm, {}, true, false, k => k, 'FR').tax.flatMap(s => s.fields)
+  const frTax = issuerFormPresentation(frForm, {}, true, false, k => k, day => day, 'FR').tax.flatMap(s => s.fields)
   assert.deepEqual(
     frTax.find(f => f.id === 'enterpriseSizeTier')?.options.map(o => o.id).filter(Boolean),
     ['large_or_eti', 'vat_group', 'sme_or_micro'],
@@ -275,7 +281,7 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   // UK issuer profile persists adopted ukVatFxMethod and exposes selector on GB.
   const ukFxForm = { ...ukForm, ukVatFxMethod: 'market_selling' }
   assert.equal(issuerSetup(issuerIds, null, ukFxForm, key).commercialProfile?.ukVatFxMethod, 'market_selling')
-  const ukTax = issuerFormPresentation(ukFxForm, {}, true, false, k => k, 'GB').tax.flatMap(s => s.fields)
+  const ukTax = issuerFormPresentation(ukFxForm, {}, true, false, k => k, day => day, 'GB').tax.flatMap(s => s.fields)
   assert.deepEqual(ukTax.find(f => f.id === 'ukVatFxMethod')?.options.map(o => o.id).filter(Boolean), ['market_selling', 'hmrc_period'])
 
   // Prefill preserves already-edited values and maps German taxId to DE_STEUERNUMMER.

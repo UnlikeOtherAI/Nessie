@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { readStored, removeStored, writeStored } from '../../lib/draft-storage'
 import { readTeamContentContext, runInAdmittedTeamContent, scopedContentStorageKey } from '../../lib/team-content-context'
 import { useScopedFinanceRead } from '../finance-shared/read'
+import { financeBookOf } from '../finance-entities/book-scope'
 import { markCashOperation } from './uncertain-operations'
 
 export function useCashPage(
@@ -49,7 +50,10 @@ export async function submitFinanceOperation<Result extends { key: string }>(
 ) {
   const scope = readTeamContentContext()
   return runInAdmittedTeamContent(scope, async () => {
-    const input = path === '/api/v1/finance/cash' ? command : [path, command]
+    // The same entry in two businesses is two commands, so a retry must never cross between them.
+    const book = financeBookOf(api, path)
+    const named = path === '/api/v1/finance/cash' ? command : [path, command]
+    const input = book ? [{ entityId: book }, named] : named
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(input)))
     const digest = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('')
     const slot = scopedContentStorageKey('finance:' + operation + ':' + digest, scope)
@@ -58,7 +62,7 @@ export async function submitFinanceOperation<Result extends { key: string }>(
     const key = saved.success ? saved.data : crypto.randomUUID()
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
     const recoverable = ['cash', 'payables', 'classification', 'reporting'].includes(operation)
-    if (recoverable) markCashOperation(scope, key, true)
+    if (recoverable) markCashOperation(scope, key, true, book)
     let result: Result
     try {
       result = parse(await api.post(path, { key, command }))

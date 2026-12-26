@@ -6,7 +6,7 @@ import { prepareFinanceNativeAccess, type PreparedFinanceNativeAccess } from '..
 import { canUseFinanceCashAction } from '../finance-cash/service.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import { lockFinanceCashBook } from '../finance-cash/command-book.js'
-import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, financeBookScope, resolveFinanceBookScope, type FinanceEntityRef } from '../finance-entities/scope.js'
 import { readBankCredential, sealBankCredential } from './custody.js'
 import { BankProviderError, type FinanceBankProvider } from './provider.js'
 
@@ -43,10 +43,12 @@ const requireProvider = (deps: BankServices, id: string, environment?: string) =
   if (!provider || (environment && environment !== provider.environment)) throw new Error('Bank service unavailable')
   return provider
 }
-export async function readBankSettings(deps: BankServices, actor: AuthorizedActionContext, scope: Access) {
+export async function readBankSettings(deps: BankServices, actor: AuthorizedActionContext, scope: Access,
+  entityRef?: FinanceEntityRef) {
   const db = deps.prisma
+  const book = await financeBookScope(db, scope, entityRef?.entityId ?? entityRef?.entityKey)
   const [rows, canLink, canDisconnect] = await Promise.all([
-    db.financeBankConnection.findMany({ where: { book: bookWhere(scope), status: { not: 'disconnected' },
+    db.financeBankConnection.findMany({ where: { book, status: { not: 'disconnected' },
       OR: [{ actorId: scope.sponsorUserId }, { status: { in: ['connected', 'disconnecting'] } }] },
     orderBy: { createdAt: 'desc' }, select: { id: true, actorId: true, provider: true, environment: true, institution: true,
       status: true, expiresAt: true, refreshedAt: true, snapshot: true } }),
@@ -63,7 +65,7 @@ export async function readBankSettings(deps: BankServices, actor: AuthorizedActi
 }
 
 export async function startBankConnection(deps: BankServices, grants: Access[], id: string,
-  appUrl: string, bankId?: string) {
+  appUrl: string, bankId?: string, entityRef?: FinanceEntityRef) {
   const scope = grants[0]!
   const provider = requireProvider(deps, 'finapi')
   const previous = await deps.prisma.financeBankConnection.findFirst({ where: { id, book: bookWhere(scope) } })
@@ -86,8 +88,9 @@ export async function startBankConnection(deps: BankServices, grants: Access[], 
   // Only the recorded link is returned. A simultaneous first request may create another
   // unissued, short-lived link upstream, but cannot expose it or associate it with a bank.
   return commit(deps.prisma, grants, async tx => {
-    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(scope),
-      create: { ...bookWhere(scope), entityKey: DEFAULT_FINANCE_ENTITY_KEY }, update: {}, select: { id: true } })
+    const target = await resolveFinanceBookScope(tx, { ...bookWhere(scope), ...entityRef })
+    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(target),
+      create: target, update: {}, select: { id: true } })
     const existing = await tx.financeBankConnection.findFirst({ where: { id, bookId: book.id } })
     if (existing) return resume(existing)
     const owner = { id, bookId: book.id, provider: provider.id, environment: provider.environment }

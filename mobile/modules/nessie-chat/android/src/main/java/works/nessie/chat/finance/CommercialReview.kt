@@ -10,6 +10,20 @@ import java.util.UUID
 
 internal fun PageSession.commercial(key: String, vararg args: Pair<String, Any?>) = finance("financeNativeActions.$key", *args)
 
+/** Says what to change when dates, a rule set or an e-invoicing mandate stopped a preparation. */
+private fun PageSession.commercialRemedy(refusal: JSONObject): String? {
+    val key = when (refusal.text("reason")) {
+        "later_rules" -> "laterRulesRemedy"
+        "outside_rules" -> "dateRemedy"
+        "credit_rules_ended" -> "creditRulesEnded"
+        "credit_rules_differ" -> "creditRulesDiffer"
+        "e_invoicing_required" -> "eInvoicingRemedy"
+        else -> return null
+    }
+    return commercial(key, "from" to financeDay(refusal.text("effectiveFrom"), copy.locale),
+        "through" to financeDay(refusal.text("effectiveThrough"), copy.locale))
+}
+
 private class CommercialEditing(
     val journal: FinanceJournal, val scope: CoroutineScope, val current: () -> Boolean,
 ) {
@@ -20,6 +34,7 @@ private class CommercialEditing(
     var command by mutableStateOf<JSONObject?>(null)
     var reviewed by mutableStateOf<JSONObject?>(null)
     var state by mutableStateOf("")
+    var refusal by mutableStateOf<JSONObject?>(null)
     var busy by mutableStateOf(false)
     var step by mutableIntStateOf(0)
     private var writer: Job? = null
@@ -100,6 +115,7 @@ private class CommercialEditing(
             stored = journal.save(pending.draftSet("attempt", null), pending)
             reviewed = null
             facts = null
+            refusal = error.details
             state = "refused"
         }
     }
@@ -135,6 +151,8 @@ internal fun CommercialReview(source: CommercialSource, current: () -> Boolean) 
         }
         if (busy) NessieSpinner(label = text("preparation.working"))
         if (state.isNotEmpty()) NessiePageMargin { NessieNotice(text(state), tone = NessieTone.Warning) }
+        val remedy = refusal?.takeIf { state == "refused" }?.let(session::commercialRemedy)
+        if (remedy != null) NessiePageMargin { NessieNotice(remedy) }
         val loaded = facts
         val review = reviewed
         when {

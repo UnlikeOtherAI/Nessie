@@ -15,7 +15,10 @@ import java.util.UUID
 internal class FinanceOperation(context: Context, private val route: PageRoute) {
     private val people = PersonStore.files(context)
     private val pending = PersonStore.preferences(context, PersonPreferences.FinancePending)
-    private val team = digest(JSONArray(listOf(route.origin, route.organization, route.team, route.user)))
+    private val business = route.otherFinanceBusiness()
+    // A reminder is looked up in the books of the business it was sent for.
+    private val team = digest(JSONArray(listOfNotNull(
+        route.origin, route.organization, route.team, route.user, business)))
     private val scope = PersonStore.key(route, team)
 
     private fun digest(input: JSONArray) = PersonFiles.digest(input.toString())
@@ -38,8 +41,10 @@ internal class FinanceOperation(context: Context, private val route: PageRoute) 
         session: PageSession, path: String, command: JSONObject, current: () -> Boolean,
         reserved: (String) -> Unit = {}, accept: (JSONObject) -> Boolean,
     ): JSONObject {
+        val address = session.booked(path)
         val file = withContext(Dispatchers.Default) {
             val input = JSONArray(listOf(route.origin, route.organization, route.team, route.user, path, command))
+            if (business != null && address != path) input.put(business)
             AtomicFile(people.item(digest(input), PersonShelf.FinanceOperations, route.user))
         }
         val (key, fresh) = withContext(Dispatchers.IO) {
@@ -68,7 +73,7 @@ internal class FinanceOperation(context: Context, private val route: PageRoute) 
         check(current())
         reserved(key)
         val data = try {
-            session.post("$FINANCE_API/$path", JSONObject().put("key", key).put("command", command))
+            session.post("$FINANCE_API/$address", JSONObject().put("key", key).put("command", command))
         } catch (error: PageFailure) {
             val status = error.code.removePrefix("HTTP_").toIntOrNull() ?: 0
             if (fresh && recoverable && status in 400..499 && status != 408 && status != 429) mark(key, false)

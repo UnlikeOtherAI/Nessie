@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 
@@ -26,15 +27,20 @@ internal data class FinanceBooks(
     val canSummarize get() = ledger != null && listOf("invoice", "credit", "settlement").all { allows(it) }
 }
 
-internal suspend fun PageSession.financeBooks() = coroutineScope {
+internal suspend fun PageSession.financeBooks(): FinanceBooks = coroutineScope {
     val defaultEntity = uri.getQueryParameter("entityId") == null
+    val chosen = if (defaultEntity) FinanceBusiness.chosen(route) else null
     val listTask = async { source("entities") }
     val draftsTask = async { source("drafts/capabilities") }
-    val defaultNativeTask = async { source("native/context", defaultEntity) }
+    val defaultNativeTask = async { source(entityPath("native/context", chosen), defaultEntity) }
     val list = listTask.await()
     require(!list.failed)
     val entities = financeEntities(list.data)
     require(!entities.invalid)
+    if (chosen != null && FinanceBusiness.gone(route, entities)) {
+        coroutineContext.cancelChildren()
+        return@coroutineScope financeBooks()
+    }
     val native = if (defaultEntity) defaultNativeTask.await() else source(entities.path("native/context"))
     val access = draftsTask.await()
     val context = native.data

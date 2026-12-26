@@ -73,7 +73,7 @@ internal fun BankConnections(session: PageSession) {
                             val id = if (action == "add") keys.getOrPut(target) { UUID.randomUUID().toString() } else target
                             val input = JSONObject().put("id", id).put("provider", "finapi")
                             if (action == "add") input.put("bankId", target)
-                            val data = session.post(CONNECTIONS, input)
+                            val data = session.post(session.booked(CONNECTIONS), input)
                             require(data.id == id && valid())
                             urls.openUri(bankLink(data.getString("url")))
                             keys.remove(target)
@@ -123,7 +123,7 @@ internal fun BankConnections(session: PageSession) {
             }
             NessiePageMargin {
                 NessieButton(session.finance("common.helpRail.guide"), {
-                    urls.openUri("https://nessie.works/docs/clients#finance-bank-reconciliation")
+                    urls.openUri("https://nessie.works/docs/finance-bank")
                 })
             }
         }

@@ -5,6 +5,19 @@ func commercialCopy(_ key: String, _ values: [String: String] = [:]) -> String {
   financeCopy("financeNativeActions." + key, values)
 }
 
+/// Says what to change when dates, a rule set or an e-invoicing mandate stopped a preparation.
+private func commercialRemedy(_ refusal: ChatValue) -> String? {
+  let keys = [
+    "later_rules": "laterRulesRemedy", "outside_rules": "dateRemedy", "credit_rules_ended": "creditRulesEnded",
+    "credit_rules_differ": "creditRulesDiffer", "e_invoicing_required": "eInvoicingRemedy"
+  ]
+  return keys[refusal["reason"].text].map {
+    commercialCopy($0, [
+      "from": financeDate(refusal["effectiveFrom"].text), "through": financeDate(refusal["effectiveThrough"].text)
+    ])
+  }
+}
+
 struct CommercialReview: View {
   let source: CommercialSource
   let current: () -> Bool
@@ -15,6 +28,7 @@ struct CommercialReview: View {
   @State private var command = ChatValue.null
   @State private var reviewed = ChatValue.null
   @State private var state = ""
+  @State private var refusal = ChatValue.null
   @State private var busy = false
   @State private var step = 0
   @State private var writer: Task<Void, Never>?
@@ -30,6 +44,9 @@ struct CommercialReview: View {
         if busy { NessieSpinner(commercialCopy("preparation.working")) }
         if !state.isEmpty {
           NessieNotice(commercialCopy(state), tone: .warning).nessiePageMargin()
+        }
+        if state == "refused", let remedy = commercialRemedy(refusal) {
+          NessieNotice(remedy).nessiePageMargin()
         }
         if attempt != .null {
           outcome
@@ -167,6 +184,7 @@ struct CommercialReview: View {
           stored = try await source.journal.save(stored.settingField("attempt", nil), replacing: stored)
           reviewed = .null
           facts = nil
+          refusal = error.details
           state = "refused"
         } catch { state = "storage" }
       } catch {

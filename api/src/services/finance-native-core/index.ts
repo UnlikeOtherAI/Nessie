@@ -9,5 +9,5 @@ export { prepareFinanceNativeIssueEvidence, prepareFinanceNativeCorrectionEviden
   financeNativeRuleContext } from './evidence.js'
 export { financeNativeLegalRenderSource } from './rendering.js'
 export type { FinanceNativeLegalRenderSource } from './rendering.js'
-export { FinanceNativeCoreError } from './errors.js'
+export { FinanceNativeCoreError, FinanceNativeRulesError } from './errors.js'
 export { canonicalFinanceNativeJson, financeNativeHash, financeNativeInputCommitment } from './commitment.js'

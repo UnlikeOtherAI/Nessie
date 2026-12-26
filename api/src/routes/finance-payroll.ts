@@ -20,18 +20,10 @@ import { sendAccountantArchive } from './finance-accountant-archive.js'
 import { sendApiError } from '../lib/api.js'
 import {
   FinanceEntityError,
-  extractFinanceEntityQuery,
-  readFinanceEntityRef,
+  readFinanceEntityQuery,
 } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
-const readQueryAndEntity = (request: {
-  query?: unknown
-  headers: Record<string, string | string[] | undefined>
-}) => {
-  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
-  return { entityRef: entityRef ?? readFinanceEntityRef(request), query: rest }
-}
 
 const entityNotFound = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
   if (error instanceof FinanceEntityError && error.code === 'not_found') {
@@ -52,7 +44,7 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
       run(request, reply, false, async (actor, protect) => {
       const schema = z.object({ id: kind === 'periods' ? z.string().uuid() : accountantMonth }).strict()
       const path = parse(schema, request.params, reply)
-      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+      const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
       if (!path || !parse(empty, rawQuery, reply)) return
       const selection = kind === 'periods' ? { runId: path.id } : { month: path.id }
       const requirements = [payrollRules.runView, payrollRules.runExport]
@@ -70,7 +62,7 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   app.get(base + '/periods/:id/working-paper.csv', (request, reply) =>
     run(request, reply, false, async (actor, protect) => {
     const path = parse(params, request.params, reply)
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!path || !parse(empty, rawQuery, reply)) return
     const entity = entityRef ? { entityId: entityRef } : undefined
     try {
@@ -83,14 +75,14 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
     } catch (error) { return entityNotFound(reply, error) }
   }))
   app.get(base + '/setup', (request, reply) => run(request, reply, false, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     try {
       return await readPayrollSetup(deps.prisma, actor, entityRef ? { entityId: entityRef } : undefined)
     } catch (error) { return entityNotFound(reply, error) }
   }))
   app.post(base + '/setup', (request, reply) => run(request, reply, true, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const input = parse(PayrollSetupRequestSchema, request.body, reply)
     if (!input) return
@@ -101,21 +93,21 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
     } catch (error) { return entityNotFound(reply, error) }
   }))
   app.get(base + '/access', (request, reply) => run(request, reply, false, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     try {
       return await payrollAccess(deps.prisma, actor, entityRef ? { entityId: entityRef } : undefined)
     } catch (error) { return entityNotFound(reply, error) }
   }))
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     try {
       return await payrollHome(deps.prisma, actor, entityRef ? { entityId: entityRef } : undefined)
     } catch (error) { return entityNotFound(reply, error) }
   }))
   app.post(base + '/commands', (request, reply) => run(request, reply, true, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const body = parse(PayrollRequestSchema, request.body, reply)
     if (!body) return
@@ -132,7 +124,7 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   const dateQuery = z.object({ effectiveOn: z.string().date() }).strict()
   app.get(base + '/people/:id/terms/impact', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(params, request.params, reply)
-    const { query: rawQuery } = readQueryAndEntity(request)
+    const { query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(dateQuery, rawQuery, reply)
     if (path && query) return readDatedTermsImpact(deps.prisma, actor, path.id, query.effectiveOn)
   }))
@@ -140,13 +132,13 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   const termQuery = z.object({ effectiveOn: z.string().date().optional() }).strict()
   app.get(base + '/people/:id/terms/:termId/impact', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(termParams, request.params, reply)
-    const { query: rawQuery } = readQueryAndEntity(request)
+    const { query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(termQuery, rawQuery, reply)
     if (path && query) return readTermImpact(deps.prisma, actor, path.id, path.termId, query.effectiveOn)
   }))
   app.get(base + '/periods/:id', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(params, request.params, reply)
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!path || !parse(empty, rawQuery, reply)) return
     try {
       return await payrollPeriod(
@@ -162,7 +154,7 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   for (const download of [false, true]) {
     app.get(base + '/payslips/:id' + (download ? '/download' : ''), (request, reply) => run(request, reply, false, async actor => {
       const path = parse(params, request.params, reply)
-      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+      const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
       if (!path || !parse(empty, rawQuery, reply)) return
       try {
         const slip = await readPayslip(

@@ -66,6 +66,17 @@ function issuerCatalogue(swift) {
   return head + prefix + 'issuerCountries = ' + start + '\n' + rows.join(',\n') + '\n' + end + '\n'
 }
 
+function windowOf(file, prefix) {
+  const source = read(file)
+  return ['FROM', 'THROUGH'].map(edge => {
+    const found = source.match(new RegExp('export const ' + prefix + '_EFFECTIVE_' + edge + " = '([0-9-]{10})'"))
+    if (!found) throw Error('Missing Finance rule set dates ' + prefix)
+    return found[1]
+  }).join(' ')
+}
+const ruleDates = { v1: windowOf('packages/schemas/src/finance-native-rules.ts', 'FINANCE_NATIVE_RULES'),
+  v2: windowOf(folder + 'types.ts', 'FINANCE_NATIVE_RULES_V2') }
+
 function issuerOptions(swift) {
   const start = swift ? '[' : 'listOf('
   const end = swift ? ']' : ')'
@@ -88,7 +99,8 @@ function issuerOptions(swift) {
     const reduced = [...vat.reducedRatePercents.map(rate => rate + '%'),
       ...(vat.datedReducedRates ?? []).map(item => item.ratePercent + '% (' + item.effectiveFrom + ')')]
     const pdf = mandate.pdfIssuePermitted.domesticB2bVat && mandate.domesticB2bStatus === 'pdf_permitted_with_consent'
-    const facts = [row.countryCode, pdf ? 'eInvoicingPdfAllowed' : 'eInvoicingMandate',
+    const until = mandate.pdfIssuePermitted.phasedMandateFrom
+    const facts = [row.countryCode, pdf ? 'eInvoicingPdfAllowed' + (until ? ' ' + until : '') : 'eInvoicingMandate',
       vat.standardRatePercent, reduced.join(', '), vat.vatExample,
       companyRegister.registrationLabel + ' (' + companyRegister.registrationExample + ')',
       String(Math.max(retention.accountingYears, retention.vatYears)), mandate.effectiveNote,
@@ -97,6 +109,9 @@ function issuerOptions(swift) {
       ',\n    ' + facts.slice(3).map(item => value(item, swift)).join(',\n    ') + '\n  ' + end + ')'
   })
   lines.push('', (swift ? 'let ' : 'internal val ') + 'issuerLaws = ' + start, notes.join(',\n'), end)
+  lines.push('', (swift ? 'let issuerRuleDates = [' : 'internal val issuerRuleDates = mapOf('),
+    Object.entries(ruleDates).map(([version, dates]) =>
+      '  "' + version + (swift ? '": ' : '" to ') + value(dates, swift)).join(',\n'), end)
   return lines.join('\n') + '\n'
 }
 

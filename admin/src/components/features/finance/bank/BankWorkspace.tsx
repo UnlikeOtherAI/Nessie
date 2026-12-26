@@ -20,6 +20,7 @@ import { BankLineDetails } from './BankLineDetails'
 import { BankStatementDetails } from './BankStatementDetails'
 import { BankStatementImport } from './BankStatementImport'
 import { BankStatementProposals } from './BankStatementProposals'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function BankWorkspace({ recordId }: { recordId?: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -86,6 +87,7 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
     footer={!recordId && data ? <FinancePagedFooter page={page} pageSize={FINANCE_CASH_PAGE_SIZE}
       total={data.total} onPageChange={value => update('page', value === 1 ? '' : String(value))} /> : undefined}
   >
+    <FinanceBusinessLine />
     {invalidAccount || (recordId && !startImport) ? <p role="alert">{t('bank.missing')}</p>
       : startImport ? <>
         {query.isError ? <BankFeedback error={query.error} retry={query.refetch} />

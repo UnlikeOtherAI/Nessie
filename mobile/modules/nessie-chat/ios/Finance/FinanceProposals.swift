@@ -99,7 +99,7 @@ struct FinanceProposalFeed<Review: View>: View {
       rows = [try await session.scoped("proposals/" + target)]
     } else {
       do {
-        let data = try await session.api.get("/api/v1/finance/" + path)
+        let data = try await session.api.get("/api/v1/finance/" + session.booked(path))
         guard case .array(let list) = data else { throw URLError(.badServerResponse) }
         rows = list
       } catch let error as ChatFailure where error.status == 403 { return [] }

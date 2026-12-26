@@ -12,14 +12,15 @@ import { checkBankLineMatch, checkStatementChange } from './finance-cash/bank-st
 import { lockFinanceCashBook } from './finance-cash/command-book.js'
 import { saveFinanceCash } from './finance-cash/service.js'
 import { cashAmount, cashCurrency, dayString, FinanceCashError } from './finance-cash/values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from './finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceBookScope, type FinanceTenantScope } from './finance-entities/scope.js'
 
 const view = { resourceType: 'finance_cash', action: 'view' } as const
 
 /** What the person decides on, read with the same rules the statement writer applies. */
 async function statementReview(db: Db, scope: FinanceTenantScope,
   command: FinanceCashStatementCommand) {
-  const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
+  const book = await db.financeCashBook.findUnique({
+    where: financeBookKeyWhere(await resolveFinanceBookScope(db, scope)), select: { id: true } })
   if (!book) throw new FinanceCashError('not_found')
   if (command.action === 'statementImport') {
     const { source } = command
@@ -87,7 +88,8 @@ export const bankMatchProposals = createFinanceProposalService({
     expectedEntryIds: command.expectedEntryIds.map(id => id.toLowerCase()).sort(),
   }),
   readReview: async (db, scope, command) => {
-    const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
+    const book = await db.financeCashBook.findUnique({
+      where: financeBookKeyWhere(await resolveFinanceBookScope(db, scope)), select: { id: true } })
     if (!book) throw new FinanceCashError('not_found')
     const { line, entries, changed } = await checkBankLineMatch(db, book.id, command)
     if (!changed) throw new FinanceCashError('conflict')

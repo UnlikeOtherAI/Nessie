@@ -5,10 +5,11 @@ import { FinanceNativeIssuerCommercialProfileSchema, type FinanceNativeCreditCom
 import { FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
 import { FINANCE_NATIVE_RULES_V2_VERSION, getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { isStandalonePdfIssuePermitted } from '../finance-native-rules/eu-uk-helpers.js'
+import { financeNativeCreditDateRefusal, financeNativeRulesRefusal } from '../finance-native-rules/index.js'
 import { financeNativeRuleContext, prepareFinanceNativeCorrectionEvidence,
   persistFinanceNativeDocumentEvidence, requireFinanceNativeIssuerVersion,
   type FinanceNativeTransaction } from '../finance-native-core/index.js'
-import { refuseFinanceNativeCore as refuse } from '../finance-native-core/errors.js'
+import { refuseFinanceNativeCore as refuse, refuseFinanceNativeRules } from '../finance-native-core/errors.js'
 import { assertFinanceNativeCreditHistoricalPrefixes, creditCalculation, loadFinanceNativeCreditHistory,
   FINANCE_NATIVE_CREDIT_HISTORY_LIMIT } from './history.js'
 import { loadFinanceNativeCreditOriginal, sameCreditFact } from './original.js'
@@ -24,9 +25,11 @@ export async function prepareFinanceNativeCredit(context: FinanceNativeTransacti
   const original = await loadFinanceNativeCreditOriginal(context.tx, context, command.originalInvoiceId)
   if (original.document.issuerId !== command.issuer.issuerId) return refuse('issuer_mismatch')
   if (!sameCreditFact(configuration.reference, command.issuer)
-    || configuration.issuingCountryCode !== original.configuration.issuingCountryCode
-    || !sameCreditFact(configuration.ruleset, original.configuration.ruleset)
-    || !sameCreditFact(configuration.retentionPolicy, original.configuration.retentionPolicy)) return refuse('rules_refused')
+    || configuration.issuingCountryCode !== original.configuration.issuingCountryCode) return refuse('rules_refused')
+  if (!sameCreditFact(configuration.ruleset, original.configuration.ruleset)
+    || !sameCreditFact(configuration.retentionPolicy, original.configuration.retentionPolicy))
+    return refuseFinanceNativeRules(financeNativeCreditDateRefusal(original.configuration.ruleset, command.issueDate)
+      ?? financeNativeRulesRefusal('credit_rules_differ', original.configuration.ruleset))
   if (version.commercialProfile === null) return refuse('incomplete_issuer_profile')
   const profile = FinanceNativeIssuerCommercialProfileSchema.parse(version.commercialProfile)
   const completeProfile = ['legalForm', 'issuerEstablishedCountryCode', 'territory', 'regime', 'vatStatus',
@@ -61,7 +64,7 @@ export async function prepareFinanceNativeCredit(context: FinanceNativeTransacti
       issueDate: command.issueDate,
       enterpriseSizeTier: profile.enterpriseSizeTier ?? origFacts.enterpriseSizeTier,
     })) {
-      return refuse('rules_refused')
+      return refuseFinanceNativeRules(financeNativeRulesRefusal('e_invoicing_required', original.configuration.ruleset))
     }
   }
   const series = await context.tx.financeNativeSeries.findFirst({ where: { ledgerId: context.ledgerId,
