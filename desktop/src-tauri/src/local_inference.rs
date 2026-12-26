@@ -5,7 +5,9 @@
 //! HTTP proxy nor a general process launcher. Prompt bytes and private keys
 //! never cross the webview boundary.
 
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::thread;
+use std::time::Duration;
 
 use serde::Serialize;
 use tauri::{AppHandle, State, WebviewWindow};
