@@ -424,8 +424,8 @@ Native source files are indexed separately. This is not a count of native screen
 ### desktop/src-tauri/src: 33 native source files
 
 `desktop/src-tauri/src/`: app_menu.rs, browser_window.rs, dictation.rs, direct_updater.rs, document_window.rs, executor_companion.rs, kelpie.rs, lib.rs, local_inference.rs, main.rs, native_i18n.rs, owned_window.rs, shell.rs, telemetry.rs, window_icons.rs
-`desktop/src-tauri/src/executor_companion/`: code_pairing.rs, runtime.rs
-`desktop/src-tauri/src/executor_companion/runtime/`: availability.rs, integrity.rs, local_pairing.rs, managed_launch.rs, menu_bar.rs, tests.rs, windows_process.rs
+`desktop/src-tauri/src/executor_companion/`: code_pairing.rs, dialogs.rs, runtime.rs
+`desktop/src-tauri/src/executor_companion/runtime/`: availability.rs, integrity.rs, local_pairing.rs, managed_launch.rs, menu_bar.rs, resume.rs, tests.rs, windows_process.rs
 `desktop/src-tauri/src/executor_companion/runtime/integrity/`: provenance.rs
 `desktop/src-tauri/src/kelpie/`: apple.rs, windows.rs
 `desktop/src-tauri/src/kelpie/windows/`: child.rs, job.rs

@@ -1,16 +1,16 @@
-use std::{fs, path::PathBuf};
+use std::fs;
 
 use tauri::{AppHandle, State, WebviewWindow};
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
+mod dialogs;
 mod runtime;
 pub mod code_pairing;
 
+use dialogs::{choose_workspace, confirm, reader_language};
 use runtime::{
     companion_availability, companion_root, daemon_status, executor_state_dir, forget_local_pairing,
-    has_deeptest_native_grant, has_executor_state, local_policy_summary,
-    menu_bar_supervises_this_mac, run_pair, start_daemon,
-    stop_daemon,
+    forget_running, has_deeptest_native_grant, has_executor_state, local_policy_summary,
+    menu_bar_supervises_this_mac, run_pair, start_daemon, stop_daemon,
 };
 use runtime::menu_bar::{
     open_menu_bar_app, resolve_menu_bar_app, MENU_BAR_SUPERVISING_REASON,
@@ -41,8 +41,8 @@ const PAIRING_PRESETS: [(&str, &str); 2] = [
 const LOCAL_DEVELOPMENT_API_BASE_URL: &str = "http://127.0.0.1:5454";
 
 pub use runtime::{
-    observe_daemons, shutdown, ExecutorCompanionAvailability, ExecutorCompanionState, ExecutorCompanionStatus,
-    MenuBarCompanion,
+    observe_daemons, resume_daemons, shutdown, ExecutorCompanionAvailability, ExecutorCompanionState,
+    ExecutorCompanionStatus, MenuBarCompanion,
 };
 // Direct local inference uses the same verified packaged Node runtime as the
 // executor companion; exposing this narrow constructor prevents a second
@@ -163,37 +163,6 @@ fn assert_approved_companion_caller(webview: &WebviewWindow) -> Result<(), Strin
     }
 }
 
-
-async fn confirm(
-    app: AppHandle, title: &'static str, message: String, action: &'static str,
-) -> Result<bool, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        app.dialog()
-            .message(message)
-            .title(title)
-            .buttons(MessageDialogButtons::OkCancelCustom(action.to_owned(), "Cancel".to_owned()))
-            .blocking_show()
-    })
-    .await
-    .map_err(|_| "Nessie Desktop could not show its native confirmation dialog.".to_owned())
-}
-
-async fn choose_workspace(app: AppHandle) -> Result<PathBuf, String> {
-    let selection = tauri::async_runtime::spawn_blocking(move || {
-        app.dialog()
-            .file()
-            .set_title("Select the executor's read-only workspace")
-            .blocking_pick_folder()
-            .map(|path| path.into_path())
-    })
-    .await
-    .map_err(|_| "Nessie Desktop could not open its native workspace picker.".to_owned())?;
-    selection
-        .transpose()
-        .map_err(|_| "Nessie Desktop could not resolve the selected workspace.".to_owned())?
-        .ok_or_else(|| "Workspace selection was cancelled.".to_owned())
-}
-
 /// Only the caller-origin check refuses here. A computer that cannot run the
 /// companion answers with the state it is in and the remedy for it, so the
 /// Executors panel explains itself instead of rendering nothing.
@@ -275,7 +244,7 @@ fn has_local_pairing_material(state_dir: &std::path::Path) -> bool {
 pub async fn executor_companion_pair(
     app: AppHandle, state: State<'_, ExecutorCompanionState>, webview: WebviewWindow,
     api_base_url: String, challenge: String,
-    enrollment_id: String, executor_id: String,
+    enrollment_id: String, executor_id: String, language: Option<String>,
 ) -> Result<ExecutorCompanionStatus, String> {
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
@@ -285,23 +254,15 @@ pub async fn executor_companion_pair(
     if challenge.is_empty() || challenge.len() > 8_192 || challenge.contains('\0') {
         return Err("The pairing challenge is malformed.".to_owned());
     }
-    let workspace = choose_workspace(app.clone()).await?;
+    let language = reader_language(language);
+    let workspace = choose_workspace(app.clone(), &language).await?;
     // The host is in the dialog because that is where trust is given: a person
     // confirming this is agreeing that a machine key may be handed to *this*
     // server, and naming it is the only way that is a decision rather than an
     // assumption.
-    if !confirm(
-        app.clone(),
-        "Pair Nessie executor",
-        format!(
-            "Nessie Desktop will create a private machine key and pair this device with {} ({}). The selected folder stays under the reviewed local policy. File contents and bounded tool output are sent to that Nessie and the configured model provider only when an allowed operation runs.",
-            pairing_origin_label(&api_base_url),
-            api_base_url,
-        ),
-        "Pair executor",
-    ).await? {
-        return Err("Executor pairing was cancelled.".to_owned());
-    }
+    confirm(app.clone(), &language, "computerPair", &[
+        ("name", pairing_origin_label(&api_base_url).as_str()), ("address", api_base_url.as_str()),
+    ]).await?;
     let state_dir = executor_state_dir(&app, &executor_id)?;
     let api = api_base_url.clone();
     tauri::async_runtime::spawn_blocking({
@@ -310,7 +271,7 @@ pub async fn executor_companion_pair(
         move || run_pair(&app, &api, &enrollment_id, &challenge, &pair_state_dir, &workspace)
     })
     .await
-    .map_err(|_| "Nessie Desktop executor pairing stopped unexpectedly.".to_owned())??;
+    .map_err(|_| "Connecting this computer stopped unexpectedly.".to_owned())??;
     let (workspace_label, operation_keys) = local_policy_summary(&state_dir)?;
     Ok(ExecutorCompanionStatus { daemon_status: "awaiting_confirmation", executor_id,
         operation_keys, workspace_configured: true, workspace_label })
@@ -319,6 +280,7 @@ pub async fn executor_companion_pair(
 #[tauri::command]
 pub async fn executor_companion_start(
     app: AppHandle, state: State<'_, ExecutorCompanionState>, webview: WebviewWindow, executor_id: String,
+    language: Option<String>,
 ) -> Result<ExecutorCompanionStatus, String> {
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
@@ -328,13 +290,7 @@ pub async fn executor_companion_start(
     if menu_bar_supervises_this_mac(&state, &executor_id, &executor_state_dir(&app, &executor_id)?)? {
         return Err(MENU_BAR_SUPERVISING_REASON.to_owned());
     }
-    if !confirm(
-        app.clone(), "Start Nessie executor",
-        "Start this locally paired executor. It can perform only operations that you have reviewed in Nessie and allowed in its local policy.".to_owned(),
-        "Start executor",
-    ).await? {
-        return Err("Starting the executor was cancelled.".to_owned());
-    }
+    confirm(app.clone(), &reader_language(language), "computerStart", &[]).await?;
     let daemon_status = start_daemon(&app, &state, &executor_id)?;
     let state_dir = executor_state_dir(&app, &executor_id)?;
     let (workspace_label, operation_keys) = local_policy_summary(&state_dir)?;
@@ -345,6 +301,7 @@ pub async fn executor_companion_start(
 #[tauri::command]
 pub async fn executor_companion_stop(
     app: AppHandle, state: State<'_, ExecutorCompanionState>, webview: WebviewWindow, executor_id: String,
+    language: Option<String>,
 ) -> Result<ExecutorCompanionStatus, String> {
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
@@ -354,26 +311,20 @@ pub async fn executor_companion_stop(
     if menu_bar_supervises_this_mac(&state, &executor_id, &executor_state_dir(&app, &executor_id)?)? {
         return Err(MENU_BAR_SUPERVISING_REASON.to_owned());
     }
-    if !confirm(
-        app.clone(), "Stop Nessie executor",
-        "Stopping this executor ends its daemon connection and asks every active browser or coding sandbox to tear down.".to_owned(),
-        "Stop executor",
-    ).await? {
-        return Err("Stopping the executor was cancelled.".to_owned());
-    }
-    let daemon_status = stop_daemon(&state, &executor_id)?;
+    confirm(app.clone(), &reader_language(language), "computerStop", &[]).await?;
     let state_dir = executor_state_dir(&app, &executor_id)?;
+    // Before the stop itself, which can take its time or fail: the wish is already known.
+    forget_running(&state_dir)?;
+    let daemon_status = stop_daemon(&state, &executor_id)?;
     let (workspace_label, operation_keys) = local_policy_summary(&state_dir)?;
     Ok(ExecutorCompanionStatus { daemon_status, executor_id, operation_keys,
         workspace_configured: true, workspace_label })
 }
 
-
-
 #[tauri::command]
 pub async fn executor_companion_forget(
     app: AppHandle, state: State<'_, ExecutorCompanionState>, webview: WebviewWindow,
-    executor_id: String,
+    executor_id: String, language: Option<String>,
 ) -> Result<(), String> {
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
@@ -381,20 +332,14 @@ pub async fn executor_companion_forget(
     let state_dir = executor_state_dir(&app, &executor_id)?;
     let has_paired_state = has_executor_state(&state_dir);
     if !has_local_pairing_material(&state_dir) {
-        return Err("This executor has not been paired on this Nessie Desktop device.".to_owned());
+        return Err("This computer has not been paired on this Nessie Desktop device.".to_owned());
     }
-    if !confirm(
-        app, "Forget local executor pairing",
-        "Remove this computer's machine key and workspace selection, and permanently delete its local draft copies. This does not delete the executor or its audit history in Nessie; its owner must separately revoke any remaining access there.".to_owned(),
-        "Forget pairing",
-    ).await? {
-        return Err("Forgetting the local executor pairing was cancelled.".to_owned());
-    }
+    confirm(app, &reader_language(language), "computerForget", &[]).await?;
     if has_paired_state {
         match daemon_status(&state, &executor_id, &state_dir)? {
             "running" => { stop_daemon(&state, &executor_id)?; },
             "stopping" => return Err(
-                "The local daemon is still stopping. Wait for it to finish before forgetting the pairing.".to_owned(),
+                "Nessie Computer is still stopping. Wait for it to finish before forgetting the pairing.".to_owned(),
             ),
             _ => {},
         }

@@ -92,7 +92,7 @@
       "When Nessie says <strong>Computer connected</strong>, choose <strong>Continue</strong> and decide who else can use it."
     ],
     "after": [
-      "A computer connected this way works only while Nessie Desktop is running. After you close and reopen the app, open the computer in <strong>Computers</strong>, choose <strong>Start or stop Nessie Computer on this device</strong>, then <strong>Start computer</strong>.",
+      "A computer connected this way works only while Nessie Desktop is running. When you open the app again, it reconnects by itself unless you had stopped it. If the computer still shows as offline, your version may be older: open the computer in <strong>Computers</strong>, choose <strong>Start or stop Nessie Computer on this device</strong>, then <strong>Start computer</strong>.",
       "For a computer that should stay available, or to allow programs and more folders, install <setup>Nessie Computer</setup> and connect that instead."
     ]
   },
@@ -133,8 +133,8 @@
     "title": "Keep it up to date",
     "text": [
       "Changes to Nessie itself reach the app the same way they reach the browser: when the app reloads.",
-      "The app also has versions of its own. When it finds a newer one, it asks <strong>Update Nessie?</strong> Choose <strong>Update now</strong>, <strong>Remind me tomorrow</strong> or <strong>Skip this version</strong>. Updating restarts the app.",
-      "You can also download the latest version from the <download>download page</download> and install it over the one you have. An app installed from the MSI file does not update itself."
+      "The app also has versions of its own, and it does not install them by itself yet. Download the newest version from the <download>download page</download> and install it over the one you have. A computer you connected stays connected.",
+      "If a window asks <strong>Update Nessie?</strong>, choose <strong>Update now</strong>, <strong>Remind me tomorrow</strong> or <strong>Skip this version</strong>. Updating restarts the app."
     ]
   },
   "deploy": {

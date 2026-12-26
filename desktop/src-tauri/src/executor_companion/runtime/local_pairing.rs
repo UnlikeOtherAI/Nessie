@@ -107,7 +107,7 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound && removed_grant => None,
             Err(_) => {
                 return Err(
-                    "This executor has not been paired on this Nessie Desktop device.".to_owned(),
+                    "This computer has not been paired on this Nessie Desktop device.".to_owned(),
                 )
             }
         };
@@ -138,6 +138,7 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
     drop(lock);
     let _ = fs::remove_file(lock_path);
     result?;
+    super::resume::forget_running(state_dir)?;
     let _ = fs::remove_dir(state_dir);
     Ok(())
 }

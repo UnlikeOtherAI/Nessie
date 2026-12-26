@@ -25,6 +25,7 @@ pub(super) mod menu_bar;
 /// The Win32 process-handle probe behind `daemon_is_live` on Windows.
 #[cfg(windows)]
 mod windows_process;
+mod resume;
 
 use availability::{classify_availability, virtualization_available};
 use integrity::{verified_runtime_directory, VerifiedRuntime};
@@ -33,6 +34,8 @@ pub(super) use local_pairing::{
     forget_local_pairing, has_deeptest_native_grant, local_policy_summary,
 };
 
+pub use resume::resume_daemons;
+pub(super) use resume::forget_running;
 pub use availability::{CompanionAvailability, ExecutorCompanionAvailability, MenuBarCompanion};
 
 const EXECUTOR_DIRECTORY: &str = "executors";
@@ -254,7 +257,7 @@ pub(super) fn run_pair(
         .map_err(|_| "Nessie Desktop could not wait for executor pairing.".to_owned())?
         .success()
     {
-        return Err("Nessie executor pairing was rejected. No pairing output was retained.".to_owned());
+        return Err("Nessie did not accept this computer. Try connecting it again.".to_owned());
     }
     Ok(())
 }
@@ -268,7 +271,7 @@ pub(super) fn claim_connection(app: &AppHandle, state_dir: &Path) -> Result<(), 
         .inspect_err(|_| capture_fault("executor_daemon", "connect", "launch", Level::Error))
         .map_err(|_| "Nessie Desktop could not verify the executor pairing.".to_owned())?
         .success()
-    { Ok(()) } else { Err("Confirm this executor's fingerprint in Nessie before starting its daemon.".to_owned()) }
+    { Ok(()) } else { Err("Nessie did not accept this computer. Check the internet connection, and that the computer is still connected in Nessie.".to_owned()) }
 }
 
 fn start_child(app: &AppHandle, state_dir: &Path) -> Result<ManagedExecutorDaemon, String> {
@@ -278,7 +281,7 @@ fn start_child(app: &AppHandle, state_dir: &Path) -> Result<ManagedExecutorDaemo
     command.stdin(Stdio::piped());
     let mut child = command.spawn()
         .inspect_err(|_| capture_fault("executor_daemon", "start", "spawn", Level::Error))
-        .map_err(|_| "Nessie Desktop could not start the executor daemon.".to_owned())?;
+        .map_err(|_| "Nessie Desktop could not start Nessie Computer.".to_owned())?;
     let parent_liveness = child.stdin.take()
         .ok_or_else(|| "Nessie Desktop could not supervise the executor daemon.".to_owned())?;
     Ok(ManagedExecutorDaemon { child, parent_liveness: Some(parent_liveness), stopping: false })
@@ -383,14 +386,14 @@ pub(super) fn start_daemon(
 ) -> Result<&'static str, String> {
     let state_dir = executor_state_dir(app, executor_id)?;
     if !has_executor_state(&state_dir) {
-        return Err("This executor has not been paired on this Nessie Desktop device.".to_owned());
+        return Err("This computer has not been paired on this Nessie Desktop device.".to_owned());
     }
     let mut children = state.children.lock()
         .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
     let status = child_status(&mut children, executor_id)?;
     if status == "running" { return Ok("running"); }
     if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
-        return Err("The prior local daemon is still tearing down. Wait for it to finish before starting again.".to_owned());
+        return Err("Nessie Computer is still stopping. Wait for it to finish before starting it again.".to_owned());
     }
     drop(children);
     claim_connection(app, &state_dir)?;
@@ -399,9 +402,10 @@ pub(super) fn start_daemon(
     let status = child_status(&mut children, executor_id)?;
     if status == "running" { return Ok("running"); }
     if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
-        return Err("The prior local daemon is still tearing down. Wait for it to finish before starting again.".to_owned());
+        return Err("Nessie Computer is still stopping. Wait for it to finish before starting it again.".to_owned());
     }
     children.insert(executor_id.to_owned(), start_child(app, &state_dir)?);
+    resume::remember_running(&state_dir);
     Ok("running")
 }
 
@@ -463,7 +467,7 @@ pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> 
         sleep(Duration::from_millis(50));
     }
     capture_fault("executor_daemon", "stop", "timeout", Level::Warning);
-    Err("The executor is still stopping. Nessie Desktop will not force-kill a sandbox daemon.".to_owned())
+    Err("Nessie Computer is still stopping. Nessie Desktop lets it finish closing its sessions.".to_owned())
 }
 
 pub fn shutdown(state: &ExecutorCompanionState) {
