@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "audience": "internal",
-  "title": "Docs fixes: Czech Finance addresses, and two sentences that showed their tags",
+  "title": "Docs fixes: Czech Finance addresses, tags shown as text, repeated headings",
   "changes": [
     "The nine Finance guides on the Czech website had the Slovak word in their addresses (financie). They now use the Czech one (finance), for example /cs/dokumentace/finance-faktury.",
-    "The Development guide and the MCP page each printed one sentence with its formatting tags as text. Both now show the emphasis and the file names as intended, and a test checks every guide for this."
+    "The Development guide and the MCP page each printed one sentence with its formatting tags as text. Both now show the emphasis and the file names as intended, and a test checks every guide for this.",
+    "Four Finance guides repeated their page title as the first section heading. That section is now headed “What it is for”, as in the other guides."
   ]
 }
