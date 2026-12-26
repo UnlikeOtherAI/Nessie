@@ -29,7 +29,7 @@ struct AdminComputerExecutionKeys: View {
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
       AdminComputerNote(adminText("executors.executionIssuer.explanation"))
-      if let error = actions.error { NessieNotice(error, tone: .danger) }
+      if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
       AdminComputerLoad(
         id: "execution:\(actions.revision)", every: .seconds(5),
         failure: adminText("executors.executionIssuer.unavailable"), load: read
@@ -129,10 +129,13 @@ struct AdminComputerExecutionKeys: View {
     if state == "pending-local" {
       NessieNotice(
         adminText("executors.executionIssuer.localStep", ["computer": computer["label"].text]))
+      .nessiePageMargin()
     }
     if state == "pending-human" { approval(enrollment) }
     if ["pending-local", "pending-human", "active"].contains(state) {
-      if revoking { NessieNotice(adminText("executors.executionIssuer.revokeExplanation"), tone: .warning) }
+      if revoking {
+        NessieNotice(adminText("executors.executionIssuer.revokeExplanation"), tone: .warning).nessiePageMargin()
+      }
       AdminComputerButton(
         title: revoking
           ? adminText("executors.executionIssuer.confirmRevoke") : adminText("executors.executionIssuer.revoke"),
@@ -157,7 +160,7 @@ struct AdminComputerExecutionKeys: View {
       ) { approve(id, keyID: enrollment["descriptor"]["keyId"].text) }
     } else {
       if challenge.started {
-        NessieNotice(adminText("executors.retainedImport.codeExpired"), tone: .warning)
+        NessieNotice(adminText("executors.retainedImport.codeExpired"), tone: .warning).nessiePageMargin()
       }
       AdminComputerNote(adminText("executors.review.verifyDescription"))
       AdminComputerButton(title: adminText("executors.review.sendCode"), busy: actions.busy == "send") {

@@ -51,10 +51,18 @@ android.buildTypes {
         shrinkResources false
     }
 }
+// One Metro worker per core of a large machine takes more memory than the job may use.
+react { extraPackagerArgs = ['--max-workers', '2'] }
+// Lint of a release has its own gate. Here it would only repeat it for every library.
+android.lint { checkReleaseBuilds false }
 `)
+// The generated 2 GB heap spends its time collecting garbage while the app is packed. Kotlin shares
+// this heap: a daemon of its own would take as much again.
+appendFileSync('gradle.properties',
+  '\norg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g\nkotlin.compiler.execution.strategy=in-process\n')
 // Keep the release graph out of a failed page compile. Gradle otherwise waits for
 // the browser and native dependencies to finish even after Kotlin reports errors.
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
   ` --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=${abi}`
-run(gradle + ' :nessie-chat:testDebugUnitTest')
+if (!process.argv.includes('--app-only')) run(gradle + ' :nessie-chat:testDebugUnitTest')
 if (!process.argv.includes('--unit-tests-only')) run(gradle + ' :app:assembleEmulator')

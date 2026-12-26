@@ -21,6 +21,9 @@ internal fun AdminProfileScreen(session: AdminSession) {
     val statuses = readPage("admin-profile-statuses", actions.version) {
         adminPersonalList(session, "/api/v1/identity/statuses")
     }
+    val providers = readPage("admin-sign-in-providers", actions.version) {
+        adminPersonalList(session, "/api/auth/providers")
+    }
     val portrait = rememberAdminPortrait(session, actions.version)
 
     AdminScreen(session.page, session.adminText("settings.profile.title"), onRefresh = { actions.refresh() }) {
@@ -36,11 +39,12 @@ internal fun AdminProfileScreen(session: AdminSession) {
             NessieValueRow(session.adminText("settings.profile.organisation"), viewer.organizationName)
             NessieValueRow(session.adminText("settings.profile.team"), viewer.teamName)
             val providerKey = adminProviderKeys[viewer.providerType]
+            val provider = providers.value?.firstOrNull { it.text("providerId") == viewer.authProviderId }
             NessieListRow(
                 session.adminText("settings.profile.provider"),
-                subtitle = if (providerKey == null) viewer.authProviderName else
-                    session.adminText("settingsConnections.profileProvider.${providerKey}"),
-                meta = viewer.authProviderUrl.ifEmpty { null })
+                subtitle = if (providerKey == null) provider?.text("label").orEmpty().ifEmpty { viewer.authProviderId }
+                    else session.adminText("settingsConnections.profileProvider.${providerKey}"),
+                meta = provider?.text("url")?.ifEmpty { null })
         }
         NessieSection {
             NessieListRow(

@@ -145,7 +145,7 @@ private struct RecordsJournalForm: View {
   @State private var busy = false
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         Section {
           Picker(recordsText("personJournal.kind"), selection: $kind) {
             ForEach(["note","call","meeting","email","message","custom"],id: \.self) {

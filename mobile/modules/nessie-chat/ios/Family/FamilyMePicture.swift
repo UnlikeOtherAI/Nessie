@@ -58,7 +58,6 @@ struct FamilyMePicture: View {
         isLoading: saving
       ) { picking = true }
       .disabled(saving)
-      .nessiePageMargin()
       if saving { Text(familyHomeText("me.picture.saving")).nessieText(.footnote, .inkMuted).nessiePageMargin() }
       if failed { FamilyRefusalLine(text: familyHomeText("me.picture.saveFailed")) }
     }

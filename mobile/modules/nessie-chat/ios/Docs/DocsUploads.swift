@@ -88,7 +88,6 @@ struct DocsUploadSection: View {
         }
         if queue.items.count > 1 {
           NessieButton(docsText("upload.cancelAll"), variant: .secondary, fullWidth: true) { queue.cancelWaiting() }
-            .nessiePageMargin()
         }
       }
     }

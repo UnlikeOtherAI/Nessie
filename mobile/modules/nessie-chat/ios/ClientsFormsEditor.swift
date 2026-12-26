@@ -40,7 +40,7 @@ struct ClientsFormsEditor: View {
           Button(formsText("preview.title")) { preview = true }
             .sheet(isPresented: $preview) {
               NavigationStack {
-                List { ClientsFormsPublication(api: api, form: form, previewOnly: true, navigate: navigate) }
+                ThemedList { ClientsFormsPublication(api: api, form: form, previewOnly: true, navigate: navigate) }
                   .navigationTitle(formsText("preview.title"))
                   .toolbar { Button(formsText("close")) { preview = false } }
               }
@@ -184,7 +184,7 @@ private struct ClientsFormsTextEditor: View {
   }
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         TextField(title, text: $value, axis: .vertical)
         if let problem { Text(problem).foregroundStyle(.red) }
       }

@@ -97,7 +97,7 @@ struct ContactsDirectory: View {
     navigate(contactsURL("/comms/customers", ["view": value, "list": list]))
   }
   var body: some View {
-    List {
+    ThemedList {
       Menu(title) {
         Button(contactsText("contacts.title")) { segment("people") }
         Button(contactsText("unlinked.title")) { segment("unlinked") }

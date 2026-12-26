@@ -4,7 +4,7 @@ import { faults, id, meOf, room, sessionOf, settled } from './core-fixtures'
 import { ScreenGrants } from './navigation/grants'
 import { FoldStorage, NavigationStorage, parseSavedNavigation, type KeyValueStore } from './navigation/storage'
 
-const setUp = (adminUrl = 'https://app.nessie.works/', browser: string | null = null) => {
+const setUp = (adminUrl = 'https://app.nessie.works/', browser: string | null = null, followsQuery = false) => {
   const admitted: Record<string, string>[] = []
   const retired: string[] = []
   const scopes: string[] = []
@@ -20,6 +20,7 @@ const setUp = (adminUrl = 'https://app.nessie.works/', browser: string | null = 
         const named = teams.map(({ organizationId, teamId }) => `${organizationId}/${teamId}`)
         kept.push([origin, userId, ...named].join(' '))
       },
+      followsQuery: () => followsQuery,
     },
     adminUrl, apiOrigin: 'https://api.nessie.works', teams: () => '[]', report,
   })
@@ -70,8 +71,31 @@ test('a screen at another address of its own takes a new session and gives the o
   const mine = { ...INBOX, path: '/comms/inbox?view=mine' }
   grants.admit(sessionOf(), [mine])
   assert.notEqual(grants.owner('visit-2'), before)
+  // What the screen asked for in the same moment still counts, until its old session is given back.
+  assert.equal(grants.visit(before ?? ''), 'visit-2')
   grants.release([mine])
   assert.deepEqual(retired, [before])
+  assert.equal(grants.visit(before ?? ''), null)
+  assert.equal(grants.visit(grants.owner('visit-2') ?? ''), 'visit-2')
+})
+
+test('where a session follows its screen, a ticket opened over a board keeps the session it opened with', () => {
+  const { grants, admitted, retired } = setUp(undefined, null, true)
+  const board = { key: 'visit-3', path: `/projects/${id(1)}/board` }
+  const admin = { key: 'visit-4', path: '/admin/users' }
+  grants.admit(sessionOf(), [board, admin])
+  const owner = grants.owner('visit-3')
+  const settings = grants.owner('visit-4')
+  const ticket = [{ ...board, path: `${board.path}?task=${id(2)}` }, { ...admin, path: '/admin/users?tab=invites' }]
+  grants.admit(sessionOf(), ticket)
+  assert.equal(grants.owner('visit-3'), owner)
+  assert.equal(admitted.at(2)?.path, ticket[0]?.path)
+  assert.notEqual(grants.owner('visit-4'), settings)
+  grants.release(ticket)
+  assert.deepEqual(retired, [settings])
+  // Another page of the same visit still takes a session of its own.
+  grants.admit(sessionOf(), [{ ...board, path: `/projects/${id(1)}/backlog` }])
+  assert.notEqual(grants.owner('visit-3'), owner)
 })
 
 test('another team ends every session of the one before it', () => {

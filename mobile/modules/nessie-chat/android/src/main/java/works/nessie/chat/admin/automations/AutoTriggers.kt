@@ -68,7 +68,8 @@ internal fun AutoTriggers(session: AdminSession, tabs: AutoLines.() -> Unit) {
     val registry = remember { AutoTriggerRegistry(session) }
     var filter by remember(session.query) { mutableStateOf(AutoTriggerFilter.of(session.query)) }
     var search by remember(session.query) { mutableStateOf(session.query["search"].orEmpty()) }
-    var creating by remember { mutableStateOf(false) }
+    // An agent's own page sends a person here to add one by hand.
+    var creating by remember { mutableStateOf(session.query["new"] == "1") }
     val path = if (!admin) null else list.path("/api/v1/workflows/triggers", "index" to "1",
         "status" to filter.status, "type" to filter.type, "agent" to filter.agent, "project" to filter.project,
         "search" to filter.search)

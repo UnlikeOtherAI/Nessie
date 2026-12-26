@@ -140,14 +140,11 @@ struct FamilyCalendarEntrySheet: View {
     if refused == .time { FamilyRefusalLine(text: familyText("calendar.entry.timeInvalid")) }
     NessieSection {
       NessieDateField(familyText("calendar.entry.day"), selection: $draft.day, mode: .date)
-        .padding(.horizontal, NessieSpace.s16)
       NessieSwitchRow(familyText("calendar.allDay"), icon: .clock, isOn: Binding(
         get: { !draft.timed }, set: { draft.timed = !$0 }))
       if draft.timed {
         NessieDateField(familyText("calendar.entry.from"), selection: $draft.start, mode: .time)
-          .padding(.horizontal, NessieSpace.s16)
         NessieDateField(familyText("calendar.entry.until"), selection: $draft.end, mode: .time)
-          .padding(.horizontal, NessieSpace.s16)
       }
     }
   }
@@ -203,7 +200,6 @@ struct FamilyCalendarEntrySheet: View {
           NessieDateField(
             familyText("calendar.entry.lastDay"), selection: $draft.lastDay, mode: .date,
             in: draft.day...Date.distantFuture)
-            .padding(.horizontal, NessieSpace.s16)
         }
       }
       NessieFormField(familyText("calendar.entry.note")) {

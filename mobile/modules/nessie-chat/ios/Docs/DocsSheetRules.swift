@@ -50,6 +50,19 @@ enum DocsSheetRules {
       right: max(range.left, min(range.right, max(1, columns))))
   }
 
+  /// What a copy takes. Empty cells a person selected are part of it, since pasting them empties what is there;
+  /// a whole row or column ends where the sheet does.
+  static func copied(
+    _ range: NessieSheetRange, rows: Int, columns: Int, usedRows: Int, usedColumns: Int
+  ) -> NessieSheetRange {
+    let whole = wire(range, rows: rows, columns: columns)
+    let inUse = used(range, rows: usedRows, columns: usedColumns)
+    return NessieSheetRange(
+      top: range.top, left: range.left,
+      bottom: whole.bottom == lastRow ? inUse.bottom : range.bottom,
+      right: whole.right == lastColumn ? inUse.right : range.right)
+  }
+
   static func json(_ range: NessieSheetRange) -> [String: Any] {
     ["r0": range.top, "c0": range.left, "r1": range.bottom, "c1": range.right]
   }

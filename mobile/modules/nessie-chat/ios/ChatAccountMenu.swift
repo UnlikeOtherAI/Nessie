@@ -216,6 +216,13 @@ struct ChatAccountMenu: View {
             Label(signOutTitle, systemImage: "rectangle.portrait.and.arrow.right")
               .foregroundStyle(palette.danger)
           }
+          // On the row itself, which an iPad's dialog points at.
+          .confirmationDialog(L("Sign out of this account?"), isPresented: $confirmLogout) {
+            Button(L("Sign out"), role: .destructive) {
+              action("logout", "")
+              close()
+            }
+          }
         }.listRowBackground(palette.surface)
         if let error {
           Text(error).foregroundStyle(palette.danger).listRowBackground(palette.surface)
@@ -234,12 +241,6 @@ struct ChatAccountMenu: View {
       .task {
         action("accounts", "")
         await read()
-      }
-      .confirmationDialog(L("Sign out of this account?"), isPresented: $confirmLogout) {
-        Button(L("Sign out"), role: .destructive) {
-          action("logout", "")
-          close()
-        }
       }
     }
     .environment(\.colorScheme, palette.contentScheme)
@@ -303,7 +304,10 @@ final class ChatPalette: ObservableObject {
   var controlSurface: Color {
     color("controlSurface", default: Color(uiColor: .secondarySystemBackground))
   }
-  var groupedSurface: some View { surface.overlay(controlSurface) }
+  var groupedSurface: some View {
+    // One layer to the edge of the sheet: a background drawn by a closure stops at the home indicator otherwise.
+    ZStack { surface; controlSurface }.ignoresSafeArea()
+  }
   var controlPressed: Color { color("controlPressed", default: text.opacity(0.12)) }
   var link: Color { color("link", default: text) }
   var danger: Color { color("danger", default: Color(uiColor: .systemRed)) }

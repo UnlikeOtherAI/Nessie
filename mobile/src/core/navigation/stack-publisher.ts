@@ -5,6 +5,7 @@ import {
 } from '../../lib/native-stack'
 import { besideIn, pathnameOf } from './address'
 import type { Admittance } from './grants'
+import { FAMILY_CHATS, FAMILY_NOTES, listColumnOf, type ListColumn } from './list-columns'
 import { menuTitle } from './menu-controller'
 import { menuSlotOf, type MenuSlot } from './menu-slots'
 import type { NavEntry } from './presenter'
@@ -23,33 +24,17 @@ export type StackChrome = {
 type Send = (message: NativeStackMessage) => void
 type StackKind = NativeStackEntry['kind']
 
-/** Nessie Family's chats and notes stand beside the open one, as on the web (`FamilySplitLayout.tsx`). */
-const FAMILY_CHATS = '/family/chat'
-const FAMILY_NOTES = '/family/notes'
 /** The native lists that mark their open row, so each is told what is open. */
 const MARKS_OPEN: ReadonlySet<string> = new Set([FAMILY_CHATS, FAMILY_NOTES])
-
-/** Sections whose iPad list is a native view with its own reads, by the address its session is for. */
-const NATIVE_LISTS: Readonly<Record<string, string>> = {
-  projects: '/projects', finance: '/finance', 'family-chat': FAMILY_CHATS, 'family-notes': FAMILY_NOTES,
-}
-
-const sectionOf = (tab: string): string => tab.startsWith('project:') ? 'projects' : tab
 
 /** Your settings has no tab, so its list stands beside a settings page whichever tab opened it. */
 const inSettings = (state: NavState): boolean =>
   pathnameOf(topOf(state)?.address ?? '').startsWith('/settings/')
 
-/** The iPad's list column: a list the core draws, a native one, the Channels list, or none. */
-export const padListOf = (state: NavState): { section: string | null; slot?: MenuSlot; path?: string } => {
-  if (inSettings(state)) return { section: 'settings', slot: '/settings' }
-  const section = sectionOf(state.selected)
-  if (section === 'channels') return { section }
-  const path = NATIVE_LISTS[section]
-  if (path) return { section, path }
-  const slot = menuSlotOf(`/${section}`)
-  return slot ? { section, slot } : { section: null }
-}
+/** The iPad's list column, or none. */
+export const padListOf = (state: NavState): ListColumn | { section: null; slot?: undefined; path?: undefined } =>
+  inSettings(state) ? { section: 'settings', slot: '/settings' }
+    : listColumnOf(state.selected) ?? { section: null }
 
 /** The address open beside a list that marks its row. */
 export const openBeside = (state: NavState, listPath: string | undefined): string | undefined =>

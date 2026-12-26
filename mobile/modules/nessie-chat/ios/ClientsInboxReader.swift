@@ -130,7 +130,9 @@ struct ClientsInboxReader: View {
       }
       if messages.isEmpty { Text(inboxText("reader.noMessages")) }
       ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
-        if let day = inboxDayOpening(message, after: index > 0 ? messages[index - 1] : nil) { NessieTranscriptDivider(day) }
+        if let day = inboxDayOpening(message, after: index > 0 ? messages[index - 1] : nil) {
+          NessieTranscriptDivider(day).listRowSeparator(.hidden)
+        }
         ClientsInboxMessage(api: api, base: base, message: message,
           provider: conversation["streams"].items.first { $0.id == message["streamId"].text }?["provider"].text ?? conversation["provider"].text,
           translation: translation, customer: conversation["customerLabel"].text, navigate: navigate,

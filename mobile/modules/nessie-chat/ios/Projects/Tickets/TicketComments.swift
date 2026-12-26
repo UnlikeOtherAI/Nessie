@@ -41,7 +41,11 @@ struct TicketCommentsSection: View {
       if store.readFailed("comments"), store.comments.isEmpty {
         NessieErrorState(ticketsText("comments.loadError"), layout: .inline) { Task { await store.readComments() } }
       } else {
-        if store.comments.isEmpty { NessieListRow(projectsText("comments.empty"), leading: .icon(.message)) }
+        if store.comments.isEmpty, store.commentsUnread {
+          NessieSpinner().padding(NessieSpace.s16)
+        } else if store.comments.isEmpty {
+          NessieListRow(projectsText("comments.empty"), leading: .icon(.message))
+        }
         ForEach(store.comments, id: \.id) { comment in
           if comment.id == editing, store.editable {
             editingForm(comment)

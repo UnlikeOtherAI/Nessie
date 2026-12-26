@@ -46,7 +46,7 @@ struct FormExample: View {
       .nessiePageMargin()
       NessieSection {
         NessieSwitchRow("Set a due date", isOn: $hasDue)
-        if hasDue { NessieDateField("Due", selection: $due).padding(.horizontal, NessieSpace.s16) }
+        if hasDue { NessieDateField("Due", selection: $due) }
       }
     }
     .nessieBottomBar {
@@ -104,7 +104,6 @@ struct SettingsExample: View {
           "Language", selection: saving($language),
           options: [NessieOption("en", "English"), NessieOption("cs", "Čeština"), NessieOption("de", "Deutsch")]
         )
-        .padding(NessieSpace.s8)
       }
       NessieSection(footer: "You lose access to this team’s channels and documents.") {
         NessieListRow("Leave team", leading: .icon(.signOut, tone: .danger), destructive: true) { confirmLeave = true }

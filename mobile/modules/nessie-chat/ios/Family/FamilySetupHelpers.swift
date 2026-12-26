@@ -95,7 +95,6 @@ private struct FamilySetupHelper: View {
         ) { add() }
         .disabled(adding)
         .accessibilityLabel(familyHouseText("setup.helpers.addNamed", ["name": name]))
-        .nessiePageMargin()
       }
     }
   }

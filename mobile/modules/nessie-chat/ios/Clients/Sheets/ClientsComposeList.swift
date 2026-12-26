@@ -16,7 +16,7 @@ struct ClientsComposeList: View {
   var body: some View {
     AccountsLoad(load: { try await api.get(endpoint) }) { data in
       let lists = data["lists"].items
-      Form {
+      ThemedForm {
         if let deleteID {
           if let list = lists.first(where: { $0.id == deleteID }) {
             Section {

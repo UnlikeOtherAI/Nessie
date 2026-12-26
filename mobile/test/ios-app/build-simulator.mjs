@@ -41,7 +41,9 @@ run('pnpm', ['exec', 'expo', 'prebuild', '--clean', '--platform', 'ios', '--no-i
 run('pod', ['install'], join(mobile, 'ios'))
 // Ad-hoc signing stays on: an unsigned app cannot open the Keychain, where the sign-in is stored.
 run('xcodebuild', ['-workspace', 'Nessie.xcworkspace', '-scheme', 'Nessie', '-configuration', 'Release',
-  '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(out, 'derived'), '-jobs', '4', '-quiet',
+  '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(out, 'derived'), '-jobs', '2', '-quiet',
+  // The app's screens are one module of 1,400 files. Compiled as a whole it takes more memory than a shared Mac has.
+  'SWIFT_COMPILATION_MODE=singlefile',
   'ARCHS=arm64', 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', 'CODE_SIGN_STYLE=Manual', 'DEVELOPMENT_TEAM=',
   'PROVISIONING_PROFILE_SPECIFIER=', 'COMPILER_INDEX_STORE_ENABLE=NO', 'build'], join(mobile, 'ios'))
 run('ditto', ['-c', '-k', '--keepParent', join(out, 'derived/Build/Products/Release-iphonesimulator/Nessie.app'),

@@ -214,6 +214,21 @@ test('beside its list, a detail opened from another goes back to it, and the lis
   assert.equal(placeOf(after(start(IPAD), select('comms'), push('/comms/outbox/m1')))?.address, '/comms/outbox/m1')
 })
 
+test('a section with no list keeps every screen a person came through, on a wide screen too', () => {
+  const tabs = [...TABS, { key: 'knowledge', path: '/knowledge-base' }]
+  const space = '/knowledge-base/spaces/s1'
+  const item = `${space}/items/i1`
+  const docs = after(start(IPAD, tabs), select('knowledge'))
+  const open = after(docs, push(space), push(item))
+  assert.deepEqual(addresses(open), ['/knowledge-base', space, item])
+  assert.deepEqual(addresses(after(open, BACK)), ['/knowledge-base', space])
+  assert.deepEqual(addresses(after(docs, link(space))), ['/knowledge-base', space])
+  assert.deepEqual(addresses(after(open, select('knowledge'))), ['/knowledge-base'])
+  // Your settings have a list wherever they are open, so one of their pages takes the place of another.
+  const settings = after(docs, push('/settings/profile'), push('/settings/notifications'))
+  assert.deepEqual(addresses(settings), ['/knowledge-base', '/settings/notifications'])
+})
+
 test('a change of layout keeps the open screen, and a first page nobody chose steps aside', () => {
   const phone = after(start(), select('comms'), push('/comms/inbox?view=all'))
   const wide = after(phone, { type: 'layout', layout: IPAD })

@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 import UIKit
 
@@ -71,7 +72,6 @@ enum NativeConnectionFields {
 
 /// The inputs for an app's connection fields.
 struct NativeConnectionFieldInputs: View {
-  @EnvironmentObject private var palette: ChatPalette
   let fields: [ChatValue]
   let app: String
   @Binding var values: [String: String]
@@ -84,18 +84,18 @@ struct NativeConnectionFieldInputs: View {
     ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
       let key = field["key"].text
       let kind = field["kind"].text
-      VStack(alignment: .leading, spacing: 4) {
-        Text(NativeConnectionFields.label(field, app: app)).font(.subheadline)
-        TextField(
-          "", text: Binding(get: { values[key] ?? "" }, set: { values[key] = $0; edited(key) }),
-          prompt: Text(field["example"].text)
+      NessieFormField(
+        NativeConnectionFields.label(field, app: app), help: NativeConnectionFields.help(field, app: app),
+        error: errors[key]
+      ) {
+        NessieTextField(
+          field["example"].text, text: Binding(get: { values[key] ?? "" }, set: { values[key] = $0; edited(key) }),
+          hasError: errors[key] != nil
         )
         .keyboardType(kind == "server_url" ? .URL : kind == "account_email" ? .emailAddress : .default)
         .textContentType(kind == "account_email" ? .emailAddress : nil)
         .textInputAutocapitalization(.never).autocorrectionDisabled()
-        .textFieldStyle(.roundedBorder).disabled(disabled)
-        Text(NativeConnectionFields.help(field, app: app)).font(.caption).foregroundStyle(palette.textMuted)
-        if let error = errors[key] { Text(error).font(.caption).foregroundStyle(palette.danger) }
+        .disabled(disabled)
       }
     }
   }

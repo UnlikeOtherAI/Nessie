@@ -23,7 +23,7 @@ struct DevSessionLogPage: View {
   private var path: String { "/api/v1/executors/dev/sessions/" + ClientsLink.segment(sessionID) + "/log" }
 
   var body: some View {
-    List {
+    ThemedList {
       DevRead(
         api: api, path: path, loadingKey: "log.loading", errorKey: "log.loadError", revision: revision,
         // A thread that works is read again quickly; a settled one is read once.

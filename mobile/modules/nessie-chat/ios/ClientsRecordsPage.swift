@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 func recordsText(_ key: String) -> String { localizedText(key, table: "ClientsRecords") }
@@ -123,8 +124,10 @@ private struct RecordsScreen: View {
         RecordsDetail(api: api, scope: scope, catalog: catalog, authority: authority,
           recordID: family == "records" ? address[5] : address[4], address: address, navigate: navigate)
       } else if family == "objects" && scope.object.isEmpty {
-        List(catalog["objects"].items, id: \.id) { item in
-          Button(item.label) { navigate(scope.directory(item.id)) }
+        ThemedList {
+          ForEach(catalog["objects"].items, id: \.id) { item in
+            Button(item.label) { navigate(scope.directory(item.id)) }
+          }
         }.navigationTitle(title)
       } else {
         RecordsDirectory(api: api, scope: scope, catalog: catalog, location: family == "locations",
@@ -208,9 +211,8 @@ struct RecordsDirectory: View {
     recordsText(location ? "profiles.addLocation" : scope.kind == "businesses" ? "businesses.add" : "profiles.createRecord")
   }
   var body: some View {
-    List {
-      TextField(recordsText("profiles.searchRecords"), text: $searchDraft)
-        .textFieldStyle(.roundedBorder)
+    ThemedList {
+      NessieSearchField(text: $searchDraft, placeholder: recordsText("profiles.searchRecords"))
         .onChange(of: search, initial: true) { _, value in searchDraft = value }
         .task(id: searchDraft) {
           guard searchDraft != search else { return }

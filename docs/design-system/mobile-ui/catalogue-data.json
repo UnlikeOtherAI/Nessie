@@ -2,9 +2,9 @@
   "schema": 2,
   "tokensHash": "27f0098d4c5f3ae7",
   "rendererVisualHashes": {
-    "ios": "780d0169c1e7f575",
-    "compose": "1b7838feb9d518d7",
-    "rn": "863221836ad89e0f"
+    "ios": "7a1c56bc4e121af0",
+    "compose": "78d7e9d26e236d0b",
+    "rn": "079374217186ebc3"
   },
   "iconCount": 216,
   "tokenCount": 12,
@@ -641,7 +641,7 @@
       },
       "usageCount": 6,
       "sourceHash": "68e99ca1c84b7ace",
-      "visualHash": "36de51dd127e8012",
+      "visualHash": "c6975498c1b41eae",
       "recentCommits": [
         {
           "hash": "111c6a0828",
@@ -718,6 +718,13 @@
       ],
       "approvedVisualHash": "36de51dd127e8012",
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "68e99ca1c84b7ace",
+          "visualHash": "c6975498c1b41eae",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Status changed",
@@ -895,7 +902,7 @@
       },
       "usageCount": 2,
       "sourceHash": "6b4b59c0aab5dc20",
-      "visualHash": "9ff13ace0809ac08",
+      "visualHash": "6b1c9eb3e6136853",
       "recentCommits": [
         {
           "hash": "87df5de6ff",
@@ -911,6 +918,13 @@
       ],
       "approvedVisualHash": "9ff13ace0809ac08",
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6b4b59c0aab5dc20",
+          "visualHash": "6b1c9eb3e6136853",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Status changed",
@@ -975,7 +989,7 @@
       },
       "usageCount": 4,
       "sourceHash": "e193aed66d148d72",
-      "visualHash": "fc50c7e97d8235bf",
+      "visualHash": "7a7230b66a596a88",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1013,6 +1027,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "e193aed66d148d72",
+          "visualHash": "7a7230b66a596a88",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1129,7 +1150,7 @@
       },
       "usageCount": 15,
       "sourceHash": "75ed8475f8230b62",
-      "visualHash": "a7ba88ac1a7073d5",
+      "visualHash": "1cddf4afc726260b",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1145,6 +1166,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "75ed8475f8230b62",
+          "visualHash": "1cddf4afc726260b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1211,7 +1239,7 @@
       },
       "usageCount": 2,
       "sourceHash": "66b70d891edb881b",
-      "visualHash": "2b90cb2cb664f648",
+      "visualHash": "34478ce52bcedcbb",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1227,6 +1255,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "66b70d891edb881b",
+          "visualHash": "34478ce52bcedcbb",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1293,7 +1328,7 @@
       },
       "usageCount": 2,
       "sourceHash": "0325aa3cb8489ff0",
-      "visualHash": "d40edcf357258433",
+      "visualHash": "974f362aa5a515db",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1309,6 +1344,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "0325aa3cb8489ff0",
+          "visualHash": "974f362aa5a515db",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1375,7 +1417,7 @@
       },
       "usageCount": 2,
       "sourceHash": "80f042bff5eae855",
-      "visualHash": "4896736f70725903",
+      "visualHash": "aaa4f6b664eecc50",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1391,6 +1433,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "80f042bff5eae855",
+          "visualHash": "aaa4f6b664eecc50",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1457,7 +1506,7 @@
       },
       "usageCount": 2,
       "sourceHash": "dfb4bc5402e6b5bc",
-      "visualHash": "61ab7aceb7418cde",
+      "visualHash": "4af2cff0bb36b27a",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1473,6 +1522,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "dfb4bc5402e6b5bc",
+          "visualHash": "4af2cff0bb36b27a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1539,7 +1595,7 @@
       },
       "usageCount": 2,
       "sourceHash": "3da12ca9378b0299",
-      "visualHash": "c57981e99d84f75a",
+      "visualHash": "9f0dc2d86b2e9b5d",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1555,6 +1611,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3da12ca9378b0299",
+          "visualHash": "9f0dc2d86b2e9b5d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1620,8 +1683,8 @@
         "reactNative": []
       },
       "usageCount": 2,
-      "sourceHash": "5ef331e7ef0ed4d9",
-      "visualHash": "d4c900bdd0421f83",
+      "sourceHash": "b33a1f0f5db261de",
+      "visualHash": "c9f9fbac0fd3c051",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1637,6 +1700,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b33a1f0f5db261de",
+          "visualHash": "c9f9fbac0fd3c051",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1705,7 +1775,7 @@
       },
       "usageCount": 4,
       "sourceHash": "571b4139c5884b89",
-      "visualHash": "c6a8685c7bc639ad",
+      "visualHash": "fdc7e1c5584d2dfb",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1721,6 +1791,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "571b4139c5884b89",
+          "visualHash": "fdc7e1c5584d2dfb",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1787,7 +1864,7 @@
       },
       "usageCount": 2,
       "sourceHash": "aee29a5302fd581a",
-      "visualHash": "8c531ba991396034",
+      "visualHash": "dd2be173fcef71d5",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1803,6 +1880,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "aee29a5302fd581a",
+          "visualHash": "dd2be173fcef71d5",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1867,7 +1951,6 @@
           "mobile/modules/nessie-chat/ios/ChatTranscriptViews.swift",
           "mobile/modules/nessie-chat/ios/ConversationAppearance.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyConversationPage.swift",
-          "mobile/modules/nessie-chat/ios/Finance/FinancePage.swift",
           "mobile/modules/nessie-chat/ios/MenuColumnView.swift",
           "mobile/modules/nessie-chat/ios/PhoneStackCoreScreens.swift",
           "mobile/modules/nessie-chat/ios/ReleaseNotes.swift",
@@ -1891,9 +1974,9 @@
           "mobile/src/core/theme/ScreenTheme.tsx"
         ]
       },
-      "usageCount": 27,
-      "sourceHash": "73efe3279802cd92",
-      "visualHash": "c8d73ac21dcdbe12",
+      "usageCount": 26,
+      "sourceHash": "57756548b7af871e",
+      "visualHash": "fb5f8259c0462de8",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1927,6 +2010,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "57756548b7af871e",
+          "visualHash": "fb5f8259c0462de8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -2088,9 +2178,13 @@
       },
       "usedIn": {
         "swift": [
-          "mobile/modules/nessie-chat/ios/ClientsOutreachQueue.swift"
+          "mobile/modules/nessie-chat/ios/ClientsOutreachQueue.swift",
+          "mobile/modules/nessie-chat/ios/Finance/FinancePage.swift",
+          "mobile/modules/nessie-chat/ios/MenuColumnView.swift",
+          "mobile/modules/nessie-chat/ios/PhoneStackCoreScreens.swift"
         ],
         "compose": [
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/AndroidPagesModule.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/PageLayout.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsLaunchCache.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsPage.kt",
@@ -2100,9 +2194,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 7,
-      "sourceHash": "6b3d2b563576bb76",
-      "visualHash": "e99cce83b5581470",
+      "usageCount": 11,
+      "sourceHash": "5696ad0466b1ce27",
+      "visualHash": "f76224c50d177e55",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -2136,6 +2230,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "5696ad0466b1ce27",
+          "visualHash": "f76224c50d177e55",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -2689,8 +2790,8 @@
         ]
       },
       "usageCount": 385,
-      "sourceHash": "65777d8dee775662",
-      "visualHash": "3566af2a21d0a28f",
+      "sourceHash": "714f2afcb19c7707",
+      "visualHash": "57231e3e01c45c73",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -2743,6 +2844,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "714f2afcb19c7707",
+          "visualHash": "57231e3e01c45c73",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -2926,8 +3034,8 @@
         "reactNative": []
       },
       "usageCount": 14,
-      "sourceHash": "f7843f9196877cb7",
-      "visualHash": "11bc72a44b89fe47",
+      "sourceHash": "6608289fa0468cc3",
+      "visualHash": "f4c187bad79cc2c3",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -2963,6 +3071,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6608289fa0468cc3",
+          "visualHash": "f4c187bad79cc2c3",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3183,8 +3298,8 @@
         "reactNative": []
       },
       "usageCount": 53,
-      "sourceHash": "fb6eed2c0473ae5f",
-      "visualHash": "3226cad6095bcbe0",
+      "sourceHash": "a3ea8d0024798a7a",
+      "visualHash": "fc3e80275d9902ae",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -3237,6 +3352,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a3ea8d0024798a7a",
+          "visualHash": "fc3e80275d9902ae",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3402,8 +3524,8 @@
         "reactNative": []
       },
       "usageCount": 0,
-      "sourceHash": "df1862cecaba8763",
-      "visualHash": "8a908f11fbdf1733",
+      "sourceHash": "1e215fbbda972241",
+      "visualHash": "dc1165c981e67dd7",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -3456,6 +3578,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "1e215fbbda972241",
+          "visualHash": "dc1165c981e67dd7",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3645,8 +3774,8 @@
         "reactNative": []
       },
       "usageCount": 22,
-      "sourceHash": "65c4a9241c0dc388",
-      "visualHash": "f41182443024e389",
+      "sourceHash": "eb4b2081f0c14cf0",
+      "visualHash": "559d5d52cece9e3c",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -3699,6 +3828,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "eb4b2081f0c14cf0",
+          "visualHash": "559d5d52cece9e3c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3887,8 +4023,8 @@
         "reactNative": []
       },
       "usageCount": 21,
-      "sourceHash": "a55a584f7165d73f",
-      "visualHash": "1fdd525e5b3f05da",
+      "sourceHash": "542c48aa7ed0efab",
+      "visualHash": "f69a8e62ac4b8894",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -3941,6 +4077,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "542c48aa7ed0efab",
+          "visualHash": "f69a8e62ac4b8894",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -4109,7 +4252,7 @@
       },
       "usageCount": 2,
       "sourceHash": "8c2d6b625fc6385d",
-      "visualHash": "0978f330203cbe14",
+      "visualHash": "8166018ee6b9af55",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -4173,6 +4316,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8c2d6b625fc6385d",
+          "visualHash": "8166018ee6b9af55",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -5119,8 +5269,8 @@
         ]
       },
       "usageCount": 775,
-      "sourceHash": "4d07ed87ea76081f",
-      "visualHash": "873720c18b11f0c7",
+      "sourceHash": "9f8b6ffb16fbbe12",
+      "visualHash": "dce73462f4a23755",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -5162,6 +5312,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9f8b6ffb16fbbe12",
+          "visualHash": "dce73462f4a23755",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -5455,8 +5612,8 @@
         ]
       },
       "usageCount": 122,
-      "sourceHash": "83c0c5f1368c05fa",
-      "visualHash": "69cd5474d245f576",
+      "sourceHash": "0bb830ca7c77517e",
+      "visualHash": "fdcb9863921cf9ea",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -5498,6 +5655,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "0bb830ca7c77517e",
+          "visualHash": "fdcb9863921cf9ea",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -5816,8 +5980,8 @@
         ]
       },
       "usageCount": 148,
-      "sourceHash": "e00aebdaf5567b5e",
-      "visualHash": "129498dbe9674c3b",
+      "sourceHash": "3d73beddc2299a68",
+      "visualHash": "c653bdc35290d925",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -5859,6 +6023,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3d73beddc2299a68",
+          "visualHash": "c653bdc35290d925",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6050,8 +6221,7 @@
           "mobile/modules/nessie-chat/ios/Finance/FinanceUnsaved.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBoardPage.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectTicketDependencies.swift",
-          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketChoiceFields.swift",
-          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketCustomFields.swift",
+          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketDayRow.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketEvalEditor.swift",
           "mobile/modules/nessie-chat/ios/Tables/TableFieldsEditor.swift",
           "mobile/modules/nessie-chat/ios/Tables/TableGridBar.swift",
@@ -6086,9 +6256,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/mail/MailReading.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterBuilder.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectTicketDependencies.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketChecklist.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketComments.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketCustomFields.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketFields.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/tables/TableFieldsEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/tables/TableGridBar.kt",
@@ -6096,9 +6263,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 71,
-      "sourceHash": "4600b4452c02eb4d",
-      "visualHash": "36e60948dfe9fa46",
+      "usageCount": 67,
+      "sourceHash": "8e3055d896dfa704",
+      "visualHash": "d9f5512bd84bf4bf",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -6140,6 +6307,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8e3055d896dfa704",
+          "visualHash": "d9f5512bd84bf4bf",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6324,8 +6498,8 @@
         "reactNative": []
       },
       "usageCount": 15,
-      "sourceHash": "61cac98fa5b82414",
-      "visualHash": "8f137bd1cd8f3f47",
+      "sourceHash": "50da2625c0b8a90c",
+      "visualHash": "d87c24c32d2a0f2c",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -6367,6 +6541,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "50da2625c0b8a90c",
+          "visualHash": "d87c24c32d2a0f2c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6550,15 +6731,13 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/mail/MailUploads.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutboxLetter.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachAttachments.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectTicketSheet.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketChecklist.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketComments.kt"
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectTicketSheet.kt"
         ],
         "reactNative": []
       },
-      "usageCount": 23,
-      "sourceHash": "e90231298503c713",
-      "visualHash": "71490cd8f45e09e5",
+      "usageCount": 21,
+      "sourceHash": "28f3f244ded7d209",
+      "visualHash": "3d80ff757e6c5a7b",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -6600,6 +6779,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "28f3f244ded7d209",
+          "visualHash": "3d80ff757e6c5a7b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6821,6 +7007,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/personal/AdminAppearanceSections.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/personal/AdminStatusDetail.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/personal/AdminStatusesScreen.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarManagement.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/dev/DevModelRows.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/dev/DevT3Organize.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsEditorContent.kt",
@@ -6832,14 +7019,16 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/mail/MailConversation.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterBuilder.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectsMenu.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketChecklist.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketComments.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/tables/TableBar.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/tables/TableGridBar.kt"
         ],
         "reactNative": []
       },
-      "usageCount": 71,
-      "sourceHash": "fece6af883c2edea",
-      "visualHash": "b916ca7933ba7bd7",
+      "usageCount": 74,
+      "sourceHash": "3f77849b85f6d6ef",
+      "visualHash": "ed81312a14209793",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -6881,6 +7070,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3f77849b85f6d6ef",
+          "visualHash": "ed81312a14209793",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7063,7 +7259,7 @@
       },
       "usageCount": 14,
       "sourceHash": "76cf3757beb36393",
-      "visualHash": "162bf898a426c088",
+      "visualHash": "a1167de7aeaeeafe",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -7079,6 +7275,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "76cf3757beb36393",
+          "visualHash": "a1167de7aeaeeafe",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7147,7 +7350,7 @@
       },
       "usageCount": 4,
       "sourceHash": "64598a47ebbde036",
-      "visualHash": "e0142d318bafb186",
+      "visualHash": "546e56066ad493f8",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -7163,6 +7366,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "64598a47ebbde036",
+          "visualHash": "546e56066ad493f8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7272,8 +7482,8 @@
         "reactNative": []
       },
       "usageCount": 44,
-      "sourceHash": "cf558af19b400de7",
-      "visualHash": "880db8a16338aab1",
+      "sourceHash": "778b113029f8b55c",
+      "visualHash": "6cbe7f638855a429",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -7344,6 +7554,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "778b113029f8b55c",
+          "visualHash": "6cbe7f638855a429",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7515,8 +7732,8 @@
         "reactNative": []
       },
       "usageCount": 4,
-      "sourceHash": "e79fedc389834a66",
-      "visualHash": "cc2f93c849feaf15",
+      "sourceHash": "af7f6faa90f80333",
+      "visualHash": "93012bed004f30c6",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -7587,6 +7804,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "af7f6faa90f80333",
+          "visualHash": "93012bed004f30c6",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7765,8 +7989,8 @@
         "reactNative": []
       },
       "usageCount": 11,
-      "sourceHash": "ed3b912c2c7fe114",
-      "visualHash": "7da8f3c2f1e69958",
+      "sourceHash": "34529b9a6b532c39",
+      "visualHash": "89398524d3694154",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -7837,6 +8061,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "34529b9a6b532c39",
+          "visualHash": "89398524d3694154",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8041,6 +8272,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserTool.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserViewer.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationComposer.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationInfo.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ResearchSettings.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignCreate.kt",
@@ -8063,9 +8295,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 58,
-      "sourceHash": "8637e7efec398e92",
-      "visualHash": "027b52fb3bb6ddfc",
+      "usageCount": 59,
+      "sourceHash": "6d2847c9f2eb8aa6",
+      "visualHash": "c8ddcf61dcd9f482",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -8135,6 +8367,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6d2847c9f2eb8aa6",
+          "visualHash": "c8ddcf61dcd9f482",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8338,6 +8577,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserResting.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserTool.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserViewer.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationInfo.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationMessage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ResearchSettings.kt",
@@ -8358,9 +8598,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 55,
-      "sourceHash": "49ce670746f432a8",
-      "visualHash": "e739dfdf5ed68257",
+      "usageCount": 56,
+      "sourceHash": "b6de1b6f296a4103",
+      "visualHash": "17879868eef11cd7",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -8430,6 +8670,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b6de1b6f296a4103",
+          "visualHash": "17879868eef11cd7",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8639,6 +8886,7 @@
           "mobile/modules/nessie-chat/ios/NativeAppSetupCard.swift",
           "mobile/modules/nessie-chat/ios/PhotoCropSheet.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBoardAccess.swift",
+          "mobile/modules/nessie-chat/ios/Projects/ProjectSettingsGeneralExtras.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectSettingsPeople.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectSharedBoardPage.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectSharedTeams.swift",
@@ -8677,6 +8925,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/InboxMessage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/mail/MailMessageCard.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutboxPanels.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectSettingsExtras.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectSharedTeams.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectsDirectory.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/SecurityProjectPages.kt",
@@ -8687,9 +8936,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 87,
-      "sourceHash": "aa3b039a4d0e50f8",
-      "visualHash": "fd3593e003018c26",
+      "usageCount": 89,
+      "sourceHash": "ef88571fe436237b",
+      "visualHash": "1506539e5167248f",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -8761,6 +9010,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ef88571fe436237b",
+          "visualHash": "1506539e5167248f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8930,8 +9186,8 @@
         "reactNative": []
       },
       "usageCount": 2,
-      "sourceHash": "ef724d8f0d51f615",
-      "visualHash": "14f33b56e4384a32",
+      "sourceHash": "da0b488f1fd371f8",
+      "visualHash": "c415a7c95afe965e",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -9003,6 +9259,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "da0b488f1fd371f8",
+          "visualHash": "c415a7c95afe965e",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -9202,8 +9465,8 @@
         "reactNative": []
       },
       "usageCount": 32,
-      "sourceHash": "1657ceddb3f4b033",
-      "visualHash": "4adc1444faf52c17",
+      "sourceHash": "2ee540a2c272ddf5",
+      "visualHash": "ef682b2ad81311eb",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -9256,6 +9519,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2ee540a2c272ddf5",
+          "visualHash": "ef682b2ad81311eb",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -9594,7 +9864,12 @@
           "mobile/modules/nessie-chat/ios/Finance/StaffPayroll.swift",
           "mobile/modules/nessie-chat/ios/Finance/TimeDayEditor.swift",
           "mobile/modules/nessie-chat/ios/MailboxConnectForm.swift",
+          "mobile/modules/nessie-chat/ios/NativeAgentCardBlocks.swift",
+          "mobile/modules/nessie-chat/ios/NativeAppSetupForms.swift",
+          "mobile/modules/nessie-chat/ios/NativeApprovalDeepCrm.swift",
+          "mobile/modules/nessie-chat/ios/NativeConnectionFields.swift",
           "mobile/modules/nessie-chat/ios/NativeExecutorReviewCard.swift",
+          "mobile/modules/nessie-chat/ios/NativeSearchResultsCard.swift",
           "mobile/modules/nessie-chat/ios/NativeSupportReportCard.swift",
           "mobile/modules/nessie-chat/ios/PhotoCropSheet.swift",
           "mobile/modules/nessie-chat/ios/Projects/KnowledgeBasePages.swift",
@@ -9715,6 +9990,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventExtras.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarManagement.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarMeeting.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarPlanParts.kt",
@@ -9897,9 +10173,9 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 472,
-      "sourceHash": "80f722cb80bf4329",
-      "visualHash": "7e32473d000f8aba",
+      "usageCount": 478,
+      "sourceHash": "9cd12c378d20d359",
+      "visualHash": "deb9d7fb97caa2f4",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -9974,6 +10250,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9cd12c378d20d359",
+          "visualHash": "deb9d7fb97caa2f4",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -10197,6 +10480,7 @@
           "mobile/modules/nessie-chat/ios/Calendar/CalendarResourcePage.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarSetUpPage.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserViewer.swift",
+          "mobile/modules/nessie-chat/ios/ChatResearchBriefView.swift",
           "mobile/modules/nessie-chat/ios/ChatTicketCreateView.swift",
           "mobile/modules/nessie-chat/ios/ClientsCalendarManagement.swift",
           "mobile/modules/nessie-chat/ios/ClientsCalendarMeeting.swift",
@@ -10284,6 +10568,10 @@
           "mobile/modules/nessie-chat/ios/Finance/StaffPayroll.swift",
           "mobile/modules/nessie-chat/ios/Finance/TimeDayEditor.swift",
           "mobile/modules/nessie-chat/ios/MailboxConnectForm.swift",
+          "mobile/modules/nessie-chat/ios/NativeAgentCardBlocks.swift",
+          "mobile/modules/nessie-chat/ios/NativeAppSetupForms.swift",
+          "mobile/modules/nessie-chat/ios/NativeApprovalDeepCrm.swift",
+          "mobile/modules/nessie-chat/ios/NativeConnectionFields.swift",
           "mobile/modules/nessie-chat/ios/NativeExecutorReviewCard.swift",
           "mobile/modules/nessie-chat/ios/Projects/KnowledgeBasePages.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBacklogSheets.swift",
@@ -10546,9 +10834,9 @@
           "mobile/src/core/sign-in/screens/PasswordForm.tsx"
         ]
       },
-      "usageCount": 403,
-      "sourceHash": "0f01b22b884c6cff",
-      "visualHash": "c40c69aef09f24c0",
+      "usageCount": 408,
+      "sourceHash": "bac06dadc0afbb92",
+      "visualHash": "a5321dee942777f8",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -10623,6 +10911,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "bac06dadc0afbb92",
+          "visualHash": "a5321dee942777f8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -10805,7 +11100,7 @@
       },
       "usageCount": 14,
       "sourceHash": "326195d2eb7a0c20",
-      "visualHash": "ee6188f203ad746b",
+      "visualHash": "4294b020433d3194",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -10821,6 +11116,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "326195d2eb7a0c20",
+          "visualHash": "4294b020433d3194",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -10893,7 +11195,7 @@
       },
       "usageCount": 5,
       "sourceHash": "103049bb104e386b",
-      "visualHash": "5bfd8f2e0937054e",
+      "visualHash": "d18c106291429601",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -10976,6 +11278,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "103049bb104e386b",
+          "visualHash": "d18c106291429601",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -11148,7 +11457,7 @@
       },
       "usageCount": 2,
       "sourceHash": "d5d26150f8f670cb",
-      "visualHash": "7660dd6988149b88",
+      "visualHash": "dc5dfd20b102853f",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -11231,6 +11540,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d5d26150f8f670cb",
+          "visualHash": "dc5dfd20b102853f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -11360,8 +11676,8 @@
         "reactNative": []
       },
       "usageCount": 8,
-      "sourceHash": "a7892038101767a1",
-      "visualHash": "96295fcc918722c8",
+      "sourceHash": "171541d26c01907c",
+      "visualHash": "7c3f5219d202259a",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -11436,6 +11752,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "171541d26c01907c",
+          "visualHash": "7c3f5219d202259a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -11581,6 +11904,8 @@
           "mobile/modules/nessie-chat/ios/ChatResearchNewSheet.swift",
           "mobile/modules/nessie-chat/ios/ChatTicketCreateView.swift",
           "mobile/modules/nessie-chat/ios/ClientsCalendarMeeting.swift",
+          "mobile/modules/nessie-chat/ios/ClientsInboxComposer.swift",
+          "mobile/modules/nessie-chat/ios/ClientsInboxSender.swift",
           "mobile/modules/nessie-chat/ios/ClientsOutreachLetter.swift",
           "mobile/modules/nessie-chat/ios/ClientsOutreachReaderPanels.swift",
           "mobile/modules/nessie-chat/ios/ConversationEmailSetup.swift",
@@ -11609,6 +11934,8 @@
           "mobile/modules/nessie-chat/ios/Finance/PayrollInbox.swift",
           "mobile/modules/nessie-chat/ios/Finance/PreparationDelivery.swift",
           "mobile/modules/nessie-chat/ios/Finance/PreparationEvidence.swift",
+          "mobile/modules/nessie-chat/ios/NativeAgentCardBlocks.swift",
+          "mobile/modules/nessie-chat/ios/NativeSearchResultsCard.swift",
           "mobile/modules/nessie-chat/ios/NativeSupportReportCard.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBacklogSheets.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectSettingsPage.swift",
@@ -11727,9 +12054,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 173,
-      "sourceHash": "9403563ff7106f0c",
-      "visualHash": "a90b678d7bd1e8cc",
+      "usageCount": 177,
+      "sourceHash": "f3143c3c0e332ca9",
+      "visualHash": "bc316fb3bd97ca2f",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -11804,6 +12131,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "f3143c3c0e332ca9",
+          "visualHash": "bc316fb3bd97ca2f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -11974,7 +12308,7 @@
       },
       "usageCount": 2,
       "sourceHash": "ca0a17a088bf5edf",
-      "visualHash": "4aab52ba7ad93f0f",
+      "visualHash": "d74ad9de1b865e74",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -11990,6 +12324,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ca0a17a088bf5edf",
+          "visualHash": "d74ad9de1b865e74",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12058,7 +12399,7 @@
       },
       "usageCount": 4,
       "sourceHash": "4ec002a30266ffd6",
-      "visualHash": "72b3ac2a6bc90087",
+      "visualHash": "e2825f282e66d6e7",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -12074,6 +12415,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "4ec002a30266ffd6",
+          "visualHash": "e2825f282e66d6e7",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12140,7 +12488,7 @@
       },
       "usageCount": 2,
       "sourceHash": "822c16d973a20986",
-      "visualHash": "80736d215aeecc35",
+      "visualHash": "faa64c41ac576336",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -12156,6 +12504,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "822c16d973a20986",
+          "visualHash": "faa64c41ac576336",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12222,7 +12577,7 @@
       },
       "usageCount": 2,
       "sourceHash": "2c7eb95ff35db9e9",
-      "visualHash": "5878469151b767ad",
+      "visualHash": "2fc239e3f45d1246",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -12238,6 +12593,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2c7eb95ff35db9e9",
+          "visualHash": "2fc239e3f45d1246",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12319,12 +12681,14 @@
           "mobile/modules/nessie-chat/ios/ClientsCalendarPeople.swift",
           "mobile/modules/nessie-chat/ios/ClientsMailMedia.swift",
           "mobile/modules/nessie-chat/ios/ClientsOutreachDocumentPicker.swift",
+          "mobile/modules/nessie-chat/ios/ClientsRecordsPage.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsBrowser.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsInsert.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsReadable.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSheetFilterForm.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSheetFind.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsTicketLinkPicker.swift",
+          "mobile/modules/nessie-chat/ios/NativeTicketCompareCard.swift",
           "mobile/modules/nessie-chat/ios/Projects/KnowledgeBasePages.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBoardPage.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectDashboardsPage.swift",
@@ -12392,9 +12756,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 90,
-      "sourceHash": "b8d21d1498edfcb1",
-      "visualHash": "0751fdc4d3f1b684",
+      "usageCount": 92,
+      "sourceHash": "9a0bb117f88d6538",
+      "visualHash": "71fb7a9991ab8556",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -12469,6 +12833,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9a0bb117f88d6538",
+          "visualHash": "71fb7a9991ab8556",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12920,8 +13291,8 @@
         ]
       },
       "usageCount": 280,
-      "sourceHash": "7849f52a620ff28a",
-      "visualHash": "dc58cf719da19a51",
+      "sourceHash": "51b44c0d94559100",
+      "visualHash": "78c66659fedaec32",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -12954,6 +13325,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "51b44c0d94559100",
+          "visualHash": "78c66659fedaec32",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13213,8 +13591,8 @@
         "reactNative": []
       },
       "usageCount": 90,
-      "sourceHash": "c601248d5782807a",
-      "visualHash": "7e067d75e49d3ae3",
+      "sourceHash": "676c100538bffd02",
+      "visualHash": "641755db41a36b45",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -13247,6 +13625,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "676c100538bffd02",
+          "visualHash": "641755db41a36b45",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13516,8 +13901,8 @@
         "reactNative": []
       },
       "usageCount": 102,
-      "sourceHash": "9fd8d9492e8426ab",
-      "visualHash": "095f038e761059a6",
+      "sourceHash": "470ce55533738614",
+      "visualHash": "b0b9224c3857f76e",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -13550,6 +13935,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "470ce55533738614",
+          "visualHash": "b0b9224c3857f76e",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13722,8 +14114,8 @@
         "reactNative": []
       },
       "usageCount": 6,
-      "sourceHash": "c9ec534f7bdc0bf5",
-      "visualHash": "07ba70628e969c62",
+      "sourceHash": "70c32854a163ee19",
+      "visualHash": "71f656657106bf4a",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -13756,6 +14148,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "70c32854a163ee19",
+          "visualHash": "71f656657106bf4a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13941,8 +14340,7 @@
           "mobile/modules/nessie-chat/ios/Finance/FinanceTime.swift",
           "mobile/modules/nessie-chat/ios/Finance/SettlementDetail.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBacklogSheets.swift",
-          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketChoiceFields.swift",
-          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketCustomFields.swift",
+          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketDayRow.swift",
           "mobile/modules/nessie-chat/ios/Tables/TableFilterEditor.swift",
           "mobile/modules/nessie-chat/ios/Tables/TableValueField.swift"
         ],
@@ -13959,9 +14357,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 35,
-      "sourceHash": "ebc641d24fd097f5",
-      "visualHash": "f22dc95891237178",
+      "usageCount": 34,
+      "sourceHash": "b90f222f7e7bbfad",
+      "visualHash": "729f34fbaee37654",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -14003,6 +14401,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b90f222f7e7bbfad",
+          "visualHash": "729f34fbaee37654",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -15164,8 +15569,8 @@
         ]
       },
       "usageCount": 990,
-      "sourceHash": "0bf71744a87c8c04",
-      "visualHash": "6b48dc370f892ab2",
+      "sourceHash": "4ec1ae229eba2c35",
+      "visualHash": "56a761c3d5f6c555",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -15198,6 +15603,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "4ec1ae229eba2c35",
+          "visualHash": "56a761c3d5f6c555",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -15565,8 +15977,8 @@
         ]
       },
       "usageCount": 197,
-      "sourceHash": "62808e1cbcf5e93e",
-      "visualHash": "7e5f16b580f06dcf",
+      "sourceHash": "5df6e8ff597997f7",
+      "visualHash": "085f45ec393041a9",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -15599,6 +16011,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "5df6e8ff597997f7",
+          "visualHash": "085f45ec393041a9",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -15773,8 +16192,8 @@
         "reactNative": []
       },
       "usageCount": 6,
-      "sourceHash": "ebf41156b2f90da1",
-      "visualHash": "f42ed5ba545cdc95",
+      "sourceHash": "ba2e2164037071e9",
+      "visualHash": "43c4a9dece8222ee",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -15807,6 +16226,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ba2e2164037071e9",
+          "visualHash": "43c4a9dece8222ee",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -15984,8 +16410,8 @@
         "reactNative": []
       },
       "usageCount": 6,
-      "sourceHash": "d34dde8da0a84d90",
-      "visualHash": "0351c9b734dbcf89",
+      "sourceHash": "ec2a0b2e56f8ecaf",
+      "visualHash": "e8ed6a92782d1bca",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -16018,6 +16444,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ec2a0b2e56f8ecaf",
+          "visualHash": "e8ed6a92782d1bca",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -16573,6 +17006,7 @@
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketChoiceFields.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketComments.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketCustomFields.swift",
+          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketDayRow.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketEpicChildren.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketEvalEditor.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketEvals.swift",
@@ -17113,9 +17547,9 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 925,
-      "sourceHash": "dc1e1daebd47de7f",
-      "visualHash": "b27d26d3fdcd3fbe",
+      "usageCount": 926,
+      "sourceHash": "d10cc5aa2f88c2bc",
+      "visualHash": "409bc64260d38c2f",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -17199,6 +17633,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d10cc5aa2f88c2bc",
+          "visualHash": "409bc64260d38c2f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -17637,8 +18078,8 @@
         "reactNative": []
       },
       "usageCount": 269,
-      "sourceHash": "b00190412524d06d",
-      "visualHash": "16d1da6b04eb5f88",
+      "sourceHash": "d3e495b71b9dbd7c",
+      "visualHash": "cd228d8ddd21204f",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -17722,6 +18163,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d3e495b71b9dbd7c",
+          "visualHash": "cd228d8ddd21204f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -18144,8 +18592,8 @@
         "reactNative": []
       },
       "usageCount": 253,
-      "sourceHash": "1ba2f4211a74586d",
-      "visualHash": "e36ca2b5bb217a80",
+      "sourceHash": "c2d39600967bd4ba",
+      "visualHash": "7a163872b4712f5d",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -18229,6 +18677,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c2d39600967bd4ba",
+          "visualHash": "7a163872b4712f5d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -18421,6 +18876,7 @@
           "mobile/modules/nessie-chat/ios/ClientsNewsletterStyle.swift",
           "mobile/modules/nessie-chat/ios/ClientsOutreachDocumentPicker.swift",
           "mobile/modules/nessie-chat/ios/DevModels.swift",
+          "mobile/modules/nessie-chat/ios/DevPreferences.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSheetFilterForm.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSort.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSpaceSettings.swift",
@@ -18508,9 +18964,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 110,
-      "sourceHash": "25f4b9444fe5eeb3",
-      "visualHash": "e57c031813524fb4",
+      "usageCount": 111,
+      "sourceHash": "723e3d91f255b32a",
+      "visualHash": "546c82ef0043d601",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -18594,6 +19050,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "723e3d91f255b32a",
+          "visualHash": "546c82ef0043d601",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -18768,7 +19231,7 @@
       },
       "usageCount": 6,
       "sourceHash": "a4aa7e9db9f30c7a",
-      "visualHash": "15c0fda475a02a17",
+      "visualHash": "d773cf0677c898ea",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -18784,6 +19247,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a4aa7e9db9f30c7a",
+          "visualHash": "d773cf0677c898ea",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -18854,7 +19324,7 @@
       },
       "usageCount": 6,
       "sourceHash": "e9c2c144a9cd4d09",
-      "visualHash": "2b3718a87fa37f85",
+      "visualHash": "c88872399e2975fb",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -18870,6 +19340,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "e9c2c144a9cd4d09",
+          "visualHash": "c88872399e2975fb",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -18938,8 +19415,8 @@
         "reactNative": []
       },
       "usageCount": 5,
-      "sourceHash": "f4d83ece44a8234b",
-      "visualHash": "7803894c98262930",
+      "sourceHash": "9ff2bc6687584848",
+      "visualHash": "8c48e50013ff010c",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -19023,6 +19500,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9ff2bc6687584848",
+          "visualHash": "8c48e50013ff010c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -19194,8 +19678,7 @@
           "mobile/modules/nessie-chat/ios/Projects/ProjectSharedTeams.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectSourceConnect.swift",
           "mobile/modules/nessie-chat/ios/Projects/Security/SecurityProjectPages.swift",
-          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketChoiceFields.swift",
-          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketCustomFields.swift",
+          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketDayRow.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketLabelField.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketPalette.swift"
         ],
@@ -19208,16 +19691,15 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectBoardLabels.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectSharedTeams.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/SecurityProjectPages.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketCustomFields.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketFields.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketParts.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/work/WorkDashboardRows.kt"
         ],
         "reactNative": []
       },
-      "usageCount": 26,
-      "sourceHash": "6e03fc6c463412b2",
-      "visualHash": "090681ed6e210be5",
+      "usageCount": 24,
+      "sourceHash": "22ca8c12a4c509f5",
+      "visualHash": "00be1ab03ac3e461",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -19301,6 +19783,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "22ca8c12a4c509f5",
+          "visualHash": "00be1ab03ac3e461",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -19490,8 +19979,8 @@
         "reactNative": []
       },
       "usageCount": 20,
-      "sourceHash": "c710f4f12d8578fb",
-      "visualHash": "29f4568a957568b0",
+      "sourceHash": "18d0c14b727a9737",
+      "visualHash": "59431a97df5db7b4",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -19573,6 +20062,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "18d0c14b727a9737",
+          "visualHash": "59431a97df5db7b4",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -19749,8 +20245,8 @@
         "reactNative": []
       },
       "usageCount": 7,
-      "sourceHash": "33869018f2248b18",
-      "visualHash": "29d4e255bded67bf",
+      "sourceHash": "c49b68249537d1b0",
+      "visualHash": "93225feb86f99d67",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -19801,6 +20297,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c49b68249537d1b0",
+          "visualHash": "93225feb86f99d67",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -20046,8 +20549,8 @@
         "reactNative": []
       },
       "usageCount": 76,
-      "sourceHash": "4f604b4f98fd1001",
-      "visualHash": "c32701f595955fbc",
+      "sourceHash": "f1cf286bb5709ca3",
+      "visualHash": "f564ac6fc24ccaf9",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -20100,6 +20603,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "f1cf286bb5709ca3",
+          "visualHash": "f564ac6fc24ccaf9",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -20333,8 +20843,8 @@
         "reactNative": []
       },
       "usageCount": 64,
-      "sourceHash": "f769ff445b80bbdb",
-      "visualHash": "9af6e04e8ca85329",
+      "sourceHash": "4570de7869da52a5",
+      "visualHash": "0819639818428096",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -20387,6 +20897,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "4570de7869da52a5",
+          "visualHash": "0819639818428096",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -20573,8 +21090,8 @@
         "reactNative": []
       },
       "usageCount": 17,
-      "sourceHash": "1b69f64d643cc9d0",
-      "visualHash": "6d7c99b145a988fa",
+      "sourceHash": "3356b557e7d3bbf0",
+      "visualHash": "7a70aee499a7ca74",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -20627,6 +21144,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3356b557e7d3bbf0",
+          "visualHash": "7a70aee499a7ca74",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -21556,8 +22080,8 @@
         ]
       },
       "usageCount": 759,
-      "sourceHash": "6c36b8094a4080c5",
-      "visualHash": "ffeb6fe2b53abdf7",
+      "sourceHash": "b23d54581948a307",
+      "visualHash": "9009d8b6b554d4bf",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -21610,6 +22134,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b23d54581948a307",
+          "visualHash": "9009d8b6b554d4bf",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -21892,8 +22423,8 @@
         "reactNative": []
       },
       "usageCount": 115,
-      "sourceHash": "fa4f83f9637284ea",
-      "visualHash": "bf568278c7c6cf39",
+      "sourceHash": "61c21834842c2091",
+      "visualHash": "b08d0d315c2a75aa",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -21946,6 +22477,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "61c21834842c2091",
+          "visualHash": "b08d0d315c2a75aa",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -22123,8 +22661,8 @@
         "reactNative": []
       },
       "usageCount": 8,
-      "sourceHash": "da106af84b07ba7a",
-      "visualHash": "5a5d529502e6ce85",
+      "sourceHash": "b8bd074b6b70a25d",
+      "visualHash": "5be06d0fbbfc664f",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -22177,6 +22715,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b8bd074b6b70a25d",
+          "visualHash": "5be06d0fbbfc664f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -22352,8 +22897,8 @@
         "reactNative": []
       },
       "usageCount": 6,
-      "sourceHash": "e2f56cf83713300a",
-      "visualHash": "5c1107d6ad9e3da3",
+      "sourceHash": "9d6196d3c7d7f8c8",
+      "visualHash": "c728565270da40aa",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -22406,6 +22951,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9d6196d3c7d7f8c8",
+          "visualHash": "c728565270da40aa",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -22592,8 +23144,8 @@
         "reactNative": []
       },
       "usageCount": 16,
-      "sourceHash": "311e3c5ef767a2b2",
-      "visualHash": "9542400d01b340f7",
+      "sourceHash": "820b99380f83f992",
+      "visualHash": "802171117f9ba283",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -22644,6 +23196,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "820b99380f83f992",
+          "visualHash": "802171117f9ba283",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -22817,8 +23376,8 @@
         "reactNative": []
       },
       "usageCount": 4,
-      "sourceHash": "42d07ca74f954558",
-      "visualHash": "5f3dce8ebe5f349f",
+      "sourceHash": "2ed402aadf1e0193",
+      "visualHash": "86f5610eb4f8ca1c",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -22869,6 +23428,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2ed402aadf1e0193",
+          "visualHash": "86f5610eb4f8ca1c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23045,8 +23611,8 @@
         "reactNative": []
       },
       "usageCount": 7,
-      "sourceHash": "6cb9a261bd1ba869",
-      "visualHash": "e93b013b107f6aef",
+      "sourceHash": "507bd0c2987ceb6d",
+      "visualHash": "30467fac8b214e15",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -23097,6 +23663,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "507bd0c2987ceb6d",
+          "visualHash": "30467fac8b214e15",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23312,8 +23885,8 @@
         "reactNative": []
       },
       "usageCount": 48,
-      "sourceHash": "a9e62295c855e17c",
-      "visualHash": "6d123cdab6aa20f0",
+      "sourceHash": "d36cb85f246e8401",
+      "visualHash": "c555c0e770fe6782",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -23364,6 +23937,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d36cb85f246e8401",
+          "visualHash": "c555c0e770fe6782",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23563,8 +24143,8 @@
         "reactNative": []
       },
       "usageCount": 30,
-      "sourceHash": "d8fd8628dc668840",
-      "visualHash": "39233ad0cec61592",
+      "sourceHash": "647196d36c998534",
+      "visualHash": "f2d62640b3931af5",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -23615,6 +24195,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "647196d36c998534",
+          "visualHash": "f2d62640b3931af5",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23785,7 +24372,7 @@
       },
       "usageCount": 2,
       "sourceHash": "ae8d3388bdef25c2",
-      "visualHash": "9911103444414fb3",
+      "visualHash": "36a97ca9d7a574e7",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -23801,6 +24388,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ae8d3388bdef25c2",
+          "visualHash": "36a97ca9d7a574e7",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23867,7 +24461,7 @@
       },
       "usageCount": 2,
       "sourceHash": "a270be73fb0719f0",
-      "visualHash": "1ba836c286c4d994",
+      "visualHash": "9290dd0d6a884d7e",
       "recentCommits": [
         {
           "hash": "481879dc9d",
@@ -23893,6 +24487,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a270be73fb0719f0",
+          "visualHash": "9290dd0d6a884d7e",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23963,7 +24564,7 @@
       },
       "usageCount": 6,
       "sourceHash": "15b838e8e5ac9f68",
-      "visualHash": "64caf1789dc393c1",
+      "visualHash": "516707684a337287",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -23979,6 +24580,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "15b838e8e5ac9f68",
+          "visualHash": "516707684a337287",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -24519,7 +25127,7 @@
       },
       "usageCount": 473,
       "sourceHash": "8be6138e241483c2",
-      "visualHash": "df7b4f3995ff10d9",
+      "visualHash": "dbbdc6fd41f69e00",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -24562,6 +25170,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8be6138e241483c2",
+          "visualHash": "dbbdc6fd41f69e00",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -25151,6 +25766,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachMergeFields.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachReview.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachSignature.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachTemplates.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/DeepTestAgreement.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/KnowledgeBasePages.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectBacklog.kt",
@@ -25208,9 +25824,9 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 479,
+      "usageCount": 480,
       "sourceHash": "bb02c46e6f02e1ce",
-      "visualHash": "6ec740debd779b14",
+      "visualHash": "36d3b06276d6a31d",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -25253,6 +25869,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "bb02c46e6f02e1ce",
+          "visualHash": "36d3b06276d6a31d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -25541,6 +26164,7 @@
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketAttachments.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketByID.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketChecklist.swift",
+          "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketComments.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketEpicChildren.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketEvals.swift",
           "mobile/modules/nessie-chat/ios/Projects/Tickets/TicketWork.swift",
@@ -25732,6 +26356,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketActivity.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketAttachments.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketChecklist.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketComments.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketEpicChildren.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketEvals.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketWork.kt",
@@ -25751,9 +26376,9 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 331,
+      "usageCount": 333,
       "sourceHash": "3c17aa41ff39c172",
-      "visualHash": "c25afb8c35b59182",
+      "visualHash": "c6d0790622bcb248",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -25796,6 +26421,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3c17aa41ff39c172",
+          "visualHash": "c6d0790622bcb248",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26093,7 +26725,7 @@
       },
       "usageCount": 129,
       "sourceHash": "3d9d71e8caef8ab5",
-      "visualHash": "b33f3e5e61a312be",
+      "visualHash": "77631a021945c98a",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -26136,6 +26768,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3d9d71e8caef8ab5",
+          "visualHash": "77631a021945c98a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26374,7 +27013,7 @@
       },
       "usageCount": 68,
       "sourceHash": "fa8848d5bfabb842",
-      "visualHash": "9f58071e0c1cf113",
+      "visualHash": "9587d7c242fb680d",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -26417,6 +27056,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "fa8848d5bfabb842",
+          "visualHash": "9587d7c242fb680d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26638,7 +27284,7 @@
       },
       "usageCount": 50,
       "sourceHash": "bcaac796e15e8615",
-      "visualHash": "8aaaac149da3f08c",
+      "visualHash": "c05d3a3b23ff2162",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -26681,6 +27327,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "bcaac796e15e8615",
+          "visualHash": "c05d3a3b23ff2162",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26905,7 +27558,7 @@
       },
       "usageCount": 54,
       "sourceHash": "6917016342a58b2d",
-      "visualHash": "a7f625cfcee15441",
+      "visualHash": "09c2268a77967038",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -26948,6 +27601,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6917016342a58b2d",
+          "visualHash": "09c2268a77967038",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -27140,7 +27800,7 @@
       },
       "usageCount": 22,
       "sourceHash": "ee53690021a4c237",
-      "visualHash": "b65dc2aeef3597f1",
+      "visualHash": "ea97c0dcf1aee77c",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -27183,6 +27843,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ee53690021a4c237",
+          "visualHash": "ea97c0dcf1aee77c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -27387,7 +28054,7 @@
       },
       "usageCount": 34,
       "sourceHash": "105f49fdabc3f1f3",
-      "visualHash": "1515a21abeaebc60",
+      "visualHash": "edf94a4f62a1d9c2",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -27430,6 +28097,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "105f49fdabc3f1f3",
+          "visualHash": "edf94a4f62a1d9c2",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -27740,8 +28414,8 @@
         ]
       },
       "usageCount": 136,
-      "sourceHash": "3be567c0bb99ec7e",
-      "visualHash": "2252607fa3d98bf3",
+      "sourceHash": "0b5ddafaba193fc7",
+      "visualHash": "45255f92270972ce",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -27792,6 +28466,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "0b5ddafaba193fc7",
+          "visualHash": "45255f92270972ce",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -27973,7 +28654,6 @@
         "compose": [
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/accounts/AccountsActivity.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/accounts/AccountsPage.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/accounts/AccountsServiceEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/accounts/WidgetPreview.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/computers/AdminComputerChangeReview.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/computers/AdminComputerDetail.kt",
@@ -27985,7 +28665,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/dev/DevDeepTest.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceTerms.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormOverview.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormResponses.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormsPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterCampaign.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterCanvas.kt",
@@ -28006,9 +28685,9 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 44,
-      "sourceHash": "14565a1586f1ebef",
-      "visualHash": "7815f8854fadc775",
+      "usageCount": 42,
+      "sourceHash": "09860166d4a4355c",
+      "visualHash": "0545d91a8e6b2ab3",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -28059,6 +28738,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "09860166d4a4355c",
+          "visualHash": "0545d91a8e6b2ab3",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -28302,8 +28988,8 @@
         ]
       },
       "usageCount": 73,
-      "sourceHash": "aad55b4a58391b5d",
-      "visualHash": "6715ad7bc5db50a5",
+      "sourceHash": "2a2c22bb38e4de04",
+      "visualHash": "b172f5acc1d33df0",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -28354,6 +29040,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2a2c22bb38e4de04",
+          "visualHash": "b172f5acc1d33df0",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -28490,11 +29183,15 @@
           "mobile/modules/nessie-chat/ios/Admin/Automations/AutoItemView.swift",
           "mobile/modules/nessie-chat/ios/Admin/Automations/AutoWebhookSecret.swift",
           "mobile/modules/nessie-chat/ios/Admin/Automations/AutoWorkflowTemplate.swift",
+          "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerActivity.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerChangeReview.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerDetail.swift",
+          "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerExecution.swift",
+          "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerList.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerOverview.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerPairing.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerPeople.swift",
+          "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerRetained.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerReviews.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerSessions.swift",
           "mobile/modules/nessie-chat/ios/Admin/Computers/AdminComputerShareStep.swift",
@@ -28665,7 +29362,6 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsTicketBrowser.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsTicketLinkPicker.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsTicketSection.swift",
-          "mobile/modules/nessie-chat/ios/Docs/DocsUploads.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWebView.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWireframeScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWorkbook.swift",
@@ -28689,7 +29385,6 @@
           "mobile/modules/nessie-chat/ios/Family/FamilyListItemSheet.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyListPage.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyListsPage.swift",
-          "mobile/modules/nessie-chat/ios/Family/FamilyMeConnections.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyMePage.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyMePicture.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyNewChatPage.swift",
@@ -29039,6 +29734,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/contacts/ContactImportBatch.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/contacts/ContactImportSources.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ChatSupervisionNotice.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserTool.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationComposer.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationConfirmation.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationFileSave.kt",
@@ -29320,9 +30016,9 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 900,
-      "sourceHash": "db73104ad336b034",
-      "visualHash": "261cf2d5bdeeb408",
+      "usageCount": 903,
+      "sourceHash": "ec2fd1a220d20f8e",
+      "visualHash": "966b0b181a29578b",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -29373,6 +30069,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ec2fd1a220d20f8e",
+          "visualHash": "966b0b181a29578b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -29568,8 +30271,8 @@
         ]
       },
       "usageCount": 27,
-      "sourceHash": "b8b6be4ac45ab868",
-      "visualHash": "48de2c29cdf65bb7",
+      "sourceHash": "720fffe60488b257",
+      "visualHash": "13832b185d02c874",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -29649,6 +30352,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "720fffe60488b257",
+          "visualHash": "13832b185d02c874",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -29850,8 +30560,8 @@
         ]
       },
       "usageCount": 31,
-      "sourceHash": "30a993776c183d1d",
-      "visualHash": "df6929bb1cca4909",
+      "sourceHash": "2d131fb325e9b01c",
+      "visualHash": "27ae898071869213",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -29931,6 +30641,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2d131fb325e9b01c",
+          "visualHash": "27ae898071869213",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -30101,8 +30818,8 @@
         ]
       },
       "usageCount": 3,
-      "sourceHash": "39173824ac3fbcfd",
-      "visualHash": "48077032f1f70ae2",
+      "sourceHash": "cf021b9105c51b78",
+      "visualHash": "3ab5715c9ecfaec4",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -30182,6 +30899,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "cf021b9105c51b78",
+          "visualHash": "3ab5715c9ecfaec4",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -30367,8 +31091,8 @@
         ]
       },
       "usageCount": 12,
-      "sourceHash": "3fad678d76b9f597",
-      "visualHash": "0e57d3d13d71b967",
+      "sourceHash": "ecc9adde8f277a7f",
+      "visualHash": "070f6ef61e0c80ed",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -30419,6 +31143,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ecc9adde8f277a7f",
+          "visualHash": "070f6ef61e0c80ed",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -30606,8 +31337,8 @@
         "reactNative": []
       },
       "usageCount": 19,
-      "sourceHash": "36ff11c60f976a1c",
-      "visualHash": "bb64df335446a184",
+      "sourceHash": "d623c9c2446d3c91",
+      "visualHash": "097b974dea9c4a25",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -30667,6 +31398,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d623c9c2446d3c91",
+          "visualHash": "097b974dea9c4a25",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -31023,6 +31761,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/PhotoCropSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/ReleaseNotes.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/accounts/AccountCapabilityPicker.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/accounts/AccountsServiceEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedAccessRules.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedAnnouncements.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedArchiveTeam.kt",
@@ -31123,6 +31862,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventExtras.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarManagement.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarMinePage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarSetUpPage.kt",
@@ -31211,6 +31951,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/family/FamilySafeReveal.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/family/FamilySetupMailbox.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/CustomerCreation.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormResponses.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/AccountPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChatDictationAction.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/CreationPage.kt",
@@ -31232,6 +31973,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutboxReader.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachAttachments.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachPictures.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/outreach/OutreachTemplates.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/KnowledgeBasePages.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectBacklog.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectBoardAccess.kt",
@@ -31280,9 +32022,9 @@
         ],
         "reactNative": []
       },
-      "usageCount": 445,
-      "sourceHash": "8f1e276f3ac5cb0d",
-      "visualHash": "743f4d6944b2f9e5",
+      "usageCount": 449,
+      "sourceHash": "8b4895f0585399c0",
+      "visualHash": "17c69c86fec42d38",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -31342,6 +32084,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8b4895f0585399c0",
+          "visualHash": "17c69c86fec42d38",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -31521,7 +32270,7 @@
       },
       "usageCount": 8,
       "sourceHash": "333db8a9844d5cb7",
-      "visualHash": "992d5c74e30a9fa0",
+      "visualHash": "4dfcf28d1ccbd794",
       "recentCommits": [
         {
           "hash": "bc0db589e6",
@@ -31537,6 +32286,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "333db8a9844d5cb7",
+          "visualHash": "4dfcf28d1ccbd794",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -31707,7 +32463,7 @@
       },
       "usageCount": 2,
       "sourceHash": "e13306d04e8fe733",
-      "visualHash": "c0c1d1997a37703f",
+      "visualHash": "6c404b825b0bda51",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -31723,6 +32479,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "e13306d04e8fe733",
+          "visualHash": "6c404b825b0bda51",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -31789,7 +32552,7 @@
       },
       "usageCount": 2,
       "sourceHash": "c5dd3c797924a765",
-      "visualHash": "1f439f6e4436a3d7",
+      "visualHash": "6efec232f398e051",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -31805,6 +32568,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c5dd3c797924a765",
+          "visualHash": "6efec232f398e051",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -31889,8 +32659,8 @@
         "reactNative": []
       },
       "usageCount": 20,
-      "sourceHash": "5b7fe69fe5996084",
-      "visualHash": "38017a9c1eefbca7",
+      "sourceHash": "a23c725714356e9a",
+      "visualHash": "884113dac8d1cf47",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -31950,6 +32720,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a23c725714356e9a",
+          "visualHash": "884113dac8d1cf47",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -32155,8 +32932,8 @@
         "reactNative": []
       },
       "usageCount": 36,
-      "sourceHash": "a53d6a1de1a395a5",
-      "visualHash": "accc64d3009f6ebb",
+      "sourceHash": "be9439e2bd3e4733",
+      "visualHash": "80f488b7b1543817",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -32216,6 +32993,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "be9439e2bd3e4733",
+          "visualHash": "80f488b7b1543817",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -32556,6 +33340,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/store/SiteAgentEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/store/StoreListingManage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarManagement.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarResourcePage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardAgent.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardGoal.kt",
@@ -32603,7 +33388,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/mail/MailCompose.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/mail/MailDraftCard.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterActions.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterContent.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterPeople.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterStarts.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/newsletter/NewsletterTeamOptions.kt",
@@ -32639,8 +33423,8 @@
         "reactNative": []
       },
       "usageCount": 253,
-      "sourceHash": "df8dbc998d056b37",
-      "visualHash": "40983753d90f1b03",
+      "sourceHash": "2511ef2530bd423f",
+      "visualHash": "59bd89c85b9c1ae5",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -32700,6 +33484,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2511ef2530bd423f",
+          "visualHash": "59bd89c85b9c1ae5",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -32885,8 +33676,8 @@
         "reactNative": []
       },
       "usageCount": 16,
-      "sourceHash": "85943de9f7266d08",
-      "visualHash": "82650a4cef10dbf6",
+      "sourceHash": "ceac6b311ab4e4fc",
+      "visualHash": "179204257e8a3bcc",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -32946,6 +33737,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ceac6b311ab4e4fc",
+          "visualHash": "179204257e8a3bcc",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -33122,7 +33920,7 @@
       },
       "usageCount": 6,
       "sourceHash": "bf38d3a906f342b8",
-      "visualHash": "8b1dc2001ef00524",
+      "visualHash": "239ec858d835d9c8",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -33207,6 +34005,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "bf38d3a906f342b8",
+          "visualHash": "239ec858d835d9c8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -33397,8 +34202,8 @@
         "reactNative": []
       },
       "usageCount": 20,
-      "sourceHash": "24c9dee1438f7b30",
-      "visualHash": "e4cc8382613a030d",
+      "sourceHash": "33c0f7fc23ca6984",
+      "visualHash": "e5bfcf3baeba4556",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -33490,6 +34295,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "33c0f7fc23ca6984",
+          "visualHash": "e5bfcf3baeba4556",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -33659,8 +34471,8 @@
         "reactNative": []
       },
       "usageCount": 2,
-      "sourceHash": "c4b291b3d89eb066",
-      "visualHash": "80700846700e2f00",
+      "sourceHash": "a2ddfc2d9d06c881",
+      "visualHash": "bf0c2ba2571ea5b2",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -33752,6 +34564,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a2ddfc2d9d06c881",
+          "visualHash": "bf0c2ba2571ea5b2",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -33928,8 +34747,8 @@
         "reactNative": []
       },
       "usageCount": 6,
-      "sourceHash": "6b3b449c5860a8c0",
-      "visualHash": "99d34062e07f4261",
+      "sourceHash": "9f67aa055862a4c4",
+      "visualHash": "53854b296c9c37a9",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -34021,6 +34840,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9f67aa055862a4c4",
+          "visualHash": "53854b296c9c37a9",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34193,8 +35019,8 @@
         "reactNative": []
       },
       "usageCount": 3,
-      "sourceHash": "5fa19198e141592c",
-      "visualHash": "cc3c5e3743c28f5f",
+      "sourceHash": "8b6b3e64dff5258f",
+      "visualHash": "869807547e2eb072",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -34286,6 +35112,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8b6b3e64dff5258f",
+          "visualHash": "869807547e2eb072",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34468,8 +35301,8 @@
         "reactNative": []
       },
       "usageCount": 12,
-      "sourceHash": "b0f502a36fbd42e3",
-      "visualHash": "a49d09f9e70676a9",
+      "sourceHash": "2827c10c770b28d6",
+      "visualHash": "8c0856de56853a9b",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -34561,6 +35394,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2827c10c770b28d6",
+          "visualHash": "8c0856de56853a9b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34928,16 +35768,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/actions-dark.webp",
-            "sha256": "722d761916a3918f",
-            "bytes": 72990,
+            "sha256": "2877baf198d5188b",
+            "bytes": 73176,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/actions-light.webp",
-            "sha256": "81e2bc1b07efaf48",
-            "bytes": 77282,
+            "sha256": "f8fd11e00ba6850e",
+            "bytes": 77268,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -34946,16 +35786,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/actions-dark.webp",
-            "sha256": "063770454802c7cc",
-            "bytes": 45222,
+            "sha256": "a6b5ce96883649ca",
+            "bytes": 44934,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/actions-light.webp",
-            "sha256": "944edeace2469c4f",
-            "bytes": 47454,
+            "sha256": "4862b134fb29a30c",
+            "bytes": 46904,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -34966,16 +35806,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/actions-dark.webp",
-            "sha256": "5484215d253b5a36",
-            "bytes": 76630,
+            "sha256": "7348c082443b9afe",
+            "bytes": 76720,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/actions-light.webp",
-            "sha256": "2db264bb00044153",
-            "bytes": 81928,
+            "sha256": "478cb3b7c9580c5d",
+            "bytes": 81870,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -34984,16 +35824,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/actions-dark.webp",
-            "sha256": "96f17a8d3fe38a54",
-            "bytes": 47910,
+            "sha256": "5ca3c0d10d1aca60",
+            "bytes": 47790,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/actions-light.webp",
-            "sha256": "bf48378e2c0e90e2",
-            "bytes": 50150,
+            "sha256": "2433f8ee5c86f516",
+            "bytes": 50136,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35084,16 +35924,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/containers-dark.webp",
-            "sha256": "f072234e79ff2248",
-            "bytes": 215906,
+            "sha256": "30e9d3c3ff7aa135",
+            "bytes": 219812,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/containers-light.webp",
-            "sha256": "f62757351b6fef03",
-            "bytes": 226814,
+            "sha256": "0432145c814f50be",
+            "bytes": 230604,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35102,16 +35942,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/containers-dark.webp",
-            "sha256": "20b21c65f46d81cb",
-            "bytes": 140934,
+            "sha256": "a6081f143ff6517e",
+            "bytes": 144112,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/containers-light.webp",
-            "sha256": "ef12450922c6d0ff",
-            "bytes": 146122,
+            "sha256": "3f03c5c340b6cdd0",
+            "bytes": 150268,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35122,16 +35962,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/containers-dark.webp",
-            "sha256": "82ec5c550a2ee642",
-            "bytes": 223624,
+            "sha256": "ef1fe7690b0f1a0d",
+            "bytes": 223548,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/containers-light.webp",
-            "sha256": "ba4b27bf023a84d7",
-            "bytes": 237342,
+            "sha256": "d1db6eb596631aba",
+            "bytes": 237296,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35140,16 +35980,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/containers-dark.webp",
-            "sha256": "aa1271ba0b07bba6",
-            "bytes": 148202,
+            "sha256": "464d1af1216096c9",
+            "bytes": 148002,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/containers-light.webp",
-            "sha256": "46becf732ad9d7e4",
-            "bytes": 155210,
+            "sha256": "4cfd52a8c89d3dd2",
+            "bytes": 153306,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35162,16 +36002,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/conversation-dark.webp",
-            "sha256": "fff2b393b16f80b0",
-            "bytes": 103284,
+            "sha256": "bf55c89fcd64f5f4",
+            "bytes": 102834,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/conversation-light.webp",
-            "sha256": "7a36e781759c7fcf",
-            "bytes": 107694,
+            "sha256": "5bad5a5b3526f8bb",
+            "bytes": 107442,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35180,16 +36020,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/conversation-dark.webp",
-            "sha256": "8fd01905e86cf55b",
-            "bytes": 63770,
+            "sha256": "1b229e65eb457e3d",
+            "bytes": 63606,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/conversation-light.webp",
-            "sha256": "d810a5db5a0aa7e1",
-            "bytes": 65482,
+            "sha256": "e290641754292523",
+            "bytes": 65404,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35200,16 +36040,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/conversation-dark.webp",
-            "sha256": "06a9b771d7cb75c5",
-            "bytes": 110318,
+            "sha256": "4c84be66f12964e5",
+            "bytes": 110220,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/conversation-light.webp",
-            "sha256": "aee2d61cfcefbe72",
-            "bytes": 117200,
+            "sha256": "95ac2d7f5aba33fd",
+            "bytes": 117144,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35218,16 +36058,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/conversation-dark.webp",
-            "sha256": "916cc30bee02fe07",
-            "bytes": 66948,
+            "sha256": "1d87b70b214e2312",
+            "bytes": 67322,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/conversation-light.webp",
-            "sha256": "30019b816298c645",
-            "bytes": 68610,
+            "sha256": "7dcf27fcb13fc529",
+            "bytes": 69168,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35240,16 +36080,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-chat-actions-dark.webp",
-            "sha256": "a5b105c38fe13446",
-            "bytes": 52794,
+            "sha256": "7fd411212939b402",
+            "bytes": 53412,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-chat-actions-light.webp",
-            "sha256": "fd5be2a494b0ccbc",
-            "bytes": 55426,
+            "sha256": "259953cfd2c04821",
+            "bytes": 56018,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35258,16 +36098,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-chat-actions-dark.webp",
-            "sha256": "3120098dd1cf5ca1",
-            "bytes": 38368,
+            "sha256": "fc2ea6c216c21ae1",
+            "bytes": 38806,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-chat-actions-light.webp",
-            "sha256": "b225b3ce7e87a2b7",
-            "bytes": 40214,
+            "sha256": "009f557075e91276",
+            "bytes": 40694,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35278,16 +36118,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-chat-actions-dark.webp",
-            "sha256": "4ca5d53f65032e7e",
-            "bytes": 55940,
+            "sha256": "12d0270e3d04ab56",
+            "bytes": 55856,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-chat-actions-light.webp",
-            "sha256": "4283308dc8da0a61",
-            "bytes": 59358,
+            "sha256": "98859b4edecc86ae",
+            "bytes": 59484,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35296,16 +36136,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-chat-actions-dark.webp",
-            "sha256": "41272d67a62ca11d",
-            "bytes": 42344,
+            "sha256": "49e8038b991be9ee",
+            "bytes": 42394,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-chat-actions-light.webp",
-            "sha256": "7b12ddf99929aa06",
-            "bytes": 44714,
+            "sha256": "53fb235e6795ab3f",
+            "bytes": 44568,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35318,16 +36158,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-conversation-dark.webp",
-            "sha256": "c50ed449b7f7bd7f",
-            "bytes": 41194,
+            "sha256": "50caa69934d74f41",
+            "bytes": 41182,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-conversation-light.webp",
-            "sha256": "b8671b362ad545ef",
-            "bytes": 43042,
+            "sha256": "d43e2570e84a17e1",
+            "bytes": 43048,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35336,16 +36176,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-conversation-dark.webp",
-            "sha256": "89b95dc193655378",
-            "bytes": 26222,
+            "sha256": "dda7f0869e1afff7",
+            "bytes": 26296,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-conversation-light.webp",
-            "sha256": "2f1259c812cb00d3",
-            "bytes": 27722,
+            "sha256": "dfc6bb3b5c76524b",
+            "bytes": 27890,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35356,16 +36196,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-conversation-dark.webp",
-            "sha256": "13fc1196958207dd",
-            "bytes": 44960,
+            "sha256": "6b15a586fc1a8ae5",
+            "bytes": 44936,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-conversation-light.webp",
-            "sha256": "12381f62bc19fcac",
-            "bytes": 47794,
+            "sha256": "8108ee9c3b75e347",
+            "bytes": 47812,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35374,16 +36214,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-conversation-dark.webp",
-            "sha256": "9efc2e77aeeb8a53",
-            "bytes": 27940,
+            "sha256": "b914cbda4f742e6e",
+            "bytes": 28168,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-conversation-light.webp",
-            "sha256": "7bf90273b11b092c",
-            "bytes": 30110,
+            "sha256": "83e382ae0e1f4f52",
+            "bytes": 30004,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35396,16 +36236,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-dashboard-dark.webp",
-            "sha256": "d1375e2bb9967581",
-            "bytes": 35202,
+            "sha256": "4fb550cf249a6586",
+            "bytes": 35044,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-dashboard-light.webp",
-            "sha256": "084e76709f5d83cb",
-            "bytes": 36124,
+            "sha256": "0e261220fa1e4a6e",
+            "bytes": 36030,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35414,16 +36254,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-dashboard-dark.webp",
-            "sha256": "a9fe0cc6b4f224c1",
-            "bytes": 26608,
+            "sha256": "d9bd5b19dc3ac0b9",
+            "bytes": 26206,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-dashboard-light.webp",
-            "sha256": "a02fcc6c354c9f25",
-            "bytes": 27344,
+            "sha256": "056b3361394534de",
+            "bytes": 27400,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35434,16 +36274,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-dashboard-dark.webp",
-            "sha256": "3d7ff545737b25ff",
-            "bytes": 37546,
+            "sha256": "ab459d4f459ac776",
+            "bytes": 37576,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-dashboard-light.webp",
-            "sha256": "03b0925deaa4d14f",
-            "bytes": 40164,
+            "sha256": "cedad978cd3bd12b",
+            "bytes": 40082,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35452,16 +36292,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-dashboard-dark.webp",
-            "sha256": "36fef07c3bbdf237",
-            "bytes": 28778,
+            "sha256": "dfa68ccac393c39c",
+            "bytes": 28866,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-dashboard-light.webp",
-            "sha256": "a1f5ab0bfa68b438",
-            "bytes": 30604,
+            "sha256": "4b916ee13f8ae42f",
+            "bytes": 30602,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35474,16 +36314,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-detail-dark.webp",
-            "sha256": "e56315693e28e1fe",
-            "bytes": 35226,
+            "sha256": "cce40030f2ef1b41",
+            "bytes": 35640,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-detail-light.webp",
-            "sha256": "cd78b92a1aa53113",
-            "bytes": 37714,
+            "sha256": "736ed6431f77fee9",
+            "bytes": 37828,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35492,16 +36332,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-detail-dark.webp",
-            "sha256": "394c80b8d0a7a427",
-            "bytes": 27672,
+            "sha256": "fefcdaed590872b9",
+            "bytes": 27608,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-detail-light.webp",
-            "sha256": "ff1e2f782b05af45",
-            "bytes": 29368,
+            "sha256": "3a4b025abebbb322",
+            "bytes": 29472,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35512,16 +36352,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-detail-dark.webp",
-            "sha256": "21e14494c3ad84f2",
-            "bytes": 37850,
+            "sha256": "6fd0534d749b4384",
+            "bytes": 37766,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-detail-light.webp",
-            "sha256": "fde19fa47034f0a0",
-            "bytes": 41496,
+            "sha256": "5c153ffae5ab210c",
+            "bytes": 41254,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35530,16 +36370,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-detail-dark.webp",
-            "sha256": "2734f49c81934b39",
-            "bytes": 29702,
+            "sha256": "3e2cd143740f9cf8",
+            "bytes": 29670,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-detail-light.webp",
-            "sha256": "dbf1d827badcb0bd",
-            "bytes": 32048,
+            "sha256": "ce32e1545a8ff8c2",
+            "bytes": 31968,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35552,16 +36392,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-email-dark.webp",
-            "sha256": "dea47fb928def0c0",
-            "bytes": 35492,
+            "sha256": "30fc6afddcf70535",
+            "bytes": 35112,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-email-light.webp",
-            "sha256": "b6e1ccf0f3fa1dda",
-            "bytes": 37616,
+            "sha256": "a65eb899b96520bb",
+            "bytes": 37238,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35570,16 +36410,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-email-dark.webp",
-            "sha256": "a484c93059ea5253",
-            "bytes": 22750,
+            "sha256": "1c79ce22854fa3d4",
+            "bytes": 22658,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-email-light.webp",
-            "sha256": "fcb7058a33aa11f2",
-            "bytes": 23716,
+            "sha256": "5268996116963d51",
+            "bytes": 24154,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35590,16 +36430,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-email-dark.webp",
-            "sha256": "0d98496de56ebaf4",
-            "bytes": 37744,
+            "sha256": "a92fa23ba15d6123",
+            "bytes": 37636,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-email-light.webp",
-            "sha256": "0705bc79e238be6a",
-            "bytes": 40248,
+            "sha256": "a7c2c289e0bc636c",
+            "bytes": 40356,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35608,16 +36448,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-email-dark.webp",
-            "sha256": "7becda064f7780bb",
-            "bytes": 24506,
+            "sha256": "90f744a2763b372c",
+            "bytes": 24522,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-email-light.webp",
-            "sha256": "5a9087ed3c71731f",
-            "bytes": 25980,
+            "sha256": "186ef0209ed3459c",
+            "bytes": 25844,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35630,16 +36470,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-form-dark.webp",
-            "sha256": "e0056e587090b48d",
-            "bytes": 19166,
+            "sha256": "827adf52c9dd87bc",
+            "bytes": 19438,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-form-light.webp",
-            "sha256": "dafd4d249f388527",
-            "bytes": 20736,
+            "sha256": "0a293e51a5cab21c",
+            "bytes": 21226,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35648,16 +36488,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-form-dark.webp",
-            "sha256": "9f1aea46ac66ca5d",
-            "bytes": 13960,
+            "sha256": "41cd6de974b97623",
+            "bytes": 13824,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-form-light.webp",
-            "sha256": "0b3ed9fd17c7ce4c",
-            "bytes": 14684,
+            "sha256": "570b7b1d0c4914ed",
+            "bytes": 14656,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35668,16 +36508,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-form-dark.webp",
-            "sha256": "bf8aaa52858e7538",
-            "bytes": 20388,
+            "sha256": "454340240f999cf6",
+            "bytes": 21038,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-form-light.webp",
-            "sha256": "203e521d0b345d43",
-            "bytes": 21214,
+            "sha256": "928fe62baf70a2be",
+            "bytes": 22206,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35686,16 +36526,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-form-dark.webp",
-            "sha256": "19cf6c05cce2596f",
-            "bytes": 14746,
+            "sha256": "8870f611fab98688",
+            "bytes": 14992,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-form-light.webp",
-            "sha256": "30aadb9a2aab3c8e",
-            "bytes": 15088,
+            "sha256": "1bcac6994dcb8577",
+            "bytes": 15566,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35708,16 +36548,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-list-dark.webp",
-            "sha256": "81794eb071faccde",
-            "bytes": 57246,
+            "sha256": "dd30f803773801aa",
+            "bytes": 57962,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-list-light.webp",
-            "sha256": "fc5815aeaf6ba435",
-            "bytes": 60794,
+            "sha256": "b2ba3575d5d0d339",
+            "bytes": 61108,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35726,16 +36566,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-list-dark.webp",
-            "sha256": "7fe1e30b490f19ea",
-            "bytes": 36356,
+            "sha256": "48e071ef4deb254d",
+            "bytes": 36290,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-list-light.webp",
-            "sha256": "1994f7d64ec0b0a9",
-            "bytes": 38870,
+            "sha256": "e7a3760e8d407b2c",
+            "bytes": 38694,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35746,16 +36586,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-list-dark.webp",
-            "sha256": "24fcea54bfb7c6f0",
-            "bytes": 61352,
+            "sha256": "6255b0993ce4cf53",
+            "bytes": 61732,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-list-light.webp",
-            "sha256": "4eb1bfd5178c4141",
-            "bytes": 67370,
+            "sha256": "734e1c4756e4e29c",
+            "bytes": 68094,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35764,16 +36604,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-list-dark.webp",
-            "sha256": "49a34311cebc9930",
-            "bytes": 39534,
+            "sha256": "4a4f2c3ca4618976",
+            "bytes": 39720,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-list-light.webp",
-            "sha256": "52d80e4694c9b9f3",
-            "bytes": 42680,
+            "sha256": "0ab6d12b4ddeba32",
+            "bytes": 42880,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35786,16 +36626,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-overlay-states-dark.webp",
-            "sha256": "aba8d18f53aaebcb",
-            "bytes": 49848,
+            "sha256": "cd2c11e25f4015c9",
+            "bytes": 49952,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-overlay-states-light.webp",
-            "sha256": "42d31427274f478a",
-            "bytes": 53686,
+            "sha256": "72a66654ab3d1b14",
+            "bytes": 53934,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35804,16 +36644,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-overlay-states-dark.webp",
-            "sha256": "e8139ceb75df34c5",
-            "bytes": 31468,
+            "sha256": "2d74392637dbcb0c",
+            "bytes": 31294,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-overlay-states-light.webp",
-            "sha256": "b58fab3141d41482",
-            "bytes": 33944,
+            "sha256": "8933e8eaeafe5f0c",
+            "bytes": 33406,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35824,16 +36664,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-overlay-states-dark.webp",
-            "sha256": "e4fdd33f2754c373",
-            "bytes": 50604,
+            "sha256": "c31eb36a80d8df2a",
+            "bytes": 50712,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-overlay-states-light.webp",
-            "sha256": "f68329631045a593",
-            "bytes": 54858,
+            "sha256": "fbbd0bd2800c56fe",
+            "bytes": 55176,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35842,16 +36682,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-overlay-states-dark.webp",
-            "sha256": "de89cd9b890530a8",
-            "bytes": 31714,
+            "sha256": "2c7771c458df6a66",
+            "bytes": 32278,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-overlay-states-light.webp",
-            "sha256": "63cf9e1dfbec6b6b",
-            "bytes": 33770,
+            "sha256": "59cf373eb2712e83",
+            "bytes": 34098,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35864,16 +36704,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-overlays-dark.webp",
-            "sha256": "7869d344dfaef58e",
-            "bytes": 19540,
+            "sha256": "998ebdfe4d3b8f94",
+            "bytes": 19258,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-overlays-light.webp",
-            "sha256": "80084133b5d8f499",
-            "bytes": 21420,
+            "sha256": "52fdf2239e4b4915",
+            "bytes": 21052,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35882,16 +36722,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-overlays-dark.webp",
-            "sha256": "a078d5648e94cc06",
-            "bytes": 13630,
+            "sha256": "df2df9f620acb650",
+            "bytes": 13406,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-overlays-light.webp",
-            "sha256": "9491ad1c3840f0a9",
-            "bytes": 14542,
+            "sha256": "77c83892d846cade",
+            "bytes": 14670,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35902,16 +36742,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-overlays-dark.webp",
-            "sha256": "c5ea17d3559ec15b",
-            "bytes": 19972,
+            "sha256": "c53d13ccd64dcea8",
+            "bytes": 20014,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-overlays-light.webp",
-            "sha256": "0f7386c492b71213",
-            "bytes": 22122,
+            "sha256": "98b67ad631827394",
+            "bytes": 22060,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35920,16 +36760,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-overlays-dark.webp",
-            "sha256": "9b763eed7a3b4ced",
-            "bytes": 14172,
+            "sha256": "cf5bc1c4afad641f",
+            "bytes": 14158,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-overlays-light.webp",
-            "sha256": "52c4583f09ed1e2c",
-            "bytes": 15432,
+            "sha256": "6261ed3c881d05da",
+            "bytes": 15516,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35942,16 +36782,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-settings-dark.webp",
-            "sha256": "e1bb2dd33f3d870c",
-            "bytes": 34834,
+            "sha256": "d4bd2df495562c11",
+            "bytes": 35142,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-settings-light.webp",
-            "sha256": "17f2fb2712d1c21d",
-            "bytes": 37740,
+            "sha256": "ad0097129cc9fee8",
+            "bytes": 38074,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35960,16 +36800,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-settings-dark.webp",
-            "sha256": "3745e48eed04616a",
-            "bytes": 22500,
+            "sha256": "e04311bced418fd0",
+            "bytes": 22730,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-settings-light.webp",
-            "sha256": "1e2061949138cfd7",
-            "bytes": 24092,
+            "sha256": "8f79e458e2af82b8",
+            "bytes": 24378,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35980,16 +36820,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-settings-dark.webp",
-            "sha256": "306e4a40af7d478b",
-            "bytes": 36232,
+            "sha256": "574bfd90eef1135f",
+            "bytes": 36282,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-settings-light.webp",
-            "sha256": "5f54410c578685c8",
-            "bytes": 39320,
+            "sha256": "5459c8fd3109eb3e",
+            "bytes": 39308,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -35998,16 +36838,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-settings-dark.webp",
-            "sha256": "08b5b9fe3cbdebc3",
-            "bytes": 23678,
+            "sha256": "196d1cedbbbf37ed",
+            "bytes": 23628,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-settings-light.webp",
-            "sha256": "52c8428b13bc3883",
-            "bytes": 25708,
+            "sha256": "1a2a1732787185d8",
+            "bytes": 25488,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36020,16 +36860,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-setup-dark.webp",
-            "sha256": "7e52afca8d705879",
-            "bytes": 39196,
+            "sha256": "c9b32d24d9efdcb3",
+            "bytes": 39216,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-setup-light.webp",
-            "sha256": "5b8ea1392b503ad2",
-            "bytes": 42162,
+            "sha256": "11f1a42304c8ba6a",
+            "bytes": 41900,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36038,16 +36878,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-setup-dark.webp",
-            "sha256": "fe826b08fca289bb",
-            "bytes": 25702,
+            "sha256": "10c3f0b3533b1ef7",
+            "bytes": 25684,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-setup-light.webp",
-            "sha256": "6e0aae9eabcc83fb",
-            "bytes": 27058,
+            "sha256": "da8d453537cb72a2",
+            "bytes": 27110,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36058,16 +36898,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-setup-dark.webp",
-            "sha256": "9de115d3746ce1e6",
-            "bytes": 40476,
+            "sha256": "1d87628a28c79d8c",
+            "bytes": 40468,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-setup-light.webp",
-            "sha256": "6570405ba0f59b24",
-            "bytes": 43464,
+            "sha256": "df13e826c4b4b8bd",
+            "bytes": 43554,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36076,16 +36916,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-setup-dark.webp",
-            "sha256": "8e8dcb797f8d372d",
-            "bytes": 27188,
+            "sha256": "4ecf4090c0512878",
+            "bytes": 27046,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-setup-light.webp",
-            "sha256": "81afbeb23701c282",
-            "bytes": 28676,
+            "sha256": "f9e70018dc3f0440",
+            "bytes": 28602,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36098,16 +36938,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-table-dark.webp",
-            "sha256": "c98934178d6ccaef",
-            "bytes": 44734,
+            "sha256": "9249cabdb90e1faa",
+            "bytes": 44910,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-table-light.webp",
-            "sha256": "99bc231b10674ff8",
-            "bytes": 48800,
+            "sha256": "b3b11f4e8d0f29c5",
+            "bytes": 48724,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36116,16 +36956,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-table-dark.webp",
-            "sha256": "0869a4ae24620aa2",
-            "bytes": 28276,
+            "sha256": "f98eb053c02bc44a",
+            "bytes": 28582,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-table-light.webp",
-            "sha256": "f5b705331dfe7051",
-            "bytes": 30558,
+            "sha256": "b4a4bf5025788d09",
+            "bytes": 30760,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36136,16 +36976,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-table-dark.webp",
-            "sha256": "ecd9d1742133d624",
-            "bytes": 48618,
+            "sha256": "2d91822387f231d9",
+            "bytes": 48570,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-table-light.webp",
-            "sha256": "1cefb276d00bd813",
-            "bytes": 52022,
+            "sha256": "f5a59a001694d8fe",
+            "bytes": 52276,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36154,16 +36994,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-table-dark.webp",
-            "sha256": "0a0478b743bf0599",
-            "bytes": 31532,
+            "sha256": "31434bfa58182952",
+            "bytes": 31522,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-table-light.webp",
-            "sha256": "0ac1dc064fbb86fe",
-            "bytes": 33408,
+            "sha256": "3eec6c48a487e2e0",
+            "bytes": 33176,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36176,16 +37016,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-workflow-dark.webp",
-            "sha256": "ac66d91d5ef9424e",
-            "bytes": 31566,
+            "sha256": "4b3547999eaa2ae9",
+            "bytes": 31108,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-workflow-light.webp",
-            "sha256": "5917bc161a3f73e7",
-            "bytes": 33888,
+            "sha256": "a5659a97c8522c85",
+            "bytes": 33240,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36194,16 +37034,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-workflow-dark.webp",
-            "sha256": "3bd1aafd631fefeb",
-            "bytes": 21334,
+            "sha256": "c1e8b5c58a16a541",
+            "bytes": 21380,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-workflow-light.webp",
-            "sha256": "4711360e2888fb65",
-            "bytes": 22344,
+            "sha256": "807b22aeffaab09d",
+            "bytes": 22666,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36214,16 +37054,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-workflow-dark.webp",
-            "sha256": "629ab28554fc8575",
-            "bytes": 30416,
+            "sha256": "c87b8ec6e2c492fc",
+            "bytes": 30530,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-workflow-light.webp",
-            "sha256": "20250adc1ea9c152",
-            "bytes": 32560,
+            "sha256": "620fac0c0d453ce8",
+            "bytes": 32616,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36232,16 +37072,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/example-workflow-dark.webp",
-            "sha256": "dc216dbb7c651049",
-            "bytes": 21002,
+            "sha256": "c69939b7a8b0cd1c",
+            "bytes": 21060,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-workflow-light.webp",
-            "sha256": "571071dd5af68895",
-            "bytes": 22046,
+            "sha256": "4e70e72825f002ae",
+            "bytes": 22098,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36254,16 +37094,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/foundations-dark.webp",
-            "sha256": "742b6d5392b393b3",
-            "bytes": 365158,
+            "sha256": "3a754ccfc4141c53",
+            "bytes": 365056,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/foundations-light.webp",
-            "sha256": "cca55cce10f1dc4a",
-            "bytes": 394788,
+            "sha256": "9bb5a8a3cd7a683c",
+            "bytes": 391384,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36272,16 +37112,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/foundations-dark.webp",
-            "sha256": "5e22d79da5e8b01c",
-            "bytes": 229336,
+            "sha256": "ffa0dab6f2a3f060",
+            "bytes": 227878,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/foundations-light.webp",
-            "sha256": "4ebc2d079260213a",
-            "bytes": 239312,
+            "sha256": "ecffef1f196c4405",
+            "bytes": 238796,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36292,16 +37132,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/foundations-dark.webp",
-            "sha256": "eab89f3c488fa549",
-            "bytes": 402338,
+            "sha256": "7c52ce4af1f57537",
+            "bytes": 402038,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/foundations-light.webp",
-            "sha256": "b7b4b10422d16d18",
-            "bytes": 436390,
+            "sha256": "f68f423db63c9687",
+            "bytes": 436288,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36310,16 +37150,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/foundations-dark.webp",
-            "sha256": "2507aa4a472bb51b",
-            "bytes": 251076,
+            "sha256": "d3830e4359506f53",
+            "bytes": 251224,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/foundations-light.webp",
-            "sha256": "ca18a4f378bb9fa7",
-            "bytes": 264568,
+            "sha256": "a2daf5c3369b464e",
+            "bytes": 264654,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36332,16 +37172,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/inputs-dark.webp",
-            "sha256": "a849bd48c2f98364",
-            "bytes": 194110,
+            "sha256": "47565ac0bcff025e",
+            "bytes": 194446,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/inputs-light.webp",
-            "sha256": "476ae261577cdc2d",
-            "bytes": 205700,
+            "sha256": "2ca23af694d823f8",
+            "bytes": 206288,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36350,16 +37190,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/inputs-dark.webp",
-            "sha256": "40e651799469affd",
-            "bytes": 119126,
+            "sha256": "a8be7f7f05f2b03a",
+            "bytes": 120332,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/inputs-light.webp",
-            "sha256": "3be4272b1bade505",
-            "bytes": 125504,
+            "sha256": "25426cf9901f709c",
+            "bytes": 125332,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36370,16 +37210,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/inputs-dark.webp",
-            "sha256": "01f3ac04f89b3b6d",
-            "bytes": 196896,
+            "sha256": "98953146b02261da",
+            "bytes": 198978,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/inputs-light.webp",
-            "sha256": "4cc35a4ef166fc02",
-            "bytes": 209020,
+            "sha256": "2012efd7099c217d",
+            "bytes": 211824,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36388,16 +37228,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/inputs-dark.webp",
-            "sha256": "f9f16b6b9c90f851",
-            "bytes": 124398,
+            "sha256": "6ac88f58b770d2f3",
+            "bytes": 124860,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/inputs-light.webp",
-            "sha256": "9aeaa91bcc0330d7",
-            "bytes": 129182,
+            "sha256": "244592cfc85a20a8",
+            "bytes": 130014,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36410,16 +37250,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/lists-dark.webp",
-            "sha256": "25be063fba76b4fa",
-            "bytes": 181716,
+            "sha256": "76fcc22e6a40e1f6",
+            "bytes": 182066,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/lists-light.webp",
-            "sha256": "19849bf1e620bff6",
-            "bytes": 194074,
+            "sha256": "bea4fa82ce525f7a",
+            "bytes": 193668,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36428,16 +37268,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/lists-dark.webp",
-            "sha256": "bed4f0d3fe816583",
-            "bytes": 111258,
+            "sha256": "8353d5af64f1c3b7",
+            "bytes": 111196,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/lists-light.webp",
-            "sha256": "3f41e51c16918061",
-            "bytes": 117860,
+            "sha256": "81f254f3f898292e",
+            "bytes": 117852,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36448,16 +37288,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/lists-dark.webp",
-            "sha256": "f0dd34b9e6e9f1e7",
-            "bytes": 169650,
+            "sha256": "31a6f820dcab5d38",
+            "bytes": 169688,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/lists-light.webp",
-            "sha256": "2c675bc97489693a",
-            "bytes": 182818,
+            "sha256": "fb20f05faf26fd12",
+            "bytes": 182838,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36466,16 +37306,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/lists-dark.webp",
-            "sha256": "a6eee305038fbe1b",
-            "bytes": 104554,
+            "sha256": "7797ed1e10691cb6",
+            "bytes": 104494,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/lists-light.webp",
-            "sha256": "b29f7a8e3c8f784b",
-            "bytes": 110280,
+            "sha256": "4bbb8f847aa79eeb",
+            "bytes": 110700,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36488,16 +37328,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/marks-dark.webp",
-            "sha256": "fdb49e6a712d077b",
-            "bytes": 112158,
+            "sha256": "4ab6998d141dc387",
+            "bytes": 112194,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/marks-light.webp",
-            "sha256": "6b240d131e234b33",
-            "bytes": 119744,
+            "sha256": "e36687136e0a18ed",
+            "bytes": 119544,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36506,16 +37346,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/marks-dark.webp",
-            "sha256": "02d4d651d3603f28",
-            "bytes": 68416,
+            "sha256": "1292c7f50ed93ad8",
+            "bytes": 68600,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/marks-light.webp",
-            "sha256": "3b2c98e158e88dfe",
-            "bytes": 71620,
+            "sha256": "926ebb8a7ccb5586",
+            "bytes": 71778,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36526,16 +37366,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/marks-dark.webp",
-            "sha256": "b1572a909c4346b2",
-            "bytes": 115562,
+            "sha256": "54b743c1ee276871",
+            "bytes": 115594,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/marks-light.webp",
-            "sha256": "6c210912b93b3b5e",
-            "bytes": 121766,
+            "sha256": "d03532db5530f88d",
+            "bytes": 121800,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36544,16 +37384,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/marks-dark.webp",
-            "sha256": "d5189503b5bb237c",
-            "bytes": 71068,
+            "sha256": "e278b63d5ab1f2ad",
+            "bytes": 70606,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/marks-light.webp",
-            "sha256": "672362cd87806f21",
-            "bytes": 74244,
+            "sha256": "0918799be3a3d5a4",
+            "bytes": 73908,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36566,16 +37406,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/screens-dark.webp",
-            "sha256": "b53ec5dbbbbdbcac",
-            "bytes": 167088,
+            "sha256": "17a0184230e947ad",
+            "bytes": 166828,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/screens-light.webp",
-            "sha256": "c3282505958cef9b",
-            "bytes": 174982,
+            "sha256": "205c688c72c3de84",
+            "bytes": 175102,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36584,16 +37424,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/screens-dark.webp",
-            "sha256": "e36f96d72179e737",
-            "bytes": 104574,
+            "sha256": "dc6a5aefc21cdb42",
+            "bytes": 104132,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/screens-light.webp",
-            "sha256": "f2768d481865e9ab",
-            "bytes": 108108,
+            "sha256": "4711233e5744794c",
+            "bytes": 108078,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36604,16 +37444,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/screens-dark.webp",
-            "sha256": "925979eb89f8689d",
-            "bytes": 175050,
+            "sha256": "03450ce9fb923efd",
+            "bytes": 175134,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/screens-light.webp",
-            "sha256": "c37772df91bc1cf2",
-            "bytes": 183370,
+            "sha256": "b35d261dac9b1268",
+            "bytes": 183430,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36622,16 +37462,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/screens-dark.webp",
-            "sha256": "b33faa12b73b97d6",
-            "bytes": 109812,
+            "sha256": "c83a23d138ec0955",
+            "bytes": 108416,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/screens-light.webp",
-            "sha256": "2da826329c7595e7",
-            "bytes": 113058,
+            "sha256": "1e91c2bd1917d969",
+            "bytes": 111700,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36644,16 +37484,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/states-dark.webp",
-            "sha256": "e3b410275f07ae64",
-            "bytes": 92558,
+            "sha256": "55fcff163cf4f7c6",
+            "bytes": 92668,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/states-light.webp",
-            "sha256": "04617bed07e5b36f",
-            "bytes": 98072,
+            "sha256": "61aac8f048e749cb",
+            "bytes": 97960,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36662,16 +37502,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/states-dark.webp",
-            "sha256": "82042e8493c443a5",
-            "bytes": 56670,
+            "sha256": "fd829e186e23bf8c",
+            "bytes": 56858,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/states-light.webp",
-            "sha256": "edb1f366063f6519",
-            "bytes": 59416,
+            "sha256": "76db2c300297d3b5",
+            "bytes": 59638,
             "capturedVisualHash": "a81e4c35b697d5f4",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36682,16 +37522,16 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/states-dark.webp",
-            "sha256": "f9ef15826356ae01",
-            "bytes": 96066,
+            "sha256": "1179b376b99d7e83",
+            "bytes": 96184,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/states-light.webp",
-            "sha256": "73ebd6e30ab1fde8",
-            "bytes": 104194,
+            "sha256": "3da52df3e05e0d05",
+            "bytes": 103958,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
@@ -36700,16 +37540,16 @@
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/states-dark.webp",
-            "sha256": "4cc469f80e778e62",
-            "bytes": 60064,
+            "sha256": "0c644b49b5bc2d15",
+            "bytes": 60388,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/states-light.webp",
-            "sha256": "9906dfdf0acad9d9",
-            "bytes": 63464,
+            "sha256": "3a9d1da37a9ffe91",
+            "bytes": 63042,
             "capturedVisualHash": "5fb316a301437302",
             "capturedAt": "2026-12-25",
             "viewport": "synthetic"

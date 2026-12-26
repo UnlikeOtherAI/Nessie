@@ -17,6 +17,8 @@ func reachText(_ key: String, _ values: [String: String] = [:]) -> String {
   }
 }
 
+func reachLanguage(_ tag: String) -> String { Locale.current.localizedString(forIdentifier: tag) ?? tag }
+
 func reachURL(_ path: String, _ parameters: [String: String]) -> String {
   var parts = URLComponents()
   parts.path = path
@@ -144,7 +146,7 @@ struct ReachHome: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       Picker(reachText("r.home.title"), selection: Binding(get: { templates }, set: {
         navigate($0 ? reachHome + "?tab=templates" : reachHome)
       })) {

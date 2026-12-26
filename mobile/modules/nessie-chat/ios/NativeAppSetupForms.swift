@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// What an app setup card asks of a person that is not a button: where an OAuth app signs in, an API key beside
@@ -48,7 +49,6 @@ struct NativeAppSignInFields: View {
 
 /// An app's API key, with its connection fields above it.
 struct NativeAppKeyForm: View {
-  @EnvironmentObject private var palette: ChatPalette
   let app: String
   let fields: [ChatValue]
   let refused: [String: String]?
@@ -76,12 +76,12 @@ struct NativeAppKeyForm: View {
         values: Binding(get: { state.values }, set: { state.values = $0 }),
         errors: state.shown(refused: refused), disabled: busy,
         edited: { state.edited.insert($0); state.errors[$0] = nil })
-      VStack(alignment: .leading, spacing: 4) {
-        SecureField(L("API key"), text: $secret).textFieldStyle(.roundedBorder).disabled(busy)
+      NessieFormField(L("API key"), error: state.errors["secret"]) {
+        NessieTextField(L("API key"), text: $secret, isSecure: true, hasError: state.errors["secret"] != nil)
+          .disabled(busy)
           .secretOnScreen(!secret.isEmpty)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
           .onChange(of: secret) { _, _ in state.errors["secret"] = nil }
-        if let error = state.errors["secret"] { Text(error).font(.caption).foregroundStyle(palette.danger) }
       }
       NativeCardButton(title: L("Save and verify key"), prominent: true, disabled: busy) {
         let checked = NativeConnectionFields.check(fields, state.values)
@@ -127,15 +127,10 @@ struct NativeAppClientForm: View {
   }
 
   private func masked(_ title: String, text: Binding<String>, key: String, secure: Bool) -> some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(title).font(.subheadline)
-      Group {
-        if secure { SecureField("", text: text) } else { TextField("", text: text) }
-      }
-      .textFieldStyle(.roundedBorder).disabled(busy)
-      .autocorrectionDisabled().textInputAutocapitalization(.never)
-      .onChange(of: text.wrappedValue) { _, _ in state.errors[key] = nil }
-      if let error = state.errors[key] { Text(error).font(.caption).foregroundStyle(palette.danger) }
+    NessieFormField(title, error: state.errors[key]) {
+      NessieTextField(title, text: text, isSecure: secure, hasError: state.errors[key] != nil).disabled(busy)
+        .autocorrectionDisabled().textInputAutocapitalization(.never)
+        .onChange(of: text.wrappedValue) { _, _ in state.errors[key] = nil }
     }
     .secretOnScreen(secure && !text.wrappedValue.isEmpty)
   }

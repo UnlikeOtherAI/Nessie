@@ -125,9 +125,11 @@ struct NativeCardBlockView: View {
         }
       }
       if open {
-        SecureField(label, text: Binding(get: { form.secrets[key] ?? "" }, set: { form.secrets[key] = $0 }))
+        NessieTextField(
+          label, text: Binding(get: { form.secrets[key] ?? "" }, set: { form.secrets[key] = $0 }), isSecure: true
+        )
           .secretOnScreen(form.secrets[key]?.isEmpty == false)
-          .textFieldStyle(.roundedBorder).disabled(disabled)
+          .disabled(disabled)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
         Text(secretHelp).font(.caption).foregroundStyle(palette.textMuted)
       } else {
@@ -169,10 +171,10 @@ struct NativeCardBlockView: View {
     if !open {
       if !words.isEmpty { Text(words) }
     } else if field["allowOwnAnswer"] != .flag(false) {
-      TextField(
+      NessieTextField(
         L("Your own answer"),
         text: Binding(get: { words }, set: { form = model.typed(field, text: String($0.prefix(500)), form) })
-      ).textFieldStyle(.roundedBorder).disabled(disabled)
+      ).disabled(disabled)
       if model.quickAction != nil, field["mode"].text == "single",
         !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         Button(L("Send")) { answerQuickly(form) }.disabled(disabled)
@@ -204,13 +206,15 @@ struct NativeCardBlockView: View {
         displayedComponents: .date
       ).disabled(disabled || !open)
     } else {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(label)
-        TextField(
-          field["placeholder"].text, text: binding, axis: kind == "textarea" ? .vertical : .horizontal
-        )
-        .keyboardType(kind == "number" ? .decimalPad : .default)
-        .textFieldStyle(.roundedBorder).disabled(disabled || !open)
+      NessieFormField(label) {
+        Group {
+          if kind == "textarea" {
+            NessieTextArea(field["placeholder"].text, text: binding)
+          } else {
+            NessieTextField(field["placeholder"].text, text: binding)
+              .keyboardType(kind == "number" ? .decimalPad : .default)
+          }
+        }.disabled(disabled || !open)
       }
     }
   }
@@ -296,22 +300,25 @@ struct NativePortraitPicker: View {
           menu("gender", L("Gender"), Self.genders)
           menu("hairColour", L("Hair colour"), Self.hair)
           menu("skinColour", L("Skin colour"), Self.skin)
-          TextField(
-            L("Anything specific? (optional)"),
-            text: Binding(
-              get: { form.values["details"]?.text ?? "" },
-              set: { form.values["details"] = .string(String($0.prefix(300))) }),
-            prompt: Text(L("For example, round glasses or a green jumper")), axis: .vertical
-          ).textFieldStyle(.roundedBorder).disabled(disabled)
+          NessieFormField(L("Anything specific? (optional)")) {
+            NessieTextArea(
+              L("For example, round glasses or a green jumper"),
+              text: Binding(
+                get: { form.values["details"]?.text ?? "" },
+                set: { form.values["details"] = .string(String($0.prefix(300))) }),
+              minLines: 1
+            ).disabled(disabled)
+          }
         }
         if style == "character" {
-          TextField(
-            L("Character"),
-            text: Binding(
-              get: { form.values["character"]?.text ?? "" },
-              set: { form.values["character"] = .string(String($0.prefix(120))) }),
-            prompt: Text(L("For example, a little loch monster"))
-          ).textFieldStyle(.roundedBorder).disabled(disabled)
+          NessieFormField(L("Character")) {
+            NessieTextField(
+              L("For example, a little loch monster"),
+              text: Binding(
+                get: { form.values["character"]?.text ?? "" },
+                set: { form.values["character"] = .string(String($0.prefix(120))) })
+            ).disabled(disabled)
+          }
         }
       }
     }
