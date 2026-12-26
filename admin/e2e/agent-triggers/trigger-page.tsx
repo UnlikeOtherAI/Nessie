@@ -4,10 +4,9 @@ import { requestUrl } from '../support/request-url'
 /**
  * The `page` scenario of the agent-triggers fixture: the real
  * `TriggerDetailPage` for a ticket trigger, signed in as `&viewer=` —
- * `owner` (an organisation owner who did not set it up: every control, and
- * the editor that warns before a save pauses machine access) or `author` (a
- * member who set it up: the page read-only, its Machine access section
- * working as usual), or that same author with Admin closed (`reader`).
+ * `owner` (an organisation owner who did not set it up: every control) or
+ * `author` (a member who set it up: the page read-only), or that same author
+ * with Admin closed (`reader`).
  * Only the session read goes through `fetch`. The fixture's stubbed client
  * answers everything else.
  */
