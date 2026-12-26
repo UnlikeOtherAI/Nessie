@@ -100,11 +100,20 @@ export const mapReviewState = (raw: string | null | undefined): ReviewState => {
   const lower = (raw ?? '').toLowerCase()
   if (lower === 'completed' || lower === 'complete' || lower === 'finished') return 'finished'
   if (lower === 'running' || lower === 'active' || lower === 'in_progress') return 'running'
-  if (lower === 'preparing' || lower === 'queued' || lower === 'created') return 'preparing'
-  if (lower === 'paused' || lower === 'blocked' || lower === 'stuck') return 'stuck'
+  if (lower === 'preparing' || lower === 'queued') return 'preparing'
+  // A draft was never started and nothing will start it, so the page has to offer Review again.
+  if (lower === 'paused' || lower === 'blocked' || lower === 'stuck' || lower === 'draft' || lower === 'created') {
+    return 'stuck'
+  }
   if (lower === 'cancelled' || lower === 'canceled' || lower === 'stopped') return 'stopped'
   if (lower === 'failed' || lower === 'error') return 'failed'
   return 'preparing'
+}
+
+/** Whether an investigation in this status runs, or has run, without anybody doing anything more. */
+export const reviewWillRun = (status: string | null | undefined): boolean => {
+  const state = mapReviewState(status)
+  return state === 'preparing' || state === 'running' || state === 'finished'
 }
 
 export const mapTaskStatusToTicketProgress = (status: string | null | undefined): TicketProgress => {

@@ -1,4 +1,4 @@
-# Personal model subscriptions (Your AI plans on Connected accounts)
+# Personal model subscriptions (AI inference provider on Connected accounts)
 
 Authoritative standard (`AGENTS.md` points here). Owners link personal AI provider connections so **agents they own** run on their own plan/balance instead of org Ledger credits.
 

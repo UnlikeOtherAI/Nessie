@@ -1,9 +1,23 @@
 package works.nessie.chat
 
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class OutreachTest {
+    @Test fun aNewBatchGoesByEmailOrTextAndAWordingOnlyThroughAWhatsAppSender() {
+        fun channel(name: String, provider: String, status: String = "active", manages: Boolean = true) =
+            JSONObject().put("name", name).put("provider", provider).put("status", status).put("canManage", manages)
+        val rights = OutreachRights(listOf(
+            channel("mail", "email"), channel("text", "sms"), channel("sender", "whatsapp"),
+            channel("connected", "whatsapp").put("whatsAppTemplateSender", false),
+            channel("paused", "email", status = "paused"), channel("theirs", "sms", manages = false),
+            channel("site", "website"),
+        ), admin = false)
+        assertEquals(listOf("mail", "text"), rights.creators.map { it.text("name") })
+        assertEquals(listOf("sender"), rights.templateSenders.map { it.text("name") })
+    }
+
     @Test fun signatureDropsOnlyLinesWithEntirelyEmptyFields() {
         assertEquals("Studio\nAlex · \nme@example.invalid",
             resolveSignature("Studio\n{FULL_NAME} · {ROLE}\nTel: {PHONE}\n{EMAIL}",

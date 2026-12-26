@@ -299,6 +299,10 @@ private struct AdvancedAuditResult: View {
         ? adminText("operations.audit.verification.noneCheckable", ["entries": entries(older)])
         : adminText("operations.audit.verification.noneToVerify")
     }
+    // A break with no id is in an entry this team cannot open, so it is never called "this one".
+    if !broken["reason"].text.isEmpty, broken.id.isEmpty {
+      return adminText("operations.audit.verification.otherTeam")
+    }
     let reason = broken["reason"].text
     return ["broken_link", "entry_hash_mismatch", "unexpected_prev_hash"].contains(reason)
       ? adminText("operations.audit.verification.breaks." + reason)

@@ -196,7 +196,8 @@ export const DevDeepTestPage = () => {
           onCreate={async (created) => {
             try {
               const res = await createProject.mutateAsync(created)
-              return { ok: true as const, projectId: res.projectId, reviewStarted: res.investigationId !== null }
+              const { investigationId, projectId, reviewStarted } = res
+              return { ok: true as const, investigationId, projectId, reviewStarted }
             } catch {
               return { ok: false as const }
             }

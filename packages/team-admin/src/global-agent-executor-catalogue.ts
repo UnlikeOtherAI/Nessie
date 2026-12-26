@@ -26,6 +26,10 @@ export type GlobalAgentCatalogueWriteSurface = 'agent_tools' | 'designer_form' |
 
 const bullet = (line: string): string => `- ${line}`
 
+/** The tool names and ids keep `executor`; a person never hears that word. */
+const VOCABULARY = 'To people, say Nessie Computer, or "computer" after the first mention. '
+  + '"executor" appears only in tool names and ids.'
+
 const indent = (text: string): string[] =>
   text.split('\n').map((line) => `    ${line}`)
 
@@ -43,15 +47,15 @@ const indent = (text: string): string[] =>
 const wholeSuiteRule = (
   writeSurface: GlobalAgentCatalogueWriteSurface,
 ): string[] => [
-  'Giving an agent an executor is whole-suite and never a per-operation pick. '
+  'Giving an agent a computer is whole-suite and never a per-operation pick. '
   + (writeSurface === 'agent_tools'
     ? 'executor_agent_grant_prepare prepares ONE change covering every '
-      + "operation that executor's active policy offers"
-    : "One change covers every operation that executor's active "
+      + "operation that computer's active policy offers"
+    : "One change covers every operation that computer's active "
       + 'policy offers')
   + ', minus workspace.promote, which only a person can issue. There is no way '
-  + 'to grant a subset, and no agent is ever granted an executor without the '
-  + 'person confirming it. The machine permissions are verified once; adding an agent needs no second code. '
+  + 'to grant a subset, and no agent is ever granted a computer without the '
+  + 'person confirming it. The computer permissions are verified once; adding an agent needs no second code. '
   + (writeSurface === 'agent_tools'
     ? 'The prepare posts an Allow access card in this conversation and alerts the person with a link to it. '
       + 'Their press applies the grant and wakes you to continue; you and other agents cannot press it.'
@@ -61,12 +65,12 @@ const wholeSuiteRule = (
 /** Computers is the only authority for ticket machine access. */
 const ticketAccessRule = (): string[] => [
   "Ticket work uses the agent's existing Computers assignments and operation grants. "
-  + 'Do not prepare a ticket-specific machine permission. The agent may choose any available authorised '
+  + 'Do not prepare a ticket-specific computer permission. The agent may choose any available authorised '
   + 'computer and use its reviewed tools. If none is available, its workflow may arrange a check_back_in.',
 ]
 
 export const formatExecutorTicketWork = (executor: GlobalAgentExecutorFacts): string =>
-  `    ticket work: uses existing agent access in Computers; machine is ${executor.status}`
+  `    ticket work: uses existing agent access in Computers; computer is ${executor.status}`
 
 const executorLines = (executor: GlobalAgentExecutorFacts): string[] => [
   bullet(
@@ -97,7 +101,7 @@ const executorLines = (executor: GlobalAgentExecutorFacts): string[] => [
     // not one on this machine. Saying "unreadable" rather than staying silent
     // is what stops it being read as "reports nothing".
     : [
-        '    you can reach this executor but not administer it, so its active policy and '
+        '    you can reach this computer but not administer it, so its active policy and '
         + 'local MCP report are not readable with your access, and you cannot grant it to an agent',
       ]),
 ]
@@ -108,23 +112,25 @@ export const executorSection = (
 ): string[] => {
   if (executors === null) {
     return [
-      'The executors paired to this deployment could not be read just now. Say '
-      + 'so rather than guessing: never name an executor, and never tell '
+      'The computers paired to this deployment could not be read just now. Say '
+      + 'so rather than guessing: never name a computer, and never tell '
       + 'somebody they have none.',
     ]
   }
   if (executors.length === 0) {
     return [
-      'There is no executor you can reach in this deployment. An executor is a '
-      + 'machine somebody pairs on the Computers page (/admin/computers); until '
-      + 'one is paired there is nothing for an agent to run on, so send them '
-      + 'there rather than designing around a machine that does not exist.',
+      'There is no Nessie Computer you can reach in this deployment. A Nessie '
+      + 'Computer is a machine somebody pairs on the Computers page (/admin/computers); '
+      + 'until one is paired there is nothing for an agent to run on, so send them '
+      + 'there rather than designing around a computer that does not exist.',
+      VOCABULARY,
     ]
   }
   return [
-    `Executors you can reach (${executors.length}) — the paired machines an `
+    `Nessie Computers you can reach (${executors.length}) — the paired computers an `
     + 'agent can be given work on. This is your entitlement, not the '
     + 'deployment\'s: somebody else may be able to see more.',
+    VOCABULARY,
     ...executors.flatMap(executorLines),
     ...wholeSuiteRule(writeSurface),
     ...ticketAccessRule(),

@@ -23604,19 +23604,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not update sharing. Use an active Nessie user in your organisation."
+            "value": "Could not update sharing. Use an active member of this team."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not update sharing. Use an active Nessie user in your organisation."
+            "value": "Could not update sharing. Use an active member of this team."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not update sharing. Use an active Nessie user in your organization."
+            "value": "Could not update sharing. Use an active member of this team."
           }
         },
         "es": {

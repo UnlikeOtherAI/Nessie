@@ -139,8 +139,20 @@ test('a break says what kind of change it found, how far the trail holds, and wh
       unchainedCount: 0,
       valid: false,
     }).detail,
-    'No entry before it could be confirmed.',
+    'No entry in this team’s log could be confirmed before it.',
   )
+})
+
+test('a break in an entry this team cannot open is named as that, with nothing to open', () => {
+  const elsewhere = auditVerificationSentence({
+    checkedCount: 2,
+    firstBreak: { reason: 'entry_hash_mismatch' },
+    unchainedCount: 0,
+    valid: false,
+  })
+  assert.match(elsewhere.text, /another team’s entry/)
+  assert.doesNotMatch(elsewhere.text, /This entry/)
+  assert.equal(elsewhere.brokenEntryId, undefined)
 })
 
 test('invalid calendar dates in audit links do not shift or break a filter', () => {

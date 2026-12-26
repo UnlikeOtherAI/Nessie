@@ -119,7 +119,7 @@ test('an agent whose toolset is fixed is not sent to enable a tool on itself', (
 
   // Another fixed specialist without the grant verb.
   const assistant = buildBrowserbaseSetupPrompt({ hasCardTool: true, ownToolsetFixed: true })
-  assert.match(assistant, /granted from that agent's Access tab like the rest/)
+  assert.match(assistant, /granted in Advanced → Access on that agent's page, like the rest/)
   assert.doesNotMatch(assistant, /enable `browser_login_request` at Admin › Advanced › Tool registry/)
 
   // An ordinary agent's owner CAN enable it, so that door is still named.

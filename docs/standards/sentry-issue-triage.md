@@ -12,7 +12,7 @@ Choose the Nessie project, a native board, its Bug type and one epic per Sentry
 project slug. Destinations must be editable inside the author's selected team.
 Connect Sentry in Apps with a project-shared read-only integration token and give
 the agent access to its reviewed read tools. Personal OAuth results cannot be copied
-into shared tickets. Enable Read Ticket and Update Ticket in the agent’s Access tab.
+into shared tickets. Enable Read Ticket and Update Ticket in Advanced → Access on the agent’s page.
 For the official remote Sentry MCP server, its documented explicit-token transport
 uses Authorization with the Sentry-Bearer prefix, not an OAuth Bearer token;
 see [Sentry’s authentication guide](https://github.com/getsentry/sentry-mcp#remote-with-an-explicit-sentry-token).

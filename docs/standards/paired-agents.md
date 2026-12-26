@@ -107,7 +107,8 @@ Scopes: `agents_read`, `agents_write` (both offered on empty-scope requests). To
 | `nessie_agent_package_export` | `agents_read` | Publish-capable caller; no memory/conv/record/creds (images/skill files in ZIP only) |
 
 - Telephone voice tools: `agents_read` / `agents_write` (PA requires org admin) ([voice-calling](voice-calling.md#agent-telephone-voice-over-mcp)).
-- Browser-only: portrait, transfer, delete, mailbox/app grants, research grant, ticket trigger machine access, webhook signing secret, hiring recruits ([nessie-recruits](nessie-recruits.md)), pending instruction drafts ([agent-documents](agent-documents.md#reviewing-instruction-drafts)).
+- Browser-only: portrait, transfer, delete, mailbox/app grants, research grant, webhook signing secret, hiring recruits ([nessie-recruits](nessie-recruits.md)), pending instruction drafts ([agent-documents](agent-documents.md#reviewing-instruction-drafts)).
+- Ticket work has no machine access of its own: a ticket workflow runs on the computers already assigned to the agent. Assign or remove them in Computers or with `nessie_agent_computer_access_set` ([ticket-work-machine-access](ticket-work-machine-access.md)).
 - Tests: `api/test/mcp-agent-tools-db.test.ts` (`test:sub-agent-templates`); `mcp-agent-edit-tools{,-db}.test.ts` (`test:agent-mcp-edit`).
 
 ## Mail

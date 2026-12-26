@@ -2,7 +2,7 @@ import { routeParams } from '../lib/request-input.js'
 import { Readable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 
-import { selectedTeamIdOf, verifyAuditChain } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   AuditLogExportQuerySchema,
   AuditLogQuerySchema,
@@ -16,6 +16,7 @@ import {
   listAuditLogs,
 } from '../services/audit.js'
 import { describeAuditExportFilters, streamAuditLogCsv } from '../services/audit-export.js'
+import { verifyAuditTrail } from '../services/audit-verification.js'
 import type { RouteDeps } from './types.js'
 
 export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -69,25 +70,18 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
     return createApiResponse(result)
   })
 
-  // Tamper-evidence: walk the caller's organization audit hash chain and report
-  // whether every entry still links to its predecessor and matches its stored
-  // hash. Owner-only. Registered before /:entryId (Fastify matches static routes
-  // ahead of parametric ones regardless, but keep it explicit).
+  // Tamper-evidence: walk the organisation's audit hash chain and report whether every
+  // entry still links to its predecessor and matches its stored hash, naming and counting
+  // only what the selected team's log holds. Owner-only. Registered before /:entryId
+  // (Fastify matches static routes ahead of parametric ones regardless, but keep it explicit).
   app.get('/api/v1/workflows/audit-log/verify', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const organizationId = actorContext.tenant.organizationId
-    // The walk checks only entries written since the chain existed; the ones
-    // before it carry no hash and cannot be checked either way. Counting them
-    // is what lets the screen say "all N verified" without that being a claim
-    // about entries nobody looked at.
-    const [result, unchainedCount] = await Promise.all([
-      verifyAuditChain(prisma, organizationId),
-      prisma.auditLog.count({ where: { entryHash: null, organizationId } }),
-    ])
-    return createApiResponse({ ...result, unchainedCount })
+    return createApiResponse(await verifyAuditTrail(
+      prisma, actorContext.tenant.organizationId, selectedTeamIdOf(actorContext.tenant),
+    ))
   })
 
   // Every entry the list's filters match, as a CSV file. Owner-only like the

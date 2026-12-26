@@ -99,11 +99,17 @@ struct NativeExecutorReview: Equatable {
 
   var change: ChatValue { record["change"] }
   var copy: NativeExecutorChangeCopy { NativeExecutorTerms.copy(change, agent: agent, person: person) }
-  private var method: String { record["verificationMethod"].text }
-  private var verifies: Bool { record["requiresFreshVerification"].yes }
-  var usesCode: Bool { verifies && method == "sso_code" }
-  var unsupported: Bool { verifies && !usesPassword && !usesCode }
-  var usesPassword: Bool { verifies && method == "password" }
+  private var rules: NativeExecutorConfirmRules {
+    NativeExecutorConfirmRules(
+      isPromotion: review.isPromotion, status: record["status"].text,
+      requiresVerification: record["requiresFreshVerification"].yes, method: record["verificationMethod"].text,
+      reviewable: copy.reviewable, policyFound: policyFound, grantReady: grantReady, busy: busy,
+      password: password, challenge: challenge, code: code, needsAuthenticator: needsAuthenticator,
+      authenticator: authenticator)
+  }
+  var usesCode: Bool { rules.usesCode }
+  var unsupported: Bool { rules.unsupported }
+  var usesPassword: Bool { rules.usesPassword }
 
   private var latest: ChatValue? { revisions.max { $0["revision"].count < $1["revision"].count } }
   private var named: ChatValue? { revisions.first { $0["revision"].count == change["revision"].count } }
@@ -133,29 +139,18 @@ struct NativeExecutorReview: Equatable {
     return promotes ? L("Applying draft changes to the machine still requires a person’s approval.") : nil
   }
 
-  private func sixDigits(_ text: String) -> Bool { text.count == 6 && text.allSatisfy { "0123456789".contains($0) } }
-
   var title: String {
     if review.isPromotion { return L("Confirm workspace promotion") }
     return record == .null ? L("Review computer change") : copy.title
   }
 
   var confirmLabel: String {
-    if usesCode && challenge.isEmpty { return busy ? L("Sending code…") : L("Send code to approve") }
+    if rules.sendsCode { return busy ? L("Sending code…") : L("Send code to approve") }
     if review.isPromotion { return L("Confirm promotion") }
     return record == .null ? L("Confirm") : copy.action
   }
 
-  var canConfirm: Bool {
-    guard record != .null, !busy, record["status"].text == "pending" else { return false }
-    if usesPassword && password.isEmpty { return false }
-    if unsupported { return false }
-    if !review.isPromotion && (!copy.reviewable || !policyFound || !grantReady) { return false }
-    if usesCode && !challenge.isEmpty {
-      return sixDigits(code) && (!needsAuthenticator || sixDigits(authenticator))
-    }
-    return true
-  }
+  var canConfirm: Bool { rules.canConfirm }
 
   // MARK: Pressing
 
@@ -190,7 +185,7 @@ struct NativeExecutorReview: Equatable {
   /// True once the change is confirmed, so the sheet can close.
   func confirm() async -> Bool {
     guard canConfirm else { return false }
-    if usesCode && challenge.isEmpty {
+    if rules.sendsCode {
       await resend()
       return false
     }

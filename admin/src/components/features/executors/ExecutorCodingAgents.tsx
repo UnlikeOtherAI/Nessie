@@ -1,5 +1,7 @@
 import { EXECUTOR_CODING_MERGE_COMMANDS, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
+import i18n from '../../../i18n/i18n'
 import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
 
 /**
@@ -20,43 +22,28 @@ export type ExecutorCodingAgentsProps = {
   codingSessions?: ExecutorCodingSessionsFacts
 }
 
-// Claude Code's `--permission-mode`; `default` means the CLI's own settings on
-// that machine decide, which is what a reviewer has to read it as.
-const CLAUDE_MODE_LABEL: Record<string, string> = {
-  acceptEdits: 'accept edits',
-  auto: 'auto mode',
-  bypassPermissions: 'bypasses permissions',
-  default: 'its own settings on the computer',
-  dontAsk: 'denies what is not pre-allowed',
-  manual: 'manual approval',
-  plan: 'plan mode',
-}
+const word = (key: string, values: Record<string, unknown> = {}): string =>
+  i18n.t(`codingAgents.${key}`, { ns: 'executors', ...values })
 
-// The approval and sandbox stance Codex's reviewed arguments choose.
-const CODEX_MODE_LABEL: Record<string, string> = {
-  approveForMe: 'approves its own requests',
-  bypassApprovalsAndSandbox: 'no approvals and no sandbox',
-  default: 'its own settings on the computer',
-  fullAuto: 'full auto',
-}
-
+// Claude Code's `--permission-mode`, or the approval and sandbox stance Codex's reviewed arguments
+// choose; `default` means the CLI's own settings on that machine decide, which is what a reviewer has
+// to read it as. A mode this build does not know is shown as the computer named it.
 const modeLabel = (agent: 'claude' | 'codex', mode: string): string => {
-  if (agent === 'codex' && mode.startsWith('sandbox:')) return `sandbox ${mode.slice('sandbox:'.length)}`
-  return (agent === 'claude' ? CLAUDE_MODE_LABEL : CODEX_MODE_LABEL)[mode] ?? mode
+  if (agent === 'codex' && mode.startsWith('sandbox:')) {
+    return word('sandbox', { sandbox: mode.slice('sandbox:'.length) })
+  }
+  return word(`${agent === 'claude' ? 'claudeModes' : 'codexModes'}.${mode}`, { defaultValue: mode })
 }
 
 // An older executor's terminal ran one program configured on the computer.
-const terminalTerms = (facts: ExecutorCodingSessionsFacts): string => facts.terminalCommands === 'commandRules'
-  ? 'any program this computer’s command rules permit, in any folder, with full host user authority'
-  : 'one program configured on the computer, with full host user authority'
+const terminalTerms = (facts: ExecutorCodingSessionsFacts): string =>
+  word(facts.terminalCommands === 'commandRules' ? 'terminalRules' : 'terminalOne')
 
-const listed = (names: readonly string[]): string => names.length <= 1
-  ? names.join('')
-  : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+const listed = (names: readonly string[]): string =>
+  new Intl.ListFormat(i18n.resolvedLanguage || 'en-GB', { style: 'long', type: 'conjunction' }).format(names)
 
-const commandCount = (count: number): string => count === 0
-  ? 'no pre-allowed commands'
-  : `${count} pre-allowed command${count === 1 ? '' : 's'}`
+const commandCount = (count: number): string =>
+  count === 0 ? word('noPreAllowed') : word('preAllowed', { count })
 
 export const describeExecutorCodingAgents = (facts: ExecutorCodingSessionsFacts): string => {
   const agents = facts.agents.flatMap((agent) => {
@@ -64,21 +51,21 @@ export const describeExecutorCodingAgents = (facts: ExecutorCodingSessionsFacts)
     const terms = [modeLabel(agent, facts.permissionMode[agent] ?? 'default')]
     // `allowedToolCount` counts Claude Code's `allowedTools`; Codex has none.
     if (agent === 'claude') terms.push(commandCount(facts.allowedToolCount))
-    return [`${EXECUTOR_CODING_AGENT_LABELS[agent]} (${terms.join(', ')})`]
+    return [word('agent', { agent: EXECUTOR_CODING_AGENT_LABELS[agent], terms: terms.join(', ') })]
   })
   // A terminal is not confined to the roots, so it is stated on its own.
   return [
-    ...(agents.length ? [`${listed(agents)} in ${listed(facts.rootNames)}`] : []),
-    ...(facts.agents.includes('terminal') ? [`${EXECUTOR_CODING_AGENT_LABELS.terminal} (${terminalTerms(facts)})`] : []),
+    ...(agents.length ? [word('inFolders', { agents: listed(agents), folders: listed(facts.rootNames) })] : []),
+    ...(facts.agents.includes('terminal')
+      ? [word('agent', { agent: EXECUTOR_CODING_AGENT_LABELS.terminal, terms: terminalTerms(facts) })]
+      : []),
   ].join('; ')
 }
 
 /** Show the numerical quota when the computer enforces one. */
 export const describeExecutorCodingSessionQuota = (facts: ExecutorCodingSessionsFacts): string | undefined => {
   const most = facts.maxLiveSessionsPerOwner
-  if (most == null) return undefined
-  return `Each agent may keep ${most === 1 ? 'one session' : `up to ${most} sessions`} open at once for the `
-    + 'person it works for.'
+  return most == null ? undefined : word('quota', { count: most })
 }
 
 /**
@@ -89,28 +76,28 @@ export const describeExecutorCodingMerge = (facts: ExecutorCodingSessionsFacts):
   const allowed = facts.mergeCommands
   if (allowed === undefined || !facts.agents.includes('claude')) return undefined
   const missing = EXECUTOR_CODING_MERGE_COMMANDS.filter((command) => !allowed.includes(command))
-  return missing.length === 0
-    ? 'Claude Code may push, open, watch and merge pull requests without asking.'
-    : `Claude Code must ask before ${listed(missing)}, so work here stops at an open pull request.`
+  return missing.length === 0 ? word('mergeAllowed') : word('mergeAsks', { commands: listed(missing) })
 }
 
 export const ExecutorCodingAgents = ({ codingSessions }: ExecutorCodingAgentsProps) => {
+  // Subscribes the sentences above to the reader's language.
+  useTranslation('executors')
   if (!codingSessions) return null
   const quota = describeExecutorCodingSessionQuota(codingSessions)
   const merge = describeExecutorCodingMerge(codingSessions)
   return (
     <div className="mt-1 grid gap-0.5 text-[color:var(--tx2)]">
       <p>
-        <span className="font-medium text-[color:var(--tx)]">Coding agents on this computer:</span>{' '}
+        <span className="font-medium text-[color:var(--tx)]">{word('label')}</span>{' '}
         {describeExecutorCodingAgents(codingSessions)}
       </p>
       {quota ? <p>{quota}</p> : null}
       {merge ? <p>{merge}</p> : null}
       {codingSessions.environmentNames.length > 0 ? (
-        <p>Given the variables {listed(codingSessions.environmentNames)}.</p>
+        <p>{word('environment', { names: listed(codingSessions.environmentNames) })}</p>
       ) : null}
       <p className="text-[color:var(--tx3)]">
-        They work as this computer’s user, with its files and logins. Configuration{' '}
+        {word('account')}{' '}
         <span className="font-mono" title={codingSessions.configDigest}>
           {codingSessions.configDigest.slice(0, 'sha256:'.length + 12)}…
         </span>

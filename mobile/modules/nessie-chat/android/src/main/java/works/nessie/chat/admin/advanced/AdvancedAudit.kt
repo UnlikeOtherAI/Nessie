@@ -250,6 +250,9 @@ private fun AuditResult(session: AdminSession, result: JSONObject) {
         valid && older > 0 ->
             session.adminText("operations.audit.verification.noneCheckable", "entries" to entries(older))
         valid -> session.adminText("operations.audit.verification.noneToVerify")
+        // A break with no id is in an entry this team cannot open, so it is never called "this one".
+        broken.text("reason").isNotEmpty() && broken.text("id").isEmpty() ->
+            session.adminText("operations.audit.verification.otherTeam")
         broken.text("reason") in listOf("broken_link", "entry_hash_mismatch", "unexpected_prev_hash") ->
             session.adminText("operations.audit.verification.breaks." + broken.text("reason"))
         else -> session.adminText("operations.audit.verification.trailMismatch")

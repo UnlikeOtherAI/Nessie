@@ -138,9 +138,9 @@
   "sharing": {
     "description": "People you add can see this session’s terminal output, including its scrollback. They cannot type or control it.",
     "email": "User’s email",
-    "placeholder": "Someone in your organization",
+    "placeholder": "Someone in this team",
     "add": "Add viewer",
-    "error": "Could not update sharing. Use an active Nessie user in your organization.",
+    "error": "Could not update sharing. Use an active member of this team.",
     "loading": "Loading viewers…",
     "loadError": "Could not load viewers.",
     "viewers": "Session viewers",
@@ -335,6 +335,57 @@
       "expired": "This request or permission has expired. Start a new request.",
       "revoked": "Permission revoked. This key can no longer authorize new execution checks."
     }
+  },
+  "permissions": {
+    "browserLimited": "Browser access is limited to sites approved on the computer.",
+    "codingIsolated": "Coding runs in an isolated copy. Login details stay on the computer.",
+    "promotionApproval": "Applying draft changes to the computer still requires a person’s approval.",
+    "loadFailed": "The computer’s permissions could not be loaded.",
+    "approveFirst": "Approve the computer’s permissions before adding an agent.",
+    "folders": "Folders ({{count}}):",
+    "foldersUnnamed": "Folders:",
+    "foldersUnnamedText": "one folder; its name was not provided by this older computer setup.",
+    "foldersSingle": "— running programs or coding requires selecting a single folder on the computer.",
+    "apps": "Local apps ({{count}}):",
+    "appsNotEnabled": "(using their tools is not enabled)",
+    "appsNone": "Local apps: none selected.",
+    "appsNoneText": "Choose an app on the computer before an agent can use its tools.",
+    "programs": "Permitted programs ({{count}}):",
+    "programsNotEnabled": "(running programs is not enabled)",
+    "programsNone": "Permitted programs: none named.",
+    "programsNoneText": "No programs can run until one is selected on the computer."
+  },
+  "codingAgents": {
+    "label": "Coding agents on this computer:",
+    "agent": "{{agent}} ({{terms}})",
+    "inFolders": "{{agents}} in {{folders}}",
+    "noPreAllowed": "no pre-allowed commands",
+    "preAllowed_one": "{{count}} pre-allowed command",
+    "preAllowed_other": "{{count}} pre-allowed commands",
+    "sandbox": "sandbox {{sandbox}}",
+    "claudeModes": {
+      "acceptEdits": "accept edits",
+      "auto": "auto mode",
+      "bypassPermissions": "bypasses permissions",
+      "default": "its own settings on the computer",
+      "dontAsk": "denies what is not pre-allowed",
+      "manual": "manual approval",
+      "plan": "plan mode"
+    },
+    "codexModes": {
+      "approveForMe": "approves its own requests",
+      "bypassApprovalsAndSandbox": "no approvals and no sandbox",
+      "default": "its own settings on the computer",
+      "fullAuto": "full auto"
+    },
+    "terminalRules": "any program this computer’s command rules permit, in any folder, with full host user authority",
+    "terminalOne": "one program configured on the computer, with full host user authority",
+    "quota_one": "Each agent may keep one session open at once for the person it works for.",
+    "quota_other": "Each agent may keep up to {{count}} sessions open at once for the person it works for.",
+    "mergeAllowed": "Claude Code may push, open, watch and merge pull requests without asking.",
+    "mergeAsks": "Claude Code must ask before {{commands}}, so work here stops at an open pull request.",
+    "environment": "Given the variables {{names}}.",
+    "account": "They work as this computer’s user, with its files and logins. Configuration"
   },
   "operations": {
     "file": {

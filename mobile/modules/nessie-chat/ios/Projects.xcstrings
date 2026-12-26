@@ -18499,6 +18499,29 @@
         }
       }
     },
+    "deepTest.new.ready.notStartedAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Review again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Review again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Review again."
+          }
+        }
+      }
+    },
     "deepTest.new.ready.onlyYou": {
       "extractionState": "manual",
       "localizations": {

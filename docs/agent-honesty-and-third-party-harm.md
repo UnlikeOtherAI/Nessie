@@ -91,9 +91,9 @@ banner that a reader cannot miss, and `agent-base-template.md` should carry one.
 
 One residue is worth deleting rather than documenting: the keyword predicates themselves
 (`shouldUseDocumentRead`, `shouldUseWebSearch`, `shouldUseWebFetch`,
-`worker/src/run/content-tools.ts`) still exist with **zero call sites**. They are dead
-code, and as regexes over message content they also contradict the standard in `AGENTS.md`
-→ "Natural-language intent is model-judged — never string-matched."
+`worker/src/run/content-tools.ts`) had **zero call sites** and have been deleted: they were
+dead code, and as regexes over message content they also contradicted the standard in
+`AGENTS.md` → "Natural-language intent is model-judged, never string-matched."
 
 **Second, Nessie already knows what the fix looks like, because the executor protocol is
 the fix.** Its threat model states it exactly: *"Terminal spoofing — Typed lifecycle

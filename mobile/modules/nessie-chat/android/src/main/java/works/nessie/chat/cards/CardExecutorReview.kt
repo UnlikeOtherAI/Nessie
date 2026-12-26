@@ -45,8 +45,6 @@ private class ExecutorRecord(
     val problem: String? = null,
 )
 
-private val sixDigits = Regex("[0-9]{6}")
-
 /** The names and permissions a change refers to. One that cannot be read is said, and only cancelling is left. */
 private suspend fun readExecutorRecord(session: PageSession, review: ExecutorReview, t: PageCopy): ExecutorRecord {
     val data = session.get(review.path)
@@ -103,11 +101,6 @@ internal fun CardExecutorReview(card: ConversationCard, review: ExecutorReview, 
     val data = read?.data ?: JSONObject()
     val change = data.obj("change")
     val copy = executorChangeCopy(t, change, read?.agent, read?.person)
-    val method = data.text("verificationMethod")
-    val verifies = data.optBoolean("requiresFreshVerification")
-    val usesCode = verifies && method == "sso_code"
-    val usesPassword = verifies && method == "password"
-    val unsupported = verifies && !usesPassword && !usesCode
     val revisions = read?.revisions.orEmpty()
     val latest = revisions.maxByOrNull { it.optInt("revision") }
     val named = revisions.firstOrNull { it.optInt("revision") == change.optInt("revision", -1) }
@@ -116,12 +109,17 @@ internal fun CardExecutorReview(card: ConversationCard, review: ExecutorReview, 
     val grantsAll = change.text("kind") in setOf("agent_executor_access", "agent_executor_grant") &&
         change.text("state") == "allowed"
     val grantReady = !grantsAll || latest?.text("reviewStatus") == "active"
-    val codesReady = !usesCode || challenge.isEmpty() ||
-        (sixDigits.matches(code) && (!needsAuthenticator || sixDigits.matches(authenticator)))
-    val canConfirm = read != null && actions.busy == null && data.text("status") == "pending" &&
-        (!usesPassword || password.isNotEmpty()) &&
-        !unsupported && codesReady &&
-        (review.promotion || (copy.reviewable && policyFound && grantReady))
+    val rules = ExecutorConfirmRules(
+        promotion = review.promotion, status = data.text("status"),
+        requiresVerification = data.optBoolean("requiresFreshVerification"),
+        method = data.text("verificationMethod"), reviewable = copy.reviewable, policyFound = policyFound,
+        grantReady = grantReady, busy = actions.busy != null, password = password, challenge = challenge,
+        code = code, needsAuthenticator = needsAuthenticator, authenticator = authenticator,
+    )
+    val usesCode = rules.usesCode
+    val usesPassword = rules.usesPassword
+    val unsupported = rules.unsupported
+    val canConfirm = rules.canConfirm
 
     fun send(step: String, fallback: String, work: suspend () -> Unit) {
         actions.submitRecovering(step, { failure ->
@@ -137,7 +135,7 @@ internal fun CardExecutorReview(card: ConversationCard, review: ExecutorReview, 
     }
     fun confirm() {
         if (!canConfirm) return
-        if (usesCode && challenge.isEmpty()) {
+        if (rules.sendsCode) {
             sendCode()
             return
         }
@@ -169,7 +167,7 @@ internal fun CardExecutorReview(card: ConversationCard, review: ExecutorReview, 
         else -> copy.title
     }
     val confirmLabel = when {
-        usesCode && challenge.isEmpty() ->
+        rules.sendsCode ->
             if (actions.busy == "code") t("Sending code…") else t("Send code to approve")
         review.promotion -> t("Confirm promotion")
         read == null -> t("Confirm")

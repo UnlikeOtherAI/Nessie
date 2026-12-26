@@ -113,7 +113,7 @@ const describeTool = (entry: AgentToolCatalogEntry): string =>
 
 const RESTRICTION_LABEL: Record<AgentToolRestriction, string> = {
   built_in_specialist_only: 'reserved for Nessie\'s built-in specialists',
-  explicit_grant: 'organisation owner or admin approval required (the agent page\'s Access tab or an app access surface)',
+  explicit_grant: 'organisation owner or admin approval required (Advanced → Access on the agent page, or an app access surface)',
   personal_assistant_only: 'Personal Assistant only',
   turned_off: 'switched off for this organisation (an owner or admin turns it back on in the tool registry)',
   machine_operation: 'a computer operation, granted with that computer\'s access (Allow access), never a policy key',
@@ -205,11 +205,11 @@ const protectedGrantSection = (
   bullet(
     'These act as the person asking, so they are refused unless that person is '
     + 'an organisation owner. If the tool refuses, say what it said. Do not '
-    + 'send an owner or admin to the agent page\'s Access tab for work you can do here.',
+    + 'send an owner or admin to Advanced → Access on the agent page for work you can do here.',
   ),
   bullet(
-    'Executor logical tools are the exception: they are managed from the '
-    + 'Executors access controls, not by these verbs.',
+    'Computer tools are the exception: they are managed from the access controls on '
+    + 'the Computers page, not by these verbs.',
   ),
 ]
 

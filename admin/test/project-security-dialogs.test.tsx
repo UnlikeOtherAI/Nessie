@@ -77,13 +77,18 @@ const type = async (input: HTMLInputElement, value: string) => {
   })
 }
 
-for (const reviewStarted of [true, false]) {
-  test(`a new security project says its review ${reviewStarted ? 'started' : 'could not be started'}`, async (t) => {
+const READY_CASES = [
+  { review: 'started', reviewStarted: true, investigationId: 'i1', says: 'The first review has started.' },
+  { review: 'was never created', reviewStarted: false, investigationId: null, says: 'choose Start a review.' },
+  { review: 'was created but did not start', reviewStarted: false, investigationId: 'i1', says: 'choose Review again.' },
+]
+for (const { review, reviewStarted, investigationId, says } of READY_CASES) {
+  test(`a new security project says when its review ${review}`, async (t) => {
     t.after(installTestGlobals(domGlobals))
     await draw(h(NewSecurityProjectDialog, {
       initialStep: 'people',
       onClose: () => undefined,
-      onCreate: async () => ({ ok: true as const, projectId: 'p1', reviewStarted }),
+      onCreate: async () => ({ ok: true as const, projectId: 'p1', reviewStarted, investigationId }),
       onOpenProject: () => undefined,
       open: true,
       organisation: 'Northwind Labs',
@@ -94,8 +99,8 @@ for (const reviewStarted of [true, false]) {
         dialog.querySelector<HTMLButtonElement>('[data-testid="deep-test-new-create"]')!.click()
       })
       const ready = dialog.querySelector('[data-testid="deep-test-new-ready"]')?.textContent ?? ''
+      assert.ok(ready.includes(says), ready)
       assert.equal(ready.includes('The first review has started.'), reviewStarted)
-      assert.equal(ready.includes('its first review could not be started'), !reviewStarted)
     })
   })
 }

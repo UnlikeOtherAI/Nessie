@@ -26,7 +26,8 @@ export type AuditEntry = {
 /** `GET /api/v1/workflows/audit-log/verify`: the chain walk, and what it could not check. */
 export type AuditVerification = {
   checkedCount: number
-  firstBreak?: { id: string; reason: string }
+  /** No `id` when the break is in an entry the selected team's log does not hold. */
+  firstBreak?: { id?: string; reason: string }
   unchainedCount: number
   valid: boolean
 }

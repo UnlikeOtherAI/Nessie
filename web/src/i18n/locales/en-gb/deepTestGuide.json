@@ -44,7 +44,7 @@
       "Choose <strong>Open the project</strong>."
     ],
     "after": [
-      "Creating the project also starts its first review. If the last step says that the review could not be started, open the project and choose <strong>Start a review</strong>."
+      "Creating the project also starts its first review. If the last step says that the review could not be started, open the project and choose the button it names: <strong>Start a review</strong> or <strong>Review again</strong>."
     ]
   },
   "review": {

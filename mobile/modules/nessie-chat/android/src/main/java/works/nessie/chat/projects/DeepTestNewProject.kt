@@ -36,6 +36,8 @@ internal fun DeepTestNewProject(
     var createdId by remember { mutableStateOf("") }
     // False when the project exists but its first review could not be started.
     var reviewStarted by remember { mutableStateOf(true) }
+    // The review is on the project page even though it did not start, so it is run again from there.
+    var reviewRecorded by remember { mutableStateOf(false) }
     val colleagues = readPage("deep-people", actions.version) { session.deepColleagues() }
     val repository = address.trim()
     // Every host is read the same way: an address, and a token that can read that one repository.
@@ -159,7 +161,8 @@ internal fun DeepTestNewProject(
                                 // The token is not kept a moment longer than the request needed it.
                                 token = ""
                                 createdId = made.text("projectId")
-                                reviewStarted = !made.isNull("investigationId")
+                                reviewStarted = made.optBoolean("reviewStarted")
+                                reviewRecorded = !made.isNull("investigationId")
                                 step = "ready"
                                 created()
                             }
@@ -178,7 +181,13 @@ internal fun DeepTestNewProject(
             else -> {
                 NessiePageHeader(
                     session.deep("new.ready.title", "name" to name),
-                    subtitle = session.deep(if (reviewStarted) "new.ready.text" else "new.ready.notStarted"),
+                    subtitle = session.deep(
+                        when {
+                            reviewStarted -> "new.ready.text"
+                            reviewRecorded -> "new.ready.notStartedAgain"
+                            else -> "new.ready.notStarted"
+                        },
+                    ),
                 )
                 NessiePageMargin {
                     NessieNotice(

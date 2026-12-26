@@ -221630,7 +221630,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No entry before it could be confirmed."
+            "value": "No entry in this team’s log could be confirmed before it."
           }
         },
         "cs": {
@@ -221648,13 +221648,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "No entry before it could be confirmed."
+            "value": "No entry in this team’s log could be confirmed before it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No entry before it could be confirmed."
+            "value": "No entry in this team’s log could be confirmed before it."
           }
         },
         "es": {
@@ -221777,6 +221777,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{entries}} create prima dell’introduzione della verifica non hanno un’impronta e non possono essere verificate."
+          }
+        }
+      }
+    },
+    "operations.audit.verification.otherTeam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trail does not match what was recorded. The mismatch is in another team’s entry or a private one, so it cannot be opened here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trail does not match what was recorded. The mismatch is in another team’s entry or a private one, so it cannot be opened here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trail does not match what was recorded. The mismatch is in another team’s entry or a private one, so it cannot be opened here."
           }
         }
       }

@@ -134,3 +134,33 @@ test('a reviewer reads the folders a revision reaches, and the three states diff
   // it holds no path separator once the markup's own tags are removed.
   assert.equal(named.replace(/<[^>]*>/gu, '').includes('/'), false)
 })
+
+// Every sentence of the summary comes from the catalogue, so a reader in another language gets it in theirs.
+test('the permission summary is drawn in the reader’s language', async (t) => {
+  await i18n.changeLanguage('de')
+  t.after(() => i18n.changeLanguage('en-GB'))
+  i18n.addResourceBundle('de', 'executors', {
+    codingAgents: { inFolders: '{{agents}} in den Ordnern {{folders}}', label: 'Programmieragenten:' },
+    permissions: {
+      appsNone: 'Lokale Apps: keine.',
+      browserLimited: 'Nur freigegebene Websites.',
+      folders: 'Ordner ({{count}}):',
+      programsNone: 'Erlaubte Programme: keine.',
+    },
+  }, true, true)
+  const html = renderToStaticMarkup(createElement(ExecutorReviewedPolicy, {
+    change: { kind: 'descriptor_review', revision: 4, status: 'active' },
+    descriptorRevisions: [{
+      ...access(undefined, ['command.run', 'mcp.call', 'browser.open']).descriptorRevisions[0]!,
+      codingSessions: {
+        agents: ['claude'], allowedToolCount: 0, configDigest: `sha256:${'c'.repeat(64)}`, environmentNames: [],
+        permissionMode: { claude: 'plan' }, rootNames: ['nessie'], serverName: 'coding-sessions',
+      },
+      workspaceFolders: ['code'],
+    }],
+  }))
+  for (const sentence of [
+    'Lokale Apps: keine.', 'Nur freigegebene Websites.', 'Ordner (1):', 'Erlaubte Programme: keine.',
+    'Programmieragenten:', 'in den Ordnern nessie',
+  ]) assert.ok(html.includes(sentence), sentence)
+})

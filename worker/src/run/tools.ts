@@ -105,8 +105,6 @@ export {
   runDocumentReadTool,
   runWebFetchTool,
   runWebSearchTool,
-  shouldUseDocumentRead,
-  shouldUseWebSearch,
 } from './content-tools.js'
 export {
   executeWorkflowBuiltinTool,

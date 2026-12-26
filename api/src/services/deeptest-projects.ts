@@ -27,6 +27,7 @@ import {
   mapInvestigationToReview,
   mapSeverity,
   mapTaskStatusToTicketProgress,
+  reviewWillRun,
 } from './deeptest-mapper.js'
 import {
   adoptMatchingInvestigations,
@@ -78,7 +79,11 @@ const triggerInvestigation = async (
     mode: 'bounded',
     name: `${project.name} (${project.branch})`.slice(0, 200),
   })
-  const started = await client.startInvestigation(ctx.deepTestCall, created.id).catch(() => created)
+  // DeepTest2 starts a new investigation by itself once it has prepared the source, and refuses a
+  // start until then. A refused start therefore says nothing: the investigation's status does.
+  const started = await client
+    .startInvestigation(ctx.deepTestCall, created.id)
+    .catch(() => client.getInvestigation(ctx.deepTestCall, created.id).catch(() => created))
 
   await deps.prisma.$transaction(async (tx) => {
     await tx.securityProjectReview.create({
@@ -317,6 +322,7 @@ export const createSecurityProject = async (
   })
 
   let investigationId: string | null = null
+  let reviewStarted = false
   if (deps.deepTestClient || deps.deepTestIdentity) {
     try {
       const started = await triggerInvestigation(deps, ctx, {
@@ -327,6 +333,7 @@ export const createSecurityProject = async (
         encryptedGitToken,
       })
       investigationId = started.id
+      reviewStarted = reviewWillRun(started.status)
     } catch (error) {
       // Log diagnostic details while keeping the project so a review can be retried from the project page.
       console.error('[deeptest] failed to start initial investigation', {
@@ -335,7 +342,8 @@ export const createSecurityProject = async (
       })
     }
   }
-  return { projectId: project.id, investigationId }
+  // An investigation id alone is not a started review: it can exist and still be waiting for someone.
+  return { projectId: project.id, investigationId, reviewStarted }
 }
 
 export const getSecurityProjectDetail = async (
