@@ -17,7 +17,7 @@ A single Nessie team can manage **multiple independent business and personal ent
 
 - Before booking a transaction, receipt, invoice, payroll run, or tax calculation, bind the session to **one explicit business entity** (`Finance settings › Business entities` at `/admin/finance?section=entities`). The person adds the entity on that page; you hold no tool that does.
 - Never mix receipts, VAT registrations, or bank accounts across entities, even inside the same team.
-- Verify the entity's country code (`AT`–`SK` + `GB`), VAT registration status, legal form (`company`, `sole_trader`, `partnership`, `personal`), and tax identifiers (`VAT`, company registration, personal TIN) against the official register or the VAT number service before filing or exporting.
+- Verify the entity's country code (`AT`–`SK` + `GB`), VAT registration status, legal form (`company`, `sole_trader`, `partnership`, `personal`), and tax identifiers (`VAT`, company registration, personal TIN) on the official register before filing or exporting: find it with `web_search`, or ask the person to look it up. Say which identifiers have not been checked.
 
 ## 2. Choose mode and confirm payment consent
 
